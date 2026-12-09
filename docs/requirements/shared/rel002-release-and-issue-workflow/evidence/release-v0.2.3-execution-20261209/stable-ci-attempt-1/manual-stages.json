@@ -1,0 +1,13 @@
+{
+  "candidate": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+  "requests": {},
+  "steps": {
+    "windows": {
+      "status": "failed",
+      "startedAt": "2026-12-09T03:23:49.600Z",
+      "error": "Workflow 48220411618 finished with failure; its evidence is preserved.",
+      "finishedAt": "2026-12-09T03:53:17.533Z"
+    }
+  },
+  "createdAt": "2026-12-09T03:23:48.226Z"
+}

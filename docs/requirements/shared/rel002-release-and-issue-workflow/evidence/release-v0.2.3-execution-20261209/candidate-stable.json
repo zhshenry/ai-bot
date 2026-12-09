@@ -1,0 +1,22 @@
+{
+  "candidate": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+  "base": "0357047db676cec0438c57e84d4627f7464df1c5",
+  "worktree": "C:/Users/henry/.codex/worktrees/release-v023-stable/ai_bot",
+  "branch": "codex/stable-0.2.3-from-rc-7",
+  "source": {
+    "version": "0.2.3",
+    "sourceTag": "v0.2.3-rc.7",
+    "sourceCandidate": "0357047db676cec0438c57e84d4627f7464df1c5",
+    "sourceReleaseId": 474622481,
+    "preparedAt": "2026-12-09T03:19:21.897Z"
+  },
+  "changed": [
+    "CHANGELOG.md",
+    "package.json",
+    "server/data-format-released.json"
+  ],
+  "phase": "main-pushed",
+  "createdAt": "2026-12-09T03:22:23.804Z",
+  "preparationRecovery": "Initial source guard rejected checkout CRLF against frozen Git LF; original retained, wrote source Git bytes as standard promoter does. No commit/tree content changed; exact three-file stable scope authenticated.",
+  "ciRun": 48220411618
+}

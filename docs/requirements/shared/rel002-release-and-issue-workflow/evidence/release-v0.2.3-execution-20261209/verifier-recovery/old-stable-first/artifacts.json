@@ -1,0 +1,25 @@
+{
+  "total_count": 1,
+  "artifacts": [
+    {
+      "id": 16251355961,
+      "node_id": "MDg6QXJ0aWZhY3QxNjI1MTM1NTk2MQ==",
+      "name": "ai-bot-upgrade-48232897993-1",
+      "size_in_bytes": 1777,
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/16251355961",
+      "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/16251355961/zip",
+      "expired": false,
+      "digest": "sha256:139d654122da4afbc8e4e423fcffed99254f9853060858819ddb8728aab810e9",
+      "created_at": "2026-12-09T05:04:15Z",
+      "updated_at": "2026-12-09T05:04:15Z",
+      "expires_at": "2026-12-12T05:04:15Z",
+      "workflow_run": {
+        "id": 48232897993,
+        "repository_id": 1474130737,
+        "head_repository_id": 1474130737,
+        "head_branch": "codex/verify-v0.2.3-upgrade",
+        "head_sha": "0acb438dc4ed3d2bbb1dea79ef85e2e98e59c27f"
+      }
+    }
+  ]
+}

@@ -1,0 +1,2513 @@
+{
+  "total_count": 20,
+  "jobs": [
+    {
+      "id": 148018840609,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAidpxEIQ",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148018840609",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148018840609",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:22:42Z",
+      "started_at": "2026-12-09T03:22:44Z",
+      "completed_at": "2026-12-09T03:33:35Z",
+      "name": "preflight",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:22:45Z",
+          "completed_at": "2026-12-09T03:22:47Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:22:47Z",
+          "completed_at": "2026-12-09T03:23:13Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:23:13Z",
+          "completed_at": "2026-12-09T03:23:35Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:23:35Z",
+          "completed_at": "2026-12-09T03:23:58Z"
+        },
+        {
+          "name": "Select checks for this change",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:23:58Z",
+          "completed_at": "2026-12-09T03:23:59Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:23:59Z",
+          "completed_at": "2026-12-09T03:24:10Z"
+        },
+        {
+          "name": "Release preflight",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T03:24:10Z",
+          "completed_at": "2026-12-09T03:33:30Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T03:33:30Z",
+          "completed_at": "2026-12-09T03:33:31Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-09T03:33:31Z",
+          "completed_at": "2026-12-09T03:33:31Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-09T03:33:31Z",
+          "completed_at": "2026-12-09T03:33:31Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-09T03:33:31Z",
+          "completed_at": "2026-12-09T03:33:33Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-09T03:33:33Z",
+          "completed_at": "2026-12-09T03:33:33Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148018840609",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002053,
+      "runner_name": "GitHub Actions 1000002053",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023566761,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRhqQ",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023566761",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023566761",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:37Z",
+      "completed_at": "2026-12-09T03:35:23Z",
+      "name": "behavior evals (offline tiers 1-3)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:33:38Z",
+          "completed_at": "2026-12-09T03:33:40Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:33:40Z",
+          "completed_at": "2026-12-09T03:33:53Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:33:53Z",
+          "completed_at": "2026-12-09T03:34:19Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:34:19Z",
+          "completed_at": "2026-12-09T03:34:42Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:34:42Z",
+          "completed_at": "2026-12-09T03:34:53Z"
+        },
+        {
+          "name": "Eval suite typecheck (standalone tsconfig)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:34:53Z",
+          "completed_at": "2026-12-09T03:34:56Z"
+        },
+        {
+          "name": "Tier 1 CLI smoke",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T03:34:56Z",
+          "completed_at": "2026-12-09T03:35:07Z"
+        },
+        {
+          "name": "Tier 2 golden CLI smoke",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T03:35:07Z",
+          "completed_at": "2026-12-09T03:35:16Z"
+        },
+        {
+          "name": "Tier 3 stays offline in CI (the skip is the pass condition)",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T03:35:16Z",
+          "completed_at": "2026-12-09T03:35:18Z"
+        },
+        {
+          "name": "Upload eval run reports on failure",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-09T03:35:18Z",
+          "completed_at": "2026-12-09T03:35:18Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 18,
+          "started_at": "2026-12-09T03:35:18Z",
+          "completed_at": "2026-12-09T03:35:18Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 19,
+          "started_at": "2026-12-09T03:35:18Z",
+          "completed_at": "2026-12-09T03:35:18Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 20,
+          "started_at": "2026-12-09T03:35:18Z",
+          "completed_at": "2026-12-09T03:35:21Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 21,
+          "started_at": "2026-12-09T03:35:21Z",
+          "completed_at": "2026-12-09T03:35:21Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023566761",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002054,
+      "runner_name": "GitHub Actions 1000002054",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023566779,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRhuw",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023566779",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023566779",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:37Z",
+      "completed_at": "2026-12-09T03:35:32Z",
+      "name": "release-verification",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:33:37Z",
+          "completed_at": "2026-12-09T03:33:39Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:33:39Z",
+          "completed_at": "2026-12-09T03:33:54Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:33:54Z",
+          "completed_at": "2026-12-09T03:34:18Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:34:18Z",
+          "completed_at": "2026-12-09T03:34:40Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:34:40Z",
+          "completed_at": "2026-12-09T03:34:52Z"
+        },
+        {
+          "name": "Run pnpm exec vitest run scripts/release/windows-regression.test.ts scripts/testing/regression-summary.test.ts",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:34:52Z",
+          "completed_at": "2026-12-09T03:34:57Z"
+        },
+        {
+          "name": "Run pnpm test:migration",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T03:34:57Z",
+          "completed_at": "2026-12-09T03:35:28Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T03:35:28Z",
+          "completed_at": "2026-12-09T03:35:28Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T03:35:28Z",
+          "completed_at": "2026-12-09T03:35:28Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-09T03:35:28Z",
+          "completed_at": "2026-12-09T03:35:30Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-09T03:35:30Z",
+          "completed_at": "2026-12-09T03:35:30Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023566779",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002058,
+      "runner_name": "GitHub Actions 1000002058",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023566781,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRhvQ",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023566781",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023566781",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:37Z",
+      "completed_at": "2026-12-09T03:35:38Z",
+      "name": "packaged server smoke (windows-2022)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:33:38Z",
+          "completed_at": "2026-12-09T03:33:39Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:33:39Z",
+          "completed_at": "2026-12-09T03:33:53Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:33:53Z",
+          "completed_at": "2026-12-09T03:34:14Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:34:14Z",
+          "completed_at": "2026-12-09T03:34:36Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:34:36Z",
+          "completed_at": "2026-12-09T03:34:47Z"
+        },
+        {
+          "name": "Run pnpm test:packaged-server",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:34:47Z",
+          "completed_at": "2026-12-09T03:35:34Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-09T03:35:34Z",
+          "completed_at": "2026-12-09T03:35:34Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T03:35:34Z",
+          "completed_at": "2026-12-09T03:35:35Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T03:35:35Z",
+          "completed_at": "2026-12-09T03:35:37Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T03:35:37Z",
+          "completed_at": "2026-12-09T03:35:37Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023566781",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002057,
+      "runner_name": "GitHub Actions 1000002057",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023566795,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRhyw",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023566795",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023566795",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:37Z",
+      "completed_at": "2026-12-09T03:48:26Z",
+      "name": "vitest (windows-2022, shard 2/8)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:33:38Z",
+          "completed_at": "2026-12-09T03:33:39Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:33:39Z",
+          "completed_at": "2026-12-09T03:33:50Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:33:50Z",
+          "completed_at": "2026-12-09T03:34:07Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:34:07Z",
+          "completed_at": "2026-12-09T03:34:26Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:34:26Z",
+          "completed_at": "2026-12-09T03:34:33Z"
+        },
+        {
+          "name": "Prepare Electron test runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:34:33Z",
+          "completed_at": "2026-12-09T03:34:36Z"
+        },
+        {
+          "name": "Build protected file runner",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T03:34:36Z",
+          "completed_at": "2026-12-09T03:34:39Z"
+        },
+        {
+          "name": "Run tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T03:34:39Z",
+          "completed_at": "2026-12-09T03:48:20Z"
+        },
+        {
+          "name": "Report flaky tests that needed a retry",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T03:48:20Z",
+          "completed_at": "2026-12-09T03:48:20Z"
+        },
+        {
+          "name": "Broker and Electron unit tests",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-09T03:48:20Z",
+          "completed_at": "2026-12-09T03:48:20Z"
+        },
+        {
+          "name": "Name full Windows regression evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T03:48:20Z",
+          "completed_at": "2026-12-09T03:48:20Z"
+        },
+        {
+          "name": "Summarize regression costs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T03:48:20Z",
+          "completed_at": "2026-12-09T03:48:20Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T03:48:20Z",
+          "completed_at": "2026-12-09T03:48:22Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-09T03:48:22Z",
+          "completed_at": "2026-12-09T03:48:22Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-09T03:48:22Z",
+          "completed_at": "2026-12-09T03:48:22Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-09T03:48:22Z",
+          "completed_at": "2026-12-09T03:48:23Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-09T03:48:23Z",
+          "completed_at": "2026-12-09T03:48:23Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023566795",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002055,
+      "runner_name": "GitHub Actions 1000002055",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023566805,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRh1Q",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023566805",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023566805",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:37Z",
+      "completed_at": "2026-12-09T03:35:26Z",
+      "name": "browser identity (windows-2022)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:33:38Z",
+          "completed_at": "2026-12-09T03:33:39Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:33:39Z",
+          "completed_at": "2026-12-09T03:33:54Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:33:54Z",
+          "completed_at": "2026-12-09T03:34:15Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:34:15Z",
+          "completed_at": "2026-12-09T03:34:38Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:34:38Z",
+          "completed_at": "2026-12-09T03:34:50Z"
+        },
+        {
+          "name": "Drive a real Chrome through the launcher",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:34:50Z",
+          "completed_at": "2026-12-09T03:35:21Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-09T03:35:21Z",
+          "completed_at": "2026-12-09T03:35:21Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T03:35:21Z",
+          "completed_at": "2026-12-09T03:35:22Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T03:35:22Z",
+          "completed_at": "2026-12-09T03:35:24Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T03:35:24Z",
+          "completed_at": "2026-12-09T03:35:24Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023566805",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002056,
+      "runner_name": "GitHub Actions 1000002056",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023566822,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRh5g",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023566822",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023566822",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:37Z",
+      "completed_at": "2026-12-09T03:37:41Z",
+      "name": "renderer smoke (Windows, shard 2/3)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:33:38Z",
+          "completed_at": "2026-12-09T03:33:39Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:33:39Z",
+          "completed_at": "2026-12-09T03:33:53Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:33:53Z",
+          "completed_at": "2026-12-09T03:34:17Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:34:17Z",
+          "completed_at": "2026-12-09T03:34:37Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:34:37Z",
+          "completed_at": "2026-12-09T03:34:46Z"
+        },
+        {
+          "name": "Prepare the isolated UI browser",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:34:46Z",
+          "completed_at": "2026-12-09T03:34:51Z"
+        },
+        {
+          "name": "Drive the real renderer through control-ai-bot ui",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T03:34:51Z",
+          "completed_at": "2026-12-09T03:37:36Z"
+        },
+        {
+          "name": "Upload the renderer screenshot",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T03:37:36Z",
+          "completed_at": "2026-12-09T03:37:37Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-09T03:37:37Z",
+          "completed_at": "2026-12-09T03:37:37Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-09T03:37:37Z",
+          "completed_at": "2026-12-09T03:37:37Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-09T03:37:37Z",
+          "completed_at": "2026-12-09T03:37:40Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-09T03:37:40Z",
+          "completed_at": "2026-12-09T03:37:40Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023566822",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002062,
+      "runner_name": "GitHub Actions 1000002062",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023566858,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRiCg",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023566858",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023566858",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:37Z",
+      "completed_at": "2026-12-09T03:51:28Z",
+      "name": "vitest (windows-2022, shard 7/8)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:33:37Z",
+          "completed_at": "2026-12-09T03:33:38Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:33:38Z",
+          "completed_at": "2026-12-09T03:33:52Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:33:52Z",
+          "completed_at": "2026-12-09T03:34:14Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:34:14Z",
+          "completed_at": "2026-12-09T03:34:35Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:34:35Z",
+          "completed_at": "2026-12-09T03:34:46Z"
+        },
+        {
+          "name": "Prepare Electron test runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:34:46Z",
+          "completed_at": "2026-12-09T03:34:50Z"
+        },
+        {
+          "name": "Build protected file runner",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T03:34:50Z",
+          "completed_at": "2026-12-09T03:34:53Z"
+        },
+        {
+          "name": "Run tests",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 8,
+          "started_at": "2026-12-09T03:34:53Z",
+          "completed_at": "2026-12-09T03:51:23Z"
+        },
+        {
+          "name": "Report flaky tests that needed a retry",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T03:51:23Z",
+          "completed_at": "2026-12-09T03:51:23Z"
+        },
+        {
+          "name": "Broker and Electron unit tests",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-09T03:51:23Z",
+          "completed_at": "2026-12-09T03:51:23Z"
+        },
+        {
+          "name": "Name full Windows regression evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T03:51:23Z",
+          "completed_at": "2026-12-09T03:51:23Z"
+        },
+        {
+          "name": "Summarize regression costs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T03:51:23Z",
+          "completed_at": "2026-12-09T03:51:23Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T03:51:23Z",
+          "completed_at": "2026-12-09T03:51:24Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 24,
+          "started_at": "2026-12-09T03:51:24Z",
+          "completed_at": "2026-12-09T03:51:24Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-09T03:51:24Z",
+          "completed_at": "2026-12-09T03:51:25Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-09T03:51:25Z",
+          "completed_at": "2026-12-09T03:51:27Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-09T03:51:27Z",
+          "completed_at": "2026-12-09T03:51:27Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023566858",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002066,
+      "runner_name": "GitHub Actions 1000002066",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023566859,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRiCw",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023566859",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023566859",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:37Z",
+      "completed_at": "2026-12-09T03:36:33Z",
+      "name": "typecheck + build",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:33:37Z",
+          "completed_at": "2026-12-09T03:33:38Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:33:38Z",
+          "completed_at": "2026-12-09T03:33:54Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:33:54Z",
+          "completed_at": "2026-12-09T03:34:16Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:34:16Z",
+          "completed_at": "2026-12-09T03:34:36Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:34:36Z",
+          "completed_at": "2026-12-09T03:34:48Z"
+        },
+        {
+          "name": "Run pnpm typecheck",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:34:48Z",
+          "completed_at": "2026-12-09T03:35:18Z"
+        },
+        {
+          "name": "Run pnpm check:electron",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T03:35:18Z",
+          "completed_at": "2026-12-09T03:35:43Z"
+        },
+        {
+          "name": "production UI build",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T03:35:43Z",
+          "completed_at": "2026-12-09T03:36:30Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-09T03:36:30Z",
+          "completed_at": "2026-12-09T03:36:30Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-09T03:36:30Z",
+          "completed_at": "2026-12-09T03:36:31Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-09T03:36:31Z",
+          "completed_at": "2026-12-09T03:36:33Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-09T03:36:33Z",
+          "completed_at": "2026-12-09T03:36:33Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023566859",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002064,
+      "runner_name": "GitHub Actions 1000002064",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023566880,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRiIA",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023566880",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023566880",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:37Z",
+      "completed_at": "2026-12-09T03:36:56Z",
+      "name": "renderer smoke (Windows, shard 3/3)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:33:38Z",
+          "completed_at": "2026-12-09T03:33:39Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:33:39Z",
+          "completed_at": "2026-12-09T03:33:54Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:33:54Z",
+          "completed_at": "2026-12-09T03:34:26Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:34:26Z",
+          "completed_at": "2026-12-09T03:34:47Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:34:47Z",
+          "completed_at": "2026-12-09T03:34:58Z"
+        },
+        {
+          "name": "Prepare the isolated UI browser",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:34:58Z",
+          "completed_at": "2026-12-09T03:35:02Z"
+        },
+        {
+          "name": "Drive the real renderer through control-ai-bot ui",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T03:35:02Z",
+          "completed_at": "2026-12-09T03:36:50Z"
+        },
+        {
+          "name": "Upload the renderer screenshot",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T03:36:50Z",
+          "completed_at": "2026-12-09T03:36:52Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-09T03:36:52Z",
+          "completed_at": "2026-12-09T03:36:52Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-09T03:36:52Z",
+          "completed_at": "2026-12-09T03:36:53Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-09T03:36:53Z",
+          "completed_at": "2026-12-09T03:36:54Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-09T03:36:54Z",
+          "completed_at": "2026-12-09T03:36:54Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023566880",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002059,
+      "runner_name": "GitHub Actions 1000002059",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023566882,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRiIg",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023566882",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023566882",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:37Z",
+      "completed_at": "2026-12-09T03:47:32Z",
+      "name": "vitest (windows-2022, shard 3/8)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:33:37Z",
+          "completed_at": "2026-12-09T03:33:38Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:33:38Z",
+          "completed_at": "2026-12-09T03:33:50Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:33:50Z",
+          "completed_at": "2026-12-09T03:34:15Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:34:15Z",
+          "completed_at": "2026-12-09T03:34:32Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:34:32Z",
+          "completed_at": "2026-12-09T03:34:40Z"
+        },
+        {
+          "name": "Prepare Electron test runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:34:40Z",
+          "completed_at": "2026-12-09T03:34:42Z"
+        },
+        {
+          "name": "Build protected file runner",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T03:34:42Z",
+          "completed_at": "2026-12-09T03:34:45Z"
+        },
+        {
+          "name": "Run tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T03:34:45Z",
+          "completed_at": "2026-12-09T03:47:27Z"
+        },
+        {
+          "name": "Report flaky tests that needed a retry",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T03:47:27Z",
+          "completed_at": "2026-12-09T03:47:27Z"
+        },
+        {
+          "name": "Broker and Electron unit tests",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-09T03:47:27Z",
+          "completed_at": "2026-12-09T03:47:27Z"
+        },
+        {
+          "name": "Name full Windows regression evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T03:47:27Z",
+          "completed_at": "2026-12-09T03:47:27Z"
+        },
+        {
+          "name": "Summarize regression costs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T03:47:27Z",
+          "completed_at": "2026-12-09T03:47:27Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T03:47:27Z",
+          "completed_at": "2026-12-09T03:47:29Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-09T03:47:29Z",
+          "completed_at": "2026-12-09T03:47:29Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-09T03:47:29Z",
+          "completed_at": "2026-12-09T03:47:29Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-09T03:47:29Z",
+          "completed_at": "2026-12-09T03:47:31Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-09T03:47:31Z",
+          "completed_at": "2026-12-09T03:47:31Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023566882",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002060,
+      "runner_name": "GitHub Actions 1000002060",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023566898,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRiMg",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023566898",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023566898",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:37Z",
+      "completed_at": "2026-12-09T03:37:28Z",
+      "name": "renderer smoke (Windows, shard 1/3)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:33:37Z",
+          "completed_at": "2026-12-09T03:33:38Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:33:38Z",
+          "completed_at": "2026-12-09T03:33:51Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:33:51Z",
+          "completed_at": "2026-12-09T03:34:09Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:34:09Z",
+          "completed_at": "2026-12-09T03:34:27Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:34:27Z",
+          "completed_at": "2026-12-09T03:34:34Z"
+        },
+        {
+          "name": "Prepare the isolated UI browser",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:34:34Z",
+          "completed_at": "2026-12-09T03:34:38Z"
+        },
+        {
+          "name": "Drive the real renderer through control-ai-bot ui",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T03:34:38Z",
+          "completed_at": "2026-12-09T03:37:23Z"
+        },
+        {
+          "name": "Upload the renderer screenshot",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T03:37:23Z",
+          "completed_at": "2026-12-09T03:37:24Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 14,
+          "started_at": "2026-12-09T03:37:24Z",
+          "completed_at": "2026-12-09T03:37:24Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 15,
+          "started_at": "2026-12-09T03:37:24Z",
+          "completed_at": "2026-12-09T03:37:24Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 16,
+          "started_at": "2026-12-09T03:37:24Z",
+          "completed_at": "2026-12-09T03:37:26Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 17,
+          "started_at": "2026-12-09T03:37:26Z",
+          "completed_at": "2026-12-09T03:37:26Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023566898",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002065,
+      "runner_name": "GitHub Actions 1000002065",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023566927,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRiTw",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023566927",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023566927",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:37Z",
+      "completed_at": "2026-12-09T03:51:11Z",
+      "name": "vitest (windows-2022, shard 1/8)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:33:37Z",
+          "completed_at": "2026-12-09T03:33:39Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:33:39Z",
+          "completed_at": "2026-12-09T03:33:51Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:33:51Z",
+          "completed_at": "2026-12-09T03:34:09Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:34:09Z",
+          "completed_at": "2026-12-09T03:34:30Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:34:30Z",
+          "completed_at": "2026-12-09T03:34:41Z"
+        },
+        {
+          "name": "Prepare Electron test runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:34:41Z",
+          "completed_at": "2026-12-09T03:34:44Z"
+        },
+        {
+          "name": "Build protected file runner",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T03:34:44Z",
+          "completed_at": "2026-12-09T03:34:47Z"
+        },
+        {
+          "name": "Run tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T03:34:47Z",
+          "completed_at": "2026-12-09T03:50:22Z"
+        },
+        {
+          "name": "Report flaky tests that needed a retry",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T03:50:22Z",
+          "completed_at": "2026-12-09T03:50:22Z"
+        },
+        {
+          "name": "Broker and Electron unit tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 10,
+          "started_at": "2026-12-09T03:50:22Z",
+          "completed_at": "2026-12-09T03:51:06Z"
+        },
+        {
+          "name": "Name full Windows regression evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T03:51:06Z",
+          "completed_at": "2026-12-09T03:51:06Z"
+        },
+        {
+          "name": "Summarize regression costs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T03:51:06Z",
+          "completed_at": "2026-12-09T03:51:06Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T03:51:06Z",
+          "completed_at": "2026-12-09T03:51:07Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-09T03:51:07Z",
+          "completed_at": "2026-12-09T03:51:08Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-09T03:51:08Z",
+          "completed_at": "2026-12-09T03:51:08Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-09T03:51:08Z",
+          "completed_at": "2026-12-09T03:51:10Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-09T03:51:10Z",
+          "completed_at": "2026-12-09T03:51:10Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023566927",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002063,
+      "runner_name": "GitHub Actions 1000002063",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023566941,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRiXQ",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023566941",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023566941",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:37Z",
+      "completed_at": "2026-12-09T03:51:54Z",
+      "name": "vitest (windows-2022, shard 6/8)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:33:38Z",
+          "completed_at": "2026-12-09T03:33:40Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:33:40Z",
+          "completed_at": "2026-12-09T03:33:53Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:33:53Z",
+          "completed_at": "2026-12-09T03:34:12Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:34:12Z",
+          "completed_at": "2026-12-09T03:34:35Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:34:35Z",
+          "completed_at": "2026-12-09T03:34:46Z"
+        },
+        {
+          "name": "Prepare Electron test runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:34:46Z",
+          "completed_at": "2026-12-09T03:34:50Z"
+        },
+        {
+          "name": "Build protected file runner",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T03:34:50Z",
+          "completed_at": "2026-12-09T03:34:53Z"
+        },
+        {
+          "name": "Run tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T03:34:53Z",
+          "completed_at": "2026-12-09T03:51:47Z"
+        },
+        {
+          "name": "Report flaky tests that needed a retry",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T03:51:47Z",
+          "completed_at": "2026-12-09T03:51:47Z"
+        },
+        {
+          "name": "Broker and Electron unit tests",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-09T03:51:47Z",
+          "completed_at": "2026-12-09T03:51:47Z"
+        },
+        {
+          "name": "Name full Windows regression evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T03:51:47Z",
+          "completed_at": "2026-12-09T03:51:48Z"
+        },
+        {
+          "name": "Summarize regression costs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T03:51:48Z",
+          "completed_at": "2026-12-09T03:51:48Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T03:51:48Z",
+          "completed_at": "2026-12-09T03:51:50Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-09T03:51:50Z",
+          "completed_at": "2026-12-09T03:51:50Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-09T03:51:50Z",
+          "completed_at": "2026-12-09T03:51:50Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-09T03:51:50Z",
+          "completed_at": "2026-12-09T03:51:52Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-09T03:51:52Z",
+          "completed_at": "2026-12-09T03:51:52Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023566941",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002068,
+      "runner_name": "GitHub Actions 1000002068",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023566955,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRiaw",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023566955",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023566955",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:37Z",
+      "completed_at": "2026-12-09T03:53:08Z",
+      "name": "vitest (windows-2022, shard 8/8)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:33:37Z",
+          "completed_at": "2026-12-09T03:33:39Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:33:39Z",
+          "completed_at": "2026-12-09T03:33:52Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:33:52Z",
+          "completed_at": "2026-12-09T03:34:10Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:34:10Z",
+          "completed_at": "2026-12-09T03:34:31Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:34:31Z",
+          "completed_at": "2026-12-09T03:34:42Z"
+        },
+        {
+          "name": "Prepare Electron test runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:34:42Z",
+          "completed_at": "2026-12-09T03:34:46Z"
+        },
+        {
+          "name": "Build protected file runner",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T03:34:46Z",
+          "completed_at": "2026-12-09T03:34:49Z"
+        },
+        {
+          "name": "Run tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T03:34:49Z",
+          "completed_at": "2026-12-09T03:53:02Z"
+        },
+        {
+          "name": "Report flaky tests that needed a retry",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T03:53:02Z",
+          "completed_at": "2026-12-09T03:53:02Z"
+        },
+        {
+          "name": "Broker and Electron unit tests",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-09T03:53:02Z",
+          "completed_at": "2026-12-09T03:53:02Z"
+        },
+        {
+          "name": "Name full Windows regression evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T03:53:02Z",
+          "completed_at": "2026-12-09T03:53:02Z"
+        },
+        {
+          "name": "Summarize regression costs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T03:53:02Z",
+          "completed_at": "2026-12-09T03:53:02Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T03:53:02Z",
+          "completed_at": "2026-12-09T03:53:04Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-09T03:53:04Z",
+          "completed_at": "2026-12-09T03:53:04Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-09T03:53:04Z",
+          "completed_at": "2026-12-09T03:53:04Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-09T03:53:04Z",
+          "completed_at": "2026-12-09T03:53:06Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-09T03:53:06Z",
+          "completed_at": "2026-12-09T03:53:06Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023566955",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002061,
+      "runner_name": "GitHub Actions 1000002061",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023566989,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRijQ",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023566989",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023566989",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:37Z",
+      "completed_at": "2026-12-09T03:49:41Z",
+      "name": "vitest (windows-2022, shard 5/8)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:33:37Z",
+          "completed_at": "2026-12-09T03:33:39Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:33:39Z",
+          "completed_at": "2026-12-09T03:33:51Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:33:51Z",
+          "completed_at": "2026-12-09T03:34:10Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:34:10Z",
+          "completed_at": "2026-12-09T03:34:28Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:34:28Z",
+          "completed_at": "2026-12-09T03:34:37Z"
+        },
+        {
+          "name": "Prepare Electron test runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:34:37Z",
+          "completed_at": "2026-12-09T03:34:41Z"
+        },
+        {
+          "name": "Build protected file runner",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T03:34:41Z",
+          "completed_at": "2026-12-09T03:34:43Z"
+        },
+        {
+          "name": "Run tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T03:34:43Z",
+          "completed_at": "2026-12-09T03:49:36Z"
+        },
+        {
+          "name": "Report flaky tests that needed a retry",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T03:49:36Z",
+          "completed_at": "2026-12-09T03:49:36Z"
+        },
+        {
+          "name": "Broker and Electron unit tests",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-09T03:49:36Z",
+          "completed_at": "2026-12-09T03:49:36Z"
+        },
+        {
+          "name": "Name full Windows regression evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T03:49:36Z",
+          "completed_at": "2026-12-09T03:49:36Z"
+        },
+        {
+          "name": "Summarize regression costs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T03:49:36Z",
+          "completed_at": "2026-12-09T03:49:36Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T03:49:36Z",
+          "completed_at": "2026-12-09T03:49:37Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-09T03:49:37Z",
+          "completed_at": "2026-12-09T03:49:37Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-09T03:49:37Z",
+          "completed_at": "2026-12-09T03:49:37Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-09T03:49:37Z",
+          "completed_at": "2026-12-09T03:49:39Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-09T03:49:39Z",
+          "completed_at": "2026-12-09T03:49:39Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023566989",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002067,
+      "runner_name": "GitHub Actions 1000002067",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023567236,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRjhA",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023567236",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023567236",
+      "status": "completed",
+      "conclusion": "success",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:37Z",
+      "completed_at": "2026-12-09T03:50:55Z",
+      "name": "vitest (windows-2022, shard 4/8)",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:33:38Z",
+          "completed_at": "2026-12-09T03:33:39Z"
+        },
+        {
+          "name": "Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 2,
+          "started_at": "2026-12-09T03:33:39Z",
+          "completed_at": "2026-12-09T03:33:53Z"
+        },
+        {
+          "name": "Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:33:53Z",
+          "completed_at": "2026-12-09T03:34:12Z"
+        },
+        {
+          "name": "Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 4,
+          "started_at": "2026-12-09T03:34:12Z",
+          "completed_at": "2026-12-09T03:34:34Z"
+        },
+        {
+          "name": "Run pnpm install --frozen-lockfile",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-12-09T03:34:34Z",
+          "completed_at": "2026-12-09T03:34:45Z"
+        },
+        {
+          "name": "Prepare Electron test runtime",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 6,
+          "started_at": "2026-12-09T03:34:45Z",
+          "completed_at": "2026-12-09T03:34:49Z"
+        },
+        {
+          "name": "Build protected file runner",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 7,
+          "started_at": "2026-12-09T03:34:49Z",
+          "completed_at": "2026-12-09T03:34:52Z"
+        },
+        {
+          "name": "Run tests",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 8,
+          "started_at": "2026-12-09T03:34:52Z",
+          "completed_at": "2026-12-09T03:50:48Z"
+        },
+        {
+          "name": "Report flaky tests that needed a retry",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 9,
+          "started_at": "2026-12-09T03:50:48Z",
+          "completed_at": "2026-12-09T03:50:48Z"
+        },
+        {
+          "name": "Broker and Electron unit tests",
+          "status": "completed",
+          "conclusion": "skipped",
+          "number": 10,
+          "started_at": "2026-12-09T03:50:48Z",
+          "completed_at": "2026-12-09T03:50:48Z"
+        },
+        {
+          "name": "Name full Windows regression evidence",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 11,
+          "started_at": "2026-12-09T03:50:48Z",
+          "completed_at": "2026-12-09T03:50:48Z"
+        },
+        {
+          "name": "Summarize regression costs",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 12,
+          "started_at": "2026-12-09T03:50:48Z",
+          "completed_at": "2026-12-09T03:50:48Z"
+        },
+        {
+          "name": "Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 13,
+          "started_at": "2026-12-09T03:50:48Z",
+          "completed_at": "2026-12-09T03:50:50Z"
+        },
+        {
+          "name": "Post Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 24,
+          "started_at": "2026-12-09T03:50:50Z",
+          "completed_at": "2026-12-09T03:50:50Z"
+        },
+        {
+          "name": "Post Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 25,
+          "started_at": "2026-12-09T03:50:50Z",
+          "completed_at": "2026-12-09T03:50:51Z"
+        },
+        {
+          "name": "Post Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 26,
+          "started_at": "2026-12-09T03:50:51Z",
+          "completed_at": "2026-12-09T03:50:53Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 27,
+          "started_at": "2026-12-09T03:50:53Z",
+          "completed_at": "2026-12-09T03:50:53Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023567236",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002069,
+      "runner_name": "GitHub Actions 1000002069",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    },
+    {
+      "id": 148023568681,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRpKQ",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023568681",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023568681",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:35Z",
+      "completed_at": "2026-12-09T03:33:35Z",
+      "name": "browser driver S4 (${{ matrix.os }})",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023568681",
+      "labels": [],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 148023569458,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAiduRsMg",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148023569458",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148023569458",
+      "status": "completed",
+      "conclusion": "skipped",
+      "created_at": "2026-12-09T03:33:35Z",
+      "started_at": "2026-12-09T03:33:35Z",
+      "completed_at": "2026-12-09T03:33:35Z",
+      "name": "Windows CUA host smoke",
+      "steps": [],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148023569458",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": null,
+      "runner_name": null,
+      "runner_group_id": null,
+      "runner_group_name": null
+    },
+    {
+      "id": 148031817342,
+      "run_id": 48220411618,
+      "workflow_name": "CI",
+      "head_branch": "main",
+      "run_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/48220411618",
+      "run_attempt": 1,
+      "node_id": "CR_kwDOV91zMc8AAAAid2JGfg",
+      "head_sha": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+      "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/jobs/148031817342",
+      "html_url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618/job/148031817342",
+      "status": "completed",
+      "conclusion": "failure",
+      "created_at": "2026-12-09T03:53:08Z",
+      "started_at": "2026-12-09T03:53:10Z",
+      "completed_at": "2026-12-09T03:53:16Z",
+      "name": "CI",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 1,
+          "started_at": "2026-12-09T03:53:11Z",
+          "completed_at": "2026-12-09T03:53:11Z"
+        },
+        {
+          "name": "Every required job passed",
+          "status": "completed",
+          "conclusion": "failure",
+          "number": 2,
+          "started_at": "2026-12-09T03:53:11Z",
+          "completed_at": "2026-12-09T03:53:15Z"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 3,
+          "started_at": "2026-12-09T03:53:15Z",
+          "completed_at": "2026-12-09T03:53:15Z"
+        }
+      ],
+      "check_run_url": "https://api.github.com/repos/zhshenry/ai-bot/check-runs/148031817342",
+      "labels": [
+        "windows-2022"
+      ],
+      "runner_id": 1000002070,
+      "runner_name": "GitHub Actions 1000002070",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions"
+    }
+  ]
+}

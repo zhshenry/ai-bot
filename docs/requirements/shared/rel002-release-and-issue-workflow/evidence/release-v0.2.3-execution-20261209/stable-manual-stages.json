@@ -1,0 +1,212 @@
+{
+  "candidate": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+  "requests": {
+    "draft": {
+      "id": "101a648e-ffab-4ace-810c-fe275f0e3fb6",
+      "inputs": {
+        "channel": "draft",
+        "upgrade": false
+      },
+      "status": "dispatched",
+      "runId": 48229966512
+    },
+    "published": {
+      "id": "431680af-6a8f-4db9-bda4-2827b9455dda",
+      "inputs": {
+        "channel": "published",
+        "upgrade": false
+      },
+      "status": "dispatched",
+      "runId": 48234527504
+    },
+    "upgrade-0.2.3-rc.7": {
+      "id": "edc90b08-2d22-4879-ab62-d22ff1d04432",
+      "inputs": {
+        "channel": "published",
+        "upgrade": true,
+        "from_tag": "v0.2.3-rc.7",
+        "bundle_sha256": "20be3858f9f44d90618b558b1deafb69ada98eb9f9a73bee545de6d06d805348"
+      },
+      "status": "dispatched",
+      "runId": 48234525191
+    },
+    "upgrade-0.2.2": {
+      "id": "fbf9bb06-4efa-4681-bfd3-a143704ecf9c",
+      "inputs": {
+        "channel": "published",
+        "upgrade": true,
+        "from_tag": "v0.2.2",
+        "bundle_sha256": "20be3858f9f44d90618b558b1deafb69ada98eb9f9a73bee545de6d06d805348"
+      },
+      "status": "dispatched",
+      "runId": 48234524800
+    }
+  },
+  "steps": {
+    "windows": {
+      "status": "passed",
+      "startedAt": "2026-12-09T04:18:44.989Z",
+      "result": {
+        "runId": 48220411618,
+        "attempt": 2,
+        "candidate": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+        "runtime": "win22-20261129.381.1-X64-24.22.3",
+        "url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618"
+      },
+      "finishedAt": "2026-12-09T04:28:34.145Z"
+    },
+    "handoffs": {
+      "status": "passed",
+      "startedAt": "2026-12-09T04:28:34.146Z",
+      "result": [
+        {
+          "requirement": "REL002",
+          "scope": "冻结候选的运行时、界面、配套测试和发布工具整合交接；文档分别验证。",
+          "remaining": [
+            "准确候选完整 Windows、实际安装和跨版本升级由发行门禁另验；本交接不发布版本。"
+          ],
+          "receiptSha256": "a2b40a63844c8478430fef5659727cdb5f6553212a60c7506459253430483ce1",
+          "windowsProof": {
+            "runId": 48220411618,
+            "attempt": 2,
+            "candidate": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+            "runtime": "win22-20261129.381.1-X64-24.22.3",
+            "url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618"
+          }
+        }
+      ],
+      "finishedAt": "2026-12-09T04:28:45.869Z"
+    },
+    "tag": {
+      "status": "passed",
+      "startedAt": "2026-12-09T04:28:45.870Z",
+      "result": "v0.2.3",
+      "finishedAt": "2026-12-09T04:28:53.055Z"
+    },
+    "build": {
+      "status": "passed",
+      "startedAt": "2026-12-09T04:28:53.055Z",
+      "result": [
+        {
+          "name": "AI-Bot-0.2.3-setup.exe",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v023-stable\\ai_bot\\release\\AI-Bot-0.2.3-setup.exe",
+          "size": 257934411,
+          "sha256": "f05c927feb500a547ac48ef2afac8e213952ae6e573815b910cab4a390e9c28c"
+        },
+        {
+          "name": "AI-Bot-0.2.3-setup.exe.blockmap",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v023-stable\\ai_bot\\release\\AI-Bot-0.2.3-setup.exe.blockmap",
+          "size": 260294,
+          "sha256": "8c4ecc1cb9e5b7245dae4101ea3904504157deb0b7d057b99ca3a832f45b4b88"
+        },
+        {
+          "name": "latest.yml",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v023-stable\\ai_bot\\release\\latest.yml",
+          "size": 341,
+          "sha256": "f858fdf3c609a0a74f9ca676843c55e69081d8baf17b58a15edfed7a2599bba3"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v023-stable\\ai_bot\\release\\SHA256SUMS.txt",
+          "size": 264,
+          "sha256": "9c52dda07fef233c0caca0d09ab025a437f6aa50a44e06f4588f0eb8188b2c77"
+        }
+      ],
+      "finishedAt": "2026-12-09T04:30:57.583Z"
+    },
+    "upload": {
+      "status": "passed",
+      "startedAt": "2026-12-09T04:30:58.198Z",
+      "result": "> ai-bot@0.2.3 release:upload C:\\Users\\henry\\.codex\\worktrees\\release-v023-stable\\ai_bot\n> node scripts/release/publish.mjs --upload \"--stable\" \"--ci-run\" \"48220411618\"\n\nhttps://github.com/zhshenry/ai-bot/releases/tag/untagged-133938595fb6a5477cad\nRELEASE_ASSET_HASHES [{\"name\":\"AI-Bot-0.2.3-setup.exe\",\"size\":257934411,\"sha256\":\"f05c927feb500a547ac48ef2afac8e213952ae6e573815b910cab4a390e9c28c\"},{\"name\":\"AI-Bot-0.2.3-setup.exe.blockmap\",\"size\":260294,\"sha256\":\"8c4ecc1cb9e5b7245dae4101ea3904504157deb0b7d057b99ca3a832f45b4b88\"},{\"name\":\"latest.yml\",\"size\":341,\"sha256\":\"f858fdf3c609a0a74f9ca676843c55e69081d8baf17b58a15edfed7a2599bba3\"},{\"name\":\"SHA256SUMS.txt\",\"size\":264,\"sha256\":\"9c52dda07fef233c0caca0d09ab025a437f6aa50a44e06f4588f0eb8188b2c77\"}]\nRelease draft uploaded: id=474684054",
+      "finishedAt": "2026-12-09T04:36:50.590Z"
+    },
+    "notes": {
+      "status": "passed",
+      "startedAt": "2026-12-09T04:37:55.322Z",
+      "result": {
+        "releaseId": 474684054,
+        "notes": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.3-20261209\\stable-functional-notes.md",
+        "changedAssets": false
+      },
+      "finishedAt": "2026-12-09T04:38:07.764Z"
+    },
+    "draft": {
+      "status": "passed",
+      "startedAt": "2026-12-09T04:38:09.181Z",
+      "result": {
+        "runId": 48229966512,
+        "bundleSha256": "20be3858f9f44d90618b558b1deafb69ada98eb9f9a73bee545de6d06d805348"
+      },
+      "finishedAt": "2026-12-09T04:42:23.697Z"
+    },
+    "publish": {
+      "status": "passed",
+      "startedAt": "2026-12-09T04:42:26.087Z",
+      "result": "> ai-bot@0.2.3 release:publish C:\\Users\\henry\\.codex\\worktrees\\release-v023-stable\\ai_bot\n> node scripts/release/publish.mjs --publish \"--stable\"\n\nRelease published: https://github.com/zhshenry/ai-bot/releases/tag/v0.2.3; public download and upgrade acceptance are separate remaining stages.",
+      "finishedAt": "2026-12-09T04:43:18.827Z"
+    },
+    "public": {
+      "status": "passed",
+      "startedAt": "2026-12-09T05:14:20.6206668Z",
+      "finishedAt": "2026-12-09T05:20:00.206Z",
+      "result": {
+        "published": 48234527504,
+        "upgrades": [
+          48234525191,
+          48234524800
+        ],
+        "verifier": "78f088299982c2d6110610ef461fdef450d3f9bb"
+      }
+    }
+  },
+  "createdAt": "2026-12-09T03:23:48.226Z",
+  "originalRequests": {
+    "draft": {
+      "id": "101a648e-ffab-4ace-810c-fe275f0e3fb6",
+      "inputs": {
+        "channel": "draft",
+        "upgrade": false
+      },
+      "status": "dispatched",
+      "runId": 48229966512
+    },
+    "published": {
+      "id": "523673e1-97e1-4a33-8d9f-928d3ab0639e",
+      "inputs": {
+        "channel": "published",
+        "upgrade": false
+      },
+      "status": "dispatched",
+      "runId": 48230620085
+    },
+    "upgrade-0.2.3-rc.7": {
+      "id": "660664b7-1475-4480-a26b-e7aafed6280c",
+      "inputs": {
+        "channel": "published",
+        "upgrade": true,
+        "from_tag": "v0.2.3-rc.7",
+        "bundle_sha256": "20be3858f9f44d90618b558b1deafb69ada98eb9f9a73bee545de6d06d805348"
+      },
+      "status": "dispatched",
+      "runId": 48230619141
+    },
+    "upgrade-0.2.2": {
+      "id": "03a32528-0856-4758-bc6a-677ed068ac0f",
+      "inputs": {
+        "channel": "published",
+        "upgrade": true,
+        "from_tag": "v0.2.2",
+        "bundle_sha256": "20be3858f9f44d90618b558b1deafb69ada98eb9f9a73bee545de6d06d805348"
+      },
+      "status": "dispatched",
+      "runId": 48230621982
+    }
+  },
+  "originalPublicFailure": {
+    "status": "failed",
+    "startedAt": "2026-12-09T04:43:20.199Z",
+    "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:\\Users\\henry\\AppData\\Roaming\\npm\\node_modules\\pnpm\\bin\\pnpm.mjs release:verify --stable --upgrade-run 48230619141\nUpgrade receipt must prove automatic restart into the accepted bundle and preserved data.\n草稿可用 --upload / --verify-draft / --publish 继续；已发布版本用 pnpm release:verify 只读重试。独立核验远端版本可追加 --remote-only。\n",
+    "finishedAt": "2026-12-09T04:48:17.125Z"
+  },
+  "receiptVerifier": "78f088299982c2d6110610ef461fdef450d3f9bb"
+}

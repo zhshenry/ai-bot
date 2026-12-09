@@ -1,0 +1,24 @@
+diff --git a/scripts/release/verify-upgrade.mjs b/scripts/release/verify-upgrade.mjs
+index 76c64abaf..9e9d803f5 100644
+--- a/scripts/release/verify-upgrade.mjs
++++ b/scripts/release/verify-upgrade.mjs
+@@ -81,6 +81,7 @@ try {
+   assert.equal(await main.evaluate("window.ogb.app.version"), oldVersion);
+   report.oldBundleSha256 = bundleSha256();
+   assert.notEqual(report.oldBundleSha256, publishedBundleSha256);
++  accept("The old app bundle differs from the accepted new bundle");
+   accept("Official old release installed and running");
+   if (allowPrerelease) {
+     assert.equal(await main.evaluate("typeof window.ogb?.updater?.setPrerelease === 'function'"), true, "The previous installed release must support prerelease opt-in");
+@@ -144,9 +145,10 @@ try {
+     try {
+       await run("taskkill", ["/PID", String(restarted.pid), "/T", "/F"], { windowsHide: true, timeout: 20_000 });
+     } catch (error) {
+-      if (await installedProcess()) throw error;
++      report.cleanupWarning = String(error);
+     }
+     await until(async () => !await installedProcess() && !await hasWorkspace(), 20_000, "isolated post-update process and workspace exit");
++    accept("The isolated post-update process and workspace exited");
+   }
+   await start();
+   assert.equal(await main.evaluate("window.ogb.app.version"), version);

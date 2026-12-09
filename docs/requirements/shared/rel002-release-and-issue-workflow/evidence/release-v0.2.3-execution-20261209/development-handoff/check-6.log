@@ -1,0 +1,5 @@
+
+> ai-bot@0.2.3-rc.7 build:file-guard D:\a\ai-bot\ai-bot
+> node scripts/prepare-file-guard.mjs
+
+D:\a\ai-bot\ai-bot\.aibot-scratch\build\native\file-guard\win32-x64\aibot-file-guard.exe

@@ -1,0 +1,6 @@
+
+> ai-bot@0.2.3-rc.7 lint D:\a\ai-bot\ai-bot
+> oxlint --deny-warnings .
+
+Found 0 warnings and 0 errors.
+Finished in 894ms on 7178 files with 98 rules using 4 threads.

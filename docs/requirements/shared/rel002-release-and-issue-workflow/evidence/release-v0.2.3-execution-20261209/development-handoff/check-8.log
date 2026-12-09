@@ -1,0 +1,15 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90mD:/a/ai-bot/ai-bot[39m
+
+ [32m✓[39m server/direct-coordination.e2e.test.ts [2m([22m[2m43 tests[22m[2m | [22m[33m40 skipped[39m[2m)[22m[33m 25314[2mms[22m[39m
+   [33m[2m✓[22m[39m on a headless server, hands a follow-up sent while the teammate still works to its running turn, and one result comes back [33m 7334[2mms[22m[39m
+   [33m[2m✓[22m[39m on the desktop app, hands a follow-up sent while the teammate still works to its running turn, and one result comes back [33m 7264[2mms[22m[39m
+   [33m[2m✓[22m[39m continues a teammate's step cap in place and stops it once it makes no progress [33m 10713[2mms[22m[39m
+ [32m✓[39m server/comms.test.ts [2m([22m[2m30 tests[22m[2m | [22m[33m29 skipped[39m[2m)[22m[33m 17897[2mms[22m[39m
+     [33m[2m✓[22m[39m continues a delegated teammate's step cap in place and returns the stall to its delegator [33m 9267[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
+[2m      Tests [22m [1m[32m4 passed[39m[22m[2m | [22m[33m69 skipped[39m[90m (73)[39m
+[2m   Start at [22m 02:37:05
+[2m   Duration [22m 48.49s[2m (transform 3.41s, setup 1.89s, import 2.95s, tests 43.21s, environment 0ms)[22m
+

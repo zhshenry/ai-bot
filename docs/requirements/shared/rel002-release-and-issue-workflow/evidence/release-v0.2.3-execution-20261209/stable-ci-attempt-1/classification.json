@@ -1,0 +1,28 @@
+{
+  "candidate": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+  "reason": "beforeAll server boot failed EADDRINUSE 127.0.0.1:25120; port chosen by workerPort without availability probe; listener owner not captured. Product unchanged from frozen RC except three approved version files. Fresh runner restoration, original eight shards/two workers/timeout/assertions retained; no claim that port allocation is fixed.",
+  "source": [
+    {
+      "file": "server/comms.test.ts",
+      "rc": "77ebee7cec2098f1e5ba77d5e464429abcfad442",
+      "formal": "77ebee7cec2098f1e5ba77d5e464429abcfad442"
+    },
+    {
+      "file": "server/testing/worker-port.ts",
+      "rc": "df850bab93a5edf26dfb6dec59fdbfabd93f23a7",
+      "formal": "df850bab93a5edf26dfb6dec59fdbfabd93f23a7"
+    }
+  ],
+  "rcBaseline": [
+    {
+      "report": "ci/shard-7/shard-7.json.gz",
+      "name": "D:/a/ai-bot/ai-bot/server/comms.test.ts",
+      "status": "passed",
+      "startTime": 1796783955789,
+      "endTime": 1796784023504.4082,
+      "counts": {
+        "passed": 30
+      }
+    }
+  ]
+}

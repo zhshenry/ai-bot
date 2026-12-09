@@ -1,0 +1,6 @@
+
+> ai-bot@0.2.3-rc.7 i18n:check D:\a\ai-bot\ai-bot
+> node scripts/generate-locale.mjs --check
+
+zh.json: 100% (12428/12428)
+locale catalogs valid (2 languages, 12428 English strings)

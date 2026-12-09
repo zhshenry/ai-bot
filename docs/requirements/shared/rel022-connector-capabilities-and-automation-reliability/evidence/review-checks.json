@@ -1,0 +1,97 @@
+{
+  "purpose": "Documentation and current-contract checks only; future product scenarios remain pending",
+  "recordedAt": "2026-12-09T04:02:39.363Z",
+  "tests": {
+    "runner": "Vitest",
+    "reportedSuccess": true,
+    "files": [
+      "server/gmail-mcp.test.ts",
+      "server/peer-provenance.test.ts",
+      "server/ride-mcp.test.ts",
+      "src/lib/hosted-mcp-apps.test.ts",
+      "server/desktop-apps/workbuddy.test.ts",
+      "server/email/host.test.ts",
+      "server/email/send-turn-lifetime.test.ts",
+      "server/drivers/pi-tool-policy.test.ts",
+      "server/native-office/weclaw-agent.test.ts",
+      "server/native-office/welink-auth.test.ts"
+    ],
+    "total": 223,
+    "passed": 219,
+    "failed": 0,
+    "skippedCount": 4,
+    "skipped": [
+      {
+        "file": "server/email/send-turn-lifetime.test.ts",
+        "name": "mail dispatch after a turn ends waits on 'reply' with stop=true before contacting SMTP",
+        "status": "skipped"
+      },
+      {
+        "file": "server/email/send-turn-lifetime.test.ts",
+        "name": "mail dispatch after a turn ends waits on 'smtp address' with stop=true before contacting SMTP",
+        "status": "skipped"
+      },
+      {
+        "file": "server/email/send-turn-lifetime.test.ts",
+        "name": "mail dispatch after a turn ends waits on 'reply' with stop=false before contacting SMTP",
+        "status": "skipped"
+      },
+      {
+        "file": "server/email/send-turn-lifetime.test.ts",
+        "name": "mail dispatch after a turn ends waits on 'smtp address' with stop=false before contacting SMTP",
+        "status": "skipped"
+      }
+    ],
+    "command": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "server/gmail-mcp.test.ts",
+      "server/peer-provenance.test.ts",
+      "server/ride-mcp.test.ts",
+      "src/lib/hosted-mcp-apps.test.ts",
+      "server/desktop-apps/workbuddy.test.ts",
+      "server/email/host.test.ts",
+      "server/email/send-turn-lifetime.test.ts",
+      "server/drivers/pi-tool-policy.test.ts",
+      "server/native-office/weclaw-agent.test.ts",
+      "server/native-office/welink-auth.test.ts",
+      "--maxWorkers=1",
+      "--no-file-parallelism",
+      "--reporter=json",
+      "--outputFile=.aibot-scratch/verify-evidence/connector-audit-20261209-contracts.json"
+    ],
+    "retainedReportSha256": "e37729468449b4af7044d393946e1a63aebdaa8e33c26a1fea5dd28f7ddba67c"
+  },
+  "documentChecks": {
+    "relativeLinks": 55,
+    "brokenLinks": [],
+    "register": {
+      "count": 22,
+      "uniqueIds": true,
+      "contiguousRows": true,
+      "containsREL022": true
+    },
+    "implementationNotClaimed": true,
+    "documents": [
+      {
+        "path": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+        "sha256": "d5a2dcaf71928f3afeea40f3098495f7417ab44a2d6533c7ae3fc6825de5c985"
+      },
+      {
+        "path": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/connector-audit.md",
+        "sha256": "1ade6d85a2874988facc525350f267bd0fc66103ea09ee101b3e37b75a0c4c4b"
+      },
+      {
+        "path": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
+        "sha256": "606861f391b80b9c994ad365a91e5d27b1edba9286b91baeb1df3b16221983dc"
+      },
+      {
+        "path": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md",
+        "sha256": "f8b68281c79c947399d8871c25cbb4f4d6bef0962809e7d648f2dd0c079812e4"
+      }
+    ]
+  },
+  "passed": true
+}

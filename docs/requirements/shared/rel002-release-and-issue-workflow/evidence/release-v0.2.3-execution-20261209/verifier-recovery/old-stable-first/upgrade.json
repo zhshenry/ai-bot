@@ -1,0 +1,59 @@
+{
+  "candidate": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+  "verifier": "0acb438dc4ed3d2bbb1dea79ef85e2e98e59c27f",
+  "oldVersion": "0.2.2",
+  "version": "0.2.3",
+  "allowPrerelease": false,
+  "status": "failed",
+  "checks": [
+    "The old app bundle differs from the accepted new bundle",
+    "Official old release installed and running",
+    "In-app GitHub updater downloaded the new release",
+    "The in-app updater installed the published app bundle",
+    "The updater automatically started the new release"
+  ],
+  "oldInstallerSha256": "fa88e0b3e258073dfb20f5393e65e39c036129ea8201dd6ff4cf409dd05fb779",
+  "oldBundleSha256": "8f7bd3ecc818d8a7558dba6b914f74aa26f4785568ef3b6d6dd08dc7090796f4",
+  "installedBundleSha256": "20be3858f9f44d90618b558b1deafb69ada98eb9f9a73bee545de6d06d805348",
+  "automaticRestart": {
+    "pid": 1848,
+    "version": "0.2.3"
+  },
+  "error": "Error: Command failed: taskkill /PID 1848 /T /F\nERROR: The process with PID 1780 (child process of PID 6604) could not be terminated.\r\nReason: The operation attempted is not supported.\r\r\nERROR: The process with PID 6604 (child process of PID 3796) could not be terminated.\r\nReason: The operation attempted is not supported.\r\r\n",
+  "windows": {
+    "processes": [
+      {
+        "Name": "explorer.exe",
+        "ProcessId": 6668,
+        "ParentProcessId": 6648,
+        "SessionId": 2,
+        "ExecutablePath": "C:\\Windows\\Explorer.EXE"
+      }
+    ],
+    "executable": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-upgrade-xd12u9\\app\\AI Bot.exe",
+    "version": "0.2.3.0",
+    "entries": []
+  },
+  "updaterLog": [
+    "[2026-12-09T05:03:28.812Z] [debug] download range: bytes=40087335-41986886",
+    "[2026-12-09T05:03:28.835Z] [debug] download range: bytes=42168436-42692581",
+    "[2026-12-09T05:03:28.848Z] [debug] download range: bytes=42752310-42897668",
+    "[2026-12-09T05:03:28.879Z] [debug] download range: bytes=42985706-43770862",
+    "[2026-12-09T05:03:28.887Z] [debug] download range: bytes=44008804-44562865",
+    "[2026-12-09T05:03:28.894Z] [debug] download range: bytes=44682074-44731175",
+    "[2026-12-09T05:03:28.899Z] [debug] download range: bytes=44740230-44802184",
+    "[2026-12-09T05:03:28.905Z] [debug] download range: bytes=44962718-45206847",
+    "[2026-12-09T05:03:28.914Z] [debug] download range: bytes=46056623-46758827",
+    "[2026-12-09T05:03:28.922Z] [debug] download range: bytes=46925235-47578741",
+    "[2026-12-09T05:03:28.930Z] [debug] download range: bytes=47765391-48031447",
+    "[2026-12-09T05:03:29.284Z] [debug] download range: bytes=118590042-118759299",
+    "[2026-12-09T05:03:29.364Z] [debug] download range: bytes=136881527-136943908",
+    "[2026-12-09T05:03:30.351Z] [debug] download range: bytes=255928402-255944577",
+    "[2026-12-09T05:03:30.707Z] [debug] download range: bytes=257538063-257588592",
+    "[2026-12-09T05:03:30.718Z] [debug] download range: bytes=257802743-257934410",
+    "[2026-12-09T05:03:30.725Z] [info] New version 0.2.3 has been downloaded to C:\\Users\\runneradmin\\AppData\\Local\\ai-bot-updater\\pending\\AI-Bot-0.2.3-setup.exe",
+    "[2026-12-09T05:03:30.905Z] [info] Install on explicit quitAndInstall",
+    "[2026-12-09T05:03:30.906Z] [info] Install: isSilent: true, isForceRunAfter: true",
+    "[2026-12-09T05:03:30.906Z] [info] Executing: C:\\Users\\runneradmin\\AppData\\Local\\ai-bot-updater\\pending\\AI-Bot-0.2.3-setup.exe with args: --updated,/S,--force-run"
+  ]
+}

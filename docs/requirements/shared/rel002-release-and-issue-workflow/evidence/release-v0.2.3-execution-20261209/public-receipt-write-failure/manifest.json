@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-09T03:16:46.351Z",
+  "reason": "Windows EPERM rename while saving receipt; retain both files, rerun original authenticated verification without new build or dispatch",
+  "files": [
+    {
+      "name": "manual-stages.json",
+      "sha256": "5a6b2ba6f328b48d6cb79ee04845765f5d1e1aa213de310edce95ce10d1fedad"
+    },
+    {
+      "name": "progress.json",
+      "sha256": "2fd2d73965ca3948dbef33602f55e15a922698a7cfee81b3df42568e9f080a1d"
+    },
+    {
+      "name": "progress.json.partial",
+      "sha256": "62bcc8fc5c77dff56b61dda4794e66d1c14388abb19d261d0b4d5c4823421194"
+    }
+  ]
+}

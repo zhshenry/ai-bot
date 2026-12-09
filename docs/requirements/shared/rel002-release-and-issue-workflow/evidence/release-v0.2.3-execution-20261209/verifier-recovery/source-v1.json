@@ -1,0 +1,7 @@
+{
+  "worktree": "C:\\Users\\henry\\.codex\\worktrees\\release-v023-verifier\\ai_bot",
+  "verifier": "0acb438dc4ed3d2bbb1dea79ef85e2e98e59c27f",
+  "ref": "codex/verify-v0.2.3-upgrade",
+  "candidate": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+  "scope": "One report entry for existing asserted old/new bundle hash difference. No application source, permission, timeout or installer bytes changed."
+}

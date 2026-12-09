@@ -1,0 +1,53 @@
+{
+  "candidate": "0357047db676cec0438c57e84d4627f7464df1c5",
+  "createdAt": "2026-12-09T02:40:59.795Z",
+  "requests": {},
+  "steps": {
+    "windows": {
+      "status": "passed",
+      "startedAt": "2026-12-09T02:41:01.723Z",
+      "result": {
+        "runId": 48212981240,
+        "attempt": 1,
+        "candidate": "0357047db676cec0438c57e84d4627f7464df1c5",
+        "runtime": "win22-20261129.381.1-X64-24.22.3",
+        "url": "https://github.com/zhshenry/ai-bot/actions/runs/48212981240"
+      },
+      "finishedAt": "2026-12-09T02:57:13.436Z"
+    },
+    "handoffs": {
+      "status": "passed",
+      "startedAt": "2026-12-09T02:57:13.437Z",
+      "result": [
+        {
+          "requirement": "REL002",
+          "scope": "冻结候选的运行时、界面、配套测试和发布工具整合交接；文档分别验证。",
+          "remaining": [
+            "准确候选完整 Windows、实际安装和跨版本升级由发行门禁另验；本交接不发布版本。"
+          ],
+          "receiptSha256": "a2b40a63844c8478430fef5659727cdb5f6553212a60c7506459253430483ce1",
+          "windowsProof": {
+            "runId": 48212981240,
+            "attempt": 1,
+            "candidate": "0357047db676cec0438c57e84d4627f7464df1c5",
+            "runtime": "win22-20261129.381.1-X64-24.22.3",
+            "url": "https://github.com/zhshenry/ai-bot/actions/runs/48212981240"
+          }
+        }
+      ],
+      "finishedAt": "2026-12-09T02:57:24.731Z"
+    },
+    "tag": {
+      "status": "passed",
+      "startedAt": "2026-12-09T02:57:42.326Z",
+      "result": "v0.2.3-rc.7",
+      "finishedAt": "2026-12-09T02:57:46.550Z"
+    },
+    "build": {
+      "status": "failed",
+      "startedAt": "2026-12-09T02:57:46.551Z",
+      "error": "Run this entry through pnpm.",
+      "finishedAt": "2026-12-09T02:57:47.987Z"
+    }
+  }
+}

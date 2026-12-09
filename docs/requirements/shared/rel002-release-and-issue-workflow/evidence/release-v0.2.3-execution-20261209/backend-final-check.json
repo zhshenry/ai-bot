@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-12-09T04:40:40.845Z",
+  "events": [
+    {
+      "checkedAt": "2026-12-09T04:40:40.589Z",
+      "active": "active",
+      "node": "v24.19.0",
+      "filesMatch": true,
+      "files": {
+        "server.mjs": "db52ee779564823a6aea0cbd21f6fdd04c3ac70c110f27d9d227af448f00d239",
+        "payload.mjs": "40ea388b2b98ec2c145233875ce73b32cd9b8f25b927e4300e303c68832c3ea8",
+        "images.mjs": "df0fcc1e048f1e22a92f8cf34169c2587ea25c7eed584a0c9e31e5dbbe3d38a0",
+        "github.mjs": "1a2eff79bfb4f88bcf719abc3ce65ab9bdaf9218563abeb83cd9e333135bcf4d",
+        "package.mjs": "95434342d58ec92cbaa023a833306b36c362f4a79245782b5bb17a0f4f7ee822"
+      },
+      "compatibilitySourceVersion": "0.2.3-rc.7"
+    },
+    {
+      "ok": true
+    }
+  ]
+}

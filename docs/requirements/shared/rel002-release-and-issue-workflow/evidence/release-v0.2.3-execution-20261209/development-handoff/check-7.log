@@ -1,0 +1,388 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90mD:/a/ai-bot/ai-bot[39m
+
+ [32m✓[39m server/drivers/agents-proxy.test.ts [2m([22m[2m160 tests[22m[2m)[22m[33m 2191[2mms[22m[39m
+     [33m[2m✓[22m[39m describes all configuration tools as result-aware without changing credential requirements [33m 317[2mms[22m[39m
+ [32m✓[39m server/drivers/chat-mcp-tools.test.ts [2m([22m[2m147 tests[22m[2m)[22m[33m 48900[2mms[22m[39m
+     [33m[2m✓[22m[39m executes only selected tools through a custom http server [33m 347[2mms[22m[39m
+     [33m[2m✓[22m[39m executes only selected tools through a custom sse server [33m 351[2mms[22m[39m
+     [33m[2m✓[22m[39m shows a model behind Moonshot each schema fitted to its limit, and still checks calls against the full one [33m 379[2mms[22m[39m
+       [33m[2m✓[22m[39m says so on the next call when the server stopped between calls [33m 562[2mms[22m[39m
+       [33m[2m✓[22m[39m reports an overrun in tools/list as a startup timeout, not as a request whose outcome is uncertain [33m 2580[2mms[22m[39m
+     [33m[2m✓[22m[39m skips servers that refuse sign-in or fail to start, and mounts the rest [33m 303[2mms[22m[39m
+     [33m[2m✓[22m[39m fails setup when the Local VM lists no tools, but not when the owner's selection leaves none [33m 336[2mms[22m[39m
+       [33m[2m✓[22m[39m is cut as before when it is over the attach limit [33m 9013[2mms[22m[39m
+     [33m[2m✓[22m[39m the session close fails only when a server with an in-flight call could not be stopped [33m 344[2mms[22m[39m
+     [33m[2m✓[22m[39m ties an allow to the server as launched: the same server keeps it, a changed one under the same name does not [33m 407[2mms[22m[39m
+     [33m[2m✓[22m[39m requires a fresh confirmation for direct and searched ride tools (4 tools) [33m 381[2mms[22m[39m
+     [33m[2m✓[22m[39m requires a fresh confirmation for direct and searched ride tools (150 tools) [33m 373[2mms[22m[39m
+     [33m[2m✓[22m[39m searches a 300-tool URL server instead of refusing it at the 128-tool limit [33m 417[2mms[22m[39m
+     [33m[2m✓[22m[39m neither finds nor runs a tool outside the bot's selection [33m 423[2mms[22m[39m
+     [33m[2m✓[22m[39m mounts a small URL server's own tools, unchanged [33m 361[2mms[22m[39m
+     [33m[2m✓[22m[39m reaches a configured server that does not fit beside the built-ins through the tool search, leaving room for ask_user [33m 599[2mms[22m[39m
+     [33m[2m✓[22m[39m gives a searched URL server 30 seconds to list its tools [33m 391[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps a bounded frame limit for image-enabled custom servers [33m 5629[2mms[22m[39m
+     [33m[2m✓[22m[39m honors the configured per-call timeout instead of the fixed default [33m 785[2mms[22m[39m
+     [33m[2m✓[22m[39m mounts every tool of an Executor gateway, whose skills tool has 2020-12's dependentRequired and no $schema, and enforces it [33m 440[2mms[22m[39m
+     [33m[2m✓[22m[39m mounts every tool when one schema cannot be compiled at all, and leaves that tool's check to the server [33m 383[2mms[22m[39m
+     [33m[2m✓[22m[39m mounts one server for entries with the same address and sign-in, keeps the small connectors whole and searches the biggest [33m 647[2mms[22m[39m
+     [33m[2m✓[22m[39m lists every tool directly for a provider that takes any number [33m 640[2mms[22m[39m
+     [33m[2m✓[22m[39m lists the turn's tools again within a limit a provider names, and still reaches the rest through the tool search [33m 631[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps entries with the same address but different sign-ins apart [33m 457[2mms[22m[39m
+     [33m[2m✓[22m[39m starts the turn once the agents server is up, and lists a slow server's tools when it joins [33m 1696[2mms[22m[39m
+     [33m[2m✓[22m[39m says when a server that was still starting is skipped [33m 1058[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps a searched tool's name when a listed server joins the tool search later [33m 329[2mms[22m[39m
+     [33m[2m✓[22m[39m waits for every server without the agents server, or when not started in the background [33m 866[2mms[22m[39m
+ [32m✓[39m server/drivers/openai-chat-tools.test.ts [2m([22m[2m243 tests[22m[2m)[22m[33m 39333[2mms[22m[39m
+     [33m[2m✓[22m[39m marks a turn whose final reply came back after a failed step as partly done, and no other stop [33m 353[2mms[22m[39m
+     [33m[2m✓[22m[39m asks about the tool call_tool runs, and never about a search [33m 472[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps "Always allow this session" for that exact tool for the rest of the conversation [33m 668[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps it for the bot it was given to on that server: not a roommate on the same thread, nor a changed server [33m 609[2mms[22m[39m
+     [33m[2m✓[22m[39m are guidance the model recovers from, so the turn still succeeds [33m 348[2mms[22m[39m
+     [33m[2m✓[22m[39m resends a tool continuation without reasoning_content once an endpoint rejects it, and omits it afterwards [33m 358[2mms[22m[39m
+     [33m[2m✓[22m[39m stops a model that keeps requesting one tool per step at 200 tool calls, with one next action that does not repeat the steps that ran [33m 765[2mms[22m[39m
+     [33m[2m✓[22m[39m preserves the active task and delivered steering in a cap handoff (1 calls per reply) [33m 757[2mms[22m[39m
+     [33m[2m✓[22m[39m preserves the active task and delivered steering in a cap handoff (25 calls per reply) [33m 453[2mms[22m[39m
+     [33m[2m✓[22m[39m finishes a turn that needs more than 64 steps [33m 462[2mms[22m[39m
+     [33m[2m✓[22m[39m stops at 200 tool calls in one turn without running the batch that crosses it [33m 451[2mms[22m[39m
+     [33m[2m✓[22m[39m keeps Grok's native log small on a long turn with large tool results [33m 363[2mms[22m[39m
+     [33m[2m✓[22m[39m sends the first request without waiting for a slow server, and lists its tools from the next round [33m 1675[2mms[22m[39m
+     [33m[2m✓[22m[39m lists fewer built-in tools when they still overflow, says which, and runs the turn [33m 346[2mms[22m[39m
+     [33m[2m✓[22m[39m reaches a configured server past the limit through the tool search, says so in one line, and keeps the bot's tool budget [33m 347[2mms[22m[39m
+     [33m[2m✓[22m[39m lists fewer tools once when the provider names a lower limit, learns it for the next turn, and runs the turn [33m 708[2mms[22m[39m
+ [32m✓[39m server/skills.test.ts [2m([22m[2m77 tests[22m[2m)[22m[33m 3927[2mms[22m[39m
+ [32m✓[39m server/drivers/pi-agent.test.ts [2m([22m[2m82 tests[22m[2m)[22m[33m 1552[2mms[22m[39m
+     [33m[2m✓[22m[39m caps fixture_sum calls and retains a continuation handoff (executed: 200, repeated IDs: false) [33m 412[2mms[22m[39m
+     [33m[2m✓[22m[39m caps missing_tool calls and retains a continuation handoff (executed: 0, repeated IDs: false) [33m 349[2mms[22m[39m
+     [33m[2m✓[22m[39m caps missing_tool calls and retains a continuation handoff (executed: 0, repeated IDs: true) [33m 353[2mms[22m[39m
+ [32m✓[39m server/room-roots.e2e.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 134477[2mms[22m[39m
+   [33m[2m✓[22m[39m R1 runs each responder of a person's room message as a root in the room thread [33m 5512[2mms[22m[39m
+   [33m[2m✓[22m[39m R2 a member's coordinate_bots reuses its turn's root, and a Chief's Full reaches the teammate's row and turn [33m 9680[2mms[22m[39m
+   [33m[2m✓[22m[39m R3 parks a member's root on its credential card, keeps the room taking messages, and resumes the member with the provided line [33m 6952[2mms[22m[39m
+   [33m[2m✓[22m[39m R4 Stop in the room cancels the parked root and stops the card; providing afterwards saves but starts nothing [33m 7148[2mms[22m[39m
+   [33m[2m✓[22m[39m R5 queues a member's root on the computer seat at the wait ceiling, FIFO with a direct root, and continues it when the seat frees [33m 22717[2mms[22m[39m
+   [33m[2m✓[22m[39m R6 reruns a member's cut turn once after a restart, in place, with the restart note and the member's resuming chip [33m 10054[2mms[22m[39m
+   [33m[2m✓[22m[39m R6 does not rerun a member's cut turn that already pushed: the root ends with what it did, said once in the room [33m 10298[2mms[22m[39m
+   [33m[2m✓[22m[39m R7 does not rerun a cut goal step after a restart: its run ended with the restart, the step ends with that reason, silently [33m 10300[2mms[22m[39m
+   [33m[2m✓[22m[39m R7 a goal step the watchdog stops after it posted a credential card fails as stalled and stops the card [33m 11625[2mms[22m[39m
+   [33m[2m✓[22m[39m R8 runs a chained @mention as a root of its own, with the hop recorded [33m 5493[2mms[22m[39m
+   [33m[2m✓[22m[39m R8 answers a direct bot @mention again for a bot that already spoke, up to three hops [33m 6375[2mms[22m[39m
+   [33m[2m✓[22m[39m R8 does not run a bot twice for one reply when a nested mention already woke it [33m 6435[2mms[22m[39m
+   [33m[2m✓[22m[39m R8 does not wake a bot that already spoke for an @everyone from another bot [33m 5467[2mms[22m[39m
+   [33m[2m✓[22m[39m R9 a one-on-one goal step hands work to a teammate from its own root, and the root ends with the step [33m 6214[2mms[22m[39m
+   [33m[2m✓[22m[39m R9 does not rerun a one-on-one goal step after a restart: its goal run ended with the restart [33m 10203[2mms[22m[39m
+ [2m[90m↓[39m[22m scripts/testing/automations-journey.ui.e2e.test.ts [2m([22m[2m3 tests[22m[2m | [22m[33m3 skipped[39m[2m)[22m
+ [32m✓[39m src/components/ApprovalCard.test.ts [2m([22m[2m45 tests[22m[2m)[22m[32m 109[2mms[22m[39m
+ [32m✓[39m server/mcp-directory.test.ts [2m([22m[2m41 tests[22m[2m)[22m[32m 229[2mms[22m[39m
+[90mstdout[2m | server/drivers/agents-catalog-wire.test.ts[2m > [22m[2magents proxy tools/list wire size[2m > [22m[2mprints per-tool and total UTF-8 bytes
+[22m[39magents proxy tools/list, UTF-8 bytes of the serialized result
+
+total per profile:
+   48621  45 tools  default
+   49402  46 tools  voice
+   48621  45 tools  shared
+   49402  46 tools  shared+voice
+   50942  47 tools  skills
+   51723  48 tools  skills+voice
+   50942  47 tools  skills+shared
+   51723  48 tools  skills+shared+voice
+   47559  44 tools  non-chief
+   48340  45 tools  voice+non-chief
+   47559  44 tools  shared+non-chief
+   48340  45 tools  shared+voice+non-chief
+   49880  46 tools  skills+non-chief
+   50661  47 tools  skills+voice+non-chief
+   49880  46 tools  skills+shared+non-chief
+   50661  47 tools  skills+shared+voice+non-chief
+   50794  47 tools  skills+shared+voice+cloud-home
+   49732  46 tools  skills+shared+voice+non-chief+cloud-home
+   51723  48 tools  skills+shared+voice+x
+   51723  48 tools  skills+shared+voice+x+team
+   54188  50 tools  skills+shared+voice+x+team+images
+   48621  45 tools  default+legacy-switches
+   49272  47 tools  default+mausbot
+   52374  50 tools  skills+shared+voice+mausbot
+   47649  44 tools  default+no-computer-pick
+   45063  39 tools  default+room
+   44001  38 tools  non-chief+room
+   51086  47 tools  default+images
+   54188  50 tools  skills+shared+voice+x+team+images+hosting
+   48621  45 tools  default+hosting
+   45758  43 tools  default+tools-off
+
+per tool (skills+shared+voice+x+team+images+hosting | skills+shared+voice+non-chief); every other profile is a by-name subset with identical tool bytes:
+    4817   4817  trigger
+    2363   2363  session_search
+    2303   2303  show_widget
+    2269   2269  show_html
+    2265   2265  coordinate_bots
+    1978   1978  mcp_server
+    1944   1944  app_settings
+    1740   1740  skill_manage
+    1533   1533  propose_profile
+    1527   1527  create_bot
+    1473   1473  memory_update
+    1386   1386  manage_room
+    1290      -  edit_image
+    1282   1282  request_credential
+    1173      -  generate_image
+    1147   1147  propose_team_memory
+    1129   1129  propose_model
+    1103   1103  trigger_info
+    1070   1070  assignment_status
+    1061      -  retry_thread
+    1046   1046  wait_until
+    1006   1006  post_to_room
+     980    980  request_sign_in
+     971    971  select_computer
+     935    935  vm_exec
+     844    844  post_to_thread
+     843    843  request_folder_access
+     824    824  tool_result_read
+     807    807  attach_file
+     780    780  send_voice_note
+     753    753  fill_login
+     676    676  memory_log
+     673    673  usage_limits
+     635    635  list_threads
+     628    628  list_bots
+     622    622  decide
+     592    592  share
+     579    579  skills_list
+     573    573  what_changed
+     565    565  extract
+     505    505  rename_thread
+     500    500  list_models
+     459    459  check_back
+     433    433  message_person
+     431    431  list_rooms
+     417    417  delete_trigger
+     347    347  list_room_targets
+     339    339  list_waits
+     279    279  list_team_library
+     232    232  cancel_wait
+
+ [32m✓[39m server/drivers/agents-catalog-wire.test.ts [2m([22m[2m55 tests[22m[2m)[22m[33m 7505[2mms[22m[39m
+     [33m[2m✓[22m[39m serves the same bytes with no source tree beside it [33m 1624[2mms[22m[39m
+ [32m✓[39m src/components/ComposerContextMenu.test.ts [2m([22m[2m20 tests[22m[2m)[22m[33m 326[2mms[22m[39m
+[90mstdout[2m | server/drivers/agents-bridge-wire.test.ts[2m > [22m[2magents proxy tools/list wire size with the tool bridge on[2m > [22m[2mprints each bridged profile beside its unbridged twin, and what the two bridge tools cost
+[22m[39magents proxy tools/list with the tool bridge on, UTF-8 bytes of the serialized result
+
+  bridged  tools  unbridged  tools  saved  profile
+    15953     18      48621     45    67%  default
+    16734     19      49402     46    66%  voice
+    15953     18      48621     45    67%  shared
+    16734     19      49402     46    66%  shared+voice
+    15980     18      50942     47    69%  skills
+    16761     19      51723     48    68%  skills+voice
+    15980     18      50942     47    69%  skills+shared
+    16761     19      51723     48    68%  skills+shared+voice
+    15939     18      47559     44    66%  non-chief
+    16720     19      48340     45    65%  voice+non-chief
+    15939     18      47559     44    66%  shared+non-chief
+    16720     19      48340     45    65%  shared+voice+non-chief
+    15966     18      49880     46    68%  skills+non-chief
+    16747     19      50661     47    67%  skills+voice+non-chief
+    15966     18      49880     46    68%  skills+shared+non-chief
+    16747     19      50661     47    67%  skills+shared+voice+non-chief
+    16759     19      50794     47    67%  skills+shared+voice+cloud-home
+    16745     19      49732     46    66%  skills+shared+voice+non-chief+cloud-home
+    16761     19      51723     48    68%  skills+shared+voice+x
+    16761     19      51723     48    68%  skills+shared+voice+x+team
+    16789     19      54188     50    69%  skills+shared+voice+x+team+images
+    15953     18      48621     45    67%  default+legacy-switches
+    16005     18      49272     47    68%  default+mausbot
+    16813     19      52374     50    68%  skills+shared+voice+mausbot
+    14981     17      47649     44    69%  default+no-computer-pick
+    14917     17      45063     39    67%  default+room
+    14903     17      44001     38    66%  non-chief+room
+    15981     18      51086     47    69%  default+images
+    16789     19      54188     50    69%  skills+shared+voice+x+team+images+hosting
+    15953     18      48621     45    67%  default+hosting
+    15349     17      45758     43    66%  default+tools-off
+
+the two bridge tools (whole definition | input schema alone); find_tool's description grows with the names it lists:
+     909    185  find_tool  (skills+shared+voice+x+team+images+hosting)
+     591    350  use_tool  (skills+shared+voice+x+team+images+hosting)
+     840    185  find_tool  (non-chief)
+     591    350  use_tool  (non-chief)
+
+ [32m✓[39m server/drivers/agents-bridge-wire.test.ts [2m([22m[2m43 tests[22m[2m)[22m[33m 9283[2mms[22m[39m
+     [33m[2m✓[22m[39m serves the unbridged goldens unless the switch is exactly 1 [33m 1272[2mms[22m[39m
+     [33m[2m✓[22m[39m serves the same bridged bytes and answers the bridge's own calls, with no source tree beside it [33m 2087[2mms[22m[39m
+ [32m✓[39m server/desktop-apps/codeai.test.ts [2m([22m[2m33 tests[22m[2m)[22m[33m 10515[2mms[22m[39m
+   [33m[2m✓[22m[39m native bindings and task output stay private after revocation or connection replacement [33m 606[2mms[22m[39m
+   [33m[2m✓[22m[39m reconnecting cannot bypass an owned native chat lock while its stop is still pending [33m 598[2mms[22m[39m
+   [33m[2m✓[22m[39m an aborted acknowledgement without process_close remains unconfirmed [33m 8097[2mms[22m[39m
+ [32m✓[39m server/drivers/agents-call-cards.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32m✓[39m server/imported-skills.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 724[2mms[22m[39m
+ [32m✓[39m src/components/inbox/InboxPanel.dom.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 435[2mms[22m[39m
+ [32m✓[39m server/host-files.e2e.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 5198[2mms[22m[39m
+     [33m[2m✓[22m[39m lists them beside the screen tools, checks folder access, and saves only on approved paths [33m 1446[2mms[22m[39m
+     [33m[2m✓[22m[39m reach a chat bot as computer tools, and stay in the list the next turn remembers while the driver starts [33m 3453[2mms[22m[39m
+ [32m✓[39m server/harness-mcp-proxy.test.ts [2m([22m[2m17 tests[22m[2m)[22m[33m 345[2mms[22m[39m
+ [32m✓[39m src/components/TriggerCard.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1102[2mms[22m[39m
+     [33m[2m✓[22m[39m opens Edit over the whole page, never inside the transcript the card sits in [33m 659[2mms[22m[39m
+ [32m✓[39m src/components/PendingApproval.command-allowlist.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 99[2mms[22m[39m
+ [32m✓[39m src/components/feedback/FeedbackDialog.dom.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 386[2mms[22m[39m
+ [32m✓[39m src/components/bot-settings/PermissionsSection.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 187[2mms[22m[39m
+[90mstdout[2m | server/routine-cron.e2e.test.ts[2m > [22m[2mtakes cron through the real routine tools, applying the bot's own routine at once, preserving its zone and rejecting invalid API input
+[22m[39m{"logPath":"C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796783747966-5196.log","evidencePath":"C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796783747966-5196.log.cron.json"}
+
+ [32m✓[39m server/routine-cron.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 12169[2mms[22m[39m
+   [33m[2m✓[22m[39m takes cron through the real routine tools, applying the bot's own routine at once, preserving its zone and rejecting invalid API input [33m 12166[2mms[22m[39m
+ [32m✓[39m server/desktop-apps/workbuddy-local.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 1599[2mms[22m[39m
+ [32m✓[39m server/codeai.e2e.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 11823[2mms[22m[39m
+   [33m[2m✓[22m[39m an actual Pi Bot reads native CodeAI chat history only through the connected application's grant [33m 5606[2mms[22m[39m
+   [33m[2m✓[22m[39m an actual Pi Bot binds and continues the original CodeAI chat, relays native approval, then stops only its own task [33m 6214[2mms[22m[39m
+ [32m✓[39m server/host-file-recovery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 645[2mms[22m[39m
+ [32m✓[39m src/components/bot-panel/SettingsPage.approval.dom.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 231[2mms[22m[39m
+ [32m✓[39m server/desktop-apps/discovery.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 106[2mms[22m[39m
+ [32m✓[39m server/data-discovery.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 5660[2mms[22m[39m
+   [33m[2m✓[22m[39m runs a complete Data workflow through the actual Pi SDK with discoverable parameters and original results [33m 5657[2mms[22m[39m
+ [32m✓[39m server/drivers/agents-claude-defer.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 341[2mms[22m[39m
+     [33m[2m✓[22m[39m puts the marks on the proxy's tools/list wire [33m 318[2mms[22m[39m
+ [32m✓[39m src/components/WorkBuddyCard.dom.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 71[2mms[22m[39m
+ [32m✓[39m src/lib/context-warning.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m src/components/CodeAICard.dom.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+ [32m✓[39m src/components/DesktopAppCard.dom.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 72[2mms[22m[39m
+ [32m✓[39m server/workbuddy-local.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 5488[2mms[22m[39m
+   [33m[2m✓[22m[39m an actual Pi Bot reads only the granted Desktop account without WorkBuddy check-in login [33m 5486[2mms[22m[39m
+ [32m✓[39m src/components/AutomationChangeReceipt.dom.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 145[2mms[22m[39m
+ [32m✓[39m server/file-revisions.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 172[2mms[22m[39m
+ [32m✓[39m src/components/ApprovalModeSelector.dom.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 65[2mms[22m[39m
+ [32m✓[39m server/context-budget.e2e.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 22001[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps fresh Pi context below 12K with flags [] [33m 6286[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps fresh Pi context below 12K with flags [ '--ordinary' ] [33m 6170[2mms[22m[39m
+   [33m[2m✓[22m[39m keeps fresh Pi context below 12K with flags [ '--max-skills' ] [33m 9542[2mms[22m[39m
+ [32m✓[39m server/testing/file-fixture.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1082[2mms[22m[39m
+   [33m[2m✓[22m[39m canonicalizes a Windows short home and overrides inherited data directories in the child [33m 1075[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m39 passed[39m[22m[2m | [22m[33m1 skipped[39m[90m (40)[39m
+[2m      Tests [22m [1m[32m1176 passed[39m[22m[2m | [22m[33m3 skipped[39m[90m (1179)[39m
+[2m   Start at [22m 02:30:49
+[2m   Duration [22m 374.95s[2m (transform 10.99s, setup 15.33s, import 17.85s, tests 328.63s, environment 5.36s)[22m
+
+[90mstderr[2m | server/drivers/chat-mcp-tools.test.ts[2m > [22m[2mChat MCP shutdown verdict[2m > [22m[2man unconfirmed shutdown still fails close when a call was in flight
+[22m[39mchat-mcp: MCP server "audit" stopped for this turn: MCP server shutdown could not be confirmed; execution outcome may be uncertain
+
+[90mstderr[2m | server/drivers/chat-mcp-tools.test.ts[2m > [22m[2mChat MCP startup budgets[2m > [22m[2mstill gives a configured command server 8 seconds, on Windows too
+[22m[39mchat-mcp: skipping MCP server "audit" for this turn: MCP startup timed out
+
+[90mstderr[2m | server/drivers/chat-mcp-tools.test.ts[2m > [22m[2mChat MCP schema validation[2m > [22m[2mkeeps a bounded frame limit for image-enabled custom servers
+[22m[39mchat-mcp: MCP server "audit" stopped for this turn: MCP response exceeds the frame limit
+
+[90mstderr[2m | server/drivers/chat-mcp-tools.test.ts[2m > [22m[2mChat MCP schema validation[2m > [22m[2mrejects malformed image results without claiming execution success
+[22m[39mchat-mcp: MCP server "audit" stopped for this turn: Invalid or oversized MCP image
+
+[90mstderr[2m | server/drivers/chat-mcp-tools.test.ts[2m > [22m[2mChat MCP schema validation[2m > [22m[2mhonors the configured per-call timeout instead of the fixed default
+[22m[39mchat-mcp: MCP server "audit" stopped for this turn: MCP request timed out; execution outcome may be uncertain
+
+[90mstderr[2m | server/drivers/openai-chat-tools.test.ts[2m > [22m[2mOpenAI-compatible computer images[2m > [22m[2mresends a round the provider refuses as too large once, without the older screenshot and without running the tool again
+[22m[39mopenai-compat: fixture-model refused a 202676-byte request as too large; resending smaller (202676 → 2592 bytes, 4 → 4 messages, 2 → 1 images)
+
+[90mstderr[2m | server/skills.test.ts[2m > [22m[2mskills prompt index budget[2m > [22m[2mreports the applicable entry or byte limit and excludes disabled skills
+[22m[39mSkills index for bot test-bot-pvaogl0f: 18 enabled skills omitted by 2500-byte cap: skill-13, skill-14, skill-15, skill-16, skill-17, skill-18, skill-19, skill-20, skill-21, skill-22, skill-23, skill-24, skill-25, skill-26, skill-27, skill-28, skill-29, skill-30
+
+[90mstderr[2m | server/skills.test.ts[2m > [22m[2mskills prompt index budget[2m > [22m[2mexplains when even the first entry cannot fit
+[22m[39mSkills index for bot test-bot-0jvszevs: 1 enabled skills omitted by 2500-byte cap: alpha
+
+[90mstderr[2m | server/skills.test.ts[2m > [22m[2mskills prompt index budget[2m > [22m[2mfits the exact UTF-8 boundary and reserves notice bytes when it grows
+[22m[39mSkills index for bot test-bot-71xsagpt: 2 enabled skills omitted by 2500-byte cap: alpha, bravo
+Skills index for bot test-bot-71xsagpt: 1 enabled skills omitted by 2500-byte cap: alpha
+
+[90mstderr[2m | src/components/inbox/InboxPanel.dom.test.ts
+[22m[39mWarning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+[90mstderr[2m | src/components/inbox/InboxPanel.dom.test.ts[2m > [22m[2manswer buttons in the asking bot's colour[2m > [22m[2mkeeps the plain primary for a teammate's line and for a bot this app does not know
+[22m[39mAn update to InboxPanel2 inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+AggregateError: 
+    at internalConnectMultiple (node:net:1492:18)
+    at afterConnectMultiple (node:net:2161:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:3000
+        at createConnectionError (node:net:2124:14)
+        at afterConnectMultiple (node:net:2154:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 3000
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:3000
+        at createConnectionError (node:net:2124:14)
+        at afterConnectMultiple (node:net:2154:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 3000
+    }
+  ]
+}
+[90mstderr[2m | server/host-files.e2e.test.ts[2m > [22m[2mfile tools on this computer, through its bridge[2m > [22m[2mreach a chat bot as computer tools, and stay in the list the next turn remembers while the driver starts
+[22m[39mchat-mcp: this computer's tools are still starting; the turn goes on and its first computer call waits for them
+
+AggregateError: 
+    at internalConnectMultiple (node:net:1492:18)
+    at afterConnectMultiple (node:net:2161:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:3000
+        at createConnectionError (node:net:2124:14)
+        at afterConnectMultiple (node:net:2154:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 3000
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:3000
+        at createConnectionError (node:net:2124:14)
+        at afterConnectMultiple (node:net:2154:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 3000
+    }
+  ]
+}
+AggregateError: 
+    at internalConnectMultiple (node:net:1492:18)
+    at afterConnectMultiple (node:net:2161:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:3000
+        at createConnectionError (node:net:2124:14)
+        at afterConnectMultiple (node:net:2154:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 3000
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:3000
+        at createConnectionError (node:net:2124:14)
+        at afterConnectMultiple (node:net:2154:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 3000
+    }
+  ]
+}
+#< CLIXML
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj S="progress" RefId="0"><TN RefId="0"><T>System.Management.Automation.PSCustomObject</T><T>System.Object</T></TN><MS><I64 N="SourceId">1</I64><PR N="Record"><AV>Preparing modules for first use.</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj></Objs>

@@ -1,5 +1,7 @@
 # REL003 · 私有反馈与 WeLink 人工转交
 
+2026-12-09 发行补记：图片反馈、精简确认页、同编号补图与 ZIP 随 v0.2.3 发布；共享接收端最小兼容补丁已部署，服务用户隔离 7 场景及公网健康检查通过。真实私有 GitHub 图片访问、WeLink 收信和完整包人工转交仍另验。 [准确来源与发行验收](../rel002-release-and-issue-workflow/release-v0.2.3-20261209.md#正式版发行结果)。下文带日期的开发记录及原失败状态按原样保留。
+
 [2026-11-30 收尾复核](../rel005-upstream-retirement-and-identity/closure-20261130.md)：以本轮记录区分源码、隔离验收、真实账号、平台、交接和发布。
 
 范围：AI Bot 客户端反馈、共享接收端、私有 GitHub Issue 与内网人工转交。原始迁移范围见[2026-11-28 需求记录](../../../archive/migrations/2026-11-28-onosan-capabilities.md#rel003)。

@@ -1,5 +1,9 @@
 # REL020 任务与阶段门禁
 
+2026-12-09 发行补记：CodeAI 原会话读取／续聊、审批与停止，以及 WorkBuddy 本地历史读取随 v0.2.3 发布。CodeAI 跟随当前默认模型；真实账号和原窗口刷新仍另验。WorkBuddy 续聊、回复和停止尚未完成，桌面桥接方式等待用户选择。 [准确来源与发行验收](../rel002-release-and-issue-workflow/release-v0.2.3-20261209.md#正式版发行结果)。下文带日期的开发记录及原失败状态按原样保留。
+
+2026-12-09：自动签到 P3 联动 [REL022 可靠性方案与连接器审查](../rel022-connector-capabilities-and-automation-reliability/proposal.md)，业务实现仍由本页 P3 跟踪；公共诊断和结果任务见 [REL022 清单](../rel022-connector-capabilities-and-automation-reliability/tasks.md)。本轮只有方案，P3 实现项不勾选。
+
 ## WorkBuddy Desktop 本地对话增量
 
 - [x] 核对 5.12.2 的当前账号、SQLite 索引、JSONL 及 ACP 别名来源；不读取用户真实聊天正文。
@@ -23,7 +27,7 @@
 - [x] 隔离实际 Pi SDK 验证读写、审批、停止；旧 Codex 与其它 Agent 会话回归、界面和打包结果见专项记录。
 - [ ] 完成全部自动关联交接门禁；已定位的 Windows 符号链接基线失败单独保留，不将回执标为通过。
 - [ ] 受控联调真实 CodeAI 账号、原窗口刷新；1.6.8 未提供可靠前台忙碌查询，先手动结束原任务再交接。
-- [ ] 获准后执行完整 Windows、安装／升级与发布。
+- [x] 获准后在 RC7／v0.2.3 准确候选执行完整 Windows、安装／升级与发布，见本页发行补记。
 
 本增量详细边界见 [CodeAI 专项](codeai-20261208.md)，不勾选下方三家平台的未实现能力。
 

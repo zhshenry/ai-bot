@@ -1,0 +1,98 @@
+{
+  "ci": {
+    "runId": 48220411618,
+    "attempt": 2,
+    "candidate": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+    "runtime": "win22-20261129.381.1-X64-24.22.3",
+    "url": "https://github.com/zhshenry/ai-bot/actions/runs/48220411618"
+  },
+  "totals": {
+    "files": 3145,
+    "passed": 39405,
+    "failed": 0,
+    "pending": 1062,
+    "todo": 3
+  },
+  "rows": [
+    {
+      "file": "ci/shard-1/shard-1.json.gz",
+      "files": 395,
+      "passed": 4235,
+      "failed": 0,
+      "pending": 176,
+      "todo": 0,
+      "success": true,
+      "sha256": "51b47caebbf675109a632a432d857f5e190b2a4f750ea06f1488ccc544e1b698"
+    },
+    {
+      "file": "ci/shard-2/shard-2.json.gz",
+      "files": 392,
+      "passed": 4097,
+      "failed": 0,
+      "pending": 99,
+      "todo": 0,
+      "success": true,
+      "sha256": "679415d4e42d6ec4d06de8a3230115f4587ab4b9777439bf2222bd3394dd7ee6"
+    },
+    {
+      "file": "ci/shard-3/shard-3.json.gz",
+      "files": 390,
+      "passed": 5845,
+      "failed": 0,
+      "pending": 125,
+      "todo": 0,
+      "success": true,
+      "sha256": "998d8a2cd1e3e61f03f458e7347b9caa1b7790300939527e29c0228d693fd5ba"
+    },
+    {
+      "file": "ci/shard-4/shard-4.json.gz",
+      "files": 391,
+      "passed": 5441,
+      "failed": 0,
+      "pending": 32,
+      "todo": 0,
+      "success": true,
+      "sha256": "dee00aecd979b4a34fa7846e786307a914d54bd2e37df51b6bce0eda8869888a"
+    },
+    {
+      "file": "ci/shard-5/shard-5.json.gz",
+      "files": 392,
+      "passed": 4976,
+      "failed": 0,
+      "pending": 111,
+      "todo": 0,
+      "success": true,
+      "sha256": "3bc9cfcaef297b672ac439c905dae3f4d981f7d29f75dcfba9970fffa84a9b8f"
+    },
+    {
+      "file": "ci/shard-6/shard-6.json.gz",
+      "files": 395,
+      "passed": 3965,
+      "failed": 0,
+      "pending": 158,
+      "todo": 0,
+      "success": true,
+      "sha256": "e02cc83fe136c3b778a4bee167a9bef22fdcb28e9bda50261c92a0b4200501fd"
+    },
+    {
+      "file": "ci/shard-7/shard-7.json.gz",
+      "files": 395,
+      "passed": 5692,
+      "failed": 0,
+      "pending": 194,
+      "todo": 0,
+      "success": true,
+      "sha256": "185e8c30e69b4404c95caf789986a99200f4c0c1c47a9baafd8dd7cc7e67c032"
+    },
+    {
+      "file": "ci/shard-8/shard-8.json.gz",
+      "files": 395,
+      "passed": 5154,
+      "failed": 0,
+      "pending": 167,
+      "todo": 3,
+      "success": true,
+      "sha256": "bc0c22f115c28dcbf3981e42ab9dcba8c232c81c5e9b48e5737e1c61d40dc7b3"
+    }
+  ]
+}

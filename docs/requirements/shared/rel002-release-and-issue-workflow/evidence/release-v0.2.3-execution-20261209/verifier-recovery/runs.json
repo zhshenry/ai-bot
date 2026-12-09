@@ -1,0 +1,41 @@
+{
+  "candidate": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+  "verifier": "78f088299982c2d6110610ef461fdef450d3f9bb",
+  "ref": "codex/verify-v0.2.3-upgrade-2",
+  "requests": {
+    "published": {
+      "id": "431680af-6a8f-4db9-bda4-2827b9455dda",
+      "inputs": {
+        "channel": "published",
+        "upgrade": false
+      },
+      "status": "dispatched",
+      "runId": 48234527504
+    },
+    "upgrade-0.2.3-rc.7": {
+      "id": "edc90b08-2d22-4879-ab62-d22ff1d04432",
+      "inputs": {
+        "channel": "published",
+        "upgrade": true,
+        "from_tag": "v0.2.3-rc.7",
+        "bundle_sha256": "20be3858f9f44d90618b558b1deafb69ada98eb9f9a73bee545de6d06d805348"
+      },
+      "status": "dispatched",
+      "runId": 48234525191
+    },
+    "upgrade-0.2.2": {
+      "id": "fbf9bb06-4efa-4681-bfd3-a143704ecf9c",
+      "inputs": {
+        "channel": "published",
+        "upgrade": true,
+        "from_tag": "v0.2.2",
+        "bundle_sha256": "20be3858f9f44d90618b558b1deafb69ada98eb9f9a73bee545de6d06d805348"
+      },
+      "status": "dispatched",
+      "runId": 48234524800
+    }
+  },
+  "startedAt": "2026-12-09T05:14:20.6206668Z",
+  "status": "passed",
+  "finishedAt": "2026-12-09T05:20:00.207Z"
+}

@@ -1,0 +1,13 @@
+file:///C:/Myself/vibe_coding/ai_bot/scripts/release/actions-artifact.mjs:38
+    child.once("close", code => code === 0 && !failure ? resolve() : reject(failure ?? new Error(safeError(stderr) || `Artifact download exited ${code}.`)));
+                                                                                       ^
+
+Error: gh: Not Found (HTTP 404)
+
+    at ChildProcess.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/actions-artifact.mjs:38:88)
+    at Object.onceWrapper (node:events:631:26)
+    at ChildProcess.emit (node:events:509:28)
+    at maybeClose (node:internal/child_process:1124:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5)
+
+Node.js v24.16.0

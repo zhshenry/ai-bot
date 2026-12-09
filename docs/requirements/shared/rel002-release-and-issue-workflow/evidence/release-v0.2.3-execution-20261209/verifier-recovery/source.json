@@ -1,0 +1,7 @@
+{
+  "worktree": "C:\\Users\\henry\\.codex\\worktrees\\release-v023-verifier\\ai_bot",
+  "verifier": "78f088299982c2d6110610ef461fdef450d3f9bb",
+  "ref": "codex/verify-v0.2.3-upgrade-2",
+  "candidate": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+  "scope": "Two actual asserted checks recorded, and taskkill error observed through the unchanged mandatory process/workspace exit predicate and 20-second limit. Product source, permissions, installer and app bundle bytes unchanged."
+}

@@ -1,0 +1,234 @@
+{
+  "purpose": "REL022 read-only local connector source audit; not implementation or vendor account acceptance",
+  "recordedAt": "2026-12-09T04:02:39.291Z",
+  "clientDate": "2026-12-09",
+  "clientTimezone": "Asia/Shanghai",
+  "branch": "dev",
+  "head": "0357047db676cec0438c57e84d4627f7464df1c5",
+  "node": "v24.16.0",
+  "platform": "win32",
+  "architecture": "x64",
+  "inspectedSourceChangesFromHead": [],
+  "files": [
+    {
+      "path": "server/app-checkin/ledger.ts",
+      "bytes": 4163,
+      "sha256": "7d76214ce9c31fe68cf8d7826ae7df95d5e971ed82af08b14fca06bbe495968d"
+    },
+    {
+      "path": "server/connected-reads.ts",
+      "bytes": 2947,
+      "sha256": "faa5335a31539af8eb04da2dc4059f708172b346b5d0cec37df060779e413978"
+    },
+    {
+      "path": "server/data/tools.ts",
+      "bytes": 55601,
+      "sha256": "d8d46729f2ec077502fedbc3378eea819c82984e83a27983e05e3d38c17c4605"
+    },
+    {
+      "path": "server/desktop-apps/codeai-chat.ts",
+      "bytes": 8237,
+      "sha256": "28409d0aebbc027705232e4315d6c7dae7e063c7c7e23d2a95f9fcfd7d7712c7"
+    },
+    {
+      "path": "server/desktop-apps/workbuddy-history.ts",
+      "bytes": 8295,
+      "sha256": "d04067cf7515ea53d391d671d11ce4a8ee373bd87972b5b75388d0024a0822e9"
+    },
+    {
+      "path": "server/desktop-apps/workbuddy-host.ts",
+      "bytes": 4062,
+      "sha256": "0e40e45650cd1fd6118174acba2521a1cc3f93c655895645906b24d3fd4b1f1e"
+    },
+    {
+      "path": "server/desktop-apps/workbuddy-local.ts",
+      "bytes": 9551,
+      "sha256": "f7c2915b78b7c8dccb2641b22e996c54acc59b7b90dd0075dc54c39865dc4b57"
+    },
+    {
+      "path": "server/desktop-apps/workbuddy.test.ts",
+      "bytes": 11514,
+      "sha256": "866de650098ad39baed536458d51d5b8c8fccd00287ffae7d7152335d3bf5cc1"
+    },
+    {
+      "path": "server/drivers/chat-mcp-tools.ts",
+      "bytes": 66721,
+      "sha256": "567f01cbf95b653cc8a03818fdc5979cd1cc08d362a92a5bccd2ce304564fc17"
+    },
+    {
+      "path": "server/drivers/pi-agent.ts",
+      "bytes": 47483,
+      "sha256": "ad787818bb31ee29e6a5d5f1f0d22b485cb69164215a264f5085d74f8c2823ce"
+    },
+    {
+      "path": "server/drivers/pi-tool-policy.test.ts",
+      "bytes": 1990,
+      "sha256": "7aa4b52823fb855aa0b2e622f4553252fb54dea7f153fcd93c446e00553f0eaf"
+    },
+    {
+      "path": "server/drivers/pi-tool-policy.ts",
+      "bytes": 1294,
+      "sha256": "87b2aab799a87cd9699c2238d7bb13fdcb0f5568d2a0ff9dceb94c2bcb55577d"
+    },
+    {
+      "path": "server/email/client.ts",
+      "bytes": 29340,
+      "sha256": "3b634ecec835d87ec305c8036a73e69d0b55f34d2766bb50ed74d4cdca2d6e99"
+    },
+    {
+      "path": "server/email/host.test.ts",
+      "bytes": 15352,
+      "sha256": "c0ecdfac594319a4c55d280ada47349fe44fc0569ae944918b8925afbf409323"
+    },
+    {
+      "path": "server/email/host.ts",
+      "bytes": 15114,
+      "sha256": "cd34f3c3ec0841c935e5f877e26303efab75418b065e1e17b65fa37acd57d515"
+    },
+    {
+      "path": "server/email/send-turn-lifetime.test.ts",
+      "bytes": 4562,
+      "sha256": "f42f16eacc086d59e811cfec2d2373986a56bbdc7241835e81d920296856e33e"
+    },
+    {
+      "path": "server/email/service.ts",
+      "bytes": 21612,
+      "sha256": "26844b4031267389efe7089596cdda518e4c27d0b751f5d91c5726239ef1796d"
+    },
+    {
+      "path": "server/gmail-mcp.test.ts",
+      "bytes": 4828,
+      "sha256": "53618961eed096211cf70ab3dcac7470e6b0da043327ddbc4130084c70bf3781"
+    },
+    {
+      "path": "server/gmail-mcp.ts",
+      "bytes": 3046,
+      "sha256": "cbc4e975a29f87ef0f8adc046daa0f3289681fcd9d30a1ba2df098a30ebc73dd"
+    },
+    {
+      "path": "server/host-file-tools.ts",
+      "bytes": 14681,
+      "sha256": "0517616f99e181039e4c33ac89d9e84c511831995d73b16efa4aad81f01010d2"
+    },
+    {
+      "path": "server/im-channels/feishu-transport.ts",
+      "bytes": 3070,
+      "sha256": "a3ecad561d9a462ba7aa72603debfd3f5c922d187a056a27f97c9643cdfefff7"
+    },
+    {
+      "path": "server/im-channels/private-channel.ts",
+      "bytes": 19714,
+      "sha256": "af1a78e4432220169e8f7bdb866477916b78abcf876526f8ec15c3d0ecb38a70"
+    },
+    {
+      "path": "server/index.ts",
+      "bytes": 1050161,
+      "sha256": "b3fce8b03f6c24a40ce8adc46a0bbc732aecc5843a3034fa035fff475293759a"
+    },
+    {
+      "path": "server/local-computer.ts",
+      "bytes": 5662,
+      "sha256": "744a61985928b131c9fe27f144d0b2642ccb94c654ab1b57214536eb8c78adea"
+    },
+    {
+      "path": "server/mcp-failure.ts",
+      "bytes": 4673,
+      "sha256": "afce346b46bd2238ec41090112fa8de89b2c7e427762c3171949f16ce17fdd0e"
+    },
+    {
+      "path": "server/mcp-health.ts",
+      "bytes": 8983,
+      "sha256": "b2315448a58c6157a2059e224f17034ef388a30020d4515db1a54ec943fb2969"
+    },
+    {
+      "path": "server/native-cli-apps.ts",
+      "bytes": 16035,
+      "sha256": "c3014b8db80ac166551f86628e03254d2eb93eef076d05758aab922c9501bbbb"
+    },
+    {
+      "path": "server/native-office-mcp.ts",
+      "bytes": 6324,
+      "sha256": "9e8225bd896d917288103d0c253b9f6a82c18e3bbca11494a5c8b6ede8fe082b"
+    },
+    {
+      "path": "server/native-office/tools.ts",
+      "bytes": 9937,
+      "sha256": "d12f0cd761b5db2d29b374c11a2e50d9f1a6140c58dc17aad1efd8ffbaee17a1"
+    },
+    {
+      "path": "server/native-office/weclaw-agent.test.ts",
+      "bytes": 7854,
+      "sha256": "dc9289d9ce4b7ec11af22a62ad693be17c49ebd63fb78f99a8327474a73d55fa"
+    },
+    {
+      "path": "server/native-office/weclaw-agent.ts",
+      "bytes": 4280,
+      "sha256": "42107da211f1c9a87a4ebc078336566d70be76ab5b1213b6c68e09a65cae9b71"
+    },
+    {
+      "path": "server/native-office/welink-auth.test.ts",
+      "bytes": 9695,
+      "sha256": "6268144ccbd60c18d9e0813b321e4d91b58c0ef54e12ad6279f8386552df476a"
+    },
+    {
+      "path": "server/native-office/welink-auth.ts",
+      "bytes": 7631,
+      "sha256": "dd463edec0fd6ba8b11bfa9a8859d65cc5e9050388a7eae41ba23bc73324411c"
+    },
+    {
+      "path": "server/peer-provenance.test.ts",
+      "bytes": 19765,
+      "sha256": "75edb8f47516957418b5fdd9b96cac775a534dfaf33255ea017bbb58a4cc5c14"
+    },
+    {
+      "path": "server/peer-provenance.ts",
+      "bytes": 12317,
+      "sha256": "c2589073ad571a9f58d0c16bd98a504bbd1695c0199f57f5db60c42dad34ae98"
+    },
+    {
+      "path": "server/ride-mcp.test.ts",
+      "bytes": 3939,
+      "sha256": "855643c60b11ed47e11780bfaff18ac9d3c92603d3b2f1098b7f9a0279780587"
+    },
+    {
+      "path": "server/ride-mcp.ts",
+      "bytes": 925,
+      "sha256": "3b3c554e9f0ac3681d40b0d6ec4be2bb82089ea69b88bd152c25bb256eff35f9"
+    },
+    {
+      "path": "server/routine-request-schemas.ts",
+      "bytes": 12976,
+      "sha256": "785d62dcb09a3b2acc6f2cb64959908878f69b8a98a76d072b55cda4865c799e"
+    },
+    {
+      "path": "shared/desktop-apps.ts",
+      "bytes": 960,
+      "sha256": "3cab8a425f7eef3b4243b489a0f3932391b178cf08180abb4acf637446b54dae"
+    },
+    {
+      "path": "shared/native-office.ts",
+      "bytes": 1338,
+      "sha256": "c622943036efcd7f08c2f0f3efc08cde6db5d82ea4e673c4cacf49a4104cc257"
+    },
+    {
+      "path": "shared/routine-run.ts",
+      "bytes": 2256,
+      "sha256": "ca78dcdcdc79f55afb4846fe6aa49c99178015433de46d8faafb933adbf58ccc"
+    },
+    {
+      "path": "src/lib/hosted-mcp-apps.test.ts",
+      "bytes": 3235,
+      "sha256": "d97f782e10d915b64b33fca1584b7d8374c3e9c9975e781dca11e94d4163f1e9"
+    },
+    {
+      "path": "src/lib/hosted-mcp-apps.ts",
+      "bytes": 7739,
+      "sha256": "79511bfcb38c1fccfb1fd33b36a93063ec99b64701645565826dbf8e60892aaf"
+    }
+  ],
+  "exclusions": [
+    "No real account calls, check-in claims, email or message sends, orders, Desktop mutations or user file cleanup",
+    "No complete Windows matrix, build, installation, release or checked implementation handoff",
+    "No reactivation of retired connectors"
+  ]
+}

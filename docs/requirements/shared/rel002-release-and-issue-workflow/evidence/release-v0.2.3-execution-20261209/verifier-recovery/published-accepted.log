@@ -1,0 +1,5 @@
+
+> ai-bot@0.2.3 release:verify C:\Users\henry\.codex\worktrees\release-v023-stable\ai_bot
+> node scripts/release/publish.mjs --verify "--stable" "--actions-run" "48234527504" "--verifier-sha" "78f088299982c2d6110610ef461fdef450d3f9bb"
+
+正式 Release 4 项文件已完整下载并通过 SHA256/SHA512 校验：https://github.com/zhshenry/ai-bot/releases/tag/v0.2.3

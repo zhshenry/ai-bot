@@ -1,0 +1,23 @@
+{
+  "checkedAt": "2026-12-09T04:04:51.465Z",
+  "runId": 48220411618,
+  "attempt": 1,
+  "artifactId": 16245669268,
+  "expectedDigest": "sha256:3bae6bf19370ce4a9e489c002ac91a859e1f43e1987877b4b928830eefd4cbac",
+  "downloadStatus": 404,
+  "metadataStatus": 404,
+  "oldArtifactListNowEmpty": true,
+  "retained": [
+    "run.json",
+    "jobs.json",
+    "artifacts.json",
+    "manual-stages.json",
+    "shard7.log",
+    "classification.json"
+  ],
+  "missing": [
+    "original failed shard JSON/ZIP"
+  ],
+  "acceptedForRelease": false,
+  "processCorrection": "Archive failed artifacts before requesting a rerun; this time metadata and full failed-job log were archived first but artifact bytes were requested only after rerun. Do not invent missing report bytes or treat this attempt as passed."
+}

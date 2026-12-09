@@ -1,0 +1,44 @@
+{
+  "status": "passed",
+  "version": "0.2.3",
+  "candidate": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+  "verifier": "ac388ee1d3b881f6ed2bcbbad986cfb3f7fec419",
+  "installerSha256": "f05c927feb500a547ac48ef2afac8e213952ae6e573815b910cab4a390e9c28c",
+  "installer": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.2.3-draft\\AI-Bot-0.2.3-setup.exe",
+  "directory": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-EOLtmf",
+  "checks": [
+    "visible NSIS progress and automatic healthy startup",
+    "real NSIS current-user install",
+    "installed protected file runner write, conflict refusal and delete",
+    "installed shelf create/read",
+    "same-version restart preserved note"
+  ],
+  "untested": [
+    "UAC / SmartScreen",
+    "cross-version automatic update",
+    "Linux"
+  ],
+  "visibleInstall": {
+    "status": "passed",
+    "progress": {
+      "title": "AI Bot Setup ",
+      "pid": 1972,
+      "visibleProgress": true
+    },
+    "automaticStartup": {
+      "title": "AI Bot",
+      "pid": 3000,
+      "executable": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-EOLtmf\\app\\AI Bot.exe"
+    }
+  },
+  "installedBundleSha256": "20be3858f9f44d90618b558b1deafb69ada98eb9f9a73bee545de6d06d805348",
+  "fileGuard": {
+    "status": "passed",
+    "runnerSha256": "50c8c363a983b4ff4ba8dff4798d253b25b4b5f73bed3008a21488f07f31c5b1",
+    "checks": [
+      "protected write",
+      "stale-content deletion refused",
+      "protected delete"
+    ]
+  }
+}

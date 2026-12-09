@@ -1,0 +1,10 @@
+{
+  "directory": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-ZQEoHt",
+  "archive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\48213059747\\1\\16242309564-7e826f115af78fdb4c059e03d21cf3a254651c58d99ce51aaf0357273685c393.zip",
+  "artifactId": 16242309564,
+  "digest": "sha256:7e826f115af78fdb4c059e03d21cf3a254651c58d99ce51aaf0357273685c393",
+  "runId": 48213059747,
+  "attempt": 1,
+  "candidate": "0357047db676cec0438c57e84d4627f7464df1c5",
+  "sourceUrl": "https://github.com/zhshenry/ai-bot/actions/runs/48213059747"
+}

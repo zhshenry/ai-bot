@@ -1,0 +1,9 @@
+{
+  "root": "D:\\a\\ai-bot\\ai-bot",
+  "args": [
+    "server/direct-coordination.e2e.test.ts",
+    "server/comms.test.ts",
+    "--testNamePattern",
+    "step cap|follow-up sent"
+  ]
+}

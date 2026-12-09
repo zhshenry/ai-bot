@@ -1,0 +1,41 @@
+diff --git production-before/server.mjs production-after/server.mjs
+index b31ad3211..b9e279344 100644
+--- production-before/server.mjs
++++ production-after/server.mjs
+@@ -175,6 +175,9 @@ export function createReceiver({ dbPath, github, rateSalt = randomBytes(32), clo
+         if (incoming.length) {
+           if (existing.image_hash && existing.image_hash !== imageHash(incoming)) throw new InputError(409, 'feedback_images_conflict')
+           if (!existing.image_hash) images.store(payload.feedbackId, incoming)
++          else if (payload.product === 'ai_bot' && existing.image_state === 'failed' && existing.image_expires_at > clock()) {
++            db.prepare("UPDATE feedback SET image_state='pending',next_at=? WHERE id=?").run(clock(), payload.feedbackId)
++          }
+           setImmediate(() => { void pump().catch(() => recordEvent({ event: 'queue_unavailable' })) })
+         }
+         return reply(existing.state === 'submitted' ? 200 : 202, state(lookup.get(payload.feedbackId)))
+
+diff --git production-before/payload.mjs production-after/payload.mjs
+index 9b2900900..92a230aab 100644
+--- production-before/payload.mjs
++++ production-after/payload.mjs
+@@ -11,6 +11,7 @@ export class InputError extends Error {
+ export const validId = value => typeof value === 'string' && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(value)
+ 
+ export const PRODUCTS = Object.freeze({
++  ai_bot: { name: 'AI Bot', repository: 'zhshenry/ai-bot' },
+   onosan_workbench: { name: 'ONOSAN Workbench', repository: 'zhshenry/onosan_workbench' },
+   cmo_workbench: { name: 'CMO Workbench', repository: 'zhshenry/cmo_workbench' },
+   echobuddy: { name: 'EchoBuddy', repository: 'zhshenry/EchoBuddy' },
+
+diff --git production-before/images.mjs production-after/images.mjs
+index f4a9b5d57..ea87f3bd0 100644
+--- production-before/images.mjs
++++ production-after/images.mjs
+@@ -25,7 +25,7 @@ export function validateImages(images) {
+     if (image.data.length > imageBytes) throw new InputError(413, 'image_too_large')
+     const [type, extension] = imageType(image.data)
+     if (image.type !== type || typeof image.name !== 'string' ||
+-        !/^\d{2}-[\p{L}\p{N}._-]{1,40}\.(png|jpg|webp|gif)$/u.test(image.name) ||
++        !/^(?:0[1-5]|\d{2}-[\p{L}\p{N}._-]{1,40})\.(png|jpg|webp|gif)$/u.test(image.name) ||
+         !image.name.endsWith('.' + extension) || names.has(image.name)) throw new InputError(400, 'invalid_image_name')
+     names.add(image.name)
+     return { name: image.name, type, extension, bytes: image.data.length,

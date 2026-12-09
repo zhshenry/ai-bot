@@ -1,0 +1,164 @@
+{
+  "candidate": "0357047db676cec0438c57e84d4627f7464df1c5",
+  "createdAt": "2026-12-09T02:40:59.795Z",
+  "requests": {
+    "draft": {
+      "id": "6f6cc5da-2d31-41cf-af38-1d48bbc9795d",
+      "inputs": {
+        "channel": "draft",
+        "upgrade": false
+      },
+      "status": "dispatched",
+      "runId": 48218445957
+    },
+    "published": {
+      "id": "dfa77251-c303-4994-9c20-24a11f1ca174",
+      "inputs": {
+        "channel": "published",
+        "upgrade": false
+      },
+      "status": "dispatched",
+      "runId": 48219029486
+    },
+    "upgrade-0.2.3-rc.6": {
+      "id": "ba32fd1b-dae8-4d79-9a6d-a0c847954413",
+      "inputs": {
+        "channel": "published",
+        "upgrade": true,
+        "from_tag": "v0.2.3-rc.6",
+        "bundle_sha256": "a767aa806f0790b678e0467148e03f1935fb68adf7c61e3ee60b3d92d15381ff"
+      },
+      "status": "dispatched",
+      "runId": 48219031755
+    },
+    "upgrade-0.2.2": {
+      "id": "f2da22b8-8947-4160-af06-c37b60e2e928",
+      "inputs": {
+        "channel": "published",
+        "upgrade": true,
+        "from_tag": "v0.2.2",
+        "bundle_sha256": "a767aa806f0790b678e0467148e03f1935fb68adf7c61e3ee60b3d92d15381ff"
+      },
+      "status": "dispatched",
+      "runId": 48219030047
+    }
+  },
+  "steps": {
+    "windows": {
+      "status": "passed",
+      "startedAt": "2026-12-09T02:41:01.723Z",
+      "result": {
+        "runId": 48212981240,
+        "attempt": 1,
+        "candidate": "0357047db676cec0438c57e84d4627f7464df1c5",
+        "runtime": "win22-20261129.381.1-X64-24.22.3",
+        "url": "https://github.com/zhshenry/ai-bot/actions/runs/48212981240"
+      },
+      "finishedAt": "2026-12-09T02:57:13.436Z"
+    },
+    "handoffs": {
+      "status": "passed",
+      "startedAt": "2026-12-09T02:57:13.437Z",
+      "result": [
+        {
+          "requirement": "REL002",
+          "scope": "冻结候选的运行时、界面、配套测试和发布工具整合交接；文档分别验证。",
+          "remaining": [
+            "准确候选完整 Windows、实际安装和跨版本升级由发行门禁另验；本交接不发布版本。"
+          ],
+          "receiptSha256": "a2b40a63844c8478430fef5659727cdb5f6553212a60c7506459253430483ce1",
+          "windowsProof": {
+            "runId": 48212981240,
+            "attempt": 1,
+            "candidate": "0357047db676cec0438c57e84d4627f7464df1c5",
+            "runtime": "win22-20261129.381.1-X64-24.22.3",
+            "url": "https://github.com/zhshenry/ai-bot/actions/runs/48212981240"
+          }
+        }
+      ],
+      "finishedAt": "2026-12-09T02:57:24.731Z"
+    },
+    "tag": {
+      "status": "passed",
+      "startedAt": "2026-12-09T02:57:42.326Z",
+      "result": "v0.2.3-rc.7",
+      "finishedAt": "2026-12-09T02:57:46.550Z"
+    },
+    "build": {
+      "status": "passed",
+      "startedAt": "2026-12-09T02:59:33.556Z",
+      "result": [
+        {
+          "name": "AI-Bot-0.2.3-rc.7-setup.exe",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v023-rc7\\ai_bot\\release\\AI-Bot-0.2.3-rc.7-setup.exe",
+          "size": 257934842,
+          "sha256": "485c366aa05ca568198db627400a6cc9eab63b1ce5e9be997ea3d8a2393cf4ba"
+        },
+        {
+          "name": "AI-Bot-0.2.3-rc.7-setup.exe.blockmap",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v023-rc7\\ai_bot\\release\\AI-Bot-0.2.3-rc.7-setup.exe.blockmap",
+          "size": 261066,
+          "sha256": "e5cbb340c7111bcd647fa235e20359c321b5c09b16155daf73c8df68db237f48"
+        },
+        {
+          "name": "latest.yml",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v023-rc7\\ai_bot\\release\\latest.yml",
+          "size": 356,
+          "sha256": "1ea590e2b257e520fd9da94e32320c5bbc5ad54c5bdfee4988cbae4d93444e65"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v023-rc7\\ai_bot\\release\\SHA256SUMS.txt",
+          "size": 274,
+          "sha256": "f3dc3843ab1a0882121d02d09c6d8d10c491265f23654f154ce7a0be9a03db4e"
+        }
+      ],
+      "finishedAt": "2026-12-09T03:02:18.056Z"
+    },
+    "upload": {
+      "status": "passed",
+      "startedAt": "2026-12-09T03:02:18.799Z",
+      "result": "> ai-bot@0.2.3-rc.7 release:upload C:\\Users\\henry\\.codex\\worktrees\\release-v023-rc7\\ai_bot\n> node scripts/release/publish.mjs --upload \"--ci-run\" \"48212981240\"\n\nhttps://github.com/zhshenry/ai-bot/releases/tag/untagged-0c0867047a2031641f1b\nRELEASE_ASSET_HASHES [{\"name\":\"AI-Bot-0.2.3-rc.7-setup.exe\",\"size\":257934842,\"sha256\":\"485c366aa05ca568198db627400a6cc9eab63b1ce5e9be997ea3d8a2393cf4ba\"},{\"name\":\"AI-Bot-0.2.3-rc.7-setup.exe.blockmap\",\"size\":261066,\"sha256\":\"e5cbb340c7111bcd647fa235e20359c321b5c09b16155daf73c8df68db237f48\"},{\"name\":\"latest.yml\",\"size\":356,\"sha256\":\"1ea590e2b257e520fd9da94e32320c5bbc5ad54c5bdfee4988cbae4d93444e65\"},{\"name\":\"SHA256SUMS.txt\",\"size\":274,\"sha256\":\"f3dc3843ab1a0882121d02d09c6d8d10c491265f23654f154ce7a0be9a03db4e\"}]\nRelease draft uploaded: id=474622481",
+      "finishedAt": "2026-12-09T03:06:16.358Z"
+    },
+    "draft": {
+      "status": "passed",
+      "startedAt": "2026-12-09T03:07:18.360Z",
+      "result": {
+        "runId": 48218445957,
+        "bundleSha256": "a767aa806f0790b678e0467148e03f1935fb68adf7c61e3ee60b3d92d15381ff"
+      },
+      "finishedAt": "2026-12-09T03:11:17.048Z"
+    },
+    "publish": {
+      "status": "passed",
+      "startedAt": "2026-12-09T03:11:19.241Z",
+      "result": "https://github.com/zhshenry/ai-bot/releases/tag/v0.2.3-rc.7",
+      "finishedAt": "2026-12-09T03:11:47.397Z"
+    },
+    "public": {
+      "status": "passed",
+      "startedAt": "2026-12-09T03:16:48.192Z",
+      "result": {
+        "published": 48219029486,
+        "upgrades": [
+          48219031755,
+          48219030047
+        ]
+      },
+      "finishedAt": "2026-12-09T03:18:32.410Z"
+    }
+  },
+  "prelaunchFailures": [
+    {
+      "phase": "build",
+      "status": "failed",
+      "startedAt": "2026-12-09T02:57:46.551Z",
+      "error": "Run this entry through pnpm.",
+      "finishedAt": "2026-12-09T02:57:47.987Z",
+      "reconciledAt": "2026-12-09T02:59:13.886Z",
+      "evidence": "pnpm command rejected before spawn; no release folder, UI build, publisher progress or build log",
+      "resolution": "Use genuine installed pnpm entry as npm_execpath"
+    }
+  ]
+}

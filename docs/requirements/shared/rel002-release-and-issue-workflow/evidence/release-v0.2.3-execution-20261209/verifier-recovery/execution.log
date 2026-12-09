@@ -1,0 +1,50 @@
+Waiting for workflow 48232897993: in_progress
+Waiting for workflow 48232899341: in_progress
+Waiting for workflow 48232897225: in_progress
+Waiting for workflow 48232899341: in_progress
+Waiting for workflow 48232897993: in_progress
+Waiting for workflow 48232897225: in_progress
+Waiting for workflow 48232899341: in_progress
+Waiting for workflow 48232897225: in_progress
+Waiting for workflow 48232897993: in_progress
+Waiting for workflow 48232899341: in_progress
+Waiting for workflow 48232897993: in_progress
+Waiting for workflow 48232897225: in_progress
+Waiting for workflow 48232899341: in_progress
+Waiting for workflow 48232897993: in_progress
+Waiting for workflow 48232897225: in_progress
+Waiting for workflow 48232899341: in_progress
+Waiting for workflow 48232897225: in_progress
+Waiting for workflow 48232897993: in_progress
+Waiting for workflow 48232899341: in_progress
+Waiting for workflow 48232897225: in_progress
+Waiting for workflow 48232897993: in_progress
+Waiting for workflow 48232899341: in_progress
+Waiting for workflow 48232897993: in_progress
+Waiting for workflow 48232897225: in_progress
+Waiting for workflow 48232899341: in_progress
+Waiting for workflow 48232897225: in_progress
+Waiting for workflow 48232897993: in_progress
+Waiting for workflow 48232899341: in_progress
+Waiting for workflow 48232897993: in_progress
+Waiting for workflow 48232899341: in_progress
+Waiting for workflow 48232897225: in_progress
+Waiting for workflow 48232897993: in_progress
+Waiting for workflow 48232899341: in_progress
+Waiting for workflow 48232897225: in_progress
+Waiting for workflow 48232897993: in_progress
+Waiting for workflow 48232897225: in_progress
+Waiting for workflow 48232897225: in_progress
+Waiting for workflow 48232897225: in_progress
+file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:80
+      if (run.conclusion !== "success") throw new Error(`Workflow ${runId} finished with ${run.conclusion}; its evidence is preserved.`);
+                                              ^
+
+Error: Workflow 48232897993 finished with failure; its evidence is preserved.
+    at waitForWorkflow (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:80:47)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async verify (file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/recover-v023-upgrade-receipts.mjs:18:10)
+    at async Promise.allSettled (index 2)
+    at async file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/recover-v023-upgrade-receipts.mjs:21:15
+
+Node.js v24.16.0
