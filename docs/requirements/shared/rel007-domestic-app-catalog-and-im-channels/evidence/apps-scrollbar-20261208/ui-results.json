@@ -1,0 +1,505 @@
+{
+  "mode": "compare",
+  "browser": "Browser plugin not available; existing Playwright and owned headless Chrome",
+  "cases": [
+    {
+      "mode": "baseline",
+      "language": "zh",
+      "skin": "daylight",
+      "width": 1280,
+      "all": {
+        "modal": {
+          "left": 250,
+          "right": 1030,
+          "width": 780
+        },
+        "search": {
+          "left": 318,
+          "right": 987,
+          "width": 669
+        },
+        "clientWidth": 770,
+        "scrollWidth": 770,
+        "overflowing": true,
+        "gutter": "auto",
+        "overflowX": "auto",
+        "tiles": {
+          "welink": {
+            "left": 279,
+            "right": 624,
+            "width": 345
+          },
+          "weclaw": {
+            "left": 648,
+            "right": 993,
+            "width": 345
+          }
+        }
+      },
+      "company": {
+        "modal": {
+          "left": 250,
+          "right": 1030,
+          "width": 780
+        },
+        "search": {
+          "left": 318,
+          "right": 987,
+          "width": 669
+        },
+        "clientWidth": 778,
+        "scrollWidth": 778,
+        "overflowing": false,
+        "gutter": "auto",
+        "overflowX": "auto",
+        "tiles": {
+          "welink": {
+            "left": 279,
+            "right": 628,
+            "width": 349
+          },
+          "weclaw": {
+            "left": 652,
+            "right": 1001,
+            "width": 349
+          }
+        }
+      },
+      "delta": {
+        "welink": {
+          "left": 0,
+          "right": 4
+        },
+        "weclaw": {
+          "left": 4,
+          "right": 8
+        }
+      }
+    },
+    {
+      "mode": "fixed",
+      "language": "zh",
+      "skin": "daylight",
+      "width": 1280,
+      "all": {
+        "modal": {
+          "left": 250,
+          "right": 1030,
+          "width": 780
+        },
+        "search": {
+          "left": 318,
+          "right": 987,
+          "width": 669
+        },
+        "clientWidth": 770,
+        "scrollWidth": 770,
+        "overflowing": true,
+        "gutter": "stable",
+        "overflowX": "hidden",
+        "tiles": {
+          "welink": {
+            "left": 279,
+            "right": 624,
+            "width": 345
+          },
+          "weclaw": {
+            "left": 648,
+            "right": 993,
+            "width": 345
+          }
+        }
+      },
+      "company": {
+        "modal": {
+          "left": 250,
+          "right": 1030,
+          "width": 780
+        },
+        "search": {
+          "left": 318,
+          "right": 987,
+          "width": 669
+        },
+        "clientWidth": 770,
+        "scrollWidth": 770,
+        "overflowing": false,
+        "gutter": "stable",
+        "overflowX": "hidden",
+        "tiles": {
+          "welink": {
+            "left": 279,
+            "right": 624,
+            "width": 345
+          },
+          "weclaw": {
+            "left": 648,
+            "right": 993,
+            "width": 345
+          }
+        }
+      },
+      "delta": {
+        "welink": {
+          "left": 0,
+          "right": 0
+        },
+        "weclaw": {
+          "left": 0,
+          "right": 0
+        }
+      },
+      "detail": {
+        "gutter": "stable",
+        "overflowX": "hidden",
+        "short": {
+          "left": 279,
+          "right": 993,
+          "clientWidth": 770,
+          "overflow": false
+        },
+        "long": {
+          "left": 279,
+          "right": 993,
+          "clientWidth": 770,
+          "overflow": true
+        }
+      }
+    },
+    {
+      "mode": "fixed",
+      "language": "en",
+      "skin": "midnight",
+      "width": 1280,
+      "all": {
+        "modal": {
+          "left": 250,
+          "right": 1030,
+          "width": 780
+        },
+        "search": {
+          "left": 318,
+          "right": 987,
+          "width": 669
+        },
+        "clientWidth": 770,
+        "scrollWidth": 770,
+        "overflowing": true,
+        "gutter": "stable",
+        "overflowX": "hidden",
+        "tiles": {
+          "welink": {
+            "left": 279,
+            "right": 624,
+            "width": 345
+          },
+          "weclaw": {
+            "left": 648,
+            "right": 993,
+            "width": 345
+          }
+        }
+      },
+      "company": {
+        "modal": {
+          "left": 250,
+          "right": 1030,
+          "width": 780
+        },
+        "search": {
+          "left": 318,
+          "right": 987,
+          "width": 669
+        },
+        "clientWidth": 770,
+        "scrollWidth": 770,
+        "overflowing": false,
+        "gutter": "stable",
+        "overflowX": "hidden",
+        "tiles": {
+          "welink": {
+            "left": 279,
+            "right": 624,
+            "width": 345
+          },
+          "weclaw": {
+            "left": 648,
+            "right": 993,
+            "width": 345
+          }
+        }
+      },
+      "delta": {
+        "welink": {
+          "left": 0,
+          "right": 0
+        },
+        "weclaw": {
+          "left": 0,
+          "right": 0
+        }
+      },
+      "detail": {
+        "gutter": "stable",
+        "overflowX": "hidden",
+        "short": {
+          "left": 279,
+          "right": 993,
+          "clientWidth": 770,
+          "overflow": false
+        },
+        "long": {
+          "left": 279,
+          "right": 993,
+          "clientWidth": 770,
+          "overflow": true
+        }
+      }
+    },
+    {
+      "mode": "fixed",
+      "language": "zh",
+      "skin": "daylight",
+      "width": 430,
+      "all": {
+        "modal": {
+          "left": 24,
+          "right": 406,
+          "width": 382
+        },
+        "search": {
+          "left": 84,
+          "right": 371,
+          "width": 287
+        },
+        "clientWidth": 372,
+        "scrollWidth": 372,
+        "overflowing": true,
+        "gutter": "stable",
+        "overflowX": "hidden",
+        "tiles": {
+          "welink": {
+            "left": 45,
+            "right": 377,
+            "width": 332
+          },
+          "weclaw": {
+            "left": 45,
+            "right": 377,
+            "width": 332
+          }
+        }
+      },
+      "company": {
+        "modal": {
+          "left": 24,
+          "right": 406,
+          "width": 382
+        },
+        "search": {
+          "left": 84,
+          "right": 371,
+          "width": 287
+        },
+        "clientWidth": 372,
+        "scrollWidth": 372,
+        "overflowing": false,
+        "gutter": "stable",
+        "overflowX": "hidden",
+        "tiles": {
+          "welink": {
+            "left": 45,
+            "right": 377,
+            "width": 332
+          },
+          "weclaw": {
+            "left": 45,
+            "right": 377,
+            "width": 332
+          }
+        }
+      },
+      "delta": {
+        "welink": {
+          "left": 0,
+          "right": 0
+        },
+        "weclaw": {
+          "left": 0,
+          "right": 0
+        }
+      },
+      "detail": {
+        "gutter": "stable",
+        "overflowX": "hidden",
+        "short": {
+          "left": 45,
+          "right": 377,
+          "clientWidth": 372,
+          "overflow": false
+        },
+        "long": {
+          "left": 45,
+          "right": 377,
+          "clientWidth": 372,
+          "overflow": true
+        }
+      }
+    },
+    {
+      "mode": "fixed",
+      "language": "en",
+      "skin": "midnight",
+      "width": 430,
+      "all": {
+        "modal": {
+          "left": 24,
+          "right": 406,
+          "width": 382
+        },
+        "search": {
+          "left": 84,
+          "right": 371,
+          "width": 287
+        },
+        "clientWidth": 372,
+        "scrollWidth": 372,
+        "overflowing": true,
+        "gutter": "stable",
+        "overflowX": "hidden",
+        "tiles": {
+          "welink": {
+            "left": 45,
+            "right": 377,
+            "width": 332
+          },
+          "weclaw": {
+            "left": 45,
+            "right": 377,
+            "width": 332
+          }
+        }
+      },
+      "company": {
+        "modal": {
+          "left": 24,
+          "right": 406,
+          "width": 382
+        },
+        "search": {
+          "left": 84,
+          "right": 371,
+          "width": 287
+        },
+        "clientWidth": 372,
+        "scrollWidth": 372,
+        "overflowing": false,
+        "gutter": "stable",
+        "overflowX": "hidden",
+        "tiles": {
+          "welink": {
+            "left": 45,
+            "right": 377,
+            "width": 332
+          },
+          "weclaw": {
+            "left": 45,
+            "right": 377,
+            "width": 332
+          }
+        }
+      },
+      "delta": {
+        "welink": {
+          "left": 0,
+          "right": 0
+        },
+        "weclaw": {
+          "left": 0,
+          "right": 0
+        }
+      },
+      "detail": {
+        "gutter": "stable",
+        "overflowX": "hidden",
+        "short": {
+          "left": 45,
+          "right": 377,
+          "clientWidth": 372,
+          "overflow": false
+        },
+        "long": {
+          "left": 45,
+          "right": 377,
+          "clientWidth": 372,
+          "overflow": true
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "console": [
+    "Failed to load resource: the server responded with a status of 404 (Not Found)",
+    "Failed to load resource: the server responded with a status of 410 (Gone)",
+    "Failed to load resource: the server responded with a status of 410 (Gone)",
+    "Failed to load resource: the server responded with a status of 410 (Gone)",
+    "Failed to load resource: the server responded with a status of 410 (Gone)",
+    "Failed to load resource: the server responded with a status of 410 (Gone)",
+    "Failed to load resource: the server responded with a status of 410 (Gone)",
+    "Failed to load resource: the server responded with a status of 410 (Gone)",
+    "Failed to load resource: the server responded with a status of 410 (Gone)",
+    "Failed to load resource: the server responded with a status of 410 (Gone)",
+    "Failed to load resource: the server responded with a status of 410 (Gone)"
+  ],
+  "failedResponses": [
+    {
+      "url": "http://127.0.0.1:5173/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/phones",
+      "status": 410
+    },
+    {
+      "url": "http://127.0.0.1:5173/api/phones",
+      "status": 410
+    }
+  ],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\apps-scrollbar\\baseline-company-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\apps-scrollbar\\baseline-all-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\apps-scrollbar\\fixed-company-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\apps-scrollbar\\fixed-all-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\apps-scrollbar\\fixed-all-430.png"
+  ],
+  "url": "http://127.0.0.1:5173/__apps-scrollbar.html",
+  "status": "passed"
+}

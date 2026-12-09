@@ -1,0 +1,75 @@
+{
+  "scopedPassed": true,
+  "tests": {
+    "passed": 48,
+    "failed": 0,
+    "report": "targeted.json"
+  },
+  "compatibility": {
+    "passed": 89,
+    "failed": 0,
+    "report": "compatibility.json",
+    "note": "Overlaps the scoped suite; do not add totals. Before the final stable-source lock adjustment, repeated-frame checks passed separately in targeted.json."
+  },
+  "sdk": {
+    "passed": true,
+    "report": "sdk.json",
+    "nativeAccountUsed": false
+  },
+  "ui": {
+    "passed": true,
+    "cases": [
+      {
+        "language": "zh",
+        "width": 1280,
+        "connectedCountBefore": 1,
+        "connectedCountAfter": 2,
+        "passed": true
+      },
+      {
+        "language": "zh",
+        "width": 430,
+        "connectedCountBefore": 1,
+        "connectedCountAfter": 2,
+        "passed": true
+      },
+      {
+        "language": "en",
+        "width": 1280,
+        "connectedCountBefore": 1,
+        "connectedCountAfter": 2,
+        "passed": true
+      },
+      {
+        "language": "en",
+        "width": 430,
+        "connectedCountBefore": 1,
+        "connectedCountAfter": 2,
+        "passed": true
+      }
+    ],
+    "report": "ui.json"
+  },
+  "packaging": {
+    "command": "pnpm test:packaged-server",
+    "passed": true,
+    "note": "Full build and isolated packaged startup passed. Final source packaging rechecked by the handoff command."
+  },
+  "priorFailures": [
+    {
+      "report": "stop-first-attempt.json",
+      "reason": "Verifier polled after the final close; fixture now holds process_close until the test explicitly releases it. Product final-state assertion retained."
+    },
+    {
+      "report": "loopback-first-attempt.json",
+      "reason": "One initial loopback identity request failed offline; all new lock cases passed. The cause was not captured. Fixture now uses the shared Fetch-compatible listener; product timeouts, error handling and assertions unchanged."
+    }
+  ],
+  "handoff": "../handoff-continuation-final/receipt.json",
+  "released": false,
+  "pending": [
+    "Real CodeAI account and original Desktop refresh",
+    "Native foreground atomic handoff unavailable in 1.6.8; finish the original task first",
+    "Complete automatic related gates; existing Codex Windows symlink baseline failures recorded separately"
+  ]
+}

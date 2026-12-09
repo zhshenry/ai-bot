@@ -1,0 +1,22 @@
+{
+  "fixture": {
+    "url": "http://127.0.0.1:20197",
+    "previewUrl": "http://127.0.0.1:5173/__threads.html",
+    "botId": "7f32f400-e98d-45e1-9e20-87fb13eabb17"
+  },
+  "before": {
+    "actions": [
+      {
+        "disabled": true,
+        "text": "Compact context"
+      },
+      {
+        "disabled": true,
+        "text": "Start fresh"
+      }
+    ],
+    "meter": "62",
+    "stop": true,
+    "text": "Context62% used79k of 128k tokensCompact contextStart fresh"
+  }
+}

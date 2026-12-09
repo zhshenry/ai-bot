@@ -1,0 +1,9 @@
+{
+  "root": "C:\\Users\\henry\\.codex\\worktrees\\release-guardrails-20261208\\ai_bot",
+  "args": [
+    "server/direct-coordination.e2e.test.ts",
+    "server/comms.test.ts",
+    "--testNamePattern",
+    "step cap|follow-up sent"
+  ]
+}

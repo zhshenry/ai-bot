@@ -192,8 +192,9 @@ async function openApp(server: { url: string; port: number; dataDir: string; log
     await select("Who should do it?", "Scout");
     await screenshot("new-box");
     await click("Set it up");
-    await expect.poll(() => cardText(SCHEDULE), { timeout: 30_000 }).toContain("Next: today 9:00 AM");
-    expect(await cardText(SCHEDULE)).toMatch(/^Set up: Every day at 9 AM, Scout sends you a summary of your inbox\nNext: (today|tomorrow) 9:00 AM/);
+    await expect.poll(() => cardText(SCHEDULE), { timeout: 30_000 }).toMatch(/First run (today|tomorrow) 9:00 AM/);
+    expect(await cardText(SCHEDULE)).toContain("Set up: Morning inbox summary");
+    expect(await cardText(SCHEDULE)).toContain(SCHEDULE);
     await screenshot("chat-card");
     await openAutomations();
     await expect.poll(() => rowText(SCHEDULE)).toMatch(/Working · hasn't run yet · next: (today|tomorrow) 9:00 AM/);
@@ -275,17 +276,17 @@ async function openApp(server: { url: string; port: number; dataDir: string; log
 
     await openChat("Scout", MAIN);
     expect(await clickCard(SCHEDULE, "Pause")).toBe(true);
-    await expect.poll(() => cardText(SCHEDULE)).toMatch(/\nPaused\nResume/);
+    await expect.poll(() => cardText(SCHEDULE)).toMatch(/\bPaused\b[\s\S]*\bResume\b/);
     await screenshot("chat-card-paused");
     await reload();
     await openChat("Scout", MAIN);
-    await expect.poll(() => cardText(SCHEDULE)).toMatch(/\nPaused\nResume/);
+    await expect.poll(() => cardText(SCHEDULE)).toMatch(/\bPaused\b[\s\S]*\bResume\b/);
     expect(await clickCard(SCHEDULE, "Resume")).toBe(true);
-    await expect.poll(() => cardText(SCHEDULE)).toMatch(/\nNext: (today|tomorrow) 9:00 AM\nPause/);
+    await expect.poll(() => cardText(SCHEDULE)).toMatch(/First run (today|tomorrow) 9:00 AM[\s\S]*\bPause\b/);
     expect(await clickCard(FORM, "Pause")).toBe(true);
-    await expect.poll(() => cardText(FORM)).toMatch(/\nPaused\nResume/);
+    await expect.poll(() => cardText(FORM)).toMatch(/\bPaused\b[\s\S]*\bResume\b/);
     expect(await clickCard(FORM, "Resume")).toBe(true);
-    await expect.poll(() => cardText(FORM)).toMatch(/Last ran today [^\n]* ✓ Drafted a follow-up for Ada\.\nPause/);
+    await expect.poll(() => cardText(FORM)).toMatch(/Last ran today [^\n]* ✓ Drafted a follow-up for Ada\.[\s\S]*\bPause\b/);
 
     // 4. Run now; Edit the time and the instructions; the sentence follows.
     await openAutomations();
@@ -319,7 +320,7 @@ async function openApp(server: { url: string; port: number; dataDir: string; log
     // 6. A run that fails because the bot is signed out puts it first under Needs you, with the one button that fixes it,
     // and its future days on the calendar say so too.
     await say("Scout", "every day at 5pm, check the sales inbox", MAIN);
-    await expect.poll(() => cardText(FAILING), { timeout: 30_000 }).toContain("Next:");
+    await expect.poll(() => cardText(FAILING), { timeout: 30_000 }).toContain("First run");
     await openAutomations();
     await openRow(FAILING);
     await clickIn('aside[aria-label="Automation"]', "Run now");
@@ -355,7 +356,7 @@ async function openApp(server: { url: string; port: number; dataDir: string; log
 
     // 8. Deleting a bot takes its automations with it: off the list, off the calendar, and nothing of it runs.
     await say("Ledger", "every morning, summarize my inbox");
-    await expect.poll(() => cardText("Every day at 9 AM, Ledger sends you a summary of your inbox"), { timeout: 30_000 }).toContain("Next:");
+    await expect.poll(() => cardText("Every day at 9 AM, Ledger sends you a summary of your inbox"), { timeout: 30_000 }).toContain("First run");
     await say("Ledger", "whenever our form sends a lead, draft a follow-up");
     await expect.poll(() => cardText("When your sales form sends something, Ledger drafts a follow-up for the lead"), { timeout: 30_000 }).toContain("Hasn't run yet");
     await openAutomations();
@@ -536,7 +537,7 @@ await import(${JSON.stringify(pathToFileURL(join(ROOT, "server", "testing", "fak
 
     // The owner sets up a schedule and a webhook from chat; the address to paste is the Cloud's public one.
     await say("Scout", "every morning, summarize my inbox");
-    await expect.poll(() => cardText(SCHEDULE), { timeout: 30_000 }).toContain("Next:");
+    await expect.poll(() => cardText(SCHEDULE), { timeout: 30_000 }).toContain("First run");
     await say("Scout", "whenever our form sends a lead, draft a follow-up");
     await expect.poll(() => cardText(FORM), { timeout: 30_000 }).toContain("Hasn't run yet");
     await evaluate("window.__copied = []; navigator.clipboard.writeText = async (value) => { window.__copied.push(value); }; true");

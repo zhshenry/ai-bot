@@ -1,0 +1,37 @@
+{
+  "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+  "cases": 40375,
+  "files": 3137,
+  "sourceMatch": {
+    "unique": 39117,
+    "ambiguous": 620,
+    "unmapped": 638
+  },
+  "reviewed": 358,
+  "pending": 40017,
+  "decisions": {
+    "none": 40017,
+    "consolidate-static-check": 8,
+    "keep": 349,
+    "repair-assertion-or-title": 1
+  },
+  "reviewedFiles": [
+    "server/retired-connected-apps.test.ts",
+    "shared/retired-workspaces.test.ts",
+    "server/retired-workspaces.e2e.test.ts",
+    "server/retired-engine.test.ts",
+    "server/phone-pairing-retired.test.ts",
+    "scripts/testing/index-route-ratchet.test.ts",
+    "scripts/testing/comment-history.test.ts",
+    "src/components/Select.guard.test.ts",
+    "src/lib/copy-text.guard.test.ts",
+    "src/lib/bot-identity.test.ts"
+  ],
+  "generatedAt": "2026-12-08T16:33:53.706Z",
+  "limits": [
+    "逐项清单完整，不代表全部逐项审查完成；pending不得计作已审核。",
+    "本批按已阅读的具体断言和参数表记录结论；共享参数化逻辑不等于重复参数。",
+    "源码定位为只读静态匹配；歧义及未匹配项保留，不伪造源码行号。",
+    "slow文件的结构核对、运行报告和逐条价值判定分别记录。"
+  ]
+}

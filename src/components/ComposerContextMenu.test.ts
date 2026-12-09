@@ -5,7 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { contextReading, contextRows, roomContextReadings } from "@/lib/context-usage";
 
-import { BotEditorStore, type Bot, type Group, type Message, type TaskUsage, type useStore } from "@/state/store";
+import { BotEditorStore, type Bot, type Group, type InstanceInfo, type Message, type TaskUsage, type useStore } from "@/state/store";
+import { StoreSourceContext, type StoreSource } from "@/state/store-context";
 import type { ContextBreakdown } from "../../shared/context-breakdown";
 import { ComposerContextMenu } from "./ComposerContextMenu";
 
@@ -36,6 +37,19 @@ const press = (element: HTMLElement) => act(async () => {
 const words = () => panel()!.textContent!.replace(/\s+/g, " ");
 const requests = () => fetched.mock.calls.map(([url, init]) => [String(url).replace(/^.*(?=\/api\/)/, ""), JSON.parse(String((init as RequestInit).body))]);
 const posted = () => requests().filter(([path]) => !path.endsWith("/context"));
+const piConnection = (budgets: Record<string, number>, instanceId = "pi-fixture"): InstanceInfo => ({
+  instanceId, driverKind: "pi-agent", displayName: instanceId, snapshot: { state: "available" },
+  models: { default: "fixture-model", options: [{ id: "fixture-model", label: "Fixture" }, { id: "other-model", label: "Other" }] },
+  modelConnection: { url: "http://127.0.0.1:54321/v1", protocol: "openai-completions", hasKey: false, models: ["fixture-model", "other-model"], contextWindow: 128_000, maxTokens: 16_384, contextBudgets: budgets },
+});
+async function liveContext(props: Parameters<typeof ComposerContextMenu>[0], instances: InstanceInfo[]) {
+  let state = { ...store.state, instances };
+  const listeners = new Set<() => void>();
+  const source: StoreSource = { ...store, getState: () => state, subscribe: (listener) => { listeners.add(listener);return () => { listeners.delete(listener); }; } };
+  const draw = (next = props) => act(async () => root.render(createElement(StoreSourceContext.Provider, { value: source, children: createElement(ComposerContextMenu, next) })));
+  await draw();
+  return { draw, update: (next: InstanceInfo[]) => act(async () => { state = { ...state, instances: next };for (const listener of listeners) listener(); }) };
+}
 const counted: ContextBreakdown = {
   tokens: 136_000, window: 200_000,
   categories: [
@@ -67,6 +81,62 @@ afterEach(() => {
 });
 
 describe("the composer's context button", () => {
+  it("refreshes a running chat from 128K to 500K on model settings save and keeps a late 128K reading from reverting it", async () => {
+    const bot = chat({ tokens: 79_000, window: 128_000 }, { id: "budget-refresh", busy: true, modelSelection: { instanceId: "pi-fixture", model: "fixture-model" } });
+    const live = await liveContext({ bot }, [piConnection({ "fixture-model": 128_000 })]);
+    expect(trigger().getAttribute("aria-label")).toBe("Context 62%");
+    await press(trigger());expect(words()).toContain("79k of 128k tokens");
+    await live.update([piConnection({ "fixture-model": 500_000 })]);
+    expect(trigger().getAttribute("aria-label")).toBe("Context 16%");expect(words()).toContain("79k of 500k tokens");
+    expect(bot.tasks?.[0].usage?.context).toEqual({ tokens: 79_000, window: 128_000 });
+    await live.draw({ bot: { ...bot, busy: false, tasks: [{ ...bot.tasks![0], usage: { ...bot.tasks![0].usage!, context: { tokens: 80_000, window: 128_000 } } }] } });
+    expect(words()).toContain("80k of 500k tokens");expect(trigger().getAttribute("aria-label")).toBe("Context 16%");
+    await live.update([piConnection({})]);expect(words()).toContain("80k of 128k tokens");
+  });
+
+  it("uses the current thread's connection and model rather than another model's changed budget", async () => {
+    const bot = chat({ tokens: 79_000, window: 128_000 }, { id: "budget-thread", modelSelection: { instanceId: "pi-other", model: "fixture-model" } });
+    bot.tasks![0].modelSelection = { instanceId: "pi-fixture", model: "other-model" };
+    const live = await liveContext({ bot }, [piConnection({ "fixture-model": 500_000, "other-model": 128_000 }), piConnection({ "fixture-model": 1_000_000 }, "pi-other")]);
+    await press(trigger());expect(words()).toContain("79k of 128k tokens");
+    await live.update([piConnection({ "fixture-model": 1_000_000, "other-model": 64_000 }), piConnection({ "fixture-model": 500_000 }, "pi-other")]);
+    expect(words()).toContain("79k of 64k tokens");expect(trigger().getAttribute("aria-label")).toBe("Context 123%");
+  });
+
+  it("drops categories counted for an old budget, including a late response after the settings save", async () => {
+    const bot = chat({ tokens: 79_000, window: 128_000 }, { id: "budget-breakdown", modelSelection: { instanceId: "pi-fixture", model: "fixture-model" } });
+    breakdown = { tokens: 79_000, window: 128_000, categories: [{ id: "messages", kind: "used", tokens: 79_000 }, { id: "free_space", kind: "free", tokens: 49_000 }] };
+    const live = await liveContext({ bot }, [piConnection({})]);await press(trigger());
+    expect(panel()!.querySelector("[data-context-breakdown]")).not.toBeNull();
+    const waiting: Array<(response: Response) => void> = [];
+    fetched.mockImplementation(() => new Promise<Response>((resolve) => waiting.push(resolve)));
+    await live.update([piConnection({ "fixture-model": 500_000 })]);
+    expect(words()).toContain("79k of 500k tokens");expect(panel()!.querySelector("[data-context-breakdown]")).toBeNull();
+    expect(waiting).toHaveLength(1);
+    await act(async () => waiting[0](new Response(JSON.stringify({ breakdown }), { headers: { "content-type": "application/json" } })));
+    expect(words()).toContain("79k of 500k tokens");expect(panel()!.querySelector("[data-context-breakdown]")).toBeNull();
+  });
+
+  it("keeps the provider's reported window for a native engine", async () => {
+    const bot = chat({ tokens: 79_000, window: 128_000 }, { id: "budget-native", modelSelection: { instanceId: "native-fixture", model: "fixture-model" } });
+    const native = { ...piConnection({ "fixture-model": 500_000 }, "native-fixture"), driverKind: "codex" };
+    const live = await liveContext({ bot }, [native]);await press(trigger());
+    expect(words()).toContain("79k of 128k tokens");
+    await live.update([{ ...native, modelConnection: undefined }]);
+    expect(words()).toContain("79k of 128k tokens");
+  });
+
+  it("refreshes each room member against its own current model budget", async () => {
+    const members = [{ id: "budget-a", name: "Budget A", modelSelection: { instanceId: "pi-fixture", model: "fixture-model" } },
+      { id: "budget-b", name: "Budget B", modelSelection: { instanceId: "pi-fixture", model: "other-model" } }] as Bot[];
+    const group = { id: "budget-room", memberContext: { "budget-a": { tokens: 79_000, window: 128_000 }, "budget-b": { tokens: 10_000, window: 128_000 } } } as unknown as Group;
+    const live = await liveContext({ group, members }, [piConnection({})]);await press(trigger());
+    await live.update([piConnection({ "fixture-model": 500_000 })]);
+    expect(panel()!.querySelector('[data-context-member="budget-a"]')!.textContent).toContain("79k of 500k tokens");
+    expect(panel()!.querySelector('[data-context-member="budget-b"]')!.textContent).toContain("10k of 128k tokens");
+    expect(trigger().getAttribute("aria-label")).toBe("Context 16%");
+  });
+
   it("names how full the chat is and opens a panel with the share used and both actions", async () => {
     await render({ bot: chat({ tokens: 136_000, window: 200_000 }) });
     expect(trigger().getAttribute("aria-label")).toBe("Context 68%");

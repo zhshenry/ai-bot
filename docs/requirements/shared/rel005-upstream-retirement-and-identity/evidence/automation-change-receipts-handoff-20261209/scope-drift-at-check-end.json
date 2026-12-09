@@ -1,0 +1,30 @@
+{
+  "decision": "Preserve failed handoff; do not repeat 226-file regression solely for shared documentation drift. Exact integrated candidate still requires a fresh checked handoff.",
+  "checkedAt": "2026-12-08T16:37:12.5446290Z",
+  "drift": [
+    {
+      "after": "7835e1638c099b1adb6c9b17eeb0b729d93ebe1f13b09288caba1f4b13a553c1",
+      "before": "f3d37be6c7b6d254ffa4ecd9957787173b81534e4dcd4031135de1a110d96e20",
+      "file": "docs/requirements/README.md"
+    }
+  ],
+  "receiptStatus": "failed",
+  "source": [
+    {
+      "unchanged": true,
+      "file": "src/components/ApprovalCard.tsx",
+      "sha256": "2bdcd4116ff5aaf426904d298d203544d9e60877c572a0cf54d85f24caeb4e1d"
+    },
+    {
+      "unchanged": true,
+      "file": "src/components/ApprovalCard.test.ts",
+      "sha256": "bf9eb01bd03b34249500d213e92d6595b49d1215e2fe03987202c3fdd609aceb"
+    },
+    {
+      "unchanged": true,
+      "file": "src/components/AutomationChangeReceipt.dom.test.ts",
+      "sha256": "a67eef40e2f8e62a8f0e35fb183305f4b328c96a0e4797af4a291455ec16c788"
+    }
+  ],
+  "allNineChecksPassed": true
+}

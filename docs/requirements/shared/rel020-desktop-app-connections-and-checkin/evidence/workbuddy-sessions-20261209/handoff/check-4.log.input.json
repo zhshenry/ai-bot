@@ -1,0 +1,18 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "server/desktop-apps/workbuddy-local.test.ts",
+    "server/workbuddy-local.e2e.test.ts",
+    "server/desktop-apps/workbuddy.test.ts",
+    "server/workbuddy.e2e.test.ts",
+    "server/harness-mcp-proxy.test.ts",
+    "src/components/WorkBuddyCard.dom.test.ts",
+    "src/lib/hosted-mcp-apps.test.ts",
+    "src/lib/bot-app-access.test.ts",
+    "server/desktop-apps/codeai.test.ts",
+    "server/codeai.e2e.test.ts",
+    "scripts/testing/index-route-ratchet.test.ts",
+    "--maxWorkers=1",
+    "--no-file-parallelism"
+  ]
+}

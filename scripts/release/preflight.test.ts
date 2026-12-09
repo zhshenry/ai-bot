@@ -24,6 +24,21 @@ it("selects consumers when a permission component changes, not only when its tes
   expect(files).toContain("src/components/bot-settings/PermissionsSection.test.ts");
 });
 
+it.each(["src/components/feedback/FeedbackDialog.tsx", "shared/feedback-images.mjs", "electron/feedback-files.mjs", "scripts/feedback-receiver/images.mjs"])("keeps image feedback checks selected for %s", file => {
+  expect(selectedContracts([file])).toEqual(["feedback"]);
+  const steps = preflightSteps([file]);
+  expect(steps.find(step => step.name === "affected-contracts")!.args).toContain("src/components/feedback/FeedbackDialog.dom.test.ts");
+  expect(steps.find(step => step.name === "feedback-contracts")!.args).toEqual(expect.arrayContaining([
+    "electron/feedback-images.node-test.mjs", "scripts/feedback-receiver/images.node-test.mjs",
+  ]));
+});
+
+it("runs changed feedback node tests once when the mandatory feedback contract already covers them", () => {
+  const files = ["electron/feedback-images.node-test.mjs", "scripts/feedback-receiver/images.node-test.mjs"];
+  const commands = preflightSteps(files).flatMap(step => step.args);
+  for (const file of files) expect(commands.filter(arg => arg === file)).toHaveLength(1);
+});
+
 it("retains staged changes even when the working file has been reverted", () => {
   const git = (args: string[]) => args[0] === "rev-parse" ? "a".repeat(40) : args.includes("--cached") ? "server/new-route.ts\0" : "";
   expect(preflightChanges(git, "base", false).changedFiles).toEqual(["server/new-route.ts"]);
@@ -48,7 +63,25 @@ it("prepares the Windows helper before file contracts, and includes all budget s
     "server/direct-coordination.e2e.test.ts", "server/comms.test.ts", "--testNamePattern", "step cap|follow-up sent",
   ]));
   expect(preflightSteps(["docs/guide.md"]).some(step => step.name === "affected-contracts")).toBe(false);
-  expect(selectedContracts(null)).toEqual(["permissions", "files", "budget"]);
+  expect(selectedContracts(null)).toEqual(["feedback", "permissions", "files", "budget"]);
+});
+
+it("skips delegated budget subsets already covered by whole-file checks", () => {
+  const files = ["server/direct-coordination.e2e.test.ts", "server/comms.test.ts"];
+  const steps = preflightSteps(["server/system-prompt.ts", ...files], undefined, "win32");
+  expect(steps.find(step => step.name === "affected-contracts")!.args).toEqual(expect.arrayContaining(files));
+  expect(steps.some(step => step.name === "delegated-budget")).toBe(false);
+});
+
+it.each([
+  ["server/direct-coordination.e2e.test.ts", "server/comms.test.ts"],
+  ["server/comms.test.ts", "server/direct-coordination.e2e.test.ts"],
+])("keeps an uncovered delegated budget file when %s is fully selected", (covered, remaining) => {
+  const steps = preflightSteps(["server/system-prompt.ts", covered], undefined, "win32");
+  const subset = steps.find(step => step.name === "delegated-budget")!.args;
+  expect(subset).toContain(remaining);
+  expect(subset).not.toContain(covered);
+  expect(subset).toEqual(expect.arrayContaining(["--testNamePattern", "step cap|follow-up sent"]));
 });
 
 it.each(["scripts/testing/store-read-ratchet.test.ts", "server/turn-prompt-budget.test.ts"])("stops on failing guard %s before any contract or helper runs", guard => {
@@ -79,6 +112,7 @@ it("fails when a listed test disappears rather than silently letting Vitest matc
 
 it("always runs receipt recovery and close handoff regressions, even for documentation changes", () => {
   expect(preflightSteps(["docs/qa.md"]).find(step => step.name === "release-tools")!.args).toEqual(expect.arrayContaining([
+    "scripts/release/release.node-test.mjs",
     "scripts/release/actions-artifact.node-test.mjs", "scripts/release/close-release.node-test.mjs",
     "scripts/release/readiness.node-test.mjs", "scripts/release/run-release.node-test.mjs", "scripts/release/evidence.node-test.mjs",
   ]));

@@ -1,0 +1,7 @@
+
+> ai-bot@0.2.3-rc.6 eval C:\Users\henry\.codex\worktrees\test-dedup-20261209\ai_bot
+> node --experimental-strip-types tests/evals/runners/run-evals.ts "--golden" "--scenario" "golden-handoff" "--out" "C:\\Users\\henry\\.codex\\worktrees\\test-dedup-20261209\\ai_bot\\.aibot-scratch\\verify-evidence\\test-dedup-20261209\\cli-golden"
+
+replaying golden golden-handoff...
+  PASS in 8.4s
+report: C:\Users\henry\.codex\worktrees\test-dedup-20261209\ai_bot\.aibot-scratch\verify-evidence\test-dedup-20261209\cli-golden\golden-2026-12-08T16-30-46-890Z.md

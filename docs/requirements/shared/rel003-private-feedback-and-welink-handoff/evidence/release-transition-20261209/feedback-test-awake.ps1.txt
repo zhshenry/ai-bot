@@ -1,0 +1,22 @@
+Add-Type -TypeDefinition 'using System.Runtime.InteropServices; public static class FeedbackCheckPower { [DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint flags); }'
+$taskRequested = [FeedbackCheckPower]::SetThreadExecutionState([uint32]2147483649)
+if ($taskRequested -eq 0) { throw 'Could not request temporary test wakefulness' }
+$taskDeadline = (Get-Date).AddHours(2)
+$taskReceipts = @(
+  'docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/receipt.json',
+  'docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/receipt.json'
+)
+Write-Output 'Temporary automatic-sleep request active for feedback checks'
+try {
+  do {
+    $taskPending = $false
+    foreach ($taskReceipt in $taskReceipts) {
+      if (-not (Test-Path -LiteralPath $taskReceipt)) { $taskPending = $true; continue }
+      if ((Get-Content -LiteralPath $taskReceipt -Raw | ConvertFrom-Json).status -eq 'running') { $taskPending = $true }
+    }
+    if ($taskPending) { Start-Sleep -Seconds 30 }
+  } while ($taskPending -and (Get-Date) -lt $taskDeadline)
+} finally {
+  [void][FeedbackCheckPower]::SetThreadExecutionState([uint32]2147483648)
+  Write-Output 'Temporary automatic-sleep request released'
+}

@@ -1,0 +1,22 @@
+[
+  {
+    "file": "scripts/release/handoff.mjs",
+    "before": "4a8805a6a7c2b0352694069b4d69cbe145a508643241ece0b762a40b1533310b",
+    "after": "54ab7d577f09dcf54631e65765fe213d500fb82cd9eeac4cd4f3ed6f0cb8e5ea"
+  },
+  {
+    "file": "scripts/release/run-actions.mjs",
+    "before": "c68401ef33e473a4b6269a6a828b365c1a2e3896e75812955d26eb5013672062",
+    "after": "fb04fd21b136e03099fbd30e2ee040be32ba2a387f1a60b5201e50b3fe11c5cc"
+  },
+  {
+    "file": "scripts/release/readiness.node-test.mjs",
+    "before": "3b70536deaeb225afd97602b512b5bdf89cd1f97fdf33e44e975af76f4ee8373",
+    "after": "67a59054d0567de240cb4ee9f8860fc98f71888640c583508d71ddb9508896b0"
+  },
+  {
+    "file": ".github/workflows/ai-bot-development-handoff.yml",
+    "before": "739d4102e0660145f51c2a6d46307c06c7a5751f46629b42c21454ad4c143b41",
+    "after": "4217657df619df78693926ba7bcbe8124e1c3148a4bc68c721f90191b3091765"
+  }
+]

@@ -1,0 +1,62 @@
+{
+  "error": "TimeoutError: locator.click: Timeout 10000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-sidebar-bot-row=\"4beeb788-6977-48b7-a1a7-2ad120a9a618\"]')\u001b[22m\n\u001b[2m    - locator resolved to <div tabindex=\"0\" role=\"button\" aria-current=\"page\" data-look=\"sidebar-bot\" title=\"WB打卡鸡 · 模型：fixture-model（Verification Pi）\" data-sidebar-bot-row=\"4beeb788-6977-48b7-a1a7-2ad120a9a618\" class=\"flex w-full items-center text-left transition-colors duration-150 focus-visible:outline-2 focus-visible:-outline-offset-2! focus-visible:outline-focus gap-2.5 rounded-xl p-2 md:h-[54px] md:py-0 max-md:rounded-2xl max-md:py-2.5 bg-raised [--row:var(--color-raised)]\">…</div>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not stable\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is not stable\u001b[22m\n\u001b[2m  2 × retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m      - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - element is outside of the viewport\u001b[22m\n\u001b[2m  18 × retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m       - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - element is outside of the viewport\u001b[22m\n\u001b[2m  - retrying click action\u001b[22m\n\u001b[2m    - waiting 500ms\u001b[22m\n",
+  "fixture": {
+    "url": "http://127.0.0.1:20760",
+    "pid": 68812,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-5gPupb",
+    "logPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796745857386-108296.log"
+  },
+  "checks": [
+    {
+      "check": "real-update",
+      "result": {
+        "routineId": "9899c6ca-3192-4ebe-ab6e-f401df177432",
+        "requestId": "15e0a8b8-2f54-4443-9e9b-366b1a0b10eb",
+        "schedule": {
+          "type": "daily",
+          "time": "10:30",
+          "weekdays": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "timeZone": "Asia/Shanghai"
+        }
+      }
+    },
+    {
+      "check": "identity",
+      "result": {
+        "url": "http://127.0.0.1:5173/__automation-change-receipt.html",
+        "title": "Isolated automation change receipt",
+        "meaningful": true,
+        "overlay": false
+      }
+    },
+    {
+      "check": "desktop-zh",
+      "result": {
+        "width": 560,
+        "radius": "26px",
+        "padding": "16px",
+        "text": "已更新例行任务\n\nWB打卡鸡 更改了自动化：WorkBuddy 自动打卡, 每天 10:30\n\nWB打卡鸡\n撤销\n详情"
+      }
+    },
+    {
+      "check": "original-details-and-escape",
+      "result": true
+    }
+  ],
+  "consoleMessages": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:5173/favicon.ico"
+    }
+  ],
+  "pageErrors": []
+}

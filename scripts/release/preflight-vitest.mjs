@@ -9,10 +9,10 @@ export function packageResolutionUnchanged(before, after) {
   return JSON.stringify(resolution(before)) === JSON.stringify(resolution(after));
 }
 
-export async function discover({root, base, output}) {
+export async function discover({root, base, output, files}) {
   const previous = JSON.parse(execFileSync("git", ["show", `${base}:package.json`], {cwd: root, encoding: "utf8"}));
   const current = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
-  const ctx = await createVitest("test", {root, changed: base, watch: false});
+  const ctx = await createVitest("test", {root, ...(files ? {related: files.map(file => resolve(root, file))} : {changed: base}), watch: false});
   try {
     if (packageResolutionUnchanged(previous, current)) {
       ctx.config.forceRerunTriggers = ctx.config.forceRerunTriggers.filter(trigger => !trigger.includes("package.json"));

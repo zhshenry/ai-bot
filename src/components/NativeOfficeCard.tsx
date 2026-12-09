@@ -53,7 +53,7 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
     <div className={page ? "flex items-center gap-4" : "flex items-center gap-3"}>
       {icon}
       <div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><span className={page ? "break-words text-[20px] font-semibold leading-7 text-ink" : "truncate text-[14px] font-semibold text-ink"}>{label}</span>{status?.connected && <Check size={13} className="text-success" aria-label={t("apps.connected")} />}</div><p className={page ? "mt-1 text-[13px] leading-5 text-ink-secondary" : "truncate text-[13px] text-ink-secondary"} title={t(`nativeOffice.${id}Description`)}>{t(`nativeOffice.${id}Description`)}</p></div>
-      <button type="button" data-app-connect={page && !configured || undefined} className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !status || !status.supported || waiting}
+      <button type="button" data-app-action={page || undefined} data-app-connect={page && !configured || undefined} className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !status || !status.supported || waiting}
         aria-label={t(configured ? "hostedMcp.disconnect" : "hostedMcp.connect", { service: label })}
         onClick={() => void change(configured ? "DELETE" : "POST", configured ? "" : "/connect", configured ? undefined : path.trim() ? { executable: path.trim() } : {})}>{t(configured ? "connectors.disconnect" : "connectors.action.connect")}</button>
     </div>

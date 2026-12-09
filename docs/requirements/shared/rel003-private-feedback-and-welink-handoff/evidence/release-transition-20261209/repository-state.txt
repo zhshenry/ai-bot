@@ -1,0 +1,161 @@
+## dev...origin/dev
+ M .github/workflows/ci.yml
+ M DESIGN.md
+ M UX-CONTRACT.md
+ M dev/previews/README.md
+ M docs/operations/release.md
+ M docs/requirements/README.md
+ M docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md
+ M docs/requirements/shared/rel003-private-feedback-and-welink-handoff/proposal.md
+ M docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md
+ M docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md
+ M docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md
+ M docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/tasks.md
+ M docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md
+ M docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md
+ M docs/requirements/shared/rel021-model-context-budget/proposal.md
+ M docs/requirements/shared/rel021-model-context-budget/qa.md
+ M docs/requirements/shared/rel021-model-context-budget/spec.md
+ M docs/standards/README.md
+ M electron-builder.yml
+ M electron/feedback-ipc.mjs
+ M electron/feedback-service.mjs
+ M electron/preload.cjs
+ M package.json
+ M scripts/ci-workflow.test.ts
+ M scripts/control-ai-bot.ts
+ M scripts/feedback-receiver/README.md
+ M scripts/feedback-receiver/deploy.mjs
+ M scripts/feedback-receiver/github.mjs
+ M scripts/feedback-receiver/nginx.conf
+ M scripts/feedback-receiver/onosan-feedback.service
+ M scripts/feedback-receiver/server.mjs
+ M scripts/feedback-receiver/submit-package.mjs
+ M scripts/release/actions-verification.mjs
+ M scripts/release/close-evidence.mjs
+ M scripts/release/close-release.mjs
+ M scripts/release/close-release.node-test.mjs
+ M scripts/release/handoff.mjs
+ M scripts/release/preflight-vitest.mjs
+ M scripts/release/preflight.mjs
+ M scripts/release/preflight.test.ts
+ M scripts/release/publish.mjs
+ M scripts/release/readiness.node-test.mjs
+ M scripts/release/release-progress.mjs
+ M scripts/release/release-progress.node-test.mjs
+ M scripts/release/release.node-test.mjs
+ M scripts/release/run-actions.mjs
+ M scripts/release/runner-io.mjs
+ M scripts/smoke-packaged-server.mjs
+ M scripts/testing/automations-journey.ui.e2e.test.ts
+ M scripts/testing/threads-preview.tsx
+ M scripts/verify-island-feedback.mjs
+ M server/desktop-apps/discovery.test.ts
+ M server/desktop-apps/discovery.ts
+ M server/drivers/chat-mcp-tools.test.ts
+ M server/drivers/openai-chat-tools.test.ts
+ M server/drivers/pi-agent.ts
+ M server/env-path.ts
+ M server/harness-budget.ts
+ M server/harness-mcp-proxy.test.ts
+ M server/harness-mcp-proxy.ts
+ M server/harness-mcp-request.ts
+ M server/harness-mcp-token.ts
+ M server/harness/registry.ts
+ M server/host/local-apps.ts
+ M server/index.ts
+ M server/internal-capability.ts
+ M server/native-cli-apps.ts
+ M server/testing/fake-http-mcp-server.ts
+ M shared/desktop-apps.ts
+ M shared/feedback.d.mts
+ M shared/feedback.mjs
+ M src/components/ApprovalCard.test.ts
+ M src/components/ApprovalCard.tsx
+ M src/components/ComposerContextMenu.test.ts
+ M src/components/ComposerContextMenu.tsx
+ M src/components/ContextWarning.tsx
+ M src/components/DesktopAppCard.dom.test.ts
+ M src/components/DesktopAppCard.tsx
+ M src/components/EmailCard.tsx
+ M src/components/McpServersPanel.tsx
+ M src/components/NativeCliAppCard.tsx
+ M src/components/NativeOfficeCard.tsx
+ M src/components/PluginsPanel.tsx
+ M src/components/RoomHeader.tsx
+ M src/components/TriggerCard.test.ts
+ M src/components/TriggerCard.tsx
+ M src/components/WorkBuddyCard.dom.test.ts
+ M src/components/WorkBuddyCard.tsx
+ M src/components/feedback/FeedbackDialog.tsx
+ M src/lib/context-usage.ts
+ M src/lib/context-warning.test.ts
+ M src/lib/context-warning.ts
+ M src/lib/hosted-mcp-apps.ts
+ M src/locales/en.json
+ M src/locales/source-hashes.json
+ M src/locales/zh.json
+ M src/styles.css
+?? .github/workflows/ai-bot-development-handoff.yml
+?? dev/previews/feedback.html
+?? dev/previews/feedback.tsx
+?? docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-guardrails-20261208/
+?? docs/requirements/shared/rel002-release-and-issue-workflow/evidence/test-dedup-20261209/
+?? docs/requirements/shared/rel002-release-and-issue-workflow/release-guardrails-20261208.md
+?? docs/requirements/shared/rel002-release-and-issue-workflow/test-dedup-and-case-review-20261209.md
+?? docs/requirements/shared/rel003-private-feedback-and-welink-handoff/design/
+?? docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/
+?? docs/requirements/shared/rel003-private-feedback-and-welink-handoff/handoff-20261209.md
+?? docs/requirements/shared/rel003-private-feedback-and-welink-handoff/implementation-20261209.md
+?? docs/requirements/shared/rel003-private-feedback-and-welink-handoff/legacy-verification-20261209.md
+?? docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/
+?? docs/requirements/shared/rel003-private-feedback-and-welink-handoff/tasks.md
+?? docs/requirements/shared/rel005-upstream-retirement-and-identity/automation-change-receipts-20261209.md
+?? docs/requirements/shared/rel005-upstream-retirement-and-identity/automation-change-receipts-handoff-status-20261209.md
+?? docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/
+?? docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-handoff-20261209/
+?? docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/trigger-receipts-20261208/
+?? docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/trigger-receipts-handoff-20261208/
+?? docs/requirements/shared/rel005-upstream-retirement-and-identity/trigger-receipts-20261208.md
+?? docs/requirements/shared/rel005-upstream-retirement-and-identity/trigger-receipts-handoff-status-20261208.md
+?? docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/app-actions-20261208/
+?? docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/apps-scrollbar-20261208/
+?? docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/qa-app-actions-20261208.md
+?? docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/qa-app-scrollbar-20261208.md
+?? docs/requirements/shared/rel020-desktop-app-connections-and-checkin/codeai-20261208.md
+?? docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/
+?? docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-sessions-20261209/
+?? docs/requirements/shared/rel020-desktop-app-connections-and-checkin/workbuddy-sessions-20261209.md
+?? docs/requirements/shared/rel021-model-context-budget/budget-meter-refresh-20261208.md
+?? docs/requirements/shared/rel021-model-context-budget/evidence/budget-meter-refresh-20261208/
+?? electron/feedback-files.mjs
+?? electron/feedback-images.node-test.mjs
+?? public/app-logos/codeai.svg
+?? scripts/feedback-receiver/images.mjs
+?? scripts/feedback-receiver/images.node-test.mjs
+?? scripts/feedback-receiver/package.mjs
+?? server/codeai.e2e.test.ts
+?? server/desktop-apps/codeai-api.ts
+?? server/desktop-apps/codeai-chat.ts
+?? server/desktop-apps/codeai-coding.ts
+?? server/desktop-apps/codeai-connection.ts
+?? server/desktop-apps/codeai-host.ts
+?? server/desktop-apps/codeai.test.ts
+?? server/desktop-apps/workbuddy-history.ts
+?? server/desktop-apps/workbuddy-local.test.ts
+?? server/desktop-apps/workbuddy-local.ts
+?? server/routes/codeai.ts
+?? server/testing/fake-codeai.ts
+?? server/testing/fake-workbuddy-history.ts
+?? server/testing/http-listen.test.ts
+?? server/testing/http-listen.ts
+?? server/workbuddy-local.e2e.test.ts
+?? shared/codeai.ts
+?? shared/feedback-images.d.mts
+?? shared/feedback-images.mjs
+?? shared/workbuddy-local.ts
+?? src/components/AutomationChangeReceipt.dom.test.ts
+?? src/components/CodeAICard.dom.test.ts
+?? src/components/CodeAICard.tsx
+?? src/components/feedback/FeedbackDialog.dom.test.ts
+?? src/components/feedback/feedback.css

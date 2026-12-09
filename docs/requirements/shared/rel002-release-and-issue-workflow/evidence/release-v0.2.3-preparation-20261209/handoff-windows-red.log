@@ -1,0 +1,246 @@
+
+> ai-bot@0.2.3-rc.6 test:release-flow C:\Users\henry\.codex\worktrees\release-v024-tools\ai_bot
+> node --test scripts/release/readiness.node-test.mjs scripts/release/run-release.node-test.mjs
+
+✔ actual checks create a receipt that survives Git CRLF normalization and preserves scope boundaries (2842.5284ms)
+✔ a passing command cannot approve files edited during its run, and failed checks retain their logs (2245.8572ms)
+✔ an already completed redundant check does not invalidate current required coverage (2088.1037ms)
+✔ retained handoff logs keep their original bytes after a fresh Git checkout with CRLF conversion (1861.1491ms)
+✔ uncovered source, changed dependency manifests and stale files block candidate handoff (2412.7273ms)
+✔ blockers, shell strings and path escapes never become ready receipts (1471.0877ms)
+✔ passing declared checks cannot bypass an automatically selected old consumer (1283.9177ms)
+✔ missing required checks and old unscoped receipts cannot approve a candidate (1803.3079ms)
+✔ failed dependency discovery cannot be replaced by a passing unrelated test (967ms)
+✖ a complete Windows plan defers unchanged consumers but keeps changed tests and mandatory checks (1806.3983ms)
+✖ a deferred handoff needs authenticated full Windows proof for its exact candidate (2050.75ms)
+✖ an incomplete Windows plan cannot defer any consumer (1480.4732ms)
+Waiting for workflow 10: in_progress
+Waiting for workflow 10: in_progress
+✔ automatic checks do not need a manually chosen test, and a missing mandatory guard blocks before checks (1614.2786ms)
+✔ workflow acceptance waits for actual completion and refuses foreign or failed runs (1.3135ms)
+✔ independent metadata reads start together and a failure waits for every read to settle (1.6475ms)
+✔ release preflight uses one worker in its child even when the parent enables parallel diagnostics (1128.5065ms)
+✔ source handoff fast-forwards remote dev after green main and protects the authoritative run (2445.9431ms)
+✔ verification request matching rejects foreign sources and ambiguous duplicate dispatches (0.5612ms)
+✔ reviewed closing documents are rendered together without overwriting another writer (30.1295ms)
+✔ archives preserve exact bytes and refuse existing different originals (16.1034ms)
+✔ atomic state replacement preserves old bytes during a temporary Windows lock and refuses permanent denial (187.0207ms)
+✔ dependency discovery finds an unchanged consumer of a changed source using the installed Vitest (3191.608ms)
+✔ scoped discovery excludes another writer's dirty source and still selects the unchanged consumer (1898.2849ms)
+✔ bundling identical updater content preserves tracked CRLF bytes and modification time (1350.4598ms)
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE draft
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE cleanup
+✔ the complete release orders gates and runs all three public verifications concurrently (7.7133ms)
+✔ receipt failure resumes the same assets and same workflow IDs without another build or dispatch (3.5827ms)
+✔ an uncertain POST reconciles its saved request identity and is never sent twice (2.113ms)
+✔ unknown dispatch outcome without a visible run remains blocked without redispatching (1.1902ms)
+✔ parallel dispatch failure settles every other state write before the release can resume (1.9714ms)
+✔ a failed CI cannot tag or build, and an interrupted build is not rebuilt automatically (1.0722ms)
+✔ candidate or plan drift is rejected on resume, and completed state performs no new mutation (2.7621ms)
+✔ cleanup interruption resumes after the release checkout is gone without reopening earlier stages (1.8986ms)
+✔ workflow request identity is carried by the actual verification workflow without increasing permissions (15.4183ms)
+✔ the CLI plan is read-only and execution still needs an exact authorized production candidate (388.7272ms)
+ℹ tests 34
+ℹ suites 0
+ℹ pass 31
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 34317.7001
+
+✖ failing tests:
+
+test at scripts\release\readiness.node-test.mjs:150:1
+✖ a complete Windows plan defers unchanged consumers but keeps changed tests and mandatory checks (1806.3983ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - {
+  -   include: [
+  -     {
+  -       files: '',
+  -       os: 'windows-2022',
+  -       shard: 1,
+  -       shards: 8
+  -     },
+  -     {
+  -       files: '',
+  -       os: 'windows-2022',
+  -       shard: 2,
+  -       shards: 8
+  -     },
+  -     {
+  -       files: '',
+  -       os: 'windows-2022',
+  -       shard: 3,
+  -       shards: 8
+  -     },
+  -     {
+  -       files: '',
+  -       os: 'windows-2022',
+  -       shard: 4,
+  -       shards: 8
+  -     },
+  -     {
+  -       files: '',
+  -       os: 'windows-2022',
+  -       shard: 5,
+  -       shards: 8
+  -     },
+  -     {
+  -       files: '',
+  -       os: 'windows-2022',
+  -       shard: 6,
+  -       shards: 8
+  -     },
+  -     {
+  -       files: '',
+  -       os: 'windows-2022',
+  -       shard: 7,
+  -       shards: 8
+  -     },
+  -     {
+  -       files: '',
+  -       os: 'windows-2022',
+  -       shard: 8,
+  -       shards: 8
+  -     }
+  -   ]
+  - }
+  
+      at TestContext.<anonymous> (file:///C:/Users/henry/.codex/worktrees/release-v024-tools/ai_bot/scripts/release/readiness.node-test.mjs:157:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: {
+      include: [
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object],
+        [Object], [Object]
+      ]
+    },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts\release\readiness.node-test.mjs:166:1
+✖ a deferred handoff needs authenticated full Windows proof for its exact candidate (2050.75ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///C:/Users/henry/.codex/worktrees/release-v024-tools/ai_bot/scripts/release/readiness.node-test.mjs:171:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /full Windows proof/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at scripts\release\readiness.node-test.mjs:181:1
+✖ an incomplete Windows plan cannot defer any consumer (1480.4732ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection.
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///C:/Users/henry/.codex/worktrees/release-v024-tools/ai_bot/scripts/release/readiness.node-test.mjs:183:3)
+      at async Test.run (node:internal/test_runner/test:1313:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /full Windows/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+ ELIFECYCLE  Command failed with exit code 1.

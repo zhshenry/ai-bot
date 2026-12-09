@@ -1,5 +1,7 @@
 # REL021 · 本地实现与隔离验收
 
+2026-12-08 RC6问题修复：[用量刷新专项](budget-meter-refresh-20261208.md)的定向25项、前后端类型和真实设置保存流程通过。运行中79K／128K、62%保存500K后立即变为16%；旧请求报告80K／128K后界面仍为80K／500K、16%。历史记录不重写，群聊警告和原生窗口覆盖在回归内。开发交接见[代码与专项资料](evidence/budget-meter-refresh-20261208/handoff-source/receipt.json)及[共享需求登记](evidence/budget-meter-refresh-20261208/handoff-registry/receipt.json)回执；本次未更新安装版或发布。
+
 2026-12-08 发行补记：本文当前已实现范围已随 [v0.2.3-rc.6](https://github.com/zhshenry/ai-bot/releases/tag/v0.2.3-rc.6) 在 main 发布；准确候选、完整 Windows、草稿／公开真实安装及 RC5／v0.2.2 内置升级见 [RC6 发行验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.6-20261208.md). 真实账号／厂商／模型质量及尚未实现部分保持各专项边界；下文保留开发阶段原始状态与证据。
 
 2026-12-08：用户确认简化方案后，已完成本地实现、专项／端到端、实窗、类型／构建和服务包验证。未发布或操作个人安装版，真实供应商与完整发行候选验收另计。详细命令、行为变化和修正见 [实施记录](implementation-20261208.md)。

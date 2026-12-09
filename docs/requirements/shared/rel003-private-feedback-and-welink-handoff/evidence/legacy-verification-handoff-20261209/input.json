@@ -1,0 +1,36 @@
+{
+  "requirement": "REL003",
+  "scope": "仅同步既有桌面验收脚本的反馈记录页签、默认折叠详情和原编号断言；真实反馈片段隔离验证",
+  "files": [
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/01-compose-zh.png",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/electron.log",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/feedback-history-verify.mjs.txt",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/history-confirm-zh.png",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/native-ui-attempt-feedback-native-1796752309882.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/native-ui-attempt-feedback-native-1796752455711.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/native-ui-attempt-feedback-native-1796752582667.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/native-ui.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/input.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/legacy-verification-20261209.md",
+    "scripts/verify-island-feedback.mjs"
+  ],
+  "checks": [
+    [
+      "node",
+      "--check",
+      "scripts/verify-island-feedback.mjs"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "oxlint",
+      "--deny-warnings",
+      "scripts/verify-island-feedback.mjs"
+    ]
+  ],
+  "remaining": [
+    "完整灵动岛旅程未重跑；本轮只核对实际改动的反馈片段",
+    "主实现的外部部署、真实账号、Windows 候选与发行边界见主交接"
+  ],
+  "blockers": []
+}

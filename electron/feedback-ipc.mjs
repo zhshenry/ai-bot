@@ -29,7 +29,8 @@ export function installFeedback({ app, ipcMain, clipboard, dialog, shell, reques
     if (!allowed(event)) throw new Error("Feedback is only available in this app's local window.");
     return action(event, ...args);
   });
-  handle("prepare", (_event, description, page) => get().prepare(description, page));
+  handle("prepare", (_event, description, page, images) => get().prepare(description, page, images));
+  handle("images", (_event, id) => get().images(id));
   handle("list", () => get().list());
   handle("delivery", (_event, force) => delivery(force === true));
   handle("mode", (_event, mode) => {
@@ -47,11 +48,11 @@ export function installFeedback({ app, ipcMain, clipboard, dialog, shell, reques
   handle("refresh", (_event, id) => get().refresh(id));
   handle("copy", (_event, id) => { clipboard.writeText(get().payload(id)); });
   handle("export", async (event, id) => {
-    const payload = get().payload(id);
-    const options = { defaultPath: join(app.getPath("downloads"), `ai_bot-feedback-${id}.json`), filters: [{ name: "JSON", extensions: ["json"] }] };
+    const file = get().packageFile(id);
+    const options = { defaultPath: join(app.getPath("downloads"), file.name), filters: [{ name: "Feedback", extensions: [file.name.endsWith(".zip") ? "zip" : "json"] }] };
     const parent = owner(event), result = parent ? await dialog.showSaveDialog(parent, options) : await dialog.showSaveDialog(options);
     if (result.canceled || !result.filePath) return false;
-    writeFileSync(result.filePath, payload, { mode: 0o600 });
+    writeFileSync(result.filePath, file.data, { mode: 0o600 });
     return true;
   });
   handle("copy-welink", async (_event, id) => {

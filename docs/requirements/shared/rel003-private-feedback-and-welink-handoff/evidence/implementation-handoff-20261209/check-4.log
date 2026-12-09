@@ -1,0 +1,43 @@
+
+> ai-bot@0.2.3-rc.6 check:contrast C:\Myself\vibe_coding\ai_bot
+> node scripts/check-skin-contrast.mjs
+
+~ midnight (known upstream gaps)
+    --color-accent-ink on --color-accent: 3.65:1 (needs 4.5:1; baseline 3.65:1)
+    --color-danger-ink on --color-danger: 3.10:1 (needs 4.5:1; baseline 3.10:1)
+✓ atelier — 57 pairs, none below target
+✓ foundry — 57 pairs, none below target
+✓ lagoon — 57 pairs, none below target
+✓ graphite — 57 pairs, none below target
+✓ linen — 57 pairs, none below target
+✓ dusk — 57 pairs, none below target
+✓ daylight — 57 pairs, none below target
+✓ meadow — 57 pairs, none below target
+✓ pop — 57 pairs, none below target
+✓ halloween — 57 pairs, none below target
+✓ diwali — 57 pairs, none below target
+✓ aurora — 57 pairs, none below target
+~ midnight (phone) (known upstream gaps)
+    --color-accent-ink on --color-accent: 3.65:1 (needs 4.5:1; baseline 3.65:1)
+    --color-danger-ink on --color-danger: 3.10:1 (needs 4.5:1; baseline 3.10:1)
+✓ meadow (phone) — 57 pairs, none below target
+✓ frame — the sidebar's colour in all 15 skins, phone widths included
+✓ daylight bubble — editor, controls and paired fills above 4.5:1
+✓ pop bubble — editor, controls and paired fills above 4.5:1
+✓ night card (dusk) — its text and close button clear the sky behind them
+✓ night card (night) — its text and close button clear the sky behind them
+✓ Daylight off-switch outline (ink 50% on #ffffff): 3.32:1
+✓ Midnight off-switch outline (ink 40% on #1f1f1f): 3.56:1
+✓ midnight off-switch outline: 3.56:1
+✓ atelier off-switch outline: 3.36:1
+✓ foundry off-switch outline: 4.71:1
+✓ lagoon off-switch outline: 3.29:1
+✓ graphite off-switch outline: 4.61:1
+✓ linen off-switch outline: 3.20:1
+✓ dusk off-switch outline: 4.63:1
+✓ daylight off-switch outline: 3.32:1
+✓ meadow off-switch outline: 3.42:1
+✓ pop off-switch outline: 3.43:1
+✓ halloween off-switch outline: 4.72:1
+✓ diwali off-switch outline: 4.81:1
+✓ aurora off-switch outline: 4.85:1

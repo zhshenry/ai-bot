@@ -1,0 +1,15 @@
+
+ RUN  v4.1.11 C:/Users/henry/.codex/worktrees/test-dedup-20261209/ai_bot
+
+ ✓ server/direct-coordination.e2e.test.ts (43 tests | 40 skipped) 24773ms
+   ✓ on a headless server, hands a follow-up sent while the teammate still works to its running turn, and one result comes back  7950ms
+   ✓ on the desktop app, hands a follow-up sent while the teammate still works to its running turn, and one result comes back  7102ms
+   ✓ continues a teammate's step cap in place and stops it once it makes no progress  9720ms
+ ✓ server/comms.test.ts (30 tests | 29 skipped) 16143ms
+     ✓ continues a delegated teammate's step cap in place and returns the stall to its delegator  10416ms
+
+ Test Files  2 passed (2)
+      Tests  4 passed | 69 skipped (73)
+   Start at  00:55:10
+   Duration  46.16s (transform 2.99s, setup 1.79s, import 3.00s, tests 40.92s, environment 0ms)
+

@@ -1,0 +1,14 @@
+
+ RUN  v4.1.11 C:/Users/henry/.codex/worktrees/test-dedup-20261209/ai_bot
+
+ ✓ server/drivers/chat-mcp-tools.test.ts (147 tests | 146 skipped) 810ms
+     ✓ still gives a configured command server 8 seconds, on Windows too  808ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 146 skipped (147)
+   Start at  00:55:05
+   Duration  4.12s (transform 2.19s, setup 1.51s, import 1.55s, tests 810ms, environment 0ms)
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP startup budgets > still gives a configured command server 8 seconds, on Windows too
+chat-mcp: skipping MCP server "audit" for this turn: MCP startup timed out
+

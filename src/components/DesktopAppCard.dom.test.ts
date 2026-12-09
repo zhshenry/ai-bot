@@ -17,7 +17,7 @@ beforeEach(() => {
 });
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
 
-it.each(DESKTOP_APPS.filter(app => app.id !== "workbuddy-desktop"))("opens $name details without probing or reporting a connection", async app => {
+it.each(DESKTOP_APPS.filter(app => app.id !== "workbuddy-desktop" && app.id !== "codeai-desktop"))("opens $name details without probing or reporting a connection", async app => {
   const open = vi.fn();
   await act(async () => root.render(createElement(DesktopAppCard, { id: app.id, onOpen: open })));
   expect(host.textContent).toContain(app.name); expect(host.textContent).toContain(t("desktopApps.pending"));

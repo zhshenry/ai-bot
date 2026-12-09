@@ -55,6 +55,13 @@ The desktop sidebar header always offers an accessible expand/collapse button, i
 Chat model settings expose the selected model only. Provider startup failures,
 usage limits and sign-outs do not switch to another AI or show backup-model controls.
 
+Automation creation receipts share the operation receipt surface: 560px maximum
+width, 26px corners and 16px inset. Put the saved task name in a single-line
+heading with its full title available on hover, its instruction sentence and
+run state beneath, and the responsible Bot and existing controls in the footer.
+Applied routine changes use the same surface and dimensions, with the saved
+operation result above its original summary and Undo/Details in the footer.
+
 Conversation answer cards follow the approved Grok Bot / ONOSAN reference:
 560px maximum width, 26px outer corners and 16px inset. Choice questions retain
 a 262px minimum height (222px for answered choice pages). Input cards size to
@@ -1048,7 +1055,7 @@ The shelf sits flush with its work-area edge. There is no configurable docking g
 
 Shelf files are local references. Drag files into the three-column grid, open shortcuts once or ordinary files twice, and clear references through the file menu. Notes support copy, edit, inline confirmations and draft recovery. The shelf is 580 × 40 / 580 × 270 at the top and 64 × 360 / 320 × 560 at the sides. Expansion lasts 200 ms and collapse 160 ms. The assistant and main window share the default Bot thread and maintain independent drafts. The gear opens Settings → Desktop island. Its independent page reuses IslandSettings, shared settings rows and the existing device preferences; Appearance has no duplicate controls.
 
-Feedback lives in General → Help using SettingsDialog, shared Select and current settings tokens. Description → saved redacted preview → explicit send; local history/receipt states remain separate from summary delivery. JSON technical data is under an inspectable disclosure. Intranet detection reuses the existing company/public reachability probe. No fake status, automatic chat/file collection or upstream product identity is introduced. Failure retains the record and allows explicit retry/export. See [REL003](docs/requirements/shared/rel003-private-feedback-and-welink-handoff/proposal.md) and docs/verification/island-feedback-release-20261128.md for scope and evidence.
+Feedback lives in Settings → About → Help using SettingsDialog, shared Select and current settings tokens. Its scoped dialog is at most 560px wide; shared dialogs keep their existing width. Description and up to five explicitly selected or pasted images → saved redacted preview → explicit send. Confirmation has one heading, the exact saved description, image thumbnails, a short privacy note, one delivery row and a fixed footer. Diagnostics and UUID stay inside the collapsed Feedback details disclosure. Image viewing reuses the same dialog and restores thumbnail focus on close. Local history, text receipts, image receipts and summary delivery remain separate. Intranet delivery saves JSON for text alone or ZIP for images and sends only a WeLink summary. Detection reuses the existing company/public reachability probe. Failure retains the record and allows same-UUID retry, image supplement and export. No automatic screenshot, chat, file or clipboard collection is introduced. See [REL003 implementation and isolated verification](docs/requirements/shared/rel003-private-feedback-and-welink-handoff/implementation-20261209.md) for scope and evidence.
 
 The previous thirteen built-in Bot templates are retired, including Sigma and Lens. The template library now offers the explicitly requested dr eggbot alongside organization packages. Its red drop avatar stays still; one card opens the actual role, memory and four full skill texts before creation. Its two healthcheck skills run only on request and bring no automations. Creation uses the existing default AI/access, consent, submission lock and rollback flow; the template adds no management grant. Imported presets remain independent, and existing Bots, memories and routines are not migrated. See [REL011](docs/requirements/shared/rel011-dr-eggbot-template/proposal.md).
 

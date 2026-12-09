@@ -1,0 +1,91 @@
+{
+  "passed": true,
+  "browser": "Installed local Playwright library, isolated Chrome profile, real App and owned server fixture",
+  "checks": [
+    {
+      "check": "real-update",
+      "result": {
+        "routineId": "32f99926-b904-4119-a939-25554f39c8e0",
+        "requestId": "dc0a73a2-1f99-4880-85a3-6a2cb4f65f73",
+        "schedule": {
+          "type": "daily",
+          "time": "10:30",
+          "weekdays": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "timeZone": "Asia/Shanghai"
+        }
+      }
+    },
+    {
+      "check": "identity",
+      "result": {
+        "url": "http://127.0.0.1:5173/__automation-change-receipt.html",
+        "title": "Isolated automation change receipt",
+        "meaningful": true,
+        "overlay": false
+      }
+    },
+    {
+      "check": "desktop-zh",
+      "result": {
+        "width": 560,
+        "radius": "26px",
+        "padding": "16px",
+        "text": "已更新例行任务\n\nWB打卡鸡 更改了自动化：WorkBuddy 自动打卡, 每天 10:30\n\nWB打卡鸡\n撤销\n详情"
+      }
+    },
+    {
+      "check": "original-details-and-escape",
+      "result": true
+    },
+    {
+      "check": "narrow-zh",
+      "result": {
+        "left": 16,
+        "right": 374,
+        "width": 358,
+        "viewport": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "check": "inline-undo-error",
+      "result": {
+        "text": "此后已有改动，因此无法在这里撤销。",
+        "source": "Controlled 409 frontend response; not a server conflict-policy test"
+      }
+    },
+    {
+      "check": "real-undo-restored-schedule",
+      "result": {
+        "time": "10:00",
+        "detailsRetained": true
+      }
+    },
+    {
+      "check": "console",
+      "result": {
+        "messages": [
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "url": "http://127.0.0.1:5173/favicon.ico"
+          },
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 409 (Conflict)",
+            "url": "http://127.0.0.1:5173/api/threads/cb8c0263-65b4-4259-b279-f408b48c0e90/undo"
+          }
+        ],
+        "pageErrors": []
+      }
+    }
+  ]
+}

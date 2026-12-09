@@ -122,7 +122,7 @@ async function main() {
     progress.data.releaseId = release.id; progress.save();
   }
   if (release.draft && !['--verify', '--verify-draft', '--publish'].includes(mode)) {
-    await stage('upload-draft', () => uploadDraftAssets({ expected,
+    await stage('upload-draft', () => uploadDraftAssets({ expected, measure: stage,
       refresh: () => readApi(`repos/${repo}/releases/${release.id}`),
       upload: asset => run(gh, ['release', 'upload', tag, '--repo', repo, asset.file, '--clobber']),
     }));

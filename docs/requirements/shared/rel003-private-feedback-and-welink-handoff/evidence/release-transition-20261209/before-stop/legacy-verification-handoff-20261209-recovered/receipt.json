@@ -1,0 +1,461 @@
+{
+  "schema": 2,
+  "requirement": "REL003",
+  "scope": "仅同步既有桌面验收脚本的反馈记录页签、默认折叠详情和原编号断言；真实反馈片段隔离验证；恢复后完整复跑，保留休眠期间首次失败及三项定向诊断",
+  "head": "3e83c5845bb20c038507d7fb51cfce1fe6600766",
+  "files": [
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/handoff-diagnostics-20261209/context-budget-recheck.json",
+      "object": "f87d7a64d56e124691743eb40e824d76834e4e2f",
+      "sha256": "ea70a79f8e38cc618c60844ea5cdcdf8396e31245ebb6a45a0de2ce27ae7d67e"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/handoff-diagnostics-20261209/power-events.json",
+      "object": "1482735609ecdefa2f8bc047840982348d97cc7f",
+      "sha256": "0effb24fa501d45a4b0e1a6b211bfafc62d761249c87db1121db7cf8b51c97a7"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/01-compose-zh.png",
+      "object": "f53fc58a2c18087097401883c92ea0f33408d9ac",
+      "sha256": "26d1129c6078ae735e0297a871169a1bd330087415d7fd0957f5187d02465dc6"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/electron.log",
+      "object": "463447f33ccce75f288c8619a89282491c1b6011",
+      "sha256": "2e3b8b8413d910b22ed0c75a4397ba26b7f27169a661fadb335333668051d5e9"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/feedback-history-verify.mjs.txt",
+      "object": "0471cc96b283852d2d45974302eac668847062ed",
+      "sha256": "90411e82c7d3e3acf46cb37a3ec6ee0ddc138a1eb5d1622458756158f5241ef6"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/history-confirm-zh.png",
+      "object": "90c7ed8bf319bf990af5112e321fe07fb8832f28",
+      "sha256": "250c181d6f27a92babf2c27d3950647541501d50f5bd7e620a91654c014d25df"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/native-ui-attempt-feedback-native-1796752309882.json",
+      "object": "5ac93f7151e52d9a9e4f6cc23e063617142f892a",
+      "sha256": "9007b8647fc80bb67496e81a2a6b4536f613da7e4366db44c2e332eb506d5e35"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/native-ui-attempt-feedback-native-1796752455711.json",
+      "object": "7d04e135f70c89ec79cfed8bb7da33260ae0dbf8",
+      "sha256": "5d2a35ff4138539d811c3fa187e3628480747552f247c40a1d067e1f5e11e8c1"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/native-ui-attempt-feedback-native-1796752582667.json",
+      "object": "0d0ed9a9353c6a088bf4d726021b5d53ad915d0d",
+      "sha256": "3950b80453d40837c9e39081e0ec0c46a4f4d0190c85ae625a7c244f9d6254d5"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/native-ui.json",
+      "object": "0d0ed9a9353c6a088bf4d726021b5d53ad915d0d",
+      "sha256": "3950b80453d40837c9e39081e0ec0c46a4f4d0190c85ae625a7c244f9d6254d5"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/input.json",
+      "object": "3b572fd7e3903c2acfdc71728a2dadf6ab5c3136",
+      "sha256": "0bae6e5a94213159c309d17348aedf19420ef24165664248131bf34133f846c0"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/affected-tests.json",
+      "object": "0637a088a01e8ddab3bf3fa98dbe804cbde1a0dc",
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-1.log",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-2.log",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-3.log",
+      "object": "330c815d736696d5253401b13cc3fbfea22e394a",
+      "sha256": "6c63dec8b8c9a4a222154870cb807c9d1d001d9ff0bdda09f51f19d351f552af"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-3.log.input.json",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-4.log",
+      "object": "29ed882db2d6eafba0591a0ec6716caed013dac9",
+      "sha256": "411277b9d71c2142daa498f315436b43c82e52c57a0ae96db955e2c52a5133f3"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-4.log.input.json",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-5.log",
+      "object": "fbdadeff7f07356e48268ab081b4e86d4931d023",
+      "sha256": "c889fc4dfae8e4559d4a4b2af69abe76dd0ecfdf899d169331cf4976c59b27da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-6.log",
+      "object": "79f050236e1dfe0ea2974d55e326eb7e71240851",
+      "sha256": "c6d34788b251b9031eff55b714f4b84e9bfa8e7a405c155b7ab9454d19191298"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-6.log.input.json",
+      "object": "5b1b90545332d0c48913741be14ad359217c7694",
+      "sha256": "ad4668e80ca6ee995b6b3d6b135d6bd04f6ded274dcd6cad491adfb4fb89edbe"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/discovery.json",
+      "object": "3405c3bc3d35555f342bb9107dcd4244a3fb1219",
+      "sha256": "9db2ee14f1b46070abf0e81454c5a314dd6ee0188b5cadded5687f39d2f82448"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/input.json",
+      "object": "4566a467f3b5dc001001738d3e5e28caa0313b98",
+      "sha256": "09a13b0d2775aee202aa12ca8d9c6d63a4cc4334d08957a60edd0645679ae5e9"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/receipt.json",
+      "object": "f78271cc655976a55b24c59f82ffcf8bcf7c31fe",
+      "sha256": "6c63274f284c35d93ffc53fd6a6c563ee6b3bd2c885fc416fe62b58acd7abd1e"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/legacy-verification-20261209.md",
+      "object": "fb8750cd35733c5f56f7f5b03e06885befa428c8",
+      "sha256": "ffe96849cb7bfeaed250f456107b4856056aee107e3dc015026a97ee1442d90a"
+    },
+    {
+      "file": "scripts/verify-island-feedback.mjs",
+      "object": "618fe48358a6d4420acb2e19425955680e03cd84",
+      "sha256": "77565f7d4c7e102318fd83794d5ec48e6b02ebe5a3592536907e97bf3c2a8875"
+    }
+  ],
+  "remaining": [
+    "完整灵动岛旅程未重跑；本轮只核对实际改动的反馈片段",
+    "主实现的外部部署、真实账号、Windows 候选与发行边界见主交接"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-09T01:42:00.390Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "node",
+        "--check",
+        "scripts/verify-island-feedback.mjs"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T01:43:40.451Z",
+      "finishedAt": "2026-12-09T01:43:40.515Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "scripts/verify-island-feedback.mjs"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T01:43:40.517Z",
+      "finishedAt": "2026-12-09T01:43:40.980Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T01:43:40.983Z",
+      "finishedAt": "2026-12-09T01:44:28.254Z",
+      "sha256": "0db5b9d13a691d04f1a06d58cba96e6d3ba06c31b292850c1d24c6d77db244a1"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T01:44:28.256Z",
+      "finishedAt": "2026-12-09T01:45:12.894Z",
+      "sha256": "d389b3cce933fef8c6320f06eb9465bf7f832b13e00a5c796c061d8b41c47a97"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ],
+      "log": "check-5.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T01:45:12.897Z",
+      "finishedAt": "2026-12-09T01:45:13.422Z",
+      "sha256": "c889fc4dfae8e4559d4a4b2af69abe76dd0ecfdf899d169331cf4976c59b27da"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/feedback/FeedbackDialog.dom.test.ts",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts"
+      ],
+      "log": "check-6.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T01:45:13.425Z",
+      "finishedAt": "2026-12-09T01:54:53.494Z",
+      "sha256": "7fda675ae3220836057a11b1c0fe7f7b2ea042fa6ff827b5da807502a8e2b461"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "log": "check-7.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T01:54:53.497Z",
+      "finishedAt": "2026-12-09T01:55:41.174Z",
+      "sha256": "85ba1fa9e03d333ac8fee874963e96fd7c6aa3b351a82ab98de4a2adc2bc60cb"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs",
+        "scripts/feedback-receiver/images.node-test.mjs"
+      ],
+      "log": "check-8.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T01:55:41.176Z",
+      "finishedAt": "2026-12-09T01:55:41.947Z",
+      "sha256": "0c76bed62799aef28c4aa04cb86536c32735299f8b9bb01ab723c82b82713166"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-9.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T01:55:41.950Z",
+      "finishedAt": "2026-12-09T01:56:13.670Z",
+      "sha256": "bf2644093dc57bf80225accce4c5c1e25f67e240034ba294a5a506602959369e"
+    }
+  ],
+  "selection": {
+    "base": "3e83c5845bb20c038507d7fb51cfce1fe6600766",
+    "platform": "win32",
+    "relatedTests": []
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "file-guard",
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ]
+    },
+    {
+      "name": "affected-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/feedback/FeedbackDialog.dom.test.ts",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts"
+      ]
+    },
+    {
+      "name": "delegated-budget",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ]
+    },
+    {
+      "name": "feedback-contracts",
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs",
+        "scripts/feedback-receiver/images.node-test.mjs"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-09T01:56:15.368Z"
+}

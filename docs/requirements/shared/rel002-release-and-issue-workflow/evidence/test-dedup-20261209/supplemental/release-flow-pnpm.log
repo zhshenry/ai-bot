@@ -1,0 +1,132 @@
+
+> ai-bot@0.2.3-rc.6 test:release-flow C:\Users\henry\.codex\worktrees\test-dedup-20261209\ai_bot
+> node --test scripts/release/readiness.node-test.mjs scripts/release/run-release.node-test.mjs
+
+✔ actual checks create a receipt that survives Git CRLF normalization and preserves scope boundaries (1990.378ms)
+✔ a passing command cannot approve files edited during its run, and failed checks retain their logs (1325.18ms)
+✔ an already completed redundant check does not invalidate current required coverage (1302.1949ms)
+✔ retained handoff logs keep their original bytes after a fresh Git checkout with CRLF conversion (1326.3101ms)
+✔ uncovered source, changed dependency manifests and stale files block candidate handoff (1692.7031ms)
+✔ blockers, shell strings and path escapes never become ready receipts (1037.6086ms)
+✔ passing declared checks cannot bypass an automatically selected old consumer (921.3571ms)
+✔ missing required checks and old unscoped receipts cannot approve a candidate (1188.599ms)
+✔ failed dependency discovery cannot be replaced by a passing unrelated test (767.2391ms)
+Waiting for workflow 10: in_progress
+Waiting for workflow 10: in_progress
+✔ automatic checks do not need a manually chosen test, and a missing mandatory guard blocks before checks (1070.4481ms)
+✔ workflow acceptance waits for actual completion and refuses foreign or failed runs (0.6445ms)
+✔ independent metadata reads start together and a failure waits for every read to settle (0.9765ms)
+✔ release preflight uses one worker in its child even when the parent enables parallel diagnostics (890.3573ms)
+✔ source handoff fast-forwards remote dev after green main and protects the authoritative run (1775.0477ms)
+✔ verification request matching rejects foreign sources and ambiguous duplicate dispatches (0.4041ms)
+✔ reviewed closing documents are rendered together without overwriting another writer (20.027ms)
+✔ archives preserve exact bytes and refuse existing different originals (11.4972ms)
+✔ atomic state replacement preserves old bytes during a temporary Windows lock and refuses permanent denial (185.8652ms)
+✔ dependency discovery finds an unchanged consumer of a changed source using the installed Vitest (2415.9964ms)
+✔ scoped discovery excludes another writer's dirty source and still selects the unchanged consumer (1283.4899ms)
+✔ bundling identical updater content preserves tracked CRLF bytes and modification time (364.9882ms)
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE draft
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE cleanup
+✔ the complete release orders gates and runs all three public verifications concurrently (4.5846ms)
+✔ receipt failure resumes the same assets and same workflow IDs without another build or dispatch (2.9879ms)
+✔ an uncertain POST reconciles its saved request identity and is never sent twice (1.7153ms)
+✔ unknown dispatch outcome without a visible run remains blocked without redispatching (0.9826ms)
+✔ parallel dispatch failure settles every other state write before the release can resume (1.678ms)
+✔ a failed CI cannot tag or build, and an interrupted build is not rebuilt automatically (0.8606ms)
+✔ candidate or plan drift is rejected on resume, and completed state performs no new mutation (1.4656ms)
+✔ cleanup interruption resumes after the release checkout is gone without reopening earlier stages (2.1689ms)
+✔ workflow request identity is carried by the actual verification workflow without increasing permissions (12.429ms)
+✔ the CLI plan is read-only and execution still needs an exact authorized production candidate (302.5199ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19671.4394

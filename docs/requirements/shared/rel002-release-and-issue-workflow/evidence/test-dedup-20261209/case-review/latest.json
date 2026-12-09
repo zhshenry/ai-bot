@@ -1,0 +1,15 @@
+{
+  "baseCandidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+  "total": 40375,
+  "reviewed": 828,
+  "pending": 39547,
+  "batches": [
+    "reviewed-cases.json",
+    "batch-2.json",
+    "batch-3.json"
+  ],
+  "keep": 819,
+  "consolidateStatic": 8,
+  "repairAssertionOrTitle": 1,
+  "allCasesManuallyAudited": false
+}

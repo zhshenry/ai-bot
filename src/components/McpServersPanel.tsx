@@ -643,8 +643,8 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
           </div>
           <p className={page ? "mt-1 text-[13px] leading-5 text-ink-secondary" : "truncate text-[13px] leading-[18px] text-ink-secondary"} title={t(app.description)}>{t(app.description)}</p>
         </div>
-        {server && signingIn === server.name ? <button type="button" onClick={() => signInAbort.current?.abort()} className="inline-flex h-7 shrink-0 items-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink">{t("mcp.auth.cancel")}</button> :
-          <button type="button" data-app-connect={page && !connected && !setupOpen || undefined} aria-label={t(connected ? "hostedMcp.disconnect" : setupOpen ? "hostedMcp.cancelSetup" : "hostedMcp.connect", { service: app.label })}
+        {server && signingIn === server.name ? <button type="button" data-app-action={page || undefined} onClick={() => signInAbort.current?.abort()} className="inline-flex h-7 shrink-0 items-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink">{t("mcp.auth.cancel")}</button> :
+          <button type="button" data-app-action={page || undefined} data-app-connect={page && !connected && !setupOpen || undefined} aria-label={t(connected ? "hostedMcp.disconnect" : setupOpen ? "hostedMcp.cancelSetup" : "hostedMcp.connect", { service: app.label })}
             aria-expanded={("key" in app || app.oauth) && !connected ? setupOpen : undefined} aria-controls={setupOpen ? `hosted-${oauthSetupOpen ? "oauth" : "key"}-${app.id}` : undefined}
             disabled={pending || (servers !== null && !connected && (Boolean(server?.managedBy) || (restricted && !policy?.mcp.allowlist.length)))}
             onClick={(event) => {
@@ -716,8 +716,8 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
           <p className={cn(page ? "mt-1 break-all text-[13px] leading-5" : "truncate text-[13px] leading-[18px]", needsSignIn ? "text-warning" : "text-ink-secondary")} title={status}>{status}</p>
         </div>
         {signingIn === server.name
-          ? <button type="button" onClick={() => signInAbort.current?.abort()} className="inline-flex h-7 shrink-0 items-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink">{t("mcp.auth.cancel")}</button>
-          : <button type="button" disabled={needsSignIn && (busy !== null || signingIn !== null || Boolean(server.managedBy))} onClick={() => void (needsSignIn ? signIn(server) : manage())}
+          ? <button type="button" data-app-action={page || undefined} onClick={() => signInAbort.current?.abort()} className="inline-flex h-7 shrink-0 items-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink">{t("mcp.auth.cancel")}</button>
+          : <button type="button" data-app-action={page || undefined} disabled={needsSignIn && (busy !== null || signingIn !== null || Boolean(server.managedBy))} onClick={() => void (needsSignIn ? signIn(server) : manage())}
               className="inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink hover:bg-raised-hover disabled:opacity-40">
               {t(needsSignIn ? "mcp.auth.signIn" : "apps.mcp.manage")}
             </button>}

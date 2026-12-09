@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import App from "../../src/App";
 import { setEmailGateDone } from "../../src/lib/onboarding-progress";
+import { markWelcomeFinished } from "../../src/lib/onboarding";
 import { languageChoice, setLanguageChoice } from "../../src/lib/language-preference";
 import { GROK_MOVE_NOTICE, TEAMS_NOTICE } from "../../src/lib/notices";
 import { applySkinChoice, readSkinChoice } from "../../src/lib/skins";
@@ -16,7 +17,7 @@ if (new URLSearchParams(location.search).has("ombVoiceProbe")) {
 if (languageChoice() === null) setLanguageChoice("en");
 // Every launch is a new browser, so it opens in Simple mode as a new install does, unless a test chose a mode first.
 // ?onboarding=1 plays a brand-new install.
-if (!new URLSearchParams(location.search).has("onboarding")) setEmailGateDone("skipped");
+if (!new URLSearchParams(location.search).has("onboarding")) { setEmailGateDone("skipped");markWelcomeFinished(); }
 // Every launch is a new browser, so the once-per-browser Simple mode popup shows only with ?simpleModePrompt=1.
 // The same for the once-per-person Move from Grok Bot popup, with ?grokMovePopup=1.
 if (!new URLSearchParams(location.search).has("grokMovePopup")) localStorage.setItem(GROK_MOVE_NOTICE, "1");

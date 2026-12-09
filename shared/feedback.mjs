@@ -75,14 +75,14 @@ const feedbackResults = {
 function feedbackClip(text, limit) {
   return text.length > limit ? text.slice(0, limit - 1).replace(/[\uD800-\uDBFF]$/, "") + "\u2026" : text;
 }
-function feedbackSummary(payload, receiver) {
+function feedbackSummary(payload, receiver, attachments = []) {
   const head = `AI Bot \u95EE\u9898\u53CD\u9988
 \u7F16\u53F7\uFF1A${payload.feedbackId}
 \u7248\u672C\uFF1A${payload.appVersion}
 \u7CFB\u7EDF\uFF1A${payload.diagnostics.platform} ${payload.diagnostics.osVersion} ${payload.diagnostics.arch}`;
   const suffix = `
 
-\u5B8C\u6574\u8BCA\u65AD\u5DF2\u4FDD\u5B58\u4E3A ${payload.product}-feedback-${payload.feedbackId}.json\uFF0C\u8BF7\u5C06\u4E0B\u8F7D\u6587\u4EF6\u5939\u4E2D\u7684\u53CD\u9988\u5305\u53D1\u7ED9\u7EF4\u62A4\u4EBA ${receiver}\u3002`;
+${attachments.length ? `图片附件 ${attachments.length} 张：${attachments.map(image => image.name).join("、")}。\n` : ""}完整诊断已保存为 ${payload.product}-feedback-${payload.feedbackId}.${attachments.length ? "zip" : "json"}，请将下载文件夹中的反馈包发给维护人 ${receiver}。`;
   const seen = /* @__PURE__ */ new Set(), errors = [], actions = [];
   for (const event of [...payload.diagnostics.events].reverse()) {
     const stage = event.stage ?? "", status = event.status ?? "", code = event.errorCode ?? "";

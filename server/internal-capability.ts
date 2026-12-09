@@ -7,7 +7,7 @@ export type InternalCapability = {
   threadId: string;
   generation: string;
   depth: number;
-  kind: "agents" | "connectors" | "computer" | "browser" | "hooks" | "data" | "email" | "workbuddy" | "lent";
+  kind: "agents" | "connectors" | "computer" | "browser" | "hooks" | "data" | "email" | "workbuddy" | "codeai" | "lent";
   skillAuthoring: boolean;
   createdBots: number;
   createdRooms?: number;
@@ -30,4 +30,6 @@ export type InternalCapability = {
   connectorsFor?: string;
   gmailDrafts?: Set<string>;
   workbuddyRevision?: string;
+  workbuddyLocalRevision?: string;
+  codeaiRevision?: string;
 };

@@ -2,7 +2,7 @@
 
 本目录是 ONOSAN 共享接收端协议的迁移副本，新增 `ai_bot → AI Bot → zhshenry/ai-bot` 产品映射。仍使用私有 `zhshenry/onosan-feedback` 仓库与原 SQLite 数据，不启动第二个生产接收端。现有共享服务已于 2026-11-29 更新 AI Bot 映射，公网提交、建单、回执和去重通过[线上验收](../../docs/verification/feedback-live-20261129.md)。后续部署变更与 GitHub App 权限须由维护人按 [交接说明](../../docs/operations/grokbot-handoff.md)完成。
 
-AI Bot 入口：设置 → 关于 → 帮助 → 发送反馈。自动模式复用 `electron/network-environment.mjs`：公司业务接口返回约定 JSON 才认定公司内网，公网接收端健康检查成功才判定公网可达，均失败显示未知。内网先保存同编号 JSON 包，通过 WeLink 只发送脱敏摘要；完整包需人工转交。命令行结果不明不自动重发，转交成功通过公网查询原编号确认。
+AI Bot 入口：设置 → 关于 → 帮助 → 发送反馈。自动模式复用 `electron/network-environment.mjs`：公司业务接口返回约定 JSON 才认定公司内网，公网接收端健康检查成功才判定公网可达，均失败显示未知。内网先保存同编号 JSON／图片 ZIP 包，通过 WeLink 只发送脱敏摘要；完整包需人工转交。命令行结果不明不自动重发，转交成功通过公网查询原编号确认。
 
 ## 共享服务协议
 
@@ -11,7 +11,9 @@ Node.js 24.15+，使用内置 HTTP、加密与 SQLite，无 npm 运行依赖。�
 ## 接口
 
 - POST /api/feedback：提交 JSON，先写入 SQLite 再返回 202。成功转交后重复提交返回 200。
+- POST /api/feedback/with-images：multipart/form-data，恰好一个 `feedback` JSON 字段及 1–5 个 `images` 文件。图片名固定为 `01`–`05` 加匹配扩展名；校验文件签名、MIME、数量、单张 5 MiB 和总请求 27 MiB。正文仍限 64 KiB。
 - GET /api/feedback/{feedbackId}：返回编号、pending / submitted / failed 及可用的处理状态与修复版本，不返回诊断正文或私有 Issue 链接。处理状态最长缓存 60 秒；GitHub 不可达时保留上次结果。
+- GET /api/feedback/images/{token}/{name}：随机 256-bit 能力链接读取原始图片，使用匹配的 Content-Type、no-store 和 nosniff；编号或文件名不能用于猜测链接。链接应视为私有资料，到期返回 404。
 - GET /health：返回基本存活状态。转交每条反馈前检查指定 GitHub 私有仓库权限；GitHub 暂时不可达不阻止服务启动和持久保存反馈。
 
 请求字段：
@@ -43,7 +45,9 @@ Node.js 24.15+，使用内置 HTTP、加密与 SQLite，无 npm 运行依赖。�
 
 常见私钥、令牌、密码、邮箱和用户目录会再次脱敏。客户端仍须先采集白名单内容，展示实际发送内容并获得提交动作；本服务不主动读取聊天、记忆、文件、截图。
 
-同一编号不同内容返回 409。默认每 IP 每小时 5 次、全局每天 100 次，最多 1000 条未完成反馈。接收服务数据库不保存请求来源 IP，只用服务器私有盐生成限流散列。浏览器跨站 Origin、非 JSON 请求均拒绝；Electron 应由主进程提交。
+同一编号不同正文或图片返回 409。默认每 IP 每小时 5 次、全局每天 100 次，最多 1000 条未完成反馈。接收服务数据库不保存请求来源 IP，只用服务器私有盐生成限流散列。提交接口拒绝浏览器 Origin；文字端点只收 JSON，图片端点只收 multipart，Electron 应由主进程提交。
+
+图片与正文状态分开，回执增加 `images: { count, status, expiresAt }`。原 Issue 可同编号补图；转交失败不降级正文回执，用户主动重试才重新排队永久失败的图片，不延长有效期。Issue 修改先核对原编号标记，并以图片标记去重；未知建单结果先查原单。PNG/JPEG/WebP/GIF 原始字节独立写在数据库旁的 `feedback-images/`，目录／文件权限为 0700／0600，总量上限 1 GiB，30 天后清理。清理在启动、队列处理、上传和每小时执行；保留散列及过期回执，本机原图不删除。服务端不修改或自动遮盖图片内容。
 
 ## 持久化和重试
 
@@ -66,6 +70,8 @@ CMO 在外网使用相同 HTTPS 通道。内网不能直连时点击「保存反
     node scripts/feedback-receiver/submit-package.mjs --check <反馈包.json>
     node scripts/feedback-receiver/submit-package.mjs --submit <反馈包.json>
 
+AI Bot 图片反馈使用同一脚本的 `<反馈包.zip>`，包含冻结 JSON 和 `01.png` 等原图。脚本校验 ZIP 目录、CRC、大小、名称和产品／编号，直接在内存读取，不解压到任意路径；提交原编号的 multipart。ZIP 必须经人工转交，WeLink 自动摘要不携带原图。
+
 脚本先查询原编号，再提交同一份内容，由接收端校验编号和内容一致；重复执行不会新建反馈。它不内置个人 WeLink 收件人、不自动向他人发消息，也不把内网包自动上传到公网。导出文件只包含预览过的脱敏反馈。
 
 ## 配置与目录
@@ -82,6 +88,10 @@ CMO 在外网使用相同 HTTPS 通道。内网不能直连时点击「保存反
 
 代码在 /opt/onosan-feedback，队列在 /var/lib/onosan-feedback；不放入桌面安装包。不在日志、命令参数、云助手命令历史或源码中放入私钥及访问令牌。
 
+图片版部署清单包括 `images.mjs`、`package.mjs`；服务模板使用 256 MiB Node 堆和 384 MiB 内存上限，同时只解析一个图片上传。Nginx 仅为图片 POST 放宽到 27 MiB／120 秒，文字限制保持 64 KiB。现有生产服务的图片能力尚未部署验收；应先更新后端及代理、验证合成文字和图片，再发行客户端。完整原件与边界见 [2026-12-09 实施](../../docs/requirements/shared/rel003-private-feedback-and-welink-handoff/implementation-20261209.md)。
+
+2026-12-09 发版接续：发版聊天只读核查报告当前线上缺少 ai_bot 映射，且图片磁盘格式与本目录迁移副本不同。实际发布应基于线上原件做最小兼容补丁，保留旧图片、其他产品及安全行为，不整包覆盖共享接收端。兼容部署与准确候选验证由发版统一执行；本聊天未部署。客户端契约和源码哈希见[发版交接](../../docs/requirements/shared/rel003-private-feedback-and-welink-handoff/handoff-20261209.md)。
+
 部署工具通过云助手传递公开源码；私钥通过一次性 X25519 + HKDF + AES-GCM 加密传递，远端解密后只写入受限配置文件。一次性解密密钥在传递后删除。运行时 GitHub 令牌只驻留内存。
 
 反馈 IP 证书使用隔离的 Certbot 5.10.0、账号目录和六小时检查定时器；既有网站的 Certbot 和证书目录保留。Nginx 新增反馈虚拟主机，现有域名仍由原 SNI 虚拟主机处理。正式启用前先验证 ACME 测试证书，随后申请可信证书。
@@ -97,7 +107,7 @@ CMO 在外网使用相同 HTTPS 通道。内网不能直连时点击「保存反
 
 ## 测试和交付状态
 
-    node --test scripts/feedback-receiver/server.test.mjs
+    node --test electron/feedback.node-test.mjs electron/feedback-images.node-test.mjs scripts/feedback-receiver/server.test.mjs scripts/feedback-receiver/images.node-test.mjs
 
 自动化测试使用临时数据库、测试 RSA 密钥和模拟 GitHub，不读取真实凭据、不创建真实 Issue。AI Bot 的实际部署、真实反馈与待验收范围记录在 [REL003](../../docs/requirements/shared/rel003-private-feedback-and-welink-handoff/proposal.md)。
 

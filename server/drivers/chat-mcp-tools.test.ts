@@ -1237,15 +1237,6 @@ describe("Chat MCP startup budgets", () => {
     while (!condition() && Date.now() - started < 15_000) await new Promise((resolve) => setImmediate(resolve));
     expect(condition()).toBe(true);
   }
-  /** Past a deadline: steps the faked clock too, by at most `budgetMs`, pausing in real time so a process can exit. */
-  async function settleWithin(budgetMs: number, condition: () => boolean): Promise<void> {
-    for (let spent = 0; !condition() && spent < budgetMs; spent += 25) {
-      const until = Date.now() + 20;
-      while (Date.now() < until) await new Promise((resolve) => setImmediate(resolve));
-      await vi.advanceTimersByTimeAsync(25);
-    }
-    expect(condition()).toBe(true);
-  }
   function watch<T>(pending: Promise<T>) {
     const state: { done: boolean; value?: T; error?: unknown } = { done: false };
     void pending.then((value) => { state.done = true; state.value = value; }, (error: unknown) => { state.done = true; state.error = error; });
@@ -1301,7 +1292,7 @@ describe("Chat MCP startup budgets", () => {
       expect(mounting.done).toBe(false);
       await vi.advanceTimersByTimeAsync(3_100);
       // stopped at 8 seconds: well short of the 30 a URL server gets
-      await settleWithin(1_000, () => mounting.done);
+      await untilReal(() => mounting.done);
       expect(mounting.error).toBeUndefined();
       expect(mounting.value?.skipped).toEqual([{ server: "audit", reason: expect.stringMatching(/timed out/) }]);
     } finally { vi.useRealTimers(); }

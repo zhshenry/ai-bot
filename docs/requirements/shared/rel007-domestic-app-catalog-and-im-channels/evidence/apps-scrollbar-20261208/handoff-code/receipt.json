@@ -1,0 +1,278 @@
+{
+  "schema": 2,
+  "requirement": "REL007",
+  "scope": "应用弹窗目录与详情固定滚动槽、禁止横向溢出；仅样式、专项需求与实际验证证据，共用需求总表另行交接。",
+  "head": "3e83c5845bb20c038507d7fb51cfce1fe6600766",
+  "files": [
+    {
+      "file": "src/styles.css",
+      "object": "6d49a52a9842bfccbeb635e33d3692d15bfc9203",
+      "sha256": "d490ff98417e2e4a2110bc2830b276c1fb1ce9560374084a2f317613c17d91eb"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md",
+      "object": "e116c9fc6c8037971adb8ffc80f0d582ef077fc6",
+      "sha256": "f8978fa9a63b0326aca1546fc7efb813dce5d16c6a35c8edc873f94302093196"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/tasks.md",
+      "object": "9a3a6c57a7af9b8b124cac150d068c43eb3e0381",
+      "sha256": "531075e33a5fefbcc3241a3adfdaaac7257420b8a921939a32474d9c273e668c"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/qa-app-scrollbar-20261208.md",
+      "object": "045e3fd39beccfec6af8bb25681a4035dcb80698",
+      "sha256": "84eae40499facebf28481f0afc87ac68316ded661399cab3b601c2979858cfca"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/apps-scrollbar-20261208/ui-results.json",
+      "object": "357fe3e6a3074e4d4cf6631486f5d098fd103023",
+      "sha256": "0e861ed01c0ed203158435e235ba36d13d7a846fb635c74a3118e900afbf0163"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/apps-scrollbar-20261208/targeted-tests.json",
+      "object": "37941a50209b3d9987b836c17c878e79d13a8940",
+      "sha256": "8d6cd55be9a2980b2833918faa410c5cfb562fd21639443d977e96bb3d555003"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/apps-scrollbar-20261208/check-ui.mjs.txt",
+      "object": "aa61a065c0a2fd3db7e2523eeb3a075c693d26b0",
+      "sha256": "418aa7dbb13f9bad4c20249b87e9fd33b8ae926b46951154a3d04eddeed4814d"
+    }
+  ],
+  "remaining": [
+    "完整候选 Windows 发行门禁与真实安装／升级在获准发行时执行",
+    "其他聊天的已有未提交修改不作为本项新增范围",
+    "个人运行实例与真实账号未作为验证目标"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-08T14:04:38.022Z",
+  "status": "failed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T14:06:14.598Z",
+      "finishedAt": "2026-12-08T14:07:06.624Z",
+      "sha256": "b39b60623ce38b0d81a0208d4f8f278fe252cb44d5e733c9fcad678f12a5f43f"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T14:07:06.628Z",
+      "finishedAt": "2026-12-08T14:07:55.928Z",
+      "sha256": "9664e038459f08bf3be42728992afba69c0835029d6da8a0d68d2eeda1862a22"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T14:07:55.932Z",
+      "finishedAt": "2026-12-08T14:07:56.556Z",
+      "sha256": "c889fc4dfae8e4559d4a4b2af69abe76dd0ecfdf899d169331cf4976c59b27da"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "src/rail.theme.test.ts"
+      ],
+      "log": "check-4.log",
+      "status": "failed",
+      "startedAt": "2026-12-08T14:07:56.560Z",
+      "finishedAt": "2026-12-08T14:18:20.257Z",
+      "sha256": "e53929524b41a323f07da062b0e7086ff7475f4d364421969a6bec7cd808a11a"
+    }
+  ],
+  "selection": {
+    "base": "3e83c5845bb20c038507d7fb51cfce1fe6600766",
+    "platform": "win32",
+    "relatedTests": [
+      "src/rail.theme.test.ts"
+    ]
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "file-guard",
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ]
+    },
+    {
+      "name": "affected-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "src/rail.theme.test.ts"
+      ]
+    },
+    {
+      "name": "delegated-budget",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:\\Myself\\vibe_coding\\ai_bot\\scripts\\release\\preflight-vitest.mjs run C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel007-domestic-app-catalog-and-im-channels\\evidence\\apps-scrollbar-20261208\\handoff-code\\check-4.log.input.json\nstderr | server/drivers/openai-chat-tools.test.ts > OpenAI-compatible computer images > resends a round the provider refuses as too large once, without the older screenshot and without running the tool again\nopenai-compat: fixture-model refused a 202676-byte request as too large; resending smaller (202676 → 2592 bytes, 4 → 4 messages, 2 → 1 images)\n\nstderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP shutdown verdict > an unconfirmed shutdown still fails close when a call was in flight\nchat-mcp: MCP server \"audit\" stopped for this turn: MCP server shutdown could not be confirmed; execution outcome may be uncertain\n\nstderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > keeps a bounded frame limit for image-enabled custom servers\nchat-mcp: MCP server \"audit\" stopped for this turn: MCP response exceeds the frame limit\n\nstderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > rejects malformed image results without claiming execution success\nchat-mcp: MCP server \"audit\" stopped for this turn: Invalid or oversized MCP image\n\nstderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > honors the configured per-call timeout instead of the fixed default\nchat-mcp: MCP server \"audit\" stopped for this turn: MCP request timed out; execution outcome may be uncertain\n\nstderr | server/room-roots.e2e.test.ts > R3 parks a member's root on its credential card, keeps the room taking messages, and resumes the member with the provided line\nroom roots fixture state:\n{\n \"turns\": [],\n \"assignments\": [],\n \"events\": [],\n \"room\": []\n}\n\nstderr | server/host-files.e2e.test.ts > file tools on this computer, through its bridge > reach a chat bot as computer tools, and stay in the list the next turn remembers while the driver starts\nchat-mcp: this computer's tools are still starting; the turn goes on and its first computer call waits for them\n\nstderr | server/skills.test.ts > skills prompt index budget > reports the applicable entry or byte limit and excludes disabled skills\nSkills index for bot test-bot-zg6le4eb: 18 enabled skills omitted by 2500-byte cap: skill-13, skill-14, skill-15, skill-16, skill-17, skill-18, skill-19, skill-20, skill-21, skill-22, skill-23, skill-24, skill-25, skill-26, skill-27, skill-28, skill-29, skill-30\n\nstderr | server/skills.test.ts > skills prompt index budget > explains when even the first entry cannot fit\nSkills index for bot test-bot-5bwc0272: 1 enabled skills omitted by 2500-byte cap: alpha\n\nstderr | server/skills.test.ts > skills prompt index budget > fits the exact UTF-8 boundary and reserves notice bytes when it grows\nSkills index for bot test-bot-81c59v09: 2 enabled skills omitted by 2500-byte cap: alpha, bravo\nSkills index for bot test-bot-81c59v09: 1 enabled skills omitted by 2500-byte cap: alpha\n\n#< CLIXML\r\n<Objs Version=\"1.1.0.1\" xmlns=\"http://schemas.microsoft.com/powershell/2004/04\"><Obj S=\"progress\" RefId=\"0\"><TN RefId=\"0\"><T>System.Management.Automation.PSCustomObject</T><T>System.Object</T></TN><MS><I64 N=\"SourceId\">1</I64><PR N=\"Record\"><AV>����׼���״�ʹ��ģ�顣</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj></Objs>stderr | src/components/inbox/InboxPanel.dom.test.ts\nWarning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.\n\nstderr | src/components/inbox/InboxPanel.dom.test.ts > answer buttons in the asking bot's colour > keeps the plain primary for a teammate's line and for a bot this app does not know\nAn update to InboxPanel2 inside a test was not wrapped in act(...).\n\nWhen testing, code that causes React state updates should be wrapped into act(...):\n\nact(() => {\n  /* fire events that update state */\n});\n/* assert on the output */\n\nThis ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act\n\nAggregateError: \n    at internalConnectMultiple (node:net:1193:18)\n    at afterConnectMultiple (node:net:1783:7) {\n  code: 'ECONNREFUSED',\n  [errors]: [\n    Error: connect ECONNREFUSED ::1:3000\n        at createConnectionError (node:net:1746:14)\n        at afterConnectMultiple (node:net:1776:16) {\n      errno: -4078,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '::1',\n      port: 3000\n    },\n    Error: connect ECONNREFUSED 127.0.0.1:3000\n        at createConnectionError (node:net:1746:14)\n        at afterConnectMultiple (node:net:1776:16) {\n      errno: -4078,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '127.0.0.1',\n      port: 3000\n    }\n  ]\n}\nAggregateError: \n    at internalConnectMultiple (node:net:1193:18)\n    at afterConnectMultiple (node:net:1783:7) {\n  code: 'ECONNREFUSED',\n  [errors]: [\n    Error: connect ECONNREFUSED ::1:3000\n        at createConnectionError (node:net:1746:14)\n        at afterConnectMultiple (node:net:1776:16) {\n      errno: -4078,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '::1',\n      port: 3000\n    },\n    Error: connect ECONNREFUSED 127.0.0.1:3000\n        at createConnectionError (node:net:1746:14)\n        at afterConnectMultiple (node:net:1776:16) {\n      errno: -4078,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '127.0.0.1',\n      port: 3000\n    }\n  ]\n}\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  server/room-roots.e2e.test.ts > R3 parks a member's root on its credential card, keeps the room taking messages, and resumes the member with the provided line\nTypeError: fetch failed\n ❯ Object.final server/room-roots.e2e.test.ts:123:111\n    121|     const final = async (threadId: string, text: string, timeout = 30_…\n    122|       const ended = () => roots().find((row) => row.status === \"failed…\n    123|       await expect.poll(async () => (await said(threadId, text)) === 1…\n       |                                                                                                               ^\n    124|       const root = ended();\n    125|       expect(await said(threadId, text), root ? `root ${root.status} (…\n ❯ parkOnCredential server/room-roots.e2e.test.ts:217:11\n ❯ server/room-roots.e2e.test.ts:236:28\n ❯ scenario server/room-roots.e2e.test.ts:132:7\n\nCaused by: Error: connect ECONNREFUSED 127.0.0.1:22144\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯\nSerialized Error: { errno: -4078, code: 'ECONNREFUSED', syscall: 'connect', address: '127.0.0.1', port: 22144 }\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯\n\n FAIL  server/drivers/chat-mcp-tools.test.ts > Chat MCP startup budgets > still gives a configured command server 8 seconds, on Windows too\nAssertionError: expected false to be true // Object.is equality\n\n- Expected\n+ Received\n\n- true\n+ false\n\n ❯ settleWithin server/drivers/chat-mcp-tools.test.ts:1247:25\n    1245|       await vi.advanceTimersByTimeAsync(25);\n    1246|     }\n    1247|     expect(condition()).toBe(true);\n       |                         ^\n    1248|   }\n    1249|   function watch<T>(pending: Promise<T>) {\n ❯ server/drivers/chat-mcp-tools.test.ts:1304:7\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯\n\n",
+  "finishedAt": "2026-12-08T14:18:20.260Z"
+}

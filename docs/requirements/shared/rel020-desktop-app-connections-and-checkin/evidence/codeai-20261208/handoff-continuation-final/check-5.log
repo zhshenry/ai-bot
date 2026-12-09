@@ -1,0 +1,35 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/native-conversations.e2e.test.ts (6 tests) 78521ms
+   ✓ a custom Bot manages its claude native conversation across a server restart  11932ms
+   ✓ a custom Bot manages its cursor native conversation across a server restart  14630ms
+   ✓ a custom Bot manages its grok native conversation across a server restart  14565ms
+   ✓ a custom Bot manages its deepseek native conversation across a server restart  12587ms
+   ✓ a custom Bot manages its hermes native conversation across a server restart  12821ms
+   ✓ a custom Bot manages its pi native conversation across a server restart  11983ms
+ ✓ server/codex-conversations.e2e.test.ts (1 test) 13287ms
+   ✓ lets an independently created Pi Bot manage a durable Codex conversation across a server restart  13285ms
+ ✓ server/codeai.e2e.test.ts (2 tests) 9736ms
+   ✓ an actual Pi Bot reads native CodeAI chat history only through the connected application's grant  4510ms
+   ✓ an actual Pi Bot binds and continues the original CodeAI chat, relays native approval, then stops only its own task  5223ms
+ ✓ server/desktop-apps/codeai.test.ts (33 tests) 10801ms
+   ✓ native bindings and task output stay private after revocation or connection replacement  636ms
+   ✓ reconnecting cannot bypass an owned native chat lock while its stop is still pending  625ms
+   ✓ an aborted acknowledgement without process_close remains unconfirmed  8098ms
+ ✓ server/workbuddy.e2e.test.ts (1 test) 4625ms
+   ✓ a connected WorkBuddy account can be used by two actual Pi Bots without exposing credentials or repeating a claim  4624ms
+ ✓ scripts/testing/file-size-ratchet.test.ts (1 test) 763ms
+     ✓ no listed file grows, and no new file over 1,000 lines goes unlisted  761ms
+ ✓ server/native-cli-apps.test.ts (11 tests) 418ms
+ ✓ server/desktop-apps/discovery.test.ts (19 tests) 91ms
+ ✓ src/components/DesktopAppCard.dom.test.ts (8 tests) 43ms
+ ✓ src/components/CodeAICard.dom.test.ts (6 tests) 57ms
+ ✓ server/testing/http-listen.test.ts (5 tests) 49ms
+ ✓ scripts/testing/index-route-ratchet.test.ts (1 test) 5ms
+
+ Test Files  12 passed (12)
+      Tests  94 passed (94)
+   Start at  00:26:57
+   Duration  134.31s (transform 4.42s, setup 5.99s, import 6.27s, tests 118.40s, environment 1.26s)
+

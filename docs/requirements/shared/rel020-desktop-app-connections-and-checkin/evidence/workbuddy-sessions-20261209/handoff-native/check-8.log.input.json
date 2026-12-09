@@ -1,0 +1,10 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "server/drivers/codex.test.ts",
+    "--testNamePattern",
+    "allows Company endpoints over HTTPS|uses the instance environment for the Codex process|reasserts the selected model and provider after .* app-server restarts|signs each added ChatGPT account in on Cloud home|signs each added ChatGPT account in on hosted enterprise",
+    "--maxWorkers=1",
+    "--no-file-parallelism"
+  ]
+}

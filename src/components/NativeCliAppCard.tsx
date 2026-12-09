@@ -53,7 +53,7 @@ export function NativeCliAppCard({ definition, instance, onHost = false, onOpen,
         </div>
         <p className={page ? "mt-1 text-[13px] leading-5 text-ink-secondary" : "truncate text-[13px] leading-[18px] text-ink-secondary"} title={description}>{description}</p>
       </div>
-      <button type="button" data-cli-connect data-app-connect={page && !connected || undefined} disabled={busy || !instance} aria-busy={busy || undefined}
+      <button type="button" data-cli-connect data-app-action={page || undefined} data-app-connect={page && !connected || undefined} disabled={busy || !instance} aria-busy={busy || undefined}
         aria-label={t(connected ? "nativeCli.disconnectApp" : "nativeCli.connectApp", { name })} onClick={() => void connect()}
         className={page ? "ui-button shrink-0 rounded-full px-4" : "inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center gap-2 rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink hover:bg-raised-hover disabled:opacity-40"}>
         {busy ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : t(connected ? "connectors.disconnect" : "connectors.action.connect")}

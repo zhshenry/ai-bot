@@ -147,19 +147,21 @@ export class ProviderRegistry {
   private readonly status: ReturnType<typeof engineStatusFile> | null;
   private readonly installStandalone: InstallStandalone;
   private readonly configuredApps: () => InstanceConfigMap;
+  private readonly desktopApps?: () => import("../native-cli-apps.ts").NativeCliApps | undefined;
   private readonly nativePrograms = new Map<InstanceId, string>();
   private nativeDecorator?: (instance: ProviderInstance) => ProviderInstance;
   private nativeRefresh?: Promise<void>;
 
   constructor(
     drivers: readonly AnyProviderDriver[],
-    options: { enginesBaseDir?: string; npmAvailable?: () => boolean; statusFile?: string; installStandalone?: InstallStandalone; configuredApps?: () => InstanceConfigMap } = {},
+    options: { enginesBaseDir?: string; npmAvailable?: () => boolean; statusFile?: string; installStandalone?: InstallStandalone; configuredApps?: () => InstanceConfigMap; desktopApps?: () => import("../native-cli-apps.ts").NativeCliApps | undefined } = {},
   ) {
     this.enginesBaseDir = options.enginesBaseDir;
     this.npmPresent = options.npmAvailable ?? npmAvailable;
     this.status = options.statusFile ? engineStatusFile(options.statusFile) : null;
     this.installStandalone = options.installStandalone ?? installStandaloneEngine;
     this.configuredApps = options.configuredApps ?? (() => ({}));
+    this.desktopApps = options.desktopApps;
     this.driversByKind = new Map(drivers.map((d) => [d.driverKind, d]));
   }
 
@@ -234,7 +236,7 @@ export class ProviderRegistry {
         enabled: entry.enabled ?? true,
         config,
         ...(nativeConfig ? { nativeConfig: true as const } : {}),
-        ...(entry.driver === PI_AGENT_DRIVER ? { cliApps: createNativeCliApps(this.configuredApps, (kind) => this.driversByKind.get(kind)) } : {}),
+        ...(entry.driver === PI_AGENT_DRIVER ? { cliApps: createNativeCliApps(this.configuredApps, (kind) => this.driversByKind.get(kind), this.desktopApps) } : {}),
       };
       const provider = nativeConfig ? await createNativeCliInstance(input, driver, (kind) => this.driversByKind.get(kind)) : await driver.create(input);
       if (this.driversByKind.has(PI_AGENT_DRIVER) && entry.driver !== PI_AGENT_DRIVER) {

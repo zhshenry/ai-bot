@@ -1,0 +1,26 @@
+$taskBase = Join-Path (Get-Location) 'docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence'
+$taskPacket = Join-Path $taskBase 'release-transition-20261209'
+$taskExpected = Join-Path $taskBase 'implementation-handoff-20261209-recovered/check-9.log.input.json'
+$taskAll = @(Get-CimInstance Win32_Process)
+$taskRoot = $taskAll | Where-Object ProcessId -eq 58604
+$taskActions = @()
+if ($taskRoot) {
+  if ($taskRoot.ParentProcessId -ne 54204 -or -not $taskRoot.CommandLine.Contains($taskExpected) -or -not $taskRoot.CommandLine.Contains('preflight-vitest.mjs')) { throw 'Ownership changed; no test stopped' }
+  $taskTree = @($taskRoot)
+  $taskFrontier = @(58604)
+  while ($taskFrontier.Count -gt 0) {
+    $taskChildren = @($taskAll | Where-Object { $_.ParentProcessId -in $taskFrontier -and $_.ProcessId -notin $taskTree.ProcessId })
+    $taskTree += $taskChildren
+    $taskFrontier = @($taskChildren | ForEach-Object { $_.ProcessId })
+  }
+  $taskTree | Select-Object ProcessId,ParentProcessId,Name,CreationDate | ConvertTo-Json -Depth 4 | Set-Content -LiteralPath (Join-Path $taskPacket 'owned-processes-before-stop.json') -Encoding utf8
+  foreach ($taskProcess in $taskTree) {
+    $taskCurrent = Get-CimInstance Win32_Process -Filter "ProcessId=$($taskProcess.ProcessId)" -ErrorAction SilentlyContinue
+    if (-not $taskCurrent) { $taskOutcome = 'already-exited' }
+    elseif ($taskCurrent.CreationDate -ne $taskProcess.CreationDate -or $taskCurrent.ParentProcessId -ne $taskProcess.ParentProcessId -or $taskCurrent.CommandLine -ne $taskProcess.CommandLine) { $taskOutcome = 'identity-changed-left-running' }
+    else { Stop-Process -Id $taskProcess.ProcessId -Force -ErrorAction Stop; $taskOutcome = 'stopped-owned-test' }
+    $taskActions += [pscustomobject]@{pid=$taskProcess.ProcessId;parent=$taskProcess.ParentProcessId;name=$taskProcess.Name;outcome=$taskOutcome}
+  }
+}
+[pscustomobject]@{at=(Get-Date).ToUniversalTime().ToString('o');reason='User-authorized transfer to release chat; interrupted repeated general regression, never a passing check';releaseChat='01a23ea0-db02-7252-8340-614f5a9ae5dd';rootPid=58604;expectedInput=$taskExpected;actions=$taskActions} | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $taskPacket 'interruption.json') -Encoding utf8
+$taskActions | Format-Table -AutoSize

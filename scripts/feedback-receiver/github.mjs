@@ -1,6 +1,7 @@
 import { createPrivateKey, sign } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { formatIssue, issueMarker } from './payload.mjs'
+import { imageMarker } from './images.mjs'
 
 export class DeliveryError extends Error {
   constructor(code, uncertain = false, permanent = false) {
@@ -80,10 +81,11 @@ export class GitHubDelivery {
     }
   }
 
-  async create(payload) {
+  async create(payload, images = '') {
     await this.checkAccess()
     const token = await this.accessToken()
     const content = formatIssue(payload)
+    if (images) content.body += '\n\n' + images
     try { for (const name of content.labels) {
       if (this.labels.has(name)) continue
       const path = '/repos/' + this.repository + '/labels'
@@ -113,6 +115,18 @@ export class GitHubDelivery {
     } catch {
       throw new DeliveryError('github_write_outcome_unknown', true)
     }
+  }
+
+  async attachImages(number, id, section) {
+    await this.checkAccess()
+    const token = await this.accessToken(), path = '/repos/' + this.repository + '/issues/' + number
+    const response = await this.request(path, { token })
+    if (response.status !== 200) throw new DeliveryError('github_images_unavailable', false, [404, 410].includes(response.status))
+    const issue = await response.json()
+    if (typeof issue.body !== 'string' || !issue.body.includes(issueMarker(id))) throw new DeliveryError('github_images_unavailable', false, true)
+    if (issue.body.includes(imageMarker(id))) return
+    const updated = await this.request(path, { token, method: 'PATCH', body: { body: issue.body + '\n\n' + section } })
+    if (updated.status !== 200) throw new DeliveryError('github_images_unavailable', false, [400, 404, 410, 422].includes(updated.status))
   }
 
   async progress(number, id) {

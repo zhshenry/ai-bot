@@ -1,0 +1,1637 @@
+{
+  "schema": 1,
+  "kind": "source-and-evidence-transfer-not-a-passing-test-receipt",
+  "at": "2026-12-09T02:11:25.169Z",
+  "branch": "dev",
+  "head": "3e83c5845bb20c038507d7fb51cfce1fe6600766",
+  "sourceChat": "01a255fe-ed6e-7900-b74f-4f1af023ddaf",
+  "releaseChat": "01a23ea0-db02-7252-8340-614f5a9ae5dd",
+  "requirement": "REL003",
+  "sharedFileOwnership": "Hashes cover entire current files, including other authors changes; retain their edits.",
+  "readyForPublication": false,
+  "remainingOwner": "版本发布：准确候选完整 Windows 八片、必要守卫与关键契约、线上最小兼容部署及安装升级与发行",
+  "sourceFileCount": 59,
+  "fileCount": 260,
+  "files": [
+    {
+      "file": "DESIGN.md",
+      "category": "implementation",
+      "bytes": 93855,
+      "sha256": "edd0226ee521d25fd3ec9c471176bae4d005f1b1aa2ba6a6f1a7081b8d66687a",
+      "gitObject": "f77b1296477bfc57f690be5b31f6e111b88b0a91"
+    },
+    {
+      "file": "UX-CONTRACT.md",
+      "category": "implementation",
+      "bytes": 94206,
+      "sha256": "b7f5de23338b68b7a9dcb293674f7d60eb87a830c6178a0c2c31d6cfb72ecb43",
+      "gitObject": "3eb00747584ee71583d0f638fa59393b651fded1"
+    },
+    {
+      "file": "dev/previews/README.md",
+      "category": "implementation",
+      "bytes": 1616,
+      "sha256": "f6704a9e4503cdb8a8857d6f2f8cefc2d043d59981f9d02e0894a941150ec677",
+      "gitObject": "7f8dbcf5469b96b064f694877a65f453f78feecf"
+    },
+    {
+      "file": "dev/previews/feedback.html",
+      "category": "implementation",
+      "bytes": 313,
+      "sha256": "7f1660fdf86209ff8e0023aa69893f7fc382719d3f4070748f93cbb0a4ebc7d6",
+      "gitObject": "dcadb4079e4377ca76c086b9bc7b9c4566bbac12"
+    },
+    {
+      "file": "dev/previews/feedback.tsx",
+      "category": "implementation",
+      "bytes": 811,
+      "sha256": "fc7554c0f126cb061c8283d0c3445f737849cc73493cb47114be65e88808a85d",
+      "gitObject": "8e7b1b44f29e028968154096456327407ff0496f"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "category": "implementation",
+      "bytes": 42425,
+      "sha256": "5cda6056981c8ca6feb112d466cca19f0c2cff8da2225e5d9ff618efa5d83545",
+      "gitObject": "6997ae8fd02bd603d3b1c71f71025c9c7887c044"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/design/feedback-images-20261208.md",
+      "category": "requirement",
+      "bytes": 12548,
+      "sha256": "e46821d1e5eb1eb4a45fac9f65941c86719b6f25efd14cb10104ac451b043229",
+      "gitObject": "dc3fabb9302177ed85f780baea75ac6c54a2315c"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/design/feedback-preview-cleanup-20261208.md",
+      "category": "requirement",
+      "bytes": 2249,
+      "sha256": "81dae7d19991873eba2ad6cc24f58510cffce9493eefd18e57d1bb1b57b41767",
+      "gitObject": "278c9be5b2299952f5243d31d3854f022ae91a61"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-images-20261208/00-empty-dialog.png",
+      "category": "evidence",
+      "bytes": 33816,
+      "sha256": "f3bdf48a6ec7369ac7898dc25f2d42f9b677dc06004d4ccaf470da8f98880153"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-images-20261208/01-compose-desktop.png",
+      "category": "evidence",
+      "bytes": 134636,
+      "sha256": "9729339dad19388d21de718fbff5da49fc803047bf0dcbc5231abb4ea3b8015a"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-images-20261208/01-compose-dialog.png",
+      "category": "evidence",
+      "bytes": 44235,
+      "sha256": "bf2ddf24382e9c0cddf0bf2df5344d42a2a146179a405458336fb7b9aa1278a3"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-images-20261208/02-preview-dialog.png",
+      "category": "evidence",
+      "bytes": 46228,
+      "sha256": "d0b737ffe50ae0575ecffea9da2d835663819709d967adcfb4b49331493e5c6c"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-images-20261208/03-submitted-dialog.png",
+      "category": "evidence",
+      "bytes": 46236,
+      "sha256": "466dbd24bdb898d470e18add219a03386f840e63180c5c10dc509cb307ec77b3"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-images-20261208/04-partial-dialog.png",
+      "category": "evidence",
+      "bytes": 45770,
+      "sha256": "cc3939836de44f91fc82334d3a4486832812ae3b0627c06dbdc46a825f71fb16"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-images-20261208/05-intranet-dialog.png",
+      "category": "evidence",
+      "bytes": 49333,
+      "sha256": "31a65accb8f28895cc44f568aa3c6c5fabf441ead0d7ac5b2fe5b330cec0b156"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-images-20261208/06-history-dialog.png",
+      "category": "evidence",
+      "bytes": 46014,
+      "sha256": "cd942fc41f00d9c137ab714296c28410b30d779065bce0e81792aa0df34e04b5"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-images-20261208/07-five-images-narrow.png",
+      "category": "evidence",
+      "bytes": 48107,
+      "sha256": "cc47d5c1783d1cf26b7bcc097ea68109050a439dcfaea2f7c79d77abc4bdfabb"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-images-20261208/08-preview-narrow-dark-dialog.png",
+      "category": "evidence",
+      "bytes": 34366,
+      "sha256": "07949f0929bf0f6e37641c9e347c71cbeadbea632e8463bf6e6b17ebc20cd29e"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-images-20261208/08-preview-narrow-dark.png",
+      "category": "evidence",
+      "bytes": 47556,
+      "sha256": "47be25ac3684b4e03c9555a4439bff84f7fc943cc7f4a996891a69366cc33797"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-images-20261208/interaction-checks.json",
+      "category": "evidence",
+      "bytes": 1837,
+      "sha256": "77d5db58183ba439313bf780089947ab6890c5c9ce9d5c88cbe0ddcfb7c45247"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-images-20261208/overview.png",
+      "category": "evidence",
+      "bytes": 101037,
+      "sha256": "7e8ddd4abb43fb7f2b02039b45a8ade9c8e967f41eb650b7a64f13b87480aac1"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-images-20261208/qa-comparison.png",
+      "category": "evidence",
+      "bytes": 106967,
+      "sha256": "6ed52305e17eb746af3a49d1842a202f30945b99e774955ed97da10e7fe8b97d"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-images-20261208/reference-feedback-dialog-1x.png",
+      "category": "evidence",
+      "bytes": 61702,
+      "sha256": "71a68970a73b66850d4332380ec4c8270e65d75696f08aa5abaa721a38604cdc"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-preview-cleanup-20261208/00-empty-dialog.png",
+      "category": "evidence",
+      "bytes": 33816,
+      "sha256": "f3bdf48a6ec7369ac7898dc25f2d42f9b677dc06004d4ccaf470da8f98880153"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-preview-cleanup-20261208/01-compose-desktop.png",
+      "category": "evidence",
+      "bytes": 134636,
+      "sha256": "9729339dad19388d21de718fbff5da49fc803047bf0dcbc5231abb4ea3b8015a"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-preview-cleanup-20261208/01-compose-dialog.png",
+      "category": "evidence",
+      "bytes": 44235,
+      "sha256": "bf2ddf24382e9c0cddf0bf2df5344d42a2a146179a405458336fb7b9aa1278a3"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-preview-cleanup-20261208/02-preview-dialog.png",
+      "category": "evidence",
+      "bytes": 24331,
+      "sha256": "4f208acf1c5e5ba0917b2919b6e4334b85445410077d17395e198d34fcaa2692"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-preview-cleanup-20261208/03-submitted-dialog.png",
+      "category": "evidence",
+      "bytes": 38985,
+      "sha256": "14f9d49c7ddfdf24e59d63ba01cdde66341a92518bba07078a2f49aee2c1440f"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-preview-cleanup-20261208/04-partial-dialog.png",
+      "category": "evidence",
+      "bytes": 38497,
+      "sha256": "ccfe8cba03018d3829c7a84d9c86709eb0444ce9fbf0c37264b62084ade834e1"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-preview-cleanup-20261208/05-intranet-dialog.png",
+      "category": "evidence",
+      "bytes": 27774,
+      "sha256": "d17da716ab7d769bdcd65a2de9ae62f9de9283780f0a3dab66e8fd73e3c6e0e6"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-preview-cleanup-20261208/06-history-dialog.png",
+      "category": "evidence",
+      "bytes": 38746,
+      "sha256": "b2058fe7d2a5df334b632d243226111756c8ad47f57a2d97923d06b7fad3c0ac"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-preview-cleanup-20261208/07-five-images-narrow.png",
+      "category": "evidence",
+      "bytes": 48107,
+      "sha256": "cc47d5c1783d1cf26b7bcc097ea68109050a439dcfaea2f7c79d77abc4bdfabb"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-preview-cleanup-20261208/08-preview-narrow-dark-dialog.png",
+      "category": "evidence",
+      "bytes": 24282,
+      "sha256": "ed24545bf0498aa9aee43e066d06d51cfe4c15e77bb2c5e8700be4a8e04c75d5"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-preview-cleanup-20261208/08-preview-narrow-dark.png",
+      "category": "evidence",
+      "bytes": 38715,
+      "sha256": "a49ae420a8b87e90974c7ae374f97f8c94818a8441da55a7fd4770996576857a"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-preview-cleanup-20261208/09-preview-narrow-light.png",
+      "category": "evidence",
+      "bytes": 42472,
+      "sha256": "23ea505b1e5b2e474ac1b6e3c7f75227b1bcde18f8622d0a152a8a65cb365345"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-preview-cleanup-20261208/before-after.png",
+      "category": "evidence",
+      "bytes": 76266,
+      "sha256": "52c402dce7f97e96ec599871014b389f67271660285eb51779642124f5f23ebe"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/feedback-preview-cleanup-20261208/interaction-checks.json",
+      "category": "evidence",
+      "bytes": 2126,
+      "sha256": "890b161553903f6fd66001e7866aee754326c248d896c8a8c1552b77adaa6b0a"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/handoff-diagnostics-20261209/context-budget-recheck.json",
+      "category": "evidence",
+      "bytes": 1396,
+      "sha256": "ea70a79f8e38cc618c60844ea5cdcdf8396e31245ebb6a45a0de2ce27ae7d67e"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/handoff-diagnostics-20261209/power-events.json",
+      "category": "evidence",
+      "bytes": 601,
+      "sha256": "0effb24fa501d45a4b0e1a6b211bfafc62d761249c87db1121db7cf8b51c97a7"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/01-compose-zh.png",
+      "category": "evidence",
+      "bytes": 45574,
+      "sha256": "26d1129c6078ae735e0297a871169a1bd330087415d7fd0957f5187d02465dc6"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/02-confirm-desktop.png",
+      "category": "evidence",
+      "bytes": 33298,
+      "sha256": "1b740b8ef205fd1be3c17ec4b4da588d7e7e5b997b5221e15880a9cb3f25c289"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/02-confirm-zh.png",
+      "category": "evidence",
+      "bytes": 24925,
+      "sha256": "250c181d6f27a92babf2c27d3950647541501d50f5bd7e620a91654c014d25df"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/03-receipt-zh.png",
+      "category": "evidence",
+      "bytes": 28448,
+      "sha256": "6a9793981ecef9433d2d7eae7013a853a26e49a4d7bb0806e2d1f97418056368"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/04-history-en-dark.png",
+      "category": "evidence",
+      "bytes": 37834,
+      "sha256": "30c33e16baed29265e9d8d4b47da997fcf5b9ec7a8c3102a3c609ea4d0be0d0e"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/05-confirm-en-narrow-dark.png",
+      "category": "evidence",
+      "bytes": 40143,
+      "sha256": "7a76b4bfeec53815894cf3fa53a652a88e52abc265857538705367c7adb2d0ae"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/06-intranet-en-narrow.png",
+      "category": "evidence",
+      "bytes": 46470,
+      "sha256": "92f42774b660092ad129982593c678e2f55783a6d29f7709bb135ef421a81413"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/electron.log",
+      "category": "evidence",
+      "bytes": 102,
+      "sha256": "787de5cade6307893590824b7ca8b4fdf5721d8693a2f025a7ba7ba65907105c"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/feedback-native-fixture.mjs.txt",
+      "category": "evidence",
+      "bytes": 4654,
+      "sha256": "bae7dc0b9ee0845df965bd4b20ca7bacd1dab521e8fd0ae82394d92439a734cc"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/feedback-native-verify.mjs.txt",
+      "category": "evidence",
+      "bytes": 12267,
+      "sha256": "db9c20c6eb63db0a3f85c2d8faf3863392f90a4b232758041ac5ba4236b65a22"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/native-ui-attempt-feedback-native-1796749386736.json",
+      "category": "evidence",
+      "bytes": 734,
+      "sha256": "681b2fa7ad72a0fb029c8278dbe122c56585299c87f6427a3ddba746cfc5213d"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/native-ui-attempt-feedback-native-1796749478108.json",
+      "category": "evidence",
+      "bytes": 734,
+      "sha256": "37b92f40de303b41f5b92b3d607da9b837d1626913561907decd043ff55716bc"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/native-ui-attempt-feedback-native-1796749573811.json",
+      "category": "evidence",
+      "bytes": 734,
+      "sha256": "37b92f40de303b41f5b92b3d607da9b837d1626913561907decd043ff55716bc"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/native-ui-attempt-feedback-native-1796749681329.json",
+      "category": "evidence",
+      "bytes": 1194,
+      "sha256": "3c3c605b95561c676f387885f97903d630d37a60fd2d3d5cf68da5a7dc049db4"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/native-ui-attempt-feedback-native-1796749947482.json",
+      "category": "evidence",
+      "bytes": 2839,
+      "sha256": "604c27f7067a6961f74ea1f17e01c7c8019ac60880f49533afad3c92bdaf1560"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/native-ui-attempt-feedback-native-1796750836340.json",
+      "category": "evidence",
+      "bytes": 2839,
+      "sha256": "604c27f7067a6961f74ea1f17e01c7c8019ac60880f49533afad3c92bdaf1560"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-20261209/native-ui.json",
+      "category": "evidence",
+      "bytes": 2839,
+      "sha256": "604c27f7067a6961f74ea1f17e01c7c8019ac60880f49533afad3c92bdaf1560"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/.gitattributes",
+      "category": "evidence",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/affected-tests.json",
+      "category": "evidence",
+      "bytes": 75574,
+      "sha256": "72ce00cbad41ba7576cad970a5873731577008fd580e03666a2bf0581f99ad49"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/check-1.log",
+      "category": "evidence",
+      "bytes": 38096,
+      "sha256": "d8cbe0bd6e1a0942ea41801c2cccb335ce8bb0b24b846e0d982ba7027ec60cbf"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/check-2.log",
+      "category": "evidence",
+      "bytes": 137,
+      "sha256": "4acb40b8547c92e6f7b75b0c61366fcb1ed139b8af0d20fd4391aed992243b35"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/check-3.log",
+      "category": "evidence",
+      "bytes": 192,
+      "sha256": "d4bab0d66884fd11f49bc3df6a5f679ad42c61ad972d8a5aed8d284578720667"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/check-4.log",
+      "category": "evidence",
+      "bytes": 2056,
+      "sha256": "6e760d97da0b72f272fc16747379acb5a72287648e1e7b7058564324cc331c04"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/check-5.log",
+      "category": "evidence",
+      "bytes": 83,
+      "sha256": "7afd7b92870472f7bcbb4b787197b5328692eefad390e26843aac076f1a90bd3"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/check-6.log",
+      "category": "evidence",
+      "bytes": 16662,
+      "sha256": "237e72b05fccec3a63e0d94bc5a96d81ab623893c6ffca6a87537daa7b988e0d"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/check-6.log.input.json",
+      "category": "evidence",
+      "bytes": 353,
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/check-7.log",
+      "category": "evidence",
+      "bytes": 4340,
+      "sha256": "ffdb21380ffb6bf0dbcc28c9abe96afd1f6f999d2783cd51f896cd0095bc7a78"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/check-7.log.input.json",
+      "category": "evidence",
+      "bytes": 814,
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/check-8.log",
+      "category": "evidence",
+      "bytes": 205,
+      "sha256": "c889fc4dfae8e4559d4a4b2af69abe76dd0ecfdf899d169331cf4976c59b27da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/check-9.log",
+      "category": "evidence",
+      "bytes": 139087,
+      "sha256": "38a8b1f747d91ba6285c3e94500729e4605661d6e1d72ed7a9f379c5d03a4f17"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/check-9.log.input.json",
+      "category": "evidence",
+      "bytes": 50249,
+      "sha256": "7a079ca99fcceab526d5298d6cb02d7a9fe97cfdedf3133d2f0cd33775ee1a77"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/discovery.json",
+      "category": "evidence",
+      "bytes": 9850,
+      "sha256": "d819d699903d2437fe253042ceef574683ac55237bb85791fa404aff0836305a"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/input.json",
+      "category": "evidence",
+      "bytes": 10884,
+      "sha256": "f2028cc04f5466c203c0fb49c73af49457c9abb438f0decab8dd1783de700949"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209-recovered/receipt.json",
+      "category": "evidence",
+      "bytes": 236238,
+      "sha256": "7f1b2f5fbd1a9089621a2bb44cd54c64cd5027fae3fd3fcab08bf7167ed7bd2c"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/.gitattributes",
+      "category": "evidence",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/affected-tests.json",
+      "category": "evidence",
+      "bytes": 75574,
+      "sha256": "ff0f1e8e2df45fbf308522c3e48c16e33e04f31b0de5c8663d219369e21c0fd1"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/check-1.log",
+      "category": "evidence",
+      "bytes": 38095,
+      "sha256": "63ce0ba63c480db58caff4703441015efaacceb90b179475a4a21342e5efa2f4"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/check-2.log",
+      "category": "evidence",
+      "bytes": 137,
+      "sha256": "4acb40b8547c92e6f7b75b0c61366fcb1ed139b8af0d20fd4391aed992243b35"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/check-3.log",
+      "category": "evidence",
+      "bytes": 192,
+      "sha256": "d4bab0d66884fd11f49bc3df6a5f679ad42c61ad972d8a5aed8d284578720667"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/check-4.log",
+      "category": "evidence",
+      "bytes": 2056,
+      "sha256": "6e760d97da0b72f272fc16747379acb5a72287648e1e7b7058564324cc331c04"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/check-5.log",
+      "category": "evidence",
+      "bytes": 83,
+      "sha256": "7afd7b92870472f7bcbb4b787197b5328692eefad390e26843aac076f1a90bd3"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/check-6.log",
+      "category": "evidence",
+      "bytes": 16224,
+      "sha256": "2f0fb606b2ad9ac69373bc417f8a0fb7141d6435dbd625b195896a52deb53a95"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/check-6.log.input.json",
+      "category": "evidence",
+      "bytes": 353,
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/check-7.log",
+      "category": "evidence",
+      "bytes": 4466,
+      "sha256": "260fa3e2c369381019ab847cdd076f6f6ef5781cd71e1eb68fe4ea9d2ee5f937"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/check-7.log.input.json",
+      "category": "evidence",
+      "bytes": 814,
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/check-8.log",
+      "category": "evidence",
+      "bytes": 205,
+      "sha256": "c889fc4dfae8e4559d4a4b2af69abe76dd0ecfdf899d169331cf4976c59b27da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/check-9.log",
+      "category": "evidence",
+      "bytes": 1374798,
+      "sha256": "6d3ffa4465769af7c9fe580b2ca63f7a126e64dcca3bcbc05a8858169c1e187e"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/check-9.log.input.json",
+      "category": "evidence",
+      "bytes": 50249,
+      "sha256": "92f9a7e8147aeecd7959155d4013abe69f49cf76e36097b795ed8058c21b840d"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/discovery.json",
+      "category": "evidence",
+      "bytes": 4119,
+      "sha256": "6e097e34fbaace88d56e0ff4098fba7cb7ffa36c278c7ca3ec882d7ed9d1638c"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/input.json",
+      "category": "evidence",
+      "bytes": 4836,
+      "sha256": "0a9177978f4259beb667f8b1fbb3ae61956f95f170b9b0698a491d1f0801bc50"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/implementation-handoff-20261209/receipt.json",
+      "category": "evidence",
+      "bytes": 770742,
+      "sha256": "6103fda2025b17500d7f2cf22a3d950c5f53b8e2cf47e195e00740b0f48fc5bc"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/01-compose-zh.png",
+      "category": "evidence",
+      "bytes": 45574,
+      "sha256": "26d1129c6078ae735e0297a871169a1bd330087415d7fd0957f5187d02465dc6"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/electron.log",
+      "category": "evidence",
+      "bytes": 102,
+      "sha256": "2e3b8b8413d910b22ed0c75a4397ba26b7f27169a661fadb335333668051d5e9"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/feedback-history-verify.mjs.txt",
+      "category": "evidence",
+      "bytes": 8964,
+      "sha256": "90411e82c7d3e3acf46cb37a3ec6ee0ddc138a1eb5d1622458756158f5241ef6"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/history-confirm-zh.png",
+      "category": "evidence",
+      "bytes": 24925,
+      "sha256": "250c181d6f27a92babf2c27d3950647541501d50f5bd7e620a91654c014d25df"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/native-ui-attempt-feedback-native-1796752309882.json",
+      "category": "evidence",
+      "bytes": 558,
+      "sha256": "9007b8647fc80bb67496e81a2a6b4536f613da7e4366db44c2e332eb506d5e35"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/native-ui-attempt-feedback-native-1796752455711.json",
+      "category": "evidence",
+      "bytes": 939,
+      "sha256": "5d2a35ff4138539d811c3fa187e3628480747552f247c40a1d067e1f5e11e8c1"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/native-ui-attempt-feedback-native-1796752582667.json",
+      "category": "evidence",
+      "bytes": 720,
+      "sha256": "3950b80453d40837c9e39081e0ec0c46a4f4d0190c85ae625a7c244f9d6254d5"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/native-ui.json",
+      "category": "evidence",
+      "bytes": 720,
+      "sha256": "3950b80453d40837c9e39081e0ec0c46a4f4d0190c85ae625a7c244f9d6254d5"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/.gitattributes",
+      "category": "evidence",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/affected-tests.json",
+      "category": "evidence",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/check-1.log",
+      "category": "evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/check-2.log",
+      "category": "evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/check-3.log",
+      "category": "evidence",
+      "bytes": 16496,
+      "sha256": "0db5b9d13a691d04f1a06d58cba96e6d3ba06c31b292850c1d24c6d77db244a1"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/check-3.log.input.json",
+      "category": "evidence",
+      "bytes": 353,
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/check-4.log",
+      "category": "evidence",
+      "bytes": 4141,
+      "sha256": "d389b3cce933fef8c6320f06eb9465bf7f832b13e00a5c796c061d8b41c47a97"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/check-4.log.input.json",
+      "category": "evidence",
+      "bytes": 814,
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/check-5.log",
+      "category": "evidence",
+      "bytes": 205,
+      "sha256": "c889fc4dfae8e4559d4a4b2af69abe76dd0ecfdf899d169331cf4976c59b27da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/check-6.log",
+      "category": "evidence",
+      "bytes": 51723,
+      "sha256": "7fda675ae3220836057a11b1c0fe7f7b2ea042fa6ff827b5da807502a8e2b461"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/check-6.log.input.json",
+      "category": "evidence",
+      "bytes": 1211,
+      "sha256": "ad4668e80ca6ee995b6b3d6b135d6bd04f6ded274dcd6cad491adfb4fb89edbe"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/check-7.log",
+      "category": "evidence",
+      "bytes": 842,
+      "sha256": "85ba1fa9e03d333ac8fee874963e96fd7c6aa3b351a82ab98de4a2adc2bc60cb"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/check-7.log.input.json",
+      "category": "evidence",
+      "bytes": 194,
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/check-8.log",
+      "category": "evidence",
+      "bytes": 4218,
+      "sha256": "0c76bed62799aef28c4aa04cb86536c32735299f8b9bb01ab723c82b82713166"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/check-9.log",
+      "category": "evidence",
+      "bytes": 9548,
+      "sha256": "bf2644093dc57bf80225accce4c5c1e25f67e240034ba294a5a506602959369e"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/discovery.json",
+      "category": "evidence",
+      "bytes": 3869,
+      "sha256": "93a80b9a5ae67e65aa960548b5dd5c61d021667a061a8bc8076b3b380466bba8"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/input.json",
+      "category": "evidence",
+      "bytes": 4417,
+      "sha256": "0bae6e5a94213159c309d17348aedf19420ef24165664248131bf34133f846c0"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/receipt.json",
+      "category": "evidence",
+      "bytes": 19160,
+      "sha256": "668eb7a82b1e50099e7297e5ab88df2d2cd2c61b51d522209c299aa095138170"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/.gitattributes",
+      "category": "evidence",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/affected-tests.json",
+      "category": "evidence",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-1.log",
+      "category": "evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-2.log",
+      "category": "evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-3.log",
+      "category": "evidence",
+      "bytes": 16245,
+      "sha256": "6c63dec8b8c9a4a222154870cb807c9d1d001d9ff0bdda09f51f19d351f552af"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-3.log.input.json",
+      "category": "evidence",
+      "bytes": 353,
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-4.log",
+      "category": "evidence",
+      "bytes": 4536,
+      "sha256": "411277b9d71c2142daa498f315436b43c82e52c57a0ae96db955e2c52a5133f3"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-4.log.input.json",
+      "category": "evidence",
+      "bytes": 814,
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-5.log",
+      "category": "evidence",
+      "bytes": 205,
+      "sha256": "c889fc4dfae8e4559d4a4b2af69abe76dd0ecfdf899d169331cf4976c59b27da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-6.log",
+      "category": "evidence",
+      "bytes": 62499,
+      "sha256": "c6d34788b251b9031eff55b714f4b84e9bfa8e7a405c155b7ab9454d19191298"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-6.log.input.json",
+      "category": "evidence",
+      "bytes": 1211,
+      "sha256": "ad4668e80ca6ee995b6b3d6b135d6bd04f6ded274dcd6cad491adfb4fb89edbe"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/discovery.json",
+      "category": "evidence",
+      "bytes": 1748,
+      "sha256": "9db2ee14f1b46070abf0e81454c5a314dd6ee0188b5cadded5687f39d2f82448"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/input.json",
+      "category": "evidence",
+      "bytes": 2148,
+      "sha256": "09a13b0d2775aee202aa12ca8d9c6d63a4cc4334d08957a60edd0645679ae5e9"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/receipt.json",
+      "category": "evidence",
+      "bytes": 20349,
+      "sha256": "6c63274f284c35d93ffc53fd6a6c563ee6b3bd2c885fc416fe62b58acd7abd1e"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/.gitattributes",
+      "category": "evidence",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/.gitattributes",
+      "category": "evidence",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/affected-tests.json",
+      "category": "evidence",
+      "bytes": 75574,
+      "sha256": "72ce00cbad41ba7576cad970a5873731577008fd580e03666a2bf0581f99ad49"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/check-1.log",
+      "category": "evidence",
+      "bytes": 38096,
+      "sha256": "d8cbe0bd6e1a0942ea41801c2cccb335ce8bb0b24b846e0d982ba7027ec60cbf"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/check-2.log",
+      "category": "evidence",
+      "bytes": 137,
+      "sha256": "4acb40b8547c92e6f7b75b0c61366fcb1ed139b8af0d20fd4391aed992243b35"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/check-3.log",
+      "category": "evidence",
+      "bytes": 192,
+      "sha256": "d4bab0d66884fd11f49bc3df6a5f679ad42c61ad972d8a5aed8d284578720667"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/check-4.log",
+      "category": "evidence",
+      "bytes": 2056,
+      "sha256": "6e760d97da0b72f272fc16747379acb5a72287648e1e7b7058564324cc331c04"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/check-5.log",
+      "category": "evidence",
+      "bytes": 83,
+      "sha256": "7afd7b92870472f7bcbb4b787197b5328692eefad390e26843aac076f1a90bd3"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/check-6.log",
+      "category": "evidence",
+      "bytes": 16662,
+      "sha256": "237e72b05fccec3a63e0d94bc5a96d81ab623893c6ffca6a87537daa7b988e0d"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/check-6.log.input.json",
+      "category": "evidence",
+      "bytes": 353,
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/check-7.log",
+      "category": "evidence",
+      "bytes": 4340,
+      "sha256": "ffdb21380ffb6bf0dbcc28c9abe96afd1f6f999d2783cd51f896cd0095bc7a78"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/check-7.log.input.json",
+      "category": "evidence",
+      "bytes": 814,
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/check-8.log",
+      "category": "evidence",
+      "bytes": 205,
+      "sha256": "c889fc4dfae8e4559d4a4b2af69abe76dd0ecfdf899d169331cf4976c59b27da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/check-9.log",
+      "category": "evidence",
+      "bytes": 139087,
+      "sha256": "38a8b1f747d91ba6285c3e94500729e4605661d6e1d72ed7a9f379c5d03a4f17"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/check-9.log.input.json",
+      "category": "evidence",
+      "bytes": 50249,
+      "sha256": "7a079ca99fcceab526d5298d6cb02d7a9fe97cfdedf3133d2f0cd33775ee1a77"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/discovery.json",
+      "category": "evidence",
+      "bytes": 9850,
+      "sha256": "d819d699903d2437fe253042ceef574683ac55237bb85791fa404aff0836305a"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/input.json",
+      "category": "evidence",
+      "bytes": 10884,
+      "sha256": "f2028cc04f5466c203c0fb49c73af49457c9abb438f0decab8dd1783de700949"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/implementation-handoff-20261209-recovered/receipt.json",
+      "category": "evidence",
+      "bytes": 236238,
+      "sha256": "7f1b2f5fbd1a9089621a2bb44cd54c64cd5027fae3fd3fcab08bf7167ed7bd2c"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/.gitattributes",
+      "category": "evidence",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/affected-tests.json",
+      "category": "evidence",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/check-1.log",
+      "category": "evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/check-2.log",
+      "category": "evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/check-3.log",
+      "category": "evidence",
+      "bytes": 16496,
+      "sha256": "0db5b9d13a691d04f1a06d58cba96e6d3ba06c31b292850c1d24c6d77db244a1"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/check-3.log.input.json",
+      "category": "evidence",
+      "bytes": 353,
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/check-4.log",
+      "category": "evidence",
+      "bytes": 4141,
+      "sha256": "d389b3cce933fef8c6320f06eb9465bf7f832b13e00a5c796c061d8b41c47a97"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/check-4.log.input.json",
+      "category": "evidence",
+      "bytes": 814,
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/check-5.log",
+      "category": "evidence",
+      "bytes": 205,
+      "sha256": "c889fc4dfae8e4559d4a4b2af69abe76dd0ecfdf899d169331cf4976c59b27da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/check-6.log",
+      "category": "evidence",
+      "bytes": 51723,
+      "sha256": "7fda675ae3220836057a11b1c0fe7f7b2ea042fa6ff827b5da807502a8e2b461"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/check-6.log.input.json",
+      "category": "evidence",
+      "bytes": 1211,
+      "sha256": "ad4668e80ca6ee995b6b3d6b135d6bd04f6ded274dcd6cad491adfb4fb89edbe"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/check-7.log",
+      "category": "evidence",
+      "bytes": 842,
+      "sha256": "85ba1fa9e03d333ac8fee874963e96fd7c6aa3b351a82ab98de4a2adc2bc60cb"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/check-7.log.input.json",
+      "category": "evidence",
+      "bytes": 194,
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/check-8.log",
+      "category": "evidence",
+      "bytes": 4218,
+      "sha256": "0c76bed62799aef28c4aa04cb86536c32735299f8b9bb01ab723c82b82713166"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/check-9.log",
+      "category": "evidence",
+      "bytes": 9548,
+      "sha256": "bf2644093dc57bf80225accce4c5c1e25f67e240034ba294a5a506602959369e"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/discovery.json",
+      "category": "evidence",
+      "bytes": 3869,
+      "sha256": "93a80b9a5ae67e65aa960548b5dd5c61d021667a061a8bc8076b3b380466bba8"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/input.json",
+      "category": "evidence",
+      "bytes": 4417,
+      "sha256": "0bae6e5a94213159c309d17348aedf19420ef24165664248131bf34133f846c0"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/after-stop/legacy-verification-handoff-20261209-recovered/receipt.json",
+      "category": "evidence",
+      "bytes": 19160,
+      "sha256": "668eb7a82b1e50099e7297e5ab88df2d2cd2c61b51d522209c299aa095138170"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/.gitattributes",
+      "category": "evidence",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/affected-tests.json",
+      "category": "evidence",
+      "bytes": 75574,
+      "sha256": "72ce00cbad41ba7576cad970a5873731577008fd580e03666a2bf0581f99ad49"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/check-1.log",
+      "category": "evidence",
+      "bytes": 38096,
+      "sha256": "d8cbe0bd6e1a0942ea41801c2cccb335ce8bb0b24b846e0d982ba7027ec60cbf"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/check-2.log",
+      "category": "evidence",
+      "bytes": 137,
+      "sha256": "4acb40b8547c92e6f7b75b0c61366fcb1ed139b8af0d20fd4391aed992243b35"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/check-3.log",
+      "category": "evidence",
+      "bytes": 192,
+      "sha256": "d4bab0d66884fd11f49bc3df6a5f679ad42c61ad972d8a5aed8d284578720667"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/check-4.log",
+      "category": "evidence",
+      "bytes": 2056,
+      "sha256": "6e760d97da0b72f272fc16747379acb5a72287648e1e7b7058564324cc331c04"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/check-5.log",
+      "category": "evidence",
+      "bytes": 83,
+      "sha256": "7afd7b92870472f7bcbb4b787197b5328692eefad390e26843aac076f1a90bd3"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/check-6.log",
+      "category": "evidence",
+      "bytes": 16662,
+      "sha256": "237e72b05fccec3a63e0d94bc5a96d81ab623893c6ffca6a87537daa7b988e0d"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/check-6.log.input.json",
+      "category": "evidence",
+      "bytes": 353,
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/check-7.log",
+      "category": "evidence",
+      "bytes": 4340,
+      "sha256": "ffdb21380ffb6bf0dbcc28c9abe96afd1f6f999d2783cd51f896cd0095bc7a78"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/check-7.log.input.json",
+      "category": "evidence",
+      "bytes": 814,
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/check-8.log",
+      "category": "evidence",
+      "bytes": 205,
+      "sha256": "c889fc4dfae8e4559d4a4b2af69abe76dd0ecfdf899d169331cf4976c59b27da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/check-9.log",
+      "category": "evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/check-9.log.input.json",
+      "category": "evidence",
+      "bytes": 50249,
+      "sha256": "7a079ca99fcceab526d5298d6cb02d7a9fe97cfdedf3133d2f0cd33775ee1a77"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/discovery.json",
+      "category": "evidence",
+      "bytes": 9850,
+      "sha256": "d819d699903d2437fe253042ceef574683ac55237bb85791fa404aff0836305a"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/input.json",
+      "category": "evidence",
+      "bytes": 10884,
+      "sha256": "f2028cc04f5466c203c0fb49c73af49457c9abb438f0decab8dd1783de700949"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/implementation-handoff-20261209-recovered/receipt.json",
+      "category": "evidence",
+      "bytes": 195174,
+      "sha256": "1dc6df0fdb8f264b5c8bae1cbb6da7dce376769850aa10df33220916de9eef94"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/.gitattributes",
+      "category": "evidence",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/affected-tests.json",
+      "category": "evidence",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/check-1.log",
+      "category": "evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/check-2.log",
+      "category": "evidence",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/check-3.log",
+      "category": "evidence",
+      "bytes": 16496,
+      "sha256": "0db5b9d13a691d04f1a06d58cba96e6d3ba06c31b292850c1d24c6d77db244a1"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/check-3.log.input.json",
+      "category": "evidence",
+      "bytes": 353,
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/check-4.log",
+      "category": "evidence",
+      "bytes": 4141,
+      "sha256": "d389b3cce933fef8c6320f06eb9465bf7f832b13e00a5c796c061d8b41c47a97"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/check-4.log.input.json",
+      "category": "evidence",
+      "bytes": 814,
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/check-5.log",
+      "category": "evidence",
+      "bytes": 205,
+      "sha256": "c889fc4dfae8e4559d4a4b2af69abe76dd0ecfdf899d169331cf4976c59b27da"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/check-6.log",
+      "category": "evidence",
+      "bytes": 51723,
+      "sha256": "7fda675ae3220836057a11b1c0fe7f7b2ea042fa6ff827b5da807502a8e2b461"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/check-6.log.input.json",
+      "category": "evidence",
+      "bytes": 1211,
+      "sha256": "ad4668e80ca6ee995b6b3d6b135d6bd04f6ded274dcd6cad491adfb4fb89edbe"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/check-7.log",
+      "category": "evidence",
+      "bytes": 842,
+      "sha256": "85ba1fa9e03d333ac8fee874963e96fd7c6aa3b351a82ab98de4a2adc2bc60cb"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/check-7.log.input.json",
+      "category": "evidence",
+      "bytes": 194,
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/check-8.log",
+      "category": "evidence",
+      "bytes": 4218,
+      "sha256": "0c76bed62799aef28c4aa04cb86536c32735299f8b9bb01ab723c82b82713166"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/check-9.log",
+      "category": "evidence",
+      "bytes": 9548,
+      "sha256": "bf2644093dc57bf80225accce4c5c1e25f67e240034ba294a5a506602959369e"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/discovery.json",
+      "category": "evidence",
+      "bytes": 3869,
+      "sha256": "93a80b9a5ae67e65aa960548b5dd5c61d021667a061a8bc8076b3b380466bba8"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/input.json",
+      "category": "evidence",
+      "bytes": 4417,
+      "sha256": "0bae6e5a94213159c309d17348aedf19420ef24165664248131bf34133f846c0"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/before-stop/legacy-verification-handoff-20261209-recovered/receipt.json",
+      "category": "evidence",
+      "bytes": 19160,
+      "sha256": "668eb7a82b1e50099e7297e5ab88df2d2cd2c61b51d522209c299aa095138170"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/cleanup.json",
+      "category": "evidence",
+      "bytes": 411,
+      "sha256": "39df31432aa881e0079bd09c3efb87ee3cac5042042e90d7cb23e66bae73e0f1"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/feedback-test-awake-recovered.ps1.txt",
+      "category": "evidence",
+      "bytes": 1337,
+      "sha256": "ac58cf2a2a8fedd75cf4e1a2be076798a57596ea5acfaec1e2f129a8d628224c"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/feedback-test-awake.ps1.txt",
+      "category": "evidence",
+      "bytes": 1327,
+      "sha256": "7adf57f175a7b167eb4d16f44d10b917d58a9ee71f69efa1c5076643f97cb2f7"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/finish-feedback-test-stop.ps1.txt",
+      "category": "evidence",
+      "bytes": 2340,
+      "sha256": "753ec99e817b3f3e84b206a4f99eb114d636ec0d7d6b26688c8c5e6b15f0e283"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/interruption.json",
+      "category": "evidence",
+      "bytes": 1455,
+      "sha256": "c5e803b70a06021974e5d36c524c4ea599f9459afa701532bb549244210d5258"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/owned-processes-before-stop.json",
+      "category": "evidence",
+      "bytes": 1193,
+      "sha256": "8c8406f0443a2143eaf6fa6b79080ab3833d0863c9707e7e385dffb786e54a6c"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/repository-state.txt",
+      "category": "evidence",
+      "bytes": 7980,
+      "sha256": "7b48a5a14b8cbdcb9d2f6efb38ee16543eb25cfb32f60d88cfe19bccc5820fd0"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/release-transition-20261209/status-at-transfer.json",
+      "category": "evidence",
+      "bytes": 134207,
+      "sha256": "04a05226ace1a2778306f2076fd97fa12b746fc82b1edee7876d79d9b332b1f1"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/handoff-20261209.md",
+      "category": "requirement",
+      "bytes": 5549,
+      "sha256": "b9beacb018efd0b5b69a5bb9dcd24d64afa79e45002910598d40ef2765ac77fa",
+      "gitObject": "d5d53dd43e2f18dfa63f2ba220afc18e76dfadb5"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/implementation-20261209.md",
+      "category": "requirement",
+      "bytes": 7306,
+      "sha256": "77b9f141833a7d8b507fc58cfadbb6eea125c1b27c50e59da4917d42deb6f893",
+      "gitObject": "6cdd40b162419035a39f97bc1ff659be1278e772"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/legacy-verification-20261209.md",
+      "category": "requirement",
+      "bytes": 2922,
+      "sha256": "ffe96849cb7bfeaed250f456107b4856056aee107e3dc015026a97ee1442d90a",
+      "gitObject": "fb8750cd35733c5f56f7f5b03e06885befa428c8"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/proposal.md",
+      "category": "requirement",
+      "bytes": 5204,
+      "sha256": "9d4c92fa052a95c6ac93a6136bd5a5c66f4ff57e3e3d3a9b92cdb4f0d8958f35",
+      "gitObject": "9bae85578d1f0bd099d756b5f6d656e633752f14"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/.npmrc",
+      "category": "prototype",
+      "bytes": 23,
+      "sha256": "f7dbda001b627b3a792fb6929303b517f047f03916f2c55227e81216d38a2008",
+      "gitObject": "1223b5c7deb2b1053be942740dbac26b7f0954c5"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/.openai/hosting.json",
+      "category": "prototype",
+      "bytes": 31,
+      "sha256": "d532abb65cf9ae20634b464d954cb4a08a0de9f3cd3cdf7f9c3ec8948826d947",
+      "gitObject": "47c28cb400bdab23565c9a36f833a675266221b3"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/AGENTS.md",
+      "category": "prototype",
+      "bytes": 1296,
+      "sha256": "cf6fd617e713f904e6d37b1e6e8616350eedf1934596ad8753d8006682907d98",
+      "gitObject": "3c0ec332b0cedd451d9f245599b0dcc7af0b317c"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/README.md",
+      "category": "prototype",
+      "bytes": 2402,
+      "sha256": "b62918788dce0c81420349b688b678d4a14f18ff338b40f48e0ef96ef079fb5e",
+      "gitObject": "bd063570d7fbc9c13553b08b6bde1c1eb8cb32e7"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/design-qa.md",
+      "category": "prototype",
+      "bytes": 8477,
+      "sha256": "2265386e676a6563468b7dc783ba91a225ebd1b90dba19785cc67efa4cb9eba9",
+      "gitObject": "d5529b56c60f974de631421ae9ccf50d4ce6c351"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/index.html",
+      "category": "prototype",
+      "bytes": 359,
+      "sha256": "c5b3d3c9a59fbbd91b67ac66f9d9080892cd2de0a7a6d90934f02c6313bde77d",
+      "gitObject": "9f8f9f1d1f4481eaa76420889e3995ceda4a3bdc"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/package-lock.json",
+      "category": "prototype",
+      "bytes": 57071,
+      "sha256": "5be2b05527f458e378c6897694583af60d611d23a5c7d8822c888cc3fbd4140c",
+      "gitObject": "20d484094ac4f9c3b3f4473942f2d40e2aa0a75c"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/package.json",
+      "category": "prototype",
+      "bytes": 531,
+      "sha256": "a3be093df3731fa32775509740ee97c679a2daa699e08120b9e7c31b8b48392b",
+      "gitObject": "12a50761ca190053063239418eff15853847c584"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/public/samples/settings.png",
+      "category": "prototype",
+      "bytes": 82142,
+      "sha256": "68662f36e3341e6d749318a54d185b5b2b184a54d7fadaba67d8ee3e6f37931e",
+      "gitObject": "09b796d1481eee95de031e3c62b70056feec151a"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/scripts/prepare-sites-build.mjs",
+      "category": "prototype",
+      "bytes": 910,
+      "sha256": "b6a6adaa4fab3234676116dd1c9cb6611275ab9d92dd26f5bf402393e3744bf6",
+      "gitObject": "86a9e8c1bbd01b1e379996db66b9bcfeb6b519ee"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/src/App.jsx",
+      "category": "prototype",
+      "bytes": 23437,
+      "sha256": "7c82674194e815c882e201f53cee3ec18016846a1120b2fcc68174749a926563",
+      "gitObject": "87ff269d056f9cafb18258c59d7cdd733b5ab011"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/src/feedback.css",
+      "category": "prototype",
+      "bytes": 19528,
+      "sha256": "25a4ba5931b65f120e664736373a4921e0e7a5be5e6eacc4e5d6639b750d4ee9",
+      "gitObject": "c11b56ad2dc00a8f69a4a5ca4db23e400ec3a139"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/src/main.jsx",
+      "category": "prototype",
+      "bytes": 244,
+      "sha256": "9ae62be2d15a9963a02863ce9ba26675a890f432479a75de04bee0dd12616613",
+      "gitObject": "343df3fed78eea4a2fd68af2fba8860bb7256fd6"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/tests/sites-worker.test.mjs",
+      "category": "prototype",
+      "bytes": 2219,
+      "sha256": "96af7b48906c6460c793356d7b6952f7d5026dbf5a502bec0d9297ff04201c26",
+      "gitObject": "64f277e76964cd78f59ec5c31dfbd4cf1e92015f"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/vite.config.mjs",
+      "category": "prototype",
+      "bytes": 543,
+      "sha256": "f37c69b87b92964d686b1566ff6397965beffb1e72f344a75594b40d535a8990",
+      "gitObject": "586b7c595d4760bb1573614ae5c4a8c0dc4bfcc7"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/worker/index.js",
+      "category": "prototype",
+      "bytes": 483,
+      "sha256": "2dd0615a445143933d88d4271f54f5d63ee951421fcd08c5a7617bb09c564389",
+      "gitObject": "5f35412463f5c8e96e36dda4008c267c4a7c96ce"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/tasks.md",
+      "category": "requirement",
+      "bytes": 2190,
+      "sha256": "17d29cb15e320daa4051957f518da9280f7a67e39aa2d94ff0b5bea81769378f",
+      "gitObject": "4fdb369d3af282dcfd3a9c80abc6ba00f32abd2f"
+    },
+    {
+      "file": "electron-builder.yml",
+      "category": "implementation",
+      "bytes": 4572,
+      "sha256": "edacf482752e8545ee805bcc6065765c90c1329c60787b074a2aaf0be467d074",
+      "gitObject": "4ca53d36c5f82b96500af416331a0c8dadc17f9f"
+    },
+    {
+      "file": "electron/feedback-files.mjs",
+      "category": "implementation",
+      "bytes": 5154,
+      "sha256": "383b7ffc1112e64bdae3cf3650f89e71ad307d2e07e3a5f4c24ffd122b7419a3",
+      "gitObject": "92cbe89e784cd6b2232a9a4bce27262f780e8cdb"
+    },
+    {
+      "file": "electron/feedback-images.node-test.mjs",
+      "category": "implementation",
+      "bytes": 11492,
+      "sha256": "a8af09f354ceead82212aa7730ec0e5a24fa17170391171716c65fa8cb2b06e0",
+      "gitObject": "f71c89e1598f4579faf7a9161b6b42ae30d5dbcd"
+    },
+    {
+      "file": "electron/feedback-ipc.mjs",
+      "category": "implementation",
+      "bytes": 4096,
+      "sha256": "0d59ca22854c5561661917b40ceee2b2414a7ef228d959e59f595c4db35ce14f",
+      "gitObject": "437182a35969a84d1acc37ce2943e5c56eccd7f0"
+    },
+    {
+      "file": "electron/feedback-service.mjs",
+      "category": "implementation",
+      "bytes": 14728,
+      "sha256": "77a038198ff995838453ee0eb65007a93bca2839a874fdf3401fb78c9f87ab3d",
+      "gitObject": "9ed8d4d1e8ecdbb2756abf0a37d3a2773a8ecff2"
+    },
+    {
+      "file": "electron/preload.cjs",
+      "category": "implementation",
+      "bytes": 31202,
+      "sha256": "3bb3b9246f98b9596ba7bc854008337abe4cbd396b3a144d68138e66b358d0b0",
+      "gitObject": "de3114dc6e6e9101732fea6c01fef2975d1a2e9e"
+    },
+    {
+      "file": "package.json",
+      "category": "implementation",
+      "bytes": 8545,
+      "sha256": "5f3f465c5181e79ba66a60fb45b59d21e34e8434f6cbadfaf95fdbf783e0e2c4",
+      "gitObject": "e157c6aa0ef19cca60b6608a5b9fadc7e718c2e1",
+      "versionlessSha256": "0f8db3379e5a81f22da144a16ae5de85b268ed5665347e41ff352a0480780fe0"
+    },
+    {
+      "file": "scripts/feedback-receiver/README.md",
+      "category": "implementation",
+      "bytes": 11785,
+      "sha256": "a74c51bfe305884ff9a3a6ab9bdc686d29dbb4b9d4119359e1610ca226e6a5b7",
+      "gitObject": "2d2492d1f933aeb5818c33f1c341a5c903fd67d1"
+    },
+    {
+      "file": "scripts/feedback-receiver/deploy.mjs",
+      "category": "implementation",
+      "bytes": 16999,
+      "sha256": "77496bc56fbe9b33c68355bf2a1ae07653b24566f7036c932b3fe826ed49c960",
+      "gitObject": "ac9caccad1324bc7abf8f2174c077c9803854871"
+    },
+    {
+      "file": "scripts/feedback-receiver/github.mjs",
+      "category": "implementation",
+      "bytes": 8022,
+      "sha256": "87dfb492ac7943785f015c68c87c83717285f978173c80a5c36b23d25389b219",
+      "gitObject": "80ba10b47acbfd619a53ae68318ef41765eb2f6e"
+    },
+    {
+      "file": "scripts/feedback-receiver/images.mjs",
+      "category": "implementation",
+      "bytes": 7572,
+      "sha256": "b827472453f0ef50ff79179a409ffdd17732122bd3a989a56c9d2d3aa5a4034e",
+      "gitObject": "69cc2d6ce8b941fd13619de884937afd370d73a3"
+    },
+    {
+      "file": "scripts/feedback-receiver/images.node-test.mjs",
+      "category": "implementation",
+      "bytes": 7236,
+      "sha256": "0c254f4daa978f4290580ed445d4f1b71e535b9d5ad5ae8be2e654befabf5cc9",
+      "gitObject": "6e1cf148e68b07a8dcfc44c5ca6937b526edb0e6"
+    },
+    {
+      "file": "scripts/feedback-receiver/nginx.conf",
+      "category": "implementation",
+      "bytes": 1810,
+      "sha256": "bec7e6c4bd8f229e54cfc38464ae2ced3d31ca9f3e9e98853790b2e7ef9d10ff",
+      "gitObject": "a85947afb38d330904962e37999df1e7874c820d"
+    },
+    {
+      "file": "scripts/feedback-receiver/onosan-feedback.service",
+      "category": "implementation",
+      "bytes": 611,
+      "sha256": "25865e02384d03ab0b858015306ec00ea1c682e012ba46fe66cb86138807f6fc",
+      "gitObject": "5c6510275d70455c4190b5011ec244598bd93b20"
+    },
+    {
+      "file": "scripts/feedback-receiver/package.mjs",
+      "category": "implementation",
+      "bytes": 3985,
+      "sha256": "e3551972082d7e347b1abf9f01f8f1fa2203bd7da46f6b2d679fb53e379135c2",
+      "gitObject": "17e8befd7d1a28a905463d3768a35931381cde59"
+    },
+    {
+      "file": "scripts/feedback-receiver/server.mjs",
+      "category": "implementation",
+      "bytes": 14750,
+      "sha256": "38eff2c3998e2c8aec7c3093d0577791064abe715d1ab758ba161f05a3e81b38",
+      "gitObject": "73731f365024687667df8c3e7a554c3c38a6f3d4"
+    },
+    {
+      "file": "scripts/feedback-receiver/submit-package.mjs",
+      "category": "implementation",
+      "bytes": 1835,
+      "sha256": "7f36284fc91aee6c88c952ba561d0ba3eeffefbe468f8c4352128ae7cdcf1155",
+      "gitObject": "e3b67b4883c6f28b7d3ecf03acbfd287f5e08815"
+    },
+    {
+      "file": "scripts/release/preflight.mjs",
+      "category": "implementation",
+      "bytes": 14128,
+      "sha256": "6b2bece41d35925d64a725c5e17b4ddd6b1b4a7568e3ade631123a970a9e88b1",
+      "gitObject": "d1dd35d4a4cd63658d6ae5b68fea27c94c553d4b"
+    },
+    {
+      "file": "scripts/release/preflight.test.ts",
+      "category": "implementation",
+      "bytes": 12518,
+      "sha256": "7e4e49377d1df557360387520b2cf1411f293a77f4c84fed31eac5c45fec23a8",
+      "gitObject": "d068cf72cfe50288cdf1774647dab705c588e676"
+    },
+    {
+      "file": "scripts/verify-island-feedback.mjs",
+      "category": "implementation",
+      "bytes": 25897,
+      "sha256": "77565f7d4c7e102318fd83794d5ec48e6b02ebe5a3592536907e97bf3c2a8875",
+      "gitObject": "618fe48358a6d4420acb2e19425955680e03cd84"
+    },
+    {
+      "file": "shared/feedback-images.d.mts",
+      "category": "implementation",
+      "bytes": 427,
+      "sha256": "988a267520bad85078d6055cb15afac490d5f5d8903e6adc7813c0690deb8759",
+      "gitObject": "622ad8b79acac932a21051204db85080dbb9d48a"
+    },
+    {
+      "file": "shared/feedback-images.mjs",
+      "category": "implementation",
+      "bytes": 1416,
+      "sha256": "612c0ba6459d2bcf6373d9004d39dadd2693555d929c061a7dc4deaeaef4f427",
+      "gitObject": "1c9b1cc5700a5d5a7ebfee535c1b412e3bb8fcf7"
+    },
+    {
+      "file": "shared/feedback.d.mts",
+      "category": "implementation",
+      "bytes": 2888,
+      "sha256": "f9863755faefce54b069733bc96ac7bea203643627d7440c413b16640fd32f7b",
+      "gitObject": "8964443208071850e813349278692c8de0d57777"
+    },
+    {
+      "file": "shared/feedback.mjs",
+      "category": "implementation",
+      "bytes": 7629,
+      "sha256": "13a69d3499860567f720f12a9f446501367a5f1b001e26f0981f17633ea7be48",
+      "gitObject": "856b181776e8a3e7f19933eda7beb07d9eaaf104"
+    },
+    {
+      "file": "src/components/feedback/FeedbackDialog.dom.test.ts",
+      "category": "implementation",
+      "bytes": 9506,
+      "sha256": "3acc1fca4118d8c915a5bf50ae627edb339aec0623f3279dcb718fadcefeeaa6",
+      "gitObject": "222c24d37d2fe3dd0a47d6e952c88c017cf76f9b"
+    },
+    {
+      "file": "src/components/feedback/FeedbackDialog.tsx",
+      "category": "implementation",
+      "bytes": 22057,
+      "sha256": "a7e904630e96c26a5ff7e08ce6c3034f2110da1684b55c98b30403fde50cfb26",
+      "gitObject": "d08553511373b9c41d3fb31f538267895ba34027"
+    },
+    {
+      "file": "src/components/feedback/feedback.css",
+      "category": "implementation",
+      "bytes": 7263,
+      "sha256": "7b1475dbed107650b7240a51bcbb3eb563b39da6e902b1e76ac2e25d5ca8b25d",
+      "gitObject": "fc32d8d5a67d46724d605bc91dcc6961f62edec8"
+    },
+    {
+      "file": "src/locales/en.json",
+      "category": "implementation",
+      "bytes": 880280,
+      "sha256": "68f4a9695b7ff60f322e1e8d5e23140f4d49ab1af3a2ea72b404b9a6ac2d2b14",
+      "gitObject": "f1bd429f048ae404d2e7d342d594c107046b68e0"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "category": "implementation",
+      "bytes": 1264397,
+      "sha256": "88ddd66df63b7c52b3194a95b969c931672fd0caae5f073073e94def34d9eaf7",
+      "gitObject": "67f9a300b463a9bd699974b19b17ad2086a16634"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "category": "implementation",
+      "bytes": 901087,
+      "sha256": "be072789e46b2757e08dd7f31222d2bba5da4dfd3eaaaa814228541af87eac65",
+      "gitObject": "16bd280ac8d180bf42545b65633c185cfee524b3"
+    }
+  ]
+}

@@ -55,6 +55,14 @@ it("also checks system-wide installs and removes duplicate roots", () => {
   expect(discoverDesktopApp("workbuddy-desktop", env, "win32").installations).toEqual([{ executable }]);
 });
 
+it("finds the CodeAI Desktop installation without accepting a standalone runtime as the app", () => {
+  const base = join(programs(), "CodeAI"); put(join(base, "CodeAI.exe"));
+  put(join(base, "resources", "agent-runtime", "codeai-agent.cjs"));
+  expect(discoverDesktopApp("codeai-desktop", env, "win32").installations).toEqual([]);
+  const executable = install(join(base, "CodeAI.exe"));
+  expect(discoverDesktopApp("codeai-desktop", env, "win32").installations).toEqual([{ executable }]);
+});
+
 it("does not substitute CLI, SOLO, QoderWork or international app installations", () => {
   for (const [folder, executable] of [["WorkBuddy", "codebuddy.exe"], ["TRAE SOLO CN", "TRAE SOLO CN.exe"], ["QoderWork CN", "QoderWork CN.exe"], ["Qoder", "Qoder.exe"]]) put(join(programs(), folder, executable));
   for (const app of DESKTOP_APPS) expect(discoverDesktopApp(app.id, env, "win32").installations).toEqual([]);

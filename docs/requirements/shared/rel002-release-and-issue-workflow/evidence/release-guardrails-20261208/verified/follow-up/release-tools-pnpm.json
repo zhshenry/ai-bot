@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "node",
+    "--test",
+    "scripts/release/release.node-test.mjs",
+    "scripts/release/release-progress.node-test.mjs",
+    "scripts/release/actions-artifact.node-test.mjs",
+    "scripts/release/close-release.node-test.mjs",
+    "scripts/release/readiness.node-test.mjs",
+    "scripts/release/run-release.node-test.mjs",
+    "scripts/release/evidence.node-test.mjs"
+  ],
+  "log": "release-tools-pnpm.log",
+  "startedAt": "2026-12-08T14:07:33.940Z",
+  "environment": {
+    "node": "v24.16.0",
+    "workers": "1",
+    "pnpmEntryPresent": true
+  },
+  "status": "passed",
+  "sha256": "8f0233374c27dc51b3ddd8090a90d826c3b0ff6e5199504040c9fe6e1afa5c4b",
+  "finishedAt": "2026-12-08T14:07:55.336Z",
+  "frozenFilesMatch": true
+}

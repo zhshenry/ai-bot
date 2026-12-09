@@ -1,0 +1,342 @@
+{
+  "schema": 2,
+  "requirement": "REL020",
+  "scope": "CodeAI Desktop 连接、读取、绑定、按当前默认模型续聊、原生审批与停止；不发布。共享 Fetch 兼容监听器复用现有并行修改，未改其实现；关联 Windows 失败按独立 HEAD 对照留证。",
+  "head": "3e83c5845bb20c038507d7fb51cfce1fe6600766",
+  "files": [
+    {
+      "file": "shared/codeai.ts",
+      "object": "a6ff53bc2488874c8f52853694b27d6d14e82549",
+      "sha256": "cc4b4ebf62a28280eff7f9926023a28bb777ac81ac23020d43af5e0d8c672f70"
+    },
+    {
+      "file": "shared/desktop-apps.ts",
+      "object": "f1e37a597c3408f16fe79267e24a2373daae30ec",
+      "sha256": "3cab8a425f7eef3b4243b489a0f3932391b178cf08180abb4acf637446b54dae"
+    },
+    {
+      "file": "server/desktop-apps/codeai-api.ts",
+      "object": "03b3dbafc20d5c0ab3e8d3fc2802557e346883ed",
+      "sha256": "e63bfde12d6bcfef920674c992cdb31d9100a380a0f5ae4fde44d89019a8ccf9"
+    },
+    {
+      "file": "server/desktop-apps/codeai-connection.ts",
+      "object": "6ff26ecacdd154eeba60c184bdc91fceb753f833",
+      "sha256": "132fde35d239ce5d1320024e6ef0f31fa2613b073179df44ab1b3a52597db7c1"
+    },
+    {
+      "file": "server/desktop-apps/codeai-host.ts",
+      "object": "b1d3618575dd169a15b9e659a35c54f17f5b2b54",
+      "sha256": "def55785730540eebaee7177dd499ce7616afa980a558c8f4eac8e6a53a6e5f4"
+    },
+    {
+      "file": "server/desktop-apps/codeai.test.ts",
+      "object": "99f1625f02d276f2bf79255d0524e648eaa13013",
+      "sha256": "82fbd146def70de3855a7d56b5e4e32517072ab1a09d790d5f0e83fbca124485"
+    },
+    {
+      "file": "server/desktop-apps/discovery.ts",
+      "object": "510d8dd3b3d4ab529657131cb11badd3d0fb0412",
+      "sha256": "8e54ea1e8284ca490b2d625430e40bc98751bc1bb229209cae5e3d00f34fc456"
+    },
+    {
+      "file": "server/desktop-apps/discovery.test.ts",
+      "object": "068b1bf2a0ebe1f5541fe21525252f2aad4f91e6",
+      "sha256": "1bfdda52607b14d2c34d25cc9dad14dd50ab3efc2fb12e8ce4947b586fed9ba1"
+    },
+    {
+      "file": "server/routes/codeai.ts",
+      "object": "838ecf46379b3240a8bb90bd08353e4ceae167b5",
+      "sha256": "dfc88ba7637e3ba54a70491e2b7257586c7796dfeabc2f6852854085942f9d97"
+    },
+    {
+      "file": "server/codeai.e2e.test.ts",
+      "object": "5bef25a5b5db21f495f63b9bcf4e4283605a6b6e",
+      "sha256": "bce68dc6e3974b06a27bf297d91f6390b5c67ab19751b2aa9f6be428d0dad512"
+    },
+    {
+      "file": "server/testing/fake-codeai.ts",
+      "object": "251020772ac9483571075f4d8c844784c0547494",
+      "sha256": "5a1a504164fad6557a26fcc01f40b00be7da2ddfd05a496d8f2be2e4e3ff825b"
+    },
+    {
+      "file": "server/env-path.ts",
+      "object": "f697a9913fac2600545c9fa1bf3f070ab14f69f3",
+      "sha256": "ef6e0c6c6b7df2979c780e0093cfe8bf7f0f10f20f880da390ab2e8447d8880c"
+    },
+    {
+      "file": "server/harness-budget.ts",
+      "object": "422b07c0a2064f2587d8588f171ba3f1e9286014",
+      "sha256": "fbda8622abdeae3cec9f7165fadf47692a883b276ff56c0feb317aa19c8c307f"
+    },
+    {
+      "file": "server/harness-mcp-token.ts",
+      "object": "19f2f595fc7461ef3b65c2b3332e8ce36611c186",
+      "sha256": "986c6caeee2bef311f7b8c1415a3cc1a04a9c8bcef013596aa77ebed0a2dbb3f"
+    },
+    {
+      "file": "server/harness-mcp-request.ts",
+      "object": "a18248e4689f82db8b54ebfd1f5beccca677b8c5",
+      "sha256": "a6504052ef123221e9673e57af074934e4380b2c450c46a947b9320731273a20"
+    },
+    {
+      "file": "server/harness-mcp-proxy.ts",
+      "object": "9e7c43da6448af0a27e89507385e18acdac6b2f6",
+      "sha256": "24d82c19cf2531b24208493855623878db7ac643a8a226b28b69bd1054cd6957"
+    },
+    {
+      "file": "server/internal-capability.ts",
+      "object": "1407e335671f5db8d1434218a260673d772e743c",
+      "sha256": "91517ff2f1c67762736ec7bf8f5a6da5b4fbaff784725406ab68657dc4c8fbbd"
+    },
+    {
+      "file": "server/host/local-apps.ts",
+      "object": "d6c8d7ffb3da4216a4ede55a5d0f8ae94e5e69f2",
+      "sha256": "cda9d21fe0f7d3763be25f5db75464dca54ee9e91e190aa06bfbccb9e5570a80"
+    },
+    {
+      "file": "server/index.ts",
+      "object": "ef27150b5f90efdf8be827cd04bf6f350f7870b8",
+      "sha256": "079d3f14658ab20792889571feb02cf87ffa0e377051341aba5a51a761ac79be"
+    },
+    {
+      "file": "src/components/CodeAICard.tsx",
+      "object": "dd59877aba1e03d307c9bbddb6c2038fb7516eea",
+      "sha256": "602d5950313456f8cdc4bf1788bdfb0a03d4d1cd4d09efbb7c261bda112037e9"
+    },
+    {
+      "file": "src/components/CodeAICard.dom.test.ts",
+      "object": "c506e43eae239f60345785b59c5e2d7efb282a5b",
+      "sha256": "d21eb12a5de3634e60475844befc51c5f8c201c8e9593c33f3514f711415c073"
+    },
+    {
+      "file": "src/components/DesktopAppCard.tsx",
+      "object": "21b776897b0f78254800fb4f64941961425ca795",
+      "sha256": "86e07fe7973ad9bf227dfb9a1ad6f0f1c73e293ca3c64adf40f9e9d94b44d238"
+    },
+    {
+      "file": "src/components/DesktopAppCard.dom.test.ts",
+      "object": "bdc06685c3ab23445e7c547da1c437d6e91b4edb",
+      "sha256": "60f745989393e3ec033247d3fbcd8d7adb18e988c8ac22647a5a0ef2571872ae"
+    },
+    {
+      "file": "src/components/PluginsPanel.tsx",
+      "object": "97ab9d1434771f05d7e67ca3f0d12374888e55a0",
+      "sha256": "8f7a499f5d0d2f8b30ac31c106be3dea6ae2ddbe2c4f727ab7ee1a888f98baea"
+    },
+    {
+      "file": "src/lib/hosted-mcp-apps.ts",
+      "object": "3564f2a81ca8fbb5dcdffaec044b782b4d2fcb81",
+      "sha256": "8054db289fb4686cfcb940be6ab7f8262f3b21e01d54c782d5b3e694aa899717"
+    },
+    {
+      "file": "src/locales/en.json",
+      "object": "670eb62b1119df92ee9716442d9c33c6a5d448d7",
+      "sha256": "ca9700ca2dafa27248cedc4761f9c36e020a316893e9bc69e3ede5de732acc7f"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "object": "553ccebb3d3f454a37cad6e635e117ae6d6598e2",
+      "sha256": "a8d793b6f9aab6a24bcf55c1c96676728fe0866b5622927ff4d53948d0d525c3"
+    },
+    {
+      "file": "public/app-logos/codeai.svg",
+      "object": "59cc8b7b3e1f169eee2450f28333e0cd76a20969",
+      "sha256": "7533f9b32b3356203743911eb1d879b56ec111183c3026edf13a692a16f6a3c8"
+    },
+    {
+      "file": "scripts/control-ai-bot.ts",
+      "object": "6ec65623d86509aa5ef1f23a6d0f470794b8d4d8",
+      "sha256": "c2b012741249a478bf5a801810627a05429c6816ed9532d838e5a38fe13d3a1d"
+    },
+    {
+      "file": "scripts/smoke-packaged-server.mjs",
+      "object": "b881a075b7671da6c18383208fa071b655a58794",
+      "sha256": "f35bbe6161afde3fdc7aa4050fbbdc44ae6a0876a7cd35119385e81b4f859f2a"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+      "object": "0aa1f3d2b89dc89754b57b5de3ae2bc192df7089",
+      "sha256": "e4d5bd57f43c049373b75cb73dbc1324ae2cc89ed1f01caf2e68e040e131d776"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+      "object": "d74749fd34cd6ccb2b92f517ca891ee987d1ae71",
+      "sha256": "ed37fed4d1c34064a4f72d6a2d0571bd38ed26183bad389b10a61e85f10a9a23"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/codeai-20261208.md",
+      "object": "9e9fe0384396b0e5b33a73097ad2e9d4f764e678",
+      "sha256": "9de45ed115fe331ed24886743ee59ecb6a6d7cbc6eb8c56af13d85903b74f946"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/targeted.json",
+      "object": "c1552a83dc5f3569f33bf0082044f56c8e9f4f80",
+      "sha256": "5c8cbdf37b04dc7c8783b328ad2b0f40d1129356de806f423ea0e7b107579995"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/sdk-initial.json",
+      "object": "489b46e5aeacf974b18b11c2b724cbe8d6e5656e",
+      "sha256": "7708fac918842c5efb271524896d95ae1c46a6052a0fdb8d91c2f60dfe29c562"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/ui.json",
+      "object": "27aaaba5a6cdd0666be5d3b272391823795da9d6",
+      "sha256": "09fb951a6fdde8936838b0b5c532cc99117d065204248971f5492b581e2ecd77"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/ui-first-attempt.json",
+      "object": "8e7dbbb8933084a5c56d430cf08c465fe26f5f5d",
+      "sha256": "4d51cef836b82fdcb5fb67d663a21d4bf43b6b4475355bb322a7f4653e3a277e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/ui-verifier.mjs.txt",
+      "object": "c77e614cc7ef5296af7a2accd22e68303f1a41be",
+      "sha256": "6476811abed09ef852e98f33c7cebd695f6ab0a2d46262e5c37c120f94548cbe"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/zh-430.png",
+      "object": "cb3149d6ed8f46efd478a00bf3496af0b05b4139",
+      "sha256": "9b5ea487fa0c11efecac5c0048cf40e47be114a922f364b1f0ab33021389e73e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/zh-1280.png",
+      "object": "01b013c9746f073d8f219c8630e2837a915f8674",
+      "sha256": "c28043fd95488b09ac6f706464928d1ae0434711cf0e599ebf8fa9ebdb96c38a"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/protocol.json",
+      "object": "650673b569a42b8d51e49751ed92e8a466e6d0b2",
+      "sha256": "abd90a4ea2f8aa9e6a7d255ec378b4abdbdb6c221db3f5ca55142644403f6f09"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/route-guard-final.json",
+      "object": "10164aec2b926437e76046412965887f8e8fb1a2",
+      "sha256": "ed39a8b31307c8e4b975c1ca3b3f884dde1dc66a30ef136d585ab46d63fa7003"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/sdk-final.json",
+      "object": "4c7fb54776371fa086214d829322f1788523dbfc",
+      "sha256": "39c593903b7d1a97c55394543d6d6933f0b77aef75e1eaac9bc2d32fd15d98f0"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "server/desktop-apps/codeai-chat.ts",
+      "object": "2f52377297bf428f8b492e829206d39e3a345445",
+      "sha256": "28409d0aebbc027705232e4315d6c7dae7e063c7c7e23d2a95f9fcfd7d7712c7"
+    },
+    {
+      "file": "server/desktop-apps/codeai-coding.ts",
+      "object": "9119d87e1acdf2357f3529dad12e71b1d564dec2",
+      "sha256": "e75bd971043d9d0deeff8caf7e3b2dd81a15a106e5354b17962eb72ede4ada3e"
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "object": "dc2a6451acfc1b54271ceef20d5b716c498ed5c6",
+      "sha256": "c3014b8db80ac166551f86628e03254d2eb93eef076d05758aab922c9501bbbb"
+    },
+    {
+      "file": "server/harness/registry.ts",
+      "object": "bb3095180d8ab09ac15af1768f598bba231e5ba4",
+      "sha256": "8d469167c78a65f5ba6a8d7464ff10f921187959640624cc262d3c990d28efa8"
+    },
+    {
+      "file": "server/drivers/pi-agent.ts",
+      "object": "d03f3f7a58c015f6d32110a23b7c06189d4ccf22",
+      "sha256": "ad787818bb31ee29e6a5d5f1f0d22b485cb69164215a264f5085d74f8c2823ce"
+    },
+    {
+      "file": "server/testing/http-listen.ts",
+      "object": "fbef38368574eeb9e15513d99c7c2cd20446eb47",
+      "sha256": "3bc057d194d7da554fd4b3a8ae3cf1bf588905d11259e53f8f7a6ba0e53f4286"
+    },
+    {
+      "file": "server/testing/http-listen.test.ts",
+      "object": "7e80317eac59fffda9c753c4f7181de55102701f",
+      "sha256": "6fb30e3440964a8435ed6574d292b2a52fccbf8c17866192651efab75ea829a8"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "0850b85325fa58c9160da2f10c20ef2defbddba7",
+      "sha256": "7835e1638c099b1adb6c9b17eeb0b729d93ebe1f13b09288caba1f4b13a553c1"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/continuation/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/continuation/baseline-codex.json",
+      "object": "22a0c552806b199f1f116ac94154bfc344cafe83",
+      "sha256": "4436ed0f5f90b82e4109de79ee408d73ba023482e1932e7898e744d9b7a9002b"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/continuation/compatibility.json",
+      "object": "e7965b296526c0886f571d5f279bf11ce6df4497",
+      "sha256": "39944d758fc57c8c45d51cd21bdbbc3f1cf05b40fb706d2a7764cba9310e4f46"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/continuation/link-environment.json",
+      "object": "88e237e19840aae460916e87bfa166e28b410144",
+      "sha256": "6625a3939c45c6f1484323856bd6d55c22eb1f6d0648cb1730fcd4453f2d227e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/continuation/loopback-first-attempt.json",
+      "object": "d07782d2ca262530afd643800b759d9ad02ae37b",
+      "sha256": "1b2e93e617775ef0e3dabf4f49ea38e02fc272f357c79126d262bb62d6dbfd79"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/continuation/result.json",
+      "object": "4891dd1f1740b161a6cf50effbd5c392e8e70839",
+      "sha256": "290267c3ee76d17c96ebe4de25ac5263891912c9df1ec379d61724a76e50aea5"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/continuation/sdk.json",
+      "object": "ed431eb48bc71137d0966bd7273e3b7f8308d947",
+      "sha256": "186df77ab2be7b3f5a568564d1b0114d69fa9264ae77afd0e12990e2f9030015"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/continuation/stop-first-attempt.json",
+      "object": "010df792dc47dd4fb13e4528655dfb1c07c37fe0",
+      "sha256": "2c3739123ccd78c3b0b0de9bc5d71ef50d9340499342add49bbd24d91c75e0a2"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/continuation/targeted.json",
+      "object": "55557b96529eb0ab8d72b24a1003088a3cdf9477",
+      "sha256": "70245b5588205c9d8cca4b587e3f74bed4a8e8da108766327f2dc31a70c6b52c"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/continuation/ui-verifier.mjs.txt",
+      "object": "82219af61b96f3ee30e40fda79a30a9fceaddfb9",
+      "sha256": "7c3b18e5856157c1c2ad5cd74f79d51fa41aa77329c2de984f9a5d271c1a726f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/continuation/ui.json",
+      "object": "3c3bea391862ad71616ba7d4318eb6c7dd5adafc",
+      "sha256": "ef44adba80fab78c77a69e7bce4530cf00a2fa3201c15c6cd2317b9f4d7b0a73"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/continuation/zh-1280.png",
+      "object": "dd379692384b20bcaad9d67ea37b25bb6ff3d7ef",
+      "sha256": "0b1f28978d055f0656b63403fb3b99bfc218e7587e3f12f74c3875914fcea71e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/continuation/zh-430.png",
+      "object": "03a399bb21deeea1cef707252b0a97cf0ffec5b7",
+      "sha256": "bf36c21a1c912f8c9815f2e960e163208b1c181cdd61adea723164592e576813"
+    }
+  ],
+  "remaining": [
+    "真实 CodeAI 账号与原窗口刷新需受控联调；1.6.8 无可靠前台原子互斥，先结束原任务再交接",
+    "完整自动关联门禁及 Windows 安装验收未通过；四项 Codex 原生文件链接基线失败已保留对照",
+    "本轮不改版本、不提交、不推送、不发布"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-08T16:22:04.848Z",
+  "status": "running",
+  "checks": []
+}

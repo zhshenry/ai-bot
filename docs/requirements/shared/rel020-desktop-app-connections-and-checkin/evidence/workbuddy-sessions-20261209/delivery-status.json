@@ -1,0 +1,69 @@
+{
+  "scope": "WorkBuddy Desktop local saved-chat reading; original Desktop control not yet implemented",
+  "sourceFilesUnchanged": true,
+  "scopedFiles": 37,
+  "implemented": [
+    "account-bound local chat list",
+    "saved user/assistant text with pagination",
+    "separate check-in and local-history Bot access",
+    "native message and nested message structures"
+  ],
+  "verified": {
+    "targetedTests": 122,
+    "actualPiToolCalls": 2,
+    "uiCases": 4,
+    "types": true,
+    "locales": true,
+    "lint": true,
+    "packagedServer": true,
+    "sourceGuards": true,
+    "nativeProjectKeyComparisons": 7
+  },
+  "limits": {
+    "projection": "saved text; may contain alternate edited branches",
+    "messageCharacters": 32000,
+    "messagesPerPage": 50,
+    "scanWindowBytes": 2097152,
+    "oversizedOrUnverifiableRecord": "refused rather than reported as an empty verified chat",
+    "attachments": false,
+    "reasoning": false
+  },
+  "handoff": {
+    "status": "failed",
+    "passedChecks": 7,
+    "failedCheck": 8,
+    "allMandatoryChecksCompleted": false,
+    "receipt": "handoff-native/receipt.json",
+    "baselineComparison": {
+      "matchesBaseline": true,
+      "head": "3e83c5845bb20c038507d7fb51cfce1fe6600766",
+      "source": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-20261208/continuation/baseline-codex.json",
+      "failures": [
+        "uses the instance environment for the Codex process",
+        "reasserts the selected model and provider after 'native' app-server restarts",
+        "signs each added ChatGPT account in on Cloud home with Codex's device code, in a Codex home of its own",
+        "signs each added ChatGPT account in on hosted enterprise with Codex's device code, in a Codex home of its own"
+      ],
+      "unchangedCodex": [
+        {
+          "file": "server/drivers/codex.ts",
+          "head": "c1c5c6b191e95b6aa67a584d1c8293ac68cb350c",
+          "current": "c1c5c6b191e95b6aa67a584d1c8293ac68cb350c"
+        },
+        {
+          "file": "server/drivers/codex.test.ts",
+          "head": "42c23f7d4fde6e6da187a6ec3293cbd35d2bb727",
+          "current": "42c23f7d4fde6e6da187a6ec3293cbd35d2bb727"
+        }
+      ]
+    }
+  },
+  "pending": [
+    "user choice on managed local Desktop debugging bridge",
+    "continue original chat, receive replies, map native approval and stop owned task",
+    "controlled real-account and original-window acceptance",
+    "complete mandatory Windows gates and installer acceptance"
+  ],
+  "liveChatMutations": false,
+  "releaseInitiated": false
+}

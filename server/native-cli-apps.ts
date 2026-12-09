@@ -18,7 +18,7 @@ export interface NativeCliApps {
     activity?: (event: NativeCliActivity) => void, conversation?: { threadId: string }): Promise<ChatToolResult>;
 }
 
-export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor: (kind: string) => AnyProviderDriver | undefined): NativeCliApps {
+export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor: (kind: string) => AnyProviderDriver | undefined, desktopApps?: () => NativeCliApps | undefined): NativeCliApps {
   const connected = (id: string) => {
     const definition = NATIVE_APPS.find(cli => cli.instanceId === id);
     if (!definition) throw new Error("Choose a registered CLI application and provide its task.");
@@ -54,8 +54,10 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
     list: () => NATIVE_APPS.filter((cli) => {
       const entry = configs()[cli.instanceId];
       return entry?.cliConnected === true && entry.enabled !== false && entry.driver === cli.driverKind && isNativeConnection(entry.driver, entry.config) && driverFor(entry.driver);
-    }).map(({ instanceId, name }) => ({ id: instanceId, name })),
+    }).map(({ instanceId, name }) => ({ id: instanceId, name })).concat(desktopApps?.()?.list() ?? []),
     async conversations(query, parent, signal) {
+      const desktop = desktopApps?.();
+      if (desktop?.list().some(app => app.id === query.application)) return desktop.conversations!(query, parent, signal);
       if (connected(query.application).definition.driverKind !== "codex") {
         const { source } = await native(query.application, parent, signal);
         const botId = parent.botId!;
@@ -101,6 +103,8 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
       return { ok: true, text: JSON.stringify(data) };
     },
     async run(id, task, parent, signal, answer, settled, activity, conversation) {
+      const desktop = desktopApps?.();
+      if (desktop?.list().some(app => app.id === id)) return desktop.run(id, task, parent, signal, answer, settled, activity, conversation);
       if (parent.guestConfined) throw new Error("CLI applications cannot run in a confined guest turn.");
       if (!task.trim()) throw new Error("Choose a registered CLI application and provide its task.");
       const { definition, driver, input } = connected(id);

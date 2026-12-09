@@ -1,0 +1,17 @@
+{
+  "at": "2026-12-09T02:09:16.1491760Z",
+  "remainingOwnedProcesses": [],
+  "previewSessionsStopped": [
+    79593,
+    8779,
+    28589,
+    84306
+  ],
+  "temporaryWakeRequestsReleased": [
+    81649,
+    6094
+  ],
+  "releaseChat": "01a23ea0-db02-7252-8340-614f5a9ae5dd",
+  "testStop": "owned repeated Vitest root 58604; before-stop and interruption records retained",
+  "worktreesCreated": 0
+}

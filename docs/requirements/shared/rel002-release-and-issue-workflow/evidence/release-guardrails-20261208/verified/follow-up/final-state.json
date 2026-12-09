@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "status": "development-implemented-handoff-failed",
+  "at": "2026-12-08T14:08:41.976Z",
+  "filesMatch": true,
+  "receiptSha256": "1b73ba4ce21132b6f89ef391eca4d242174e1843d48677146d7a1b875444ff34",
+  "baselineComparison": {
+    "base": "3e83c5845bb20c038507d7fb51cfce1fe6600766",
+    "restoredDependency": "server/testing/fake-http-mcp-server.ts",
+    "testFileMatchesBase": false,
+    "failedTests": [
+      "CodexDriver turns (fake app-server) reasserts the selected model and provider after 'native' app-server restarts",
+      "CodexDriver turns (fake app-server) signs each added ChatGPT account in on Cloud home with Codex's device code, in a Codex home of its own",
+      "CodexDriver turns (fake app-server) signs each added ChatGPT account in on hosted enterprise with Codex's device code, in a Codex home of its own",
+      "CodexDriver turns (fake app-server) uses the instance environment for the Codex process"
+    ],
+    "passed": 1,
+    "failed": 4
+  },
+  "fileSymlinkCapability": {
+    "available": false,
+    "code": "EPERM",
+    "message": "EPERM: operation not permitted, symlink 'C:\\Users\\henry\\.codex\\worktrees\\release-guardrails-20261208\\ai_bot\\.aibot-scratch\\verify-evidence\\release-guardrails-20261208\\symlink-capability-ICdQL1\\source.txt' -> 'C:\\Users\\henry\\.codex\\worktrees\\release-guardrails-20261208\\ai_bot\\.aibot-scratch\\verify-evidence\\release-guardrails-20261208\\symlink-capability-ICdQL1\\linked.txt'"
+  },
+  "requiredChecksAfterEarlyFailure": {
+    "delegatedBudget": "passed",
+    "releaseTools": "passed",
+    "releaseToolsCount": 65,
+    "normalPnpmEnvironment": true
+  },
+  "remaining": [
+    "Full affected batch has 2294 passed, 5 failed, 33 skipped; do not approve as a ready release handoff.",
+    "Four Codex failures reproduce with the original shared HTTP fixture; this environment rejects file symlinks.",
+    "One Codex sign-out timing failure in the full batch did not reproduce in the selected baseline comparison; cause remains unresolved.",
+    "The first manual follow-up used direct Node without pnpm's npm_execpath. Its one tool-test failure is retained; the same required tool command passes in the normal pnpm environment.",
+    "本轮重现的bad port故障已定位并修复；历史RC6未保存端口，不能逐次断言所有旧偶发均为同一原因。",
+    "本次在原发布基线加声明文件的隔离工作树验证，不包含其他会话进行中的CodeAI改动；整合候选仍需统一预检及完整Windows。",
+    "原12分钟上传无细分数据，实际传输瓶颈和30—60分钟发行目标需后续获准新候选验证；本轮未发版。"
+  ]
+}

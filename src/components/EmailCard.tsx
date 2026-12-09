@@ -151,11 +151,11 @@ export function EmailCard({ refreshKey = 0, onConnection, onOpen, page = false }
         </div>
         {status === null ? (
           loadFailed
-            ? <button type="button" onClick={() => void load()} className={EMAIL_PILL}>{t("connectors.action.retry")}</button>
-            : <button type="button" disabled className={EMAIL_PILL} aria-label={t("common.checking")}><Loader2 size={14} className="animate-spin" /></button>
+            ? <button type="button" data-app-action={page || undefined} onClick={() => void load()} className={EMAIL_PILL}>{t("connectors.action.retry")}</button>
+            : <button type="button" data-app-action={page || undefined} disabled className={EMAIL_PILL} aria-label={t("common.checking")}><Loader2 size={14} className="animate-spin" /></button>
         ) : (
           <div className="flex shrink-0 items-center gap-1.5">
-            {(!connected || open) && <button type="button" data-app-connect={page && !open || undefined} onClick={() => { setOpen(!open); setError(null); }} className={EMAIL_PILL} aria-expanded={open}>{open ? t("common.cancel") : t("connectors.action.connect")}</button>}
+            {(!connected || open) && <button type="button" data-app-action={page || undefined} data-app-connect={page && !open || undefined} onClick={() => { setOpen(!open); setError(null); }} className={EMAIL_PILL} aria-expanded={open}>{open ? t("common.cancel") : t("connectors.action.connect")}</button>}
             {connected && (
               <SidebarPopoverMenu
                 placement="below"

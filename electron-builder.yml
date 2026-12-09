@@ -33,6 +33,7 @@ files:
   - package.json
   - shared/app-protocol.mjs
   - shared/feedback.mjs
+  - shared/feedback-images.mjs
   - shared/runtime-identity.cjs
   - shared/require-supported-host.mjs
   - shared/storage-identity.mjs

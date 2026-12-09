@@ -1,0 +1,107 @@
+{
+  "source": [
+    {
+      "file": ".github/workflows/ci.yml",
+      "sha256": "c380deb7727bcf82f71b74b5f9d8912e3b32d4a5b8fd81834f274a9dd2681673"
+    },
+    {
+      "file": "scripts/release/preflight.mjs",
+      "sha256": "e3a3e2c77b2b10d206e82b35c85b50c1369c5afb7921967d9176d1a943853680"
+    },
+    {
+      "file": "scripts/release/preflight.test.ts",
+      "sha256": "40331477af045069b458f66c2ed7c1cfaa3500c215e611ea5f310427128e4a9c"
+    },
+    {
+      "file": "scripts/ci-workflow.test.ts",
+      "sha256": "b64a712a60b1d41cb617278af9c101e05916383d321ded06a790d21ec67ead59"
+    }
+  ],
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "workers": 1
+  },
+  "checks": [
+    {
+      "name": "tier-1-cli",
+      "argv": [
+        "pnpm",
+        "eval",
+        "--scenario",
+        "dispatch-supersede",
+        "--out",
+        "C:\\Users\\henry\\.codex\\worktrees\\test-dedup-20261209\\ai_bot\\.aibot-scratch\\verify-evidence\\test-dedup-20261209\\cli-tier-1"
+      ],
+      "log": "tier-1-cli.log",
+      "startedAt": "2026-12-08T16:30:23.501Z",
+      "status": "passed",
+      "finishedAt": "2026-12-08T16:30:35.949Z",
+      "sha256": "dfe6bc579db2f92a1b93ea306d5f99c329e60a03d153ad9d986c24d930a2f4b1"
+    },
+    {
+      "name": "golden-cli",
+      "argv": [
+        "pnpm",
+        "eval",
+        "--golden",
+        "--scenario",
+        "golden-handoff",
+        "--out",
+        "C:\\Users\\henry\\.codex\\worktrees\\test-dedup-20261209\\ai_bot\\.aibot-scratch\\verify-evidence\\test-dedup-20261209\\cli-golden"
+      ],
+      "log": "golden-cli.log",
+      "startedAt": "2026-12-08T16:30:35.952Z",
+      "status": "passed",
+      "finishedAt": "2026-12-08T16:30:46.947Z",
+      "sha256": "6092d144e3aa0ce6b40c95dd3c39aea5dcee506ada335fef8c5a0ba36e9bc4c1"
+    },
+    {
+      "name": "live-disabled",
+      "argv": [
+        "pnpm",
+        "eval",
+        "--live"
+      ],
+      "log": "live-disabled.log",
+      "startedAt": "2026-12-08T16:30:46.948Z",
+      "status": "passed",
+      "finishedAt": "2026-12-08T16:30:51.138Z",
+      "sha256": "17573115084967946eb97331ee17828d44258296d25ffb01128a8734e8db0dac"
+    },
+    {
+      "name": "eval-typecheck",
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "-p",
+        "tests/evals/tsconfig.json"
+      ],
+      "log": "eval-typecheck.log",
+      "startedAt": "2026-12-08T16:30:51.140Z",
+      "status": "passed",
+      "finishedAt": "2026-12-08T16:30:54.546Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "all-eval-tests",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "tests/evals/",
+        "--reporter=json",
+        "--outputFile=C:\\Users\\henry\\.codex\\worktrees\\test-dedup-20261209\\ai_bot\\.aibot-scratch\\verify-evidence\\test-dedup-20261209\\eval-tests.json"
+      ],
+      "log": "all-eval-tests.log",
+      "startedAt": "2026-12-08T16:30:54.546Z",
+      "status": "passed",
+      "finishedAt": "2026-12-08T16:33:56.413Z",
+      "sha256": "f1f087c4008b43456c6f663039f1f0d25f5d7a4ed18e518ce08de08d2903e27f"
+    }
+  ],
+  "status": "passed",
+  "finishedAt": "2026-12-08T16:33:56.417Z"
+}

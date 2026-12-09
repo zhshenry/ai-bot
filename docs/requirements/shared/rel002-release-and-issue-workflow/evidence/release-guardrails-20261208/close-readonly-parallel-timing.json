@@ -1,0 +1,157 @@
+{
+  "schema": 1,
+  "readOnly": true,
+  "source": ".aibot-scratch/verify-evidence/release-progress/v0.2.3-rc.6/close-timing/progress.json",
+  "sourceSha256": "c597bc6034ac789e496b5a90984226f8241b84cae01e55d2fafd053e3c20dec3",
+  "tag": "v0.2.3-rc.6",
+  "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+  "stages": [
+    {
+      "name": "close:evidence",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:46:26.225Z",
+      "finishedAt": "2026-12-08T12:48:18.385Z",
+      "durationMs": 112160.9813
+    },
+    {
+      "name": "close:release-identity",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:46:26.228Z",
+      "finishedAt": "2026-12-08T12:46:27.637Z",
+      "durationMs": 1408.4998
+    },
+    {
+      "name": "close:tag",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:46:27.645Z",
+      "finishedAt": "2026-12-08T12:46:29.101Z",
+      "durationMs": 1456.7988000000003
+    },
+    {
+      "name": "close:annotated-tag",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:46:29.104Z",
+      "finishedAt": "2026-12-08T12:46:31.442Z",
+      "durationMs": 2337.9721000000004
+    },
+    {
+      "name": "close:ci-identity",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:46:31.445Z",
+      "finishedAt": "2026-12-08T12:46:33.338Z",
+      "durationMs": 1893.1326
+    },
+    {
+      "name": "close:ci-jobs",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:46:33.341Z",
+      "finishedAt": "2026-12-08T12:46:35.555Z",
+      "durationMs": 2213.5693999999994
+    },
+    {
+      "name": "close:ci-artifacts",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:46:35.558Z",
+      "finishedAt": "2026-12-08T12:46:36.722Z",
+      "durationMs": 1163.5717999999997
+    },
+    {
+      "name": "close:ci-artifact:1",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:46:36.727Z",
+      "finishedAt": "2026-12-08T12:46:41.842Z",
+      "durationMs": 5115.106500000002
+    },
+    {
+      "name": "close:ci-artifact:2",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:46:41.846Z",
+      "finishedAt": "2026-12-08T12:46:49.512Z",
+      "durationMs": 7666.401000000002
+    },
+    {
+      "name": "close:ci-artifact:3",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:46:49.517Z",
+      "finishedAt": "2026-12-08T12:46:54.376Z",
+      "durationMs": 4859.544300000001
+    },
+    {
+      "name": "close:ci-artifact:4",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:46:54.381Z",
+      "finishedAt": "2026-12-08T12:46:58.748Z",
+      "durationMs": 4367.388999999999
+    },
+    {
+      "name": "close:ci-artifact:5",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:46:58.753Z",
+      "finishedAt": "2026-12-08T12:47:03.758Z",
+      "durationMs": 5004.895200000003
+    },
+    {
+      "name": "close:ci-artifact:6",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:47:03.762Z",
+      "finishedAt": "2026-12-08T12:47:15.247Z",
+      "durationMs": 11484.545099999996
+    },
+    {
+      "name": "close:ci-artifact:7",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:47:15.251Z",
+      "finishedAt": "2026-12-08T12:47:19.510Z",
+      "durationMs": 4258.745900000002
+    },
+    {
+      "name": "close:ci-artifact:8",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:47:19.514Z",
+      "finishedAt": "2026-12-08T12:47:23.471Z",
+      "durationMs": 3956.2899000000034
+    },
+    {
+      "name": "close:installed:draft",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:47:23.475Z",
+      "finishedAt": "2026-12-08T12:47:42.260Z",
+      "durationMs": 18786.357400000008
+    },
+    {
+      "name": "close:installed:published",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:47:42.268Z",
+      "finishedAt": "2026-12-08T12:47:51.937Z",
+      "durationMs": 9668.989199999996
+    },
+    {
+      "name": "close:upgrade:0.2.3-rc.5",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:47:51.943Z",
+      "finishedAt": "2026-12-08T12:48:03.770Z",
+      "durationMs": 11826.9764
+    },
+    {
+      "name": "close:upgrade:0.2.2",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:48:03.775Z",
+      "finishedAt": "2026-12-08T12:48:16.412Z",
+      "durationMs": 12637.533500000005
+    },
+    {
+      "name": "close:ci-recheck",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:48:16.417Z",
+      "finishedAt": "2026-12-08T12:48:18.229Z",
+      "durationMs": 1812.0341999999946
+    },
+    {
+      "name": "close:retain-evidence",
+      "status": "passed",
+      "startedAt": "2026-12-08T12:48:18.232Z",
+      "finishedAt": "2026-12-08T12:48:18.382Z",
+      "durationMs": 149.670100000003
+    }
+  ]
+}

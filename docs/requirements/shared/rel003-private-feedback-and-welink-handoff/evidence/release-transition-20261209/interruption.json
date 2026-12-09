@@ -1,0 +1,57 @@
+{
+  "at": "2026-12-09T02:02:04.2578044Z",
+  "reason": "User-authorized transfer to release chat; interrupted repeated general regression, never a passing check",
+  "releaseChat": "01a23ea0-db02-7252-8340-614f5a9ae5dd",
+  "rootPid": 58604,
+  "expectedInput": "C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel003-private-feedback-and-welink-handoff\\evidence\\implementation-handoff-20261209-recovered\\check-9.log.input.json",
+  "actions": [
+    {
+      "pid": 58604,
+      "parent": 54204,
+      "name": "node.exe",
+      "outcome": "stopped-owned-test"
+    },
+    {
+      "pid": 10560,
+      "parent": 58604,
+      "name": "conhost.exe",
+      "outcome": "already-exited"
+    },
+    {
+      "pid": 5588,
+      "parent": 58604,
+      "name": "esbuild.exe",
+      "outcome": "already-exited"
+    },
+    {
+      "pid": 79132,
+      "parent": 58604,
+      "name": "node.exe",
+      "outcome": "already-exited"
+    },
+    {
+      "pid": 51340,
+      "parent": 58604,
+      "name": "node.exe",
+      "outcome": "already-exited"
+    },
+    {
+      "pid": 67572,
+      "parent": 79132,
+      "name": "node.exe",
+      "outcome": "already-exited"
+    },
+    {
+      "pid": 95916,
+      "parent": 67572,
+      "name": "node.exe",
+      "outcome": "already-exited"
+    },
+    {
+      "pid": 36376,
+      "parent": 95916,
+      "name": "reg.exe",
+      "outcome": "already-exited"
+    }
+  ]
+}

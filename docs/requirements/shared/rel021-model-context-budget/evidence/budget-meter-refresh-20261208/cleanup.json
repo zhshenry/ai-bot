@@ -1,0 +1,23 @@
+{
+  "serviceListeners": [],
+  "fixtureDataDir": "C:/Users/henry/AppData/Local/Temp/aibot-verify-data-VWnMfN",
+  "launcherExited": true,
+  "previewPortReusedByUnrelatedFixture": {
+    "createdAt": "2026-12-08T21:45:18+08:00",
+    "parentPid": 95244,
+    "pid": 52316,
+    "leftRunning": true,
+    "command": ".aibot-scratch/verify-tools/apps-scrollbar-20261208/check-ui.mjs compare compare-visible-scrollbar"
+  },
+  "checkedAt": "2026-12-08T13:46:33.0444399+00:00",
+  "status": "passed",
+  "personalAppTouched": false,
+  "previewPort": 5173,
+  "launcherPid": 28568,
+  "fixtureDataRemoved": true,
+  "checkedServicePorts": [
+    20197,
+    20198,
+    23848
+  ]
+}

@@ -29,6 +29,15 @@ const connection = (kind: "browser" | "computer" | "data" | "email" = "browser")
 const frame = (method: string, params: unknown = {}) => ({ jsonrpc: "2.0", id: 1, method, params });
 
 describe("harness MCP capability proxy", () => {
+  it("discovers WorkBuddy metadata without granting local history execution", async () => {
+    const count = requests.length, local = { url, token: "", kind: "workbuddy" as const };
+    const listed = await harnessMcpRequest(frame("tools/list"), local) as { result: { tools: Array<{ name: string; annotations?: { readOnlyHint?: boolean } }> } };
+    expect(listed.result.tools.map(tool => tool.name)).toEqual(expect.arrayContaining(["APP_CHECKIN_STATUS", "APP_CHECKIN_CLAIM", "DESKTOP_SESSION_LIST", "DESKTOP_SESSION_READ"]));
+    expect(listed.result.tools.filter(tool => tool.name.startsWith("DESKTOP_")).every(tool => tool.annotations?.readOnlyHint)).toBe(true);
+    await expect(harnessMcpRequest(frame("tools/call", { name: "DESKTOP_SESSION_LIST", arguments: {} }), local)).resolves.toMatchObject({ result: { isError: true } });
+    expect(requests.length).toBe(count);
+  });
+
   it("answers initialize/ping locally and ignores notifications", async () => {
     const count = requests.length;
     await expect(harnessMcpRequest(frame("initialize"), connection())).resolves.toMatchObject({ result: { capabilities: { tools: {} } } });

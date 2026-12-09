@@ -1825,13 +1825,33 @@ body {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
-[data-app-detail] [data-app-connect] {
+.apps-surface :is([data-apps-list], [data-app-detail]) {
+  overflow-x: hidden;
+  scrollbar-gutter: stable;
+}
+.apps-surface [data-app-detail] [data-app-action] {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 68px;
   min-height: 36px;
-  padding-inline: 20px;
-  border-color: transparent;
+  height: 36px;
+  padding: 4px 20px;
+  border: 1px solid transparent;
   border-radius: 9999px;
   background: var(--color-ink);
   color: var(--color-app);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+}
+@media (hover: none), (pointer: coarse) {
+  .apps-surface [data-app-detail] [data-app-action] {
+    min-height: 44px;
+    height: 44px;
+  }
 }
 @media (forced-colors: active) {
   .glass-surface,

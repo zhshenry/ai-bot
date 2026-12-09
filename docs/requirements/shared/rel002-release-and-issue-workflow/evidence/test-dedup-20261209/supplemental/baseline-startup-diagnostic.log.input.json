@@ -1,0 +1,8 @@
+{
+  "root": "C:/Users/henry/.codex/worktrees/test-dedup-20261209/ai_bot",
+  "args": [
+    "server/drivers/chat-mcp-tools.test.ts",
+    "--testNamePattern",
+    "still gives a configured command server 8 seconds, on Windows too"
+  ]
+}

@@ -1,0 +1,15 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/direct-coordination.e2e.test.ts (43 tests | 40 skipped) 22726ms
+   ✓ on a headless server, hands a follow-up sent while the teammate still works to its running turn, and one result comes back  6586ms
+   ✓ on the desktop app, hands a follow-up sent while the teammate still works to its running turn, and one result comes back  6471ms
+   ✓ continues a teammate's step cap in place and stops it once it makes no progress  9666ms
+ ✓ server/comms.test.ts (30 tests | 29 skipped) 16842ms
+     ✓ continues a delegated teammate's step cap in place and returns the stall to its delegator  11292ms
+
+ Test Files  2 passed (2)
+      Tests  4 passed | 69 skipped (73)
+   Start at  00:50:26
+   Duration  46.02s (transform 3.06s, setup 2.16s, import 3.76s, tests 39.57s, environment 0ms)
+

@@ -1,0 +1,35 @@
+{
+  "status": "passed",
+  "checks": [
+    "real page identity, nonblank and no framework overlay",
+    "real native preview saves one UUID and does not submit",
+    "confirmation keeps the exact description and collapses diagnostics",
+    "details preserve original payload and feedback ID",
+    "image close returns to feedback and restores focus",
+    "real preload, IPC, native net.fetch and multipart create one synthetic issue",
+    "server keeps the original selected image bytes",
+    "native export writes a ZIP rather than a JSON without images",
+    "history and images reopen through real disk-backed IPC",
+    "five-image narrow English layout keeps the footer and content inside the dialog",
+    "intranet remains an explicit summary action without sending a real IM",
+    "no renderer runtime errors or framework overlay"
+  ],
+  "errors": [],
+  "viewports": [
+    "1440x900 @1x",
+    "390x844 @1x"
+  ],
+  "boundary": "real React, preload, IPC, native feedback service and loopback receiver; synthetic GitHub; no live accounts, OS clipboard or production service",
+  "warnings": [
+    "%cElectron Security Warning (Insecure Content-Security-Policy) font-weight: bold; This renderer process has either no Content Security\n  Policy set or a policy with \"unsafe-eval\" enabled. This exposes users of\n  this app to unnecessary security risks.\n\nFor more information and help, consult\nhttps://electronjs.org/docs/tutorial/security.\nThis warning will not show up\nonce the app is packaged.",
+    "%cElectron Security Warning (Insecure Content-Security-Policy) font-weight: bold; This renderer process has either no Content Security\n  Policy set or a policy with \"unsafe-eval\" enabled. This exposes users of\n  this app to unnecessary security risks.\n\nFor more information and help, consult\nhttps://electronjs.org/docs/tutorial/security.\nThis warning will not show up\nonce the app is packaged.",
+    "%cElectron Security Warning (Insecure Content-Security-Policy) font-weight: bold; This renderer process has either no Content Security\n  Policy set or a policy with \"unsafe-eval\" enabled. This exposes users of\n  this app to unnecessary security risks.\n\nFor more information and help, consult\nhttps://electronjs.org/docs/tutorial/security.\nThis warning will not show up\nonce the app is packaged.",
+    "%cElectron Security Warning (Insecure Content-Security-Policy) font-weight: bold; This renderer process has either no Content Security\n  Policy set or a policy with \"unsafe-eval\" enabled. This exposes users of\n  this app to unnecessary security risks.\n\nFor more information and help, consult\nhttps://electronjs.org/docs/tutorial/security.\nThis warning will not show up\nonce the app is packaged."
+  ],
+  "geometry": {
+    "width": 358,
+    "height": 669.953125,
+    "x": 16,
+    "y": 87.015625
+  }
+}

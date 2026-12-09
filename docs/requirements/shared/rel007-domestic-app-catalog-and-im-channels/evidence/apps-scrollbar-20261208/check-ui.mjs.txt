@@ -1,0 +1,140 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdirSync, writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {launchVerificationServer} from '../../../scripts/control-ai-bot.ts';
+import {mountPreview} from '../../../scripts/testing/preview-fixture.ts';
+import {startFakeOfficeCli} from '../../../server/testing/fake-office-cli.ts';
+
+const require = createRequire('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json');
+const {chromium} = require('playwright');
+const requestedMode = process.argv[2] ?? 'compare';
+let mode = requestedMode;
+const attempt = process.argv[3] ?? mode;
+const evidence = join(process.cwd(), '.aibot-scratch/verify-evidence/apps-scrollbar-20261208');
+const pictures = 'C:/Users/henry/.codex/visualizations/2026/12/08/01a255de-6ddf-7401-bf47-ea6eb26574a3/apps-scrollbar';
+mkdirSync(evidence, {recursive: true});
+mkdirSync(pictures, {recursive: true});
+const report = {mode, browser: 'Browser plugin not available; existing Playwright and owned headless Chrome', cases: [], errors: [], console: [], failedResponses: [], screenshots: []};
+let office, fixture, preview, browser, page;
+const listState = () => page.locator('[data-apps-list]').evaluate(element => {
+  const rect = element => {const r = element.getBoundingClientRect(); return {left: r.left, right: r.right, width: r.width};};
+  const modal = element.closest('[role=dialog]');
+  return {
+    modal: rect(modal), search: rect(modal.querySelector('input')),
+    clientWidth: element.clientWidth, scrollWidth: element.scrollWidth,
+    overflowing: element.scrollHeight > element.clientHeight,
+    gutter: getComputedStyle(element).scrollbarGutter,
+    overflowX: getComputedStyle(element).overflowX,
+    tiles: Object.fromEntries(['welink', 'weclaw'].map(id => {
+      const tile = element.querySelector(`[data-app-tile=${id}]`);
+      return [id, tile && tile.getClientRects().length ? rect(tile) : null];
+    })),
+  };
+});
+const shot = async name => {const path = join(pictures, `${mode}-${name}.png`); await page.screenshot({path}); report.screenshots.push(path);};
+const api = async (path, body) => {
+  const response = await fetch(fixture.info.url + path, {method: 'PUT', headers: {origin: fixture.info.url, 'content-type': 'application/json'}, body: JSON.stringify(body)});
+  assert(response.ok, `${path}: ${response.status}`);
+};
+try {
+  office = await startFakeOfficeCli();
+  fixture = await launchVerificationServer({...process.env, AI_BOT_TEST_OFFICE_ORIGIN: office.origin});
+  preview = await mountPreview(fixture, {entry: '/src/main.tsx', route: '/__apps-scrollbar.html', title: 'AI Bot Apps scrollbar fixture', logLevel: 'error'});
+  report.url = preview.previewUrl;
+  console.log(`Isolated fixture ready: ${preview.previewUrl}`);
+  browser = await chromium.launch({headless: true, executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', ignoreDefaultArgs: ['--hide-scrollbars'], args: ['--disable-features=OverlayScrollbar,FluentOverlayScrollbar,FluentScrollbar']});
+  const context = await browser.newContext({viewport: {width: 1280, height: 1000}});
+  page = await context.newPage();
+  page.on('pageerror', error => report.errors.push(String(error)));
+  page.on('console', message => {if (['error', 'warning'].includes(message.type())) report.console.push(message.text());});
+  page.on('response', response => {if (response.status() >= 400) report.failedResponses.push({url: response.url(), status: response.status()});});
+  for (const pass of requestedMode === 'compare' ? ['baseline', 'fixed'] : [requestedMode]) {
+  mode = pass;
+  const cases = mode === 'baseline' ? [['zh', 'daylight', 1280]] : [['zh', 'daylight', 1280], ['en', 'midnight', 1280], ['zh', 'daylight', 430], ['en', 'midnight', 430]];
+  for (const [language, skin, width] of cases) {
+    await api('/api/config', {language});
+    await page.setViewportSize({width: 1280, height: 1000});
+    await page.goto(preview.previewUrl);
+    await page.evaluate(skin => localStorage.setItem('aibot-skin', skin), skin);
+    await page.reload();
+    assert.equal(await page.title(), 'AI Bot');
+    assert.equal(page.url(), preview.previewUrl);
+    await page.locator('[data-sidebar-nav=apps]').click();
+    await page.locator('[data-app-tile=welink]:visible').waitFor();
+    await page.locator('[data-tour=apps-panel]').evaluate(async element => {await Promise.all(element.getAnimations().map(animation => animation.finished));});
+    if (mode === 'baseline') await page.addStyleTag({content: '.apps-surface :is([data-apps-list], [data-app-detail]) { overflow-x: auto; scrollbar-gutter: auto; }'});
+    await page.setViewportSize({width, height: 1000});
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('[data-apps-list]').evaluate(element => {element.scrollTop = 0;});
+    const all = await listState();
+    console.log(JSON.stringify({mode, width, all}));
+    await page.locator('[data-apps-filter=company]').click();
+    const company = await listState();
+    assert(all.overflowing, 'All apps must overflow vertically');
+    assert(!company.overflowing, 'Company apps must fit vertically');
+    const delta = Object.fromEntries(['welink', 'weclaw'].map(id => [id, {left: company.tiles[id].left - all.tiles[id].left, right: company.tiles[id].right - all.tiles[id].right}]));
+    const item = {mode, language, skin, width, all, company, delta};
+    report.cases.push(item);
+    if (mode === 'baseline') {
+      assert(Object.values(delta).some(value => value.left !== 0 || value.right !== 0), 'Baseline must reproduce horizontal movement');
+      await shot('company-1280');
+      await page.locator('[data-apps-filter=all]').click();
+      await shot('all-1280');
+      continue;
+    }
+    assert.deepEqual(company.modal, all.modal);
+    assert.deepEqual(company.search, all.search);
+    assert.deepEqual(company.tiles, all.tiles);
+    assert.equal(company.clientWidth, all.clientWidth);
+    assert.equal(all.gutter, 'stable');
+    assert.equal(all.overflowX, 'hidden');
+    if (language === 'zh' && width === 1280) await shot('company-1280');
+    await page.locator('[data-apps-filter=all]').click();
+    const input = page.locator('[data-tour=apps-panel] input').first();
+    await input.fill('welink');
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-apps-list] [data-app-tile]')].filter(el => el.getClientRects().length).length === 1);
+    const search = await listState();
+    assert(!search.overflowing);
+    assert.deepEqual(search.tiles.welink, all.tiles.welink);
+    await input.fill('NO_MATCH_OWNED_FIXTURE');
+    await page.waitForFunction(() => [...document.querySelectorAll('[data-apps-list] [data-app-tile]')].every(el => !el.getClientRects().length));
+    assert.equal((await listState()).clientWidth, all.clientWidth);
+    await input.fill('');
+    await page.locator('[data-app-tile=weclaw]:visible').waitFor();
+    await page.locator('[data-apps-list]').evaluate(element => {element.scrollTop = 0;});
+    assert.deepEqual((await listState()).tiles, all.tiles);
+    await page.locator('[data-apps-list] [data-app-tile=welink]').click();
+    const detail = page.locator('[data-app-detail]');
+    await detail.waitFor();
+    item.detail = await detail.evaluate(element => {
+      const probe = document.createElement('div');
+      probe.style.width = '100%'; probe.style.height = '1px'; element.append(probe);
+      const sample = () => ({left: probe.getBoundingClientRect().left, right: probe.getBoundingClientRect().right, clientWidth: element.clientWidth, overflow: element.scrollHeight > element.clientHeight});
+      const short = sample(); probe.style.height = '2000px'; const long = sample(); probe.remove();
+      return {gutter: getComputedStyle(element).scrollbarGutter, overflowX: getComputedStyle(element).overflowX, short, long};
+    });
+    assert.equal(item.detail.gutter, 'stable'); assert.equal(item.detail.overflowX, 'hidden');
+    assert(!item.detail.short.overflow); assert(item.detail.long.overflow);
+    assert.equal(item.detail.short.clientWidth, item.detail.long.clientWidth);
+    assert.equal(item.detail.short.left, item.detail.long.left); assert.equal(item.detail.short.right, item.detail.long.right);
+    await page.locator('[data-apps-back]').click();
+    assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-app-tile')), 'welink');
+    assert.deepEqual((await listState()).tiles, all.tiles);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert((await listState()).scrollWidth <= (await listState()).clientWidth);
+    assert.equal(await page.locator('vite-error-overlay').count(), 0);
+    if (language === 'zh') await shot(`all-${width}`);
+    console.log(`Checked ${language}/${skin}/${width}: horizontal delta 0px`);
+  }
+  }
+  assert.deepEqual(report.errors, []);
+  report.status = 'passed';
+} catch (error) {
+  report.status = 'failed'; report.error = String(error); process.exitCode = 1; console.error(error);
+  if (page) await shot('failure').catch(() => {});
+} finally {
+  await browser?.close(); await preview?.close(); await fixture?.close(); await office?.close();
+  writeFileSync(join(evidence, `${attempt}-results.json`), JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({mode, status: report.status, cases: report.cases.length, errors: report.errors, console: report.console, error: report.error}));
+}

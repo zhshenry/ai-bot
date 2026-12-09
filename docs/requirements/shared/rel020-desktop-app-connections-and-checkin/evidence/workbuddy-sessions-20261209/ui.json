@@ -1,0 +1,54 @@
+{
+  "passed": true,
+  "browser": "Browser plugin not available; isolated Playwright Chrome",
+  "cases": [
+    {
+      "language": "zh",
+      "width": 1280,
+      "independentLocalAccess": true,
+      "checkinConnected": false,
+      "connectedCountBefore": 1,
+      "connectedCountAfter": 2,
+      "passed": true
+    },
+    {
+      "language": "zh",
+      "width": 430,
+      "independentLocalAccess": true,
+      "checkinConnected": false,
+      "connectedCountBefore": 1,
+      "connectedCountAfter": 2,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "independentLocalAccess": true,
+      "checkinConnected": false,
+      "connectedCountBefore": 1,
+      "connectedCountAfter": 2,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 430,
+      "independentLocalAccess": true,
+      "checkinConnected": false,
+      "connectedCountBefore": 1,
+      "connectedCountAfter": 2,
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "responses": [],
+  "screenshots": [
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\workbuddy-sessions-20261209\\ui\\zh-1280.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\workbuddy-sessions-20261209\\ui\\zh-430.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\workbuddy-sessions-20261209\\ui\\en-1280.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\workbuddy-sessions-20261209\\ui\\en-430.png"
+  ],
+  "fixture": {
+    "url": "http://127.0.0.1:19678",
+    "pid": 45456
+  }
+}

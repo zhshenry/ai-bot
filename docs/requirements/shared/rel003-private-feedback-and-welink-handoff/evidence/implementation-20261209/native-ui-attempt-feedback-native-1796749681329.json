@@ -1,0 +1,22 @@
+{
+  "status": "failed",
+  "checks": [
+    "real page identity, nonblank and no framework overlay",
+    "real native preview saves one UUID and does not submit",
+    "confirmation keeps the exact description and collapses diagnostics",
+    "details preserve original payload and feedback ID",
+    "image close returns to feedback and restores focus",
+    "real preload, IPC, native net.fetch and multipart create one synthetic issue",
+    "server keeps the original selected image bytes",
+    "native export writes a ZIP rather than a JSON without images",
+    "history and images reopen through real disk-backed IPC",
+    "five-image narrow English layout keeps the footer and content inside the dialog",
+    "intranet remains an explicit summary action without sending a real IM"
+  ],
+  "viewports": [
+    "1440x900 @1x",
+    "390x844 @1x"
+  ],
+  "boundary": "real React, preload, IPC, native feedback service and loopback receiver; synthetic GitHub; no live accounts, OS clipboard or production service",
+  "error": "TypeError: Cannot read properties of undefined (reading 'length')\n    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/feedback-native-verify.mjs:111:74"
+}

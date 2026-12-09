@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-08",
+  "browser": "isolated headless Chrome via CDP; IAB unavailable (0x800705AA)",
+  "viewports": [
+    "1440x900 @1x",
+    "390x844 @1x"
+  ],
+  "narrowMetrics": {
+    "viewport": 390,
+    "document": 390,
+    "stage": {
+      "x": 0,
+      "width": 390,
+      "right": 390
+    },
+    "dialog": {
+      "x": 12,
+      "width": 366,
+      "right": 378
+    }
+  },
+  "checks": [
+    "draft includes selected attachment and one preview action",
+    "image opens for inspection",
+    "preview freezes attachment editing",
+    "diagnostics disclosure works",
+    "explicit send completes with same feedback ID",
+    "image retry updates original feedback",
+    "WeLink summary does not claim full package received",
+    "history reopens local attachments and status",
+    "offline preview offers local save",
+    "empty description cannot preview",
+    "paste event attaches clipboard image",
+    "oversized file preserves accepted images and shows error",
+    "remove attachment restores empty picker",
+    "five image limit identifies rejected image",
+    "narrow layout has no horizontal overflow",
+    "narrow dark footer stays inside dialog",
+    "keyboard focus stays inside feedback dialog",
+    "expired server image retains local preview",
+    "no external feedback or IM request",
+    "no browser runtime or console errors"
+  ],
+  "errors": [],
+  "externalRequests": [
+    "blob:http://127.0.0.1:4187/457192a8-e7cd-4a48-9c27-f55e871d6017",
+    "blob:http://127.0.0.1:4187/04e7c1fa-9132-468f-9e5f-a38107745a6c",
+    "blob:http://127.0.0.1:4187/d3f9ab5a-4b13-4eaa-86ea-f221bd2c434b",
+    "blob:http://127.0.0.1:4187/a8475674-50a3-4569-a22b-5e6f9bd6175e",
+    "blob:http://127.0.0.1:4187/f0ab3f4b-d414-40ed-b7b3-dca744078d14"
+  ],
+  "boundary": "prototype only; no production or installed application validation"
+}

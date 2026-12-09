@@ -9,7 +9,7 @@ User=onosan-feedback
 Group=onosan-feedback
 WorkingDirectory=/opt/onosan-feedback
 EnvironmentFile=/etc/onosan-feedback/receiver.env
-ExecStart=/usr/bin/node --max-old-space-size=96 /opt/onosan-feedback/server.mjs
+ExecStart=/usr/bin/node --max-old-space-size=256 /opt/onosan-feedback/server.mjs
 Restart=on-failure
 RestartSec=10
 TimeoutStopSec=45
@@ -19,7 +19,7 @@ PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
 ReadWritePaths=/var/lib/onosan-feedback
-MemoryMax=192M
+MemoryMax=384M
 TasksMax=32
 
 [Install]

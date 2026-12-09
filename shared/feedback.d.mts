@@ -11,6 +11,10 @@ export type FeedbackDelivery = {
   cliAvailable: boolean;
 };
 export type FeedbackEvent = { time?: string; stage?: string; status?: string; errorCode?: string; messageId?: string; operationId?: string; toolCallId?: string; tool?: string; selectedItemIds?: string[]; targetId?: string; itemId?: string };
+export type FeedbackImageType = 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif';
+export type FeedbackAttachment = { name: string; label: string; type: FeedbackImageType; bytes: number };
+export type FeedbackImageUpload = { name: string; source: 'file' | 'paste'; data: Uint8Array };
+export type FeedbackImageContent = FeedbackAttachment & { data: Uint8Array };
 export interface FeedbackPayload {
   feedbackId: string;
   product: FeedbackProduct;
@@ -25,10 +29,13 @@ export type FeedbackRecord = {
   progress?: 'received' | 'in-progress' | 'waiting-release' | 'resolved' | 'closed';
   fixVersion?: string;
   error?: string;
+  attachments?: FeedbackAttachment[];
+  images?: { count: number; status: 'pending' | 'submitted' | 'failed' | 'expired'; expiresAt: string };
   handoff?: { state: 'saved' | 'sending' | 'sent' | 'unconfirmed'; receiver: string; packagePath: string; error?: string; sentParts?: number; totalParts?: number };
 };
 export interface FeedbackBridge {
-  prepare(description: string, page: string): Promise<FeedbackRecord>;
+  prepare(description: string, page: string, images?: FeedbackImageUpload[]): Promise<FeedbackRecord>;
+  images(id: string): Promise<FeedbackImageContent[]>;
   list(): Promise<FeedbackRecord[]>;
   delivery(force?: boolean): Promise<FeedbackDelivery>;
   setMode(mode: FeedbackMode): Promise<FeedbackDelivery>;
@@ -42,5 +49,5 @@ export interface FeedbackBridge {
 export function feedbackStatus(record: FeedbackRecord): string;
 export function redactFeedback(value: string): string;
 export function feedbackEvents(events: FeedbackEvent[]): FeedbackEvent[];
-export function feedbackSummary(payload: FeedbackPayload, receiver: string): string;
+export function feedbackSummary(payload: FeedbackPayload, receiver: string, attachments?: readonly { name: string }[]): string;
 export function feedbackMessageParts(summary: string): string[];

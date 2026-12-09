@@ -1,0 +1,19 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "server/desktop-apps/codeai.test.ts",
+    "server/codeai.e2e.test.ts",
+    "src/components/CodeAICard.dom.test.ts",
+    "server/native-cli-apps.test.ts",
+    "server/native-conversations.e2e.test.ts",
+    "server/codex-conversations.e2e.test.ts",
+    "server/desktop-apps/discovery.test.ts",
+    "src/components/DesktopAppCard.dom.test.ts",
+    "server/workbuddy.e2e.test.ts",
+    "server/testing/http-listen.test.ts",
+    "scripts/testing/index-route-ratchet.test.ts",
+    "scripts/testing/file-size-ratchet.test.ts",
+    "--maxWorkers=1",
+    "--no-file-parallelism"
+  ]
+}

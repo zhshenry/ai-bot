@@ -4,11 +4,12 @@ import { Gauge, RotateCcw, Shrink } from "lucide-react";
 import { usePopoverDismiss } from "@/hooks/use-popover-dismiss";
 import { cn } from "@/lib/cn";
 import { compactedSinceReading } from "@/lib/context-warning";
-import { contextReading, contextRowLabel, contextRows, roomContextReadings, type ContextReading, type ContextRow } from "@/lib/context-usage";
+import { configuredContextBudget, contextReading, contextRowLabel, contextRows, roomContextReadings, type ContextReading, type ContextRow } from "@/lib/context-usage";
 import { t } from "@/lib/i18n";
 import { formatTokens, type ContextTone } from "@/lib/usage";
 import { api } from "@/state/api";
-import { visibleMessages, type Bot, type Group, type Message } from "@/state/store";
+import { currentTaskBot, visibleMessages, type Bot, type Group, type InstanceInfo, type Message } from "@/state/store";
+import { useStoreSelector } from "@/state/store-select";
 import type { ContextBreakdown } from "../../shared/context-breakdown";
 import { useContextAction } from "./ContextWarning";
 import { MENU_ICON, MENU_LABEL, MENU_NOTE, MENU_ROW, MENU_SEPARATOR, MENU_SHEET } from "./menu-recipe";
@@ -94,12 +95,12 @@ let requests = 0;
 /** The engine's own count, asked for while the panel is open and again whenever a turn starts or ends. The last answer
  * shows until the new one lands; none is asked for or shown between a summary or fresh start and the end of the next turn,
  * and a count taken on one branch of the conversation is dropped when another is picked. */
-function useContextBreakdown(bot: Bot | undefined, open: boolean): ContextBreakdown | null {
+function useContextBreakdown(bot: Bot | undefined, open: boolean, scope: string): ContextBreakdown | null {
   const id = bot?.id;
   const threadId = bot?.threadId;
   const busy = Boolean(bot?.busy);
   const messages = bot ? visibleMessages(bot) : [];
-  const slot = `${id}:${threadId ?? ""}`;
+  const slot = `${id}:${threadId ?? ""}:${scope}`;
   const withheld = summaryNotCounted(messages, busy);
   const leaf = messages.at(-1)?.id;
   const [path, setPath] = useState({ slot, leaf, switches: 0 });
@@ -169,10 +170,10 @@ function ChatContext({ bot, reading, breakdown, onDone }: { bot: Bot; reading: C
   );
 }
 
-function RoomContext({ group, members }: { group: Group; members: readonly Bot[] }) {
+function RoomContext({ group, members, instances }: { group: Group; members: readonly Bot[]; instances: readonly InstanceInfo[] }) {
   const { pending, run } = useContextAction();
   const [target, setTarget] = useState<string | null>(null);
-  const readings = roomContextReadings(group, members);
+  const readings = roomContextReadings(group, members, instances);
   return (
     <>
       <div className={MENU_LABEL}>{t("contextMenu.roomTitle")}</div>
@@ -194,6 +195,7 @@ function RoomContext({ group, members }: { group: Group; members: readonly Bot[]
 }
 
 export function ComposerContextMenu({ bot, group, members, className }: { bot?: Bot; group?: Group; members?: readonly Bot[]; className?: string }) {
+  const instances = useStoreSelector(state => state.instances);
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLSpanElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -203,12 +205,15 @@ export function ComposerContextMenu({ bot, group, members, className }: { bot?: 
   useEffect(() => {
     if (open) panel.current?.focus();
   }, [open]);
-  const breakdown = useContextBreakdown(group ? undefined : bot, open);
+  const selection = bot && currentTaskBot(bot).modelSelection;
+  const budget = configuredContextBudget(selection, instances);
+  const measuredBreakdown = useContextBreakdown(group ? undefined : bot, open, JSON.stringify([selection?.instanceId, selection?.model, budget]));
+  const breakdown = budget !== undefined && measuredBreakdown?.window !== budget ? null : measuredBreakdown;
   if (!bot && !group) return null;
   const context = bot && currentContext(bot, visibleMessages(bot));
   const fullest = group
-    ? roomContextReadings(group, members ?? []).map((entry) => entry.reading).sort((a, b) => (b.percent ?? 0) - (a.percent ?? 0))[0]
-    : contextReading(breakdown?.tokens, breakdown?.window) ?? contextReading(context?.tokens, context?.window);
+    ? roomContextReadings(group, members ?? [], instances).map((entry) => entry.reading).sort((a, b) => (b.percent ?? 0) - (a.percent ?? 0))[0]
+    : contextReading(breakdown?.tokens, budget ?? breakdown?.window) ?? contextReading(context?.tokens, budget ?? context?.window);
   const name = fullest?.percent === undefined ? t("contextMenu.title") : t("contextMenu.button", { percent: fullest.percent });
   return (
     <span ref={root} data-composer-context className="relative flex shrink-0">
@@ -220,7 +225,7 @@ export function ComposerContextMenu({ bot, group, members, className }: { bot?: 
       {open && (
         <div ref={panel} role="dialog" tabIndex={-1} aria-label={t("contextMenu.title")} data-context-panel
           className={cn("animate-pop-in absolute bottom-full end-0 z-50 mb-2 max-h-[min(28rem,calc(100dvh-8rem))] w-72 max-w-[calc(100vw-1.5rem)] overflow-y-auto overscroll-contain outline-none", MENU_SHEET)}>
-          {group ? <RoomContext group={group} members={members ?? []} /> : bot && <ChatContext bot={bot} reading={fullest ?? null} breakdown={breakdown} onDone={close} />}
+          {group ? <RoomContext group={group} members={members ?? []} instances={instances} /> : bot && <ChatContext bot={bot} reading={fullest ?? null} breakdown={breakdown} onDone={close} />}
         </div>
       )}
     </span>

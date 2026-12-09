@@ -8,6 +8,7 @@ import { ciOutputs, selectPushScope, WINDOWS_OS } from "../ci-scope.mjs";
 import { cancelRedundantCi, waitForDocumentationCi, waitForPreviousCi } from "./close-ci.mjs";
 import { EVIDENCE, hashBytes, prepareCloseEvidence } from "./close-evidence.mjs";
 import { gitAt, pendingDocs, submitClose, verifyStagedDocs } from "./close-release.mjs";
+import { openProgress, releaseStage } from "./release-progress.mjs";
 
 const repo = "zhshenry/ai-bot", candidate = "a".repeat(40), tag = "v1.2.3-rc.2";
 function directory(t) { const root = mkdtempSync(join(tmpdir(), "aibot-close-")); t.after(() => rmSync(root, { recursive: true, force: true })); return root; }
@@ -58,6 +59,20 @@ test("closing rejects incomplete upgrade paths, changed published tags, asset id
     o => { o.progress.ci.attempt = 2; }, o => { o.verify = async () => ({ attempt: 2 }); }]) {
     const options = evidenceFixture(t); change(options); await assert.rejects(prepareCloseEvidence(options));
   }
+});
+
+test("closing timings separate authenticated evidence reads and retained-byte validation, preserving failures", async t => {
+  const options = evidenceFixture(t);
+  const timing = openProgress(join(options.root, "timings/progress.json"), options.progress);
+  const measure = (name, action) => releaseStage(timing, name, action);
+  const result = await prepareCloseEvidence({...options, measure});
+  for (const name of ["close:release-identity", "close:ci-artifact:1", "close:installed:draft", "close:upgrade:1.2.3-rc.1", "close:retain-evidence"]) {
+    assert.ok(timing.data.stages.some(stage => stage.name === name && stage.status === "passed"));
+  }
+  writeFileSync(join(options.root, result.directory, "published/context.json"), "tampered");
+  await assert.rejects(prepareCloseEvidence({...options, measure}), /Existing evidence differs/);
+  assert.equal(timing.data.stages.at(-1).status, "failed");
+  assert.ok(timing.data.stages.every(stage => Number.isFinite(stage.durationMs) && stage.durationMs >= 0));
 });
 
 test("a published asset's changing download count does not invalidate immutable closing evidence", async t => {

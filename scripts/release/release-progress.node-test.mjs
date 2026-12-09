@@ -43,6 +43,22 @@ test("hash mismatches, public releases and authorization failures are not transp
   assert.equal(calls, 1);
 });
 
+test("upload timings retain the failed transfer and distinguish remote checks, backoff and accepted-byte recovery", async t => {
+  const root = mkdtempSync(join(tmpdir(), "aibot-upload-timing-")); t.after(() => rmSync(root, {recursive: true, force: true}));
+  const progress = openProgress(join(root, "progress.json"), {repo, tag, candidate, assets: expected});
+  const remote = {draft: true, assets: []}; let transfers = 0;
+  await uploadDraftAssets({expected: expected.slice(0, 1), refresh: () => remote, sleep: async () => {},
+    measure: (name, action) => releaseStage(progress, name, action), upload(asset) {
+      transfers++; remote.assets.push(remoteAssets().find(item => item.name === asset.name)); throw new Error("TLS disconnect after acceptance");
+    }});
+  assert.equal(transfers, 1);
+  assert.deepEqual(progress.data.stages.map(stage => [stage.name.split(":").at(-2), stage.status]), [
+    ["remote-check", "passed"], ["transfer", "failed"], ["backoff", "passed"], ["remote-check", "passed"],
+  ]);
+  assert.ok(progress.data.stages.every(stage => Number.isFinite(stage.durationMs) && stage.durationMs >= 0));
+  assert.match(readFileSync(join(root, "summary.md"), "utf8"), /transfer:1: failed \([\d.]+ ms\)/);
+});
+
 function ciProof() {
   const run = { id: 42, run_attempt: 2, path: ".github/workflows/ci.yml", event: "workflow_dispatch", head_sha: candidate,
     repository: { full_name: repo }, head_repository: { full_name: repo }, created_at: new Date().toISOString(), status: "completed", conclusion: "success" };
@@ -126,7 +142,9 @@ test("the collector fetches reports from authenticated current-attempt artifacts
     } };
   assert.equal((await collectActionsVerification(options)).verifier, verifier);
   assert.equal(downloads, 1);
+  assert.equal((await collectActionsVerification({...options, read: async endpoint => options.read(endpoint)})).verifier, verifier);
+  assert.equal(downloads, 2);
   proof.run.conclusion = "failure";
   await assert.rejects(collectActionsVerification(options), /incomplete, failed or unrelated/);
-  assert.equal(downloads, 1);
+  assert.equal(downloads, 2);
 });

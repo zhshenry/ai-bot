@@ -1,0 +1,85 @@
+{
+  "originalHandoffStatus": "failed",
+  "originalFailurePreserved": true,
+  "source": [
+    {
+      "file": "server/drivers/chat-mcp-tools.test.ts",
+      "current": "4acfd7ee067bb706a1cd957bb6b1b22eec22dbd4b9e8f51a6a9541b104309a5f",
+      "base": "10adfb040287b8d9f0abc2ea9829eee4a851fa4252f5f04c9530185492f79310"
+    },
+    {
+      "file": "server/drivers/chat-mcp-tools.ts",
+      "current": "567f01cbf95b653cc8a03818fdc5979cd1cc08d362a92a5bccd2ce304564fc17",
+      "base": "c828e58d37b6edf6f2b1d7ebf854aa99a0dc02f239995849577d1a2809b542c6"
+    },
+    {
+      "file": "server/procs.ts",
+      "current": "3c9e5a99df9e3987123c72d08b56a8e2722e45157fd093057f94ac9945c74dec",
+      "base": "c45cdac3637f08f1cc9062f4cde0b4429483a5232a793b56e8dbd4710867d5b3"
+    },
+    {
+      "file": "server/testing/fake-http-mcp-server.ts",
+      "current": "2b557a8df838abbea8455ace583270412564dbae2064c99eee5a5d60d37d49bb",
+      "base": "48f0e42e7df969e9f39d047e5914b4354d55d7a78663e622dafb214866f088aa"
+    }
+  ],
+  "checks": [
+    {
+      "name": "baseline-startup-diagnostic",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "--testNamePattern",
+        "still gives a configured command server 8 seconds, on Windows too"
+      ],
+      "log": "baseline-startup-diagnostic.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T16:55:05.184Z",
+      "finishedAt": "2026-12-08T16:55:10.097Z",
+      "sha256": "32b3785edb5661bbfaa16c361662feabdaa22454aa53549cef7a9b419117ce31"
+    },
+    {
+      "name": "delegated-budget",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "log": "delegated-budget.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T16:55:10.099Z",
+      "finishedAt": "2026-12-08T16:55:57.176Z",
+      "sha256": "bb7e424919062a2405e5251cab63c3f2b2b78f821548861e61769a131753c321"
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "release-tools.log",
+      "status": "failed",
+      "startedAt": "2026-12-08T16:55:57.178Z",
+      "error": "Command failed: C:\\Program Files\\nodejs\\node.exe --test scripts/release/release.node-test.mjs scripts/release/release-progress.node-test.mjs scripts/release/actions-artifact.node-test.mjs scripts/release/close-release.node-test.mjs scripts/release/readiness.node-test.mjs scripts/release/run-release.node-test.mjs scripts/release/evidence.node-test.mjs\n",
+      "finishedAt": "2026-12-08T16:56:17.927Z",
+      "sha256": "0c27a3cea495c218802c09be9fe9cfee0ffb05889c5f1e8d5926fc3fa7c53694"
+    }
+  ],
+  "status": "failed",
+  "finishedAt": "2026-12-08T16:56:17.929Z"
+}

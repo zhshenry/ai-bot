@@ -119,6 +119,7 @@ export function PluginsPanel() {
   const [officeConnected, setOfficeConnected] = useState<Partial<Record<NativeOfficeApp, boolean>>>({});
   const [emailConnected, setEmailConnected] = useState<boolean | null>(null);
   const [workbuddyConnected, setWorkbuddyConnected] = useState<boolean | null>(null);
+  const [codeaiConnected, setCodeaiConnected] = useState<boolean | null>(null);
   const filter: AppsFilter = surface === "mcp" || surface === "local-ai" ? surface : appsFilter;
   const listing = search && filter === "connected" ? "all" : filter;
   const shownHosted = new Set(HOSTED_MCP_APPS.filter((app) => hostedShown(app, search, listing, hostedConnected)).map((app) => app.id));
@@ -133,11 +134,11 @@ export function PluginsPanel() {
   const shownClis = cliApps.filter(({ words, instance }) => filter === "local-ai"
     ? !search || words.toLowerCase().includes(search)
     : shown(words, instance?.cliConnected === true, "local-ai"));
-  const shownDesktopApps = DESKTOP_APPS.filter(app => shown(`${app.name} ${app.keywords} ${t("desktopApps.group")} ${t("piAgent.cliApps")}`, app.id === "workbuddy-desktop" ? workbuddyConnected : false, "local-ai"));
+  const shownDesktopApps = DESKTOP_APPS.filter(app => shown(`${app.name} ${app.keywords} ${t("desktopApps.group")} ${t("piAgent.cliApps")}`, app.id === "workbuddy-desktop" ? workbuddyConnected : app.id === "codeai-desktop" ? codeaiConnected : false, "local-ai"));
   const ownServers = mcpServers.filter(ownMcpServer);
   const ownServerShown = (server: McpServerListing) => matchesCatalogSearch(`${server.name} ${isRemoteMcpListing(server) ? server.url : [server.command, ...server.args].join(" ")}`, search);
   const connectedCount = HOSTED_MCP_APPS.filter((app) => hostedConnected?.[app.id] === true).length + ownServers.filter(mcpServerConnected).length
-    + NATIVE_OFFICE_APPS.filter(id => officeConnected[id] === true).length + Number(emailConnected === true) + Number(workbuddyConnected === true) + cliApps.filter(({ instance }) => instance?.cliConnected === true).length;
+    + NATIVE_OFFICE_APPS.filter(id => officeConnected[id] === true).length + Number(emailConnected === true) + Number(workbuddyConnected === true) + Number(codeaiConnected === true) + cliApps.filter(({ instance }) => instance?.cliConnected === true).length;
   const hasOtherCards = shownHosted.size > 0 || showEmail || shownOffice.length > 0
     || filter === "connected" && ownServers.some((server) => mcpServerConnected(server) && ownServerShown(server));
   const hasCards = hasOtherCards || shownClis.length > 0 || shownDesktopApps.length > 0;
@@ -209,7 +210,7 @@ export function PluginsPanel() {
       return (apps.length > 0 || source === "desktop" && shownDesktopApps.length > 0) && <div key={source} data-native-app-group={source}>
         <AppsSection id={`apps-native-${source}-title`} title={t(source === "cli" ? "nativeCli.cliGroup" : "desktopApps.group")}>
           {apps.map(({ definition, instance }) => <NativeCliAppCard key={definition.instanceId} definition={definition} instance={instance} onOpen={() => openDetail({ kind: "native", definition })} />)}
-          {source === "desktop" && shownDesktopApps.map(app => <DesktopAppCard key={app.id} id={app.id} refreshKey={cardsRefresh} onConnection={app.id === "workbuddy-desktop" ? setWorkbuddyConnected : undefined} onOpen={() => openDetail({ kind: "desktop-app", id: app.id })} />)}
+          {source === "desktop" && shownDesktopApps.map(app => <DesktopAppCard key={app.id} id={app.id} refreshKey={cardsRefresh} onConnection={app.id === "workbuddy-desktop" ? setWorkbuddyConnected : app.id === "codeai-desktop" ? setCodeaiConnected : undefined} onOpen={() => openDetail({ kind: "desktop-app", id: app.id })} />)}
         </AppsSection>
       </div>;
     })}
@@ -302,7 +303,7 @@ export function PluginsPanel() {
           {detail.kind === "native" && <NativeCliAppCard key={detail.definition.instanceId} definition={detail.definition} page
             instance={instances.find(instance => instance.instanceId === detail.definition.instanceId && instance.driverKind === detail.definition.driverKind)} onHost={window.ogb?.remoteClient?.active === true} />}
           {detail.kind === "office" && <NativeOfficeCard key={detail.id} id={detail.id} page refreshKey={cardsRefresh} onConnection={(id, connected) => setOfficeConnected(current => current[id] === connected ? current : { ...current, [id]: connected })} />}
-          {detail.kind === "desktop-app" && <DesktopAppCard key={detail.id} id={detail.id} refreshKey={cardsRefresh} onConnection={detail.id === "workbuddy-desktop" ? setWorkbuddyConnected : undefined} />}
+          {detail.kind === "desktop-app" && <DesktopAppCard key={detail.id} id={detail.id} refreshKey={cardsRefresh} onConnection={detail.id === "workbuddy-desktop" ? setWorkbuddyConnected : detail.id === "codeai-desktop" ? setCodeaiConnected : undefined} />}
           {detail.kind === "email" && <EmailCard page onConnection={setEmailConnected} />}
           {detail.kind === "hosted" && <McpServersPanel hostedCards={{ page: true, shown: id => id === detail.app.id, onConnections: setHostedConnected, onServers: setMcpServers }} />}
           {detail.kind === "mcp" && <McpServersPanel hostedCards={{ page: true, shown: () => false, onConnections: setHostedConnected,

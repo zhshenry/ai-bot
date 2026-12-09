@@ -1,0 +1,89 @@
+{
+  "status": "passed",
+  "fixtureOnly": true,
+  "actualSettingsSave": true,
+  "navigationReload": false,
+  "before": {
+    "actions": [
+      {
+        "disabled": true,
+        "text": "Compact context"
+      },
+      {
+        "disabled": true,
+        "text": "Start fresh"
+      }
+    ],
+    "label": "Context 62%",
+    "meter": "62",
+    "stop": true,
+    "text": "Context62% used79k of 128k tokensCompact contextStart fresh"
+  },
+  "afterSave": {
+    "actions": [
+      {
+        "disabled": true,
+        "text": "Compact context"
+      },
+      {
+        "disabled": true,
+        "text": "Start fresh"
+      }
+    ],
+    "label": "Context 16%",
+    "meter": "16",
+    "stop": true,
+    "text": "Context16% used79k of 500k tokensCompact contextStart fresh"
+  },
+  "usageWhileRunning": {
+    "busy": true,
+    "modelSelection": {
+      "instanceId": "pi-agent",
+      "model": "fixture-model"
+    },
+    "contexts": [
+      {
+        "tokens": 79000,
+        "window": 128000
+      }
+    ]
+  },
+  "oldRequestWait": {
+    "status": "settled",
+    "state": "completed"
+  },
+  "afterOldRequest": {
+    "actions": [
+      {
+        "disabled": false,
+        "text": "Compact context"
+      },
+      {
+        "disabled": false,
+        "text": "Start fresh"
+      }
+    ],
+    "label": "Context 16%",
+    "meter": "16",
+    "stop": false,
+    "text": "Context16% used80k of 500k tokensCompact contextStart fresh"
+  },
+  "usageAfterOldRequest": {
+    "busy": false,
+    "modelSelection": {
+      "instanceId": "pi-agent",
+      "model": "fixture-model"
+    },
+    "contexts": [
+      {
+        "tokens": 80000,
+        "window": 128000
+      }
+    ]
+  },
+  "budgets": {
+    "fixture-model": 500000
+  },
+  "errors": [],
+  "consoleErrors": []
+}

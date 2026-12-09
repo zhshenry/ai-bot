@@ -1,0 +1,41 @@
+{
+  "status": "retained-failed",
+  "receiptSha256": "a713338e36ba9cc7afd71f29ddd856408ac51007379eaf7d2b66aa70342f996d",
+  "archivedFiles": 78,
+  "archive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\archive\\test-dedup-20261209\\isolated-final",
+  "rootDrift": [
+    "scripts/release/preflight.mjs",
+    "scripts/release/preflight.test.ts",
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/test-dedup-and-case-review-20261209.md"
+  ],
+  "baseline": [
+    {
+      "file": "server/drivers/chat-mcp-tools.test.ts",
+      "currentObject": "c604de67b24c122b315f9d3f9c802168e56fd63f",
+      "baseObject": "c604de67b24c122b315f9d3f9c802168e56fd63f",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "server/drivers/chat-mcp-tools.ts",
+      "currentObject": "773684083a55b20424123fdce12bf3efa9501dd7",
+      "baseObject": "773684083a55b20424123fdce12bf3efa9501dd7",
+      "unchangedFromBase": true
+    },
+    {
+      "file": "server/procs.ts",
+      "currentObject": "294171172bf8d39c3ce0c81b6a9dc8b42a2c2624",
+      "baseObject": "294171172bf8d39c3ce0c81b6a9dc8b42a2c2624",
+      "unchangedFromBase": true
+    }
+  ],
+  "originalRc6EvidenceVerified": 32,
+  "checkout": "C:\\Users\\henry\\.codex\\worktrees\\test-dedup-20261209\\ai_bot",
+  "expectedHead": "3e83c5845bb20c038507d7fb51cfce1fe6600766",
+  "rootHead": "3e83c5845bb20c038507d7fb51cfce1fe6600766",
+  "sourceMatchesRoot": false,
+  "originalFailurePreserved": true,
+  "readyForRelease": false,
+  "checkedAt": "2026-12-08T17:00:48.053Z"
+}

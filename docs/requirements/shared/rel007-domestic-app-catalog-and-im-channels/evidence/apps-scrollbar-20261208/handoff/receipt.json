@@ -1,0 +1,331 @@
+{
+  "schema": 2,
+  "requirement": "REL007",
+  "scope": "应用弹窗目录及详情在纵向滚动条显隐时保持横向坐标和内容宽度稳定；CSS、对应需求状态与隔离验证证据。本地未发布。",
+  "head": "3e83c5845bb20c038507d7fb51cfce1fe6600766",
+  "files": [
+    {
+      "file": "src/styles.css",
+      "object": "6d49a52a9842bfccbeb635e33d3692d15bfc9203",
+      "sha256": "d490ff98417e2e4a2110bc2830b276c1fb1ce9560374084a2f317613c17d91eb"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "77eb52b383b6ebc142b460396517bb17eda1eae8",
+      "sha256": "1c00fb07b91b09ce093726ee286060cef717b03cb70f409b50393fe9a737b769"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md",
+      "object": "e116c9fc6c8037971adb8ffc80f0d582ef077fc6",
+      "sha256": "f8978fa9a63b0326aca1546fc7efb813dce5d16c6a35c8edc873f94302093196"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/tasks.md",
+      "object": "08328ca0e2a299ff602a081a09a4302cdcc79910",
+      "sha256": "a822b14848777adacc8dbc5493a296fac42d39aac96a1ad0beebe0b60c1edc13"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/qa-app-scrollbar-20261208.md",
+      "object": "63c30189125cbc7d527a74e78b14339cc131e184",
+      "sha256": "574039c4c6fcb784089eb6cb77813016050916c5c0791745da9306bb5e3d1166"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/apps-scrollbar-20261208/ui-results.json",
+      "object": "357fe3e6a3074e4d4cf6631486f5d098fd103023",
+      "sha256": "0e861ed01c0ed203158435e235ba36d13d7a846fb635c74a3118e900afbf0163"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/apps-scrollbar-20261208/targeted-tests.json",
+      "object": "37941a50209b3d9987b836c17c878e79d13a8940",
+      "sha256": "8d6cd55be9a2980b2833918faa410c5cfb562fd21639443d977e96bb3d555003"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/apps-scrollbar-20261208/check-ui.mjs.txt",
+      "object": "aa61a065c0a2fd3db7e2523eeb3a075c693d26b0",
+      "sha256": "418aa7dbb13f9bad4c20249b87e9fd33b8ae926b46951154a3d04eddeed4814d"
+    }
+  ],
+  "remaining": [
+    "完整候选 Windows 发行门禁与真实安装／升级在获准发行时执行",
+    "其他聊天的已有未提交修改不作为本项新增范围",
+    "个人运行实例与真实账号未作为验证目标"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-08T13:48:25.352Z",
+  "status": "failed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vite",
+        "build"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T13:49:38.896Z",
+      "finishedAt": "2026-12-08T13:50:08.857Z",
+      "sha256": "4daf7d3c4c4f78ecdcacff2f5df2f30cf885d0e3d6dd0f2582cf4bd873eca9c0"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T13:50:08.860Z",
+      "finishedAt": "2026-12-08T13:51:03.827Z",
+      "sha256": "699a508387797ac24661b2913c60b9e0b05c1d2a205601481e3abd8614418429"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T13:51:03.831Z",
+      "finishedAt": "2026-12-08T13:51:55.277Z",
+      "sha256": "a279cfe4f82bbc3cd0995084396b272e55cae06e5510d4ea66f0779e29bd46b1"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T13:51:55.280Z",
+      "finishedAt": "2026-12-08T13:51:55.908Z",
+      "sha256": "c889fc4dfae8e4559d4a4b2af69abe76dd0ecfdf899d169331cf4976c59b27da"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "src/rail.theme.test.ts"
+      ],
+      "log": "check-5.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T13:51:55.912Z",
+      "finishedAt": "2026-12-08T14:01:52.761Z",
+      "sha256": "13a11e9939c82103994f290d9434b1523f1bd9fb80317af9955f6f15797f6b78"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "log": "check-6.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T14:01:52.764Z",
+      "finishedAt": "2026-12-08T14:02:36.784Z",
+      "sha256": "40175bfcfd5d747af52e383e5c31698d42161fa7f1b2eb00fe38adc63ca3f874"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-7.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T14:02:36.788Z",
+      "finishedAt": "2026-12-08T14:03:01.720Z",
+      "sha256": "41bc6278ded83d404223efcf3ff2059874375849c70f4926aad553cf3c1bbb41"
+    }
+  ],
+  "selection": {
+    "base": "3e83c5845bb20c038507d7fb51cfce1fe6600766",
+    "platform": "win32",
+    "relatedTests": [
+      "src/rail.theme.test.ts"
+    ]
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "file-guard",
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ]
+    },
+    {
+      "name": "affected-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "src/rail.theme.test.ts"
+      ]
+    },
+    {
+      "name": "delegated-budget",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "error": "Files changed while checks were running; create a fresh handoff.",
+  "finishedAt": "2026-12-08T14:03:02.182Z"
+}

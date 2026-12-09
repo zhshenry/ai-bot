@@ -105,9 +105,10 @@ export function releaseDriver({root, plan, planRoot}) {
   const progressFile = join(root, ".aibot-scratch/verify-evidence/release-progress", plan.tag, "progress.json");
   const logRoot = join(devRoot, ".aibot-scratch/verify-evidence/release-progress", plan.tag, "logs");
   const read = async endpoint => JSON.parse(await command(root, ["gh", "api", `repos/${repo}${endpoint}`]));
-  const run = (args, name, cwd = root) => command(cwd, ["pnpm", ...args], join(logRoot, name + ".log"));
+  const run = (args, name, cwd = root) => command(cwd, ["pnpm", ...args], join(logRoot, name + ".log"),
+    args[0] === "release:preflight" ? {AI_BOT_VITEST_WORKERS: "1"} : undefined);
   const progress = () => readJson(progressFile);
-  const handoffs = () => checkHandoffs({root, candidate: plan.candidate, base: plan.base, receipts: plan.handoffs.map(file => resolve(planRoot, file))});
+  const handoffs = () => checkHandoffs({root, candidate: plan.candidate, base: plan.base, receipts: plan.handoffs.map(file => resolve(planRoot, file)), verifyWindows: proof});
   const sourceUnchanged = async cwd => {
     await git(cwd, ["merge-base", "--is-ancestor", plan.candidate, "HEAD"]);
     if ((await git(cwd, ["diff", "--name-only", plan.candidate, "HEAD"])).split(/\r?\n/).filter(Boolean).some(file => !file.startsWith("docs/"))) throw new Error("Development advanced with source changes; preserve them and reconcile closing.");

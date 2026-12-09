@@ -1,0 +1,45 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "language": "zh",
+      "width": 1280,
+      "connectedCountBefore": 1,
+      "connectedCountAfter": 2,
+      "passed": true
+    },
+    {
+      "language": "zh",
+      "width": 430,
+      "connectedCountBefore": 1,
+      "connectedCountAfter": 2,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "connectedCountBefore": 1,
+      "connectedCountAfter": 2,
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 430,
+      "connectedCountBefore": 1,
+      "connectedCountAfter": 2,
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "responses": [],
+  "screenshots": [
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\codeai-20261208\\ui\\zh-1280.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\codeai-20261208\\ui\\zh-430.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\codeai-20261208\\ui\\en-1280.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\codeai-20261208\\ui\\en-430.png"
+  ],
+  "fixture": {
+    "url": "http://127.0.0.1:21176",
+    "pid": 89084
+  }
+}

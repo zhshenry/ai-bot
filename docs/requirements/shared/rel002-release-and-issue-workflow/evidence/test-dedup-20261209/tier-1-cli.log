@@ -1,0 +1,7 @@
+
+> ai-bot@0.2.3-rc.6 eval C:\Users\henry\.codex\worktrees\test-dedup-20261209\ai_bot
+> node --experimental-strip-types tests/evals/runners/run-evals.ts "--scenario" "dispatch-supersede" "--out" "C:\\Users\\henry\\.codex\\worktrees\\test-dedup-20261209\\ai_bot\\.aibot-scratch\\verify-evidence\\test-dedup-20261209\\cli-tier-1"
+
+running dispatch-supersede (coordination)...
+  PASS in 9.9s
+report: C:\Users\henry\.codex\worktrees\test-dedup-20261209\ai_bot\.aibot-scratch\verify-evidence\test-dedup-20261209\cli-tier-1\2026-12-08T16-30-35-890Z.md

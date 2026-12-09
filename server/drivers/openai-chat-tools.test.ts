@@ -5,7 +5,7 @@ import { createServer, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFailed, vi } from "vitest";
 
 import { ensureDirs, NATIVE_DIR } from "../config.ts";
 import { BUILT_IN_DATA_SYSTEM_PROMPT } from "../data/instructions.ts";
@@ -17,6 +17,7 @@ import { removeTempDir } from "../testing/cleanup.ts";
 import { recordEvents } from "../testing/events.ts";
 import { catalogServer, CUA_DRIVER_WINDOWS_TOOLS, syntheticToolNames } from "../testing/cua-driver-tools.ts";
 import { startFakeHttpMcp } from "../testing/fake-http-mcp-server.ts";
+import { listenForFetch } from "../testing/http-listen.ts";
 import { whopLikeCatalog } from "../testing/whop-like-catalog.ts";
 import { toolBudgetOf } from "../tool-budgets.ts";
 import { GrokDriver } from "./grok.ts";
@@ -154,10 +155,25 @@ async function fixture(script: Script, provider: Provider = "openai-compat", api
     requests.push(body);
     script(body, response, requests.length);
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenForFetch(server);
   const address = server.address();
   if (!address || typeof address === "string") throw new Error("fixture did not bind TCP");
   const origin = `http://127.0.0.1:${address.port}`;
+  const transportFailures: Array<{ path: string; code?: string; cause?: string; listening: boolean; requests: number }> = [];
+  const fetchRequest = globalThis.fetch;
+  const tracedFetch: typeof fetch = (...args) => {
+    const pending = fetchRequest(...args);
+    void pending.catch(error => {
+      const input = args[0], url = typeof input === "object" && "url" in input ? input.url : String(input);
+      if (url.startsWith(origin + "/")) {
+        const failure = error as Error & { cause?: Error & { code?: string } };
+        transportFailures.push({path: new URL(url).pathname, code: failure.cause?.code, cause: failure.cause?.message, listening: server.listening, requests: requests.length});
+      }
+    });
+    return pending;
+  };
+  globalThis.fetch = tracedFetch;
+  onTestFailed(() => { console.error("HTTP fixture transport", JSON.stringify({origin, transportFailures, requests: requests.length})); });
   const helper = join(directory, "mcp.mjs");
   writeFileSync(helper, MCP_SCRIPT);
   const common = { instanceId: randomUUID(), displayName: "Tool contract fixture", enabled: true };
@@ -179,6 +195,7 @@ async function fixture(script: Script, provider: Provider = "openai-compat", api
     custom: { audit: { command: process.execPath, args: [helper, directory, origin], env: {} } },
   };
   cleanups.push(async () => {
+    if (globalThis.fetch === tracedFetch) globalThis.fetch = fetchRequest;
     recorder.stop();
     await instance.dispose();
     server.closeAllConnections();
@@ -189,7 +206,7 @@ async function fixture(script: Script, provider: Provider = "openai-compat", api
     ? readFileSync(join(directory, "effects.ndjson"), "utf8").trim().split("\n").map((line) => JSON.parse(line))
     : [];
   return {
-    instance, recorder, requests, threadId, directory, integrations, effects, rpcStarted,
+    instance, recorder, requests, threadId, directory, integrations, effects, rpcStarted, transportFailures,
     start: (input: Partial<SendTurnInput> = {}) => instance.adapter.sendTurn({
       threadId, text: "Store the synthetic receipt.", model: "fixture-model", integrations, ...input,
     }),
@@ -603,6 +620,9 @@ describe("optional built-in question compatibility", () => {
       expect(await f.completed()).toMatchObject({ ok: false });
       // A dropped connection is transient, so it goes again twice; the 400 stays a single attempt.
       expect(f.requests).toHaveLength(network ? 3 : 1);
+      if (network) expect(f.transportFailures).toEqual(Array.from({length: 3}, (_, i) => expect.objectContaining({
+        path: "/v1/chat/completions", code: expect.any(String), cause: expect.any(String), listening: true, requests: i + 1,
+      })));
       if (!network) expect(f.requests[0].tools?.some(tool => tool.function.name === "audit_write")).toBe(true);
       else for (const request of f.requests) expect(request.tools?.map(tool => tool.function.name)).toEqual(["ask_user"]);
       expect(f.effects()).toEqual([]);

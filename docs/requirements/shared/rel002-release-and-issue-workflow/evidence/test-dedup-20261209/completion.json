@@ -1,0 +1,49 @@
+{
+  "status": "implemented-targeted-verification-passed",
+  "fullHandoffStatus": "failed",
+  "readyForRelease": false,
+  "caseReview": {
+    "baseCandidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+    "total": 40375,
+    "reviewed": 828,
+    "pending": 39547,
+    "batches": [
+      "reviewed-cases.json",
+      "batch-2.json",
+      "batch-3.json"
+    ],
+    "keep": 819,
+    "consolidateStatic": 8,
+    "repairAssertionOrTitle": 1,
+    "allCasesManuallyAudited": false
+  },
+  "checks": {
+    "selectionAndWorkflow": 55,
+    "receiptAcceptanceAndRefusal": 4,
+    "offlineEvals": 101,
+    "evalFiles": 17,
+    "mandatoryAffectedPassed": 970,
+    "mandatoryAffectedFailed": 1,
+    "delegatedBudget": 4,
+    "releaseToolInitialPassed": 65,
+    "releaseToolInitialEnvironmentFailure": 1,
+    "projectReleaseFlowPassed": 31
+  },
+  "limitations": [
+    "MCP启动时序失败原件保留；同基线源码单项通过不视为修复。",
+    "补充工具检查初次使用pnpm exec node未带npm_execpath；项目标准pnpm test:release-flow通过，原日志保留。",
+    "其他会话修改共享预检后已重验55项选择契约；合并后的全量验收待后续候选。",
+    "39,547项价值审查待完成，未修改慢用例或删减产品覆盖。"
+  ],
+  "logs": {
+    "rootMergedSha256": "0bd905f9aeebc738f641a62c004bca7cf6aeed6200de4abe2bcde753a111bb23",
+    "projectReleaseFlowSha256": "47d20c884d2bb91c4110e8cac510e260141a4d97ad45499c5f7169cd08663a06"
+  },
+  "cleanup": {
+    "ownedWorktreeRemoved": true,
+    "archivedFiles": 78,
+    "branch": "dev",
+    "originalRc6EvidenceFilesVerified": 32
+  },
+  "finishedAt": "2026-12-08T17:02:07.990Z"
+}

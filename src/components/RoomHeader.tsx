@@ -11,7 +11,7 @@ import { openRoomPanel } from "@/lib/room-panel";
 import { chosenResponder, responderChoice, responderTitle } from "@/lib/room-responder";
 import { busyPlaceOf, roomSpeakerIds } from "@/lib/room-threads";
 import { formatTokens } from "@/lib/usage";
-import { useStore, type Bot, type Group } from "@/state/store";
+import { useStore, type Bot, type Group, type InstanceInfo } from "@/state/store";
 import type { RoomQueueEntry } from "../../shared/wire";
 import { BotAvatar } from "./Avatar";
 import { RoomContextBadge } from "./ContextWarning";
@@ -63,8 +63,8 @@ export function DefaultResponderSelect({ group, members }: { group: Group; membe
   );
 }
 
-function memberMauses(group: Group, members: Bot[], placeOf: (entry: RoomQueueEntry) => string | undefined) {
-  const contextWarnings = roomContextWarnings(group, members);
+function memberMauses(group: Group, members: Bot[], instances: readonly InstanceInfo[], placeOf: (entry: RoomQueueEntry) => string | undefined) {
+  const contextWarnings = roomContextWarnings(group, members, instances);
   const speakersElsewhere = new Set(roomSpeakerIds(group).filter((id) => id !== group.busyBotId));
   return members.map((b) => {
     const busy = group.busyBotId === b.id;
@@ -151,7 +151,7 @@ export function RoomHeader({
 }) {
   const { dragProps: headerDragProps, noDragStyle: headerNoDragStyle } = useCaptionChrome();
   const { state, dispatch } = useStore();
-  const faces = memberMauses(group, members, busyPlaceOf(state.groups, state.bots));
+  const faces = memberMauses(group, members, state.instances, busyPlaceOf(state.groups, state.bots));
   const pinned = (
     <PinnedMessagesMenu
       pins={pinnedPreview(group.messages, group.pinnedMessageId, t("room.aBot"), false)}

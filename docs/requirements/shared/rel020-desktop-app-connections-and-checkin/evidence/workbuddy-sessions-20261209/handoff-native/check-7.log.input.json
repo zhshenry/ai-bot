@@ -1,0 +1,11 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "scripts/testing/comment-history.test.ts",
+    "scripts/testing/file-size-ratchet.test.ts",
+    "scripts/testing/lazy-server-modules.test.ts",
+    "scripts/testing/verification-docs.test.ts",
+    "--maxWorkers=1",
+    "--no-file-parallelism"
+  ]
+}

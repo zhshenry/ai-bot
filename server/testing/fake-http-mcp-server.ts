@@ -5,6 +5,7 @@
 import { createServer, type IncomingMessage, type RequestListener, type Server, type ServerResponse } from "node:http";
 import { createServer as createHttpsServer, type Server as HttpsServer } from "node:https";
 import type { AddressInfo } from "node:net";
+import { listenForFetch } from "./http-listen.ts";
 
 export interface FakeHttpMcpOptions {
   /** how tools/list answers: a JSON body, or an event stream carrying it */
@@ -354,7 +355,7 @@ export async function startFakeHttpMcp(options: FakeHttpMcpOptions = {}): Promis
   };
   const server: Server | HttpsServer = options.tls ? createHttpsServer({ key: options.tls.key, cert: options.tls.cert }, handle) : createServer(handle);
   const host = options.host ?? "127.0.0.1";
-  await new Promise<void>((resolve, reject) => { server.once("error", reject); server.listen(0, host, () => { server.off("error", reject); resolve(); }); });
+  await listenForFetch(server, host);
   const { port } = server.address() as AddressInfo;
   origin = `${options.tls ? "https" : "http"}://${host === "::1" ? "[::1]" : host}:${port}`;
   return {

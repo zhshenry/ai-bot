@@ -1,0 +1,12 @@
+{"check":"identity","result":{"url":"http://127.0.0.1:5173/__trigger-receipt.html","title":"Isolated task receipt verification","meaningful":true,"overlay":false}}
+{"check":"chinese-desktop","result":{"width":560,"radius":"26px","padding":"16px","background":"rgb(255, 255, 255)","overflow":0,"text":"已设置：每日 WorkBuddy 打卡\n\n每天 10:00，WB打卡鸡先读取测试夹具的今日打卡状态；已有记录则跳过，只使用测试数据。\n\n首次运行：明天 10:00\n\nWB打卡鸡\n暂停\n编辑\n撤销"}}
+{"check":"pause-persisted","result":true}
+{"check":"resume-persisted","result":true}
+{"check":"editor-portal","result":{"outsideCard":true,"text":"编辑自动化\n时间\n时区 · Asia/Shanghai\n执行时间\n弹性执行\n准时执行\n最多提前\n分钟\n最多延后\n分钟\n\n重复任务默认可提前或延后 15 分钟；某一侧设为 0 即不允许该侧调整。需要应用运行，电脑离线或忙碌仍可能延迟。\n\n运行结果\n回报到这个 Bot 的聊天\n只运行，不通知\n\n静默运行保留执行记录，不发送完成或失败报告及对应通知；必要的操作审批仍会显示。\n\n一次\n每天\n工作日\n每周\n由谁执行\nWB打卡鸡\n每次按计划运行都归这个机器人负责。\n更多选项\n取消\n保存","fields":["每日 WorkBuddy 打卡","10:00","15","15","先读取测试夹具的今日打卡状态；已有记录则跳过，只使用测试数据。"]}}
+{"check":"narrow-chinese","result":{"width":358,"left":16,"right":374,"viewport":390,"overflow":0,"buttons":[{"text":"暂停","width":42.390625,"height":32},{"text":"编辑","width":42.390625,"height":32},{"text":"撤销","width":72.390625,"height":32}]}}
+{"check":"undo-removed-original-task","result":true}
+{"check":"long-name-narrow","result":{"title":"已设置：WorkBuddy 每日签到状态与结果核对每日签到状态与结果核对每日签到状态与结果核对每日签到状态与结果核对","name":"已设置：WorkBuddy 每日签到状态与结果核对每日签到状态与结果核对每日签到状态与结果核对每日签到状态与结果核对","client":298,"scroll":872,"right":374,"viewport":390,"overflow":0}}
+{"check":"expected-undo-error-fixture","result":{"status":409,"code":"changed-since","source":"Controlled frontend response; not a server conflict-policy test"}}
+{"check":"undo-refusal-only-in-card","result":"此后它已被更改，因此无法在这里撤销。"}
+{"check":"console","result":{"messages":[{"type":"error","text":"Failed to load resource: the server responded with a status of 404 (Not Found)","url":"http://127.0.0.1:5173/favicon.ico"},{"type":"error","text":"Failed to load resource: the server responded with a status of 409 (Conflict)","url":"http://127.0.0.1:5173/api/threads/4a0eca9c-b548-4da4-9e70-ad301db67199/undo"}]}}
+{"check":"errors","result":{"errors":[]}}

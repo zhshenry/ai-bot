@@ -1,0 +1,16 @@
+{
+  "status": "failed",
+  "checks": [
+    "real page identity, nonblank and no framework overlay",
+    "real native preview saves one UUID and does not submit",
+    "confirmation keeps the exact description and collapses diagnostics",
+    "reopened local history uses the new tab and confirmation title"
+  ],
+  "errors": [],
+  "viewports": [
+    "1440x900 @1x",
+    "390x844 @1x"
+  ],
+  "boundary": "real React, preload, IPC, native feedback service and loopback receiver; synthetic GitHub; no live accounts, OS clipboard or production service",
+  "error": "Error: Timed out waiting for button 反馈详情\n    at until (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/desktop-verification.mjs:9:9)\n    at async click (file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/feedback-history-verify.mjs:31:3)\n    at async file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/feedback-history-verify.mjs:78:3"
+}

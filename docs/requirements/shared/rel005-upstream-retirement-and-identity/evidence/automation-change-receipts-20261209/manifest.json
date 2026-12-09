@@ -1,0 +1,146 @@
+{
+  "uiCommand": "node --experimental-strip-types .aibot-scratch/verify-tools/automation-change-receipt-20261208/ui.mjs",
+  "knownSeparateIssue": "Prior creation-receipt handoff fixture startup cross-talk remains separate and unresolved",
+  "packaging": "No dependency or packaging changes",
+  "ci": "Existing Vitest collection and checked handoff dependency discovery; no reduced assertions or CI exclusions",
+  "originalEvidence": [
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/baseline.json",
+      "sha256": "01d8cec4052d40f678a3d5c3b1ebbc7a037083715cd8edff0fa9cce28f30018b"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/change-receipt-closeup-zh.png",
+      "sha256": "66aba621636f160a0ea77f8d360605db65f3ef5875c195caaa309bb6000f1cee"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/change-receipt-details.png",
+      "sha256": "8f5b0a3f9de741384faca8fe46eeebf9c1314c9e94a81358fe8ec69fa42748fa"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/change-receipt-en-dark.png",
+      "sha256": "49ca734fce02cc66ad7defda9c032eeb2359f9ff24c7d45f425fca5db2acfcf5"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/change-receipt-inline-error.png",
+      "sha256": "edf4af552c54d6667d8aea005c64b5e4c52b9339c266d57439a06bfc0cb76fc1"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/change-receipt-narrow-en-dark.png",
+      "sha256": "f805633a7ab8c654091a6981d7ea09257bca70b4ea944e6f252edd7bcd15ca24"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/change-receipt-narrow-zh.png",
+      "sha256": "662d060a8b4981800de796b6cb9b05c52acb5cbd39a4752c5c16ba75653cc699"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/change-receipt-undone.png",
+      "sha256": "f393c60de1b4d4d9b12d2baedd3eee244ef25d54d5df70999e90399396a3bc31"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/change-receipt-zh.png",
+      "sha256": "2d3cd016a4f73e0f1b6140565305c3d2dd80d4a0e9dcf37d00b9414fb02467c2"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/fixture.json",
+      "sha256": "82949a5bdfe3d8d389a9595e9a4680babdaeab35dc87db37f574771ddd105786"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/regression.json",
+      "sha256": "6d2b3f4006d2a506a21fe0c50d519c0fe5eba5bc8fbca11469cf432fb62c7b6f"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/targeted-tests.json",
+      "sha256": "3480c45b9d464287650eb8f97047385fa902a295c9fe8d970abad9d253945a14"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/ui-checks.json",
+      "sha256": "c58f518719cd922548cb6653523cab35903300b0c7e133ba6118eee992330d53"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/ui-failure.json",
+      "sha256": "f0032a7db7a2fc83b98d128ac259aa204bbecf1f74f72127c414dffe95e057bf"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/ui.mjs",
+      "sha256": "0a6de635cbe63dad01e3a1ea80a8fb469c00149a2ac5f241106467e41e767551"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/attempt-1/baseline.json",
+      "sha256": "01d8cec4052d40f678a3d5c3b1ebbc7a037083715cd8edff0fa9cce28f30018b"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/attempt-1/change-receipt-closeup-zh.png",
+      "sha256": "66aba621636f160a0ea77f8d360605db65f3ef5875c195caaa309bb6000f1cee"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/attempt-1/change-receipt-details.png",
+      "sha256": "be1df0700b45c58f83aa61e32c9e6e30b15399471e9339270e3906ed6c9a376d"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/attempt-1/change-receipt-zh.png",
+      "sha256": "3bf41cebcf59e09e5a9affc24539fca8b985251281d2df83b9c13294c239c63f"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/attempt-1/fixture.json",
+      "sha256": "b8ecf606f89fe0fdf63d7824ebe758c9ff688bfe2146775b64c946eb3f22d91c"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/attempt-1/targeted-tests.json",
+      "sha256": "3480c45b9d464287650eb8f97047385fa902a295c9fe8d970abad9d253945a14"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/attempt-1/ui-failure.json",
+      "sha256": "f0032a7db7a2fc83b98d128ac259aa204bbecf1f74f72127c414dffe95e057bf"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/before/ApprovalCard.test.ts",
+      "sha256": "c5a414a798f1352c39101a035849691cd9f41178944b9425bc68267879de696f"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/automation-change-receipts-20261209/before/ApprovalCard.tsx",
+      "sha256": "95102c331ac1cfbaef4e81eb6f41a9cf16ccef77c9ba073fcc82748e79c49122"
+    }
+  ],
+  "uiTool": "Existing local Playwright library and isolated real app fixture",
+  "scope": "REL005 routine change receipts UI",
+  "state": "Local implementation and focused verification complete; checked handoff receipt is authoritative",
+  "tests": 93,
+  "source": [
+    {
+      "path": "src/components/ApprovalCard.tsx",
+      "sha256": "2bdcd4116ff5aaf426904d298d203544d9e60877c572a0cf54d85f24caeb4e1d"
+    },
+    {
+      "path": "src/components/ApprovalCard.test.ts",
+      "sha256": "bf9eb01bd03b34249500d213e92d6595b49d1215e2fe03987202c3fdd609aceb"
+    },
+    {
+      "path": "src/components/AutomationChangeReceipt.dom.test.ts",
+      "sha256": "a67eef40e2f8e62a8f0e35fb183305f4b328c96a0e4797af4a291455ec16c788"
+    },
+    {
+      "path": "DESIGN.md",
+      "sha256": "d8ec397238a0faea5c8aa4f739361674bb699a5632e2a9667d2ca24922a8adbc"
+    },
+    {
+      "path": "UX-CONTRACT.md",
+      "sha256": "0b85241882d3fb9d51f90dac49469209aa49095dcb54675cc5ff7ec4a23b4727"
+    },
+    {
+      "path": "docs/requirements/README.md",
+      "sha256": "f3d37be6c7b6d254ffa4ecd9957787173b81534e4dcd4031135de1a110d96e20"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "sha256": "4556b92600ce4d5d63fa85d3ebb281e37851bff1a26d0358a35f369b7a550041"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+      "sha256": "23b4baa3aa5853e3f80cda695684d2b8fe7ba0f73d5f367ab2e2143f66fbf53f"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/automation-change-receipts-20261209.md",
+      "sha256": "242784d42c8dd5835831b41b405da008cd1345d3aad2a9c7d0df2ed2fe50cfed"
+    }
+  ]
+}

@@ -5,8 +5,10 @@ import { t } from "@/lib/i18n";
 import { useActiveLocale } from "@/lib/use-active-locale";
 import { AppCatalogRow } from "./AppCatalogRow";
 import { WorkBuddyCard } from "./WorkBuddyCard";
+import { CodeAICard } from "./CodeAICard";
 
 const ICONS: Record<DesktopAppId, string> = {
+  "codeai-desktop": "/app-logos/codeai.svg",
   "workbuddy-desktop": "/app-logos/workbuddy.png",
   "trae-cn-desktop": "/app-logos/trae-cn.png",
   "qoder-cn-desktop": "/app-logos/qoder-cn.png",
@@ -18,7 +20,7 @@ export function DesktopAppCard({ id, onOpen, onConnection, refreshKey = 0 }: { i
   const [discovery, setDiscovery] = useState<DesktopAppDiscovery | null>(null);
   const [scan, setScan] = useState(0), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
   useEffect(() => {
-    if (onOpen || id === "workbuddy-desktop") return;
+    if (onOpen || id === "workbuddy-desktop" || id === "codeai-desktop") return;
     const controller = new AbortController(); setBusy(true); setFailed(false); setDiscovery(null);
     void api<DesktopAppDiscovery>(`/api/desktop-apps/${id}`, { signal: controller.signal, background: true, timeoutMs: 10_000 })
       .then(value => { if (!controller.signal.aborted) setDiscovery(value); })
@@ -28,11 +30,12 @@ export function DesktopAppCard({ id, onOpen, onConnection, refreshKey = 0 }: { i
   }, [id, scan, onOpen]);
   const icon = <div className={`${onOpen ? "size-10 rounded-xl" : "size-14 rounded-2xl"} flex shrink-0 items-center justify-center bg-control text-ink-secondary`}><img src={ICONS[id]} alt="" className="size-full object-contain" draggable={false} /></div>;
   if (id === "workbuddy-desktop") return <WorkBuddyCard icon={icon} onOpen={onOpen} onConnection={onConnection} refreshKey={refreshKey} />;
+  if (id === "codeai-desktop") return <CodeAICard icon={icon} onOpen={onOpen} onConnection={onConnection} refreshKey={refreshKey} />;
   if (onOpen) return <AppCatalogRow id={id} name={app.name} icon={icon} connected={false} actionLabel={t("desktopApps.pending")} onOpen={onOpen} />;
   const installations = discovery?.installations ?? [];
   return <div data-app-tile={id} className="flex min-w-0 flex-col gap-5">
     <div className="flex items-center gap-4">{icon}<h3 className="min-w-0 flex-1 break-words text-[20px] font-semibold leading-7 text-ink">{app.name}</h3>
-      <button type="button" className="ui-button ui-button-sm shrink-0 rounded-full" disabled={busy} onClick={() => setScan(value => value + 1)}>{t("nativeCli.rescan")}</button>
+      <button type="button" data-app-action className="ui-button ui-button-sm shrink-0 rounded-full" disabled={busy} onClick={() => setScan(value => value + 1)}>{t("nativeCli.rescan")}</button>
     </div>
     <p className="text-[13px] leading-5 text-ink-secondary">{t("desktopApps.discoveryOnly")}</p>
     <div role={failed ? "alert" : "status"} aria-live="polite" className="text-[13px] leading-5 text-ink-secondary">

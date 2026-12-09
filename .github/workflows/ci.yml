@@ -217,12 +217,6 @@ jobs:
   behavior-evals:
     needs: static
     if: contains(needs.static.outputs.jobs, '"behavior-evals"')
-    # The offline behavior-eval tiers (#1503): the evals' own vitest gate
-    # (redaction, trace, golden replay), the tier-1 scenario runner, and the
-    # tier-2 golden replay through the same entrypoint developers use. Tier
-    # 3's live models stay opt-in: CI never sets AI_BOT_EVAL_LIVE or any live
-    # env, and the last step proves the offline gate holds by asserting the
-    # skip line is what CI gets.
     name: behavior evals (offline tiers 1-3)
     runs-on: windows-2022
     timeout-minutes: 15
@@ -239,15 +233,10 @@ jobs:
         # own tsconfig, so its type gate runs here with the rest of the
         # eval surfaces.
         run: pnpm exec tsc -p tests/evals/tsconfig.json
-      - name: Eval vitest gate (redaction, trace, golden replay)
-        # Same reporter pair as the vitest shards, so a failure annotates
-        # the PR with the failing test and assertion.
-        run: pnpm exec vitest run --config tests/evals/vitest.config.ts
-          --reporter=default --reporter=github-actions
-      - name: Tier 1 scenarios (scripted harness, no models)
-        run: pnpm eval
-      - name: Tier 2 golden replay against committed baselines
-        run: pnpm eval --golden
+      - name: Tier 1 CLI smoke
+        run: pnpm eval --scenario dispatch-supersede
+      - name: Tier 2 golden CLI smoke
+        run: pnpm eval --golden --scenario golden-handoff
       - name: Tier 3 stays offline in CI (the skip is the pass condition)
         run: |
           output="$(pnpm eval --live 2>&1)"

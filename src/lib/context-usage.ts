@@ -1,5 +1,6 @@
 import type { ContextBreakdown } from "../../shared/context-breakdown";
-import type { Bot, Group } from "@/state/store";
+import type { Bot, Group, InstanceInfo } from "@/state/store";
+import { contextBudgetFor, PI_AGENT_DRIVER } from "../../shared/pi-agent";
 import { t } from "./i18n";
 import type { ContextTone } from "./usage";
 
@@ -12,6 +13,13 @@ export interface ContextReading {
 
 const positive = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value) && value > 0;
 
+export function configuredContextBudget(selection: Bot["modelSelection"] | undefined, instances: readonly InstanceInfo[] = []): number | undefined {
+  const instance = instances.find(item => item.instanceId === selection?.instanceId);
+  const model = selection?.model || instance?.models.default;
+  return instance?.driverKind === PI_AGENT_DRIVER && instance.modelConnection && model && instance.modelConnection.models.includes(model)
+    ? contextBudgetFor(instance.modelConnection, model) : undefined;
+}
+
 export function contextReading(tokens: unknown, window: unknown): ContextReading | null {
   if (!positive(tokens)) return null;
   const size = positive(window) ? window : undefined;
@@ -19,11 +27,11 @@ export function contextReading(tokens: unknown, window: unknown): ContextReading
   return { tokens, window: size, percent, tone: percent === undefined || percent < 50 ? "quiet" : percent < 80 ? "warning" : "danger" };
 }
 
-export function roomContextReadings(group: Pick<Group, "memberContext">, members: readonly Bot[]):
+export function roomContextReadings(group: Pick<Group, "memberContext">, members: readonly Bot[], instances: readonly InstanceInfo[] = []):
   Array<{ bot: Bot; reading: ContextReading; requested: boolean }> {
   return members.flatMap((bot) => {
     const measured = group.memberContext?.[bot.id];
-    const reading = measured ? contextReading(measured.tokens, measured.window) : null;
+    const reading = measured ? contextReading(measured.tokens, configuredContextBudget(bot.modelSelection, instances) ?? measured.window) : null;
     return reading ? [{ bot, reading, requested: measured?.compactRequested === true }] : [];
   });
 }

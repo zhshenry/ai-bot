@@ -1,0 +1,12 @@
+✔ actual checks create a receipt that survives Git CRLF normalization and preserves scope boundaries (2054.1899ms)
+✔ an already completed redundant check does not invalidate current required coverage (1424.7898ms)
+✔ uncovered source, changed dependency manifests and stale files block candidate handoff (1849.1318ms)
+✔ missing required checks and old unscoped receipts cannot approve a candidate (1228.511ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6660.995

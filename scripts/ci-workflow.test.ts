@@ -1,9 +1,10 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parse } from "yaml";
-import { SELECTABLE_JOBS, vitestMatrix } from "./ci-scope.mjs";
-import { preflightSteps, SOURCE_GUARDS } from "./release/preflight.mjs";
+import { ciOutputs, FULL_SCOPE, MAIN_SCOPE, SELECTABLE_JOBS, selectCiScope, vitestMatrix } from "./ci-scope.mjs";
+import { fullWindowsMatrix, preflightSteps, SOURCE_GUARDS } from "./release/preflight.mjs";
+import rootConfig from "../vite.config.ts";
 
 const workflow = parse(readFileSync(new URL("../.github/workflows/ci.yml", import.meta.url), "utf8"));
 const requiredRuntimeJobs = ["build", "vitest", "release-verification", "behavior-evals", "packaged-server", "windows-cua"];
@@ -31,6 +32,27 @@ function gateNeeds(selected: string[]) {
 }
 
 describe("CI concurrency", () => {
+  it("runs eval tests once in the full matrix and bounds the separate CLI checks", () => {
+    const root = new URL("../", import.meta.url);
+    const config = rootConfig as { test: { include: string[]; exclude: string[] } };
+    const included = new Set(globSync(config.test.include, { cwd: root, exclude: config.test.exclude }));
+    const evalFiles = globSync("tests/evals/**/*.test.ts", { cwd: root });
+    expect(evalFiles.length).toBeGreaterThan(0);
+    for (const file of evalFiles) expect(included.has(file), file).toBe(true);
+    for (const scope of [MAIN_SCOPE, FULL_SCOPE, selectCiScope(["tests/evals/evals.test.ts"]), selectCiScope(["server/index.ts"])]) {
+      expect(scope.checks).toContain("behavior-evals");
+      expect(fullWindowsMatrix(ciOutputs(scope, ["windows-2022"]).vitest_matrix)).toBe(true);
+    }
+    const runs = workflow.jobs["behavior-evals"].steps.flatMap((step: { run?: string }) => step.run ? [step.run] : []);
+    expect(runs.filter((run: string) => /\bvitest\b/.test(run))).toEqual([]);
+    expect(runs).toContain("pnpm exec tsc -p tests/evals/tsconfig.json");
+    expect(runs).toContain("pnpm eval --scenario dispatch-supersede");
+    expect(runs).toContain("pnpm eval --golden --scenario golden-handoff");
+    expect(runs.some((run: string) => run.includes("pnpm eval --live") && run.includes("live tier skipped"))).toBe(true);
+    expect(JSON.parse(readFileSync(new URL("../tests/evals/scenarios/dispatch-supersede.json", import.meta.url), "utf8")).id).toBe("dispatch-supersede");
+    expect(JSON.parse(readFileSync(new URL("../tests/evals/golden/scenarios/golden-handoff.json", import.meta.url), "utf8")).id).toBe("golden-handoff");
+  });
+
   it("supersedes old PR checks but never cancels a running main or merge-queue run", () => {
     expect(workflow.on.push.branches).toEqual(["main", "dev"]);
     expect(workflow.on).toHaveProperty("merge_group");

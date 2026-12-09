@@ -1,0 +1,1232 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ server/drivers/codex.test.ts (339 tests | 4 failed | 3 skipped) 448872ms
+     ✓ makes plan/provider failures actionable without changing billing 5ms
+     ✓ keeps direct API configuration and refuses mixed authentication modes 2ms
+     ✓ defaults to the codex binary with fullAuto off 0ms
+     ✓ allows Company endpoints over HTTPS, and over HTTP only on loopback 6ms
+     ✓ omits a late config/read response even after its pending promise timed out 1ms
+     ✓ lets a `-c exclude` override drop the lower layers' filters but keep their include_only 271ms
+     ✓ says once when its team tools did not start  1234ms
+     ✓ starts a new thread's turn only once the MCP servers it mounted finished starting  1535ms
+     ✓ does not wait for startup notifications on older Codex  1238ms
+     ✓ waits for the MCP servers of a resumed thread too  1594ms
+     ✓ stops a turn still waiting for its MCP servers without starting it  1247ms
+     ✓ says which tool calls codex refused as unsupported this turn, and not the ones from earlier turns  1208ms
+     ✓ refuses native selection before a Codex prompt, including resumed Full-access turns 131ms
+     ✓ switches a bot's native skills off by path, and still runs its turn while its switches can't be read  1361ms
+     ✓ rebuilds a bot's native skill switches for each relaunch, and keeps going if they turn unreadable  3302ms
+     ✓ gates raw custom identities before mount renaming and disables ambient MCP servers  2145ms
+     ✓ keeps custom MCP mount names unique after an inline collision  1328ms
+     ✓ keeps literal MCP server names intact in scoped CLI overrides  1231ms
+     ✓ still mounts its own copy of a config.toml server when a tool selection switches config.toml's off  1162ms
+     ✓ refuses a scoped prompt when effective Codex configuration still has an ambient MCP server  1153ms
+     ✓ preserves shell exclusions for scoped ask turns on new and resumed threads  2010ms
+     ✓ preserves shell exclusions for scoped custom turns on new and resumed threads  1964ms
+     ✓ preserves shell exclusions for scoped full turns on new and resumed threads  2259ms
+     ✓ runs scoped turns when Codex reports every shell policy field as null  2100ms
+     ✓ keeps a person's shell filters and adds the gate pattern as an exclude filter  2228ms
+     ✓ refuses a scoped prompt when inherited shell snapshots cannot be disabled  1183ms
+     ✓ refuses a scoped prompt with a malformed shell policy null  1215ms
+     ✓ refuses a scoped prompt with a malformed shell policy false  1401ms
+     ✓ refuses a scoped prompt with a malformed shell policy undefined  1203ms
+     ✓ refuses a scoped prompt with a malformed shell policy {"exclude":"SAFE_*"}  1168ms
+     ✓ refuses a scoped prompt with a malformed shell policy {"exclude":["SAFE_*",42]}  1220ms
+     ✓ refuses a scoped prompt with a malformed shell policy {"filters":[]}  1372ms
+     ✓ refuses a scoped prompt with a malformed shell policy {"filters":"SAFE_*"}  1195ms
+     ✓ refuses a scoped prompt with a malformed shell policy {"filters":{"SAFE_*":"keep"}}  1191ms
+     ✓ refuses a scoped prompt with a malformed shell policy {"filters":{"SAFE_*":null}}  1118ms
+     ✓ refuses a scoped prompt with a malformed shell policy {"exclude":["SAFE_*"],"filters":{"OTHER_*":"exclude"}}  1163ms
+     ✓ refuses a scoped prompt with a malformed shell policy {"include_only":["PATH"],"filters":{"OTHER_*":"exclude"}}  1179ms
+     ✓ keeps multiple scoped Codex servers independent on new and resumed threads, including custom approvals  5042ms
+     ✓ surfaces one attributed Auto-review timeout without failing a completed reply  1161ms
+     ✓ names Custom rather than Auto when Custom uses native automatic review  1227ms
+     ✓ handles 'thread warning only' without contaminating another turn  1421ms
+     ✓ handles 'explicit denial' without contaminating another turn  1522ms
+     ✓ handles 'approved review' without contaminating another turn  1314ms
+     ✓ handles 'approved review after another timeout…' without contaminating another turn  1173ms
+     ✓ handles 'unknown review status' without contaminating another turn  1136ms
+     ✓ handles 'missing review status' without contaminating another turn  1130ms
+     ✓ handles 'duplicate result' without contaminating another turn  1128ms
+     ✓ handles 'ID-less result cannot be safely dedup…' without contaminating another turn  1190ms
+     ✓ handles 'helper and stale turns' without contaminating another turn  1160ms
+     ✓ keeps 'warning plus unrelated denial' separate  1262ms
+     ✓ keeps 'distinct actionless failures' separate  1172ms
+     ✓ ignores a review result delayed past turn completion  1124ms
+     ✓ names the signed-in ChatGPT account from Codex's protocol and offers sign-out  1476ms
+     ✓ omits ChatGPT identity when Codex account/read reports api-key  1394ms
+     ✓ omits ChatGPT identity when Codex account/read reports none  1335ms
+     ✓ omits ChatGPT identity when Codex account/read reports unsupported  1329ms
+     ✓ omits ChatGPT identity when Codex account/read reports error  1378ms
+     ✓ runs a guest's turn with no environment and the shell off, proven before the turn starts  1494ms
+     ✓ refuses a guest's turn when Codex did not take the shell-off overrides  1296ms
+     ✓ runs the handshake and normalizes a full turn  1082ms
+     ✓ keeps the developer slot stable and delivers volatile context in-turn  3562ms
+     ✓ saves a conversation's thread but not one no later turn resumes  1470ms
+     ✓ ignores requests received after turn completion  1186ms
+     ✓ keeps the parent working after helper completion and ignores foreign output and usage  1250ms
+     ✓ retains parent notifications delivered before the turn/start response  1097ms
+     ✓ reasserts the ask approval mode on thread start and turn start  1105ms
+     ✓ reasserts the auto approval mode on thread start and turn start  1158ms
+     ✓ reasserts the full approval mode on thread start and turn start  1019ms
+     ✓ preserves the complete resolved sandbox (resumed=false)  971ms
+     ✓ preserves the complete resolved sandbox (resumed=true)  1137ms
+     ✓ starts the turn in a stricter sandbox Codex chose itself, as on Windows: {"resumed":false,"approvalMode":"ask","sandbox":{"type":"readOnly"}}  1075ms
+     ✓ starts the turn in a stricter sandbox Codex chose itself, as on Windows: {"resumed":true,"approvalMode":"ask","sandbox":{"type":"readOnly"}}  1091ms
+     ✓ starts the turn in a stricter sandbox Codex chose itself, as on Windows: {"resumed":false,"approvalMode":"full","sandbox":{"type":"workspaceWrite"}}  1162ms
+     ✓ starts the turn in a stricter sandbox Codex chose itself, as on Windows: {"resumed":false,"approvalMode":"full","sandbox":{"type":"readOnly"}}  1111ms
+     ✓ refuses a resolved sandbox it cannot rank: {"approvalMode":"ask","sandbox":{"type":"externalSandbox"}}  1070ms
+     ✓ refuses a resolved sandbox it cannot rank: {"approvalMode":"full","sandbox":{"type":"externalSandbox"}}  1236ms
+     ✓ refuses an absent or mismatched resolved sandbox: {"resumed":false,"sandbox":null}  1130ms
+     ✓ refuses an absent or mismatched resolved sandbox: {"resumed":false,"sandbox":{}}  1114ms
+     ✓ refuses an absent or mismatched resolved sandbox: {"resumed":false,"sandbox":{"type":"dangerFullAccess"}}  1223ms
+     ✓ refuses an absent or mismatched resolved sandbox: {"resumed":true,"sandbox":null}  1098ms
+     ✓ refuses an absent or mismatched resolved sandbox: {"resumed":true,"sandbox":{}}  1129ms
+     ✓ refuses an absent or mismatched resolved sandbox: {"resumed":true,"sandbox":{"type":"dangerFullAccess"}}  1044ms
+     ✓ reapplies Full, Auto, and Ask across thread start and resume for gpt-5.6-sol  2562ms
+     ✓ reapplies Full, Auto, and Ask across thread start and resume for gpt-5.4  2569ms
+     ✓ reasserts the effective config.toml settings for Custom  1157ms
+     ✓ reasserts a named Custom permission profile through thread/start and turn/start  1109ms
+     ✓ reasserts a named Custom permission profile through thread/resume and turn/start  1195ms
+     ✓ falls back to the safe legacy Custom settings when profiles are unsupported  1100ms
+     ✓ stops before replacing unknown native instructions in ask mode  1148ms
+     ✓ stops before replacing unknown native instructions in auto mode  1065ms
+     ✓ stops before replacing unknown native instructions in full mode  1080ms
+     ✓ stops before replacing unknown native instructions in custom mode  1174ms
+     ✓ sends current-turn images inline, so the boxed Codex never opens an attachments path  1118ms
+     ✓ normalizes native image generation bytes without exposing the provider path  1052ms
+     ✓ marks an image an MCP tool's result returned as the tool's  1062ms
+     ✓ keeps the full command when a Windows interpreter prefix is long  1084ms
+     × uses the instance environment for the Codex process 957ms
+     ✓ mounts connected apps without placing credential values in argv  1057ms
+     ✓ mounts custom MCP servers on-request while built-ins stay pre-quieted  1033ms
+     ✓ mounts a custom server under its own name when the user's config.toml already has one by that name  984ms
+     ✓ does not mount a second copy of a server the user's config.toml already runs, as one brought in from there  1055ms
+     ✓ hands a person's own stdio server the bot box's proxy, its only way out of the box's network  1204ms
+     ✓ lets a person's own stdio server's env through the bot box to Codex, which hands it on by name  1229ms
+     ✓ with the box on, keeps a box-admitted custom env name out of Codex's shell even when the inherited value is the same  903ms
+     ✓ reaches a url server through AI Bot's connector on Codex's own login, header values off argv  1020ms
+     ✓ mounts app servers through their observers and leaves the others as they were  1077ms
+       ✓ starts with its tools on its own login  1256ms
+       ✓ starts with its tools on a Company model  944ms
+       ✓ connects each turn with that turn's sign-in token  2235ms
+       ✓ keeps a tool selection's gate in front of the connector  1877ms
+     ✓ keeps URL servers' connector records out of the shell, preserving the person's own exclusions  2289ms
+     ✓ keeps every variable an MCP mount writes out of the shell, and only those  1035ms
+     ✓ keeps working with a Codex that cannot say whether snapshots are off, connector records still excluded  1059ms
+     ✓ reads an MCP tool's name to the closing quote, so a lookalike is not auto-approved as web search  996ms
+       ✓ uses a task-scoped command for a supported Codex and excludes its capability from tools  936ms
+       ✓ gives the bot box the token socket, since the box's /tmp is its own  895ms
+       ✓ revokes a running task's token capability on new login  1063ms
+       ✓ revokes a running task's token capability on sign out  1047ms
+       ✓ searches each URL server through the remote proxy, its settings kept from the shell  972ms
+       ✓ hides a model ChatGPT refuses for this account and runs later turns on the account's next model  1779ms
+       ✓ takes the refused model off the menu at once, even when it was the account's only model  1237ms
+       ✓ never hides a model for a ChatGPT plan error that isn't ChatGPT refusing that model  1111ms
+       ✓ rebuilds a ChatGPT plan thread whose saved session holds audio the plan refuses, once, from the chat  1857ms
+       ✓ leaves the same refusal a plain failure off a ChatGPT plan, keeping the saved session  1084ms
+       ✓ passes the person's proxy settings to the proxy, which Codex would otherwise drop  896ms
+       ✓ keeps the person's own shell list and adds the plan token to it  1774ms
+       ✓ keeps the person's own shell filters and adds the plan token to it  1722ms
+       ✓ refuses the turn when Codex's shell exclusions cannot be confirmed  804ms
+       ✓ refuses the turn when Codex cannot turn shell snapshots off  910ms
+       ✓ keeps a selected URL server's directory behind the gate  959ms
+       ✓ lets a catalog search through without a card  1047ms
+       ✓ asks about the tool call_tool runs  957ms
+       ✓ answers a catalog read for no card only when Codex asks exactly about it  858ms
+       ✓ leaves the same names alone off a plan, where the server is mounted whole  1072ms
+     ✓ does not let a custom MCP server capture a built-in capability variable 105ms
+     ✓ lets a custom server run as node, and only with the harness's own value  1032ms
+     ✓ runs a turn for a restarted custom server, leaving the host's restart count out of its environment  1047ms
+     ✓ pre-allows peer-agent comms without exposing its token in ask mode (AI_BOT_OWN_MCP_HTTP=0)  1006ms
+     ✓ pre-allows peer-agent comms without exposing its token in auto mode (AI_BOT_OWN_MCP_HTTP=0)  1046ms
+     ✓ pre-allows peer-agent comms without exposing its token in ask mode (AI_BOT_OWN_MCP_HTTP=1)  1003ms
+     ✓ pre-allows peer-agent comms without exposing its token in auto mode (AI_BOT_OWN_MCP_HTTP=1)  1008ms
+     ✓ with AI_BOT_OWN_MCP_HTTP=1, starts the agents server by URL with the bot's settings and capability, the loopback out of any proxy  1069ms
+     ✓ pre-allows the built-in browser while preserving the native ask reviewer  1074ms
+     ✓ pre-allows the built-in browser while preserving the native auto reviewer  1003ms
+     ✓ mounts the Local VM computer MCP server without placing credentials in argv  1041ms
+     ✓ sends the local provider when the picker id is custom-encoded  975ms
+     ✓ streams agentMessage deltas without re-emitting the settled text  1093ms
+     ✓ keeps each streamed message under Codex's own item id, scoped to its turn  1477ms
+     ✓ streams the 'short' reply with one id per message and nothing doubled, lost or glued  1186ms
+     ✓ streams the 'long' reply with one id per message and nothing doubled, lost or glued  3305ms
+     ✓ streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  1556ms
+     ✓ streams the 'code' reply with one id per message and nothing doubled, lost or glued  1579ms
+     ✓ streams the 'math' reply with one id per message and nothing doubled, lost or glued  1362ms
+     ✓ streams the 'intl' reply with one id per message and nothing doubled, lost or glued  1355ms
+     ✓ streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  1584ms
+     ✓ streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  1342ms
+     ✓ streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  1212ms
+     ✓ streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  1157ms
+     ✓ streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  1335ms
+     ✓ streams the 'stop' reply with one id per message and nothing doubled, lost or glued  1118ms
+     ✓ streams the 'error' reply with one id per message and nothing doubled, lost or glued  1131ms
+     ✓ reports an apply_patch as it streams, for the chat's status line  1073ms
+     ✓ reports Codex's own compaction of the session once, and as no tool  1191ms
+     ✓ streams a running command's output to the bus, and names its app-server while the turn runs  1111ms
+     ✓ tries thread/resume with a cursor and reuses the thread id  1046ms
+     × reasserts the selected model and provider after 'native' app-server restarts 975ms
+     ✓ reasserts the selected model and provider after 'ChatGPT plan' app-server restarts  1838ms
+     ✓ reasserts the selected model and provider after 'Direct API' app-server restarts  1755ms
+     ✓ reasserts the selected model and provider after 'Company' app-server restarts  1670ms
+     × signs each added ChatGPT account in on Cloud home with Codex's device code, in a Codex home of its own 1310ms
+     × signs each added ChatGPT account in on hosted enterprise with Codex's device code, in a Codex home of its own 1230ms
+     ✓ keeps the browser ChatGPT plan sign-in on the person's own computer 4ms
+     ✓ invalidates pending ChatGPT token/model preparation on signOut 54ms
+     ✓ invalidates pending ChatGPT token/model preparation on dispose 60ms
+     ✓ rejects stale background generation after a pending 0.164.0 version probe 62ms
+     ✓ rejects stale background generation after a pending 0.166.0 version probe 62ms
+     ✓ blocks new ChatGPT turns and sign-in while active tasks stop and credentials revoke  1132ms
+     ✓ refuses ChatGPT sign-out when protocol interruption completes but process termination fails  1053ms
+     ✓ reports local ChatGPT sign-out with a warning when remote revocation is unconfirmed 128ms
+     ✓ rebuilds a personal thread Codex no longer has, once, from the chat  987ms
+     ✓ unarchives an archived native thread and resumes it instead of failing every retry  1122ms
+     ✓ rebuilds an archived thread Codex will not unarchive, so the stale cursor is replaced  1128ms
+     ✓ rebuilds a thread Codex keeps under another provider, once, from the chat  1122ms
+     ✓ does not rebuild on a resume rejection that is not a provider mismatch: {"code":-32600,"message":"This chat uses custom, but your current provider is magpie. Switch to custom to continue."}  961ms
+     ✓ does not rebuild on a resume rejection that is not a provider mismatch: {"code":-32603,"data":{"type":"modelProviderMismatch","modelProvider":"custom","currentModelProvider":"magpie"},"message":"This chat uses custom, but your current provider is magpie. Switch to custom to continue."}  1558ms
+     ✓ does not rebuild on a resume rejection that is not a provider mismatch: {"code":-32600,"data":{"type":"somethingElse"},"message":"This chat uses custom, but your current provider is magpie. Switch to custom to continue."}  1064ms
+     ✓ starts Codex on the provider of the chosen model custom::m1, not config.toml's  972ms
+     ✓ starts Codex on the provider of the chosen model gpt-6-luna, not config.toml's  1058ms
+     ✓ leaves Codex on config.toml's provider when no model is chosen  1050ms
+     ✓ completes a turn whose process exit could not be confirmed without waiting for the stall watchdog  2007ms
+     ✓ relaunches after a transient startup failure even when the old process's stop is unconfirmed  1220ms
+     ✓ starts at most the host's launch slots at once and runs the rest as slots free  3884ms
+     ✓ frees a launch slot once the turn is running, and a stop while waiting ends the waiting turn  2049ms
+     ✓ names the missing Company model prerequisites instead of one blanket refusal 1ms
+     ✓ names a missing Company API key or CODEX_HOME instead of one blanket refusal 1ms
+     ✓ rebuilds a missing Company native thread once with its approved model and canonical history  818ms
+     ✓ does not announce a rebuilt Company thread when the recovery text is the turn itself  814ms
+     ✓ keeps successful Company resumes native without replaying the canonical transcript  809ms
+     ✓ does not replace missing Company native history without canonical recovery text (undefined)  856ms
+     ✓ does not replace missing Company native history without canonical recovery text ("")  831ms
+     ✓ does not replace missing Company native history without canonical recovery text ("  \n")  834ms
+     ✓ does not rebuild Company history on an unrelated resume rejection: '401 Unauthorized: missing bearer'  856ms
+     ✓ does not rebuild Company history on an unrelated resume rejection: '503: This task was blocked by our saf…'  837ms
+     ✓ does not rebuild Company history on an unrelated resume rejection: 'network error: connection reset'  2510ms
+     ✓ does not rebuild Company history on an unrelated resume rejection: '404 endpoint not found'  868ms
+     ✓ does not rebuild Company history on an unrelated resume rejection: 'no rollout found for thread id anothe…'  799ms
+     ✓ does not rebuild Company history on an unrelated resume rejection: 'no rollout found for thread id gone-t…'  808ms
+     ✓ does not rebuild Company history on an unrelated resume rejection: 'thread not found in an unrelated prov…'  744ms
+     ✓ does not repeatedly rebuild Company history when the replacement start fails  796ms
+     ✓ never rebuilds Company history again after user submission (happy)  882ms
+     ✓ never rebuilds Company history again after user submission (resume-then-missing)  1586ms
+     ✓ fails before user submission if native instruction updates are unsupported  1074ms
+     ✓ reasserts current instructions across processes and resume recovery  5388ms
+     ✓ reasserts current instructions across processes and config-profile-unsupported recovery  5608ms
+     ✓ preserves configured native rules and keeps them private in ask mode  1564ms
+     ✓ preserves configured native rules and keeps them private in auto mode  1386ms
+     ✓ preserves configured native rules and keeps them private in full mode  1132ms
+     ✓ preserves configured native rules and keeps them private in custom mode  1111ms
+     ✓ surfaces an approval request and forwards the user's decision  1045ms
+     ✓ emits a command descriptor only for trustworthy shell input: 'complete native command'  1101ms
+     ✓ emits a command descriptor only for trustworthy shell input: 'shell with additional permissions'  1196ms
+     ✓ emits a command descriptor only for trustworthy shell input: 'shell with network approval'  1266ms
+     ✓ emits a command descriptor only for trustworthy shell input: 'argv command'  1193ms
+     ✓ emits a command descriptor only for trustworthy shell input: 'display reason only'  1181ms
+     ✓ emits a command descriptor only for trustworthy shell input: 'relative directory'  1156ms
+     ✓ emits a command descriptor only for trustworthy shell input: 'file edit with command property'  1162ms
+     ✓ emits a command descriptor only for trustworthy shell input: 'additional permission'  1147ms
+     ✓ does not infer a helper's working directory from the parent turn  1149ms
+     ✓ answers a single-question ask and keeps its reply scoped to that question  1116ms
+     ✓ opens one card for a bundled ask and maps a block reply per question id (#1237)  1076ms
+     ✓ answers only the question ids a partial block reply covers  1047ms
+     ✓ keeps multiline question markers inside their own Codex answer  1158ms
+     ✓ builds the card from the questions that parsed, not the raw entries  1144ms
+     ✓ refuses an empty ask instead of opening a card with nothing to answer  1015ms
+     ✓ refuses a malformed ask payload instead of opening an empty card  1054ms
+     ✓ opens one question card for an async question and steers the answer into the running turn  1103ms
+     ✓ leaves an async question the turn outlived to the harness's late answer  1534ms
+     ✓ keeps an async message as plain text when its questions offer nothing to pick  4563ms
+     ✓ keeps a question open for days and still delivers the person's answer  1189ms
+     ✓ answers Codex 0.149 MCP elicitation with the MCP result shape  1185ms
+     ✓ surfaces a schema-backed app-access form and returns its one-time approval  1152ms
+     ✓ carries the app-access fallback code to the approval card  1132ms
+     ✓ codes a declined generic MCP elicitation without an English server-name param  1092ms
+     ✓ auto-approves a schema-backed app-access form only once in Full access  1025ms
+     ✓ never treats a normal MCP input form as a Full access permission  1082ms
+     ✓ grants Codex additional permissions with their native response shape  1172ms
+     ✓ does not turn Custom never + read-only into blanket permission grants  1429ms
+     ✓ auto-approves commands in fullAuto without opening a request  1249ms
+     ✓ uses the per-turn Full access mode even when instance fullAuto is off  1161ms
+     ✓ rejects a second turn while one is in flight  1117ms
+       ✓ serves the next turn without a new process, handshake or native thread, and counts each turn's own tokens  1138ms
+       ✓ starts again when the turn's model changed, after the kept process has exited  2016ms
+       ✓ starts again when the turn's approval mode changed, after the kept process has exited  1874ms
+       ✓ starts again when the turn's folder changed, after the kept process has exited  1948ms
+       ✓ starts again when the turn's team tools credential changed, after the kept process has exited  1947ms
+       ✓ starts again for another native session, and never serves another conversation  2102ms
+       ✓ starts again, without a retry notice, when the person's Codex configuration changed between turns  1990ms
+       ✓ starts again when config.toml changed, even while the last turn ran  1888ms
+       ✓ resumes in a new process when the kept one died while idle  2257ms
+       ✓ resumes in a new process when the kept one dies as the next turn reaches it  1611ms
+       ✓ ends the process when a turn on it is stopped, and the next turn resumes in a new one  2177ms
+       ✓ answers a permission request on a later turn of the same process  1240ms
+       ✓ does not keep a process whose turn failed  1570ms
+       ✓ leaves no process once every engine is stopped  1862ms
+       ↓ leaves none of a kept process's children running once it is stopped
+       ↓ leaves none of a kept process's children running once it is killed while idle
+       ✓ ends every process with its turn when keeping is switched off  1196ms
+     ✓ steers the running turn through turn/steer without killing the child  1130ms
+     ✓ reports an explicitly refused steer as refused so the caller queues, and keeps the child alive  1267ms
+     ✓ a refused steer queues, and the follow-up turn needs no mid-turn kill  1958ms
+     ✓ steer is refused with no running turn 153ms
+     ✓ a steer that times out after delivery is indeterminate, never a re-queueable refusal  1396ms
+     ✓ Stop interrupts through the protocol and reports no signal error  1171ms
+     ✓ escalates to a kill when the server ignores turn/interrupt, still without the signal error  1363ms
+     ✓ keeps ownership after an uncertain stop even when root close arrives (before failure: false)  400ms
+     ✓ keeps ownership after an uncertain stop even when root close arrives (before failure: true)  425ms
+     ✓ a missing binary surfaces as a failed turn, and snapshot says unavailable 28ms
+     ✓ reports whether the installed Codex CLI is signed in  1713ms
+     ✓ counts an API-key login as signed in, marked as an API key so Settings offers no ChatGPT sign-out  387ms
+     ✓ does not mark a ChatGPT login as an API key  1318ms
+     ✓ also accepts login status from older Codex versions that used stdout  1297ms
+     ✓ offers the exact stable release update command without blocking older Codex models  1310ms
+     ✓ does not show an update prompt for the current stable version  1231ms
+     ✓ offers newer releases even when Astra is already available  1242ms
+     ✓ reads the model list again when the Codex CLI is updated in place  2774ms
+     ✓ passes -c overrides from the CLI setting after app-server, before its own  9168ms
+     ✓ splits Codex config overrides from the rest of the CLI setting 2ms
+     ✓ updates the selected Codex executable instead of installing a second copy 1ms
+     ✓ shows no update card on My Cloud, whose Codex updates with the Cloud 1ms
+     ✓ marks a Codex 401 as setup so the UI offers sign-in instead of Retry  1186ms
+     ✓ surfaces safety-rpc once without retrying or asking for login  1119ms
+     ✓ surfaces safety-completion once without retrying or asking for login  1186ms
+     ✓ surfaces safety-notification once without retrying or asking for login  1061ms
+       ✓ keeps reconnects Codex will retry out of the transcript, and a turn that then succeeds leaves no error  971ms
+       ✓ says an expired sign-in once, in plain words with sign-in, and Settings asks for it until a turn succeeds  3334ms
+       ✓ clears the mark when Codex stores a new sign-in  2440ms
+       ✓ counts a 401 after Codex tried to recover its sign-in as a refused sign-in  1272ms
+       ✓ leaves the ChatGPT sign-in alone for a custom provider's 401, and its success clears no refusal  4160ms
+       ✓ offers no quick model while signed in with a ChatGPT account, which refuses models its catalog lists 116ms
+       ✓ does not call a refused API-key login an expired ChatGPT sign-in  2056ms
+       ✓ does not count recovered-403 (a recovered sign-in, or a 403) as a refused sign-in  2082ms
+       ✓ does not count recovered-401 (a recovered sign-in, or a 403) as a refused sign-in  2230ms
+       ✓ does not count recovering-403 (a recovered sign-in, or a 403) as a refused sign-in  2251ms
+       ✓ leaves the sign-in alone for a tool's 401  2184ms
+       ✓ reports an older Codex's error, which carries no willRetry, once and as before  2218ms
+       ✓ reads only Codex's own sign-in failures as refused 2ms
+       ✓ ends the turn at once, without starting Codex, when Codex has no login on this computer  539ms
+       ✓ ends the turn at once, without starting Codex, when Codex has no login on My Cloud  577ms
+       ✓ says Codex isn't signed in when Codex ran a turn holding no login  1181ms
+       ✓ asks Codex about its login again once Codex ran the turn without the login it reported  1275ms
+       ✓ asks Codex about its login again once Codex refused turn/start without the login it reported  1168ms
+       ✓ runs the turn again once when Codex started without the login it has now  3084ms
+       ✓ runs a turn again only once for a login race  2029ms
+       ✓ runs a refused turn (signin-refused) again once when another Codex stored a new login meanwhile  2946ms
+       ✓ runs a refused turn (auth-recovery) again once when another Codex stored a new login meanwhile  3013ms
+       ✓ says a ChatGPT account's Codex usage limit is OpenAI's, not MausBot's, and leaves a custom provider's words alone  2134ms
+     ✓ words Codex's own usage limit and missing login plainly, only for Codex's own sign-in 2ms
+     ✓ auto-retries a transient turn/start failure, then completes with one final message  3208ms
+     ✓ does not repeat an accepted instruction update when turn/start retries  3871ms
+     ✓ stops retrying at the attempt cap and settles as failed  3618ms
+     ✓ interrupting one thread does not cancel another thread's retry  3085ms
+     ✓ an interrupt during the retry backoff settles the turn at once, not after the wait  1338ms
+     ✓ never retries after agent text already streamed (duplicate-text hazard)  1211ms
+     ✓ does not replay a tool completed before a turn/start timeout  1573ms
+     ✓ does not replay a tool completed before a turn/start error  1334ms
+     ✓ retries a transient app-server crash before the turn starts  1315ms
+     ✓ never replays a turn after turn/start was acknowledged, even for a transient-looking exit  398ms
+     ✓ does not blame stale stderr when the app-server is killed mid-turn  420ms
+     ↓ treats a signal-killed app-server as terminal even with transient stderr
+     ✓ treats a silent pre-ack exit as terminal instead of retrying off lifetime stderr  365ms
+     ✓ does not announce a retry when Stop races a transient handshake failure  1181ms
+     ✓ banks this turn's usage after a coalesced thread/start response and restored usage notification  1209ms
+     ✓ banks this turn's usage after a coalesced thread/resume response and restored usage notification  1112ms
+     ✓ uses the explicit login command from the official Codex flow 1ms
+     ✓ declares the effort levels the app-server accepts 106ms
+     ✓ sends effort (including ultra) on turn/start, and omits the key when unset  1368ms
+     ✓ sends no effort key when the turn has none  1169ms
+     ✓ runs a Fast or Ultrafast row on its base model with that service tier for that turn only  1398ms
+     ✓ sends no service tier for a plain row  1220ms
+ ❯ server/workspace-backup.test.ts (53 tests | 3 failed | 4 skipped) 73761ms
+     ✓ leaves waits out of backups and Cloud sends 1ms
+     ✓ carries no waits, and a restore ends the waits already here, keeping them in the safety copy  972ms
+     ✓ leaves Sync with My Cloud's own records out of a backup  1138ms
+     ✓ round-trips WAL conversations, binary files, drafts and IDs; preserves destination identity and connections  6748ms
+     ✓ also pauses pending chat follow-ups when restoring into the original home  1931ms
+     ↓ brings a Windows computer's data folder over wherever it is written, and clears and lists the folders and files left on that PC
+     ✓ lists nothing left behind, and keeps outside folders, when both computers write paths the same way  1772ms
+     ✓ authenticates before extraction and leaves the existing workspace unchanged for wrong passwords or damaged ciphertext  1490ms
+     ✓ leaves owned authentication stores out of the archive and retains only the destination copies  1491ms
+     ✓ never lists a per-turn hook token directory in a backup manifest  1251ms
+     ✓ leaves the bot box's live sockets and filter out, so a Cloud home with the box on can still be backed up and brought home  1190ms
+     ✓ leaves the Organization library's downloaded catalog and release files out, and keeps what the runtime added  1283ms
+     ✓ leaves the destination's session open-marker in place, so a crash before a restore still ends account sign-ins  1301ms
+     ✓ never lets tar decompress a payload: zstd is refused like gzip  578ms
+     ✓ still restores an archive from a release that exported hook tokens, without installing them  1968ms
+     ✓ rejects authenticated credential metadata, saved auth paths, and connection-bearing config  12794ms
+     ✓ retains differently cased destination auth roots and refuses them in recovery journals  1322ms
+     ✓ fails explicitly on noncanonical source auth paths rather than silently skipping them  983ms
+     ✓ refuses registered custom auth homes inside ordinary workspace files before export or restore  4612ms
+     ✓ rejects authenticated hostile archives: traversal  568ms
+     ✓ rejects authenticated hostile archives: absolute  586ms
+     ✓ rejects authenticated hostile archives: backslash  596ms
+     ✓ rejects authenticated hostile archives: symbolic link  581ms
+     ✓ rejects authenticated hostile archives: hard link  580ms
+     ✓ rejects authenticated hostile archives: special entry  565ms
+     ✓ rejects authenticated hostile archives: duplicate  537ms
+     ✓ rejects authenticated hostile archives: case collision  598ms
+     ✓ rejects authenticated hostile archives: gzip payload  592ms
+     ↓ names the work file notes/report-2026-10-16T04:00:00Z.md that Windows cannot restore, instead of failing anonymously (Windows cannot create it)
+     ↓ names the work file repo/aux/readme.txt that Windows cannot restore, instead of failing anonymously (Windows cannot create it)
+     ↓ names both work files whose names differ only by letter case (needs a case-sensitive file system)
+     × refuses external and arbitrary internal symlinks while reporting omitted managed discovery links 10ms
+     × saves links inside one workspace as copies of what they point to, and refuses loops and links to other workspaces 8ms
+     × leaves out node_modules and links in conversation work folders, and says so 6ms
+     ✓ counts the app's skill links in work folders as managed, not as outside data  979ms
+     ✓ leaves out the link to the person's own Claude Code skills, which the app makes again on each turn  1302ms
+     ✓ carries the skills brought in from this computer, and counts task folder links to them as the app's  1355ms
+     ✓ cancels an interrupted restore preparation after safety directory without changing original data  1259ms
+     ✓ cancels an interrupted restore preparation after data directory without changing original data  1201ms
+     ✓ cancels an interrupted restore preparation after partial manifest without changing original data  1189ms
+     ✓ cancels an interrupted restore preparation after manifest without changing original data  1243ms
+     ✓ cancels an interrupted restore preparation after partial previous receipt without changing original data  1309ms
+     ✓ cancels an interrupted restore preparation after previous receipt without changing original data  1243ms
+     ✓ cancels an interrupted restore preparation after partial journal without changing original data  1264ms
+     ✓ cancels an interrupted restore preparation after journal without changing original data  1210ms
+     ✓ preserves moved originals and prepared files when the recovery journal is missing  1304ms
+     ✓ refuses an unjournaled restore with a linked safety directory  1301ms
+     ✓ refuses an unjournaled restore with a linked data directory  1269ms
+     ✓ recovers an interrupted top-level swap with incoming moved=false before any application state is loaded  1224ms
+     ✓ recovers an interrupted top-level swap with incoming moved=true before any application state is loaded  1233ms
+     ✓ detects staged-file tampering before committing or replacing original data  1254ms
+     ✓ validates password strength, client preferences and downgrade compatibility  3177ms
+     ✓ cleans only unreferenced jobs and refuses traversal or pending/last/safety restore jobs  1386ms
+ ↓ server/live-call.e2e.test.ts (18 tests | 18 skipped)
+ ✓ server/claude-turn-failures.e2e.test.ts (4 tests) 39468ms
+   ✓ reports the native account's weekly limit and reset without marking Pi as signed out  9260ms
+   ✓ delivers a native limit through the worker report to its coordinator (room: false)  10355ms
+   ✓ delivers a native limit through the worker report to its coordinator (room: true)  10022ms
+   ✓ keeps the Pi conversation while each native delegation uses a fresh session  9829ms
+ ✓ server/spend-cap-api.test.ts (9 tests) 51155ms
+     ✓ books memory work and checks the cap before each model request in one upkeep pass  7665ms
+     ✓ accounts for memory requests with 'missing token metadata'  4911ms
+     ✓ accounts for memory requests with 'reported zero tokens'  4250ms
+     ✓ accounts for memory requests with 'measured tokens'  4382ms
+     ✓ stops at the current monthly cap, reports only to the owner, and resumes after raising it  6577ms
+     ✓ blocks the next goal turn after 1 model turn(s) without retrying  5925ms
+     ✓ blocks the next goal turn after 2 model turn(s) without retrying  5822ms
+     ✓ does not make a title request for a chat or room message refused at the cap  4997ms
+     ✓ blocks the next room member at execution time once the monthly cap is reached  6623ms
+ ❯ server/cloud-computer-background.test.ts (60 tests | 2 failed) 22897ms
+     ✓ waits out a slow first status read instead of cutting it at the requested wait 11ms
+     ✓ does not start another read when a delayed sleep passes the deadline 5ms
+     ✓ propagates cancellation during the final wait 7ms
+     ✓ checks a short wait on a controlled clock: finished 6ms
+     ✓ checks a short wait on a controlled clock: running 11ms
+     ✓ checks a short wait on a controlled clock: late 9ms
+     ✓ checks a short wait on a controlled clock: slow 6ms
+     ✓ checks a short wait on a controlled clock: timeout 6ms
+     ✓ checks a short wait on a controlled clock: last_timeout 10ms
+     ✓ checks a short wait on a controlled clock: not_found 7ms
+     ✓ checks a short wait on a controlled clock: server_error 6ms
+     ✓ checks a short wait on a controlled clock: malformed 6ms
+     ✓ starts a command detached, through the gate, and answers at once with a process id 107ms
+     ✓ reports a running command, then its exit code and output once it finishes 16ms
+     ✓ keeps one background command through terminal exit 0 15ms
+     ✓ keeps one background command through terminal exit 3 14ms
+     ✓ waits for the command to finish when asked, polling the computer rather than the bot  4045ms
+     ✓ stops waiting when the wait is over and says the command is still running  2526ms
+     ✓ bounds a stalled follow-up status read by the requested wait  3034ms
+     × propagates cancellation during a follow-up status read 15ms
+     ✓ returns only the end of long output, and never half a character 16ms
+     ✓ refuses a process id from another computer without asking either computer 21ms
+     ✓ refuses a bare number before the gate or the computer 0ms
+     ✓ refuses a process id with shell syntax before the gate or the computer 0ms
+     ✓ refuses a wait past the cap before the gate or the computer 0ms
+     ✓ refuses an extra field before the gate or the computer 0ms
+     ✓ refuses a background flag that is not a boolean before the gate or the computer 0ms
+     ✓ says when the computer no longer knows the process, or lost track of it 25ms
+     ✓ does not start or read a command on a computer that is being deleted 36ms
+     ✓ says a start may have happened when the computer failed mid-way, and never retries it 17ms
+     ✓ reports the result when the computer service ran a background command to the end instead 17ms
+       ✓ while a background command runs, and not once it has ended 28ms
+       ✓ not after exec_status saw the command end 16ms
+       ✓ while the computer cannot say, but never past the cap 11ms
+     ✓ tells the bot a plain exec that ran out of time may still be running, and not to repeat it blindly  423ms
+     ✓ answers a late start or status read with what is safe to do next  936ms
+     ✓ starts a command detached, through the gate, and answers at once with a process id 8ms
+     ✓ reports a running command, then its exit code and output once it finishes 22ms
+     ✓ keeps one background command through terminal exit 0 23ms
+     ✓ keeps one background command through terminal exit 3 21ms
+     ✓ waits for the command to finish when asked, polling the computer rather than the bot  4041ms
+     ✓ stops waiting when the wait is over and says the command is still running  2535ms
+     ✓ bounds a stalled follow-up status read by the requested wait  3015ms
+     × propagates cancellation during a follow-up status read 6ms
+     ✓ returns only the end of long output, and never half a character 15ms
+     ✓ refuses a process id from another computer without asking either computer 17ms
+     ✓ refuses a bare number before the gate or the computer 0ms
+     ✓ refuses a process id with shell syntax before the gate or the computer 0ms
+     ✓ refuses a wait past the cap before the gate or the computer 0ms
+     ✓ refuses an extra field before the gate or the computer 0ms
+     ✓ refuses a background flag that is not a boolean before the gate or the computer 0ms
+     ✓ says when the computer no longer knows the process, or lost track of it 23ms
+     ✓ does not start or read a command on a computer that is being deleted 31ms
+     ✓ says a start may have happened when the computer failed mid-way, and never retries it 14ms
+     ✓ reports the result when the computer service ran a background command to the end instead 15ms
+       ✓ while a background command runs, and not once it has ended 22ms
+       ✓ not after exec_status saw the command end 12ms
+       ✓ while the computer cannot say, but never past the cap 10ms
+     ✓ tells the bot a plain exec that ran out of time may still be running, and not to repeat it blindly  425ms
+     ✓ answers a late start or status read with what is safe to do next  916ms
+ ✓ server/team-setup.e2e.test.ts (1 test) 4912ms
+   ✓ keeps group and model management with the person, and lets a Chief create and undo an ordinary specialist  4910ms
+ ✓ server/trust-controls.e2e.test.ts (7 tests) 6786ms
+   ✓ settles only the source execution on approve and keeps the main chat idle  1894ms
+   ✓ settles only the source execution on stop and keeps the main chat idle  903ms
+stdout | server/digest-control.e2e.test.ts > records independent turns and room speakers through the shared control fixture
+Digest control evidence saved.
+
+ ✓ server/digest-control.e2e.test.ts (2 tests) 7486ms
+   ✓ records independent turns and room speakers through the shared control fixture  7403ms
+stdout | server/chat-followups-restart.test.ts > survives a real server crash: queued sends keep receipts, cancellation and uncertain dispatch never replay
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796738804324-35052.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796738804324-35052.log.chat-followups-restart.json"}
+
+ ✓ server/chat-followups-restart.test.ts (1 test) 18403ms
+   ✓ survives a real server crash: queued sends keep receipts, cancellation and uncertain dispatch never replay  18402ms
+ ✓ server/retired-publishing.e2e.test.ts (4 tests) 3923ms
+ ✓ server/agents-bridge-switch.test.ts (147 tests | 2 skipped) 2539ms
+     ✓ is bounded: the oldest mark goes first, and all it costs is a row shown as use_tool  1246ms
+ ❯ server/cloud-computer-files.test.ts (29 tests | 4 failed) 1567ms
+     ✓ mints a short-lived link on the own key, then fetches it without that key 44ms
+     ✓ writes a big file to disk as it arrives, never holding it whole 201ms
+     × replaces a file already there, and a link there is replaced rather than followed 5ms
+     ✓ refuses a parent step before asking the Boat 2ms
+     ✓ refuses a parent step further in before asking the Boat 1ms
+     ✓ refuses an absolute path before asking the Boat 1ms
+     ✓ refuses a Windows absolute path before asking the Boat 1ms
+     ✓ refuses the folder itself before asking the Boat 2ms
+     ✓ refuses the secret folder before asking the Boat 2ms
+     × refuses a link that leads out of the folder, to a folder or to a file 2ms
+     × refuses a link made while the file was on its way, a dangling one, and a folder in the file's place 14ms
+     ✓ refuses a file that would not fit on the disk, or is over 2 GiB, saying how much is needed and free 52ms
+     ✓ says what went wrong without ever passing on the link: a missing file, unusable links, an older relay, Boat's refusal 48ms
+     ✓ reports an expired or refused link as such, both ways, with no link in the words 14ms
+     ✓ mints an upload link, then sends the file without the key, with its length 16ms
+     ✓ reads a big file from disk as it is sent, never holding it whole 256ms
+     ✓ refuses a file over 2 GiB before the Boat, saying the limit 8ms
+     ✓ closes the source when the upload is refused before its body is read 10ms
+     ✓ closes the source when the upload is aborted after reading begins 13ms
+     × reads nothing outside the folder, under its secret folder, or that is not a file 3ms
+     ✓ mints links on the relay's box paths with only the included token, and moves the bytes past it 14ms
+     ✓ lists both copies, and runs them after the control gate 89ms
+     ✓ stops a copy that outlasts its budget, says nothing changed, and leaves nothing behind  619ms
+     ✓ gives copies nine minutes, and every other call two 2ms
+     ✓ refuses no path before the gate 2ms
+     ✓ refuses an extra field before the gate 1ms
+     ✓ refuses no destination before the gate 1ms
+     ✓ copies nothing when the turn has no working folder 1ms
+     ✓ touches no Boat that is being deleted 21ms
+ ✓ server/default-bot.test.ts (28 tests) 1036ms
+ ❯ server/chat-apps.test.ts (49 tests | 2 failed) 816ms
+     ✓ posts an app row: the page stored by content id, the fallback as its text, and the turn told it authored it 8ms
+     ✓ wraps a fragment and uses the bot's fallback text when it gives one 4ms
+     ✓ refuses input over the limits, and writes nothing 2ms
+     ✓ shows a page in a room as the bot's own row, which only that bot can replace 6ms
+     ✓ scrubs secrets from the page, the title and the fallback before anything is stored, and says so 11ms
+     ✓ still writes the row, with its text and blocked: too-large, when the store is full 1ms
+     ✓ is drawn without the card frame only when the bot asks, and keeps that look through updates unless changed 7ms
+     ✓ replaces the page in place: a new document, the next revision, the title kept unless given, context dropped 7ms
+     ✓ refuses another thread's row, another bot's row, an MCP row and a row that is not an app 3ms
+     ✓ is stored as the file itself, marked jsx, with a plain fallback, and served inside the page shell 12ms
+     ✓ is refused at once, with the line, when it cannot be transpiled or imports what a page can't load 2ms
+     ✓ can replace an HTML page, and an HTML page can replace it 6ms
+     ✓ is read from the bot's own folder and stored with its files, then served with its own files as its base 26ms
+     ✓ records a video where it is, for the chat only: not stored, not counted, not published 31ms
+     ✓ keeps map and table data beside index.html, and tells the bot each file it left out and why 51ms
+     × will not record a video reached by a link out of the bot's folders 7ms
+     ✓ is refused outside the bot's own folders, without index.html, or where folders aren't known 6ms
+     ✓ publishes with its files beside index.html, and update_html takes a folder too 27ms
+     ✓ shows the published page as its own inline card, with the link 10ms
+     ✓ gives the link to the card that already shows the folder, as its next version, instead of posting a second card 23ms
+     ✓ keeps the card's video playing when the same folder is published 20ms
+     ✓ shows it in a room too, as the publishing bot's card, and gives the link only to that bot's own card 19ms
+     ✓ leaves a limit card and a page with no index.html to the plain link card 5ms
+     ✓ keeps the documents before the current one, oldest first, up to the limit, and serves each by its rev 28ms
+     ✓ pageVersion names the current document, a kept one, or nothing 0ms
+     ✓ serves an HTML page with the theme colours and a quiet mausbot, and a jsx page as static HTML with its transpiled code 10ms
+     ✓ refuses another thread's row, an MCP app and a version no longer kept 3ms
+     ✓ hands show_html and update_html to the app services, and refuses them where there are none 1ms
+     ✓ serves a bot page with the exact bot policy first, the helper, and the stored page 3ms
+     ✓ serves a room's page and MCP app view-only: no message, context or server, and the room's helper 8ms
+     ✓ is null for a row that is not an app, another thread's row, and a row whose document is not stored 1ms
+     ✓ builds an MCP app's document from its stored data, read-only until the MCP side says otherwise 6ms
+     ✓ keeps the latest text and structured content per row, clipped, scrubbed, and cleared by an empty update 3ms
+     ✓ goes in front of the person's next message once, one block per row, with its fence kept closed 3ms
+     ✓ names an MCP app by its server and tool 0ms
+     ✓ must name an app row of this thread and carry 1 to 4,000 characters 3ms
+     ✓ is limited to 20 an hour per row, a retry of an accepted send is free, and a refused one gives its slot back 1ms
+     ✓ rowRate allows `limit` per window per key 0ms
+     ✓ serves documents through one object and sweeps what no row names after a thread is deleted 11ms
+     ✓ is marked live only when asked, and only for a page from a folder 15ms
+     ✓ reloads in place when a file in its folder changes, and not otherwise 34ms
+     ✓ stops being live once its bot can no longer read the folder, or is gone 44ms
+     ✓ lists the store's live pages once, after a restart, not on every refresh 2ms
+     ✓ can be turned off, and a folder that is gone leaves the page as it was 34ms
+     × uses the card's current title, skips files a read leaves out, and stops at a folder swapped for a link 33ms
+     ✓ waits while the workspace is being backed up or restored 34ms
+     ✓ tries a folder again later when it was briefly not found, without another change 36ms
+     ✓ writes nothing when a backup starts while its folder is read, and a backup waits for that read 107ms
+     ✓ keeps the page it shows when there is no room for a new version, and tries again later 102ms
+ ❯ server/setup-import.test.ts (29 tests | 4 failed | 1 skipped) 732ms
+     ✓ finds nothing in an empty home 5ms
+     × lists each valid skill once by name, Claude Code first, skipping dot folders, loose files and broken SKILL.md 12ms
+     × offers a skill until it is brought in, again once it or its copy changes, and never one another folder's skill named so 9ms
+     ✓ reads MCP servers from Claude Code, Claude Desktop, Cursor, Codex and Gemini CLI, each server once 12ms
+     ✓ finds Claude Desktop's config where each system keeps it 10ms
+     ✓ skips a missing or malformed config and still reads the others 15ms
+     ✓ reads past a hostile config.toml: one table header 60,000 levels deep only drops that file 23ms
+     ✓ accepts a trailing comma, gives a name AI Bot keeps for itself an mcp- prefix, and calls a different server by a taken name a conflict 12ms
+     ✓ leaves Claude Code's own servers out while Claude bots already run them in place 8ms
+     ✓ leaves out servers already here by name, command or address, ones the organization refuses, and all of them when the list is full 9ms
+     × never lists, opens or returns a credential, session, history or transcript file 13ms
+     ✓ leaves out secret-looking files, hard links and files holding a credential, copies instructions about them, and counts each 45ms
+     ↓ never waits on a FIFO in place of a config file or a SKILL.md
+     ✓ leaves out a config file over its size cap, and a file with another hard link when asked 13ms
+     ✓ reads one top-level JSON member without parsing the rest 0ms
+     × copies each skill's text files once, read-only, for every bot, and leaves out binary, oversized, linked and private files 10ms
+     ✓ brings in what the scan flags switched off, for every bot, until a person switches it on for one after reading it 50ms
+     ✓ adds a skill once: a second run finds it present and changes nothing 21ms
+     ✓ never touches a bot's own skill of the same name: that bot keeps its own, the others get the one brought in 24ms
+     ✓ stops copying a skill's files at its file count, and every skill's at the total size 254ms
+     ✓ brings in a skill whose SKILL.md is spelled skill.md or Skill.md, and one file a disk ignoring case cannot hold stays out alone 22ms
+     ✓ adds them switched off, the way Paste config does, keeping their keys on this computer and out of the answer 8ms
+     ✓ adds each server once, fills the list only to its limit, and leaves refused ones out 11ms
+     ✓ reports what could not be saved as failed, and the other kind still comes in 24ms
+     ✓ waits out another MCP change instead of interleaving with it 7ms
+     ✓ finds their skills, nested or not, leaving out what Hermes ships and its Hub folder, and their MCP servers 23ms
+     ✓ brings them in switched off, with OpenClaw's transport kept, and never opens their secrets 60ms
+     ✓ follows HERMES_HOME, OPENCLAW_STATE_DIR and OPENCLAW_CONFIG_PATH, and Hermes' Windows home 10ms
+     ✓ reads no tools from an OpenClaw config it can't parse, and leaves Hermes' alone 20ms
+ ✓ server/skill-command.test.ts (19 tests) 422ms
+ ❯ server/workspace-links.test.ts (2 tests | 2 failed) 21ms
+     × reads as it always did outside a Cloud home 11ms
+     × is never read on a Cloud home: MEMORY.md, topics, their index, daily logs, search 7ms
+ ❯ server/turn-images.test.ts (28 tests | 1 failed) 170ms
+     ✓ turns standalone app-owned tags into structured images and keeps the source immutable 9ms
+     ✓ emits the admitted path while preserving the encoded display name 2ms
+     ✓ leaves inline, fenced, missing, outside-store, and non-generated tags as text 4ms
+     ✓ decodes composer entities once before validating the exact store path 2ms
+     ✓ resolves a video delivered through the generic <attached-file> tag and keeps the tag for engines that read files 2ms
+     ✓ leaves a non-video <attached-file> tag untouched, since other file kinds still need it intact 1ms
+     ✓ admits both an image and a video from the same message 3ms
+     ✓ samples only the first video and leaves every video's tag in place 3ms
+     ✓ rejects count and aggregate limits before partially rewriting the prompt 4ms
+     ✓ takes up to ten images in one message by default and refuses the eleventh 14ms
+     × does not admit a symlink carrying an attachment-shaped name 4ms
+     ✓ resolves a steer's texts one by one and keeps its images in order 5ms
+     ✓ gives up on a steer whose images together would not fit one turn 8ms
+     ✓ re-sends the newest replayed user images within what the current turn leaves 6ms
+     ✓ marks where a replayed image was sent, so a later text-only turn never looks like it carries a new image 3ms
+     ✓ keeps a current turn's own images unmarked 2ms
+     ✓ stops at the first replayed message whose images no longer fit 4ms
+     ✓ gives an engine that takes video the clips that fit its limit 0ms
+     ✓ leaves a clip to frames when the turn's pictures and clips would pass the request's media budget 0ms
+     ✓ chooses a burst's clips against the pictures of every line, not only the lines before 4ms
+     ✓ counts each picture's and clip's full data URL, so a chosen clip never breaks the request's budget 73ms
+     ✓ leaves out replayed pictures that would push a turn with a clip past the request's budget 7ms
+     ✓ keeps only the frames that fit beside a sent clip, and every frame that fits when no clip is sent 1ms
+     ✓ samples no frames from a clip that is sent, even when its record is a copy 0ms
+     ✓ keeps a burst's frames and pictures within the turn's picture count, counting later lines' pictures 5ms
+     ✓ sends a file attached twice in a burst once, so a different clip still fits the engine's limit 0ms
+     ✓ keeps only the frames that fit beside the turn's pictures when no clip is sent 0ms
+     ✓ gives no clip to an engine without a video limit, so it keeps getting frames 0ms
+ ❯ server/delta-context.e2e.test.ts (48 tests | 1 failed | 1 skipped) 444454ms
+   ✓ resumes the source session and gives it each of three results exactly once, with a long brief  6661ms
+   ✓ keeps the source's and the teammate's engines through reports and the person's next messages  10232ms
+   ✓ keeps a teammate using its own Pi connection in one standing conversation through two handoffs  9813ms
+   ✓ gives the return turn a result that landed while a newer message was running, exactly once  7083ms
+   ✓ stops the teammate with the source it worked for, so no result of it lands later or reaches a later turn  5994ms
+   ✓ offers a message steered into a running turn to the next turn once, marked as possibly already seen  6373ms
+   ✓ offers the results again when the return turn fails before the provider acts on it  6283ms
+   ✓ offers the results again when the person stops the return turn before the provider acts on it  6337ms
+   ✓ rebuilds a rejected resume with each result exactly once  6179ms
+   ✓ keeps provenance and exactly-once delivery across rework rounds to the same teammate  7013ms
+   ✓ keeps the person's request on work a one-way notice's recipient hands on  6375ms
+   ✓ preserves the person's authority on a standing assignment at either local concurrency limit  9359ms
+   ✓ keeps the person's request on work handed on after a card answer, on the root that asked  8753ms
+   ✓ rebuilds Pi's native context on edit, then resumes only the replacement branch  6940ms
+   ✓ replays a delegated result once after a rewind, and keeps resuming afterwards  8147ms
+   ✓ preserves each result once when switching the main chat to another model connection  8042ms
+   ✓ records a teammate using the Codex application once when completion precedes acknowledgement  7584ms
+   ✓ keeps a teammate stopped with its source stopped across a restart: nothing reruns and no result lands  10151ms
+   ✓ runs each teammate turn a restart cut again once, in place, and resumes the Chief told so (SIGTERM)  11489ms
+   ✓ runs each teammate turn a restart cut again once, in place, and resumes the Chief told so (SIGKILL)  12729ms
+   ✓ resumes a Chief whose own turn a restart cut after it sent work, once that work settles (SIGTERM)  11522ms
+   ✓ resumes a Chief whose own turn a restart cut after it sent work, once that work settles (SIGKILL)  10748ms
+   ✓ tells the requester when a teammate's review a restart cut runs again  11016ms
+   ✓ runs a Chief's review a restart cut again once, without notifying again  11358ms
+   ✓ ends a Chief's review a second restart cuts, and says so in its conversation  13668ms
+   ✓ gives a replacement session the full assignment when a result returns after its resume was rejected  7301ms
+   ✓ gives a replacement session an earlier round's result that its rebuild could not replay, and credits it only with that rebuild  15109ms
+   ✓ does not send a message again that a recovery replay carried, including one the unseen limit had deferred  10150ms
+   × replays again when a replacement session fails before the provider acts on it 43133ms
+   ✓ gives an engine switched in while a teammate works the full assignment when the result returns  7350ms
+   ✓ does not offer a message or steer the person stopped before any reply again  5570ms
+   ✓ does not offer a message the person stopped before any reply again on a second Pi connection  6278ms
+   ✓ offers a steered message again when the turn fails before the provider used it  6379ms
+   ✓ does not offer a steered message again after the person stops the turn it went into  6817ms
+   ✓ keeps an explicitly queued message out of the next turn after it is steered and stopped  11689ms
+   ✓ offers the results again when the provider reports an API error instead of answering  7536ms
+   ✓ does not hand the model a queued follow-up that a restart recovered with an unknown outcome  10915ms
+   ✓ keeps prior context and applies updated instructions when a teammate returns  8687ms
+   ✓ keeps resuming an ordinary turn after a soul change, as before  5807ms
+   ✓ offers a steer received during a failed recovery on the next turn  8648ms
+   ✓ offers a steered message again when only output of the model call already running follows it before the turn fails  6211ms
+   ✓ rebuilds a delegated return after its second connection loses native history  7467ms
+   ✓ replays a result that reaches an engine switched in before it arrived with the prior conversation  7125ms
+   ↓ gives a delegated return today's fresh session and replay when the soul changes while that turn is being set up
+   ✓ gives a Pi return the model chosen while its teammate worked  9862ms
+   ✓ keeps the default effort on a Pi return when an unsupported choice is rejected while its teammate works  11753ms
+   ✓ keeps Pi chat history when clearing a previously saved effort  13215ms
+   ✓ keeps Pi chat context when an installed Claude application has an older version  7598ms
+ ↓ scripts/testing/automations-journey.ui.e2e.test.ts (3 tests | 3 skipped)
+ ✓ server/routine-recovery.e2e.test.ts (9 tests) 195848ms
+   ✓ never starts a routine again that the turn watchdog stopped as stalled: it fails at once, and its owner hears once  5398ms
+   ✓ starts a routine that crashed again once, and it completes in the same conversation  20670ms
+   ✓ fails a routine that crashes again on its retry, says so, and never retries it a second time  20889ms
+   ✓ starts a routine whose tool server is dead once, not twice: one request to the AI, and the run row says why it failed  41680ms
+   ✓ picks a run that a restart cut off up again once on the next start, and never runs it twice  27407ms
+   ✓ recovers a routine interrupted while Pi was waiting for a connected ACP CLI  29449ms
+   ✓ waits for the conversation it joins to be free instead of failing, then runs there  35802ms
+   ✓ never retries a signed-out engine, and tells the owner exactly once what to do  9144ms
+   ✓ waits for a usage limit that says when it resets, instead of failing  5408ms
+ ✓ server/room-coordination.e2e.test.ts (30 tests) 214599ms
+   ✓ lists and coordinates with a supervising Chief and same-section peer in the same room (Chief section "")  7764ms
+   ✓ lists and coordinates with a supervising Chief and same-section peer in the same room (Chief section "Leadership")  6849ms
+   ✓ coordinates in a room that mixes departments, with a Chief that manages none of them  6385ms
+   ✓ keeps each member's engine through hand-offs between rooms and the person's next messages  10911ms
+   ✓ runs room-destined work in the room's own conversation, opening no thread on the recipient  5853ms
+   ✓ frames room work it cannot trace as outside content, and defuses forged envelopes both ways  5717ms
+   ✓ lets an explicitly authorized Chief coordinate another team, which can consult its own specialist  6877ms
+   ✓ withholds a cross-department result if the sender's audience changes while it runs  6689ms
+   ✓ hands work to a bot in another department, into a room whose readers are in other departments  5972ms
+   ✓ enforces the 6000-character request boundary on the real server  5714ms
+   ✓ enforces the 12000-character request boundary on the real server  6722ms
+   ✓ enforces the 12001-character request boundary on the real server  5645ms
+   ✓ does not turn incidental mentions into extra participants in initiating or dispatched turns  6438ms
+   ✓ returns a provider failure to the sender and resumes it to handle the failure  6030ms
+   ✓ receipts a retried duplicate of a failed hand-off as failed, not queued behind a resume that never comes  6179ms
+   ✓ keeps a busy recipient queued and rejects a recipient whose audience changed before dispatch  6519ms
+   ✓ stops awaiting on Stop in the source room, and stop means stop: the running downstream turn ends too, and nothing resumes the room  15398ms
+   ✓ pins a busy destination's task even when its active task changes  8904ms
+   ✓ consults multiple existing members and returns once, with no discussion prerequisite or new room settings  7428ms
+   ✓ retains reports behind compact receipts for later turns, unless access is revoked (false)  6483ms
+   ✓ retains reports behind compact receipts for later turns, unless access is revoked (true)  6556ms
+   ✓ waits for busy peers and then completes without the user relaying messages  8991ms
+   ✓ refuses a name nobody has in a bot_ids slot with a message the caller can act on  6698ms
+   ✓ refuses a hidden teammate's id with a message the caller can act on  5273ms
+   ✓ resolves a unique teammate name in a bot_ids slot, and refuses an ambiguous one  8744ms
+   ✓ does not repeat a shared brief or rerun recipients on an identical tool retry  6627ms
+   ✓ keeps work sent to several members of another room in that room's thread  6542ms
+   ✓ keeps genuinely different room briefs separate  6107ms
+   ✓ runs a room member's turn a restart cut again once, told so, and resumes the sender told so  8934ms
+   ✓ hands work a Chief addresses into its room to the bots it just made, which are not in the room, directly  5647ms
+stdout | server/automation-reports.e2e.test.ts > reports each run into the main chat as the bot's own line, writes nothing for a quiet run, and keeps every run one click away
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796739705081-49048.log"}
+
+stdout | server/automation-reports.e2e.test.ts > opens a file a run linked in its report from the chat it reported to
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796739709951-49048.log"}
+
+stdout | server/automation-reports.e2e.test.ts > holds a report while the person's own turn runs in the main chat, never delays that turn, and writes it once right after
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796739714682-49048.log"}
+
+stdout | server/automation-reports.e2e.test.ts > copies a question a run waits on into the main chat, and the answer given there carries the run on
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796739719603-49048.log"}
+
+stdout | server/automation-reports.e2e.test.ts > asks the person in the main chat when a run needs them, and their answer there reaches the bot with that report in hand
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796739724110-49048.log"}
+
+stdout | server/automation-reports.e2e.test.ts > puts the main chat under To review when a run ends on a question, even one past the 2,000 characters a run stores
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796739729873-49048.log"}
+
+stdout | server/automation-reports.e2e.test.ts > takes a 👍 on a run's question in the chat as the answer, with that report in hand
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796739734830-49048.log"}
+
+stdout | server/automation-reports.e2e.test.ts > answers the run itself when the person gives a 👍 to the copy of the question it waits on
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796739739552-49048.log"}
+
+stdout | server/automation-reports.e2e.test.ts > hands the chat's own session the newest report of each automation, however much else came in since its last turn
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796739744447-49048.log"}
+
+stdout | server/automation-reports.e2e.test.ts > reports an outside event's run into a chat of its own, not the main chat
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796739751015-49048.log"}
+
+stdout | server/automation-reports.e2e.test.ts > still reports the person's own failed turn in a chat a run once continued
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796739755848-49048.log"}
+
+stdout | server/automation-reports.e2e.test.ts > does not take a person's failed turn in a run's conversation for the run's own while the run waits on a teammate
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796739761140-49048.log"}
+
+stdout | server/automation-reports.e2e.test.ts > says in the main chat, once per run of failures, that an automation could not finish
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796739786535-49048.log"}
+
+stdout | server/automation-reports.e2e.test.ts > brings the files a run sent with attach_file into its report
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796739799353-49048.log"}
+
+stdout | server/automation-reports.e2e.test.ts > leaves the images a run's tools returned in the run, and reports the files it sent
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796739803883-49048.log"}
+
+ ✓ server/automation-reports.e2e.test.ts (16 tests) 103922ms
+   ✓ reports each run into the main chat as the bot's own line, writes nothing for a quiet run, and keeps every run one click away  4871ms
+   ✓ opens a file a run linked in its report from the chat it reported to  4732ms
+   ✓ holds a report while the person's own turn runs in the main chat, never delays that turn, and writes it once right after  4921ms
+   ✓ copies a question a run waits on into the main chat, and the answer given there carries the run on  4507ms
+   ✓ asks the person in the main chat when a run needs them, and their answer there reaches the bot with that report in hand  5764ms
+   ✓ puts the main chat under To review when a run ends on a question, even one past the 2,000 characters a run stores  4956ms
+   ✓ takes a 👍 on a run's question in the chat as the answer, with that report in hand  4721ms
+   ✓ answers the run itself when the person gives a 👍 to the copy of the question it waits on  4896ms
+   ✓ hands the chat's own session the newest report of each automation, however much else came in since its last turn  6568ms
+   ✓ reports an outside event's run into a chat of its own, not the main chat  4833ms
+   ✓ still reports the person's own failed turn in a chat a run once continued  5291ms
+   ✓ does not take a person's failed turn in a run's conversation for the run's own while the run waits on a teammate  25394ms
+   ✓ says in the main chat, once per run of failures, that an automation could not finish  5575ms
+   ✓ tells the main chat about a run missed while the computer was off, which has no conversation of its own  7243ms
+   ✓ brings the files a run sent with attach_file into its report  4530ms
+   ✓ leaves the images a run's tools returned in the run, and reports the files it sent  5119ms
+ ✓ server/room-roots.e2e.test.ts (15 tests) 115275ms
+   ✓ R1 runs each responder of a person's room message as a root in the room thread  5483ms
+   ✓ R2 a member's coordinate_bots reuses its turn's root, and a Chief's Full reaches the teammate's row and turn  9050ms
+   ✓ R3 parks a member's root on its credential card, keeps the room taking messages, and resumes the member with the provided line  6536ms
+   ✓ R4 Stop in the room cancels the parked root and stops the card; providing afterwards saves but starts nothing  6760ms
+   ✓ R5 queues a member's root on the computer seat at the wait ceiling, FIFO with a direct root, and continues it when the seat frees  14257ms
+   ✓ R6 reruns a member's cut turn once after a restart, in place, with the restart note and the member's resuming chip  8605ms
+   ✓ R6 does not rerun a member's cut turn that already pushed: the root ends with what it did, said once in the room  9370ms
+   ✓ R7 does not rerun a cut goal step after a restart: its run ended with the restart, the step ends with that reason, silently  9804ms
+   ✓ R7 a goal step the watchdog stops after it posted a credential card fails as stalled and stops the card  10922ms
+   ✓ R8 runs a chained @mention as a root of its own, with the hop recorded  5193ms
+   ✓ R8 answers a direct bot @mention again for a bot that already spoke, up to three hops  5433ms
+   ✓ R8 does not run a bot twice for one reply when a nested mention already woke it  5101ms
+   ✓ R8 does not wake a bot that already spoke for an @everyone from another bot  4820ms
+   ✓ R9 a one-on-one goal step hands work to a teammate from its own root, and the root ends with the step  5211ms
+   ✓ R9 does not rerun a one-on-one goal step after a restart: its goal run ended with the restart  8727ms
+ ✓ server/runtime-roots.e2e.test.ts (12 tests) 92651ms
+   ✓ T1 records a person's turn as a root that runs and completes  4111ms
+   ✓ T2 parks the root on a credential card and runs it again with the provided line  6167ms
+   ✓ T5 reruns a person's cut turn once after a restart, with the restart note first and the resuming chip  8781ms
+   ✓ T6 continues a person's step-capped turn in place on the same root  6075ms
+   ✓ T7 queues a root on the computer seat at the wait ceiling and continues it when the seat frees  13704ms
+   ✓ T8 Stop while parked on a credential card cancels the root and stops the card; a key provided afterwards is saved but starts nothing  5900ms
+   ✓ T8 Stop while parked on a sign-in card cancels the root and stops the card; Cancel afterwards is saved but starts nothing  5674ms
+   ✓ T9 parks the root on a sign-in card and resumes with the person's unverified Done claim  5650ms
+   ✓ T10 parks a teammate's turn on its credential card, tells the Chief at once, and the key answers the teammate  6493ms
+   ✓ T11 does not rerun a cut turn that already pushed: the root ends with what it did, said once  9115ms
+   ✓ T12 a turn the watchdog stops after it posted a credential card fails as stalled and stops the card  10355ms
+   ✓ T12 a turn the watchdog stops after it posted a sign-in card fails as stalled and stops the card  10624ms
+stdout | server/browser/desktop/desktop.e2e.test.ts
+skipping aibot-cdp real-Chrome suites: set AI_BOT_CDP_CHROME to a Chrome executable, or AI_BOT_CDP_E2E=1 to use the installed Google Chrome
+
+ ↓ server/browser/desktop/desktop.e2e.test.ts (12 tests | 12 skipped)
+ ✓ server/cloud-computer-wake.test.ts (21 tests) 112958ms
+     ✓ is waited for inside the wake's patience: the bot's command runs once, nothing is restarted or set aside, and no error is shown  2876ms
+     ✓ silent for twenty minutes after its resume, then answering by itself (the incident): restarted once, never set aside, and the bot is never told to give up  5565ms
+     ✓ with another computer answering and the disk said to be back, is restarted, then set aside with its files (stopped and renamed, never deleted) for a new one  5390ms
+     ✓ is deleted only by the sweep once its seven days are up, and only while it still has the name it was set aside with  11207ms
+     ✓ is kept, with its name, when the plan has no room for a new computer beside it, and the person hears that once  10434ms
+     ✓ is not set aside on a silence that began before it last slept: a wake starts its silence over  5192ms
+     ✓ with no other computer answering, is restarted and then left as it is: a lone computer is not set aside within half an hour  5173ms
+     ✓ is not set aside while the provider says its disk is still being restored  5344ms
+     ✓ is not set aside when this process's event loop stalled while it was probed  5159ms
+     ✓ does not count probes that ran far past their own timeout: they were held up here, not by the computer  5117ms
+     ✓ is not set aside when the restart never got the computer ready again: that is not a restart that failed  546ms
+     ✓ is neither restarted nor set aside while a person views its desktop  2609ms
+     ✓ is not set aside while another bot's running turn uses it  2595ms
+     ✓ is set aside at most once an hour and three times a day per bot  26142ms
+     ✓ is not set aside when the record of earlier replacements cannot be read: the limits fail closed  5183ms
+     ✓ with automatic replacement switched off, is restarted, never set aside, and nothing says it is being replaced  5184ms
+     ✓ waits for it instead of being refused again and again, and a look at the screen then runs on the new computer  2980ms
+     ✓ hands back a call that would change something, unperformed, once the new computer answers: the bot looks first  3032ms
+     ✓ says the new computer is still starting, and that the call was not performed, when it is not up in time  3079ms
+stdout | server/thread-capacity-api.test.ts > per-bot thread capacity through an isolated HTTP fixture > keeps a saved limit, runs ten real Pi turns after raising the limit, and safely queues and cancels overflow
+{"url":"http://127.0.0.1:19744","pid":41448,"dataDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-7qLq3H","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740135829-93784.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740135829-93784.log.capacity.json"}
+
+stdout | server/thread-capacity-api.test.ts > per-bot thread capacity through an isolated HTTP fixture > dispatches routines into a free slot without waiting for whole-bot idle
+{"url":"http://127.0.0.1:21280","pid":98908,"dataDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-XyWhTP","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740149831-93784.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740149831-93784.log.capacity.json"}
+
+stdout | server/thread-capacity-api.test.ts > per-bot thread capacity through an isolated HTTP fixture > runs the person's message in the main chat at once while task threads hold every slot
+{"url":"http://127.0.0.1:21472","pid":90684,"dataDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-Rhny0A","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740166453-93784.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740166453-93784.log.capacity.json"}
+
+stdout | server/thread-capacity-api.test.ts > per-bot thread capacity through an isolated HTTP fixture > starts a routine in the bot's project folder while another thread works there
+{"url":"http://127.0.0.1:21600","pid":100428,"dataDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-lGYxEj","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740172030-93784.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740172030-93784.log.capacity.json"}
+
+stdout | server/thread-capacity-api.test.ts > per-bot thread capacity through an isolated HTTP fixture > holds routine runs behind an active group turn and starts them once it ends
+{"url":"http://127.0.0.1:20352","pid":90660,"dataDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-bxSGVu","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740176998-93784.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740176998-93784.log.capacity.json"}
+
+stdout | server/thread-capacity-api.test.ts > per-bot thread capacity through an isolated HTTP fixture > starts a person's 1:1 turn while the same bot's room turn is still running
+{"url":"http://127.0.0.1:21344","pid":96208,"dataDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-1abcdN","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740202090-93784.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740202090-93784.log.capacity.json"}
+
+stdout | server/thread-capacity-api.test.ts > per-bot thread capacity through an isolated HTTP fixture > drains a person's queued message beside the bot's room turn, so a newer send cannot overtake it
+{"url":"http://127.0.0.1:21248","pid":74548,"dataDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-x9zefZ","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740207400-93784.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740207400-93784.log.capacity.json"}
+
+stdout | server/thread-capacity-api.test.ts > per-bot thread capacity through an isolated HTTP fixture > dispatches a hand-off into a free slot without waiting for whole-bot idle, and holds the next at capacity
+{"url":"http://127.0.0.1:20768","pid":53696,"dataDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-ZGjEWY","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740215451-93784.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740215451-93784.log.capacity.json"}
+
+stdout | server/thread-capacity-api.test.ts > per-bot thread capacity through an isolated HTTP fixture > restores cancellable queued receipts from a fresh snapshot and broadcasts complete queue changes
+{"url":"http://127.0.0.1:21600","pid":84628,"dataDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-6WIsDh","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740223453-93784.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740223453-93784.log.capacity.json"}
+
+stdout | server/thread-capacity-api.test.ts > per-bot thread capacity through an isolated HTTP fixture > counts approval waits, drains FIFO when raised or a turn finishes, and preserves active work when lowered
+{"url":"http://127.0.0.1:20192","pid":85116,"dataDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-BYJACp","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740229783-93784.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740229783-93784.log.capacity.json"}
+
+ ✓ server/thread-capacity-api.test.ts (10 tests) 101637ms
+     ✓ keeps a saved limit, runs ten real Pi turns after raising the limit, and safely queues and cancels overflow  14004ms
+     ✓ dispatches routines into a free slot without waiting for whole-bot idle  16623ms
+     ✓ runs the person's message in the main chat at once while task threads hold every slot  5577ms
+     ✓ starts a routine in the bot's project folder while another thread works there  4967ms
+     ✓ holds routine runs behind an active group turn and starts them once it ends  25092ms
+     ✓ starts a person's 1:1 turn while the same bot's room turn is still running  5311ms
+     ✓ drains a person's queued message beside the bot's room turn, so a newer send cannot overtake it  8051ms
+     ✓ dispatches a hand-off into a free slot without waiting for whole-bot idle, and holds the next at capacity  8002ms
+     ✓ restores cancellable queued receipts from a fresh snapshot and broadcasts complete queue changes  6331ms
+     ✓ counts approval waits, drains FIFO when raised or a turn finishes, and preserves active work when lowered  7678ms
+ ✓ server/cloud-computer-tools.test.ts (42 tests) 90985ms
+     ✓ answers within its call budget, the gate's wait included, when the Boat holds a command  1327ms
+     ✓ hands a command that outlasts its call back still running, with a process id exec_status follows, instead of an error  27016ms
+     ✓ answers that the command ran out of time, as a result, when its start gets no reply  3012ms
+       ✓ stops a sixth one when its call's time runs out, instead of leaving it, and says how to see and stop the others  54061ms
+       ✓ rides out a short burst of gateway errors inside the call: the bot gets the result, and the command ran once  3866ms
+       ✓ takes a screenshot again once the computer answers, since a screenshot changes nothing  996ms
+ ✓ server/voice-notes.e2e.test.ts (12 tests) 62711ms
+   ✓ advertises send_voice_note to a ready bot and attaches the clip to the settling reply  4660ms
+   ✓ delivers a WAV voice note from a provider that answers in WAV  4369ms
+   ✓ keeps a voice-only reply's words on the attachment as its transcript when the turn writes no reply  4307ms
+   ✓ hides the tool and refuses the call when no voice is configured  5124ms
+   ✓ hides the tool and refuses the call when voice notes are turned off for the bot  4730ms
+   ✓ attaches a parked voice note to a room post and delivers it exactly once  4991ms
+   ✓ refuses a room post that asks to attach a voice note this turn never recorded  4838ms
+   ✓ keeps the parked note when the room-post append fails, so a retry can attach it  4816ms
+   ✓ keeps a failed turn's voice note above its failure row, and a stopped turn's above its stop line  5818ms
+   ✓ leaves no file and no later-turn attachment when the turn dies mid-synthesis  4826ms
+   ✓ speaks every reply when the Voice setting is on: failed turns too with how they ended, never one the person stopped, a bot's own note, or a bot switched off  7261ms
+   ✓ with the Voice setting off, speaks only for a bot switched on, and says once, quietly, why a bot without a voice cannot  6970ms
+stdout | scripts/testing/team-private-default-ui.e2e.test.ts
+skipping the private-until-shared UI e2e: set AI_BOT_UI_E2E=1
+
+ ↓ scripts/testing/team-private-default-ui.e2e.test.ts (6 tests | 6 skipped)
+stdout | scripts/testing/team-canvas-ui.e2e.test.ts > edits and arranges the team canvas without losing bots or conversations
+{"evidence":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796740397437-86272.log.team-canvas.json"}
+
+ ❯ scripts/testing/team-canvas-ui.e2e.test.ts (1 test | 1 failed) 47330ms
+   × edits and arranges the team canvas without losing bots or conversations 47328ms
+ ↓ server/desktop-updates.e2e.test.ts (7 tests | 7 skipped)
+ ✓ server/engine-status-reads.e2e.test.ts (6 tests) 37977ms
+   ✓ detects a slow CLI across concurrent status reads and continues a saved chat  14042ms
+   ✓ detects a empty-once CLI across concurrent status reads and continues a saved chat  5172ms
+   ✓ probes the engine's CLI once on a later start while the model lists arrive and the engine list is read  7042ms
+   ✓ refreshes the connected CLI after its local settings or executable changes and reuses cached reads  4133ms
+   ✓ hides and shows a provider without reloading its engine, and a read after a global invalidation still probes each engine once  4007ms
+   ✓ removes an added local CLI account from the registry while keeping the built-in app and chat connection  3578ms
+ ✓ server/limit-reset.e2e.test.ts (3 tests) 36994ms
+   ✓ continues the exact Pi conversation once after its provider's reset  19858ms
+   ✓ clears the Pi refusal hold when an explicit retry succeeds before reset  8701ms
+   ✓ does not send a limited Pi conversation to another connected model without a chosen backup  8433ms
+ ✓ server/routes/desktop-viewer.test.ts (31 tests) 30778ms
+   ✓ expires an open viewer without renewing its session in the background  5026ms
+   ✓ closes viewers whose target disappears, and keeps active viewers from idle removal  10032ms
+   ✓ times out an upstream that never answers the handshake  10021ms
+   ✓ opens a lease-bound viewer only while that lease holds the bot's computer  5032ms
+ ✓ server/replay-tool-history.e2e.test.ts (1 test) 10057ms
+   ✓ rebuilds Pi with compact tool history only when enabled and keeps raw tool bodies out of replay  10055ms
+ ❯ server/host/conversation-folder-cleanup.test.ts (37 tests | 8 failed | 1 skipped) 4836ms
+     ✓ is off unless a Cloud home sets AI_BOT_CONVERSATION_FOLDER_CLEANUP=on 1ms
+     ✓ loses its package installs and keeps the person's files, build output and every look-alike 51ms
+     ✓ takes a venv whole when only its top level is a venv's own, the person's files deeper inside included 15ms
+     ✓ loses its full tool results, and keeps a live thread's and the gate's shared fallback folder 11ms
+     ✓ takes each member's folder of a deleted room conversation 73ms
+     ✓ keeps a node_modules git tracks, and takes one git ignores 120ms
+     ✓ stays whole while its conversation remains anywhere, as a bot's or a room's 62ms
+     ✓ stays whole while a fork, a bot or a room works in it, inside it or above it in the data folder 105ms
+     × stays whole while a live folder leads into it through a link, or names it by its real path 26ms
+     ✓ stays whole while a live folder or the settings name it in another case 45ms
+     ✓ stays whole while the settings in memory name it, in any of the ways a path is written, or cannot be read 89ms
+     ✓ stays whole while the saved definitions or instructions name it 123ms
+     ✓ stays whole while a remaining conversation's messages name it, or the transcripts cannot be read 85ms
+     × stays whole while a link in the bot's other folders leads into it, relative or absolute 22ms
+     × is not held by a link of its own 13ms
+     ✓ stays whole while a process works inside it 27ms
+     ✓ stays whole while the server is frozen or a backup is under way, and goes once that ends 59ms
+     ✓ checks again before each move: a conversation that starts working there keeps the rest 39ms
+     ✓ loses the installs of every conversation folder it leaves, and keeps one a remaining conversation uses 97ms
+     × never follows a link out of the data folder 5ms
+     × never reaches a folder a fork worked in through a linked bot folder 5ms
+     × puts back what a link swapped in just before the move led to 16ms
+     ✓ keeps a tree replaced after it was found 11ms
+     ✓ never moves a folder whose parent became a link to an outside folder, even when the link goes again 16ms
+     ✓ keeps what a failed put-back left under a name the drain never takes 16ms
+     ✓ never walks into a folder swapped for a link while the drain lists it (the Node walk, where GNU rm is not there) 18ms
+     ✓ leaves an entry a process still holds something in, and finishes it once none does 15ms
+     × refuses a .removing that is a link, for moves and for finishing an earlier pass 19ms
+     ✓ finishes only its own entries in .removing 6ms
+     ✓ ignores an id that is not a plain name, wherever it comes in 12ms
+     × knows a plain folder: inside its root, the root inside the data folder, no link on the way, really inside 4ms
+     ✓ names a folder's mentions with both separators and as JSON writes a backslash 0ms
+     ✓ names tool results' folders as the MCP gate does 0ms
+     ✓ keeps tool results kept under a name a remaining thread's results share 3ms
+     ✓ reads v2 entries and refuses what it cannot tell 1ms
+     ✓ leaves the person's files and a part of the tree in .removing, which the next start finishes  3625ms
+     ↓ removes a tree holding folders without write permission
+ ❯ server/host/handoff-files.test.ts (34 tests | 2 failed) 896ms
+     ✓ stores a passed file once however often it is passed, and keeps it on the assignment 25ms
+     × refuses what attach_file refuses, names the path, and leaves nothing in the store 4ms
+     ✓ refuses files that are too big together, and a bot past its day's limit 2ms
+     ✓ holds the day's limit under calls that run side by side, and charges only for teammates that got the files 3ms
+     ✓ copies the files into the receiving conversation's own inbox and says whose they are, as data 30ms
+     ✓ delivers to the named teammate only 18ms
+     ✓ lists the copies as inbox/... where the receiver works in its own folder, without the data folder's path 13ms
+     ✓ copies off the event loop, with a copy-on-write clone where the disk has one 99ms
+     ✓ removes a copy that a folder swapped during delivery carried elsewhere 19ms
+     ✓ makes each copy once: a rerun lists the same paths and leaves the receiver's own edits alone 27ms
+     ✓ gives a picture to a direct turn as a person's upload arrives, and to a room turn by path 76ms
+     ✓ keeps file names from writing outside the inbox or into the note 33ms
+     ✓ writes nothing through a link planted where the inbox goes 14ms
+     ✓ also copies into the receiver's own Local VM, once that VM exists 26ms
+     ✓ moves a file from one bot's computer to another's, each seeing only its own workspace 25ms
+     ✓ says so when a passed file is no longer kept 11ms
+     ✓ reaches a boxed receiver in the folder its box already has, with pictures through the box's uploads 26ms
+     ✓ returns what the teammate attached while it worked, once, to the requester it resumes 58ms
+     ✓ starts a turn that has no files at once, as it would without this module 2ms
+     ✓ tells a requester again when its resumed turn did not run to its end 22ms
+     ✓ returns nothing from a one-way notice, a conversation's own turn, or past the assignment's limit 65ms
+     ✓ counts returned files against the returning bot's day 10ms
+     ✓ keeps a file sent to itself and the file returned under the same name apart 34ms
+     ✓ keeps a member's private result's files where the result stays: no copy, no note, no chips 14ms
+     ✓ removes a hand-off's inbox copies when its record ages out, and leaves the receiver's other files 21ms
+     ✓ removes a deleted conversation's inbox, in its folder and its Local VM, and a deleted bot's 23ms
+     ✓ does not remove a stored file that a conversation's message came to show 14ms
+     ✓ lets the bot attach or pass on a file it received 65ms
+     ✓ refuses everything once the inbox is replaced by a link to the data folder 51ms
+     × refuses a file reached through a link planted inside the inbox 17ms
+     ✓ sends as before when no files are named 2ms
+     ✓ says who got the files, and who did not when a message went another way 9ms
+     ✓ says plainly when the same work was already with the teammate, so the files did not go 10ms
+     ✓ stores nothing for a call that is refused or reaches nobody 11ms
+stdout | server/drivers/acp/tool-scope.test.ts > gates eligible ACP servers and retires a pooled process when selection changes
+[perf] engine turn geminiAgent: new process, models waited 0 ms, spawn to initialize 132 ms, authenticate 1 ms, session new 3 ms, config 0 calls 0 ms, prompt to first update 2 ms, total 157 ms, ended end_turn
+
+stdout | server/drivers/acp/tool-scope.test.ts > gates eligible ACP servers and retires a pooled process when selection changes
+[perf] engine turn geminiAgent: new process, models waited 0 ms, spawn to initialize 166 ms, authenticate 0 ms, session new 2 ms, config 0 calls 0 ms, prompt to first update 1 ms, total 214 ms, ended end_turn
+
+ ❯ server/drivers/acp/tool-scope.test.ts (20 tests | 4 failed) 472ms
+   ✓ omits late MCP catalog replies and native diagnostics that could carry credentials 2ms
+   ✓ builds a curated Grok drafting profile without forwarding unknown names or wildcard selectors 1ms
+   ✓ intersects an inherited Grok profile rather than re-enabling its disabled tools 1ms
+   × reads the actual configured Grok profile and refuses unknown profile sources 10ms
+   ✓ requires explicit Grok MCP helper permissions for a selected remote tool 1ms
+   ✓ preserves or refuses inherited restrictions in alternate TOML syntax: [agent] # owner restriction
+name="grok-build"
+definition=PROFILE # profile path 4ms
+   ✓ preserves or refuses inherited restrictions in alternate TOML syntax: ["agent"]
+name="grok-build"
+definition=PROFILE 3ms
+   ✓ preserves or refuses inherited restrictions in alternate TOML syntax: agent.definition = PROFILE 3ms
+   ✓ preserves or refuses inherited restrictions in alternate TOML syntax: agent = { definition = PROFILE } 2ms
+   ✓ preserves or refuses inherited restrictions in alternate TOML syntax: [agent]
+"definition" = PROFILE 3ms
+   ✓ refuses ambiguous Grok CLI restrictions before overriding a profile: --tools=write 1ms
+   ✓ refuses ambiguous Grok CLI restrictions before overriding a profile: --disallowed-tools read_file 0ms
+   ✓ refuses ambiguous Grok CLI restrictions before overriding a profile: --agent-profile 0ms
+   ✓ refuses ambiguous Grok CLI restrictions before overriding a profile: --agent-profile=reader.md --agent-profile=other.md 0ms
+   × establishes the restricted Grok profile on the selected model without inheriting its default harness 16ms
+   × refuses a restricted Grok prompt when its selected model cannot be confirmed 9ms
+   × refreshes a pooled Grok session when its inherited profile narrows without a bot selection change 14ms
+   ✓ refuses an unsupported inherited Grok harness before spawning instead of overwriting it 7ms
+   ✓ gates eligible ACP servers and retires a pooled process when selection changes  388ms
+   ✓ refuses unsupported ACP native restrictions before a prompt even in Full access 3ms
+ ❯ server/drivers/codex-shared-home.test.ts (15 tests | 12 failed) 193ms
+     × links the person's Codex home into the plan's, but never its sign-in, chats, local folders or SQLite journals 25ms
+     × leaves the person's own AGENTS.md out of the plan's home, and keeps their sign-in, config and skills linked 16ms
+     × removes an AGENTS.md link from before, and leaves the person's file where it is 5ms
+     × removes links to the person's chats from before, and leaves the chats themselves where they are 8ms
+     × removes links to the person's chats even when their home cannot be shared 5ms
+     × links the person's own login into a home that uses it, and says when it cannot 12ms
+     × keeps the plan's own sign-in real and removes a link that stands in its place 5ms
+     ✓ keeps what earlier plan turns made, and lets only folders Codex rebuilds itself give way 27ms
+     × changes nothing on a second run, and repoints a link the person's home moved away from 27ms
+     ✓ only makes the plan home when there is no separate absolute home to share 6ms
+     × runs a turn on the person's own login in MausBot's Codex home, with their login and setup linked in 14ms
+     × keeps the person's AGENTS.md out of MausBot's Codex home for a turn on their own login 10ms
+     × keeps the person's home when the login may be in the keyring, cannot be linked, or the home is MausBot's already 14ms
+     × keeps the person's home when it has no login file or a system-wide setting may put the login in the keyring 16ms
+     ✓ keeps the person's home, and the turn going, when MausBot's Codex home cannot be made 4ms
+stdout | server/routes/bot-computers.test.ts > cost > answers for 200 bots well inside a 5 s poll
+GET /api/computers/bots: 200 bots, 6,000 chats: 3.02 ms a call, 130125 bytes
+
+ ✓ server/routes/bot-computers.test.ts (7 tests) 189ms
+ ❯ server/memory-store.test.ts (46 tests | 2 failed | 1 skipped) 326ms
+     ✓ accepts the three shapes memory actually has 5ms
+     ✓ rejects "" 2ms
+     ✓ rejects "../MEMORY.md" 1ms
+     ✓ rejects "../../etc/passwd" 2ms
+     ✓ rejects "/etc/passwd" 1ms
+     ✓ rejects "memory/../MEMORY.md" 1ms
+     ✓ rejects "memory/../../evil.md" 1ms
+     ✓ rejects "memory/log/../../MEMORY.md" 1ms
+     ✓ rejects "memory\\..\\evil.md" 1ms
+     ✓ rejects "memory/nested/deep.md" 1ms
+     ✓ rejects "memory/log/nested/deep.md" 1ms
+     ✓ rejects "memory/.hidden.md" 1ms
+     ✓ rejects "memory/..md" 1ms
+     ✓ rejects "memory/notes.txt" 1ms
+     ✓ rejects "memory/notes" 0ms
+     ✓ rejects "memory/" 1ms
+     ✓ rejects "memory" 1ms
+     ✓ rejects "MEMORY.MD" 1ms
+     ✓ rejects "memory.md" 1ms
+     ✓ rejects "SOUL.md" 1ms
+     ✓ rejects "memory/%2e%2e/x.md" 1ms
+     ✓ rejects "memory/a\u0000.md" 1ms
+     ✓ rejects "memory/a\n.md" 1ms
+     ✓ rejects a non-string at the boundary 1ms
+     ✓ lands inside the workspace 11ms
+     ✓ rejects a bot id that is itself a path 2ms
+     × refuses a topic file that is a symlink out of the workspace 16ms
+     ✓ refuses when memory/ or memory/log itself links elsewhere 24ms
+     × refuses when MEMORY.md itself is a symlink 7ms
+     ✓ counts an empty file as zero lines and nothing loaded 2ms
+     ✓ reports the budget and the cut the loader really makes 1ms
+     ✓ cuts on bytes even when lines fit 1ms
+     ✓ reports an empty index and no files when the workspace does not exist, without creating it 2ms
+     ✓ lists topics and logs separately, newest first, markdown only 12ms
+     ✓ reads a missing file as empty with the hash of empty 8ms
+     ✓ round-trips a topic, creating it on first write, and reports before/after 24ms
+     ✓ creates memory/log on demand for a daily log 13ms
+     ✓ writes 0600 11ms
+     ✓ redacts secrets before they reach disk and hashes the redacted text 17ms
+     ✓ refuses with 409 when the file moved under the editor, and tells it what is there now 25ms
+     ↓ refuses to write or delete a file it cannot read
+     ✓ accepts the hash of empty as the expectation for a brand-new file 18ms
+     ✓ refuses an oversized write with 413 and leaves the file alone 47ms
+     ✓ deletes a topic or a log but never MEMORY.md 32ms
+     ✓ builds the Obsidian URL from the workspace path 1ms
+     ✓ runs the platform opener with a fixed argv and reports failure to launch 7ms
+ ❯ server/mcp-bot-servers.test.ts (17 tests | 1 failed) 122ms
+     ✓ names the bot of a workspace path, and the conversation entry of a task-workspace path 4ms
+     ✓ is no bot's for a command outside the data folder, and several bots' when it mixes them 1ms
+     ✓ copies the folder under tools/, picks a free name, and points the server there 18ms
+     × refuses to write through a tools link the bot pointed elsewhere 6ms
+     ✓ says so when the conversation folder is gone 3ms
+     ✓ makes the servers in one bot's folders that bot's own, keeping chat-folder files, and leaves every bot's servers alone 36ms
+     ✓ still makes it the bot's own when its chat folder is gone 5ms
+     ✓ never makes a server the own of a bot that no longer exists: its leftover folder is nobody's 2ms
+     ✓ drops a deleted bot's own servers and nothing else 0ms
+     ✓ drops a deleted bot's own web connection too 0ms
+     ✓ makes one in its own folder its own, saved off as always 22ms
+     ✓ refuses one that uses another bot's files, and keeps a plain command every bot's 1ms
+     ✓ counts a server in this bot's own folder as its own, so it fits 2ms
+     ✓ still refuses one every bot would use, and never takes the owner from the request 5ms
+     ✓ is refused for settings, sessions, the chats and the data folder itself, however the path is written 2ms
+     ✓ still takes its own files, an engine AI Bot installed, and paths outside the data folder 3ms
+     ✓ still keeps files from a conversation folder in its own folder, but the server stays every bot's 8ms
+ ❯ server/grok-local.test.ts (7 tests | 1 failed) 160ms
+     ✓ reads only the roster slice, never a chat or login material 28ms
+     ✓ works without the app, and with an unreadable or foreign cache 14ms
+     × finds only grok-bot-export files in Downloads, real files only, newest first 12ms
+     ✓ deletes an old Cursor sign-in, and minds nothing when there is none 5ms
+     ✓ matches the Bot by its name, whatever the case or spaces, and opens only the roster and that Bot's chat 25ms
+     ✓ tells Bots that share a name apart by the start of the id in the name, and otherwise picks none 39ms
+     ✓ says when the app isn't here, or has no chat saved for the Bot 33ms
+ ❯ server/cloud-send-files.test.ts (10 tests | 2 failed) 162ms
+     ✓ each bot's own folder and its conversations' folders, without memory, skills, the engines' links, installed packages or what the backup leaves out 3ms
+     × lists them by path, size and sha256, never through a link 7ms
+     ✓ rechecks a same-size file after overwrite with its old mtime 14ms
+     ✓ rechecks a same-size file after replace with its old mtime 23ms
+     ✓ stores an empty file and accepts a retry without losing it 26ms
+     ✓ only replaces a file with an empty one when its expected hash still matches 19ms
+     ✓ in parts, from where its copy ends, and only whole and as sent 22ms
+     ✓ never over a file it has: a different one there is a conflict, replaced only when it is still the one the move put there 40ms
+     × hands main a part of a bot file, never through a link 3ms
+     ✓ only from its owner, only for a bot it has, and only a bot file a move carries 1ms
+ ❯ server/app-settings/picture-file.test.ts (7 tests | 1 failed) 112ms
+     ✓ copies a picture in the bot's workspace into the store, by absolute or relative path 28ms
+     ✓ takes an animated GIF, and stores it by what its bytes are, not its name 17ms
+     ✓ refuses a file whose bytes are not a PNG, JPEG, GIF or WebP, whatever its name says 12ms
+     × refuses a file outside the bot's folders, by path, by .. or through a link 6ms
+     ✓ takes a stored attachment only when this conversation carries it 23ms
+     ✓ refuses a picture over the size cap and a missing file 15ms
+     ✓ discard takes back the stored copy 7ms
+ ✓ server/routes/sidebar-sections.test.ts (2 tests) 104ms
+ ❯ server/pages/bundle.test.ts (5 tests | 3 failed | 1 skipped) 33ms
+     × does not follow its folder swapped for a link while it is being read 15ms
+     × does not read a file through its folder swapped for a link after the check 5ms
+     ↓ does not read a file through its folder swapped during the open
+     × with exact roots, does not follow the root itself swapped for a link 2ms
+     ✓ counts videos only for a page that carries them 8ms
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > switches a bot's native skills off by path, and still runs its turn while its switches can't be read
+Native skill switches at C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN\.aibot\skill-state\codex-skills-off\native-skills.json can't be read (not a list of skill names); every native skill stays on for that bot until one is switched off again.
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > rebuilds a bot's native skill switches for each relaunch, and keeps going if they turn unreadable
+Native skill switches at C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN\.aibot\skill-state\codex-skills-retry\native-skills.json can't be read (not a list of skill names); every native skill stays on for that bot until one is switched off again.
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > gates raw custom identities before mount renaming and disables ambient MCP servers
+codex: MCP server "notes" is mounted as "notes_aibot" for this bot to keep its CLI configuration distinct
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > keeps custom MCP mount names unique after an inline collision
+codex: MCP server "notes_aibot" is mounted as "notes_aibot_aibot" for this bot to keep its CLI configuration distinct
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > uses the instance environment for the Codex process
+codex: could not link "auth.json" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\Users\henry\AppData\Local\Temp\aibot-codex-test-q6dQpR\custom-codex-home\auth.json' -> 'C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN\.aibot\providers\codex-own\f2d12b9d0b81d5dfa7c3defd45a6fd6b824dd1113fb4a46f23f46d9b2e3905ba\codex\auth.json'
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > mounts a custom server under its own name when the user's config.toml already has one by that name
+codex: MCP server "fibery" is mounted as "fibery_aibot" for this bot to keep its CLI configuration distinct
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > signs each added ChatGPT account in on Cloud home with Codex's device code, in a Codex home of its own
+codex: could not link "config.toml" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\Users\henry\AppData\Local\Temp\aibot-codex-test-FebV9a\.codex\config.toml' -> 'C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN\.aibot\providers\chatgpt-plan\6aa0bfe7bca5ee755f273ca936a4a75e380086752acc17abd604ce762976f424\codex\config.toml'
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > signs each added ChatGPT account in on Cloud home with Codex's device code, in a Codex home of its own
+codex: could not link "config.toml" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\Users\henry\AppData\Local\Temp\aibot-codex-test-FebV9a\.codex\config.toml' -> 'C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN\.aibot\providers\chatgpt-plan\b7000979f2dba1d9e60f2dfde840ace8995edaf0f8fd131388340cacca610eaa\codex\config.toml'
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > signs each added ChatGPT account in on hosted enterprise with Codex's device code, in a Codex home of its own
+codex: could not link "config.toml" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\Users\henry\AppData\Local\Temp\aibot-codex-test-451y9f\.codex\config.toml' -> 'C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN\.aibot\providers\chatgpt-plan\9937668163ffd3cb9f90a1f95f9781b6577afe43515a329bd36bce7f39024201\codex\config.toml'
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > signs each added ChatGPT account in on hosted enterprise with Codex's device code, in a Codex home of its own
+codex: could not link "config.toml" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\Users\henry\AppData\Local\Temp\aibot-codex-test-451y9f\.codex\config.toml' -> 'C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN\.aibot\providers\chatgpt-plan\b677d5fcc739db9b4fb67dae427b84a332a0ede8bea3073eaa2371d74b23331e\codex\config.toml'
+
+stderr | server/drivers/codex.test.ts
+test cleanup could not remove C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN: EPERM, Permission denied: \\?\C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN '\\?\C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN'
+
+(node:39900) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [ServerResponse]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/mcp-bot-servers.test.ts > existing installs > still makes it the bot's own when its chat folder is gone
+[mcp] lost: kept in place for its bot: Its files were in a conversation's temporary folder, and that folder is gone.
+
+Command failed: C:\Program Files\nodejs\node.exe C:\Myself\vibe_coding\ai_bot\scripts\release\preflight-vitest.mjs run C:\Myself\vibe_coding\ai_bot\docs\requirements\shared\rel020-desktop-app-connections-and-checkin\evidence\codeai-20261208\handoff-code\check-8.log.input.json
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > switches a bot's native skills off by path, and still runs its turn while its switches can't be read
+Native skill switches at C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN\.aibot\skill-state\codex-skills-off\native-skills.json can't be read (not a list of skill names); every native skill stays on for that bot until one is switched off again.
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > rebuilds a bot's native skill switches for each relaunch, and keeps going if they turn unreadable
+Native skill switches at C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN\.aibot\skill-state\codex-skills-retry\native-skills.json can't be read (not a list of skill names); every native skill stays on for that bot until one is switched off again.
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > gates raw custom identities before mount renaming and disables ambient MCP servers
+codex: MCP server "notes" is mounted as "notes_aibot" for this bot to keep its CLI configuration distinct
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > keeps custom MCP mount names unique after an inline collision
+codex: MCP server "notes_aibot" is mounted as "notes_aibot_aibot" for this bot to keep its CLI configuration distinct
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > uses the instance environment for the Codex process
+codex: could not link "auth.json" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\Users\henry\AppData\Local\Temp\aibot-codex-test-q6dQpR\custom-codex-home\auth.json' -> 'C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN\.aibot\providers\codex-own\f2d12b9d0b81d5dfa7c3defd45a6fd6b824dd1113fb4a46f23f46d9b2e3905ba\codex\auth.json'
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > mounts a custom server under its own name when the user's config.toml already has one by that name
+codex: MCP server "fibery" is mounted as "fibery_aibot" for this bot to keep its CLI configuration distinct
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > signs each added ChatGPT account in on Cloud home with Codex's device code, in a Codex home of its own
+codex: could not link "config.toml" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\Users\henry\AppData\Local\Temp\aibot-codex-test-FebV9a\.codex\config.toml' -> 'C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN\.aibot\providers\chatgpt-plan\6aa0bfe7bca5ee755f273ca936a4a75e380086752acc17abd604ce762976f424\codex\config.toml'
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > signs each added ChatGPT account in on Cloud home with Codex's device code, in a Codex home of its own
+codex: could not link "config.toml" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\Users\henry\AppData\Local\Temp\aibot-codex-test-FebV9a\.codex\config.toml' -> 'C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN\.aibot\providers\chatgpt-plan\b7000979f2dba1d9e60f2dfde840ace8995edaf0f8fd131388340cacca610eaa\codex\config.toml'
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > signs each added ChatGPT account in on hosted enterprise with Codex's device code, in a Codex home of its own
+codex: could not link "config.toml" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\Users\henry\AppData\Local\Temp\aibot-codex-test-451y9f\.codex\config.toml' -> 'C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN\.aibot\providers\chatgpt-plan\9937668163ffd3cb9f90a1f95f9781b6577afe43515a329bd36bce7f39024201\codex\config.toml'
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > signs each added ChatGPT account in on hosted enterprise with Codex's device code, in a Codex home of its own
+codex: could not link "config.toml" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\Users\henry\AppData\Local\Temp\aibot-codex-test-451y9f\.codex\config.toml' -> 'C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN\.aibot\providers\chatgpt-plan\b677d5fcc739db9b4fb67dae427b84a332a0ede8bea3073eaa2371d74b23331e\codex\config.toml'
+
+stderr | server/drivers/codex.test.ts
+test cleanup could not remove C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN: EPERM, Permission denied: \\?\C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN '\\?\C:\Users\henry\AppData\Local\Temp\aibot-test-home-nztmTN'
+
+(node:39900) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 close listeners added to [ServerResponse]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+(Use `node --trace-warnings ...` to show where the warning was created)
+stderr | server/mcp-bot-servers.test.ts > existing installs > still makes it the bot's own when its chat folder is gone
+[mcp] lost: kept in place for its bot: Its files were in a conversation's temporary folder, and that folder is gone.
+

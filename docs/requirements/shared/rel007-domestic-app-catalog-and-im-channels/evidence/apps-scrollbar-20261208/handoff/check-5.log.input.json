@@ -1,0 +1,30 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "src/components/ApprovalModeSelector.dom.test.ts",
+    "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+    "src/components/bot-settings/PermissionsSection.test.ts",
+    "src/components/PendingApproval.command-allowlist.test.ts",
+    "src/components/inbox/InboxPanel.dom.test.ts",
+    "server/file-revisions.test.ts",
+    "server/host-file-recovery.test.ts",
+    "server/host-files.e2e.test.ts",
+    "server/testing/file-fixture.test.ts",
+    "server/context-budget.e2e.test.ts",
+    "server/imported-skills.test.ts",
+    "server/skills.test.ts",
+    "server/drivers/agents-call-cards.test.ts",
+    "server/drivers/agents-proxy.test.ts",
+    "server/drivers/agents-catalog-wire.test.ts",
+    "server/drivers/agents-bridge-wire.test.ts",
+    "server/drivers/agents-claude-defer.test.ts",
+    "server/routine-cron.e2e.test.ts",
+    "server/room-roots.e2e.test.ts",
+    "server/mcp-directory.test.ts",
+    "server/drivers/chat-mcp-tools.test.ts",
+    "server/drivers/pi-agent.test.ts",
+    "server/drivers/openai-chat-tools.test.ts",
+    "server/data-discovery.e2e.test.ts",
+    "src/rail.theme.test.ts"
+  ]
+}

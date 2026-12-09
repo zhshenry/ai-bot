@@ -1,0 +1,49 @@
+{
+  "status": "implementation-verified-handoff-not-passed",
+  "released": false,
+  "scopeFiles": 65,
+  "changedSinceSnapshot": [],
+  "checksPassed": 10,
+  "checksFailed": 1,
+  "finalScopedRegression": {
+    "files": 12,
+    "passed": 94,
+    "log": "check-5.log"
+  },
+  "ui": {
+    "cases": 4,
+    "report": "../continuation/ui.json"
+  },
+  "baseline": {
+    "commit": "3e83c5845bb20c038507d7fb51cfce1fe6600766",
+    "titles": [
+      "reasserts the selected model and provider after 'native' app-server restarts",
+      "signs each added ChatGPT account in on Cloud home with Codex's device code, in a Codex home of its own",
+      "signs each added ChatGPT account in on hosted enterprise with Codex's device code, in a Codex home of its own",
+      "uses the instance environment for the Codex process"
+    ],
+    "currentTitles": [
+      "reasserts the selected model and provider after 'native' app-server restarts",
+      "signs each added ChatGPT account in on Cloud home with Codex's device code, in a Codex home of its own",
+      "signs each added ChatGPT account in on hosted enterprise with Codex's device code, in a Codex home of its own",
+      "uses the instance environment for the Codex process"
+    ],
+    "sameFailures": true,
+    "driverObject": "c1c5c6b191e95b6aa67a584d1c8293ac68cb350c",
+    "expectedDriverObject": "c1c5c6b191e95b6aa67a584d1c8293ac68cb350c",
+    "unchangedDriver": true,
+    "evidence": "../continuation/baseline-codex.json",
+    "currentLog": "check-11.log"
+  },
+  "pendingRequiredChecks": [
+    {
+      "name": "affected-contracts",
+      "arguments": 2071
+    }
+  ],
+  "remaining": [
+    "Full checked handoff did not pass; automatic broad related gates were not completed",
+    "Real CodeAI account and original-window refresh remain untested",
+    "Finish the original foreground task before handoff; stop applies to this Bot delegation"
+  ]
+}

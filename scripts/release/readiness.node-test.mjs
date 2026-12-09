@@ -4,9 +4,9 @@ import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameS
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { createHandoff, checkHandoffs } from "./handoff.mjs";
-import { command, git, hash, readJson, writeJson } from "./runner-io.mjs";
-import { copyOriginals, renderDocuments, requestedRun, syncDevelopment, waitForWorkflow } from "./run-actions.mjs";
-import { discoverRelatedTests } from "./preflight.mjs";
+import { command, git, hash, readJson, readTogether, writeJson } from "./runner-io.mjs";
+import { copyOriginals, releaseDriver, renderDocuments, requestedRun, syncDevelopment, waitForWorkflow } from "./run-actions.mjs";
+import { discoverRelatedTests, preflightSteps } from "./preflight.mjs";
 
 const project = resolve(import.meta.dirname, "../.."), candidate = "a".repeat(40);
 function directory(t) {
@@ -30,7 +30,19 @@ async function fixture(t) {
   writeFileSync(join(root, "server/source.js"), "export const value = 2;\r\n");
   writeFileSync(join(root, "server/source.test.js"), "import test from 'node:test'; import assert from 'node:assert/strict'; import {value} from './source.js'; test('value', () => assert.equal(value, 2));\r\n");
   const input = {requirement: "REL002", scope: "fixture value", files: ["server/source.js", "server/source.test.js"], checks: [["node", "--test", "--test-reporter=tap", "server/source.test.js"]], remaining: ["real release not tested"]};
-  return {root, base, input, output: join(root, ".receipts/receipt.json")};
+  const requiredFiles = [...new Set(preflightSteps(input.files).flatMap(step => step.args).filter(arg => /\.test\.[cm]?[jt]sx?$|\.node-test\.mjs$/.test(arg)))];
+  for (const file of requiredFiles) {
+    if (existsSync(join(root, file))) continue;
+    mkdirSync(join(root, file, ".."), {recursive: true}); writeFileSync(join(root, file), "");
+  }
+  writeFileSync(join(root, ".git/info/exclude"), ".receipts/\n" + requiredFiles.join("\n") + "\n");
+  const run = async (cwd, argv, log) => {
+    if (argv[0] === "pnpm" || argv.some(arg => arg.startsWith("scripts/release/"))) {
+      writeFileSync(log, "isolated required-check runner\n"); return;
+    }
+    return command(cwd, argv, log);
+  };
+  return {root, base, input, output: join(root, ".receipts/receipt.json"), discover: () => [], run};
 }
 
 test("actual checks create a receipt that survives Git CRLF normalization and preserves scope boundaries", async t => {
@@ -53,13 +65,36 @@ test("actual checks create a receipt that survives Git CRLF normalization and pr
 test("a passing command cannot approve files edited during its run, and failed checks retain their logs", async t => {
   const f = await fixture(t);
   await assert.rejects(createHandoff({...f, run: async (...args) => {
-    await command(...args); writeFileSync(join(f.root, "server/source.js"), "export const value = 3;\n");
+    await f.run(...args); writeFileSync(join(f.root, "server/source.js"), "export const value = 3;\n");
   }}), /Files changed/);
   assert.equal(readJson(f.output).status, "failed"); assert.ok(existsSync(join(f.root, ".receipts/check-1.log")));
   const second = {...f, output: join(f.root, ".receipts/failed/receipt.json")};
   await assert.rejects(createHandoff(second));
   assert.equal(readJson(second.output).checks[0].status, "failed");
   assert.match(readFileSync(join(f.root, ".receipts/failed/check-1.log"), "utf8"), /not ok/);
+});
+
+test("an already completed redundant check does not invalidate current required coverage", async t => {
+  const f = await fixture(t), report = await createHandoff(f);
+  report.requiredChecks.push({name: "completed-extra-check", argv: f.input.checks[0]});
+  writeJson(f.output, report);
+  await git(f.root, ["add", "."]); await git(f.root, ["commit", "--quiet", "-m", "candidate"]);
+  const options = {...f, candidate: await git(f.root, ["rev-parse", "HEAD"]), receipts: [f.output]};
+  assert.equal((await checkHandoffs(options)).length, 1);
+  report.requiredChecks.push({name: "unexecuted-extra-check", argv: ["node", "--test", "server/unexecuted.test.js"]});
+  writeJson(f.output, report);
+  await assert.rejects(checkHandoffs(options), /required checks are incomplete/);
+});
+
+test("retained handoff logs keep their original bytes after a fresh Git checkout with CRLF conversion", async t => {
+  const f = await fixture(t), output = join(f.root, "docs/evidence/capture/receipt.json");
+  await createHandoff({...f, output});
+  const log = readFileSync(join(f.root, "docs/evidence/capture/check-1.log")), receipt = readFileSync(output);
+  await git(f.root, ["add", "."]); await git(f.root, ["commit", "--quiet", "-m", "retained handoff"]);
+  const checkout = join(f.root, ".receipts/checkout"); mkdirSync(checkout, {recursive: true});
+  await git(f.root, ["checkout-index", "--all", `--prefix=${checkout.replaceAll("\\", "/")}/`]);
+  assert.deepEqual(readFileSync(join(checkout, "docs/evidence/capture/check-1.log")), log);
+  assert.deepEqual(readFileSync(join(checkout, "docs/evidence/capture/receipt.json")), receipt);
 });
 
 test("uncovered source, changed dependency manifests and stale files block candidate handoff", async t => {
@@ -80,6 +115,85 @@ test("blockers, shell strings and path escapes never become ready receipts", asy
   await assert.rejects(createHandoff({...f, output: join(f.root, "other.json"), input: {...f.input, files: ["../outside"]}}), /repository-relative/);
 });
 
+test("passing declared checks cannot bypass an automatically selected old consumer", async t => {
+  const f = await fixture(t), calls = [];
+  writeFileSync(join(f.root, "server/old-consumer.test.js"), "");
+  await assert.rejects(createHandoff({...f, discover: () => ["server/old-consumer.test.js"], run: async (root, argv, log) => {
+    calls.push(argv);
+    if (argv.includes("server/old-consumer.test.js")) { writeFileSync(log, "old consumer failed\n"); throw new Error("old consumer failed"); }
+    return f.run(root, argv, log);
+  }}), /old consumer failed/);
+  assert.ok(calls.some(argv => argv.includes("src/lib/random-uuid.test.ts")));
+  assert.equal(readJson(f.output).status, "failed");
+});
+
+test("missing required checks and old unscoped receipts cannot approve a candidate", async t => {
+  const f = await fixture(t), report = await createHandoff(f);
+  assert.ok(report.requiredChecks?.some(check => check.name === "source-guards"));
+  await git(f.root, ["add", "."]); await git(f.root, ["commit", "--quiet", "-m", "candidate"]);
+  const candidate = await git(f.root, ["rev-parse", "HEAD"]);
+  const incomplete = {...report, checks: report.checks.filter(check => !check.argv.includes("src/lib/random-uuid.test.ts"))};
+  writeJson(f.output, incomplete);
+  await assert.rejects(checkHandoffs({...f, candidate, receipts: [f.output]}), /required checks/);
+  writeJson(f.output, {...report, schema: 1});
+  await assert.rejects(checkHandoffs({...f, candidate, receipts: [f.output]}), /incomplete or changed/);
+});
+
+test("failed dependency discovery cannot be replaced by a passing unrelated test", async t => {
+  const f = await fixture(t);
+  await assert.rejects(createHandoff({...f, discover: () => { throw new Error("dependency graph unavailable"); }}), /dependency graph unavailable/);
+  assert.equal(readJson(f.output).status, "failed");
+});
+
+const completeWindowsMatrix = {include: Array.from({length: 8}, (_, index) => ({os: "windows-2022", shard: index + 1, shards: 8, files: ""}))};
+
+test("a complete Windows plan defers unchanged consumers but keeps changed tests and mandatory checks", async t => {
+  const f = await fixture(t), consumer = "server/old-consumer.test.js";
+  writeFileSync(join(f.root, consumer), "");
+  await git(f.root, ["add", "--force", consumer]); await git(f.root, ["commit", "--quiet", "-m", "existing consumer"]);
+  const base = await git(f.root, ["rev-parse", "HEAD"]);
+  const report = await createHandoff({...f, input: {...f.input, base, windowsMatrix: completeWindowsMatrix}, discover: () => [consumer, "server/source.test.js"]});
+  assert.deepEqual(report.selection.relatedTests, [consumer, "server/source.test.js"]);
+  assert.deepEqual(report.selection.windowsMatrix, completeWindowsMatrix);
+  assert.equal(report.checks.some(check => check.argv.includes(consumer)), false);
+  assert.ok(report.checks.some(check => check.argv.includes("server/source.test.js")));
+  assert.ok(report.checks.some(check => check.argv.includes("src/lib/random-uuid.test.ts")));
+  await git(f.root, ["add", "."]); await git(f.root, ["commit", "--quiet", "-m", "candidate"]);
+  delete report.selection.windowsMatrix; writeJson(f.output, report);
+  await assert.rejects(checkHandoffs({...f, base, candidate: await git(f.root, ["rev-parse", "HEAD"]), receipts: [f.output]}), /full Windows|required checks/);
+});
+
+test("a deferred handoff needs authenticated full Windows proof for its exact candidate", async t => {
+  const f = await fixture(t), report = await createHandoff(f);
+  report.schema = 3; report.selection.windowsMatrix = completeWindowsMatrix; writeJson(f.output, report);
+  await git(f.root, ["add", "."]); await git(f.root, ["commit", "--quiet", "-m", "candidate"]);
+  const candidate = await git(f.root, ["rev-parse", "HEAD"]), options = {...f, candidate, receipts: [f.output]};
+  await assert.rejects(checkHandoffs(options), /full Windows proof/);
+  await assert.rejects(checkHandoffs({...options, verifyWindows: async () => {throw new Error("CI is not green");}}), /not green/);
+  await assert.rejects(checkHandoffs({...options, verifyWindows: async () => ({candidate})}), /full Windows proof/);
+  const proof = {candidate, runId: 123, attempt: 2, runtime: "win22-fixture-X64-24.22.3", url: "https://github.com/zhshenry/ai-bot/actions/runs/123"};
+  await assert.rejects(checkHandoffs({...options, verifyWindows: async () => ({...proof, candidate: "b".repeat(40)})}), /full Windows proof/);
+  let reads = 0;
+  const accepted = await checkHandoffs({...options, verifyWindows: async () => {reads++; return proof;}});
+  assert.equal(reads, 1); assert.deepEqual(accepted[0].windowsProof, proof);
+});
+
+test("an incomplete Windows plan cannot defer any consumer", async t => {
+  const f = await fixture(t);
+  await assert.rejects(createHandoff({...f, input: {...f.input, windowsMatrix: {include: completeWindowsMatrix.include.slice(0, 7)}}}), /full Windows/);
+});
+
+test("automatic checks do not need a manually chosen test, and a missing mandatory guard blocks before checks", async t => {
+  const f = await fixture(t);
+  const report = await createHandoff({...f, input: {...f.input, checks: []}});
+  assert.equal(report.status, "passed");
+  assert.ok(report.checks.some(check => check.argv.includes("src/lib/random-uuid.test.ts")));
+  rmSync(join(f.root, "src/lib/random-uuid.test.ts"));
+  let runs = 0;
+  await assert.rejects(createHandoff({...f, output: join(f.root, ".receipts/missing/receipt.json"), run: async () => {runs++;}}), /required test is missing/);
+  assert.equal(runs, 0);
+});
+
 test("workflow acceptance waits for actual completion and refuses foreign or failed runs", async () => {
   let reads = 0, sleeps = 0;
   const run = {id: 10, head_sha: candidate, path: ".github/workflows/ci.yml", repository: {full_name: "zhshenry/ai-bot"}, head_repository: {full_name: "zhshenry/ai-bot"}, conclusion: "success"};
@@ -87,6 +201,36 @@ test("workflow acceptance waits for actual completion and refuses foreign or fai
   await waitForWorkflow(options); assert.equal(sleeps, 2);
   await assert.rejects(waitForWorkflow({...options, read: async () => ({...run, status: "completed", conclusion: "failure"})}), /finished with failure/);
   await assert.rejects(waitForWorkflow({...options, read: async () => ({...run, head_sha: "b".repeat(40)})}), /source differs/);
+});
+
+test("independent metadata reads start together and a failure waits for every read to settle", async () => {
+  const started = [], error = new Error("identity unavailable"); let finish;
+  const pending = readTogether(async endpoint => {
+    started.push(endpoint);
+    if (endpoint === "run") throw error;
+    return new Promise(resolve => { finish = resolve; });
+  }, ["run", "artifact"]);
+  const rejected = assert.rejects(pending, error);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(started, ["run", "artifact"]);
+  let settled = false; void pending.catch(() => {settled = true;});
+  await new Promise(resolve => setImmediate(resolve)); assert.equal(settled, false);
+  finish({id: 1}); await rejected;
+});
+
+test("release preflight uses one worker in its child even when the parent enables parallel diagnostics", async t => {
+  const f = await fixture(t), previous = process.env.AI_BOT_VITEST_WORKERS;
+  process.env.AI_BOT_VITEST_WORKERS = "2";
+  t.after(() => { if (previous === undefined) delete process.env.AI_BOT_VITEST_WORKERS; else process.env.AI_BOT_VITEST_WORKERS = previous; });
+  writeFileSync(join(f.root, "package.json"), JSON.stringify({scripts: {"release:preflight": "node preflight-fixture.mjs"}}));
+  writeFileSync(join(f.root, "preflight-fixture.mjs"), `import {mkdirSync,writeFileSync} from 'node:fs';
+    mkdirSync('.aibot-scratch/verify-evidence/release-preflight',{recursive:true});
+    writeFileSync('.aibot-scratch/verify-evidence/release-preflight/report.json',JSON.stringify({status:'passed',candidate:'${f.base}',base:'${f.base}',dirty:false}));
+    writeFileSync('workers.json',JSON.stringify(process.env.AI_BOT_VITEST_WORKERS));`);
+  const driver = releaseDriver({root: f.root, planRoot: f.root, plan: {tag: "v1.2.3-rc.1", candidate: f.base, base: f.base, closing: {root: f.root}, fromVersions: []}});
+  await driver.preflight();
+  assert.equal(readJson(join(f.root, "workers.json")), "1");
+  assert.equal(process.env.AI_BOT_VITEST_WORKERS, "2");
 });
 
 test("source handoff fast-forwards remote dev after green main and protects the authoritative run", async t => {
@@ -168,6 +312,19 @@ test("dependency discovery finds an unchanged consumer of a changed source using
   const log = join(f.root, ".receipts/consumer.log");
   await assert.rejects(command(f.root, ["pnpm", "exec", "vitest", "run", ...selected], log));
   assert.match(readFileSync(log, "utf8"), /expected 3 to be 2/);
+});
+
+test("scoped discovery excludes another writer's dirty source and still selects the unchanged consumer", async t => {
+  const f = await fixture(t);
+  writeFileSync(join(f.root, "vitest.config.mjs"), "export default {test: {include: ['*.test.js'], globals: true}};\n");
+  writeFileSync(join(f.root, "consumer.test.js"), "import {value} from './server/source.js'; it('consumer', () => expect(value).toBe(2));\n");
+  writeFileSync(join(f.root, "other.js"), "export const value = 1;\n");
+  writeFileSync(join(f.root, "other.test.js"), "import {value} from './other.js'; it('other', () => expect(value).toBe(1));\n");
+  await git(f.root, ["add", "."]); await git(f.root, ["commit", "--quiet", "-m", "consumer baseline"]);
+  const base = await git(f.root, ["rev-parse", "HEAD"]);
+  writeFileSync(join(f.root, "server/source.js"), "export const value = 3;\n");
+  writeFileSync(join(f.root, "other.js"), "export const value = 9;\n");
+  assert.deepEqual(discoverRelatedTests({root: f.root, base, files: ["server/source.js"], reportFile: join(f.root, ".receipts/preflight.json")}), ["consumer.test.js"]);
 });
 
 test("bundling identical updater content preserves tracked CRLF bytes and modification time", async t => {

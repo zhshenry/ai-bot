@@ -1,0 +1,5 @@
+
+> ai-bot@0.2.3-rc.6 eval C:\Users\henry\.codex\worktrees\test-dedup-20261209\ai_bot
+> node --experimental-strip-types tests/evals/runners/run-evals.ts "--live"
+
+live tier skipped: offline by default; set AI_BOT_EVAL_LIVE=1 plus AI_BOT_EVAL_LIVE_INSTANCE (or AI_BOT_EVAL_LIVE_CONFIG) to run real-model smoke evals

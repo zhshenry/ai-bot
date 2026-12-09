@@ -88,7 +88,7 @@ async function installNginx(name) {
 }
 
 async function backend() {
-  const files = Object.fromEntries(['server.mjs', 'github.mjs', 'payload.mjs'].map(name => [name, readFileSync(join(sourceRoot, name), 'utf8')]))
+  const files = Object.fromEntries(['server.mjs', 'github.mjs', 'payload.mjs', 'images.mjs', 'package.mjs'].map(name => [name, readFileSync(join(sourceRoot, name), 'utf8')]))
   const sourceHash = createHash('sha256').update(JSON.stringify(files)).digest('hex')
   files['release.json'] = JSON.stringify({ project: 'onosan-feedback', sourceHash, createdAt: new Date().toISOString(), nodeMajor: 24 })
   const packed = gzipSync(Buffer.from(JSON.stringify(files))).toString('base64')
@@ -115,7 +115,7 @@ async function backend() {
     'data.mkdir(mode=0o700, exist_ok=True)',
     "subprocess.run(['chown', 'onosan-feedback:onosan-feedback', str(data)], check=True)",
     "files = json.loads(gzip.decompress(base64.b64decode('" + packed + "')))",
-    "if set(files) != {'server.mjs', 'github.mjs', 'payload.mjs', 'release.json'}: raise SystemExit('Unexpected package files')",
+    "if set(files) != {'server.mjs', 'github.mjs', 'payload.mjs', 'images.mjs', 'package.mjs', 'release.json'}: raise SystemExit('Unexpected package files')",
     'for name, content in files.items():',
     '    target = root / name',
     "    if target.is_symlink(): raise SystemExit('Unexpected source symlink')",

@@ -33,15 +33,23 @@ export function inside(root, file) {
   return current;
 }
 
-export async function command(root, argv, log) {
+export async function command(root, argv, log, environment) {
   const [program, ...args] = argv;
   if (!program || !args.every(arg => typeof arg === "string")) throw new Error("Expected a command argument array.");
-  if (program === "pnpm" && !process.env.npm_execpath) throw new Error("Run this entry through pnpm.");
+  const fileBackedVitest = program === "pnpm" && args[0] === "exec" && args[1] === "vitest" && args[2] === "run" && log;
+  if (program === "pnpm" && !process.env.npm_execpath && !fileBackedVitest) throw new Error("Run this entry through pnpm.");
   const executable = program === "pnpm" || program === "node" ? process.execPath : program === "gh" && process.platform === "win32" ? "gh.exe" : program;
-  const parameters = program === "pnpm" ? [process.env.npm_execpath, ...args] : args;
-  const env = {...process.env};
+  let parameters = program === "pnpm" ? [process.env.npm_execpath, ...args] : args;
+  const env = {...process.env, ...environment};
   // Node 24's test runner passes this marker to children; a nested node --test needs its own context.
   delete env.NODE_TEST_CONTEXT;
+  if (fileBackedVitest) {
+    mkdirSync(dirname(log), {recursive: true});
+    const input = log + ".input.json";
+    writeJson(input, {root, args: args.slice(3)});
+    parameters = [resolve(import.meta.dirname, "preflight-vitest.mjs"), "run", input];
+    env.AI_BOT_VITEST_E2E = "all";
+  }
   try {
     const result = await exec(executable, parameters, { cwd: root, windowsHide: true, env, timeout: program === "gh" ? 30_000 : undefined, maxBuffer: 32 * 1024 * 1024 });
     if (log) { mkdirSync(dirname(log), { recursive: true }); writeFileSync(log, result.stdout + result.stderr); }
@@ -53,6 +61,13 @@ export async function command(root, argv, log) {
 }
 
 export const git = (root, args) => command(root, ["git", ...args]);
+
+export async function readTogether(read, endpoints) {
+  const results = await Promise.allSettled(endpoints.map(async endpoint => read(endpoint)));
+  const failed = results.find(result => result.status === "rejected");
+  if (failed) throw failed.reason;
+  return results.map(result => result.value);
+}
 
 export async function snapshot(root, files) {
   const entries = [];

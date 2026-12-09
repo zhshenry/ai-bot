@@ -1,0 +1,4 @@
+
+> ai-bot@0.2.3-rc.6 lint C:\Users\henry\.codex\worktrees\release-guardrails-20261208\ai_bot
+> oxlint --deny-warnings .
+

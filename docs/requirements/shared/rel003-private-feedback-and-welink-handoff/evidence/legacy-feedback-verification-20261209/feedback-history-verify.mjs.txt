@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createReceiver } from '../../scripts/feedback-receiver/server.mjs';
+import { connectPage, launchDesktop, until } from '../../scripts/release/desktop-verification.mjs';
+
+const root = fileURLToPath(new URL('../../', import.meta.url)), require = createRequire(import.meta.url);
+const evidence = join(root, 'docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209');
+const profile = join(root, '.aibot-scratch/verify-evidence/feedback-native-' + Date.now());
+mkdirSync(evidence, { recursive: true }); mkdirSync(profile, { recursive: true });
+const sample = join(profile, '设置页截图.png');
+copyFileSync(join(root, 'docs/requirements/shared/rel003-private-feedback-and-welink-handoff/prototype/feedback-images/public/samples/settings.png'), sample);
+const zh = JSON.parse(readFileSync(join(root, 'src/locales/zh.json'), 'utf8')), en = JSON.parse(readFileSync(join(root, 'src/locales/en.json'), 'utf8'));
+const report = { status: 'running', checks: [], errors: [], viewports: ['1440x900 @1x', '390x844 @1x'], boundary: 'real React, preload, IPC, native feedback service and loopback receiver; synthetic GitHub; no live accounts, OS clipboard or production service' };
+const issues = [];
+const receiver = createReceiver({ dbPath: join(profile, 'queue.db'), workerInterval: 0,
+  github: { create: async (payload, images) => { issues.push({ payload, images }); return issues.length }, find: async () => null, attachImages: async () => {} } });
+await new Promise((resolve, reject) => { receiver.server.once('error', reject); receiver.server.listen(0, '127.0.0.1', resolve); });
+const origin = 'http://127.0.0.1:' + receiver.server.address().port;
+let desktop, page;
+const check = (label, value) => { assert(value, label); report.checks.push(label); console.log('PASS ' + label); };
+async function open(lang = 'zh', skin = 'daylight', width = 1440, height = 900) {
+  await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  await page.send('Page.navigate', { url: `http://127.0.0.1:5417/dev/previews/feedback.html?lang=${lang}&skin=${skin}` });
+  await until(() => page.evaluate('!!document.querySelector(".feedback-panel textarea") && !document.querySelector("#feedback-route").disabled'), 20000, 'real feedback renderer and IPC');
+}
+async function click(label) {
+  const expression = `Array.from(document.querySelectorAll('button')).find(el => !el.disabled && (el.textContent.trim() === ${JSON.stringify(label)} || el.getAttribute('aria-label') === ${JSON.stringify(label)}))`;
+  await until(() => page.evaluate(`!!(${expression})`), 10000, 'button ' + label);
+  await page.evaluate(`(${expression}).click()`);
+}
+async function type(text) {
+  await page.evaluate(`(()=>{const field=document.querySelector('textarea');field.focus();Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,'value').set.call(field,${JSON.stringify(text)});field.dispatchEvent(new Event('input',{bubbles:true}))})()`);
+  await until(() => page.evaluate(`document.querySelector('textarea').value === ${JSON.stringify(text)}`), 5000, 'controlled description input');
+}
+async function choose(files) {
+  const { root } = await page.send('DOM.getDocument');
+  const { nodeId } = await page.send('DOM.querySelector', { nodeId: root.nodeId, selector: 'input[type=file]' });
+  await page.send('DOM.setFileInputFiles', { nodeId, files });
+  await until(() => page.evaluate('!document.querySelector("[data-settings-dialog]").hasAttribute("aria-busy")'), 10000, 'file preparation');
+}
+async function capture(name, dialogOnly = false) {
+  await page.evaluate('document.fonts.ready');
+  const clip = await page.evaluate(dialogOnly ? '(()=>{const r=document.querySelector("[data-settings-dialog] > div").getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,scale:1}})()' : '({x:0,y:0,width:innerWidth,height:innerHeight,scale:1})');
+  const port = readFileSync(join(profile, 'capture-port.txt'), 'utf8').trim();
+  const { scale: _scale, ...bounds } = clip;
+  const shot = await fetch('http://127.0.0.1:' + port + '/capture', { method: 'POST', body: JSON.stringify(bounds), signal: AbortSignal.timeout(20000) });
+  if (!shot.ok) throw new Error(await shot.text());
+  writeFileSync(join(evidence, name), Buffer.from(await shot.arrayBuffer()));
+}
+try {
+  desktop = await launchDesktop({ executable: require('electron'), args: [join(root, '.aibot-scratch/verify-tools/feedback-native-app')], profile,
+    env: { AI_BOT_FEEDBACK_FIXTURE_PROFILE: profile, AI_BOT_FEEDBACK_FIXTURE_RECEIVER: origin, AI_BOT_FEEDBACK_FIXTURE_RENDERER: 'http://127.0.0.1:5417/dev/previews/feedback.html?lang=zh&skin=daylight' }, log: join(evidence, 'electron.log') });
+  page = await connectPage(desktop.port, url => url.includes('/dev/previews/feedback.html'));
+  await until(() => page.evaluate('!!document.querySelector(".feedback-panel textarea")'), 20000, 'initial Electron navigation');
+  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: 'window.__feedbackErrors=[];window.addEventListener("error",e=>window.__feedbackErrors.push(e.message));window.addEventListener("unhandledrejection",e=>window.__feedbackErrors.push(String(e.reason)));const original=console.error;console.error=(...args)=>{window.__feedbackErrors.push(args.map(String).join(" "));original(...args)};' });
+  await open();
+  check('real page identity, nonblank and no framework overlay', await page.evaluate('document.title === "AI Bot feedback preview" && !!document.querySelector("textarea") && !document.querySelector("vite-error-overlay")'));
+  const description = '在「设置 → 关于」里点击「发送反馈」，找不到添加截图的入口。\n期望能把问题截图和描述一起提交，方便说明遇到的问题。';
+  await type(description); await choose([sample]);
+  await until(() => page.evaluate('document.querySelector(".feedback-thumbnail img")?.naturalWidth > 0'));
+  await capture('01-compose-zh.png');
+  await click(zh['feedback.preview']);
+  await until(() => page.evaluate('document.querySelector(".feedback-panel")?.dataset.preview === "true" && document.querySelector(".feedback-thumbnail img")?.naturalWidth > 0'));
+  check('real native preview saves one UUID and does not submit', (await page.evaluate('window.ogb.feedback.list()')).length === 1 && issues.length === 0);
+  check('confirmation keeps the exact description and collapses diagnostics', await page.evaluate(`document.querySelector('.feedback-problem p').textContent === ${JSON.stringify(description)} && !document.querySelector('.feedback-details').open && !document.querySelector('.feedback-tabs')`));
+  const id = (await page.evaluate('window.ogb.feedback.list()'))[0].payload.feedbackId;
+
+  await open();
+  await click(zh['feedback.history']);
+  await page.evaluate(`[...document.querySelectorAll('button')].find(button=>button.textContent.trim().startsWith(${JSON.stringify(description)})).click()`);
+  await until(() => page.evaluate(`document.querySelector('[data-settings-dialog] [data-dialog-title]')?.textContent.includes(${JSON.stringify(zh['feedback.confirm'])})`));
+  check('reopened local history uses the new tab and confirmation title', await page.evaluate('document.querySelector(".feedback-panel").dataset.preview === "true"'));
+  assert.equal(await page.evaluate('document.querySelector(".feedback-details").open'), false);
+  await capture('history-confirm-zh.png', true);
+  assert.equal(await page.evaluate('document.querySelector(".feedback-details summary").textContent.trim()'), zh['feedback.details']);
+  await page.evaluate('document.querySelector(".feedback-details summary").click()');
+  check('opening details reads the exact original UUID after restart', await page.evaluate('JSON.parse(document.querySelector(".feedback-details pre").textContent).feedbackId') === id);
+  check('the legacy no-send verification remains local', issues.length === 0);
+  report.errors = readFileSync(join(profile, 'renderer-console.jsonl'), 'utf8').trim().split('\n').filter(Boolean).map(line => JSON.parse(line)).filter(message => message.level === 'error').map(message => message.message);
+  check('no renderer errors in the updated history flow', report.errors.length === 0);
+  report.status = 'passed';
+} catch (error) { report.status = 'failed'; report.error = String(error.stack || error); console.error(error); process.exitCode = 1; }
+finally {
+  writeFileSync(join(evidence, 'native-ui-attempt-' + profile.split(/[/\\]/).at(-1) + '.json'), JSON.stringify(report, null, 2));
+  writeFileSync(join(evidence, 'native-ui.json'), JSON.stringify(report, null, 2));
+  page?.close(); await desktop?.close(); await receiver.close();
+}

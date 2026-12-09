@@ -8,10 +8,12 @@ import { randomUuid } from "@/lib/random-uuid";
 import { AppCatalogRow } from "./AppCatalogRow";
 import { AppBotAccess } from "./AppBotAccess";
 import type { McpServerListing } from "./mcp-draft";
+import type { WorkBuddyLocalStatus } from "../../shared/workbuddy-local";
 
 export function WorkBuddyCard({ icon, onOpen, onConnection, refreshKey = 0 }: { icon: ReactNode; onOpen?(): void; onConnection?(connected: boolean): void; refreshKey?: number }) {
   useActiveLocale();
   const [status, setStatus] = useState<WorkBuddyStatus | null>(null), [servers, setServers] = useState<McpServerListing[]>([]);
+  const [local, setLocal] = useState<WorkBuddyLocalStatus | null>(null);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
   const active = useRef<AbortController | null>(null), ownedLogin = useRef<string | null>(null), pending = useRef(false), version = useRef(0);
   const report = useRef(onConnection); report.current = onConnection;
@@ -22,11 +24,12 @@ export function WorkBuddyCard({ icon, onOpen, onConnection, refreshKey = 0 }: { 
       const generation = version.current;
       try {
         if (!pending.current) {
-          const [next, listed] = await Promise.all([
+          const [next, desktop, listed] = await Promise.all([
             api<WorkBuddyStatus>("/api/workbuddy", { signal: controller.signal, background: true, timeoutMs: 25_000 }),
+            api<WorkBuddyLocalStatus>("/api/workbuddy/desktop", { signal: controller.signal, background: true }),
             detail ? api<{ servers: McpServerListing[] }>("/api/mcp/servers", { signal: controller.signal, background: true }) : Promise.resolve(null),
           ]);
-          if (!controller.signal.aborted && generation === version.current) { setStatus(next); if (listed) setServers(listed.servers); setFailed(false); report.current?.(next.connected); if (next.login?.id !== ownedLogin.current) ownedLogin.current = null; }
+          if (!controller.signal.aborted && generation === version.current) { setStatus(next); setLocal(desktop); if (listed) setServers(listed.servers); setFailed(false); report.current?.(next.connected || desktop.connected); if (next.login?.id !== ownedLogin.current) ownedLogin.current = null; }
         }
       } catch { if (!controller.signal.aborted) { setFailed(true); report.current?.(false); } }
       finally { if (!controller.signal.aborted) timer = setTimeout(poll, detail ? 3000 : 30_000); }
@@ -43,17 +46,28 @@ export function WorkBuddyCard({ icon, onOpen, onConnection, refreshKey = 0 }: { 
       const login = action === "connect" || action === "cancel";
       const next = await api<WorkBuddyStatus>(`/api/workbuddy${login ? "/login" : action === "check" ? "/check" : ""}`, { method: action === "connect" || action === "check" ? "POST" : "DELETE", ...(login ? { body: JSON.stringify({ id }) } : {}), signal: controller.signal, timeoutMs: 25_000 });
       if (controller.signal.aborted) return;
-      setStatus(next); report.current?.(next.connected);
+      setStatus(next); report.current?.(next.connected || local?.connected === true);
       if (action !== "connect") ownedLogin.current = null;
       if (next.login?.url && action === "connect") await openExternalLink(next.login.url);
     } catch { if (!controller.signal.aborted) setFailed(true); }
     finally { if (active.current === controller) { pending.current = false; if (!controller.signal.aborted) setBusy(false); } }
   }
-  if (onOpen) return <AppCatalogRow id="workbuddy-desktop" name="WorkBuddy" icon={icon} connected={status?.connected === true} actionLabel={t("connectors.action.connect")} onOpen={onOpen} />;
-  const waiting = status?.login?.state === "waiting", server = servers.find(server => server.name === "workbuddy");
+  async function changeLocal() {
+    const controller = active.current; if (!controller || pending.current) return;
+    pending.current = true; version.current++; setBusy(true);
+    try {
+      const next = await api<WorkBuddyLocalStatus>("/api/workbuddy/desktop", { method: local?.connected ? "DELETE" : "POST", body: JSON.stringify({}), signal: controller.signal });
+      if (controller.signal.aborted) return;
+      setLocal(next); report.current?.(next.connected || status?.connected === true);
+      const listed = await api<{ servers: McpServerListing[] }>("/api/mcp/servers", { signal: controller.signal }); if (!controller.signal.aborted) setServers(listed.servers);
+    } catch (error) { if (!controller.signal.aborted) { const problem = (error as { body?: { problem?: WorkBuddyLocalStatus["problem"] } })?.body?.problem; setLocal(previous => ({ supported: previous?.supported ?? true, configured: previous?.configured ?? false, connected: false, problem: problem ?? "history" })); report.current?.(status?.connected === true); } }
+    finally { if (active.current === controller) { pending.current = false; if (!controller.signal.aborted) setBusy(false); } }
+  }
+  if (onOpen) return <AppCatalogRow id="workbuddy-desktop" name="WorkBuddy" icon={icon} connected={status?.connected === true || local?.connected === true} actionLabel={t("connectors.action.connect")} onOpen={onOpen} />;
+  const waiting = status?.login?.state === "waiting", server = servers.find(server => server.name === "workbuddy"), localServer = servers.find(server => server.name === "workbuddy-desktop");
   return <div data-app-tile="workbuddy-desktop" className="flex min-w-0 flex-col gap-5">
-    <div className="flex flex-wrap items-center gap-4">{icon}<h3 className="min-w-0 flex-1 text-[20px] font-semibold text-ink">WorkBuddy</h3>
-      <button type="button" className="ui-button ui-button-sm shrink-0 rounded-full" disabled={busy || !status?.supported} onClick={() => void change(waiting ? "cancel" : status?.connected ? "disconnect" : "connect")}>{t(waiting ? "common.cancel" : status?.connected ? "connectors.disconnect" : status?.configured ? "workbuddy.reauthorize" : "connectors.action.connect")}</button>
+    <div className="flex items-center gap-4">{icon}<h3 className="min-w-0 flex-1 break-words text-[20px] font-semibold leading-7 text-ink">WorkBuddy</h3>
+      <button type="button" data-app-action className="ui-button ui-button-sm shrink-0 rounded-full" disabled={busy || !status?.supported} onClick={() => void change(waiting ? "cancel" : status?.connected ? "disconnect" : "connect")}>{t(waiting ? "common.cancel" : status?.connected ? "connectors.disconnect" : status?.configured ? "workbuddy.reauthorize" : "connectors.action.connect")}</button>
     </div>
     <p className="text-[13px] leading-5 text-ink-secondary">{t("workbuddy.description")}</p>
     <div role={failed || status?.problem ? "alert" : "status"} aria-live="polite" className="text-[13px] leading-5 text-ink-secondary">
@@ -63,8 +77,11 @@ export function WorkBuddyCard({ icon, onOpen, onConnection, refreshKey = 0 }: { 
     </div>
     <div className="overflow-hidden rounded-2xl border border-ink/10 text-[13px] leading-5">
       <div className="flex flex-wrap justify-between gap-2 border-b border-ink/10 p-4"><span>{t("desktopApps.checkin")}</span><span className="text-ink-secondary">{status?.checkin ? t(`workbuddy.checkin.${status.checkin.status}`) : t("workbuddy.signIn")}</span></div>
-      <div className="flex flex-wrap justify-between gap-2 p-4"><span>{t("desktopApps.sessions")}</span><span className="text-ink-secondary">{t("desktopApps.pending")}</span></div>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/10 p-4"><span>{t("workbuddy.local.read")}</span><button type="button" data-workbuddy-local-action className="ui-button ui-button-sm rounded-full" disabled={busy || !local?.supported} onClick={() => void changeLocal()}>{t(local?.connected ? "connectors.disconnect" : "connectors.action.connect")}</button></div>
+      <div className="flex flex-wrap justify-between gap-2 p-4"><span>{t("workbuddy.local.control")}</span><span className="text-ink-secondary">{t("desktopApps.pending")}</span></div>
     </div>
+    <div data-workbuddy-local-status className="text-[13px] leading-5 text-ink-secondary" role={local?.problem ? "alert" : "status"}>{local?.problem ? t(`workbuddy.local.problem.${local.problem}`) : t(local?.connected ? "workbuddy.local.connected" : "workbuddy.local.usage")}{local?.connected && local.account && <span className="mt-1 block break-all text-ink">{local.account}</span>}</div>
+    {localServer && <AppBotAccess app={t("workbuddy.local.access")} access={{ kind: "mcp", server: localServer, servers }} disabled={busy || !local?.connected} />}
     <p className="text-[13px] leading-5 text-ink-secondary">{t("workbuddy.usage")}</p>
     {status?.configured && <div className="flex flex-wrap gap-3"><button type="button" className="ui-button ui-button-sm rounded-full" disabled={busy || waiting} onClick={() => void change("check")}>{t("workbuddy.refresh")}</button>{!status.connected && <button type="button" className="ui-button ui-button-sm rounded-full" disabled={busy || waiting} onClick={() => void change("disconnect")}>{t("connectors.disconnect")}</button>}</div>}
     {server && <AppBotAccess app="WorkBuddy" access={{ kind: "mcp", server, servers }} disabled={busy || !status?.connected} />}

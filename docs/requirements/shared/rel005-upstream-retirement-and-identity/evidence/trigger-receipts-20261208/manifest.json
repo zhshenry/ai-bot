@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-08",
+  "timezone": "Asia/Shanghai",
+  "implementation": "local dev; no installed update or release",
+  "tests": {
+    "files": 8,
+    "passed": 139,
+    "failed": 0
+  },
+  "uiVerified": true,
+  "files": [
+    {
+      "file": "regression.json",
+      "sha256": "2526519624abccd40b35f8ae4c9bfd08eef330c785b500792eaff3ece98fc75a"
+    },
+    {
+      "file": "baseline-tests.json",
+      "sha256": "f9750c8552977e8a0a3d558520e41bd7fed6129b6f25e1ecae5a9ac97ee44c43"
+    },
+    {
+      "file": "ui-checks.json",
+      "sha256": "8119f05e1d59df47d61c6af0113b8cba2a5fd8f59e01ccb81efbe198bc6afdde"
+    },
+    {
+      "file": "ui-observations-original.json",
+      "sha256": "0d4c387fd2cabbcd833aef5c1af4d3f6a14bd850b07e94a9de6be4646ef293c6"
+    },
+    {
+      "file": "fixture.json",
+      "sha256": "cebb4e76f2437de70f912f625ff2dd5cf4865c7f8436394dbadd9e37ba348278"
+    },
+    {
+      "file": "final-ui.log",
+      "sha256": "c9569cc0504c228ab03ffeb8d155bbcb22c3d966f5b75cf5e268126d8e4735bb"
+    },
+    {
+      "file": "task-receipt-closeup-zh.png",
+      "sha256": "2e2d796e77c159185a64cb0b5441a5b9b1394214cb1a6e9966bbd0a692e095fe"
+    },
+    {
+      "file": "task-receipt-en-dark.png",
+      "sha256": "776a781bd918b90147a69a3b3b1d812d8619fc4fdf8a839e9fec85570f4bd994"
+    },
+    {
+      "file": "task-receipt-inline-error.png",
+      "sha256": "7b3b52257cebf73b3c575cf1d8865e277ac32d5b053919f142f2969cc4600201"
+    },
+    {
+      "file": "task-receipt-long-name.png",
+      "sha256": "f5281e9053a8c4e9bdc2ef5e38b11085cd4cb23c8df34ead6e6af8f96c7b033b"
+    },
+    {
+      "file": "task-receipt-narrow-en-dark.png",
+      "sha256": "0f4d85cf7bf3df4b32b62fde336f7286c815a7aa8d8bd0a7daaca366e389b926"
+    },
+    {
+      "file": "task-receipt-narrow-zh.png",
+      "sha256": "e966d57432122e1e526be60484232480d9c5a592020a3bbcb38c35bb61a531a1"
+    },
+    {
+      "file": "task-receipt-paused.png",
+      "sha256": "d9a499b18d83227414c9dfc1dc2ad3a5f94464733160d5748c3bf5d008c21a22"
+    },
+    {
+      "file": "task-receipt-zh.png",
+      "sha256": "8ce49ec1c248df4da8e0feaa524cf85ba6e5574ff1b764030e97ebe770f85ff3"
+    }
+  ],
+  "sources": {
+    "src/components/TriggerCard.tsx": "e272484f2956a6d209b674f33a5976da9b748c361dffd21ff10578a9c9e6fe08",
+    "src/components/TriggerCard.test.ts": "d8e75d43951382e30ddd6e46c034ec3c045dd94840c8f31fd69cbba33360a23a",
+    "src/locales/zh.json": "69e2a425c74100a95a8683c551325420c2c12dba6d43d1535204cd85ca2a2029",
+    "scripts/testing/threads-preview.tsx": "181b534c5210f6a4460ee4d4bffe7863a23f687e0d10b708d281909950847e66",
+    "scripts/testing/automations-journey.ui.e2e.test.ts": "052f1fe54867374dce9ebb8fab1c67d1e14ecb36b1a04a2e1f3d8bc9991828a1"
+  },
+  "checks": [
+    {
+      "command": "pnpm typecheck",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm i18n:check",
+      "exitCode": 0
+    },
+    {
+      "command": "scoped oxlint --deny-warnings",
+      "exitCode": 0
+    },
+    {
+      "command": "pnpm build",
+      "exitCode": 0
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0
+    }
+  ],
+  "ciScope": {
+    "areas": [
+      "everything"
+    ],
+    "checks": [
+      "behavior-evals",
+      "browser-driver",
+      "browser-identity",
+      "build",
+      "host-tests",
+      "packaged-server",
+      "release-verification",
+      "ui-smoke",
+      "windows-cua"
+    ]
+  },
+  "notRun": [
+    "Full Windows release candidate",
+    "Installed application acceptance",
+    "Full automations journey UI suites; focused real-page card checks retained instead"
+  ]
+}

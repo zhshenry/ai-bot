@@ -670,17 +670,17 @@ describe("ApprovalCard for a change that applied on its own", () => {
   });
   const render = (message: Message) => renderToStaticMarkup(createElement(ApprovalCard, { bot: { name: "Scout" }, message, threadId: "thread-1" }));
 
-  // A create renders the live trigger card (TriggerCard.test.ts); every later change is this one line.
   const update = { action: "update" as const, routineId: "routine-1", expectedUpdatedAt: 1, changes: { name: "Renamed" } };
   const before = { ...createRoutineOperation.routine, enabled: true };
 
-  it("reads as one plain line with Undo instead of the approval box", () => {
+  it("keeps the applied automation summary and original actions in its receipt", () => {
     const at = new Date();
     at.setHours(14, 30, 0, 0);
     const markup = render(routineCard(update, { name: "Check before dentist", schedule: { type: "once", at: at.getTime() }, appliedUpdatedAt: 2, before }));
     expect(markup).toMatch(/Scout changed an automation: Check before dentist, today 2:30/);
     expect(markup).toContain(">Undo<");
     expect(markup).toContain(">Details<");
+    expect(markup).toContain("Routine updated");
     expect(markup).not.toContain("30 14 * * 3");
     expect(markup).not.toContain("Waiting for your confirmation");
     expect(markup).not.toContain("schedule_routine");

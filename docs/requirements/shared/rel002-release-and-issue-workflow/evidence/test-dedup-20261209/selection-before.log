@@ -1,0 +1,82 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ scripts/ci-workflow.test.ts (32 tests | 1 failed | 31 skipped) 83ms
+     × runs eval tests once in the full matrix and bounds the separate CLI checks 81ms
+ ❯ scripts/release/preflight.test.ts (23 tests | 3 failed | 20 skipped) 13ms
+   × skips delegated budget subsets already covered by whole-file checks 8ms
+   × keeps an uncovered delegated budget file when server/direct-coordination.e2e.test.ts is fully selected 2ms
+   × keeps an uncovered delegated budget file when server/comms.test.ts is fully selected 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/ci-workflow.test.ts > CI concurrency > runs eval tests once in the full matrix and bounds the separate CLI checks
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "pnpm exec vitest run --config tests/evals/vitest.config.ts --reporter=default --reporter=github-actions",
++ ]
+
+ ❯ scripts/ci-workflow.test.ts:47:66
+     45|     }
+     46|     const runs = workflow.jobs["behavior-evals"].steps.flatMap((step: …
+     47|     expect(runs.filter((run: string) => /\bvitest\b/.test(run))).toEqu…
+       |                                                                  ^
+     48|     expect(runs).toContain("pnpm exec tsc -p tests/evals/tsconfig.json…
+     49|     expect(runs).toContain("pnpm eval --scenario dispatch-supersede");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯
+
+ FAIL  scripts/release/preflight.test.ts > skips delegated budget subsets already covered by whole-file checks
+AssertionError: expected true to be false // Object.is equality
+
+- Expected
++ Received
+
+- false
++ true
+
+ ❯ scripts/release/preflight.test.ts:58:64
+     56|   const steps = preflightSteps(["server/system-prompt.ts", ...files], …
+     57|   expect(steps.find(step => step.name === "affected-contracts")!.args)…
+     58|   expect(steps.some(step => step.name === "delegated-budget")).toBe(fa…
+       |                                                                ^
+     59| });
+     60|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯
+
+ FAIL  scripts/release/preflight.test.ts > keeps an uncovered delegated budget file when server/direct-coordination.e2e.test.ts is fully selected
+AssertionError: expected [ 'exec', 'vitest', 'run', …(4) ] to not include 'server/direct-coordination.e2e.test.ts'
+ ❯ scripts/release/preflight.test.ts:68:22
+     66|   const subset = steps.find(step => step.name === "delegated-budget")!…
+     67|   expect(subset).toContain(remaining);
+     68|   expect(subset).not.toContain(covered);
+       |                      ^
+     69|   expect(subset).toEqual(expect.arrayContaining(["--testNamePattern", …
+     70| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯
+
+ FAIL  scripts/release/preflight.test.ts > keeps an uncovered delegated budget file when server/comms.test.ts is fully selected
+AssertionError: expected [ 'exec', 'vitest', 'run', …(4) ] to not include 'server/comms.test.ts'
+ ❯ scripts/release/preflight.test.ts:68:22
+     66|   const subset = steps.find(step => step.name === "delegated-budget")!…
+     67|   expect(subset).toContain(remaining);
+     68|   expect(subset).not.toContain(covered);
+       |                      ^
+     69|   expect(subset).toEqual(expect.arrayContaining(["--testNamePattern", …
+     70| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯
+
+
+ Test Files  2 failed (2)
+      Tests  4 failed | 51 skipped (55)
+   Start at  00:26:03
+   Duration  2.95s (transform 1.04s, setup 1.75s, import 563ms, tests 95ms, environment 0ms)
+

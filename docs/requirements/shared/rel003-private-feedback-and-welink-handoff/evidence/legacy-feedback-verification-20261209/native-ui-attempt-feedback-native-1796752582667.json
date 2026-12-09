@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "checks": [
+    "real page identity, nonblank and no framework overlay",
+    "real native preview saves one UUID and does not submit",
+    "confirmation keeps the exact description and collapses diagnostics",
+    "reopened local history uses the new tab and confirmation title",
+    "opening details reads the exact original UUID after restart",
+    "the legacy no-send verification remains local",
+    "no renderer errors in the updated history flow"
+  ],
+  "errors": [],
+  "viewports": [
+    "1440x900 @1x",
+    "390x844 @1x"
+  ],
+  "boundary": "real React, preload, IPC, native feedback service and loopback receiver; synthetic GitHub; no live accounts, OS clipboard or production service"
+}

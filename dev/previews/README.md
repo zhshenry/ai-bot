@@ -11,6 +11,7 @@ pnpm shots /dev/previews/question-cards-preview.html?state=question --url http:/
 | 页面 | 用途 |
 | --- | --- |
 | `computer-ask-preview.html` | 电脑使用提示 |
+| `feedback.html` | 正式反馈组件；支持 `?lang=zh&skin=daylight`，完整原生功能须使用隔离 Electron 夹具 |
 | `handoff-preview.html` | 任务交接 |
 | `lend-preview.html` | 电脑借用交互 |
 | `mascot-preview.html` | 吉祥物动作 |

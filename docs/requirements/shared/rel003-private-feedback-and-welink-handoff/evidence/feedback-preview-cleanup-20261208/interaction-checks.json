@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-08",
+  "browser": "isolated headless Chrome via CDP; IAB unavailable (0x800705AA)",
+  "viewports": [
+    "1440x900 @1x",
+    "390x844 @1x"
+  ],
+  "narrowMetrics": {
+    "viewport": 390,
+    "document": 390,
+    "stage": {
+      "x": 0,
+      "width": 390,
+      "right": 390
+    },
+    "dialog": {
+      "x": 12,
+      "width": 366,
+      "right": 378
+    }
+  },
+  "checks": [
+    "draft includes selected attachment and one preview action",
+    "image opens for inspection",
+    "confirmation uses one heading without repeated navigation",
+    "confirmation preserves problem description verbatim",
+    "feedback ID and diagnostics start collapsed",
+    "preview freezes attachment editing",
+    "diagnostics disclosure works",
+    "feedback ID remains inspectable in details",
+    "compact transport keeps intranet summary action explicit",
+    "explicit send completes with same feedback ID",
+    "image retry updates original feedback",
+    "WeLink summary does not claim full package received",
+    "history reopens local attachments and status",
+    "offline preview offers local save",
+    "empty description cannot preview",
+    "paste event attaches clipboard image",
+    "oversized file preserves accepted images and shows error",
+    "remove attachment restores empty picker",
+    "five image limit identifies rejected image",
+    "narrow layout has no horizontal overflow",
+    "narrow dark footer stays inside dialog",
+    "keyboard focus stays inside feedback dialog",
+    "expired server image retains local preview",
+    "no external feedback or IM request",
+    "no browser runtime or console errors"
+  ],
+  "errors": [],
+  "externalRequests": [
+    "blob:http://127.0.0.1:4187/0751abe9-3c10-499d-8a1f-f2c7a2c15df1",
+    "blob:http://127.0.0.1:4187/7d2584e9-b089-4e3c-95a3-a6f5a02b0128",
+    "blob:http://127.0.0.1:4187/e055c4e9-8f4f-41c9-b188-517d9fcbbc08",
+    "blob:http://127.0.0.1:4187/4e4b3add-019d-49f7-b3b6-a493a382e6d2",
+    "blob:http://127.0.0.1:4187/4153297d-1a26-492a-935b-761538421087"
+  ],
+  "boundary": "prototype only; no production or installed application validation"
+}

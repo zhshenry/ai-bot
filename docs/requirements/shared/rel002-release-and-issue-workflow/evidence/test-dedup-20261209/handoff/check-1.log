@@ -1,0 +1,4 @@
+
+> ai-bot@0.2.3-rc.6 typecheck C:\Users\henry\.codex\worktrees\test-dedup-20261209\ai_bot
+> tsc -b && tsc -p tsconfig.server.json
+

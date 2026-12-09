@@ -1,0 +1,32 @@
+{
+  "checkedAt": "2026-12-08T13:37:24.155Z",
+  "version": "1.6.8",
+  "programSha256": "95998895452a001bb750152b8a460aad02e4d225e54ff02ed935178ed22cfead",
+  "iconSha256": "7533f9b32b3356203743911eb1d879b56ec111183c3026edf13a692a16f6a3c8",
+  "bundledIconSha256": "7533f9b32b3356203743911eb1d879b56ec111183c3026edf13a692a16f6a3c8",
+  "runtimePort": 38600,
+  "checkedEndpoints": [
+    "GET /api/auth/status",
+    "GET /api/system/runtime"
+  ],
+  "nativeService": {
+    "runtime": "electron",
+    "authMode": "none",
+    "loggedIn": false
+  },
+  "nativeChatsRead": false,
+  "nativeMessagesSent": 0,
+  "capabilities": {
+    "list": true,
+    "read": true,
+    "send": false,
+    "stop": false
+  },
+  "vendorProtocol": {
+    "history": "offset counts backward from newest; messages within page chronological",
+    "send_resume": "no explicit original model/provider parameters on fresh socket",
+    "send_message": "may reset session and start new chat on incompatible engine",
+    "abort": "aborted acknowledgment is not proof of termination"
+  },
+  "actualChatMutationAcceptance": "not performed"
+}

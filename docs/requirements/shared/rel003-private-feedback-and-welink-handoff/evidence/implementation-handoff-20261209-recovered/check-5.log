@@ -1,0 +1,4 @@
+
+> ai-bot@0.2.3-rc.6 lint C:\Myself\vibe_coding\ai_bot
+> oxlint --deny-warnings .
+

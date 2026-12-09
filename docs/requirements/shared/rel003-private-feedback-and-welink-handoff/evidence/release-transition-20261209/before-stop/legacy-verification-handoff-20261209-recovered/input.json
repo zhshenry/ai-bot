@@ -1,0 +1,52 @@
+{
+  "requirement": "REL003",
+  "scope": "仅同步既有桌面验收脚本的反馈记录页签、默认折叠详情和原编号断言；真实反馈片段隔离验证；恢复后完整复跑，保留休眠期间首次失败及三项定向诊断",
+  "files": [
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/handoff-diagnostics-20261209/context-budget-recheck.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/handoff-diagnostics-20261209/power-events.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/01-compose-zh.png",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/electron.log",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/feedback-history-verify.mjs.txt",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/history-confirm-zh.png",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/native-ui-attempt-feedback-native-1796752309882.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/native-ui-attempt-feedback-native-1796752455711.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/native-ui-attempt-feedback-native-1796752582667.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-feedback-verification-20261209/native-ui.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209-recovered/input.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/.gitattributes",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/affected-tests.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-1.log",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-2.log",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-3.log",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-3.log.input.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-4.log",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-4.log.input.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-5.log",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-6.log",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/check-6.log.input.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/discovery.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/input.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/evidence/legacy-verification-handoff-20261209/receipt.json",
+    "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/legacy-verification-20261209.md",
+    "scripts/verify-island-feedback.mjs"
+  ],
+  "checks": [
+    [
+      "node",
+      "--check",
+      "scripts/verify-island-feedback.mjs"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "oxlint",
+      "--deny-warnings",
+      "scripts/verify-island-feedback.mjs"
+    ]
+  ],
+  "remaining": [
+    "完整灵动岛旅程未重跑；本轮只核对实际改动的反馈片段",
+    "主实现的外部部署、真实账号、Windows 候选与发行边界见主交接"
+  ],
+  "blockers": []
+}

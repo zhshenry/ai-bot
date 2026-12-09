@@ -1,0 +1,14 @@
+{
+  "passed": false,
+  "cases": [],
+  "errors": [],
+  "responses": [],
+  "screenshots": [
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\codeai-20261208\\ui\\zh-1280.png"
+  ],
+  "fixture": {
+    "url": "http://127.0.0.1:22156",
+    "pid": 11604
+  },
+  "error": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert((await row.textContent()).includes(copy['apps.connected']))\n"
+}

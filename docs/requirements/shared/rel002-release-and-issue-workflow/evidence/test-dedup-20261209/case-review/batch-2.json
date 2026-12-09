@@ -1,0 +1,547 @@
+{
+  "reviewedAt": "2026-12-08T16:43:58.282Z",
+  "baseCandidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+  "previousReviewed": 358,
+  "newlyReviewed": 30,
+  "totalReviewed": 388,
+  "pending": 39987,
+  "records": [
+    {
+      "id": "e8285f96de73a9c017cf668433ea840c5e9c579da5109e92b6c7507657f2c62a",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/routes/check-backs.test.ts",
+      "name": "checkBackRefusal lets the person's own turn in a one-to-one chat set one",
+      "executed": "passed",
+      "durationMs": 2.1656000000000404,
+      "sourceSha256": "f2df378ec082eff174e76fe6923f0e3653d40ddb218524041c5930061d6242fb",
+      "sourceLines": [
+        45
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对当前用户权限、来源与线程限制、时间范围、工具路由保存与取消、无权限隐藏、重复取消和输入拒绝；不替代真实服务器挂载和实际Bot回合。"
+    },
+    {
+      "id": "3bd5ca2cd251113590c04eabc6b2fa46f019954dc07e9641440810330b52773e",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/routes/check-backs.test.ts",
+      "name": "checkBackRefusal refuses rooms, guests, handed-on work, routines and outside events with a line for the bot",
+      "executed": "passed",
+      "durationMs": 0.8028000000000475,
+      "sourceSha256": "f2df378ec082eff174e76fe6923f0e3653d40ddb218524041c5930061d6242fb",
+      "sourceLines": [
+        49
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对当前用户权限、来源与线程限制、时间范围、工具路由保存与取消、无权限隐藏、重复取消和输入拒绝；不替代真实服务器挂载和实际Bot回合。"
+    },
+    {
+      "id": "f7e375cfac8cb0cfdaa39f878f209b2aab940c111ad3c9b3c8b626894d52f909",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/routes/check-backs.test.ts",
+      "name": "check_back tool route passes other paths",
+      "executed": "passed",
+      "durationMs": 2.165399999999977,
+      "sourceSha256": "f2df378ec082eff174e76fe6923f0e3653d40ddb218524041c5930061d6242fb",
+      "sourceLines": [
+        60
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对当前用户权限、来源与线程限制、时间范围、工具路由保存与取消、无权限隐藏、重复取消和输入拒绝；不替代真实服务器挂载和实际Bot回合。"
+    },
+    {
+      "id": "ec278fcf96962811738ad46f952369b61258e7c7a0d84a077b721778c9117f7e",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/routes/check-backs.test.ts",
+      "name": "check_back tool route sets one in the person's zone, applies at once with nobody asked, lists and cancels it",
+      "executed": "passed",
+      "durationMs": 31.615299999999934,
+      "sourceSha256": "f2df378ec082eff174e76fe6923f0e3653d40ddb218524041c5930061d6242fb",
+      "sourceLines": [
+        66
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对当前用户权限、来源与线程限制、时间范围、工具路由保存与取消、无权限隐藏、重复取消和输入拒绝；不替代真实服务器挂载和实际Bot回合。"
+    },
+    {
+      "id": "12734f5514b86fdf0f86307fca71bbc179d7d261a3b1c86ad3a48d20a28676cb",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/routes/check-backs.test.ts",
+      "name": "check_back tool route cancels them all",
+      "executed": "passed",
+      "durationMs": 35.79880000000003,
+      "sourceSha256": "f2df378ec082eff174e76fe6923f0e3653d40ddb218524041c5930061d6242fb",
+      "sourceLines": [
+        81
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对当前用户权限、来源与线程限制、时间范围、工具路由保存与取消、无权限隐藏、重复取消和输入拒绝；不替代真实服务器挂载和实际Bot回合。"
+    },
+    {
+      "id": "e4e3db1713c6c0fbcd7cd43a82950471c8811b3c12e088fee761fc475809b22e",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/routes/check-backs.test.ts",
+      "name": "check_back tool route refuses with a short line to the bot, never an ask",
+      "executed": "passed",
+      "durationMs": 2.889799999999923,
+      "sourceSha256": "f2df378ec082eff174e76fe6923f0e3653d40ddb218524041c5930061d6242fb",
+      "sourceLines": [
+        89
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对当前用户权限、来源与线程限制、时间范围、工具路由保存与取消、无权限隐藏、重复取消和输入拒绝；不替代真实服务器挂载和实际Bot回合。"
+    },
+    {
+      "id": "8c60be96eb1e1117222d2dc671aecb566a6e42b2bc4995885d1527b5d0f73585",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/routes/check-backs.test.ts",
+      "name": "the line's Cancel cancels for someone who may act in that chat, and 404s for anyone who can't see it",
+      "executed": "passed",
+      "durationMs": 23.750400000000013,
+      "sourceSha256": "f2df378ec082eff174e76fe6923f0e3653d40ddb218524041c5930061d6242fb",
+      "sourceLines": [
+        102
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对当前用户权限、来源与线程限制、时间范围、工具路由保存与取消、无权限隐藏、重复取消和输入拒绝；不替代真实服务器挂载和实际Bot回合。"
+    },
+    {
+      "id": "c814b48f9843fac41d1e6a675b42889b5498a0cbbf3397578e9683dae346985a",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-back-time.test.ts",
+      "name": "parseWhen reads spans from now",
+      "executed": "passed",
+      "durationMs": 5.148299999999949,
+      "sourceSha256": "892643ff66249456a45ecf38165b80f73372c3a905e0d0f0faebd114f8d2b144",
+      "sourceLines": [
+        14
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对相对时间、显式时区、当地时间、夏令时跳过和重复时段、向明日或下周顺延及无效输入；实际断言是确定时间输出，不依赖真实等待。"
+    },
+    {
+      "id": "c12bc7175aafcaafed4b452020c86ead0d8bf68d285d22eac5498d446a51dca6",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-back-time.test.ts",
+      "name": "parseWhen takes an exact time with its own offset, whatever the zone",
+      "executed": "passed",
+      "durationMs": 0.7999000000000933,
+      "sourceSha256": "892643ff66249456a45ecf38165b80f73372c3a905e0d0f0faebd114f8d2b144",
+      "sourceLines": [
+        25
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对相对时间、显式时区、当地时间、夏令时跳过和重复时段、向明日或下周顺延及无效输入；实际断言是确定时间输出，不依赖真实等待。"
+    },
+    {
+      "id": "9f25e24a21d37806461e5ef92568a79af31add71ad793729ddcb3c485fc1961c",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-back-time.test.ts",
+      "name": "parseWhen reads a time without an offset in the person's zone",
+      "executed": "passed",
+      "durationMs": 6.496600000000058,
+      "sourceSha256": "892643ff66249456a45ecf38165b80f73372c3a905e0d0f0faebd114f8d2b144",
+      "sourceLines": [
+        31
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对相对时间、显式时区、当地时间、夏令时跳过和重复时段、向明日或下周顺延及无效输入；实际断言是确定时间输出，不依赖真实等待。"
+    },
+    {
+      "id": "018b186ee18dc0e0ccd38e7e4770b729be40992cf53391a843b5ebf022496732",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-back-time.test.ts",
+      "name": "parseWhen reads days and times in the person's zone",
+      "executed": "passed",
+      "durationMs": 2.913400000000024,
+      "sourceSha256": "892643ff66249456a45ecf38165b80f73372c3a905e0d0f0faebd114f8d2b144",
+      "sourceLines": [
+        36
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对相对时间、显式时区、当地时间、夏令时跳过和重复时段、向明日或下周顺延及无效输入；实际断言是确定时间输出，不依赖真实等待。"
+    },
+    {
+      "id": "062bd9e53e2a257eee5b0e5f121b841a96ebf9e5936ea493e78a848b3ed81e3a",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-back-time.test.ts",
+      "name": "parseWhen moves a time already passed today to tomorrow, and today's weekday to next week once its time passed",
+      "executed": "passed",
+      "durationMs": 1.2187000000000126,
+      "sourceSha256": "892643ff66249456a45ecf38165b80f73372c3a905e0d0f0faebd114f8d2b144",
+      "sourceLines": [
+        47
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对相对时间、显式时区、当地时间、夏令时跳过和重复时段、向明日或下周顺延及无效输入；实际断言是确定时间输出，不依赖真实等待。"
+    },
+    {
+      "id": "1cf01ebc7ebcb8e1edcc54b8e7ccaa4bff05db7d71ef367ffd3cacff175c93de",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-back-time.test.ts",
+      "name": "parseWhen moves a skipped wall-clock time forward through the gap and takes the first of a repeated one",
+      "executed": "passed",
+      "durationMs": 0.8464999999999918,
+      "sourceSha256": "892643ff66249456a45ecf38165b80f73372c3a905e0d0f0faebd114f8d2b144",
+      "sourceLines": [
+        54
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对相对时间、显式时区、当地时间、夏令时跳过和重复时段、向明日或下周顺延及无效输入；实际断言是确定时间输出，不依赖真实等待。"
+    },
+    {
+      "id": "74745aaf8d18d84b229a3bbef9f73c0889f701238e7710d12a051ff316d6274b",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-back-time.test.ts",
+      "name": "parseWhen lands on the whole minute whatever second it is now",
+      "executed": "passed",
+      "durationMs": 0.3768000000000029,
+      "sourceSha256": "892643ff66249456a45ecf38165b80f73372c3a905e0d0f0faebd114f8d2b144",
+      "sourceLines": [
+        63
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对相对时间、显式时区、当地时间、夏令时跳过和重复时段、向明日或下周顺延及无效输入；实际断言是确定时间输出，不依赖真实等待。"
+    },
+    {
+      "id": "1db4622479406d8cc65c66a926fe2bdd75d7784e4a2b17690e6b3765668a61f4",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-back-time.test.ts",
+      "name": "parseWhen refuses what it can't read, with the forms it can",
+      "executed": "passed",
+      "durationMs": 0.5843999999999596,
+      "sourceSha256": "892643ff66249456a45ecf38165b80f73372c3a905e0d0f0faebd114f8d2b144",
+      "sourceLines": [
+        68
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对相对时间、显式时区、当地时间、夏令时跳过和重复时段、向明日或下周顺延及无效输入；实际断言是确定时间输出，不依赖真实等待。"
+    },
+    {
+      "id": "8e3ee9317fad2aba78df17aace1d0b48bf177fcc6cb8d837e9ac3dccf9dd59c4",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-back-time.test.ts",
+      "name": "wallClockLabel names the day and the time in the zone",
+      "executed": "passed",
+      "durationMs": 1.155999999999949,
+      "sourceSha256": "892643ff66249456a45ecf38165b80f73372c3a905e0d0f0faebd114f8d2b144",
+      "sourceLines": [
+        78
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对相对时间、显式时区、当地时间、夏令时跳过和重复时段、向明日或下周顺延及无效输入；实际断言是确定时间输出，不依赖真实等待。"
+    },
+    {
+      "id": "4a2132a5b0e57999b67bff54fc555ba4b8b8c9b4773026623abcc9873a26332f",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-backs.test.ts",
+      "name": "check-backs fires once at its time in the same conversation, with nobody asked, and keeps the asker's origin",
+      "executed": "passed",
+      "durationMs": 45.726800000000026,
+      "sourceSha256": "e34d57529400512d8c466a9c4437a10a28a0d374d114081fcb4774adac2266be",
+      "sourceLines": [
+        61
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对到期仅启动一次、取消、重启恢复、忙碌排队、重试上限、暂停不耗尽次数、原请求来源和持久化；已有注入now与手动tick，覆盖该层时钟行为无需等一分钟。"
+    },
+    {
+      "id": "6b1a67f6ec51af7e7972e31a64c2a126a8df7bf327061e5b9449180630fad94e",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-backs.test.ts",
+      "name": "check-backs never lends a computer on a later turn",
+      "executed": "passed",
+      "durationMs": 21.817800000000034,
+      "sourceSha256": "e34d57529400512d8c466a9c4437a10a28a0d374d114081fcb4774adac2266be",
+      "sourceLines": [
+        80
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对到期仅启动一次、取消、重启恢复、忙碌排队、重试上限、暂停不耗尽次数、原请求来源和持久化；已有注入now与手动tick，覆盖该层时钟行为无需等一分钟。"
+    },
+    {
+      "id": "89b8030bf505cb5e1f13fdc049b08cb4c2510d13189837d02587efebf4dfcd6a",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-backs.test.ts",
+      "name": "check-backs carries the condition into the turn",
+      "executed": "passed",
+      "durationMs": 84.08230000000003,
+      "sourceSha256": "e34d57529400512d8c466a9c4437a10a28a0d374d114081fcb4774adac2266be",
+      "sourceLines": [
+        86
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对到期仅启动一次、取消、重启恢复、忙碌排队、重试上限、暂停不耗尽次数、原请求来源和持久化；已有注入now与手动tick，覆盖该层时钟行为无需等一分钟。"
+    },
+    {
+      "id": "fcd05f4b327aef9171b850627cf7cab6113eec20719f69fca37e3ed50c0b60f2",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-backs.test.ts",
+      "name": "check-backs refuses times under a minute or past 90 days, and over the limits",
+      "executed": "passed",
+      "durationMs": 149.64199999999994,
+      "sourceSha256": "e34d57529400512d8c466a9c4437a10a28a0d374d114081fcb4774adac2266be",
+      "sourceLines": [
+        94
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对到期仅启动一次、取消、重启恢复、忙碌排队、重试上限、暂停不耗尽次数、原请求来源和持久化；已有注入now与手动tick，覆盖该层时钟行为无需等一分钟。"
+    },
+    {
+      "id": "0085ca6d9ac45a4f52683c78c2fa5ad68916f0cff3a113c74e8cf9432e421a86",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-backs.test.ts",
+      "name": "check-backs holds a bot to its limit across conversations",
+      "executed": "passed",
+      "durationMs": 600.8014,
+      "sourceSha256": "e34d57529400512d8c466a9c4437a10a28a0d374d114081fcb4774adac2266be",
+      "sourceLines": [
+        104
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对到期仅启动一次、取消、重启恢复、忙碌排队、重试上限、暂停不耗尽次数、原请求来源和持久化；已有注入now与手动tick，覆盖该层时钟行为无需等一分钟。"
+    },
+    {
+      "id": "f5f361ea3f8c91cea3ce682c563d1c8e8909e6894dcae789747c1ec110754de8",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-backs.test.ts",
+      "name": "check-backs survives a restart and catches up once, late, after the computer slept",
+      "executed": "passed",
+      "durationMs": 51.25759999999991,
+      "sourceSha256": "e34d57529400512d8c466a9c4437a10a28a0d374d114081fcb4774adac2266be",
+      "sourceLines": [
+        115
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对到期仅启动一次、取消、重启恢复、忙碌排队、重试上限、暂停不耗尽次数、原请求来源和持久化；已有注入now与手动tick，覆盖该层时钟行为无需等一分钟。"
+    },
+    {
+      "id": "39ada13aec45a9a6c26787b6041f6779c76441d69eab7093b0beb5dad32dbc0d",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-backs.test.ts",
+      "name": "check-backs does not start again one that was mid-start when the server stopped",
+      "executed": "passed",
+      "durationMs": 62.44479999999999,
+      "sourceSha256": "e34d57529400512d8c466a9c4437a10a28a0d374d114081fcb4774adac2266be",
+      "sourceLines": [
+        128
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对到期仅启动一次、取消、重启恢复、忙碌排队、重试上限、暂停不耗尽次数、原请求来源和持久化；已有注入now与手动tick，覆盖该层时钟行为无需等一分钟。"
+    },
+    {
+      "id": "96f2641c0e26b68f9b8e20e62b443b6c8ab860e03a4baa685397c9daac525e1e",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-backs.test.ts",
+      "name": "check-backs cancels: the line says so and nothing runs",
+      "executed": "passed",
+      "durationMs": 24.024599999999964,
+      "sourceSha256": "e34d57529400512d8c466a9c4437a10a28a0d374d114081fcb4774adac2266be",
+      "sourceLines": [
+        144
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对到期仅启动一次、取消、重启恢复、忙碌排队、重试上限、暂停不耗尽次数、原请求来源和持久化；已有注入now与手动tick，覆盖该层时钟行为无需等一分钟。"
+    },
+    {
+      "id": "5950d2afd72608462a08cc7da1fb7347da0b0ed5693975b62605551ef4f652a8",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-backs.test.ts",
+      "name": "check-backs drops one whose conversation or bot is gone, or whose person left",
+      "executed": "passed",
+      "durationMs": 33.24869999999987,
+      "sourceSha256": "e34d57529400512d8c466a9c4437a10a28a0d374d114081fcb4774adac2266be",
+      "sourceLines": [
+        156
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对到期仅启动一次、取消、重启恢复、忙碌排队、重试上限、暂停不耗尽次数、原请求来源和持久化；已有注入now与手动tick，覆盖该层时钟行为无需等一分钟。"
+    },
+    {
+      "id": "9bffcc27847ffd703ad472fd5eab0e1f6b41240c4e1b87173bb5123d078d77a4",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-backs.test.ts",
+      "name": "check-backs waits for a busy conversation, then starts",
+      "executed": "passed",
+      "durationMs": 89.21979999999985,
+      "sourceSha256": "e34d57529400512d8c466a9c4437a10a28a0d374d114081fcb4774adac2266be",
+      "sourceLines": [
+        169
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对到期仅启动一次、取消、重启恢复、忙碌排队、重试上限、暂停不耗尽次数、原请求来源和持久化；已有注入now与手动tick，覆盖该层时钟行为无需等一分钟。"
+    },
+    {
+      "id": "bdff43e114f9f6d515e04c4e6dde4c29faaa7815891c5d89351ce1701b86db06",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-backs.test.ts",
+      "name": "check-backs tries a refused start again, and gives up with a line after many",
+      "executed": "passed",
+      "durationMs": 77.92780000000016,
+      "sourceSha256": "e34d57529400512d8c466a9c4437a10a28a0d374d114081fcb4774adac2266be",
+      "sourceLines": [
+        184
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对到期仅启动一次、取消、重启恢复、忙碌排队、重试上限、暂停不耗尽次数、原请求来源和持久化；已有注入now与手动tick，覆盖该层时钟行为无需等一分钟。"
+    },
+    {
+      "id": "2f631952e3b6adba384b783ebda8031b82d3c68d5fc3a08534b4552c4fb01065",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-backs.test.ts",
+      "name": "check-backs waits out a paused bot without using up its tries",
+      "executed": "passed",
+      "durationMs": 83.27250000000004,
+      "sourceSha256": "e34d57529400512d8c466a9c4437a10a28a0d374d114081fcb4774adac2266be",
+      "sourceLines": [
+        209
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对到期仅启动一次、取消、重启恢复、忙碌排队、重试上限、暂停不耗尽次数、原请求来源和持久化；已有注入now与手动tick，覆盖该层时钟行为无需等一分钟。"
+    },
+    {
+      "id": "ba593dd8121f8bd2bb526bfd2ef6a7b557f9ebabaf38add0f1d68e655e4e0bce",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-backs.test.ts",
+      "name": "check-backs names the soonest one to wake a sleeping Cloud",
+      "executed": "passed",
+      "durationMs": 29.916400000000067,
+      "sourceSha256": "e34d57529400512d8c466a9c4437a10a28a0d374d114081fcb4774adac2266be",
+      "sourceLines": [
+        226
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对到期仅启动一次、取消、重启恢复、忙碌排队、重试上限、暂停不耗尽次数、原请求来源和持久化；已有注入now与手动tick，覆盖该层时钟行为无需等一分钟。"
+    },
+    {
+      "id": "2b6fa29bbcf9441aab51c8c062abeaf09c6ee156be48d6aa4acfdd8e78914836",
+      "candidate": "9d819d39ba0044785d4aebc1db5b9395c9ff98d7",
+      "file": "server/host/check-backs.test.ts",
+      "name": "check-backs writes the prompt in plain words with the zone",
+      "executed": "passed",
+      "durationMs": 0.4831000000001495,
+      "sourceSha256": "e34d57529400512d8c466a9c4437a10a28a0d374d114081fcb4774adac2266be",
+      "sourceLines": [
+        234
+      ],
+      "sourceMatch": "unique",
+      "review": "reviewed",
+      "action": "keep",
+      "proofLevel": "module-with-controlled-clock",
+      "reason": "逐项核对到期仅启动一次、取消、重启恢复、忙碌排队、重试上限、暂停不耗尽次数、原请求来源和持久化；已有注入now与手动tick，覆盖该层时钟行为无需等一分钟。"
+    }
+  ],
+  "slowTestCandidates": [
+    {
+      "file": "server/check-backs.e2e.test.ts",
+      "change": "复用已存在的可控时间能力推进到期并触发真实调度，保留真实Bot回合、一次执行和取消断言。",
+      "implemented": false
+    },
+    {
+      "file": "server/routine-recovery.e2e.test.ts",
+      "change": "控制重试调度并确认未来无第二次启动，替换固定20秒观察窗。",
+      "implemented": false
+    },
+    {
+      "file": "src/components/background-turn.render-count.test.ts",
+      "change": "等待明确的消息批处理完成，替换每次30轮零延时定时器；保留实际渲染计数。",
+      "implemented": false
+    }
+  ],
+  "localTimerSample": {
+    "loops": 30,
+    "roundsMs": [
+      458,
+      435,
+      468
+    ],
+    "isCiBenchmark": false
+  },
+  "status": "ongoing"
+}

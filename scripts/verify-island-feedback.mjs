@@ -211,8 +211,13 @@ try {
   await click(main, zh["settings.page.about"]);
   await click(main, zh["sidebar.menu.feedback"]);
   await until(() => main.evaluate("Boolean(document.querySelector('[data-settings-dialog]'))"));
+  await click(main, zh["feedback.history"]);
   await click(main, payload.description);
-  await until(() => main.evaluate("document.querySelector('[data-settings-dialog]')?.textContent.includes(" + JSON.stringify(zh["feedback.payload"]) + ")"));
+  await until(() => main.evaluate("document.querySelector('[data-settings-dialog] [data-dialog-title]')?.textContent.includes(" + JSON.stringify(zh["feedback.confirm"]) + ")"));
+  assert.equal(await main.evaluate("document.querySelector('.feedback-details').open"), false);
+  assert.equal(await main.evaluate("document.querySelector('.feedback-details summary').textContent.trim()"), zh["feedback.details"]);
+  await main.evaluate("document.querySelector('.feedback-details summary').click()");
+  assert.equal(await main.evaluate("JSON.parse(document.querySelector('.feedback-details pre').textContent).feedbackId"), payload.feedbackId);
   await main.capture(join(evidence, "feedback-preview-zh.png")); report.checks.push("English and Chinese follow desktop language");
   await main.evaluate("window.ogb.island.patch({dock:'left', pinned:true})");
   await main.evaluate("window.ogb.island.page('shelf')");

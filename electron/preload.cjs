@@ -123,7 +123,8 @@ const bridge = {
     noteRemove: id => invokeWithPlainError("island:note-remove", id),
   },
   feedback: {
-    prepare: (description, page) => invokeWithPlainError("feedback:prepare", description, page),
+    prepare: (description, page, images) => invokeWithPlainError("feedback:prepare", description, page, images),
+    images: id => invokeWithPlainError("feedback:images", id),
     list: () => invokeWithPlainError("feedback:list"),
     delivery: force => invokeWithPlainError("feedback:delivery", force),
     setMode: mode => invokeWithPlainError("feedback:mode", mode),

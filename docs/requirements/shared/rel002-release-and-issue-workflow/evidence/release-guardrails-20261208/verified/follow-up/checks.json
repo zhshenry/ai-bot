@@ -1,0 +1,40 @@
+[
+  {
+    "name": "delegated-budget",
+    "argv": [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "server/direct-coordination.e2e.test.ts",
+      "server/comms.test.ts",
+      "--testNamePattern",
+      "step cap|follow-up sent"
+    ],
+    "log": "delegated-budget.log",
+    "status": "passed",
+    "startedAt": "2026-12-08T14:05:06.892Z",
+    "finishedAt": "2026-12-08T14:06:02.822Z",
+    "sha256": "e381369e53278720a5f3a770ee466235fa25750c61f526af1b2a6ede3b065841"
+  },
+  {
+    "name": "release-tools",
+    "argv": [
+      "node",
+      "--test",
+      "scripts/release/release.node-test.mjs",
+      "scripts/release/release-progress.node-test.mjs",
+      "scripts/release/actions-artifact.node-test.mjs",
+      "scripts/release/close-release.node-test.mjs",
+      "scripts/release/readiness.node-test.mjs",
+      "scripts/release/run-release.node-test.mjs",
+      "scripts/release/evidence.node-test.mjs"
+    ],
+    "log": "release-tools.log",
+    "status": "failed",
+    "startedAt": "2026-12-08T14:06:02.824Z",
+    "error": "Command failed: C:\\Program Files\\nodejs\\node.exe --test scripts/release/release.node-test.mjs scripts/release/release-progress.node-test.mjs scripts/release/actions-artifact.node-test.mjs scripts/release/close-release.node-test.mjs scripts/release/readiness.node-test.mjs scripts/release/run-release.node-test.mjs scripts/release/evidence.node-test.mjs\n",
+    "finishedAt": "2026-12-08T14:06:22.503Z",
+    "sha256": "59a0a37c28257dea1eb431dbf41051faf32863fb17471a1bde7e6b8977298941"
+  }
+]

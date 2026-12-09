@@ -1,0 +1,459 @@
+{
+  "schema": 2,
+  "requirement": "REL002",
+  "scope": "RC6复盘：交接自动必测与回执校验、本机预检配置固定、模拟HTTP失败现场、上传及收尾分段计时；Fetch兼容端口原子绑定与禁用端口回归",
+  "head": "3e83c5845bb20c038507d7fb51cfce1fe6600766",
+  "files": [
+    {
+      "file": "docs/operations/release.md",
+      "object": "351aa77bb601bdb5799d234b30b009fb1a84afe9",
+      "sha256": "029a1dcbb633016ea0f7130ddc5c980ee21e606fd1b1b2e0dea8155aa21b3610"
+    },
+    {
+      "file": "docs/standards/README.md",
+      "object": "382cf1f626542bf54b71ed427d38d04860e0ed7a",
+      "sha256": "7a18b98ca3db839e5cffcfc4948af07379227086e7d293b0937a93b0a9fa95be"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "f315e22e1a7146ca344715ef2d07053746937184",
+      "sha256": "2fe129e70dc314f63008b7f28d84e556c4e061e720736d0c6fb1f3d535e68590"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+      "object": "1f1c8c01b244a86b8c0fb4a509978b80c1f8394f",
+      "sha256": "7271c7b115e33061ee084833e780de713a48a154028003f753e12c86f5a811bf"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/release-guardrails-20261208.md",
+      "object": "86f4e4cd4f4dad3faa86e1e824ec9ffb4e2b24f4",
+      "sha256": "1f56afc2f4364fa71d8f87340c9c0dbc7d30cd2ad3152d15957a888b9e761780"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-guardrails-20261208/close-readonly-timing.json",
+      "object": "1cacd3446b5c743cc7b9351ec9b0db1ade97c54a",
+      "sha256": "f0b02ff6fb8efad99c39de114d7ea3afc2e1674aa3f2596cc2552eb50b52a062"
+    },
+    {
+      "file": "scripts/release/handoff.mjs",
+      "object": "b574259e07762da6efc9fefea1e4a48e6aaf56e0",
+      "sha256": "517a82806a62578ad908a7729edd1dc401243cbe5c10db3ec4660ed41ba3b7ce"
+    },
+    {
+      "file": "scripts/release/preflight.mjs",
+      "object": "6e0dc8f6476ee072604fc3bbcf777faf9dc186e3",
+      "sha256": "34ffb099afcfb30d3c162ccda0286755b05aab90b350228452c61ac845b9109d"
+    },
+    {
+      "file": "scripts/release/preflight-vitest.mjs",
+      "object": "f054ab00550998a3c43d618f249d548cc69e93fa",
+      "sha256": "4b3d73ad30745de479d439da963425487ce80736fc36621f99ff35910fe2a6ac"
+    },
+    {
+      "file": "scripts/release/runner-io.mjs",
+      "object": "3f8b7228f099b387de81cd861f117f95c4d0ab78",
+      "sha256": "84c6ed1d3ffa051cd9a692b6569fda913366ea23bfadbf1a5cdece0d4ec04175"
+    },
+    {
+      "file": "scripts/release/run-actions.mjs",
+      "object": "f1216f93cdbe60cffe990b1cf78bf6c00f9b27b7",
+      "sha256": "c68401ef33e473a4b6269a6a828b365c1a2e3896e75812955d26eb5013672062"
+    },
+    {
+      "file": "scripts/release/readiness.node-test.mjs",
+      "object": "d7cbf6ebc28372c5cb0bd50fc60b67428a5ba29c",
+      "sha256": "497860c9006749c76b379c4ce002e7d4cefed7b717fa9401da8c94325e2d499f"
+    },
+    {
+      "file": "scripts/release/release-progress.mjs",
+      "object": "c65418f2a4856fe221537a71cf8af60074601309",
+      "sha256": "9870ea4543e8647f8c45dba677e0c0488fe8b526252001de0881fcf3ab9f4f0b"
+    },
+    {
+      "file": "scripts/release/release-progress.node-test.mjs",
+      "object": "39ab53184596c72d414363505eecb9b431c87f26",
+      "sha256": "1841b720b2d77469e9cef3cde876dd3e161744d4aef6df6aa2f0e3e1672b87ff"
+    },
+    {
+      "file": "scripts/release/publish.mjs",
+      "object": "92800412e2319c829c4ed139982108b0b99d9bc5",
+      "sha256": "a79518a609a559c0e0267c1a11c2bc1bbc10fadf36e06bedeb710e4256c71efa"
+    },
+    {
+      "file": "scripts/release/close-evidence.mjs",
+      "object": "8d99634a17db7b58a5eca3c16d6516593a190084",
+      "sha256": "571c40fec4e144be7efbe761bb7b43e9d7d54868ca19320d6bf4e0c4c3b9a69e"
+    },
+    {
+      "file": "scripts/release/close-release.mjs",
+      "object": "35144f23dbdeb2087dd67d3a57609f12f06c1a79",
+      "sha256": "a8232dbbc2e7a09026ef0f2b08ae460fe27695cd8d9c551860fbdf01a404b5df"
+    },
+    {
+      "file": "scripts/release/close-release.node-test.mjs",
+      "object": "17aca0e43440129e627d6d41602fbaeec1c7e30e",
+      "sha256": "1107400188f599b51ed38c9d7b3857133567dbfa1482d7e7dbccdda9265248a7"
+    },
+    {
+      "file": "server/drivers/openai-chat-tools.test.ts",
+      "object": "2b2ef2a35f8b1560a16b34c20b7c3bdb695ce21b",
+      "sha256": "aad9afd425e3f1cf7c832b249b9961df7cbd5093972aacaf3c8d6120a4fe19b6"
+    },
+    {
+      "file": "scripts/release/actions-verification.mjs",
+      "object": "26d3998a38c4262d230d5a358c6cec8e7ad1f3db",
+      "sha256": "0b5234c904f76f17508c92ebe171096e4b199382c78b552928335663076aa492"
+    },
+    {
+      "file": "scripts/release/preflight.test.ts",
+      "object": "d335669966c3ee47b67cb06c1d3d4bd241dc2ada",
+      "sha256": "5385184be59adae3c85ebfa576e941acd65e00765a4191ee4dbc4b2c15e13c85"
+    },
+    {
+      "file": "scripts/release/release.node-test.mjs",
+      "object": "5cb8cc11d192cf92f63d35f6b3f605495abfe7e4",
+      "sha256": "2ed61e521737def159253c15585bfcd741653d47e95a5a13d8f19b4575f5832e"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-guardrails-20261208/close-readonly-parallel-timing.json",
+      "object": "bff7215c65e444a992ebf7215aa26cf8238d9fa7",
+      "sha256": "66f039feb54f68bd7c0bec85b7c2f9af9bcc2f806e4245b3da28b1951fd75d7b"
+    },
+    {
+      "file": "server/testing/http-listen.ts",
+      "object": "fbef38368574eeb9e15513d99c7c2cd20446eb47",
+      "sha256": "3bc057d194d7da554fd4b3a8ae3cf1bf588905d11259e53f8f7a6ba0e53f4286"
+    },
+    {
+      "file": "server/testing/http-listen.test.ts",
+      "object": "7e80317eac59fffda9c753c4f7181de55102701f",
+      "sha256": "6fb30e3440964a8435ed6574d292b2a52fccbf8c17866192651efab75ea829a8"
+    },
+    {
+      "file": "server/testing/fake-http-mcp-server.ts",
+      "object": "daab9068b3b3f6568d2d3df91eb4101a1ac04984",
+      "sha256": "2b557a8df838abbea8455ace583270412564dbae2064c99eee5a5d60d37d49bb"
+    }
+  ],
+  "remaining": [
+    "本轮重现的bad port故障已定位并修复；历史RC6未保存端口，不能逐次断言所有旧偶发均为同一原因。",
+    "本次在原发布基线加声明文件的隔离工作树验证，不包含其他会话进行中的CodeAI改动；整合候选仍需统一预检及完整Windows。",
+    "原12分钟上传无细分数据，实际传输瓶颈和30—60分钟发行目标需后续获准新候选验证；本轮未发版。"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-08T13:25:54.172Z",
+  "status": "failed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "typecheck"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T13:26:40.854Z",
+      "finishedAt": "2026-12-08T13:26:52.916Z",
+      "sha256": "5323050de0255b6c2b1abfc57ff5b0e236444d9a3e49962b8c2624850b43b207"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "lint"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T13:26:52.919Z",
+      "finishedAt": "2026-12-08T13:26:53.920Z",
+      "sha256": "fc2c7ff457ffee7d2668d79bcfaee8a5c08f0683ea5b267f173601fb60a16131"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T13:26:53.923Z",
+      "finishedAt": "2026-12-08T13:27:33.753Z",
+      "sha256": "ac289bf4fc17a326310a62fe8fa03386deb5df1111db1ed50d6a06035bba7d1c"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T13:27:33.755Z",
+      "finishedAt": "2026-12-08T13:28:18.001Z",
+      "sha256": "12013e1c3a2fe46d1d7617e1a1e2e86f4f721ffe7f425dfe518a6e95a44ca62a"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ],
+      "log": "check-5.log",
+      "status": "passed",
+      "startedAt": "2026-12-08T13:28:18.003Z",
+      "finishedAt": "2026-12-08T13:28:18.616Z",
+      "sha256": "4b070781bf742f5d5f756b75f889391d3438bf3afda8c006eea5972413ac8c1f"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/chat-apps-mcp.test.ts",
+        "server/index.test.ts",
+        "server/mcp-app-observer.test.ts",
+        "server/mcp-http.test.ts",
+        "server/mcp-oauth.test.ts",
+        "server/mcp-probe.test.ts",
+        "server/mcp-proxy-cidr.test.ts",
+        "server/mcp-remote-proxy.test.ts",
+        "server/mcp-strict-handshake.test.ts",
+        "server/team-personal-mcp-broker.e2e.test.ts",
+        "server/bot-box/broker-mcp-refusal.test.ts",
+        "server/bot-box/broker-mcp.test.ts",
+        "server/bot-box/broker-probe.test.ts",
+        "server/drivers/codex.test.ts",
+        "server/drivers/openai-chat-cached-input.test.ts",
+        "server/drivers/openai-chat.test.ts",
+        "server/drivers/pi-mcp-extension.test.ts",
+        "server/routes/mcp-servers.test.ts",
+        "server/drivers/acp/acp.test.ts",
+        "server/drivers/acp/copilot.test.ts"
+      ],
+      "log": "check-6.log",
+      "status": "failed",
+      "startedAt": "2026-12-08T13:28:18.620Z",
+      "finishedAt": "2026-12-08T13:56:53.971Z",
+      "sha256": "216f4cf736ff9b3b277f7624215074b69bc6e9c900b55777b9e62dc1316377ae"
+    }
+  ],
+  "selection": {
+    "base": "3e83c5845bb20c038507d7fb51cfce1fe6600766",
+    "platform": "win32",
+    "relatedTests": [
+      "scripts/ci-scope.test.ts",
+      "scripts/ci-workflow.test.ts",
+      "server/chat-apps-mcp.test.ts",
+      "server/index.test.ts",
+      "server/mcp-app-observer.test.ts",
+      "server/mcp-http.test.ts",
+      "server/mcp-oauth.test.ts",
+      "server/mcp-probe.test.ts",
+      "server/mcp-proxy-cidr.test.ts",
+      "server/mcp-remote-proxy.test.ts",
+      "server/mcp-strict-handshake.test.ts",
+      "server/team-personal-mcp-broker.e2e.test.ts",
+      "scripts/release/preflight-vitest.test.ts",
+      "scripts/release/preflight.test.ts",
+      "server/bot-box/broker-mcp-refusal.test.ts",
+      "server/bot-box/broker-mcp.test.ts",
+      "server/bot-box/broker-probe.test.ts",
+      "server/drivers/chat-mcp-tools.test.ts",
+      "server/drivers/codex.test.ts",
+      "server/drivers/openai-chat-cached-input.test.ts",
+      "server/drivers/openai-chat-tools.test.ts",
+      "server/drivers/openai-chat.test.ts",
+      "server/drivers/pi-mcp-extension.test.ts",
+      "server/routes/mcp-servers.test.ts",
+      "server/testing/http-listen.test.ts",
+      "server/drivers/acp/acp.test.ts",
+      "server/drivers/acp/copilot.test.ts"
+    ]
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "file-guard",
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ]
+    },
+    {
+      "name": "affected-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/chat-apps-mcp.test.ts",
+        "server/index.test.ts",
+        "server/mcp-app-observer.test.ts",
+        "server/mcp-http.test.ts",
+        "server/mcp-oauth.test.ts",
+        "server/mcp-probe.test.ts",
+        "server/mcp-proxy-cidr.test.ts",
+        "server/mcp-remote-proxy.test.ts",
+        "server/mcp-strict-handshake.test.ts",
+        "server/team-personal-mcp-broker.e2e.test.ts",
+        "server/bot-box/broker-mcp-refusal.test.ts",
+        "server/bot-box/broker-mcp.test.ts",
+        "server/bot-box/broker-probe.test.ts",
+        "server/drivers/codex.test.ts",
+        "server/drivers/openai-chat-cached-input.test.ts",
+        "server/drivers/openai-chat.test.ts",
+        "server/drivers/pi-mcp-extension.test.ts",
+        "server/routes/mcp-servers.test.ts",
+        "server/drivers/acp/acp.test.ts",
+        "server/drivers/acp/copilot.test.ts"
+      ]
+    },
+    {
+      "name": "delegated-budget",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:\\Users\\henry\\.codex\\worktrees\\release-guardrails-20261208\\ai_bot\\scripts\\release\\preflight-vitest.mjs run C:\\Users\\henry\\.codex\\worktrees\\release-guardrails-20261208\\ai_bot\\docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-guardrails-20261208\\verified\\check-6.log.input.json\nstderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > switches a bot's native skills off by path, and still runs its turn while its switches can't be read\nNative skill switches at C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-A5ZjeO\\.aibot\\skill-state\\codex-skills-off\\native-skills.json can't be read (not a list of skill names); every native skill stays on for that bot until one is switched off again.\n\nstderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > rebuilds a bot's native skill switches for each relaunch, and keeps going if they turn unreadable\nNative skill switches at C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-A5ZjeO\\.aibot\\skill-state\\codex-skills-retry\\native-skills.json can't be read (not a list of skill names); every native skill stays on for that bot until one is switched off again.\n\nstderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > gates raw custom identities before mount renaming and disables ambient MCP servers\ncodex: MCP server \"notes\" is mounted as \"notes_aibot\" for this bot to keep its CLI configuration distinct\n\nstderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > keeps custom MCP mount names unique after an inline collision\ncodex: MCP server \"notes_aibot\" is mounted as \"notes_aibot_aibot\" for this bot to keep its CLI configuration distinct\n\nstderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > uses the instance environment for the Codex process\ncodex: could not link \"auth.json\" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-codex-test-QayZSc\\custom-codex-home\\auth.json' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-A5ZjeO\\.aibot\\providers\\codex-own\\f2d12b9d0b81d5dfa7c3defd45a6fd6b824dd1113fb4a46f23f46d9b2e3905ba\\codex\\auth.json'\n\nstderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > mounts a custom server under its own name when the user's config.toml already has one by that name\ncodex: MCP server \"fibery\" is mounted as \"fibery_aibot\" for this bot to keep its CLI configuration distinct\n\nstderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > signs each added ChatGPT account in on Cloud home with Codex's device code, in a Codex home of its own\ncodex: could not link \"config.toml\" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-codex-test-Zyq5mD\\.codex\\config.toml' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-A5ZjeO\\.aibot\\providers\\chatgpt-plan\\6aa0bfe7bca5ee755f273ca936a4a75e380086752acc17abd604ce762976f424\\codex\\config.toml'\n\nstderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > signs each added ChatGPT account in on Cloud home with Codex's device code, in a Codex home of its own\ncodex: could not link \"config.toml\" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-codex-test-Zyq5mD\\.codex\\config.toml' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-A5ZjeO\\.aibot\\providers\\chatgpt-plan\\b7000979f2dba1d9e60f2dfde840ace8995edaf0f8fd131388340cacca610eaa\\codex\\config.toml'\n\nstderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > signs each added ChatGPT account in on hosted enterprise with Codex's device code, in a Codex home of its own\ncodex: could not link \"config.toml\" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-codex-test-MeFRnp\\.codex\\config.toml' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-A5ZjeO\\.aibot\\providers\\chatgpt-plan\\9937668163ffd3cb9f90a1f95f9781b6577afe43515a329bd36bce7f39024201\\codex\\config.toml'\n\nstderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > signs each added ChatGPT account in on hosted enterprise with Codex's device code, in a Codex home of its own\ncodex: could not link \"config.toml\" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-codex-test-MeFRnp\\.codex\\config.toml' -> 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-A5ZjeO\\.aibot\\providers\\chatgpt-plan\\b677d5fcc739db9b4fb67dae427b84a332a0ede8bea3073eaa2371d74b23331e\\codex\\config.toml'\n\nstderr | server/drivers/codex.test.ts\ntest cleanup could not remove C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-A5ZjeO: EPERM, Permission denied: \\\\?\\C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-A5ZjeO '\\\\?\\C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-A5ZjeO'\n\nstderr | server/drivers/openai-chat-tools.test.ts > OpenAI-compatible computer images > resends a round the provider refuses as too large once, without the older screenshot and without running the tool again\nopenai-compat: fixture-model refused a 202676-byte request as too large; resending smaller (202676 → 2592 bytes, 4 → 4 messages, 2 → 1 images)\n\nstderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP shutdown verdict > an unconfirmed shutdown still fails close when a call was in flight\nchat-mcp: MCP server \"audit\" stopped for this turn: MCP server shutdown could not be confirmed; execution outcome may be uncertain\n\nstderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP startup budgets > still gives a configured command server 8 seconds, on Windows too\nchat-mcp: skipping MCP server \"audit\" for this turn: MCP startup timed out\n\nstderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > keeps a bounded frame limit for image-enabled custom servers\nchat-mcp: MCP server \"audit\" stopped for this turn: MCP response exceeds the frame limit\n\nstderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > rejects malformed image results without claiming execution success\nchat-mcp: MCP server \"audit\" stopped for this turn: Invalid or oversized MCP image\n\nstderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > honors the configured per-call timeout instead of the fixed default\nchat-mcp: MCP server \"audit\" stopped for this turn: MCP request timed out; execution outcome may be uncertain\n\nstderr | server/host-files.e2e.test.ts > file tools on this computer, through its bridge > reach a chat bot as computer tools, and stay in the list the next turn remembers while the driver starts\nchat-mcp: this computer's tools are still starting; the turn goes on and its first computer call waits for them\n\nstderr | server/skills.test.ts > skills prompt index budget > reports the applicable entry or byte limit and excludes disabled skills\nSkills index for bot test-bot-sro57i9p: 18 enabled skills omitted by 2500-byte cap: skill-13, skill-14, skill-15, skill-16, skill-17, skill-18, skill-19, skill-20, skill-21, skill-22, skill-23, skill-24, skill-25, skill-26, skill-27, skill-28, skill-29, skill-30\n\nstderr | server/skills.test.ts > skills prompt index budget > explains when even the first entry cannot fit\nSkills index for bot test-bot-0u580gto: 1 enabled skills omitted by 2500-byte cap: alpha\n\nstderr | server/skills.test.ts > skills prompt index budget > fits the exact UTF-8 boundary and reserves notice bytes when it grows\nSkills index for bot test-bot-dxiro0p4: 2 enabled skills omitted by 2500-byte cap: alpha, bravo\nSkills index for bot test-bot-dxiro0p4: 1 enabled skills omitted by 2500-byte cap: alpha\n\nstderr | server/mcp-oauth.test.ts > McpOAuthManager with a failing onSettled > a throwing onSettled neither breaks a callback nor escapes the expiry timer\nmcp sign-in: onSettled failed Error: listener broke\n    at McpOAuthManager.onSettled (C:/Users/henry/.codex/worktrees/release-guardrails-20261208/ai_bot/server/mcp-oauth.test.ts:731:145)\n    at McpOAuthManager.finish (C:/Users/henry/.codex/worktrees/release-guardrails-20261208/ai_bot/server/mcp-oauth.ts:834:12)\n    at McpOAuthManager.acceptCallback (C:/Users/henry/.codex/worktrees/release-guardrails-20261208/ai_bot/server/mcp-oauth.ts:783:10)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at McpOAuthManager.answer (C:/Users/henry/.codex/worktrees/release-guardrails-20261208/ai_bot/server/mcp-oauth.ts:751:7)\n    at McpOAuthManager.callback (C:/Users/henry/.codex/worktrees/release-guardrails-20261208/ai_bot/server/mcp-oauth.ts:743:9)\n\nstderr | server/mcp-oauth.test.ts > McpOAuthManager with a failing onSettled > a throwing onSettled neither breaks a callback nor escapes the expiry timer\nmcp sign-in: onSettled failed Error: listener broke\n    at McpOAuthManager.onSettled (C:/Users/henry/.codex/worktrees/release-guardrails-20261208/ai_bot/server/mcp-oauth.test.ts:731:145)\n    at McpOAuthManager.finish (C:/Users/henry/.codex/worktrees/release-guardrails-20261208/ai_bot/server/mcp-oauth.ts:834:12)\n    at Timeout.<anonymous> (C:/Users/henry/.codex/worktrees/release-guardrails-20261208/ai_bot/server/mcp-oauth.ts:720:37)\n    at listOnTimeout (node:internal/timers:605:17)\n    at processTimers (node:internal/timers:541:7)\n\n#< CLIXML\r\n<Objs Version=\"1.1.0.1\" xmlns=\"http://schemas.microsoft.com/powershell/2004/04\"><Obj S=\"progress\" RefId=\"0\"><TN RefId=\"0\"><T>System.Management.Automation.PSCustomObject</T><T>System.Object</T></TN><MS><I64 N=\"SourceId\">1</I64><PR N=\"Record\"><AV>����׼���״�ʹ��ģ�顣</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj></Objs>stderr | src/components/inbox/InboxPanel.dom.test.ts\nWarning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.\n\nstderr | src/components/inbox/InboxPanel.dom.test.ts > answer buttons in the asking bot's colour > keeps the plain primary for a teammate's line and for a bot this app does not know\nAn update to InboxPanel2 inside a test was not wrapped in act(...).\n\nWhen testing, code that causes React state updates should be wrapped into act(...):\n\nact(() => {\n  /* fire events that update state */\n});\n/* assert on the output */\n\nThis ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act\n\nAggregateError: \n    at internalConnectMultiple (node:net:1193:18)\n    at afterConnectMultiple (node:net:1783:7) {\n  code: 'ECONNREFUSED',\n  [errors]: [\n    Error: connect ECONNREFUSED ::1:3000\n        at createConnectionError (node:net:1746:14)\n        at afterConnectMultiple (node:net:1776:16) {\n      errno: -4078,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '::1',\n      port: 3000\n    },\n    Error: connect ECONNREFUSED 127.0.0.1:3000\n        at createConnectionError (node:net:1746:14)\n        at afterConnectMultiple (node:net:1776:16) {\n      errno: -4078,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '127.0.0.1',\n      port: 3000\n    }\n  ]\n}\nstderr | server/drivers/acp/acp.test.ts\ntest cleanup could not remove C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-DVhH17: EPERM, Permission denied: \\\\?\\C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-DVhH17 '\\\\?\\C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-DVhH17'\n\nAggregateError: \n    at internalConnectMultiple (node:net:1193:18)\n    at afterConnectMultiple (node:net:1783:7) {\n  code: 'ECONNREFUSED',\n  [errors]: [\n    Error: connect ECONNREFUSED ::1:3000\n        at createConnectionError (node:net:1746:14)\n        at afterConnectMultiple (node:net:1776:16) {\n      errno: -4078,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '::1',\n      port: 3000\n    },\n    Error: connect ECONNREFUSED 127.0.0.1:3000\n        at createConnectionError (node:net:1746:14)\n        at afterConnectMultiple (node:net:1776:16) {\n      errno: -4078,\n      code: 'ECONNREFUSED',\n      syscall: 'connect',\n      address: '127.0.0.1',\n      port: 3000\n    }\n  ]\n}\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > uses the instance environment for the Codex process\nAssertionError: expected false to be true // Object.is equality\n\n- Expected\n+ Received\n\n- true\n+ false\n\n ❯ server/drivers/codex.test.ts:1305:87\n    1303|     // The turn runs in MausBot's own Codex home, with the instance's …\n    1304|     const { env } = JSON.parse(readFileSync(dump, \"utf8\"));\n    1305|     expect(env.CODEX_HOME.startsWith(join(DATA_DIR, \"providers\", \"code…\n       |                                                                                       ^\n    1306|     expect(env.CODEX_SQLITE_HOME).toBe(env.CODEX_HOME);\n    1307|     expect(realpathSync(join(env.CODEX_HOME, \"skills\"))).toBe(realpath…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯\n\n FAIL  server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > reasserts the selected model and provider after 'native' app-server restarts\nAssertionError: expected false to be true // Object.is equality\n\n- Expected\n+ Received\n\n- true\n+ false\n\n ❯ server/drivers/codex.test.ts:2434:96\n    2432|       else {\n    2433|         // A turn on the person's own login keeps its chats in MausBot…\n    2434|         expect(seen.env.CODEX_HOME.startsWith(join(DATA_DIR, \"provider…\n       |                                                                                                ^\n    2435|         expect(realpathSync(join(seen.env.CODEX_HOME, \"skills\"))).toBe…\n    2436|       }\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯\n\n FAIL  server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > signs each added ChatGPT account in on Cloud home with Codex's device code, in a Codex home of its own\nError: ENOENT: no such file or directory, lstat 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-A5ZjeO\\.aibot\\providers\\chatgpt-plan\\6aa0bfe7bca5ee755f273ca936a4a75e380086752acc17abd604ce762976f424\\codex\\config.toml'\n ❯ server/drivers/codex.test.ts:2491:14\n    2489|       expect(existsSync(join(spareHome, \"auth.json\"))).toBe(false);\n    2490|       expect(readFileSync(join(personHome, \"auth.json\"), \"utf8\")).toBe…\n    2491|       expect(realpathSync(join(workHome, \"config.toml\"))).toBe(realpat…\n       |              ^\n    2492|       const logins = readFileSync(loginLog, \"utf8\").trim().split(\"\\n\")…\n    2493|       expect(logins.filter((call) => call.codexHome === workHome).map(…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯\n\n FAIL  server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > signs each added ChatGPT account in on hosted enterprise with Codex's device code, in a Codex home of its own\nError: ENOENT: no such file or directory, lstat 'C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-test-home-A5ZjeO\\.aibot\\providers\\chatgpt-plan\\9937668163ffd3cb9f90a1f95f9781b6577afe43515a329bd36bce7f39024201\\codex\\config.toml'\n ❯ server/drivers/codex.test.ts:2491:14\n    2489|       expect(existsSync(join(spareHome, \"auth.json\"))).toBe(false);\n    2490|       expect(readFileSync(join(personHome, \"auth.json\"), \"utf8\")).toBe…\n    2491|       expect(realpathSync(join(workHome, \"config.toml\"))).toBe(realpat…\n       |              ^\n    2492|       const logins = readFileSync(loginLog, \"utf8\").trim().split(\"\\n\")…\n    2493|       expect(logins.filter((call) => call.codexHome === workHome).map(…\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯\n\n FAIL  server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > blocks new ChatGPT turns and sign-in while active tasks stop and credentials revoke\nAssertionError: expected \"signOut\" to be called once, but got 0 times\n ❯ server/drivers/codex.test.ts:2598:45\n    2596|       await assertBlocked();\n    2597|       expect(revoke).not.toHaveBeenCalled();\n    2598|       await vi.waitFor(() => expect(revoke).toHaveBeenCalledOnce());\n       |                                             ^\n    2599|       await assertBlocked();\n    2600|       expect(instance.adapter.hasSession(\"plan-running\")).toBe(false);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯\n\n",
+  "finishedAt": "2026-12-08T13:56:53.977Z"
+}

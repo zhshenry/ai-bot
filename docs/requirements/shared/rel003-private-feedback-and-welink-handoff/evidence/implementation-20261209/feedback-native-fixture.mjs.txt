@@ -1,0 +1,57 @@
+import { app, BrowserWindow, ipcMain, net } from 'electron';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { basename, join, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { installFeedback } from '../../electron/feedback-ipc.mjs';
+import { createServer } from 'node:http';
+
+const root = fileURLToPath(new URL('../../', import.meta.url));
+const profile = resolve(process.env.AI_BOT_FEEDBACK_FIXTURE_PROFILE);
+if (!profile.startsWith(resolve(root, '.aibot-scratch/verify-evidence') + sep)) throw new Error('An isolated fixture profile is required');
+const receiver = new URL(process.env.AI_BOT_FEEDBACK_FIXTURE_RECEIVER);
+const renderer = new URL(process.env.AI_BOT_FEEDBACK_FIXTURE_RENDERER);
+if ([receiver, renderer].some(url => url.protocol !== 'http:' || url.hostname !== '127.0.0.1')) throw new Error('Fixture endpoints must be explicit loopback HTTP URLs');
+mkdirSync(profile, { recursive: true });
+writeFileSync(join(profile, 'boot.txt'), 'module initialized\n');
+process.on('uncaughtException', error => { writeFileSync(join(profile, 'boot-error.txt'), String(error.stack || error)); app.quit(); });
+mkdirSync(join(profile, 'downloads'), { recursive: true });
+app.setPath('userData', profile);
+app.commandLine.appendSwitch('disable-gpu');
+app.whenReady().then(async () => {
+writeFileSync(join(profile, 'boot.txt'), 'ready\n', { flag: 'a' });
+const window = new BrowserWindow({ show: false, width: 1440, height: 900, useContentSize: true, webPreferences: { preload: join(root, 'electron/preload.cjs'), contextIsolation: true, sandbox: true, offscreen: true, backgroundThrottling: false } });
+writeFileSync(join(profile, 'renderer-console.jsonl'), '');
+window.webContents.on('console-message', details => appendFileSync(join(profile, 'renderer-console.jsonl'), JSON.stringify({ level: details.level, message: details.message }) + '\n'));
+const captureServer = createServer(async (req, res) => {
+  if (req.method !== 'POST' || req.url !== '/capture' || req.headers.origin) { res.writeHead(404).end(); return; }
+  try {
+    const chunks = []; let length = 0;
+    for await (const chunk of req) { length += chunk.length; if (length > 1024) throw new Error('Invalid screenshot request'); chunks.push(chunk); }
+    const clip = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    if (!['x', 'y', 'width', 'height'].every(key => Number.isFinite(clip[key]) && clip[key] >= 0 && clip[key] <= 2000) || clip.width < 1 || clip.height < 1) throw new Error('Invalid screenshot bounds');
+    const rect = Object.fromEntries(Object.entries(clip).map(([key, value]) => [key, Math.round(value)]));
+    const image = await window.webContents.capturePage(rect);
+    res.writeHead(200, { 'Content-Type': 'image/png' }); res.end(image.toPNG());
+  } catch (error) { res.writeHead(500).end(String(error)); }
+});
+captureServer.listen(0, '127.0.0.1', () => writeFileSync(join(profile, 'capture-port.txt'), String(captureServer.address().port)));
+app.on('before-quit', () => captureServer.close());
+const packageVersion = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
+installFeedback({
+  app: { getPath: name => name === 'downloads' ? join(profile, 'downloads') : profile, getVersion: () => packageVersion, getAppPath: () => root }, ipcMain,
+  clipboard: { writeText: text => writeFileSync(join(profile, 'copied-summary.txt'), text) },
+  dialog: { showSaveDialog: async (...args) => ({ canceled: false, filePath: join(profile, 'downloads', basename(args.at(-1).defaultPath)) }) },
+  shell: { openExternal: async () => { throw new Error('External apps are disabled in verification'); } },
+  request: (url, options) => {
+    const request = new URL(url);
+    if (request.origin !== 'https://139.224.232.131' || !request.pathname.startsWith('/api/feedback')) throw new Error('Unexpected feedback request');
+    return net.fetch(receiver.origin + request.pathname, options);
+  },
+  network: { read: async () => ({ company: false, online: true, checkedAt: Date.now() }) },
+  allowed: event => event.sender === window.webContents && event.senderFrame === event.sender.mainFrame && new URL(event.senderFrame.url).origin === renderer.origin && new URL(event.senderFrame.url).pathname === renderer.pathname,
+  owner: () => window,
+});
+await window.loadURL(renderer.href).catch(error => { if (error.code !== 'ERR_ABORTED') throw error; });
+writeFileSync(join(profile, 'boot.txt'), 'renderer loaded\n', { flag: 'a' });
+}).catch(error => { writeFileSync(join(profile, 'boot-error.txt'), String(error.stack || error)); app.quit(); });
+app.on('window-all-closed', () => app.quit());

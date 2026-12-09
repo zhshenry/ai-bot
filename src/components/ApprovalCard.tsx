@@ -1,4 +1,4 @@
-import { useContext, useState, type ReactNode } from "react";
+import { useContext, useId, useRef, useState, type ReactNode } from "react";
 import { Check, Clock3, ShieldCheck, Undo2, X } from "lucide-react";
 import { api, ApiError, StoreContext, type Bot, type Message, type OptionCardData } from "@/state/store";
 import { shareLearnedSkillsMode } from "@/lib/feature-flags";
@@ -25,6 +25,8 @@ import { botOperationReceipt } from "@/lib/operation-receipts";
 import { OperationReceiptCard } from "./OperationReceiptCard";
 import { isToolApproval } from "@/lib/tool-approvals";
 import { ToolApprovalCard } from "./ToolApprovalCard";
+import { BotAvatar } from "./Avatar";
+import { ELEVATED_CARD } from "./elevated";
 
 import { toolLabel } from "@/lib/tool-label";
 export { toolLabel } from "@/lib/tool-label";
@@ -210,7 +212,10 @@ function AppliedChangeLine({
   const [sharing, setSharing] = useState(false);
   // Kept until the card's own patch arrives, so the Share button cannot come back in between.
   const [sharedNow, setSharedNow] = useState<{ requestId: string; shared: SkillShareRecord }>();
-  const config = useContext(StoreContext)?.state.config ?? null;
+  const store = useContext(StoreContext);
+  const config = store?.state.config ?? null;
+  const detailsId = useId(), detailsTrigger = useRef<HTMLButtonElement>(null);
+  const automationAction = card.routineRequest?.operation.action;
   const reviewsTeamMemory = useOwnerOrAdmin() !== false;
   const canUndo = summary.canUndo && (!card.teamMemoryRequest || reviewsTeamMemory);
   const undone = card.undone === true;
@@ -248,6 +253,36 @@ function AppliedChangeLine({
       })
       .finally(() => setUndoing(false));
   };
+  const undoAction = !undone && canUndo && threadId && <button type="button" onClick={undo} disabled={undoing}
+    className={automationAction ? cn(RECEIPT_ACTION, "border border-hairline/70 px-3 text-ink disabled:opacity-60") : cn(TEXT_ACTION, "text-accent disabled:opacity-60")}>
+    {automationAction && <Undo2 size={14} aria-hidden="true" />}
+    {cancels ? t(undoing ? "approval.applied.cancelling" : "common.cancel") : t(undoing ? "approval.applied.undoing" : "approval.applied.undo")}
+  </button>;
+  const detailsAction = <button ref={detailsTrigger} type="button" aria-expanded={open} aria-controls={automationAction ? detailsId : undefined}
+    onClick={() => setOpen((value) => !value)} className={automationAction ? RECEIPT_ACTION : cn(TEXT_ACTION, "text-ink-tertiary hover:text-ink-secondary")}>
+    {open ? t("approval.applied.hideDetails") : t("approval.applied.details")}
+  </button>;
+  const details = open && <pre id={automationAction ? detailsId : undefined} tabIndex={0} aria-label={t("approval.aria.appliedDetails")}
+    className={cn("max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-2xl bg-inset px-4 py-3 font-mono text-[13px] leading-relaxed text-ink", automationAction ? "mt-3" : "mt-1.5")}
+    onKeyDown={automationAction ? (event) => { if (event.key === "Escape") { event.stopPropagation();setOpen(false);detailsTrigger.current?.focus(); } } : undefined}>
+    {activeLocale() !== "en" && card.waitRequest ? t("approval.applied.waitFollowUp", { name: originalName ?? name, followUp: card.waitRequest.followUp ?? "" }) : card.subtitle}
+  </pre>;
+  if (automationAction) {
+    const actor = store?.state.bots?.find((bot) => bot.id === card.routineRequest?.botId) ?? { name, color: "blue" as const };
+    return <section data-applied-change={name} data-automation-change={automationAction} aria-label={summary.line} className={cn("w-full max-w-[560px] rounded-[26px] p-4 text-ink", ELEVATED_CARD)}>
+      <header className="mb-3 flex items-center gap-2.5">
+        {undone ? <Undo2 size={18} aria-hidden="true" className="shrink-0 text-ink-tertiary" /> : <Check size={18} aria-hidden="true" className="shrink-0 text-success" />}
+        <h3 className={cn("text-[16px] font-semibold leading-6", undone && "text-ink-secondary")}>{t(undone ? "approval.applied.undone" : ROUTINE_SETTLED_LABEL[automationAction])}</h3>
+      </header>
+      <p className="break-words text-[14px] leading-6 text-ink-secondary">{summary.line}{undone && !cancels && <span> · {t("approval.applied.undone")}</span>}</p>
+      <footer className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-hairline/60 pt-3">
+        <div className="flex min-w-0 items-center gap-1.5 text-[12px] text-ink-tertiary"><BotAvatar bot={actor} state="happy" size={16} animated={false} motion="none" motionKey={0} label="" /><span className="truncate" title={name}>{name}</span></div>
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">{undoAction}{detailsAction}</div>
+      </footer>
+      {error && <div role="alert" className="mt-2 text-[13px] leading-5 text-warning">{error}</div>}
+      {details}
+    </section>;
+  }
   return (
     <div className="w-full max-w-[840px] text-[13px] text-ink-tertiary" data-applied-change={name}>
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 leading-5">
@@ -259,16 +294,7 @@ function AppliedChangeLine({
           )}
           {undone && !cancels && <span> · {t("approval.applied.undone")}</span>}
         </span>
-        {!undone && canUndo && threadId && (
-          <button
-            type="button"
-            onClick={undo}
-            disabled={undoing}
-            className={cn(TEXT_ACTION, "text-accent disabled:opacity-60")}
-          >
-            {cancels ? t(undoing ? "approval.applied.cancelling" : "common.cancel") : t(undoing ? "approval.applied.undoing" : "approval.applied.undo")}
-          </button>
-        )}
+        {undoAction}
         {canShare && (
           <button
             type="button"
@@ -279,14 +305,7 @@ function AppliedChangeLine({
             {sharing ? t("approval.applied.sharingSkill") : t("approval.applied.shareSkill")}
           </button>
         )}
-        <button
-          type="button"
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-          className={cn(TEXT_ACTION, "text-ink-tertiary hover:text-ink-secondary")}
-        >
-          {open ? t("approval.applied.hideDetails") : t("approval.applied.details")}
-        </button>
+        {detailsAction}
       </div>
       {shared && !undone && skippedNames.length > 0 && (
         <div className="mt-1 text-[13px] text-ink-tertiary">{t("approval.applied.shareSkipped", { names: skippedNames.join(", ") })}</div>
@@ -295,15 +314,7 @@ function AppliedChangeLine({
         <div className="mt-1 text-[13px] text-warning">{t("approval.applied.shareFailed", { error: skill.shareError })}</div>
       )}
       {error && <div role="alert" className="mt-1 text-[13px] text-warning">{error}</div>}
-      {open && (
-        <pre
-          tabIndex={0}
-          aria-label={t("approval.aria.appliedDetails")}
-          className="mt-1.5 max-h-40 overflow-auto whitespace-pre-wrap break-words rounded-2xl bg-inset px-4 py-3 font-mono text-[13px] leading-relaxed text-ink"
-        >
-          {activeLocale() !== "en" && card.waitRequest ? t("approval.applied.waitFollowUp", { name: originalName ?? name, followUp: card.waitRequest.followUp ?? "" }) : card.subtitle}
-        </pre>
-      )}
+      {details}
     </div>
   );
 }
@@ -313,6 +324,7 @@ export const APPROVAL_CODE_CHIP =
 
 const TEXT_ACTION =
   "inline-flex h-6 items-center rounded-full px-2 hover:bg-inset focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus";
+const RECEIPT_ACTION = "inline-flex min-h-8 items-center justify-center gap-1.5 rounded-full px-2 text-[13px] text-ink-secondary hover:bg-inset hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus pointer-coarse:min-h-10";
 
 function firstLineOf(text: string): string {
   const line = text.split("\n", 1)[0] ?? "";

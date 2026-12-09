@@ -1,5 +1,6 @@
 import { nativeOfficeApp } from "../../shared/native-office";
 import { isWorkBuddyServer } from "../../shared/workbuddy";
+import { isCodeAIServer } from "../../shared/codeai";
 import type { LucideIcon } from "lucide-react";
 
 import type { LocaleKey } from "@/locales";
@@ -149,7 +150,7 @@ export function hostedConnections(
 
 /** A server of the person's own: a hosted app's, and Postiz's, show as their own cards instead. */
 export function ownMcpServer(server: ServerAddress & { name: string }): boolean {
-  return !isRetiredAppServer(server.name, server) && !hostedMcpApp(server) && !nativeOfficeApp(server) && !(server.name === "workbuddy" && isWorkBuddyServer(server));
+  return !isRetiredAppServer(server.name, server) && !hostedMcpApp(server) && !nativeOfficeApp(server) && !(["workbuddy", "workbuddy-desktop"].includes(server.name) && isWorkBuddyServer(server)) && !(server.name === "codeai" && isCodeAIServer(server));
 }
 
 /** The one rule for "connected" for such a server: on, and signed in if it takes a sign-in. */

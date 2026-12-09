@@ -177,7 +177,7 @@ let proxyReport = null;
 let desktopAppsReport = null;
 if (listening) {
   try {
-    for (const id of ["workbuddy-desktop", "trae-cn-desktop", "qoder-cn-desktop"]) {
+    for (const id of ["workbuddy-desktop", "trae-cn-desktop", "qoder-cn-desktop", "codeai-desktop"]) {
       const url = `http://127.0.0.1:${port}/api/desktop-apps/${id}`;
       const response = await fetch(url, { signal: AbortSignal.timeout(5_000) });
       assert.equal(response.status, 200); assert.equal(response.headers.get("cache-control"), "no-store");
@@ -190,7 +190,13 @@ if (listening) {
     const workbuddy = await fetch(`http://127.0.0.1:${port}/api/workbuddy`, { signal: AbortSignal.timeout(5_000) });
     assert.equal(workbuddy.status, 200); assert.equal(workbuddy.headers.get("cache-control"), "no-store");
     const connection = await workbuddy.json(); assert.equal(connection.configured, false); assert.equal(connection.connected, false);
-    desktopAppsReport = { ok: true, workbuddy: "unconfigured; no provider request" };
+    const codeai = await fetch(`http://127.0.0.1:${port}/api/codeai`, { signal: AbortSignal.timeout(5_000) });
+    assert.equal(codeai.status, 200); assert.equal(codeai.headers.get("cache-control"), "no-store");
+    const codeaiState = await codeai.json(); assert.equal(codeaiState.configured, false); assert.equal(codeaiState.connected, false);
+    const workbuddyLocal = await fetch(`http://127.0.0.1:${port}/api/workbuddy/desktop`, { signal: AbortSignal.timeout(5_000) });
+    assert.equal(workbuddyLocal.status, 200); assert.equal(workbuddyLocal.headers.get("cache-control"), "no-store");
+    assert.deepEqual(await workbuddyLocal.json(), { supported: process.platform === "win32", configured: false, connected: false });
+    desktopAppsReport = { ok: true, workbuddy: "unconfigured; no provider request", workbuddyLocal: "unconfigured; no account or history read", codeai: "unconfigured; no provider request" };
   } catch (error) { desktopAppsReport = { ok: false, error: String(error) }; }
 }
 try {
@@ -336,7 +342,9 @@ if (listening) {
     const desktop = await fetch(`http://127.0.0.1:${servicePort}/api/desktop-apps/workbuddy-desktop`, { signal: AbortSignal.timeout(5_000) });
     const workbuddy = await fetch(`http://127.0.0.1:${servicePort}/api/workbuddy`, { signal: AbortSignal.timeout(5_000) });
     assert.equal(workbuddy.status, 403);
-    serviceTrustReport = { serving, healthStatus, exportStatus: mutation.status, desktopStatus: desktop.status, workbuddyStatus: workbuddy.status };
+    const codeai = await fetch(`http://127.0.0.1:${servicePort}/api/codeai`, { signal: AbortSignal.timeout(5_000) }); assert.equal(codeai.status, 403);
+    const workbuddyLocal = await fetch(`http://127.0.0.1:${servicePort}/api/workbuddy/desktop`, { signal: AbortSignal.timeout(5_000) }); assert.equal(workbuddyLocal.status, 403);
+    serviceTrustReport = { serving, healthStatus, exportStatus: mutation.status, desktopStatus: desktop.status, workbuddyStatus: workbuddy.status, workbuddyLocalStatus: workbuddyLocal.status, codeaiStatus: codeai.status };
   } catch (error) {
     serviceTrustReport = { error: String(error) };
   } finally {
@@ -549,7 +557,7 @@ console.log(`packaged server started with no node_modules in reach (port ${port}
 console.log(`all ${count} spawned proxy paths resolve inside the packaged server dir ✓`);
 console.log("packaged MCP stdio server reached the API and flushed its final frames ✓");
 console.log("packaged ai-bot doctor and bots answered from the bundle ✓");
-console.log("packaged Desktop app discovery: three isolated reads and refused mutations ✓");
+console.log("packaged Desktop app discovery: four isolated reads and refused mutations ✓");
 console.log("packaged backup worker exported an encrypted archive ✓");
 console.log("packaged loopback trust gate: health serves; a public mutation and private Desktop paths are refused at service trust ✓");
 if (launcherReport) console.log("packaged container launcher ran the server as its child and stopped it cleanly ✓");

@@ -118,9 +118,17 @@ pnpm release:verify --upgrade-run <跨版本升级runID>
 }
 ```
 
-files 列出本项全部改动，包括测试、删除和资源，路径相对项目根目录；checks 是参数数组。工具保存前后原始 SHA256、Git 过滤后的对象、日志和退出结果。失败、检查期间文件变化、blockers 非空均不能通过。交接只证明声明范围；冻结候选仍重新执行统一预检及完整 Windows，遗漏的候选改动、依赖变化、日志篡改和过期文件被拒绝。正常 Git CRLF 过滤不误报。
+files 列出本项全部改动，包括测试、删除和资源，路径相对项目根目录；checks 是追加检查的参数数组，也可为空。工具按 files 自动发现依赖消费者，并复用预检的关键守卫、新增／修改测试、相关功能契约和必要的 Windows 文件保护准备；未分类源码采用保守集合。关联发现只使用声明文件，不将其他作者未交接的改动冒充本项范围。可用 base 指定依赖比较的基线，默认当前 HEAD。
+
+schema 2 回执记录必测清单、Node／架构／worker 配置、前后原始 SHA256、Git 过滤后的对象、日志和退出结果；消费时重新核对必测命令与实际记录。保留到 docs 下 evidence 子目录时，工具为本次目录生成 `* -text` 字节规则；已有冲突规则拒绝覆盖，应选择新目录。缺少必测项、发现或检查失败、必需测试文件不存在、检查期间文件变化、blockers 非空均不能通过。旧 schema 1 原件保留，但新候选需重新生成交接。交接只证明声明范围；冻结候选仍重新执行统一预检及完整 Windows，遗漏的候选改动、依赖变化、日志篡改和过期文件被拒绝。正常 Git CRLF 过滤不误报。
+
+明确安排完整 Windows 八片时，交接检查单可附带与预检相同的完整 windowsMatrix，生成 schema 3。它仍执行新增／修改测试、关键契约、Node 检查及追加检查，只将未修改的自动发现消费者交给准确候选的完整矩阵。schema 2 默认方式保持。消费 schema 3 时必须通过发布器重新认证同一 candidate 的完整 Windows run／attempt、实际镜像、Node 与架构；矩阵不全、缺少认证或不同 SHA 均拒绝，不能仅凭本地 passed 发版。
+
+手动的 [开发交接工作流](../../.github/workflows/ai-bot-development-handoff.yml)在冻结分支上生成上述范围回执，使用一个 worker、只读仓库权限，不构建或发布。输入准确 base 和唯一 request_id；结果未知先按请求编号查原运行，不重复派发。与完整 Windows 并行后，消费已认证的单一 artifact，再由原发布入口继续。本轮实现、真实结果与遗留见 [REL002](../requirements/shared/rel002-release-and-issue-workflow/handoff-windows-matrix-20261209.md)。
 
 预检合并必跑守卫、显式关键契约、新增／修改测试及 Vitest 实际发现的依赖消费者；未分类源码采用完整关键集合，选测失败先阻断。全关键模式仍保留实际变更清单；删除测试不作为不存在的文件执行，消费者及保守检查继续保留。
+
+委派预算命名子集只执行尚未被整文件检查覆盖的文件；整文件覆盖一半时保留另一半。交接允许额外已通过的检查，但当前必测及回执声明的必测项都必须有实际通过记录。根完整矩阵继续包含全部评测测试；独立行为任务只保留类型检查、普通／黄金 CLI 的各一个代表场景和 live 关闭守卫。修改及实际边界见 [重复验证与逐项审查](../requirements/shared/rel002-release-and-issue-workflow/test-dedup-and-case-review-20261209.md)。
 
 取得明确 RC 发布授权后，先完成旧数据格式兼容、版本及更新记录准备，把准确干净候选整合到 main。main 推送启动 CI，记录准确 run ID。准备发行计划，候选／基线使用完整 SHA；交接及模板路径相对计划文件目录，closing.root 为日常 dev 的绝对路径：
 
@@ -152,6 +160,12 @@ pnpm release:run --plan <reviewed-plan.json> --execute
 ```
 
 第一条只显示计划。第二条仍要求已有用户发布授权及 `AI_BOT_RELEASE_APPROVED_SHA`，在准确、干净、与 origin/main 一致的 main 临时工作树执行。核对交接与预检，等待并重新认证原完整 Windows，通过后才创建／推送 tag、构建一次、上传草稿，触发并消费真实安装，然后公开 RC。公开安装和各条升级并行，回执依次由原发布器认证，避免并发改写 progress.json。
+
+自动入口为本机预检的子进程固定 `AI_BOT_VITEST_WORKERS=1`，不继承父进程的并行实验设置；预检和交接回执保留实际 Node、架构及并发数。独立双 worker 诊断不改变发布默认，完整 Windows 八片及每片双 worker 的原门禁保持。
+
+上传的 progress.json／summary.md 按资产和尝试次数记录 remote-check、transfer、verify 和 backoff 的状态、起止时间及 durationMs。收尾在 `.aibot-scratch/verify-evidence/release-progress/<tag>/close-timing/` 保存独立进度与摘要，区分远端身份、各分片／安装／升级证据、本地保留、前序 CI、提交、推送及文档 CI 等待。失败与恢复追加记录；父阶段含子阶段，不能把两者耗时相加。未记录细项的历史发布不能据此倒推瓶颈。
+
+收尾的相互独立元数据读取使用异步请求并行，run／artifact 认证及 jobs／artifacts 发现等待同组全部请求结束后才继续或报错；缓存命中仍执行原有的前后身份与字节校验，不复用旧身份响应省略认证。
 
 工作流 request_id 标识独立请求。POST 结果不明先按原身份核对，不重复派发；尚不可见时保留状态，原计划续跑。候选、计划、交接、模板或资产变化拒绝复用。构建结果不明先保留原件并定位，不自动重建同版本。
 

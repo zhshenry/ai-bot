@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {launchVerificationServer} from '../../../scripts/control-ai-bot.ts';
+import {mountPreview} from '../../../scripts/testing/preview-fixture.ts';
+import {startFakeOfficeCli} from '../../../server/testing/fake-office-cli.ts';
+
+const require = createRequire('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json');
+const {chromium} = require('playwright');
+const root = process.cwd(), mode = process.argv[2] ?? 'fixed';
+const runName = process.argv[3] ?? mode;
+const output = join(root, '.aibot-scratch/verify-evidence/app-actions-20261208');
+const pictures = 'C:/Users/henry/.codex/visualizations/2026/12/08/01a255de-6ddf-7401-bf47-ea6eb26574a3/app-actions';
+mkdirSync(output, {recursive: true}); mkdirSync(pictures, {recursive: true});
+const report = {mode, browser: 'Browser plugin not available; existing Playwright and owned Chrome', cases: [], screenshots: [], errors: [], console: []};
+let office, fixture, preview, browser, page, language = 'zh', workConnected = mode === 'baseline', workWaiting = false, codeConnected = mode === 'baseline', hostedConnected = false;
+const copy = key => JSON.parse(readFileSync(join(root, `src/locales/${language}.json`), 'utf8'))[key];
+const workStatus = () => ({supported: true, configured: workConnected || workWaiting, connected: workConnected, auth: workConnected ? 'ready' : 'needs-login', ...(workConnected ? {account: {id: 'owned-fixture', name: 'Fixture user'}} : {}), ...(workWaiting ? {login: {id: 'owned-login', state: 'waiting'}} : {})});
+const api = async (path, method, body) => {const response = await fetch(fixture.info.url + path, {method, headers: {origin: fixture.info.url, 'content-type': 'application/json'}, body: JSON.stringify(body)}); assert(response.ok, `${path}: ${response.status}`); return response.json();};
+const details = () => page.locator('[data-app-detail]');
+const button = () => details().locator('[data-app-tile]').first().locator(':scope > div').first().locator('button').first();
+const back = async () => {if (await details().count()) await page.locator('[data-apps-back]').click();};
+const open = async id => {await back(); await page.locator(`[data-apps-filter=${id === 'Action fixture' ? 'connected' : 'all'}]`).click(); await page.locator(`[data-apps-list] [data-app-tile=${JSON.stringify(id)}]`).click(); await details().waitFor();};
+const shot = async name => {const path = join(pictures, `${runName}-${name}.png`); await page.screenshot({path}); report.screenshots.push(path);};
+const sample = async (id, state, label) => {
+  if (label) await button().filter({hasText: label}).waitFor();
+  return button().evaluate((element, meta) => {
+    const s = getComputedStyle(element), r = element.getBoundingClientRect(), header = element.closest('[data-app-tile]').firstElementChild, h = header.getBoundingClientRect(), icon = header.firstElementChild.getBoundingClientRect();
+    return {...meta, label: element.textContent.trim(), marked: element.hasAttribute('data-app-action'), height: r.height, width: r.width, font: s.fontSize, weight: s.fontWeight, line: s.lineHeight, padding: [s.paddingTop, s.paddingRight, s.paddingBottom, s.paddingLeft], border: s.borderTopWidth, background: s.backgroundColor, color: s.color, rightGap: h.right - r.right, centerGap: (r.top + r.bottom - icon.top - icon.bottom) / 2, disabled: element.disabled};
+  }, {id, state});
+};
+try {
+  office = await startFakeOfficeCli();
+  fixture = await launchVerificationServer({...process.env, AI_BOT_TEST_OFFICE_ORIGIN: office.origin}, undefined, undefined, undefined, undefined, {scripted: true}, ['grok']);
+  await api('/api/native-office/weclaw/connect', 'POST', {});
+  preview = await mountPreview(fixture, {entry: '/src/main.tsx', route: '/__app-actions.html', title: 'AI Bot action buttons fixture', logLevel: 'error'});
+  report.url = preview.previewUrl;
+  browser = await chromium.launch({headless: true, executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe', ignoreDefaultArgs: ['--hide-scrollbars']});
+  const environments = mode === 'baseline' ? [['zh', 'daylight', 1280, false]] : [['zh', 'daylight', 1280, false], ['en', 'midnight', 1280, false], ['zh', 'daylight', 430, false], ['en', 'midnight', 430, false], ['zh', 'daylight', 430, true]];
+  for (const [locale, skin, width, touch] of environments) {
+    language = locale; workConnected = mode === 'baseline'; codeConnected = mode === 'baseline'; workWaiting = false; hostedConnected = false;
+    await api('/api/config', 'PUT', {language});
+    const context = await browser.newContext({viewport: {width: 1280, height: 1000}, hasTouch: touch});
+    await context.addInitScript(skin => localStorage.setItem('aibot-skin', skin), skin);
+    page = await context.newPage();
+    page.on('pageerror', error => report.errors.push(String(error)));
+    page.on('console', message => {if (['error', 'warning'].includes(message.type())) report.console.push(message.text());});
+    await page.route(/\/api\/workbuddy(?:\/[^?]*)?(?:\?.*)?$/, async route => {
+      const request = route.request(), path = new URL(request.url()).pathname;
+      if (request.method() === 'DELETE') {workConnected = false; workWaiting = false;}
+      else if (request.method() === 'POST' && path.endsWith('/login')) {workConnected = true; workWaiting = false;}
+      return route.fulfill({json: workStatus()});
+    });
+    await page.route('**/api/codeai', route => {if (route.request().method() === 'DELETE') codeConnected = false; else if (route.request().method() === 'POST') codeConnected = true; return route.fulfill({json: {supported: true, configured: codeConnected, connected: codeConnected}});});
+    await page.route('**/api/desktop-apps/*', route => route.fulfill({json: {id: new URL(route.request().url()).pathname.split('/').at(-1), supported: true, installations: []}}));
+    await page.route('**/api/mcp/servers', async route => {
+      if (route.request().method() !== 'GET') return route.continue();
+      const response = await route.fetch(), body = await response.json();
+      body.servers.push({name: 'Action fixture', command: 'node', args: ['--version'], enabled: true});
+      if (hostedConnected) body.servers.push({name: 'github-fixture', type: 'http', url: 'https://api.githubcopilot.com/mcp/', enabled: true, headerKeys: ['Authorization']});
+      return route.fulfill({response, json: body});
+    });
+    const start = async () => {await page.setViewportSize({width: 1280, height: 1000}); await page.goto(preview.previewUrl); assert.equal(await page.title(), 'AI Bot'); await page.locator('[data-sidebar-nav=apps]').click(); await page.locator('[data-app-tile=welink]:visible').waitFor(); await page.locator('[data-tour=apps-panel]').evaluate(async e => {await Promise.all(e.getAnimations().map(a => a.finished));}); await page.setViewportSize({width, height: 1000}); await page.evaluate(() => document.fonts.ready);};
+    await start();
+    const row = {language, skin, width, touch, samples: []}; report.cases.push(row);
+    await open('cli-grok'); row.reference = await sample('cli-grok', 'connect', copy('connectors.action.connect'));
+    if (mode === 'baseline') {
+      await open('workbuddy-desktop'); row.samples.push(await sample('workbuddy-desktop', 'disconnect', copy('connectors.disconnect'))); await shot('workbuddy-1280');
+      await open('codeai-desktop'); row.samples.push(await sample('codeai-desktop', 'disconnect', copy('connectors.disconnect')));
+      assert(row.samples.every(s => s.height < row.reference.height));
+    } else {
+      const capture = async (id, state, key) => {const measured = await sample(id, state, key && copy(key)); row.samples.push(measured); return measured;};
+      for (const id of ['workbuddy-desktop', 'codeai-desktop']) {
+        await open(id); await capture(id, 'connect', 'connectors.action.connect'); await button().click(); await capture(id, 'disconnect', 'connectors.disconnect');
+        if (id === 'workbuddy-desktop' && locale === 'zh' && width === 1280 && !touch) await shot('workbuddy-connected-1280');
+        await button().click(); await capture(id, 'connect-again', 'connectors.action.connect');
+      }
+      workWaiting = true; await start(); await open('workbuddy-desktop'); await capture('workbuddy-desktop', 'cancel-login', 'common.cancel'); workWaiting = false;
+      await open('weclaw'); await capture('weclaw', 'office-action');
+      await open('github'); await capture('github', 'connect', 'connectors.action.connect');
+      hostedConnected = true; await start(); await open('github'); await capture('github', 'disconnect', 'connectors.disconnect');
+      await open('email'); await capture('email', 'connect', 'connectors.action.connect'); await button().click(); await capture('email', 'cancel', 'common.cancel'); await page.keyboard.press('Escape');
+      assert.equal(await page.evaluate(() => document.activeElement?.getAttribute('data-app-tile')), 'email');
+      await open('trae-cn-desktop'); await capture('trae-cn-desktop', 'rescan', 'nativeCli.rescan');
+      await open('Action fixture'); await capture('Action fixture', 'manage', 'apps.mcp.manage');
+      await open('cli-grok'); await capture('cli-grok', 'reference', 'connectors.action.connect');
+      if (locale === 'zh' && !touch) await shot(`grok-connect-${width}`);
+      const height = touch ? 44 : 36;
+      for (const s of [row.reference, ...row.samples]) {
+        assert(s.marked, `${s.id}/${s.state}: missing shared action mark`);
+        assert.equal(s.height, height, `${s.id}/${s.state}: height`); assert.equal(s.font, '13px'); assert.equal(s.weight, '500'); assert.equal(s.line, '20px');
+        assert.deepEqual(s.padding, ['4px', '20px', '4px', '20px']); assert.equal(s.border, '1px');
+        assert.equal(s.background, row.reference.background); assert.equal(s.color, row.reference.color);
+        assert(Math.abs(s.rightGap) <= 1, `${s.id}/${s.state}: right edge`); assert(Math.abs(s.centerGap) <= 1, `${s.id}/${s.state}: icon alignment`);
+      }
+      assert(await details().evaluate(e => e.scrollWidth <= e.clientWidth));
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.equal(await page.locator('vite-error-overlay').count(), 0);
+    }
+    console.log(JSON.stringify({mode, language, width, touch, samples: row.samples.length, reference: row.reference, first: row.samples[0]}));
+    await context.close();
+  }
+  assert.deepEqual(report.errors, []); report.status = 'passed';
+} catch (error) {report.status = 'failed'; report.error = String(error); process.exitCode = 1; console.error(error); if (page) await shot('failure').catch(() => {});}
+finally {await browser?.close(); await preview?.close(); await fixture?.close(); await office?.close(); writeFileSync(join(output, `${runName}-results.json`), JSON.stringify(report, null, 2)); console.log({mode, status: report.status, cases: report.cases.length, error: report.error});}

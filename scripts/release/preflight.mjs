@@ -10,15 +10,20 @@ export const SOURCE_GUARDS = [
   "scripts/testing/comment-history.test.ts", "scripts/testing/lazy-server-modules.test.ts",
   "scripts/testing/duration-sequencer.test.ts", "scripts/testing/host-e2e.test.ts", "scripts/testing/ci-retry-list.test.ts",
   "src/components/settings/settings-places.test.ts", "src/lib/copy-text.guard.test.ts", "src/components/Select.guard.test.ts", "src/components/touch-actions.test.ts",
-  "server/turn-prompt-budget.test.ts", "src/lib/random-uuid.test.ts",
+  "server/turn-prompt-budget.test.ts", "src/lib/random-uuid.test.ts", "server/testing/http-listen.test.ts",
 ];
 export const CI_CONTRACTS = [
   "scripts/ci-scope.test.ts", "scripts/ci-workflow.test.ts", "scripts/release-ci.test.ts",
   "scripts/release/windows-regression.test.ts", "scripts/testing/verification-docs.test.ts", "scripts/release/preflight.test.ts", "scripts/release/preflight-vitest.test.ts",
 ];
-export const RELEASE_TOOL_TESTS = ["scripts/release/release-progress.node-test.mjs", "scripts/release/actions-artifact.node-test.mjs",
+export const RELEASE_TOOL_TESTS = ["scripts/release/release.node-test.mjs", "scripts/release/release-progress.node-test.mjs", "scripts/release/actions-artifact.node-test.mjs",
   "scripts/release/close-release.node-test.mjs", "scripts/release/readiness.node-test.mjs", "scripts/release/run-release.node-test.mjs", "scripts/release/evidence.node-test.mjs"];
+const FEEDBACK_TESTS = ["electron/feedback.node-test.mjs", "electron/feedback-images.node-test.mjs", "scripts/feedback-receiver/server.test.mjs", "scripts/feedback-receiver/images.node-test.mjs"];
 export const CONTRACTS = {
+  feedback: {
+    source: /^(?:src\/components\/feedback\/|shared\/feedback(?:[-.]|$)|electron\/feedback[-.]|scripts\/feedback-receiver\/)/,
+    files: ["src/components/feedback/FeedbackDialog.dom.test.ts"],
+  },
   permissions: {
     source: /^(?:src\/(?:components\/(?:ApprovalModeSelector|PendingApproval|bot-settings\/PermissionsSection|bot-panel\/SettingsPage|inbox\/Inbox)|testing\/(?:thread-approvals|tool-approvals))|server\/(?:auto-approve|approval-mode|tool-approval)|shared\/(?:approval|permissions))/,
     files: ["src/components/ApprovalModeSelector.dom.test.ts", "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
@@ -48,6 +53,8 @@ export function selectedContracts(files) {
 const testFile = /(?:\.test\.[cm]?[jt]sx?|\.node-test\.mjs)$/;
 const sourceFile = /^(?:(?:src|server|shared|electron|native|scripts)\/|(?:package\.json|pnpm-lock\.yaml|vitest\.[^/]+|tsconfig[^/]*\.json|electron-builder[^/]*\.yml)$)/;
 
+export const needsDependencyDiscovery = files => (files ?? []).some(file => sourceFile.test(file));
+
 export function unclassifiedSources(files) {
   return (files ?? []).filter(file => sourceFile.test(file) && !testFile.test(file) &&
     !SOURCE_GUARDS.includes(file) && !Object.values(CONTRACTS).some(group => group.source.test(file)));
@@ -69,7 +76,9 @@ export function preflightSteps(files, base, platform = process.platform, changed
   const affected = [...new Set([...groups.flatMap(name => CONTRACTS[name].files),
     ...(changedFiles ?? []).filter(file => testFile.test(file) && !file.endsWith(".node-test.mjs")), ...relatedTests])]
     .filter(file => !CI_CONTRACTS.includes(file) && !SOURCE_GUARDS.includes(file));
-  const nodeTests = (changedFiles ?? []).filter(file => file.endsWith(".node-test.mjs") && !RELEASE_TOOL_TESTS.includes(file));
+  const nodeTests = (changedFiles ?? []).filter(file => file.endsWith(".node-test.mjs") && !RELEASE_TOOL_TESTS.includes(file) && !(groups.includes("feedback") && FEEDBACK_TESTS.includes(file)));
+  const delegatedBudget = groups.includes("budget")
+    ? ["server/direct-coordination.e2e.test.ts", "server/comms.test.ts"].filter(file => !affected.includes(file)) : [];
   return [
     { name: "ci-contracts", command: "pnpm", args: ["exec", "vitest", "run", ...CI_CONTRACTS] },
     { name: "locales", command: "pnpm", args: ["i18n:check"] },
@@ -80,9 +89,10 @@ export function preflightSteps(files, base, platform = process.platform, changed
     { name: "source-guards", command: "pnpm", args: ["exec", "vitest", "run", ...SOURCE_GUARDS] },
     ...(groups.includes("files") && platform === "win32" ? [{ name: "file-guard", command: "pnpm", args: ["build:file-guard"] }] : []),
     ...(affected.length ? [{ name: "affected-contracts", command: "pnpm", args: ["exec", "vitest", "run", ...affected] }] : []),
-    ...(groups.includes("budget") ? [{name: "delegated-budget", command: "pnpm", args: ["exec", "vitest", "run",
-      "server/direct-coordination.e2e.test.ts", "server/comms.test.ts", "--testNamePattern", "step cap|follow-up sent"]}] : []),
+    ...(delegatedBudget.length ? [{name: "delegated-budget", command: "pnpm", args: ["exec", "vitest", "run",
+      ...delegatedBudget, "--testNamePattern", "step cap|follow-up sent"]}] : []),
     ...(nodeTests.length ? [{ name: "changed-node-tests", command: "node", args: ["--test", ...nodeTests] }] : []),
+    ...(groups.includes("feedback") ? [{ name: "feedback-contracts", command: "node", args: ["--test", ...FEEDBACK_TESTS] }] : []),
     { name: "release-tools", command: "node", args: ["--test", ...RELEASE_TOOL_TESTS] },
   ].map(step => step.command === "pnpm" && step.args[0] === "exec" && process.env.GITHUB_ACTIONS === "true"
     ? { ...step, args: [...step.args, "--reporter=default", "--reporter=github-actions"] } : step);
@@ -95,11 +105,11 @@ export function fullWindowsMatrix(matrix) {
 
 export function runPreflight({ files, changedFiles = files, base, fallback, candidate, dirty, root, reportFile, run, discover, platform = process.platform, matrix }) {
   const report = { candidate, base: base ?? null, fallback, dirty, platform, node: process.version, arch: process.arch, groups: selectedContracts(files),
-    changedFiles, unclassifiedSources: unclassifiedSources(files), relatedTests: [], relatedInWindowsMatrix: fullWindowsMatrix(matrix), startedAt: new Date().toISOString(), status: "running", steps: [] };
+    changedFiles, unclassifiedSources: unclassifiedSources(files), relatedTests: [], relatedInWindowsMatrix: fullWindowsMatrix(matrix), workers: Number(process.env.AI_BOT_VITEST_WORKERS) || 1, startedAt: new Date().toISOString(), status: "running", steps: [] };
   mkdirSync(dirname(reportFile), { recursive: true });
   const save = () => writeFileSync(reportFile, JSON.stringify(report, null, 2) + "\n");
   try {
-    if (base && (changedFiles ?? []).some(file => sourceFile.test(file))) {
+    if (base && needsDependencyDiscovery(changedFiles)) {
       if (!discover) throw new Error("Dependency test discovery is required for source changes.");
       report.relatedTests = discover(base);
       if (!Array.isArray(report.relatedTests) || report.relatedTests.some(file => typeof file !== "string" || !testFile.test(file) || file.split("/").includes("..") || file.startsWith("/"))) {
@@ -125,11 +135,11 @@ export function runPreflight({ files, changedFiles = files, base, fallback, cand
   finally { report.finishedAt = new Date().toISOString(); save(); }
 }
 
-export function discoverRelatedTests({root, base, reportFile}) {
+export function discoverRelatedTests({root, base, reportFile, files}) {
   const selectionFile = resolve(dirname(reportFile), "affected-tests.json");
   mkdirSync(dirname(selectionFile), {recursive: true});
   const request = resolve(dirname(reportFile), "discovery.json");
-  writeFileSync(request, JSON.stringify({root, base, output: selectionFile}));
+  writeFileSync(request, JSON.stringify({root, base, output: selectionFile, files}));
   const result = spawnSync(process.execPath, [resolve(import.meta.dirname, "preflight-vitest.mjs"), "list", request],
     {cwd: root, stdio: "inherit", env: {...process.env, AI_BOT_VITEST_E2E: "all"}});
   if (result.status !== 0) throw new Error("Dependency test discovery failed; the full matrix has not started.");

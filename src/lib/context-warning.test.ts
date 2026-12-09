@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
-import type { Bot, Message } from "@/state/store";
+import type { Bot, InstanceInfo, Message } from "@/state/store";
 import { RoomContextWarningsView, ThreadContextWarningView } from "@/components/ContextWarning";
 import { CONTEXT_WARNING_PERCENT, compactedSinceReading, roomContextWarnings, threadContextWarning } from "./context-warning";
 
@@ -39,6 +39,25 @@ describe("context warning", () => {
     const onCompact = vi.fn();
     const markup = renderToStaticMarkup(createElement(RoomContextWarningsView, { warnings, pendingBotId: null, onCompact }));
     expect(text(markup)).toBe("Scout's context in this room is 170k. Compact now Quill's context in this room is 190k. Compacts before its next turn.");
+  });
+
+  it("recalculates a thread warning from the current budget without changing its historical measurement", () => {
+    const measured = usage(79_000, 128_000), history = [line("user", "text"), line("bot", "text")];
+    expect(threadContextWarning(measured, history, 500_000)).toBeNull();
+    expect(threadContextWarning(measured, history, 64_000)).toEqual({ tokens: 79_000, window: 64_000, percent: 123 });
+    expect(measured.context.window).toBe(128_000);
+  });
+
+  it("recalculates room warnings for each member's own model budget", () => {
+    const members = [{ ...bot("Scout"), modelSelection: { instanceId: "pi-fixture", model: "large" } }, { ...bot("Pixel"), modelSelection: { instanceId: "pi-fixture", model: "small" } }];
+    const instances: InstanceInfo[] = [{
+      instanceId: "pi-fixture", driverKind: "pi-agent", displayName: "Fixture", snapshot: { state: "available" },
+      models: { default: "large", options: [] },
+      modelConnection: { url: "http://127.0.0.1:54321/v1", protocol: "openai-completions", hasKey: false, models: ["large", "small"], contextWindow: 128_000, maxTokens: 16_384, contextBudgets: { large: 500_000, small: 64_000 } },
+    }];
+    const group = { memberContext: { Scout: { tokens: 110_000, window: 128_000 }, Pixel: { tokens: 79_000, window: 128_000, compactRequested: true as const } } };
+    expect(roomContextWarnings(group, members, instances)).toEqual([{ bot: members[1], tokens: 79_000, percent: 123, requested: true }]);
+    expect(group.memberContext.Scout.window).toBe(128_000);expect(group.memberContext.Pixel.window).toBe(128_000);
   });
 
   it("shows the reading in a quiet pill, turns it into a warning at 80%, and locks Compact now while the bot works", () => {

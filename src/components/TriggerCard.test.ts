@@ -71,7 +71,8 @@ describe("the chat card a bot-made automation leaves", () => {
   it("says what was set up in one sentence, what happens next, and offers Pause, Edit and Undo — never a confirmation", () => {
     const html = render(scheduleCard);
     expect(html).toContain('data-trigger-card="routine-1"');
-    expect(html).toContain(`Set up: ${sentence}`);
+    expect(html).toContain("Set up: Morning brief");
+    expect(html).toContain(sentence);
     expect(html).toMatch(/First run (today|tomorrow|[A-Z][a-z]+day) \d/);
     expect(html).not.toContain("Next: ");
     expect(html).not.toMatch(/hasn(&#x27;|')t run yet/);
@@ -126,13 +127,14 @@ describe("the chat card a bot-made automation leaves", () => {
   });
 
   it("opens the automation's panel on the Automations page from the sentence itself", () => {
-    click(scheduleCard, `Set up: ${sentence}`);
+    click(scheduleCard, "Set up: Morning brief");
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "showRoutines", view: "list", routineId: "routine-1" });
   });
 
   it("says when another app sends something, offers Copy address, and shows no address or secret on the card", () => {
     const html = render(webhookCard);
-    expect(html).toContain("Set up: When another app sends something, Scout drafts a follow-up for the lead");
+    expect(html).toContain("Set up: Interested replies");
+    expect(html).toContain("When another app sends something, Scout drafts a follow-up for the lead");
     expect(html).toContain(">Hasn&#x27;t run yet<");
     expect(html).toContain("Copy address</button>");
     expect(html).not.toMatch(/whsec_|wh_abc|webhook/i);

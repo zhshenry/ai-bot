@@ -1,0 +1,20 @@
+{
+  "checkedAt": "2026-12-08T14:49:42.375Z",
+  "platform": "win32",
+  "node": "v24.16.0",
+  "results": [
+    {
+      "kind": "file",
+      "supported": false,
+      "code": "EPERM",
+      "syscall": "symlink"
+    },
+    {
+      "kind": "dir",
+      "supported": false,
+      "code": "EPERM",
+      "syscall": "symlink"
+    }
+  ],
+  "liveAppTouched": false
+}

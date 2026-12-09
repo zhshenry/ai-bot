@@ -44,7 +44,8 @@ export function discoverDesktopApp(id: DesktopAppId, env: NodeJS.ProcessEnv = pr
       const directory = join(base, ".qoder-versions");
       for (const version of versions(directory)) append(join(directory, version), "Qoder CN.exe", version, "directory");
       append(base, "Qoder CN.exe");
-    } else append(base, "Trae CN.exe", productVersion(base), "product");
+    } else if (id === "codeai-desktop") append(base, "CodeAI.exe");
+    else append(base, "Trae CN.exe", productVersion(base), "product");
   }
   return out;
 }

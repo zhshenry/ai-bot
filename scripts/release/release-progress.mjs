@@ -14,7 +14,7 @@ export function openProgress(file, { repo, tag, candidate, assets }) {
     const receipts = [data.ci, ...Object.values(data.verification ?? {}), ...Object.values(data.upgrades ?? {})].filter(Boolean);
     writeFileSync(join(dirname(file), "summary.md"), ["# " + tag, "", "Candidate: " + candidate, "",
       ...receipts.map(receipt => "- [Run " + receipt.runId + ", attempt " + receipt.attempt + "](" + receipt.url + ")"), "",
-      ...data.stages.map(stage => "- " + stage.name + ": " + stage.status), "",
+      ...data.stages.map(stage => "- " + stage.name + ": " + stage.status + (stage.durationMs === undefined ? "" : ` (${stage.durationMs.toFixed(1)} ms)`)), "",
       ...identity.assets.map(asset => "- " + asset.name + ": " + asset.sha256), ""].join("\n"));
   };
   save();
@@ -22,11 +22,12 @@ export function openProgress(file, { repo, tag, candidate, assets }) {
 }
 
 export async function releaseStage(progress, name, action) {
+  const started = performance.now();
   const stage = { name, status: "running", startedAt: new Date().toISOString() };
   progress.data.stages.push(stage); progress.save();
   try { const result = await action(); stage.status = "passed"; stage.result = result; return result; }
   catch (error) { stage.status = "failed"; stage.error = error.message; throw error; }
-  finally { stage.finishedAt = new Date().toISOString(); progress.save(); }
+  finally { stage.finishedAt = new Date().toISOString(); stage.durationMs = performance.now() - started; progress.save(); }
 }
 
 export function validateCiProof({ run, jobs, artifacts, candidate, repo }) {
@@ -51,24 +52,29 @@ export function validateCiProof({ run, jobs, artifacts, candidate, repo }) {
 }
 
 const transient = error => /TLS|handshake|ETIMEDOUT|ECONNRESET|ECONNREFUSED|connection (?:reset|closed)|timed? out|timeout|unexpected EOF|HTTP 50[234]/i.test(error.message);
-export async function uploadDraftAssets({ expected, refresh, upload, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)) }) {
+export async function uploadDraftAssets({ expected, refresh, upload, sleep = ms => new Promise(resolve => setTimeout(resolve, ms)), measure = (_name, action) => action() }) {
   for (const asset of expected) for (let attempt = 0; ; attempt++) {
     try {
-      const release = refresh();
-      requireCheck(release.draft, "Upload recovery may only touch a draft.");
-      const remote = release.assets.find(item => item.name === asset.name);
-      if (remote?.state === "uploaded") {
+      const prefix = `upload:${asset.name}`;
+      const uploaded = await measure(`${prefix}:remote-check:${attempt + 1}`, async () => {
+        const release = await refresh();
+        requireCheck(release.draft, "Upload recovery may only touch a draft.");
+        const remote = release.assets.find(item => item.name === asset.name);
+        if (remote?.state !== "uploaded") return false;
         requireCheck(remote.size === asset.size && remote.digest === `sha256:${asset.sha256}`, `Frozen asset differs from the accepted build: ${asset.name}`);
-        break;
-      }
-      upload(asset);
-      const accepted = refresh().assets.find(item => item.name === asset.name);
-      requireCheck(accepted?.state === "uploaded" && accepted.size === asset.size && accepted.digest === `sha256:${asset.sha256}`, `Uploaded asset size or hash mismatch: ${asset.name}`);
+        return true;
+      });
+      if (uploaded) break;
+      await measure(`${prefix}:transfer:${attempt + 1}`, () => upload(asset));
+      await measure(`${prefix}:verify:${attempt + 1}`, async () => {
+        const release = await refresh(), accepted = release.assets.find(item => item.name === asset.name);
+        requireCheck(release.draft && accepted?.state === "uploaded" && accepted.size === asset.size && accepted.digest === `sha256:${asset.sha256}`, `Uploaded asset size or hash mismatch: ${asset.name}`);
+      });
       break;
     } catch (error) {
       if (attempt >= 2 || !transient(error)) throw error;
       console.warn(`Transient upload failure for ${asset.name}; refreshing remote state before retry: ${error.message}`);
-      await sleep(1000 * 2 ** attempt);
+      await measure(`upload:${asset.name}:backoff:${attempt + 1}`, () => sleep(1000 * 2 ** attempt));
     }
   }
 }
