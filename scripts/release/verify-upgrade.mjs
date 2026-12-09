@@ -145,9 +145,10 @@ try {
     try {
       await run("taskkill", ["/PID", String(restarted.pid), "/T", "/F"], { windowsHide: true, timeout: 20_000 });
     } catch (error) {
-      if (await installedProcess()) throw error;
+      report.cleanupWarning = String(error);
     }
     await until(async () => !await installedProcess() && !await hasWorkspace(), 20_000, "isolated post-update process and workspace exit");
+    accept("The isolated post-update process and workspace exited");
   }
   await start();
   assert.equal(await main.evaluate("window.ogb.app.version"), version);
