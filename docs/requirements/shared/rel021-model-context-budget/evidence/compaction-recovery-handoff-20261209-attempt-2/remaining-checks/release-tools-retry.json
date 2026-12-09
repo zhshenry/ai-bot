@@ -1,0 +1,18 @@
+{
+  "name": "release-tools",
+  "argv": [
+    "node",
+    "--test",
+    "scripts/release/release.node-test.mjs",
+    "scripts/release/release-progress.node-test.mjs",
+    "scripts/release/actions-artifact.node-test.mjs",
+    "scripts/release/close-release.node-test.mjs",
+    "scripts/release/readiness.node-test.mjs",
+    "scripts/release/run-release.node-test.mjs",
+    "scripts/release/evidence.node-test.mjs"
+  ],
+  "startedAt": "2026-12-09T08:43:38.958Z",
+  "status": "passed",
+  "log": "release-tools-retry.log",
+  "finishedAt": "2026-12-09T08:44:03.338Z"
+}

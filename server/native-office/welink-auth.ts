@@ -59,7 +59,7 @@ export class WelinkAuth {
   private readonly now: () => number;
   recoveries = 0;
   constructor(runner: ReturnType<typeof officeRunner>, account: string, active: () => boolean, now = Date.now) { this.runner = runner; this.account = account; this.active = active; this.now = now; }
-  snapshot(): NativeOfficeAuth { return { ...this.current }; }
+  snapshot(): NativeOfficeAuth { return { ...this.current, ...(this.retryAt > this.now() && ["ready", "unavailable"].includes(this.current.state) ? { nextRetryAt: this.retryAt } : {}) }; }
   close() { this.closed = true; this.controller?.abort(); }
   invalidate() { this.controller?.abort(); this.controller = undefined; this.pending = undefined; this.phase = undefined; this.retryAt = 0; this.needsLogin = false; }
   private valid(signal: AbortSignal) {
@@ -90,6 +90,7 @@ export class WelinkAuth {
   }
   private async inspect(signal: AbortSignal): Promise<NativeOfficeAuth> {
     const previous = this.current.state;
+    let attempted = false;
     try {
       this.valid(signal);
       let result = await this.status(signal), renewed = false;
@@ -97,8 +98,9 @@ export class WelinkAuth {
       if (result.state === "refreshable" && this.needsLogin) result = { ...result, state: "needs-login" };
       const phase = result.state === "refreshable" ? "expired" : result.state === "ready" && result.remaining !== undefined && result.remaining <= 300_000 ? "near-expiry" : undefined;
       if (phase && (phase !== this.phase || this.now() >= this.retryAt)) {
+        attempted = true;
         this.phase = phase; this.retryAt = this.now() + 300_000;
-        this.current = { state: "renewing", checkedAt: this.now() };
+        this.current = { ...this.current, state: "renewing", checkedAt: this.now() };
         let failure = ""; const remaining = result.remaining;
         try { await this.runner.run(["im", "query-recent-conversation", "--count", "1"], 30_000, signal); }
         catch (error) { this.valid(signal); if (error instanceof OfficeCommandError) failure = error.diagnostic; }
@@ -112,10 +114,12 @@ export class WelinkAuth {
       this.valid(signal);
       if (result.state === "ready" && (renewed || previous !== "ready" && previous !== "renewing")) this.recoveries++;
       if (result.state === "ready" && (phase === "expired" || result.remaining === undefined || result.remaining > 300_000)) { this.phase = undefined; this.retryAt = 0; }
-      this.current = { state: result.state === "refreshable" ? "unavailable" : result.state, checkedAt: this.now() };
+      this.current = { ...this.current, state: result.state === "refreshable" ? "unavailable" : result.state, checkedAt: this.now(),
+        ...(result.state === "ready" ? { lastReadyAt: this.now() } : {}),
+        ...(attempted ? { lastRecovery: { at: this.now(), result: result.state === "ready" ? renewed ? "renewed" : "unchanged" : "failed" } } : {}) };
     } catch (error) {
       if (signal.aborted || this.closed || !this.active()) throw error;
-      this.current = { state: "unavailable", checkedAt: this.now() };
+      this.current = { ...this.current, state: "unavailable", checkedAt: this.now(), ...(attempted ? { lastRecovery: { at: this.now(), result: "failed" } } : {}) };
     }
     return this.snapshot();
   }

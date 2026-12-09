@@ -87,6 +87,13 @@ describe("a thread's live turn", () => {
     expect(turnLive("t").ended, "a summary inside a running turn leaves it running").toBe(false);
   });
 
+  it("updates genuine segment progress without reusing the previous status snapshot", () => {
+    note({ type: "context.summarizing", active: true, progress: { completed: 1, total: 6, phase: "segment" } } as Partial<RuntimeEvent>);
+    const first = turnLive("t");
+    note({ type: "context.summarizing", active: true, progress: { completed: 2, total: 6, phase: "segment" } } as Partial<RuntimeEvent>);
+    expect(turnLive("t")).not.toBe(first);expect(turnLive("t").status).toMatchObject({ progress: { completed: 2, total: 6 } });
+  });
+
   it("carries what a call works on, how it is doing and its last output, and changes only when one of them does", () => {
     note({ type: "item.started", itemType: "tool", itemId: "c", title: "Bash" } as Partial<RuntimeEvent>);
     note({ type: "turn.progress", activity: "command", itemId: "c", target: "scrape.py", detail: "python3 scrape.py" } as Partial<RuntimeEvent>);

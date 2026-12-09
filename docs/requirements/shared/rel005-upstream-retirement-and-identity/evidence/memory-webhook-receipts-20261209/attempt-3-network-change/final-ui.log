@@ -1,0 +1,33 @@
+{"check":"real-fixture-records","result":{"memoryRequest":"fbdd17e2-7ca2-4b0e-bbea-52faaa3b5e06","webhookRequest":"40897d59-2e59-4168-b7a5-0918d7809601","hookId":"9ef7dee3-01dc-42b5-9946-0dec9111b787"}}
+{"check":"identity","result":{"url":"http://127.0.0.1:5173/__memory-webhook-receipts.html","title":"(1) Isolated memory and webhook receipts","meaningful":true,"overlay":false}}
+{"check":"memory-desktop","result":{"left":300,"right":860,"width":560,"radius":"26px","padding":"16px","viewport":1280,"overflow":0}}
+{"check":"memory-history-and-focus","result":true}
+{"check":"memory-narrow","result":{"left":16,"right":374,"width":358,"radius":"26px","padding":"16px","viewport":390,"overflow":0}}
+{"check":"real-memory-undo","result":true}
+{"check":"webhook-desktop","result":{"left":300,"right":860,"width":560,"radius":"26px","padding":"16px","viewport":1280,"overflow":0}}
+{"check":"webhook-narrow","result":{"left":16,"right":374,"width":358,"radius":"26px","padding":"16px","viewport":390,"overflow":0}}
+{"check":"real-webhook-update-undo","result":true}
+{"check":"real-webhook-pause-undo","result":{"requestId":"3b311d2c-804c-42d5-a6e4-6fc041c98d65","restoredEnabled":true}}
+{"check":"real-webhook-resume-undo","result":{"requestId":"8e4f6dc9-e66b-4322-b2ec-26afbfdf80fc","restoredEnabled":false}}
+{"check":"real-webhook-delete-undo","result":{"requestId":"9d24401e-757a-4b26-9454-3d6511464a7c","restoredEnabled":false}}
+{"check":"real-webhook-conflict-inline","result":{"requestId":"0c24361f-3ad4-4be3-8ca6-413bb6b1471f","text":"此后已有改动，因此无法在这里撤销。","originalSnapshotRetained":true}}
+{"check":"long-memory-readable","result":{"characters":512,"originalRequest":"719ae631-bcf6-4c06-8e48-7f9380b0b708"}}
+{"check":"real-memory-conflict-inline","result":{"text":"此后已有改动，因此无法在这里撤销。","originalSnapshotRetained":true}}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+3 !== 0
+
+    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/memory-webhook-receipts-20261209/ui.mjs:137:45 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 3,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.16.0

@@ -1,0 +1,506 @@
+{
+  "root": "C:\\Users\\henry\\.codex\\worktrees\\tool-contracts-20261209\\ai_bot",
+  "recordedAt": "2026-12-09T09:29:14.445Z",
+  "base": "1225a628ec1232b02c097e0d05b21940ca4248ac",
+  "copiedFiles": 11601,
+  "refreshed": [],
+  "scope": [
+    {
+      "file": "server/chat-notices.ts",
+      "sha256": "024c8da4f152fd7030530a67b544f38a21761892487ef9090c27abee3c435f1c"
+    },
+    {
+      "file": "server/compaction-checkpoint.ts",
+      "sha256": "3d2f6762b4a4de269b057bbde1943e00e879ddb5b942714be6cae45214585d91"
+    },
+    {
+      "file": "server/compaction-summary.ts",
+      "sha256": "f457ae04aeedf1995866515dbf78f37beb3a6c32b64ea41e92de2b2405c4daa3"
+    },
+    {
+      "file": "server/contracts.ts",
+      "sha256": "f4dbcc01541af4bf0397caa262a4839d3529175c62c64f3e026526a1639cc4d4"
+    },
+    {
+      "file": "server/drivers/pi-agent.ts",
+      "sha256": "2a34fa197232d923ed002fc1972d2fd3fbee0c65af3485ba92db554930114bcc"
+    },
+    {
+      "file": "server/drivers/pi-compaction.ts",
+      "sha256": "eac08b8024ad670520a3ad5a29056e87f81b7ba53dda98ea23deb85773cba6f9"
+    },
+    {
+      "file": "server/drivers/pi-context-budget.ts",
+      "sha256": "19c56420fcc56d6736ab0618e4af8fcd60cb729e2e63580fad92c4793d7e4074"
+    },
+    {
+      "file": "server/first-reply-rescue.ts",
+      "sha256": "2e0f213596d153cb65413e7a4cdc49ee6f3e957330974cd5107c68073c9208f3"
+    },
+    {
+      "file": "server/index.ts",
+      "sha256": "c30d3f24f7f2afea460dde7451b10b426a03b04f795f073e070edc1696db1c0d"
+    },
+    {
+      "file": "server/room-turn-timeout.ts",
+      "sha256": "75b7464349c110a940bd6935553168a241b123348d36794c3e39f8ced9b42b07"
+    },
+    {
+      "file": "server/routine-recovery.ts",
+      "sha256": "f869b3b0a1369469c1324800eb89339de23868b3e907871f4bd777ff75552d38"
+    },
+    {
+      "file": "server/thread-events.ts",
+      "sha256": "840af327dbb09f3149fe935b1cc94c2c18687ba75f238e97d31f38ac19d325d1"
+    },
+    {
+      "file": "shared/compaction.ts",
+      "sha256": "3690f9fcbf038572b47ee01dae29d3f32ee045531c9e33aa26291baa877426a8"
+    },
+    {
+      "file": "shared/runtime-events.ts",
+      "sha256": "03c54c6811ef736949ac57e49b83947916b5d6ae4148c4b977ec09fffcc2d3f4"
+    },
+    {
+      "file": "src/lib/friendly-activity.ts",
+      "sha256": "44f9c45baa4ab3b81e7fcc5d6ff9b63be3a8b8ea425a85d06b2d5562f7ab7901"
+    },
+    {
+      "file": "src/lib/live-activity.ts",
+      "sha256": "159d56201e2c4a2449b0fc8a1573d61ffe641f4cd22d653844bb749465b8c12d"
+    },
+    {
+      "file": "src/state/turn-status.ts",
+      "sha256": "0fc3daa97f5dbc4e9e7de8f65a984d9b203ea48716f39d5a14d8b7b2026d5c43"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "d73a2495396d8b16f3408e2e4dee653bcb6c04d8597f103052a98ade9c9966f3"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "fb124ef64c9b7b7a539541dcd2706683f45c0584d3326116befffe0fca00f9e3"
+    },
+    {
+      "file": "server/compaction-recovery.test.ts",
+      "sha256": "3a6b85b3380788b38702294888bf2422297b0240d69b4ee96c3464e4dd4abedf"
+    },
+    {
+      "file": "server/drivers/pi-compaction.test.ts",
+      "sha256": "0b759e383c0baacab8fb2719df8b7dd43559b0aadb5151783195fa7b5f18293e"
+    },
+    {
+      "file": "server/pi-compaction-recovery.e2e.test.ts",
+      "sha256": "33254daae0572ca0034d5fe3f2b507a860e7335520a3a5e334d812f216be6b94"
+    },
+    {
+      "file": "server/drivers/pi-agent.test.ts",
+      "sha256": "f454183fd8393c81c03915a6796099c6f3c7b00cc4760b30fa01ab11c0718276"
+    },
+    {
+      "file": "server/first-reply-rescue.test.ts",
+      "sha256": "80aff9b323f617ef90f68cccf7f4043d234b6cc6efde95ede2d8495247cb59f5"
+    },
+    {
+      "file": "server/host/chief-notices-retry.test.ts",
+      "sha256": "e771f7e0dff279967f9f310e5b8acc5c1d1c0af5430dd069eded60acf63893c1"
+    },
+    {
+      "file": "server/room-turn-timeout.test.ts",
+      "sha256": "0494a9fc49bdb82840ba7d82040e98e4d22daac417867f14fbececda76e1e240"
+    },
+    {
+      "file": "server/thread-events.test.ts",
+      "sha256": "54d089dd104d5700145e7164c2ca05351032607d585071a0d667aa9c9b75d598"
+    },
+    {
+      "file": "src/lib/friendly-activity.test.ts",
+      "sha256": "c02952a41fa4a26a3cacf4d4f5617a88ab7168fb6dafbad177b1e62724ef4437"
+    },
+    {
+      "file": "src/lib/live-activity.test.ts",
+      "sha256": "cc149eec666c642324e571bc388a5d35e058c8beb3b93f5da608db2253d3de21"
+    },
+    {
+      "file": "src/state/turn-status.test.ts",
+      "sha256": "95294b6af252f759a0f00b1abf510770a0b6122cf98c290e26445edce668bcbc"
+    },
+    {
+      "file": "server/routine-recovery.test.ts",
+      "sha256": "71549d57210924c28e701edc2f09515597c8337ef1b90028b01e88302421c1e2"
+    },
+    {
+      "file": "server/drivers/agents-catalog.ts",
+      "sha256": "8f65678a9b933abfb4bb1136fa0dcf2f7e683c3d9b91467fc724683a7daefd53"
+    },
+    {
+      "file": "server/drivers/agents-proxy.test.ts",
+      "sha256": "786bc1282bf2a5247a7cbb67c741596c07fdd80715b768fed38499d7bfb20e48"
+    },
+    {
+      "file": "server/drivers/agents-claude-defer.test.ts",
+      "sha256": "d0c107b66970a07f14a37b4f9b0b546990b7593650930843002fa77dc46a4af0"
+    },
+    {
+      "file": "server/drivers/agents-catalog-goldens/full.tools-list.json",
+      "sha256": "28bde14d9e8777376e00085586ed76c0495d953efc5e979016bdaa777ae15602"
+    },
+    {
+      "file": "server/drivers/agents-catalog-goldens/profiles.json",
+      "sha256": "b92ff93b223826c9689c2b7f6c489a54b534335c6055262c173f72f06bb59404"
+    },
+    {
+      "file": "server/drivers/agents-catalog-goldens/bridged.tools-list.json",
+      "sha256": "f79391e5f28b55a2cb27897796025bb6759fab8190858e23a8d4807715992ea3"
+    },
+    {
+      "file": "server/drivers/agents-catalog-goldens/bridged.profiles.json",
+      "sha256": "8dc955ab69589dcf6cef7951a7ad4c55722f071637d6f5368dad09bf16bcd7b2"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "fa8b65d91a8435310557ebfd8cf3005cef38a54bee094b7804b0a979ec8cebec"
+    },
+    {
+      "file": "docs/requirements/shared/rel016-context-compaction-fidelity/tasks.md",
+      "sha256": "83bcc2a2bdd4430c73fc49304ff47115c90c8ea7c90c90df95f1fd1aecc8c444"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/proposal.md",
+      "sha256": "de2752ea560c87962ea5063c85bfb5fcfa54ba0fe8a8deb2f1fe2c2bca560f96"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/compaction-recovery-20261209.md",
+      "sha256": "c5772fad7ece7006ee299fd1c1dff2f2ba217af68dc83deabb66c7e572c47edc"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+      "sha256": "b581d40c7d099cf9a73e20b6d4dd0f631d0a03b2adb3dd7d26ccd452fb24ab4c"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
+      "sha256": "4def96dd53d90291828c02d964f4012b60b2ccd7703ae2543d0d9864d89bca7a"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md",
+      "sha256": "7c29aa639c68d31a33051730bd34f915296b5d7aa02873cae8b2a147da6ffe86"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tool-contracts-20261209.md",
+      "sha256": "1076ee6d0bc2a6e18c4f33635e329d71c1d629df0430a9cc071f701b06783b29"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/chat-notices.ts.snapshot",
+      "sha256": "024c8da4f152fd7030530a67b544f38a21761892487ef9090c27abee3c435f1c"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/compaction-checkpoint.ts.snapshot",
+      "sha256": "3d2f6762b4a4de269b057bbde1943e00e879ddb5b942714be6cae45214585d91"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/compaction-recovery.test.ts.snapshot",
+      "sha256": "3a6b85b3380788b38702294888bf2422297b0240d69b4ee96c3464e4dd4abedf"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/compaction-summary.ts.snapshot",
+      "sha256": "f457ae04aeedf1995866515dbf78f37beb3a6c32b64ea41e92de2b2405c4daa3"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/contracts.ts.snapshot",
+      "sha256": "f4dbcc01541af4bf0397caa262a4839d3529175c62c64f3e026526a1639cc4d4"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/drivers/agents-catalog-goldens/bridged.profiles.json.snapshot",
+      "sha256": "8dc955ab69589dcf6cef7951a7ad4c55722f071637d6f5368dad09bf16bcd7b2"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/drivers/agents-catalog-goldens/bridged.tools-list.json.snapshot",
+      "sha256": "f79391e5f28b55a2cb27897796025bb6759fab8190858e23a8d4807715992ea3"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/drivers/agents-catalog-goldens/full.tools-list.json.snapshot",
+      "sha256": "28bde14d9e8777376e00085586ed76c0495d953efc5e979016bdaa777ae15602"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/drivers/agents-catalog-goldens/profiles.json.snapshot",
+      "sha256": "b92ff93b223826c9689c2b7f6c489a54b534335c6055262c173f72f06bb59404"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/drivers/agents-catalog.ts.snapshot",
+      "sha256": "8f65678a9b933abfb4bb1136fa0dcf2f7e683c3d9b91467fc724683a7daefd53"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/drivers/agents-claude-defer.test.ts.snapshot",
+      "sha256": "d0c107b66970a07f14a37b4f9b0b546990b7593650930843002fa77dc46a4af0"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/drivers/agents-proxy.test.ts.snapshot",
+      "sha256": "786bc1282bf2a5247a7cbb67c741596c07fdd80715b768fed38499d7bfb20e48"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/drivers/pi-agent.test.ts.snapshot",
+      "sha256": "f454183fd8393c81c03915a6796099c6f3c7b00cc4760b30fa01ab11c0718276"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/drivers/pi-agent.ts.snapshot",
+      "sha256": "2a34fa197232d923ed002fc1972d2fd3fbee0c65af3485ba92db554930114bcc"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/drivers/pi-compaction.test.ts.snapshot",
+      "sha256": "0b759e383c0baacab8fb2719df8b7dd43559b0aadb5151783195fa7b5f18293e"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/drivers/pi-compaction.ts.snapshot",
+      "sha256": "eac08b8024ad670520a3ad5a29056e87f81b7ba53dda98ea23deb85773cba6f9"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/drivers/pi-context-budget.ts.snapshot",
+      "sha256": "19c56420fcc56d6736ab0618e4af8fcd60cb729e2e63580fad92c4793d7e4074"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/first-reply-rescue.test.ts.snapshot",
+      "sha256": "80aff9b323f617ef90f68cccf7f4043d234b6cc6efde95ede2d8495247cb59f5"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/first-reply-rescue.ts.snapshot",
+      "sha256": "2e0f213596d153cb65413e7a4cdc49ee6f3e957330974cd5107c68073c9208f3"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/host/chief-notices-retry.test.ts.snapshot",
+      "sha256": "e771f7e0dff279967f9f310e5b8acc5c1d1c0af5430dd069eded60acf63893c1"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/index.ts.snapshot",
+      "sha256": "c30d3f24f7f2afea460dde7451b10b426a03b04f795f073e070edc1696db1c0d"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/pi-compaction-recovery.e2e.test.ts.snapshot",
+      "sha256": "33254daae0572ca0034d5fe3f2b507a860e7335520a3a5e334d812f216be6b94"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/room-turn-timeout.test.ts.snapshot",
+      "sha256": "0494a9fc49bdb82840ba7d82040e98e4d22daac417867f14fbececda76e1e240"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/room-turn-timeout.ts.snapshot",
+      "sha256": "75b7464349c110a940bd6935553168a241b123348d36794c3e39f8ced9b42b07"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/routine-recovery.test.ts.snapshot",
+      "sha256": "71549d57210924c28e701edc2f09515597c8337ef1b90028b01e88302421c1e2"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/routine-recovery.ts.snapshot",
+      "sha256": "f869b3b0a1369469c1324800eb89339de23868b3e907871f4bd777ff75552d38"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/thread-events.test.ts.snapshot",
+      "sha256": "54d089dd104d5700145e7164c2ca05351032607d585071a0d667aa9c9b75d598"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/server/thread-events.ts.snapshot",
+      "sha256": "840af327dbb09f3149fe935b1cc94c2c18687ba75f238e97d31f38ac19d325d1"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/shared/compaction.ts.snapshot",
+      "sha256": "3690f9fcbf038572b47ee01dae29d3f32ee045531c9e33aa26291baa877426a8"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/shared/runtime-events.ts.snapshot",
+      "sha256": "03c54c6811ef736949ac57e49b83947916b5d6ae4148c4b977ec09fffcc2d3f4"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/src/lib/friendly-activity.test.ts.snapshot",
+      "sha256": "c02952a41fa4a26a3cacf4d4f5617a88ab7168fb6dafbad177b1e62724ef4437"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/src/lib/friendly-activity.ts.snapshot",
+      "sha256": "44f9c45baa4ab3b81e7fcc5d6ff9b63be3a8b8ea425a85d06b2d5562f7ab7901"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/src/lib/live-activity.test.ts.snapshot",
+      "sha256": "cc149eec666c642324e571bc388a5d35e058c8beb3b93f5da608db2253d3de21"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/src/lib/live-activity.ts.snapshot",
+      "sha256": "159d56201e2c4a2449b0fc8a1573d61ffe641f4cd22d653844bb749465b8c12d"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/src/locales/en.json.snapshot",
+      "sha256": "843e2a1c6ca9a448905269ea466080596b0a0527d2577905e096d77d5bc69ca0"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/src/locales/zh.json.snapshot",
+      "sha256": "209c76b4fc945081a8bb67b242f8d06532e9f725a319f3a885eee903fa9ed877"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/src/state/turn-status.test.ts.snapshot",
+      "sha256": "95294b6af252f759a0f00b1abf510770a0b6122cf98c290e26445edce668bcbc"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/after/src/state/turn-status.ts.snapshot",
+      "sha256": "0fc3daa97f5dbc4e9e7de8f65a984d9b203ea48716f39d5a14d8b7b2026d5c43"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/baseline-hashes.json",
+      "sha256": "3c033d8f43292c084eef15b1f2cf5df8e22c635b2b8ec8752be77c52fb38038f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/baseline.json",
+      "sha256": "d7176a0197f00d4abf68c1597d123be09bee790211153fe39b042ce784d06db9"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/baseline.log",
+      "sha256": "27fb176cbcb290781e4a9ff38e26375a5a3de60792ca9025b770ef36ab40f6b4"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/docs/requirements/README.md.snapshot",
+      "sha256": "678f40de33f856b1e855a1caabe14b4cbc6a6c01a9ba318e8bfe55a387f61f17"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/docs/requirements/shared/rel021-model-context-budget/compaction-recovery-20261209.md.snapshot",
+      "sha256": "b376b3a11b83b52c85435d5d85b9c926ebfd56cddb31e9f8e49b14231cb522db"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/docs/requirements/shared/rel021-model-context-budget/proposal.md.snapshot",
+      "sha256": "62058bdca4cda14864ef0eeb62db06d41f82e69c91d7950f3110273f399a756f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md.snapshot",
+      "sha256": "9a02c611541b999d5b4bc5219cee08ae97d28061cf133c287bfa40b7454cdc5b"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md.snapshot",
+      "sha256": "36eed97ac55dafd6d776a1a5817e55e3dca42fd22397a42020109694658315de"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md.snapshot",
+      "sha256": "e3a009d4f4cea2d911ad80e98abfe61a4d70e9ecd1b84ae67071a46863901df5"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/server/context-budget.e2e.test.ts.snapshot",
+      "sha256": "9b1ff0c6c0318fac0858aa088a28cce10c132b3567897fa8d32de7e0e71bf1f4"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/server/drivers/agents-bridge-wire.test.ts.snapshot",
+      "sha256": "c93cfcf08e8c7bbfb1e479a2096f7395351c517f316f0c676e01011be0f4ad69"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/server/drivers/agents-catalog-goldens/bridged.profiles.json.snapshot",
+      "sha256": "6188d4846ee8b5f7a8cca4dd830279456a6b97777ed604bb920df31395ae7f42"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/server/drivers/agents-catalog-goldens/bridged.tools-list.json.snapshot",
+      "sha256": "8e2ad19986cd4bb206d48368d393657e0fd80224ae7ea7fb90ec40b78f7c68ac"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/server/drivers/agents-catalog-goldens/full.tools-list.json.snapshot",
+      "sha256": "7abec9852caa51d342e404d9751387c07146161fcb7676be914bab424b4133dc"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/server/drivers/agents-catalog-goldens/profiles.json.snapshot",
+      "sha256": "5ca789cd38bc78db8d45a72ed59c81bbe5e88b7b7acb5a3b04736922ef8ff7b2"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/server/drivers/agents-catalog-wire.test.ts.snapshot",
+      "sha256": "e6ff466610f80f396f430114071f64233753fad4532895e77efd14d5d16fd5f7"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/server/drivers/agents-catalog.ts.snapshot",
+      "sha256": "1ddab3d1222363fb4df8071dd0bbee966d7cc4bd92a316c7cbda3054b88a5d59"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/server/drivers/agents-claude-defer.test.ts.snapshot",
+      "sha256": "978ec9b5033bcf556787fd1e0b1e9e14dbad9d4c6db19c3b914fbe61b9594c04"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/server/drivers/agents-proxy.test.ts.snapshot",
+      "sha256": "b82c97308e22ed9f1fa051e079b2ee901d7849e774c3575197ce62d3b9029ed4"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/catalog-sync.json",
+      "sha256": "a1d4cd19880c31583e89283f81e161986dee1c17d5bb336905d3476e00693647"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/catalog-sync.log",
+      "sha256": "758cd6fbfd07428a893016ba2b25e09da27b8049a723148d7f58f6542f2af00d"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/claude-measured.json",
+      "sha256": "4255b655fb563b087a091f13de4fb2807978160bfe93e577a434419038a914b7"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/fixed-action-service/result.json",
+      "sha256": "4c7c46d4aa8955c2e6d49982587ca7760d2464c37d0055feccfa93f05c265c5f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/fixed-action-service/server.log",
+      "sha256": "7f14721d4b161ccf1cca32ec92e562497c0bb260ae23a7d6651677987cde6767"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/golden-diff.json",
+      "sha256": "b9d5c09b72a654a40811a84bb914f8cca6d6214ce57f26ee879db251964c5c4a"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/manifest.json",
+      "sha256": "49e56de50947ecd6cd5a154c25a26baaaa333e23c2c4f838bf13413aa6c50833"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/packaged-server.log",
+      "sha256": "1cb1e8eba817e984b59a0ee6f9f664e67f2e14aecfa26e4778de20bf46273a73"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/qa.md",
+      "sha256": "fe884fe7f45126466d1eb80ca8dbe74643ad8544fdcf92fcf444bd2114189bfe"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/service-originals/server-1796806842644-102032.log",
+      "sha256": "ec187db9a126d3631c9572cb0da6f1af9115ea21150b152fabd8e95fb23a622c"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/service-originals/server-1796806842644-102032.log.compaction-recovery.json",
+      "sha256": "d6593b5ad30f0b66294f4b66b7374e090f1ce2d98405099e981ae4c52d225285"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/service-originals/server-1796806849959-102032.log",
+      "sha256": "7f4ff84d8f35da7df22b657d937d0fe49ec74897ed974e33752c054d4e71dc09"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/service-originals/server-1796806849959-102032.log.delegated-compaction-recovery.json",
+      "sha256": "f058c6452333e5a8a116500c53f1ffb05bc8f7b4ddb7aca145d1936bb6f1e303"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/targeted.json",
+      "sha256": "75f125445a936ebbd9de4a570d11ef9e5024d88c41b8f41019b30bef6b1a6bb0"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/targeted.log",
+      "sha256": "a1adf69b96f521e2928cba04b35363519044279e90596f778c67f3318a978f8e"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/typecheck.log",
+      "sha256": "760918061098512c8b695bb85dbf2c581635d4d8aef96b0da1e0ad1220ac2e8b"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/verification-tools/measure.mjs",
+      "sha256": "3bc4b30a92744c2f71f04593788dd6374f4449f41981eefb1f48a95bc381d628"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/verification-tools/prepare-handoff.mjs",
+      "sha256": "5789c0c1033cc5a0ee0fd36a814ad7fdff9fa7af921e4d3e7b10a737d3afc077"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/verification-tools/review-goldens.mjs",
+      "sha256": "31481191b06b259c93ab5781223e6ecac4768840c15da62789fab2efcfc8f57d"
+    }
+  ],
+  "reason": "All ten live checks passed, but parallel connection status translations changed; verify this coherent detached snapshot without stopping other writers."
+}

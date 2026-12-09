@@ -126,7 +126,7 @@ export function createFirstReplyRescue(deps: FirstReplyRescueDeps): { onEvent(ev
         return;
       }
       if (!watch || (event.turnId !== undefined && event.turnId !== watch.turnId)) return;
-      if (AI_OUTPUT.has(event.type)) {
+      if (AI_OUTPUT.has(event.type) || event.type === "context.summarizing" && event.active && event.progress !== undefined && event.progress.completed > 0) {
         close(event.threadId, watch, "settled");
         return;
       }

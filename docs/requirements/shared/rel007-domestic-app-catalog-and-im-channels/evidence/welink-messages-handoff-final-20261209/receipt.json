@@ -1,0 +1,706 @@
+{
+  "schema": 3,
+  "requirement": "REL007",
+  "scope": "WeLink structured IM previews, native cursor paging, on-demand cached bodies, per-question deduplication and shared reading budget in Pi/OpenAI; preserve account/write boundaries; fixed safe MCP reading-error guidance verified through real SDK",
+  "head": "1225a628ec1232b02c097e0d05b21940ca4248ac",
+  "files": [
+    {
+      "file": "server/native-office/welink-message-data.ts",
+      "object": "94366024ead5aa753023c4b86a8f3b1792ee2c0f",
+      "sha256": "6645d374aef9aa7791e673889dfd69d02d385666779bdccb986560d3b8f309a8"
+    },
+    {
+      "file": "server/native-office/welink-messages.ts",
+      "object": "008ff43bde015480e3ab59a322e0ed27867f778a",
+      "sha256": "a7145a09a97f48d35e9806743ac4dcd50747953bec291f4c0bf250a5f6e9dfdf"
+    },
+    {
+      "file": "server/native-office/welink-messages.test.ts",
+      "object": "4b5266920b159170dc921edfeda2d4e5f77cd38f",
+      "sha256": "8a8c9aa278c35e1c30ce102f6fbba855bce3ac79cb5fde99ad935c6fbcce1356"
+    },
+    {
+      "file": "server/native-office/welink-messages.e2e.test.ts",
+      "object": "e43d46f6da70ee599fe12b5417724d9d2711c301",
+      "sha256": "fb47c875040397482202dbefc58075277126d9053ef48cb0f507014e7760c3e4"
+    },
+    {
+      "file": "server/native-office/tools.ts",
+      "object": "72dbcb2b9653a820c1a386eb07605faf4e459bcd",
+      "sha256": "80d2b495492dc2f954fd557c1f6683ee6d3f33d9a11c6e6502f593e88effa044"
+    },
+    {
+      "file": "server/native-office-mcp.ts",
+      "object": "a6fb2c750532ba9a2c8ac137b90fc8c7234583a8",
+      "sha256": "8f23f4248c4cb2b9a7a5884e0ae37bfb78aeaf90e00570af24df55fa33e8ea53"
+    },
+    {
+      "file": "server/drivers/welink-read-budget.ts",
+      "object": "ff8430bb97622cd90a7aaef455d5e492058ce3fa",
+      "sha256": "9224c4160fa2fac0380f919b7c63a4f3f49f9079d06adf125161df21362a5df1"
+    },
+    {
+      "file": "server/drivers/welink-read-budget.test.ts",
+      "object": "5b9ec4a9e54c62a04645381e29302bacd4d14749",
+      "sha256": "e22a38b8c59ede6902badb0688671f63978e76b705a5a2fa37701c6f6edeb751"
+    },
+    {
+      "file": "server/drivers/chat-mcp-tools.ts",
+      "object": "92166eb07aa05bea6cd8b90b36bf9b1eef675b8a",
+      "sha256": "a08342668766cf851d08dcb1fae9f1510c94e23feb7a428c813eb8669a49c371"
+    },
+    {
+      "file": "server/drivers/pi-context-budget.ts",
+      "object": "9ad9562f54838f92d11454c0f7c366f157d321b8",
+      "sha256": "8f03cb5129350a91b1c02c43aefe7e8682a212e773661f483e16ed1c9bdd5ba5"
+    },
+    {
+      "file": "server/drivers/pi-agent.ts",
+      "object": "913b224c74308da5fe031c3f091e7bff10275709",
+      "sha256": "a3b002531647aafb5dcea9a89cef2b25638fc33349368e37271c4577bdafe8b0"
+    },
+    {
+      "file": "server/drivers/openai-chat.ts",
+      "object": "d00c0a7f6a309cf27039d2d709043ce9c1cfed3d",
+      "sha256": "24593ab1d731b11d42aead13112033c6b0c231c927772f39162b5328dbeed205"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "413a9f4087056591bbb9df481086cc1c3b29a8ca",
+      "sha256": "aab3606480c03cf4cacdc36662d15172fc4f7231f93b3f116a8b9c027a403c37"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md",
+      "object": "82ae57cfd453c493ce7e8b9cc8217051da0a9f38",
+      "sha256": "2bf4efa96c4c328a42ab5ea1a2c6df3f5abbc5e90cd4624a89130b8da4854aca"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/tasks.md",
+      "object": "391a46101f8dd6523e25ee3677da243f32ba202f",
+      "sha256": "8b993a54c2eb25f5ad8da5829ed4ca85051f163fbe25abd5c5494b44473d3b5a"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/qa.md",
+      "object": "ab5500b32c02f07073f5412eb9cc3cfa01f48974",
+      "sha256": "6b380ce29646f554293da7f9488af7fa211942ac2500eeae3ccb1d0ca8cd033c"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/welink-messages-20261209.md",
+      "object": "9965d4c05e81dc8518bc6387764bd98f56fbffff",
+      "sha256": "7b0a3ae51526340bac23a0e5c67fd030cb6f5653ccc055d05f9926613ef8b1a7"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/cli-help.txt",
+      "object": "be0902d992ccaf4c0143585c62ff3e1e2ed7b708",
+      "sha256": "0d10fecdf5e4292bab53a79bd2746b6befbc065ac08961e75f6db7caa8f016eb"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/compatibility-final.json",
+      "object": "23d771750cfae75d9ca8e28a9d3b980fc95153f2",
+      "sha256": "2ef276b1d0f7d303f965e84cc3f34a9e86b520c51991d989675024181beeb86b"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/compatibility-first.json",
+      "object": "1f911f28fc19c344a4e48e227681307ab724e314",
+      "sha256": "c540b89e0a9e0c703b58590b74e6043360ac7930ec2bec3a9a30798022b35be2"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/driver-consumers.json",
+      "object": "dcb763ae20acfe7c18ce25d4c6175d5ca28b5954",
+      "sha256": "7d447fc86fefc97ac439af82fea4d9700e6936a24dfc09615e01220a46a0501d"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/final-targeted.json",
+      "object": "eb9685c2f087c3fcbd7032ed16a6f1a713f797ae",
+      "sha256": "779811cbf1d7e4faf8e273f09c6d66b227546ede9b1fdac84919949554f68e74"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/packaged-proxy.mjs",
+      "object": "5ce12d801bd6e0b3faa45082da222e98e06e697e",
+      "sha256": "266c1393cf9c506cb59509df595c703095391160569546c876b5eced70cfa713"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/raw-fixed.json",
+      "object": "4131118771d5c6161da290bbb242cda18b9bfc25",
+      "sha256": "9368c12edfcd83919efd01c73ab23cfa328aad3a956a0c43447b0353eafa3675"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/red.json",
+      "object": "2c969796938094167a33d9d3c0162c71747e46d6",
+      "sha256": "5e34bd32a5e5f95f927b0162a04dc5cfd918130af01ee83051f0397a954d4c1d"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/sdk-first.json",
+      "object": "c6c36db1fda4e7d632388062116157d8406de566",
+      "sha256": "0b3be33c8f6649d523a687814c9e86348bb68a214f5d851c1905dd7ae1fc3e1f"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/sdk-fourth.json",
+      "object": "5a7d6be1f0024269790cf73f213ae70ff9b4d767",
+      "sha256": "1928c642eaa5800224fc475b035871ae9da2d0bec14a2812ea2d6ea5de3202bb"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/sdk-second.json",
+      "object": "6c56a3fec5ca38c6fff3d4dcf52e0e378fd3c3ba",
+      "sha256": "97d316a108a7b9b94855a49b61de313dff1331db516c4c0c7bcbdab53061db83"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/sdk-third.json",
+      "object": "98f80496ce020e21f1e158d2d6a984fe891cbbb4",
+      "sha256": "ba6259cb6dced1ea79d1175c1e559d508ae14219ec62f92f10495e3f52c1979b"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/targeted.json",
+      "object": "50be747b5b09b20378ca341999420066fbe2ca71",
+      "sha256": "206b00e7705595634cf1f82ab5a9c0b98e94c8658cbdb294b230a602d96e647c"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/actual-pi/model-requests.jsonl",
+      "object": "3b71161b1925e4954c7dd508d061da5cbd535e3b",
+      "sha256": "329220cd1f4b27c5c027cbec1b366902afb2c4c5d9ac666bd2ef336284f17265"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/actual-pi/result.json",
+      "object": "0ba7398fd01dc71f8fca921dfd3c09b017fbf025",
+      "sha256": "1d2721f55ac2db55eed563524e646fe6c32d0101b839b0a6a6812fd2315963d4"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/actual-pi/sdk.jsonl",
+      "object": "66b9bcbe34be33e5f481676746cc444c9c17e24c",
+      "sha256": "d31c6fd72eabb8d35ec77dc9ed402a53cd23e86438f81140d3667cbb2c1c262c"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/actual-pi/server.log",
+      "object": "0870d61b81d822c576ded5b31286004565fbb253",
+      "sha256": "772426a98a86f5c8df2407c04cc4b4cdefc4fbe9d48d81df695007f8d2a8bb33"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/retained-files.json",
+      "object": "d2177bd58f4d15b5c8669e7315dbb7ca3349880f",
+      "sha256": "fd562cd50a22d9d9503833c015a1feda3fc4ffcdc1464ca86ef645ceb420a842"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-final-20261209/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-final-20261209/packaged-proxy.mjs",
+      "object": "023ee64f5a5fd1d309c00b82c5f60ac614d71d99",
+      "sha256": "19298bd74054f200b6663391b9bdcea46855771251906538246795b2e7183678"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-final-20261209/reference-error-red.json",
+      "object": "c66ceda7f5a2d1451919c89b99ef81a41791fabc",
+      "sha256": "ac52bfe171a9dcb9a2ed24292afff37aaa70b73777a6834af199fdf6bd1d1f85"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-final-20261209/reference-errors-final.json",
+      "object": "8f3a5dd95071659ad43e7b589161f0cb1c22c672",
+      "sha256": "c461a7e2cfa1f49abcc7c0339c7f92f68641276195567b16f50365af6b6eb172"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-final-20261209/actual-pi/model-requests.jsonl",
+      "object": "155628cf9ea64b9b3100ff5a7e556d2a7a2b4cae",
+      "sha256": "84b40851afb9f4d8cb0e9f8edc4b1bf7419f0b732138b619fb415ab66dd5dc69"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-final-20261209/actual-pi/result.json",
+      "object": "a18456345009c0435b80c6fc3af10347763a06ad",
+      "sha256": "304ba408cfd48294c394bc8d7cc511cfc079fa5b048e7bd3ef297e9b4acb2d25"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-final-20261209/actual-pi/sdk.jsonl",
+      "object": "6a4d5bb73d9b195a7e2213e119ca95319d01e994",
+      "sha256": "c9cd541452140b33e9fdd3163bb5a4e5926a7e999350ffdcd45292e2b07f420e"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-final-20261209/actual-pi/server.log",
+      "object": "7effa2209c7df05e95c28f835d256d75e4e93c48",
+      "sha256": "15028dbce2b2bd07fa70ca10ab4354733369b1db54f0eb592116eeba0666c114"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-final-20261209/retained-files.json",
+      "object": "6bb16c83038168f2341e555d35753e2f71e2b934",
+      "sha256": "653cbb5dcbd4210090c46fc6ec562c807855589511f30476550654ec8b7d5b8e"
+    }
+  ],
+  "remaining": [
+    "Future exact-candidate complete Windows eight-shard verification must cover unchanged discovered consumers before release",
+    "Actual WeLink CLI message data, account recovery and installed-app acceptance remain unverified",
+    "Token estimation is not vendor billing and real-model cost/coverage performance remains to be measured",
+    "QR display enhancement and other connectors' structured reading are outside this authorized increment"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-09T12:44:37.906Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T12:46:01.639Z",
+      "finishedAt": "2026-12-09T12:46:02.099Z",
+      "sha256": "e4394623b1016c2c49b29574298ed4b8d0db51b4a90dd6a382f7467ed07c6c44"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "-p",
+        "tsconfig.server.json",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T12:46:02.100Z",
+      "finishedAt": "2026-12-09T12:46:09.870Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "server/native-office/welink-message-data.ts",
+        "server/native-office/welink-messages.ts",
+        "server/native-office/welink-messages.test.ts",
+        "server/native-office/welink-messages.e2e.test.ts",
+        "server/native-office/tools.ts",
+        "server/native-office-mcp.ts",
+        "server/drivers/welink-read-budget.ts",
+        "server/drivers/welink-read-budget.test.ts",
+        "server/drivers/chat-mcp-tools.ts",
+        "server/drivers/pi-context-budget.ts",
+        "server/drivers/pi-agent.ts",
+        "server/drivers/openai-chat.ts"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T12:46:09.871Z",
+      "finishedAt": "2026-12-09T12:46:10.255Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "build:server"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T12:46:10.256Z",
+      "finishedAt": "2026-12-09T12:46:18.943Z",
+      "sha256": "52c82cd7e9bfa15f388cf4bd084f036cb2f571d502ec87fff97e1a1adacfb58f"
+    },
+    {
+      "argv": [
+        "node",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-final-20261209/packaged-proxy.mjs",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-handoff-final-20261209/packaged-proxy"
+      ],
+      "log": "check-5.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T12:46:18.946Z",
+      "finishedAt": "2026-12-09T12:46:19.277Z",
+      "sha256": "59ccd3ec19cba10ed4f1c77c2f959a53798a524faf9db1325e4be1589b0e8eb0"
+    },
+    {
+      "argv": [
+        "node",
+        "scripts/smoke-packaged-server.mjs"
+      ],
+      "log": "check-6.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T12:46:19.279Z",
+      "finishedAt": "2026-12-09T12:46:45.148Z",
+      "sha256": "c65103203e571ff0a10be5e4d758a2128aaaada1c064bd0eddc9b3a189fc517d"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-7.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T12:46:45.152Z",
+      "finishedAt": "2026-12-09T12:47:30.866Z",
+      "sha256": "ea5640749cd82688c771a6790090f40d585698fa753c335a77b1a2059a2b6342"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-8.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T12:47:30.870Z",
+      "finishedAt": "2026-12-09T12:48:18.201Z",
+      "sha256": "4d923f7f763ceb8598e7e0e8a4d8507901719eae63161a5197ae8fba87dbbb5a"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/native-office/welink-messages.test.ts",
+        "server/native-office/welink-messages.e2e.test.ts",
+        "server/drivers/welink-read-budget.test.ts"
+      ],
+      "log": "check-9.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T12:48:18.205Z",
+      "finishedAt": "2026-12-09T12:57:42.698Z",
+      "sha256": "73cd6c77725fd1cd4aa553b520396e632072e36c6019c32676c8546c2b25b3e3"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "log": "check-10.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T12:57:42.701Z",
+      "finishedAt": "2026-12-09T12:58:32.773Z",
+      "sha256": "6a122a98e13352812a3b27f7ec0c54777031f3bee33de9f15a47d21f2835799b"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-11.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T12:58:32.775Z",
+      "finishedAt": "2026-12-09T12:59:01.632Z",
+      "sha256": "c692cc7d46c391f5a91e40d9bc37851ec0e44759c2f69d4588215754f2c13a16"
+    }
+  ],
+  "selection": {
+    "base": "1225a628ec1232b02c097e0d05b21940ca4248ac",
+    "platform": "win32",
+    "relatedTests": [
+      "scripts/testing/modelgo-links.test.ts",
+      "server/agents-bridge-gates.test.ts",
+      "server/agents-bridge-switch.test.ts",
+      "server/agents-turn.test.ts",
+      "server/approval-mode.test.ts",
+      "server/bot-api-host.test.ts",
+      "server/chat-replay-kinds.test.ts",
+      "server/cli-lifecycle.test.ts",
+      "server/cli-pair.test.ts",
+      "server/cli-printed-commands.test.ts",
+      "server/cli-setup.test.ts",
+      "server/cli.test.ts",
+      "server/computer-engine-removal.test.ts",
+      "server/context-budget-rules.test.ts",
+      "server/continuous-memory.test.ts",
+      "server/data-dir-entry-points.test.ts",
+      "server/engine-updates.test.ts",
+      "server/host-files.e2e.test.ts",
+      "server/host-files.test.ts",
+      "server/hosted-models.test.ts",
+      "server/image-engines.test.ts",
+      "server/local-models-once.test.ts",
+      "server/mcp-app-mounts.test.ts",
+      "server/native-cli-drivers.test.ts",
+      "server/native-cli-protocol.test.ts",
+      "server/restart.test.ts",
+      "server/retired-engine.test.ts",
+      "server/routines.test.ts",
+      "server/spend-alert-write-failure.test.ts",
+      "server/spend.test.ts",
+      "server/usage-caps.test.ts",
+      "server/app-settings/cards.test.ts",
+      "server/app-settings/host.test.ts",
+      "server/harness/registry.test.ts",
+      "server/drivers/agents-bridge-chat.test.ts",
+      "server/drivers/capability-fields.test.ts",
+      "server/drivers/cerebras.test.ts",
+      "server/drivers/chat-host-computer.test.ts",
+      "server/drivers/chat-mcp-browser-args.test.ts",
+      "server/drivers/chat-mcp-elicitation.test.ts",
+      "server/drivers/chat-mcp-tools.test.ts",
+      "server/drivers/chat-size-limit.test.ts",
+      "server/drivers/compat-reasoning.test.ts",
+      "server/drivers/greenference.test.ts",
+      "server/drivers/grok.test.ts",
+      "server/drivers/groq.test.ts",
+      "server/drivers/meta.test.ts",
+      "server/drivers/minimax.test.ts",
+      "server/drivers/mistral.test.ts",
+      "server/drivers/modelgo.test.ts",
+      "server/drivers/ollama-context.test.ts",
+      "server/drivers/ollama.test.ts",
+      "server/drivers/openai-chat-cached-input.test.ts",
+      "server/drivers/openai-chat-local-model.test.ts",
+      "server/drivers/openai-chat-safety-floor.test.ts",
+      "server/drivers/openai-chat-stream-retry.test.ts",
+      "server/drivers/openai-chat-tools.test.ts",
+      "server/drivers/openai-chat.test.ts",
+      "server/drivers/openai-compat-idle.test.ts",
+      "server/drivers/openai-compat-preparation.test.ts",
+      "server/drivers/openai-compat-reasoning.test.ts",
+      "server/drivers/openai-compat-reply-wait.test.ts",
+      "server/drivers/openai-compat.test.ts",
+      "server/drivers/openai-context-window.test.ts",
+      "server/drivers/openai-responses.test.ts",
+      "server/drivers/openrouter-free.test.ts",
+      "server/drivers/pi-agent.test.ts",
+      "server/drivers/pi-compaction.test.ts",
+      "server/drivers/pi-context-budget.test.ts",
+      "server/drivers/tool-scope-coverage.test.ts",
+      "server/drivers/welink-read-budget.test.ts",
+      "server/host/engine-hints.test.ts",
+      "server/host/usage-cap-gate.test.ts",
+      "server/native-office/connections.test.ts",
+      "server/native-office/errors.e2e.test.ts",
+      "server/native-office/errors.test.ts",
+      "server/native-office/weclaw-agent.e2e.test.ts",
+      "server/native-office/welink-messages.e2e.test.ts",
+      "server/native-office/welink-messages.test.ts",
+      "server/native-office/welink-recovery.e2e.test.ts",
+      "server/routes/bot-usage.test.ts",
+      "server/routes/instances.test.ts",
+      "server/routes/openai-compat-endpoints.test.ts",
+      "server/routes/thread-read.test.ts",
+      "server/runtime/capabilities.test.ts",
+      "server/saved-steps/computer-client.test.ts",
+      "server/saved-steps/journal.test.ts",
+      "server/saved-steps/saved-steps.test.ts",
+      "server/testing/fake-cua-driver.test.ts",
+      "server/themes/tool.test.ts",
+      "server/drivers/acp/cline.test.ts",
+      "server/drivers/acp/command-code.test.ts",
+      "server/drivers/acp/copilot.test.ts",
+      "server/drivers/acp/devin.test.ts",
+      "server/drivers/acp/kiro.test.ts",
+      "server/drivers/acp/mistral-vibe.test.ts",
+      "server/drivers/acp/omp.test.ts"
+    ],
+    "windowsMatrix": {
+      "include": [
+        {
+          "os": "windows-2022",
+          "shard": 1,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 2,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 3,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 4,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 5,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 6,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 7,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 8,
+          "shards": 8,
+          "files": ""
+        }
+      ]
+    }
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "affected-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/native-office/welink-messages.test.ts",
+        "server/native-office/welink-messages.e2e.test.ts",
+        "server/drivers/welink-read-budget.test.ts"
+      ]
+    },
+    {
+      "name": "delegated-budget",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-09T12:59:04.165Z"
+}

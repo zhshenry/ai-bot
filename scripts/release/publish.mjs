@@ -64,9 +64,10 @@ async function main() {
   const notes = [
     `Windows x64，版本 ${version}。`,
     ...(prerelease ? [PRERELEASE_NOTICE] : []),
-    '- 安装版（Setup）支持应用内自动下载更新和重启安装。',
-    '- 桌面设置保存在 %APPDATA%/AI Bot，工作区数据保存在 %USERPROFILE%/.aibot；不共享 ONOSAN 或 CMO 数据。',
     '', '## 更新内容', '', changes,
+    '', '## 安装与数据', '',
+    '安装版（Setup）支持应用内自动下载更新和重启安装。',
+    '桌面设置保存在 %APPDATA%/AI Bot，工作区数据保存在 %USERPROFILE%/.aibot；不共享 ONOSAN 或 CMO 数据。',
   ].join('\n');
   const createArgs = ['release', 'create', tag, '--repo', repo, '--verify-tag', '--draft', ...(prerelease ? ['--prerelease'] : []), '--title', releaseTitle, '--notes-file', 'release/metadata/release-notes.md'];
   if (mode === '--dry-run') {

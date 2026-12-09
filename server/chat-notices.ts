@@ -2,10 +2,12 @@ import { failedTurnTool, type FailedTurnTool } from "../shared/failed-turn.ts";
 import { formatServerText, isReferenceParam, type ServerText, type ServerTextParams } from "../shared/server-text.ts";
 import { redactParams } from "../shared/redact.ts";
 import { DRIVER_NOTICE } from "./drivers/driver-notices.ts";
+import type { CompactionStats } from "../shared/compaction.ts";
 
 /** The client translates by key and falls back to this English, which the row keeps for phones, exports and older clients. */
 export const CHAT_NOTICE = {
   ...DRIVER_NOTICE,
+  "chat.notice.contextSummary": "Context summary report",
   "chat.notice.restartInterrupted": "turn interrupted — AI Bot restarted",
   "chat.notice.resumingAfterRestart": "Resuming after a restart",
   "chat.notice.cutOffByRestart": "{name} was cut off by a restart; resuming",
@@ -178,8 +180,9 @@ export function noticeLine<Key extends ChatNoticeKey, Params extends ServerTextP
   return { text: chatNotice(key, safe), textCode: key, ...(safe ? { textParams: safe } : {}) };
 }
 
-export function runtimeNoticeTool(event: { message: string; text?: ServerText }) {
+export function runtimeNoticeTool(event: { message: string; text?: ServerText; contextReport?: CompactionStats }) {
   return { name: `notice: ${event.message.slice(0, 240)}`, ok: true,
+    ...(event.contextReport ? { output: JSON.stringify(event.contextReport, null, 2) } : {}),
     ...(event.text ? { nameCode: event.text.key, ...(event.text.params ? { nameParams: redactParams(event.text.params) } : {}) } : {}) };
 }
 

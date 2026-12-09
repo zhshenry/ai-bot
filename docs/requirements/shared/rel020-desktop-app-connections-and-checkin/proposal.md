@@ -1,8 +1,10 @@
 # REL020 · Desktop 应用连接、会话管理与 Bot 签到
 
+本轮固定签到／原生新建增量交接未就绪：并行文件变化中止了长关联回归，最新专项已通过，完整记录见 [REL022 收尾](../rel022-connector-capabilities-and-automation-reliability/qa.md#本轮收尾交接未就绪)。
+
 2026-12-09 发行补记：CodeAI 原会话读取／续聊、审批与停止，以及 WorkBuddy 本地历史读取随 v0.2.3 发布。CodeAI 跟随当前默认模型；真实账号和原窗口刷新仍另验。WorkBuddy 续聊、回复和停止尚未完成，桌面桥接方式等待用户选择。 [准确来源与发行验收](../rel002-release-and-issue-workflow/release-v0.2.3-20261209.md#正式版发行结果)。下文带日期的开发记录及原失败状态按原样保留。
 
-2026-12-09 可靠性方案：本需求 P3 的自动签到动作与持续授权仍待实施；公共能力诊断、创建校验、业务结果与其他连接器审查归 [REL022](../rel022-connector-capabilities-and-automation-reliability/proposal.md)。该方案不改变现有授权，也不表示定时领取已接通。
+2026-12-09 可靠性实施：P3 首个 WorkBuddy 固定动作、账号／任务授权与 0 模型执行已接入并通过隔离闭环；原文本任务不自动升级。公共诊断、WeClaw 会话、原生新建会话及交接见 [REL022 实施记录](../rel022-connector-capabilities-and-automation-reliability/implementation-20261209.md)。真实账号和安装验收仍待完成，本增量未发布。
 
 WorkBuddy 本地对话增量：同一卡已增加独立本地读取连接、Bot 权限及保存文字的列表／分页读取，源码和隔离 SDK、界面、打包检查通过。续聊、接收回复和停止尚未完成，桌面桥接方式等待用户选择；读取不要求开发者应用或签到登录。不发布，RC6 不包含本增量，详见 [WorkBuddy 会话专项](workbuddy-sessions-20261209.md)。
 

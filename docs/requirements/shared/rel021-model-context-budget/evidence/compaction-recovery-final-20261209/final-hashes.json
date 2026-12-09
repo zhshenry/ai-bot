@@ -1,0 +1,425 @@
+{
+  "recordedAt": "2026-12-09T08:46:30.979Z",
+  "requirement": "REL021",
+  "handoff": "failed",
+  "reason": "8 affected-contract failures in unmodified tool catalogs/snapshots and schema-byte budgets; original receipt retained",
+  "scopedSourceDrift": [],
+  "sourceCount": 31,
+  "documentsAppendedAfterFailedHandoff": [
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel016-context-compaction-fidelity/tasks.md",
+    "docs/requirements/shared/rel021-model-context-budget/proposal.md",
+    "docs/requirements/shared/rel021-model-context-budget/compaction-recovery-20261209.md"
+  ],
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "i18n:check"
+      ],
+      "status": "passed",
+      "log": "check-1.log"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "server/chat-notices.ts",
+        "server/compaction-checkpoint.ts",
+        "server/compaction-summary.ts",
+        "server/contracts.ts",
+        "server/drivers/pi-agent.ts",
+        "server/drivers/pi-compaction.ts",
+        "server/drivers/pi-context-budget.ts",
+        "server/first-reply-rescue.ts",
+        "server/index.ts",
+        "server/room-turn-timeout.ts",
+        "server/routine-recovery.ts",
+        "server/thread-events.ts",
+        "shared/compaction.ts",
+        "shared/runtime-events.ts",
+        "src/lib/friendly-activity.ts",
+        "src/lib/live-activity.ts",
+        "src/state/turn-status.ts",
+        "server/compaction-recovery.test.ts",
+        "server/drivers/pi-compaction.test.ts",
+        "server/pi-compaction-recovery.e2e.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/first-reply-rescue.test.ts",
+        "server/host/chief-notices-retry.test.ts",
+        "server/room-turn-timeout.test.ts",
+        "server/thread-events.test.ts",
+        "src/lib/friendly-activity.test.ts",
+        "src/lib/live-activity.test.ts",
+        "src/state/turn-status.test.ts",
+        "server/routine-recovery.test.ts"
+      ],
+      "status": "passed",
+      "log": "check-2.log"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "typecheck"
+      ],
+      "status": "passed",
+      "log": "check-3.log"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "status": "passed",
+      "log": "check-4.log"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "status": "passed",
+      "log": "check-5.log"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ],
+      "status": "passed",
+      "log": "check-6.log"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/feedback/FeedbackDialog.dom.test.ts",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/compaction-recovery.test.ts",
+        "server/drivers/pi-compaction.test.ts",
+        "server/pi-compaction-recovery.e2e.test.ts",
+        "server/first-reply-rescue.test.ts",
+        "server/host/chief-notices-retry.test.ts",
+        "server/room-turn-timeout.test.ts",
+        "server/thread-events.test.ts",
+        "src/lib/friendly-activity.test.ts",
+        "src/lib/live-activity.test.ts",
+        "src/state/turn-status.test.ts",
+        "server/routine-recovery.test.ts"
+      ],
+      "status": "failed",
+      "log": "check-7.log"
+    }
+  ],
+  "remaining": [
+    {
+      "name": "delegated-budget",
+      "status": "passed",
+      "log": "remaining-checks/delegated-budget.log"
+    },
+    {
+      "name": "feedback-contracts",
+      "status": "passed",
+      "log": "remaining-checks/feedback-contracts.log"
+    },
+    {
+      "name": "release-tools",
+      "status": "passed",
+      "log": "remaining-checks/release-tools-retry.log",
+      "original": "remaining-checks/release-tools.log"
+    }
+  ],
+  "files": [
+    {
+      "file": "server/chat-notices.ts",
+      "sha256": "024c8da4f152fd7030530a67b544f38a21761892487ef9090c27abee3c435f1c"
+    },
+    {
+      "file": "server/compaction-checkpoint.ts",
+      "sha256": "3d2f6762b4a4de269b057bbde1943e00e879ddb5b942714be6cae45214585d91"
+    },
+    {
+      "file": "server/compaction-summary.ts",
+      "sha256": "f457ae04aeedf1995866515dbf78f37beb3a6c32b64ea41e92de2b2405c4daa3"
+    },
+    {
+      "file": "server/contracts.ts",
+      "sha256": "f4dbcc01541af4bf0397caa262a4839d3529175c62c64f3e026526a1639cc4d4"
+    },
+    {
+      "file": "server/drivers/pi-agent.ts",
+      "sha256": "2a34fa197232d923ed002fc1972d2fd3fbee0c65af3485ba92db554930114bcc"
+    },
+    {
+      "file": "server/drivers/pi-compaction.ts",
+      "sha256": "eac08b8024ad670520a3ad5a29056e87f81b7ba53dda98ea23deb85773cba6f9"
+    },
+    {
+      "file": "server/drivers/pi-context-budget.ts",
+      "sha256": "19c56420fcc56d6736ab0618e4af8fcd60cb729e2e63580fad92c4793d7e4074"
+    },
+    {
+      "file": "server/first-reply-rescue.ts",
+      "sha256": "2e0f213596d153cb65413e7a4cdc49ee6f3e957330974cd5107c68073c9208f3"
+    },
+    {
+      "file": "server/index.ts",
+      "sha256": "c30d3f24f7f2afea460dde7451b10b426a03b04f795f073e070edc1696db1c0d"
+    },
+    {
+      "file": "server/room-turn-timeout.ts",
+      "sha256": "75b7464349c110a940bd6935553168a241b123348d36794c3e39f8ced9b42b07"
+    },
+    {
+      "file": "server/routine-recovery.ts",
+      "sha256": "f869b3b0a1369469c1324800eb89339de23868b3e907871f4bd777ff75552d38"
+    },
+    {
+      "file": "server/thread-events.ts",
+      "sha256": "840af327dbb09f3149fe935b1cc94c2c18687ba75f238e97d31f38ac19d325d1"
+    },
+    {
+      "file": "shared/compaction.ts",
+      "sha256": "3690f9fcbf038572b47ee01dae29d3f32ee045531c9e33aa26291baa877426a8"
+    },
+    {
+      "file": "shared/runtime-events.ts",
+      "sha256": "03c54c6811ef736949ac57e49b83947916b5d6ae4148c4b977ec09fffcc2d3f4"
+    },
+    {
+      "file": "src/lib/friendly-activity.ts",
+      "sha256": "44f9c45baa4ab3b81e7fcc5d6ff9b63be3a8b8ea425a85d06b2d5562f7ab7901"
+    },
+    {
+      "file": "src/lib/live-activity.ts",
+      "sha256": "159d56201e2c4a2449b0fc8a1573d61ffe641f4cd22d653844bb749465b8c12d"
+    },
+    {
+      "file": "src/state/turn-status.ts",
+      "sha256": "0fc3daa97f5dbc4e9e7de8f65a984d9b203ea48716f39d5a14d8b7b2026d5c43"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "fa7be7e9c2df171e961a93a2edcfead1ef96784297f34dd16e7d26209c5e446e"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "c2294551b3f4941c57288e29b0a5ed0ec7406b68630edba3960ee44fbff938ca"
+    },
+    {
+      "file": "server/compaction-recovery.test.ts",
+      "sha256": "3a6b85b3380788b38702294888bf2422297b0240d69b4ee96c3464e4dd4abedf"
+    },
+    {
+      "file": "server/drivers/pi-compaction.test.ts",
+      "sha256": "0b759e383c0baacab8fb2719df8b7dd43559b0aadb5151783195fa7b5f18293e"
+    },
+    {
+      "file": "server/pi-compaction-recovery.e2e.test.ts",
+      "sha256": "33254daae0572ca0034d5fe3f2b507a860e7335520a3a5e334d812f216be6b94"
+    },
+    {
+      "file": "server/drivers/pi-agent.test.ts",
+      "sha256": "f454183fd8393c81c03915a6796099c6f3c7b00cc4760b30fa01ab11c0718276"
+    },
+    {
+      "file": "server/first-reply-rescue.test.ts",
+      "sha256": "80aff9b323f617ef90f68cccf7f4043d234b6cc6efde95ede2d8495247cb59f5"
+    },
+    {
+      "file": "server/host/chief-notices-retry.test.ts",
+      "sha256": "e771f7e0dff279967f9f310e5b8acc5c1d1c0af5430dd069eded60acf63893c1"
+    },
+    {
+      "file": "server/room-turn-timeout.test.ts",
+      "sha256": "0494a9fc49bdb82840ba7d82040e98e4d22daac417867f14fbececda76e1e240"
+    },
+    {
+      "file": "server/thread-events.test.ts",
+      "sha256": "54d089dd104d5700145e7164c2ca05351032607d585071a0d667aa9c9b75d598"
+    },
+    {
+      "file": "src/lib/friendly-activity.test.ts",
+      "sha256": "c02952a41fa4a26a3cacf4d4f5617a88ab7168fb6dafbad177b1e62724ef4437"
+    },
+    {
+      "file": "src/lib/live-activity.test.ts",
+      "sha256": "cc149eec666c642324e571bc388a5d35e058c8beb3b93f5da608db2253d3de21"
+    },
+    {
+      "file": "src/state/turn-status.test.ts",
+      "sha256": "95294b6af252f759a0f00b1abf510770a0b6122cf98c290e26445edce668bcbc"
+    },
+    {
+      "file": "server/routine-recovery.test.ts",
+      "sha256": "71549d57210924c28e701edc2f09515597c8337ef1b90028b01e88302421c1e2"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "be66d032f87d24293ee5afe5946e057b053934f5e246b1f2348b462b299a41f9"
+    },
+    {
+      "file": "docs/requirements/shared/rel016-context-compaction-fidelity/tasks.md",
+      "sha256": "3e2c18a09a43c6c254ebaf6b4927bfb5b3d856e48b3a4c5d59702b69fd01b434"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/proposal.md",
+      "sha256": "62058bdca4cda14864ef0eeb62db06d41f82e69c91d7950f3110273f399a756f"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/compaction-recovery-20261209.md",
+      "sha256": "b376b3a11b83b52c85435d5d85b9c926ebfd56cddb31e9f8e49b14231cb522db"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/final-status.md",
+      "sha256": "510614fc049144e22564a5f9148bc4fd34792c495b1a55297293a4f2071030e8"
+    }
+  ],
+  "handoffArtifacts": [
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/affected-tests.json",
+      "sha256": "f5be27df0285c3bbe1e1e699fe81f2bc2407e5f0c38649d9eaabb13d71fbd51a"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/check-1.log",
+      "sha256": "826c07ebb0e5736c1cfb8265d6b9d53d121c9f01b26fef314872a61efec6fc3a"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/check-3.log",
+      "sha256": "be73c0403e17ddc90609473d89613cf0974b65806fff7612c30465c3b4738fea"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/check-4.log",
+      "sha256": "13bc3e68abf848e8e1f5ee5298c1385123e09620248e1deb2fa2a3ad0558806c"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/check-4.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/check-5.log",
+      "sha256": "00523dab56145f30efb73f1c29b134e9314958288b8b5b4ec7cf4ed9a11ce949"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/check-5.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/check-6.log",
+      "sha256": "e4394623b1016c2c49b29574298ed4b8d0db51b4a90dd6a382f7467ed07c6c44"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/check-7.log",
+      "sha256": "e5514192858845c5d92718af7ad9bbd7c55c7e9c309ba9a4ee40afc9d85c97da"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/check-7.log.input.json",
+      "sha256": "064c5c9c1a5fa24683985a5f9fdf6707f9cccc882eb5e27b597ddfa0bf7c8b75"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/discovery.json",
+      "sha256": "f2a6f90d8bb99763a57b5688bea0fd3692679b58d754bfafc3721dde63b037b5"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/receipt.json",
+      "sha256": "bd129093f10c78a61b3a08ccbe906329c3ba67dd9fc7035b685bec94e4f80915"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/remaining-checks/delegated-budget.log",
+      "sha256": "129cf2710e360fb3201471819086f4a310b4608ba27a610eadce18819c89e511"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/remaining-checks/delegated-budget.log.input.json",
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/remaining-checks/feedback-contracts.log",
+      "sha256": "07d91d0d925de893435ae1f8489672cf08de60dbe0fd21542c9be0ac304f89a2"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/remaining-checks/release-tools-retry.json",
+      "sha256": "efa6efcb24db5189ae0b7d77b31ea0654770c087c3164a0675a655afe816c235"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/remaining-checks/release-tools-retry.log",
+      "sha256": "f65daba5597734edfa00261e6beb9c0b1de0d5da675e27ecbdee6df610b6793b"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/remaining-checks/release-tools.log",
+      "sha256": "e76572b4bb568648811e7bd3970cb1dac3a97db2cdc116024543af2ef808a332"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209-attempt-2/remaining-checks/summary.json",
+      "sha256": "4b8bf4a6d2ab3b4a42e1ea4a525a4c58d74daa75c5065d76f8f9a1897c5b1857"
+    }
+  ],
+  "notRun": [
+    "Exact-candidate complete Windows",
+    "Installed acceptance",
+    "Real GLM/provider semantic quality"
+  ],
+  "released": false
+}

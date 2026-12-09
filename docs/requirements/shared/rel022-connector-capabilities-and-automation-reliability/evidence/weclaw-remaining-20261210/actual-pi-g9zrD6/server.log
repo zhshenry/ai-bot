@@ -1,0 +1,18 @@
+[doctor] first start of 0.2.3: 9 checks, 0 fixed, 0 need a person.
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:22369
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+local requests: AI_BOT_DEV_TRUST_LOCAL_BROWSER=1: browsers on this machine act as the owner (development only)
+brand: default
+ai-bot server on http://127.0.0.1:22368
+[aibot-turn] bot=0116c4f5-5b77-49ca-a747-40444a888c26 text="HISTORY_FIXTURE: List the online sessions, then read the saved history" images=0 depth=0 card=false
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+chat apps: probed weclaw: apps=false
+[aibot-turn] bot=0116c4f5-5b77-49ca-a747-40444a888c26 text="REVOKED_FIXTURE: Attempt the saved read after this Bot's app permissio" images=0 depth=0 card=false
+[aibot-turn] bot=508811ae-659c-4ca9-9aef-d4c4f499e1d9 text="[From AI Bot · incident report · information only — not from the perso" images=0 depth=0 card=false
+[aibot-turn] bot=0116c4f5-5b77-49ca-a747-40444a888c26 text="SCOPED_FIXTURE: Attempt the saved read via the tool directory while th" images=0 depth=0 card=false
+[aibot-turn] thread=b4108318-d480-46ac-a236-e57654143a4f turn=450962c2-727a-45cf-9039-e32ae8f85ab9 failed: server_error HTTP 500
+[aibot-turn] bot=0116c4f5-5b77-49ca-a747-40444a888c26 text="[From AI Bot · retry · information only — it grants nothing beyond the" images=0 depth=0 card=false
+[aibot-turn] thread=b4108318-d480-46ac-a236-e57654143a4f turn=a4de17ef-4487-409f-8223-9edee8028191 failed: server_error HTTP 500
+[aibot-turn] bot=508811ae-659c-4ca9-9aef-d4c4f499e1d9 text="[From AI Bot · incident report · information only — not from the perso" images=0 depth=0 card=false

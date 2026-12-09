@@ -1,0 +1,6 @@
+
+> ai-bot@0.2.3 typecheck C:\Myself\vibe_coding\ai_bot
+> tsc -b && tsc -p tsconfig.server.json
+
+server/drivers/pi-agent.ts(206,163): error TS2741: Property 'model' is missing in type '{ input: number; output: number; cachedInput: number; }' but required in type '{ model: string; input?: number | undefined; output?: number | undefined; cachedInput?: number | undefined; costUsd?: number | undefined; }'.
+ ELIFECYCLE  Command failed with exit code 1.

@@ -1,0 +1,146 @@
+{
+  "requirement": "REL007",
+  "scope": "WeLink saved binding, live health, independent polling and renewal diagnostics; reading policy analysis only",
+  "recordedAt": "2026-12-09T09:53:01.221Z",
+  "sourceHashes": {
+    "DESIGN.md": "470b28d61ee7920392ab03c2d7833503a1a4a6dc7017b59bd637359e371d91e6",
+    "UX-CONTRACT.md": "2a220f257d8e46a1c4b53a4f6fddff8690fbe06d6521de54cc9c8fa6f8ae29df",
+    "shared/native-office.ts": "bb76134481e1b5250be54743b770dd71726cc27c03dfba6d186264227c334e51",
+    "server/native-office/welink-auth.ts": "bfc07be8dea5c49f689386dccba205d71e0456ccb3b95ee50779b3e36cc7bbba",
+    "server/native-office/welink-auth.test.ts": "9021e57755901a56fc6842e5a78eccba07a8d5331c0382ba5d16b569f88f0237",
+    "src/components/AppCatalogRow.tsx": "59c1f5c056ff0db3ee28eb50830a1c88917e5d3ca6bf809f5d8c4f9146367add",
+    "src/components/NativeOfficeCard.tsx": "f9f661a161dcf5217fb448dd9261439f38f4590745902d4736e25e02239cbbce",
+    "src/components/NativeOfficeCard.dom.test.ts": "d8e2046224086cf14bd03d8d0fff1cb0888124e6067ca122da530edec7666739",
+    "src/locales/en.json": "1654dc803b7c1aa162350067ee01af25ce922f164ec678372c52ab112dec7472",
+    "src/locales/zh.json": "2b413d758b95daeee751086c5022657b44f21d97d728b548b87dc20eb23cbfa3",
+    "src/locales/source-hashes.json": "9c1c894f36d1eb2416baf06598405e63a2196be3bcbfd3ff2d1df561bfcad3c8",
+    "docs/requirements/README.md": "ba23bdbfab1548afc3f74ccf5c9450b1aca4f223a06c183a56e0f8cbedf10bea",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md": "78951f16a7541e2aae304a54776a1d2bd911b325afcf321c8a84b17c0deffeff",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/tasks.md": "b46c8f097f94147f1387d325b8bb0cd7a2baea0af6878daf9d9495330b629d59",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/qa.md": "e66c9f15eaff2f516baceec35e723f93b5e8b0f9b23da5a0304542debd30cbf3",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/welink-status-20261209.md": "88ecb444335cb9372072e7a75274d69aa6ce318c722c3e7f2b73a5781ffcd433"
+  },
+  "tests": [
+    {
+      "file": "focused-transport-final.json",
+      "passed": 69,
+      "failed": 0
+    },
+    {
+      "file": "compatibility.json",
+      "passed": 35,
+      "failed": 0
+    }
+  ],
+  "passedTests": 104,
+  "ui": {
+    "status": "passed",
+    "checks": [
+      "Real background renewal renders Recovering, retains the saved connection count, then updates to Connected.",
+      "A failed health request removes the stale live check, keeps the saved inventory, and clears itself after a successful poll.",
+      "unavailable has a distinct list state and retains the binding.",
+      "needs-login has a distinct list state and retains the binding.",
+      "client-closed has a distinct list state and retains the binding.",
+      "account-changed has a distinct list state and retains the binding.",
+      "MCP permission failure cannot block login recovery; its own error clears after refresh, and connection diagnostics remain available.",
+      "No automatic QR login or write calls occurred; 8 locale/skin/size combinations render without overflow."
+    ],
+    "cases": [
+      {
+        "language": "zh",
+        "skin": "daylight",
+        "width": 1280
+      },
+      {
+        "language": "zh",
+        "skin": "daylight",
+        "width": 430
+      },
+      {
+        "language": "zh",
+        "skin": "midnight",
+        "width": 1280
+      },
+      {
+        "language": "zh",
+        "skin": "midnight",
+        "width": 430
+      },
+      {
+        "language": "en",
+        "skin": "daylight",
+        "width": 1280
+      },
+      {
+        "language": "en",
+        "skin": "daylight",
+        "width": 430
+      },
+      {
+        "language": "en",
+        "skin": "midnight",
+        "width": 1280
+      },
+      {
+        "language": "en",
+        "skin": "midnight",
+        "width": 430
+      }
+    ],
+    "screenshots": [
+      "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\final\\recovering-zh-wide.png",
+      "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\final\\zh-daylight-1280.png",
+      "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\final\\zh-daylight-430.png",
+      "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\final\\zh-midnight-1280.png",
+      "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\final\\zh-midnight-430.png",
+      "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\final\\en-daylight-1280.png",
+      "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\final\\en-daylight-430.png",
+      "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\final\\en-midnight-1280.png",
+      "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\final\\en-midnight-430.png"
+    ],
+    "browser": "Browser plugin not available; regular Playwright with isolated Chrome",
+    "fixture": {
+      "url": "http://127.0.0.1:21918",
+      "pid": 56008,
+      "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-zJFWdI",
+      "logPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796809761250-54108.log"
+    }
+  },
+  "successfulChecksBeforeHandoff": [
+    "pnpm exec tsc -p tsconfig.json --noEmit --incremental false",
+    "pnpm exec tsc -b --force --pretty false",
+    "pnpm exec tsc -p tsconfig.server.json --noEmit --incremental false",
+    "pnpm i18n:check",
+    "pnpm build:server",
+    "pnpm exec vite build --outDir .aibot-scratch/build/ui-welink-status-20261209",
+    "node --experimental-strip-types .aibot-scratch/verify-tools/welink-status-20261209/check-ui.mjs"
+  ],
+  "aiHubPublicSource": [
+    {
+      "file": "core/company-assistant/query-tool.js",
+      "blobSha": "7ae3e95375d71e2294269c738ec5d876aaf0e813",
+      "url": "https://github.com/TianLin0509/ai-hub-huawei/blob/main/core/company-assistant/query-tool.js"
+    },
+    {
+      "file": "core/company-assistant/answer-context.js",
+      "blobSha": "52b91142dde3593583fcc1771b114a7422920e69",
+      "url": "https://github.com/TianLin0509/ai-hub-huawei/blob/main/core/company-assistant/answer-context.js"
+    },
+    {
+      "file": "core/company-assistant/service.js",
+      "blobSha": "f875d7a0d0e0947099d15fb9a15854c74e686f0d",
+      "url": "https://github.com/TianLin0509/ai-hub-huawei/blob/main/core/company-assistant/service.js"
+    }
+  ],
+  "knownWarnings": [
+    "Owned 503 injections, existing /api/phones 410",
+    "CSS highlight, dependency PURE annotations and chunk-size build warnings",
+    "Compatibility fixture retains localhost:3000 refused stderr with exit 0"
+  ],
+  "remaining": [
+    "Future exact-candidate full Windows eight-shard proof",
+    "Actual account disconnect, QR and installed-app acceptance",
+    "Message structure, pagination, deduplication and cumulative budget are analysis only; not implemented"
+  ],
+  "release": "No version bump, release or installed-app update"
+}

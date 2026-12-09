@@ -8,10 +8,12 @@ import { CheckinLedger } from "../app-checkin/ledger.ts";
 import { writeFileAtomic } from "../atomic.ts";
 import type { McpConfig } from "../host/mcp-config.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts";
+import { mcpServerServes } from "../mcp-registry.ts";
 import type { VaultStore } from "../vault-store.ts";
+import type { RoutineAppAction } from "../../shared/routine-app-action.ts";
 import { WorkBuddyApi, WorkBuddyError, workBuddyCredential, type WorkBuddyCredential } from "./workbuddy-api.ts";
 
-const bindingSchema = z.object({ version: z.literal(1), host: z.string(), revision: z.string().uuid(), credential: z.string().uuid(), account: z.object({ id: z.string().min(1), name: z.string() }) }).strict();
+const bindingSchema = z.object({ version: z.literal(1), host: z.string(), revision: z.string().uuid(), authorizationRevision: z.string().uuid().optional(), credential: z.string().uuid(), account: z.object({ id: z.string().min(1), name: z.string() }) }).strict();
 type Binding = z.infer<typeof bindingSchema>;
 const SCOPE = { kind: "mcp" as const, owner: WORKBUDDY_SERVER, target: "workbuddy:native-checkin", field: "native-checkin" };
 export interface WorkBuddyConnectionDeps {
@@ -118,7 +120,7 @@ export class WorkBuddyConnection {
         if (expected && result.account.id !== expected.account.id) throw new WorkBuddyError("account");
         if (expected && this.binding()?.revision !== expected.revision) throw new WorkBuddyError("changed");
         const revision = randomUUID(), spec = { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "workbuddy", revision], env: {}, enabled: true };
-        const binding: Binding = { version: 1, revision, host: this.host, account: result.account, credential: this.saveCredential(result.credential) };
+        const binding: Binding = { version: 1, revision, authorizationRevision: expected?.account.id === result.account.id && expected.host === this.host ? expected.authorizationRevision ?? expected.revision : revision, host: this.host, account: result.account, credential: this.saveCredential(result.credential) };
         mkdirSync(this.deps.dataDir, { recursive: true }); writeFileAtomic(this.file, JSON.stringify(binding, null, 2));
         try {
           const config = this.deps.server() ? this.deps.config.replace(WORKBUDDY_SERVER, spec) : this.deps.config.add(WORKBUDDY_SERVER, spec);
@@ -160,5 +162,15 @@ export class WorkBuddyConnection {
     finally { this.last = undefined; }
   }
   revision(): string | undefined { try { const binding = this.binding(); if (binding) { this.assert(binding); this.credential(binding); return binding.revision; } } catch { return; } }
+  serves(botId: string): boolean {
+    const server = this.deps.server();
+    return !!server && typeof server === "object" && mcpServerServes(server as { bot?: string }, botId);
+  }
+  actionTarget(): RoutineAppAction {
+    const binding = this.binding();
+    if (!binding) throw new WorkBuddyError("auth");
+    this.assert(binding); this.credential(binding);
+    return { kind: "app-checkin", connectionId: "workbuddy-desktop", accountRef: createHash("sha256").update(binding.account.id).digest("hex"), accountName: binding.account.name.slice(0, 128) || "WorkBuddy", connectionRevision: binding.authorizationRevision ?? binding.revision, hostRef: this.host };
+  }
   close(): void { this.cancel(); this.lifetime.abort(); }
 }

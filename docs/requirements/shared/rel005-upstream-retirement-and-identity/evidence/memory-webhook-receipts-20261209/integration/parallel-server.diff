@@ -1,0 +1,95 @@
+diff --git a/server/drivers/agents-catalog.ts b/server/drivers/agents-catalog.ts
+index dde33b603..efb02ebb4 100644
+--- a/server/drivers/agents-catalog.ts
++++ b/server/drivers/agents-catalog.ts
+@@ -89,6 +89,7 @@ const TRIGGER_FIELDS_SCHEMA = {
+   },
+   timing: { type: "object", additionalProperties: false, properties: { type: { type: "string", enum: ["exact", "flexible"] }, earlyMinutes: { type: "integer", minimum: 0, maximum: 1440 }, lateMinutes: { type: "integer", minimum: 0, maximum: 1440 } }, required: ["type"], description: "Schedules: recurring work defaults to flexible, 15 minutes early/late. Use exact only when the person asks for punctual timing; one-time reminders default to exact. Flexible requires both minute fields; zero disables that side." },
+   result_mode: { type: "string", enum: ["chat", "silent"], description: "Schedules: chat reports here; silent keeps execution records without posting results or completion notifications." },
++  app_action: { type: "object", additionalProperties: false, properties: { kind: { type: "string", enum: ["app-checkin"] }, connectionId: { type: "string", enum: ["workbuddy-desktop"] } }, required: ["kind", "connectionId"], description: "Schedule only: a fixed WorkBuddy automatic check-in, without daily model calls. Requires an explicit account/host authorization card before activation. Do not emulate this with ordinary AI instructions." },
+   same_conversation: { type: "boolean", description: "Webhook only: continue its previous event conversation." },
+ } as const;
+ 
+@@ -572,6 +573,11 @@ const TOOL_DEFINITIONS = [
+       },
+     },
+   },
++  {
++    name: "connection_info",
++    description: "Explain this Bot current application/tool policy before diagnosing missing operations or planning an automation. Reports explicit authorization, confirmation, browser/file and unverified-service boundaries. Configuration is not business completion. Use MCP directory for actual tool discovery; never invent startup jitter or self-healing.",
++    inputSchema: { type: "object", properties: {}, additionalProperties: false },
++  },
+   {
+     name: "trigger_info",
+     description:
+@@ -591,7 +597,7 @@ const TOOL_DEFINITIONS = [
+   {
+     name: "trigger",
+     description:
+-      "Set up or change an automation (a routine): when something happens, a bot does the instructions. Create it in this turn, without asking to confirm, whenever the person describes recurring or event-based work; something to do once, now, is not one, and a later look at this chat is check_back. when=schedule runs on a time rule or cron (trigger_info first for the current time); webhook when another app calls its private address, which you may paste only into that app's setup; limit_reset when an AI's usage limit resets. update, pause and resume take a trigger_id from trigger_info. Pause a temporary monitor once its goal is met, then read it back; delete_trigger only at the person's request. To the person these are automations: write name and instructions as they would say them.",
++      "Set up or change an automation (a routine): when something happens, a bot does the instructions. Create ordinary AI tasks in this turn, without asking to confirm, whenever the person describes recurring or event-based work; fixed app_action check-ins require a separate account-specific authorization card and stay inactive until confirmed; something to do once, now, is not one, and a later look at this chat is check_back. when=schedule runs on a time rule or cron (trigger_info first for the current time); webhook when another app calls its private address, which you may paste only into that app's setup; limit_reset when an AI's usage limit resets. update, pause and resume take a trigger_id from trigger_info. Pause a temporary monitor once its goal is met, then read it back; delete_trigger only at the person's request. To the person these are automations: write name and instructions as they would say them.",
+     inputSchema: {
+       type: "object",
+       additionalProperties: false,
+diff --git a/server/drivers/agents-tool-groups.ts b/server/drivers/agents-tool-groups.ts
+index 4b3f0d3ed..f747cf891 100644
+--- a/server/drivers/agents-tool-groups.ts
++++ b/server/drivers/agents-tool-groups.ts
+@@ -25,7 +25,7 @@ export const OWN_SWITCH_TOOLS: Readonly<Record<"memory" | "research", ReadonlySe
+ /** What every bot keeps: talking to the person and its team, its own setup, routines and waits, and its computer. */
+ export const CORE_TOOLS: ReadonlySet<string> = new Set([
+   "tool_result_read", "list_room_targets", "coordinate_bots",
+-  "assignment_status", "list_bots", "usage_limits", "list_rooms", "select_computer", "reset_cloud_computer", "list_threads",
++  "assignment_status", "list_bots", "usage_limits", "connection_info", "list_rooms", "select_computer", "reset_cloud_computer", "list_threads",
+   "rename_thread", "list_models", "vm_exec", "attach_file", "show_widget", "create_options_card",
+   "post_to_room", "post_to_thread", "create_bot", "list_team_library",
+   "manage_room", "request_credential", "request_folder_access", "request_sign_in", "fill_login", "send_voice_note", "decide",
+diff --git a/server/trigger-tools.ts b/server/trigger-tools.ts
+index 0dfc1b9ae..c735081b4 100644
+--- a/server/trigger-tools.ts
++++ b/server/trigger-tools.ts
+@@ -22,6 +22,7 @@ function agentRun(run: RoutineRun) {
+   return {
+     id: run.id,
+     status: run.status,
++    ...(run.actionResult ? { businessResult: { ...run.actionResult } } : {}),
+     triggerSource: run.triggerSource ?? (run.manual ? "manual" : "schedule"),
+     scheduledFor: timestamp(run.scheduledFor),
+     startedAt: timestamp(run.startedAt),
+diff --git a/shared/routines.ts b/shared/routines.ts
+index e44752113..6228bd41a 100644
+--- a/shared/routines.ts
++++ b/shared/routines.ts
+@@ -4,6 +4,7 @@ import type { LimitResetSchedule, LimitResetScheduleInput } from "./limit-reset.
+ import type { RoutineCronSchedule } from "./routine-schedule.ts";
+ import type { RoutineTiming } from "./routine-timing.ts";
+ import type { ModelSelection } from "./wire.ts";
++import type { RoutineAppAction, RoutineActionResult } from "./routine-app-action.ts";
+ import type { ServerTextParams } from "./server-text.ts";
+ 
+ export interface RoutineIntervalWindow {
+@@ -145,6 +146,7 @@ export function isCountedSkip(run: Pick<RoutineRun, "skipped">): boolean {
+ export type RoutineRunStatusFilter = "all" | "problems" | RoutineRunStatus;
+ 
+ export interface Routine {
++  appAction?: RoutineAppAction;
+   id: string;
+   name: string;
+   prompt: string;
+@@ -201,6 +203,8 @@ export interface Routine {
+ }
+ 
+ export interface RoutineRun {
++  appAction?: RoutineAppAction;
++  actionResult?: RoutineActionResult;
+   id: string;
+   routineId: string;
+   routineName: string;
+@@ -264,6 +268,7 @@ export interface RoutineRun {
+ }
+ 
+ export interface RoutineInput {
++  appAction?: RoutineAppAction;
+   name: string;
+   prompt: string;
+   target?: RoutineTarget;

@@ -1,0 +1,14 @@
+[doctor] first start of 0.2.3: 9 checks, 0 fixed, 0 need a person.
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:20641
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+local requests: AI_BOT_DEV_TRUST_LOCAL_BROWSER=1: browsers on this machine act as the owner (development only)
+brand: default
+ai-bot server on http://127.0.0.1:20640
+[aibot-turn] bot=d7dc4b63-b70f-45a6-aec4-a6f66eb2b9ca text="Read the fixture trigger information once. Do not create or change any" images=0 depth=0 card=false
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+[aibot-turn] bot=d7dc4b63-b70f-45a6-aec4-a6f66eb2b9ca text="Continue the fixture task; preserve the earlier completed tool result." images=0 depth=0 card=false
+[aibot-turn] thread=f4b75d24-eede-43e1-af14-51223b9bd845 turn=3fb175bc-f321-45f7-8e40-b223df771452 failed: unknown
+[aibot-turn] bot=f938d86e-ba9b-4e0c-99f7-4b4700fbf78c text="[From AI Bot · incident report · information only — not from the perso" images=0 depth=0 card=false
+[aibot-turn] bot=d7dc4b63-b70f-45a6-aec4-a6f66eb2b9ca text="Explicitly continue the same fixture task from its saved context-summa" images=0 depth=0 card=false

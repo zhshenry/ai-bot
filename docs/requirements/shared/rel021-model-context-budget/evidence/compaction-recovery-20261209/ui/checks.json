@@ -1,0 +1,28 @@
+{
+  "passed": true,
+  "fixture": "http://127.0.0.1:20698",
+  "title": "Isolated compaction recovery",
+  "browser": "Installed Playwright fallback; no Browser plugin available",
+  "checks": [
+    {
+      "name": "progress-narrow-zh",
+      "width": 390,
+      "overflow": 0,
+      "overlay": false
+    },
+    {
+      "name": "progress-narrow-en",
+      "width": 390,
+      "overflow": 0,
+      "overlay": false
+    }
+  ],
+  "calls": 9,
+  "errors": [],
+  "warnings": [
+    {
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:5173/favicon.ico"
+    }
+  ]
+}

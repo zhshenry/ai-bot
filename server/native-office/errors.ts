@@ -1,3 +1,4 @@
+import { isNativeOfficeWrite } from "../../shared/native-office.ts";
 import { OfficeCommandError } from "./cli.ts";
 
 export type OfficeFailureCode = "timeout" | "cancelled" | "rate_limited" | "connection_failed" | "cli_missing" | "client_closed" | "authentication_required" | "account_changed" | "permission_denied" | "invalid_arguments" | "operation_failed";
@@ -35,15 +36,20 @@ export function officeFailure(error: unknown, tool: string, requestId?: string |
   else if (["ECONNREFUSED", "ECONNRESET", "ENOTFOUND", "EHOSTUNREACH", "EAI_AGAIN"].includes(String(detail?.code)) || /ECONNREFUSED|ECONNRESET|ENOTFOUND|connection refused/i.test(diagnostic)) code = "connection_failed";
   else if (/account changed/.test(diagnostic)) code = "account_changed";
   else if (detail?.status === 403 || /not permitted/.test(diagnostic)) code = "permission_denied";
-  else if (named === "ZodError") code = "invalid_arguments";
+  else if (named === "ZodError" || (typeof error === "object" && error !== null && "code" in error && error.code === "invalid_arguments")) code = "invalid_arguments";
   else if (detail?.status === 401 || /not.authenticated|unauthenticated|token[^\n]*(?:expired|invalid)|未登录|登录失效/i.test(diagnostic)) code = "authentication_required";
-  const write = tool === "WELINK_WRITE" || tool === "WECLAW_AGENT_TASK";
-  const stage = error instanceof OfficeOperationError ? error.stage : detail?.stage ?? (named === "ZodError" || code === "permission_denied" ? "validation" : code === "account_changed" ? "account_check" : "operation");
+  const failure = typeof error === "object" && error !== null ? error as { availability?: boolean; preflight?: boolean; reason?: unknown } : {};
+  if (failure.availability === true && code === "operation_failed") code = named === "TimeoutError" || detail?.timedOut || /timed out/i.test(diagnostic) ? "timeout" : "connection_failed";
+  const write = isNativeOfficeWrite(tool);
+  const stage = error instanceof OfficeOperationError ? error.stage : detail?.stage ?? (named === "ZodError" || !command && code === "permission_denied" || code === "invalid_arguments" ? "validation" : code === "account_changed" ? "account_check" : "operation");
+  const preflight = failure.preflight === true || stage === "validation";
+  const reason = typeof failure.reason === "string" && ["gateway-unverified", "account-mismatch", "source-changed", "status-unsupported", "message-not-observed", "offline-source-unverified", "unsupported-schema", "database-busy"].includes(failure.reason) ? failure.reason : undefined;
   return { code, message: messages[code], stage,
     retryable: !write && (code === "rate_limited" || code === "connection_failed"),
     ...(detail?.exitCode !== undefined ? { exitCode: detail.exitCode } : {}),
     ...(detail?.status !== undefined ? { httpStatus: detail.status } : {}),
     ...(requestId !== undefined ? { requestId } : {}),
-    ...(write ? { outcome: stage === "validation" ? "not_started" : "unknown", instruction: stage === "validation" ? "No office operation was started. Correct the command or permissions first." : "Check the original operation in the app before repeating a write. Never automatically retry it." } : {}),
+    ...(reason ? { reason } : {}),
+    ...(write ? { outcome: preflight ? "not_started" : "unknown", instruction: preflight ? "No office operation was started. Correct the command or permissions first." : "Check the original operation in the app before repeating a write. Never automatically retry it." } : {}),
   };
 }

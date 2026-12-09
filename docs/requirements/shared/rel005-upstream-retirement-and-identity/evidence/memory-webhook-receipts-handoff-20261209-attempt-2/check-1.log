@@ -1,0 +1,31 @@
+
+> ai-bot@0.2.3 i18n:check C:\Myself\vibe_coding\ai_bot
+> node scripts/generate-locale.mjs --check
+
+zh.json: 100% (12469/12469)
+ ELIFECYCLE  Command failed with exit code 1.
+zh.json: nativeCli.details.usage: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeCli.details.capability.claude: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeCli.details.capability.codex: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeCli.details.capability.grok: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeCli.details.capability.cursor: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeCli.details.capability.pi: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeCli.details.capability.hermes: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeCli.details.capability.deepseek: English source changed; refresh the translation or remove it for English fallback
+zh.json: server.runs.state.completed: English source changed; refresh the translation or remove it for English fallback
+zh.json: routines.status.completed: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeOffice.weclawDescription: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeOffice.weclawAccess: English source changed; refresh the translation or remove it for English fallback
+Command failed: C:\Program Files\nodejs\node.exe C:\Users\henry\AppData\Local\pnpm\store\v11\links\@\pnpm\10.33.0\85a40e0fec3fc3b22c9a205879caa8e7940c2153063351f9f1178b9f8843d8c3\node_modules\pnpm\bin\pnpm.cjs i18n:check
+zh.json: nativeCli.details.usage: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeCli.details.capability.claude: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeCli.details.capability.codex: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeCli.details.capability.grok: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeCli.details.capability.cursor: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeCli.details.capability.pi: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeCli.details.capability.hermes: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeCli.details.capability.deepseek: English source changed; refresh the translation or remove it for English fallback
+zh.json: server.runs.state.completed: English source changed; refresh the translation or remove it for English fallback
+zh.json: routines.status.completed: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeOffice.weclawDescription: English source changed; refresh the translation or remove it for English fallback
+zh.json: nativeOffice.weclawAccess: English source changed; refresh the translation or remove it for English fallback

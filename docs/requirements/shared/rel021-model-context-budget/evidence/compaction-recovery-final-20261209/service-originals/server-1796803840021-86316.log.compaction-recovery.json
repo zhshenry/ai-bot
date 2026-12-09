@@ -1,0 +1,716 @@
+{
+  "fixture": "http://127.0.0.1:22496",
+  "realProviderCalls": false,
+  "summaryCalls": 10,
+  "callsBeforeResume": 2,
+  "reports": [
+    {
+      "mode": "excerpts",
+      "sourceBytes": 441060,
+      "inputBudgetBytes": 98304,
+      "segments": 8,
+      "calls": 2,
+      "promptBytes": 112962,
+      "summaryBytes": 13438,
+      "elapsedMs": 14,
+      "usage": [
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        },
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        }
+      ],
+      "requests": [
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 1,
+          "startedAt": 1796803847008,
+          "elapsedMs": 6,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 3,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        },
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 2,
+          "startedAt": 1796803847015,
+          "elapsedMs": 3,
+          "outcome": "invalid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 3,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        }
+      ],
+      "reused": 0,
+      "completedSegments": 1,
+      "failureKind": "invalid",
+      "fallback": "invalid",
+      "attemptId": "9ce2cda4-9492-493c-b972-8d039fdcfc7b",
+      "model": "fixture-model",
+      "runtimeVersion": "0.2.3",
+      "contextWindow": 128000
+    },
+    {
+      "mode": "segmented",
+      "sourceBytes": 445673,
+      "inputBudgetBytes": 98304,
+      "segments": 8,
+      "calls": 8,
+      "promptBytes": 404786,
+      "summaryBytes": 3240,
+      "elapsedMs": 38,
+      "usage": [
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        },
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        },
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        },
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        },
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        },
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        },
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        },
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        }
+      ],
+      "requests": [
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 1,
+          "startedAt": 1796803847582,
+          "elapsedMs": 0,
+          "outcome": "reused",
+          "responseReceived": false
+        },
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 2,
+          "startedAt": 1796803847582,
+          "elapsedMs": 5,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 4,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        },
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 3,
+          "startedAt": 1796803847588,
+          "elapsedMs": 4,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 2,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        },
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 4,
+          "startedAt": 1796803847592,
+          "elapsedMs": 4,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 3,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        },
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 5,
+          "startedAt": 1796803847596,
+          "elapsedMs": 4,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 3,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        },
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 6,
+          "startedAt": 1796803847601,
+          "elapsedMs": 3,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 1,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        },
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 7,
+          "startedAt": 1796803847604,
+          "elapsedMs": 4,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 2,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        },
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 8,
+          "startedAt": 1796803847609,
+          "elapsedMs": 4,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 2,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        },
+        {
+          "phase": "merge",
+          "round": 1,
+          "part": 1,
+          "startedAt": 1796803847613,
+          "elapsedMs": 4,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 2,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        }
+      ],
+      "reused": 1,
+      "completedSegments": 8,
+      "attemptId": "6b31452f-7b8e-4dfd-97e6-00c365dcdb9e",
+      "model": "fixture-model",
+      "runtimeVersion": "0.2.3",
+      "contextWindow": 128000
+    }
+  ],
+  "records": [
+    {
+      "threadId": "b48e1d8e-ced1-46d0-baf6-6fc52e9d5eaf",
+      "turnId": "d327334a-50f3-4941-af1d-2187864597e3",
+      "at": 1796803846451,
+      "kind": "usage",
+      "purpose": "main",
+      "model": "fixture-model",
+      "runtimeVersion": "0.2.3",
+      "usage": {
+        "model": "fixture-model",
+        "input": 10,
+        "output": 3,
+        "cachedInput": 0
+      },
+      "reported": true
+    },
+    {
+      "threadId": "b48e1d8e-ced1-46d0-baf6-6fc52e9d5eaf",
+      "turnId": "d327334a-50f3-4941-af1d-2187864597e3",
+      "at": 1796803846486,
+      "kind": "usage",
+      "purpose": "main",
+      "model": "fixture-model",
+      "runtimeVersion": "0.2.3",
+      "usage": {
+        "model": "fixture-model",
+        "input": 10,
+        "output": 3,
+        "cachedInput": 0
+      },
+      "reported": true
+    },
+    {
+      "threadId": "b48e1d8e-ced1-46d0-baf6-6fc52e9d5eaf",
+      "turnId": "9ec8ae3b-fa73-4675-9ae8-ad8d18ccfd53",
+      "at": 1796803847020,
+      "kind": "compaction",
+      "mode": "excerpts",
+      "sourceBytes": 441060,
+      "inputBudgetBytes": 98304,
+      "segments": 8,
+      "calls": 2,
+      "promptBytes": 112962,
+      "summaryBytes": 13438,
+      "elapsedMs": 14,
+      "usage": [
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        },
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        }
+      ],
+      "requests": [
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 1,
+          "startedAt": 1796803847008,
+          "elapsedMs": 6,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 3,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        },
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 2,
+          "startedAt": 1796803847015,
+          "elapsedMs": 3,
+          "outcome": "invalid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 3,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        }
+      ],
+      "reused": 0,
+      "completedSegments": 1,
+      "failureKind": "invalid",
+      "fallback": "invalid",
+      "attemptId": "9ce2cda4-9492-493c-b972-8d039fdcfc7b",
+      "model": "fixture-model",
+      "runtimeVersion": "0.2.3",
+      "contextWindow": 128000
+    },
+    {
+      "threadId": "b48e1d8e-ced1-46d0-baf6-6fc52e9d5eaf",
+      "turnId": "9ec8ae3b-fa73-4675-9ae8-ad8d18ccfd53",
+      "at": 1796803847023,
+      "kind": "usage",
+      "purpose": "main",
+      "model": "fixture-model",
+      "runtimeVersion": "0.2.3",
+      "usage": {
+        "model": "fixture-model",
+        "input": 0,
+        "output": 0,
+        "cachedInput": 0
+      },
+      "reported": false
+    },
+    {
+      "threadId": "de514dda-4c9d-4a26-9f00-311b753bf6e4",
+      "turnId": "f73e7bbe-1b1e-4e27-89ea-593c1fc8b7cb",
+      "at": 1796803847374,
+      "kind": "usage",
+      "purpose": "main",
+      "model": "fixture-model",
+      "runtimeVersion": "0.2.3",
+      "usage": {
+        "model": "fixture-model",
+        "input": 10,
+        "output": 3,
+        "cachedInput": 0
+      },
+      "reported": true
+    },
+    {
+      "threadId": "b48e1d8e-ced1-46d0-baf6-6fc52e9d5eaf",
+      "turnId": "f5e770e2-1457-4c38-bb8b-e9f365d2c3b2",
+      "at": 1796803847618,
+      "kind": "compaction",
+      "mode": "segmented",
+      "sourceBytes": 445673,
+      "inputBudgetBytes": 98304,
+      "segments": 8,
+      "calls": 8,
+      "promptBytes": 404786,
+      "summaryBytes": 3240,
+      "elapsedMs": 38,
+      "usage": [
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        },
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        },
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        },
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        },
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        },
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        },
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        },
+        {
+          "model": "fixture-model",
+          "input": 31,
+          "output": 7,
+          "cachedInput": 0
+        }
+      ],
+      "requests": [
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 1,
+          "startedAt": 1796803847582,
+          "elapsedMs": 0,
+          "outcome": "reused",
+          "responseReceived": false
+        },
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 2,
+          "startedAt": 1796803847582,
+          "elapsedMs": 5,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 4,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        },
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 3,
+          "startedAt": 1796803847588,
+          "elapsedMs": 4,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 2,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        },
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 4,
+          "startedAt": 1796803847592,
+          "elapsedMs": 4,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 3,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        },
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 5,
+          "startedAt": 1796803847596,
+          "elapsedMs": 4,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 3,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        },
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 6,
+          "startedAt": 1796803847601,
+          "elapsedMs": 3,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 1,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        },
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 7,
+          "startedAt": 1796803847604,
+          "elapsedMs": 4,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 2,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        },
+        {
+          "phase": "segment",
+          "round": 0,
+          "part": 8,
+          "startedAt": 1796803847609,
+          "elapsedMs": 4,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 2,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        },
+        {
+          "phase": "merge",
+          "round": 1,
+          "part": 1,
+          "startedAt": 1796803847613,
+          "elapsedMs": 4,
+          "outcome": "valid",
+          "responseReceived": true,
+          "status": 200,
+          "headersMs": 2,
+          "usage": [
+            {
+              "model": "fixture-model",
+              "input": 31,
+              "output": 7,
+              "cachedInput": 0
+            }
+          ]
+        }
+      ],
+      "reused": 1,
+      "completedSegments": 8,
+      "attemptId": "6b31452f-7b8e-4dfd-97e6-00c365dcdb9e",
+      "model": "fixture-model",
+      "runtimeVersion": "0.2.3",
+      "contextWindow": 128000
+    },
+    {
+      "threadId": "b48e1d8e-ced1-46d0-baf6-6fc52e9d5eaf",
+      "turnId": "f5e770e2-1457-4c38-bb8b-e9f365d2c3b2",
+      "at": 1796803847620,
+      "kind": "compaction.applied",
+      "attemptId": "6b31452f-7b8e-4dfd-97e6-00c365dcdb9e"
+    },
+    {
+      "threadId": "b48e1d8e-ced1-46d0-baf6-6fc52e9d5eaf",
+      "turnId": "f5e770e2-1457-4c38-bb8b-e9f365d2c3b2",
+      "at": 1796803847640,
+      "kind": "usage",
+      "purpose": "main",
+      "model": "fixture-model",
+      "runtimeVersion": "0.2.3",
+      "usage": {
+        "model": "fixture-model",
+        "input": 10,
+        "output": 3,
+        "cachedInput": 0
+      },
+      "reported": true
+    },
+    {
+      "threadId": "b48e1d8e-ced1-46d0-baf6-6fc52e9d5eaf",
+      "turnId": "f5e770e2-1457-4c38-bb8b-e9f365d2c3b2",
+      "at": 1796803847641,
+      "kind": "compaction.saved",
+      "attemptId": "6b31452f-7b8e-4dfd-97e6-00c365dcdb9e"
+    }
+  ],
+  "originalToolCalls": 1,
+  "passed": true
+}

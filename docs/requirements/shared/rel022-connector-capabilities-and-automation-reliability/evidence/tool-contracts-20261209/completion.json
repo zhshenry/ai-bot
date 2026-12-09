@@ -1,0 +1,263 @@
+{
+  "recordedAt": "2026-12-09T09:45:32.382Z",
+  "status": "passed",
+  "kind": "frozen-development-handoff",
+  "includes": [
+    "REL021 Pi compaction recovery",
+    "REL022 eight tool-contract fixes"
+  ],
+  "targeted": {
+    "files": 13,
+    "passed": 316,
+    "originalFailuresNowPassed": 8
+  },
+  "affectedPassed": 1222,
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "i18n:check"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T09:32:51.958Z",
+      "finishedAt": "2026-12-09T09:32:52.315Z",
+      "sha256": "a64c35f6e219599675a2902a2ba196621977242dfbbd9930212c08df7716465a"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "server/chat-notices.ts",
+        "server/compaction-checkpoint.ts",
+        "server/compaction-summary.ts",
+        "server/contracts.ts",
+        "server/drivers/pi-agent.ts",
+        "server/drivers/pi-compaction.ts",
+        "server/drivers/pi-context-budget.ts",
+        "server/first-reply-rescue.ts",
+        "server/index.ts",
+        "server/room-turn-timeout.ts",
+        "server/routine-recovery.ts",
+        "server/thread-events.ts",
+        "shared/compaction.ts",
+        "shared/runtime-events.ts",
+        "src/lib/friendly-activity.ts",
+        "src/lib/live-activity.ts",
+        "src/state/turn-status.ts",
+        "server/compaction-recovery.test.ts",
+        "server/drivers/pi-compaction.test.ts",
+        "server/pi-compaction-recovery.e2e.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/first-reply-rescue.test.ts",
+        "server/host/chief-notices-retry.test.ts",
+        "server/room-turn-timeout.test.ts",
+        "server/thread-events.test.ts",
+        "src/lib/friendly-activity.test.ts",
+        "src/lib/live-activity.test.ts",
+        "src/state/turn-status.test.ts",
+        "server/routine-recovery.test.ts",
+        "server/drivers/agents-catalog.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-claude-defer.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T09:32:52.321Z",
+      "finishedAt": "2026-12-09T09:32:52.738Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "typecheck"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T09:32:52.742Z",
+      "finishedAt": "2026-12-09T09:33:05.593Z",
+      "sha256": "2272f5f00fecbdf561d44d4d604328bf453797045448277831c8791b66782fe7"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T09:33:05.597Z",
+      "finishedAt": "2026-12-09T09:33:49.838Z",
+      "sha256": "4055b3fb63acc920a30ba733815f3e2887f6eabfeaec9991ab129ed764718f70"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-5.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T09:33:49.842Z",
+      "finishedAt": "2026-12-09T09:34:35.148Z",
+      "sha256": "d4c98c67d2a1cea5cebb989211405431d72fba70d0932e4e2d03d61eb012b71b"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ],
+      "log": "check-6.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T09:34:35.153Z",
+      "finishedAt": "2026-12-09T09:34:35.643Z",
+      "sha256": "7346dccbc4ad32f8005aa0f4de2fe3feb9704bc741a7a146bb4491ef2c1c3f4a"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/feedback/FeedbackDialog.dom.test.ts",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/compaction-recovery.test.ts",
+        "server/drivers/pi-compaction.test.ts",
+        "server/pi-compaction-recovery.e2e.test.ts",
+        "server/first-reply-rescue.test.ts",
+        "server/host/chief-notices-retry.test.ts",
+        "server/room-turn-timeout.test.ts",
+        "server/thread-events.test.ts",
+        "src/lib/friendly-activity.test.ts",
+        "src/lib/live-activity.test.ts",
+        "src/state/turn-status.test.ts",
+        "server/routine-recovery.test.ts"
+      ],
+      "log": "check-7.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T09:34:35.647Z",
+      "finishedAt": "2026-12-09T09:43:49.944Z",
+      "sha256": "545c0db8ada0363cddccc9a7f0efa6949f5ab420b070deee56781666aa7bb840"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "log": "check-8.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T09:43:49.947Z",
+      "finishedAt": "2026-12-09T09:44:35.310Z",
+      "sha256": "b2e0ef8d52409d6d8e468dc92e22b3f4ff361a1f49bcc85b042edc94a83b6718"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs",
+        "scripts/feedback-receiver/images.node-test.mjs"
+      ],
+      "log": "check-9.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T09:44:35.315Z",
+      "finishedAt": "2026-12-09T09:44:36.036Z",
+      "sha256": "237df833d067b04d0563f7167dcdfd3ccb9664767a63fb8b407738c3191a0b07"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-10.log",
+      "status": "passed",
+      "startedAt": "2026-12-09T09:44:36.042Z",
+      "finishedAt": "2026-12-09T09:44:57.043Z",
+      "sha256": "29423f249ba9fe219d7914f5ca23522dbbdccc032fe6a661062a0dd02026d811"
+    }
+  ],
+  "frozenScopeDrift": [],
+  "liveWorkspaceScopeDrift": [
+    "src/locales/en.json",
+    "src/locales/zh.json"
+  ],
+  "ownToolContractDrift": [],
+  "receipt": {
+    "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-handoff-20261209-frozen/receipt.json",
+    "sha256": "69b6ac319be470d2ff3da6f192237a6f1f41be8d6056d0f6fd9ada747608e0ef"
+  },
+  "sourceArchive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\archive\\tool-contracts-frozen-source-20261209",
+  "windowsPathSupport": "core.longpaths=true supplied only through this verification process environment; no persistent Git config changed",
+  "released": false,
+  "remaining": [
+    "Exact candidate complete Windows eight shards",
+    "Installed/upgrade acceptance",
+    "Real provider/model semantic quality",
+    "Any later parallel work remains outside this frozen development handoff"
+  ]
+}

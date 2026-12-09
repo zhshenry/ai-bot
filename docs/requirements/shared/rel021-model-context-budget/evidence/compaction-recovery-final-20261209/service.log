@@ -1,0 +1,29 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stdout | server/pi-compaction-recovery.e2e.test.ts > persists partial Pi summaries through failure and continues without replaying completed tools
+Pi recovery evidence: C:\Users\henry\AppData\Local\Temp\aibot-verification-evidence\server-1796802148654-109228.log.compaction-recovery.json
+
+ × server/pi-compaction-recovery.e2e.test.ts > persists partial Pi summaries through failure and continues without replaying completed tools 7435ms
+   → expected 'failed' to be 'settled' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/pi-compaction-recovery.e2e.test.ts > persists partial Pi summaries through failure and continues without replaying completed tools
+AssertionError: expected 'failed' to be 'settled' // Object.is equality
+
+Expected: "settled"
+Received: "failed"
+
+ ❯ send server/pi-compaction-recovery.e2e.test.ts:26:202
+
+ ❯ server/pi-compaction-recovery.e2e.test.ts:36:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  15:42:25
+   Duration  10.49s (transform 1.88s, setup 1.13s, import 1.71s, tests 7.44s, environment 0ms)
+

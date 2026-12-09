@@ -1,0 +1,53 @@
+{
+  "passed": true,
+  "sdkCalls": 2,
+  "explicitGrant": true,
+  "claims": 1,
+  "additionalModelCalls": 0,
+  "run": {
+    "id": "441debf2-d1e0-40a2-bfe8-788b7e3bd6c5",
+    "routineId": "c5b24de2-7fb0-403c-b080-f8091abf82b2",
+    "routineName": "Fixed WorkBuddy check-in",
+    "appAction": {
+      "kind": "app-checkin",
+      "connectionId": "workbuddy-desktop",
+      "accountRef": "7003f5ac6eb347525be01bb9e5bbb008c6ced27997452352c49c15b6902341f7",
+      "accountName": "Fixture WorkBuddy",
+      "connectionRevision": "97fcdfbd-c9bf-4a67-a80a-96a86d886b3a",
+      "hostRef": "91de0bd6e7ad6f308a35e291ee01823ccc3294d2b39f1df632d8afde10ebcf7a",
+      "authorization": "3203b26fdcfdb93ae191c31329f5f59aa59b0c3233dae2c7551e81f76f44ba60"
+    },
+    "prompt": "Claim the current WorkBuddy check-in once; keep managed records.",
+    "durationMinutes": 30,
+    "attachments": [],
+    "target": "bot",
+    "botId": "e8768f52-6f61-47b6-81f5-92a42b2d6368",
+    "runOn": "maus",
+    "scheduledFor": 1796797483253,
+    "status": "completed",
+    "manual": false,
+    "triggerSource": "schedule",
+    "sourceThreadId": "4668662c-4ee4-40c4-aa1f-9c97b5462622",
+    "resultsThreadId": "4668662c-4ee4-40c4-aa1f-9c97b5462622",
+    "createdAt": 1796797483262,
+    "threadId": "f9ee6467-a482-4361-b8d1-7d192b925eae",
+    "startedAt": 1796797483271,
+    "actionResult": {
+      "actionId": "441debf2-d1e0-40a2-bfe8-788b7e3bd6c5",
+      "connectionId": "workbuddy-desktop",
+      "status": "succeeded",
+      "claimedThisRun": true,
+      "modelTokens": 0,
+      "period": "2026-12-09",
+      "reward": 100
+    },
+    "cost": 0,
+    "output": "WorkBuddy · Check-in confirmed\nPeriod: 2026-12-09 · New reward this run: 100\nFixed action · Model tokens: 0",
+    "finishedAt": 1796797483376,
+    "report": {
+      "state": "posted",
+      "threadId": "4668662c-4ee4-40c4-aa1f-9c97b5462622",
+      "messageId": "cb790319-cdb3-4f4b-a3c2-a868a763a57a"
+    }
+  }
+}

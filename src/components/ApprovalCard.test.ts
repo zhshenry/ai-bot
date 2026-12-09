@@ -106,6 +106,16 @@ describe("ApprovalCard: the card that lifts a lock on the lent computer", () => 
 });
 
 describe("ApprovalCard routine proposals", () => {
+  it("keeps an account-specific application authorization card pending without reviving legacy routine proposals", () => {
+    const message: Message = { id: "app-grant", role: "bot", kind: "options", at: 1, card: {
+      title: "Authorize automatic check-in", subtitle: "Fixture account on this computer", options: ["Confirm", "Cancel"], requestId: "app-grant", tool: "schedule_routine",
+      routineRequest: { ...routineRequest, requestId: "app-grant", operation: { ...createRoutineOperation, routine: { ...createRoutineOperation.routine, appAction: { kind: "app-checkin", connectionId: "workbuddy-desktop" } } } },
+    } };
+    expect(renderToStaticMarkup(createElement(ApprovalCard, { message }))).not.toContain("Expired");
+    expect(pendingApprovals([message])).toHaveLength(1);
+    expect(pendingApprovals([{ ...message, card: { ...message.card!, answered: "deny" } }])).toHaveLength(0);
+  });
+
   it("shows a routine card left open from before Triggers v2 as expired, with nothing to confirm", () => {
     const message: Message = {
       id: "routine-card",
@@ -752,7 +762,8 @@ describe("ApprovalCard for a change that applied on its own", () => {
     expect(deleted).not.toContain(">Undo<");
     const memory = render(applied({ tool: "propose_team_memory", subtitle: "Person: Ada Lovelace — Runs the payroll review.",
       teamMemoryRequest: { section: "", entryId: "e", kind: "person", revision: "v1" } }));
-    expect(memory).toContain("Scout saved to account shared memory: Person: Ada Lovelace");
+    expect(memory).toContain("Saved to account shared memory");
+    expect(memory).toContain("Ada Lovelace");
     expect(memory).toContain(">Undo<");
     expect(memory).not.toContain("Remember");
   });

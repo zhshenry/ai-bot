@@ -1,0 +1,224 @@
+{
+  "scope": "WeClaw dynamic service discovery",
+  "implementation": "complete",
+  "targeted": {
+    "passed": 49,
+    "failed": 0,
+    "skipped": 0
+  },
+  "handoff": "not-ready",
+  "handoffReason": "Files changed while checks were running; create a fresh handoff.",
+  "receipt": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-discovery-handoff-20261209/receipt.json",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "-p",
+        "tsconfig.server.json",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "status": "passed",
+      "log": "check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "server/native-office/weclaw-runtime.ts",
+        "server/native-office/weclaw-runtime.test.ts",
+        "server/native-office/weclaw-agent.e2e.test.ts"
+      ],
+      "status": "passed",
+      "log": "check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "esbuild",
+        "server/native-office-mcp.ts",
+        "--bundle",
+        "--platform=node",
+        "--target=node24",
+        "--format=esm",
+        "--outfile=.aibot-scratch/verify-evidence/weclaw-discovery-20261209/native-office-mcp.mjs"
+      ],
+      "status": "passed",
+      "log": "check-3.log",
+      "sha256": "aa5b053881cd4a7775bb5af8323e78636bd57433b5b5b14327927ac5e39c71fe"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "status": "passed",
+      "log": "check-4.log",
+      "sha256": "84672af223e8951fc51037800a399fdf1fcf64cbc282ae96952fae32eacb497b"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "status": "passed",
+      "log": "check-5.log",
+      "sha256": "8a84476d1aa20f4e66002a2a82e3cce474501c427a1f2c40a0fe8630fe3ec3e3"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/native-office/weclaw-runtime.test.ts",
+        "server/native-office/weclaw-agent.e2e.test.ts",
+        "server/native-office/weclaw-sessions.test.ts"
+      ],
+      "status": "passed",
+      "log": "check-6.log",
+      "sha256": "f6b827b21c7f157ae34519f79e4c3d61ebc9a6bd0f66693cf063cd0aff9fb24e"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "status": "passed",
+      "log": "check-7.log",
+      "sha256": "b7d06ea5e493b583145075a55b3243be7289de1b78e57b76dd03c1e2f6278561"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "status": "passed",
+      "log": "check-8.log",
+      "sha256": "1e99de8f3db702bc667c90704d63ffbeb0fc5be0332d2fb21331791496429e06"
+    }
+  ],
+  "code": [
+    {
+      "file": "server/native-office/weclaw-runtime.ts",
+      "object": "d34f1caebaf65ecb521023e8cdc503f1eadaae1d",
+      "sha256": "6203b7740aea1ad4b4d3685e327d793d761ab42f1a55ef308cf9138058aaad18",
+      "currentSha256": "6203b7740aea1ad4b4d3685e327d793d761ab42f1a55ef308cf9138058aaad18",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/weclaw-runtime.test.ts",
+      "object": "d571e5ac3c850e049ca11c91aa75164c7946c908",
+      "sha256": "75fb785c7e55be9480053bc8531e0f1cadc4678689f626bfddd22c87246f756b",
+      "currentSha256": "75fb785c7e55be9480053bc8531e0f1cadc4678689f626bfddd22c87246f756b",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/weclaw-agent.e2e.test.ts",
+      "object": "d9934b273867da424ae6597ba36765c142e580bd",
+      "sha256": "0c17c46e74d32cf74dde822361fabcf329ae3faab08ec9edbe8d71c4036fbecd",
+      "currentSha256": "0c17c46e74d32cf74dde822361fabcf329ae3faab08ec9edbe8d71c4036fbecd",
+      "unchanged": true
+    }
+  ],
+  "concurrentDocuments": [
+    {
+      "file": "docs/requirements/README.md",
+      "before": "678f40de33f856b1e855a1caabe14b4cbc6a6c01a9ba318e8bfe55a387f61f17",
+      "current": "fa8b65d91a8435310557ebfd8cf3005cef38a54bee094b7804b0a979ec8cebec",
+      "ownedNote": false
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+      "before": "9a02c611541b999d5b4bc5219cee08ae97d28061cf133c287bfa40b7454cdc5b",
+      "current": "b581d40c7d099cf9a73e20b6d4dd0f631d0a03b2adb3dd7d26ccd452fb24ab4c",
+      "ownedNote": false
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
+      "before": "e3a009d4f4cea2d911ad80e98abfe61a4d70e9ecd1b84ae67071a46863901df5",
+      "current": "4def96dd53d90291828c02d964f4012b60b2ccd7703ae2543d0d9864d89bca7a",
+      "ownedNote": false
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md",
+      "before": "36eed97ac55dafd6d776a1a5817e55e3dca42fd22397a42020109694658315de",
+      "current": "7c29aa639c68d31a33051730bd34f915296b5d7aa02873cae8b2a147da6ffe86",
+      "ownedNote": false
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/weclaw-discovery-20261209.md",
+      "before": "a9aee76b124b5ffcf66bf14531020b9709d6d7c7cd920c6e8ecefb5d33b5c490",
+      "current": "aaca059cba0cc0c40dc80afd291b5e4e7e679105318d8b4992a11493630d1cf0",
+      "ownedNote": true
+    }
+  ],
+  "remaining": [
+    "Real vendor, cross-user/session and installed-app acceptance",
+    "A fresh coordinated handoff before release; no release performed"
+  ]
+}

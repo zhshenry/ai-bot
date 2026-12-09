@@ -1,17 +1,17 @@
 
 
 import { useState } from "react";
-import { Bell, ChevronRight, ExternalLink, Eye, FileText, MessageSquareText, ShieldCheck, Slack, Tag } from "lucide-react";
+import { Bell, ChevronRight, ExternalLink, Eye, FileText, MessageSquareText, ShieldCheck, Slack } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { requestNotificationPermission } from "@/lib/notify";
-import { firstSentence } from "@/lib/soul";
 import type { Bot } from "@/state/store";
 import { BOT_PROFILE_LIMITS } from "../../../shared/bot-profile";
 import { REPLY_STYLES, type ReplyStyle } from "../../../shared/reply-style";
 import { ApprovalModeSelector } from "../ApprovalModeSelector";
 import { useBotApproval } from "../bot-approval";
+import { BotInstructionsDialog } from "../BotInstructionsDialog";
 import { SoulField } from "../SoulField";
 import { PackageProvenance } from "../bot-settings/PackageProvenance";
 import { REPLY_STYLE_LABELS } from "../bot-settings/ReplyStyleField";
@@ -20,9 +20,8 @@ import { useSlackManagementUrl } from "../bot-settings/useSlackManagement";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
 import { MoreBotSettings } from "./MoreBotSettings";
 import { HeavyBotRow } from "./HeavyBotRow";
-import { SoulChanges } from "./SoulChanges";
 import type { PanelPageId } from "./page-registry";
-import { buttonCls, Card, ColRow, NavRow, RowIcon, rowCls, RowText, Segmented, SwitchRow, TrashButton, type SegmentOption } from "./rows";
+import { Card, ColRow, NavRow, RowIcon, rowCls, RowText, Segmented, SwitchRow, TrashButton, type SegmentOption } from "./rows";
 import { useStoreActions } from "@/state/store-select";
 
 type Derived = ReturnType<typeof useBotSettingsDerived>;
@@ -35,16 +34,12 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
   onEditInstructions?: (open: boolean) => void;
 }) {
   const { flushBotPatches } = useStoreActions();
+  const [instructionsOpened, setInstructionsOpened] = useState(false);
   const slackUrl = useSlackManagementUrl(bot.id);
   const choosesVisibility = useChoosesVisibility();
-  const [jobDraft, setJobDraft] = useState<string | null>(null);
   const { patch } = derived;
   const approval = useBotApproval(bot);
   const name = bot.name;
-  const commitJob = () => {
-    if (jobDraft !== null && jobDraft.trim() !== bot.title.trim()) patch({ title: jobDraft.trim() });
-    setJobDraft(null);
-  };
 
   const replyOptions: SegmentOption<ReplyStyle>[] = REPLY_STYLES.map((style) => ({
     value: style,
@@ -58,63 +53,57 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
   };
   const alwaysAllow = bot.alwaysAllow ?? [];
 
-  const soulOpen = editingInstructions || Boolean(bot.soulDrift);
+  const instructionsOpen = editingInstructions || instructionsOpened;
+  const closeInstructions = () => {
+    void flushBotPatches(bot.id);
+    setInstructionsOpened(false);
+    onEditInstructions?.(false);
+  };
 
   return (
     <div data-panel-settings>
-      <p className="px-3 pb-3 text-[12px] text-ink-secondary">{t("botPanel.settingsScope")}</p>
       <PackageProvenance bot={bot} />
       <Card anchor="instructions">
-        {soulOpen ? (
-          <ColRow data-panel-row="soul">
-            <SoulField
-              bot={bot}
-              onPatch={patch}
-              simple={{
-                label: t("botSettings.simple.instructions"),
-                placeholder: t("botSettings.simple.instructionsPlaceholder", { name }),
-              }}
-            />
-            <SoulChanges bot={bot} />
-            {editingInstructions && (
-              <div className="flex justify-end">
-                <button type="button" data-panel-done="soul" onClick={() => { void flushBotPatches(bot.id); onEditInstructions?.(false); }} className={buttonCls}>
-                  {t("botSettings.simple.done")}
-                </button>
-              </div>
-            )}
-          </ColRow>
-        ) : (
-          <button
-            type="button"
-            data-panel-edit="soul"
-            aria-label={`${t("botSettings.simple.edit")}: ${t("botSettings.simple.instructions")}`}
-            onClick={() => onEditInstructions?.(true)}
-            className={cn(rowCls, "w-full text-left hover:bg-ink/[0.03]")}
-          >
-            <RowIcon icon={FileText} />
-            <RowText
-              title={t("botSettings.simple.instructions")}
-              hint={<span className="line-clamp-1">{firstSentence(bot.soul ?? "") || t("botPanel.instructionsHint", { name })}</span>}
-            />
-            <ChevronRight size={15} className="shrink-0 text-ink-tertiary" aria-hidden="true" />
-          </button>
-        )}
+        <button
+          type="button"
+          data-panel-edit="soul"
+          aria-label={t("botSettings.simple.instructions")}
+          onClick={() => { setInstructionsOpened(true); onEditInstructions?.(true); }}
+          className={cn(rowCls, "w-full text-left hover:bg-ink/[0.03]")}
+        >
+          <RowIcon icon={FileText} />
+          <RowText title={t("botSettings.simple.instructions")} />
+          <ChevronRight size={15} className="shrink-0 text-ink-tertiary" aria-hidden="true" />
+        </button>
       </Card>
+      {instructionsOpen && (
+        <BotInstructionsDialog bot={bot} onClose={closeInstructions}>
+          <SoulField
+            bot={bot}
+            onPatch={patch}
+            dialog
+            simple={{
+              label: t("botSettings.simple.instructions"),
+              placeholder: t("botSettings.simple.instructionsPlaceholder", { name }),
+            }}
+          />
+        </BotInstructionsDialog>
+      )}
 
       <HeavyBotRow bot={bot} />
 
       <Card anchor="approval" overflowVisible>
-        <ColRow data-panel-row="approval">
-          <div className="flex items-center gap-2.5">
+        <div data-panel-row="approval">
+          <div className={rowCls}>
             <RowIcon icon={ShieldCheck} />
-            <RowText title={t("botSettings.simple.beforeActs", { name })} hint={bot.busy ? t("approvalMode.whileWorking") : undefined} />
+            <span className="shrink-0 text-[14px] font-medium text-ink">{t("botSettings.simple.permissions")}</span>
+            <div className="min-w-0 flex-1">
+              {approval.choice && <ApprovalModeSelector {...approval.choice} wide menuDirection="down" />}
+            </div>
           </div>
-          <div className="pl-[38px]">
-            {approval.choice && <ApprovalModeSelector {...approval.choice} wide menuDirection="down" />}
-          </div>
+          {bot.busy && <p role="status" className="px-3.5 pb-2.5 text-[12px] leading-snug text-ink-secondary">{t("approvalMode.whileWorking")}</p>}
           {alwaysAllow.length > 0 && (
-            <div data-panel-row="always-allow" className="flex min-w-0 flex-col gap-1 pl-[38px]">
+            <div data-panel-row="always-allow" className="flex min-w-0 flex-col gap-1 px-3.5 pb-3">
               <span className="text-[13px] text-ink-secondary">{t("botAccess.always.title")}</span>
               {alwaysAllow.map((entry) => (
                 <div key={entry} className="flex min-w-0 items-center gap-2">
@@ -128,7 +117,7 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
               ))}
             </div>
           )}
-        </ColRow>
+        </div>
       </Card>
 
       <Card anchor="replies">
@@ -158,30 +147,6 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
       </Card>
 
       <Card anchor="uses">
-        <label data-panel-row="job" className={cn(rowCls, "cursor-text")}>
-          <RowIcon icon={Tag} />
-          <span className="shrink-0 text-[14px] font-medium text-ink">{t("botSettings.simple.job")}</span>
-          <input
-            data-panel-job
-            value={jobDraft ?? bot.title}
-            placeholder={t("botSettings.simple.jobPlaceholder")}
-            aria-label={t("botSettings.simple.job")}
-            maxLength={BOT_PROFILE_LIMITS.title}
-            onChange={(event) => setJobDraft(event.target.value)}
-            onBlur={commitJob}
-            onKeyDown={(event) => {
-              if (event.key === "Enter") {
-                event.preventDefault();
-                event.currentTarget.blur();
-              } else if (event.key === "Escape" && jobDraft !== null) {
-                event.preventDefault();
-                event.stopPropagation();
-                setJobDraft(null);
-              }
-            }}
-            className="min-w-0 flex-1 bg-transparent text-right text-[13px] text-ink-secondary outline-none placeholder:text-ink-tertiary focus:text-ink"
-          />
-        </label>
         <ColRow data-panel-row="description">
           <label htmlFor={`bot-display-description-${bot.id}`} className="text-[14px] font-medium text-ink">{t("botSettings.identity.blurb")}</label>
           <textarea

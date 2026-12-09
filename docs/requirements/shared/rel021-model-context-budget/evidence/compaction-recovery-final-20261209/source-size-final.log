@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ scripts/testing/file-size-ratchet.test.ts (1 test) 660ms
+     ✓ no listed file grows, and no new file over 1,000 lines goes unlisted  658ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  16:15:59
+   Duration  2.05s (transform 860ms, setup 1.17s, import 7ms, tests 660ms, environment 0ms)
+

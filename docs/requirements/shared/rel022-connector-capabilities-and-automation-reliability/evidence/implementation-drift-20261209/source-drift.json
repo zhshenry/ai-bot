@@ -1,0 +1,117 @@
+{
+  "at": "2026-12-09T07:47:35.998Z",
+  "head": "1225a628ec1232b02c097e0d05b21940ca4248ac",
+  "status": "not-ready",
+  "reason": "Scoped source bytes changed during the related regression; stopped the owned validation tree instead of accepting a mixed candidate.",
+  "changed": [
+    {
+      "file": "server/drivers/pi-agent.ts",
+      "expectedSha256": "408863d70312b6d1e451ade24bc89a63de76f993bb2b613fe966ae52a0a6e20d",
+      "currentSha256": "00ec3efa9b5ab6cd181f51d86591e35a6bed01b1896dbf949828246a061c3417"
+    },
+    {
+      "file": "server/index.ts",
+      "expectedSha256": "bab2de278bd86f36832ad9590244c567bdb66064859b74761675a0edd4e81e13",
+      "currentSha256": "c30d3f24f7f2afea460dde7451b10b426a03b04f795f073e070edc1696db1c0d"
+    },
+    {
+      "file": "src/locales/en.json",
+      "expectedSha256": "8d3d64c40de03301103abef70c320d3eec944ef80dfa04af28e154ef72f20ff0",
+      "currentSha256": "fa7be7e9c2df171e961a93a2edcfead1ef96784297f34dd16e7d26209c5e446e"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "expectedSha256": "131e6ce7f418f1c690ec053ce1a5d931a93168be4e4770837fa004f7cf57f51c",
+      "currentSha256": "c2294551b3f4941c57288e29b0a5ed0ec7406b68630edba3960ee44fbff938ca"
+    }
+  ],
+  "observedCodeFiles": [
+    "server/drivers/pi-agent.ts",
+    "server/index.ts",
+    "src/locales/en.json",
+    "src/locales/zh.json"
+  ],
+  "stoppedValidationPid": 84592,
+  "stoppedSession": 79734,
+  "verificationReceipt": "../implementation-handoff-20261209-attempt-4/receipt.json",
+  "completedChecks": [
+    {
+      "argv": [
+        "pnpm",
+        "typecheck"
+      ],
+      "log": "check-1.log"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "i18n:check"
+      ],
+      "log": "check-2.log"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "lint"
+      ],
+      "log": "check-3.log"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-4.log"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-5.log"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ],
+      "log": "check-6.log"
+    }
+  ],
+  "incompleteCheck": "check-7.log",
+  "latestFocused": {
+    "sha256": "3f4c117837d2ec1cb74c652fd3776bf746a353a11d879b4e2b847497f660bed8",
+    "passed": 29,
+    "failed": 0
+  },
+  "realAccounts": false,
+  "release": false
+}

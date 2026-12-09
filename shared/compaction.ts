@@ -8,11 +8,32 @@ export interface CompactionStats {
   promptBytes: number;
   summaryBytes: number;
   elapsedMs: number;
-  fallback?: "unavailable" | "timeout" | "error" | "invalid" | "budget";
+  fallback?: "unavailable" | "timeout" | "error" | "invalid" | "budget" | "paused";
   usage: Array<{ model: string; input?: number; output?: number; cachedInput?: number; costUsd?: number }>;
   tokensBeforeSource?: "provider" | "bytes/4";
   replayBytes?: number;
   /** First context measurement reported by the resumed turn, which may include its reply. */
   tokensAfter?: number;
   contextWindow?: number;
+  requests?: CompactionRequest[];
+  reused?: number;
+  completedSegments?: number;
+  failureKind?: "call-timeout" | "total-timeout" | "invalid" | "upstream" | "budget" | "paused" | "cancelled" | "error";
+  model?: string;
+  runtimeVersion?: string;
+  attemptId?: string;
+}
+
+/** One real request or validated cache reuse; missing usage means unreported, not free. */
+export interface CompactionRequest {
+  phase: "segment" | "merge";
+  round: number;
+  part: number;
+  startedAt: number;
+  elapsedMs: number;
+  outcome: "valid" | "invalid" | "timeout" | "error" | "cancelled" | "reused";
+  responseReceived: boolean;
+  status?: number;
+  headersMs?: number;
+  usage?: CompactionStats["usage"];
 }

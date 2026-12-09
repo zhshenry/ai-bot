@@ -26,10 +26,18 @@ export function TriggerCard({ card, threadId }: { card: OptionCardData; threadId
   useMinuteTick();
   const [editing, setEditing] = useState(false);
   const [undoing, setUndoing] = useState(false);
+  const [revoking, setRevoking] = useState(false);
   const [error, setError] = useState<string>();
   const ref = cardAutomation(card);
   if (!ref) return null;
   const automation = automationFor(ref, { routines: state.routines, webhooks: state.webhooks, runs: state.routineRuns, bots: state.bots });
+  const fixedAction = ref.kind === "schedule" ? state.routines.find(routine => routine.id === ref.id)?.appAction : undefined;
+  const revoke = async () => {
+    if (revoking) return; setRevoking(true); setError(undefined);
+    try { await api(`/api/routines/${encodeURIComponent(ref.id)}/app-authorization`, { method: "DELETE" }); }
+    catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)); }
+    finally { setRevoking(false); }
+  };
   const fallbackName = card.routineRequest?.undo?.name ?? card.webhookRequest?.undo?.name ?? card.appTriggerRequest?.undo?.name ?? card.title;
 
   if (card.undone || !automation) {
@@ -86,10 +94,11 @@ export function TriggerCard({ card, threadId }: { card: OptionCardData; threadId
           <span className="truncate" title={botName}>{botName}</span>
         </div>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-1.5">
-          {status.state !== "done" && <button type="button" disabled={Boolean(actions.busy)} onClick={() => void actions.toggle(automation)} className={ACTION}>{automation.enabled ? t("automations.pause") : t("automations.resume")}</button>}
+          {fixedAction?.authorization && <button type="button" data-revoke-app-authorization disabled={revoking} title={t("workbuddy.revokeHint")} onClick={() => void revoke()} className={ACTION}>{t("workbuddy.revoke")}</button>}
+          {status.state !== "done" && (!fixedAction || fixedAction.authorization) && <button type="button" disabled={Boolean(actions.busy)} onClick={() => void actions.toggle(automation)} className={ACTION}>{automation.enabled ? t("automations.pause") : t("automations.resume")}</button>}
           <button type="button" onClick={() => setEditing(true)} className={ACTION}>{t("automations.edit")}</button>
           {automation.kind === "webhook" && <button type="button" disabled={Boolean(actions.busy)} onClick={() => void actions.copyAddress(automation.id)} className={ACTION}>{actions.copied === automation.id ? t("automations.address.copied") : t("automations.address.copy")}</button>}
-          {threadId && card.requestId && <button type="button" onClick={undo} disabled={undoing} className={cn(ACTION, "border border-hairline/70 px-3 text-ink")}><Undo2 size={14} aria-hidden="true" />{undoing ? t("automations.card.undoing") : t("automations.card.undo")}</button>}
+          {card.autoApplied && threadId && card.requestId && <button type="button" onClick={undo} disabled={undoing} className={cn(ACTION, "border border-hairline/70 px-3 text-ink")}><Undo2 size={14} aria-hidden="true" />{undoing ? t("automations.card.undoing") : t("automations.card.undo")}</button>}
         </div>
       </footer>
       {(error || actions.error) && <div role="alert" className="mt-2 text-[13px] leading-5 text-warning">{error ?? actions.error}</div>}

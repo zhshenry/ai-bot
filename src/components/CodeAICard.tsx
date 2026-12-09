@@ -59,6 +59,7 @@ export function CodeAICard({ icon, onOpen, onConnection, refreshKey = 0 }: { ico
     </div>
     <p className="text-[13px] leading-5 text-ink-secondary">{t("codeai.usage")}</p>
     <p className="text-[13px] leading-5 text-ink-secondary">{t("codeai.limit")}</p>
+    <p data-codeai-creation className="text-[13px] leading-5 text-ink-secondary">{t("codeai.creation")}</p>
     {status?.configured && !status.connected && <button type="button" className="ui-button ui-button-sm self-start rounded-full" disabled={busy} onClick={() => void change(true)}>{t("connectors.disconnect")}</button>}
     {server && <AppBotAccess app="CodeAI" access={{ kind: "mcp", server, servers }} disabled={busy || !status?.connected} />}
   </div>;

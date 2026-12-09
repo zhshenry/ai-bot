@@ -1,0 +1,5 @@
+
+> ai-bot@0.2.3 build:file-guard C:\Myself\vibe_coding\ai_bot
+> node scripts/prepare-file-guard.mjs
+
+C:\Myself\vibe_coding\ai_bot\.aibot-scratch\build\native\file-guard\win32-x64\aibot-file-guard.exe

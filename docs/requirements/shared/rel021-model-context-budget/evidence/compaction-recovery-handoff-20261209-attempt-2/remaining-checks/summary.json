@@ -1,0 +1,57 @@
+{
+  "scope": "Complete unaffected required checks after the preserved affected-contract failure",
+  "status": "failed",
+  "checks": [
+    {
+      "name": "delegated-budget",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-09T08:41:28.795Z",
+      "log": "delegated-budget.log",
+      "finishedAt": "2026-12-09T08:42:04.443Z"
+    },
+    {
+      "name": "feedback-contracts",
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs",
+        "scripts/feedback-receiver/images.node-test.mjs"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-09T08:42:04.443Z",
+      "log": "feedback-contracts.log",
+      "finishedAt": "2026-12-09T08:42:05.167Z"
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "status": "failed",
+      "startedAt": "2026-12-09T08:42:05.167Z",
+      "log": "release-tools.log",
+      "error": "Error: Command failed: C:\\Program Files\\nodejs\\node.exe --test scripts/release/release.node-test.mjs scripts/release/release-progress.node-test.mjs scripts/release/actions-artifact.node-test.mjs scripts/release/close-release.node-test.mjs scripts/release/readiness.node-test.mjs scripts/release/run-release.node-test.mjs scripts/release/evidence.node-test.mjs\n",
+      "finishedAt": "2026-12-09T08:42:29.569Z"
+    }
+  ]
+}

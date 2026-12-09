@@ -12,7 +12,7 @@ type Turn = { threadId: string; generation: string };
 type Capability = Pick<InternalCapability, "botId" | "threadId" | "generation" | "roomHandoffId" | "externalRuntime" | "workbuddyRevision">;
 const statusArgs = z.object({}).strict();
 const claimArgs = z.object({ expectedPeriod: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict();
-const errorResult = (error: unknown) => ({ isError: true, content: [{ type: "text", text: JSON.stringify({ problem: error instanceof WorkBuddyError ? error.problem : "protocol", instruction: "Check the WorkBuddy connection and current account. An uncertain check-in must not be resubmitted." }) }] });
+const errorResult = (error: unknown) => ({ isError: true, content: [{ type: "text", text: JSON.stringify({ problem: error instanceof WorkBuddyError ? error.problem : "protocol", instruction: error instanceof WorkBuddyError && error.problem === "blocked" ? "This turn is not authorized to claim. Full does not change its source. To schedule automatic check-in, propose trigger app_action={kind:app-checkin,connectionId:workbuddy-desktop}; it needs a direct user request and an account-specific confirmation. Do not search alternate write tools or promise self-healing." : "Check the WorkBuddy connection and current account. An uncertain check-in must not be resubmitted." }) }] });
 
 export function createWorkBuddyHost(deps: { connection: WorkBuddyConnection; bot(id: string): Bot | null | undefined; mint(botId: string, turn: Turn, revision: string): string; canClaim(turn: Capability): boolean; origin: string }) {
   function allowed(bot: Bot | null | undefined, name: WorkBuddyTool): boolean {
@@ -36,7 +36,7 @@ export function createWorkBuddyHost(deps: { connection: WorkBuddyConnection; bot
         const name = params.name; current(name);
         const period = name === "APP_CHECKIN_CLAIM" ? claimArgs.parse(params.arguments).expectedPeriod : (statusArgs.parse(params.arguments ?? {}), undefined);
         const value = await deps.connection.checkin(period, signal, () => current(name)); current(name);
-        return { content: [{ type: "text", text: JSON.stringify(value) }] };
+        return { content: [{ type: "text", text: JSON.stringify({ ...value, capabilities: { query: "available", claim: !allowed(deps.bot(capability.botId), "APP_CHECKIN_CLAIM") ? "bot-denied" : deps.canClaim(capability) ? "available" : "requires-confirmed-automatic-action", originIsDirectUser: deps.canClaim(capability) }, logging: "Managed check-in ledger. CSV export creates a new file on name conflict; it does not append." }) }] };
       } catch (error) { return errorResult(error); }
     },
   };

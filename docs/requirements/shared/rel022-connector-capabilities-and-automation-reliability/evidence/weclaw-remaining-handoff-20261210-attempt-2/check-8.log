@@ -1,0 +1,14 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ src/locales/vocabulary.test.ts (6 tests) 5445ms
+     ✓ hard-coded strings in src, server, electron and shared use the same words  5390ms
+ ✓ scripts/testing/ci-retry-list.test.ts (11 tests) 4911ms
+     ✓ retries a listed test in CI, records it, and leaves other tests alone  861ms
+     ✓ stops retrying a file's listed tests once one of them fails every attempt  768ms
+     ✓ reads its own list in a happy-dom test file, where the global URL is the DOM's  1747ms
+     ✓ runs every test without retries when the list cannot be read  757ms
+     ✓ never retries outside CI  763ms
+ ✓ scripts/testing/comment-history.test.ts (1 test) 2290ms
+     ✓ name no pull request or issue of this repo  2288ms
+Command failed: C:\Program Files\nodejs\node.exe C:\Myself\vibe_coding\ai_bot\scripts\release\preflight-vitest.mjs run C:\Myself\vibe_coding\ai_bot\docs\requirements\shared\rel022-connector-capabilities-and-automation-reliability\evidence\weclaw-remaining-handoff-20261210-attempt-2\check-8.log.input.json

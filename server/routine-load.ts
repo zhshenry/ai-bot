@@ -1,6 +1,7 @@
 // Routines and runs as routines.json holds them, read back into the shapes RoutineManager works with: anything a hand
 // edit or an older version left out of range is dropped, never trusted.
 import { z } from "zod";
+import { routineAppActionSchema, routineActionResultSchema } from "./routine-app-action-schema.ts";
 
 import type { RoutineRequestOperation } from "../shared/routine-request.ts";
 import { cleanRoutineTiming } from "../shared/routine-timing.ts";
@@ -91,6 +92,8 @@ export function loadModelSelection(value: unknown): ModelSelection | undefined {
 }
 
 export function loadRoutine(routine: Routine, now: number): Routine | null {
+  const action = routine.appAction === undefined ? undefined : routineAppActionSchema.safeParse(routine.appAction);
+  if (action && !action.success) return null;
   const schedule = loadSchedule(routine.schedule, now);
   if (!schedule) return null;
   let timing;
@@ -99,6 +102,7 @@ export function loadRoutine(routine: Routine, now: number): Routine | null {
   const target = loadTarget(routine.target);
   const loaded: Routine = {
     ...routine,
+    ...(action?.success ? { appAction: action.data } : {}),
     schedule,
     timing,
     resultMode: routine.resultMode === "silent" ? "silent" : undefined,
@@ -148,6 +152,12 @@ export function loadRun(run: RoutineRun): RoutineRun {
     wakeRetries: loadWakeRetries(run.wakeRetries),
     wakeRetryUntil: instant(run.wakeRetryUntil),
   };
+  if (run.appAction !== undefined) {
+    const parsed = routineAppActionSchema.safeParse(run.appAction);
+    if (parsed.success) loaded.appAction = parsed.data;
+    else { loaded.status = "failed"; loaded.error = "The saved application action is invalid; it was not run as an AI task."; }
+  }
+  if (run.actionResult !== undefined) { const parsed = routineActionResultSchema.safeParse(run.actionResult); loaded.actionResult = parsed.success ? parsed.data : undefined; }
   return withoutUndefined(loaded, ["timeoutMinutes", "access", "deliver", "checkKey", "busyMs", "workedMs", "skipped", "wakeRetries", "wakeRetryUntil"]);
 }
 

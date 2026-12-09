@@ -44,7 +44,7 @@ export async function startFakeCodeAI() {
     emit(ws, "connection_ready", { projectPath, mode: "local" });
     if (state.duplicateReady) emit(ws, "connection_ready", { projectPath, mode: "local" });
     let owned = false, finished = false, task = "";
-    const sessionId = "codeai-fixture-chat";
+    let sessionId = "codeai-fixture-chat";
     const complete = () => {
       if (finished || ws.readyState !== ws.OPEN) return; finished = true;
       messages.push({ role: "user", content: task, timestamp: new Date().toISOString() }, { role: "assistant", content: "fixture continued answer", timestamp: new Date().toISOString() });
@@ -59,7 +59,11 @@ export async function startFakeCodeAI() {
         if (owned && !state.ignoreAbort) { finished = true; finishStop = () => { if (ws.readyState === ws.OPEN) emit(ws, "process_close", { sessionId, code: 130 }); }; if (!state.holdClose) setTimeout(finishStop, 25); } return;
       }
       if (frame.action === "permission_response") { if (!state.holdChat) complete(); return; }
-      if (frame.action !== "send_resume" || owned || frame.payload.sessionId !== sessionId || projectPath !== sessions[0].projectPath) return;
+      if (owned) return;
+      if (frame.action === "send_message" && frame.payload.forceNewSession === true && !frame.payload.sessionId && projectPath) {
+        sessionId = "codeai-created-chat";
+        sessions.unshift({ id: sessionId, name: "Created chat", projectPath, model: state.defaultModel, agentProvider: "codeai", updatedAt: new Date().toISOString() });
+      } else if (frame.action !== "send_resume" || frame.payload.sessionId !== sessionId || projectPath !== sessions[0].projectPath) return;
       if (state.busy) { emit(ws, "error", { code: "SESSION_IN_USE" }); return; }
       owned = true; task = frame.payload.prompt;
       emit(ws, "session_init", { sessionId: state.wrongSession ? "unexpected-chat" : sessionId, model: state.defaultModel });

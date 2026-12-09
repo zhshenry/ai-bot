@@ -4,6 +4,7 @@ import type { LimitResetSchedule, LimitResetScheduleInput } from "./limit-reset.
 import type { RoutineCronSchedule } from "./routine-schedule.ts";
 import type { RoutineTiming } from "./routine-timing.ts";
 import type { ModelSelection } from "./wire.ts";
+import type { RoutineAppAction, RoutineActionResult } from "./routine-app-action.ts";
 import type { ServerTextParams } from "./server-text.ts";
 
 export interface RoutineIntervalWindow {
@@ -145,6 +146,7 @@ export function isCountedSkip(run: Pick<RoutineRun, "skipped">): boolean {
 export type RoutineRunStatusFilter = "all" | "problems" | RoutineRunStatus;
 
 export interface Routine {
+  appAction?: RoutineAppAction;
   id: string;
   name: string;
   prompt: string;
@@ -201,6 +203,8 @@ export interface Routine {
 }
 
 export interface RoutineRun {
+  appAction?: RoutineAppAction;
+  actionResult?: RoutineActionResult;
   id: string;
   routineId: string;
   routineName: string;
@@ -264,6 +268,7 @@ export interface RoutineRun {
 }
 
 export interface RoutineInput {
+  appAction?: RoutineAppAction;
   name: string;
   prompt: string;
   target?: RoutineTarget;

@@ -70,12 +70,12 @@ test("account switches and stale periods stop before a claim", async () => {
   await expect(f.connection.checkin("2026-12-08", signal(), () => {})).rejects.toMatchObject({ problem: "changed" }); expect(f.provider.state.claims).toBe(0);
 });
 test("re-authorization revokes old turn capabilities and a revoked Bot cannot read or claim", async () => {
-  const f = await fixture(); await f.login(); const revision = f.connection.revision()!, bot = { id: "bot", mcpServers: ["workbuddy"] };
+  const f = await fixture(); await f.login(); const revision = f.connection.revision()!, authority = f.connection.actionTarget().connectionRevision, bot = { id: "bot", mcpServers: ["workbuddy"] };
   const host = createWorkBuddyHost({ connection: f.connection, bot: () => bot, origin: "http://127.0.0.1:3000", mint: () => "turn-only", canClaim: () => true });
   const invoke = (name: "APP_CHECKIN_STATUS" | "APP_CHECKIN_CLAIM") => host.handle({ method: "tools/call", params: { name, arguments: name.endsWith("CLAIM") ? { expectedPeriod: "2026-12-08" } : {} } }, { botId: bot.id, threadId: "thread", generation: "generation", workbuddyRevision: revision }, () => {}, signal()) as Promise<{ isError?: boolean }>;
   expect((await invoke("APP_CHECKIN_STATUS")).isError).not.toBe(true); bot.mcpServers = [];
   expect((await invoke("APP_CHECKIN_STATUS")).isError).toBe(true); bot.mcpServers = ["workbuddy"];
-  await f.login(); expect(f.connection.revision()).not.toBe(revision); expect((await invoke("APP_CHECKIN_CLAIM")).isError).toBe(true); expect(f.provider.state.claims).toBe(0);
+  await f.login(); expect(f.connection.actionTarget().connectionRevision).toBe(authority); expect(f.connection.revision()).not.toBe(revision); expect((await invoke("APP_CHECKIN_CLAIM")).isError).toBe(true); expect(f.provider.state.claims).toBe(0);
 });
 test("revocation during the status read stops the subsequent claim", async () => {
   const f = await fixture(); await f.login(); let checks = 0;

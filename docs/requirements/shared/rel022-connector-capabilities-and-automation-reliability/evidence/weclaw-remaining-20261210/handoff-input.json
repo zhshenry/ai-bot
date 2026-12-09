@@ -1,0 +1,207 @@
+{
+  "requirement": "REL022",
+  "base": "1225a628ec1232b02c097e0d05b21940ca4248ac",
+  "scope": "WeClaw 续接的开发源码与隔离验收：可信来源和环境绑定、精确任务／写后未知、SSE 生命周期、只读保存历史、Bot／Full／定时权限及真实 bundle。厂商协议未认证，不包含发布。",
+  "files": [
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261209/handoff-input.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261209/protocol.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/actual-pi-S1ozk0/fake-pi-requests.jsonl",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/actual-pi-S1ozk0/result.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/actual-pi-S1ozk0/room-plan.json.evidence.jsonl",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/actual-pi-S1ozk0/server.log",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/actual-pi-fFS0FU/fake-pi-requests.jsonl",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/actual-pi-fFS0FU/result.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/actual-pi-fFS0FU/room-plan.json.evidence.jsonl",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/actual-pi-fFS0FU/server.log",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/actual-pi-g9zrD6/fake-pi-requests.jsonl",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/actual-pi-g9zrD6/result.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/actual-pi-g9zrD6/room-plan.json.evidence.jsonl",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/actual-pi-g9zrD6/server.log",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/check-docs.mjs",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/compatibility.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/contracts-final.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/core-first.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/core-fourth.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/core-second.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/core-third.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/evidence-index.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/gaps-red.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/grokbuild-original/grokbuild.patch",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/grokbuild-original/preservation.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/handoff-input.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/imported-baseline.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/mapping-environment.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/packaged-electron-first/result.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/packaged-electron-first/rpc.jsonl",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/packaged-proxy.mjs",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/permissions-first.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/permissions-second.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/permissions-third.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/preserve-worktree.mjs",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/protocol.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/protocol.ps1",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/runtime-sse.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/runtime.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/write-phase-red.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/weclaw-discovery-20261209.md",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/weclaw-remaining-implementation-20261210.md",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/weclaw-remaining-plan-20261209.md",
+    "server/connector-capabilities.test.ts",
+    "server/connector-capabilities.ts",
+    "server/drivers/chat-mcp-tools.ts",
+    "server/native-office-mcp.ts",
+    "server/native-office/connections.test.ts",
+    "server/native-office/connections.ts",
+    "server/native-office/errors.test.ts",
+    "server/native-office/errors.ts",
+    "server/native-office/meeting-content.ts",
+    "server/native-office/tools.ts",
+    "server/native-office/weclaw-agent.e2e.test.ts",
+    "server/native-office/weclaw-agent.test.ts",
+    "server/native-office/weclaw-agent.ts",
+    "server/native-office/weclaw-events.test.ts",
+    "server/native-office/weclaw-events.ts",
+    "server/native-office/weclaw-gateway.test.ts",
+    "server/native-office/weclaw-gateway.ts",
+    "server/native-office/weclaw-history.test.ts",
+    "server/native-office/weclaw-history.ts",
+    "server/native-office/weclaw-permissions.e2e.test.ts",
+    "server/native-office/weclaw-runtime.test.ts",
+    "server/native-office/weclaw-runtime.ts",
+    "server/native-office/weclaw-sessions.test.ts",
+    "server/native-office/weclaw-sessions.ts",
+    "server/testing/fake-office-cli.ts",
+    "server/testing/weclaw-history.ts",
+    "shared/native-office.ts"
+  ],
+  "checks": [
+    [
+      "pnpm",
+      "exec",
+      "tsc",
+      "-p",
+      "tsconfig.server.json",
+      "--noEmit",
+      "--incremental",
+      "false"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "oxlint",
+      "--deny-warnings",
+      "server/connector-capabilities.ts",
+      "server/connector-capabilities.test.ts",
+      "server/drivers/chat-mcp-tools.ts",
+      "server/native-office-mcp.ts",
+      "server/native-office/errors.ts",
+      "server/native-office/errors.test.ts",
+      "server/native-office/meeting-content.ts",
+      "server/native-office/weclaw-agent.ts",
+      "server/native-office/weclaw-agent.test.ts",
+      "server/native-office/weclaw-agent.e2e.test.ts",
+      "server/native-office/weclaw-events.ts",
+      "server/native-office/weclaw-events.test.ts",
+      "server/native-office/weclaw-gateway.ts",
+      "server/native-office/weclaw-gateway.test.ts",
+      "server/native-office/weclaw-history.ts",
+      "server/native-office/weclaw-history.test.ts",
+      "server/native-office/weclaw-runtime.ts",
+      "server/native-office/weclaw-runtime.test.ts",
+      "server/native-office/weclaw-sessions.ts",
+      "server/native-office/weclaw-sessions.test.ts",
+      "shared/native-office.ts",
+      "server/native-office/connections.ts",
+      "server/native-office/connections.test.ts",
+      "server/native-office/tools.ts",
+      "server/testing/fake-office-cli.ts",
+      "server/testing/weclaw-history.ts",
+      "server/native-office/weclaw-permissions.e2e.test.ts",
+      "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/check-docs.mjs",
+      "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/packaged-proxy.mjs",
+      "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/preserve-worktree.mjs"
+    ],
+    [
+      "pnpm",
+      "build:server"
+    ],
+    [
+      "node",
+      "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/packaged-proxy.mjs",
+      "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-handoff-20261210-attempt-3/packaged-electron",
+      "electron"
+    ],
+    [
+      "node",
+      "scripts/smoke-packaged-server.mjs"
+    ],
+    [
+      "node",
+      "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/check-docs.mjs"
+    ]
+  ],
+  "remaining": [
+    "P0 厂商实机未取得：版本、/doc、网关组件及健康字段、SSE schema、session-pro.db 和 opencode.db 实际结构待验；平面 schema 1 仅合成库通过",
+    "准确候选的完整 Windows 八片已登记为后续计划，当前未执行、无 CI run；未修改的自动依赖消费者交由该矩阵认证，不把旧中断集合计通过",
+    "真实账号、安装／升级、对话新建／发送／停止与离线历史实机验收仍待执行；本次不更新安装版或发行",
+    "根目录其他未交接工作保留，本回执只证明所列范围；公共文件哈希包含当前合并状态",
+    "全仓 Lint 有四处既有证据脚本告警：tool-contracts 的 freeze.mjs／finish-frozen.mjs 未使用导入，以及两份 WeLink packaged-proxy.mjs 的表达式；本次未改其原件。本次全部代码与验证脚本执行 scoped Lint，完整发行前须另处理全仓告警"
+  ],
+  "blockers": [],
+  "windowsMatrix": {
+    "include": [
+      {
+        "os": "windows-2022",
+        "shard": 1,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 2,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 3,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 4,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 5,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 6,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 7,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 8,
+        "shards": 8,
+        "files": ""
+      }
+    ]
+  }
+}

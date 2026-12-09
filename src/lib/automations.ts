@@ -12,6 +12,7 @@ import { limitResetWhen } from "@/lib/limit-resets";
 import { routineLineText } from "@/lib/activity-text";
 import { partlyDone } from "@/lib/routine-display";
 import type { OptionCardData } from "@/state/store";
+import { isRoutineAppAuthorization } from "../../shared/routine-request";
 
 export type AutomationKind = "schedule" | "webhook" | "app";
 
@@ -82,7 +83,7 @@ export function automationFor(ref: { kind: AutomationKind; id: string }, sources
 
 /** The automation a chat card made: a create that applied on its own. Its id never changes, so the card follows it. */
 export function cardAutomation(card: OptionCardData): { kind: AutomationKind; id: string } | null {
-  if (!card.autoApplied || card.answered !== "allow" || card.held) return null;
+  if ((!card.autoApplied && !isRoutineAppAuthorization(card.routineRequest)) || card.answered !== "allow" || card.held) return null;
   const routine = card.routineRequest;
   if (routine?.operation.action === "create" && routine.resultId) return { kind: "schedule", id: routine.resultId };
   const webhook = card.webhookRequest;

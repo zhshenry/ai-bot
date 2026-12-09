@@ -29,6 +29,12 @@ The read-only role preview belongs to the role editor, reads SOUL or its current
 creation draft, and has an explicit empty state without a public-bio fallback.
 Reuse the existing modal, focus return, theme and typography. Its trigger can
 wrap with the field heading at narrow widths; closing it preserves the editor.
+On Bot details, Role instructions is one row: the label 角色设定 and its jump
+control. The row opens that same modal to view and edit the instructions. The
+change journal is not shown on the details page. Job is edited under the name
+in the profile header and is not repeated in the details list. Approval is one
+row labelled 权限, with the current mode in a dropdown on that same row. Each
+mode’s note stays on one line; 代我批准 reads AI 独立审核.
 
 Vault keeps local saved logins, secrets and credential recovery. 1Password and Bitwarden integrations are retired; legacy sealed fields remain private and inert.
 The main interface always uses the compact sidebar, chat header and pill composer.
@@ -61,6 +67,10 @@ heading with its full title available on hover, its instruction sentence and
 run state beneath, and the responsible Bot and existing controls in the footer.
 Applied routine changes use the same surface and dimensions, with the saved
 operation result above its original summary and Undo/Details in the footer.
+Applied account shared-memory writes and webhook changes use that receipt
+surface too. Keep the memory content and account scope visible by default;
+expand saved webhook before/after values in label/value rows. Keep the original
+record behind a disclosure and leave current configuration out of historical receipts.
 
 Conversation answer cards follow the approved Grok Bot / ONOSAN reference:
 560px maximum width, 26px outer corners and 16px inset. Choice questions retain
@@ -169,6 +179,11 @@ compact; the detail shows a short checking, renewing, expired, closed-client or
 account-changed message. Offer authorization or a recheck in place. Preserve
 Disconnect and Bot access while login is unavailable. An expired binding must
 not show the connected checkmark. Background renewal never opens QR login.
+The list distinguishes checking, recovering, temporarily unavailable, authorization
+needed, closed-client and account-mismatch states. Saved office bindings remain in
+the connected inventory while login health is unavailable. Health refreshes must
+not wait for the MCP permissions list; each clears its own recovered error. Keep
+the last verified login, renewal outcome and planned retry in a collapsed record.
 Show only Connect initially; clicking it opens the official token page in the
 browser and reveals copy-and-paste instructions, a focused password input and
 a Connect action. Submitting or retrying a token does not reopen the browser;

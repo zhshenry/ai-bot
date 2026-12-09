@@ -1,0 +1,109 @@
+{
+  "passed": true,
+  "runtime": "C:\\Myself\\vibe_coding\\ai_bot\\node_modules\\.pnpm\\electron@43.7.9\\node_modules\\electron\\dist\\electron.exe",
+  "bundleHash": "3c19c4666ccecf1d0e94f4ba9533ed25a868c5841e0c03c9e5f0dc435005c7db",
+  "standalone": true,
+  "tools": [
+    "WECLAW_MEETING_CONTENT",
+    "WECLAW_TRANSCRIPT",
+    "WECLAW_AGENT_MODELS",
+    "WECLAW_AGENT_TASK",
+    "WECLAW_SESSION_LIST",
+    "WECLAW_SESSION_READ",
+    "WECLAW_TASK_STATUS",
+    "WECLAW_SESSION_CREATE",
+    "WECLAW_SESSION_SEND",
+    "WECLAW_SESSION_STOP"
+  ],
+  "schemasDefaultPagingOptional": true,
+  "walReadOnly": true,
+  "cancelledReadNoVendorAbort": true,
+  "envChangeWriteBlocked": true,
+  "stdinCleanup": true,
+  "sigtermCleanup": true,
+  "signalSemantics": "Windows process termination, not POSIX signal-handler proof",
+  "oversizeInputCleanup": true,
+  "native": {
+    "status": "idle",
+    "env": "pro",
+    "events": true,
+    "holdMessages": false,
+    "opened": 3,
+    "closed": 3,
+    "calls": [
+      {
+        "method": "GET",
+        "path": "/session"
+      },
+      {
+        "method": "GET",
+        "path": "/session"
+      },
+      {
+        "method": "GET",
+        "path": "/session/ses_fixture/message"
+      },
+      {
+        "method": "GET",
+        "path": "/session/status"
+      },
+      {
+        "method": "GET",
+        "path": "/session"
+      },
+      {
+        "method": "GET",
+        "path": "/session/ses_fixture/message"
+      },
+      {
+        "method": "GET",
+        "path": "/session"
+      },
+      {
+        "method": "GET",
+        "path": "/session/ses_fixture/message"
+      },
+      {
+        "method": "GET",
+        "path": "/session/status"
+      },
+      {
+        "method": "GET",
+        "path": "/session"
+      },
+      {
+        "method": "GET",
+        "path": "/session/ses_fixture/message"
+      },
+      {
+        "method": "GET",
+        "path": "/session/status"
+      }
+    ],
+    "sessions": [
+      {
+        "id": "ses_fixture",
+        "title": "Fixture",
+        "directory": "C:/fixture"
+      }
+    ],
+    "messages": [
+      {
+        "info": {
+          "id": "msg_fixture",
+          "sessionID": "ses_fixture",
+          "role": "user",
+          "time": {
+            "created": 1
+          }
+        },
+        "parts": [
+          {
+            "type": "text",
+            "text": "FIXTURE_NATIVE_TEXT"
+          }
+        ]
+      }
+    ]
+  }
+}

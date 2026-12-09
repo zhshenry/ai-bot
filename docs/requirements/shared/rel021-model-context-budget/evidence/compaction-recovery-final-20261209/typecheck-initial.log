@@ -1,0 +1,6 @@
+
+> ai-bot@0.2.3 typecheck C:\Myself\vibe_coding\ai_bot
+> tsc -b && tsc -p tsconfig.server.json
+
+server/index.ts(9832,126): error TS2367: This comparison appears to be unintentional because the types '"outside" | "user" | undefined' and '"person"' have no overlap.
+ ELIFECYCLE  Command failed with exit code 1.

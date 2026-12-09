@@ -223,7 +223,10 @@ export function isRuntimeEvent(value: unknown): value is RuntimeEvent {
     case "context.compacted":
       return true;
     case "context.summarizing":
-      return typeof value.active === "boolean";
+      return typeof value.active === "boolean" && (value.progress === undefined || isRecord(value.progress) &&
+        Number.isSafeInteger(value.progress.completed) && Number.isSafeInteger(value.progress.total) &&
+        Number(value.progress.completed) >= 0 && Number(value.progress.total) > 0 && Number(value.progress.completed) <= Number(value.progress.total) &&
+        (value.progress.phase === "segment" || value.progress.phase === "merge"));
     case "runtime.error":
       return typeof value.message === "string" &&
         (value.setup === undefined || typeof value.setup === "boolean") &&

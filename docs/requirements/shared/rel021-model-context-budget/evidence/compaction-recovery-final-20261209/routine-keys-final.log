@@ -1,0 +1,14 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ src/locales/sent-keys.test.ts (2 tests) 427ms
+     ✓ are all in the English catalog  328ms
+ ✓ server/routine-recovery.test.ts (75 tests) 763ms
+     ✓ stops waiting after an hour, and a refusal without a busy code fails at once  342ms
+
+ Test Files  2 passed (2)
+      Tests  77 passed (77)
+   Start at  16:24:04
+   Duration  3.49s (transform 1.17s, setup 1.51s, import 443ms, tests 1.19s, environment 0ms)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/pi-compaction-recovery-20261209/routine-keys-final.json

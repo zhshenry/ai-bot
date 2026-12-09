@@ -4,6 +4,14 @@ import { routineDateTime, routineRunLabel, routineRunTone, routineRunsOn } from 
 import { setLocale } from "./i18n";
 import type { RoutineRun } from "./routines";
 
+it("keeps active execution distinct from its checkpoint and shows only verified terminal business results", () => {
+  setLocale("en");
+  const base = { status: "running", actionResult: { status: "not-executed" } } as RoutineRun;
+  expect(routineRunLabel(base)).toBe("Running");
+  expect(routineRunLabel({ ...base, status: "completed", actionResult: { ...base.actionResult!, status: "already-completed" } })).toContain("Already");
+  expect(routineRunLabel({ ...base, status: "failed", actionResult: { ...base.actionResult!, status: "unknown" } })).toContain("unverified");
+});
+
 describe("where a routine runs", () => {
   it("on the Cloud, every routine runs on schedule even when the person's computer is off", () => {
     expect(routineRunsOn({ roomGoal: false, cloudHome: true })).toEqual({
@@ -75,12 +83,12 @@ describe("a run's status", () => {
   it("still reads failed, in red, for any other failure", () => {
     expect(routineRunLabel(run({}))).toBe("Failed");
     expect(routineRunTone(run({}))).toBe("text-danger");
-    expect(routineRunLabel(run({ status: "completed", partial: true }))).toBe("Completed");
+    expect(routineRunLabel(run({ status: "completed", partial: true }))).toBe("Run finished");
   });
 
   it("reads a completed run that kept its failing step partly done, in the waiting colour", () => {
     expect(routineRunLabel(run({ status: "completed", partial: true, error: "Stopped because the tool call “read_file” failed." }))).toBe("Partly done");
     expect(routineRunTone(run({ status: "completed", partial: true, error: "Stopped because the tool call “read_file” failed." }))).toBe("text-warning");
-    expect(routineRunLabel(run({ status: "completed", partial: true }))).toBe("Completed");
+    expect(routineRunLabel(run({ status: "completed", partial: true }))).toBe("Run finished");
   });
 });

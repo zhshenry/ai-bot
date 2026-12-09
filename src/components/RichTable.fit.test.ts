@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { createRoot } from "react-dom/client";
 import { flushSync } from "react-dom";
 import { describe, expect, it, vi } from "vitest";
-import { RichTable } from "./RichTable";
+import { RichTable, TableDialog } from "./RichTable";
 import { ChatMarkdown } from "./ChatMarkdown";
 import { ReplyBlocks } from "./ReplyBlocks";
 import { CHAR_PX, COLUMN_MAX_CHARS, COLUMN_MIN_CHARS, columnMinimums, fitsColumns } from "@/lib/table-fit";
@@ -99,6 +99,72 @@ describe("a table in a reply", () => {
     const css = readFileSync(join(process.cwd(), "src/styles.css"), "utf8");
     expect(css).toMatch(/\.chat-wide \.chat-md \{\s*width: fit-content;\s*min-width: min\(100%, var\(--chat-prose-max\)\);\s*max-width: 100%;/);
     expect(css).toMatch(/\.chat-wide \.chat-md > :not\(\.chat-table\) \{\s*max-width: var\(--chat-prose-max\);\s*min-width: 100%;/);
+  });
+
+  it("lets a short file preview hug its columns, and keeps a document preview on the wide frame", () => {
+    const columns = ["date", "status", "auto_claimed", "reward", "note"].map((text) => ({ text }));
+    const rows = [
+      ["2026-12-08", "claimed", "1", "100", "用户明确要求由鸡代打"],
+      ["2026-12-09", "claimed", "1", "100", "例行缺挂载 由主会话补打"],
+    ].map((row) => row.map((text) => ({ text })));
+    const fitted = parse(renderToStaticMarkup(createElement(RichTable, { columns, rows, name: "checkin-log-main.csv", expanded: true, fit: true })));
+    const grid = fitted.querySelector(".rich-table")!;
+    expect(grid.className).toContain("w-max");
+    expect(grid.className).not.toContain("chat-prose-max");
+    expect(fitted.querySelector("table")!.className).toContain("w-max");
+    const beside = parse(renderToStaticMarkup(createElement(RichTable, { columns, rows, name: "checkin-log-main.csv", expanded: true })));
+    expect(beside.querySelector(".rich-table")!.className).toContain("min-w-[min(100%,var(--chat-prose-max))]");
+
+    vi.spyOn(HTMLDialogElement.prototype, "showModal").mockImplementation(function (this: HTMLDialogElement) { this.setAttribute("open", ""); });
+    vi.spyOn(HTMLDialogElement.prototype, "close").mockImplementation(function (this: HTMLDialogElement) { this.removeAttribute("open"); });
+    const host = document.createElement("div");
+    const root = createRoot(host);
+    try {
+      flushSync(() => root.render(createElement(TableDialog, { title: "checkin-log-main.csv", onClose() {}, returnFocus: null, fit: true, children: "rows" })));
+      const preview = document.body.querySelector("dialog")!;
+      expect(preview.className).toContain("w-max");
+      expect(preview.className).toContain("max-w-[min(92vw,840px)]");
+      expect(preview.className).not.toContain("1400px");
+      flushSync(() => root.render(createElement(TableDialog, { title: "notes.md", onClose() {}, returnFocus: null, children: "doc" })));
+      expect(document.body.querySelector("dialog")!.className).toContain("w-[min(96vw,1400px)]");
+    } finally {
+      root.unmount();
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("zooms a preview in quarter steps and leaves a reply table without those controls", () => {
+    const columns = [{ text: "note" }];
+    const rows = [[{ text: "用户明确要求由鸡代打" }]];
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    const button = (label: string) => host.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
+    try {
+      flushSync(() => root.render(createElement(RichTable, { columns, rows, name: "checkin-log-main.csv", expanded: true, fit: true })));
+      expect(button("Zoom out")).toBeTruthy();
+      expect(button("Zoom in")!.disabled).toBe(false);
+      expect(host.querySelector("table")!.getAttribute("style")).toBeNull();
+      expect(host.querySelector("[data-table-scale]")!.getAttribute("style")).toBeNull();
+      flushSync(() => button("Zoom in")!.click());
+      expect(host.querySelector("table")!.getAttribute("style")).toBeNull();
+      expect(host.querySelector<HTMLElement>("[data-table-scale]")!.style.zoom).toBe("1.25");
+      expect(button("Reset zoom to 100%")!.textContent).toBe("125%");
+      flushSync(() => button("Reset zoom to 100%")!.click());
+      expect(host.querySelector("[data-table-scale]")!.getAttribute("style")).toBeNull();
+      flushSync(() => button("Zoom out")!.click());
+      flushSync(() => button("Zoom out")!.click());
+      expect(host.querySelector<HTMLElement>("[data-table-scale]")!.style.zoom).toBe("0.5");
+      expect(button("Zoom out")!.disabled).toBe(true);
+      for (let step = 0; step < 8; step += 1) flushSync(() => button("Zoom in")!.click());
+      expect(host.querySelector<HTMLElement>("[data-table-scale]")!.style.zoom).toBe("2");
+      expect(button("Zoom in")!.disabled).toBe(true);
+      flushSync(() => root.render(createElement(RichTable, { columns, rows })));
+      expect(button("Zoom in")).toBeNull();
+    } finally {
+      root.unmount();
+      host.remove();
+    }
   });
 
   it("lets Simple mode's prose widen the bubble only to the reading width, then fill the width its tables gave it", () => {

@@ -1,0 +1,17 @@
+{
+  "default": {
+    "whole": 3906,
+    "deferred": 1098,
+    "total": 5004
+  },
+  "specialist": {
+    "whole": 1627,
+    "deferred": 1101,
+    "total": 2728
+  },
+  "fullest": {
+    "whole": 3906,
+    "deferred": 1230,
+    "total": 5136
+  }
+}

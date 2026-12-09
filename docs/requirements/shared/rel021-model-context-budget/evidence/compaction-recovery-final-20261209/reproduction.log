@@ -1,0 +1,87 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+xxxxx
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/compaction-recovery.test.ts > bounds each call independently and reports the phase instead of waiting for the whole budget
+AssertionError: expected undefined to be 'call-timeout' // Object.is equality
+
+- Expected:
+"call-timeout"
+
++ Received:
+undefined
+
+ ❯ server/compaction-recovery.test.ts:13:70
+     11|   await draftSummary(history, { signal: new AbortController().signal, …
+     12|     onReport: value => { report = value; }, generateText: () => new Pr…
+     13|   expect(report.fallback).toBe("timeout");expect(report.failureKind).t…
+       |                                                                      ^
+     14|   expect(report.requests).toHaveLength(1);expect(report.requests![0]).…
+     15| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  server/compaction-recovery.test.ts > reuses validated pieces after failure without billing them again
+TypeError: actual value must be number or bigint, received "undefined"
+ ❯ server/compaction-recovery.test.ts:23:25
+     21|   const generateText = vi.fn(async (prompt: string, options) => { opti…
+     22|   await draftSummary(history, { signal: new AbortController().signal, …
+     23|   expect(report.reused).toBeGreaterThan(0);expect(report.usage).toHave…
+       |                         ^
+     24|   expect(generateText.mock.calls[0]![0]).not.toContain('"id":"source-0…
+     25| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  server/compaction-recovery.test.ts > does not let another automatic delegation repeat a blocked identical summary request
+AssertionError: expected "vi.fn()" to be called once, but got 2 times
+ ❯ server/compaction-recovery.test.ts:32:24
+     30|   checkpoint.automatic = true;let report!: CompactionStats;
+     31|   await draftSummary(history, { signal: new AbortController().signal, …
+     32|   expect(generateText).toHaveBeenCalledOnce();expect(report.fallback).…
+       |                        ^
+     33| });
+     34|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  server/compaction-recovery.test.ts > accounts a returned but invalid answer and never stores it as validated progress
+TypeError: Cannot read properties of undefined (reading '0')
+ ❯ server/compaction-recovery.test.ts:39:57
+     37|   await draftSummary(history, { signal: new AbortController().signal, …
+     38|     generateText: async (_prompt, options) => { options?.onUsage?.({ m…
+     39|   expect(report.usage[0]!.input).toBe(29);expect(report.requests![0]).…
+       |                                                         ^
+     40|   expect(Object.keys(checkpoint.state.states)).toHaveLength(0);expect(…
+     41| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  server/compaction-recovery.test.ts > retries only one transient request inside the same bounded operation
+AssertionError: expected 'error' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"error"
+
+ ❯ server/compaction-recovery.test.ts:47:27
+     45|   await draftSummary(history, { signal: new AbortController().signal, …
+     46|     generateText, onReport: value => { report = value; } });
+     47|   expect(report.fallback).toBeUndefined();expect(report.requests!.filt…
+       |                           ^
+     48|   expect(report.calls).toBeGreaterThan(report.segments);
+     49| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  5 failed (5)
+   Start at  15:26:22
+   Duration  2.07s (transform 1.09s, setup 1.46s, import 43ms, tests 331ms, environment 0ms)
+

@@ -1,0 +1,10 @@
+{
+  "node": "v24.16.0",
+  "sqlite": "3.53.0",
+  "packagedRuntime": {
+    "executable": "C:\\Myself\\vibe_coding\\ai_bot\\node_modules\\.pnpm\\electron@43.7.9\\node_modules\\electron\\dist\\electron.exe",
+    "status": 0,
+    "stdout": "{\"node\":\"v24.21.0\",\"electron\":\"43.7.9\",\"sqlite\":\"3.53.4\"}\n",
+    "stderr": ""
+  }
+}

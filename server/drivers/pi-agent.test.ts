@@ -245,7 +245,7 @@ describe("in-process Pi Agent runtime", () => {
     const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", models: ["fixture-model"], maxTokens: 4_096, contextBudgets: { "fixture-model": 24_000 } }) });
     const { completed, events } = await run(instance, { transcript: [{ role: "user", text: "Old request ".repeat(6_000) }, { role: "assistant", text: "Old answer" }, { role: "user", text: "Recent correction" }] });
     expect(completed).toMatchObject({ ok: false });expect(requests).toHaveLength(1);
-    expect(events).toContainEqual(expect.objectContaining({ type: "runtime.error", text: { key: "serverError.model.contextSummaryFailed", params: undefined } }));
+    expect(events).toContainEqual(expect.objectContaining({ type: "runtime.error", text: { key: "serverError.model.contextSummaryInvalid", params: { completed: 0, segments: expect.any(Number) } } }));
     expect(events).not.toContainEqual(expect.objectContaining({ type: "context.compacted" }));
     expect(fx.execute).not.toHaveBeenCalled();
   });

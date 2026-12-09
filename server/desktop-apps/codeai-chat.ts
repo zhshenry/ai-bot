@@ -5,7 +5,7 @@ import type { NativeCliApps } from "../native-cli-apps.ts";
 
 type Run = Parameters<NativeCliApps["run"]>;
 export async function continueCodeAIChat(input: {
-  origin: string; projectPath: string; sessionId: string; task: string; signal: AbortSignal;
+  origin: string; projectPath: string; sessionId?: string; task: string; signal: AbortSignal;
   assert(): void; beforeSend(): Promise<void>;
   answer: Run[4]; settled: Run[5]; activity: Run[6];
 }) {
@@ -14,23 +14,25 @@ export async function continueCodeAIChat(input: {
   const ws = new WebSocket(url, { followRedirects: false, handshakeTimeout: 8000, maxPayload: 1024 * 1024, perMessageDeflate: false });
   const threadId = randomUUID();
   const base = () => ({ eventId: randomUUID(), provider: "codeai", providerInstanceId: "codeai-desktop", threadId, createdAt: new Date().toISOString() });
+  let sessionId = input.sessionId;
+  const creating = sessionId === undefined;
   let sent = false, owned = false, stopping = false, finished = false, output = "", complete = false;
   let stopTimer: ReturnType<typeof setTimeout> | undefined;
   const pending = new Set<string>();
   const seen = new Set<string>();
-  return new Promise<{ ok: boolean; text: string }>(resolve => {
+  return new Promise<{ ok: boolean; text: string; sessionId?: string }>(resolve => {
     const finish = (ok: boolean, message: string) => {
       if (finished) return; finished = true;
       clearTimeout(deadline); clearTimeout(admission); clearTimeout(stopTimer); clearInterval(guard); input.signal.removeEventListener("abort", stop);
       for (const requestId of pending) input.settled?.({ ...base(), type: "request.resolved", requestId, behavior: "deny", source: "unavailable" });
       pending.clear(); ws.close();
-      resolve({ ok, text: [output, message].filter(Boolean).join("\n\n") });
+      resolve({ ok, text: [output, message].filter(Boolean).join("\n\n"), ...(creating && sessionId ? { sessionId } : {}) });
     };
     const send = (action: string, payload: unknown) => ws.send(JSON.stringify({ action, payload }));
     const stop = () => {
       if (finished || stopping) return; stopping = true;
       if (!sent) { finish(false, "CodeAI task was cancelled before dispatch."); return; }
-      if (owned && ws.readyState === WebSocket.OPEN) send("abort", { sessionId: input.sessionId, source: "ai-bot" });
+      if (owned && ws.readyState === WebSocket.OPEN) send("abort", { sessionId, source: "ai-bot" });
       stopTimer = setTimeout(() => finish(false, "CodeAI stop is unconfirmed. Read the original chat before retrying; the prompt was not replayed."), 8000);
     };
     const deadline = setTimeout(stop, 30 * 60_000);
@@ -44,25 +46,29 @@ export async function continueCodeAIChat(input: {
         if (finished) return;
         const frame = JSON.parse(raw.toString()) as { event: string; payload?: Record<string, unknown> };
         const p = frame.payload ?? {};
-        if (p.sessionId !== undefined && p.sessionId !== input.sessionId) { finish(false, "CodeAI returned a different chat. Nothing was retried; inspect native history."); return; }
+        if (p.sessionId !== undefined && sessionId !== undefined && p.sessionId !== sessionId) { finish(false, "CodeAI returned a different chat. Nothing was retried; inspect native history."); return; }
         if (frame.event === "connection_ready") {
           if (sent || stopping) return;
           if (p.projectPath !== input.projectPath || p.mode !== "local") throw new Error("Wrong project");
           await input.beforeSend(); if (finished || stopping || sent) return; input.signal.throwIfAborted(); input.assert();
-          sent = true; send("send_resume", { sessionId: input.sessionId, prompt: input.task }); return;
+          sent = true;
+          if (creating) send("send_message", { prompt: input.task, forceNewSession: true });
+          else send("send_resume", { sessionId, prompt: input.task });
+          return;
         }
         if (frame.event === "engine_session_reset" || frame.event === "error") { finish(false, "CodeAI refused the original chat continuation. No new chat or retry was created; inspect native history."); return; }
         if (!sent) return;
         if (frame.event === "session_init") {
-          if (p.sessionId !== input.sessionId) throw new Error("Missing session");
-          owned = true; clearTimeout(admission); if (stopping) send("abort", { sessionId: input.sessionId, source: "ai-bot" }); return;
+          if (creating && sessionId === undefined && typeof p.sessionId === "string" && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,255}$/.test(p.sessionId)) sessionId = p.sessionId;
+          if (!sessionId || p.sessionId !== sessionId) throw new Error("Missing session");
+          owned = true; clearTimeout(admission); if (stopping) send("abort", { sessionId, source: "ai-bot" }); return;
         }
         // CodeAI 1.6.8 also emits `aborted` with no running target; wait for its owned process_close.
         if (frame.event === "process_close") {
-          if (!owned || p.sessionId !== input.sessionId) throw new Error("Unowned terminal state");
+          if (!owned || p.sessionId !== sessionId) throw new Error("Unowned terminal state");
           if (stopping) { finish(false, "CodeAI task stopped (native process_close confirmed)."); return; }
           input.assert(); await input.beforeSend();
-          finish(complete && p.code === 0, complete && p.code === 0 ? "Continued the original CodeAI chat with its current default model." : "CodeAI task ended without a successful completion."); return;
+          finish(complete && p.code === 0, complete && p.code === 0 ? creating ? "Created a native CodeAI chat with its current default model." : "Continued the original CodeAI chat with its current default model." : "CodeAI task ended without a successful completion."); return;
         }
         if (!owned || stopping) return;
         input.assert();
@@ -72,7 +78,7 @@ export async function continueCodeAIChat(input: {
         if (frame.event === "tool_use_result" && typeof p.toolCallId === "string") input.activity?.({ ...base(), type: "item.completed", itemType: "tool", itemId: p.toolCallId, ok: p.isError !== true, output: String(p.result ?? "").slice(0, 32000) });
         if (frame.event === "permission_expired" && typeof p.requestId === "string" && pending.delete(p.requestId)) input.settled?.({ ...base(), type: "request.resolved", requestId: p.requestId, behavior: "deny", source: "unavailable" });
         if (frame.event !== "permission_request") return;
-        if (p.sessionId !== input.sessionId || typeof p.requestId !== "string" || typeof p.toolName !== "string") throw new Error("Invalid permission");
+        if (p.sessionId !== sessionId || typeof p.requestId !== "string" || typeof p.toolName !== "string") throw new Error("Invalid permission");
         const requestId = p.requestId; if (seen.has(requestId)) return;
         if (requestId.length > 512 || seen.size >= 2000) throw new Error("Invalid permission count");
         seen.add(requestId); pending.add(requestId);

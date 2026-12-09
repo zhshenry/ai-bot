@@ -232,6 +232,7 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
   if (SHARE_TOOL_NAMES.has(name)) return callShareTool(args, context);
   if (PERSON_TOOL_NAMES.has(name)) return callPersonTool(name, args, context);
   
+  if (name === "connection_info") return { text: JSON.stringify(await context.client.api("/api/internal/connection-capabilities")) };
   if (TRIGGER_TOOL_NAMES.has(name)) return callTriggerTool(name, args, context);
   if (WAIT_TOOL_NAMES.has(name)) return callWaitTool(name, args, context); if (CHECK_BACK_TOOL_NAMES.has(name)) return callCheckBackTool(args, context);
   if (name === USAGE_LIMITS_TOOL) return callUsageLimitsTool(context, args);

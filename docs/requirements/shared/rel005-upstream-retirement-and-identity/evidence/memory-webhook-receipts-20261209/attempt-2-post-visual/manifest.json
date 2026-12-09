@@ -1,0 +1,509 @@
+{
+  "requirement": "REL005",
+  "sources": [
+    {
+      "file": "src/components/ApprovalCard.tsx",
+      "sha256": "8359b1995323735d23094bd39385bfdab69699df7369d07c51fe747d22a27920"
+    },
+    {
+      "file": "src/components/ApprovalCard.test.ts",
+      "sha256": "6287e174a6cbaee8132cab15c27e67f7b4e098f98738b19d965229f6ea3d0158"
+    },
+    {
+      "file": "src/components/ApprovalCard.team-memory.test.ts",
+      "sha256": "850f4fc7b6a6e52739fa87a3bfd8ed61bd7e75826be81ef48b808678113b1cb6"
+    },
+    {
+      "file": "src/components/ChangeReceiptCard.tsx",
+      "sha256": "4b37adc2cc47826bf612a4bb42e9e15608c19080d5b42bc1d9dae26a399c7956"
+    },
+    {
+      "file": "src/components/ChangeReceiptCard.dom.test.ts",
+      "sha256": "496af3c8f1ab19969139249e49c5154a1b2744b874fdf47ad15a6a675c295801"
+    },
+    {
+      "file": "src/lib/change-receipts.ts",
+      "sha256": "862b22e7c1ce3b6dd98b3bcc8c3f6626a3e59e53af5ed980071ac2163125b3e4"
+    },
+    {
+      "file": "src/lib/change-receipts.test.ts",
+      "sha256": "4652072ad5ef836bb261ed65d5dd3d0b12ddf531bcf8f879967b2dc86e6f2550"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "b2992bb17cfe8a3446f7f4156dc62778b4027b8e11bd8c52b7960ba479e60a58"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "97076c898a9150cda7dcf04d36c13accb86f0b30b5e04831cea83e69bcd5e14e"
+    }
+  ],
+  "ownLanguageKeys": [
+    "receipt.memory.saved",
+    "receipt.memory.undone",
+    "receipt.memory.scope",
+    "receipt.memory.content",
+    "receipt.memory.kind",
+    "receipt.memory.source",
+    "receipt.memory.here",
+    "receipt.memory.date",
+    "receipt.memory.sourceMissing",
+    "receipt.hideExpandedDetails",
+    "receipt.originalRecord",
+    "receipt.webhook.created",
+    "receipt.webhook.updated",
+    "receipt.webhook.paused",
+    "receipt.webhook.resumed",
+    "receipt.webhook.deleted",
+    "receipt.webhook.queued",
+    "receipt.webhook.undone",
+    "receipt.webhook.trigger",
+    "receipt.webhook.name",
+    "receipt.webhook.instructions",
+    "receipt.webhook.runOn",
+    "receipt.webhook.events",
+    "receipt.webhook.filter",
+    "receipt.webhook.sameConversation",
+    "receipt.webhook.allEvents",
+    "receipt.webhook.noFilter",
+    "receipt.webhook.botComputer",
+    "receipt.webhook.privateDesktop",
+    "receipt.webhook.changed",
+    "receipt.webhook.eventsAdded",
+    "receipt.webhook.eventsRemoved"
+  ],
+  "otherParallelLanguageKeys": [
+    "server.appActions.succeeded",
+    "server.appActions.alreadyCompleted",
+    "server.appActions.notExecuted",
+    "server.appActions.blocked",
+    "server.appActions.unknown",
+    "server.appActions.failed",
+    "server.appActions.result",
+    "server.appActions.grant"
+  ],
+  "ui": {
+    "script": ".aibot-scratch/verify-tools/memory-webhook-receipts-20261209/ui.mjs",
+    "comparison": ".aibot-scratch/verify-tools/memory-webhook-receipts-20261209/compare.mjs",
+    "viewports": [
+      "1280x900",
+      "390x844"
+    ],
+    "source": "Owned fixture, actual Pi SDK tool results and actual App rendering"
+  },
+  "verification": {
+    "baseline": 58,
+    "uniqueTargeted": 129,
+    "postVisualDom": 6,
+    "designQa": "passed",
+    "uiBuild": "passed",
+    "globalTypecheck": "See recorded failure and final checked handoff"
+  },
+  "changes": "Only these two auto-applied receipt views, their saved metadata readers and language copy; original undo handler, routes, authorization and persistence retained",
+  "artifactHashes": [
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-1/fixture.json",
+      "sha256": "afa38108c12b42b67c18e3c32877dd29248cf0acc48b41ea1ce2ca5c24b9f4bb"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-1/server.log",
+      "sha256": "0ba3a886b57f05558865ee2f6622534311bb21d92503817ecf7e95995fcda901"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-1/ui-failure.json",
+      "sha256": "7736ed0225b6b33aecfbb14121c836a307dfd23ef063ad4905cdaf79a2034052"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/baseline.json",
+      "sha256": "b60879ab6e761b504a42bebdd364201d6984fa2f2c6dd2b3de77e6790aff22f1"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/ChangeReceiptCard.tsx",
+      "sha256": "7c43c0bde46e67abba0afbd4894ff604e7a3f8cb539e0aca2066ebc2791f6e9b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/comparison-memory-default.png",
+      "sha256": "5d2abc71b7a0bb309d6b4cbf3ffdcff277387126a4574f58f4d09e3a26275c8b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/comparison-memory-expanded.png",
+      "sha256": "209df78e881a075e7a08fb4b79885e10ebcda5d3f1b2293d12ba32bb18e833dd"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/comparison-webhook-default.png",
+      "sha256": "a86950b4aba4954fa9627debc4e114c3ff4d27efc5643f1d3f70ec1f0c694b20"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/comparison-webhook-expanded.png",
+      "sha256": "82a1bf1f1cb70694ab217a7f3007431afd882797045c9003b214d4f88a06c9ef"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/compatibility.json",
+      "sha256": "b7beafe6a2e7b40851f59751d43ed0f8425d6f801b230b5fed7db21ffab66db9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/fixture.json",
+      "sha256": "7a292eaea73e187a88347d3389c73fbae6991ff5f02307e97eb65b736ea75866"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/memory-default-zh-card.png",
+      "sha256": "ae12d31faf53a3e3df679883324234a975dfaffe8b0342a26c9d9573a3dc5213"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/memory-default-zh.png",
+      "sha256": "4d2dc04af2277d05fe9dd07f28b46006757a3bcac81eceb18971289c4a8838eb"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/memory-details-zh-card.png",
+      "sha256": "c72b6ae1f0b1b8da7c9ab3945b2fd628fcd55d82d8c90988039a77fdac5ceaf7"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/memory-details-zh.png",
+      "sha256": "1c1fc9aea93de6c985f2cd8b6b059963064dab10dc54f871f5bd5e5a76253981"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/memory-en-dark-card.png",
+      "sha256": "d8f37640373ef0240e5eba0b9f7fd342b9e2e7a6f6af14e77fbd5c7f492c58a9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/memory-en-dark.png",
+      "sha256": "e059ffaca72c5538dcdc75d5989007e76b86eb1eef172aa06826f91b8a5d86d9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/memory-long-narrow-card.png",
+      "sha256": "bff35fca196a5cd01941179597338b6b37a1f26aa3298b41474f4ca006f707bc"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/memory-long-narrow.png",
+      "sha256": "ec2daaf93eeff5928e0bacc9918fcbe92e838e063c3cadeded15c1baeb19bedf"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/memory-narrow-en-dark-card.png",
+      "sha256": "ffaece05c838ee384c212faa923b2fb2dcc3eecfbd2e0ea7c3c115b45b379028"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/memory-narrow-en-dark.png",
+      "sha256": "2c82f876f70380ad91cfe5db678c3672fca82591fc982bd6ca67cb771fdca8b3"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/memory-narrow-zh-card.png",
+      "sha256": "0ed9ea1220903dbf1cf20dfa4a8001aa016c683844e5bb4a0d184559f53c6f2b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/memory-narrow-zh.png",
+      "sha256": "d842859f5517bc287e763cac9b566e3906d85891367b07b1c697be434bc38b13"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/memory-real-conflict-card.png",
+      "sha256": "52c87cc979fb87e3c4f44b516a821fd797506549aa87f1a2ba355ad9eb9951d9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/memory-real-conflict.png",
+      "sha256": "f9fb16f407c2527127386383530852b7d6592ed53b4c18a0d4e8a9a2d148f5a3"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/memory-undone-card.png",
+      "sha256": "5eacb6726ffcea2e34d8ad5c3ee464b5cb81d7b4131244160a78a3fbe301543b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/memory-undone.png",
+      "sha256": "f835ff97a1d2ff2eb4b03b2d0bee4f4830cec2ddfe43274f7a68ebc83b74f817"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/regression.json",
+      "sha256": "af92a1fb84af241a6425fd5ef9094987057f98731e9bf7a8a2d06f75f03ffe56"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/sdk-tool-evidence.json",
+      "sha256": "94ca8c4c15802d56314145d6cf04d3513637b63da3f47971a6b853227a8056e6"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/targeted.json",
+      "sha256": "2bdd326af39c00000382ee7b5fc8a3ec9b4a45d8071c1074bd0f3b45cf6b163c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/ui-checks.json",
+      "sha256": "4355ae302910e4ee478880d30d49e44933eb7f45e6d056d82320201eeab60d26"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/ui-failure.json",
+      "sha256": "7736ed0225b6b33aecfbb14121c836a307dfd23ef063ad4905cdaf79a2034052"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/webhook-default-zh-card.png",
+      "sha256": "d9a0b19bc77369a3c35f83e6322586ba4c5d172c1b764386a7365ca64e4bdacc"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/webhook-default-zh.png",
+      "sha256": "b86c0257a3645ec4599edffb027c5f0e3dd2e75345878bc4c3584130cd05a4c8"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/webhook-details-zh-card.png",
+      "sha256": "9f6dae134a07dacff8b2067cdcb6c79a0eafc39148b55955ac2a2be8e86cdb2f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/webhook-details-zh.png",
+      "sha256": "ed551bd42d7288d680e42c404b6fa0c0ed3f9ef6d57ea4da8bdd759c81444e5a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/webhook-en-dark-card.png",
+      "sha256": "b9c240f5681aa65e71664c99441546e78fff8a2093adf7687047e315e5090c1b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/webhook-en-dark.png",
+      "sha256": "486b029a6eb8b08772c58f1b5d4df832dc565bc31671ad67dd02e4b868ae51b5"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/webhook-narrow-en-dark-card.png",
+      "sha256": "4bb11fe888e05cd093b9c6bcedf23c86bfcfae6d80f855a2097203ebe790266d"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/webhook-narrow-en-dark.png",
+      "sha256": "ed5fd846d11402d63e059c7181e6108865b022b27ad7fee51e12afff182849c1"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/webhook-narrow-zh-card.png",
+      "sha256": "8b3af156f2a9315f0a00131109433356bce169235a7d191e4bbbca487e4a1762"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/webhook-narrow-zh.png",
+      "sha256": "339ebfd0f0bc10813c84aac95e26d8317a157da3d8529a31983c3cf04bee019f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/webhook-real-conflict-card.png",
+      "sha256": "31892ddbf28fb70dea0563f26e08bac4591fd0725bf3f162dd36a243e75f8b02"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/webhook-real-conflict.png",
+      "sha256": "06d34769bd026be809fb097f4c3b406417898eda1aeae88b5e05bd2e6c032657"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/webhook-update-undone-card.png",
+      "sha256": "ce729e7c75e0cbc5377269ec6784afe5d5383d187f86f308b3aac2390ee370b7"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/attempt-2-before-visual-fix/webhook-update-undone.png",
+      "sha256": "1f0c99f01bd4ca391949edf8a8bcd3fb5c936c2cdfd3dfdd074af10c02b919a8"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/baseline.json",
+      "sha256": "b60879ab6e761b504a42bebdd364201d6984fa2f2c6dd2b3de77e6790aff22f1"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/before/ApprovalCard.team-memory.test.ts",
+      "sha256": "506de4d6177af66d77ab1217d406fb53ce1155ab5f615cbac290f41aaff646ee"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/before/ApprovalCard.test.ts",
+      "sha256": "bf9eb01bd03b34249500d213e92d6595b49d1215e2fe03987202c3fdd609aceb"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/before/ApprovalCard.tsx",
+      "sha256": "2bdcd4116ff5aaf426904d298d203544d9e60877c572a0cf54d85f24caeb4e1d"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/before/DESIGN.md",
+      "sha256": "edd0226ee521d25fd3ec9c471176bae4d005f1b1aa2ba6a6f1a7081b8d66687a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/before/en.json",
+      "sha256": "68f4a9695b7ff60f322e1e8d5e23140f4d49ab1af3a2ea72b404b9a6ac2d2b14"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/before/UX-CONTRACT.md",
+      "sha256": "b7f5de23338b68b7a9dcb293674f7d60eb87a830c6178a0c2c31d6cfb72ecb43"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/before/zh.json",
+      "sha256": "be072789e46b2757e08dd7f31222d2bba5da4dfd3eaaaa814228541af87eac65"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/compare.mjs",
+      "sha256": "0d82d86d557ae134ce4595e43d931884b150dca9021d63778e9f6629f1bda6b2"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/comparison-memory-default.png",
+      "sha256": "90ffd85c7c2dcd075f721fbd4dd8275a8db1d1eb4b90ceb1ba0892a0e849ae0d"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/comparison-memory-expanded.png",
+      "sha256": "63c39c9d749bbcc2d5a27639bb08e42dc03c7dc9568bf60148d35468d8763129"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/comparison-webhook-default.png",
+      "sha256": "0607a93647058e135a0a56a1c484e585605e9e9018d17d06fc4ef5d0bef996d7"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/comparison-webhook-expanded.png",
+      "sha256": "6ded3a6a50f530bb140668b7589b66c21023d3908ebc204b39d01d226b6c4275"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/compatibility.json",
+      "sha256": "b7beafe6a2e7b40851f59751d43ed0f8425d6f801b230b5fed7db21ffab66db9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/design-qa.md",
+      "sha256": "f363a4c63f37f2d84a513ad1e2af1375912ac7a0963095514001e90ab7fee71a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/fixture.json",
+      "sha256": "c1a2d8f7f4f826c6188e0d52d06f65253cbff77b924c2f628b6f2e76ec1f5752"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/memory-default-zh-card.png",
+      "sha256": "074b852a210ea1c22b10a26b211af7b36b619c266ea1c1e66746c605721fc0dd"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/memory-default-zh.png",
+      "sha256": "b1209112c4a2325f2729f1e3f939793ce4892175da959535db35f5cfa1112d83"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/memory-details-zh-card.png",
+      "sha256": "f768646e915fe5cf4e21abb55e015341667b517d79cb41cbad0221a69b680618"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/memory-details-zh.png",
+      "sha256": "eabcc6e47c639a08de062895d4144b8649c7c9c14deb2f783a7f4061ee7edaa2"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/memory-en-dark-card.png",
+      "sha256": "cb212ce6b031c43d73a0f266c7a99a5bb2dc102d8762753f344feb631b1dbd5b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/memory-en-dark.png",
+      "sha256": "4da9e8a979fef6049f051f2ae2730040d4eb67fc11c3e0d8dc7ebb5ea36d9465"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/memory-long-narrow-card.png",
+      "sha256": "c911d5ce31065cdb77eddda37b82737ad2c65d4c5205cee53e5e93b6550dfdf3"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/memory-long-narrow.png",
+      "sha256": "f53979395ea3f0afc1eceaecc576974d0df2307e4dd690b86f9fbe97cfdedc84"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/memory-narrow-en-dark-card.png",
+      "sha256": "4d289246415d0970d849b5f29106be74b64feba61f711152d48bba8c935bbd24"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/memory-narrow-en-dark.png",
+      "sha256": "b487cbf31540ca43284844a9ec3e4082082852e08a0acbfa69b5199348137220"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/memory-narrow-zh-card.png",
+      "sha256": "39e76fba229874e07712668af1d1da97f4b2603bd82a03195869daee21d77b18"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/memory-narrow-zh.png",
+      "sha256": "6775a9335bcf3e0da1890b1475d1e208d7992c51bbe68ffdb7115271378c1436"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/memory-real-conflict-card.png",
+      "sha256": "4ebc1fff342fb63c887de77e64fe7e9d3a92d658bde60aab4aa537a9ccd1bc3c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/memory-real-conflict.png",
+      "sha256": "bcda36220778169663b247ff0be4759c75017cdf65aca204e405a829c25eba62"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/memory-undone-card.png",
+      "sha256": "cedbdf9ea9559f08369102c9bbf8746eba8a018de1675320a3a8c6256691c2b2"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/memory-undone.png",
+      "sha256": "e1b109f61bad589d7f07946283c9e8ccd0d5e86b7e5904b6bde39097e654aa1a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/regression.json",
+      "sha256": "af92a1fb84af241a6425fd5ef9094987057f98731e9bf7a8a2d06f75f03ffe56"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/sdk-tool-evidence.json",
+      "sha256": "cf937d2112e089ee2497a9425dc9bc3588418e5625e29e6ad45f6d2e81042a0a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/server.log",
+      "sha256": "61790f5e6b40a9a535dc89c36bc1ff21f334a0795f60a07a11abf127cb127ed2"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/targeted.json",
+      "sha256": "2bdd326af39c00000382ee7b5fc8a3ec9b4a45d8071c1074bd0f3b45cf6b163c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/typecheck-final.log",
+      "sha256": "b3803dc87ac22c5c4811b55d4aaee1e381f2568a799981952e133af271cfa499"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/ui-checks.json",
+      "sha256": "f0ed562e8c4c7cdb5e01c1a99e859ea1466e163f7ac43001e191446933e65d70"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/ui-failure.json",
+      "sha256": "7736ed0225b6b33aecfbb14121c836a307dfd23ef063ad4905cdaf79a2034052"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/ui.mjs",
+      "sha256": "991f94c8a6c842d2dbb28823d0a06a7bbd0ac6b40d8f12a54f5162002934b27e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/webhook-default-zh-card.png",
+      "sha256": "bfaa35853786ff5afe65b5136a7074886db87e74d289ac58854d300f808b80ab"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/webhook-default-zh.png",
+      "sha256": "87a97b10575de135c5cf85d701da1a9323986b6a3e838898625bcb652385b6c7"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/webhook-details-zh-card.png",
+      "sha256": "e2dbdfe855930345b401898ba98c532975f4d03e8d152285284cd465586abc07"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/webhook-details-zh.png",
+      "sha256": "6c6f120266e926ea560b9f316a95c1c54c0d29411660c30db0beb0e13a18cd63"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/webhook-en-dark-card.png",
+      "sha256": "c405487486f9edbd37e24012d30a4c393b10125382605993abecaaff48fc74c0"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/webhook-en-dark.png",
+      "sha256": "89c4267d8893ac1705b533849df7b5d370f471a9705541b3ba1d412257522ec4"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/webhook-narrow-en-dark-card.png",
+      "sha256": "55f84552fa5d3a57920d538d50bd7ccc941ebc77a115935f2bf73d0bd31376a7"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/webhook-narrow-en-dark.png",
+      "sha256": "4a7a1f49f9aa798249ed75457ef4b94ef4c69a96c613b1460454702a7ba6de93"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/webhook-narrow-zh-card.png",
+      "sha256": "f50d00ee304bab01bd79edb47ac0df4dc11f9b36bbe06a93f2c1fe57e9b4358e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/webhook-narrow-zh.png",
+      "sha256": "2f7a3d1a96434635275a6450c18bb89f076f59110c55795dbd53add9f95441f0"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/webhook-real-conflict-card.png",
+      "sha256": "630e3795956886cdd11ac52f1a913f1e37655587e29bb066152fe3276d6c9794"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/webhook-real-conflict.png",
+      "sha256": "e8978ee7ca7b2bfb1959213b5d5dd4f34a3a5d620877db4fb32059a03f832e60"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/webhook-update-undone-card.png",
+      "sha256": "58a57ee01e134525f067f939025b01a61aaaa45eb8aa07bb340a7003b63f5b18"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/webhook-update-undone.png",
+      "sha256": "438c57a2ac252cf191e88f740d5279e111d35dc337bb15a89f2a6ee08b5d2dbb"
+    }
+  ],
+  "remaining": [
+    "Exact-candidate complete Windows and installed acceptance",
+    "Parallel routine appAction interface issue is outside this change; original typecheck failure retained"
+  ]
+}

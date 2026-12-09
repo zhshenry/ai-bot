@@ -1,0 +1,40 @@
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
+import { preflightSteps } from "../../../scripts/release/preflight.mjs";
+
+const root = resolve(".");
+const evidence = "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209";
+const design = "docs/requirements/shared/rel005-upstream-retirement-and-identity/design/shared-memory-and-webhook-receipts-20261209";
+const walk = directory => readdirSync(resolve(root, directory), { withFileTypes: true }).flatMap(entry => entry.isDirectory() ? walk(join(directory, entry.name)) : [join(directory, entry.name).replaceAll("\\", "/")]);
+const hash = file => createHash("sha256").update(readFileSync(resolve(root, file))).digest("hex");
+const sources = ["src/components/ApprovalCard.tsx", "src/components/ApprovalCard.test.ts", "src/components/ApprovalCard.team-memory.test.ts",
+  "src/components/ChangeReceiptCard.tsx", "src/components/ChangeReceiptCard.dom.test.ts", "src/lib/change-receipts.ts", "src/lib/change-receipts.test.ts", "src/locales/en.json", "src/locales/zh.json"];
+const documents = ["DESIGN.md", "UX-CONTRACT.md", "docs/requirements/README.md", "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md", "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+  "docs/requirements/shared/rel005-upstream-retirement-and-identity/memory-webhook-receipts-implementation-20261209.md", "docs/requirements/shared/rel005-upstream-retirement-and-identity/design/shared-memory-and-webhook-receipts-20261209.md"];
+const languageKeys = Object.keys(JSON.parse(readFileSync("src/locales/en.json", "utf8"))).filter(key => key.startsWith("receipt.memory.") || key.startsWith("receipt.webhook.") || ["receipt.originalRecord", "receipt.hideExpandedDetails"].includes(key));
+const oldEnglish = JSON.parse(readFileSync(join(evidence, "before/en.json"), "utf8"));
+const english = JSON.parse(readFileSync("src/locales/en.json", "utf8"));
+const chinese = JSON.parse(readFileSync("src/locales/zh.json", "utf8"));
+const integration = JSON.parse(readFileSync(join(evidence, "integration/checks.json"), "utf8"));
+writeFileSync(join(evidence, "manifest.json"), JSON.stringify({ requirement: "REL005", recordedAt: new Date().toISOString(), sources: sources.map(file => ({ file, sha256: hash(file) })),
+  ownLanguageKeys: languageKeys, ownLanguageValues: languageKeys.map(key => ({ key, en: english[key], zh: chinese[key] })), otherParallelLanguageKeys: Object.keys(english).filter(key => !languageKeys.includes(key) && oldEnglish[key] !== english[key]),
+  ui: { script: ".aibot-scratch/verify-tools/memory-webhook-receipts-20261209/ui.mjs", comparison: ".aibot-scratch/verify-tools/memory-webhook-receipts-20261209/compare.mjs", viewports: ["1280x900", "390x844"], source: "Owned fixture, actual Pi SDK tool results and actual App rendering" },
+  verification: { baseline: 58, uniqueTargeted: 129, postVisualDom: 6, finalDomAndParsing: 15, ciContractsRerun: 257, designQa: "passed", uiBuild: "passed", globalTypecheck: "passed in final independent complete checks", checkedHandoff: "Two failed originals retained; not release-ready", integrationChecks: integration.checks.map(({ argv, status, log }) => ({ argv, status, log: `integration/${log}` })) },
+  parallelSharedContext: ["ApprovalCard.tsx has an independent routine app-authorization import and stale-card branch outside this receipt route", "Non-receipt language changes preserved; before/after locale drift retained in independent checks"],
+  changes: "Only these two auto-applied receipt views, their saved metadata readers and language copy; original undo handler, routes, authorization and persistence retained",
+  artifactHashes: walk(evidence).filter(file => !file.endsWith("/manifest.json")).map(file => ({ file, sha256: hash(file) })),
+  remaining: ["Exact-candidate passed handoff, complete Windows, full build and installed acceptance", "Independent language source fingerprints, routine file-size guard and model tool catalog/schema compatibility failures remain; see complete check results"],
+}, null, 2));
+const files = [...sources, ...documents, ...walk(design), ...walk(evidence)];
+const base = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
+const required = preflightSteps(files, base, process.platform, files.filter(file => existsSync(file)), [])
+  .filter(step => step.name === "file-guard" || step.args.includes("vitest") || step.args[0] === "--test")
+  .map(step => [step.command, ...step.args.filter(arg => !arg.startsWith("--reporter="))]);
+const input = { requirement: "REL005", scope: "按已确认图稿实现账号共享记忆与 Webhook 变更回执卡，保留原权限、原请求撤销和历史快照", base, files,
+  windowsMatrix: { include: Array.from({ length: 8 }, (_, index) => ({ os: "windows-2022", shard: index + 1, shards: 8, files: "" })) },
+  checks: [["pnpm", "i18n:check"], ["pnpm", "exec", "oxlint", "--deny-warnings", ...sources.filter(file => /\.tsx?$/.test(file))], ["pnpm", "exec", "vite", "build"], ...required, ["pnpm", "typecheck"]],
+  remaining: ["未修改消费者按此完整 Windows 八片计划后移；消费回执时必须验证准确候选的八片真实结果。", "专项整仓类型曾因并行例行任务 appAction 类型失败；交接末尾再次复核，不将前端构建替代完整构建。", "未更新安装版或发布，真实安装另验。"], blockers: [] };
+writeFileSync(resolve(import.meta.dirname, "handoff-input.json"), JSON.stringify(input, null, 2));
+console.log(JSON.stringify({ scopedFiles: files.length, ownLanguageKeys: languageKeys.length, requiredChecks: required.length, schema: 3, checklist: relative(root, resolve(import.meta.dirname, "handoff-input.json")) }));

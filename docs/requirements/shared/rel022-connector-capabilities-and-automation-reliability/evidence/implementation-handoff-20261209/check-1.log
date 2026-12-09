@@ -1,0 +1,32 @@
+
+> ai-bot@0.2.3 typecheck C:\Myself\vibe_coding\ai_bot
+> tsc -b && tsc -p tsconfig.server.json
+
+src/components/RichTable.fit.test.ts(123,62): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '{ title: string; onClose(): void; returnFocus: null; fit: true; }' is not assignable to parameter of type 'Attributes & { title: string; onClose: () => void; children: ReactNode; returnFocus: HTMLElement | null; fit?: boolean | undefined; }'.
+      Property 'children' is missing in type '{ title: string; onClose(): void; returnFocus: null; fit: true; }' but required in type '{ title: string; onClose: () => void; children: ReactNode; returnFocus: HTMLElement | null; fit?: boolean | undefined; }'.
+src/components/RichTable.fit.test.ts(128,62): error TS2769: No overload matches this call.
+  The last overload gave the following error.
+    Argument of type '{ title: string; onClose(): void; returnFocus: null; }' is not assignable to parameter of type 'Attributes & { title: string; onClose: () => void; children: ReactNode; returnFocus: HTMLElement | null; fit?: boolean | undefined; }'.
+      Property 'children' is missing in type '{ title: string; onClose(): void; returnFocus: null; }' but required in type '{ title: string; onClose: () => void; children: ReactNode; returnFocus: HTMLElement | null; fit?: boolean | undefined; }'.
+src/components/TriggerCard.test.ts(72,25): error TS2345: Argument of type '{ helperFollowup?: HelperFollowupFacts; setupOffer?: true; setupChoices?: string[]; setupChoicesPending?: true; setupChoicesUpdating?: number; bugReport?: BugReportStatus; waitId?: string; ... 67 more ...; card: { ...; }; }' is not assignable to parameter of type 'Message'.
+  The types of 'card.routineRequest.operation' are incompatible between these types.
+    Type '{ action: "create"; routine: { id: string; name: string; prompt: string; target: string; botId: string; runOn: string; enabled: boolean; schedule: { type: string; time: string; weekdays: number[]; }; nextRunAt: number; createdAt: number; updatedAt: number; instructions: string; durationMinutes: number; appAction: { ...' is not assignable to type 'RoutineRequestOperation'.
+      Type '{ action: "create"; routine: { id: string; name: string; prompt: string; target: string; botId: string; runOn: string; enabled: boolean; schedule: { type: string; time: string; weekdays: number[]; }; nextRunAt: number; createdAt: number; updatedAt: number; instructions: string; durationMinutes: number; appAction: { ...' is not assignable to type '{ action: "create"; routine: RoutineRequestDefinition; forBot?: RoutineRequestTargetBot | undefined; }'.
+        The types of 'routine.schedule' are incompatible between these types.
+          Type '{ type: string; time: string; weekdays: number[]; }' is not assignable to type 'RoutineRequestSchedule'.
+            Type '{ type: string; time: string; weekdays: number[]; }' is not assignable to type '{ type: "daily"; time: string; weekdays: number[]; timeZone?: string | undefined; }'.
+              Types of property 'type' are incompatible.
+                Type 'string' is not assignable to type '"daily"'.
+src/components/TriggerCard.test.ts(73,11): error TS2345: Argument of type '{ helperFollowup?: HelperFollowupFacts; setupOffer?: true; setupChoices?: string[]; setupChoicesPending?: true; setupChoicesUpdating?: number; bugReport?: BugReportStatus; waitId?: string; ... 67 more ...; card: { ...; }; }' is not assignable to parameter of type 'Message'.
+  The types of 'card.routineRequest.operation' are incompatible between these types.
+    Type '{ action: "create"; routine: { id: string; name: string; prompt: string; target: string; botId: string; runOn: string; enabled: boolean; schedule: { type: string; time: string; weekdays: number[]; }; nextRunAt: number; createdAt: number; updatedAt: number; instructions: string; durationMinutes: number; appAction: { ...' is not assignable to type 'RoutineRequestOperation'.
+      Type '{ action: "create"; routine: { id: string; name: string; prompt: string; target: string; botId: string; runOn: string; enabled: boolean; schedule: { type: string; time: string; weekdays: number[]; }; nextRunAt: number; createdAt: number; updatedAt: number; instructions: string; durationMinutes: number; appAction: { ...' is not assignable to type '{ action: "create"; routine: RoutineRequestDefinition; forBot?: RoutineRequestTargetBot | undefined; }'.
+        The types of 'routine.schedule' are incompatible between these types.
+          Type '{ type: string; time: string; weekdays: number[]; }' is not assignable to type 'RoutineRequestSchedule'.
+            Type '{ type: string; time: string; weekdays: number[]; }' is not assignable to type '{ type: "daily"; time: string; weekdays: number[]; timeZone?: string | undefined; }'.
+              Types of property 'type' are incompatible.
+                Type 'string' is not assignable to type '"daily"'.
+ ELIFECYCLE  Command failed with exit code 1.
+Command failed: C:\Program Files\nodejs\node.exe C:\Users\henry\AppData\Local\pnpm\store\v11\links\@\pnpm\10.33.0\85a40e0fec3fc3b22c9a205879caa8e7940c2153063351f9f1178b9f8843d8c3\node_modules\pnpm\bin\pnpm.cjs typecheck

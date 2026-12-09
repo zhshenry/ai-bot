@@ -31,8 +31,8 @@ import { promptHalves, readPromptSplitReceipt, splitSessionNote, withContextNote
 import { writeTurnHandoff, type HandoffInput } from "../turn-continuation.ts";
 import type { CodexConversationQuery } from "../codex-conversations.ts";
 import { appendDecision } from "../decision-log.ts";
-import { draftSummary } from "../compaction-summary.ts";
-import { PiContextBudgetError, preparePiContext } from "./pi-context-budget.ts";
+import { piCompaction } from "./pi-compaction.ts";
+import { PiContextBudgetError, preparePiContext, piReadingHeadroom } from "./pi-context-budget.ts";
 import { userError } from "../user-errors.ts";
 
 export { PI_AGENT_DRIVER, PI_AGENT_INSTANCE };
@@ -203,7 +203,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
           if (rejectedReviews.has(identity)) return false;
           const review = await reviewPiTool({ model, streamFn, key: key ?? "", request: safe(turn.text), tool: shown.permissionTool ?? shown.title,
             input: JSON.parse(summary) as Record<string, unknown>, signal: abort.signal,
-            onUsage: (count) => { usage.input += count.input;usage.output += count.output;usage.cachedInput += count.cachedInput; } });
+            onUsage: (count) => { usage.input += count.input;usage.output += count.output;usage.cachedInput += count.cachedInput;compaction.recordUsage("review", { model: model.id, ...count }); } });
           appendDecision(DATA_DIR, { threadId: turn.threadId, botId: turn.botId,
             tool: shown.permissionTool ?? shown.title, decision: review.decision === "allow" ? "auto-approved" : review.decision === "deny" ? "auto-denied" : "card-shown",
             source: "auto-review", summary: safe(review.reason), rule: identity });
@@ -216,6 +216,15 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
       };
       const retainImages = chatImageBudget();
       const session = sessionFor(turn), directory = join(DATA_DIR, "pi-agent-sessions"), file = join(directory, `${session}.json`);
+      const compaction = piCompaction({ dataDir: DATA_DIR, session, threadId: turn.threadId, turnId, ephemeral: turn.ephemeral, reset: turn.sessionReset,
+        automatic: turn.contextRecovery === "automatic", model: model.id, generateText,
+        budget: () => contextBudgetFor(config, model.id), window: () => Math.min(config.contextWindow, contextBudgetFor(config, model.id)),
+        scope: () => createHash("sha256").update(JSON.stringify([input.instanceId, config.url, config.protocol, key, model.id, contextBudgetFor(config, model.id), config.maxTokens])).digest("hex"),
+        usage: item => { usage.input += item.input ?? 0;usage.output += item.output ?? 0;usage.cachedInput += item.cachedInput ?? 0; },
+        summarizing: active => emit({ ...base(), type: "context.summarizing", active }),
+        progress: progress => emit({ ...base(), type: "context.summarizing", active: true, progress }),
+        report: contextReport => emit({ ...base(), type: "runtime.notice", message: "Context summary report", text: { key: "chat.notice.contextSummary" }, contextReport }),
+      });
       const textResult = (result: ChatToolResult) => {
         const bearer = result.ok && result.privateWebhookBearer;
         const text = bearer ? result.text.split(bearer).map(safe).join(bearer) : safe(result.text);
@@ -225,6 +234,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
       };
       try {
         tools = await mountChatTools(withHostFileTools(turn.integrations), abort.signal, true, parsed.scope, turn.mcpCallTimeoutMs, undefined, turn.cwd, safe, undefined, {
+          readingHeadroom: () => running.agent ? piReadingHeadroom(running.agent.state, contextBudgetFor(config, model.id), config.maxTokens) : 0,
           elicit: async (form, signal) => {
             const prompt = gmailApprovalPrompt(form);
             if (!prompt || signal.aborted) return { action: "decline" };
@@ -266,10 +276,11 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         if (input.cliApps && input.cliApps.list().length > 0 && !turn.guestConfined && allowsTool(parsed.scope, { kind: "native", name: "run_cli" })) {
           const apps = input.cliApps;
           const nativeAskId = (threadId: string, requestId: string) => `native-${threadId}-${requestId}`;
-          registered.push({ name: "run_cli", label: "CLI 应用", description: `Delegate to a connected CLI/Desktop in its original folder, native config and permission mode; sign-in may be required. Report its result here as this Bot. To continue, bind the user-chosen ID with coding_threads (codex_threads for Codex) and pass threadId. CodeAI Desktop requires a bound threadId, continues the original chat with its current default model, and never creates a fallback chat. Finish the original task before handoff; never send concurrently. Other applications create a temporary session when threadId is omitted. Never guess the target or retry before reading its history.`,
-            parameters: { type: "object", properties: { application: { type: "string", enum: apps.list().map((app) => app.id) }, task: { type: "string", minLength: 1 }, threadId: { type: "string", minLength: 1 } }, required: ["application", "task"], additionalProperties: false }, replay: "never",
+          registered.push({ name: "run_cli", label: "CLI 应用", description: `Delegate to a connected CLI/Desktop in its original folder, native config and permission mode; sign-in may be required. Report its result here as this Bot. To continue, bind the user-chosen ID with coding_threads (codex_threads for Codex) and pass threadId. CodeAI Desktop continues a bound native chat with its current default model; explicit newConversation creates a new one. It never creates a fallback chat. Finish the original task before handoff; never send concurrently. For a new persistent native conversation, pass newConversation:true and an explicit existing projectPath; the task becomes its first message. Native-engine IDs do not prove Desktop-window visibility. Other calls without threadId remain temporary. Never guess the target or retry before reading its history.`,
+            parameters: { type: "object", properties: { application: { type: "string", enum: apps.list().map((app) => app.id) }, task: { type: "string", minLength: 1 }, threadId: { type: "string", minLength: 1 }, newConversation: { type: "boolean" }, projectPath: { type: "string", minLength: 1 } }, required: ["application", "task"], additionalProperties: false }, replay: "never",
             execute: async (_id, params) => {
-              const args = params as { application: string; task: string; threadId?: string };
+              const args = params as { application: string; task: string; threadId?: string; newConversation?: boolean; projectPath?: string };
+              if (args.newConversation && (args.threadId || !args.projectPath) || args.projectPath && !args.newConversation) return textResult({ ok: false, text: "New conversations require projectPath and no existing threadId." });
               const summary = safe(JSON.stringify(args)), shown = { title: "run_cli", permissionTool: "run_cli", input: args, ask: true };
               const full = (turn.approvalModeNow?.() ?? turn.approvalMode) === "full";
               const blocked = approval.floored({ full, threadId: turn.threadId, botId: turn.botId, shown, summary });
@@ -289,7 +300,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
                 if (event.type === "item.started") emit({ ...item, type: event.type, title: event.title ? safe(event.title) : undefined,
                   summary: event.summary ? safe(event.summary) : undefined, input: event.input ? safe(event.input) : undefined });
                 else emit({ ...item, type: event.type, ok: event.ok, output: event.output ? safe(event.output) : undefined });
-              }, ...(args.threadId ? [{ threadId: args.threadId }] as const : [] as const)));
+              }, ...(args.threadId ? [{ threadId: args.threadId }] as const : args.newConversation ? [{ create: true, projectPath: args.projectPath }] as const : [] as const)));
             },
           });
         }
@@ -359,28 +370,15 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
                 budgetNow: () => { requestBudget = contextBudgetFor(config, model.id);return requestBudget; }, maxTokens: config.maxTokens,
                 replyTokens: (prepared, budget) => clampMaxTokensToContext({ ...model, contextWindow: budget }, normalizeContext({ messages: prepared.messages }), config.maxTokens), request: requestMessage,
                 summarize: async (history, summarySignal) => {
-                  let summaryFailed = false;
-                  const summary = await draftSummary(history.map(entry => ({ ...entry, text: safe(entry.text) })), {
-                    signal: summarySignal, contextWindow: Math.min(config.contextWindow, contextBudgetFor(config, model.id)),
-                    generateText: (prompt, options) => generateText(prompt, { ...options, model: model.id }),
-                    onSummarizing: (active) => emit({ ...base(), type: "context.summarizing", active }),
-                    onReport: (report) => {
-                      summaryFailed = report.fallback !== undefined;
-                      for (const item of report.usage) {
-                        usage.input += item.input ?? 0;usage.output += item.output ?? 0;usage.cachedInput += item.cachedInput ?? 0;
-                      }
-                    },
-                  });
-                  if (summaryFailed) throw new PiContextBudgetError(contextBudgetFor(config, model.id), "summary");
-                  return summary;
+                  return compaction.summarize(history.map(entry => ({ ...entry, text: safe(entry.text) })), summarySignal);
                 },
-                compacted: () => emit({ ...base(), type: "context.compacted" }),
+                compacted: () => { compaction.applied();emit({ ...base(), type: "context.compacted" }); },
               }, signal ?? abort.signal, forceCompaction);
               forceCompaction = false;
               agent.state.messages = next.messages;
               model.contextWindow = requestBudget;
               return { context: next, model };
-            } catch (error) { if (error instanceof PiContextBudgetError) { budgetFailure = true;budgetError = error; }throw error; }
+            } catch (error) { if (error instanceof PiContextBudgetError) { budgetFailure = true;budgetError = error;if (error.reason === "size") compaction.rejected(); }throw error; }
           },
           beforeToolCall: async ({ toolCall, args }) => {
             const number = toolCallNumbers.get(toolCall.id) ?? ++calls;
@@ -420,6 +418,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             if (text.trim()) emit({ ...base(), type: "item.completed", itemType: "assistant_text", text: safe(text) });
             usage.input += message.usage.input + message.usage.cacheRead + message.usage.cacheWrite;
             usage.output += message.usage.output;usage.cachedInput += message.usage.cacheRead;
+            compaction.recordUsage("main", { model: model.id, input: message.usage.input + message.usage.cacheRead + message.usage.cacheWrite, output: message.usage.output, cachedInput: message.usage.cacheRead });
             const contextTokens = message.usage.input + message.usage.cacheRead + message.usage.cacheWrite + message.usage.output;
             if (contextTokens > 0) emit({ ...base(), type: "thread.token-usage.updated", ...usage, contextTokens, contextWindow: model.contextWindow });
             if (message.stopReason === "error" || message.stopReason === "aborted") {
@@ -463,6 +462,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             const temporary = `${file}.${newId()}.tmp`;
             const history = JSON.stringify(agent.state.messages, (_name, value: unknown) => typeof value === "string" && value.includes("whsec_") ? safe(value) : value);
             writeFileSync(temporary, history, { mode: 0o600 });renameSync(temporary, file);
+            compaction.committed();
             if (context) writePromptSplitReceipt(PI_AGENT_DRIVER, session, context.receipt);
           }
         }
@@ -504,8 +504,8 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
   };
   const generateText: NonNullable<ProviderInstance["generateText"]> = async (text, options = {}) => {
     const model = modelFor(options.model ?? options.fallback?.model);options.checkModel?.(model.id);options.signal?.throwIfAborted();
-    let status: number | undefined;
-    const agent = new Agent({ initialState: { model, tools: [] }, streamFn: observeStream(response => { status = response?.status; }), getApiKey: () => key || "local" });
+    let status: number | undefined, retryAt: number | undefined;
+    const agent = new Agent({ initialState: { model, tools: [] }, streamFn: observeStream(response => { status = response?.status;retryAt = response && providerRetryTime(response);if (status !== undefined) options.onResponse?.(status); }), getApiKey: () => key || "local" });
     const abort = () => agent.abort();options.signal?.addEventListener("abort", abort, { once: true });
     try {
       await agent.prompt(text);options.signal?.throwIfAborted();
@@ -514,6 +514,9 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
       if (!last || last.role !== "assistant" || last.stopReason === "error" || last.stopReason === "aborted") throw new Error(last?.role === "assistant" ? last.errorMessage ?? "Pi model failed." : "Pi model returned no answer.");
       options.onUsage?.({ model: model.id, input: last.usage.input + last.usage.cacheRead + last.usage.cacheWrite, output: last.usage.output, cachedInput: last.usage.cacheRead });
       return last.content.flatMap((part) => part.type === "text" ? [part.text] : []).join("");
+    } catch (error) {
+      if (error instanceof Error) Object.assign(error, { ...(status === undefined ? {} : { status }), ...(retryAt === undefined ? {} : { retryAt }) });
+      throw error;
     } finally { options.signal?.removeEventListener("abort", abort); }
   };
   const stopAll = async () => { const turns = [...active.values()];for (const turn of turns) turn.abort.abort();await Promise.all(turns.map((turn) => turn.done)); };

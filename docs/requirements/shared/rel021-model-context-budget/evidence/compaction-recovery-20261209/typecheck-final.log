@@ -1,0 +1,4 @@
+
+> ai-bot@0.2.3 typecheck C:\Myself\vibe_coding\ai_bot
+> tsc -b && tsc -p tsconfig.server.json
+

@@ -23,10 +23,12 @@ const DEFER = { [DEFER_TOOLS_ENV]: "1" };
 
 /** Bytes Claude Code sends up front for the agents server when the budget was last set; each may move at most 2%. */
 const UP_FRONT_BASELINE: Record<string, { whole: number; deferred: number }> = {
-  default: { whole: 3998, deferred: 1069 },
-  specialist: { whole: 1719, deferred: 1072 },
-  fullest: { whole: 3998, deferred: 1201 },
+  default: { whole: 3906, deferred: 1098 },
+  specialist: { whole: 1627, deferred: 1101 },
+  fullest: { whole: 3906, deferred: 1230 },
 };
+
+const UP_FRONT_BYTE_BUDGET: Record<string, number> = { default: 5067, specialist: 2791, fullest: 5199 };
 
 const listed = (env: Record<string, string>) => agentsToolList(env).listed as Array<{ name: string; description: string; inputSchema: unknown; _meta?: Record<string, unknown> }>;
 const marked = (tool: { _meta?: Record<string, unknown> }) => tool._meta?.[ALWAYS_LOAD_META] === false;
@@ -65,6 +67,7 @@ describe("agents tools deferred on a Claude turn", () => {
         expect(ratio, `${name} ${key}: ${measured[name]![key]} bytes against ${baseline[key]}`).toBeGreaterThanOrEqual(0.98);
         expect(ratio, `${name} ${key}: ${measured[name]![key]} bytes against ${baseline[key]}`).toBeLessThanOrEqual(1.02);
       }
+      expect(measured[name]!.whole + measured[name]!.deferred, `${name} total input bytes`).toBeLessThanOrEqual(UP_FRONT_BYTE_BUDGET[name]!);
       expect(measured[name]!.whole).toBeLessThan(8_000);
     }
   });

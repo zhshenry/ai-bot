@@ -1,0 +1,24 @@
+{
+  "checkedAt": "2026-12-09T11:55:00.000Z",
+  "workspace": "C:\\Myself\\vibe_coding\\worktrees\\rel022-weclaw-remaining-20261209",
+  "base": "1225a628e",
+  "node": {
+    "running": "v24.16.0",
+    "sqlite": "3.53.0",
+    "engines": ">=24",
+    "packagedInstaller": "not opened in this worktree"
+  },
+  "vendorPaths": [
+    { "path": "C:\\Program Files\\WeClaw Desktop\\resources\\bundled\\opencode\\weclaw-cli.exe", "present": false },
+    { "path": "C:\\Program Files (x86)\\UniAssistant\\resources\\bundled\\opencode\\weclaw-cli.exe", "present": false },
+    { "path": "%USERPROFILE%\\.local\\share\\weclaw\\session-pro.db", "present": false },
+    { "path": "%USERPROFILE%\\.local\\share\\weclaw\\opencode.db", "present": false }
+  ],
+  "support": {
+    "nativeSessionApi": "existing /doc contract retained; no live vendor /doc was read because no verified process was present",
+    "gatewayHealth": "isolation contract only: loopback process proof, then GET /v1/health fields service, userId, env. Expected service name agent-bridge is unverified against an installed build",
+    "sse": "subscribed only when GET /event is advertised. Vendor event schema is unverified; fixtures use session.status and message.updated",
+    "session-pro.db": "existing AgentSession mapping retained. The file was not present on this machine",
+    "opencode.db": "only user_version 1 with the session, message, and part columns in weclaw-history.ts. Any other schema returns unsupported-schema. Vendor schema is unverified"
+  }
+}

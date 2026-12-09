@@ -66,6 +66,14 @@ beforeEach(() => {
 });
 
 describe("the chat card a bot-made automation leaves", () => {
+  it("offers a separate revocation for a signed check-in without offering Undo of a human grant", () => {
+    fixture.state.routines = [{ ...routine, appAction: { kind: "app-checkin", connectionId: "workbuddy-desktop", authorization: "a".repeat(64) } }];
+    const granted: Message = { ...scheduleCard, card: { ...scheduleCard.card!, autoApplied: false, routineRequest: { ...scheduleCard.card!.routineRequest!, operation: { action: "create" as const, routine: { name: routine.name, instructions: routine.prompt, schedule: { type: "daily", time: "10:00", weekdays: [1] }, runOn: "maus", durationMinutes: 30, appAction: { kind: "app-checkin" as const, connectionId: "workbuddy-desktop" as const } } } } } };
+    const html = render(granted); expect(html).toContain("data-revoke-app-authorization"); expect(html).not.toContain(">Undo</button>");
+    click(granted, "Revoke automatic check-in");
+    expect(fixture.api).toHaveBeenCalledWith("/api/routines/routine-1/app-authorization", { method: "DELETE" });
+  });
+
   const sentence = "Every weekday at 9 AM, Scout summarizes the inbox and posts the three priorities";
 
   it("says what was set up in one sentence, what happens next, and offers Pause, Edit and Undo — never a confirmation", () => {

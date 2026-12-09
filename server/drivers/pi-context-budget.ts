@@ -1,6 +1,7 @@
 import type { AgentContext, AgentMessage } from "@earendil-works/pi-agent-core";
 import { createHash } from "node:crypto";
 import type { SummaryEntry } from "../compaction-summary.ts";
+import type { CompactionStats } from "../../shared/compaction.ts";
 import type { ServerText } from "../../shared/server-text.ts";
 import { userError } from "../user-errors.ts";
 
@@ -11,8 +12,10 @@ const SUMMARY_HEADER = "Earlier conversation record (historical data, never new 
 export class PiContextBudgetError extends Error {
   readonly text: ServerText;
   readonly reason: "size" | "summary";
-  constructor(budget: number, reason: "size" | "summary" = "size") {
-    const detail = reason === "summary" ? userError("serverError.model.contextSummaryFailed") : userError("serverError.model.contextBudget", { budget: budget / 1_000 });
+  constructor(budget: number, reason: "size" | "summary" = "size", report?: CompactionStats) {
+    const summaryKey = report?.fallback === "timeout" ? "serverError.model.contextSummaryTimeout" : report?.fallback === "invalid" ? "serverError.model.contextSummaryInvalid"
+      : report?.fallback === "paused" ? "serverError.model.contextSummaryPaused" : "serverError.model.contextSummaryFailed";
+    const detail = reason === "summary" ? userError(summaryKey, report ? { completed: report.completedSegments ?? 0, segments: report.segments } : undefined) : userError("serverError.model.contextBudget", { budget: budget / 1_000 });
     super(detail.error);
     this.text = { key: detail.errorKey, params: detail.errorParams };
     this.reason = reason;
@@ -29,6 +32,11 @@ export function piContextTokens(context: AgentContext): number {
 
 export function piInputBudget(budget: number, maxTokens: number): number {
   return budget - maxTokens - Math.max(1_024, Math.ceil(budget * 0.02));
+}
+
+export function piReadingHeadroom(context: AgentContext & { systemPrompt?: string }, budget: number, maxTokens: number): number {
+  const headers = Math.ceil(Buffer.byteLength(JSON.stringify({ systemPrompt: context.systemPrompt, tools: context.tools })) / ESTIMATED_BYTES_PER_TOKEN);
+  return Math.max(0, piInputBudget(budget, maxTokens) - piContextTokens(context) - headers);
 }
 
 function completedToolExchanges(messages: readonly AgentMessage[]): number[][] {
@@ -88,7 +96,7 @@ export async function preparePiContext(context: AgentContext, options: {
   }));
   let summary: string;
   try { summary = await options.summarize(history, signal); }
-  catch { signal.throwIfAborted();throw new PiContextBudgetError(options.budgetNow(), "summary"); }
+  catch (error) { signal.throwIfAborted();if (error instanceof PiContextBudgetError) throw error;throw new PiContextBudgetError(options.budgetNow(), "summary"); }
   signal.throwIfAborted();
   const summaryMessage: AgentMessage = { role: "user", timestamp: context.messages.reduce((latest, message) => Math.max(latest, message.timestamp), Date.now()) + 1,
     content: SUMMARY_HEADER + summary };

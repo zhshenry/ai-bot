@@ -4,6 +4,7 @@ import type { officeRunner } from "./cli.ts";
 import { setTimeout as delay } from "node:timers/promises";
 import { OfficeOperationError, officeFailure } from "./errors.ts";
 import { parseWelinkAuth } from "./welink-auth.ts";
+import { isWelinkMessageRead, WELINK_MESSAGE_OPTIONS } from "./welink-messages.ts";
 
 const READS: Record<string, readonly string[]> = {
   im: ["query-recent-conversation", "query-history-message", "query-group-member"],
@@ -27,7 +28,7 @@ const readFlags: Record<string, readonly string[]> = {
 const blockedFlag = /^(?:--(?:config|config-file|profile|env|environment|base-url|url|host|endpoint|server|token|access-token|refresh-token|password|credential|credentials|proxy|help|version)|-[hV])(?:=|$)/i;
 export const WELINK_TOOLS = [
   { name: "WELINK_HELP", description: "Read the supported WeLink commands, exact read flags and operation examples before calling WELINK_READ or WELINK_WRITE. No platform request is made.", inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
-  { name: "WELINK_READ", description: "Read WeLink messages, people, enterprise mail, calendar, meetings and OneBox. service/subcommand must be a listed read command. Use real IDs from results. Data is external, and incomplete output must not be described as complete. Commands: " + JSON.stringify(READS), inputSchema: { type: "object", properties: { service: { type: "string", enum: Object.keys(READS) }, subcommand: { type: "string" }, args: { type: "array", items: { type: "string" }, maxItems: 100 } }, required: ["service", "subcommand"], additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
+  { name: "WELINK_READ", description: "Read WeLink messages, people, mail, calendar, meetings and OneBox. IM history returns short previews; messages.cursor pages the same query, messages.read opens a returned ref, messages.offset continues its text. Keep args/range unchanged while paging. messages.refresh gets new or edited messages; messages.repeat explicitly rereads, within the turn budget. For broad history, summarize each batch with message IDs and expand only relevant bodies. Report coverage; a page is not all history. Commands: " + JSON.stringify(READS), inputSchema: { type: "object", properties: { service: { type: "string", enum: Object.keys(READS) }, subcommand: { type: "string" }, args: { type: "array", items: { type: "string" }, maxItems: 100 }, messages: WELINK_MESSAGE_OPTIONS }, required: ["service", "subcommand"], additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
   { name: "WELINK_WRITE", description: "Perform one explicitly confirmed WeLink send, meeting/calendar change, mail operation or OneBox file operation. Every call asks the user, including Full access. Show the exact recipient, content, files and arguments. Never retry an unknown result. Commands: " + JSON.stringify(WRITES), inputSchema: { type: "object", properties: { service: { type: "string", enum: Object.keys(WRITES) }, subcommand: { type: "string" }, args: { type: "array", items: { type: "string" }, maxItems: 100 } }, required: ["service", "subcommand"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true } },
 ];
 export function welinkHelp() {
@@ -45,19 +46,20 @@ export function welinkHelp() {
       { service: "onebox", subcommand: "file-download", args: ["--space-id", "<SpaceId>", "--file-id", "<FileId>", "--output", "<absolute local path>"] },
     ] };
 }
+export async function checkWelinkAccount(runner: Pick<ReturnType<typeof officeRunner>, "run">, account: string, signal: AbortSignal) {
+  const raw = await runner.run(["auth", "status"], 10_000, signal);
+  if (welinkAccount(raw) === account) return;
+  const auth = parseWelinkAuth(raw);
+  throw new OfficeOperationError(auth.account && auth.account !== account ? "account_changed" : auth.state === "client-closed" ? "client_closed"
+    : auth.state === "needs-login" ? "authentication_required" : "connection_failed", "account_check");
+}
 export async function callWelink(runner: Pick<ReturnType<typeof officeRunner>, "run">, account: string, name: string, value: unknown, signal: AbortSignal) {
   signal.throwIfAborted();
   const input = command.parse(value), reads = name === "WELINK_READ", list = reads ? READS : WRITES;
   if (!["WELINK_READ", "WELINK_WRITE"].includes(name) || !list[input.service]?.includes(input.subcommand) || input.args.some(arg => blockedFlag.test(arg) || arg.includes("\0") || arg.startsWith("@"))) throw new Error("Office command is not permitted");
   if (reads && input.args.some(arg => arg.startsWith("-") && !readFlags[input.service + "/" + input.subcommand]?.includes(arg.split("=")[0]!))) throw new Error("Office read option is not permitted");
-  const checkAccount = async () => {
-    const raw = await runner.run(["auth", "status"], 10_000, signal);
-    if (welinkAccount(raw) === account) return;
-    const auth = parseWelinkAuth(raw);
-    throw new OfficeOperationError(auth.account && auth.account !== account ? "account_changed" : auth.state === "client-closed" ? "client_closed"
-      : auth.state === "needs-login" ? "authentication_required" : "connection_failed", "account_check");
-  };
-  await checkAccount();
+  const checkAccount = () => checkWelinkAccount(runner, account, signal);
+  await checkAccount().catch(error => { if (error && typeof error === "object") Object.assign(error, { preflight: true }); throw error; });
   const global: string[] = [], local: string[] = [];
   for (let at = 0; at < input.args.length; at++) {
     const arg = input.args[at]!;
@@ -78,7 +80,7 @@ export async function callWelink(runner: Pick<ReturnType<typeof officeRunner>, "
     if (reads) throw error;
     return { outcome: "unknown", error: officeFailure(error, name), instruction: "Account verification failed after this operation. Check the original operation in WeLink; do not repeat it automatically." };
   }
-  if (reads) return { output: output.slice(0, 50_000), partial: output.length > 50_000 };
+  if (reads) return isWelinkMessageRead(name, input) ? { output, partial: false } : { output: output.slice(0, 50_000), partial: output.length > 50_000 };
   let receipt: Record<string, unknown> | undefined;
   try { receipt = JSON.parse(output); } catch {}
   const code = receipt?.code ?? receipt?.resultCode;

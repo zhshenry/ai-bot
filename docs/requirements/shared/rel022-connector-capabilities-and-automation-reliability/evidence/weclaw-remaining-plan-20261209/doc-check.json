@@ -1,0 +1,103 @@
+{
+  "scope": "REL022 WeClaw implementation plan only",
+  "status": "passed",
+  "checkedAt": "2026-12-09T11:17:58.666Z",
+  "checkedRelativeLinks": [
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/weclaw-discovery-20261209.md",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/welink-status-20261209.md",
+    "server/native-office/weclaw-runtime.ts",
+    "server/native-office/weclaw-sessions.ts",
+    "server/native-office/weclaw-agent.ts",
+    "server/native-office/meeting-content.ts",
+    "server/native-office/cli.ts",
+    "server/native-office/errors.ts",
+    "server/native-office-mcp.ts",
+    "server/native-office/connections.ts",
+    "server/routes/native-office.ts",
+    "shared/native-office.ts",
+    "server/connector-capabilities.ts",
+    "src/components/NativeOfficeCard.tsx",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-plan-20261209/doc-check.json"
+  ],
+  "missing": [],
+  "entryLinks": [
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+      "linked": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
+      "linked": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md",
+      "linked": true
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "linked": true
+    }
+  ],
+  "plannedPhases": [
+    {
+      "phase": "P0",
+      "checked": false
+    },
+    {
+      "phase": "P1",
+      "checked": false
+    },
+    {
+      "phase": "P2",
+      "checked": false
+    },
+    {
+      "phase": "P3",
+      "checked": false
+    },
+    {
+      "phase": "P4",
+      "checked": false
+    },
+    {
+      "phase": "P5",
+      "checked": false
+    },
+    {
+      "phase": "P6",
+      "checked": false
+    }
+  ],
+  "files": [
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/weclaw-remaining-plan-20261209.md",
+      "sha256": "c7af6415ba56639635cd33e8d4f2630cb6181449bccef99e1a34b722f4227bf8"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+      "sha256": "fb1fb4343e41b9afeb0d17f6fcbfc6c8d17c8eb801419853caa9a4fa01ee49af"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
+      "sha256": "c9635d4a2d8cea9b78e44f797bf66d6612bde40bab195c562ced39c7b2996d11"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md",
+      "sha256": "d56692161ba29c55f56d8cd7903814726cd667eefefb4cb152a6359020cb82a8"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "2ce840d7b9972b9b60bfa94a75aa6ecf4a43be549c660326668de783c3299f4c"
+    }
+  ],
+  "externalSources": [
+    "https://opencode.ai/docs/build/api",
+    "https://opencode.ai/v1/docs",
+    "https://sqlite.org/wal.html#read_only_databases"
+  ],
+  "productImplementation": "Not performed in this documentation task",
+  "productTests": "Not run; commands and cases in plan are pending",
+  "liveAccountOperations": "None",
+  "release": "Not requested or performed"
+}

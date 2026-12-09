@@ -1,0 +1,26 @@
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { command } from "../../../scripts/release/runner-io.mjs";
+
+const root = resolve(".");
+process.env.npm_execpath ??= "C:/Users/henry/AppData/Local/pnpm/store/v11/links/@/pnpm/10.33.0/85a40e0fec3fc3b22c9a205879caa8e7940c2153063351f9f1178b9f8843d8c3/node_modules/pnpm/bin/pnpm.cjs";
+const input = JSON.parse(readFileSync(resolve(import.meta.dirname, "handoff-input.json"), "utf8"));
+const out = resolve(".aibot-scratch/verify-evidence/memory-webhook-receipts-20261209-integration");
+mkdirSync(out, { recursive: true });
+const sources = input.files.filter(file => file.startsWith("src/"));
+const snapshot = () => sources.map(file => ({ file, sha256: createHash("sha256").update(readFileSync(file)).digest("hex") }));
+const report = { purpose: "Independent complete check results after the checked handoff stopped; not a passed handoff", before: snapshot(), checks: [] };
+for (const [index, argv] of input.checks.entries()) {
+  const item = { argv, log: `check-${index + 1}.log`, startedAt: new Date().toISOString(), status: "running" };
+  report.checks.push(item);
+  try { await command(root, argv, join(out, item.log));item.status = "passed"; }
+  catch (error) { item.status = "failed";item.error = error.message.split("\n")[0];if (!existsSync(join(out, item.log))) writeFileSync(join(out, item.log), String(error.stack ?? error)); }
+  item.finishedAt = new Date().toISOString();
+  item.sha256 = createHash("sha256").update(readFileSync(join(out, item.log))).digest("hex");
+  writeFileSync(join(out, "checks.json"), JSON.stringify(report, null, 2));
+  console.log(JSON.stringify({ check: index + 1, status: item.status, log: item.log }));
+}
+report.after = snapshot();
+writeFileSync(join(out, "checks.json"), JSON.stringify(report, null, 2));
+if (report.checks.some(item => item.status === "failed")) process.exitCode = 1;

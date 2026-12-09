@@ -89,6 +89,7 @@ describe("first-reply rescue", () => {
     ["a reply", { type: "item.completed", itemType: "assistant_text", text: "Hi" }],
     ["a question", { type: "request.opened", requestType: "question", tool: "ask", summary: "Which?" }],
     ["live progress", { type: "turn.progress", activity: "write", file: "index.html", bytes: 34_000 }],
+    ["validated summary progress", { type: "context.summarizing", active: true, progress: { completed: 2, total: 8, phase: "segment" } }],
   ])("stays out of a turn whose AI sent %s before 20 s", (_label, output) => {
     const { rescue, rows } = harness();
     rescue.onEvent(started());

@@ -1,0 +1,155 @@
+{
+  "recordedAt": "2026-12-09T17:50:40.648Z",
+  "files": [
+    {
+      "file": "actual-pi-fFS0FU/fake-pi-requests.jsonl",
+      "sha256": "47198bfa0635b5c5966519f29be65b68452196ea59fb9119239ba7d089f6267a"
+    },
+    {
+      "file": "actual-pi-fFS0FU/result.json",
+      "sha256": "8611fa48fdb5ab512eea87760e95212c1e97558343cb95b7d216e624e619769e"
+    },
+    {
+      "file": "actual-pi-fFS0FU/room-plan.json.evidence.jsonl",
+      "sha256": "c3190986190b1110d6796439f6be1bac361f7c022639defe670f272364970229"
+    },
+    {
+      "file": "actual-pi-fFS0FU/server.log",
+      "sha256": "b6a2e91ff7d71d6df50aab9cabd236ffe81bf2bdb351b1b34df2019062a55212"
+    },
+    {
+      "file": "actual-pi-g9zrD6/fake-pi-requests.jsonl",
+      "sha256": "7d4b31bb81b9cfe5695e209ad3dbce9d9889ac193b495daab1e3b18ee8d77c44"
+    },
+    {
+      "file": "actual-pi-g9zrD6/result.json",
+      "sha256": "8611fa48fdb5ab512eea87760e95212c1e97558343cb95b7d216e624e619769e"
+    },
+    {
+      "file": "actual-pi-g9zrD6/room-plan.json.evidence.jsonl",
+      "sha256": "2b24a0c845ae110a47630a228229ffefee5e3aee52adbac9b51c686d7410dfcf"
+    },
+    {
+      "file": "actual-pi-g9zrD6/server.log",
+      "sha256": "84f2eb472cadbd0d03387c87b120a5467304ddf8b7b33dc49b1fa571a52eb881"
+    },
+    {
+      "file": "actual-pi-S1ozk0/fake-pi-requests.jsonl",
+      "sha256": "f2f9ae763a0c05ae18b1516b94d40aa0e2806a5ccadc8e9b5e98fff8daaef983"
+    },
+    {
+      "file": "actual-pi-S1ozk0/result.json",
+      "sha256": "ec826668d154635c12e831f870651d2413754f6de14e39d00de53058bcd5cb22"
+    },
+    {
+      "file": "actual-pi-S1ozk0/room-plan.json.evidence.jsonl",
+      "sha256": "76034123a3102a3b1c98c7dfb0f44001361bdbedac0f37cb2ab94c0cebb312fb"
+    },
+    {
+      "file": "actual-pi-S1ozk0/server.log",
+      "sha256": "3d206a0b67ebf92cd39873b770525b13da9d65f44b82d3b26e172e7b28522109"
+    },
+    {
+      "file": "check-docs.mjs",
+      "sha256": "1e2e4e75f820c0cc96571808bb5191beaf8afc8587436d4ec380733609b90297"
+    },
+    {
+      "file": "compatibility.json",
+      "sha256": "0580355716cba06c179badf550cf8cfbd626c1d00f99ed854cbd108ff3467a10"
+    },
+    {
+      "file": "contracts-final.json",
+      "sha256": "5e547165614b38de48cdf7897883be3ec36fd2cabb4d2fc5096a6bcd3db77010"
+    },
+    {
+      "file": "core-first.json",
+      "sha256": "d77ea58d6de637aa26ef41a9a9d68d80d5b9ee473c732df072add152e177e981"
+    },
+    {
+      "file": "core-fourth.json",
+      "sha256": "840cc1915a80802b92c68a974ccf3b6b0bf535f13f2f7bb2b0c308de78f88d88"
+    },
+    {
+      "file": "core-second.json",
+      "sha256": "d741be122f6237950bc622645f72106d39d66bf77cdc1f87a321a9dd6cf0f8b8"
+    },
+    {
+      "file": "core-third.json",
+      "sha256": "2bd1487132d2323a971a7f01aacb4fe1f1da3be89b68a9998e4f2ece178a88db"
+    },
+    {
+      "file": "gaps-red.json",
+      "sha256": "d8da114fe3a91a0bd0e46c20cc901cf5255f5d96f067675fb964a6d857acb875"
+    },
+    {
+      "file": "grokbuild-original/grokbuild.patch",
+      "sha256": "e48f1d232f32c2a357ee21daa2ad7707a6f0711a4317365a8e6e14e1ad0cc284"
+    },
+    {
+      "file": "grokbuild-original/preservation.json",
+      "sha256": "348a0e523e6dae5ed3070b4b5ee132f6b2e651cee10bc2d1cfab1682178afad3"
+    },
+    {
+      "file": "imported-baseline.json",
+      "sha256": "4dd7c839b3f82cd9da141da456ce3fd31ed5a121971248009e36ef41bfa3bb4c"
+    },
+    {
+      "file": "mapping-environment.json",
+      "sha256": "26305745c1961131cfe8555043372953dbf9942b296823e94fe1489a5d1ba63a"
+    },
+    {
+      "file": "packaged-electron-first/result.json",
+      "sha256": "9706b4c711dd02faee559ff3b926d7cb6e07fda7239b5146eccbd6ea5151507f"
+    },
+    {
+      "file": "packaged-electron-first/rpc.jsonl",
+      "sha256": "688989935819a99f15bb8395a79c56bb079f363f9e9a50522dc0a66d55eef800"
+    },
+    {
+      "file": "packaged-proxy.mjs",
+      "sha256": "74828f77f617c27a1760c6f03be67967caec0c0f5a5b03cee86f003cdef9e19c"
+    },
+    {
+      "file": "permissions-first.json",
+      "sha256": "40b1b926b9cccb7fd1bcf390b288689b8b2580e626ed8f4b2c4e39734e9bc6c4"
+    },
+    {
+      "file": "permissions-second.json",
+      "sha256": "7549bb0fe5b4f2586cf1bca3fcff0bda3491929e9673d4a624134d635c791331"
+    },
+    {
+      "file": "permissions-third.json",
+      "sha256": "3a8a333713915a62906a1237cfbec4cbc0e7ca48e30fe56eb03a08b21d0dd2af"
+    },
+    {
+      "file": "preserve-worktree.mjs",
+      "sha256": "fd380fe253859807b5087cc0842890f9d509abb3cb72b6d1c1590566d6d7c525"
+    },
+    {
+      "file": "protocol.json",
+      "sha256": "3dcb340e8c4972dbaca22d9432b7d56bfa1aab7a9be1282af31074889ce48a05"
+    },
+    {
+      "file": "protocol.ps1",
+      "sha256": "b408f16d45d028edb7d9729946a44ff80f369b5301afb6d15e1e270b2e8afca2"
+    },
+    {
+      "file": "runtime-sse.json",
+      "sha256": "14e75fc1eb3a135cd797f35b15f69e0891824b23c9764416438ba24412ea4287"
+    },
+    {
+      "file": "runtime.json",
+      "sha256": "5002cde125461a6294b1ac0744a981f16831bffe7ea4a3f100a49dd66276b676"
+    },
+    {
+      "file": "write-phase-red.json",
+      "sha256": "548c77a0e0411e331f413d616cc077fb3b70d0f2f35d460d88bae1df0b4d75e1"
+    }
+  ],
+  "archive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\archive\\weclaw-remaining-grokbuild-20261210",
+  "sourceWorktreeRemoved": true,
+  "oldHandoffsPreserved": [
+    "weclaw-remaining-handoff-20261209",
+    "weclaw-remaining-handoff-20261209-attempt-2"
+  ]
+}

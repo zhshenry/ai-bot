@@ -111,6 +111,9 @@ describe("classifyRoutineFailure", () => {
     ["localized truncation notice", { text: { key: "serverError.model.replyTruncated" } }, { kind: "final" }],
     ["localized context budget notice", { text: { key: "serverError.model.contextBudget" } }, { kind: "final" }],
     ["localized summary failure notice", { text: { key: "serverError.model.contextSummaryFailed" } }, { kind: "final" }],
+    ["localized summary timeout notice", { text: { key: "serverError.model.contextSummaryTimeout" } }, { kind: "final" }],
+    ["localized invalid summary notice", { text: { key: "serverError.model.contextSummaryInvalid" } }, { kind: "final" }],
+    ["localized paused summary notice", { text: { key: "serverError.model.contextSummaryPaused" } }, { kind: "final" }],
     // Any other failure gets one retry...
     [CRASH, {}, { kind: "retry", cause: "failed" }],
     ["The bot did not complete this run", {}, { kind: "retry", cause: "failed" }],

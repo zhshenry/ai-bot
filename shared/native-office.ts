@@ -4,6 +4,12 @@ export type NativeOfficeApp = typeof NATIVE_OFFICE_APPS[number];
 export interface NativeOfficeAuth {
   state: "checking" | "ready" | "renewing" | "needs-login" | "client-closed" | "account-changed" | "unavailable";
   checkedAt?: number;
+  /** Most recent successful CLI account and login verification, not a remote-service health check. */
+  lastReadyAt?: number;
+  /** Last completed renewal attempt; unchanged means the CLI remained usable without verified extension. */
+  lastRecovery?: { at: number; result: "renewed" | "unchanged" | "failed" };
+  /** Current renewal cooldown; a newly expired token or a status probe may be checked sooner. */
+  nextRetryAt?: number;
 }
 export interface NativeOfficeStatus {
   id: NativeOfficeApp;
@@ -22,4 +28,4 @@ export function nativeOfficeApp(server: { command?: unknown; args?: unknown }): 
   const args = server.args;
   return NATIVE_OFFICE_APPS.find(id => args[1] === id);
 }
-export const isNativeOfficeWrite = (tool: string): boolean => ["WELINK_WRITE", "WECLAW_AGENT_TASK"].includes(tool.split("__").at(-1) || "");
+export const isNativeOfficeWrite = (tool: string): boolean => ["WELINK_WRITE", "WECLAW_AGENT_TASK", "WECLAW_SESSION_CREATE", "WECLAW_SESSION_SEND", "WECLAW_SESSION_STOP"].includes(tool.split("__").at(-1) || "");

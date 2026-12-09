@@ -23,9 +23,10 @@ export function resolveRoutineResultsThread(
 }
 
 export function routineRunDefinition(routine: Routine): Pick<RoutineRun,
-  "routineName" | "prompt" | "durationMinutes" | "timeoutMinutes" | "attachments" | "target" | "groupId" | "botId" | "runOn" | "access" | "deliver" | "sameConversation" | "resultMode"> {
+  "routineName" | "prompt" | "durationMinutes" | "timeoutMinutes" | "attachments" | "target" | "groupId" | "botId" | "runOn" | "access" | "deliver" | "sameConversation" | "resultMode" | "appAction"> {
   return {
     routineName: routine.name,
+    ...(routine.appAction ? { appAction: { ...routine.appAction } } : {}),
     ...(routine.resultMode ? { resultMode: routine.resultMode } : {}),
     prompt: routine.prompt,
     durationMinutes: routine.durationMinutes,

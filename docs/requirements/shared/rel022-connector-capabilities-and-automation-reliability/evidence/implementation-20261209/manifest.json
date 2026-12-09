@@ -1,0 +1,174 @@
+{
+  "date": "2026-12-09",
+  "head": "1225a628ec1232b02c097e0d05b21940ca4248ac",
+  "scope": "REL022 local implementation and owned fixtures only",
+  "files": [
+    {
+      "file": "reports/rel022-initial-contracts.json",
+      "bytes": 41901,
+      "sha256": "5abafa1d8ebc8b98efbc11fc3a7e2f4fe966701b2136e1bc3d9b8ed18f5e638a"
+    },
+    {
+      "file": "reports/rel022-actions-and-weclaw.json",
+      "bytes": 10404,
+      "sha256": "fc1985beb69ea8e2a5b1c021006b0c759681c338c54e55d154e798dcc7b3c435"
+    },
+    {
+      "file": "reports/rel022-native-and-requests.json",
+      "bytes": 39118,
+      "sha256": "e2de7e43f3b0d4ffcfe6e4f36635bd9ecbc6dc12a1833f49e5bc08b69a5b3c2f"
+    },
+    {
+      "file": "reports/rel022-sdk-first.json",
+      "bytes": 6854,
+      "sha256": "156cda2d6cf5112fb8d0e538dcd296006cc0866307d48272e9cfb431b2b564a5"
+    },
+    {
+      "file": "reports/rel022-sdk-confirmation.json",
+      "bytes": 1814,
+      "sha256": "8afa52dd8613e09ae8a3826b94402ea9fdefae513133b044d6de6ae968432e01"
+    },
+    {
+      "file": "reports/rel022-sdk-scoped-grant.json",
+      "bytes": 1640,
+      "sha256": "3906d6fe42f881ac89d924f6eb8ba4ebe69b81dd5731925be05aac904f9ff994"
+    },
+    {
+      "file": "reports/rel022-sdk-final-api.json",
+      "bytes": 1577,
+      "sha256": "03a931f41067a5b2aff7fd804a33ec77063f24ae8a84b58c80f242f3c33f50bc"
+    },
+    {
+      "file": "reports/rel022-business-closures.json",
+      "bytes": 16751,
+      "sha256": "da5175563aeb2cf780a5b9184dab1a61f54efc59037bbd51217d909c1ccc9a59"
+    },
+    {
+      "file": "reports/rel022-affected-regression.json",
+      "bytes": 145552,
+      "sha256": "4b7231c9f96ff121f1f9122a9fef5f791031c52e8278d068f85f20cae6f8814a"
+    },
+    {
+      "file": "reports/rel022-final-closures.json",
+      "bytes": 75125,
+      "sha256": "de015c2304365f8fb27a5684641fca4240f7e2e931086618febec0ff2b30a711"
+    },
+    {
+      "file": "reports/rel022-catalog-update.json",
+      "bytes": 51943,
+      "sha256": "2d9b41bb0671d50ea8e0ea243e6e2c3802719ba68b3e16c42d1a631df2335cd5"
+    },
+    {
+      "file": "reports/rel022-catalog-and-status.json",
+      "bytes": 21847,
+      "sha256": "9661e46f40301aa1587fedb7bc8f91de0e327a5d75c0d5564969f6ef49b5e5c1"
+    },
+    {
+      "file": "reports/rel022-size-guards-initial.json",
+      "bytes": 2797,
+      "sha256": "df7f0d32d3166a561d3835464dec9562d54f6639aa980ca06711cb906b5a22e0"
+    },
+    {
+      "file": "reports/rel022-final-structure.json",
+      "bytes": 38975,
+      "sha256": "97a5cf59af9a61d16dec30c0f7b5cc5ea9ac6b3cb333696a9afc166f86f7e3df"
+    },
+    {
+      "file": "ui/en-1280-codeai-desktop.png",
+      "bytes": 96215,
+      "sha256": "bf39587d56bac2f148d4fd36bb36bc4f096352479f99792f8234549c5ef10d87"
+    },
+    {
+      "file": "ui/en-1280-grant.png",
+      "bytes": 139971,
+      "sha256": "960d14ace2ebc1def9556ecb71177ca922e9833c178f510f0be5c0733d00d968"
+    },
+    {
+      "file": "ui/en-1280-workbuddy-desktop.png",
+      "bytes": 108161,
+      "sha256": "6e1f3cbe8bf643a4fafe2e1dd44405ffb07d1c2b901dd1c239cd64c9b4596e38"
+    },
+    {
+      "file": "ui/en-430-codeai-desktop.png",
+      "bytes": 49308,
+      "sha256": "d0198c0c028380ee6b089ffc8fe63a04e9997950c92e7d8222befbe9264acb18"
+    },
+    {
+      "file": "ui/en-430-grant.png",
+      "bytes": 73048,
+      "sha256": "3baa5d9b9ac6480919a9d649509b72f211b62b59900aad78d56d1814c3548ffd"
+    },
+    {
+      "file": "ui/en-430-workbuddy-desktop.png",
+      "bytes": 60765,
+      "sha256": "6ee0f7bcf052d7b08ffd03952e941780ce2cf863358c1576f98732965d2689cc"
+    },
+    {
+      "file": "ui/result.json",
+      "bytes": 3173,
+      "sha256": "cbcb4c88d19636ac6ba3f1ab693db3820ee7dd1cb013250a531edbd5178c330e"
+    },
+    {
+      "file": "ui/server.log",
+      "bytes": 1202,
+      "sha256": "ca2405b219ffe3035fd26539b0877515659daf6a1a68a7c119366a187bedeedf"
+    },
+    {
+      "file": "ui/zh-1280-codeai-desktop.png",
+      "bytes": 78256,
+      "sha256": "0a9cd471e9c09db86e1aea02c6c54b665a0647d19680a2019cd09db870546247"
+    },
+    {
+      "file": "ui/zh-1280-grant.png",
+      "bytes": 112825,
+      "sha256": "3e4548faa4c578d1651b38bd38812c4824f3a14c390c2cbfcf51a7154c158a3c"
+    },
+    {
+      "file": "ui/zh-1280-workbuddy-desktop.png",
+      "bytes": 85758,
+      "sha256": "ceca99a16ba972014e77b6d4955e08560f0f9cc450e85a706098e45aa72bd2ef"
+    },
+    {
+      "file": "ui/zh-430-codeai-desktop.png",
+      "bytes": 44872,
+      "sha256": "38e419642ca9f973836a4dfcf4cf33ded6bf6f6d9a8adbdbd9f3aa6a36df61f9"
+    },
+    {
+      "file": "ui/zh-430-grant.png",
+      "bytes": 67333,
+      "sha256": "4d352e9db107c1dbc99ffaf4b70f96aed83ad28060bef7d6c3142edf7e38fe3e"
+    },
+    {
+      "file": "ui/zh-430-workbuddy-desktop.png",
+      "bytes": 49949,
+      "sha256": "0ed6d9c1aaa4a05f807a4b07361dd9b16941eef800d63c9e401669f0ecb448b5"
+    },
+    {
+      "file": "app-action/result.json",
+      "bytes": 1939,
+      "sha256": "b63fef41dc0e096f0a37280bd1ebf51bec7e6277e02979992d5d857a093d917e"
+    },
+    {
+      "file": "app-action/server.log",
+      "bytes": 709,
+      "sha256": "c19b31ccfd398a101ba6ec11a7762b7d9fe630f5e52fe96bed1c0536a8c695b7"
+    },
+    {
+      "file": "native-create/result.json",
+      "bytes": 1414,
+      "sha256": "a755cca6d7e2e7cdc6a04b6053e947f51a2766e3459b31a065f1adaeeb29fe3c"
+    },
+    {
+      "file": "native-create/server.log",
+      "bytes": 712,
+      "sha256": "3055250d2f71a3b2fd7ed663942341de256424f1425a93f5997607287cbc9d0e"
+    }
+  ],
+  "external": {
+    "weclaw3009": "no verified listener in current environment",
+    "realAccounts": false,
+    "fullWindows": false,
+    "installer": false,
+    "release": false
+  }
+}

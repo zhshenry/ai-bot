@@ -1,0 +1,15 @@
+
+ RUN  v4.1.11 C:/Users/henry/.codex/worktrees/tool-contracts-20261209/ai_bot
+
+ ✓ server/direct-coordination.e2e.test.ts (43 tests | 40 skipped) 24153ms
+   ✓ on a headless server, hands a follow-up sent while the teammate still works to its running turn, and one result comes back  6498ms
+   ✓ on the desktop app, hands a follow-up sent while the teammate still works to its running turn, and one result comes back  6433ms
+   ✓ continues a teammate's step cap in place and stops it once it makes no progress  11219ms
+ ✓ server/comms.test.ts (30 tests | 29 skipped) 16098ms
+     ✓ continues a delegated teammate's step cap in place and returns the stall to its delegator  11435ms
+
+ Test Files  2 passed (2)
+      Tests  4 passed | 69 skipped (73)
+   Start at  17:43:50
+   Duration  44.72s (transform 2.75s, setup 1.41s, import 2.72s, tests 40.25s, environment 0ms)
+

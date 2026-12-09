@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { BookOpen, X } from "lucide-react";
 
@@ -7,7 +7,7 @@ import { normalizeState } from "@/lib/mascot";
 import type { Bot } from "@/state/store";
 import { t } from "@/lib/i18n";
 
-export function BotInstructionsDialog({ bot, onClose, inline = false }: { bot: Bot; onClose: () => void; inline?: boolean }) {
+export function BotInstructionsDialog({ bot, onClose, inline = false, children }: { bot: Bot; onClose: () => void; inline?: boolean; children?: ReactNode }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -16,7 +16,8 @@ export function BotInstructionsDialog({ bot, onClose, inline = false }: { bot: B
 
   useEffect(() => {
     const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    dialogRef.current?.focus();
+    const field = dialogRef.current?.querySelector<HTMLElement>("textarea");
+    (field ?? dialogRef.current)?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
@@ -27,7 +28,7 @@ export function BotInstructionsDialog({ bot, onClose, inline = false }: { bot: B
       }
       if (event.key !== "Tab") return;
       const focusable = [...(dialogRef.current?.querySelectorAll<HTMLElement>(
-        'button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+        'button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
       ) ?? [])];
       if (focusable.length === 0) {
         event.preventDefault();
@@ -97,7 +98,7 @@ export function BotInstructionsDialog({ bot, onClose, inline = false }: { bot: B
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 sm:px-8 sm:py-6">
-          {bot.soul?.trim() ? (
+          {children ?? (bot.soul?.trim() ? (
             <div className="whitespace-pre-wrap break-words rounded-xl border border-hairline/50 bg-inset px-4 py-4 text-[14px] leading-6 text-ink">
               {bot.soul}
             </div>
@@ -107,7 +108,7 @@ export function BotInstructionsDialog({ bot, onClose, inline = false }: { bot: B
               <p className="mt-3 text-[13px] font-medium text-ink">{t("botIdentity.dialog.empty")}</p>
               <p className="mt-1 text-[12px] text-ink-secondary">{t("botIdentity.dialog.emptyHelp")}</p>
             </div>
-          )}
+          ))}
         </div>
 
         <footer className="flex items-center justify-between gap-4 border-t border-hairline/40 px-6 py-4 text-[12px] text-ink-secondary sm:px-8">

@@ -1,0 +1,36 @@
+{
+  "reason": "Stop before changing the fixed pro AgentSession mapping guard; preserve this interrupted receipt and rerun an exact scope.",
+  "stoppedAt": "2026-12-09T17:58:29.3600714Z",
+  "processes": [
+    {
+      "ProcessId": 94600,
+      "ParentProcessId": 88900,
+      "Name": "conhost.exe",
+      "CreationDate": "2026-12-10T01:58:11.876506+08:00"
+    },
+    {
+      "ProcessId": 105408,
+      "ParentProcessId": 88900,
+      "Name": "esbuild.exe",
+      "CreationDate": "2026-12-10T01:58:12.342774+08:00"
+    },
+    {
+      "ProcessId": 34780,
+      "ParentProcessId": 88900,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-10T01:58:28.44263+08:00"
+    },
+    {
+      "ProcessId": 88900,
+      "ParentProcessId": 84408,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-10T01:58:11.86868+08:00"
+    },
+    {
+      "ProcessId": 84408,
+      "ParentProcessId": 7008,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-10T01:55:39.053879+08:00"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useVirtualizer } from "@tanstack/react-virtual";
-import { ArrowDown, ArrowUp, Check, Copy, Download, Maximize2, Search, WrapText, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, Copy, Download, Maximize2, Search, WrapText, X, ZoomIn, ZoomOut } from "lucide-react";
 import { isTableAmount, tableCsv, tableRowOrder, type TableSort } from "@/lib/table-data";
 import { intlLocale, t } from "@/lib/i18n";
 import { copyText } from "@/lib/copy-text";
@@ -17,14 +17,17 @@ export interface RichTableProps {
   rows: TableCell[][];
   name?: string;
   expanded?: boolean;
+  /** The expanded grid hugs its columns. The pane beside chat leaves this off and keeps the reading width. */
+  fit?: boolean;
   direction?: "rtl" | "ltr";
   headless?: boolean;
   /** Simple mode draws a reply's table as a card; a table inside a card of its own (a widget) opts out. */
   card?: boolean;
 }
 
-/** The native modal supplies focus containment, Escape, an inert background and focus restoration. */
-export function TableDialog({ title, onClose, children, returnFocus }: { title: string; onClose: () => void; children: ReactNode; returnFocus: HTMLElement | null }) {
+/** The native modal supplies focus containment, Escape, an inert background and focus restoration.
+ * `fit` sizes a table to its grid. A document preview keeps the wide reading frame. */
+export function TableDialog({ title, onClose, children, returnFocus, fit = false }: { title: string; onClose: () => void; children: ReactNode; returnFocus: HTMLElement | null; fit?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
   useEffect(() => {
@@ -35,29 +38,37 @@ export function TableDialog({ title, onClose, children, returnFocus }: { title: 
   return createPortal(
     <dialog ref={ref} aria-labelledby={id} onCancel={onClose} onClose={onClose}
       onKeyDown={(event) => { if (event.key === "Escape") event.stopPropagation(); }}
-      className="m-auto flex max-h-[94dvh] w-[min(96vw,1400px)] max-w-none flex-col overflow-hidden rounded-2xl border border-hairline bg-panel p-0 text-ink shadow-2xl backdrop:bg-black/55">
+      className={cn(
+        "m-auto flex h-fit max-h-[94dvh] flex-col overflow-hidden rounded-2xl border border-hairline bg-panel p-0 text-ink shadow-2xl backdrop:bg-black/55",
+        fit ? "w-max min-w-[min(92vw,22rem)] max-w-[min(92vw,840px)]" : "w-[min(96vw,1400px)] max-w-none",
+      )}>
       <header className="flex shrink-0 items-center justify-between gap-3 border-b border-hairline/40 px-4 py-3">
-        <h2 id={id} className="min-w-0 truncate text-sm font-medium">{title}</h2>
+        <h2 id={id} title={title} className={cn("min-w-0 truncate text-sm font-medium", fit && "max-w-[min(60vw,22rem)]")}>{title}</h2>
         <button type="button" autoFocus onClick={onClose} className="table-action" aria-label={t("table.close")}><X size={16} /></button>
       </header>
-      <div className="min-h-0 overflow-auto p-3 sm:p-5">{children}</div>
+      <div className={cn("min-h-0 overflow-auto", fit ? "p-3" : "p-3 sm:p-5")}>{children}</div>
     </dialog>, document.body,
   );
 }
 
 const SMALL_TABLE_ROWS = 8;
+const ZOOM_MIN = 0.5;
+const ZOOM_MAX = 2;
+const ZOOM_STEP = 0.25;
+const zoomTo = (current: number, direction: -1 | 1) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round((current + direction * ZOOM_STEP) * 100) / 100));
 
 /** Simple mode's table card: the composer surface with a hairline edge and no footer. Its header row starts at the
  * top; the hover plate floats over the header's right end and takes no room. Only touch screens, where the plate is
  * always shown and its buttons keep 40px targets, give it a band of its own. */
 const TABLE_CARD = "group/table relative w-fit min-w-[min(100%,20rem)] max-w-full overflow-hidden rounded-[18px] bg-card text-ink touch:pt-11";
 
-export function RichTable({ columns, rows, name = t("table.title"), expanded = false, direction = "ltr", headless = false, card: asCard = true }: RichTableProps) {
+export function RichTable({ columns, rows, name = t("table.title"), expanded = false, fit = false, direction = "ltr", headless = false, card: asCard = true }: RichTableProps) {
   
   const [query, setQuery] = useState("");
   const deferredQuery = useDeferredValue(query);
   const [sort, setSort] = useState<TableSort>(null);
   const [wrap, setWrap] = useState(true);
+  const [zoom, setZoom] = useState(1);
   const [open, setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
@@ -86,7 +97,7 @@ export function RichTable({ columns, rows, name = t("table.title"), expanded = f
     <label className={className}>
       <Search size={13} aria-hidden="true" />
       <input value={query} onChange={(event) => setQuery(event.target.value)} aria-label={t("table.search")}
-        placeholder={t("table.search")} className="w-full min-w-0 bg-transparent py-1 text-xs text-ink outline-none placeholder:text-ink-tertiary focus-visible:ring-1 focus-visible:ring-accent" />
+        placeholder={t("table.search")} className="min-w-0 flex-1 bg-transparent py-1 text-xs text-ink outline-none placeholder:text-ink-tertiary focus-visible:ring-1 focus-visible:ring-accent" />
     </label>
   );
   const sortBy = (column: number) => setSort(sort?.column !== column ? { column, descending: false } : !sort.descending ? { column, descending: true } : null);
@@ -107,22 +118,28 @@ export function RichTable({ columns, rows, name = t("table.title"), expanded = f
       {status}
     </div>
   );
-  const surface = (large: boolean) => {
+  const surface = (large: boolean, fitted = false) => {
     if (asCard && !large) return card();
     const small = !large && rows.length <= SMALL_TABLE_ROWS;
+    const zoomBy = (direction: -1 | 1) => setZoom((current) => zoomTo(current, direction));
     const actions = <>
+        {large && <>
+          <button type="button" className="table-action disabled:opacity-40" aria-label={t("table.zoomOut")} title={t("table.zoomOut")} disabled={zoom <= ZOOM_MIN} onClick={() => zoomBy(-1)}><ZoomOut size={14} /></button>
+          <button type="button" className="table-action min-w-11 px-1 text-[11px] tabular-nums" aria-label={t("table.zoomReset")} title={t("table.zoomReset")} onClick={() => setZoom(1)}>{t("table.zoomLevel", { percent: Math.round(zoom * 100) })}</button>
+          <button type="button" className="table-action disabled:opacity-40" aria-label={t("table.zoomIn")} title={t("table.zoomIn")} disabled={zoom >= ZOOM_MAX} onClick={() => zoomBy(1)}><ZoomIn size={14} /></button>
+        </>}
         {!small && <button type="button" className="table-action" aria-label={t("table.wrap")} title={t("table.wrap")} aria-pressed={wrap} onClick={() => setWrap(!wrap)}><WrapText size={14} /></button>}
         <button type="button" className="table-action" aria-label={t("table.copy")} title={t("table.copy")} onClick={() => void copy()}>{copyState === "copied" ? <Check size={14} /> : <Copy size={14} />}</button>
         <button type="button" className="table-action" aria-label={t("table.download")} title={t("table.download")} onClick={download}><Download size={14} /></button>
         {!large && <button type="button" className="table-action" aria-label={t("table.expand")} title={t("table.expand")} onClick={(event) => { trigger.current = event.currentTarget; setOpen(true); }}><Maximize2 size={14} /></button>}
     </>;
     return (
-    <div className={cn("rich-table w-fit min-w-[min(100%,var(--chat-prose-max))] max-w-full overflow-hidden rounded-xl border border-hairline/50 text-ink", "bg-composer")} dir="ltr">
+    <div className={cn("rich-table max-w-full overflow-hidden rounded-xl border border-hairline/50 bg-composer text-ink", fitted ? "mx-auto w-max min-w-[min(92vw,22rem)]" : "w-fit min-w-[min(100%,var(--chat-prose-max))]")} dir="ltr">
       {!small && <div className="flex flex-wrap items-center gap-1 border-b border-hairline/40 px-2 py-1.5">
         {search("flex min-w-24 flex-1 items-center gap-2 px-1 text-ink-secondary")}
         {actions}
       </div>}
-      <TableViewport columns={columns} rows={rows} order={order} name={name} wrap={wrap} large={large} sort={sort} direction={direction} headless={headless}
+      <TableViewport columns={columns} rows={rows} order={order} name={name} wrap={wrap} large={large} hug={fitted} zoom={zoom} onZoom={large ? zoomBy : undefined} sort={sort} direction={direction} headless={headless}
         look={"quiet"} onSort={sortBy} />
       <footer className={small
         ? "flex items-center justify-end gap-0.5 border-t border-hairline/30 px-1.5 py-1 text-[11px] text-ink-tertiary"
@@ -134,18 +151,19 @@ export function RichTable({ columns, rows, name = t("table.title"), expanded = f
     </div>
     );
   };
-  return <><div hidden={open} className="chat-table">{surface(expanded)}</div>{open && <TableDialog title={name} returnFocus={trigger.current} onClose={() => setOpen(false)}>{surface(true)}</TableDialog>}</>;
+  return <><div hidden={open} className="chat-table">{surface(expanded, fit)}</div>{open && <TableDialog fit title={name} returnFocus={trigger.current} onClose={() => setOpen(false)}>{surface(true, true)}</TableDialog>}</>;
 }
 
 /** "panel" is Advanced's table, "quiet" Simple mode's expanded one (no header fill, a faint zebra), "card" the table
  * card in a Simple reply: header names are the sort buttons, rows are split by hairlines, and nothing else is drawn. */
 type TableLook = "panel" | "quiet" | "card";
 
-function TableViewport({ columns, rows, order, name, wrap, large, sort, onSort, direction, headless = false, look = "panel" }: RichTableProps & {
-  order: number[]; wrap: boolean; large: boolean; sort: TableSort; onSort: (column: number) => void; look?: TableLook;
+function TableViewport({ columns, rows, order, name, wrap, large, hug = false, zoom = 1, onZoom, sort, onSort, direction, headless = false, look = "panel" }: RichTableProps & {
+  order: number[]; wrap: boolean; large: boolean; hug?: boolean; zoom?: number; onZoom?: (direction: -1 | 1) => void; sort: TableSort; onSort: (column: number) => void; look?: TableLook;
 }) {
   const card = look === "card";
   const scroll = useRef<HTMLDivElement>(null);
+  const frame = useRef<{ width: number; height: number } | null>(null);
   const heading = useRef<HTMLTableSectionElement>(null);
   const [headingHeight, setHeadingHeight] = useState(40);
   useEffect(() => {
@@ -160,11 +178,16 @@ function TableViewport({ columns, rows, order, name, wrap, large, sort, onSort, 
   useEffect(() => {
     const element = scroll.current;
     if (!element || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => setAvailable(element.clientWidth || null));
+    const observer = new ResizeObserver(() => {
+      setAvailable(element.clientWidth || null);
+      if (zoom !== 1) return;
+      const box = element.getBoundingClientRect();
+      if (box.width > 0 && box.height > 0) frame.current = { width: box.width, height: box.height };
+    });
     observer.observe(element);
     return () => observer.disconnect();
-  }, []);
-  const fit = fitsColumns({ wrap, virtual, minimums, available });
+  }, [zoom]);
+  const fit = (hug && !virtual) || fitsColumns({ wrap, virtual, minimums, available });
   const widths = useMemo(() => columns.map((column, index) => column.width ?? Math.min(320, Math.max(140,
     Math.max(column.text.length, ...rows.slice(0, 100).map((row) => Math.min(40, row[index]?.text.length ?? 0))) * 7 + 40,
   ))), [columns, rows]);
@@ -175,7 +198,18 @@ function TableViewport({ columns, rows, order, name, wrap, large, sort, onSort, 
   const virtualizer = useVirtualizer({ count: order.length, getScrollElement: () => scroll.current, estimateSize: () => 42,
     getItemKey: (index) => order[index]!, overscan: 6, enabled: virtual, initialRect: { width: 800, height: 400 }, scrollMargin: headingHeight });
   useEffect(() => { if (scroll.current) scroll.current.scrollTop = 0; }, [order]);
-  useEffect(() => { virtualizer.measure(); }, [wrap, widths, virtualizer]);
+  useEffect(() => { virtualizer.measure(); }, [wrap, widths, zoom, virtualizer]);
+  useEffect(() => {
+    const element = scroll.current;
+    if (!element || !onZoom) return;
+    const wheel = (event: WheelEvent) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      onZoom(event.deltaY < 0 ? 1 : -1);
+    };
+    element.addEventListener("wheel", wheel, { passive: false });
+    return () => element.removeEventListener("wheel", wheel);
+  }, [onZoom]);
   const items = virtual ? virtualizer.getVirtualItems() : order.map((id, index) => ({ key: id, index, start: 0, end: 0 }));
   const before = virtual && items.length ? Math.max(0, items[0]!.start - headingHeight) : 0;
   const after = virtual && items.length ? Math.max(0, virtualizer.getTotalSize() - items.at(-1)!.end + headingHeight) : 0;
@@ -184,10 +218,16 @@ function TableViewport({ columns, rows, order, name, wrap, large, sort, onSort, 
   const header = (column: TableColumn, index: number) => column.content ?? (column.text || t("table.column", { number: index + 1 }));
   const arrow = (index: number, className?: string) => sort?.column === index && sort.descending ? <ArrowDown size={12} className={className} /> : <ArrowUp size={12} className={cn(className, sort?.column !== index && !card && "opacity-35")} />;
   const cardArrow = (index: number) => arrow(index, cn("shrink-0 text-ink-tertiary transition-opacity", sort?.column === index ? "opacity-100" : "opacity-0 group-hover/th:opacity-100 group-focus-within/th:opacity-100 touch:opacity-100"));
+  const tableStyle = !fit ? { minWidth: widths.reduce((sum, width) => sum + width, 0) } : undefined;
+  const locked = zoom !== 1 ? frame.current : null;
   return <div ref={scroll} tabIndex={0} role="region" aria-label={name}
     className={cn("overflow-auto overscroll-x-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60", card && !fit && "[mask-image:linear-gradient(90deg,#000_calc(100%-40px),transparent)]")}
-    style={{ maxHeight: large ? "65dvh" : virtual || !wrap ? 400 : undefined }} data-fit={fit || undefined}>
-    <table dir={direction} aria-label={name} aria-rowcount={order.length + 1} className={cn("w-full border-separate border-spacing-0 text-[14px]", fit ? "table-auto" : "table-fixed", card && "leading-5")} style={fit ? undefined : { minWidth: widths.reduce((a, b) => a + b, 0) }}>
+    style={locked
+      ? { width: locked.width, height: locked.height, maxHeight: locked.height }
+      : { maxHeight: large ? "65dvh" : virtual || !wrap ? 400 : undefined }}
+    data-fit={fit || undefined}>
+    <div data-table-scale style={zoom === 1 ? undefined : { zoom }}>
+    <table dir={direction} aria-label={name} aria-rowcount={order.length + 1} className={cn("border-separate border-spacing-0 text-[14px]", hug ? "w-max" : "w-full", fit ? "table-auto" : "table-fixed", card && "leading-5")} style={tableStyle}>
       {!fit && <colgroup>{widths.map((width, index) => <col key={index} style={{ width }} />)}</colgroup>}
       <thead ref={heading} hidden={headless} className={cn("sticky top-0 z-10", look === "panel" ? "bg-raised" : look === "card" ? "bg-card" : "bg-composer")}><tr aria-rowindex={1}>
         {columns.map((column, index) => <th key={index} scope="col" aria-sort={sort?.column === index ? sort.descending ? "descending" : "ascending" : "none"}
@@ -220,6 +260,7 @@ function TableViewport({ columns, rows, order, name, wrap, large, sort, onSort, 
         {after > 0 && <tr aria-hidden="true"><td colSpan={columns.length} style={{ height: after, padding: 0 }} /></tr>}
       </tbody>
     </table>
+    </div>
     {order.length === 0 && <p className="p-8 text-center text-sm text-ink-secondary">{t(rows.length ? "table.noResults" : "table.empty")}</p>}
   </div>;
 }

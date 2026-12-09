@@ -1,0 +1,818 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ server/context-budget.e2e.test.ts (3 tests | 3 failed) 25097ms
+   × keeps fresh Pi context below 12K with flags [] 6540ms
+   × keeps fresh Pi context below 12K with flags [ '--ordinary' ] 6931ms
+   × keeps fresh Pi context below 12K with flags [ '--max-skills' ] 11623ms
+ ❯ server/drivers/agents-bridge-wire.test.ts (43 tests | 2 failed | 41 skipped) 1404ms
+     ↓ has a bridged twin for every profile the unbridged goldens pin, of exactly that catalog
+     ↓ round-trips through JSON.parse unchanged, so a parsed golden can stand for the bytes
+     × the fullest bridged profile is byte-identical to its golden 10ms
+     × every bridged profile matches its pinned tool names, byte count and sha256 6ms
+     ↓ lists a subset of its twin's tools with their bytes unchanged, then find_tool and use_tool
+     ↓ names every other tool of its twin, and no tool of any other profile, in find_tool's description
+     ↓ keeps the same hot tools whatever the role and features, except the ones a profile does not have
+     ↓ is what the catalog and the bridge compute in-process, so another front end lists the same tools
+     ↓ uses no JSON-Schema keyword a provider conversion is known to drop or mangle
+     ↓ serves the unbridged goldens unless the switch is exactly 1
+     ↓ serves the same bridged bytes and answers the bridge's own calls, with no source tree beside it
+     ↓ prints each bridged profile beside its unbridged twin, and what the two bridge tools cost
+     ↓ default stays within 2% of its budget baseline
+     ↓ voice stays within 2% of its budget baseline
+     ↓ shared stays within 2% of its budget baseline
+     ↓ shared+voice stays within 2% of its budget baseline
+     ↓ skills stays within 2% of its budget baseline
+     ↓ skills+voice stays within 2% of its budget baseline
+     ↓ skills+shared stays within 2% of its budget baseline
+     ↓ skills+shared+voice stays within 2% of its budget baseline
+     ↓ non-chief stays within 2% of its budget baseline
+     ↓ voice+non-chief stays within 2% of its budget baseline
+     ↓ shared+non-chief stays within 2% of its budget baseline
+     ↓ shared+voice+non-chief stays within 2% of its budget baseline
+     ↓ skills+non-chief stays within 2% of its budget baseline
+     ↓ skills+voice+non-chief stays within 2% of its budget baseline
+     ↓ skills+shared+non-chief stays within 2% of its budget baseline
+     ↓ skills+shared+voice+non-chief stays within 2% of its budget baseline
+     ↓ skills+shared+voice+cloud-home stays within 2% of its budget baseline
+     ↓ skills+shared+voice+non-chief+cloud-home stays within 2% of its budget baseline
+     ↓ skills+shared+voice+x stays within 2% of its budget baseline
+     ↓ skills+shared+voice+x+team stays within 2% of its budget baseline
+     ↓ skills+shared+voice+x+team+images stays within 2% of its budget baseline
+     ↓ default+legacy-switches stays within 2% of its budget baseline
+     ↓ default+mausbot stays within 2% of its budget baseline
+     ↓ skills+shared+voice+mausbot stays within 2% of its budget baseline
+     ↓ default+no-computer-pick stays within 2% of its budget baseline
+     ↓ default+room stays within 2% of its budget baseline
+     ↓ non-chief+room stays within 2% of its budget baseline
+     ↓ default+images stays within 2% of its budget baseline
+     ↓ skills+shared+voice+x+team+images+hosting stays within 2% of its budget baseline
+     ↓ default+hosting stays within 2% of its budget baseline
+     ↓ default+tools-off stays within 2% of its budget baseline
+ ❯ server/drivers/agents-proxy.test.ts (160 tests | 2 failed | 158 skipped) 257ms
+     ↓ describes all configuration tools as result-aware without changing credential requirements
+     ↓ continues after an applied 'propose_profile' result without a duplicate approval
+     ↓ continues after an applied 'skill_manage' result without a duplicate approval
+     ↓ continues after an applied 'skill_manage' result without a duplicate approval
+     ↓ waits for a 'pending' 'propose_profile' review, including legacy responses
+     ↓ waits for a undefined 'propose_profile' review, including legacy responses
+     ↓ waits for a 'pending' 'skill_manage' review, including legacy responses
+     ↓ waits for a undefined 'skill_manage' review, including legacy responses
+     ↓ waits for a 'pending' 'skill_manage' review, including legacy responses
+     ↓ waits for a undefined 'skill_manage' review, including legacy responses
+     ↓ refuses retired person-only operation list_team_setup before reaching the harness
+     ↓ refuses retired person-only operation propose_team_setup before reaching the harness
+     ↓ refuses retired person-only operation propose_bot_deletion before reaching the harness
+     ↓ retains the skill's post-commit receipt warning without requesting another approval
+     ↓ does not infer an applied result from an error-only response
+     ↓ caps large replies and retrieves the retained tail through MCP
+     ↓ preserves a large refusal's error status even when its text is capped
+     × answers the MCP handshake and lists the agents tools 230ms
+     ↓ select_computer inspects actual choices with a GET when no target is given
+     ↓ select_computer posts the requested auto target without inventing success
+     ↓ select_computer posts the requested cloud target without inventing success
+     ↓ select_computer posts the requested vm target without inventing success
+     ↓ select_computer posts the requested local target without inventing success
+     ↓ select_computer posts the requested browser target without inventing success
+     ↓ select_computer rejects invalid target 'other' before contacting the server
+     ↓ select_computer rejects invalid target 'off' before contacting the server
+     ↓ select_computer rejects invalid target ' VM ' before contacting the server
+     ↓ select_computer rejects invalid target 42 before contacting the server
+     ↓ select_computer rejects invalid target null before contacting the server
+     ↓ select_computer rejects invalid target {} before contacting the server
+     ↓ select_computer rejects invalid target [ 'vm' ] before contacting the server
+     ↓ select_computer relays a 409 server refusal as a tool error
+     ↓ select_computer relays a 503 server refusal as a tool error
+     ↓ advertises read annotations only for the reviewed built-in reads
+     × publishes a flat trigger schedule schema that survives provider conversion 4ms
+     ↓ list_bots renders the roster and authenticates with the shared token
+     ↓ list_bots says what each teammate is doing, not just busy
+     ↓ list_rooms names each room, its id, and its members
+     ↓ tells the model to fall back to the user when it is in no postable room
+     ↓ names a room the bot is in but cannot post into, with the reason and no id
+     ↓ post_to_room forwards the sender's own identity and warns that no reply is coming
+     ↓ vm_exec returns the exit code and output as text, and marks a failure as an error
+     ↓ attach_file sends only the path and name, and tells the model the file is in the chat
+     ↓ attach_file hands a refusal to the model so it can fix the file and retry
+     ↓ hands a harness refusal to the model verbatim
+     ↓ counts no posts of its own: a proxy serving several turns leaves the per-turn limit to the harness
+     ↓ refuses remembered start_thread requests without creating work: {"title":"Review","message":"Review the patch."}
+     ↓ refuses remembered start_thread requests without creating work: {"title":"Review","message":"Review the patch.","bot_id":"bot-helper"}
+     ↓ refuses remembered start_thread requests without creating work: {"title":"Review","message":"Review the patch.","model_selection":{"instanceId":"pi-agent","model":"fixture"},"report_back":true}
+     ↓ list_models forwards search and hands back the server's menu as is
+     ↓ lets a Chief create a bounded specialist through the harness
+     ↓ tells the Chief when the new bot has no cloud computer yet, so handed work runs without one
+     ↓ passes an explicit specialist model selection intact and reports the applied model
+     ↓ lets a Chief create a group room and manage members through the harness
+     ↓ does not expose bot moves or silently accept room section reassignment
+     ↓ requests an allowlisted credential without putting a secret in the request
+     ↓ asks for a sign-in with only the site and the bot's reason, and ends the turn
+     ↓ fills a saved login with at most a username and a submit choice, and hands the harness's status through, a refusal as an error
+     ↓ asks for any other secret by its name, reason and delivery, never its value
+     ↓ rejects credential ids outside the fixed allowlist locally
+     ↓ assignment_status keeps a flat schema
+     ↓ assignment_status passes on an assignment sent this turn, and keeps a real failure a failure
+     ↓ assignment_status says when the assignment is parked on a question for the person
+     ↓ assignment_status with no id lists every outstanding assignment, one line each
+     ↓ assignment_status and list_threads say why a queued handoff has not started, with its handoff id
+     ↓ refuses closing a bot chat while keeping historical records readable
+     ↓ list_threads names the next page when more threads are left, and asks for the page it is given
+     ↓ assignment_status with an id renders status, outcome, the result head and the assignment's own hand-offs
+     ↓ assignment_status on a hand-off sent from another own chat says its result does not resume this one
+     ↓ assignment_status long-polls with wait_ms, capped at 240000, and refuses a bad wait
+     ↓ assignment_status relays an unknown or foreign id as a plain refusal
+     ↓ memory_update forwards only the configured owner and thread with its capability token
+     ↓ memory_update on a full file says what moved to the archive, and stays open however many writes a turn makes
+     ↓ memory_log appends to today's log through the harness and says so, never loading it anywhere
+     ↓ session_search recalls the bot's own past threads through the harness, scoped to the sender
+     ↓ session_search by time forwards since/until without words, and names the room a hit came from
+     ↓ session_search lists memory-file hits by file, ahead of conversation hits, and forwards the scope
+     ↓ session_read fetches one whole message from a hit, and reports a miss without leaking
+     ↓ dates a recalled line on the bot's own clock, not in UTC
+     ↓ lists only the current bot's routines with authoritative time context
+     ↓ creates a weekly schedule trigger that applies at once, never asking for confirmation
+     ↓ creates a webhook trigger with only the fields a webhook has, and refuses schedule fields on it
+     ↓ reports a refused trigger change as a failure the bot must not claim
+     ↓ refuses creating another bot's automation before contacting the harness
+     ↓ forwards for_bot_id when the action targets another bot's routine
+     ↓ maps box execution to the explicit Boat runner without changing stored wire values
+     ↓ maps cloud execution to the explicit Boat runner without changing stored wire values
+     ↓ advertises VPS-compatible default execution separately from the Boat runner
+     ↓ preserves execution settings copied from list_triggers
+     ↓ refuses malformed execution settings without silently dropping them: {"run_on":7}
+     ↓ refuses malformed execution settings without silently dropping them: {"run_on":"maus","runOn":"cloud"}
+     ↓ refuses malformed execution settings without silently dropping them: {"timeout_minutes":"20"}
+     ↓ refuses malformed execution settings without silently dropping them: {"timeout_minutes":10,"timeoutMinutes":20}
+     ↓ refuses malformed execution settings without silently dropping them: {"clear_timeout":true,"timeoutMinutes":10}
+     ↓ refuses malformed execution settings without silently dropping them: {"continuity":"true"}
+     ↓ refuses malformed execution settings without silently dropping them: {"run_on_startup":"yes"}
+     ↓ refuses malformed execution settings without silently dropping them: {"run_on_startup":true,"runOnStartup":false}
+     ↓ refuses malformed execution settings without silently dropping them: {"clear_timeout":"true"}
+     ↓ proposes a one-time routine with the explicit-offset timestamp intact
+     ↓ tells a one-time routine given a timeZone that its zone is the offset in at
+     ↓ proposes an interval routine with an optional start anchor
+     ↓ normalizes cron proposals and updates without losing the explicit zone
+     ↓ rejects unsafe cron input before calling the harness: {"expression":"0 9 1 * *"}
+     ↓ rejects unsafe cron input before calling the harness: {"expression":"0 9 1 * *","timeZone":"EST"}
+     ↓ rejects unsafe cron input before calling the harness: {"expression":"0 9 1 * *","timeZone":"Fake/Zone"}
+     ↓ rejects unsafe cron input before calling the harness: {"expression":"0 0 9 1 * *","timeZone":"UTC"}
+     ↓ rejects unsafe cron input before calling the harness: {"expression":"@monthly","timeZone":"UTC"}
+     ↓ rejects unsafe cron input before calling the harness: {"expression":"0 9 31 2 *","timeZone":"UTC"}
+     ↓ rejects unsafe cron input before calling the harness: {"expression":"0 9 1 * *","timeZone":"UTC","weekdays":["monday"]}
+     ↓ refuses malformed interval restrictions instead of dropping them: {"window":{"from":"09:00","to":"17:00"}}
+     ↓ refuses malformed interval restrictions instead of dropping them: {"window":"09:00-17:00"}
+     ↓ refuses malformed interval restrictions instead of dropping them: {"all_day":"true"}
+     ↓ refuses malformed interval restrictions instead of dropping them: {"every_day":"true"}
+     ↓ refuses malformed interval restrictions instead of dropping them: {"never_ends":"true"}
+     ↓ forwards trigger updates and destructive actions, each reported as applied
+     ↓ coerces the schedule shapes models actually send
+     ↓ answers invalid and unsupported schedules with instructions, before calling the harness
+     ↓ refuses scheduling constraints that would otherwise be silently discarded: {"type":"weekly","time":"09:00","weekdays":["monday"],"timezone":"America/New_York"}
+     ↓ refuses scheduling constraints that would otherwise be silently discarded: {"type":"interval","every_minutes":15,"start_at":"2026-09-01T09:00:00+05:30"}
+     ↓ ignores unused null schedule properties from provider schema conversion
+     ↓ rejects malformed routine proposals before calling the harness
+     ↓ propose_profile posts the changed fields and reason to the internal route
+     ↓ propose_profile forwards for_bot_id when proposing for another bot
+     ↓ propose_profile refuses an empty change set without calling the harness
+     ↓ propose_model posts the trimmed selection and reason to the internal route
+     ↓ propose_model forwards for_bot_id when proposing for another bot
+     ↓ propose_model refuses a missing selection without calling the harness
+     ↓ propose_model refuses wrong-typed effort or variant without calling the harness
+     ↓ rejects unknown tools with -32602
+     ↓ finds the enabled skills that fit a task, with where to read each, and never a disabled one
+     ↓ lists, views, and stages skills without enabling them
+     ↓ sends turning a skill on, off or deleting it to the skill stage route
+     ↓ sees the same one tool surface as every turn: the switches it sets change nothing
+     ↓ long-polls assignment_status for what it handed on, in the same standing process
+     ↓ bounds large replies without calling the out-of-scope result-cache route
+     ↓ does not advertise the shared-computer tools at all
+     ↓ refuses the handlers if a model calls them by name anyway
+     ↓ gives ordinary bots basic collaboration while withholding retired operations and Chief thread retry
+     ↓ lets an ordinary bot create a bot and a room through the same harness
+     ↓ maps camelCase aliases onto the canonical snake_case fields
+     ↓ forwards the contract's fields: reason, thread, reply, consult and done_when
+     ↓ refuses a thread, reply or consult value outside the contract before contacting the server
+     ↓ keeps the documented snake_case key when both spellings arrive
+     ↓ names the expected snake_case fields when arguments are unusable
+     ↓ changes nothing while the switch is off or absent: the same list to the byte, and no bridge tools
+     ↓ lists the hot tools as they were, then find_tool and use_tool
+     ↓ publishes flat schemas for the two bridge tools
+     ↓ find_tool finds a hidden tool from a natural request, with the description and schema the unbridged turn lists
+     ↓ find_tool never returns a tool outside this turn's profile
+     ↓ use_tool runs a hidden tool end to end, with the request and the result a direct call gives
+     ↓ use_tool refuses a name outside the profile in the words a direct call to it is refused with, as a failed call the model can read
+     ↓ shares creation through the bridge and gives peer profile requests the same server validation
+     ↓ use_tool is neither stricter nor looser than a direct call: the tool reads its own arguments
+     ↓ use_tool runs a listed tool too, through the same path
+     ↓ will not run an outward action under another name: post_to_room is called directly
+     ↓ rejects retired start_thread directly and through tool search without calling the harness
+     ↓ rejects retired close_thread directly and through tool search without calling the harness
+     ↓ rejects retired burst directly and through tool search without calling the harness
+     ↓ bounds a large result from use_tool as a direct call's is, and keeps a refusal an error
+     ↓ still answers a hidden tool called by its own name: the profile, not the list, is what a turn may call
+ ❯ server/drivers/agents-claude-defer.test.ts (4 tests | 1 failed | 3 skipped) 8ms
+     ↓ marks every tool outside the always-loaded set, and nothing without the switch or behind the bridge
+     ↓ names only real catalog tools as always loaded
+     × keeps what a Claude turn sends up front within its budget 6ms
+     ↓ puts the marks on the proxy's tools/list wire
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 8 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/context-budget.e2e.test.ts > keeps fresh Pi context below 12K with flags []
+ FAIL  server/context-budget.e2e.test.ts > keeps fresh Pi context below 12K with flags [ '--max-skills' ]
+AssertionError: expected 21075 to be less than or equal to 21000
+ ❯ server/context-budget.e2e.test.ts:18:48
+     16|     expect(summary.dispatched.approxTokens).toBeLessThanOrEqual(12_000…
+     17|     expect(summary.dispatched.tools).toBe(24);
+     18|     expect(summary.dispatched.toolSchemaBytes).toBeLessThanOrEqual(21_…
+       |                                                ^
+     19|     expect(summary.dispatched.phoneTools).toBe(0);
+     20|     expect(summary.historyMessages).toBe(flags.includes("--ordinary") …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/8]⎯
+
+ FAIL  server/context-budget.e2e.test.ts > keeps fresh Pi context below 12K with flags [ '--ordinary' ]
+AssertionError: expected 21009 to be less than or equal to 21000
+ ❯ server/context-budget.e2e.test.ts:18:48
+     16|     expect(summary.dispatched.approxTokens).toBeLessThanOrEqual(12_000…
+     17|     expect(summary.dispatched.tools).toBe(24);
+     18|     expect(summary.dispatched.toolSchemaBytes).toBeLessThanOrEqual(21_…
+       |                                                ^
+     19|     expect(summary.dispatched.phoneTools).toBe(0);
+     20|     expect(summary.historyMessages).toBe(flags.includes("--ordinary") …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/8]⎯
+
+ FAIL  server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list golden with the tool bridge on > the fullest bridged profile is byte-identical to its golden
+AssertionError: expected { Object (tools) } to deeply equal { Object (tools) }
+
+- Expected
++ Received
+
+@@ -515,11 +515,11 @@
+          "destructiveHint": false,
+          "idempotentHint": true,
+          "openWorldHint": false,
+          "readOnlyHint": true,
+        },
+-       "description": "Find unlisted AI Bot tools by task or name. Matches include descriptions and exact input schemas for use_tool. Available: assignment_status, usage_limits, list_threads, rename_thread, list_models, vm_exec, show_widget, show_html, create_bot, list_team_library, manage_room, decide, extract, what_changed, edit_image, generate_image, retry_thread, memory_log, session_search, trigger_info, trigger, delete_trigger, wait_until, list_waits, cancel_wait, check_back, propose_profile, propose_model, propose_team_memory, skills_list, skill_manage, mcp_server, app_settings.",
++       "description": "Find unlisted AI Bot tools by task or name. Matches include descriptions and exact input schemas for use_tool. Available: assignment_status, usage_limits, list_threads, rename_thread, list_models, vm_exec, show_widget, show_html, create_bot, list_team_library, manage_room, decide, extract, what_changed, edit_image, generate_image, retry_thread, memory_log, session_search, connection_info, trigger_info, trigger, delete_trigger, wait_until, list_waits, cancel_wait, check_back, propose_profile, propose_model, propose_team_memory, skills_list, skill_manage, mcp_server, app_settings.",
+        "inputSchema": {
+          "additionalProperties": false,
+          "properties": {
+            "query": {
+              "description": "What you want to do, in a few words, or a tool's exact name.",
+
+ ❯ server/drivers/agents-bridge-wire.test.ts:246:30
+    244|     const wire = wires[FULL]!;
+    245|     // Structural first: a readable diff naming the tool and field tha…
+    246|     expect(JSON.parse(wire)).toEqual(golden);
+       |                              ^
+    247|     // Then the bytes: key order and number formatting included.
+    248|     expect(wire).toBe(JSON.stringify(golden));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/8]⎯
+
+ FAIL  server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list golden with the tool bridge on > every bridged profile matches its pinned tool names, byte count and sha256
+AssertionError: expected { …(31) } to deeply equal { …(31) }
+
+- Expected
++ Received
+
+@@ -1,9 +1,9 @@
+  {
+    "default": {
+-     "bytes": 15953,
+-     "sha256": "c5b68c19a130e664ac540a45e54eefe72b4d1a32eb6d41ec3c546a0ae31ae868",
++     "bytes": 15970,
++     "sha256": "69c986016447264f9677c197d941fb5aaf221f458d670baa88acfdff7d6b9ded",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -22,12 +22,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "default+hosting": {
+-     "bytes": 15953,
+-     "sha256": "c5b68c19a130e664ac540a45e54eefe72b4d1a32eb6d41ec3c546a0ae31ae868",
++     "bytes": 15970,
++     "sha256": "69c986016447264f9677c197d941fb5aaf221f458d670baa88acfdff7d6b9ded",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -46,12 +46,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "default+images": {
+-     "bytes": 15981,
+-     "sha256": "b94c7c965108c220ebb9f23545eedb2dd2ceca00a10d65cb29d6127a90b548d4",
++     "bytes": 15998,
++     "sha256": "116eae6dcbe2f4b15a872b9797de5074d7016d2a2caab208ef29d186caddb57f",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -70,12 +70,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "default+legacy-switches": {
+-     "bytes": 15953,
+-     "sha256": "c5b68c19a130e664ac540a45e54eefe72b4d1a32eb6d41ec3c546a0ae31ae868",
++     "bytes": 15970,
++     "sha256": "69c986016447264f9677c197d941fb5aaf221f458d670baa88acfdff7d6b9ded",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -94,12 +94,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "default+mausbot": {
+-     "bytes": 16005,
+-     "sha256": "380e224296370d0ebc6bca99a0998b99ab22155f3d59f8ad01a6a46d2f57ab13",
++     "bytes": 16022,
++     "sha256": "db0221fb26cffc91762327158436ba6bda8ad32269690b7571f0967da9a387c1",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -118,12 +118,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "default+no-computer-pick": {
+-     "bytes": 14981,
+-     "sha256": "a7d5687f1115dbc97c061aa57b9ad6e5d52e804c091043c8a006620c88894313",
++     "bytes": 14998,
++     "sha256": "225f4a87a2d094c4dd21690581faea1168f2da7ca5888c45032b233b422ba43f",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -141,12 +141,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "default+room": {
+-     "bytes": 14917,
+-     "sha256": "1645c35dfaef888a827d6dd3fa925a647684e15a0e05163efbf055e452972f9e",
++     "bytes": 14934,
++     "sha256": "18a49743cfd3338bfd47a1614f3fdd1da492a2d3fbc39bd8bc12ae0772632cb8",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -164,12 +164,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "default+tools-off": {
+-     "bytes": 15349,
+-     "sha256": "02711d1d11888b5e1b4caf809e044d8ff5dc70e9c74654b02509e0f84f36d3f9",
++     "bytes": 15366,
++     "sha256": "13ebc0b7f174c6e18cf3be7cd48d5c3cbca2748cfb7c05bf13d9aadc017d7450",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -187,12 +187,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "non-chief": {
+-     "bytes": 15939,
+-     "sha256": "dbe19092141e8c60611569623a5be58190a0b4aa881067ec65cb92a8e22674e1",
++     "bytes": 15956,
++     "sha256": "65e9c5f82b6b5a63c93c7f59b8f100150dc602aaf8e30a86412e930b813c6472",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -211,12 +211,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "non-chief+room": {
+-     "bytes": 14903,
+-     "sha256": "03a7f7930b129e0d28bd191be49c479ceea8c07fc84652574adfe0264e41761e",
++     "bytes": 14920,
++     "sha256": "70a4c032486f0b43ea8c9c9fbdb2216db01d1816d10fd3debfbb20724d85440b",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -234,12 +234,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "shared": {
+-     "bytes": 15953,
+-     "sha256": "c5b68c19a130e664ac540a45e54eefe72b4d1a32eb6d41ec3c546a0ae31ae868",
++     "bytes": 15970,
++     "sha256": "69c986016447264f9677c197d941fb5aaf221f458d670baa88acfdff7d6b9ded",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -258,12 +258,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "shared+non-chief": {
+-     "bytes": 15939,
+-     "sha256": "dbe19092141e8c60611569623a5be58190a0b4aa881067ec65cb92a8e22674e1",
++     "bytes": 15956,
++     "sha256": "65e9c5f82b6b5a63c93c7f59b8f100150dc602aaf8e30a86412e930b813c6472",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -282,12 +282,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "shared+voice": {
+-     "bytes": 16734,
+-     "sha256": "95e7788fc0edb78a81573d1fe2d69a76b67bb4ec25bd5e2efb94f5219e03abd0",
++     "bytes": 16751,
++     "sha256": "346255b22236f8a4791892c377e697b7240ad13e15062af42ccf7e4069698cac",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -307,12 +307,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "shared+voice+non-chief": {
+-     "bytes": 16720,
+-     "sha256": "34a187f421961d3cfda4a5502e35bb3c9cc5103062bb5b7fd4346c797d76657d",
++     "bytes": 16737,
++     "sha256": "1d877d8c6141c9ba5863c4d9d87a91d0dfb03314e5f9ca414c325aae2299d9e4",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -332,12 +332,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "skills": {
+-     "bytes": 15980,
+-     "sha256": "4a326374eff08f6f1c557335ff4ffe36844977d3b789cd20209e58af5a630fbc",
++     "bytes": 15997,
++     "sha256": "2ab158a097222b91855dd8613c487f745fa19dcd2e2c744fa154beafc6f58349",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -356,12 +356,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "skills+non-chief": {
+-     "bytes": 15966,
+-     "sha256": "cb6f9d58a6bb6a252e8261030673501e4dbd6ce3293201255555a3d895f48d78",
++     "bytes": 15983,
++     "sha256": "44d4df142e485fad391ea73d0044f7ee662ae676764aa57f2cdf1a6223d5fed9",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -380,12 +380,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "skills+shared": {
+-     "bytes": 15980,
+-     "sha256": "4a326374eff08f6f1c557335ff4ffe36844977d3b789cd20209e58af5a630fbc",
++     "bytes": 15997,
++     "sha256": "2ab158a097222b91855dd8613c487f745fa19dcd2e2c744fa154beafc6f58349",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -404,12 +404,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "skills+shared+non-chief": {
+-     "bytes": 15966,
+-     "sha256": "cb6f9d58a6bb6a252e8261030673501e4dbd6ce3293201255555a3d895f48d78",
++     "bytes": 15983,
++     "sha256": "44d4df142e485fad391ea73d0044f7ee662ae676764aa57f2cdf1a6223d5fed9",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -428,12 +428,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "skills+shared+voice": {
+-     "bytes": 16761,
+-     "sha256": "a32b657f1ecbb9fa91976b7a0c8c77e4e84db52ba3d6cc5f023cb49b1f022be0",
++     "bytes": 16778,
++     "sha256": "9b61e82b00394dd10a3c20c8d11eaeb2a5ead4b698a9fb04c2dfa6de435f68ad",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -453,12 +453,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "skills+shared+voice+cloud-home": {
+-     "bytes": 16759,
+-     "sha256": "c004e074f58cf2e16508f9e2bc92dd91263b48d357926813925a223533ef1562",
++     "bytes": 16776,
++     "sha256": "761a5dce790b34967b66af5f96e138155f26cedcab151b116a0ac1a08a503c7f",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -478,12 +478,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "skills+shared+voice+mausbot": {
+-     "bytes": 16813,
+-     "sha256": "1a2f95c39b34225ebcc84eaa588f05f3bc4a9aab9e2618d6b3b76c0e7e2bf8f7",
++     "bytes": 16830,
++     "sha256": "c9c90c0289c21c9ecdbbd847b5663135a08f2219d9e46a755d5ebab7dbb1ad52",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -503,12 +503,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "skills+shared+voice+non-chief": {
+-     "bytes": 16747,
+-     "sha256": "41c5664ba1e78d760165db7d9f6ba296ba0f47ec3f47449510ebe1ffb4b47033",
++     "bytes": 16764,
++     "sha256": "963bcf8341d393d30962d5b64f26ae385d5093a7af2b6b09fa6307214835351e",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -528,12 +528,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "skills+shared+voice+non-chief+cloud-home": {
+-     "bytes": 16745,
+-     "sha256": "c697a5890338c36331649a01721e4fdbd04ada4a6bccebe438d280a11d5c9d25",
++     "bytes": 16762,
++     "sha256": "451c99d3484635b6883d244dc12bf8e3a11c99de155fc7a005a7344fedc387f3",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -553,12 +553,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "skills+shared+voice+x": {
+-     "bytes": 16761,
+-     "sha256": "a32b657f1ecbb9fa91976b7a0c8c77e4e84db52ba3d6cc5f023cb49b1f022be0",
++     "bytes": 16778,
++     "sha256": "9b61e82b00394dd10a3c20c8d11eaeb2a5ead4b698a9fb04c2dfa6de435f68ad",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -578,12 +578,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "skills+shared+voice+x+team": {
+-     "bytes": 16761,
+-     "sha256": "a32b657f1ecbb9fa91976b7a0c8c77e4e84db52ba3d6cc5f023cb49b1f022be0",
++     "bytes": 16778,
++     "sha256": "9b61e82b00394dd10a3c20c8d11eaeb2a5ead4b698a9fb04c2dfa6de435f68ad",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -603,12 +603,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "skills+shared+voice+x+team+images": {
+-     "bytes": 16789,
+-     "sha256": "916fab149cb1e0005899abe9089a3560030786a60e52d096e5d7cf6a60c870ae",
++     "bytes": 16806,
++     "sha256": "251f0d63a1f9d5c5b33e4614f009d6eb144ce9b00fa8772590fb85ce31c27d3e",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -628,12 +628,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "skills+shared+voice+x+team+images+hosting": {
+-     "bytes": 16789,
+-     "sha256": "916fab149cb1e0005899abe9089a3560030786a60e52d096e5d7cf6a60c870ae",
++     "bytes": 16806,
++     "sha256": "251f0d63a1f9d5c5b33e4614f009d6eb144ce9b00fa8772590fb85ce31c27d3e",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -653,12 +653,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "skills+voice": {
+-     "bytes": 16761,
+-     "sha256": "a32b657f1ecbb9fa91976b7a0c8c77e4e84db52ba3d6cc5f023cb49b1f022be0",
++     "bytes": 16778,
++     "sha256": "9b61e82b00394dd10a3c20c8d11eaeb2a5ead4b698a9fb04c2dfa6de435f68ad",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -678,12 +678,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "skills+voice+non-chief": {
+-     "bytes": 16747,
+-     "sha256": "41c5664ba1e78d760165db7d9f6ba296ba0f47ec3f47449510ebe1ffb4b47033",
++     "bytes": 16764,
++     "sha256": "963bcf8341d393d30962d5b64f26ae385d5093a7af2b6b09fa6307214835351e",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -703,12 +703,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "voice": {
+-     "bytes": 16734,
+-     "sha256": "95e7788fc0edb78a81573d1fe2d69a76b67bb4ec25bd5e2efb94f5219e03abd0",
++     "bytes": 16751,
++     "sha256": "346255b22236f8a4791892c377e697b7240ad13e15062af42ccf7e4069698cac",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+@@ -728,12 +728,12 @@
+        "find_tool",
+        "use_tool",
+      ],
+    },
+    "voice+non-chief": {
+-     "bytes": 16720,
+-     "sha256": "34a187f421961d3cfda4a5502e35bb3c9cc5103062bb5b7fd4346c797d76657d",
++     "bytes": 16737,
++     "sha256": "1d877d8c6141c9ba5863c4d9d87a91d0dfb03314e5f9ca414c325aae2299d9e4",
+      "tools": [
+        "tool_result_read",
+        "list_room_targets",
+        "coordinate_bots",
+        "list_bots",
+
+ ❯ server/drivers/agents-bridge-wire.test.ts:252:31
+    250|
+    251|   it("every bridged profile matches its pinned tool names, byte count …
+    252|     expect(manifestOf(wires)).toEqual(readJson(manifestPath));
+       |                               ^
+    253|   });
+    254|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/8]⎯
+
+ FAIL  server/drivers/agents-claude-defer.test.ts > agents tools deferred on a Claude turn > keeps what a Claude turn sends up front within its budget
+AssertionError: default deferred: 1098 bytes against 1069: expected 1.0271281571562207 to be less than or equal to 1.02
+ ❯ server/drivers/agents-claude-defer.test.ts:66:97
+     64|         const ratio = measured[name]![key] / baseline[key];
+     65|         expect(ratio, `${name} ${key}: ${measured[name]![key]} bytes a…
+     66|         expect(ratio, `${name} ${key}: ${measured[name]![key]} bytes a…
+       |                                                                                                 ^
+     67|       }
+     68|       expect(measured[name]!.whole).toBeLessThan(8_000);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/8]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > answers the MCP handshake and lists the agents tools
+AssertionError: expected [ 'tool_result_read', …(47) ] to deeply equal [ 'tool_result_read', …(46) ]
+
+- Expected
++ Received
+
+@@ -30,10 +30,11 @@
+    "share",
+    "memory_update",
+    "retry_thread",
+    "memory_log",
+    "session_search",
++   "connection_info",
+    "trigger_info",
+    "trigger",
+    "delete_trigger",
+    "wait_until",
+    "list_waits",
+
+ ❯ server/drivers/agents-proxy.test.ts:629:68
+    627|     expect(init.result.serverInfo.name).toBe("ai-bot-agents");
+    628|     const list = await rpc("tools/list");
+    629|     expect(list.result.tools.map((t: { name: string }) => t.name)).toE…
+       |                                                                    ^
+    630|       "tool_result_read",
+    631|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/8]⎯
+
+ FAIL  server/drivers/agents-proxy.test.ts > agents-proxy MCP surface > publishes a flat trigger schedule schema that survives provider conversion
+AssertionError: expected 'Set up or change an automation (a rou…' to contain 'Create it in this turn, without askin…'
+
+Expected: "Create it in this turn, without asking to confirm"
+Received: "Set up or change an automation (a routine): when something happens, a bot does the instructions. Create ordinary AI tasks in this turn, without asking to confirm, whenever the person describes recurring or event-based work; fixed app_action check-ins require a separate account-specific authorization card and stay inactive until confirmed; something to do once, now, is not one, and a later look at this chat is check_back. when=schedule runs on a time rule or cron (trigger_info first for the current time); webhook when another app calls its private address, which you may paste only into that app's setup; limit_reset when an AI's usage limit resets. update, pause and resume take a trigger_id from trigger_info. Pause a temporary monitor once its goal is met, then read it back; delete_trigger only at the person's request. To the person these are automations: write name and instructions as they would say them."
+
+ ❯ server/drivers/agents-proxy.test.ts:797:32
+    795|     expect(schedule.properties.expression.description).toContain("MON#…
+    796|     expect(schedule.properties.timeZone.description).toContain("IANA");
+    797|     expect(create.description).toContain("Create it in this turn, with…
+       |                                ^
+    798|     expect(fullInputSchema("trigger")).toMatchObject({ properties: { s…
+    799|     expect(create.inputSchema.properties).not.toHaveProperty("timeout_…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/8]⎯
+
+
+ Test Files  4 failed (4)
+      Tests  8 failed | 202 skipped (210)
+   Start at  16:54:43
+   Duration  30.49s (transform 1.41s, setup 2.22s, import 703ms, tests 26.77s, environment 0ms)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/tool-contracts-20261209/baseline.json

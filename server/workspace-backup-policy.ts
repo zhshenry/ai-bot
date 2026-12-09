@@ -36,6 +36,7 @@ export function restoredWorkspaceConfig(portable: unknown, destination: unknown)
 
 export function excludedWorkspaceAuthPath(path: string): boolean {
   if (inSecretFolder(path)) return true;
+  if (/^routine-action-key(?:$|\.)/.test(path)) return true;
   if (/^folder-access\.json(?:$|\.)/u.test(path)) return true;
   if (/^\.credential-recovery\.enc(?:$|\.)/u.test(path)) return true;
   if (/^command-allowlist\.json(?:$|\.\d+\.[0-9a-f-]+\.tmp$)/.test(path)) return true;

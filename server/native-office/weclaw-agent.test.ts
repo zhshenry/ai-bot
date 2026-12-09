@@ -3,7 +3,7 @@ import { OfficeCommandError } from "./cli.ts";
 import { callWeclawAgent, WECLAW_AGENT_TOOLS } from "./weclaw-agent.ts";
 import { isNativeOfficeWrite } from "../../shared/native-office.ts";
 import { autoVerdict } from "../auto-approve.ts";
-import { weclawAccount } from "./meeting-content.ts";
+import { sameBoundAccount, weclawAccount, weclawIdentity } from "./meeting-content.ts";
 
 const account = "z00123456", signal = () => new AbortController().signal;
 function fixture() {
@@ -25,6 +25,14 @@ describe("Employee Assistant agent tools", () => {
     ["User ID : z00123456\r\n", account],
     ["│ User ID :      │\n│ UUID : other │", ""],
   ])("parses a CLI identity without including table borders %s", (raw, expected) => { expect(weclawAccount(raw)).toBe(expected); });
+  test("keeps account parsing and reports env without treating a UUID as the employee id", () => {
+    expect(weclawIdentity("{\"account\":\"Z00123456\",\"env\":\" Pro \"}")).toEqual({ account, env: "pro" });
+    expect(weclawIdentity("| User ID : z00123456 |\r\n| Env : Lab |\r\n")).toEqual({ account, env: "lab" });
+    expect(weclawIdentity("User ID : z00123456\r\n")).toEqual({ account });
+    expect(weclawAccount("{\"userId\":\"12345678-1234-1234-1234-123456789abc\"}")).toBe("12345678-1234-1234-1234-123456789abc");
+    expect(sameBoundAccount(account, "12345678-1234-1234-1234-123456789abc")).toBe(false);
+    expect(sameBoundAccount(" Z00123456 ", account)).toBe(true);
+  });
   test("returns configured model IDs after checking the bound account before and after", async () => {
     const f = fixture(); const result = await callWeclawAgent(f.runner, account, "WECLAW_AGENT_MODELS", {}, signal());
     expect(result).toEqual({ providers: [{ id: "fixture", name: "Fixture", models: ["fixture:tiny"] }] });

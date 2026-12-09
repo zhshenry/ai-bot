@@ -19,6 +19,7 @@ import { yourComputerAsk } from "@/lib/your-computer";
 import { computerAskWords } from "@/lib/computer-ask";
 import { mcpRequestActionLabel } from "@/lib/mcp-request-label";
 import { TriggerCard } from "./TriggerCard";
+import { isRoutineAppAuthorization } from "../../shared/routine-request";
 import { CardHint } from "./CardHint";
 import { FolderAccessCard } from "./FolderAccessCard";
 import { botOperationReceipt } from "@/lib/operation-receipts";
@@ -27,6 +28,7 @@ import { isToolApproval } from "@/lib/tool-approvals";
 import { ToolApprovalCard } from "./ToolApprovalCard";
 import { BotAvatar } from "./Avatar";
 import { ELEVATED_CARD } from "./elevated";
+import { ChangeReceiptCard } from "./ChangeReceiptCard";
 
 import { toolLabel } from "@/lib/tool-label";
 export { toolLabel } from "@/lib/tool-label";
@@ -82,7 +84,7 @@ const PROFILE_FIELD_LABEL: Record<ProfileRequestField, LocaleKey> = {
   speakReplies: "approval.applied.field.speakReplies",
 };
 
-const staleProposalCard = (card: OptionCardData) => Boolean((card.routineRequest || card.quotaSwitch) && !card.answered);
+const staleProposalCard = (card: OptionCardData) => Boolean((card.routineRequest && !isRoutineAppAuthorization(card.routineRequest) || card.quotaSwitch) && !card.answered);
 
 /** Cards whose server-written title and first option say what approving does. */
 export const titledCard = (card: OptionCardData | undefined) =>
@@ -194,18 +196,19 @@ export function appliedChange(card: OptionCardData, name: string): { line: strin
 }
 
 function AppliedChangeLine({
-  card,
+  message,
   name,
   originalName,
   threadId,
   summary,
 }: {
-  card: OptionCardData;
+  message: Message;
   name: string;
   originalName?: string;
   threadId?: string;
   summary: { line: string; canUndo: boolean; cancels?: boolean };
 }) {
+  const card = message.card!;
   const [open, setOpen] = useState(false);
   const [undoing, setUndoing] = useState(false);
   const [error, setError] = useState<string>();
@@ -253,6 +256,10 @@ function AppliedChangeLine({
       })
       .finally(() => setUndoing(false));
   };
+  if (card.teamMemoryRequest || card.webhookRequest && card.webhookRequest.operation.action !== "create") {
+    return <ChangeReceiptCard message={message} name={name} threadId={threadId} undoing={undoing} error={error}
+      onUndo={!undone && canUndo && threadId ? undo : undefined} />;
+  }
   const undoAction = !undone && canUndo && threadId && <button type="button" onClick={undo} disabled={undoing}
     className={automationAction ? cn(RECEIPT_ACTION, "border border-hairline/70 px-3 text-ink disabled:opacity-60") : cn(TEXT_ACTION, "text-accent disabled:opacity-60")}>
     {automationAction && <Undo2 size={14} aria-hidden="true" />}
@@ -443,7 +450,7 @@ export function ApprovalCard({
   const applied = card.autoApplied === true && card.answered === "allow" && !card.held
     ? appliedChange(card, bot?.name ?? t("approval.someone"))
     : undefined;
-  if (applied) return <AppliedChangeLine card={card} name={bot?.name ?? t("approval.someone")} originalName={message.from?.name} threadId={threadId} summary={applied} />;
+  if (applied) return <AppliedChangeLine message={message} name={bot?.name ?? t("approval.someone")} originalName={message.from?.name} threadId={threadId} summary={applied} />;
   const settled = card.answered;
   const expired = card.expired === true || staleProposalCard(card);
   const via = card.answeredBy?.via;

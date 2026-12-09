@@ -1,0 +1,39 @@
+{
+  "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\welink-messages-20261209",
+  "realSdkRun": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\welink-messages-20261209\\actual-pi-8fpuM6",
+  "copiedWithoutModification": true,
+  "hashes": [
+    {
+      "file": ".gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "packaged-proxy.mjs",
+      "sha256": "19298bd74054f200b6663391b9bdcea46855771251906538246795b2e7183678"
+    },
+    {
+      "file": "reference-error-red.json",
+      "sha256": "ac52bfe171a9dcb9a2ed24292afff37aaa70b73777a6834af199fdf6bd1d1f85"
+    },
+    {
+      "file": "reference-errors-final.json",
+      "sha256": "c461a7e2cfa1f49abcc7c0339c7f92f68641276195567b16f50365af6b6eb172"
+    },
+    {
+      "file": "actual-pi/model-requests.jsonl",
+      "sha256": "84b40851afb9f4d8cb0e9f8edc4b1bf7419f0b732138b619fb415ab66dd5dc69"
+    },
+    {
+      "file": "actual-pi/result.json",
+      "sha256": "304ba408cfd48294c394bc8d7cc511cfc079fa5b048e7bd3ef297e9b4acb2d25"
+    },
+    {
+      "file": "actual-pi/sdk.jsonl",
+      "sha256": "c9cd541452140b33e9fdd3163bb5a4e5926a7e999350ffdcd45292e2b07f420e"
+    },
+    {
+      "file": "actual-pi/server.log",
+      "sha256": "15028dbce2b2bd07fa70ca10ab4354733369b1db54f0eb592116eeba0666c114"
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+
+> ai-bot@0.2.3 typecheck C:\Myself\vibe_coding\ai_bot
+> tsc -b && tsc -p tsconfig.server.json
+
+src/components/RichTable.fit.test.ts(151,56): error TS2339: Property 'style' does not exist on type 'Element'.
+src/components/RichTable.fit.test.ts(157,56): error TS2339: Property 'style' does not exist on type 'Element'.
+src/components/RichTable.fit.test.ts(160,56): error TS2339: Property 'style' does not exist on type 'Element'.
+ ELIFECYCLE  Command failed with exit code 1.
+Command failed: C:\Program Files\nodejs\node.exe C:\Users\henry\AppData\Local\pnpm\store\v11\links\@\pnpm\10.33.0\85a40e0fec3fc3b22c9a205879caa8e7940c2153063351f9f1178b9f8843d8c3\node_modules\pnpm\bin\pnpm.cjs typecheck

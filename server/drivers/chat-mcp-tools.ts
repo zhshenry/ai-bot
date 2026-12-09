@@ -1,10 +1,11 @@
 import { isNativeOfficeWrite, nativeOfficeApp } from "../../shared/native-office.ts";
 import { withWelinkTool, type WelinkBinding } from "../native-office/welink-auth.ts";
+import { WelinkReadBudget } from "./welink-read-budget.ts";
 // Per-turn MCP transport for the Chat Completions runtime: approval is the caller's, and only
 // registered, schema-validated calls arrive here.
 import { createHash, randomBytes } from "node:crypto";
 import { lstat, mkdir, readdir, unlink, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { isAbsolute, join } from "node:path";
 import type { ValidateFunction } from "ajv";
 import { stripControlPlaneEnv } from "../config.ts";
 import type { SendTurnInput } from "../contracts.ts";
@@ -110,6 +111,7 @@ export function agentsStartupMs(env: Record<string, string | undefined> = proces
  * waits only for the built-ins a turn acts through (agents, a computer, the browser); the rest are listed by `join` once
  * started. `onSettled` hears each server's name once it has listed its tools or failed. */
 export interface ChatToolMountOptions {
+  readingHeadroom?: () => number;
   elicit?: McpElicitation;
   startupMs?: number;
   hostComputerMs?: number;
@@ -153,7 +155,7 @@ export function chatMcpEnvironment(serverEnv: Record<string, string>, source: No
 }
 
 export class ChatMcpClient {
-  private readonly officeBinding?: WelinkBinding;
+  readonly officeBinding?: WelinkBinding;
   private readonly frameBytes: number;
   private child: ReturnType<typeof spawnCli>;
   private buffer = "";
@@ -175,7 +177,8 @@ export class ChatMcpClient {
     this.elicit = elicit;
     this.frameBytes = computerUse ? 32 * 1024 * 1024 : FRAME_BYTES;
     this.configured = Object.values(server.env).filter((value) => value.length >= 6);
-    const runtimeEnv = nativeOfficeApp(server) ? { ...server.env, AI_BOT_OFFICE_CONFIRMED_CHAT: "1" } : server.env;
+    const dataDir = process.env.AI_BOT_DATA_DIR;
+    const runtimeEnv = nativeOfficeApp(server) ? { ...server.env, ...(dataDir && isAbsolute(dataDir) && !/[\0\r\n]/.test(dataDir) ? { AI_BOT_DATA_DIR: dataDir } : {}), AI_BOT_OFFICE_CONFIRMED_CHAT: "1" } : server.env;
     try {
       // The desktop shell inherits Finder's bare PATH, where `npx`-style servers cannot find `node`.
       this.child = spawnCli(server.command, server.args, {
@@ -570,6 +573,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const parsed = parseToolScope(toolScope);
   if (!parsed.ok) throw new Error(parsed.error);
   const scope = parsed.scope;
+  const welinkReading = new WelinkReadBudget(options.readingHeadroom);
   const servers: Array<[string, Server]> = [];
   const observers = new Map<string, AppObserver>();
   const searchable = new Set<string>();
@@ -892,7 +896,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     const tool = registered.get(name);
     return tool ? viewOf(tool, args, name) : { title: name, input: args, ask: true };
   };
-  const run = async (tool: RegisteredTool, args: Record<string, unknown>, callSignal: AbortSignal): Promise<ChatToolResult> => {
+  const run = async (tool: RegisteredTool, args: Record<string, unknown>, callSignal: AbortSignal): Promise<ChatToolResult> => welinkReading.run(tool.client.officeBinding ? JSON.stringify([tool.server, tool.client.officeBinding]) : undefined, tool.name, args, callSignal, async () => {
     try {
       const failure = tool.ready && await hostComputerFailure(tool.ready, AbortSignal.any([signal, callSignal]));
       if (failure !== undefined) return { ok: false, text: hostComputerDidNotStart(failure) };
@@ -931,7 +935,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       await tool.client.close().catch(() => {});
       return { ok: false, text: `${reason} That was the MCP server "${tool.server}". It is stopped for the rest of this turn; your other tools still work.` };
     }
-  };
+  });
   const answer = (result: DirectoryResult): ChatToolResult => ({ text: boundedText(result.content.map((part) => part.text).join("\n")), ok: result.isError !== true });
   /** Waits for this computer's start, then lists its tools in the stand-in's place, keeping the runtime's own tools. */
   const awaitHostComputer = async (callSignal: AbortSignal): Promise<ChatToolResult> => {

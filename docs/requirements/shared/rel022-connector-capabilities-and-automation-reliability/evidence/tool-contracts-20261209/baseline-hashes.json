@@ -1,0 +1,66 @@
+[
+  {
+    "file": "server/drivers/agents-catalog.ts",
+    "sha256": "1ddab3d1222363fb4df8071dd0bbee966d7cc4bd92a316c7cbda3054b88a5d59"
+  },
+  {
+    "file": "server/drivers/agents-proxy.test.ts",
+    "sha256": "b82c97308e22ed9f1fa051e079b2ee901d7849e774c3575197ce62d3b9029ed4"
+  },
+  {
+    "file": "server/drivers/agents-bridge-wire.test.ts",
+    "sha256": "c93cfcf08e8c7bbfb1e479a2096f7395351c517f316f0c676e01011be0f4ad69"
+  },
+  {
+    "file": "server/drivers/agents-catalog-wire.test.ts",
+    "sha256": "e6ff466610f80f396f430114071f64233753fad4532895e77efd14d5d16fd5f7"
+  },
+  {
+    "file": "server/drivers/agents-claude-defer.test.ts",
+    "sha256": "978ec9b5033bcf556787fd1e0b1e9e14dbad9d4c6db19c3b914fbe61b9594c04"
+  },
+  {
+    "file": "server/context-budget.e2e.test.ts",
+    "sha256": "9b1ff0c6c0318fac0858aa088a28cce10c132b3567897fa8d32de7e0e71bf1f4"
+  },
+  {
+    "file": "server/drivers/agents-catalog-goldens/full.tools-list.json",
+    "sha256": "7abec9852caa51d342e404d9751387c07146161fcb7676be914bab424b4133dc"
+  },
+  {
+    "file": "server/drivers/agents-catalog-goldens/profiles.json",
+    "sha256": "5ca789cd38bc78db8d45a72ed59c81bbe5e88b7b7acb5a3b04736922ef8ff7b2"
+  },
+  {
+    "file": "server/drivers/agents-catalog-goldens/bridged.tools-list.json",
+    "sha256": "8e2ad19986cd4bb206d48368d393657e0fd80224ae7ea7fb90ec40b78f7c68ac"
+  },
+  {
+    "file": "server/drivers/agents-catalog-goldens/bridged.profiles.json",
+    "sha256": "6188d4846ee8b5f7a8cca4dd830279456a6b97777ed604bb920df31395ae7f42"
+  },
+  {
+    "file": "docs/requirements/README.md",
+    "sha256": "678f40de33f856b1e855a1caabe14b4cbc6a6c01a9ba318e8bfe55a387f61f17"
+  },
+  {
+    "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+    "sha256": "9a02c611541b999d5b4bc5219cee08ae97d28061cf133c287bfa40b7454cdc5b"
+  },
+  {
+    "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
+    "sha256": "e3a009d4f4cea2d911ad80e98abfe61a4d70e9ecd1b84ae67071a46863901df5"
+  },
+  {
+    "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md",
+    "sha256": "36eed97ac55dafd6d776a1a5817e55e3dca42fd22397a42020109694658315de"
+  },
+  {
+    "file": "docs/requirements/shared/rel021-model-context-budget/proposal.md",
+    "sha256": "62058bdca4cda14864ef0eeb62db06d41f82e69c91d7950f3110273f399a756f"
+  },
+  {
+    "file": "docs/requirements/shared/rel021-model-context-budget/compaction-recovery-20261209.md",
+    "sha256": "b376b3a11b83b52c85435d5d85b9c926ebfd56cddb31e9f8e49b14231cb522db"
+  }
+]

@@ -1,0 +1,122 @@
+// @vitest-environment happy-dom
+import { act, createElement } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import type { NativeOfficeStatus } from "../../shared/native-office";
+import { setLocale, t } from "@/lib/i18n";
+
+const fixture = vi.hoisted(() => ({ api: vi.fn() }));
+vi.mock("@/state/api", () => ({ api: fixture.api }));
+vi.mock("./AppBotAccess", () => ({ AppBotAccess: () => createElement("div", { "data-bot-access": "welink" }, "Bot permissions") }));
+import { NativeOfficeCard } from "./NativeOfficeCard";
+
+let host: HTMLDivElement, root: Root;
+const bound: NativeOfficeStatus = { id: "welink", supported: true, available: true, executable: "fixture-cli", configured: true, connected: true, account: "fixture", auth: { state: "ready" } };
+const servers = { servers: [{ name: "welink", enabled: true }] };
+beforeEach(() => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true); vi.useFakeTimers(); setLocale("en"); fixture.api.mockReset();
+  fixture.api.mockImplementation(async (path: string) => path === "/api/mcp/servers" ? servers : bound);
+  host = document.body.appendChild(document.createElement("div")); root = createRoot(host);
+});
+afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+const props = (extra = {}) => ({ id: "welink" as const, refreshKey: 0, onConnection: vi.fn(), ...extra });
+const poll = () => act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; }
+
+test.each(["en", "zh"] as const)("keeps saved bindings and shows distinct health states in %s", async locale => {
+  setLocale(locale); const report = vi.fn();
+  for (const state of ["checking", "ready", "renewing", "unavailable", "needs-login", "client-closed", "account-changed"] as const) {
+    fixture.api.mockImplementation(async (path: string) => path === "/api/mcp/servers" ? servers : { ...bound, connected: state === "ready", auth: { state } });
+    await act(async () => root.render(createElement(NativeOfficeCard, props({ onOpen: vi.fn(), onConnection: report, refreshKey: state.length }))));
+    await poll();
+    expect(host.textContent).toContain(t(state === "ready" ? "apps.connected" : `nativeOffice.status.${state}`));
+    expect(report).toHaveBeenLastCalledWith("welink", true);
+    expect(host.querySelector("[data-app-summary] > span:last-child")?.textContent).not.toBe(t("connectors.action.connect"));
+  }
+});
+
+test("shows checking before the first response and connect only after an unbound response", async () => {
+  const pending = deferred<NativeOfficeStatus>();
+  fixture.api.mockImplementation((path: string) => path === "/api/mcp/servers" ? Promise.resolve(servers) : pending.promise);
+  await act(async () => root.render(createElement(NativeOfficeCard, props({ onOpen: vi.fn() }))));
+  expect(host.textContent).toContain(t("nativeOffice.status.checking"));
+  expect(host.textContent).not.toContain(t("connectors.action.connect"));
+  await act(async () => pending.resolve({ ...bound, configured: false, connected: false, auth: undefined }));
+  expect(host.textContent).toContain(t("connectors.action.connect"));
+});
+
+test("a stalled permissions request does not delay health or its recovery", async () => {
+  const permissions = deferred<typeof servers>(); let status = { ...bound, connected: false, auth: { state: "renewing" as const } } as NativeOfficeStatus;
+  fixture.api.mockImplementation((path: string) => path === "/api/mcp/servers" ? permissions.promise : Promise.resolve(status));
+  await act(async () => root.render(createElement(NativeOfficeCard, props({ onOpen: vi.fn() }))));
+  expect(host.textContent).toContain(t("nativeOffice.status.renewing"));
+  status = bound; await poll(); expect(host.textContent).toContain(t("apps.connected"));
+});
+
+test("permissions failure preserves login and clears after a successful permissions refresh", async () => {
+  let permissionsFailed = true;
+  fixture.api.mockImplementation(async (path: string) => { if (path === "/api/mcp/servers") { if (permissionsFailed) throw new Error("owned permissions failure"); return servers; } return bound; });
+  await act(async () => root.render(createElement(NativeOfficeCard, props({ page: true }))));
+  expect(host.querySelector('[aria-label="' + t("apps.connected") + '"]')).not.toBeNull();
+  expect(host.textContent).toContain(t("nativeOffice.accessError"));
+  expect(host.textContent).not.toContain(t("nativeOffice.error"));
+  permissionsFailed = false; await poll();
+  expect(host.textContent).not.toContain(t("nativeOffice.accessError")); expect(host.querySelector("[data-bot-access]")).not.toBeNull();
+  permissionsFailed = true; await poll(); expect(host.querySelector("[data-bot-access]")).not.toBeNull();
+});
+
+test("successful health refresh clears an earlier transport error", async () => {
+  let failed = true;
+  fixture.api.mockImplementation(async (path: string) => { if (path === "/api/mcp/servers") return servers; if (failed) throw new Error("owned status failure"); return bound; });
+  await act(async () => root.render(createElement(NativeOfficeCard, props({ page: true }))));
+  expect(host.textContent).toContain(t("nativeOffice.error"));
+  failed = false; await poll(); expect(host.textContent).not.toContain(t("nativeOffice.error"));
+});
+
+test("a failed status refresh removes the live check while keeping the saved binding", async () => {
+  let failed = false; const report = vi.fn();
+  fixture.api.mockImplementation(async (path: string) => { if (path === "/api/mcp/servers") return servers; if (failed) throw new Error("owned status failure"); return bound; });
+  await act(async () => root.render(createElement(NativeOfficeCard, props({ onOpen: vi.fn(), onConnection: report }))));
+  expect(host.querySelector("[data-app-summary] > span:last-child svg")).not.toBeNull();
+  failed = true; await poll();
+  expect(host.textContent).toContain(t("nativeOffice.status.unavailable")); expect(host.querySelector("[data-app-summary] > span:last-child svg")).toBeNull();
+  expect(report).toHaveBeenLastCalledWith("welink", true);
+  failed = false; await poll(); expect(host.textContent).toContain(t("apps.connected")); expect(host.querySelector("[data-app-summary] > span:last-child svg")).not.toBeNull();
+});
+
+test("a delayed poll cannot restore a binding after a successful disconnect", async () => {
+  const pending = deferred<NativeOfficeStatus>(); let reads = 0; const report = vi.fn();
+  fixture.api.mockImplementation((path: string, init: RequestInit) => path === "/api/mcp/servers" ? Promise.resolve(servers)
+    : init.method === "DELETE" ? Promise.resolve({ ...bound, configured: false, connected: false, auth: undefined })
+      : ++reads === 1 ? Promise.resolve(bound) : pending.promise);
+  await act(async () => root.render(createElement(NativeOfficeCard, props({ page: true, onConnection: report }))));
+  await poll();
+  await act(async () => host.querySelector<HTMLButtonElement>('[data-app-action]')!.click());
+  await act(async () => pending.resolve(bound));
+  expect(report).toHaveBeenLastCalledWith("welink", false);
+  expect(host.querySelector('[data-app-connect]')).not.toBeNull();
+});
+
+test("reauthorization and recheck remain distinct actions while a saved connection can be disconnected", async () => {
+  for (const state of ["needs-login", "unavailable"] as const) {
+    fixture.api.mockImplementation(async (path: string) => path === "/api/mcp/servers" ? servers : { ...bound, connected: false, auth: { state } });
+    await act(async () => root.render(createElement(NativeOfficeCard, props({ page: true, refreshKey: state.length }))));
+    await poll();
+    const buttons = [...host.querySelectorAll<HTMLButtonElement>("button")];
+    expect(buttons.some(button => button.textContent === t("connectors.disconnect"))).toBe(true);
+    expect(buttons.some(button => button.textContent === t(state === "needs-login" ? "nativeOffice.reauthorize" : "nativeCli.rescan"))).toBe(true);
+    expect(host.querySelector("[data-bot-access]")).not.toBeNull();
+  }
+  expect(fixture.api.mock.calls.every(([, init]) => (init.method ?? "GET") === "GET")).toBe(true);
+});
+
+test("keeps login and renewal diagnostics collapsed without treating an unconfirmed extension as success", async () => {
+  fixture.api.mockImplementation(async (path: string) => path === "/api/mcp/servers" ? servers : { ...bound, auth: {
+    state: "ready", lastReadyAt: 1800000000000, lastRecovery: { at: 1800000000000, result: "unchanged" }, nextRetryAt: 1800000300000,
+  } });
+  await act(async () => root.render(createElement(NativeOfficeCard, props({ page: true }))));
+  const record = [...host.querySelectorAll("details")].find(element => element.querySelector("summary")?.textContent === t("nativeOffice.connectionRecord"));
+  expect(record?.open).toBe(false);
+  expect(record?.textContent).toContain(t("nativeOffice.lastReady")); expect(record?.textContent).toContain(t("nativeOffice.nextRetry"));
+  expect(record?.textContent).toContain(t("nativeOffice.recovery.unchanged")); expect(record?.textContent).not.toContain(t("nativeOffice.recovery.renewed"));
+});

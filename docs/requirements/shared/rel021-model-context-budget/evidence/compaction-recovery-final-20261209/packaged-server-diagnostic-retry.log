@@ -1,0 +1,17 @@
+isolated service-trust process 20720
+[doctor] first start of 0.2.3: 9 checks, 0 fixed, 0 need a person.
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:7747
+AI Bot local edition
+local requests: service trust (AI_BOT_LOOPBACK_TRUST); without a session, loopback may use only health, the Slack worker's guarded routes and bot capability routes
+brand: default
+ai-bot server on http://127.0.0.1:7746
+service-trust exit null SIGKILL
+packaged server started with no node_modules in reach (port 7719) ✓
+all 13 spawned proxy paths resolve inside the packaged server dir ✓
+packaged MCP stdio server reached the API and flushed its final frames ✓
+packaged ai-bot doctor and bots answered from the bundle ✓
+packaged Desktop app discovery: four isolated reads and refused mutations ✓
+packaged backup worker exported an encrypted archive ✓
+packaged loopback trust gate: health serves; a public mutation and private Desktop paths are refused at service trust ✓
+packaged desktop entry started the server twice on its compile cache (1 entries) ✓

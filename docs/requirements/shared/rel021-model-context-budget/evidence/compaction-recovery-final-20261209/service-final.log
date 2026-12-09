@@ -1,0 +1,16 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stdout | server/pi-compaction-recovery.e2e.test.ts > persists partial Pi summaries through failure and continues without replaying completed tools
+Pi recovery evidence: C:\Users\henry\AppData\Local\Temp\aibot-verification-evidence\server-1796802610509-99252.log.compaction-recovery.json
+
+·stdout | server/pi-compaction-recovery.e2e.test.ts > keeps a Chief's repeated delegation paused until the model budget changes
+Delegated recovery evidence: C:\Users\henry\AppData\Local\Temp\aibot-verification-evidence\server-1796802617639-99252.log.delegated-compaction-recovery.json
+
+·
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  15:50:07
+   Duration  18.72s (transform 1.86s, setup 1.16s, import 1.62s, tests 15.75s, environment 0ms)
+

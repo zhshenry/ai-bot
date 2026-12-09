@@ -1,0 +1,36 @@
+{
+  "codeai": {
+    "version": "1.6.8",
+    "source": "Installed app.asar; program code only",
+    "files": [
+      {
+        "file": "routes/sessions.js",
+        "sha256": "c3bd4dcb0eb42e66c049c163e970c8da5cfaed655dcb1df05223a104106c2717"
+      },
+      {
+        "file": "websocket/chatHandler.js",
+        "sha256": "fe708637d958ff0cb5924279047fb7a1d903d714ebe0082b32b5e0e4696cb5a6"
+      },
+      {
+        "file": "services/sessionManager.js",
+        "sha256": "e7ce5a1c481511db8515ba94916aff9be7f91621a10886c6686ad4a0fbf5f673"
+      }
+    ],
+    "creation": {
+      "action": "send_message",
+      "payload": {
+        "prompt": "first task",
+        "forceNewSession": true
+      },
+      "identity": "session_init.sessionId; then /api/sessions with matching project"
+    }
+  },
+  "weclaw": {
+    "runtime": "same-user verified sibling weclaw-opencode.exe",
+    "port": 3009,
+    "openapi": "/doc",
+    "profileMapping": "AgentSession.agent_id -> session_id,directory; readOnly:true",
+    "correlation": "exact message ID and parentID; agent or trace alone unverified",
+    "realService": "not available in current environment"
+  }
+}

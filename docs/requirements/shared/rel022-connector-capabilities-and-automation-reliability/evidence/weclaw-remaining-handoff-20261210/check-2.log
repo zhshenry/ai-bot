@@ -1,0 +1,11 @@
+
+> ai-bot@0.2.3 lint C:\Myself\vibe_coding\ai_bot
+> oxlint --deny-warnings .
+
+docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/verification-tools/freeze.mjs:4:31: warning eslint(no-unused-vars): Identifier 'relative' is imported but never used. help: Consider removing this import.
+docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/verification-tools/finish-frozen.mjs:4:10: warning eslint(no-unused-vars): Identifier 'dirname' is imported but never used. help: Consider removing this import.
+docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261210/packaged-proxy.mjs:31:201: warning eslint(no-unused-expressions): Expected expression to be used help: Consider using this expression or removing it
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-final-20261209/packaged-proxy.mjs:27:199: warning eslint(no-unused-expressions): Expected expression to be used help: Consider using this expression or removing it
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-messages-20261209/packaged-proxy.mjs:27:199: warning eslint(no-unused-expressions): Expected expression to be used help: Consider using this expression or removing it
+ ELIFECYCLE  Command failed with exit code 1.
+Command failed: C:\Program Files\nodejs\node.exe C:\Users\henry\AppData\Local\pnpm\store\v11\links\@\pnpm\10.33.0\85a40e0fec3fc3b22c9a205879caa8e7940c2153063351f9f1178b9f8843d8c3\node_modules\pnpm\bin\pnpm.cjs lint

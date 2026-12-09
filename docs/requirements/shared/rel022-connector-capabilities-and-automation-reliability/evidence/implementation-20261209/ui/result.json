@@ -1,0 +1,101 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "language": "zh",
+      "width": 1280,
+      "grantConfirmed": true,
+      "revoked": true,
+      "claims": 0
+    },
+    {
+      "language": "zh",
+      "width": 1280,
+      "detail": "workbuddy-desktop",
+      "passed": true
+    },
+    {
+      "language": "zh",
+      "width": 1280,
+      "detail": "codeai-desktop",
+      "passed": true
+    },
+    {
+      "language": "zh",
+      "width": 430,
+      "grantConfirmed": true,
+      "revoked": true,
+      "claims": 0
+    },
+    {
+      "language": "zh",
+      "width": 430,
+      "detail": "workbuddy-desktop",
+      "passed": true
+    },
+    {
+      "language": "zh",
+      "width": 430,
+      "detail": "codeai-desktop",
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "grantConfirmed": true,
+      "revoked": true,
+      "claims": 0
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "detail": "workbuddy-desktop",
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "detail": "codeai-desktop",
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 430,
+      "grantConfirmed": true,
+      "revoked": true,
+      "claims": 0
+    },
+    {
+      "language": "en",
+      "width": 430,
+      "detail": "workbuddy-desktop",
+      "passed": true
+    },
+    {
+      "language": "en",
+      "width": 430,
+      "detail": "codeai-desktop",
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "responses": [],
+  "screenshots": [
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel022-implementation\\ui-EYBB5w\\zh-1280-grant.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel022-implementation\\ui-EYBB5w\\zh-1280-workbuddy-desktop.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel022-implementation\\ui-EYBB5w\\zh-1280-codeai-desktop.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel022-implementation\\ui-EYBB5w\\zh-430-grant.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel022-implementation\\ui-EYBB5w\\zh-430-workbuddy-desktop.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel022-implementation\\ui-EYBB5w\\zh-430-codeai-desktop.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel022-implementation\\ui-EYBB5w\\en-1280-grant.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel022-implementation\\ui-EYBB5w\\en-1280-workbuddy-desktop.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel022-implementation\\ui-EYBB5w\\en-1280-codeai-desktop.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel022-implementation\\ui-EYBB5w\\en-430-grant.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel022-implementation\\ui-EYBB5w\\en-430-workbuddy-desktop.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\rel022-implementation\\ui-EYBB5w\\en-430-codeai-desktop.png"
+  ],
+  "fixture": {
+    "url": "http://127.0.0.1:20766",
+    "pid": 82936
+  }
+}

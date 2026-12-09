@@ -1,0 +1,15 @@
+[doctor] first start of 0.2.3: 9 checks, 0 fixed, 0 need a person.
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:20767
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+local requests: AI_BOT_DEV_TRUST_LOCAL_BROWSER=1: browsers on this machine act as the owner (development only)
+brand: default
+ai-bot server on http://127.0.0.1:20766
+[aibot-turn] bot=77c0f2da-1dbe-412f-b46e-529641033b76 text="Schedule automatic WorkBuddy check-in tomorrow on this computer." images=0 depth=0 card=false
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+chat apps: probed workbuddy: apps=false
+chat apps: probed codeai: apps=false
+[aibot-turn] bot=c256168f-739c-40c3-9c20-ed75c88b7be2 text="Schedule automatic WorkBuddy check-in tomorrow on this computer." images=0 depth=0 card=false
+[aibot-turn] bot=74f7835e-1de7-486d-9045-26d6bfb0ab71 text="Schedule automatic WorkBuddy check-in tomorrow on this computer." images=0 depth=0 card=false
+[aibot-turn] bot=9ce71bc8-9d6d-4b51-9023-9dde0f309e41 text="Schedule automatic WorkBuddy check-in tomorrow on this computer." images=0 depth=0 card=false

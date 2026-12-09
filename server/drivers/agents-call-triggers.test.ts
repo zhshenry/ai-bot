@@ -56,6 +56,15 @@ describe("a schedule's confirmation, in the person's words", () => {
 });
 
 describe("the trigger tool's actions", () => {
+  it("forwards the fixed application action and reports a pending grant instead of claiming it was enabled", async () => {
+    const { calls, context: ctx } = context({ response: { ok: true, status: 202, body: { state: "confirmation-required", requestId: "grant-1", summary: "Authorize Fixture account" } } });
+    const app_action = { kind: "app-checkin", connectionId: "workbuddy-desktop" };
+    const value = await callTool("create_trigger", { when: "schedule", name: "Check-in", instructions: "Claim once", schedule: { type: "daily", time: "10:00" }, app_action }, ctx);
+    expect(calls[0].body).toMatchObject({ routine: { appAction: app_action } });
+    expect(value.text).toContain("NOT enabled or created yet");
+    expect((await callTool("create_trigger", { when: "webhook", name: "Check-in", instructions: "Claim once", app_action }, ctx)).isError).toBe(true);
+  });
+
   it("passes execution windows, result delivery and an explicit user timezone through creation and updates", async () => {
     const { calls, context: ctx } = context();
     const timing = { type: "flexible", earlyMinutes: 0, lateMinutes: 7 };

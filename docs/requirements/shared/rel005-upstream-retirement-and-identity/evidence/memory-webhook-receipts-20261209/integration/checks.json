@@ -1,0 +1,295 @@
+{
+  "purpose": "Independent complete check results after the checked handoff stopped; not a passed handoff",
+  "before": [
+    {
+      "file": "src/components/ApprovalCard.tsx",
+      "sha256": "2e54edc2aad526ca01fb6a124b2c8ca10a28579b8f724af035f24b70332b8707"
+    },
+    {
+      "file": "src/components/ApprovalCard.test.ts",
+      "sha256": "6287e174a6cbaee8132cab15c27e67f7b4e098f98738b19d965229f6ea3d0158"
+    },
+    {
+      "file": "src/components/ApprovalCard.team-memory.test.ts",
+      "sha256": "850f4fc7b6a6e52739fa87a3bfd8ed61bd7e75826be81ef48b808678113b1cb6"
+    },
+    {
+      "file": "src/components/ChangeReceiptCard.tsx",
+      "sha256": "705484f25a6444138f41b4541f1a294d8c32f02cae93f3a6660ab704d639759e"
+    },
+    {
+      "file": "src/components/ChangeReceiptCard.dom.test.ts",
+      "sha256": "65a77686748be26f78122a7099fcef4f6a16ef7eac4215ae30ad3edf46e2731f"
+    },
+    {
+      "file": "src/lib/change-receipts.ts",
+      "sha256": "862b22e7c1ce3b6dd98b3bcc8c3f6626a3e59e53af5ed980071ac2163125b3e4"
+    },
+    {
+      "file": "src/lib/change-receipts.test.ts",
+      "sha256": "4652072ad5ef836bb261ed65d5dd3d0b12ddf531bcf8f879967b2dc86e6f2550"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "9a70a8123c8dcd32d2204d487c132f1fb1580e4f298d629c3184a7e9ded911f4"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "934979a4a11d809cecc9d33a02f88b900a49629fc0b2d2da3aada54f5997e113"
+    }
+  ],
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "i18n:check"
+      ],
+      "log": "check-1.log",
+      "startedAt": "2026-12-09T05:46:05.758Z",
+      "status": "failed",
+      "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:/Users/henry/AppData/Local/pnpm/store/v11/links/@/pnpm/10.33.0/85a40e0fec3fc3b22c9a205879caa8e7940c2153063351f9f1178b9f8843d8c3/node_modules/pnpm/bin/pnpm.cjs i18n:check",
+      "finishedAt": "2026-12-09T05:46:06.121Z",
+      "sha256": "3cf7cacb602b7478fa0da14ae39b3c5d4cabb63efb40b2611c84bcf683907590"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "src/components/ApprovalCard.tsx",
+        "src/components/ApprovalCard.test.ts",
+        "src/components/ApprovalCard.team-memory.test.ts",
+        "src/components/ChangeReceiptCard.tsx",
+        "src/components/ChangeReceiptCard.dom.test.ts",
+        "src/lib/change-receipts.ts",
+        "src/lib/change-receipts.test.ts"
+      ],
+      "log": "check-2.log",
+      "startedAt": "2026-12-09T05:46:06.123Z",
+      "status": "passed",
+      "finishedAt": "2026-12-09T05:46:06.499Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vite",
+        "build"
+      ],
+      "log": "check-3.log",
+      "startedAt": "2026-12-09T05:46:06.499Z",
+      "status": "passed",
+      "finishedAt": "2026-12-09T05:46:34.355Z",
+      "sha256": "5b58e8d81123e7ddf88459d9496c2427e4087b1ae164762db4799fa2693d759e"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-4.log",
+      "startedAt": "2026-12-09T05:46:34.356Z",
+      "status": "passed",
+      "finishedAt": "2026-12-09T05:47:13.488Z",
+      "sha256": "dd3aa470317bf43c247de119d4a4f0a240ec68538353aa0abae86fcbf00e7d4f"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-5.log",
+      "startedAt": "2026-12-09T05:47:13.489Z",
+      "status": "failed",
+      "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:\\Myself\\vibe_coding\\ai_bot\\scripts\\release\\preflight-vitest.mjs run C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\memory-webhook-receipts-20261209-integration\\check-5.log.input.json",
+      "finishedAt": "2026-12-09T05:47:50.702Z",
+      "sha256": "c02d1635a15a4018197511a63e095bfaf1df074b5c35ba3b60485a6c67fa4117"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ],
+      "log": "check-6.log",
+      "startedAt": "2026-12-09T05:47:50.703Z",
+      "status": "passed",
+      "finishedAt": "2026-12-09T05:47:51.159Z",
+      "sha256": "e4394623b1016c2c49b29574298ed4b8d0db51b4a90dd6a382f7467ed07c6c44"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/feedback/FeedbackDialog.dom.test.ts",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "src/components/ApprovalCard.test.ts",
+        "src/components/ApprovalCard.team-memory.test.ts",
+        "src/components/ChangeReceiptCard.dom.test.ts",
+        "src/lib/change-receipts.test.ts",
+        "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/before/ApprovalCard.team-memory.test.ts",
+        "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-webhook-receipts-20261209/before/ApprovalCard.test.ts"
+      ],
+      "log": "check-7.log",
+      "startedAt": "2026-12-09T05:47:51.160Z",
+      "status": "failed",
+      "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:\\Myself\\vibe_coding\\ai_bot\\scripts\\release\\preflight-vitest.mjs run C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\memory-webhook-receipts-20261209-integration\\check-7.log.input.json",
+      "finishedAt": "2026-12-09T05:56:46.549Z",
+      "sha256": "88f53c84b82dd5a67934834d1360dbee71a98be3e8a01db87fc7e2ff9dda1322"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "log": "check-8.log",
+      "startedAt": "2026-12-09T05:56:46.551Z",
+      "status": "passed",
+      "finishedAt": "2026-12-09T05:57:35.035Z",
+      "sha256": "9f78df3bfe3b1e6560a37dca0dd01e1f4ddd6752af0c99a5ffedc99b9f8f0dae"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs",
+        "scripts/feedback-receiver/images.node-test.mjs"
+      ],
+      "log": "check-9.log",
+      "startedAt": "2026-12-09T05:57:35.037Z",
+      "status": "failed",
+      "error": "Command failed: C:\\Program Files\\nodejs\\node.exe --test electron/feedback.node-test.mjs electron/feedback-images.node-test.mjs scripts/feedback-receiver/server.test.mjs scripts/feedback-receiver/images.node-test.mjs",
+      "finishedAt": "2026-12-09T05:57:35.723Z",
+      "sha256": "77108148c9cc4f0d19f3463886850ef8ab584a756a6b50ac7d31255f8f2b6774"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-10.log",
+      "startedAt": "2026-12-09T05:57:35.724Z",
+      "status": "passed",
+      "finishedAt": "2026-12-09T05:58:01.134Z",
+      "sha256": "360b7c7b6d74690b2e354cff5429eee9e94c1d53770cc475bfa88c49112df564"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "typecheck"
+      ],
+      "log": "check-11.log",
+      "startedAt": "2026-12-09T05:58:01.136Z",
+      "status": "passed",
+      "finishedAt": "2026-12-09T05:58:09.810Z",
+      "sha256": "be73c0403e17ddc90609473d89613cf0974b65806fff7612c30465c3b4738fea"
+    }
+  ],
+  "after": [
+    {
+      "file": "src/components/ApprovalCard.tsx",
+      "sha256": "2e54edc2aad526ca01fb6a124b2c8ca10a28579b8f724af035f24b70332b8707"
+    },
+    {
+      "file": "src/components/ApprovalCard.test.ts",
+      "sha256": "6287e174a6cbaee8132cab15c27e67f7b4e098f98738b19d965229f6ea3d0158"
+    },
+    {
+      "file": "src/components/ApprovalCard.team-memory.test.ts",
+      "sha256": "850f4fc7b6a6e52739fa87a3bfd8ed61bd7e75826be81ef48b808678113b1cb6"
+    },
+    {
+      "file": "src/components/ChangeReceiptCard.tsx",
+      "sha256": "705484f25a6444138f41b4541f1a294d8c32f02cae93f3a6660ab704d639759e"
+    },
+    {
+      "file": "src/components/ChangeReceiptCard.dom.test.ts",
+      "sha256": "65a77686748be26f78122a7099fcef4f6a16ef7eac4215ae30ad3edf46e2731f"
+    },
+    {
+      "file": "src/lib/change-receipts.ts",
+      "sha256": "862b22e7c1ce3b6dd98b3bcc8c3f6626a3e59e53af5ed980071ac2163125b3e4"
+    },
+    {
+      "file": "src/lib/change-receipts.test.ts",
+      "sha256": "4652072ad5ef836bb261ed65d5dd3d0b12ddf531bcf8f879967b2dc86e6f2550"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "e7f08576067abd0986d90eb9b34f844421ee219417eba59063462b2ed794a1c5"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "07c1e02d6d6c332245fd02e9c59500db2d2cb213e39565d16bd16b5f4c32cef7"
+    }
+  ]
+}

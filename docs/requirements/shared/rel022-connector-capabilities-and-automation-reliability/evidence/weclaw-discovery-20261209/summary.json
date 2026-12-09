@@ -1,0 +1,320 @@
+{
+  "scope": "WeClaw dynamic service discovery",
+  "passed": 49,
+  "failed": 0,
+  "skipped": 0,
+  "cases": [
+    {
+      "name": "the actual MCP child exposes employee-assistant content, task and session tools without submitting on discovery",
+      "status": "passed",
+      "duration": 1008.0383000000002
+    },
+    {
+      "name": "the actual confirmed-chat child sends one task and returns acceptance without completion",
+      "status": "passed",
+      "duration": 941.9939000000004
+    },
+    {
+      "name": "a direct native CLI client can read models but cannot submit an unconfirmed task",
+      "status": "passed",
+      "duration": 895.7804999999998
+    },
+    {
+      "name": "unknown receipts are returned once without automatic replay",
+      "status": "passed",
+      "duration": 880.9205000000002
+    },
+    {
+      "name": "the MCP child rejects oversized tasks and unsupported chat parameters without dispatch",
+      "status": "passed",
+      "duration": 904.0965000000006
+    },
+    {
+      "name": "an account change blocks both agent tools before dispatch",
+      "status": "passed",
+      "duration": 952.5171
+    },
+    {
+      "name": "existing transcript and meeting tools still return verified materials",
+      "status": "passed",
+      "duration": 954.9341000000004
+    },
+    {
+      "name": "Employee Assistant agent tools parses a CLI identity without including table borders ┌───────────┐\n│ User ID  : Z00123456       │\n│ UUID : other │\n└───────────┘",
+      "status": "passed",
+      "duration": 1.45799999999997
+    },
+    {
+      "name": "Employee Assistant agent tools parses a CLI identity without including table borders | User ID : z00123456 |\r\n| Env : pro |",
+      "status": "passed",
+      "duration": 0.3036000000000172
+    },
+    {
+      "name": "Employee Assistant agent tools parses a CLI identity without including table borders User ID : z00123456\r\n",
+      "status": "passed",
+      "duration": 0.3013000000000261
+    },
+    {
+      "name": "Employee Assistant agent tools parses a CLI identity without including table borders │ User ID :      │\n│ UUID : other │",
+      "status": "passed",
+      "duration": 0.2500999999999749
+    },
+    {
+      "name": "Employee Assistant agent tools returns configured model IDs after checking the bound account before and after",
+      "status": "passed",
+      "duration": 2.9046000000000163
+    },
+    {
+      "name": "Employee Assistant agent tools discards a model list if the account changed during the read",
+      "status": "passed",
+      "duration": 1.1187000000000467
+    },
+    {
+      "name": "Employee Assistant agent tools rejects an unverified account before any task is dispatched",
+      "status": "passed",
+      "duration": 0.9460000000000264
+    },
+    {
+      "name": "Employee Assistant agent tools submits exactly one task with a model and treats task text as a literal argv value",
+      "status": "passed",
+      "duration": 0.8322999999999752
+    },
+    {
+      "name": "Employee Assistant agent tools leaves model selection to Employee Assistant when no model was requested",
+      "status": "passed",
+      "duration": 0.305499999999995
+    },
+    {
+      "name": "Employee Assistant agent tools rejects invalid or unsupported task parameters {} without a command",
+      "status": "passed",
+      "duration": 0.6864999999999668
+    },
+    {
+      "name": "Employee Assistant agent tools rejects invalid or unsupported task parameters {\"task\":\" \"} without a command",
+      "status": "passed",
+      "duration": 0.2921000000000049
+    },
+    {
+      "name": "Employee Assistant agent tools rejects invalid or unsupported task parameters {\"task\":\"x\\u0000y\"} without a command",
+      "status": "passed",
+      "duration": 0.23799999999999955
+    },
+    {
+      "name": "Employee Assistant agent tools rejects invalid or unsupported task parameters {\"task\":\"x\",\"model\":\"fixture:\\u0000tiny\"} without a command",
+      "status": "passed",
+      "duration": 0.23090000000001965
+    },
+    {
+      "name": "Employee Assistant agent tools rejects invalid or unsupported task parameters {\"task\":\"x\",\"model\":\"missing-provider\"} without a command",
+      "status": "passed",
+      "duration": 0.22149999999999181
+    },
+    {
+      "name": "Employee Assistant agent tools rejects invalid or unsupported task parameters {\"task\":\"x\",\"threadId\":\"not-supported\"} without a command",
+      "status": "passed",
+      "duration": 0.23109999999996944
+    },
+    {
+      "name": "Employee Assistant agent tools rejects invalid or unsupported task parameters {\"task\":\"x\",\"args\":[\"--host\",\"other\"]} without a command",
+      "status": "passed",
+      "duration": 0.19830000000001746
+    },
+    {
+      "name": "Employee Assistant agent tools bounds task text before starting a Windows command",
+      "status": "passed",
+      "duration": 0.247099999999989
+    },
+    {
+      "name": "Employee Assistant agent tools returns unknown without replay for an unverified receipt \"\"",
+      "status": "passed",
+      "duration": 0.3055999999999699
+    },
+    {
+      "name": "Employee Assistant agent tools returns unknown without replay for an unverified receipt \"Task completed\"",
+      "status": "passed",
+      "duration": 0.1583999999999719
+    },
+    {
+      "name": "Employee Assistant agent tools returns unknown without replay for an unverified receipt \"✓ Task accepted — agent: , trace: \"",
+      "status": "passed",
+      "duration": 0.1654999999999518
+    },
+    {
+      "name": "Employee Assistant agent tools returns unknown without replay for an unverified receipt \"✓ Task accepted — agent: agent-1, trace: trace-1\\nextra output\"",
+      "status": "passed",
+      "duration": 0.16190000000000282
+    },
+    {
+      "name": "Employee Assistant agent tools does not replay after an execution error Error: Office command failed; check connection and operation result.",
+      "status": "passed",
+      "duration": 0.20709999999996853
+    },
+    {
+      "name": "Employee Assistant agent tools does not replay after an execution error TimeoutError: timeout",
+      "status": "passed",
+      "duration": 0.12719999999995935
+    },
+    {
+      "name": "Employee Assistant agent tools does not replay after an execution error AbortError: aborted",
+      "status": "passed",
+      "duration": 0.14069999999998117
+    },
+    {
+      "name": "Employee Assistant agent tools does not report acceptance for a different account after submission",
+      "status": "passed",
+      "duration": 0.5546999999999684
+    },
+    {
+      "name": "Employee Assistant agent tools a canceled call before preflight cannot send a task",
+      "status": "passed",
+      "duration": 0.33499999999997954
+    },
+    {
+      "name": "Employee Assistant agent tools rejects malformed model output or arbitrary model arguments",
+      "status": "passed",
+      "duration": 0.5647000000000162
+    },
+    {
+      "name": "Employee Assistant agent tools the task is non-idempotent and cannot inherit a Full or session-wide approval",
+      "status": "passed",
+      "duration": 0.3432999999999993
+    },
+    {
+      "name": "WeClaw runtime discovery with owned Windows processes discovers the actual '127.0.0.1' listener rather than assuming port 3009",
+      "status": "passed",
+      "duration": 4967.6937
+    },
+    {
+      "name": "WeClaw runtime discovery with owned Windows processes discovers the actual '::1' listener rather than assuming port 3009",
+      "status": "passed",
+      "duration": 4224.091200000001
+    },
+    {
+      "name": "WeClaw runtime discovery with owned Windows processes rejects a healthy lookalike from another executable",
+      "status": "passed",
+      "duration": 1272.7469
+    },
+    {
+      "name": "WeClaw runtime discovery with owned Windows processes rejects a listener whose port disagrees with the engine command",
+      "status": "passed",
+      "duration": 4071.6265999999996
+    },
+    {
+      "name": "WeClaw runtime discovery with owned Windows processes refuses to choose between two matching instances",
+      "status": "passed",
+      "duration": 6121.828699999998
+    },
+    {
+      "name": "WeClaw runtime discovery with owned Windows processes changes identity when the same installation restarts on the same port",
+      "status": "passed",
+      "duration": 8125.6302
+    },
+    {
+      "name": "native history is paged, local-profile scoped and excludes reasoning/tool payloads",
+      "status": "passed",
+      "duration": 32.20879999999994
+    },
+    {
+      "name": "agent mapping or an unrelated completed message never proves a task trace completed",
+      "status": "passed",
+      "duration": 14.800399999999968
+    },
+    {
+      "name": "older versions without live status can return an exact completed message but cannot send",
+      "status": "passed",
+      "duration": 6.207499999999982
+    },
+    {
+      "name": "a missing idle status blocks sends, and unknown submissions retain an exact message ID without retry",
+      "status": "passed",
+      "duration": 8.471700000000055
+    },
+    {
+      "name": "session abort requires verified idle rather than merely an accepted request",
+      "status": "passed",
+      "duration": 6.4336000000000695
+    },
+    {
+      "name": "account changes discard read results and unsupported creation contracts never POST",
+      "status": "passed",
+      "duration": 4.7280000000000655
+    },
+    {
+      "name": "native creation returns the vendor ID, and every session write remains an office hard-confirm operation",
+      "status": "passed",
+      "duration": 3.6001999999999725
+    },
+    {
+      "name": "the native AgentSession mapping is queried read-only without changing the vendor database",
+      "status": "passed",
+      "duration": 23.595299999999952
+    }
+  ],
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "-p",
+        "tsconfig.server.json",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "server/native-office/weclaw-runtime.ts",
+        "server/native-office/weclaw-runtime.test.ts"
+      ],
+      "exitCode": 0
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "esbuild",
+        "server/native-office-mcp.ts",
+        "--bundle",
+        "--platform=node",
+        "--target=node24",
+        "--format=esm",
+        "--outfile=.aibot-scratch/verify-evidence/weclaw-discovery-20261209/native-office-mcp.mjs"
+      ],
+      "exitCode": 0
+    }
+  ],
+  "files": [
+    {
+      "file": "server/native-office/weclaw-runtime.ts",
+      "sha256": "6203b7740aea1ad4b4d3685e327d793d761ab42f1a55ef308cf9138058aaad18"
+    },
+    {
+      "file": "server/native-office/weclaw-runtime.test.ts",
+      "sha256": "75fb785c7e55be9480053bc8531e0f1cadc4678689f626bfddd22c87246f756b"
+    },
+    {
+      "file": "server/native-office/weclaw-agent.e2e.test.ts",
+      "sha256": "0c17c46e74d32cf74dde822361fabcf329ae3faab08ec9edbe8d71c4036fbecd"
+    },
+    {
+      "file": "server/native-office/weclaw-sessions.ts",
+      "sha256": "e3cab6be21fa9bf93e78c23339a1fb00d405e6ed0ce7fe172abfd143cc034b03"
+    },
+    {
+      "file": "server/native-office-mcp.ts",
+      "sha256": "17ecffe19968818e05e7fc3fe02ad342efd19208395014b846b455e08f6102f0"
+    }
+  ],
+  "remaining": [
+    "Vendor gateway routes and real Employee Assistant instance acceptance",
+    "Offline history and SSE are not part of this change",
+    "Existing REL022 overall handoff remains separate"
+  ]
+}

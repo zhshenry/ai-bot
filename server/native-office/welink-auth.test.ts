@@ -37,8 +37,30 @@ describe("WeLink login maintenance", () => {
     const f = fixture(); expect(await f.auth.check()).toMatchObject({ state: "ready" });
     await f.auth.check(); expect(f.runner.run).toHaveBeenCalledTimes(1);
     f.status(valid("1h", "z00987654")); await expect(f.auth.ready(new AbortController().signal)).rejects.toThrow("account-changed");
-    expect(f.renewals()).toBe(0); expect(f.auth.snapshot()).toEqual({ state: "account-changed", checkedAt: 1000 });
+    expect(f.renewals()).toBe(0); expect(f.auth.snapshot()).toEqual({ state: "account-changed", checkedAt: 1000, lastReadyAt: 1000 });
     f.advance(60_000); await f.auth.check(); expect(f.runner.run).toHaveBeenCalledTimes(3);
+  });
+
+  test("records the last usable login and a failed renewal cooldown, then clears it after recovery", async () => {
+    const f = fixture();
+    expect(await f.auth.check(true)).toMatchObject({ state: "ready", lastReadyAt: 1000 });
+    f.advance(60_000); f.status(expired); f.refresh(async () => { throw new Error("owned fixture offline"); });
+    expect(await f.auth.check(true)).toMatchObject({ state: "unavailable", lastReadyAt: 1000, lastRecovery: { at: 61_000, result: "failed" }, nextRetryAt: 91_000 });
+    f.advance(30_000); f.refresh(async () => { f.status(valid()); return "{}"; });
+    const restored = await f.auth.check(true);
+    expect(restored).toMatchObject({ state: "ready", lastReadyAt: 91_000, lastRecovery: { at: 91_000, result: "renewed" } });
+    expect(restored).not.toHaveProperty("nextRetryAt");
+  });
+
+  test("a still usable token without a verified extension is not reported as renewed", async () => {
+    const f = fixture(valid("4m")); f.refresh(async () => "{}");
+    expect(await f.auth.check(true)).toMatchObject({ state: "ready", lastReadyAt: 1000, lastRecovery: { at: 1000, result: "unchanged" }, nextRetryAt: 301_000 });
+  });
+
+  test("a failed status probe retains the last success without inventing a renewal attempt", async () => {
+    const f = fixture(); await f.auth.check(true); f.advance(60_000); f.read(async () => { throw new Error("owned probe failure"); });
+    expect(await f.auth.check(true)).toMatchObject({ state: "unavailable", lastReadyAt: 1000 });
+    expect(f.auth.snapshot()).not.toHaveProperty("lastRecovery"); expect(f.renewals()).toBe(0);
   });
 
   test("background and concurrent tool checks share one readonly renewal", async () => {

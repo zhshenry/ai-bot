@@ -2,6 +2,7 @@ import { normalizeCronSchedule } from "../../shared/routine-schedule.ts";
 import { cleanRoutineTiming } from "../../shared/routine-timing.ts";
 import { plainTimeZone } from "../../shared/plain-time-zone.ts";
 import { plainWhen } from "../plain-time.ts";
+import { routineAppActionInput } from "../routine-app-action-schema.ts";
 
 import type { ToolCallContext, ToolCallResult } from "./agents-call.ts";
 import { WEEKDAYS, fullInputSchema } from "./agents-catalog.ts";
@@ -220,6 +221,11 @@ function routineAction(value: unknown): RoutineAction | null {
 
 function routineFields(args: Json): { fields: Json; error?: string } {
   const fields: Json = {};
+  if (args.app_action !== undefined) {
+    const parsed = routineAppActionInput.safeParse(args.app_action);
+    if (!parsed.success) return { fields, error: "app_action must name the reviewed WorkBuddy check-in action." };
+    fields.appAction = parsed.data;
+  }
   const retired = ["timeout_minutes", "timeoutMinutes", "clear_timeout", "continuity", "overlap", "run_on_startup", "runOnStartup", "attachments", "bot_id", "for_bot_id"].find(key => args[key] != null);
   if (retired) return { fields, error: `${retired} is no longer configurable. An automation belongs to its bot.` };
   if (args.timing !== undefined) {
@@ -326,6 +332,7 @@ async function request(body: Json, context: ToolCallContext, done: string): Prom
     const error = typeof r.error === "string" ? r.error : `HTTP ${status}`;
     return { text: `The trigger change did not apply: ${error}\n\nDo not claim it was applied. Fix what the error says, or tell the person plainly what is missing.`, isError: true };
   }
+  if (r.state === "confirmation-required") return { text: `Prepared an account-specific automatic check-in authorization card. It is NOT enabled or created yet. Tell the person to confirm the displayed account and this computer; do not claim it has already applied.\n${String(r.detail ?? r.summary ?? "")}` };
   return appliedText(r, done, String(body.action ?? ""));
 }
 
@@ -390,6 +397,7 @@ async function listTriggers(args: Json, forBotId: string | undefined, context: T
 
 async function createTrigger(args: Json, forBotId: string | undefined, context: ToolCallContext): Promise<ToolCallResult> {
   const when = args.when;
+  if (args.app_action !== undefined && when !== "schedule") return { text: "app_action is available only for a schedule on this computer.", isError: true };
   if (when !== "schedule" && when !== "webhook" && when !== "app_event" && when !== "limit_reset") return { text: `trigger action=create needs when: "schedule", "webhook" or "limit_reset".${TAKES()}`, isError: true };
   if (when !== "limit_reset") {
     const limitOnly = ["engine", "repeat"].find((key) => args[key] !== undefined && args[key] !== null);

@@ -1,0 +1,570 @@
+{
+  "requirement": "REL021",
+  "recordedAt": "2026-12-09T08:27:16.610Z",
+  "base": "1225a628ec1232b02c097e0d05b21940ca4248ac",
+  "files": [
+    {
+      "file": "server/chat-notices.ts",
+      "sha256": "024c8da4f152fd7030530a67b544f38a21761892487ef9090c27abee3c435f1c"
+    },
+    {
+      "file": "server/compaction-checkpoint.ts",
+      "sha256": "3d2f6762b4a4de269b057bbde1943e00e879ddb5b942714be6cae45214585d91"
+    },
+    {
+      "file": "server/compaction-summary.ts",
+      "sha256": "f457ae04aeedf1995866515dbf78f37beb3a6c32b64ea41e92de2b2405c4daa3"
+    },
+    {
+      "file": "server/contracts.ts",
+      "sha256": "f4dbcc01541af4bf0397caa262a4839d3529175c62c64f3e026526a1639cc4d4"
+    },
+    {
+      "file": "server/drivers/pi-agent.ts",
+      "sha256": "2a34fa197232d923ed002fc1972d2fd3fbee0c65af3485ba92db554930114bcc"
+    },
+    {
+      "file": "server/drivers/pi-compaction.ts",
+      "sha256": "eac08b8024ad670520a3ad5a29056e87f81b7ba53dda98ea23deb85773cba6f9"
+    },
+    {
+      "file": "server/drivers/pi-context-budget.ts",
+      "sha256": "19c56420fcc56d6736ab0618e4af8fcd60cb729e2e63580fad92c4793d7e4074"
+    },
+    {
+      "file": "server/first-reply-rescue.ts",
+      "sha256": "2e0f213596d153cb65413e7a4cdc49ee6f3e957330974cd5107c68073c9208f3"
+    },
+    {
+      "file": "server/index.ts",
+      "sha256": "c30d3f24f7f2afea460dde7451b10b426a03b04f795f073e070edc1696db1c0d"
+    },
+    {
+      "file": "server/room-turn-timeout.ts",
+      "sha256": "75b7464349c110a940bd6935553168a241b123348d36794c3e39f8ced9b42b07"
+    },
+    {
+      "file": "server/routine-recovery.ts",
+      "sha256": "f869b3b0a1369469c1324800eb89339de23868b3e907871f4bd777ff75552d38"
+    },
+    {
+      "file": "server/thread-events.ts",
+      "sha256": "840af327dbb09f3149fe935b1cc94c2c18687ba75f238e97d31f38ac19d325d1"
+    },
+    {
+      "file": "shared/compaction.ts",
+      "sha256": "3690f9fcbf038572b47ee01dae29d3f32ee045531c9e33aa26291baa877426a8"
+    },
+    {
+      "file": "shared/runtime-events.ts",
+      "sha256": "03c54c6811ef736949ac57e49b83947916b5d6ae4148c4b977ec09fffcc2d3f4"
+    },
+    {
+      "file": "src/lib/friendly-activity.ts",
+      "sha256": "44f9c45baa4ab3b81e7fcc5d6ff9b63be3a8b8ea425a85d06b2d5562f7ab7901"
+    },
+    {
+      "file": "src/lib/live-activity.ts",
+      "sha256": "159d56201e2c4a2449b0fc8a1573d61ffe641f4cd22d653844bb749465b8c12d"
+    },
+    {
+      "file": "src/state/turn-status.ts",
+      "sha256": "0fc3daa97f5dbc4e9e7de8f65a984d9b203ea48716f39d5a14d8b7b2026d5c43"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "fa7be7e9c2df171e961a93a2edcfead1ef96784297f34dd16e7d26209c5e446e"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "c2294551b3f4941c57288e29b0a5ed0ec7406b68630edba3960ee44fbff938ca"
+    },
+    {
+      "file": "server/compaction-recovery.test.ts",
+      "sha256": "3a6b85b3380788b38702294888bf2422297b0240d69b4ee96c3464e4dd4abedf"
+    },
+    {
+      "file": "server/drivers/pi-compaction.test.ts",
+      "sha256": "0b759e383c0baacab8fb2719df8b7dd43559b0aadb5151783195fa7b5f18293e"
+    },
+    {
+      "file": "server/pi-compaction-recovery.e2e.test.ts",
+      "sha256": "33254daae0572ca0034d5fe3f2b507a860e7335520a3a5e334d812f216be6b94"
+    },
+    {
+      "file": "server/drivers/pi-agent.test.ts",
+      "sha256": "f454183fd8393c81c03915a6796099c6f3c7b00cc4760b30fa01ab11c0718276"
+    },
+    {
+      "file": "server/first-reply-rescue.test.ts",
+      "sha256": "80aff9b323f617ef90f68cccf7f4043d234b6cc6efde95ede2d8495247cb59f5"
+    },
+    {
+      "file": "server/host/chief-notices-retry.test.ts",
+      "sha256": "e771f7e0dff279967f9f310e5b8acc5c1d1c0af5430dd069eded60acf63893c1"
+    },
+    {
+      "file": "server/room-turn-timeout.test.ts",
+      "sha256": "0494a9fc49bdb82840ba7d82040e98e4d22daac417867f14fbececda76e1e240"
+    },
+    {
+      "file": "server/thread-events.test.ts",
+      "sha256": "54d089dd104d5700145e7164c2ca05351032607d585071a0d667aa9c9b75d598"
+    },
+    {
+      "file": "src/lib/friendly-activity.test.ts",
+      "sha256": "c02952a41fa4a26a3cacf4d4f5617a88ab7168fb6dafbad177b1e62724ef4437"
+    },
+    {
+      "file": "src/lib/live-activity.test.ts",
+      "sha256": "cc149eec666c642324e571bc388a5d35e058c8beb3b93f5da608db2253d3de21"
+    },
+    {
+      "file": "src/state/turn-status.test.ts",
+      "sha256": "95294b6af252f759a0f00b1abf510770a0b6122cf98c290e26445edce668bcbc"
+    },
+    {
+      "file": "server/routine-recovery.test.ts",
+      "sha256": "71549d57210924c28e701edc2f09515597c8337ef1b90028b01e88302421c1e2"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "cf7492b635980e353538c9b2206b7e6b5a4c39233c2c7c0f1898a8f3b3ce6f7c"
+    },
+    {
+      "file": "docs/requirements/shared/rel016-context-compaction-fidelity/tasks.md",
+      "sha256": "147d9d5f13d60caac9c66ef178ec421e2eeb97e24ba1f5d741cb2f7c02bede14"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/proposal.md",
+      "sha256": "835d5ba4e42031c970982bdf524ca128fd1c3e3f5c99f270256b3c7bb8e73f61"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/compaction-recovery-20261209.md",
+      "sha256": "901fba7ce3812927d736d49062126363885983df7bb7cf3f85c1a2993016df43"
+    }
+  ],
+  "uniqueTargeted": {
+    "passed": 474,
+    "skipped": 1
+  },
+  "ownLanguageValues": [
+    {
+      "key": "chat.notice.contextSummary",
+      "en": "Context summary report",
+      "zh": "上下文整理记录"
+    },
+    {
+      "key": "serverError.model.contextSummaryTimeout",
+      "en": "Context summarization timed out after completing {completed}/{segments} parts. Progress and completed tool results are kept; retry to continue.",
+      "zh": "上下文整理超时，已完成 {completed}/{segments} 段。整理进度和已完成的工具结果已保留，可重试继续。"
+    },
+    {
+      "key": "serverError.model.contextSummaryInvalid",
+      "en": "The model returned an invalid context summary. Validated progress and completed tool results are kept. Check the model connection before retrying.",
+      "zh": "模型返回的上下文摘要不符合要求。已验证的进度和已完成的工具结果已保留，请检查模型连接后重试。"
+    },
+    {
+      "key": "serverError.model.contextSummaryPaused",
+      "en": "Context summarization is still paused. The same failed request was not sent again automatically. Continue explicitly or change the model connection or budget.",
+      "zh": "上下文整理仍处于暂停状态，未自动重发相同的失败请求。请明确继续，或调整模型连接、上下文预算后再试。"
+    },
+    {
+      "key": "chat.activity.summaryParts",
+      "en": "Summarizing earlier messages… {completed}/{total} parts",
+      "zh": "正在整理上下文…已完成 {completed}/{total} 段"
+    },
+    {
+      "key": "chat.activity.summaryMerging",
+      "en": "Combining context summaries… {completed}/{total}",
+      "zh": "正在合并上下文摘要…{completed}/{total}"
+    }
+  ],
+  "otherParallelLanguageKeys": [],
+  "checks": {
+    "typecheck": "passed",
+    "scopedLint": "passed",
+    "i18n": "passed",
+    "sourceSize": "passed",
+    "build": "passed; guard fix rebuilt",
+    "packagedServer": "first fetch failure retained; exact build passed diagnostic retry; guard fix rebuilt and smoke passed",
+    "ui": "passed; installed Playwright fallback; three viewports"
+  },
+  "boundaries": [
+    "Preserve other authors' native/routine hunks in server/index.ts, pi-agent.ts and locale catalogs",
+    "No product change to manual/idle/native compaction",
+    "Ephemeral sessions have in-memory checkpoints only",
+    "No live user data or real provider",
+    "Full Windows and installed/release acceptance pending"
+  ],
+  "artifacts": [
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/chat-notices.ts.snapshot",
+      "sha256": "024c8da4f152fd7030530a67b544f38a21761892487ef9090c27abee3c435f1c"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/compaction-checkpoint.ts.snapshot",
+      "sha256": "3d2f6762b4a4de269b057bbde1943e00e879ddb5b942714be6cae45214585d91"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/compaction-recovery.test.ts.snapshot",
+      "sha256": "3a6b85b3380788b38702294888bf2422297b0240d69b4ee96c3464e4dd4abedf"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/compaction-summary.ts.snapshot",
+      "sha256": "f457ae04aeedf1995866515dbf78f37beb3a6c32b64ea41e92de2b2405c4daa3"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/contracts.ts.snapshot",
+      "sha256": "f4dbcc01541af4bf0397caa262a4839d3529175c62c64f3e026526a1639cc4d4"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/drivers/pi-agent.test.ts.snapshot",
+      "sha256": "f454183fd8393c81c03915a6796099c6f3c7b00cc4760b30fa01ab11c0718276"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/drivers/pi-agent.ts.snapshot",
+      "sha256": "2a34fa197232d923ed002fc1972d2fd3fbee0c65af3485ba92db554930114bcc"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/drivers/pi-compaction.test.ts.snapshot",
+      "sha256": "0b759e383c0baacab8fb2719df8b7dd43559b0aadb5151783195fa7b5f18293e"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/drivers/pi-compaction.ts.snapshot",
+      "sha256": "eac08b8024ad670520a3ad5a29056e87f81b7ba53dda98ea23deb85773cba6f9"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/drivers/pi-context-budget.ts.snapshot",
+      "sha256": "19c56420fcc56d6736ab0618e4af8fcd60cb729e2e63580fad92c4793d7e4074"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/first-reply-rescue.test.ts.snapshot",
+      "sha256": "80aff9b323f617ef90f68cccf7f4043d234b6cc6efde95ede2d8495247cb59f5"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/first-reply-rescue.ts.snapshot",
+      "sha256": "2e0f213596d153cb65413e7a4cdc49ee6f3e957330974cd5107c68073c9208f3"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/host/chief-notices-retry.test.ts.snapshot",
+      "sha256": "e771f7e0dff279967f9f310e5b8acc5c1d1c0af5430dd069eded60acf63893c1"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/index.ts.snapshot",
+      "sha256": "c30d3f24f7f2afea460dde7451b10b426a03b04f795f073e070edc1696db1c0d"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/pi-compaction-recovery.e2e.test.ts.snapshot",
+      "sha256": "33254daae0572ca0034d5fe3f2b507a860e7335520a3a5e334d812f216be6b94"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/room-turn-timeout.test.ts.snapshot",
+      "sha256": "0494a9fc49bdb82840ba7d82040e98e4d22daac417867f14fbececda76e1e240"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/room-turn-timeout.ts.snapshot",
+      "sha256": "75b7464349c110a940bd6935553168a241b123348d36794c3e39f8ced9b42b07"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/routine-recovery.test.ts.snapshot",
+      "sha256": "71549d57210924c28e701edc2f09515597c8337ef1b90028b01e88302421c1e2"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/routine-recovery.ts.snapshot",
+      "sha256": "f869b3b0a1369469c1324800eb89339de23868b3e907871f4bd777ff75552d38"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/thread-events.test.ts.snapshot",
+      "sha256": "54d089dd104d5700145e7164c2ca05351032607d585071a0d667aa9c9b75d598"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/server/thread-events.ts.snapshot",
+      "sha256": "840af327dbb09f3149fe935b1cc94c2c18687ba75f238e97d31f38ac19d325d1"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/shared/compaction.ts.snapshot",
+      "sha256": "3690f9fcbf038572b47ee01dae29d3f32ee045531c9e33aa26291baa877426a8"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/shared/runtime-events.ts.snapshot",
+      "sha256": "03c54c6811ef736949ac57e49b83947916b5d6ae4148c4b977ec09fffcc2d3f4"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/src/lib/friendly-activity.test.ts.snapshot",
+      "sha256": "c02952a41fa4a26a3cacf4d4f5617a88ab7168fb6dafbad177b1e62724ef4437"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/src/lib/friendly-activity.ts.snapshot",
+      "sha256": "44f9c45baa4ab3b81e7fcc5d6ff9b63be3a8b8ea425a85d06b2d5562f7ab7901"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/src/lib/live-activity.test.ts.snapshot",
+      "sha256": "cc149eec666c642324e571bc388a5d35e058c8beb3b93f5da608db2253d3de21"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/src/lib/live-activity.ts.snapshot",
+      "sha256": "159d56201e2c4a2449b0fc8a1573d61ffe641f4cd22d653844bb749465b8c12d"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/src/locales/en.json.snapshot",
+      "sha256": "fa7be7e9c2df171e961a93a2edcfead1ef96784297f34dd16e7d26209c5e446e"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/src/locales/zh.json.snapshot",
+      "sha256": "c2294551b3f4941c57288e29b0a5ed0ec7406b68630edba3960ee44fbff938ca"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/src/state/turn-status.test.ts.snapshot",
+      "sha256": "95294b6af252f759a0f00b1abf510770a0b6122cf98c290e26445edce668bcbc"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/after/src/state/turn-status.ts.snapshot",
+      "sha256": "0fc3daa97f5dbc4e9e7de8f65a984d9b203ea48716f39d5a14d8b7b2026d5c43"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/baseline.log",
+      "sha256": "75a7857d544ee9141d2c24f7020610911000524181c5d08200d6be46ecba57fc"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/before/docs/requirements/README.md",
+      "sha256": "6aff70646d07baf5c9e1eae2161c6445344e66b11534022002ba69f126001a2a"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/before/docs/requirements/shared/rel016-context-compaction-fidelity/tasks.md",
+      "sha256": "23fa1d6d4ebe97a4ed877598a78b3e0097a59aa0ef5091ac7e64589fa2d2b101"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/before/docs/requirements/shared/rel021-model-context-budget/proposal.md",
+      "sha256": "cdc6208717c90721913d596cb6ba76b9f74f0e24d0192daeb61fd750d1b5289d"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/before/server/compaction-summary.ts",
+      "sha256": "d3b0d93b5ed630877e3667ba318b66c71183a39cb9224932c23e645bf94f3df6"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/before/server/contracts.ts",
+      "sha256": "09bfa20164a5fad97460365194d8eb47b9c93d25a0157b66715629cf5a1fb772"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/before/server/drivers/pi-agent.ts",
+      "sha256": "408863d70312b6d1e451ade24bc89a63de76f993bb2b613fe966ae52a0a6e20d"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/before/server/index.ts",
+      "sha256": "bab2de278bd86f36832ad9590244c567bdb66064859b74761675a0edd4e81e13"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/before/server/room-turn-timeout.ts",
+      "sha256": "02c34ab6ceba809fba2f4edd626c22295b6134fc6cc11a736e3294d020a4b358"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/before/server/thread-events.ts",
+      "sha256": "8d30c5caaf864bf3ad9aacf59d77886ba7ee9217d23856c5d5de669a48819125"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/before/shared/compaction.ts",
+      "sha256": "97213b968054812a6569113bdc9e99b8e71d5f0078e80520ae343707a8fa9e8d"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/before/shared/runtime-events.ts",
+      "sha256": "10f0f141f8d25c68f0c230e108a958931065cdd9019fc4282c248f3500575d48"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/before/src/locales/en.json",
+      "sha256": "8d3d64c40de03301103abef70c320d3eec944ef80dfa04af28e154ef72f20ff0"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/before/src/locales/source-hashes.json",
+      "sha256": "83d96f895138ef3022785b331afb5c822595309cef79c610ce31c20a4bb58ee0"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/before/src/locales/zh.json",
+      "sha256": "131e6ce7f418f1c690ec053ce1a5d931a93168be4e4770837fa004f7cf57f51c"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/build-after-guard-fix.log",
+      "sha256": "2b207c1ab127461bd496b105da50876a4c38dda7a1a61b2d0c8b282c3ada9fad"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/build-final.log",
+      "sha256": "e676d04d819ebf44b5b05b9bdf2daf706271da25d1acd3651adfe58a42bc9575"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/core.log",
+      "sha256": "3018586ee289d79e27bb97aca5535dd59716ac73463a8bf81a5fee473d6926a6"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/handoff-console.log",
+      "sha256": "f141800f5d3545b39bf4659ddfb36d447793e5b277f616917f82d99d04fa256f"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/i18n-final.log",
+      "sha256": "a66a889cedd1c2f3215f00621e154a175615446ef363c4acb9fc373e8ca28893"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/integration-initial.log",
+      "sha256": "6bd45d3acf615393a2319640ecb0824d048101c02124bcbb4b1a3264d9262163"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/lint-final.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/packaged-server-after-guard-fix.log",
+      "sha256": "ff308e13fe2eb9357236a61d6376e216628fd7cefed9867c264737a86710de55"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/packaged-server-diagnostic-retry.log",
+      "sha256": "9c216d11702e8e44be031953bd79d2a02deb15dc4d8dc8b1051a77f283fd11ce"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/packaged-server-final.log",
+      "sha256": "addeed40b5cb5e07ed67df7a4405dffb4ed5500c7e67d0f75a3bc9c6e665f961"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/recovery-tests.log",
+      "sha256": "acc5878e698c87ad071ac3098e8543b0ed1483ee111b1ceb4201f62e4e17287a"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/reproduction.log",
+      "sha256": "1f7a57b5c3c3fd5c1dc5bada4de7d27385bbbc6e89a1a8d2346a59ae9ede8429"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/routine-keys-final.json",
+      "sha256": "db4b59e49f5833d739f227f4ae873f9065f2e5e64475fde3a9c4f12e88668439"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/routine-keys-final.log",
+      "sha256": "6ae307c581f0641f6e5f9cc4dfca0612c83cb7d80e6e179cb71692cde6d49577"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/service-attempt-2.log",
+      "sha256": "500950c78c41fcfa7b30b163f79fbdabdaff7a4bd2d1590b955e305b88b91f89"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/service-attempt-3.log",
+      "sha256": "fbcf94776bf8afa19c088da0796d8af4b461f2bd203dfcbe17cf1fd2523d6a13"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/service-final-latest.json",
+      "sha256": "3f27c63905092bbf88f4f81e8a4d8d37452ba71c1839a2d8c462a1a8877e7faf"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/service-final-latest.log",
+      "sha256": "d9a9200a08888706634518dba0f27a1ecd118631405165d1619c508dc27dd97e"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/service-final.log",
+      "sha256": "cd4c9443e36a0c15110e39067959f9bcc9b8c0c865eaea29aa27e26fa893300e"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/service-originals/server-1796803840021-86316.log",
+      "sha256": "969358171f8139060f1acb55d544fdb8381467206f2bd391310a892a2f100f83"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/service-originals/server-1796803840021-86316.log.compaction-recovery.json",
+      "sha256": "0e1211b1d61888f3cf269e40eee3d6afca52621e6472f014ec0182fc65a4316a"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/service-originals/server-1796803847882-86316.log",
+      "sha256": "aa39df76433794534f14a190c2ce7600b67d43cbc5febfcae13b9e1e0dd458c8"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/service-originals/server-1796803847882-86316.log.delegated-compaction-recovery.json",
+      "sha256": "f50656a5c8f116fa22e9dd2ff05fee901a9e7f6d95a28fd008b0d0f66cb92b6e"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/service.log",
+      "sha256": "489febf5d086947abd6102bde312428d9d337f26d1fb28601e6f53c2c5367854"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/source-size-final.log",
+      "sha256": "5685409c68feec0259f6bb8a76d831ec4b09f99751368449e717988a100cc01b"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/targeted-final.json",
+      "sha256": "06405fa6e1cb84e2754cbb604f879a05767c6deeb41c8ca1dabfaaa411222f5c"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/targeted-final.log",
+      "sha256": "ff6593ec8da1d28e0fd00db0ba873edcf98afbb7f4c576df9f4043e76f5c67c9"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/typecheck-expanded.log",
+      "sha256": "d5395d9eb84a23c06f97d6d8d76afd362b017c24d2d0db5298a969d9b5ccc64c"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/typecheck-final.log",
+      "sha256": "760918061098512c8b695bb85dbf2c581635d4d8aef96b0da1e0ad1220ac2e8b"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/typecheck-initial.log",
+      "sha256": "e735a26bc572e4b9cf60e5d571fbd9e9fda00214a8f0df616a1fba7078814c30"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/typecheck.log",
+      "sha256": "760918061098512c8b695bb85dbf2c581635d4d8aef96b0da1e0ad1220ac2e8b"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/ui/checks.json",
+      "sha256": "c622bf5f08b29bf2677b734c843af5388dbf7648370756ecb8dd13a562c7400b"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/ui/progress-narrow-en.png",
+      "sha256": "6e5f18f569e2abda9b413763ce42123287b00774e29131588c4b2095a57a7a52"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/ui/progress-narrow-zh.png",
+      "sha256": "45d54bad6aa8850bcb6d2437c5cdc4668bb059d3c208fe6ac752991f79a5c0f2"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/ui/progress-wide-zh.png",
+      "sha256": "dc44516e0069f3079b655faa7c153256ef7b558e5e8294c056a952e2fe4cb631"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/ui-after/checks.json",
+      "sha256": "0fd3d097612a06aed22fd80d3b9a751b3e47a3c42a84d41c16c406cacc481fbe"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/ui-after/progress-narrow-en.png",
+      "sha256": "0716e892ea2b5c07a26b77214f6cc1c239cd71e570f43ba4ecadc3b4544fc738"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/ui-after/progress-narrow-zh.png",
+      "sha256": "9c208da7500ff79177c0b2e6b21be01be1eae4b76e9d13a29e1f7ebab14bfd48"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/ui-after/progress-wide-zh.png",
+      "sha256": "765f66b34538dc7d53a6a4e29d71be03fce72d1909fa729081c6aaa9d76433bc"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/ui-after.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/ui.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/verification-tools/prepare-handoff.mjs",
+      "sha256": "95ec9bc7792cee4264a49b1470319d6ef0cf58a8c3912c88d85c03e324f5e3a7"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/verification-tools/scope.mjs",
+      "sha256": "86b7ef710fb9481c437528a685c5adf1d72f2001df9db0c594f62d20a3fc2a93"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/verification-tools/smoke-diagnostics.mjs",
+      "sha256": "aae0d1cafaf10e22e5d8f3fab7fe6440ed63e69be2cef9fec0347c077d131886"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/verification-tools/ui.mjs",
+      "sha256": "5049114b595002d7f2460709a2b7caf473f8672ea5a17c15c4188231c2021a5e"
+    }
+  ]
+}

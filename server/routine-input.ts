@@ -8,6 +8,7 @@ import type { ModelSelection } from "../shared/wire.ts";
 import type { Routine, RoutineInput, RoutineRun } from "./routines.ts";
 import { userErrorThrown } from "./user-errors.ts";
 import { cleanRoutineTiming } from "../shared/routine-timing.ts";
+import { routineAppActionSchema } from "./routine-app-action-schema.ts";
 
 type Refusal = { status: number; error: string };
 
@@ -59,6 +60,8 @@ export function sanitizeInput(input: RoutineInput, after: number, validateCadenc
   if (target !== "bot" && target !== "room-goal") throw new Error("Choose a valid routine target");
   const groupId = typeof input.groupId === "string" ? input.groupId.trim() : "";
   const runOn = input.runOn ?? "maus";
+  const appAction = input.appAction == null ? undefined : routineAppActionSchema.parse(input.appAction);
+  if (appAction && (runOn !== "maus" || target !== "bot" || input.modelSelection || input.sameConversation || input.continuity || input.checks?.length || input.access || input.deliver || input.attachments?.length)) throw new Error("Application actions run locally without a model, conversation continuity, checks or computer attachments.");
   if (runOn !== "maus" && runOn !== "cloud") throw new Error("Choose where this routine runs");
   const attachments = cleanAttachments(input.attachments);
   const timeoutMinutes = cleanTimeoutMinutes(input.timeoutMinutes);
@@ -99,6 +102,7 @@ export function sanitizeInput(input: RoutineInput, after: number, validateCadenc
   if (input.deliver != null && (input.deliver !== "brief" || target !== "bot")) throw userErrorThrown("serverError.routine.deliver");
   return {
     name,
+    ...(appAction ? { appAction } : {}),
     prompt,
     target,
     botId,
@@ -125,6 +129,7 @@ export function sanitizeInput(input: RoutineInput, after: number, validateCadenc
 export function cloneRoutine(routine: Routine): Routine {
   return {
     ...routine,
+    ...(routine.appAction ? { appAction: { ...routine.appAction } } : {}),
     schedule: cloneSchedule(routine.schedule),
     ...(routine.timing ? { timing: { ...routine.timing } } : {}),
     attachments: cloneAttachments(routine.attachments),
@@ -134,6 +139,8 @@ export function cloneRoutine(routine: Routine): Routine {
 export function cloneRun(run: RoutineRun): RoutineRun {
   return {
     ...run,
+    ...(run.appAction ? { appAction: { ...run.appAction } } : {}),
+    ...(run.actionResult ? { actionResult: { ...run.actionResult } } : {}),
     attachments: cloneAttachments(run.attachments),
     denials: run.denials ? [...run.denials] : undefined,
   };

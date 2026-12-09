@@ -2,7 +2,7 @@
   "tools": [
     {
       "name": "tool_result_read",
-      "description": "Read a missing portion of an oversized agents-tool result using the saved id and next offset from its notice. Returns at most 16,000 characters, only from this bot in this conversation. Use only when the preview is insufficient; do not load every page by default. Results expire after one hour, on app restart, or under cache pressure. This never reruns the original action.",
+      "description": "Read more of a saved agents-tool result using its notice's id and next offset. Up to 16,000 characters, scoped to this bot and chat. Read only when the preview is insufficient; do not preload all pages. Expires after one hour, app restart or cache pressure. Never reruns the action.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -512,7 +512,7 @@
     },
     {
       "name": "find_tool",
-      "description": "Find unlisted AI Bot tools by task or name. Matches include descriptions and exact input schemas for use_tool. Available: assignment_status, usage_limits, list_threads, rename_thread, list_models, vm_exec, show_widget, show_html, create_bot, list_team_library, manage_room, decide, extract, what_changed, edit_image, generate_image, retry_thread, memory_log, session_search, trigger_info, trigger, delete_trigger, wait_until, list_waits, cancel_wait, check_back, propose_profile, propose_model, propose_team_memory, skills_list, skill_manage, mcp_server, app_settings.",
+      "description": "Find unlisted AI Bot tools by task or name. Matches include descriptions and exact input schemas for use_tool. Available: assignment_status, usage_limits, list_threads, rename_thread, list_models, vm_exec, show_widget, show_html, create_bot, list_team_library, manage_room, decide, extract, what_changed, edit_image, generate_image, retry_thread, memory_log, session_search, connection_info, trigger_info, trigger, delete_trigger, wait_until, list_waits, cancel_wait, check_back, propose_profile, propose_model, propose_team_memory, skills_list, skill_manage, mcp_server, app_settings.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,

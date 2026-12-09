@@ -1,0 +1,346 @@
+{
+  "status": "passed",
+  "browser": "Browser plugin not available; regular Playwright with isolated Chrome",
+  "checks": [
+    "Real background renewal renders Recovering, retains the saved connection count, then updates to Connected.",
+    "unavailable has a distinct list state and retains the binding.",
+    "needs-login has a distinct list state and retains the binding.",
+    "client-closed has a distinct list state and retains the binding.",
+    "account-changed has a distinct list state and retains the binding.",
+    "MCP permission failure cannot block login recovery; its own error clears after refresh, and connection diagnostics remain available.",
+    "No automatic QR login or write calls occurred; 8 locale/skin/size combinations render without overflow."
+  ],
+  "cases": [
+    {
+      "language": "zh",
+      "skin": "daylight",
+      "width": 1280
+    },
+    {
+      "language": "zh",
+      "skin": "daylight",
+      "width": 430
+    },
+    {
+      "language": "zh",
+      "skin": "midnight",
+      "width": 1280
+    },
+    {
+      "language": "zh",
+      "skin": "midnight",
+      "width": 430
+    },
+    {
+      "language": "en",
+      "skin": "daylight",
+      "width": 1280
+    },
+    {
+      "language": "en",
+      "skin": "daylight",
+      "width": 430
+    },
+    {
+      "language": "en",
+      "skin": "midnight",
+      "width": 1280
+    },
+    {
+      "language": "en",
+      "skin": "midnight",
+      "width": 430
+    }
+  ],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\recovering-zh-wide.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\zh-daylight-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\zh-daylight-430.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\zh-midnight-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\zh-midnight-430.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\en-daylight-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\en-daylight-430.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\en-midnight-1280.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\welink-status-20261209\\en-midnight-430.png"
+  ],
+  "errors": [],
+  "console": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21070/api/phones",
+      "expected": false
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "url": "http://127.0.0.1:21070/api/mcp/servers",
+      "expected": true
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "url": "http://127.0.0.1:21070/api/mcp/servers",
+      "expected": true
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "url": "http://127.0.0.1:21070/api/mcp/servers",
+      "expected": true
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21070/api/phones",
+      "expected": false
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21070/api/phones",
+      "expected": false
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21070/api/phones",
+      "expected": false
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21070/api/phones",
+      "expected": false
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21070/api/phones",
+      "expected": false
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21070/api/phones",
+      "expected": false
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21070/api/phones",
+      "expected": false
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 410 (Gone)",
+      "url": "http://127.0.0.1:21070/api/phones",
+      "expected": false
+    }
+  ],
+  "responses": [
+    {
+      "url": "http://127.0.0.1:21070/api/phones",
+      "status": 410,
+      "expected": false
+    },
+    {
+      "url": "http://127.0.0.1:21070/api/mcp/servers",
+      "status": 503,
+      "expected": true
+    },
+    {
+      "url": "http://127.0.0.1:21070/api/mcp/servers",
+      "status": 503,
+      "expected": true
+    },
+    {
+      "url": "http://127.0.0.1:21070/api/mcp/servers",
+      "status": 503,
+      "expected": true
+    },
+    {
+      "url": "http://127.0.0.1:21070/api/phones",
+      "status": 410,
+      "expected": false
+    },
+    {
+      "url": "http://127.0.0.1:21070/api/phones",
+      "status": 410,
+      "expected": false
+    },
+    {
+      "url": "http://127.0.0.1:21070/api/phones",
+      "status": 410,
+      "expected": false
+    },
+    {
+      "url": "http://127.0.0.1:21070/api/phones",
+      "status": 410,
+      "expected": false
+    },
+    {
+      "url": "http://127.0.0.1:21070/api/phones",
+      "status": 410,
+      "expected": false
+    },
+    {
+      "url": "http://127.0.0.1:21070/api/phones",
+      "status": 410,
+      "expected": false
+    },
+    {
+      "url": "http://127.0.0.1:21070/api/phones",
+      "status": 410,
+      "expected": false
+    },
+    {
+      "url": "http://127.0.0.1:21070/api/phones",
+      "status": 410,
+      "expected": false
+    }
+  ],
+  "fixture": {
+    "url": "http://127.0.0.1:21070",
+    "pid": 106428,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-PAKfeL",
+    "logPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796808642579-86124.log"
+  },
+  "calls": [
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808647593
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808647631
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808647857
+    },
+    {
+      "args": [
+        "im",
+        "query-recent-conversation",
+        "--count",
+        "1"
+      ],
+      "at": 1796808647859
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808651167
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808653876
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808656852
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808659911
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808662871
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808665850
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808668938
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808675125
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808675830
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808676436
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808677077
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808677623
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808678260
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808678780
+    },
+    {
+      "args": [
+        "auth",
+        "status"
+      ],
+      "at": 1796808679435
+    }
+  ]
+}

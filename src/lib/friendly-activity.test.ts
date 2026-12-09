@@ -11,6 +11,11 @@ describe("Simple mode's working line", () => {
     expect(friendlyNowPhrases({ activity: "thinking" }).phrases[0]).toBe("Thinking it through");
   });
 
+  it("keeps actual summary part counts in Simple mode", () => {
+    expect(friendlyNowPhrases({ activity: "summarizing", progress: { completed: 2, total: 8, phase: "segment" } }).phrases).toEqual(["Summarizing earlier messages… 2/8 parts"]);
+    expect(friendlyNowPhrases({ activity: "summarizing", progress: { completed: 1, total: 2, phase: "merge" } }).phrases).toEqual(["Combining context summaries… 1/2"]);
+  });
+
   it("names the kind of work in plain words, never a file name or size", () => {
     expect(friendlyNowPhrases({ activity: "reply" }).phrases).toEqual(["Typing…"]);
     expect(friendlyNowPhrases({ activity: "command", itemId: "x" }).phrases).toEqual(["Running a few commands"]);

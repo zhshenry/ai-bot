@@ -48,12 +48,12 @@ export function TableFileButton({ path, shownPath, name, message }: { path: stri
   };
   return <>
     <button ref={trigger} type="button" className="table-action" title={t("table.preview", { name })} aria-label={t("table.preview", { name })} onClick={show}><Table2 size={14} /></button>
-    {open && <TableDialog title={name} returnFocus={trigger.current} onClose={() => setOpen(false)}><TableFileContent key={`${message.threadId}:${message.messageId}:${path}`} path={path} shownPath={shownPath} name={name} message={message} delimiter={delimiter} /></TableDialog>}
+    {open && <TableDialog fit title={name} returnFocus={trigger.current} onClose={() => setOpen(false)}><TableFileContent key={`${message.threadId}:${message.messageId}:${path}`} path={path} shownPath={shownPath} name={name} message={message} delimiter={delimiter} /></TableDialog>}
   </>;
 }
 
-export function TableFileContent({ path, shownPath = path, name, message, delimiter }: {
-  path: string; shownPath?: string; name: string; message: MessageAttachmentContext; delimiter: "," | "\t";
+export function TableFileContent({ path, shownPath = path, name, message, delimiter, fill = false }: {
+  path: string; shownPath?: string; name: string; message: MessageAttachmentContext; delimiter: "," | "\t"; fill?: boolean;
 }) {
   const [attempt, setAttempt] = useState(0);
   const [table, setTable] = useState<TextTable | null>(null);
@@ -88,5 +88,5 @@ export function TableFileContent({ path, shownPath = path, name, message, delimi
   if (error === "outside") return <OutsideWorkspacePreview filePath={shownPath} />;
   if (error) return <div className="p-8 text-center text-sm"><p role="alert" className="mb-3 text-ink-secondary">{t(error === "size" ? "table.tooLarge" : error === "columns" || error === "format" ? "table.invalid" : "table.loadFailed")}</p><button type="button" className="rounded-lg border border-hairline px-3 py-2 hover:bg-raised" onClick={() => setAttempt(attempt + 1)}>{t("chat.retry")}</button></div>;
   if (!data) return <div role="status" className="flex items-center justify-center gap-2 p-12 text-sm text-ink-secondary"><LoaderCircle size={16} className="animate-spin" />{t("table.loading")}</div>;
-  return <RichTable {...data} name={name} expanded />;
+  return <RichTable {...data} name={name} expanded fit={!fill} />;
 }

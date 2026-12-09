@@ -21,6 +21,10 @@ export function partlyDone(run: RoutineRun): boolean {
 }
 
 export function routineRunLabel(run: RoutineRun): string {
+  if (run.actionResult && !["queued", "running", "waiting"].includes(run.status)) {
+    const keys = { succeeded: "server.appActions.succeeded", "already-completed": "server.appActions.alreadyCompleted", "not-executed": "server.appActions.notExecuted", blocked: "server.appActions.blocked", unknown: "server.appActions.unknown", failed: "server.appActions.failed" } as const;
+    return t(keys[run.actionResult.status]);
+  }
   if (run.goalStatus) return t(`routines.goal.${run.goalStatus}`);
   const status = t(partlyDone(run) ? "routines.status.partial" : `routines.status.${run.status}`);
   return run.retried && run.status !== "queued" ? t(`routines.retried.${run.retried}`, { status }) : status;

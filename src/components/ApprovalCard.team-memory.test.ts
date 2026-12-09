@@ -23,7 +23,9 @@ beforeEach(() => { fixture.admin = false; });
 
 it("offers no Undo on an account memory notice to a session that may not review shared memory", () => {
   const html = render();
-  expect(html).toContain("Luna saved to account shared memory: Person: Ada Lovelace");
+  expect(html).toContain("Saved to account shared memory");
+  expect(html).toContain("Ada Lovelace");
+  expect(html).toContain("Runs the payroll review.");
   expect(html).not.toContain(">Undo<");
 });
 

@@ -1,5 +1,5 @@
-import { mkdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { mkdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { isAbsolute, join } from "node:path";
 import { z } from "zod";
 import { allowsTool, canUseMcpServer } from "../../shared/tool-scope.ts";
 import type { SendTurnInput } from "../contracts.ts";
@@ -62,6 +62,22 @@ export function createCodeAICoding(deps: { connection: CodeAIConnection; dataDir
       return reply({ thread: thread(chat), history, untrusted: true });
     },
     async run(id, task, parent, signal, answer, settled, activity, conversation) {
+      if (conversation?.create) {
+        if (id !== "codeai-desktop" || conversation.threadId || !conversation.projectPath || !isAbsolute(conversation.projectPath) || !task.trim() || task.length > 100000) throw new Error("Choose one existing absolute project directory and a first task; do not pass an existing chat ID.");
+        const project = realpathSync(conversation.projectPath);
+        if (!statSync(project).isDirectory()) throw new Error("The selected CodeAI project is not a directory.");
+        const check = () => allowed(parent, "DESKTOP_SESSION_READ", true);
+        const access = await deps.connection.access(signal, check);
+        const result = await continueCodeAIChat({ origin: access.origin, projectPath: project, task, signal: access.signal, assert: access.assert, beforeSend: access.verify, answer, settled, activity });
+        access.assert();
+        if (!result.sessionId) return result;
+        const chat = (await listed(signal, check)).find(row => row.sessionId === result.sessionId && row.projectPath === project);
+        if (chat) {
+          access.assert(); mkdirSync(deps.dataDir, { recursive: true });
+          writeFileAtomic(file, JSON.stringify([...bindings().filter(row => !(row.bot === parent.botId && row.id === chat.sessionId)), { bot: parent.botId!, revision: access.revision, id: chat.sessionId, project }]));
+        }
+        return { ok: result.ok && !!chat, text: JSON.stringify({ createdConversation: { id: result.sessionId, projectPath: project, scope: "native-desktop", persisted: !!chat }, result: result.text, instruction: chat ? "This native chat is bound to this Bot. Continue using this exact ID; the app uses its current default model." : "Native admission was received but persistence is unverified. List native chats before retrying; no replacement was created." }) };
+      }
       if (id !== "codeai-desktop" || !conversation?.threadId || !task.trim() || task.length > 100000) throw new Error("Bind a user-chosen CodeAI chat with coding_threads, then pass its threadId and task. CodeAI does not create a temporary replacement chat.");
       const check = () => allowed(parent, "DESKTOP_SESSION_READ", true);
       const access = await deps.connection.access(signal, check);

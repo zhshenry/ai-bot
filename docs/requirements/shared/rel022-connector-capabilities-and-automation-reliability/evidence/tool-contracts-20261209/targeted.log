@@ -1,0 +1,169 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/context-budget.e2e.test.ts (3 tests) 22383ms
+   ✓ keeps fresh Pi context below 12K with flags []  7455ms
+   ✓ keeps fresh Pi context below 12K with flags [ '--ordinary' ]  5384ms
+   ✓ keeps fresh Pi context below 12K with flags [ '--max-skills' ]  9541ms
+stdout | server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > prints each bridged profile beside its unbridged twin, and what the two bridge tools cost
+agents proxy tools/list with the tool bridge on, UTF-8 bytes of the serialized result
+
+  bridged  tools  unbridged  tools  saved  profile
+    15878     18      49172     46    68%  default
+    16659     19      49953     47    67%  voice
+    15878     18      49172     46    68%  shared
+    16659     19      49953     47    67%  shared+voice
+    15905     18      51493     48    69%  skills
+    16686     19      52274     49    68%  skills+voice
+    15905     18      51493     48    69%  skills+shared
+    16686     19      52274     49    68%  skills+shared+voice
+    15864     18      48110     45    67%  non-chief
+    16645     19      48891     46    66%  voice+non-chief
+    15864     18      48110     45    67%  shared+non-chief
+    16645     19      48891     46    66%  shared+voice+non-chief
+    15891     18      50431     47    68%  skills+non-chief
+    16672     19      51212     48    67%  skills+voice+non-chief
+    15891     18      50431     47    68%  skills+shared+non-chief
+    16672     19      51212     48    67%  skills+shared+voice+non-chief
+    16684     19      51345     48    68%  skills+shared+voice+cloud-home
+    16670     19      50283     47    67%  skills+shared+voice+non-chief+cloud-home
+    16686     19      52274     49    68%  skills+shared+voice+x
+    16686     19      52274     49    68%  skills+shared+voice+x+team
+    16714     19      54739     51    69%  skills+shared+voice+x+team+images
+    15878     18      49172     46    68%  default+legacy-switches
+    15930     18      49823     48    68%  default+mausbot
+    16738     19      52925     51    68%  skills+shared+voice+mausbot
+    14906     17      48200     45    69%  default+no-computer-pick
+    14842     17      45614     40    67%  default+room
+    14828     17      44552     39    67%  non-chief+room
+    15906     18      51637     48    69%  default+images
+    16714     19      54739     51    69%  skills+shared+voice+x+team+images+hosting
+    15878     18      49172     46    68%  default+hosting
+    15274     17      46309     44    67%  default+tools-off
+
+the two bridge tools (whole definition | input schema alone); find_tool's description grows with the names it lists:
+     926    185  find_tool  (skills+shared+voice+x+team+images+hosting)
+     591    350  use_tool  (skills+shared+voice+x+team+images+hosting)
+     857    185  find_tool  (non-chief)
+     591    350  use_tool  (non-chief)
+
+ ✓ server/drivers/agents-bridge-wire.test.ts (43 tests) 3402ms
+     ✓ serves the unbridged goldens unless the switch is exactly 1  588ms
+     ✓ serves the same bridged bytes and answers the bridge's own calls, with no source tree beside it  1086ms
+ ✓ server/drivers/agents-proxy.test.ts (160 tests) 1445ms
+ ✓ server/drivers/agents-claude-defer.test.ts (4 tests) 257ms
+ ✓ server/routine-app-actions.e2e.test.ts (1 test) 25595ms
+   ✓ actual Pi proposes a precise grant, then the scheduled check-in and report run without another model call  25593ms
+stdout | server/pi-compaction-recovery.e2e.test.ts > persists partial Pi summaries through failure and continues without replaying completed tools
+Pi recovery evidence: C:\Users\henry\AppData\Local\Temp\aibot-verification-evidence\server-1796806842644-102032.log.compaction-recovery.json
+
+stdout | server/pi-compaction-recovery.e2e.test.ts > keeps a Chief's repeated delegation paused until the model budget changes
+Delegated recovery evidence: C:\Users\henry\AppData\Local\Temp\aibot-verification-evidence\server-1796806849959-102032.log.delegated-compaction-recovery.json
+
+ ✓ server/pi-compaction-recovery.e2e.test.ts (2 tests) 16597ms
+   ✓ persists partial Pi summaries through failure and continues without replaying completed tools  7317ms
+   ✓ keeps a Chief's repeated delegation paused until the model budget changes  9278ms
+stdout | server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > prints per-tool and total UTF-8 bytes
+agents proxy tools/list, UTF-8 bytes of the serialized result
+
+total per profile:
+   49172  46 tools  default
+   49953  47 tools  voice
+   49172  46 tools  shared
+   49953  47 tools  shared+voice
+   51493  48 tools  skills
+   52274  49 tools  skills+voice
+   51493  48 tools  skills+shared
+   52274  49 tools  skills+shared+voice
+   48110  45 tools  non-chief
+   48891  46 tools  voice+non-chief
+   48110  45 tools  shared+non-chief
+   48891  46 tools  shared+voice+non-chief
+   50431  47 tools  skills+non-chief
+   51212  48 tools  skills+voice+non-chief
+   50431  47 tools  skills+shared+non-chief
+   51212  48 tools  skills+shared+voice+non-chief
+   51345  48 tools  skills+shared+voice+cloud-home
+   50283  47 tools  skills+shared+voice+non-chief+cloud-home
+   52274  49 tools  skills+shared+voice+x
+   52274  49 tools  skills+shared+voice+x+team
+   54739  51 tools  skills+shared+voice+x+team+images
+   49172  46 tools  default+legacy-switches
+   49823  48 tools  default+mausbot
+   52925  51 tools  skills+shared+voice+mausbot
+   48200  45 tools  default+no-computer-pick
+   45614  40 tools  default+room
+   44552  39 tools  non-chief+room
+   51637  48 tools  default+images
+   54739  51 tools  skills+shared+voice+x+team+images+hosting
+   49172  46 tools  default+hosting
+   46309  44 tools  default+tools-off
+
+per tool (skills+shared+voice+x+team+images+hosting | skills+shared+voice+non-chief); every other profile is a by-name subset with identical tool bytes:
+    5140   5140  trigger
+    2363   2363  session_search
+    2303   2303  show_widget
+    2269   2269  show_html
+    2265   2265  coordinate_bots
+    1978   1978  mcp_server
+    1944   1944  app_settings
+    1740   1740  skill_manage
+    1533   1533  propose_profile
+    1527   1527  create_bot
+    1473   1473  memory_update
+    1386   1386  manage_room
+    1290      -  edit_image
+    1282   1282  request_credential
+    1173      -  generate_image
+    1147   1147  propose_team_memory
+    1129   1129  propose_model
+    1103   1103  trigger_info
+    1070   1070  assignment_status
+    1061      -  retry_thread
+    1046   1046  wait_until
+    1006   1006  post_to_room
+     980    980  request_sign_in
+     971    971  select_computer
+     935    935  vm_exec
+     844    844  post_to_thread
+     843    843  request_folder_access
+     807    807  attach_file
+     780    780  send_voice_note
+     753    753  fill_login
+     732    732  tool_result_read
+     676    676  memory_log
+     673    673  usage_limits
+     635    635  list_threads
+     628    628  list_bots
+     622    622  decide
+     592    592  share
+     579    579  skills_list
+     573    573  what_changed
+     565    565  extract
+     505    505  rename_thread
+     500    500  list_models
+     459    459  check_back
+     433    433  message_person
+     431    431  list_rooms
+     417    417  delete_trigger
+     347    347  list_room_targets
+     339    339  list_waits
+     319    319  connection_info
+     279    279  list_team_library
+     232    232  cancel_wait
+
+ ✓ server/drivers/agents-catalog-wire.test.ts (55 tests) 2293ms
+     ✓ serves the same bytes with no source tree beside it  727ms
+ ✓ server/routine-app-actions.test.ts (13 tests) 464ms
+ ✓ server/drivers/agents-result.test.ts (7 tests) 46ms
+ ✓ server/compaction-recovery.test.ts (8 tests) 42ms
+ ✓ server/drivers/agents-tool-groups.test.ts (6 tests) 13ms
+ ✓ server/drivers/agents-call-triggers.test.ts (11 tests) 15ms
+ ✓ server/connector-capabilities.test.ts (3 tests) 7ms
+
+ Test Files  13 passed (13)
+      Tests  316 passed (316)
+   Start at  16:59:42
+   Duration  85.17s (transform 3.49s, setup 5.54s, import 4.46s, tests 72.56s, environment 1ms)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/tool-contracts-20261209/targeted.json

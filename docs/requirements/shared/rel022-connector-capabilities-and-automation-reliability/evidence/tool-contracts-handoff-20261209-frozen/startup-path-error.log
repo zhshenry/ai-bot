@@ -1,0 +1,8 @@
+
+> ai-bot@0.2.3 release:handoff C:\Users\henry\.codex\worktrees\tool-contracts-20261209\ai_bot
+> node scripts/release/handoff.mjs "--input" ".aibot-scratch/verify-tools/tool-contracts-20261209/handoff-input.json" "--report" "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-handoff-20261209-frozen/receipt.json"
+
+Command failed: git hash-object --path=docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/docs/requirements/shared/rel021-model-context-budget/compaction-recovery-20261209.md.snapshot -- docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/docs/requirements/shared/rel021-model-context-budget/compaction-recovery-20261209.md.snapshot
+fatal: could not open 'docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/tool-contracts-20261209/before/docs/requirements/shared/rel021-model-context-budget/compaction-recovery-20261209.md.snapshot' for reading: Filename too long
+
+ ELIFECYCLE  Command failed with exit code 1.

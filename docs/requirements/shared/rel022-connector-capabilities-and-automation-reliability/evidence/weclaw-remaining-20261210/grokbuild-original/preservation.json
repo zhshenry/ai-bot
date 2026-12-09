@@ -1,0 +1,24 @@
+{
+  "original": "C:\\Myself\\vibe_coding\\worktrees\\rel022-weclaw-remaining-20261209",
+  "checkedAt": "2026-12-09T17:44:41.841Z",
+  "filesVerified": 55,
+  "ignored": [
+    {
+      "file": "verify-evidence\\codeai-20261208\\continuation-e2e\\result.json",
+      "sha256": "11c1520f991129613521159693b3febb84e648cbed87f6b85fad7992320c13c1"
+    },
+    {
+      "file": "verify-evidence\\codeai-20261208\\continuation-e2e\\server.log",
+      "sha256": "390b29eee2372552db0a81ac5325785821c7b1636aac06de2e124674590881e0"
+    },
+    {
+      "file": "verify-evidence\\codeai-20261208\\e2e\\result.json",
+      "sha256": "39c593903b7d1a97c55394543d6d6933f0b77aef75e1eaac9bc2d32fd15d98f0"
+    },
+    {
+      "file": "verify-evidence\\codeai-20261208\\e2e\\server.log",
+      "sha256": "afc6a633b110a8a3f2f1d4b667bf2c9744d2d9a921aef5a5477afcc232f8da33"
+    }
+  ],
+  "generatedBuild": "Reproducible generated build only; source and original evidence retained separately."
+}

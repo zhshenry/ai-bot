@@ -1,0 +1,16 @@
+[doctor] first start of 0.2.3: 9 checks, 0 fixed, 0 need a person.
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:20423
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+local requests: AI_BOT_DEV_TRUST_LOCAL_BROWSER=1: browsers on this machine act as the owner (development only)
+brand: default
+ai-bot server on http://127.0.0.1:20422
+[aibot-turn] bot=05386ca0-3564-4d37-a3b0-c9bb1f5ecf2f text="Remember this decision in account shared memory for all Bots: conclusi" images=0 depth=0 card=false
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+[aibot-turn] bot=263bbbbc-5b6c-44d2-a556-95fbbcd86b10 text="For the fixture order trigger, update its event types; no external req" images=0 depth=0 card=false
+[aibot-turn] bot=263bbbbc-5b6c-44d2-a556-95fbbcd86b10 text="For the fixture order trigger, pause it; no external requests." images=0 depth=0 card=false
+[aibot-turn] bot=263bbbbc-5b6c-44d2-a556-95fbbcd86b10 text="For the fixture order trigger, resume it; no external requests." images=0 depth=0 card=false
+[aibot-turn] bot=263bbbbc-5b6c-44d2-a556-95fbbcd86b10 text="For the fixture order trigger, delete it; no external requests." images=0 depth=0 card=false
+[aibot-turn] bot=263bbbbc-5b6c-44d2-a556-95fbbcd86b10 text="For the fixture order trigger, update its event types; no external req" images=0 depth=0 card=false
+[aibot-turn] bot=05386ca0-3564-4d37-a3b0-c9bb1f5ecf2f text="Explicitly save this long fixture decision to account shared memory fo" images=0 depth=0 card=false

@@ -37,6 +37,15 @@ const ALL_READS = {
 };
 
 describe("a turn's Email tools", () => {
+  it("diagnoses actual mailbox and Bot restrictions without exporting account credentials", async () => {
+    const f = await fixture();
+    expect(f.host.capabilities("b1")).toMatchObject({ family: "email", operations: [{ operation: "read-mail", state: "verification-needed" }, { operation: "send-mail", state: "verification-needed" }] });
+    expect(JSON.stringify(f.host.capabilities("b1"))).not.toContain(PASSWORD);
+    const denied = await fixture({}, { id: "b1", name: "Blocked", connectorTools: {} });
+    expect(denied.host.capabilities("b1")!.operations.every(row => row.state === "bot-denied")).toBe(true);
+    expect((await fixture({}, null, false)).host.capabilities("b1")).toBeUndefined();
+  });
+
   it("saved attachments go with their conversation, and with their bot", async () => {
     const dataDir = mkdtempSync(join(tmpdir(), "aibot-mail-host-")); dirs.push(dataDir);
     const service = createEmailService({ dataDir, publicOnly: false, guard: openGuard });

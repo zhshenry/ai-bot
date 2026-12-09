@@ -22,6 +22,7 @@ function agentRun(run: RoutineRun) {
   return {
     id: run.id,
     status: run.status,
+    ...(run.actionResult ? { businessResult: { ...run.actionResult } } : {}),
     triggerSource: run.triggerSource ?? (run.manual ? "manual" : "schedule"),
     scheduledFor: timestamp(run.scheduledFor),
     startedAt: timestamp(run.startedAt),
@@ -69,6 +70,7 @@ export function agentRoutine(routine: Routine, latestRun?: RoutineRun) {
     kind: "schedule" as const,
     name: redactSecretsInText(routine.name),
     ...instructionsOf(routine.prompt),
+    ...(routine.appAction ? { execution: { kind: routine.appAction.kind, connection: routine.appAction.connectionId, authorization: routine.appAction.authorization ? "confirmed" : "revoked", modelTokens: 0 } } : {}),
     timing: routine.timing ?? { type: "exact" },
     resultMode: routine.resultMode ?? "chat",
     enabled: routine.enabled,

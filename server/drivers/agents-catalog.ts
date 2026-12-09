@@ -89,6 +89,7 @@ const TRIGGER_FIELDS_SCHEMA = {
   },
   timing: { type: "object", additionalProperties: false, properties: { type: { type: "string", enum: ["exact", "flexible"] }, earlyMinutes: { type: "integer", minimum: 0, maximum: 1440 }, lateMinutes: { type: "integer", minimum: 0, maximum: 1440 } }, required: ["type"], description: "Schedules: recurring work defaults to flexible, 15 minutes early/late. Use exact only when the person asks for punctual timing; one-time reminders default to exact. Flexible requires both minute fields; zero disables that side." },
   result_mode: { type: "string", enum: ["chat", "silent"], description: "Schedules: chat reports here; silent keeps execution records without posting results or completion notifications." },
+  app_action: { type: "object", additionalProperties: false, properties: { kind: { type: "string", enum: ["app-checkin"] }, connectionId: { type: "string", enum: ["workbuddy-desktop"] } }, required: ["kind", "connectionId"], description: "Fixed WorkBuddy check-in, schedule only, zero model calls. Stays inactive until its account/host authorization card is confirmed." },
   same_conversation: { type: "boolean", description: "Webhook only: continue its previous event conversation." },
 } as const;
 
@@ -124,7 +125,7 @@ const TOOL_DEFINITIONS = [
   },
   {
     name: "tool_result_read",
-    description: "Read a missing portion of an oversized agents-tool result using the saved id and next offset from its notice. Returns at most 16,000 characters, only from this bot in this conversation. Use only when the preview is insufficient; do not load every page by default. Results expire after one hour, on app restart, or under cache pressure. This never reruns the original action.",
+    description: "Read more of a saved agents-tool result using its notice's id and next offset. Up to 16,000 characters, scoped to this bot and chat. Read only when the preview is insufficient; do not preload all pages. Expires after one hour, app restart or cache pressure. Never reruns the action.",
     inputSchema: {
       type: "object", additionalProperties: false,
       properties: {
@@ -573,6 +574,11 @@ const TOOL_DEFINITIONS = [
     },
   },
   {
+    name: "connection_info",
+    description: "Check this Bot application and file limits before diagnosing tools or scheduling. Reports known reasons, not business success. Discover tools through MCP; never invent startup jitter or self-healing.",
+    inputSchema: { type: "object", properties: {}, additionalProperties: false },
+  },
+  {
     name: "trigger_info",
     description:
       "Read your routines and webhooks, including instructions and recent runs. for_bot_id reads another bot on the same account, but returns only names, schedules and enabled/paused summaries: never its instructions, run outputs or private addresses. trigger_id reads one. include_address is only for your own webhook. Also returns the current time and timezone. Verify stopped monitors have enabled=false and nextRunAt=null.",
@@ -591,7 +597,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "trigger",
     description:
-      "Set up or change an automation (a routine): when something happens, a bot does the instructions. Create it in this turn, without asking to confirm, whenever the person describes recurring or event-based work; something to do once, now, is not one, and a later look at this chat is check_back. when=schedule runs on a time rule or cron (trigger_info first for the current time); webhook when another app calls its private address, which you may paste only into that app's setup; limit_reset when an AI's usage limit resets. update, pause and resume take a trigger_id from trigger_info. Pause a temporary monitor once its goal is met, then read it back; delete_trigger only at the person's request. To the person these are automations: write name and instructions as they would say them.",
+      "Create or change automations for recurring or event-based work. Create ordinary AI tasks immediately, without confirmation. Fixed app_action check-ins need a separate account-specific authorization card and stay inactive until confirmed. One-off work now is not an automation; revisiting this chat later is check_back. when=schedule uses a time rule or cron: call trigger_info for current time first. webhook accepts calls to its private address; paste it only into that app's setup. limit_reset follows AI usage resets. update, pause and resume require trigger_id from trigger_info. Pause temporary monitors once their goal is met and read back. delete_trigger only at the person's request. Use the person's words for names and instructions.",
     inputSchema: {
       type: "object",
       additionalProperties: false,

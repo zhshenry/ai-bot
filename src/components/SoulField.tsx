@@ -16,10 +16,13 @@ export function SoulField({
   bot,
   onPatch,
   simple,
+  dialog = false,
 }: {
   bot: Bot;
   onPatch: (patch: { soul?: string; description?: string }) => void;
   simple?: { label: string; placeholder: string };
+  /** Inside the role dialog: the field is the gray page, without a second heading. */
+  dialog?: boolean;
 }) {
   const { dispatch, flushBotPatches } = useStore();
   const { request: api, draft: creationDraft } = useBotEditor();
@@ -69,7 +72,7 @@ export function SoulField({
 
   return (
     <div className="block">
-      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
+      {!dialog && <div className="mb-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5">
         <label htmlFor={`bot-soul-${bot.id}`} className={simple ? "text-[12px] text-ink-secondary" : "text-[13px] text-ink-secondary"}>
           {simple ? simple.label : t("botIdentity.soul.label")}
         </label>
@@ -88,7 +91,7 @@ export function SoulField({
             <BookOpen size={12} aria-hidden="true" /> {t("botSettings.identity.viewFull")}
           </button>
         </div>
-      </div>
+      </div>}
       {info?.drift && (
         <div className="mb-2 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-[12px] text-ink">
           <div className="font-medium">{t("botIdentity.soul.externalEdit")}</div>
@@ -110,9 +113,10 @@ export function SoulField({
         id={`bot-soul-${bot.id}`}
         className={cn(
           inputCls,
-          simple ? "min-h-[140px] resize-y rounded-xl text-[14px] leading-relaxed" : "min-h-[220px] resize-y font-mono leading-relaxed",
+          dialog ? "min-h-[min(420px,50dvh)] w-full resize-y rounded-xl border border-hairline/50 bg-inset px-4 py-4 text-[14px] leading-6" : simple ? "min-h-[140px] resize-y rounded-xl text-[14px] leading-relaxed" : "min-h-[220px] resize-y font-mono leading-relaxed",
           over && "ring-2 ring-red-500/60",
         )}
+        aria-label={dialog ? simple?.label ?? t("botIdentity.soul.label") : undefined}
         placeholder={simple ? simple.placeholder : t("bot.soul.placeholder")}
         aria-invalid={over || undefined}
         disabled={resolving}

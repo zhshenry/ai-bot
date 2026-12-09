@@ -7,6 +7,7 @@
 import type { LimitResetRepeat } from "./limit-reset.ts";
 import type { RoutineCronSchedule } from "./routine-schedule.ts";
 import type { RoutineTiming } from "./routine-timing.ts";
+import type { RoutineAppAction } from "./routine-app-action.ts";
 
 export type RoutineRequestRunOn = "maus" | "cloud";
 
@@ -50,6 +51,7 @@ export type RoutineRequestScheduleChanges =
   };
 
 export interface RoutineRequestDefinition {
+  appAction?: Pick<RoutineAppAction, "kind" | "connectionId"> & Partial<RoutineAppAction>;
   name: string;
   instructions: string;
   schedule: RoutineRequestSchedule;
@@ -134,4 +136,11 @@ export interface RoutineRequestCardData {
   appliedAt?: number;
   resultId?: string;
   undo?: RoutineRequestUndo;
+}
+
+/** Identifies a scoped application-authorization card; execution still requires host validation and a human answer. */
+export function isRoutineAppAuthorization(request: RoutineRequestCardData | undefined): boolean {
+  const operation = request?.operation;
+  const action = operation?.action === "create" ? operation.routine.appAction : operation?.action === "update" ? operation.changes.appAction : undefined;
+  return action?.kind === "app-checkin" && action.connectionId === "workbuddy-desktop";
 }

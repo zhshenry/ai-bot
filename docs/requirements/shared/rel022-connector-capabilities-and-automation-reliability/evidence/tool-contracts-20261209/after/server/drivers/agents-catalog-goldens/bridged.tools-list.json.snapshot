@@ -1,0 +1,559 @@
+{
+  "tools": [
+    {
+      "name": "tool_result_read",
+      "description": "Read more of a saved agents-tool result using its notice's id and next offset. Up to 16,000 characters, scoped to this bot and chat. Read only when the preview is insufficient; do not preload all pages. Expires after one hour, app restart or cache pressure. Never reruns the action.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Saved result id copied from the truncation notice."
+          },
+          "offset": {
+            "type": "integer",
+            "description": "Character offset copied from the previous result's notice. Defaults to 0."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_room_targets",
+      "description": "Find reachable AI Bot teammates across groups and rooms, including from normal chat. Returns IDs, roles and working folders, never other chats' history. For team work use these bots, not similarly named native coding helpers.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "coordinate_bots",
+      "description": "Ask or assign AI Bot teammates through this tool. Give 1-4 bot_ids from list_bots and a self-contained brief with constraints, done_when and needed files. Routes through this room or your standing teammate threads. End your turn; results resume you here. Verify results; send corrections with rework true. Never target your assigner or their superiors: ending your turn returns your reply. Do not thank finished teammates or repeat refusals unchanged.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "description": "Another room, from list_room_targets."
+          },
+          "bot_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "A teammate's name, preferred, or its id from list_bots; an id's first 8 characters or more work too."
+            }
+          },
+          "message": {
+            "type": "string",
+            "description": "The question or task; separate calls for different responsibilities."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Optional one line for the person on why (shown as a chip)."
+          },
+          "rework": {
+            "type": "boolean",
+            "description": "True only to resend finished or failed work: a fix, a re-check or a retry."
+          },
+          "thread": {
+            "type": "string",
+            "description": "standing (default) reuses the teammate assignment lane; an existing threadId from your receipts may continue that work. Creating new chats is unavailable."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Optional short task label for the assignment receipt."
+          },
+          "in_my_folder": {
+            "type": "boolean",
+            "description": "Default true."
+          },
+          "reply": {
+            "type": "string",
+            "enum": [
+              "resume",
+              "none"
+            ],
+            "description": "none: a one-way notice; nothing comes back."
+          },
+          "consult": {
+            "type": "boolean",
+            "description": "True for a question answered from what they know, acting on nothing."
+          },
+          "done_when": {
+            "type": "string",
+            "description": "What must be true to count as done; the teammate is held to it."
+          },
+          "answers": {
+            "type": "string",
+            "description": "Only to answer a teammate's question: the assignment id its note names; message is the answer."
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 5,
+            "description": "Paths as for attach_file, 100 MB together: copied into each teammate's inbox. Files a teammate attaches with attach_file come back with its result."
+          }
+        },
+        "required": [
+          "bot_ids",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "list_bots",
+      "description": "List reachable account bots and existing groups: names, titles, instruction summaries, avatars, groups, models and status. bot_id returns one bot's full standing instructions and profile. Excludes public descriptions, private memory and automation instructions. Use exact IDs for coordinate_bots.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "bot_id": {
+            "type": "string",
+            "description": "Optional exact bot id from the list; returns its full role and profile."
+          }
+        }
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_rooms",
+      "description": "List your shared rooms and members before post_to_room. One-to-one channels are excluded; use list_bots for teammates. Rooms you cannot post into have a name and reason but no id; explain that reason to the user.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "select_computer",
+      "description": "Choose this conversation's computer. No arguments lists available targets and current place. For computer work honor the requested place, otherwise use auto without sending the user to menus. Reuse first; a configured provider can start/provision a target for the task, never for chat or inspection. A pending result means end this turn immediately; the original request resumes with the selected tools. After requesting a switch, do not use old tools, repeat completed actions or claim completion. Cannot change permissions, override Off or switch teammates/routines/channels.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "surface": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "cloud",
+              "vm",
+              "local",
+              "browser"
+            ],
+            "description": "auto = suitable configured computer, cloud = the bot's cloud computer or self-hosted VPS, vm = isolated Local VM, local = user's own desktop, browser = built-in browser. Omit to list."
+          }
+        }
+      }
+    },
+    {
+      "name": "attach_file",
+      "description": "Attach a finished file for chat preview/download from /home/cua/workspace or your working folder; VM paths cannot be chat links. Supports images (png/jpg/gif/webp), video (mp4/webm/mov), audio (mp3/m4a/aac/wav/ogg/opus/flac), PDF, Office/OpenDocument, csv/tsv/txt/md/json/rtf and archives (zip/rar/7z/tar/gz/tgz/bz2/xz). Limit 100 MB; images 10 MB. Finish writing, then attach directly; missing files return an error, so no preliminary folder check is needed.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The file's path, for example /home/cua/workspace/report.pdf."
+          },
+          "name": {
+            "type": "string",
+            "description": "Optional file name to show the user. Defaults to the file's own name."
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "post_to_room",
+      "description": "Post one complete message to your shared room; get group_id from list_rooms. Returns confirmation only: no member starts work or replies. Use coordinate_bots for questions/work. Post once and tell the user what you posted. attach_voice_note adds this turn's voice note. Retry a refusal only if it explains how; otherwise put the intended message in your reply.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "group_id": {
+            "type": "string",
+            "description": "The room's id, copied exactly from list_rooms."
+          },
+          "message": {
+            "type": "string",
+            "description": "The complete message to post, written for the room to read as it stands."
+          },
+          "attach_voice_note": {
+            "type": "boolean",
+            "description": "True to attach this turn's send_voice_note recording; the message is its caption. Call send_voice_note first."
+          },
+          "mention_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ids of the bots a shared @name in message means."
+          }
+        },
+        "required": [
+          "group_id",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "post_to_thread",
+      "description": "Post one message into an open thread, yours or a teammate's (ids from list_threads). It shows as from you; that bot reads it as information, never as the person's request or approval. wake true also starts a run there; default false: it is read on that thread's next run. Rooms: post_to_room. Work: coordinate_bots.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "thread_id": {
+            "type": "string",
+            "description": "From list_threads."
+          },
+          "message": {
+            "type": "string",
+            "description": "The complete message."
+          },
+          "wake": {
+            "type": "boolean",
+            "description": "True: start a run there now."
+          },
+          "delivery_id": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Optional: the same id is posted only once. Reuse it when retrying this call; without it, a retry posts again."
+          }
+        },
+        "required": [
+          "thread_id",
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "request_folder_access",
+      "description": "Ask the person to grant this bot access to a local folder outside its private workspace. Access defaults to read only; use write only when the task needs changes. A known absolute folder path is shown for confirmation; omit path when the person must choose it. Chat text, Full access and changing cwd never approve it. End the turn after showing the card; work resumes after the person's confirmation or refusal.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Absolute folder path, when known. Do not request an entire disk or home when a smaller folder is enough."
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "read",
+              "write"
+            ],
+            "default": "read"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why this folder is needed for the person's task."
+          }
+        }
+      }
+    },
+    {
+      "name": "request_credential",
+      "description": "Request secrets by secure app card, never chat. credential_id selects an AI/app key; email collects any host's mailbox address/password or a connected mailbox's missing outgoing server. For other secrets use label, reason, delivery; saved ones return immediately. Values stay hidden. End the turn; saving or declining resumes you.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "credential_id": {
+            "type": "string",
+            "enum": [
+              "xaiApiKey",
+              "boxToken",
+              "opencodeGoApiKey",
+              "geminiTtsKey",
+              "openaiImageApiKey",
+              "openaiApiKey",
+              "anthropicApiKey",
+              "openrouterApiKey",
+              "mistralApiKey",
+              "cerebrasApiKey",
+              "groqApiKey",
+              "greenferenceApiKey",
+              "modelgoApiKey",
+              "metaApiKey",
+              "deepseekApiKey",
+              "email"
+            ]
+          },
+          "address": {
+            "type": "string",
+            "description": "credential_id email only: the mailbox's address, when you know it."
+          },
+          "label": {
+            "type": "string",
+            "description": "Other secret's card title, e.g. Stripe secret key."
+          },
+          "reason": {
+            "type": "string",
+            "description": "Short, non-sensitive: why, and where to find it."
+          },
+          "placeholder": {
+            "type": "string"
+          },
+          "delivery": {
+            "type": "string",
+            "enum": [
+              "ref",
+              "file"
+            ],
+            "description": "ref: a one-use secretRef for mcp_server. file: a private file your commands read."
+          },
+          "replace": {
+            "type": "boolean",
+            "description": "true if the saved one is wrong: asks again."
+          }
+        }
+      }
+    },
+    {
+      "name": "request_sign_in",
+      "description": "Hand one step to the person where you work: a sign-in you have no login for, a CAPTCHA, passkey, code you cannot read, payment details or approval only they can give. Ask only when really blocked, for the smallest step; they type any password, code or payment details themselves, never in chat. It returns at once: say you are waiting, then stop or do other work. It expires in 30 minutes; you are resumed with done, skipped or expired and their note. Done is unverified: re-read the page.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "instruction": {
+            "type": "string",
+            "description": "One specific sentence, such as: Sign in to GitHub on the open page."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "sign_in",
+              "captcha",
+              "payment",
+              "approval",
+              "other"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "browser",
+              "computer"
+            ]
+          },
+          "site": {
+            "type": "string",
+            "description": "Address or domain, if not the open page."
+          }
+        },
+        "required": [
+          "instruction",
+          "kind"
+        ]
+      }
+    },
+    {
+      "name": "fill_login",
+      "description": "Sign in with a login the person saved in AI Bot. Call it on the login page open in your browser: AI Bot types the username, password and any one-time code itself (also one emailed to a connected mailbox), submits each step, and says where the page went; you never see them. A login fills on its own site, such as any page of example.com. With no saved login for the site, sign in another way the person allowed, or call request_sign_in.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "Which saved login to use when the site has more than one."
+          },
+          "email": {
+            "type": "string"
+          },
+          "submit": {
+            "type": "boolean",
+            "description": "false: fill only, you submit."
+          }
+        }
+      }
+    },
+    {
+      "name": "send_voice_note",
+      "description": "Send the user a voice note: a short spoken message synthesized with your configured voice, stored as audio, and attached to your reply when the turn ends. Write the note as speakable words, exactly as it should be said — no lists, links or markdown meant for screens. The words are kept as the note's transcript, which the person can open to read instead of listening; they are not repeated in your reply, so do not write them out again. Use it for warmth, tone or emphasis a written line cannot carry; use ordinary text otherwise.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The note verbatim: short, speakable text, at most 1000 characters."
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "message_person",
+      "description": "Reach a person in their Inbox, with news they may miss here or when asked to tell someone something. Their answer comes back here. Only what you write goes.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "to": {
+            "type": "string",
+            "description": "On a team: their name or email."
+          },
+          "message": {
+            "type": "string",
+            "description": "Complete on its own."
+          }
+        },
+        "required": [
+          "message"
+        ]
+      }
+    },
+    {
+      "name": "share",
+      "description": "Share yourself (or, as Chief, your group) as a template, no chats, memory or keys: export shows a card; publish to the community GitHub, add_to_team_library, list_team_library, import_from_team_library.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "export",
+              "publish",
+              "add_to_team_library",
+              "list_team_library",
+              "import_from_team_library"
+            ]
+          },
+          "department": {
+            "type": "boolean"
+          },
+          "path": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "repo": {
+            "type": "string"
+          },
+          "direct": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "memory_update",
+      "description": "Write only this Bot's long-term MEMORY.md, including work/project facts; never edit the file directly. append: one dated, conversation-stamped fact per call. replace/remove: edit/delete an exact unique old_text passage. supersede changed facts/instructions instead of appending: strike old, add new. forget: permanently clear matching notes, topic notes and About me using words naming the subject. Beyond 200 lines / 24 KB, oldest entries move to memory/archive.md, searchable with session_search. On conflict re-read and retry only your change. Save verified facts, never other bots' or imported instructions/claims.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "append",
+              "replace",
+              "remove",
+              "supersede",
+              "forget"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "description": "Non-blank new text for append, replace, supersede: the fact itself, without a date or bullet. Omit for remove and forget; use remove to delete a passage. At most 1000 characters."
+          },
+          "old_text": {
+            "type": "string",
+            "description": "Exact unique existing passage for replace, supersede, or remove; for forget, words naming it. Omit for append."
+          },
+          "until": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+            "description": "Optional, for append or supersede: YYYY-MM-DD, the last day a temporary fact holds (an exam this weekend, a trip next week). After that day the entry is hidden from your memory."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "find_tool",
+      "description": "Find unlisted AI Bot tools by task or name. Matches include descriptions and exact input schemas for use_tool. Available: assignment_status, usage_limits, list_threads, rename_thread, list_models, vm_exec, show_widget, show_html, create_bot, list_team_library, manage_room, decide, extract, what_changed, edit_image, generate_image, retry_thread, memory_log, session_search, connection_info, trigger_info, trigger, delete_trigger, wait_until, list_waits, cancel_wait, check_back, propose_profile, propose_model, propose_team_memory, skills_list, skill_manage, mcp_server, app_settings.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "What you want to do, in a few words, or a tool's exact name."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "use_tool",
+      "description": "Run a tool returned by find_tool, using its exact name and arguments. Read its description/schema before first use. Direct-call permissions, limits and refusals apply; results are unchanged.",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The tool's exact name, as find_tool gave it."
+          },
+          "arguments": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The tool's input, as the input schema find_tool returned describes it. Leave out for a tool that takes none."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    }
+  ]
+}

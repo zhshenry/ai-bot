@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { readThreadEvents } from "./thread-events.ts";
+import { isRuntimeEvent, readThreadEvents } from "./thread-events.ts";
 
 const dirs: string[] = [];
 function tmp() {
@@ -19,6 +19,12 @@ const line = (o: unknown) => JSON.stringify(o) + "\n";
 const runtime = (event: Record<string, unknown>) => ({ provider: "test", threadId: "t1", ...event });
 
 describe("readThreadEvents", () => {
+  it("accepts summary progress only with a valid phase and bounded integer counts", () => {
+    const event = runtime({ eventId: "e", type: "context.summarizing", createdAt: "2026-12-09T00:00:00Z", active: true });
+    expect(isRuntimeEvent(event)).toBe(true);
+    expect(isRuntimeEvent({ ...event, progress: { completed: 2, total: 6, phase: "segment" } })).toBe(true);
+    for (const progress of [{ completed: 7, total: 6, phase: "segment" }, { completed: 1, total: 0, phase: "merge" }, { completed: 1, total: 6, phase: "other" }]) expect(isRuntimeEvent({ ...event, progress })).toBe(false);
+  });
   it("returns an empty page when neither log exists", () => {
     const eventsDir = tmp();
     const nativeDir = tmp();

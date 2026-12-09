@@ -9,6 +9,7 @@ import { titledCard, titledCardAction, toolLabel } from "./ApprovalCard";
 import { ASK_DARK_PRIMARY, ASK_QUIET_ANSWER, ASK_QUIET_BUTTON, ASK_SECONDARY_BUTTON, AskDetail, AskHeader, AskKickerRow, askPrimary, type Asker } from "./AskCard";
 import { approvalDetailText, outboundSummary } from "@/lib/approval-summary";
 import { reviewedSkillSha256 } from "../../shared/skill-request";
+import { isRoutineAppAuthorization } from "../../shared/routine-request";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { useInboxOrigin } from "./InboxLine";
 import { yourComputerAsk } from "@/lib/your-computer";
@@ -49,8 +50,8 @@ export function isProfileApproval(pending: Pending): boolean {
 
 export function pendingApprovals(messages: Message[]): Pending[] {
   return messages
-    // A routine card left open from before Triggers v2 can't be confirmed: trigger changes apply on their own.
-    .filter((m) => m.kind === "options" && m.card?.requestId && m.card.tool && !m.card.answered && !m.card.dismissed && !m.card.expired && !m.card.stopped && !m.card.routineRequest)
+    // Only the persisted account-specific grant can request confirmation; ordinary routine proposals stay retired.
+    .filter((m) => m.kind === "options" && m.card?.requestId && m.card.tool && !m.card.answered && !m.card.dismissed && !m.card.expired && !m.card.stopped && (!m.card.routineRequest || isRoutineAppAuthorization(m.card.routineRequest)))
     .map((m) => ({
       message: m,
       requestId: m.card!.requestId!,

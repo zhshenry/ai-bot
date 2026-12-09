@@ -856,10 +856,7 @@ export function EventEditor({
             <textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={5} aria-label={t("routines.editor.descriptionLabel")} placeholder={isRoomGoal ? t("routines.goal.instructionsPlaceholder") : kind === "routine" ? (t("routines.editor.instructionsPlaceholder")) : t("routines.event.agendaPlaceholder")} className="min-w-0 flex-1 resize-y rounded-xl border border-hairline/50 bg-inset px-3.5 py-3 text-[13px] leading-relaxed text-ink outline-none placeholder:text-ink-tertiary focus:border-accent" />
           </div>
 
-
-          
-
-          
+          {existingRoutine?.appAction && <p data-routine-app-action className="text-[13px] leading-5 text-ink-secondary">{t("routines.appAction.fixed")}</p>}
 
           {(
             <div>

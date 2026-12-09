@@ -8,7 +8,8 @@ import { progressKey, type TurnProgressActivity, type TurnProgressFields } from 
 
 export type LiveStatus =
   | ({ activity: TurnProgressActivity } & Omit<TurnProgressFields, "type" | "activity">)
-  | { activity: "thinking" | "reply" | "summarizing"; itemId?: undefined };
+  | { activity: "thinking" | "reply"; itemId?: undefined }
+  | { activity: "summarizing"; itemId?: undefined; progress?: { completed: number; total: number; phase: "segment" | "merge" } };
 
 export interface TurnLive {
   turnId?: string;
@@ -28,6 +29,7 @@ const listeners = new Map<string, Set<() => void>>();
 function sameStatus(a: LiveStatus | null, b: LiveStatus | null): boolean {
   if (a === b) return true;
   if (!a || !b) return false;
+  if (a.activity === "summarizing" && b.activity === "summarizing") return JSON.stringify(a.progress) === JSON.stringify(b.progress);
   return ("bytes" in a ? a.bytes : undefined) === ("bytes" in b ? b.bytes : undefined) && progressKey(a) === progressKey(b);
 }
 
@@ -73,7 +75,7 @@ export function noteTurnEvent(event: RuntimeEvent): void {
     case "request.opened":
       return put(threadId, { ...live, status: null });
     case "context.summarizing": {
-      if (event.active) return put(threadId, { ...live, ended: false, status: { activity: "summarizing" }, ...(live.ended ? { reopened: true as const } : {}) });
+      if (event.active) return put(threadId, { ...live, ended: false, status: { activity: "summarizing", ...(event.progress ? { progress: event.progress } : {}) }, ...(live.ended ? { reopened: true as const } : {}) });
       const { reopened, ...rest } = live;
       const stillSummarizing = rest.status?.activity === "summarizing";
       return put(threadId, { ...rest, ended: rest.ended || (!!reopened && stillSummarizing), status: stillSummarizing ? null : rest.status });

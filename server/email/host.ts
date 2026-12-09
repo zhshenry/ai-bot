@@ -189,6 +189,16 @@ export function createEmailHost(deps: EmailHostDeps) {
       return result;
     },
 
+    capabilities(botId: string) {
+      if (!service.mounted()) return undefined;
+      const bot = deps.bot(botId);
+      const gate = (name: EmailToolName) => !allowedHere() ? "connection-disabled" as const : !bot || !shown(bot) || !emailAccess(bot, name).ok ? "bot-denied" as const : "verification-needed" as const;
+      return { connection: EMAIL_MCP_SERVER, family: "email", operations: [
+        { operation: "read-mail", tool: "EMAIL_READ_MESSAGE", state: gate("EMAIL_READ_MESSAGE"), reason: "IMAP is separate from SMTP; verify the selected mailbox and its current login." },
+        { operation: "send-mail", tool: "EMAIL_SEND_MESSAGE", state: gate("EMAIL_SEND_MESSAGE"), reason: service.store.list().some(account => !sendingProblem(account)) ? "SMTP acceptance, rejected recipients, sent-copy filing and final delivery are separate results. Unknown submissions are not resent." : "No usable outgoing SMTP configuration is currently recorded. A connected IMAP inbox does not enable sending." },
+      ] };
+    },
+
     /** Merges {email:{connected}} into the Cloud health connectors report, only while a mailbox is saved. */
     health(base: Promise<Record<string, { connected: boolean; pending?: boolean }>> | null) {
       if (!service.mounted()) return base;

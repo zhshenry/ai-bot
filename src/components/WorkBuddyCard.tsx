@@ -82,7 +82,7 @@ export function WorkBuddyCard({ icon, onOpen, onConnection, refreshKey = 0 }: { 
     </div>
     <div data-workbuddy-local-status className="text-[13px] leading-5 text-ink-secondary" role={local?.problem ? "alert" : "status"}>{local?.problem ? t(`workbuddy.local.problem.${local.problem}`) : t(local?.connected ? "workbuddy.local.connected" : "workbuddy.local.usage")}{local?.connected && local.account && <span className="mt-1 block break-all text-ink">{local.account}</span>}</div>
     {localServer && <AppBotAccess app={t("workbuddy.local.access")} access={{ kind: "mcp", server: localServer, servers }} disabled={busy || !local?.connected} />}
-    <p className="text-[13px] leading-5 text-ink-secondary">{t("workbuddy.usage")}</p>
+    <p data-checkin-authorization className="text-[13px] leading-5 text-ink-secondary">{t("workbuddy.usage")}</p>
     {status?.configured && <div className="flex flex-wrap gap-3"><button type="button" className="ui-button ui-button-sm rounded-full" disabled={busy || waiting} onClick={() => void change("check")}>{t("workbuddy.refresh")}</button>{!status.connected && <button type="button" className="ui-button ui-button-sm rounded-full" disabled={busy || waiting} onClick={() => void change("disconnect")}>{t("connectors.disconnect")}</button>}</div>}
     {server && <AppBotAccess app="WorkBuddy" access={{ kind: "mcp", server, servers }} disabled={busy || !status?.connected} />}
   </div>;

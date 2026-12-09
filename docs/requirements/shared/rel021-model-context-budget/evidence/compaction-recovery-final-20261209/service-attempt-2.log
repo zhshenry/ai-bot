@@ -1,0 +1,30 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stdout | server/pi-compaction-recovery.e2e.test.ts > persists partial Pi summaries through failure and continues without replaying completed tools
+Pi recovery evidence: C:\Users\henry\AppData\Local\Temp\aibot-verification-evidence\server-1796802243417-105444.log.compaction-recovery.json
+
+ × server/pi-compaction-recovery.e2e.test.ts > persists partial Pi summaries through failure and continues without replaying completed tools 7627ms
+   → Unterminated string in JSON at position 1000 (line 52 column 26)
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/pi-compaction-recovery.e2e.test.ts > persists partial Pi summaries through failure and continues without replaying completed tools
+SyntaxError: Unterminated string in JSON at position 1000 (line 52 column 26)
+ ❯ server/pi-compaction-recovery.e2e.test.ts:44:126
+     42|     await send("Explicitly continue the same fixture task from its sav…
+     43|     const completed = await messages();expect(completed.some(message =…
+     44|     const notices = completed.filter(message => message.tool?.nameCode…
+       |                                                                                                                              ^
+     45|     expect(notices.at(-1).fallback).toBeUndefined();expect(notices.at(…
+     46|     expect(notices[0].requests.some((item: any) => item.responseReceiv…
+ ❯ server/pi-compaction-recovery.e2e.test.ts:44:106
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  15:44:00
+   Duration  10.58s (transform 1.84s, setup 1.13s, import 1.63s, tests 7.63s, environment 0ms)
+

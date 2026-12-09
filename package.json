@@ -2,7 +2,7 @@
   "name": "ai-bot",
   "productName": "AI Bot",
   "private": true,
-  "version": "0.2.3",
+  "version": "0.2.4-rc.1",
   "aiBotUpstream": {
     "repository": "https://github.com/milind-soni/OpenMausBot",
     "commit": "134cc5f8c4ab79a8c7be71d834ab6765ae8286dd",
@@ -32,7 +32,7 @@
     "start:web": "node scripts/start-ai-bot.mjs --web",
     "clean": "node scripts/clean.mjs",
     "prepare": "node scripts/install-git-hooks.mjs",
-    "lint": "oxlint --deny-warnings .",
+    "lint": "oxlint --deny-warnings . --ignore-pattern \"docs/**/evidence/**\"",
     "check:contrast": "node scripts/check-skin-contrast.mjs",
     "i18n:check": "node scripts/generate-locale.mjs --check",
     "dev": "node scripts/start-ai-bot.mjs --dev",

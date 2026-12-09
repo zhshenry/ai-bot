@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { OfficeCommandError, officeRunner } from "./cli.ts";
-import { officeFailure } from "./errors.ts";
+import { z } from "zod";
+import { officeFailure, OfficeOperationError } from "./errors.ts";
 import { callWelink } from "./tools.ts";
 
 const signal = () => new AbortController().signal;
@@ -25,9 +26,24 @@ describe("safe office diagnostics", () => {
     expect(JSON.stringify(result)).not.toContain("PRIVATE_SECRET");
   });
 
+  it("classifies every confirmed session write as not retryable", () => {
+    for (const tool of ["WECLAW_SESSION_CREATE", "weclaw__WECLAW_SESSION_SEND", "WECLAW_SESSION_STOP", "WECLAW_AGENT_TASK"]) {
+      expect(officeFailure(new OfficeCommandError("token=PRIVATE_SECRET", { code: "ECONNRESET" }), tool)).toMatchObject({ code: "connection_failed", retryable: false, outcome: "unknown" });
+      let invalid: unknown; try { z.object({}).strict().parse({ extra: true }); } catch (error) { invalid = error; }
+      expect(officeFailure(invalid, tool)).toMatchObject({ code: "invalid_arguments", retryable: false, outcome: "not_started", stage: "validation" });
+    }
+    expect(officeFailure(Object.assign(new Error("Employee Assistant account changed"), { reason: "account-mismatch", preflight: true }), "WECLAW_SESSION_SEND")).toMatchObject({ code: "account_changed", reason: "account-mismatch", outcome: "not_started", retryable: false });
+    expect(JSON.stringify(officeFailure(new OfficeCommandError("token=PRIVATE_SECRET", { code: "ECONNRESET" }), "WECLAW_SESSION_SEND"))).not.toContain("PRIVATE_SECRET");
+  });
+
   it("preserves safe process metadata and never offers a write retry", () => {
     const error = new OfficeCommandError("token=PRIVATE_SECRET", { status: 429, exitCode: 7, stage: "operation" });
     expect(officeFailure(error, "WELINK_WRITE")).toMatchObject({ code: "rate_limited", httpStatus: 429, exitCode: 7, stage: "operation", retryable: false, outcome: "unknown" });
+  });
+
+  it("an account check or permission rejection after dispatch cannot mean a write never started", () => {
+    expect(officeFailure(new OfficeOperationError("account_changed", "account_check"), "WECLAW_SESSION_SEND")).toMatchObject({ outcome: "unknown", retryable: false });
+    expect(officeFailure(new OfficeCommandError("permission denied", { status: 403, stage: "operation" }), "WECLAW_SESSION_SEND")).toMatchObject({ outcome: "unknown", retryable: false });
   });
 
   it("preserves spawn failure metadata from the real CLI runner", async () => {

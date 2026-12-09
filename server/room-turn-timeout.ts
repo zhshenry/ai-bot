@@ -83,6 +83,7 @@ export class RoomTurnDeadline {
   private limitMs: number;
   private clock: RoomTurnClock;
   private progressAt = 0;
+  private summaryProgress?: string;
   private heldAt = 0;
   private lookedAt = 0;
   private stopLooking: (() => void) | null = null;
@@ -112,6 +113,11 @@ export class RoomTurnDeadline {
   observe(e: RuntimeEvent): void {
     const at = this.discountSleep();
     if (ROOM_TURN_PROGRESS.has(e.type)) this.progressed(at);
+    if (e.type === "context.summarizing") {
+      const key = e.active && e.progress ? `${e.progress.phase}:${e.progress.completed}/${e.progress.total}` : undefined;
+      if (key && key !== this.summaryProgress && e.progress!.completed > 0) this.progressed(at);
+      this.summaryProgress = key;
+    }
     if (e.type === "request.opened" || e.type === "turn.wait_started") this.waiting(true, at);
     else if (e.type === "request.resolved" || e.type === "turn.wait_ended") this.waiting(false, at);
     else if ((e.type === "item.started" || e.type === "item.completed") && e.itemType === "tool" && e.itemId) {

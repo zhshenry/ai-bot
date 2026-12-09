@@ -1,0 +1,44 @@
+{
+  "requirement": "REL022",
+  "scope": "WeClaw 剩余优化的隔离实现：网关身份、精确消息状态、会话写错误、SSE 校准和只读保存历史。厂商安装未核验。",
+  "files": [
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/weclaw-discovery-20261209.md",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/weclaw-remaining-plan-20261209.md",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261209/protocol.json",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-remaining-20261209/handoff-input.json",
+    "server/connector-capabilities.ts",
+    "server/connector-capabilities.test.ts",
+    "server/drivers/chat-mcp-tools.ts",
+    "server/native-office-mcp.ts",
+    "server/native-office/errors.ts",
+    "server/native-office/errors.test.ts",
+    "server/native-office/meeting-content.ts",
+    "server/native-office/weclaw-agent.ts",
+    "server/native-office/weclaw-agent.test.ts",
+    "server/native-office/weclaw-agent.e2e.test.ts",
+    "server/native-office/weclaw-events.ts",
+    "server/native-office/weclaw-events.test.ts",
+    "server/native-office/weclaw-gateway.ts",
+    "server/native-office/weclaw-gateway.test.ts",
+    "server/native-office/weclaw-history.ts",
+    "server/native-office/weclaw-history.test.ts",
+    "server/native-office/weclaw-runtime.ts",
+    "server/native-office/weclaw-runtime.test.ts",
+    "server/native-office/weclaw-sessions.ts",
+    "server/native-office/weclaw-sessions.test.ts",
+    "shared/native-office.ts"
+  ],
+  "checks": [
+    ["pnpm", "exec", "tsc", "-p", "tsconfig.server.json", "--noEmit", "--incremental", "false"]
+  ],
+  "remaining": [
+    "本机约定路径没有员工助手安装，厂商 /doc、网关、SSE 和 opencode.db schema 待验",
+    "完整 Windows、真实安装和发行未做",
+    "根目录 dev 上的其他未提交工作未并入这个工作树"
+  ],
+  "blockers": []
+}

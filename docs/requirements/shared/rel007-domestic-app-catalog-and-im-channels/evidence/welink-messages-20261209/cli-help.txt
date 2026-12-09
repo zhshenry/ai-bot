@@ -1,0 +1,31 @@
+Read-only installed CLI help; no account/message query executed.
+Version: 1.0.16
+
+Query message history
+
+Description:
+  Query message history for a group or a user.
+
+Options:
+  --group-id:     Group ID (for group chat). Wrap in double quotes.
+  --user-account: User account (for p2p chat). Format: pinyin initials +
+                  employee number (e.g., a0012345). Wrap in double quotes.
+  --query-count:  Number of messages to query (1-100). Default: 20.
+  --message-id:   Starting message ID. Default: 0.
+  --query-direction: Query direction (0: older, 1: newer). Default: 0.
+
+Note: --group-id and --user-account are mutually exclusive. Specify one.
+
+Examples:
+  welink-cli im query-history-message --user-account "a0012345"
+  welink-cli im query-history-message --group-id "1234567891011"
+Usage: welink-cli im query-history-message [OPTIONS]
+
+Options:
+  -h,--help                   Print this help message and exit
+  --group-id TEXT             Group ID (for group chat). Wrap in double quotes.
+  --user-account TEXT         User account (for p2p chat). Format: pinyin initials + employee number (e.g., a0012345). Wrap in double quotes.
+  --query-count INT:INT in [1 - 100] [20] 
+                              Number of messages to query (1-100). Default: 20.
+  --message-id INT [0]        Starting message ID. Default: 0.
+  --query-direction INT [0]   Query direction (0: older, 1: newer). Default: 0.

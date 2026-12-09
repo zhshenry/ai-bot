@@ -135,7 +135,7 @@ export function ApprovalModeSelector({
         onClick={() => setOpen((value) => !value)}
         className={cn(
           wide
-            ? "flex h-10 w-full items-center justify-between rounded-lg border border-hairline/40 bg-inset px-3.5 text-[13px] text-ink hover:bg-raised"
+            ? "flex h-8 w-full items-center justify-between rounded-lg border border-hairline/40 bg-inset px-2.5 text-[13px] text-ink hover:bg-raised"
             : "flex size-8 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-control hover:text-ink",
         )}
       >
@@ -204,7 +204,7 @@ export function ApprovalModeSelector({
                         {option.label}
                         {selected && <Check size={14} className="shrink-0" />}
                       </span>
-                      <span className="text-[13px] leading-snug text-ink-secondary">
+                      <span className="block truncate text-[12px] leading-4 text-ink-secondary" title={option.description}>
                         {option.description}
                       </span>
                     </span>

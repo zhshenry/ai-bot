@@ -1,0 +1,163 @@
+import { createHash, randomBytes } from "node:crypto";
+import { z } from "zod";
+import { ResultStore } from "../mcp-shape.ts";
+import { parseWelinkConversations, parseWelinkMessages, type WelinkMessage } from "./welink-message-data.ts";
+
+const options = z.object({ cursor: z.string().max(128).optional(), read: z.string().max(512).optional(), offset: z.number().int().min(0).max(8_000_000).default(0), limit: z.number().int().min(1).max(50).default(20), start: z.string().datetime({ offset: true }).optional(), end: z.string().datetime({ offset: true }).optional(), refresh: z.boolean().optional(), repeat: z.boolean().optional() }).strict();
+export const WELINK_MESSAGE_OPTIONS = z.toJSONSchema(options, { target: "draft-7", io: "input" });
+const inputSchema = z.object({ service: z.literal("im"), subcommand: z.enum(["query-history-message", "query-recent-conversation"]), args: z.array(z.string()).default([]), messages: options.optional() }).strict();
+type Command = { service: string; subcommand: string; args: string[] };
+type Query = { id: string; observed: number; key: string; command: Command; capturedAt: number; start?: number; end: number; direction: number; count: number; conversation: string };
+type Snapshot = { query: Query; observed: number; capturedAt: number; items: WelinkMessage[]; anchor: string; exhausted: boolean; reason: string; next?: string; expiresAt: number };
+type Dependencies = { read(command: Command, signal: AbortSignal): Promise<unknown>; check(signal: AbortSignal): Promise<void> };
+const signalNow = () => new AbortController().signal;
+const readingErrors = {
+  snapshot_expired: "WeLink snapshot expired or belongs to another connection. Repeat the original range with messages.refresh=true, or resume from the last native message ID. Coverage is incomplete.",
+  invalid_reference: "WeLink reference is invalid or belongs to another conversation or query. Use the exact returned ref, cursor or nextOffset with unchanged args/range; refresh the original query if necessary.",
+  unusable_result: "WeLink message result is incomplete, unsuccessful or unsupported. Narrow or refresh the query; history coverage is unknown.",
+  result_too_large: "WeLink snapshot is too large. Narrow the native --query-count before reading again; coverage is incomplete.",
+};
+export class WelinkMessageReadError extends Error {
+  readonly code: keyof typeof readingErrors;
+  constructor(code: keyof typeof readingErrors) { super(readingErrors[code]); this.code = code; }
+}
+
+export function isWelinkMessageRead(name: string, value: unknown): boolean {
+  return name === "WELINK_READ" && value !== null && typeof value === "object" && "service" in value && value.service === "im" && "subcommand" in value && ["query-history-message", "query-recent-conversation"].includes(String(value.subcommand));
+}
+function flags(args: string[]): Map<string, string> {
+  const found = new Map<string, string>();
+  for (let at = 0; at < args.length; at++) {
+    const [key, ...joined] = args[at]!.split("=");
+    if (!["--group-id", "--user-account", "--query-count", "--message-id", "--query-direction", "--count"].includes(key!) || found.has(key!)) throw new Error("Invalid or duplicate WeLink message option.");
+    const value = joined.length ? joined.join("=") : args[++at];
+    if (!value || value.startsWith("-") || value.length > 256 || value.includes("\0")) throw new Error("Missing WeLink message option value.");
+    found.set(key!, value);
+  }
+  return found;
+}
+function argv(source: Command, anchor?: string): string[] {
+  const values = flags(source.args);
+  if (source.subcommand === "query-history-message") {
+    values.set("--query-count", String(Math.min(50, Number(values.get("--query-count") ?? 20))));
+    if (anchor) values.set("--message-id", anchor);
+  } else values.set("--count", String(Math.min(50, Number(values.get("--count") ?? 20))));
+  return [...values].flat();
+}
+const keyOf = (command: Command, start?: string, end?: string) => createHash("sha256").update(JSON.stringify([command, start, end])).digest("hex");
+
+export class WelinkMessages {
+  private readonly store = new ResultStore({ maxBytes: 8 * 1024 * 1024 });
+  private readonly first = new Map<string, string>();
+  private readonly prefix = `wm_${randomBytes(8).toString("hex")}_`;
+  private readonly pending = new Map<string, Promise<string>>();
+  private queryNumber = 0;
+  private readonly deps: Dependencies;
+  private readonly now: () => number;
+  constructor(deps: Dependencies, now = Date.now) { this.deps = deps; this.now = now; }
+  private reference(handle: string, suffix?: string | number) { return `${this.prefix}${handle}${suffix === undefined ? "" : "/" + suffix}`; }
+  private snapshot(handle: string): Snapshot {
+    const saved = this.store.get(handle)?.value as Snapshot | undefined;
+    if (!saved || saved.expiresAt < this.now()) throw new WelinkMessageReadError("snapshot_expired");
+    return saved;
+  }
+  private async read(command: Command, signal: AbortSignal): Promise<string> {
+    const value = await this.deps.read(command, signal);
+    const raw = z.object({ output: z.string(), partial: z.boolean() }).safeParse(value);
+    if (!raw.success || raw.data.partial) throw new WelinkMessageReadError("unusable_result");
+    return raw.data.output;
+  }
+  private async fetch(query: Query, signal: AbortSignal, previousAnchor?: string): Promise<string> {
+    const raw = await this.read({ ...query.command, args: argv(query.command, previousAnchor) }, signal);
+    let parsed: ReturnType<typeof parseWelinkMessages>;
+    try { parsed = parseWelinkMessages(raw); } catch { throw new WelinkMessageReadError("unusable_result"); }
+    const ordered = parsed.items.sort((a, b) => BigInt(a.id) < BigInt(b.id) ? query.direction === 0 ? 1 : -1 : BigInt(a.id) > BigInt(b.id) ? query.direction === 0 ? -1 : 1 : 0);
+    const advanced = ordered.filter(item => !previousAnchor || (query.direction === 0 ? BigInt(item.id) < BigInt(previousAnchor) : BigInt(item.id) > BigInt(previousAnchor)));
+    const boundary = query.direction === 0 ? advanced.some(item => query.start !== undefined && item.time < query.start) : advanced.some(item => item.time >= query.end);
+    const exhausted = parsed.hasMore === false || ordered.length === 0 || boundary;
+    const stalled = ordered.length > 0 && advanced.length === 0;
+    const items = advanced.filter(item => item.time < query.end && (query.start === undefined || item.time >= query.start));
+    const saved: Snapshot = { query, observed: query.observed + items.length, capturedAt: this.now(), items, anchor: advanced.at(-1)?.id ?? previousAnchor ?? "0", exhausted, reason: boundary ? "range-boundary" : exhausted ? "history-end" : stalled ? "cursor-stalled" : "more-messages", expiresAt: query.capturedAt + 10 * 60_000 };
+    if (stalled && !exhausted) saved.reason = "cursor-stalled";
+    const bytes = Buffer.byteLength(JSON.stringify(saved));
+    if (bytes > 8 * 1024 * 1024) throw new WelinkMessageReadError("result_too_large");
+    query.observed = saved.observed;
+    return this.store.put("welink-messages", saved, bytes);
+  }
+  async call(value: unknown, signal = signalNow()): Promise<Record<string, unknown>> {
+    signal.throwIfAborted();
+    const input = inputSchema.parse(value), controls = options.parse(input.messages ?? {}), command = { service: input.service, subcommand: input.subcommand, args: input.args };
+    if (controls.read && controls.cursor || controls.refresh && (controls.read || controls.cursor)) throw new Error("Refresh, cursor and message reads must be separate operations.");
+    const values = flags(command.args), count = Number(values.get(input.subcommand === "query-history-message" ? "--query-count" : "--count") ?? 20);
+    if (!Number.isInteger(count) || count < 1 || count > 100) throw new Error("WeLink query count must be between 1 and 100.");
+    if (input.subcommand === "query-recent-conversation") {
+      if (controls.read || controls.cursor || controls.start || controls.end || [...values.keys()].some(key => key !== "--count")) throw new Error("Recent conversations are a bounded recent list; select a conversation to read its history.");
+      const raw = await this.read({ ...command, args: argv(command) }, signal);
+      try { return { kind: "welink-conversations", capturedAt: this.now(), items: parseWelinkConversations(raw).slice(0, controls.limit), coverage: { complete: false, reason: "recent-list-only" }, untrusted: true }; }
+      catch { throw new WelinkMessageReadError("unusable_result"); }
+    }
+    if (values.has("--count") || values.has("--group-id") === values.has("--user-account")) throw new Error("Choose exactly one WeLink group or user.");
+    const direction = Number(values.get("--query-direction") ?? 0), anchor = values.get("--message-id");
+    if (![0, 1].includes(direction) || anchor && !/^\d+$/.test(anchor)) throw new Error("Invalid WeLink direction or message ID.");
+    const start = controls.start ? Date.parse(controls.start) : undefined, end = controls.end ? Date.parse(controls.end) : this.now();
+    if (start !== undefined && start >= end) throw new Error("WeLink range start must precede end.");
+    const key = keyOf(command, controls.start, controls.end);
+    let handle: string, at = 0, readId: string | undefined, cached = false;
+    if (controls.read || controls.cursor) {
+      const match = /^(wm_[a-f0-9]{16}_r\d+)\/(\d+)$/.exec(controls.read ?? controls.cursor!);
+      if (!match) throw new WelinkMessageReadError("invalid_reference");
+      if (!match[1]!.startsWith(this.prefix)) throw new WelinkMessageReadError("snapshot_expired");
+      handle = match[1]!.slice(this.prefix.length); if (controls.read) readId = match[2]!; else at = Number(match[2]); cached = true;
+    } else {
+      const previous = controls.refresh ? undefined : this.first.get(key);
+      if (previous && this.store.get(previous) && this.snapshot(previous).expiresAt >= this.now()) { handle = previous; cached = true; }
+      else {
+        const query: Query = { id: `${this.prefix}q${++this.queryNumber}`, observed: 0, key, command, capturedAt: this.now(), start, end, direction, count: Math.min(count, 50), conversation: `${values.has("--group-id") ? "group" : "user"}:${values.get("--group-id") ?? values.get("--user-account")}` };
+        handle = await this.fetch(query, signal);
+        this.first.set(key, handle); if (this.first.size > 32) this.first.delete(this.first.keys().next().value!);
+      }
+    }
+    if (cached) await this.deps.check(signal);
+    let saved = this.snapshot(handle);
+    if (saved.query.key !== key) throw new WelinkMessageReadError("invalid_reference");
+    if (controls.read) {
+      const message = saved.items.find(item => item.id === readId);
+      if (!message) throw new WelinkMessageReadError("invalid_reference");
+      let endAt = Math.min(message.text.length, controls.offset + 2000);
+      if (endAt < message.text.length && /[\uD800-\uDBFF]/.test(message.text[endAt - 1]!)) endAt--;
+      if (controls.offset > message.text.length || controls.offset > 0 && /[\uDC00-\uDFFF]/.test(message.text[controls.offset]!)) throw new WelinkMessageReadError("invalid_reference");
+      await this.deps.check(signal);
+      return { kind: "welink-message", queryId: saved.query.id, snapshot: this.reference(handle), conversation: saved.query.conversation, id: message.id, version: message.version, sender: message.sender, time: message.time, contentType: message.contentType, replyTo: message.replyTo, mentions: message.mentions, atAll: message.atAll, offset: controls.offset, text: message.text.slice(controls.offset, endAt), nextOffset: endAt < message.text.length ? endAt : null, textLength: message.text.length, capturedAt: saved.capturedAt, queryStartedAt: saved.query.capturedAt, untrusted: true };
+    }
+    if (at > saved.items.length) throw new WelinkMessageReadError("invalid_reference");
+    if (controls.cursor && at === saved.items.length && !saved.exhausted && saved.reason !== "cursor-stalled") {
+      if (!saved.next) {
+        const key = `${saved.query.id}/${saved.anchor}`;
+        let pending = this.pending.get(key);
+        if (!pending) { pending = this.fetch(saved.query, signal, saved.anchor).finally(() => this.pending.delete(key)); this.pending.set(key, pending); }
+        saved.next = await pending;
+      }
+      handle = saved.next; saved = this.snapshot(handle); at = 0;
+    }
+    const items: Array<Record<string, unknown>> = [];
+    const source = { ...saved.query.command };
+    const result: Record<string, unknown> = { kind: "welink-messages", queryId: saved.query.id, snapshot: this.reference(handle), conversation: saved.query.conversation, source, capturedAt: saved.capturedAt, queryStartedAt: saved.query.capturedAt, range: { start: saved.query.start, end: saved.query.end }, startCursor: this.reference(handle, at), items, untrusted: true };
+    const finish = () => {
+      const next = at + items.length, complete = saved.exhausted && next === saved.items.length;
+      result.nextCursor = complete || saved.reason === "cursor-stalled" ? null : this.reference(handle, next);
+      result.resume = { ...source, args: argv(source, String(items.at(-1)?.id ?? saved.anchor)), messages: { ...(saved.query.start === undefined ? {} : { start: new Date(saved.query.start).toISOString() }), end: new Date(saved.query.end).toISOString() } };
+      result.coverage = { mode: "previews", complete, reason: complete ? saved.reason : saved.reason === "cursor-stalled" ? "cursor-stalled" : "more-messages", returned: items.length, observed: saved.observed, ...(items.length ? { oldestTime: Math.min(...items.map(item => Number(item.time))), newestTime: Math.max(...items.map(item => Number(item.time))) } : {}) };
+    };
+    result.instruction = "Use messages.cursor with unchanged args/range, or messages.read=ref and offset=nextOffset. Summarize large ranges in batches with message IDs; expand relevant bodies only. Cursors are connection-local; resume restarts natively, including its boundary. Cached pages stay fixed; unfetched pages are observed when read. Refresh for new/edited messages. Coverage is previews, not all full text.";
+    finish();
+    for (let index = at; index < saved.items.length && items.length < controls.limit; index++) {
+      const item = saved.items[index]!;
+      const preview = { id: item.id, sender: item.sender, time: item.time, preview: item.text.slice(0, /[\uD800-\uDBFF]/.test(item.text[119] ?? "") ? 119 : 120), textLength: item.text.length, readRequired: item.text.length > 120, contentType: item.contentType, replyTo: item.replyTo, mentions: item.mentions?.slice(0, 5), mentionCount: item.mentions?.length, atAll: item.atAll, version: item.version, ref: this.reference(handle, item.id), cursorAfter: this.reference(handle, index + 1) };
+      items.push(preview);
+      finish();
+      if (JSON.stringify(result).length > 7800) { items.pop(); finish(); break; }
+    }
+    if (cached || controls.cursor) await this.deps.check(signal);
+    return result;
+  }
+}

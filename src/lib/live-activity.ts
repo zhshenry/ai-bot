@@ -140,7 +140,7 @@ function liveStatusPhrases(status: LiveStatus): LiveActivityPhrases | null {
     case "reply":
       return phaseOf("chat.activity.reply");
     case "summarizing":
-      return phaseOf("chat.activity.summarizing");
+      return status.progress ? { phase: "chat.activity.summarizing", phrases: [t(status.progress.phase === "merge" ? "chat.activity.summaryMerging" : "chat.activity.summaryParts", { completed: status.progress.completed, total: status.progress.total })] } : phaseOf("chat.activity.summarizing");
     case "write":
     case "edit": {
       const file = status.file ?? status.target;

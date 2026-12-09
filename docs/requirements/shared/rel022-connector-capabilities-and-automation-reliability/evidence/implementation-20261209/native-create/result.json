@@ -1,0 +1,36 @@
+{
+  "passed": true,
+  "calls": [
+    {
+      "action": "send_message",
+      "payload": {
+        "prompt": "First native task",
+        "forceNewSession": true
+      }
+    }
+  ],
+  "nativeSession": {
+    "id": "codeai-created-chat",
+    "name": "Created chat",
+    "projectPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-FONTL0\\owned-project",
+    "model": "default-model-B",
+    "agentProvider": "codeai",
+    "updatedAt": "2026-12-09T06:24:51.036Z"
+  },
+  "events": [
+    {
+      "eventId": "ev-mxfqu177-4",
+      "provider": "pi-agent",
+      "threadId": "8b60829d-3f16-4461-872e-6a704a28c1c1",
+      "turnId": "60ff3838-8a85-4aa9-9554-ae2725fbb18d",
+      "createdAt": "2026-12-09T06:24:51.091Z",
+      "type": "item.completed",
+      "itemType": "tool",
+      "itemId": "fixture_7d82bd89-d826-409d-a195-9a9278fb0a00_0_1",
+      "ok": true,
+      "output": "{\"createdConversation\":{\"id\":\"codeai-created-chat\",\"projectPath\":\"C:\\\\Users\\\\henry\\\\AppData\\\\Local\\\\Temp\\\\aibot-verify-data-FONTL0\\\\owned-project\",\"scope\":\"native-desktop\",\"persisted\":true},\"result\":\"fixture continued answer\\n\\nCreated a native CodeAI chat with its current default model.\",\"instruction\":\"This native chat is bound to this Bot. Continue using this exact ID; the app uses its current default model.\"}",
+      "instanceId": "pi-agent",
+      "driverKind": "pi-agent"
+    }
+  ]
+}

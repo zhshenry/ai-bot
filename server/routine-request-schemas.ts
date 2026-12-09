@@ -1,5 +1,6 @@
 // The shapes a routine request takes: the tool input a bot sends, and the normalized operation a card stores.
 import { z } from "zod";
+import { routineAppActionInput, routineAppActionTarget } from "./routine-app-action-schema.ts";
 
 import { normalizeCronSchedule } from "../shared/routine-schedule.ts";
 import type { JsonValue } from "./schema.ts";
@@ -44,6 +45,7 @@ export const routineToolScheduleSchema = z.discriminatedUnion("type", [
 ]);
 
 export const routineToolDefinitionSchema = z.object({
+  appAction: routineAppActionInput.optional(),
   name: z.string().max(80),
   instructions: z.string().max(20_000),
   schedule: routineToolScheduleSchema,
@@ -180,6 +182,7 @@ export const storedScheduleChangesSchema = z.discriminatedUnion("type", [
   }
 });
 export const storedDefinitionSchema = z.object({
+  appAction: routineAppActionTarget.optional(),
   name: z.string().trim().min(1).max(80),
   instructions: z.string().trim().min(1).max(20_000),
   schedule: storedScheduleSchema,

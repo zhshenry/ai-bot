@@ -1,6 +1,10 @@
+import { consequenceLine } from "./routine-request-consequence.ts";
+export { consequenceLine } from "./routine-request-consequence.ts";
 import { rfc3339Instant, RoutineRequestError } from "./routine-request-schemas.ts";
 export { RoutineRequestError } from "./routine-request-schemas.ts";
 import { instructionsUpdateRefusal } from "./automation-instructions.ts";
+import { routineAppActionTarget } from "./routine-app-action-schema.ts";
+import type { RoutineAppAction } from "../shared/routine-app-action.ts";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { formatInstant, routineCronText } from "./routine-cron-text.ts";
@@ -102,6 +106,7 @@ export interface RoutineRequestStore {
 }
 
 export interface RoutineRequestServiceOptions {
+  prepareAppAction?: (botId: string, threadId: string) => RoutineAppAction;
   store: RoutineRequestStore;
   routines: RoutineManager;
   now?: () => number;
@@ -327,6 +332,7 @@ function normalizeScheduleChanges(
 function normalizeDefinition(input: RoutineToolDefinitionInput, now: number, ownEngine?: string): RoutineRequestDefinition {
   const timeoutMinutes = timeout(input.timeoutMinutes);
   return {
+    ...(input.appAction ? { appAction: input.appAction } : {}),
     name: text(input.name, "name", 80),
     instructions: text(input.instructions, "instructions", 20_000),
     schedule: normalizeSchedule(input.schedule, now, ownEngine),
@@ -343,6 +349,7 @@ function normalizeDefinition(input: RoutineToolDefinitionInput, now: number, own
 
 function normalizeChanges(input: RoutineToolChangesInput, now: number, ownEngine?: string): RoutineRequestChanges {
   const changes: RoutineRequestChanges = {};
+  if (input.appAction) changes.appAction = input.appAction;
   if (input.timing !== undefined) changes.timing = input.timing;
   if (input.resultMode !== undefined) changes.resultMode = input.resultMode;
   if (input.name !== undefined) changes.name = text(input.name, "name", 80);
@@ -547,33 +554,12 @@ export function scheduleText(schedule: RoutineRequestSchedule, timeZone: string,
   return `${plainWeekdays(schedule.weekdays)} at ${plainClock(schedule.time)} ${zone}`;
 }
 
-export function consequenceLine(schedule: RoutineRequestSchedule, continuity = false, sameConversation = false, language?: string): string {
-  const session = sameConversation ? serverLine(language, "server.routines.card.sessionContinues") : continuity ? "each run starts a fresh session with the previous run's report" : "each run starts a fresh session";
-  if (schedule.type === "cron") return `Will run at matching calendar times, ${plainTimeZone(schedule.timeZone)}; ${session}.`;
-  if (schedule.type === "once") return sameConversation ? serverLine(language, "server.routines.card.onceContinues") : "Will run once; that run starts a fresh session.";
-  if (schedule.type === "limit_reset") {
-    return schedule.repeat === "every_reset"
-      ? "Will run a minute after each time that usage limit resets, in this conversation."
-      : "Will run once, a minute after that usage limit resets, and continue in this conversation.";
-  }
-  if (schedule.type === "interval") {
-    if (intervalHasRestrictions(schedule)) {
-      return `Will run every ${schedule.everyMinutes} minutes when its day, time, and end restrictions allow; ${session}.`;
-    }
-    const runsPerDay = Math.round(1440 / schedule.everyMinutes);
-    const cadence = runsPerDay <= 1 ? "about once a day" : `about ${runsPerDay} times a day`;
-    return `Will run ${cadence}; ${session}.`;
-  }
-  const days = schedule.weekdays.length;
-  const cadence = days === 7 ? "every day" : days === 1 ? "one day a week" : `${days} days a week`;
-  return `Will run ${cadence}; ${session}.`;
-}
-
 function effectiveDefinition(operation: RoutineRequestOperation, manager: RoutineManager): RoutineRequestDefinition | null {
   if (operation.action === "create") return operation.routine;
   const existing = manager.listRoutines().find((routine) => routine.id === operation.routineId);
   if (!existing) return null;
   const base: RoutineRequestDefinition = {
+    ...(existing.appAction ? { appAction: routineAppActionTarget.parse(existing.appAction) } : {}),
     name: existing.name,
     instructions: existing.prompt,
     schedule: requestSchedule(existing.schedule),
@@ -654,6 +640,10 @@ function cardCopy(
   const timing = definition.timing ?? (operation.action === "create" ? defaultRoutineTiming(definition.schedule.type === "once" || definition.schedule.type === "limit_reset") : { type: "exact" as const });
   const timingText = timing.type === "exact" ? serverLine(language, "server.routines.card.exact") : serverLine(language, "server.routines.card.flexible", { early: timing.earlyMinutes, late: timing.lateMinutes });
   const resultsText = serverLine(language, definition.resultMode === "silent" ? "server.routines.card.resultsSilent" : "server.routines.card.resultsChat");
+  if (definition.appAction) {
+    const grant = serverLine(language, "server.appActions.grant", { account: definition.appAction.accountName ?? "WorkBuddy" });
+    return { title, summary: `${name} · ${when} · ${grant}`, detail: [grant, `Schedule: ${when}`, `Next run: ${nextDescription}`, timingText, resultsText].join("\n"), nextRunAt, tool: operation.action === "create" ? "schedule_routine" : "manage_routine" };
+  }
   return {
     title,
     summary: `${actionLabel} “${name}”${forSuffix} · ${when} · ${destination} · ${timingText} · ${resultsText}${status}`,
@@ -690,6 +680,7 @@ function cardCopy(
 
 function inputFromDefinition(definition: RoutineRequestDefinition, botId: string, now: number): RoutineInput {
   return {
+    ...(definition.appAction ? { appAction: routineAppActionTarget.parse(definition.appAction) } : {}),
     name: definition.name,
     prompt: definition.instructions,
     botId,
@@ -712,6 +703,7 @@ function updateFromChanges(
   currentSchedule: RoutineSchedule,
 ): Partial<RoutineInput> {
   const patch: Partial<RoutineInput> = {};
+  if (changes.appAction) patch.appAction = routineAppActionTarget.parse(changes.appAction);
   if (changes.timing !== undefined) patch.timing = changes.timing;
   if (changes.resultMode !== undefined) patch.resultMode = changes.resultMode;
   if (changes.name !== undefined) patch.name = changes.name;
@@ -915,6 +907,7 @@ function restorePatch(before: RoutineRequestSnapshot, now: number): Partial<Rout
 }
 
 export class RoutineRequestService {
+  private readonly prepareAppAction?: RoutineRequestServiceOptions["prepareAppAction"];
   private readonly store: RoutineRequestStore;
   private readonly routines: RoutineManager;
   private readonly now: () => number;
@@ -926,6 +919,7 @@ export class RoutineRequestService {
   private readonly engines?: LimitResetEngines;
 
   constructor(options: RoutineRequestServiceOptions) {
+    this.prepareAppAction = options.prepareAppAction;
     this.store = options.store;
     this.routines = options.routines;
     this.now = options.now ?? Date.now;
@@ -942,10 +936,10 @@ export class RoutineRequestService {
     return this.prepare(args);
   }
 
-  /** Applies the change at once and records it on a card with Undo; it throws rather than leave anything pending. */
+  /** Applies ordinary changes immediately; application actions require an explicit identity-bound confirmation. */
   async submit(args: ProposeRoutineRequestArgs) {
     const proposal = await this.prepare(args, true);
-    return { ...proposal, state: "applied" as const };
+    return { ...proposal, state: proposal.result ? "applied" as const : "confirmation-required" as const };
   }
 
   private async prepare(args: ProposeRoutineRequestArgs, submitted = false): Promise<RoutineProposalResult & {
@@ -960,6 +954,15 @@ export class RoutineRequestService {
       throw new RoutineRequestError(schemaIssue(parsedProposal.error, "Invalid routine proposal"));
     }
     const operation = normalizedOperation(this.routines, botId, parsedProposal.data, at, this.engines, this.timeZone());
+    if (operation.action === "update" && ["schedule", "timing", "resultMode", "runOnStartup"].some(key => Object.hasOwn(operation.changes, key))) {
+      const saved = this.routines.listRoutines().find(routine => routine.id === operation.routineId); if (saved?.appAction) operation.changes.appAction = routineAppActionTarget.parse(saved.appAction);
+    }
+    const actionDefinition = operation.action === "create" ? operation.routine : operation.action === "update" ? operation.changes : undefined;
+    if (actionDefinition?.appAction) {
+      if (!this.prepareAppAction) throw new RoutineRequestError("Automatic application actions are not available on this host.", 409);
+      actionDefinition.appAction = this.prepareAppAction(operation.forBot?.botId ?? botId, threadId);
+      if (operation.action === "create" && (operation.routine.runOn !== "maus" || operation.routine.sameConversation || operation.routine.continuity || operation.routine.schedule.type === "limit_reset")) throw new RoutineRequestError("Automatic check-in runs locally without a model or continued conversation.");
+    }
     if (operation.forBot && this.validateTarget) {
       const refusal = this.validateTarget(botId, operation.forBot);
       if (refusal) throw new RoutineRequestError(refusal, 403);
@@ -978,6 +981,10 @@ export class RoutineRequestService {
       operation,
     };
     const definition = effectiveDefinition(operation, this.routines);
+    if (actionDefinition?.appAction && definition) {
+      const saved = operation.action === "update" ? this.routines.listRoutines().find(routine => routine.id === operation.routineId) : undefined;
+      if (definition.runOn !== "maus" || definition.continuity || definition.sameConversation || definition.schedule.type === "limit_reset" || saved && (saved.target !== "bot" || saved.modelSelection || saved.checks || saved.access || saved.deliver || saved.attachments?.length)) throw new RoutineRequestError("Automatic check-in requires a local fixed action without model, file, or conversation settings. Remove incompatible settings before authorizing it.");
+    }
     const timeZone = definition?.schedule.type === "cron" ? definition.schedule.timeZone : this.timeZone();
     const copy = cardCopy(operation, this.routines, timeZone, cardAt, this.engines, conversationLanguage(threadId));
     const messageInput: Parameters<RoutineRequestStore["appendMessage"]>[1] = {
@@ -994,9 +1001,8 @@ export class RoutineRequestService {
     };
     if (args.from) messageInput.from = args.from;
     const owner = operation.forBot?.botId ?? botId;
-    // A submitted change always applies: AI Bot shows no confirmation card of its own. The grant only names why.
     const grant = submitted ? this.autoApply?.(botId, threadId, owner) ?? null : null;
-    const automatic = submitted;
+    const automatic = submitted && !actionDefinition?.appAction;
     // Check and append stay adjacent and synchronous, so no other proposal can interleave.
     const persistence = this.canPersist?.(botId, threadId, !automatic);
     if (persistence && !persistence.ok) {
@@ -1073,7 +1079,7 @@ export class RoutineRequestService {
       };
       if (!storedUndoSchema.safeParse(undo).success) delete undo.schedule;
       this.store.patchMessage(threadId, messageId, {
-        card: { ...card, autoApplied: true, routineRequest: { ...payload, undo } },
+        card: { ...card, autoApplied: true, routineRequest: { ...payload, undo: definition?.appAction && action === "delete" ? undefined : undo } },
       });
     } catch {
     }
@@ -1386,6 +1392,7 @@ export class RoutineRequestService {
           botId: payload.botId,
           threadId: payload.threadId,
           action: "create",
+          ...(operation.routine.appAction ? { appActionConfirmed: true as const } : {}),
           fingerprintVersion: ROUTINE_REQUEST_FINGERPRINT_VERSION,
           fingerprint,
         }).id;
@@ -1400,6 +1407,7 @@ export class RoutineRequestService {
             botId: payload.botId,
             threadId: payload.threadId,
             action: "update",
+            ...(operation.changes.appAction ? { appActionConfirmed: true as const } : {}),
             fingerprintVersion: ROUTINE_REQUEST_FINGERPRINT_VERSION,
             fingerprint,
           },

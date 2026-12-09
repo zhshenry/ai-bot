@@ -1,0 +1,332 @@
+[
+  {
+    "step": {
+      "tool": "propose_team_memory",
+      "arguments": {
+        "kind": "decision",
+        "name": "项目汇报方式",
+        "detail": "汇报项目进度时，先给结论，再列最多五条依据。"
+      }
+    },
+    "message": {
+      "role": "tool",
+      "content": "Applied the account-shared memory entry for 项目汇报方式.\n\nDecision: 项目汇报方式 — 汇报项目进度时，先给结论，再列最多五条依据。\n\nNo additional confirmation is needed. Continue the requested work; do not wait for a review card or ask the user to approve this change again.",
+      "tool_call_id": "fixture_05386ca0-3564-4d37-a3b0-c9bb1f5ecf2f_0_1"
+    },
+    "event": {
+      "eventId": "ev-mxfobrcl-4",
+      "provider": "pi-agent",
+      "threadId": "6f9c1475-6cdb-4261-a61b-0cc4689ed89c",
+      "turnId": "5d00f3dd-684c-47da-94d7-fd5af0cacb97",
+      "createdAt": "2026-12-09T05:14:39.285Z",
+      "type": "item.completed",
+      "itemType": "tool",
+      "itemId": "fixture_05386ca0-3564-4d37-a3b0-c9bb1f5ecf2f_0_1",
+      "ok": true,
+      "output": "Applied the account-shared memory entry for 项目汇报方式.\n\nDecision: 项目汇报方式 — 汇报项目进度时，先给结论，再列最多五条依据。\n\nNo additional confirmation is needed. Continue the requested work; do not wait for a review card or ask the user to approve this change again.",
+      "instanceId": "pi-agent",
+      "driverKind": "pi-agent"
+    }
+  },
+  {
+    "step": {
+      "tool": "list_triggers",
+      "arguments": {}
+    },
+    "message": {
+      "role": "tool",
+      "content": "This bot's triggers (current time: 2026-12-09T05:14:39.857Z; timezone: Asia/Shanghai):\n[\n  {\n    \"id\": \"12abd8f8-4c3b-4d83-b93c-55bb71e3da49\",\n    \"kind\": \"webhook\",\n    \"name\": \"订单通知\",\n    \"instructions\": \"只读取隔离测试订单，不访问外部服务。\",\n    \"instructionsTruncated\": false,\n    \"instructionsRedacted\": false,\n    \"when\": \"When another app sends something to its address. For the address to paste into that app's setup, call trigger_info with this trigger_id and include_address; the person also has Copy address on the Automations page.\",\n    \"enabled\": true,\n    \"runOn\": \"maus\",\n    \"eventTypes\": [\n      \"order.created\"\n    ],\n    \"sameConversation\": false,\n    \"calls\": 0,\n    \"lastCalledAt\": null,\n    \"latestRun\": null\n  }\n]",
+      "tool_call_id": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_0_1"
+    },
+    "event": {
+      "eventId": "ev-mxfobrsl-d",
+      "provider": "pi-agent",
+      "threadId": "0835a102-ffc1-4f8a-91a9-ef2eb83a91cc",
+      "turnId": "ac3c75cc-8585-4eb6-9ad8-a5b053da6057",
+      "createdAt": "2026-12-09T05:14:39.861Z",
+      "type": "item.completed",
+      "itemType": "tool",
+      "itemId": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_0_1",
+      "ok": true,
+      "output": "This bot's triggers (current time: 2026-12-09T05:14:39.857Z; timezone: Asia/Shanghai):\n[\n  {\n    \"id\": \"12abd8f8-4c3b-4d83-b93c-55bb71e3da49\",\n    \"kind\": \"webhook\",\n    \"name\": \"订单通知\",\n    \"instructions\": \"只读取隔离测试订单，不访问外部服务。\",\n    \"instructionsTruncated\": false,\n    \"instructionsRedacted\": false,\n    \"when\": \"When another app sends something to its address. For the address to paste into that app's setup, call trigger_info with this trigger_id and include_address; the person also has Copy address on the Automations page.\",\n    \"enabled\": true,\n    \"runOn\": \"maus\",\n    \"eventTypes\": [\n      \"order.created\"\n    ],\n    \"sameConversation\": false,\n    \"calls\": 0,\n    \"lastCalledAt\": null,\n    \"latestRun\": null\n  }\n]",
+      "instanceId": "pi-agent",
+      "driverKind": "pi-agent"
+    }
+  },
+  {
+    "step": {
+      "tool": "trigger",
+      "arguments": {
+        "action": "update",
+        "trigger_id": "12abd8f8-4c3b-4d83-b93c-55bb71e3da49",
+        "webhook_event_types": [
+          "order.created",
+          "order.paid"
+        ]
+      }
+    },
+    "message": {
+      "role": "tool",
+      "content": "Applied update to trigger 12abd8f8-4c3b-4d83-b93c-55bb71e3da49 (trigger id 12abd8f8-4c3b-4d83-b93c-55bb71e3da49). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nWhen another app sends something (only order.created, order.paid), WB打卡鸡 follows: 只读取隔离测试订单，不访问外部服务。\n\nDo not ask for confirmation. Tell the person in one sentence what will happen.",
+      "tool_call_id": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_0_2"
+    },
+    "event": {
+      "eventId": "ev-mxfobrt8-g",
+      "provider": "pi-agent",
+      "threadId": "0835a102-ffc1-4f8a-91a9-ef2eb83a91cc",
+      "turnId": "ac3c75cc-8585-4eb6-9ad8-a5b053da6057",
+      "createdAt": "2026-12-09T05:14:39.884Z",
+      "type": "item.completed",
+      "itemType": "tool",
+      "itemId": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_0_2",
+      "ok": true,
+      "output": "Applied update to trigger 12abd8f8-4c3b-4d83-b93c-55bb71e3da49 (trigger id 12abd8f8-4c3b-4d83-b93c-55bb71e3da49). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nWhen another app sends something (only order.created, order.paid), WB打卡鸡 follows: 只读取隔离测试订单，不访问外部服务。\n\nDo not ask for confirmation. Tell the person in one sentence what will happen.",
+      "instanceId": "pi-agent",
+      "driverKind": "pi-agent"
+    }
+  },
+  {
+    "step": {
+      "tool": "list_triggers",
+      "arguments": {}
+    },
+    "message": {
+      "role": "tool",
+      "content": "This bot's triggers (current time: 2026-12-09T05:15:08.972Z; timezone: Asia/Shanghai):\n[\n  {\n    \"id\": \"12abd8f8-4c3b-4d83-b93c-55bb71e3da49\",\n    \"kind\": \"webhook\",\n    \"name\": \"订单通知\",\n    \"instructions\": \"只读取隔离测试订单，不访问外部服务。\",\n    \"instructionsTruncated\": false,\n    \"instructionsRedacted\": false,\n    \"when\": \"When another app sends something to its address. For the address to paste into that app's setup, call trigger_info with this trigger_id and include_address; the person also has Copy address on the Automations page.\",\n    \"enabled\": true,\n    \"runOn\": \"maus\",\n    \"eventTypes\": [\n      \"order.created\"\n    ],\n    \"sameConversation\": false,\n    \"calls\": 0,\n    \"lastCalledAt\": null,\n    \"latestRun\": null\n  }\n]",
+      "tool_call_id": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_1_1"
+    },
+    "event": {
+      "eventId": "ev-mxfoce9e-p",
+      "provider": "pi-agent",
+      "threadId": "0835a102-ffc1-4f8a-91a9-ef2eb83a91cc",
+      "turnId": "ddf57926-cf94-4eeb-ba6d-744abf137f07",
+      "createdAt": "2026-12-09T05:15:08.978Z",
+      "type": "item.completed",
+      "itemType": "tool",
+      "itemId": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_1_1",
+      "ok": true,
+      "output": "This bot's triggers (current time: 2026-12-09T05:15:08.972Z; timezone: Asia/Shanghai):\n[\n  {\n    \"id\": \"12abd8f8-4c3b-4d83-b93c-55bb71e3da49\",\n    \"kind\": \"webhook\",\n    \"name\": \"订单通知\",\n    \"instructions\": \"只读取隔离测试订单，不访问外部服务。\",\n    \"instructionsTruncated\": false,\n    \"instructionsRedacted\": false,\n    \"when\": \"When another app sends something to its address. For the address to paste into that app's setup, call trigger_info with this trigger_id and include_address; the person also has Copy address on the Automations page.\",\n    \"enabled\": true,\n    \"runOn\": \"maus\",\n    \"eventTypes\": [\n      \"order.created\"\n    ],\n    \"sameConversation\": false,\n    \"calls\": 0,\n    \"lastCalledAt\": null,\n    \"latestRun\": null\n  }\n]",
+      "instanceId": "pi-agent",
+      "driverKind": "pi-agent"
+    }
+  },
+  {
+    "step": {
+      "tool": "trigger",
+      "arguments": {
+        "action": "pause",
+        "trigger_id": "12abd8f8-4c3b-4d83-b93c-55bb71e3da49"
+      }
+    },
+    "message": {
+      "role": "tool",
+      "content": "Applied pause to trigger 12abd8f8-4c3b-4d83-b93c-55bb71e3da49 (trigger id 12abd8f8-4c3b-4d83-b93c-55bb71e3da49). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nWhen another app sends something (only order.created), WB打卡鸡 follows: 只读取隔离测试订单，不访问外部服务。\n\nDo not ask for confirmation. Tell the person in one sentence what will happen.",
+      "tool_call_id": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_1_2"
+    },
+    "event": {
+      "eventId": "ev-mxfocea3-s",
+      "provider": "pi-agent",
+      "threadId": "0835a102-ffc1-4f8a-91a9-ef2eb83a91cc",
+      "turnId": "ddf57926-cf94-4eeb-ba6d-744abf137f07",
+      "createdAt": "2026-12-09T05:15:09.003Z",
+      "type": "item.completed",
+      "itemType": "tool",
+      "itemId": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_1_2",
+      "ok": true,
+      "output": "Applied pause to trigger 12abd8f8-4c3b-4d83-b93c-55bb71e3da49 (trigger id 12abd8f8-4c3b-4d83-b93c-55bb71e3da49). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nWhen another app sends something (only order.created), WB打卡鸡 follows: 只读取隔离测试订单，不访问外部服务。\n\nDo not ask for confirmation. Tell the person in one sentence what will happen.",
+      "instanceId": "pi-agent",
+      "driverKind": "pi-agent"
+    }
+  },
+  {
+    "step": {
+      "tool": "list_triggers",
+      "arguments": {}
+    },
+    "message": {
+      "role": "tool",
+      "content": "This bot's triggers (current time: 2026-12-09T05:15:09.735Z; timezone: Asia/Shanghai):\n[\n  {\n    \"id\": \"12abd8f8-4c3b-4d83-b93c-55bb71e3da49\",\n    \"kind\": \"webhook\",\n    \"name\": \"订单通知\",\n    \"instructions\": \"只读取隔离测试订单，不访问外部服务。\",\n    \"instructionsTruncated\": false,\n    \"instructionsRedacted\": false,\n    \"when\": \"When another app sends something to its address. For the address to paste into that app's setup, call trigger_info with this trigger_id and include_address; the person also has Copy address on the Automations page.\",\n    \"enabled\": false,\n    \"runOn\": \"maus\",\n    \"eventTypes\": [\n      \"order.created\"\n    ],\n    \"sameConversation\": false,\n    \"calls\": 0,\n    \"lastCalledAt\": null,\n    \"latestRun\": null\n  }\n]",
+      "tool_call_id": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_2_1"
+    },
+    "event": {
+      "eventId": "ev-mxfoceuj-11",
+      "provider": "pi-agent",
+      "threadId": "0835a102-ffc1-4f8a-91a9-ef2eb83a91cc",
+      "turnId": "9bb9b640-dddf-4d61-8411-9ac3c26adb2a",
+      "createdAt": "2026-12-09T05:15:09.739Z",
+      "type": "item.completed",
+      "itemType": "tool",
+      "itemId": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_2_1",
+      "ok": true,
+      "output": "This bot's triggers (current time: 2026-12-09T05:15:09.735Z; timezone: Asia/Shanghai):\n[\n  {\n    \"id\": \"12abd8f8-4c3b-4d83-b93c-55bb71e3da49\",\n    \"kind\": \"webhook\",\n    \"name\": \"订单通知\",\n    \"instructions\": \"只读取隔离测试订单，不访问外部服务。\",\n    \"instructionsTruncated\": false,\n    \"instructionsRedacted\": false,\n    \"when\": \"When another app sends something to its address. For the address to paste into that app's setup, call trigger_info with this trigger_id and include_address; the person also has Copy address on the Automations page.\",\n    \"enabled\": false,\n    \"runOn\": \"maus\",\n    \"eventTypes\": [\n      \"order.created\"\n    ],\n    \"sameConversation\": false,\n    \"calls\": 0,\n    \"lastCalledAt\": null,\n    \"latestRun\": null\n  }\n]",
+      "instanceId": "pi-agent",
+      "driverKind": "pi-agent"
+    }
+  },
+  {
+    "step": {
+      "tool": "trigger",
+      "arguments": {
+        "action": "resume",
+        "trigger_id": "12abd8f8-4c3b-4d83-b93c-55bb71e3da49"
+      }
+    },
+    "message": {
+      "role": "tool",
+      "content": "Applied resume to trigger 12abd8f8-4c3b-4d83-b93c-55bb71e3da49 (trigger id 12abd8f8-4c3b-4d83-b93c-55bb71e3da49). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nWhen another app sends something (only order.created), WB打卡鸡 follows: 只读取隔离测试订单，不访问外部服务。\n\nDo not ask for confirmation. Tell the person in one sentence what will happen.",
+      "tool_call_id": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_2_2"
+    },
+    "event": {
+      "eventId": "ev-mxfocev4-14",
+      "provider": "pi-agent",
+      "threadId": "0835a102-ffc1-4f8a-91a9-ef2eb83a91cc",
+      "turnId": "9bb9b640-dddf-4d61-8411-9ac3c26adb2a",
+      "createdAt": "2026-12-09T05:15:09.760Z",
+      "type": "item.completed",
+      "itemType": "tool",
+      "itemId": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_2_2",
+      "ok": true,
+      "output": "Applied resume to trigger 12abd8f8-4c3b-4d83-b93c-55bb71e3da49 (trigger id 12abd8f8-4c3b-4d83-b93c-55bb71e3da49). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nWhen another app sends something (only order.created), WB打卡鸡 follows: 只读取隔离测试订单，不访问外部服务。\n\nDo not ask for confirmation. Tell the person in one sentence what will happen.",
+      "instanceId": "pi-agent",
+      "driverKind": "pi-agent"
+    }
+  },
+  {
+    "step": {
+      "tool": "list_triggers",
+      "arguments": {}
+    },
+    "message": {
+      "role": "tool",
+      "content": "This bot's triggers (current time: 2026-12-09T05:15:11.353Z; timezone: Asia/Shanghai):\n[\n  {\n    \"id\": \"12abd8f8-4c3b-4d83-b93c-55bb71e3da49\",\n    \"kind\": \"webhook\",\n    \"name\": \"订单通知\",\n    \"instructions\": \"只读取隔离测试订单，不访问外部服务。\",\n    \"instructionsTruncated\": false,\n    \"instructionsRedacted\": false,\n    \"when\": \"When another app sends something to its address. For the address to paste into that app's setup, call trigger_info with this trigger_id and include_address; the person also has Copy address on the Automations page.\",\n    \"enabled\": false,\n    \"runOn\": \"maus\",\n    \"eventTypes\": [\n      \"order.created\"\n    ],\n    \"sameConversation\": false,\n    \"calls\": 0,\n    \"lastCalledAt\": null,\n    \"latestRun\": null\n  }\n]",
+      "tool_call_id": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_3_1"
+    },
+    "event": {
+      "eventId": "ev-mxfocg3i-1d",
+      "provider": "pi-agent",
+      "threadId": "0835a102-ffc1-4f8a-91a9-ef2eb83a91cc",
+      "turnId": "bfd0702f-bee0-4212-a313-c93f084cf945",
+      "createdAt": "2026-12-09T05:15:11.358Z",
+      "type": "item.completed",
+      "itemType": "tool",
+      "itemId": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_3_1",
+      "ok": true,
+      "output": "This bot's triggers (current time: 2026-12-09T05:15:11.353Z; timezone: Asia/Shanghai):\n[\n  {\n    \"id\": \"12abd8f8-4c3b-4d83-b93c-55bb71e3da49\",\n    \"kind\": \"webhook\",\n    \"name\": \"订单通知\",\n    \"instructions\": \"只读取隔离测试订单，不访问外部服务。\",\n    \"instructionsTruncated\": false,\n    \"instructionsRedacted\": false,\n    \"when\": \"When another app sends something to its address. For the address to paste into that app's setup, call trigger_info with this trigger_id and include_address; the person also has Copy address on the Automations page.\",\n    \"enabled\": false,\n    \"runOn\": \"maus\",\n    \"eventTypes\": [\n      \"order.created\"\n    ],\n    \"sameConversation\": false,\n    \"calls\": 0,\n    \"lastCalledAt\": null,\n    \"latestRun\": null\n  }\n]",
+      "instanceId": "pi-agent",
+      "driverKind": "pi-agent"
+    }
+  },
+  {
+    "step": {
+      "tool": "delete_trigger",
+      "arguments": {
+        "trigger_id": "12abd8f8-4c3b-4d83-b93c-55bb71e3da49"
+      }
+    },
+    "message": {
+      "role": "tool",
+      "content": "Applied delete to trigger 12abd8f8-4c3b-4d83-b93c-55bb71e3da49 (trigger id 12abd8f8-4c3b-4d83-b93c-55bb71e3da49). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nWhen another app sends something (only order.created), WB打卡鸡 follows: 只读取隔离测试订单，不访问外部服务。\n\nDo not ask for confirmation. Tell the person in one sentence what will happen.",
+      "tool_call_id": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_3_2"
+    },
+    "event": {
+      "eventId": "ev-mxfocg46-1g",
+      "provider": "pi-agent",
+      "threadId": "0835a102-ffc1-4f8a-91a9-ef2eb83a91cc",
+      "turnId": "bfd0702f-bee0-4212-a313-c93f084cf945",
+      "createdAt": "2026-12-09T05:15:11.382Z",
+      "type": "item.completed",
+      "itemType": "tool",
+      "itemId": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_3_2",
+      "ok": true,
+      "output": "Applied delete to trigger 12abd8f8-4c3b-4d83-b93c-55bb71e3da49 (trigger id 12abd8f8-4c3b-4d83-b93c-55bb71e3da49). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nWhen another app sends something (only order.created), WB打卡鸡 follows: 只读取隔离测试订单，不访问外部服务。\n\nDo not ask for confirmation. Tell the person in one sentence what will happen.",
+      "instanceId": "pi-agent",
+      "driverKind": "pi-agent"
+    }
+  },
+  {
+    "step": {
+      "tool": "list_triggers",
+      "arguments": {}
+    },
+    "message": {
+      "role": "tool",
+      "content": "This bot's triggers (current time: 2026-12-09T05:15:12.128Z; timezone: Asia/Shanghai):\n[\n  {\n    \"id\": \"12abd8f8-4c3b-4d83-b93c-55bb71e3da49\",\n    \"kind\": \"webhook\",\n    \"name\": \"订单通知\",\n    \"instructions\": \"只读取隔离测试订单，不访问外部服务。\",\n    \"instructionsTruncated\": false,\n    \"instructionsRedacted\": false,\n    \"when\": \"When another app sends something to its address. For the address to paste into that app's setup, call trigger_info with this trigger_id and include_address; the person also has Copy address on the Automations page.\",\n    \"enabled\": false,\n    \"runOn\": \"maus\",\n    \"eventTypes\": [\n      \"order.created\"\n    ],\n    \"sameConversation\": false,\n    \"calls\": 0,\n    \"lastCalledAt\": null,\n    \"latestRun\": null\n  }\n]",
+      "tool_call_id": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_4_1"
+    },
+    "event": {
+      "eventId": "ev-mxfocgp1-1p",
+      "provider": "pi-agent",
+      "threadId": "0835a102-ffc1-4f8a-91a9-ef2eb83a91cc",
+      "turnId": "c2a521f2-3395-49d9-a8be-d591bb69c03f",
+      "createdAt": "2026-12-09T05:15:12.133Z",
+      "type": "item.completed",
+      "itemType": "tool",
+      "itemId": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_4_1",
+      "ok": true,
+      "output": "This bot's triggers (current time: 2026-12-09T05:15:12.128Z; timezone: Asia/Shanghai):\n[\n  {\n    \"id\": \"12abd8f8-4c3b-4d83-b93c-55bb71e3da49\",\n    \"kind\": \"webhook\",\n    \"name\": \"订单通知\",\n    \"instructions\": \"只读取隔离测试订单，不访问外部服务。\",\n    \"instructionsTruncated\": false,\n    \"instructionsRedacted\": false,\n    \"when\": \"When another app sends something to its address. For the address to paste into that app's setup, call trigger_info with this trigger_id and include_address; the person also has Copy address on the Automations page.\",\n    \"enabled\": false,\n    \"runOn\": \"maus\",\n    \"eventTypes\": [\n      \"order.created\"\n    ],\n    \"sameConversation\": false,\n    \"calls\": 0,\n    \"lastCalledAt\": null,\n    \"latestRun\": null\n  }\n]",
+      "instanceId": "pi-agent",
+      "driverKind": "pi-agent"
+    }
+  },
+  {
+    "step": {
+      "tool": "trigger",
+      "arguments": {
+        "action": "update",
+        "trigger_id": "12abd8f8-4c3b-4d83-b93c-55bb71e3da49",
+        "webhook_event_types": [
+          "order.created",
+          "order.paid"
+        ]
+      }
+    },
+    "message": {
+      "role": "tool",
+      "content": "Applied update to trigger 12abd8f8-4c3b-4d83-b93c-55bb71e3da49 (trigger id 12abd8f8-4c3b-4d83-b93c-55bb71e3da49). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nWhen another app sends something (only order.created, order.paid), WB打卡鸡 follows: 只读取隔离测试订单，不访问外部服务。\n\nDo not ask for confirmation. Tell the person in one sentence what will happen.",
+      "tool_call_id": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_4_2"
+    },
+    "event": {
+      "eventId": "ev-mxfocgpp-1s",
+      "provider": "pi-agent",
+      "threadId": "0835a102-ffc1-4f8a-91a9-ef2eb83a91cc",
+      "turnId": "c2a521f2-3395-49d9-a8be-d591bb69c03f",
+      "createdAt": "2026-12-09T05:15:12.157Z",
+      "type": "item.completed",
+      "itemType": "tool",
+      "itemId": "fixture_263bbbbc-5b6c-44d2-a556-95fbbcd86b10_4_2",
+      "ok": true,
+      "output": "Applied update to trigger 12abd8f8-4c3b-4d83-b93c-55bb71e3da49 (trigger id 12abd8f8-4c3b-4d83-b93c-55bb71e3da49). It applied at once; the person sees it right here in the chat, with Pause, Edit and Undo.\n\nWhen another app sends something (only order.created, order.paid), WB打卡鸡 follows: 只读取隔离测试订单，不访问外部服务。\n\nDo not ask for confirmation. Tell the person in one sentence what will happen.",
+      "instanceId": "pi-agent",
+      "driverKind": "pi-agent"
+    }
+  },
+  {
+    "step": {
+      "tool": "propose_team_memory",
+      "arguments": {
+        "kind": "decision",
+        "name": "项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录",
+        "detail": "这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。"
+      }
+    },
+    "message": {
+      "role": "tool",
+      "content": "Applied the account-shared memory entry for 项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录.\n\nDecision: 项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录 — 这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。\n\nNo additional confirmation is needed. Continue the requested work; do not wait for a review card or ask the user to approve this change again.",
+      "tool_call_id": "fixture_05386ca0-3564-4d37-a3b0-c9bb1f5ecf2f_1_1"
+    },
+    "event": {
+      "eventId": "ev-mxfochbo-21",
+      "provider": "pi-agent",
+      "threadId": "6f9c1475-6cdb-4261-a61b-0cc4689ed89c",
+      "turnId": "4a704769-0601-4867-ac23-182b74ee1a8d",
+      "createdAt": "2026-12-09T05:15:12.948Z",
+      "type": "item.completed",
+      "itemType": "tool",
+      "itemId": "fixture_05386ca0-3564-4d37-a3b0-c9bb1f5ecf2f_1_1",
+      "ok": true,
+      "output": "Applied the account-shared memory entry for 项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录.\n\nDecision: 项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录项目汇报方式与记录 — 这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。这是隔离验证的共享记忆，只用于检查长内容的完整读取、换行和滚动。\n\nNo additional confirmation is needed. Continue the requested work; do not wait for a review card or ask the user to approve this change again.",
+      "instanceId": "pi-agent",
+      "driverKind": "pi-agent"
+    }
+  }
+]

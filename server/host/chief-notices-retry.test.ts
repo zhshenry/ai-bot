@@ -121,7 +121,7 @@ describe("AI Bot's one automatic retry of a teammate's failed thread", () => {
     expect(f.turnsOf("chief")).toHaveLength(1);
   });
 
-  it.each(["replyTruncated", "contextBudget", "contextSummaryFailed"])("keeps %s paused and asks the Chief to report rather than restart", (key) => {
+  it.each(["replyTruncated", "contextBudget", "contextSummaryFailed", "contextSummaryTimeout", "contextSummaryInvalid", "contextSummaryPaused"])("keeps %s paused and asks the Chief to report rather than restart", (key) => {
     const f = fixture();
     f.notices.reportIncident({ kind: "failed", bot: f.ada as never, threadId: "ada-job", detail: "Localized context pause", facts: { text: { key: `serverError.model.${key}` } } });
     expect(f.turnsOf("ada")).toEqual([]);

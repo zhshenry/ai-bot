@@ -82,6 +82,8 @@ test("the publisher CLI defaults to RC and rejects an unrequested formal publica
       assert.equal(result.status, 0, result.stderr);
       assert.match(result.stdout, /--prerelease/);
       assert.match(result.stdout, /AI-Bot-1\.2\.3-rc\.2-setup\.exe/);
+      assert.ok(result.stdout.indexOf('- Current candidate.') < result.stdout.indexOf('安装版（Setup）'));
+      assert.match(result.stdout, /## 安装与数据/);
     } else {
       assert.notEqual(result.status, 0);
       assert.match(result.stderr, /default to RC/);

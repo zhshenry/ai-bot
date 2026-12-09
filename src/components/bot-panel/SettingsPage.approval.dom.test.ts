@@ -55,7 +55,17 @@ afterEach(async () => {
 
 it("offers one Bot approval selector without a conversation scope or implicit write", async () => {
   await render();
+  const instructions = host.querySelector("[data-panel-edit=soul]")!;
+  expect(instructions.textContent?.trim()).toBe("Role instructions");
+  expect(host.textContent).not.toContain("Record decisions.");
+  expect(host.querySelector("[data-panel-row=soul-changes]")).toBeNull();
+  expect(host.querySelector("[data-panel-row=job]")).toBeNull();
+  await act(async () => (instructions as HTMLButtonElement).click());
+  expect(document.body.querySelector("#bot-instructions-title")?.textContent).toBe("Minutes");
+  expect(host.textContent).not.toContain("Applies to this Bot");
   expect(card().querySelectorAll('[aria-haspopup="menu"]')).toHaveLength(1);
+  expect(card().textContent).toContain("Permissions");
+  expect(card().textContent).not.toContain("Before Minutes acts");
   expect(card().textContent).toContain("Ask for approval");
   expect(card().textContent).not.toMatch(/conversation|all conversations/iu);
   expect(host.querySelector('[data-panel-row="thread-approval"]')).toBeNull();

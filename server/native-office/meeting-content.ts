@@ -94,6 +94,30 @@ function payload(raw: string): unknown {
 
 export function weclawAccount(raw: string): string { return cliAccount(payload(raw)); }
 
+const officeUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function readEnv(value: unknown): string | undefined {
+  const row = record(value);
+  if (row) {
+    const direct = text(row.env ?? row.environment);
+    if (direct) return direct.trim().toLowerCase();
+    return readEnv(row.data ?? row.user);
+  }
+  return (/^[ \t]*(?:[│|][ \t]*)?(?:env|environment|环境)[ \t]*[:：][ \t]*([^\s,;│|]+)[ \t]*(?:[│|])?[ \t]*\r?$/im.exec(text(value))?.[1] ?? "").trim().toLowerCase() || undefined;
+}
+
+export function weclawIdentity(raw: string): { account: string; env?: string } {
+  const value = payload(raw);
+  const env = readEnv(value);
+  return { account: cliAccount(value), ...(env ? { env } : {}) };
+}
+
+export function sameBoundAccount(bound: string, observed: string): boolean {
+  const left = bound.trim().toLowerCase(), right = observed.trim().toLowerCase();
+  if (!left || left !== right) return false;
+  return officeUuid.test(left) === officeUuid.test(right);
+}
+
 function cliAccount(value: unknown): string {
   const row = record(value);
   if (row) {

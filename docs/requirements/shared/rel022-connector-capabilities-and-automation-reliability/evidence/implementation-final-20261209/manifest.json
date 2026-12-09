@@ -1,0 +1,17 @@
+{
+  "scope": "Final time-scope confirmation and required fixture typing repair",
+  "files": [
+    {
+      "file": "rel022-grant-scope-final.json",
+      "bytes": 45024
+    },
+    {
+      "file": "rel022-final-scope-and-fixtures.json",
+      "bytes": 14301
+    },
+    {
+      "file": "rel022-time-confirmation.json",
+      "bytes": 4907
+    }
+  ]
+}

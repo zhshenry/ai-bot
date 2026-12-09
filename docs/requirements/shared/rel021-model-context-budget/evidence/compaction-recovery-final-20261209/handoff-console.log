@@ -1,0 +1,31 @@
+
+> ai-bot@0.2.3 release:handoff C:\Myself\vibe_coding\ai_bot
+> node scripts/release/handoff.mjs "--input" ".aibot-scratch/verify-tools/pi-compaction-recovery-20261209/handoff-input.json" "--report" "docs/requirements/shared/rel021-model-context-budget/evidence/compaction-recovery-handoff-20261209/receipt.json"
+
+Command failed: C:\Program Files\nodejs\node.exe C:\Myself\vibe_coding\ai_bot\scripts\release\preflight-vitest.mjs run C:\Myself\vibe_coding\ai_bot\docs\requirements\shared\rel021-model-context-budget\evidence\compaction-recovery-handoff-20261209\check-5.log.input.json
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/locales/sent-keys.test.ts > keys sent to the app or read by main > are all in the English catalog
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "server/routine-recovery.ts: serverError.model.contextSummary",
++ ]
+
+ ❯ src/locales/sent-keys.test.ts:38:35
+     36|         .filter((key) => SENT.test(key) && !FILE.test(key) && !Object.…
+     37|         .map((key) => `${file}: ${key}`));
+     38|     expect([...new Set(missing)]).toEqual([]);
+       |                                   ^
+     39|   });
+     40|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ ELIFECYCLE  Command failed with exit code 1.

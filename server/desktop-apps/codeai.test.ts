@@ -32,6 +32,24 @@ async function fixture() {
 const page = { offset: 0, limit: 2 };
 const target = { ...page, sessionId: "codeai-fixture-chat", projectPath: "C:/owned/project" };
 
+test("explicit creation returns a persisted native CodeAI ID, binds it, and never borrows an old chat", async () => {
+  const f = await codingFixture(); f.provider.state.duplicateReady = true;
+  const result = await f.apps.run("codeai-desktop", "First native task", f.parent, signal(), async () => ({ behavior: "deny" }), undefined, undefined, { create: true, projectPath: f.dir });
+  expect(result.ok).toBe(true);
+  expect(JSON.parse(result.text)).toMatchObject({ createdConversation: { id: "codeai-created-chat", projectPath: f.dir, persisted: true, scope: "native-desktop" } });
+  expect(f.provider.actions).toEqual([{ action: "send_message", payload: { prompt: "First native task", forceNewSession: true } }]);
+  expect(JSON.parse((await f.query("bindings")).text).threads).toContainEqual(expect.objectContaining({ id: "codeai-created-chat", cwd: f.dir, modelPolicy: "current-default" }));
+  expect(f.provider.sessions.some(row => row.id === target.sessionId)).toBe(true);
+});
+
+test("a lost native CodeAI creation keeps its admitted ID and never sends a replacement", async () => {
+  const f = await codingFixture(); f.provider.state.dropChat = true;
+  const result = await f.apps.run("codeai-desktop", "First task", f.parent, signal(), async () => ({ behavior: "deny" }), undefined, undefined, { create: true, projectPath: f.dir });
+  expect(result.ok).toBe(false); expect(JSON.parse(result.text).createdConversation.id).toBe("codeai-created-chat");
+  expect(f.provider.actions.map(row => row.action)).toEqual(["send_message"]);
+  await expect(f.apps.run("codeai-desktop", "Invalid", f.parent, signal(), async () => ({ behavior: "deny" }), undefined, undefined, { create: true, threadId: target.sessionId, projectPath: f.dir })).rejects.toThrow(/existing/);
+});
+
 async function codingFixture() {
   const f = await fixture(); await f.connection.connect(signal());
   const bot = { id: "codeai-manager", mcpServers: ["codeai"], toolScope: {} as unknown };

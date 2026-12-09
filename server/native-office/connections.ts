@@ -5,7 +5,7 @@ import { nativeOfficeApp } from "../../shared/native-office.ts";
 import { parseStoredMcpServer } from "../mcp-registry.ts";
 import type { McpConfig } from "../host/mcp-config.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts";
-import { weclawAccount } from "./meeting-content.ts";
+import { weclawIdentity } from "./meeting-content.ts";
 import { officeExecutable, officeFixture, officeRunner, welinkAccount } from "./cli.ts";
 import { registerWelinkToolHost, WelinkAuth, type WelinkBinding } from "./welink-auth.ts";
 
@@ -88,15 +88,16 @@ export class NativeOfficeConnections {
     const executable = officeExecutable(id, specified); if (!executable) return { ...this.status(id), problem: "missing" };
     const runner = officeRunner(id, executable); this.busy.add(id);
     try {
-      let account = "";
-      try { account = id === "welink" ? welinkAccount(await runner.run(["auth", "status"], 10_000, signal)) : weclawAccount(await runner.run(["whoami"], 5000, signal)); } catch { signal?.throwIfAborted(); }
+      let account = "", environment: string | undefined;
+      try { if (id === "welink") account = welinkAccount(await runner.run(["auth", "status"], 10_000, signal)); else { const identity = weclawIdentity(await runner.run(["whoami"], 5000, signal)); account = identity.account; environment = identity.env; } } catch { signal?.throwIfAborted(); }
       if (signal?.aborted) throw new Error("Connection cancelled");
       if (!account) {
         if (id === "welink" && allowLogin) this.startLogin(executable);
         return { ...this.status(id), available: true, executable, problem: "needs-login" };
       }
       if (!/^[a-z0-9._-]{1,128}$/i.test(account)) throw new Error("Invalid office account");
-      const server = { command: process.execPath, args: [SPAWNED_PROXIES.nativeOffice, id, executable, account.toLowerCase(), ...(officeFixture() ? [officeFixture()!] : [])], env: {}, enabled: true };
+      if (environment && !/^[a-z0-9._-]{1,32}$/i.test(environment)) throw new Error("Invalid office environment");
+      const server = { command: process.execPath, args: [SPAWNED_PROXIES.nativeOffice, id, executable, account.toLowerCase(), ...(officeFixture() ? [officeFixture()!] : [])], env: environment ? { WECLAW_BOUND_ENV: environment } : {}, enabled: true };
       const parsed = parseStoredMcpServer(id, server); if (!parsed.ok) throw new Error("Invalid office MCP configuration");
       const result = await this.deps.config.add(id, parsed.server);
       if (!("body" in result)) throw new Error(result.error);

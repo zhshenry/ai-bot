@@ -1,0 +1,163 @@
+{
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n3 !== 0\n",
+  "checks": [
+    {
+      "check": "real-fixture-records",
+      "result": {
+        "memoryRequest": "fbdd17e2-7ca2-4b0e-bbea-52faaa3b5e06",
+        "webhookRequest": "40897d59-2e59-4168-b7a5-0918d7809601",
+        "hookId": "9ef7dee3-01dc-42b5-9946-0dec9111b787"
+      }
+    },
+    {
+      "check": "identity",
+      "result": {
+        "url": "http://127.0.0.1:5173/__memory-webhook-receipts.html",
+        "title": "(1) Isolated memory and webhook receipts",
+        "meaningful": true,
+        "overlay": false
+      }
+    },
+    {
+      "check": "memory-desktop",
+      "result": {
+        "left": 300,
+        "right": 860,
+        "width": 560,
+        "radius": "26px",
+        "padding": "16px",
+        "viewport": 1280,
+        "overflow": 0
+      }
+    },
+    {
+      "check": "memory-history-and-focus",
+      "result": true
+    },
+    {
+      "check": "memory-narrow",
+      "result": {
+        "left": 16,
+        "right": 374,
+        "width": 358,
+        "radius": "26px",
+        "padding": "16px",
+        "viewport": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "check": "real-memory-undo",
+      "result": true
+    },
+    {
+      "check": "webhook-desktop",
+      "result": {
+        "left": 300,
+        "right": 860,
+        "width": 560,
+        "radius": "26px",
+        "padding": "16px",
+        "viewport": 1280,
+        "overflow": 0
+      }
+    },
+    {
+      "check": "webhook-narrow",
+      "result": {
+        "left": 16,
+        "right": 374,
+        "width": 358,
+        "radius": "26px",
+        "padding": "16px",
+        "viewport": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "check": "real-webhook-update-undo",
+      "result": true
+    },
+    {
+      "check": "real-webhook-pause-undo",
+      "result": {
+        "requestId": "3b311d2c-804c-42d5-a6e4-6fc041c98d65",
+        "restoredEnabled": true
+      }
+    },
+    {
+      "check": "real-webhook-resume-undo",
+      "result": {
+        "requestId": "8e4f6dc9-e66b-4322-b2ec-26afbfdf80fc",
+        "restoredEnabled": false
+      }
+    },
+    {
+      "check": "real-webhook-delete-undo",
+      "result": {
+        "requestId": "9d24401e-757a-4b26-9454-3d6511464a7c",
+        "restoredEnabled": false
+      }
+    },
+    {
+      "check": "real-webhook-conflict-inline",
+      "result": {
+        "requestId": "0c24361f-3ad4-4be3-8ca6-413bb6b1471f",
+        "text": "此后已有改动，因此无法在这里撤销。",
+        "originalSnapshotRetained": true
+      }
+    },
+    {
+      "check": "long-memory-readable",
+      "result": {
+        "characters": 512,
+        "originalRequest": "719ae631-bcf6-4c06-8e48-7f9380b0b708"
+      }
+    },
+    {
+      "check": "real-memory-conflict-inline",
+      "result": {
+        "text": "此后已有改动，因此无法在这里撤销。",
+        "originalSnapshotRetained": true
+      }
+    }
+  ],
+  "consoleMessages": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "url": "http://127.0.0.1:5173/favicon.ico"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_NETWORK_CHANGED",
+      "url": "http://127.0.0.1:5173/src/components/bot-panel/pages.tsx"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_NETWORK_CHANGED",
+      "url": "http://127.0.0.1:5173/src/components/bot-panel/PanelHero.tsx"
+    },
+    {
+      "type": "warning",
+      "text": "[lazy-screens] BotSettingsDialog could not be loaded; reloading the window fetches it again. TypeError: Failed to fetch dynamically imported module: http://127.0.0.1:5173/src/components/BotSettingsDialog.tsx",
+      "url": "http://127.0.0.1:5173/src/components/lazy-screens.tsx"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: net::ERR_NETWORK_CHANGED",
+      "url": "http://127.0.0.1:5173/src/components/MascotMaterialPicker.tsx"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)",
+      "url": "http://127.0.0.1:5173/api/threads/46951917-086d-4f41-bf4e-e9544120db58/undo"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 409 (Conflict)",
+      "url": "http://127.0.0.1:5173/api/threads/1d135c0c-57f6-40a7-a074-0ea5bcecf8c1/undo"
+    }
+  ],
+  "pageErrors": []
+}

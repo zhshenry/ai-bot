@@ -1,0 +1,44 @@
+{
+  "vendor": {
+    "version": "unverified",
+    "historySchema": "unverified",
+    "reason": "No verified Desktop process or local vendor profile found. No HTTP sent to arbitrary ports. Synthetic schema is not vendor evidence.",
+    "gateway": "unverified",
+    "sseSchema": "unverified",
+    "agentMappingSchema": "unverified",
+    "doc": "unverified"
+  },
+  "bundledCli": {
+    "length": 10027520,
+    "fileVersion": null,
+    "versionFlag": "Prior read-only --version probe returned unknown flag and help; no semantic version inferred. Not executed again.",
+    "productVersion": null,
+    "path": "C:\\Myself\\vibe_coding\\cmo_workbench\\vendor\\weclaw\\weclaw-cli.exe",
+    "sha256": "8181194ea6ffcea30c452744bb1dd9cf95e6f0bc78bdb08d7ecb12d1a2cf9d73"
+  },
+  "paths": [
+    {
+      "path": "C:/Program Files/WeClaw Desktop/resources/bundled/opencode/weclaw-cli.exe",
+      "present": false
+    },
+    {
+      "path": "C:/Program Files (x86)/UniAssistant/resources/bundled/opencode/weclaw-cli.exe",
+      "present": false
+    },
+    {
+      "path": "C:\\Users\\henry\\AppData\\Local\\Programs\\WeClaw Desktop",
+      "present": false
+    },
+    {
+      "path": "C:\\Users\\henry\\AppData\\Local\\Programs\\UniAssistant",
+      "present": false
+    },
+    {
+      "path": "C:\\Users\\henry\\.local\\share\\weclaw",
+      "present": false
+    }
+  ],
+  "processes": [],
+  "checkedAt": "2026-12-09T17:42:59.1974913Z",
+  "installedEntries": []
+}

@@ -1,0 +1,79 @@
+{
+  "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\welink-messages-20261209",
+  "realSdkRun": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\welink-messages-20261209\\actual-pi-SqCyA3",
+  "copiedWithoutModification": true,
+  "hashes": [
+    {
+      "file": ".gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "cli-help.txt",
+      "sha256": "0d10fecdf5e4292bab53a79bd2746b6befbc065ac08961e75f6db7caa8f016eb"
+    },
+    {
+      "file": "compatibility-final.json",
+      "sha256": "2ef276b1d0f7d303f965e84cc3f34a9e86b520c51991d989675024181beeb86b"
+    },
+    {
+      "file": "compatibility-first.json",
+      "sha256": "c540b89e0a9e0c703b58590b74e6043360ac7930ec2bec3a9a30798022b35be2"
+    },
+    {
+      "file": "driver-consumers.json",
+      "sha256": "7d447fc86fefc97ac439af82fea4d9700e6936a24dfc09615e01220a46a0501d"
+    },
+    {
+      "file": "final-targeted.json",
+      "sha256": "779811cbf1d7e4faf8e273f09c6d66b227546ede9b1fdac84919949554f68e74"
+    },
+    {
+      "file": "packaged-proxy.mjs",
+      "sha256": "266c1393cf9c506cb59509df595c703095391160569546c876b5eced70cfa713"
+    },
+    {
+      "file": "raw-fixed.json",
+      "sha256": "9368c12edfcd83919efd01c73ab23cfa328aad3a956a0c43447b0353eafa3675"
+    },
+    {
+      "file": "red.json",
+      "sha256": "5e34bd32a5e5f95f927b0162a04dc5cfd918130af01ee83051f0397a954d4c1d"
+    },
+    {
+      "file": "sdk-first.json",
+      "sha256": "0b3be33c8f6649d523a687814c9e86348bb68a214f5d851c1905dd7ae1fc3e1f"
+    },
+    {
+      "file": "sdk-fourth.json",
+      "sha256": "1928c642eaa5800224fc475b035871ae9da2d0bec14a2812ea2d6ea5de3202bb"
+    },
+    {
+      "file": "sdk-second.json",
+      "sha256": "97d316a108a7b9b94855a49b61de313dff1331db516c4c0c7bcbdab53061db83"
+    },
+    {
+      "file": "sdk-third.json",
+      "sha256": "ba6259cb6dced1ea79d1175c1e559d508ae14219ec62f92f10495e3f52c1979b"
+    },
+    {
+      "file": "targeted.json",
+      "sha256": "206b00e7705595634cf1f82ab5a9c0b98e94c8658cbdb294b230a602d96e647c"
+    },
+    {
+      "file": "actual-pi/model-requests.jsonl",
+      "sha256": "329220cd1f4b27c5c027cbec1b366902afb2c4c5d9ac666bd2ef336284f17265"
+    },
+    {
+      "file": "actual-pi/result.json",
+      "sha256": "1d2721f55ac2db55eed563524e646fe6c32d0101b839b0a6a6812fd2315963d4"
+    },
+    {
+      "file": "actual-pi/sdk.jsonl",
+      "sha256": "d31c6fd72eabb8d35ec77dc9ed402a53cd23e86438f81140d3667cbb2c1c262c"
+    },
+    {
+      "file": "actual-pi/server.log",
+      "sha256": "772426a98a86f5c8df2407c04cc4b4cdefc4fbe9d48d81df695007f8d2a8bb33"
+    }
+  ]
+}

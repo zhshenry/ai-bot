@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+························································
+
+ Test Files  4 passed (4)
+      Tests  56 passed (56)
+   Start at  15:28:05
+   Duration  3.26s (transform 949ms, setup 2.23s, import 96ms, tests 155ms, environment 0ms)
+

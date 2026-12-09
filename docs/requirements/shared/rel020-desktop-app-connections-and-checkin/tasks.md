@@ -1,8 +1,10 @@
 # REL020 任务与阶段门禁
 
+本轮固定签到／原生新建增量交接未就绪：并行文件变化中止了长关联回归，最新专项已通过，完整记录见 [REL022 收尾](../rel022-connector-capabilities-and-automation-reliability/qa.md#本轮收尾交接未就绪)。
+
 2026-12-09 发行补记：CodeAI 原会话读取／续聊、审批与停止，以及 WorkBuddy 本地历史读取随 v0.2.3 发布。CodeAI 跟随当前默认模型；真实账号和原窗口刷新仍另验。WorkBuddy 续聊、回复和停止尚未完成，桌面桥接方式等待用户选择。 [准确来源与发行验收](../rel002-release-and-issue-workflow/release-v0.2.3-20261209.md#正式版发行结果)。下文带日期的开发记录及原失败状态按原样保留。
 
-2026-12-09：自动签到 P3 联动 [REL022 可靠性方案与连接器审查](../rel022-connector-capabilities-and-automation-reliability/proposal.md)，业务实现仍由本页 P3 跟踪；公共诊断和结果任务见 [REL022 清单](../rel022-connector-capabilities-and-automation-reliability/tasks.md)。本轮只有方案，P3 实现项不勾选。
+2026-12-09：自动签到 P3 联动 [REL022 可靠性方案与连接器审查](../rel022-connector-capabilities-and-automation-reliability/proposal.md)，业务实现仍由本页 P3 跟踪；公共诊断和结果任务见 [REL022 清单](../rel022-connector-capabilities-and-automation-reliability/tasks.md)。首个 WorkBuddy 固定动作已完成源码与隔离闭环，具体检查和外部待验见 [REL022 实施记录](../rel022-connector-capabilities-and-automation-reliability/implementation-20261209.md)。多家聚合与真实账号验收仍保留待办。
 
 ## WorkBuddy Desktop 本地对话增量
 
@@ -95,13 +97,13 @@
 
 ## P3：Bot 例行签到
 
-- [ ] 原 Routine 请求、确认卡和持久化支持唯一的 `app-checkin` 类型及精确持续授权。
-- [ ] 执行复用现有队列、调度、记录与投递，增加不启动模型的确定性分支；原 AI Routine 不改变。
-- [ ] 确认应用、账号、Bot、主机、时间与时区；明确补做当前周期及结果通知策略。
+- [x] 原 Routine 请求、确认卡和持久化支持唯一的 `app-checkin` 类型及精确持续授权。
+- [x] 执行复用现有队列、调度、记录与投递，增加不启动模型的确定性分支；原 AI Routine 不改变。
+- [x] 确认应用、账号、Bot、主机、时间与时区；明确补做当前周期及结果通知策略。
 - [ ] 单条同类例行可包含至多三家，逐目标授权、记录与防重；一家失效不重跑已成功目标。
 - [ ] 覆盖无模型／引擎离线仍可签到、凭据续期、恢复补做、未知结果和重复队列触发。
 - [ ] 覆盖关闭、撤权、断开、删除 Bot、换账号、复制配置及换主机后的停止与授权失效。
-- [ ] 原执行记录显示真实结果、实际 0 模型 Token 与唯一通知；自然语言模型汇总另外计费。
+- [x] 原执行记录显示真实结果、实际 0 模型 Token 与唯一通知；自然语言模型汇总另外计费。
 
 完成条件：用户在聊天确认一次每日签到任务，此后按指定规则执行；暂停或权限变化后不能继续领取，重启和自动重试不产生第二次 POST。
 

@@ -123,6 +123,14 @@ describe("room turn timeout", () => {
     }
   });
 
+  it("counts completed summary pieces but does not extend the deadline for duplicate progress", async () => {
+    vi.useFakeTimers();const onTimeout = vi.fn(), deadline = new RoomTurnDeadline(1, onTimeout);deadline.start();
+    await vi.advanceTimersByTimeAsync(40_000);
+    const progress = { ...base, type: "context.summarizing" as const, active: true, progress: { completed: 1, total: 6, phase: "segment" as const } };
+    deadline.observe(progress);await vi.advanceTimersByTimeAsync(40_000);expect(onTimeout).not.toHaveBeenCalled();
+    deadline.observe(progress);await vi.advanceTimersByTimeAsync(20_000);expect(onTimeout).toHaveBeenCalledOnce();deadline.stop();
+  });
+
   it("progress while waiting gives the turn the full limit once the wait ends", async () => {
     vi.useFakeTimers();
     const onTimeout = vi.fn();

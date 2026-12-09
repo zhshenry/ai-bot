@@ -1,0 +1,149 @@
+{
+  "passed": true,
+  "browser": "Browser plugin absent; installed local Playwright with isolated Chrome profile",
+  "checks": [
+    {
+      "check": "real-fixture-records",
+      "result": {
+        "memoryRequest": "4f6b826b-5892-4981-88f6-cf394a6acd5d",
+        "webhookRequest": "cc642db9-514d-4b89-84ce-dc1a9afcdb8f",
+        "hookId": "6018f071-a5f6-480e-b244-42b219afbff5"
+      }
+    },
+    {
+      "check": "identity",
+      "result": {
+        "url": "http://127.0.0.1:5173/__memory-webhook-receipts.html",
+        "title": "(1) Isolated memory and webhook receipts",
+        "meaningful": true,
+        "overlay": false
+      }
+    },
+    {
+      "check": "memory-desktop",
+      "result": {
+        "left": 300,
+        "right": 860,
+        "width": 560,
+        "radius": "26px",
+        "padding": "16px",
+        "viewport": 1280,
+        "overflow": 0
+      }
+    },
+    {
+      "check": "memory-history-and-focus",
+      "result": true
+    },
+    {
+      "check": "memory-narrow",
+      "result": {
+        "left": 16,
+        "right": 374,
+        "width": 358,
+        "radius": "26px",
+        "padding": "16px",
+        "viewport": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "check": "real-memory-undo",
+      "result": true
+    },
+    {
+      "check": "webhook-desktop",
+      "result": {
+        "left": 300,
+        "right": 860,
+        "width": 560,
+        "radius": "26px",
+        "padding": "16px",
+        "viewport": 1280,
+        "overflow": 0
+      }
+    },
+    {
+      "check": "webhook-narrow",
+      "result": {
+        "left": 16,
+        "right": 374,
+        "width": 358,
+        "radius": "26px",
+        "padding": "16px",
+        "viewport": 390,
+        "overflow": 0
+      }
+    },
+    {
+      "check": "real-webhook-update-undo",
+      "result": true
+    },
+    {
+      "check": "real-webhook-pause-undo",
+      "result": {
+        "requestId": "28d5ebd3-2d76-4f96-911a-ffa4aef81a1f",
+        "restoredEnabled": true
+      }
+    },
+    {
+      "check": "real-webhook-resume-undo",
+      "result": {
+        "requestId": "e4e47c01-9cf7-4d65-95d5-8d67347c1578",
+        "restoredEnabled": false
+      }
+    },
+    {
+      "check": "real-webhook-delete-undo",
+      "result": {
+        "requestId": "da3ecdeb-818c-4a50-bb9b-4cdb27393099",
+        "restoredEnabled": false
+      }
+    },
+    {
+      "check": "real-webhook-conflict-inline",
+      "result": {
+        "requestId": "8ac8643d-b4dd-47db-8d3e-56f6d2177c8d",
+        "text": "此后已有改动，因此无法在这里撤销。",
+        "originalSnapshotRetained": true
+      }
+    },
+    {
+      "check": "long-memory-readable",
+      "result": {
+        "characters": 512,
+        "originalRequest": "5d467521-db7c-40d9-bae0-89deec56d2c0"
+      }
+    },
+    {
+      "check": "real-memory-conflict-inline",
+      "result": {
+        "text": "此后已有改动，因此无法在这里撤销。",
+        "originalSnapshotRetained": true
+      }
+    },
+    {
+      "check": "console",
+      "result": {
+        "messages": [
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+            "url": "http://127.0.0.1:5173/favicon.ico"
+          },
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 409 (Conflict)",
+            "url": "http://127.0.0.1:5173/api/threads/ce7a72f1-f892-45e0-bfc2-b975029011d3/undo"
+          },
+          {
+            "type": "error",
+            "text": "Failed to load resource: the server responded with a status of 409 (Conflict)",
+            "url": "http://127.0.0.1:5173/api/threads/2a074ca6-6617-45e1-b745-4677a2ac58fd/undo"
+          }
+        ],
+        "pageErrors": []
+      }
+    }
+  ]
+}

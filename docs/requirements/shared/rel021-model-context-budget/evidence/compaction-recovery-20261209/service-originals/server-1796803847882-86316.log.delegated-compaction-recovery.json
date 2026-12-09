@@ -1,0 +1,8 @@
+{
+  "fixture": "http://127.0.0.1:21440",
+  "realProviderCalls": false,
+  "passed": true,
+  "callsBeforeRetry": 2,
+  "callsAfterBudgetChange": 2,
+  "threadId": "3b340e90-f953-4f56-ba37-a0cef23d1429"
+}

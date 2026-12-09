@@ -126,6 +126,8 @@ export type RequestOutcome = "allowed-once" | "rejected" | "answered" | "unavail
 // Sessions start implicitly on the first turn; resumeCursor carries the provider-native continuation (e.g. a Claude session id).
 export interface SendTurnInput {
   threadId: ThreadId;
+  /** Only a direct human continuation may reset an unchanged failed summary's retry allowance. */
+  contextRecovery?: "person" | "automatic";
   /** Drivers namespace process-level resources (broker socket, CLI session) by botId too: threadIds may coincide across bots. */
   botId?: string;
   text: string;
@@ -593,6 +595,8 @@ export interface TextGenerationUsage {
 export interface TextGenerationOptions {
   signal?: AbortSignal;
   onUsage?: (usage: TextGenerationUsage) => void;
+  /** Actual HTTP response status when this driver exposes it; absence means unreported. */
+  onResponse?: (status: number) => void;
   /** One of this instance's models instead of the driver's quick-call choice: the helper model setting, and the setup
    * card's quick model (side-jobs.ts). */
   model?: string;

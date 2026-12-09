@@ -1,4 +1,9 @@
 import "../shared/require-supported-host.mjs";
+import { RoutineAppActions } from "./routine-app-actions.ts";
+import { routineActionText } from "./routine-action-text.ts";
+import { connectorCapabilities } from "./connector-capabilities.ts";
+import { isRoutineAppAuthorization } from "../shared/routine-request.ts";
+import { NATIVE_APPS } from "../shared/native-cli.ts";
 import { legacyWorkspaceHistory, LEGACY_WORKSPACE_READ_ONLY } from "./legacy-workspace-history.ts";
 import { remoteWorkspaceRefusal, remoteWorkspaceRetirement, retiredWorkspacePath } from "../shared/retired-workspaces.ts";
 import { defaultBotPerson } from "../shared/default-bot.ts";
@@ -8001,6 +8006,7 @@ async function beginTurn(
         text: withTurnClock(clock, withRecalled(recalled, (posted?.text ?? "") + attachmentsForBox(dispatchContext.turnText, cwd, { botId: bot.id, threadId }) + shareNote.text + (CLOUD_HOME ? idleReclaimNote(DATA_DIR, threadId) : "") + settingNudges.note(threadId, { tools: Boolean(integrations.agents) && personLine && !opts?.unattended, owner: false, model: `${instanceId}/${model}` }))),
         ...(recalled ? { recalled } : {}),
         images: dispatchContext.images, videos: dispatchContext.videos,
+        contextRecovery: personLine && !automated ? "person" : "automatic",
         approvalMode: approvalModeForTurn(bot, commsDepth > 0, threadId),
         approvalModeNow: () => liveApprovalMode(bot, threadId, commsDepth > 0),
         toolScope,
@@ -8294,14 +8300,24 @@ registry.onSignedIn((instanceId) => modelLimits.signedIn(instanceId));
 const automationDestinations = createAutomationDestinations({ store, mainThread: botMainThread, runs: () => routines?.listRuns() ?? [],
   cloud: CLOUD_HOME ? { owner: CLOUD_OWNER_KEY!, opener: (id, routine) => (routine && teamRoutines.opener(routine)) || routineOpener(id), reportFromOthers: cloudReportFromOthers, opened: (threadId, person) => threadStarters.set(threadId, person), outside: (threadId) => outsideLineage.mark(threadId) } : null });
 const routineModelChecks: RoutineModelChecks = { check: (raw) => checkedModelSelection(raw), bot: (botId) => store.bot(botId), engineSwitchNeedsAsk };
+const routineAppActions = new RoutineAppActions({ dataDir: DATA_DIR, vault: logins, connection: () => localApps.workbuddy.connection, bot: (id) => store.bot(id) });
 routines = new RoutineManager({
+  authorizeAppAction: (routine) => routineAppActions.authorize(routine),
+  appActionBotState: (id) => store.bot(id) && !store.bot(id)?.hidden ? "ready" : "missing",
+  executeAppAction: (run, current, signal, checkpoint) => routineAppActions.execute(run, current, signal, checkpoint),
+  appActionSummary: (run) => routineActionText(run, threadLanguage(run.sourceThreadId ?? store.bot(run.botId)?.threadId ?? "")),
+  appActionFinished: (run) => {
+    if (!run.threadId || !run.output || companyShutdown) return;
+    store.appendMessage(run.threadId, { role: "bot", kind: "text", text: run.output });
+    if (run.status === "completed") automationReports.runSettled(run);
+  },
   restartCut: restartCutStop({ dataDir: DATA_DIR, lines: (threadId) => store.activePath(threadId) }), emit: (payload) => { broadcast(payload); starterRoutineWake?.emitted(payload); }, limitResetAt: (engine) => limitClock.resetAt(engine), checks: proactive.checks,
   launchId: DESKTOP_MANAGED && /^[\w-]{1,100}$/.test(process.env.AI_BOT_DESKTOP_LAUNCH_ID ?? "")
     ? process.env.AI_BOT_DESKTOP_LAUNCH_ID : undefined,
   skipStartupRuns: (startedFromSleep = Boolean(CLOUD_HOME) && wokeFromSleep(DATA_DIR)), prepareRun: (run, signal) => runComputers.prepare(run, signal), preparing: RUN_COMPUTER_LINES.waking, // a Cloud home waking from a sleep it was stopped for
   hasPendingDelegations: runtimeWorkPending, refusedHandoff: takeRefusedRun, handedOffWorkLive: (threadId) => coordinator.outstandingFor(threadId).length > 0,
   routineTurn: (threadId) => directRequestOwners.get(threadId)?.automation !== undefined, personTurn: (threadId) => directRequestOwners.get(threadId)?.origin?.kind === "user", home: { machine: CLOUD_HOME?.machineId, cloud: CLOUD_HOME !== null }, turnLive: (run) => runTurnLive(run, (threadId) => ({ busy: threadBusy(run.botId, threadId), settling: settlingTurns.has(threadId), queued: queuedThreadPosition(run.botId, threadId) !== null, pending: runtimeWorkPending(threadId), parked: store.taskByThread(run.botId, threadId)?.activity === "parked.computer" })),
-  botState: unattendedDispatchState, pausedText: (botId, run) => botHolds.text(botId, threadLanguage(store.bot(botId)?.threadId ?? "")) ?? (run ? starterRoutineWake?.refusal(run) ?? null : null), /* the Starter limit only as the owner's options say: a routine wakes its bot (host/starter-routine-wake.ts) */ held: (botId) => botHolds.held(botId), capSkip: (botId, routineId) => usageCapGate.routineSkip(botId, routineId), capText: (botId, trigger) => usageCapGate.runText(botId, trigger, threadLanguage(store.bot(botId)?.threadId ?? "")),
+  botState: unattendedDispatchState, pausedText: (botId, run) => botHolds.text(botId, threadLanguage(store.bot(botId)?.threadId ?? "")) ?? (run && !run.appAction ? starterRoutineWake?.refusal(run) ?? null : null), /* the Starter limit only as the owner's options say: a routine wakes its bot (host/starter-routine-wake.ts) */ held: (botId) => botHolds.held(botId), capSkip: (botId, routineId) => usageCapGate.routineSkip(botId, routineId), capText: (botId, trigger) => usageCapGate.runText(botId, trigger, threadLanguage(store.bot(botId)?.threadId ?? "")),
   goalState: (groupId, coordinatorBotId) => {
     if (!groupId) return unattendedDispatchState(coordinatorBotId);
     const group = store.group(groupId);
@@ -8505,6 +8521,10 @@ async function cloudRoutineReadiness(botId: string, threadId?: string): Promise<
   }
 }
 const routineRequests = new RoutineRequestService({
+  prepareAppAction: (botId, threadId) => {
+    if (CLOUD_HOME || CLOUD_TEAM || outsideWorkStaysHere(threadId) || activeRoutineRunForThread(threadId)) throw new Error("Automatic application authorization needs a direct local user conversation.");
+    return routineAppActions.prepare(botId);
+  },
   store,
   routines, engines: { name: engineName, resetAt: (engine) => limitClock.resetAt(engine), botEngine: (botId) => store.bot(botId)?.modelSelection.instanceId },
   autoApply: routineAppliesDirectly,
@@ -8817,10 +8837,15 @@ function sendRoutineResolution(
   });
   return true;
 }
-/** Routine changes apply on their own since Triggers v2; a card left open from before is expired, never confirmed. */
+/** Only scoped application grants may use human routine confirmation; ordinary pending routine proposals remain retired. */
 function resolveAndSendRoutine(res: ServerResponse, args: { botId: string; botName?: string; threadId: string; requestId: string; behavior: string }): boolean {
   const message = store.messagesFor(args.threadId).find((candidate) => candidate.card?.requestId === args.requestId && candidate.card.routineRequest);
   if (!message?.card) return false;
+  if (isRoutineAppAuthorization(message.card.routineRequest)) {
+    const result = routineRequests.resolve(args);
+    if (result.claimed && (result.state === "applied" || result.state === "denied")) appendDecision(DATA_DIR, { threadId: args.threadId, requestId: args.requestId, botId: args.botId, botName: args.botName, tool: message.card.tool, summary: message.card.subtitle, decision: result.state === "applied" ? "user-approved" : "user-denied", source: "user" });
+    return sendRoutineResolution(res, result);
+  }
   if (message.card.answered) return sendRoutineResolution(res, { claimed: true, state: "already_settled", behavior: message.card.answered });
   store.patchMessage(args.threadId, message.id, { card: { ...message.card, expired: true, options: [] } });
   json(res, 410, { error: "This routine request is from before triggers applied on their own. Ask the bot again and it will set it up directly." });
@@ -9804,6 +9829,7 @@ async function runClaimedGroupMemberTurn(
         text: roomSession.text,
         ...(roomRecalled ? { recalled: roomRecalled } : {}),
         images: turnImages, videos: turnVideos,
+        contextRecovery: !orchestration?.coordination || coordinator.node(orchestration.coordination.id)?.kind === "work" && coordinator.node(orchestration.coordination.id)?.origin?.kind === "user" ? "person" : "automatic",
         approvalMode: turnApprovalMode,
         toolScope: roomToolScope,
         ...(roomGuestConfined ? { guestConfined: true, confinedWhy: confinedWhy(threadId) } : {}),
@@ -12713,6 +12739,12 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         return json(res, 200, { rooms: rooms.slice(0, 50), unpostable: unpostable.slice(0, 50) });
       }
       
+      if (method === "GET" && path === "/api/internal/connection-capabilities") {
+        if (!connectorThread(internalSender.id, internalCapability.threadId)) return json(res, 403, { error: "source conversation does not belong to sender" });
+        const capabilities = connectorCapabilities({ bot: internalSender, servers: cfg.mcpServers ?? {}, directUser: turnOrigin(internalCapability).kind === "user", nativeApps: NATIVE_APPS.filter(app => { const saved = providerConfigs()[app.instanceId]; return saved?.cliConnected && saved.enabled !== false && saved.driver === app.driverKind; }).map(app => ({ id: app.instanceId, name: app.name })) });
+        const mail = emailHost.capabilities(internalSender.id); if (mail) capabilities.connections.push(mail);
+        return json(res, 200, capabilities);
+      }
       if (method === "GET" && path === "/api/internal/triggers") {
         const threadId = internalCapability.threadId;
         if (!connectorThread(internalSender.id, threadId)) return json(res, 403, { error: "source conversation does not belong to sender" });
@@ -12764,6 +12796,8 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
           return json(res, 201, { ...applied, ...(applied.action === "create" && hookOwner ? addressFor({ from, owner: hookOwner, guestDriven: false, outsideDriven: outsideDrivenThread(fromThreadId) || outsideWorkStaysHere(fromThreadId) }, webhooks, applied.resultId, webhookIngressStatus().baseUrl) : {}) });
         }
         const proposedInput = { ...request.proposal, forBot };
+        const requestedAction = proposedInput.action === "create" ? (proposedInput.routine as { appAction?: unknown } | undefined)?.appAction : proposedInput.action === "update" ? (proposedInput.changes as { appAction?: unknown } | undefined)?.appAction : undefined;
+        if (requestedAction && turnOrigin(internalCapability).kind !== "user") return json(res, 403, { error: "Automatic application authorization requires a direct user request." });
         if (proposedInput.action !== "create" && (proposedInput.action === "update" ? outsideWorkStaysHere(fromThreadId) : cloudGuestDriven(fromThreadId)) && !outsideLineage.routineRunsConfined(String(proposedInput.routineId))) return json(res, 403, { error: OUTSIDE_STAYS_HERE });
         const wasOwners = proposedInput.action !== "create" && typeof proposedInput.routineId === "string" ? cloudRoutineIsOwners(proposedInput.routineId) : false;
         const run = activeRoutineRunForThread(fromThreadId);
@@ -12790,7 +12824,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
           store.patchMessage(fromThreadId, proposed.messageId, { card: { ...proposedCard,
             routineRequest: { ...proposedCard.routineRequest, undo: { ...proposedCard.routineRequest.undo, ownersBefore: true } } } });
         }
-        appendDecision(DATA_DIR, {
+        if (proposed.state === "applied") appendDecision(DATA_DIR, {
           threadId: fromThreadId,
           requestId: proposed.requestId,
           botId: from.id,
@@ -13837,6 +13871,12 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
     }
     if (path === "/api/routines/wake" && method === "GET") {
       return json(res, 200, moveFreeze.frozen() ? { hold: false } : routines!.wakeHold());
+    }
+    const appAuthorizationMatch = path.match(/^\/api\/routines\/([\w-]+)\/app-authorization$/);
+    if (appAuthorizationMatch && method === "DELETE") {
+      if (!ownerOrAdmin(auth) || CLOUD_HOME || CLOUD_TEAM) return json(res, 403, { error: "Only the local owner can revoke this application authorization." });
+      const routine = routines!.revokeAppAuthorization(appAuthorizationMatch[1]);
+      return routine ? json(res, 200, { routine }) : json(res, 404, { error: "no such application action" });
     }
     let routineMatch = path.match(/^\/api\/routines\/([\w-]+)\/run$/);
     if (routineMatch && method === "POST") {

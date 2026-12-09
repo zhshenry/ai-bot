@@ -1,0 +1,22 @@
+[
+  {
+    "path": "full.tools-list.json.tool_result_read.description",
+    "before": "Read a missing portion of an oversized agents-tool result using the saved id and next offset from its notice. Returns at most 16,000 characters, only from this bot in this conversation. Use only when the preview is insufficient; do not load every page by default. Results expire after one hour, on app restart, or under cache pressure. This never reruns the original action.",
+    "after": "Read more of a saved agents-tool result using its notice's id and next offset. Up to 16,000 characters, scoped to this bot and chat. Read only when the preview is insufficient; do not preload all pages. Expires after one hour, app restart or cache pressure. Never reruns the action."
+  },
+  {
+    "path": "full.tools-list.json.trigger.description",
+    "before": "Set up or change an automation (a routine): when something happens, a bot does the instructions. Create ordinary AI tasks in this turn, without asking to confirm, whenever the person describes recurring or event-based work; fixed app_action check-ins require a separate account-specific authorization card and stay inactive until confirmed; something to do once, now, is not one, and a later look at this chat is check_back. when=schedule runs on a time rule or cron (trigger_info first for the current time); webhook when another app calls its private address, which you may paste only into that app's setup; limit_reset when an AI's usage limit resets. update, pause and resume take a trigger_id from trigger_info. Pause a temporary monitor once its goal is met, then read it back; delete_trigger only at the person's request. To the person these are automations: write name and instructions as they would say them.",
+    "after": "Create or change automations for recurring or event-based work. Create ordinary AI tasks immediately, without confirmation. Fixed app_action check-ins need a separate account-specific authorization card and stay inactive until confirmed. One-off work now is not an automation; revisiting this chat later is check_back. when=schedule uses a time rule or cron: call trigger_info for current time first. webhook accepts calls to its private address; paste it only into that app's setup. limit_reset follows AI usage resets. update, pause and resume require trigger_id from trigger_info. Pause temporary monitors once their goal is met and read back. delete_trigger only at the person's request. Use the person's words for names and instructions."
+  },
+  {
+    "path": "bridged.tools-list.json.tool_result_read.description",
+    "before": "Read a missing portion of an oversized agents-tool result using the saved id and next offset from its notice. Returns at most 16,000 characters, only from this bot in this conversation. Use only when the preview is insufficient; do not load every page by default. Results expire after one hour, on app restart, or under cache pressure. This never reruns the original action.",
+    "after": "Read more of a saved agents-tool result using its notice's id and next offset. Up to 16,000 characters, scoped to this bot and chat. Read only when the preview is insufficient; do not preload all pages. Expires after one hour, app restart or cache pressure. Never reruns the action."
+  },
+  {
+    "path": "bridged.tools-list.json.find_tool.description",
+    "before": "Find unlisted AI Bot tools by task or name. Matches include descriptions and exact input schemas for use_tool. Available: assignment_status, usage_limits, list_threads, rename_thread, list_models, vm_exec, show_widget, show_html, create_bot, list_team_library, manage_room, decide, extract, what_changed, edit_image, generate_image, retry_thread, memory_log, session_search, trigger_info, trigger, delete_trigger, wait_until, list_waits, cancel_wait, check_back, propose_profile, propose_model, propose_team_memory, skills_list, skill_manage, mcp_server, app_settings.",
+    "after": "Find unlisted AI Bot tools by task or name. Matches include descriptions and exact input schemas for use_tool. Available: assignment_status, usage_limits, list_threads, rename_thread, list_models, vm_exec, show_widget, show_html, create_bot, list_team_library, manage_room, decide, extract, what_changed, edit_image, generate_image, retry_thread, memory_log, session_search, connection_info, trigger_info, trigger, delete_trigger, wait_until, list_waits, cancel_wait, check_back, propose_profile, propose_model, propose_team_memory, skills_list, skill_manage, mcp_server, app_settings."
+  }
+]

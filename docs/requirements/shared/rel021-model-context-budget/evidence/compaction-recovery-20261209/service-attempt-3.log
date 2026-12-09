@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stdout | server/pi-compaction-recovery.e2e.test.ts > persists partial Pi summaries through failure and continues without replaying completed tools
+Pi recovery evidence: C:\Users\henry\AppData\Local\Temp\aibot-verification-evidence\server-1796802467503-97316.log.compaction-recovery.json
+
+·······
+
+ Test Files  2 passed (2)
+      Tests  7 passed (7)
+   Start at  15:47:44
+   Duration  11.12s (transform 1.97s, setup 1.47s, import 1.75s, tests 7.55s, environment 0ms)
+
