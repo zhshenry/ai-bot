@@ -9,12 +9,17 @@ import { WeclawFailure } from "./weclaw-gateway.ts";
 
 const runtimeScript = String.raw`
 $ErrorActionPreference = "Stop"
+$probe = [Diagnostics.Stopwatch]::StartNew()
+[Console]::Error.WriteLine("runtime-stage start " + $probe.ElapsedMilliseconds)
 $expected = [IO.Path]::GetFullPath($env:AI_BOT_WECLAW_ENGINE)
 $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
 $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
 $rows = @()
-$engines = @(Get-CimInstance Win32_Process -Filter "Name='weclaw-opencode.exe'")
-$listeners = if ($engines.Count -gt 0) { @(Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue) } else { @() }
+[Console]::Error.WriteLine("runtime-stage process-query " + $probe.ElapsedMilliseconds)
+$engines = @(CimCmdlets\Get-CimInstance Win32_Process -Filter "Name='weclaw-opencode.exe'")
+[Console]::Error.WriteLine("runtime-stage tcp-query " + $probe.ElapsedMilliseconds)
+$listeners = if ($engines.Count -gt 0) { @(NetTCPIP\Get-NetTCPConnection -State Listen -ErrorAction SilentlyContinue) } else { @() }
+[Console]::Error.WriteLine("runtime-stage process-validation " + $probe.ElapsedMilliseconds)
 foreach ($engineProcess in $engines) {
   if (-not $engineProcess.ExecutablePath -or [IO.Path]::GetFullPath($engineProcess.ExecutablePath) -ine $expected -or $engineProcess.SessionId -ne $session) { continue }
   if ($engineProcess.CommandLine -notmatch '(?:^|\s)"?serve"?(?:\s|$)') { continue }
@@ -22,7 +27,7 @@ foreach ($engineProcess in $engines) {
   if (-not $portMatch.Success) { continue }
   $port = [int]$portMatch.Groups[1].Value
   if ($port -lt 1 -or $port -gt 65535) { continue }
-  $owner = Invoke-CimMethod -InputObject $engineProcess -MethodName GetOwnerSid
+  $owner = CimCmdlets\Invoke-CimMethod -InputObject $engineProcess -MethodName GetOwnerSid
   if ($owner.Sid -ne $sid) { continue }
   foreach ($listener in $listeners) {
     if ($listener.OwningProcess -ne $engineProcess.ProcessId -or $listener.LocalPort -ne $port) { continue }
@@ -30,6 +35,7 @@ foreach ($engineProcess in $engines) {
     $rows += @{ pid = $engineProcess.ProcessId; address = $listener.LocalAddress; port = $port; started = $engineProcess.CreationDate.ToUniversalTime().Ticks.ToString() }
   }
 }
+Microsoft.PowerShell.Utility\[Console]::Error.WriteLine("runtime-stage json " + $probe.ElapsedMilliseconds)
 ConvertTo-Json -Compress -InputObject @($rows)
 `;
 
