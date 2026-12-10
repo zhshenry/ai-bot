@@ -5,6 +5,7 @@ import { parseWelinkAuth, WelinkAuth, registerWelinkToolHost, withWelinkTool } f
 const owner = "z00123456";
 const valid = (time = "1h", account = owner) => `UID: ${account}\nUser Token: valid (expires in ${time})\nRefresh Token: valid`;
 const expired = `UID: ${owner}\nUser Token: expired\nRefresh Token: valid`;
+const expiredHint = `UID: ${owner}\nUser Token: EXPIRED\nHint: Token will auto-refresh on next command.`;
 const cleanup: Array<() => void> = [];
 afterEach(() => { for (const close of cleanup.splice(0)) close(); });
 
@@ -26,12 +27,47 @@ describe("WeLink login maintenance", () => {
     ["\u001b[32mUID: Z00123456\u001b[0m\nUser Token: valid (expires in 1h 2m 3s)", { state: "ready", account: owner, remaining: 3_723_000 }],
     ["UID: z00123456\nStatus: authenticated", { state: "ready", account: owner }],
     [expired, { state: "refreshable", account: owner }],
+    [expiredHint, { state: "refreshable", account: owner }],
+    [`\u001b[33m${expiredHint}\u001b[0m`, { state: "refreshable", account: owner }],
+    [expiredHint.replace(owner, ""), { state: "needs-login" }],
+    [`UID: ${owner}\nUser Token: EXPIRED`, { state: "needs-login" }],
+    [`${expiredHint}\nRefresh Token: revoked`, { state: "needs-login" }],
+    [`${expiredHint}\nStatus: logged out`, { state: "needs-login" }],
+    [expiredHint.replace("Token will auto-refresh on next command.", "Token auto-refresh failed."), { state: "needs-login" }],
     ["UID: z00123456\nUser Token: expired\nRefresh Token: expired", { state: "needs-login" }],
     ["Status: logged out", { state: "needs-login" }],
     ["User Token: valid (expires in 1h)", { state: "needs-login" }],
     ["cannot connect to WeLink PC\nUID: z00123456\nUser Token: valid", { state: "client-closed" }],
     ["unrecognized output", { state: "unavailable" }],
   ])("interprets CLI status %s", (raw, expected) => { expect(parseWelinkAuth(raw as string)).toMatchObject(expected); });
+
+  test("an explicit auto-refresh hint uses one shared readonly renewal and verifies the new-format status", async () => {
+    const f = fixture(expiredHint), gate = deferred<string>();
+    f.refresh(async () => { await gate.promise; f.status(`UID: ${owner}\nUser Token: valid (expires in 29m33s)`); return "{}"; });
+    const checks = Promise.allSettled([f.auth.check(true), f.auth.ready(new AbortController().signal)]);
+    await expect.poll(() => f.renewals()).toBe(1); expect(f.auth.snapshot().state).toBe("renewing");
+    gate.resolve(""); expect((await checks).every(result => result.status === "fulfilled")).toBe(true);
+    expect(f.auth.snapshot()).toMatchObject({ state: "ready", lastRecovery: { result: "renewed" } });
+    expect(f.renewals()).toBe(1); expect(f.runner.login).not.toHaveBeenCalled();
+  });
+
+  test("a stale auto-refresh hint cannot repeatedly retry a rejected refresh credential", async () => {
+    const f = fixture(expiredHint); f.refresh(async () => { throw new OfficeCommandError("Refresh Token: revoked"); });
+    expect(await f.auth.check(true)).toMatchObject({ state: "needs-login" });
+    f.advance(600_000); expect(await f.auth.check(true)).toMatchObject({ state: "needs-login" }); expect(f.renewals()).toBe(1);
+  });
+
+  test("expired status in nonzero CLI diagnostics still follows the same recovery path", async () => {
+    const f = fixture(), nowReady = valid(); let refreshed = false;
+    f.read(async () => { if (!refreshed) throw new OfficeCommandError(expiredHint, { exitCode: 1 }); return nowReady; });
+    f.refresh(async () => { refreshed = true; return "{}"; });
+    expect(await f.auth.check(true)).toMatchObject({ state: "ready", lastRecovery: { result: "renewed" } }); expect(f.renewals()).toBe(1);
+  });
+
+  test.each([{ timedOut: true }, { cancelled: true }])("incomplete status output cannot authenticate after %j", async details => {
+    const f = fixture(); f.read(async () => { throw new OfficeCommandError(valid(), details); });
+    expect(await f.auth.check(true)).toMatchObject({ state: "unavailable" }); expect(f.renewals()).toBe(0);
+  });
 
   test("caches minute health checks but checks account again before a tool", async () => {
     const f = fixture(); expect(await f.auth.check()).toMatchObject({ state: "ready" });

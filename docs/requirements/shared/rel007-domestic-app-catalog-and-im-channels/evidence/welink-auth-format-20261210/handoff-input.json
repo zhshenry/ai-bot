@@ -1,0 +1,161 @@
+{
+  "requirement": "REL007",
+  "base": "51a93f6f5",
+  "scope": "WeLink 新版 EXPIRED+明确自动刷新提示的兼容、首次连接与派发前复核、非零退出诊断统一读取、MCP 共享恢复及人工重新登录后的失败状态复位；保持旧格式、账号约束、退避、逐次写确认和未知不重发。源码与隔离验收，不发布。",
+  "files": [
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/.gitattributes",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/check-docs.mjs",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/compatibility-final-2.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/compatibility-final-3.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/compatibility-final.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/compatibility.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/evidence-index.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/fresh-login-red.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/green-first.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/handoff-input.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final-2/result.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final-2/rpc.jsonl",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final-3/result.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final-3/rpc.jsonl",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final/result.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final/rpc.jsonl",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-first/result.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-first/rpc.jsonl",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-proxy.mjs",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/red-chain.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/red.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/status-diagnostic-mcp-red.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/status-diagnostic-red.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/qa.md",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/tasks.md",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/welink-auth-format-20261210.md",
+    "server/native-office-mcp.ts",
+    "server/native-office/cli.ts",
+    "server/native-office/connections.test.ts",
+    "server/native-office/connections.ts",
+    "server/native-office/tools.ts",
+    "server/native-office/welink-auth-status.ts",
+    "server/native-office/welink-auth.test.ts",
+    "server/native-office/welink-auth.ts",
+    "server/native-office/welink-recovery.e2e.test.ts"
+  ],
+  "checks": [
+    [
+      "pnpm",
+      "exec",
+      "tsc",
+      "-p",
+      "tsconfig.server.json",
+      "--noEmit",
+      "--incremental",
+      "false"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "oxlint",
+      "--deny-warnings",
+      "server/native-office/welink-auth-status.ts",
+      "server/native-office/welink-auth.ts",
+      "server/native-office/cli.ts",
+      "server/native-office/connections.ts",
+      "server/native-office/tools.ts",
+      "server/native-office-mcp.ts",
+      "server/native-office/welink-auth.test.ts",
+      "server/native-office/connections.test.ts",
+      "server/native-office/welink-recovery.e2e.test.ts",
+      "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-proxy.mjs",
+      "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/check-docs.mjs"
+    ],
+    [
+      "pnpm",
+      "build:server"
+    ],
+    [
+      "node",
+      "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-proxy.mjs",
+      "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/packaged"
+    ],
+    [
+      "node",
+      "scripts/smoke-packaged-server.mjs"
+    ],
+    [
+      "node",
+      "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/check-docs.mjs"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "server/native-office/welink-messages.test.ts",
+      "server/native-office/welink-messages.e2e.test.ts",
+      "server/drivers/welink-read-budget.test.ts",
+      "server/native-office/errors.test.ts",
+      "server/native-office/errors.e2e.test.ts",
+      "server/native-office/weclaw-agent.e2e.test.ts"
+    ]
+  ],
+  "remaining": [
+    "真实 WeLink CLI 版本、原始状态及账号续期／断网／扫码待受控实机核验；本轮只用用户提供的状态格式及隔离数据，未改真实凭据",
+    "后续准确候选完整 Windows 八片已登记为计划，尚未执行；未修改依赖消费者由该矩阵认证，新增／修改测试与关键契约仍在本地执行",
+    "真实安装／升级和发行另验，本次不改版本、不提交或推送；v0.2.4-rc.1 安装版仍是原解析",
+    "并行引用界面修改不属于本次范围；公共文件快照只证明当前记录的状态"
+  ],
+  "blockers": [],
+  "windowsMatrix": {
+    "include": [
+      {
+        "os": "windows-2022",
+        "shard": 1,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 2,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 3,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 4,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 5,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 6,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 7,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 8,
+        "shards": 8,
+        "files": ""
+      }
+    ]
+  }
+}

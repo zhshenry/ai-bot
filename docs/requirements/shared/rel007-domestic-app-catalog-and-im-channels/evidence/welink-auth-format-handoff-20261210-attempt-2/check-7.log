@@ -1,0 +1,25 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/native-office/weclaw-agent.e2e.test.ts (8 tests) 8425ms
+   ✓ the actual MCP child exposes employee-assistant content, task and session tools without submitting on discovery  1067ms
+   ✓ the actual confirmed-chat child sends one task and returns acceptance without completion  1009ms
+   ✓ a direct native CLI client can read models but cannot submit an unconfirmed task  1075ms
+   ✓ unknown receipts are returned once without automatic replay  1042ms
+   ✓ the MCP child rejects oversized tasks and unsupported chat parameters without dispatch  1049ms
+   ✓ an account change blocks both agent tools before dispatch  1093ms
+   ✓ a saved connection binds its environment and rejects a same-account environment change  1045ms
+   ✓ existing transcript and meeting tools still return verified materials  1044ms
+ ✓ server/native-office/welink-messages.e2e.test.ts (1 test) 6811ms
+   ✓ real Pi and native MCP page, read, deduplicate and stop at one-question reading allowance  6810ms
+ ✓ server/native-office/errors.e2e.test.ts (1 test) 1325ms
+   ✓ returns classified MCP errors without CLI secrets and never repeats a failed write  1323ms
+ ✓ server/native-office/errors.test.ts (21 tests) 1045ms
+ ✓ server/native-office/welink-messages.test.ts (16 tests) 28ms
+ ✓ server/drivers/welink-read-budget.test.ts (8 tests) 8ms
+
+ Test Files  6 passed (6)
+      Tests  55 passed (55)
+   Start at  15:29:15
+   Duration  24.12s (transform 2.29s, setup 2.57s, import 2.89s, tests 17.64s, environment 0ms)
+

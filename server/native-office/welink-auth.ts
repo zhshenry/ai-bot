@@ -1,8 +1,8 @@
-import { stripVTControlCharacters } from "node:util";
 import type { NativeOfficeAuth } from "../../shared/native-office.ts";
 import { OfficeCommandError, type officeRunner } from "./cli.ts";
+import { parseWelinkAuth, type PlatformAuth } from "./welink-auth-status.ts";
+export { parseWelinkAuth } from "./welink-auth-status.ts";
 
-interface PlatformAuth { account?: string; state: NativeOfficeAuth["state"] | "refreshable"; remaining?: number }
 export interface WelinkBinding { executable: string; account: string }
 type Invoke = () => Promise<unknown>;
 type ToolHost = (binding: WelinkBinding, tool: string, signal: AbortSignal, invoke: Invoke) => Promise<unknown>;
@@ -18,20 +18,17 @@ export function withWelinkTool(binding: WelinkBinding | undefined, method: strin
     ? toolHost(binding, name, signal, invoke) : invoke();
 }
 
-export function parseWelinkAuth(raw: string): PlatformAuth {
-  const text = stripVTControlCharacters(raw);
-  if (/cannot connect to WeLink PC|未连接 WeLink PC/i.test(text)) return { state: "client-closed" };
-  const account = text.match(/^[ \t]*UID:[ \t]*([a-z0-9]+)[ \t]*\r?$/im)?.[1]?.toLowerCase();
-  const token = text.match(/^[ \t]*User Token:[ \t]*([^\r\n]+)/im)?.[1];
-  const ready = token ? /^valid\b/i.test(token) : /^[ \t]*Status:[ \t]*authenticated\b/im.test(text);
-  if (ready) {
-    const duration = token?.match(/expires in\s+(?:(\d+)h\s*)?(?:(\d+)m\s*)?(?:(\d+)s)?/i);
-    const remaining = duration?.slice(1).some(Boolean) ? (Number(duration[1] || 0) * 3600 + Number(duration[2] || 0) * 60 + Number(duration[3] || 0)) * 1000 : undefined;
-    return { account, state: account ? "ready" : "needs-login", remaining };
+export async function readWelinkAuth(runner: Pick<ReturnType<typeof officeRunner>, "run">, signal?: AbortSignal): Promise<PlatformAuth> {
+  signal?.throwIfAborted();
+  let text: string;
+  try { text = await runner.run(["auth", "status"], 10_000, signal); }
+  catch (error) {
+    signal?.throwIfAborted();
+    if (!(error instanceof OfficeCommandError) || error.details.timedOut || error.details.cancelled) throw error;
+    text = error.diagnostic;
   }
-  if (account && /^[ \t]*Refresh Token:[ \t]*valid\b/im.test(text)) return { account, state: "refreshable" };
-  if (/expired|invalid|revoked|not.logged.in|not.authenticated|unauthenticated|未登录|失效|过期|^[ \t]*Status:\s*(?:logged.out|signed.out)/im.test(text)) return { account, state: "needs-login" };
-  return { account, state: "unavailable" };
+  signal?.throwIfAborted();
+  return parseWelinkAuth(text);
 }
 
 function waiting<T>(pending: Promise<T>, signal?: AbortSignal): Promise<T> {
@@ -67,11 +64,8 @@ export class WelinkAuth {
     if (this.closed || !this.active()) throw new Error("The WeLink connection changed or authorization is in progress.");
   }
   private async status(signal: AbortSignal): Promise<PlatformAuth> {
-    let text: string;
-    try { text = await this.runner.run(["auth", "status"], 10_000, signal); }
-    catch (error) { this.valid(signal); if (!(error instanceof OfficeCommandError)) throw error; text = error.diagnostic; }
+    const result = await readWelinkAuth(this.runner, signal);
     this.valid(signal);
-    const result = parseWelinkAuth(text);
     return result.account && result.account !== this.account ? { state: "account-changed", account: result.account } : result;
   }
   check(force = false, signal?: AbortSignal): Promise<NativeOfficeAuth> {

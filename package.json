@@ -2,7 +2,7 @@
   "name": "ai-bot",
   "productName": "AI Bot",
   "private": true,
-  "version": "0.2.4-rc.1",
+  "version": "0.2.4-rc.2",
   "aiBotUpstream": {
     "repository": "https://github.com/milind-soni/OpenMausBot",
     "commit": "134cc5f8c4ab79a8c7be71d834ab6765ae8286dd",

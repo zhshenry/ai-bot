@@ -1,0 +1,60 @@
+{
+  "reason": "Unify nonzero auth-status diagnostics between initial connection and existing maintenance; preserve this interrupted scope and reverify final source.",
+  "processes": [
+    {
+      "ProcessId": 82932,
+      "ParentProcessId": 49704,
+      "Name": "conhost.exe",
+      "CreationDate": "2026-12-10T15:15:07.973497+08:00"
+    },
+    {
+      "ProcessId": 63976,
+      "ParentProcessId": 49704,
+      "Name": "esbuild.exe",
+      "CreationDate": "2026-12-10T15:15:08.326451+08:00"
+    },
+    {
+      "ProcessId": 78804,
+      "ParentProcessId": 57160,
+      "Name": "conhost.exe",
+      "CreationDate": "2026-12-10T15:16:16.566736+08:00"
+    },
+    {
+      "ProcessId": 57160,
+      "ParentProcessId": 81216,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-10T15:16:16.561289+08:00"
+    },
+    {
+      "ProcessId": 105720,
+      "ParentProcessId": 103384,
+      "Name": "conhost.exe",
+      "CreationDate": "2026-12-10T15:16:16.622088+08:00"
+    },
+    {
+      "ProcessId": 103384,
+      "ParentProcessId": 81216,
+      "Name": "taskkill.exe",
+      "CreationDate": "2026-12-10T15:16:16.616059+08:00"
+    },
+    {
+      "ProcessId": 81216,
+      "ParentProcessId": 49704,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-10T15:15:08.663607+08:00"
+    },
+    {
+      "ProcessId": 49704,
+      "ParentProcessId": 98208,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-10T15:15:07.968152+08:00"
+    },
+    {
+      "ProcessId": 98208,
+      "ParentProcessId": 11556,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-10T15:11:52.431099+08:00"
+    }
+  ],
+  "stoppedAt": "2026-12-10T07:16:17.4675498Z"
+}

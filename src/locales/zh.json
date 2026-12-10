@@ -11876,6 +11876,7 @@
   "serverError.model.contextSummaryInvalid": "模型返回的上下文摘要不符合要求。已验证的进度和已完成的工具结果已保留，请检查模型连接后重试。",
   "serverError.model.contextSummaryPaused": "上下文整理仍处于暂停状态，未自动重发相同的失败请求。请明确继续，或调整模型连接、上下文预算后再试。",
   "serverError.model.replyTruncated": "自动继续一次后回复仍被截断，任务尚未完成。部分回复和已完成的工具结果已保留，可重试继续。",
+  "serverError.model.replyMissing": "补答一次后仍未能完成结果答复。已完成的工具结果已保留，可重试继续。",
   "piAgent.connectionModels": "{count} 个模型",
   "alwaysOn.settingsToCheck": "需要检查的系统设置",
   "composer.dictation.unsupported": "此设备暂不支持语音听写。",

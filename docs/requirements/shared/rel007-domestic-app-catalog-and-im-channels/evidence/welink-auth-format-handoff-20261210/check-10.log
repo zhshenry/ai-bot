@@ -1,0 +1,4 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+Command failed: C:\Program Files\nodejs\node.exe C:\Myself\vibe_coding\ai_bot\scripts\release\preflight-vitest.mjs run C:\Myself\vibe_coding\ai_bot\docs\requirements\shared\rel007-domestic-app-catalog-and-im-channels\evidence\welink-auth-format-handoff-20261210\check-10.log.input.json

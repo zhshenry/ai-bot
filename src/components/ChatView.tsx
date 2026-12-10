@@ -86,7 +86,7 @@ import { ELEVATED_FLOAT, ELEVATED_HOVER } from "./elevated"; import { NewThreadH
 import { ModelPicker } from "./ModelPicker"; import { useFailedTurnFix } from "./FailedTurnFix";
 import { ChatHeaderMenu, ChatMoreMenu } from "./ChatMoreMenu"; import { TeamOwnHelperHeader, TeamPrivateFirstLine, TeamPrivateHeader, TeamSharedHeader } from "./TeamPrivateChatsLine"; import { ownChatStarted } from "@/state/team-chats"; import { isNewChatThread } from "@/state/new-chat";
 import { useChatFindRequests, useChatFindShortcut } from "@/lib/chat-find";
-import { CitationSelectionToolbar, SentCitations } from "./CitationUI";
+import { CitationSelectionToolbar, SentCitations, citationCommentText } from "./CitationUI";
 import { SpeakButton, speakReady } from "./SpeakButton";
 import { CallOverlay } from "./CallView";
 import { LiveCallBar } from "./LiveCallBar";
@@ -342,7 +342,9 @@ const Bubble = memo(function Bubble({
   const attachments = user && !webhookView ? splitTranscriptAttachments(cited?.display ?? text) : null;
   const visibleText = webhookView?.task ?? attachments?.display ?? text;
   const hasAttachments = Boolean(cited?.citations.length || (attachments && (attachments.images.length || attachments.files.length)));
-  const attachmentsOnly = !webhookView && !replyTarget && !visibleText.trim() &&
+  const quoteAlone = Boolean(cited?.citations.length) && !visibleText.trim() && !(attachments && (attachments.images.length || attachments.files.length));
+  const quoteComment = quoteAlone ? citationCommentText(cited?.citations ?? []) : "";
+  const attachmentsOnly = !webhookView && !replyTarget && !visibleText.trim() && !quoteAlone &&
     (user ? hasAttachments : generatedPaths.length + linkedFiles.length > 0);
   const collapsible =
     user && !webhookView && !expanded && (visibleText.length > USER_COLLAPSE_CHARS || visibleText.split("\n").length > USER_COLLAPSE_LINES);
@@ -415,11 +417,10 @@ const Bubble = memo(function Bubble({
           title={workedFor === undefined ? new Date(message.at).toLocaleString(intlLocale()) : `${workedLabel(workedFor)} · ${new Date(message.at).toLocaleString(intlLocale())}`}
         >
           {replyTarget && (
-            <div className="mb-2">
+            <div className="mb-1.5">
               <ReplyQuote
                 message={replyTarget}
                 fallbackName={botName}
-                compact
                 onJump={() =>
                   dispatch({ type: "focusMessage", threadId, messageId: replyTarget.id })
                 }
@@ -443,7 +444,16 @@ const Bubble = memo(function Bubble({
           ) : user ? (
             <>
               {attachments && attachments.images.length + attachments.files.length > 0 && <AttachmentGallery images={attachments.images} files={attachments.files} message={{ threadId, messageId: message.id }} eager={eagerAttachments} className={!visibleText ? "mb-0" : undefined} />}
-              {visibleText && (
+              {cited && <SentCitations
+                citations={cited.citations}
+                className={visibleText || quoteComment ? "mb-1.5" : undefined}
+                onNavigate={async (citation: CitationAttachment) => {
+                  if (citation.source.ownerType !== "bot" || !onBranch(citation.source.messageId)) return false;
+                  dispatch({ type: "focusMessage", threadId, messageId: citation.source.messageId });
+                  return highlightCitationSource(citation);
+                }}
+              />}
+              {(visibleText || quoteComment) && (
                 <div
                   className={cn("chat-text", collapsible && "max-h-40 overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)]")}
                   data-citation-source={message.id}
@@ -451,17 +461,9 @@ const Bubble = memo(function Bubble({
                   data-citation-owner={botId}
                   data-citation-thread={threadId}
                 >
-                  <ThreadRefText text={visibleText} peers={mentionPeers} />
+                  <ThreadRefText text={visibleText || quoteComment} peers={mentionPeers} />
                 </div>
               )}
-              {cited && <SentCitations
-                citations={cited.citations}
-                onNavigate={async (citation: CitationAttachment) => {
-                  if (citation.source.ownerType !== "bot" || !onBranch(citation.source.messageId)) return false;
-                  dispatch({ type: "focusMessage", threadId, messageId: citation.source.messageId });
-                  return highlightCitationSource(citation);
-                }}
-              />}
               {message.quickModel && <QuickModelNote model={message.quickModel} />}
               <UserLineNote message={message} />
               {collapsible && (

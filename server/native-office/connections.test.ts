@@ -14,18 +14,20 @@ const cleanup: Array<() => unknown> = [];
 afterEach(async () => { delete process.env.AI_BOT_TEST_OFFICE_ORIGIN; for (const fn of cleanup.splice(0).reverse()) await fn(); });
 async function fixture() {
   const calls: Array<{ id: string; args: string[] }> = []; let account = "z00123456", loggedIn = true, receipt = '{"code":200}', loginResponse: import("node:http").ServerResponse | undefined;
+  let authRaw: string | undefined, authStatus = 200, probeStatus = 200, renewal = () => {};
   const server = createServer(async (req, res) => {
     const chunks: Buffer[] = []; for await (const chunk of req) chunks.push(chunk); const { args } = JSON.parse(Buffer.concat(chunks).toString());
     const id = req.url!.slice(1); calls.push({ id, args });
     if (args[0] === "auth" && args[1] === "login") { loginResponse = res; res.write("+--------+\n| █ ▄ █ |\n+--------+\n"); return; }
-    if (args[0] === "auth") return res.end(loggedIn ? `UID: ${account}\nUser Token: valid (expires in 1h)\n` : "User Token: expired");
+    if (args[0] === "auth") { res.statusCode = authStatus; return res.end(authRaw ?? (loggedIn ? `UID: ${account}\nUser Token: valid (expires in 1h)\n` : "User Token: expired")); }
+    if (args[0] === "im" && args[1] === "query-recent-conversation") { renewal(); res.statusCode = probeStatus; return res.end(probeStatus === 200 ? "{}" : "owned fixture network unavailable"); }
     if (args[0] === "whoami") return res.end(JSON.stringify({ status: "success", answer: JSON.stringify({ account }) }));
     res.end(receipt);
   });
   await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve)); const origin = `http://127.0.0.1:${(server.address() as import("node:net").AddressInfo).port}`;
   process.env.AI_BOT_TEST_OFFICE_ORIGIN = origin;
   cleanup.push(async () => { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); });
-  return { calls, origin, switch(value: string) { account = value; }, loggedIn(value: boolean) { loggedIn = value; }, receipt(value: string) { receipt = value; }, confirm() { loggedIn = true; loginResponse!.end("Login successful\n"); }, hasLogin: () => Boolean(loginResponse) };
+  return { calls, origin, switch(value: string) { account = value; }, loggedIn(value: boolean) { loggedIn = value; }, receipt(value: string) { receipt = value; }, auth(value: string, code = 200) { authRaw = value; authStatus = code; }, renewal(value: () => void) { renewal = value; }, probeStatus(value: number) { probeStatus = value; }, confirm() { loggedIn = true; loginResponse!.end("Login successful\n"); }, hasLogin: () => Boolean(loginResponse) };
 }
 function host() {
   const servers: Record<string, any> = {};
@@ -34,6 +36,33 @@ function host() {
 }
 
 describe("native office connections", () => {
+  test("first connection refreshes an expired token before saving, without opening QR login", async () => {
+    const f = await fixture(), { connection, servers } = host();
+    f.auth("UID: z00123456\nUser Token: EXPIRED\nHint: Token will auto-refresh on next command.");
+    f.renewal(() => { expect(servers.welink).toBeUndefined(); f.auth("UID: z00123456\nUser Token: valid (expires in 29m33s)"); });
+    expect(await connection.connect("welink")).toMatchObject({ connected: true, account: "z00123456", auth: { state: "ready", lastRecovery: { result: "renewed" } } });
+    expect(f.calls.filter(call => call.args[1] === "query-recent-conversation")).toHaveLength(1); expect(f.hasLogin()).toBe(false);
+  });
+  test("first connection preserves a transient failure without saving an unverified binding or starting QR", async () => {
+    const f = await fixture(), { connection, servers } = host();
+    f.auth("UID: z00123456\nUser Token: EXPIRED\nHint: Token will auto-refresh on next command."); f.probeStatus(503);
+    expect(await connection.connect("welink")).toMatchObject({ connected: false, problem: "unavailable" });
+    expect(servers.welink).toBeUndefined(); expect(f.hasLogin()).toBe(false);
+  });
+  test("first connection can recover an expired status returned through CLI diagnostics", async () => {
+    const f = await fixture(), { connection } = host();
+    f.auth("UID: z00123456\nUser Token: EXPIRED\nHint: Token will auto-refresh on next command.", 401);
+    f.renewal(() => f.auth("UID: z00123456\nUser Token: valid (expires in 29m33s)"));
+    expect(await connection.connect("welink")).toMatchObject({ connected: true, account: "z00123456" });
+    expect(f.hasLogin()).toBe(false); expect(f.calls.filter(call => call.args[1] === "query-recent-conversation")).toHaveLength(1);
+  });
+  test("an account switch during first renewal refuses the binding without starting QR", async () => {
+    const f = await fixture(), { connection, servers } = host();
+    f.auth("UID: z00123456\nUser Token: EXPIRED\nHint: Token will auto-refresh on next command.");
+    f.renewal(() => f.auth("UID: z00987654\nUser Token: valid"));
+    expect(await connection.connect("welink")).toMatchObject({ connected: false, problem: "account-changed" });
+    expect(servers.welink).toBeUndefined(); expect(f.hasLogin()).toBe(false);
+  });
   test("binds two independent accounts without persisting platform credentials and disconnect removes each MCP entry", async () => {
     await fixture(); const { servers, connection } = host();
     for (const id of ["welink", "weclaw"] as const) { const status = await connection.connect(id); expect(status.connected).toBe(true); expect(status.account).toBe("z00123456"); expect(nativeOfficeApp(servers[id])).toBe(id); }
@@ -59,7 +88,9 @@ describe("native office connections", () => {
     f.receipt("ambiguous result"); expect(await callWelink(runner, "z00123456", "WELINK_WRITE", { service: "im", subcommand: "send-to-user", args: ["--receiver", "peer", "--text", "hello"] }, signal)).toMatchObject({ outcome: "unknown" }); expect(f.calls.filter(call => call.args[0] === "im")).toHaveLength(1);
   });
   test("parses only authenticated platform status and decoded employee identity", () => {
-    expect(welinkAccount("UID: owner\nUser Token: expired")).toBe(""); expect(welinkAccount("UID: owner\nRefresh Token: valid")).toBe("owner");
+    expect(welinkAccount("UID: owner\nUser Token: expired")).toBe(""); expect(welinkAccount("UID: owner\nRefresh Token: valid")).toBe("");
+    expect(welinkAccount("UID: owner\nUser Token: EXPIRED\nHint: Token will auto-refresh on next command.")).toBe("");
+    expect(welinkAccount("UID: owner\nUser Token: valid (expires in 29m33s)")).toBe("owner");
     expect(weclawAccount('{"status":"success","answer":"{\\"account\\":\\"Owner\\"}"}')).toBe("owner");
     expect(isNativeOfficeWrite("mcp__welink__WELINK_WRITE")).toBe(true); expect(nativeOfficeApp({ command: "x", args: ["unrelated", "welink"] })).toBeUndefined();
   });

@@ -1,0 +1,26 @@
+{
+  "requirement": "REL021",
+  "scope": "Pi 显式人类轮次无正文正常结束时原轮补答一次，移除补答工具，失败持久化及禁止整轮自动重跑；含三协议 SDK、Auto/MCP 隔离服务与停止/拒绝/失败续聊回归。仅声明所列源码与测试，不包含并行 WeLink 和引用界面修改；需求文档另作交接。",
+  "files": [
+    "server/drivers/pi-agent.ts",
+    "server/drivers/pi-agent.test.ts",
+    "server/pi-empty-reply.e2e.test.ts",
+    "server/routine-recovery.ts",
+    "server/routine-recovery.test.ts",
+    "server/host/chief-notices-retry.test.ts",
+    "server/user-errors.ts",
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json"
+  ],
+  "checks": [
+    ["pnpm", "build"],
+    ["pnpm", "test:packaged-server"]
+  ],
+  "remaining": [
+    "真实 GLM/兼容网关原始响应、远端原现场另验，本地合成 SSE 不能确定供应商根因。",
+    "完整 Windows 冻结候选、已安装应用与发行尚未执行；本次不发版。",
+    "自动及未标记来源的合法静默保持原处理，不扩展为所有后台任务的完成质量判定。"
+  ],
+  "blockers": []
+}

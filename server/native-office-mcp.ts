@@ -8,6 +8,7 @@ import { callWelink, checkWelinkAccount, welinkHelp, WELINK_TOOLS } from "./nati
 import { isWelinkMessageRead, WelinkMessageReadError, WelinkMessages } from "./native-office/welink-messages.ts";
 import { callWeclawAgent, WECLAW_AGENT_TOOLS } from "./native-office/weclaw-agent.ts";
 import { WeclawSessions, WECLAW_SESSION_TOOLS, WECLAW_SESSION_WRITES } from "./native-office/weclaw-sessions.ts";
+import { WelinkAuth } from "./native-office/welink-auth.ts";
 
 const [id, executable, account, fixtureOrigin] = process.argv.slice(2);
 if (!["welink", "weclaw"].includes(id || "") || !executable || !account || !/^[a-z0-9._-]{1,128}$/i.test(account)) throw new Error("Invalid native office connection");
@@ -15,7 +16,9 @@ const boundEnv = id === "weclaw" ? process.env.WECLAW_BOUND_ENV : undefined;
 if (boundEnv && !/^[a-z0-9._-]{1,32}$/.test(boundEnv)) throw new Error("Invalid employee assistant environment binding");
 const originalRunner = officeRunner(id as "welink" | "weclaw", executable, fixtureOrigin);
 const runner = { ...originalRunner, run: async (...args: Parameters<typeof originalRunner.run>) => { const value = await originalRunner.run(...args); if (boundEnv && args[0][0] === "whoami" && weclawIdentity(value).env !== boundEnv) throw new WeclawFailure("Employee Assistant environment changed.", { reason: "account-mismatch" }); return value; } };
-const welinkMessages = new WelinkMessages({ read: (command, signal) => callWelink(runner, account!, "WELINK_READ", command, signal), check: signal => checkWelinkAccount(runner, account!, signal) });
+let closing = false;
+const welinkAuth = id === "welink" ? new WelinkAuth(runner, account, () => !closing) : undefined;
+const welinkMessages = new WelinkMessages({ read: (command, signal) => callWelink(runner, account!, "WELINK_READ", command, signal, welinkAuth), check: signal => checkWelinkAccount(runner, account!, signal, welinkAuth) });
 const nativeSessions = new WeclawSessions({ runner, executable, account, boundEnv });
 const client = new WeclawContentClient({ run: runner.run, account: async () => account, task: () => undefined });
 const weclawTools = [
@@ -29,7 +32,7 @@ async function call(request: { name: string; arguments?: unknown; id?: string | 
     let answer: unknown;
     if (id === "welink") {
       if (request.name === "WELINK_WRITE" && process.env.AI_BOT_OFFICE_CONFIRMED_CHAT !== "1") throw new Error("Office write not permitted outside the main confirmed chat");
-      answer = request.name === "WELINK_HELP" ? welinkHelp() : isWelinkMessageRead(request.name, request.arguments) ? await welinkMessages.call(request.arguments, signal) : await callWelink(runner, account!, request.name, request.arguments, signal);
+      answer = request.name === "WELINK_HELP" ? welinkHelp() : isWelinkMessageRead(request.name, request.arguments) ? await welinkMessages.call(request.arguments, signal) : await callWelink(runner, account!, request.name, request.arguments, signal, welinkAuth);
     }
     else if (WECLAW_SESSION_TOOLS.some(tool => tool.name === request.name)) {
       if (WECLAW_SESSION_WRITES.includes(request.name) && process.env.AI_BOT_OFFICE_CONFIRMED_CHAT !== "1") throw new Error("Employee Assistant session writes require explicit confirmation.");
@@ -76,7 +79,7 @@ process.stdin.on('data', (chunk: Buffer) => {
     } else send({ jsonrpc: '2.0', id: frame.id, error: { code: -32601, message: 'Unsupported or busy MCP request' } });
   }
 });
-const stop = (exit?: number) => { for (const controller of pending.values()) controller.abort(); void nativeSessions.close().finally(() => { if (exit !== undefined) process.exit(exit); }); };
+const stop = (exit?: number) => { closing = true; welinkAuth?.close(); for (const controller of pending.values()) controller.abort(); void nativeSessions.close().finally(() => { if (exit !== undefined) process.exit(exit); }); };
 process.stdin.on("end", () => stop());
 process.on("SIGTERM", () => stop(0));
 process.on("SIGINT", () => stop(0));

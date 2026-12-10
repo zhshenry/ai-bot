@@ -1,0 +1,410 @@
+{
+  "schema": 2,
+  "requirement": "REL021",
+  "scope": "仅核验 Pi 无正文补答的需求文档和实际证据范围。源码专项/隔离与补验通过；完整源码 checked handoff 因独立复现的宿主符号链接 EPERM 未通过，不以本文档交接替代全部源码消费者。保留两次原源码失败/中断、验证启动方式失败、独立环境复现与正向检查。登记文件的并行 REL007 内容不属本项实现范围。",
+  "head": "51a93f6f5520f182bcf44e4b44fdc510b1a01b07",
+  "files": [
+    {
+      "file": "docs/requirements/README.md",
+      "object": "fbd5bb1cb5fbc4bd05010935d40672b778438142",
+      "sha256": "bb7617543741299fb621d28f278aa1b074c9316c453740d126feef8f1009a9e3"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/proposal.md",
+      "object": "047305399d35cf9068fe1355d3ccaf7e97e8cde9",
+      "sha256": "b3ea56469d40f07001fd32fd332dfbdb3f704c5272471f7f2ab1ffefdc84fba1"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/spec.md",
+      "object": "00367fd6405bb5d4970324a5d2e1a1240410369a",
+      "sha256": "6a1031ad48b0524ccd11ef1824c4f41bd155cc36369680184d99a685cc6100ed"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/qa.md",
+      "object": "557b3187d1010d3f3872ce31e89e71e391038d39",
+      "sha256": "68c91eedfb5d3ef0818103000e8f908a86566d67fd7c93a1915584aa3085156d"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/empty-reply-recovery-20261210.md",
+      "object": "abe61c3f30d4bb39561cef2361687533d5f2d3ec",
+      "sha256": "090289417256ffd1b4d752f09757171864ab0f8284561b86f6e10e87d5162929"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/core-regression.json",
+      "object": "3eef35d82b94e443c4e5e08527f36ddd39818bc1",
+      "sha256": "6aec9b02ff45b68d51e02005e9784984f9eadde7a3614f9ce7f04f53920eaa57"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/environment-regression.json",
+      "object": "03f4db2ce60c9cb751d9b9a64b7948c76ca7410e",
+      "sha256": "6702c672b47cfb1262ff2d7041ebeaa6d8852cc65173a5da7a9e7cc86bbdb17c"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/http-regression.json",
+      "object": "49ae5cdf16fe484dfc37337702d3b03f303cdfb7",
+      "sha256": "11fb1623ee239f364f7e371966eb56bf6be5e35aaace064c3ba686f3edabb7e4"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/http-requests-and-messages.json",
+      "object": "bb6049f504c3bef58038be30c4f60d81ee2d9381",
+      "sha256": "53c3057f8d4773e90e2eb0b41b386f48756dcc8ef2c43020935cd97f8d473465"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json",
+      "object": "45c433e9ef1e13c8b1983dbb6485cfa10bd9792c",
+      "sha256": "79206dbead7e6a109b23eb50ceb0df581c4017d8931b639465cac0ba033f416f"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/reproduction.md",
+      "object": "ea353ec0d4e601493eb57e2c368302100b2d0d6c",
+      "sha256": "743da0dcc8c07e1e1e27ee870ff447d6ba0a8ed2551bfa8e54af435b2521f536"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/server.log",
+      "object": "fef0784536c53b3626869565600ce9fe6ec3d622",
+      "sha256": "1b0ad3bad4e25b2b6b685ab9fd422ea495bdbe84d6cd635d218082384b962555"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/source-input.json",
+      "object": "0c27af5610a7a6b18c6b9c72b21d4befd9719b68",
+      "sha256": "17ee1195a9bdf4cbeb284c4cbbff597c278a07a57ffad4f5dd89bc60aa0b48dc"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/symlink-environment.json",
+      "object": "2c7dff3bcac8ed1244beff54beb1e1e1cc79f6b2",
+      "sha256": "34071e0a7d7ee89274b646c15ce35c10205b5270097a889786cd08e48482fd8b"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/user-errors-regression.json",
+      "object": "7dbbcd87c3d56285ca4397c6d5268d45e58f5779",
+      "sha256": "08542082072ca8eca0ce96ec23249a61e38bdff9799d6c8f64f3cb82efd6370c"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/affected-tests.json",
+      "object": "5bd64dddef4fd53f548b3fdc227d26ffa2645171",
+      "sha256": "2e1ba5ede280804e418a38885856439b65780aa3b854fdbcda95e2b848461910"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-1.log",
+      "object": "466e957471da9b1eba029845084a9ed235fb7e8d",
+      "sha256": "df41958f49eb988e2541aa79e2b35ad01f73a7627e7b468c64b765354c880936"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-2.log",
+      "object": "6d265d318955605036d1510bbcc290186b64dc31",
+      "sha256": "842e6e0f50663209967768b33c4dda31fefc46bbc6ad36ce66283ee6b4f99200"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-3.log",
+      "object": "6034e56015ceb8ac26a04fccfa3ce195376a270f",
+      "sha256": "1819bd6dc31488238b5a03e8b59340cc5b199a8906ae22f0a9f181b49d1468fa"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-3.log.input.json",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-4.log",
+      "object": "eddaa9ea9832896cd8792eaa162e6762d6725f61",
+      "sha256": "19bbe09104e8d89473bbdb050c2f1c30338182a8b7f6aba950e1c74f9bbf08d4"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-4.log.input.json",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-5.log",
+      "object": "e940c1a04bead30af04b41d342584f013303afda",
+      "sha256": "07ac7bb0021e02d59d2fe7490e78b3467e0d2114db5c943ba2d81f53f7dc98eb"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-6.log",
+      "object": "d05f24fa092b24c4c474f29b09ebcc0b29b9f3b6",
+      "sha256": "a606e2e7936bded57f981f4d3fd2e4b9bdcbbc4a97e60e05fecc0d02574689b8"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-6.log.input.json",
+      "object": "7fb3ae8bf2c1703ca8a036c9798b2a5278bff2ee",
+      "sha256": "82977d21d1e2bf6ea89fe0edc2aaf1a6e03adb180313461c4006b8e1bab74950"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/discovery.json",
+      "object": "d8129db0349a72107616d33d590e4649c9b44c54",
+      "sha256": "c50a833ee8f0ee1d28b1a11b852013d39828be20f5ed1e6acc82e132fdd94c45"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/receipt.json",
+      "object": "c733b92171c9713fd76d9df38d79627ca0b622a9",
+      "sha256": "ff73ba8f905e4759026374dd7ae21ac397d32346a2e3d143d3f03105d3f6b57c"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/affected-tests.json",
+      "object": "9771654dcad3e38d154d2d59ca88505710aeb320",
+      "sha256": "4d2bca9505e5cdc9035e8cbfe91522d561692e7f8c69b2256a13724656175584"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-1.log",
+      "object": "ebf44cd773d2c9e62e1782af7acb6ca9dc9bb906",
+      "sha256": "551941408aa5f20fa75ff1a17c48d1c8b8ac3435615e46eb723022e97f6c914e"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-2.log",
+      "object": "62e47791a7cd9627ab4db85e78f7cf426d47ea8e",
+      "sha256": "927584ac382a2cff6867871f4c38c838a68e345d25438654a4d3f4ed2e06cd83"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-3.log",
+      "object": "0d727eb7ed6f0fa8f24cf38c3c9234c200888ac7",
+      "sha256": "517a19adc0e20df7cd3252f5c45930e4b75c8d3f0f70ae977fa218b008efc636"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-3.log.input.json",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-4.log",
+      "object": "cc4ff0a71bf78d9870f2b19d9cf8f6e60c47cf98",
+      "sha256": "bc41e31d58cc2f00240a7f21cfb127bd7a8fedf5e3e9ebaa81002a10c5caf553"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-4.log.input.json",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-5.log",
+      "object": "e940c1a04bead30af04b41d342584f013303afda",
+      "sha256": "07ac7bb0021e02d59d2fe7490e78b3467e0d2114db5c943ba2d81f53f7dc98eb"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-6.log",
+      "object": "c4064315c39e9dcc55213cf0044cfbde8c3a0a13",
+      "sha256": "da0fe59669de81fa0d85816b12fad8f275fdd42346ee383df922d5ac321792a6"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-6.log.input.json",
+      "object": "6c7df30ae87e8ee0a0fbaaa30a6d0b027d676642",
+      "sha256": "ee094f1c252b6e14f5afb30b160b12fdfaef5afcffa41a7aeca617308f5ca23f"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/discovery.json",
+      "object": "97bc5dc7a7ac4ccb832296dea1455ad870a80180",
+      "sha256": "002cd4e16c4bfa02d2bfbee5547fa506328c1198ac820572e11c304183366127"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/receipt.json",
+      "object": "bcee3d42e6aba5339885ba588bed4b8a63692b9a",
+      "sha256": "ad6132064e5651d40d7a16c1551f112ee09443f4b3fc46d4d08748338da092d2"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/feedback-contracts.log",
+      "object": "78645829bcf557603641eaa4c89c588c5e9e11a3",
+      "sha256": "5008eee4c06d3b2a2d7921f63c73b1a17da6be6ad50e6a231746668e6a9f0eb3"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log",
+      "object": "77ab1c958f29ccc901c3d1a26ab826fc9bc08f29",
+      "sha256": "b5c59d25e1f823187851e11cb0662d59c90118d36a96e3a2cbd5d04502b0c86c"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools.log",
+      "object": "97ce9289dc69f423a2194b7e862a2fd871c83e14",
+      "sha256": "3c3622bf7596663719832915534749d468dc6ead86af1f5cbab36f5c5cf70a91"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/report.json",
+      "object": "df563807ec645f991beebd7f7cae556ec8b5742b",
+      "sha256": "486b37303460ca743c76353a0dc18f27de77e8c3107c02edd2ad93056f357400"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/runtime-and-contracts.log",
+      "object": "a36337215edcc1e73a526a523346022f2dacbb2e",
+      "sha256": "c2fd2875fa1b310a4b291286592065bdbf30a31f2bccd8b5ed74a7118b019f6f"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/runtime-and-contracts.log.input.json",
+      "object": "89391bd4a47dbed937267928cde79073fdf3ec1e",
+      "sha256": "a15c5d21bcd499be8f80e22f2c07fa96772f4bf30b0344e465f2b0a52c879d19"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/docs-input.json",
+      "object": "f87f59e5e977e9de4f4138c169225a2ed943ea1a",
+      "sha256": "ef46cf132a2ae45c10d12dfdc7bc31736db008bc6a705651542f1418519c7680"
+    }
+  ],
+  "remaining": [
+    "完整源码全部 2115 个自动消费者须在具备符号链接权限的环境补验。",
+    "真实 GLM/兼容网关及远端原现场、完整冻结候选和安装发行均另验；本次未发版。"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-10T10:32:03.584Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "i18n:check"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T10:32:03.627Z",
+      "finishedAt": "2026-12-10T10:32:03.997Z",
+      "sha256": "5ec1508df5e53614b3f05a1a2098fbb2fb2099f035ee027702fe4ca29602ee56"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T10:32:03.999Z",
+      "finishedAt": "2026-12-10T10:32:30.528Z",
+      "sha256": "e3e98c7d3097c71a92d783be8b48acfe30392ce5e2365a0a6e539f0d6ed199b6"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T10:32:30.531Z",
+      "finishedAt": "2026-12-10T10:32:50.429Z",
+      "sha256": "9b7c9ae975be9679a2684e642835677f925989567616574a6444e0f7021f1f2f"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T10:32:50.432Z",
+      "finishedAt": "2026-12-10T10:33:11.916Z",
+      "sha256": "008e72c27821a0b86a419b2867ca656417751bc99266a47ef397f13537c0250f"
+    }
+  ],
+  "selection": {
+    "base": "51a93f6f5520f182bcf44e4b44fdc510b1a01b07",
+    "platform": "win32",
+    "relatedTests": []
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 2
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-10T10:33:13.941Z"
+}

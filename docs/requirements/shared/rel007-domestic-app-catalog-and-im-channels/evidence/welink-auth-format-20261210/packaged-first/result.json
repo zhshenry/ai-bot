@@ -1,0 +1,122 @@
+{
+  "passed": true,
+  "runtime": "C:\\Myself\\vibe_coding\\ai_bot\\node_modules\\.pnpm\\electron@43.7.9\\node_modules\\electron\\dist\\electron.exe",
+  "bundleHash": "4c0a1545bf9f34aecdac836a756eef2da78862b9a1978e5c8466f410bc403ebf",
+  "standalone": true,
+  "newFormatRecovery": true,
+  "writeSubmittedOnce": true,
+  "accountChangeDenied": true,
+  "revokedRefreshDenied": true,
+  "shutdownCancelsRenewal": true,
+  "windowsSigtermIsProcessTermination": true,
+  "calls": [
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "im",
+      "query-recent-conversation",
+      "--count",
+      "1"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "mail",
+      "list",
+      "--max",
+      "1"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "im",
+      "query-recent-conversation",
+      "--count",
+      "1"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "im",
+      "send-to-user",
+      "--receiver",
+      "peer",
+      "--text",
+      "owned fixture"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "im",
+      "query-recent-conversation",
+      "--count",
+      "1"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "im",
+      "query-recent-conversation",
+      "--count",
+      "1"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "auth",
+      "status"
+    ],
+    [
+      "im",
+      "query-recent-conversation",
+      "--count",
+      "1"
+    ]
+  ]
+}

@@ -3826,6 +3826,11 @@ button:disabled.bg-danger {
   background-color: var(--bubble-selection, color-mix(in srgb, #000000 35%, var(--color-bubble-user)));
   color: var(--bubble-selection-ink, #ffffff);
 }
+/* A quote capsule on the person's bubble: a darker wash, so the bubble's own ink still clears it. */
+[data-look="user-bubble"] [data-quote-capsule] {
+  background-color: rgb(0 0 0 / 0.18);
+  color: inherit;
+}
 
 /* MausBot Cloud's night: a deep night sky in the dark skins and an indigo dusk in the light ones. light-dark() picks by
    the color-scheme of the element that paints it. One star twinkles, the z's drift and now and then a star shoots, each

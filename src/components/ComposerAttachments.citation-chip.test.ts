@@ -15,24 +15,27 @@ const classesOf = (html: string, label: string) => {
   return tag.match(/class="([^"]*)"/)?.[1].split(/\s+/) ?? [];
 };
 
-describe("quote chip in the composer", () => {
-  // The composer floats over the transcript, so a see-through chip lets chat text show through it.
-  it("sits on the thread colour, so chat text scrolling under the composer does not show through", () => {
+describe("quote chip", () => {
+  it("is a capsule in the composer, with the dismiss inside it", () => {
     const html = renderToStaticMarkup(createElement(ComposerAttachments, {
       items: [citation], onAdd: noop, onRemove: noop, onChangeCitation: noop, onDisplayInChatBox: noop,
       notice: null, onNotice: noop, uploadImage: async () => null,
     }));
-    const chip = classesOf(html, "Open citation");
-    const remove = classesOf(html, "Remove citation");
-    expect(chip).toContain("bg-app");
-    expect(chip).not.toContain("bg-accent/10");
-    expect(remove).toContain("bg-app");
+    expect(html).toContain("data-quote-capsule");
+    expect(html).toContain("rounded-full");
+    expect(html).toContain("bg-ink/[0.06]");
+    expect(html).not.toContain("border-accent");
+    expect(html).not.toContain("bg-accent/10");
+    expect(html).toContain('aria-label="Remove citation"');
+    expect(classesOf(html, "Open citation")).not.toContain("bg-app");
   });
 
-  it("keeps the see-through tint on a sent message's quote, which sits on its own surface", () => {
+  it("stays a capsule on a sent message, so the person's words share its bubble", () => {
     const html = renderToStaticMarkup(createElement(SentCitations, { citations: [citation], onNavigate: async () => true }));
-    const chip = classesOf(html, "Open citation");
-    expect(chip).toContain("bg-accent/10");
-    expect(chip).not.toContain("bg-app");
+    expect(html).toContain("data-quote-capsule");
+    expect(html).toContain("rounded-full");
+    expect(html).toContain("bg-ink/[0.06]");
+    expect(html).not.toContain("bg-accent/10");
+    expect(html).not.toContain("border-accent");
   });
 });

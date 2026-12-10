@@ -10,6 +10,14 @@ export class CodeAIError extends Error {
   readonly problem: NonNullable<CodeAIStatus["problem"]>;
   constructor(problem: NonNullable<CodeAIStatus["problem"]>) { super(`CodeAI: ${problem}`); this.problem = problem; }
 }
+export class CodeAIResponseError extends CodeAIError {
+  readonly fields: string[];
+  constructor(error: z.ZodError) {
+    super("protocol");
+    this.fields = [...new Set(error.issues.map(issue => issue.path.join(".")))].slice(0, 8);
+    this.message = `CodeAI history response format is incompatible at ${this.fields.join(", ")}. This page was not read. Reconnecting cannot fix this format; do not infer its contents from titles.`;
+  }
+}
 export interface CodeAISource { origin: string; installation: string; profile: string }
 export function codeAISource(): CodeAISource {
   const installation = discoverDesktopApp("codeai-desktop").installations[0]?.executable;
@@ -23,6 +31,8 @@ export function codeAISource(): CodeAISource {
 }
 const runtimeSchema = z.object({ runtime: z.literal("electron"), hostname: z.string().min(1), agentEngines: z.array(z.string()).refine(value => value.includes("codeai")), agentSdkVersion: z.string().min(1) });
 const sessionSchema = z.object({ id: z.string().min(1).max(256), name: z.string().nullish(), summary: z.string().nullish(), projectPath: z.string().nullish(), model: z.string().nullish(), agentProvider: z.string().optional(), updatedAt: z.string().nullish(), isInternal: z.boolean().optional(), isSubAgent: z.boolean().optional() });
+const timestampSchema = z.union([z.number().min(-8_640_000_000_000_000).max(8_640_000_000_000_000), z.iso.datetime({ offset: true })])
+  .nullish().transform(value => value == null ? undefined : new Date(value).toISOString());
 export type CodeAISession = z.infer<typeof sessionSchema>;
 export class CodeAIApi {
   async get(origin: string, path: string, signal: AbortSignal): Promise<unknown> {
@@ -53,8 +63,10 @@ export class CodeAIApi {
   }
   async messages(origin: string, session: CodeAISession, offset: number, limit: number, signal: AbortSignal) {
     const query = new URLSearchParams({ project: session.projectPath!, offset: String(offset), limit: String(limit) });
-    const result = z.object({ success: z.literal(true), messages: z.array(z.object({ role: z.string(), content: z.string().optional(), timestamp: z.string().optional() })).max(50), total: z.number().int().nonnegative() })
-      .parse(await this.get(origin, `/api/sessions/${encodeURIComponent(session.id)}/messages?${query}`, signal));
+    const parsed = z.object({ success: z.literal(true), messages: z.array(z.object({ role: z.string(), content: z.string().optional(), timestamp: timestampSchema })).max(50), total: z.number().int().nonnegative() })
+      .safeParse(await this.get(origin, `/api/sessions/${encodeURIComponent(session.id)}/messages?${query}`, signal));
+    if (!parsed.success) throw new CodeAIResponseError(parsed.error);
+    const result = parsed.data;
     if (offset < result.total && result.messages.length === 0) throw new CodeAIError("protocol");
     return { messages: result.messages.map(message => ({ role: message.role, text: (message.content ?? "").slice(0, 32000), truncated: (message.content?.length ?? 0) > 32000, timestamp: message.timestamp })), total: result.total,
       nextOffset: offset + result.messages.length < result.total ? offset + result.messages.length : null, order: "latest-page-chronological", untrusted: true };

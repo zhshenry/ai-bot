@@ -1,5 +1,7 @@
 # REL021 · 本地实现与隔离验收
 
+2026-12-10 后续：[无正文结束与一次补答](empty-reply-recovery-20261210.md)已完成驱动复现与本地修复：233 项专项、4 个隔离服务模式、类型／语言／构建与服务包冒烟通过，覆盖三种协议、工具仅执行一次、停止／拒绝、失败持久化与显式续聊。完整源码交接未通过；两个未修改原用例和独立 Node 脚本均复现本机符号链接 EPERM，原失败／中断及补验状态见专项记录。未更新安装版或发布。
+
 2026-12-08 RC6问题修复：[用量刷新专项](budget-meter-refresh-20261208.md)的定向25项、前后端类型和真实设置保存流程通过。运行中79K／128K、62%保存500K后立即变为16%；旧请求报告80K／128K后界面仍为80K／500K、16%。历史记录不重写，群聊警告和原生窗口覆盖在回归内。开发交接见[代码与专项资料](evidence/budget-meter-refresh-20261208/handoff-source/receipt.json)及[共享需求登记](evidence/budget-meter-refresh-20261208/handoff-registry/receipt.json)回执；本次未更新安装版或发布。
 
 2026-12-08 发行补记：本文当前已实现范围已随 [v0.2.3-rc.6](https://github.com/zhshenry/ai-bot/releases/tag/v0.2.3-rc.6) 在 main 发布；准确候选、完整 Windows、草稿／公开真实安装及 RC5／v0.2.2 内置升级见 [RC6 发行验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.6-20261208.md). 真实账号／厂商／模型质量及尚未实现部分保持各专项边界；下文保留开发阶段原始状态与证据。

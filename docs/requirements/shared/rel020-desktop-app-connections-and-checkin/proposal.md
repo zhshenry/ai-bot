@@ -1,5 +1,7 @@
 # REL020 · Desktop 应用连接、会话管理与 Bot 签到
 
+2026-12-10：用户反馈的 CodeAI 正文数字时间戳、改名标题优先级和格式错误提示已修复到开发源码，53 项专项／SDK／兼容及类型、Lint、构建和服务包冒烟通过。新范围交接及真实内网待验见 [正文与改名修复](codeai-history-format-20261210.md)；本增量未发布。
+
 2026-12-10 发行补记：WorkBuddy 固定签到授权与程序执行、业务结果、CodeAI 原生新建及受支持 CLI 的持久会话创建随 v0.2.4-rc.1 发布。真实账号和原窗口刷新仍另验；WorkBuddy Desktop 续聊、回复与停止仍未实现。 [准确候选与认证证据](../rel002-release-and-issue-workflow/release-v0.2.4-rc.1-20261210.md#rc-发行结果)。下文带日期的原始状态和失败不追改。
 
 本轮固定签到／原生新建增量交接未就绪：并行文件变化中止了长关联回归，最新专项已通过，完整记录见 [REL022 收尾](../rel022-connector-capabilities-and-automation-reliability/qa.md#本轮收尾交接未就绪)。

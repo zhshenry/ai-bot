@@ -21,13 +21,25 @@ const stream = (delta: Record<string, unknown>, reason = "stop") => new Response
 
 const summarySource = (body: Record<string, unknown>) => /pi-history-[a-f0-9]{16}/.exec(JSON.stringify(body))![0];
 
-function imageReply(protocol: PiProtocol, truncated = false): Response {
-  if (protocol === "openai-completions") return stream({ content: "Image fixture answer" }, truncated ? "length" : "stop");
-  const item = { id: "image-item", type: "message", role: "assistant", status: "completed", content: [{ type: "output_text", text: "Image fixture answer", annotations: [] }] };
+function anthropicReply(blocks: Array<Record<string, unknown>>, reason = "end_turn"): Response {
+  const chunks: Record<string, unknown>[] = [{ type: "message_start", message: { id: "reply-msg", type: "message", role: "assistant", content: [], model: "fixture-model", stop_reason: null, usage: { input_tokens: 10, output_tokens: 0 } } }];
+  blocks.forEach((block, index) => {
+    const field = block.type === "text" ? "text" : block.type === "thinking" ? "thinking" : "input";
+    chunks.push({ type: "content_block_start", index, content_block: { ...block, [field]: field === "input" ? {} : "" } });
+    chunks.push({ type: "content_block_delta", index, delta: field === "input" ? { type: "input_json_delta", partial_json: JSON.stringify(block.input) } : { type: `${field}_delta`, [field]: block[field] } });
+    chunks.push({ type: "content_block_stop", index });
+  });
+  chunks.push({ type: "message_delta", delta: { stop_reason: reason, stop_sequence: null }, usage: { output_tokens: 3 } }, { type: "message_stop" });
+  return new Response(chunks.map(chunk => `event: ${chunk.type}\ndata: ${JSON.stringify(chunk)}\n\n`).join(""), { headers: { "content-type": "text/event-stream" } });
+}
+
+function imageReply(protocol: PiProtocol, truncated = false, text = "Image fixture answer"): Response {
+  if (protocol === "openai-completions") return stream({ content: text }, truncated ? "length" : "stop");
+  const item = { id: "image-item", type: "message", role: "assistant", status: "completed", content: [{ type: "output_text", text, annotations: [] }] };
   const chunks = protocol === "anthropic-messages" ? [
     { type: "message_start", message: { id: "image-msg", type: "message", role: "assistant", content: [], model: "fixture-model", stop_reason: null, stop_sequence: null, usage: { input_tokens: 10, output_tokens: 0 } } },
     { type: "content_block_start", index: 0, content_block: { type: "text", text: "" } },
-    { type: "content_block_delta", index: 0, delta: { type: "text_delta", text: "Image fixture answer" } },
+    { type: "content_block_delta", index: 0, delta: { type: "text_delta", text } },
     { type: "content_block_stop", index: 0 },
     { type: "message_delta", delta: { stop_reason: truncated ? "max_tokens" : "end_turn", stop_sequence: null }, usage: { output_tokens: 3 } },
     { type: "message_stop" },
@@ -35,7 +47,7 @@ function imageReply(protocol: PiProtocol, truncated = false): Response {
     { type: "response.created", response: { id: "image-response", model: "fixture-model", status: "in_progress" } },
     { type: "response.output_item.added", output_index: 0, item: { ...item, status: "in_progress", content: [] } },
     { type: "response.content_part.added", item_id: item.id, output_index: 0, content_index: 0, part: { type: "output_text", text: "", annotations: [] } },
-    { type: "response.output_text.delta", item_id: item.id, output_index: 0, content_index: 0, delta: "Image fixture answer" },
+    { type: "response.output_text.delta", item_id: item.id, output_index: 0, content_index: 0, delta: text },
     { type: "response.output_item.done", output_index: 0, item },
     { type: truncated ? "response.incomplete" : "response.completed", response: { id: "image-response", model: "fixture-model", status: truncated ? "incomplete" : "completed", ...(truncated ? { incomplete_details: { reason: "max_output_tokens" } } : {}), output: [item], usage: { input_tokens: 10, output_tokens: 3, total_tokens: 13, input_tokens_details: { cached_tokens: 0 }, output_tokens_details: { reasoning_tokens: 0 } } } },
   ];
@@ -72,6 +84,120 @@ beforeEach(() => {
 afterEach(async () => { await Promise.all(instances.splice(0).map((instance) => instance.dispose()));vi.unstubAllGlobals(); });
 
 describe("in-process Pi Agent runtime", () => {
+  it("recovers a thinking-only end_turn after a completed tool without repeating the tool", async () => {
+    answer = (_body, n) => anthropicReply(n === 1 ? [
+      { type: "text", text: "I will check the fixture status." },
+      { type: "tool_use", id: "checked-once", name: "fixture_sum", input: { x: 4 } },
+    ] : n === 2 ? [{ type: "thinking", thinking: "PRIVATE_FIXTURE_REASONING", signature: "fixture-signature" }]
+      : [{ type: "text", text: "The checked fixture result is 4." }], n === 1 ? "tool_use" : "end_turn");
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", protocol: "anthropic-messages", models: ["fixture-model"] }) });
+    const { completed, events } = await run(instance, { contextRecovery: "person" });
+    expect(requests).toHaveLength(3);expect(fx.execute).toHaveBeenCalledOnce();
+    expect(completed).toMatchObject({ ok: true, stopReason: "completed" });
+    expect(requests[2].tools ?? []).toEqual([]);
+    expect(JSON.stringify(requests[2].messages)).toContain("tool_result");
+    const replies = events.filter(event => event.type === "item.completed" && event.itemType === "assistant_text").map(event => "text" in event ? event.text : "");
+    expect(replies).toEqual(["I will check the fixture status.", "The checked fixture result is 4."]);
+    expect(events.filter(event => event.type === "turn.completed")).toHaveLength(1);
+  });
+
+  it.each(["openai-completions", "openai-responses", "anthropic-messages"] as const)("recovers a whitespace-only %s human reply once", async protocol => {
+    answer = (_body, n) => imageReply(protocol, false, n === 1 ? " \n" : "Recovered visible reply");
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", protocol, models: ["fixture-model"] }) });
+    const { completed } = await run(instance, { contextRecovery: "person" });
+    expect(completed).toMatchObject({ ok: true });expect(requests).toHaveLength(2);
+    expect(requests[1].tools ?? []).toEqual([]);
+    expect(JSON.stringify(requests[1])).toContain("Runtime reply recovery:");
+    expect(fx.execute).not.toHaveBeenCalled();
+  });
+
+  it("fails a repeated thinking-only reply after one recovery and retains the original session results", async () => {
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "saved-result", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ reasoning_content: "PRIVATE_FIXTURE_REASONING" });
+    const instance = fixture();
+    const { completed, events } = await run(instance, { threadId: "empty-result", contextRecovery: "person" });
+    expect(completed).toMatchObject({ ok: false, stopReason: "error" });expect(requests).toHaveLength(3);expect(fx.execute).toHaveBeenCalledOnce();
+    expect(events).toContainEqual(expect.objectContaining({ type: "runtime.error", terminal: true, text: { key: "serverError.model.replyMissing" } }));
+    expect(events.filter(event => event.type === "item.completed" && event.itemType === "assistant_text")).toEqual([]);
+    const cursor = events.find(event => event.type === "session.started") as Extract<RuntimeEvent, { type: "session.started" }>;
+    const session = JSON.parse(readFileSync(join(DATA_DIR, "pi-agent-sessions", `${cursor.sessionId}.json`), "utf8"));
+    expect(session).toContainEqual(expect.objectContaining({ role: "toolResult", toolCallId: "saved-result", isError: false }));
+    answer = () => stream({ content: "Continued from the saved result" });
+    expect((await run(instance, { threadId: "empty-result", contextRecovery: "person", resumeCursor: cursor.sessionId })).completed).toMatchObject({ ok: true });
+    expect(requests).toHaveLength(4);expect(fx.execute).toHaveBeenCalledOnce();
+    expect(requests[3].tools).toEqual(expect.arrayContaining([expect.objectContaining({ function: expect.objectContaining({ name: "fixture_sum" }) })]));
+    expect(JSON.stringify(requests[3].messages)).toContain('"tool_call_id":"saved-result"');
+  });
+
+  it("rejects a tool call hallucinated during reply recovery without executing it or taking another model turn", async () => {
+    answer = (_body, n) => n === 1 ? stream({}) : stream({ tool_calls: [{ index: 0, id: "forbidden-replay", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls");
+    const { completed, events } = await run(fixture(), { contextRecovery: "person" });
+    expect(completed).toMatchObject({ ok: false, stopReason: "error" });expect(requests).toHaveLength(2);expect(fx.execute).not.toHaveBeenCalled();
+    expect(events).toContainEqual(expect.objectContaining({ type: "runtime.error", text: { key: "serverError.model.replyMissing" } }));
+  });
+
+  it("keeps a recovery provider failure diagnostic and authentication flags without allowing a whole-turn retry", async () => {
+    answer = (_body, n) => n === 1 ? stream({}) : new Response('{"error":{"message":"fixture authentication failed"}}', { status: 401, headers: { "content-type": "application/json" } });
+    const { completed, events } = await run(fixture(), { contextRecovery: "person" });
+    expect(completed).toMatchObject({ ok: false, stopReason: "auth_required" });expect(requests).toHaveLength(2);
+    expect(events).toContainEqual(expect.objectContaining({ type: "runtime.error", setup: true, message: expect.stringContaining("fixture authentication failed"), text: { key: "serverError.model.replyMissing" } }));
+  });
+
+  it("does not continue again when the one reply recovery is truncated", async () => {
+    answer = (_body, n) => n === 1 ? stream({}) : stream({ content: "Truncated recovery" }, "length");
+    const { completed, events } = await run(fixture(), { contextRecovery: "person" });
+    expect(completed).toMatchObject({ ok: false, stopReason: "error" });expect(requests).toHaveLength(2);
+    expect(events).toContainEqual(expect.objectContaining({ type: "runtime.error", text: { key: "serverError.model.replyTruncated" } }));
+  });
+
+  it("does not start the overflow recovery path again after an empty-reply recovery fails", async () => {
+    answer = (_body, n) => n === 1 ? stream({}) : new Response('{"error":{"message":"fixture context length exceeded"}}', { status: 400, headers: { "content-type": "application/json" } });
+    const { completed, events } = await run(fixture(), { threadId: "empty-overflow", contextRecovery: "person" });
+    expect(completed).toMatchObject({ ok: false, stopReason: "error" });expect(requests).toHaveLength(2);
+    expect(events).toContainEqual(expect.objectContaining({ type: "runtime.error", message: expect.stringContaining("fixture context length exceeded"), text: { key: "serverError.model.replyMissing" } }));
+    const cursor = events.find(event => event.type === "session.started") as Extract<RuntimeEvent, { type: "session.started" }>;
+    const session = JSON.parse(readFileSync(join(DATA_DIR, "pi-agent-sessions", `${cursor.sessionId}.json`), "utf8"));
+    expect(session.at(-1).errorMessage).toContain("fixture context length exceeded");
+  });
+
+  it("honors Stop at an empty terminal message before sending a recovery request", async () => {
+    answer = () => stream({});
+    const instance = fixture(), threadId = "stop-empty-reply", events = recordEvents(instance.adapter);
+    let stopped: Promise<void> | undefined;
+    const unsubscribe = instance.adapter.onEvent(event => { if (event.type === "thread.token-usage.updated") stopped ??= instance.adapter.interruptTurn(threadId); });
+    try {
+      await instance.adapter.sendTurn({ threadId, text: "Check the fixture", contextRecovery: "person" });
+      expect(await events.until(event => event.type === "turn.completed")).toMatchObject({ ok: false, stopReason: "interrupted" });
+      await stopped;expect(requests).toHaveLength(1);
+      expect(events.events.some(event => event.type === "runtime.error")).toBe(false);
+    } finally { unsubscribe();events.stop(); }
+  });
+
+  it.each(["automatic", undefined] as const)("preserves empty replies outside an explicit human turn (%s)", async contextRecovery => {
+    answer = () => stream({});
+    expect((await run(fixture(), { contextRecovery })).completed).toMatchObject({ ok: true });expect(requests).toHaveLength(1);
+  });
+
+  it("preserves explicit silence text and the provider's pause_turn", async () => {
+    answer = () => stream({ content: "NO_REPLY" });
+    expect((await run(fixture(), { contextRecovery: "person" })).completed).toMatchObject({ ok: true });expect(requests).toHaveLength(1);
+    requests = [];answer = () => anthropicReply([], "pause_turn");
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", protocol: "anthropic-messages", models: ["fixture-model"] }) });
+    expect((await run(instance, { contextRecovery: "person" })).completed).toMatchObject({ ok: true });expect(requests).toHaveLength(1);
+  });
+
+  it.each([false, true])("does not recover an empty reply after a failed or denied tool (denied: %s)", async denied => {
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "unsuccessful", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({});
+    fx.execute.mockResolvedValue({ ok: false, text: "Fixture tool failed" });
+    fx.view.mockReturnValue({ title: "fixture_sum", input: {}, ask: denied });
+    const instance = fixture();
+    const unsubscribe = instance.adapter.onEvent(event => { if (event.type === "request.opened" && event.requestId) void instance.adapter.respondToRequest(event.threadId, event.requestId, { behavior: "deny" }); });
+    try {
+      const { completed } = await run(instance, { contextRecovery: "person", approvalMode: "ask" });
+      expect(completed).toMatchObject({ ok: false, stopReason: denied ? "permission_denied" : "tool_failed" });expect(requests).toHaveLength(2);
+      expect(fx.execute).toHaveBeenCalledTimes(denied ? 0 : 1);
+    } finally { unsubscribe(); }
+  });
+
   it.each(["openai-responses", "anthropic-messages"] as const)("continues a truncated %s reply through the same SDK loop", async (protocol) => {
     answer = (_body, n) => imageReply(protocol, n === 1);
     const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", protocol, models: ["fixture-model"] }) });

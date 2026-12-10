@@ -4,6 +4,7 @@ import { basename, delimiter, dirname, isAbsolute, join, resolve } from "node:pa
 import { stripVTControlCharacters } from "node:util";
 import type { NativeOfficeApp } from "../../shared/native-office.ts";
 import { loopbackOrigin } from "../im-channels/transport.ts";
+import { parseWelinkAuth } from "./welink-auth-status.ts";
 
 export const officeFixture = () => loopbackOrigin(process.env.AI_BOT_TEST_OFFICE_ORIGIN);
 export function officeEnvironment(source: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
@@ -22,9 +23,8 @@ export function officeExecutable(id: NativeOfficeApp, specified?: string): strin
   return paths.find(file => existsSync(file)) || "";
 }
 export const welinkAccount = (raw: string): string => {
-  const text = stripVTControlCharacters(raw);
-  if (/cannot connect to WeLink PC/i.test(text) || !/^(?:[ \t]*User Token:[ \t]*valid\b|[ \t]*Refresh Token:[ \t]*valid\b|[ \t]*Status:[ \t]*authenticated\b)/im.test(text)) return "";
-  return text.match(/^[ \t]*UID:[ \t]*([a-z0-9]+)[ \t]*\r?$/im)?.[1]?.toLowerCase() || "";
+  const auth = parseWelinkAuth(raw);
+  return auth.state === "ready" ? auth.account || "" : "";
 };
 /** CLI diagnostics are parsed locally for login health and never used as a public error message. */
 export class OfficeCommandError extends Error {

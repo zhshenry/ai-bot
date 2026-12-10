@@ -109,6 +109,7 @@ describe("classifyRoutineFailure", () => {
     ["The engine stopped without saying why (stop reason: cancelled).", { stopReason: "cancelled" }, { kind: "final" }],
     ["the turn was interrupted", {}, { kind: "final" }],
     ["localized truncation notice", { text: { key: "serverError.model.replyTruncated" } }, { kind: "final" }],
+    ["missing result reply", { text: { key: "serverError.model.replyMissing" } }, { kind: "final" }],
     ["localized context budget notice", { text: { key: "serverError.model.contextBudget" } }, { kind: "final" }],
     ["localized summary failure notice", { text: { key: "serverError.model.contextSummaryFailed" } }, { kind: "final" }],
     ["localized summary timeout notice", { text: { key: "serverError.model.contextSummaryTimeout" } }, { kind: "final" }],

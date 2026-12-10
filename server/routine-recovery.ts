@@ -96,7 +96,7 @@ const FIRST_START: Record<RoutineRetryCause, string> = {
 };
 
 export function contextPaused(text?: ServerText): boolean {
-  return text !== undefined && ["serverError.model.replyTruncated", "serverError.model.contextBudget", "serverError.model.contextSummaryFailed",
+  return text !== undefined && ["serverError.model.replyTruncated", "serverError.model.replyMissing", "serverError.model.contextBudget", "serverError.model.contextSummaryFailed",
     "serverError.model.contextSummaryTimeout", "serverError.model.contextSummaryInvalid", "serverError.model.contextSummaryPaused"].includes(text.key);
 }
 

@@ -152,6 +152,46 @@ test("reads real Desktop IDs and pages recent history in the provider's order", 
   expect(f.provider.calls.every(call => call.method === "GET")).toBe(true);
 });
 
+test.each([
+  [Date.parse("2026-12-08T12:02:00Z"), "2026-12-08T12:02:00.000Z"],
+  ["2026-12-08T20:02:00+08:00", "2026-12-08T12:02:00.000Z"],
+  [0, "1970-01-01T00:00:00.000Z"],
+  [null, undefined],
+  [undefined, undefined],
+])("normalizes a native history timestamp %s without inventing a time", async (timestamp, expected) => {
+  const f = await fixture(); await f.connection.connect(signal()); f.provider.messages[2].timestamp = timestamp;
+  expect(await f.connection.read({ ...target, limit: 1 }, signal(), () => {})).toMatchObject({ messages: [{ text: f.provider.messages[2].content, timestamp: expected }], nextOffset: 1 });
+  expect(f.provider.actions).toEqual([]);
+});
+
+test("a renamed title refreshes MCP and coding history without changing an existing binding", async () => {
+  const f = await codingFixture(); await f.query("bind");
+  const host = createCodeAIHost({ connection: f.connection, bot: () => f.bot, origin: f.provider.origin, mint: () => "unused" });
+  const capability = { botId: f.bot.id, codeaiRevision: f.connection.revision() };
+  const list = async () => JSON.parse((await host.handle({ method: "tools/call", params: { name: "DESKTOP_SESSION_LIST", arguments: {} } }, capability, () => {}, signal()) as { content: Array<{ text: string }> }).content[0].text).sessions[0];
+  expect((await list()).title).toBe("Owned CodeAI chat");
+  f.provider.sessions[0].summary = "User renamed this chat";
+  expect(await list()).toMatchObject({ sessionId: target.sessionId, projectPath: target.projectPath, title: "User renamed this chat" });
+  const nativeList = await f.apps.conversations!({ application: "codeai-desktop", action: "list" }, f.parent, signal());
+  expect(JSON.parse(nativeList.text).threads[0]).toMatchObject({ id: target.sessionId, cwd: target.projectPath, title: "User renamed this chat" });
+  expect(JSON.parse((await f.query("read")).text).thread.title).toBe("User renamed this chat");
+  expect(JSON.parse((await f.query("bindings")).text).threads).toEqual([{ id: target.sessionId, cwd: target.projectPath, modelPolicy: "current-default" }]);
+  expect(f.provider.actions).toEqual([]); expect(f.provider.calls.every(call => call.method === "GET")).toBe(true);
+});
+
+test.each(["PRIVATE_INVALID_TIMESTAMP", 8_640_000_000_000_001, { secret: "PRIVATE_BAD_TIME" }])("an incompatible history timestamp reports a format failure without leaking data: %s", async timestamp => {
+  const f = await codingFixture(); Reflect.set(f.provider.messages[2], "timestamp", timestamp);
+  const host = createCodeAIHost({ connection: f.connection, bot: () => f.bot, origin: f.provider.origin, mint: () => "unused" });
+  const result = await host.handle({ method: "tools/call", params: { name: "DESKTOP_SESSION_READ", arguments: { ...target, limit: 1 } } }, { botId: f.bot.id, codeaiRevision: f.connection.revision() }, () => {}, signal()) as { isError: boolean; content: Array<{ text: string }> };
+  expect(result.isError).toBe(true);
+  expect(JSON.parse(result.content[0].text)).toMatchObject({ problem: "protocol", reason: "response-format", fields: ["messages.0.timestamp"] });
+  expect(result.content[0].text).toContain("page was not read");
+  expect(JSON.stringify(result)).not.toMatch(/PRIVATE_INVALID_TIMESTAMP|PRIVATE_BAD_TIME|PRIVATE_CODEAI_TRACE|fixture original/);
+  await expect(f.query("read")).rejects.toThrow(/response format.*timestamp/);
+  expect(await f.connection.status()).toMatchObject({ connected: true });
+  expect(f.provider.actions).toEqual([]); expect(f.provider.calls.every(call => call.method === "GET")).toBe(true);
+});
+
 test("rejects guessed, cross-project and ambiguous IDs before requesting history", async () => {
   const f = await fixture(); await f.connection.connect(signal());
   for (const args of [{ ...target, projectPath: "C:/another" }, { ...target, sessionId: "../config" }]) await expect(f.connection.read(args, signal(), () => {})).rejects.toMatchObject({ problem: "changed" });

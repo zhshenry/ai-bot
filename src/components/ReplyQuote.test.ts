@@ -11,8 +11,9 @@ const target = { id: "m1", role: "bot", kind: "text", at: 1, text: "The user ans
 describe("composer reply strip", () => {
   const html = renderToStaticMarkup(createElement(ComposerReplyStrip, { message: target, onClear: () => {} }));
 
-  it("is one soft strip: arrow, one-line excerpt, x", () => {
-    expect(html).toContain("rounded-2xl");
+  it("is a capsule inside the composer: arrow, one-line excerpt, x", () => {
+    expect(html).toContain("rounded-full");
+    expect(html).toContain("data-quote-capsule");
     expect(html).toContain("bg-ink/[0.06]");
     expect(html).not.toMatch(/border-s|border-accent/);
     expect(html).toContain("truncate");
@@ -32,11 +33,14 @@ describe("composer reply strip", () => {
 });
 
 describe("reply quote in a sent message", () => {
-  it("uses the same strip family, without the accent border", () => {
-    const html = renderToStaticMarkup(createElement(ReplyQuote, { message: target, compact: true, onJump: () => {} }));
-    expect(html).toContain("rounded-2xl");
+  it("is a capsule of the excerpt, with the author only for screen readers", () => {
+    const html = renderToStaticMarkup(createElement(ReplyQuote, { message: target, onJump: () => {} }));
+    expect(html).toContain("rounded-full");
+    expect(html).toContain("data-quote-capsule");
     expect(html).toContain("bg-ink/[0.06]");
     expect(html).not.toMatch(/border-s|border-accent/);
-    expect(html).toContain(">Willow<");
+    expect(html).toContain("The user answered your questions.");
+    expect(html).toContain('<span class="sr-only">Replying to Willow: </span>');
+    expect(html).not.toContain(">Willow<");
   });
 });

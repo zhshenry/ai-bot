@@ -1,9 +1,8 @@
 import { z } from "zod";
-import { welinkAccount } from "./cli.ts";
 import type { officeRunner } from "./cli.ts";
 import { setTimeout as delay } from "node:timers/promises";
 import { OfficeOperationError, officeFailure } from "./errors.ts";
-import { parseWelinkAuth } from "./welink-auth.ts";
+import { readWelinkAuth, type WelinkAuth } from "./welink-auth.ts";
 import { isWelinkMessageRead, WELINK_MESSAGE_OPTIONS } from "./welink-messages.ts";
 
 const READS: Record<string, readonly string[]> = {
@@ -46,19 +45,27 @@ export function welinkHelp() {
       { service: "onebox", subcommand: "file-download", args: ["--space-id", "<SpaceId>", "--file-id", "<FileId>", "--output", "<absolute local path>"] },
     ] };
 }
-export async function checkWelinkAccount(runner: Pick<ReturnType<typeof officeRunner>, "run">, account: string, signal: AbortSignal) {
-  const raw = await runner.run(["auth", "status"], 10_000, signal);
-  if (welinkAccount(raw) === account) return;
-  const auth = parseWelinkAuth(raw);
+export async function checkWelinkAccount(runner: Pick<ReturnType<typeof officeRunner>, "run">, account: string, signal: AbortSignal, maintenance?: WelinkAuth) {
+  const auth = await readWelinkAuth(runner, signal);
+  if (auth.state === "ready" && auth.account === account && (!maintenance || maintenance.snapshot().state === "ready")) return;
+  if (auth.account === account && ["ready", "refreshable"].includes(auth.state) && maintenance) {
+    try { await maintenance.ready(signal); return; }
+    catch (error) {
+      signal.throwIfAborted();
+      const state = maintenance.snapshot().state;
+      if (state === "ready") throw error;
+      throw new OfficeOperationError(state === "account-changed" ? "account_changed" : state === "client-closed" ? "client_closed" : state === "needs-login" ? "authentication_required" : "connection_failed", "account_check");
+    }
+  }
   throw new OfficeOperationError(auth.account && auth.account !== account ? "account_changed" : auth.state === "client-closed" ? "client_closed"
     : auth.state === "needs-login" ? "authentication_required" : "connection_failed", "account_check");
 }
-export async function callWelink(runner: Pick<ReturnType<typeof officeRunner>, "run">, account: string, name: string, value: unknown, signal: AbortSignal) {
+export async function callWelink(runner: Pick<ReturnType<typeof officeRunner>, "run">, account: string, name: string, value: unknown, signal: AbortSignal, maintenance?: WelinkAuth) {
   signal.throwIfAborted();
   const input = command.parse(value), reads = name === "WELINK_READ", list = reads ? READS : WRITES;
   if (!["WELINK_READ", "WELINK_WRITE"].includes(name) || !list[input.service]?.includes(input.subcommand) || input.args.some(arg => blockedFlag.test(arg) || arg.includes("\0") || arg.startsWith("@"))) throw new Error("Office command is not permitted");
   if (reads && input.args.some(arg => arg.startsWith("-") && !readFlags[input.service + "/" + input.subcommand]?.includes(arg.split("=")[0]!))) throw new Error("Office read option is not permitted");
-  const checkAccount = () => checkWelinkAccount(runner, account, signal);
+  const checkAccount = () => checkWelinkAccount(runner, account, signal, maintenance);
   await checkAccount().catch(error => { if (error && typeof error === "object") Object.assign(error, { preflight: true }); throw error; });
   const global: string[] = [], local: string[] = [];
   for (let at = 0; at < input.args.length; at++) {
@@ -75,7 +82,7 @@ export async function callWelink(runner: Pick<ReturnType<typeof officeRunner>, "
     await checkAccount();
     output = await runner.run([input.service, ...global, input.subcommand, ...local], 30_000, signal);
   }
-  try { await checkAccount(); }
+  try { await checkWelinkAccount(runner, account, signal); }
   catch (error) {
     if (reads) throw error;
     return { outcome: "unknown", error: officeFailure(error, name), instruction: "Account verification failed after this operation. Check the original operation in WeLink; do not repeat it automatically." };

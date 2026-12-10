@@ -1,0 +1,136 @@
+{
+  "requirement": "REL020",
+  "base": "51a93f6f5",
+  "scope": "修复 CodeAI 数字毫秒／ISO／缺失时间的正文读取、原生 summary 改名显示与有限字段格式诊断；两条只读入口、原绑定／ID／项目／权限／续聊审批停止保留。使用真实类型夹具和实际 Pi SDK 隔离验证，未操作真实会话，不发版。",
+  "files": [
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/codeai-20261208.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/codeai-history-format-20261210.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/.gitattributes",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/analysis-result.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/card.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/check-docs.mjs",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/continuation-e2e/result.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/continuation-e2e/server.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/create-compatibility.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/e2e/result.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/e2e/server.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/evidence-index.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/handoff-input.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/red.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/sdk.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/unit.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+    "server/codeai.e2e.test.ts",
+    "server/desktop-apps/codeai-api.ts",
+    "server/desktop-apps/codeai-connection.ts",
+    "server/desktop-apps/codeai-host.ts",
+    "server/desktop-apps/codeai.test.ts",
+    "server/testing/fake-codeai.ts"
+  ],
+  "checks": [
+    [
+      "pnpm",
+      "exec",
+      "tsc",
+      "-p",
+      "tsconfig.server.json",
+      "--noEmit",
+      "--incremental",
+      "false"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "oxlint",
+      "--deny-warnings",
+      "server/desktop-apps/codeai-api.ts",
+      "server/desktop-apps/codeai-connection.ts",
+      "server/desktop-apps/codeai-host.ts",
+      "server/desktop-apps/codeai.test.ts",
+      "server/codeai.e2e.test.ts",
+      "server/testing/fake-codeai.ts",
+      "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/check-docs.mjs"
+    ],
+    [
+      "pnpm",
+      "build:server"
+    ],
+    [
+      "node",
+      "scripts/smoke-packaged-server.mjs"
+    ],
+    [
+      "node",
+      "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/check-docs.mjs"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "src/components/CodeAICard.dom.test.ts",
+      "server/native-conversation-create.e2e.test.ts"
+    ]
+  ],
+  "remaining": [
+    "完整 Windows 八片已登记为后续准确候选计划，尚未执行；未修改消费者由该矩阵认证，修改用例和关键契约仍在本地执行",
+    "真实内网 CodeAI 安装版、会话读取、改名刷新、真实账号及安装升级另验，本轮只使用隔离环回数据和原生程序静态协议",
+    "本轮未更改 v0.2.4-rc.1 或其它发行资产；同工作区的 WeLink、Pi 空回复及引用界面改动不属于本次范围"
+  ],
+  "blockers": [],
+  "windowsMatrix": {
+    "include": [
+      {
+        "os": "windows-2022",
+        "shard": 1,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 2,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 3,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 4,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 5,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 6,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 7,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 8,
+        "shards": 8,
+        "files": ""
+      }
+    ]
+  }
+}

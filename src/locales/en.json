@@ -11876,6 +11876,7 @@
   "serverError.model.contextSummaryInvalid": "The model returned an invalid context summary. Validated progress and completed tool results are kept. Check the model connection before retrying.",
   "serverError.model.contextSummaryPaused": "Context summarization is still paused. The same failed request was not sent again automatically. Continue explicitly or change the model connection or budget.",
   "serverError.model.replyTruncated": "The reply was still truncated after continuing once. The task is incomplete; partial replies and completed tool results are kept. Retry to continue.",
+  "serverError.model.replyMissing": "The result reply could not be completed after one recovery attempt. Completed tool results are kept. Retry to continue.",
   "piAgent.connectionModels": "Models: {count}",
   "alwaysOn.settingsToCheck": "System settings to check",
   "composer.dictation.unsupported": "Dictation is not available on this device.",

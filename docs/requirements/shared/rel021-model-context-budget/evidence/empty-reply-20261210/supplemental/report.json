@@ -1,0 +1,143 @@
+{
+  "status": "failed",
+  "node": "v24.16.0",
+  "workers": 2,
+  "files": [
+    {
+      "file": "server/drivers/pi-agent.ts",
+      "object": "8d37ac88e57369e71aaec64fe5ad4c82a592556b",
+      "sha256": "197be4461d9add5bd0cea68caf44edac20ce288b209ee333df26e8876b0a50b3"
+    },
+    {
+      "file": "server/drivers/pi-agent.test.ts",
+      "object": "9cf2f532e48db053a79255ddf2b31e2c7fa41ff2",
+      "sha256": "11ace7a1168531ece36541b0bb6553277f0d281bd30b0bc2991cfa5d52ed212d"
+    },
+    {
+      "file": "server/pi-empty-reply.e2e.test.ts",
+      "object": "8620ab2a6f089db260bd880d8b1512c63329556c",
+      "sha256": "b98918fc8e35e99baa39f92090edbab063b479aafdb0e26fee23ca775a4056c9"
+    },
+    {
+      "file": "server/routine-recovery.ts",
+      "object": "84628ba1e803105b1c06c4e6d2139d34da99a7ab",
+      "sha256": "fb78534ffe700b22d3d916e332911be760eec1c6e47f74c5f8a9fb52f59b3b2c"
+    },
+    {
+      "file": "server/routine-recovery.test.ts",
+      "object": "5d473daa0503ab2bc266876611721a83ce5911fe",
+      "sha256": "74f88ba891b96b83722f541cd43f8d46fc24fd30111e20f5b188269a5602e325"
+    },
+    {
+      "file": "server/host/chief-notices-retry.test.ts",
+      "object": "784885ca31802ca0821421d42ec524fd6532cccd",
+      "sha256": "c6e8fbc65c472b561cd05ac164ee590bb667e48249c3e689b30bbe2c4abe25c2"
+    },
+    {
+      "file": "server/user-errors.ts",
+      "object": "e724261bb7f0738b54199a85fabec2257289cfcf",
+      "sha256": "ce02c4b86de4dd3da50fbbb9f966c07f8fdf931b7d0256f7195c84ea406157ed"
+    },
+    {
+      "file": "src/locales/en.json",
+      "object": "2c6515b6198dc78dc43e3587557207af9bfa0a65",
+      "sha256": "ebc58de95d1ded86d712b2f56d231813ba65955dd5cb852c17ec13d769008246"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "object": "e2e9e1d980a3754a481a7d751f918dd94a3a8ea0",
+      "sha256": "2198fc2916e5fd8e6b75501f1f46e77c1bc49f1b669238cafa36c370ef1de68b"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "object": "85dea5436c9b444328c762820ec25c5bb492fd8b",
+      "sha256": "ddbb4a4336aefac5ab0c6a824f3c157ba1b237fd8bf1977c107ee72cae6621fb"
+    }
+  ],
+  "fullHandoffPassed": false,
+  "fullHandoffBlocker": "Independent fs.symlinkSync and two unchanged tests fail with EPERM",
+  "checks": [
+    {
+      "name": "runtime-and-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/feedback/FeedbackDialog.dom.test.ts",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/pi-empty-reply.e2e.test.ts",
+        "server/pi-tool-review.e2e.test.ts",
+        "server/pi-turn-continuation.e2e.test.ts",
+        "server/pi-context-budget.e2e.test.ts",
+        "server/pi-compaction-recovery.e2e.test.ts",
+        "server/drivers/pi-context-budget.test.ts",
+        "server/routine-recovery.test.ts",
+        "server/host/chief-notices-retry.test.ts",
+        "server/turn-outcome.test.ts"
+      ],
+      "log": "runtime-and-contracts.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T10:23:20.965Z",
+      "finishedAt": "2026-12-10T10:28:14.492Z"
+    },
+    {
+      "name": "feedback-contracts",
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs",
+        "scripts/feedback-receiver/images.node-test.mjs"
+      ],
+      "log": "feedback-contracts.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T10:28:14.494Z",
+      "finishedAt": "2026-12-10T10:28:15.182Z"
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "release-tools.log",
+      "status": "failed",
+      "startedAt": "2026-12-10T10:28:15.184Z",
+      "error": "Command failed: C:\\Program Files\\nodejs\\node.exe --test scripts/release/release.node-test.mjs scripts/release/release-progress.node-test.mjs scripts/release/actions-artifact.node-test.mjs scripts/release/close-release.node-test.mjs scripts/release/readiness.node-test.mjs scripts/release/run-release.node-test.mjs scripts/release/evidence.node-test.mjs\n",
+      "finishedAt": "2026-12-10T10:28:36.225Z"
+    }
+  ],
+  "filesUnchanged": true
+}

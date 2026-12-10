@@ -6,8 +6,8 @@ import { parseStoredMcpServer } from "../mcp-registry.ts";
 import type { McpConfig } from "../host/mcp-config.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts";
 import { weclawIdentity } from "./meeting-content.ts";
-import { officeExecutable, officeFixture, officeRunner, welinkAccount } from "./cli.ts";
-import { registerWelinkToolHost, WelinkAuth, type WelinkBinding } from "./welink-auth.ts";
+import { officeExecutable, officeFixture, officeRunner } from "./cli.ts";
+import { readWelinkAuth, registerWelinkToolHost, WelinkAuth, type WelinkBinding } from "./welink-auth.ts";
 
 export class NativeOfficeConnections {
   private login?: { id: string; state: "waiting" | "confirmed" | "failed"; qr?: string; abort: AbortController };
@@ -87,12 +87,31 @@ export class NativeOfficeConnections {
     if (this.deps.servers()[id]) throw new Error("Disconnect or rename the existing server first");
     const executable = officeExecutable(id, specified); if (!executable) return { ...this.status(id), problem: "missing" };
     const runner = officeRunner(id, executable); this.busy.add(id);
+    let pendingAuth: WelinkAuth | undefined, verifying = true;
     try {
       let account = "", environment: string | undefined;
-      try { if (id === "welink") account = welinkAccount(await runner.run(["auth", "status"], 10_000, signal)); else { const identity = weclawIdentity(await runner.run(["whoami"], 5000, signal)); account = identity.account; environment = identity.env; } } catch { signal?.throwIfAborted(); }
+      if (id === "welink") {
+        let health;
+        try { health = await readWelinkAuth(runner, signal); }
+        catch { signal?.throwIfAborted(); return { ...this.status(id), available: true, executable, problem: "unavailable" }; }
+        account = health.account || "";
+        if (account && ["ready", "refreshable"].includes(health.state)) {
+          if (!/^[a-z0-9._-]{1,128}$/i.test(account)) throw new Error("Invalid office account");
+          pendingAuth = new WelinkAuth(runner, account, () => {
+            const current = this.binding();
+            return !this.closed && this.login?.state !== "waiting" && (verifying ? !this.deps.servers().welink : current?.executable === executable && current.account === account);
+          });
+          health = await pendingAuth.check(true, signal);
+        }
+        if (health.state !== "ready") {
+          if (health.state === "needs-login" && allowLogin) this.startLogin(executable);
+          return { ...this.status(id), available: true, executable, auth: { state: health.state === "refreshable" ? "unavailable" : health.state, checkedAt: Date.now() }, problem: health.state === "needs-login" ? "needs-login" : health.state === "account-changed" ? "account-changed" : "unavailable" };
+        }
+      } else {
+        try { const identity = weclawIdentity(await runner.run(["whoami"], 5000, signal)); account = identity.account; environment = identity.env; } catch { signal?.throwIfAborted(); }
+      }
       if (signal?.aborted) throw new Error("Connection cancelled");
       if (!account) {
-        if (id === "welink" && allowLogin) this.startLogin(executable);
         return { ...this.status(id), available: true, executable, problem: "needs-login" };
       }
       if (!/^[a-z0-9._-]{1,128}$/i.test(account)) throw new Error("Invalid office account");
@@ -101,9 +120,10 @@ export class NativeOfficeConnections {
       const parsed = parseStoredMcpServer(id, server); if (!parsed.ok) throw new Error("Invalid office MCP configuration");
       const result = await this.deps.config.add(id, parsed.server);
       if (!("body" in result)) throw new Error(result.error);
+      if (pendingAuth) { verifying = false; this.maintained?.auth.close(); this.maintained = { binding: { executable, account }, auth: pendingAuth }; pendingAuth = undefined; }
       if (id === "welink") await this.check(id, true);
       return this.status(id);
-    } finally { this.busy.delete(id); }
+    } finally { verifying = false; pendingAuth?.close(); this.busy.delete(id); }
   }
   private startLogin(executable: string, expectedAccount?: string) {
     this.cancel(); const login = this.login = { id: randomUUID(), state: "waiting" as "waiting" | "confirmed" | "failed", abort: new AbortController(), qr: undefined as string | undefined };

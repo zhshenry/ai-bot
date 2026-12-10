@@ -1,0 +1,20 @@
+{
+  "node": "v24.16.0",
+  "platform": "win32",
+  "directory": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\empty-reply-20261210\\symlink-uvSM6k",
+  "importsProductCode": false,
+  "results": [
+    {
+      "name": "file",
+      "ok": false,
+      "code": "EPERM",
+      "syscall": "symlink"
+    },
+    {
+      "name": "directory",
+      "ok": false,
+      "code": "EPERM",
+      "syscall": "symlink"
+    }
+  ]
+}

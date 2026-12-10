@@ -3,7 +3,7 @@ import { allowsTool, canUseMcpServer } from "../../shared/tool-scope.ts";
 import { CODEAI_MCP_TOOLS, isCodeAIServer, type CodeAITool } from "../../shared/codeai.ts";
 import type { StdioMcpSpec } from "../contracts.ts";
 import { harnessMcpTokenEnv } from "../harness-mcp-token.ts";
-import { CodeAIError } from "./codeai-api.ts";
+import { CodeAIError, CodeAIResponseError } from "./codeai-api.ts";
 import type { CodeAIConnection } from "./codeai-connection.ts";
 
 type Bot = { id: string; mcpServers?: string[]; toolScope?: unknown };
@@ -29,7 +29,7 @@ export function createCodeAIHost(deps: { connection: CodeAIConnection; bot(id: s
         const args = (params.name === "DESKTOP_SESSION_LIST" ? listArgs : readArgs).parse(params.arguments ?? {});
         current(params.name); const value = await deps.connection.read(args, signal, () => current(params.name));
         return { content: [{ type: "text", text: JSON.stringify(value) }] };
-      } catch (error) { return { isError: true, content: [{ type: "text", text: JSON.stringify({ problem: error instanceof CodeAIError ? error.problem : "protocol", instruction: "Check the CodeAI Desktop connection and Bot access. These MCP tools only read. For an authorized original-chat continuation use coding_threads then run_cli; never create a replacement or retry an unknown outcome." }) }] }; }
+      } catch (error) { return { isError: true, content: [{ type: "text", text: JSON.stringify({ problem: error instanceof CodeAIError ? error.problem : "protocol", ...(error instanceof CodeAIResponseError ? { reason: "response-format", fields: error.fields, instruction: error.message } : { instruction: "Check the CodeAI Desktop connection and Bot access. These MCP tools only read. For an authorized original-chat continuation use coding_threads then run_cli; never create a replacement or retry an unknown outcome." }) }) }] }; }
     },
   };
 }

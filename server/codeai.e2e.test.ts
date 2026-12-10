@@ -7,9 +7,10 @@ import { startFakeCodeAI } from "./testing/fake-codeai.ts";
 
 test("an actual Pi Bot reads native CodeAI chat history only through the connected application's grant", async () => {
   const provider = await startFakeCodeAI();
+  provider.sessions[0].summary = "User renamed CodeAI chat";
   const fixture = await launchVerificationServer({ AI_BOT_TEST_CODEAI_ORIGIN: provider.origin }, undefined, undefined, undefined, undefined, { scripted: true });
   const { request, raw } = localFixtureClient(fixture.info.url);
-  const output = resolve(".aibot-scratch/verify-evidence/codeai-20261208/e2e"); mkdirSync(output, { recursive: true });
+  const output = resolve(".aibot-scratch/verify-evidence/codeai-history-format-20261210/e2e"); mkdirSync(output, { recursive: true });
   const report: Record<string, unknown> = { passed: false };
   try {
     expect(await request("GET", "/api/codeai")).toMatchObject({ configured: false, connected: false }); expect(provider.calls).toEqual([]);
@@ -21,16 +22,22 @@ test("an actual Pi Bot reads native CodeAI chat history only through the connect
     writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: { steps: [
       { server: "codeai", tool: "desktop_session_list", arguments: {} },
       { server: "codeai", tool: "desktop_session_read", arguments: { sessionId: "codeai-fixture-chat", projectPath: "C:/owned/project", limit: 2 } },
+      { tool: "coding_threads", arguments: { application: "codeai-desktop", action: "list" } },
+      { tool: "coding_threads", arguments: { application: "codeai-desktop", action: "read", threadId: "codeai-fixture-chat", limit: 2 } },
     ], reply: "Read the chosen CodeAI Desktop history. No messages sent." } }));
     await runControlAiBot(["run", "--url", fixture.info.url, "--bot", bot.id, "--text", "List CodeAI chats and read my chosen codeai-fixture-chat in C:/owned/project. Do not send messages.", "--wait", "turn", "--timeout", "60s"]);
     const turns = readFileSync(join(fixture.info.dataDir, "room-plan.json.evidence.jsonl"), "utf8").trim().split("\n").map(line => JSON.parse(line));
     expect(turns).toHaveLength(1); const events = turns[0].evidence.map((entry: { event: { ok: boolean; output: string } }) => entry.event);
-    expect(events).toHaveLength(2); expect(events.every((event: { ok: boolean }) => event.ok)).toBe(true);
+    expect(events).toHaveLength(4); expect(events.every((event: { ok: boolean }) => event.ok)).toBe(true);
+    expect(events[0].output).toContain("User renamed CodeAI chat"); expect(events[2].output).toContain("User renamed CodeAI chat");
     expect(events[1].output).toContain("fixture original answer"); expect(events[1].output).toContain('"untrusted":true');
+    expect(events[1].output).toContain("2026-12-08T12:01:00.000Z");
+    expect(events[3].output).toContain("fixture original answer"); expect(events[3].output).toContain("2026-12-08T12:01:00.000Z");
     const modelRequests = readFileSync(join(fixture.info.dataDir, "fake-pi-requests.jsonl"), "utf8");
     expect(modelRequests).not.toMatch(/PRIVATE_ACCOUNT|PRIVATE_CODEAI_TRACE|AI_BOT_MCP_TOKEN_CODEAI/);
     const denied = await raw("POST", "/api/internal/codeai/mcp", { method: "tools/call", params: { name: "DESKTOP_SESSION_LIST", arguments: {} } }); expect([401, 403]).toContain(denied.status);
     expect(provider.calls.every(call => call.method === "GET" && !call.cookie && !call.authorization)).toBe(true);
+    expect(provider.actions).toEqual([]);
     await request("PATCH", `/api/bots/${bot.id}`, { mcpServers: [] });
     await request("DELETE", "/api/codeai"); expect(await request("GET", "/api/codeai")).toMatchObject({ configured: false, connected: false });
     Object.assign(report, { passed: true, realPiTools: events.map((event: { ok: boolean; output: string }) => ({ ok: event.ok, output: event.output })), vendorRequests: provider.calls, unauthenticatedStatus: denied.status, writes: 0 });

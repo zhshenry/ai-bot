@@ -1,0 +1,11 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "server/native-office/welink-messages.test.ts",
+    "server/native-office/welink-messages.e2e.test.ts",
+    "server/drivers/welink-read-budget.test.ts",
+    "server/native-office/errors.test.ts",
+    "server/native-office/errors.e2e.test.ts",
+    "server/native-office/weclaw-agent.e2e.test.ts"
+  ]
+}

@@ -89,7 +89,7 @@ export class CodeAIConnection {
       const found = sessions.filter(session => session.id === args.sessionId && session.projectPath === args.projectPath);
       if (found.length !== 1) throw new CodeAIError("changed");
       value = { sessionId: found[0].id, projectPath: found[0].projectPath, ...await this.api.messages(binding.origin, found[0], args.offset, args.limit, combined) };
-    } else value = { sessions: sessions.slice(args.offset, args.offset + args.limit).map(session => ({ sessionId: session.id, projectPath: session.projectPath, title: (session.name || session.summary || session.id).slice(0, 300), model: session.model, engine: session.agentProvider ?? null, updatedAt: session.updatedAt, status: "unknown" })), total: sessions.length, nextOffset: args.offset + args.limit < sessions.length ? args.offset + args.limit : null, untrusted: true };
+    } else value = { sessions: sessions.slice(args.offset, args.offset + args.limit).map(session => ({ sessionId: session.id, projectPath: session.projectPath, title: (session.summary || session.name || session.id).slice(0, 300), model: session.model, engine: session.agentProvider ?? null, updatedAt: session.updatedAt, status: "unknown" })), total: sessions.length, nextOffset: args.offset + args.limit < sessions.length ? args.offset + args.limit : null, untrusted: true };
     await this.verify(binding, combined); allowed(); return value;
   }
   close(): void { this.generation++; this.lifetime.abort(); }

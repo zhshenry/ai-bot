@@ -1,0 +1,22 @@
+[
+  {
+    "file": "core-regression.json",
+    "sha256": "6aec9b02ff45b68d51e02005e9784984f9eadde7a3614f9ce7f04f53920eaa57",
+    "bytes": 83189
+  },
+  {
+    "file": "http-regression.json",
+    "sha256": "11fb1623ee239f364f7e371966eb56bf6be5e35aaace064c3ba686f3edabb7e4",
+    "bytes": 1019
+  },
+  {
+    "file": "http-requests-and-messages.json",
+    "sha256": "53c3057f8d4773e90e2eb0b41b386f48756dcc8ef2c43020935cd97f8d473465",
+    "bytes": 493299
+  },
+  {
+    "file": "server.log",
+    "sha256": "1b0ad3bad4e25b2b6b685ab9fd422ea495bdbe84d6cd635d218082384b962555",
+    "bytes": 1907
+  }
+]

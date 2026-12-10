@@ -1,0 +1,232 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/engine-status-reads.e2e.test.ts (6 tests) 33500ms
+   ✓ detects a slow CLI across concurrent status reads and continues a saved chat  13398ms
+   ✓ detects a empty-once CLI across concurrent status reads and continues a saved chat  4587ms
+   ✓ probes the engine's CLI once on a later start while the model lists arrive and the engine list is read  5765ms
+   ✓ refreshes the connected CLI after its local settings or executable changes and reuses cached reads  3323ms
+   ✓ hides and shows a provider without reloading its engine, and a read after a global invalidation still probes each engine once  3375ms
+   ✓ removes an added local CLI account from the registry while keeping the built-in app and chat connection  3050ms
+ ✓ server/spend-cap-api.test.ts (9 tests) 37110ms
+     ✓ books memory work and checks the cap before each model request in one upkeep pass  6665ms
+     ✓ accounts for memory requests with 'missing token metadata'  2870ms
+     ✓ accounts for memory requests with 'reported zero tokens'  3028ms
+     ✓ accounts for memory requests with 'measured tokens'  3375ms
+     ✓ stops at the current monthly cap, reports only to the owner, and resumes after raising it  5082ms
+     ✓ blocks the next goal turn after 1 model turn(s) without retrying  3820ms
+     ✓ blocks the next goal turn after 2 model turn(s) without retrying  4075ms
+     ✓ does not make a title request for a chat or room message refused at the cap  4101ms
+     ✓ blocks the next room member at execution time once the monthly cap is reached  4092ms
+ ✓ server/agents-bridge-switch.test.ts (147 tests | 2 skipped) 1639ms
+     ✓ is bounded: the oldest mark goes first, and all it costs is a row shown as use_tool  740ms
+ ↓ server/bot-visibility.e2e.test.ts (14 tests | 14 skipped)
+ ✓ server/claude-turn-failures.e2e.test.ts (4 tests) 31710ms
+   ✓ reports the native account's weekly limit and reset without marking Pi as signed out  7472ms
+   ✓ delivers a native limit through the worker report to its coordinator (room: false)  8272ms
+   ✓ delivers a native limit through the worker report to its coordinator (room: true)  7863ms
+   ✓ keeps the Pi conversation while each native delegation uses a fresh session  8102ms
+ ✓ server/limit-reset.e2e.test.ts (3 tests) 34014ms
+   ✓ continues the exact Pi conversation once after its provider's reset  19250ms
+   ✓ clears the Pi refusal hold when an explicit retry succeeds before reset  7411ms
+   ✓ does not send a limited Pi conversation to another connected model without a chosen backup  7352ms
+stdout | server/digest-control.e2e.test.ts > records independent turns and room speakers through the shared control fixture
+Digest control evidence saved.
+
+ ✓ server/digest-control.e2e.test.ts (2 tests) 6116ms
+   ✓ records independent turns and room speakers through the shared control fixture  6066ms
+ ✓ server/replay-tool-history.e2e.test.ts (1 test) 6931ms
+   ✓ rebuilds Pi with compact tool history only when enabled and keeps raw tool bodies out of replay  6929ms
+ ✓ server/default-bot.test.ts (28 tests) 932ms
+ ❯ server/chat-apps.test.ts (49 tests | 2 failed) 739ms
+     ✓ posts an app row: the page stored by content id, the fallback as its text, and the turn told it authored it 9ms
+     ✓ wraps a fragment and uses the bot's fallback text when it gives one 4ms
+     ✓ refuses input over the limits, and writes nothing 1ms
+     ✓ shows a page in a room as the bot's own row, which only that bot can replace 7ms
+     ✓ scrubs secrets from the page, the title and the fallback before anything is stored, and says so 7ms
+     ✓ still writes the row, with its text and blocked: too-large, when the store is full 1ms
+     ✓ is drawn without the card frame only when the bot asks, and keeps that look through updates unless changed 5ms
+     ✓ replaces the page in place: a new document, the next revision, the title kept unless given, context dropped 6ms
+     ✓ refuses another thread's row, another bot's row, an MCP row and a row that is not an app 3ms
+     ✓ is stored as the file itself, marked jsx, with a plain fallback, and served inside the page shell 11ms
+     ✓ is refused at once, with the line, when it cannot be transpiled or imports what a page can't load 1ms
+     ✓ can replace an HTML page, and an HTML page can replace it 6ms
+     ✓ is read from the bot's own folder and stored with its files, then served with its own files as its base 22ms
+     ✓ records a video where it is, for the chat only: not stored, not counted, not published 127ms
+     ✓ keeps map and table data beside index.html, and tells the bot each file it left out and why 40ms
+     × will not record a video reached by a link out of the bot's folders 6ms
+     ✓ is refused outside the bot's own folders, without index.html, or where folders aren't known 4ms
+     ✓ publishes with its files beside index.html, and update_html takes a folder too 22ms
+     ✓ shows the published page as its own inline card, with the link 7ms
+     ✓ gives the link to the card that already shows the folder, as its next version, instead of posting a second card 19ms
+     ✓ keeps the card's video playing when the same folder is published 18ms
+     ✓ shows it in a room too, as the publishing bot's card, and gives the link only to that bot's own card 17ms
+     ✓ leaves a limit card and a page with no index.html to the plain link card 6ms
+     ✓ keeps the documents before the current one, oldest first, up to the limit, and serves each by its rev 43ms
+     ✓ pageVersion names the current document, a kept one, or nothing 0ms
+     ✓ serves an HTML page with the theme colours and a quiet mausbot, and a jsx page as static HTML with its transpiled code 9ms
+     ✓ refuses another thread's row, an MCP app and a version no longer kept 2ms
+     ✓ hands show_html and update_html to the app services, and refuses them where there are none 1ms
+     ✓ serves a bot page with the exact bot policy first, the helper, and the stored page 3ms
+     ✓ serves a room's page and MCP app view-only: no message, context or server, and the room's helper 7ms
+     ✓ is null for a row that is not an app, another thread's row, and a row whose document is not stored 1ms
+     ✓ builds an MCP app's document from its stored data, read-only until the MCP side says otherwise 6ms
+     ✓ keeps the latest text and structured content per row, clipped, scrubbed, and cleared by an empty update 3ms
+     ✓ goes in front of the person's next message once, one block per row, with its fence kept closed 4ms
+     ✓ names an MCP app by its server and tool 0ms
+     ✓ must name an app row of this thread and carry 1 to 4,000 characters 4ms
+     ✓ is limited to 20 an hour per row, a retry of an accepted send is free, and a refused one gives its slot back 1ms
+     ✓ rowRate allows `limit` per window per key 0ms
+     ✓ serves documents through one object and sweeps what no row names after a thread is deleted 9ms
+     ✓ is marked live only when asked, and only for a page from a folder 15ms
+     ✓ reloads in place when a file in its folder changes, and not otherwise 36ms
+     ✓ stops being live once its bot can no longer read the folder, or is gone 39ms
+     ✓ lists the store's live pages once, after a restart, not on every refresh 2ms
+     ✓ can be turned off, and a folder that is gone leaves the page as it was 25ms
+     × uses the card's current title, skips files a read leaves out, and stops at a folder swapped for a link 22ms
+     ✓ waits while the workspace is being backed up or restored 25ms
+     ✓ tries a folder again later when it was briefly not found, without another change 20ms
+     ✓ writes nothing when a backup starts while its folder is read, and a backup waits for that read 86ms
+     ✓ keeps the page it shows when there is no room for a new version, and tries again later 26ms
+ ❯ server/message-file.test.ts (25 tests | 2 failed | 1 skipped) 166ms
+     ↓ rejects a named pipe without waiting for a writer
+     ✓ resolves a Markdown image from an opaque source offset 8ms
+     ✓ never widens an explicitly null pinned cwd to the configured folder 1ms
+     ✓ matches Unix, Windows, and UNC links independently of the server OS 4ms
+     ✓ normalizes encoded Windows and UNC targets before authorization 1ms
+     ✓ keeps a Windows path's backslash before punctuation, as in \.aibot 3ms
+     ✓ resolves only definitions used by rendered reference links 1ms
+     ✓ does not grant file paths from Markdown that is not a rendered link 5ms
+     ✓ matches only exact standalone attachment tags 4ms
+     ✓ preserves the sanitized attachment display name 2ms
+     ✓ bounds Unicode display names by UTF-8 bytes while preserving the extension 1ms
+     ✓ opens encoded relative and file URL links through a stable handle 4ms
+     ✓ normalizes an encoded Windows path before opening it 2ms
+     ✓ accepts an authored file URL without double-decoding percent or filename suffix characters 5ms
+     ✓ serves OpenDocument formats with their standard MIME types 5ms
+     ✓ serves message-authorized video formats without changing the file ceiling 11ms
+     × refuses traversal and a symlink that resolves outside the allowed root 5ms
+     ✓ accepts only regular files no larger than the phone download ceiling 6ms
+     ✓ lets a saved download pass the preview ceiling and explains a file over the limit 52ms
+     ✓ lists the regular files directly inside a linked folder 29ms
+     × refuses a folder outside the root and leaves out symlinks that escape it 3ms
+     ✓ matches a raw file URL with non-ASCII names, then refuses it only for its folder 7ms
+     ✓ emits a safe UTF-8 attachment filename 1ms
+     ✓ types an archive by its extension alone and serves it as a download 3ms
+     ✓ never lets a display name disguise the canonical file extension 1ms
+ ❯ server/mcp-bot-servers.test.ts (17 tests | 1 failed) 68ms
+     ✓ names the bot of a workspace path, and the conversation entry of a task-workspace path 2ms
+     ✓ is no bot's for a command outside the data folder, and several bots' when it mixes them 0ms
+     ✓ copies the folder under tools/, picks a free name, and points the server there 12ms
+     × refuses to write through a tools link the bot pointed elsewhere 5ms
+     ✓ says so when the conversation folder is gone 3ms
+     ✓ makes the servers in one bot's folders that bot's own, keeping chat-folder files, and leaves every bot's servers alone 16ms
+     ✓ still makes it the bot's own when its chat folder is gone 3ms
+     ✓ never makes a server the own of a bot that no longer exists: its leftover folder is nobody's 2ms
+     ✓ drops a deleted bot's own servers and nothing else 0ms
+     ✓ drops a deleted bot's own web connection too 0ms
+     ✓ makes one in its own folder its own, saved off as always 6ms
+     ✓ refuses one that uses another bot's files, and keeps a plain command every bot's 3ms
+     ✓ counts a server in this bot's own folder as its own, so it fits 2ms
+     ✓ still refuses one every bot would use, and never takes the owner from the request 2ms
+     ✓ is refused for settings, sessions, the chats and the data folder itself, however the path is written 2ms
+     ✓ still takes its own files, an engine AI Bot installed, and paths outside the data folder 2ms
+     ✓ still keeps files from a conversation folder in its own folder, but the server stays every bot's 5ms
+ ❯ server/grok-local.test.ts (7 tests | 1 failed) 65ms
+     ✓ reads only the roster slice, never a chat or login material 13ms
+     ✓ works without the app, and with an unreadable or foreign cache 5ms
+     × finds only grok-bot-export files in Downloads, real files only, newest first 6ms
+     ✓ deletes an old Cursor sign-in, and minds nothing when there is none 2ms
+     ✓ matches the Bot by its name, whatever the case or spaces, and opens only the roster and that Bot's chat 11ms
+     ✓ tells Bots that share a name apart by the start of the id in the name, and otherwise picks none 14ms
+     ✓ says when the app isn't here, or has no chat saved for the Bot 13ms
+ ❯ server/memory-store.test.ts (46 tests | 2 failed | 1 skipped) 143ms
+     ✓ accepts the three shapes memory actually has 2ms
+     ✓ rejects "" 1ms
+     ✓ rejects "../MEMORY.md" 0ms
+     ✓ rejects "../../etc/passwd" 0ms
+     ✓ rejects "/etc/passwd" 0ms
+     ✓ rejects "memory/../MEMORY.md" 0ms
+     ✓ rejects "memory/../../evil.md" 0ms
+     ✓ rejects "memory/log/../../MEMORY.md" 0ms
+     ✓ rejects "memory\\..\\evil.md" 0ms
+     ✓ rejects "memory/nested/deep.md" 0ms
+     ✓ rejects "memory/log/nested/deep.md" 0ms
+     ✓ rejects "memory/.hidden.md" 0ms
+     ✓ rejects "memory/..md" 0ms
+     ✓ rejects "memory/notes.txt" 0ms
+     ✓ rejects "memory/notes" 0ms
+     ✓ rejects "memory/" 0ms
+     ✓ rejects "memory" 0ms
+     ✓ rejects "MEMORY.MD" 0ms
+     ✓ rejects "memory.md" 0ms
+     ✓ rejects "SOUL.md" 0ms
+     ✓ rejects "memory/%2e%2e/x.md" 0ms
+     ✓ rejects "memory/a\u0000.md" 0ms
+     ✓ rejects "memory/a\n.md" 0ms
+     ✓ rejects a non-string at the boundary 0ms
+     ✓ lands inside the workspace 10ms
+     ✓ rejects a bot id that is itself a path 1ms
+     × refuses a topic file that is a symlink out of the workspace 5ms
+     ✓ refuses when memory/ or memory/log itself links elsewhere 10ms
+     × refuses when MEMORY.md itself is a symlink 3ms
+     ✓ counts an empty file as zero lines and nothing loaded 1ms
+     ✓ reports the budget and the cut the loader really makes 1ms
+     ✓ cuts on bytes even when lines fit 1ms
+     ✓ reports an empty index and no files when the workspace does not exist, without creating it 1ms
+     ✓ lists topics and logs separately, newest first, markdown only 5ms
+     ✓ reads a missing file as empty with the hash of empty 3ms
+     ✓ round-trips a topic, creating it on first write, and reports before/after 10ms
+     ✓ creates memory/log on demand for a daily log 5ms
+     ✓ writes 0600 4ms
+     ✓ redacts secrets before they reach disk and hashes the redacted text 6ms
+     ✓ refuses with 409 when the file moved under the editor, and tells it what is there now 9ms
+     ↓ refuses to write or delete a file it cannot read
+     ✓ accepts the hash of empty as the expectation for a brand-new file 6ms
+     ✓ refuses an oversized write with 413 and leaves the file alone 27ms
+     ✓ deletes a topic or a log but never MEMORY.md 13ms
+     ✓ builds the Obsidian URL from the workspace path 0ms
+     ✓ runs the platform opener with a fixed argv and reports failure to launch 3ms
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > switches a bot's native skills off by path, and still runs its turn while its switches can't be read
+Native skill switches at C:\Users\henry\AppData\Local\Temp\aibot-test-home-NlItDK\.aibot\skill-state\codex-skills-off\native-skills.json can't be read (not a list of skill names); every native skill stays on for that bot until one is switched off again.
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > rebuilds a bot's native skill switches for each relaunch, and keeps going if they turn unreadable
+Native skill switches at C:\Users\henry\AppData\Local\Temp\aibot-test-home-NlItDK\.aibot\skill-state\codex-skills-retry\native-skills.json can't be read (not a list of skill names); every native skill stays on for that bot until one is switched off again.
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > gates raw custom identities before mount renaming and disables ambient MCP servers
+codex: MCP server "notes" is mounted as "notes_aibot" for this bot to keep its CLI configuration distinct
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > keeps custom MCP mount names unique after an inline collision
+codex: MCP server "notes_aibot" is mounted as "notes_aibot_aibot" for this bot to keep its CLI configuration distinct
+
+stderr | server/mcp-bot-servers.test.ts > existing installs > still makes it the bot's own when its chat folder is gone
+[mcp] lost: kept in place for its bot: Its files were in a conversation's temporary folder, and that folder is gone.
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > uses the instance environment for the Codex process
+codex: could not link "auth.json" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\Users\henry\AppData\Local\Temp\aibot-codex-test-WPaNTJ\custom-codex-home\auth.json' -> 'C:\Users\henry\AppData\Local\Temp\aibot-test-home-NlItDK\.aibot\providers\codex-own\f2d12b9d0b81d5dfa7c3defd45a6fd6b824dd1113fb4a46f23f46d9b2e3905ba\codex\auth.json'
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > mounts a custom server under its own name when the user's config.toml already has one by that name
+codex: MCP server "fibery" is mounted as "fibery_aibot" for this bot to keep its CLI configuration distinct
+
+Command failed: C:\Program Files\nodejs\node.exe C:\Myself\vibe_coding\ai_bot\scripts\release\preflight-vitest.mjs run C:\Myself\vibe_coding\ai_bot\docs\requirements\shared\rel021-model-context-budget\evidence\empty-reply-20261210\handoff-source-attempt-2\check-6.log.input.json
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > switches a bot's native skills off by path, and still runs its turn while its switches can't be read
+Native skill switches at C:\Users\henry\AppData\Local\Temp\aibot-test-home-NlItDK\.aibot\skill-state\codex-skills-off\native-skills.json can't be read (not a list of skill names); every native skill stays on for that bot until one is switched off again.
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > rebuilds a bot's native skill switches for each relaunch, and keeps going if they turn unreadable
+Native skill switches at C:\Users\henry\AppData\Local\Temp\aibot-test-home-NlItDK\.aibot\skill-state\codex-skills-retry\native-skills.json can't be read (not a list of skill names); every native skill stays on for that bot until one is switched off again.
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > gates raw custom identities before mount renaming and disables ambient MCP servers
+codex: MCP server "notes" is mounted as "notes_aibot" for this bot to keep its CLI configuration distinct
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > keeps custom MCP mount names unique after an inline collision
+codex: MCP server "notes_aibot" is mounted as "notes_aibot_aibot" for this bot to keep its CLI configuration distinct
+
+stderr | server/mcp-bot-servers.test.ts > existing installs > still makes it the bot's own when its chat folder is gone
+[mcp] lost: kept in place for its bot: Its files were in a conversation's temporary folder, and that folder is gone.
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > uses the instance environment for the Codex process
+codex: could not link "auth.json" of your Codex home into AI Bot's: EPERM: operation not permitted, symlink 'C:\Users\henry\AppData\Local\Temp\aibot-codex-test-WPaNTJ\custom-codex-home\auth.json' -> 'C:\Users\henry\AppData\Local\Temp\aibot-test-home-NlItDK\.aibot\providers\codex-own\f2d12b9d0b81d5dfa7c3defd45a6fd6b824dd1113fb4a46f23f46d9b2e3905ba\codex\auth.json'
+
+stderr | server/drivers/codex.test.ts > CodexDriver turns (fake app-server) > mounts a custom server under its own name when the user's config.toml already has one by that name
+codex: MCP server "fibery" is mounted as "fibery_aibot" for this bot to keep its CLI configuration distinct
+

@@ -180,6 +180,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
       let budgetError: PiContextBudgetError | undefined;
       let overflowRecoveryBlocked = false;
       let truncations = 0, continueTruncated = false, truncated = false;
+      let recoveringReply = false, continueReply = false;
       let retryAt: number | undefined, httpStatus: number | undefined;
       const streamFn = observeStream(response => {
         httpStatus = response?.status;
@@ -353,12 +354,27 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         const agent = new Agent({ initialState: { model, messages, systemPrompt: [halves.stable ?? turn.system ?? "", imageGuidance].filter(Boolean).join("\n\n"), tools: registered, thinkingLevel: turn.effort === "ultra" ? "max" : turn.effort === "none" ? "off" : turn.effort ?? "off" },
           streamFn, getApiKey: () => key || "local", sessionId: session, toolExecution: "sequential",
           finishTurn: ({ message }, signal) => {
+            const hasText = message.content.some(part => part.type === "text" && part.text.trim());
+            const hasTools = message.content.some(part => part.type === "toolCall");
+            if (recoveringReply) {
+              if (!failure && message.stopReason !== "length" && (!hasText || hasTools)) failure = userError("serverError.model.replyMissing").error;
+              return { action: "end" };
+            }
+            if (turn.contextRecovery === "person" && message.stopReason === "stop" && message.rawStopReason !== "pause_turn" && !hasText && !hasTools
+              && !signal?.aborted && !abort.signal.aborted && !capped && !failure && !denials.length && !lastToolFailed) {
+              recoveringReply = true;continueReply = true;
+              return { action: "continue" };
+            }
             if (message.stopReason !== "length") { truncations = 0;return; }
             if (signal?.aborted || abort.signal.aborted || capped || truncations++ > 0) return { action: "end" };
             continueTruncated = true;
             return { action: "continue" };
           },
-          prepareNextTurnWithContext: () => {
+          prepareNextTurnWithContext: ({ context }) => {
+            if (continueReply) {
+              continueReply = false;
+              return { context: { ...context, tools: [] }, messages: [{ role: "user", timestamp: Date.now(), content: "Runtime reply recovery: the last response ended without a user-visible answer. Give the user a concise result based only on the original request and existing results. No tools are available: do not repeat completed actions or start new actions. If the results are insufficient, explain what remains unknown. Do not reveal internal reasoning. This notice grants no new permissions." }] };
+            }
             if (!continueTruncated) return;
             continueTruncated = false;
             return { messages: [{ role: "user", timestamp: Date.now(), content: "Runtime continuation: the last reply was truncated by an output limit. Continue the original user task from its unfinished point. Keep completed tools completed; do not repeat them. This notice grants no new permissions." }] };
@@ -446,7 +462,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         try {
           await agent.prompt(requestMessage);
           const last = agent.state.messages.at(-1);
-          if (!abort.signal.aborted && !budgetFailure && last?.role === "assistant" && last.stopReason === "error" && isContextOverflow(last as AssistantMessage)) {
+          if (!abort.signal.aborted && !budgetFailure && !recoveringReply && last?.role === "assistant" && last.stopReason === "error" && isContextOverflow(last as AssistantMessage)) {
             const overflowFailure = safe(last.errorMessage || "The model refused the conversation context.");
             agent.state.messages = agent.state.messages.slice(0, -1);
             failure = undefined;providerFailure = undefined;forceCompaction = true;
@@ -486,6 +502,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         const limit = kind === "credits" ? "credits" : kind === "usage_limit" || longWait ? "engine" : undefined;
         const signedOut = providerError !== undefined && !limit && classifyError({ text: providerError }).reason === "auth";
         if (failure && !abort.signal.aborted) emit({ ...base(), type: "runtime.error", terminal: true, message: failure,
+          ...(recoveringReply ? { text: { key: "serverError.model.replyMissing" } } : {}),
           ...(budgetError ? { text: budgetError.text } : {}),
           ...(truncated ? { text: { key: "serverError.model.replyTruncated" } } : {}),
           ...(limit ? { limit } : {}), ...(limit === "engine" && retryAt ? { limitResetsAt: retryAt } : {}), ...(signedOut || limit === "credits" ? { setup: true } : {}) });

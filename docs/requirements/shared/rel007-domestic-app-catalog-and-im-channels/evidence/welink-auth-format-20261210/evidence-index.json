@@ -1,0 +1,90 @@
+{
+  "recordedAt": "2026-12-10T07:27:28.131Z",
+  "files": [
+    {
+      "file": ".gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "check-docs.mjs",
+      "sha256": "ce7b00b0395429819cf5f5b44f41d279f10aa05b13f170094f552fe05975e9c2"
+    },
+    {
+      "file": "compatibility-final-2.json",
+      "sha256": "8d9a92f579ad2819e8417be947f9a89a5e2672e5a4b4016ecf9935a5a39fa0b4"
+    },
+    {
+      "file": "compatibility-final-3.json",
+      "sha256": "5763b7e4a658c173645b1a8cb3550cb2eb9903953c0fd1004b9199f0909f2ae1"
+    },
+    {
+      "file": "compatibility-final.json",
+      "sha256": "c9079a76c444ac761833db2b4e92c8da6111101600b0ff499db15a2b512147ca"
+    },
+    {
+      "file": "compatibility.json",
+      "sha256": "f6b905c24b34c2e3def0664af8b05acb5bf97c096eac8d59aa8e66d3efc1793a"
+    },
+    {
+      "file": "fresh-login-red.json",
+      "sha256": "6b8c2b4acb991fa30781f2348d0b45ad1b470354c9b2c3c10a2cd397247779c9"
+    },
+    {
+      "file": "green-first.json",
+      "sha256": "ae99dc8baf131d613c250b5ac83fb2b601aa644f4c08e3ade3b52836257e86a7"
+    },
+    {
+      "file": "packaged-final/result.json",
+      "sha256": "fec7c2e4d19d08ab2ec717d9732d745d370f3a45732e4a8373e0103ba2eaee52"
+    },
+    {
+      "file": "packaged-final/rpc.jsonl",
+      "sha256": "57de72dce3d037a6192c00838af92a67384e53e8f2b849f88567ea8165950178"
+    },
+    {
+      "file": "packaged-final-2/result.json",
+      "sha256": "98ca38a8a29cc850d03f5b6aaf24f45a6e879dd343aa978b6fccdf48a1075a0e"
+    },
+    {
+      "file": "packaged-final-2/rpc.jsonl",
+      "sha256": "97459900b366d137e9229fc32df5e60c83903af62a23d5f5eb84e7cc8c460b5d"
+    },
+    {
+      "file": "packaged-final-3/result.json",
+      "sha256": "4308822ebdb92e779f5c0595bb6a5309dd26448ce10de14503e383927ae7e447"
+    },
+    {
+      "file": "packaged-final-3/rpc.jsonl",
+      "sha256": "97459900b366d137e9229fc32df5e60c83903af62a23d5f5eb84e7cc8c460b5d"
+    },
+    {
+      "file": "packaged-first/result.json",
+      "sha256": "c8722a4457d2014ceafd55c5c6584e64c498002c6bc60a1ec3f93f8a70d461fc"
+    },
+    {
+      "file": "packaged-first/rpc.jsonl",
+      "sha256": "2de46e403ced41b4992b1812fc5740a76b84aaa9add2c2794a05f79db1d61f6a"
+    },
+    {
+      "file": "packaged-proxy.mjs",
+      "sha256": "7ae54b3474113be7f125f8938d59f63ff4102624c3f776c5b9617db9b6172e97"
+    },
+    {
+      "file": "red-chain.json",
+      "sha256": "9ff5910dbbfaff5a5e5f67237552a16e065b7db549113fa5e7448c11ed3502f3"
+    },
+    {
+      "file": "red.json",
+      "sha256": "0b95bd550cdf12b7e0c21cef4193355b6a1fd7351eb4ea9a71948cc7852ef1e0"
+    },
+    {
+      "file": "status-diagnostic-mcp-red.json",
+      "sha256": "792319a5e82bacd65e133abe0faf4acaf322796ef8b6a51011e562313ba09755"
+    },
+    {
+      "file": "status-diagnostic-red.json",
+      "sha256": "4af1c97054b7f25f81839b52b64d7afab5db534eaa552beaa86579df95e9e158"
+    }
+  ],
+  "fixtureOnly": true
+}

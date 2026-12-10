@@ -1,0 +1,52 @@
+{
+  "fixtureOnly": true,
+  "checkedAt": "2026-12-10T09:25:13.355Z",
+  "assertionsPassed": true,
+  "stringTimestampBaseline": "both read paths succeed",
+  "numericTimestampMcp": {
+    "listSucceeded": true,
+    "read": {
+      "problem": "protocol",
+      "instruction": "Check the CodeAI Desktop connection and Bot access. These MCP tools only read. For an authorized original-chat continuation use coding_threads then run_cli; never create a replacement or retry an unknown outcome."
+    }
+  },
+  "numericTimestampCodingThreads": [
+    {
+      "expected": "string",
+      "code": "invalid_type",
+      "path": [
+        "messages",
+        0,
+        "timestamp"
+      ],
+      "message": "Invalid input: expected string, received number"
+    },
+    {
+      "expected": "string",
+      "code": "invalid_type",
+      "path": [
+        "messages",
+        1,
+        "timestamp"
+      ],
+      "message": "Invalid input: expected string, received number"
+    },
+    {
+      "expected": "string",
+      "code": "invalid_type",
+      "path": [
+        "messages",
+        2,
+        "timestamp"
+      ],
+      "message": "Invalid input: expected string, received number"
+    }
+  ],
+  "rename": {
+    "nativeName": "Owned CodeAI chat",
+    "nativeSummary": "Renamed by the user",
+    "mcpTitle": "Owned CodeAI chat",
+    "codingThreadsTitle": "Owned CodeAI chat"
+  },
+  "vendorWrites": 0
+}

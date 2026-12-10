@@ -1,0 +1,576 @@
+{
+  "schema": 3,
+  "requirement": "REL020",
+  "scope": "修复 CodeAI 数字毫秒／ISO／缺失时间的正文读取、原生 summary 改名显示与有限字段格式诊断；两条只读入口、原绑定／ID／项目／权限／续聊审批停止保留。使用真实类型夹具和实际 Pi SDK 隔离验证，未操作真实会话，不发版。",
+  "head": "51a93f6f5520f182bcf44e4b44fdc510b1a01b07",
+  "files": [
+    {
+      "file": "docs/requirements/README.md",
+      "object": "cb97c9cceaac02f429b1bb856347e2e7e5e0b70e",
+      "sha256": "1b5ea04382de3b56500dee2af9b7a88ea7159b19a608755bf1cabd65e0a09bc1"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/codeai-20261208.md",
+      "object": "eabe39d7a5a933f7f5460a178622a1eed8dc5ecb",
+      "sha256": "a4a9e7e21aa06d25e2803ee0b768f983cbb014929dcc5aa8e59321b9176d7232"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/codeai-history-format-20261210.md",
+      "object": "c3024fdf644054a50e75ffcf97c01f9bf377dd95",
+      "sha256": "169cc8a0cbd7a786f6f34147dc54ad8999be889935025ae6904ed1e83f9e655e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/analysis-result.json",
+      "object": "6b291cb0d60d811d7724f78413340dfb00c68505",
+      "sha256": "5f424e2556dd11314ac9834b0e4c7325aa8aeb27aca548300b2320a7b858c181"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/card.json",
+      "object": "0f36d250d4c95b621b99ce96983704db65fedc81",
+      "sha256": "6daf5a7871510705777e4efe22881aa3368ab0ef2adcf277b27ed98e50af5624"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/check-docs.mjs",
+      "object": "02a63069eb59844b39d742aa76605733a63affeb",
+      "sha256": "46733e9725ff5113e17e1535de472b433ef193a5ab65a46e4ce35b09fc6725b0"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/continuation-e2e/result.json",
+      "object": "dd3510a0e23b82c65a75743738f44494242729dc",
+      "sha256": "3c10f186424efc945219303ea2a8a4b3959fc1291b27a3fd9523293bd110c52e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/continuation-e2e/server.log",
+      "object": "892c2e9a31e13c9aa3337b953094a85998e36471",
+      "sha256": "d4fa27d4be4cc36182dbe21134a17cf1dd6d8eb500a93f213936a0d4c40cd0e3"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/create-compatibility.json",
+      "object": "9634b646efe87de6bca32c9227afb51c25dd90d1",
+      "sha256": "f7a7d983fe6fa652e7e2c9d42f9e3c496956ebbd825d282d73ddc70b6b60256c"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/e2e/result.json",
+      "object": "6d514c1d1306c6b797fe1ca6541adf287093ab7a",
+      "sha256": "69626d3f0feab2bab8c5e90c1b089b8f8cb94578a4bf0a59f3fdb94e7c779cd3"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/e2e/server.log",
+      "object": "da298b5f0e92bcf70e3a8954b1799e181e01224c",
+      "sha256": "4f831591f49d18bdc22236f3c118af3d3d7b92f7866d1390f27a1802a6ecbdd3"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/evidence-index.json",
+      "object": "2c0a3c76aad47394d6ab96117fbf60c0489f0306",
+      "sha256": "465d5c6e668068d8244ef5ff4ea5987c19f1fdd512de06ab8647eb33c1b68b1d"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/handoff-input.json",
+      "object": "7aad203795ea189483a738d04ff30d4ecf3a0412",
+      "sha256": "a8517284ef93171f11dfda9dced31b8caa803161a1f4416b1cb904ab9054859e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/red.json",
+      "object": "7bbf2e54efba0a85d3c8849b5d63da40613db377",
+      "sha256": "6477a4b5cb9534f27be5721038905ff98539247076529f75a016d92c3de11811"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/sdk.json",
+      "object": "475530ff0a31755118110f08c9ffe6f85724c940",
+      "sha256": "7ad406af13e93a9dd1969416246ed6f237b35751478c4bdf4cfee4b44a7be95f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/unit.json",
+      "object": "5ab726edf55a38ea8048cc4811d61e81f217b365",
+      "sha256": "1ee4e45559a1b60e6f162540571193882aed8ad5b40dcac4645ac6b621de3456"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+      "object": "68f4350bb7b2eb97b3adc8a128f731873de9bb62",
+      "sha256": "c5d20242162efbcf8f4901ed388e1273b0ce64968f1533229d4e8b8e70852d8e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa.md",
+      "object": "b1bced6fa7fbcc58766f3043a20fc2a00b3df5ea",
+      "sha256": "d45a19b593681077cf203680d46c84762ecaffdd3735d3481c4159205e51a3ea"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+      "object": "61d258df9f48c0322844f2909d334055c1195a5b",
+      "sha256": "6241683da9334b9e5b4886c1981429fa9b2434a117c82147432f480c7a6a3fd6"
+    },
+    {
+      "file": "server/codeai.e2e.test.ts",
+      "object": "c7ec65688ae0f0778a0ca72fffe34cd0913fff3a",
+      "sha256": "2883daec5837040df38367a2e49939361a1923972a3843f2152bd2e9fd4a8984"
+    },
+    {
+      "file": "server/desktop-apps/codeai-api.ts",
+      "object": "c92f0171aae780d965db2ee54adcd474e0308ebf",
+      "sha256": "1d91a395c51ac44e0993576a0b3f3cffdaa1e0524686b7f0fb06c38fa0441603"
+    },
+    {
+      "file": "server/desktop-apps/codeai-connection.ts",
+      "object": "121ab7e653f7f0fb9dcde8a0957e8f05f97225f9",
+      "sha256": "d74a13f6039f4dd40711b5ce04c0a8cffcac462a289aa8863d52c41155b69bc3"
+    },
+    {
+      "file": "server/desktop-apps/codeai-host.ts",
+      "object": "82f09ebe405f540e4a0537ccccdadf0f1c2266b2",
+      "sha256": "d4a4d6b67649a0400c19bda502595be853033bb4d4d7dc83415790eb3798b79b"
+    },
+    {
+      "file": "server/desktop-apps/codeai.test.ts",
+      "object": "68f257367457b8525d634d1261fc2cbf6ad13974",
+      "sha256": "c1cf178aeeca2c787aa55ea1d53fb0e02a1b0ce36e2d50a0e99991a41661a404"
+    },
+    {
+      "file": "server/testing/fake-codeai.ts",
+      "object": "a66282062f4dfa2b252fdf3548d4e7032b7775eb",
+      "sha256": "d90cdb0eff4e9810a9e141fac610b042eac6c4cbe7e8ac65cdf16676a8021656"
+    }
+  ],
+  "remaining": [
+    "完整 Windows 八片已登记为后续准确候选计划，尚未执行；未修改消费者由该矩阵认证，修改用例和关键契约仍在本地执行",
+    "真实内网 CodeAI 安装版、会话读取、改名刷新、真实账号及安装升级另验，本轮只使用隔离环回数据和原生程序静态协议",
+    "本轮未更改 v0.2.4-rc.1 或其它发行资产；同工作区的 WeLink、Pi 空回复及引用界面改动不属于本次范围"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-10T12:47:51.694Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "-p",
+        "tsconfig.server.json",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T12:48:40.966Z",
+      "finishedAt": "2026-12-10T12:48:46.676Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "server/desktop-apps/codeai-api.ts",
+        "server/desktop-apps/codeai-connection.ts",
+        "server/desktop-apps/codeai-host.ts",
+        "server/desktop-apps/codeai.test.ts",
+        "server/codeai.e2e.test.ts",
+        "server/testing/fake-codeai.ts",
+        "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/check-docs.mjs"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T12:48:46.677Z",
+      "finishedAt": "2026-12-10T12:48:47.126Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "build:server"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T12:48:47.127Z",
+      "finishedAt": "2026-12-10T12:48:53.143Z",
+      "sha256": "c517f7840e1d73f4fd477437a894e026108d472d72a3d29a202428689dfac90f"
+    },
+    {
+      "argv": [
+        "node",
+        "scripts/smoke-packaged-server.mjs"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T12:48:53.146Z",
+      "finishedAt": "2026-12-10T12:49:15.164Z",
+      "sha256": "4ff0b545d8accdb10b2f020014db6c0005084b15e209978e460c66c656a49a45"
+    },
+    {
+      "argv": [
+        "node",
+        "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/check-docs.mjs"
+      ],
+      "log": "check-5.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T12:49:15.167Z",
+      "finishedAt": "2026-12-10T12:49:15.273Z",
+      "sha256": "98d48ee6dd1015cc3e7475916ca69d32aebd3886acd7570e4a0d77478131df88"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/CodeAICard.dom.test.ts",
+        "server/native-conversation-create.e2e.test.ts"
+      ],
+      "log": "check-6.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T12:49:15.276Z",
+      "finishedAt": "2026-12-10T12:49:26.429Z",
+      "sha256": "0138ebf6f70a0b467dda7fc486b5320ddbcaba8043d4022ab8dadc6de31020d2"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-7.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T12:49:26.432Z",
+      "finishedAt": "2026-12-10T12:50:04.219Z",
+      "sha256": "a712d7147fee8da59fadce0b674442b4777e43e9ff04d2ab1a4d194bc4741836"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-8.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T12:50:04.221Z",
+      "finishedAt": "2026-12-10T12:50:40.088Z",
+      "sha256": "e6511b3397dbe55de6a3e87a0e077c35a8fd6c09bcacd9882b9478a6ba4ebba9"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ],
+      "log": "check-9.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T12:50:40.090Z",
+      "finishedAt": "2026-12-10T12:50:40.543Z",
+      "sha256": "07ac7bb0021e02d59d2fe7490e78b3467e0d2114db5c943ba2d81f53f7dc98eb"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/feedback/FeedbackDialog.dom.test.ts",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/codeai.e2e.test.ts",
+        "server/desktop-apps/codeai.test.ts"
+      ],
+      "log": "check-10.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T12:50:40.545Z",
+      "finishedAt": "2026-12-10T12:59:25.862Z",
+      "sha256": "29abfe1fb95b155b22918964a9d89fc4a3ad63aaa2e783addaa1f561625fa584"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "log": "check-11.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T12:59:25.864Z",
+      "finishedAt": "2026-12-10T13:00:00.788Z",
+      "sha256": "e9f7e6206fbe6fa362533ac904fe44d3f67e8ff0e373860a65cf453ca52c91b2"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs",
+        "scripts/feedback-receiver/images.node-test.mjs"
+      ],
+      "log": "check-12.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T13:00:00.790Z",
+      "finishedAt": "2026-12-10T13:00:01.431Z",
+      "sha256": "d0a3fa0c29b9a551b823e75f4a2feeddb9951a11184f2c02c6c6e879bc90f819"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-13.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T13:00:01.433Z",
+      "finishedAt": "2026-12-10T13:00:23.612Z",
+      "sha256": "2fbae5b0003086e6c202477fa59cf117f0f97a7252d6a273e3b9ede7c14ce88e"
+    }
+  ],
+  "selection": {
+    "base": "51a93f6f5520f182bcf44e4b44fdc510b1a01b07",
+    "platform": "win32",
+    "relatedTests": [
+      "server/codeai.e2e.test.ts",
+      "server/native-conversation-create.e2e.test.ts",
+      "server/desktop-apps/codeai.test.ts"
+    ],
+    "windowsMatrix": {
+      "include": [
+        {
+          "os": "windows-2022",
+          "shard": 1,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 2,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 3,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 4,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 5,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 6,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 7,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 8,
+          "shards": 8,
+          "files": ""
+        }
+      ]
+    }
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "file-guard",
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ]
+    },
+    {
+      "name": "affected-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/feedback/FeedbackDialog.dom.test.ts",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/codeai.e2e.test.ts",
+        "server/desktop-apps/codeai.test.ts"
+      ]
+    },
+    {
+      "name": "delegated-budget",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ]
+    },
+    {
+      "name": "feedback-contracts",
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs",
+        "scripts/feedback-receiver/images.node-test.mjs"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-10T13:00:24.763Z"
+}

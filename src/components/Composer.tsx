@@ -44,6 +44,7 @@ import type { Place } from "@/lib/place";
 import { PhonePlus } from "./PhonePlus";
 import { useTallPill } from "./composer-wrap";
 import { ComposerReplyStrip } from "./ReplyQuote";
+import { CitationBadge } from "./CitationUI";
 import { escapeCancelsReply } from "@/lib/replies";
 import { useThreadRefs } from "./ThreadRefs";
 import { QueuedComposerMessages, composerCanSteerQueuedMessages, doubleEnterSteerWindowExpiresAt, doubleEnterSteersQueue, roomSteersQueued } from "./ComposerQueuedMessages";
@@ -691,7 +692,7 @@ export function Composer({
         )}
         <PointedChips threadId={threadId} />{!group && bot && <SetupRequestChip bot={bot} threadId={threadId} />}
         <ComposerAttachments
-          items={attachments}
+          items={attachments.filter((item) => item.kind !== "citation")}
           onAdd={addAttachments}
           onRemove={removeAttachment}
           onChangeCitation={(citation: CitationAttachment) => editAttachments((current) => current.map((attachment) => attachment.id === citation.id ? citation : attachment))}
@@ -738,6 +739,18 @@ export function Composer({
           </div>
         )}
         <div className={singleRow ? cn("min-w-0 flex-1 rounded-[26px] px-3 py-1.5", ELEVATED_FLOAT) : "contents"}>
+        {attachments.some((item) => item.kind === "citation") && (
+          <div className="mb-2 flex max-w-full flex-wrap gap-2">
+            {attachments.filter((item): item is CitationAttachment => item.kind === "citation").map((citation) => (
+              <CitationBadge
+                key={citation.id}
+                citation={citation}
+                onChange={(next) => editAttachments((current) => current.map((item) => item.id === next.id ? next : item))}
+                onRemove={() => removeAttachment(citation.id)}
+              />
+            ))}
+          </div>
+        )}
         {replyTo && <ComposerReplyStrip message={replyTo} fallbackName={bot?.name} onClear={onClearReply} />}
         <div data-composer-row className={cn("flex items-end", simpleDock ? "gap-1.5" : stacked ? "flex-wrap gap-x-1 gap-y-1.5" : "gap-1")}>
           <input

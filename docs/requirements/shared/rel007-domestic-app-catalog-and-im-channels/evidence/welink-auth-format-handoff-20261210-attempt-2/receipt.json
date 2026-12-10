@@ -1,0 +1,687 @@
+{
+  "schema": 3,
+  "requirement": "REL007",
+  "scope": "WeLink 新版 EXPIRED+明确自动刷新提示的兼容、首次连接与派发前复核、非零退出诊断统一读取、MCP 共享恢复及人工重新登录后的失败状态复位；保持旧格式、账号约束、退避、逐次写确认和未知不重发。源码与隔离验收，不发布。",
+  "head": "51a93f6f5520f182bcf44e4b44fdc510b1a01b07",
+  "files": [
+    {
+      "file": "docs/requirements/README.md",
+      "object": "2f67267d34812719708da2131b10e371554b2e7f",
+      "sha256": "580dec1c50955954872d1aa026079714f85787acb8374e32ab610374e28b79c4"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/check-docs.mjs",
+      "object": "b7491fe6651cab3bf1c1a2242e9faa8f0f2b3469",
+      "sha256": "ce7b00b0395429819cf5f5b44f41d279f10aa05b13f170094f552fe05975e9c2"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/compatibility-final-2.json",
+      "object": "a23a9a277aae0c841a7a2a0782da37d02872dcd5",
+      "sha256": "8d9a92f579ad2819e8417be947f9a89a5e2672e5a4b4016ecf9935a5a39fa0b4"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/compatibility-final-3.json",
+      "object": "eb9d9369f2199ae3b5cda5406a40860d4605bdea",
+      "sha256": "5763b7e4a658c173645b1a8cb3550cb2eb9903953c0fd1004b9199f0909f2ae1"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/compatibility-final.json",
+      "object": "2ed7248497a036c0efa57d74f20162b33386a5f0",
+      "sha256": "c9079a76c444ac761833db2b4e92c8da6111101600b0ff499db15a2b512147ca"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/compatibility.json",
+      "object": "e789883a557ccf1c09751fc56182cb8287f90f20",
+      "sha256": "f6b905c24b34c2e3def0664af8b05acb5bf97c096eac8d59aa8e66d3efc1793a"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/evidence-index.json",
+      "object": "351b854258454b6db3ccc69a3089e1ac7decf4be",
+      "sha256": "c670c94a659afa179e92fb8a4e8ea9853e0549143fd0e5d63b54a05bcfe59776"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/fresh-login-red.json",
+      "object": "48ee90017903bc79f288fe2b1fc3936c05ccef29",
+      "sha256": "6b8c2b4acb991fa30781f2348d0b45ad1b470354c9b2c3c10a2cd397247779c9"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/green-first.json",
+      "object": "6d33ceace21b4c7da0f591ced82d76ef25ecfd50",
+      "sha256": "ae99dc8baf131d613c250b5ac83fb2b601aa644f4c08e3ade3b52836257e86a7"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/handoff-input.json",
+      "object": "9f7769a4b772fb7dd9524bf8a3e670f4b8d86b8f",
+      "sha256": "47a61525c61cdf9db0e8b7d1ae298000e3946947d9d12ea344acc527cb68c889"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final-2/result.json",
+      "object": "a1281810d00080c7dbd92e48980cee868c8ad242",
+      "sha256": "98ca38a8a29cc850d03f5b6aaf24f45a6e879dd343aa978b6fccdf48a1075a0e"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final-2/rpc.jsonl",
+      "object": "36bb5818267e7fa75319e012c51dd733913e846b",
+      "sha256": "97459900b366d137e9229fc32df5e60c83903af62a23d5f5eb84e7cc8c460b5d"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final-3/result.json",
+      "object": "89393018ae690100677fbed04f681393c574f6bd",
+      "sha256": "4308822ebdb92e779f5c0595bb6a5309dd26448ce10de14503e383927ae7e447"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final-3/rpc.jsonl",
+      "object": "36bb5818267e7fa75319e012c51dd733913e846b",
+      "sha256": "97459900b366d137e9229fc32df5e60c83903af62a23d5f5eb84e7cc8c460b5d"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final/result.json",
+      "object": "d2b3209141f7420a4309aff6cd7f9c71ec9ac8fd",
+      "sha256": "fec7c2e4d19d08ab2ec717d9732d745d370f3a45732e4a8373e0103ba2eaee52"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final/rpc.jsonl",
+      "object": "7f2ae759937b0f412882ca74ebd71d397bcd27bf",
+      "sha256": "57de72dce3d037a6192c00838af92a67384e53e8f2b849f88567ea8165950178"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-first/result.json",
+      "object": "13d3269c91d0d2d17c9d163f29963be0a46e53b6",
+      "sha256": "c8722a4457d2014ceafd55c5c6584e64c498002c6bc60a1ec3f93f8a70d461fc"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-first/rpc.jsonl",
+      "object": "8fa496dc48f50bdd48290d52bedd8734f5745a9f",
+      "sha256": "2de46e403ced41b4992b1812fc5740a76b84aaa9add2c2794a05f79db1d61f6a"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-proxy.mjs",
+      "object": "375937c1de525c9f0d44b3b1681ebec66e35435d",
+      "sha256": "7ae54b3474113be7f125f8938d59f63ff4102624c3f776c5b9617db9b6172e97"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/red-chain.json",
+      "object": "f58a916076463a936de66693d9568d5da7f3a15b",
+      "sha256": "9ff5910dbbfaff5a5e5f67237552a16e065b7db549113fa5e7448c11ed3502f3"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/red.json",
+      "object": "17ecf49bbe4a4a52dbebd3c41cb6efcd7b0f2e4a",
+      "sha256": "0b95bd550cdf12b7e0c21cef4193355b6a1fd7351eb4ea9a71948cc7852ef1e0"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/status-diagnostic-mcp-red.json",
+      "object": "198be752cb31f527123957d65f8bc4eb9673dcb0",
+      "sha256": "792319a5e82bacd65e133abe0faf4acaf322796ef8b6a51011e562313ba09755"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/status-diagnostic-red.json",
+      "object": "111a62e862c909ddabe5f23bf4f6e144d95625ea",
+      "sha256": "4af1c97054b7f25f81839b52b64d7afab5db534eaa552beaa86579df95e9e158"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md",
+      "object": "4253baf4111ca733a6bb8add5d7de34781b7c315",
+      "sha256": "86468466705ac255142808e7db35af5082ab95697116bfb6c8744f9eefde38f8"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/qa.md",
+      "object": "a9e2137cf76bec7cd5df81c66b7a21234b815550",
+      "sha256": "ec49ba6020b003f1feba62f1524834dc3756fa3735dae8dacc3e9547994a189d"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/tasks.md",
+      "object": "661d7f1805bb44e0720ec4c1f3d00294cd89e520",
+      "sha256": "1bed742390d5e3d39ce6cc5262ef9f8abdbd2daf25d6cb1b81d49e96a36f2255"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/welink-auth-format-20261210.md",
+      "object": "b6ad2f4f4fd760ee345a788f28e8966c344b1bfa",
+      "sha256": "dc368091966efd2fb54dc1f042666afb9cc08481cdc1990ec9bb6f9ba7c08e3f"
+    },
+    {
+      "file": "server/native-office-mcp.ts",
+      "object": "31c417fcda6b91cc37205b2867de832ddfc88537",
+      "sha256": "576608be6d7975a047a827b4f9005f7149e994ba67900ee040244576a509c324"
+    },
+    {
+      "file": "server/native-office/cli.ts",
+      "object": "c87f93b20d0a72c2fcb74c869f622bcaa147c3a9",
+      "sha256": "562cd1d7cdedbdd9f3740b13af8aff144c87181c83a1489662d52e4018cff978"
+    },
+    {
+      "file": "server/native-office/connections.test.ts",
+      "object": "8689d35fe8c63279c9d351f16c154d10919775fc",
+      "sha256": "9eecb8d96a5e264a28504851164bae1094da090a1e1c1fbf5e597859c8641e27"
+    },
+    {
+      "file": "server/native-office/connections.ts",
+      "object": "053be5bd1d03bced2d08414d267601c7409586a5",
+      "sha256": "739b9e60d0ec7da5bad0c23919eceda68d739247a6217d9a6b73cc810837e364"
+    },
+    {
+      "file": "server/native-office/tools.ts",
+      "object": "93208f593d4ea8beed45c2380ba2eaea7a258ea0",
+      "sha256": "6aa4df4c3306344a2b4ab10fc998470a5b0835469e14165e67fdca405d949b1b"
+    },
+    {
+      "file": "server/native-office/welink-auth-status.ts",
+      "object": "04a7d996cec568c8b840657dd8fbbc769c422af6",
+      "sha256": "f17dc6294520b57d796d0464c54eafc775a1151fc0e10b0497e106e55a8791e4"
+    },
+    {
+      "file": "server/native-office/welink-auth.test.ts",
+      "object": "ad8528b0b72aa39f185eb3adf2e275ca87990a4f",
+      "sha256": "1836c38dadc43a8ac0944d2169b69fe96fb8d0cf91b8abd9a7a562ac4fca16e3"
+    },
+    {
+      "file": "server/native-office/welink-auth.ts",
+      "object": "2892d4c452995046634a72612bdbb2b9cc49d554",
+      "sha256": "216967c22c7377e5aecb894b23cb29b8d87766616e253d9b6b3e13e42109b045"
+    },
+    {
+      "file": "server/native-office/welink-recovery.e2e.test.ts",
+      "object": "e40b7fca94c6ffae8f49bf6a2f03f8b2adf676c0",
+      "sha256": "f66ce5cc15a3861bb75c42cc38a81416e9e79a1af5183b33e6c1b46a906e4103"
+    }
+  ],
+  "remaining": [
+    "真实 WeLink CLI 版本、原始状态及账号续期／断网／扫码待受控实机核验；本轮只用用户提供的状态格式及隔离数据，未改真实凭据",
+    "后续准确候选完整 Windows 八片已登记为计划，尚未执行；未修改依赖消费者由该矩阵认证，新增／修改测试与关键契约仍在本地执行",
+    "真实安装／升级和发行另验，本次不改版本、不提交或推送；v0.2.4-rc.1 安装版仍是原解析",
+    "并行引用界面修改不属于本次范围；公共文件快照只证明当前记录的状态"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-10T07:27:38.161Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "-p",
+        "tsconfig.server.json",
+        "--noEmit",
+        "--incremental",
+        "false"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T07:28:39.268Z",
+      "finishedAt": "2026-12-10T07:28:45.755Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "server/native-office/welink-auth-status.ts",
+        "server/native-office/welink-auth.ts",
+        "server/native-office/cli.ts",
+        "server/native-office/connections.ts",
+        "server/native-office/tools.ts",
+        "server/native-office-mcp.ts",
+        "server/native-office/welink-auth.test.ts",
+        "server/native-office/connections.test.ts",
+        "server/native-office/welink-recovery.e2e.test.ts",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-proxy.mjs",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/check-docs.mjs"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T07:28:45.756Z",
+      "finishedAt": "2026-12-10T07:28:46.203Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "build:server"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T07:28:46.204Z",
+      "finishedAt": "2026-12-10T07:28:52.842Z",
+      "sha256": "5b5250d821fad754746d3e0b50a8aab228081e5f74c3796a945fce4ee89d9dab"
+    },
+    {
+      "argv": [
+        "node",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-proxy.mjs",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/packaged"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T07:28:52.845Z",
+      "finishedAt": "2026-12-10T07:28:53.530Z",
+      "sha256": "8b5756ec1d9e6e94b8c023771004ecd6756d55754f394a615aa0f870dd5acadb"
+    },
+    {
+      "argv": [
+        "node",
+        "scripts/smoke-packaged-server.mjs"
+      ],
+      "log": "check-5.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T07:28:53.532Z",
+      "finishedAt": "2026-12-10T07:29:14.392Z",
+      "sha256": "9c35aef0507c4554380affb35b25aba9bfb8934d0cebb9997258936c6695212f"
+    },
+    {
+      "argv": [
+        "node",
+        "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/check-docs.mjs"
+      ],
+      "log": "check-6.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T07:29:14.394Z",
+      "finishedAt": "2026-12-10T07:29:14.465Z",
+      "sha256": "1d2ddc9ee5efdd2bebaab011002256eb634445044105efc6067cface89dfe1ea"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/native-office/welink-messages.test.ts",
+        "server/native-office/welink-messages.e2e.test.ts",
+        "server/drivers/welink-read-budget.test.ts",
+        "server/native-office/errors.test.ts",
+        "server/native-office/errors.e2e.test.ts",
+        "server/native-office/weclaw-agent.e2e.test.ts"
+      ],
+      "log": "check-7.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T07:29:14.468Z",
+      "finishedAt": "2026-12-10T07:29:39.239Z",
+      "sha256": "ec3b38a881892bdbf048d7bff21266b6b39e2dd796c5c5d2d880ca966c53f600"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-8.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T07:29:39.242Z",
+      "finishedAt": "2026-12-10T07:30:19.848Z",
+      "sha256": "a52a067c43e6da558a12815b2bb71807f3818102a977f51a8115378d8fab83cc"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-9.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T07:30:19.852Z",
+      "finishedAt": "2026-12-10T07:30:59.047Z",
+      "sha256": "bb8751e647b5bacffdfb5ff7ebcf6e54cc409fdd47ed7937a55dc7bb4a031ca5"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/native-office/connections.test.ts",
+        "server/native-office/welink-auth.test.ts",
+        "server/native-office/welink-recovery.e2e.test.ts"
+      ],
+      "log": "check-10.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T07:30:59.050Z",
+      "finishedAt": "2026-12-10T07:39:55.836Z",
+      "sha256": "0d5e9f5ea026eda5bba5e5b0a49d767c4dec0e06d9c25bf1db2448f3bd37adef"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "log": "check-11.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T07:39:55.838Z",
+      "finishedAt": "2026-12-10T07:40:35.772Z",
+      "sha256": "b7e7870295deb047c23e25757d4ae788aa9c6fad204f91807cf2a94798e5d8cb"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-12.log",
+      "status": "passed",
+      "startedAt": "2026-12-10T07:40:35.774Z",
+      "finishedAt": "2026-12-10T07:40:57.787Z",
+      "sha256": "9f3b3231a86b4e27c7756c651234191a3ad0ca909a7eefe589fecce9eaccfeb5"
+    }
+  ],
+  "selection": {
+    "base": "51a93f6f5520f182bcf44e4b44fdc510b1a01b07",
+    "platform": "win32",
+    "relatedTests": [
+      "scripts/testing/modelgo-links.test.ts",
+      "server/agents-bridge-gates.test.ts",
+      "server/agents-bridge-switch.test.ts",
+      "server/agents-turn.test.ts",
+      "server/approval-mode.test.ts",
+      "server/bot-api-host.test.ts",
+      "server/chat-replay-kinds.test.ts",
+      "server/cli-lifecycle.test.ts",
+      "server/cli-pair.test.ts",
+      "server/cli-printed-commands.test.ts",
+      "server/cli-setup.test.ts",
+      "server/cli.test.ts",
+      "server/computer-engine-removal.test.ts",
+      "server/context-budget-rules.test.ts",
+      "server/continuous-memory.test.ts",
+      "server/data-dir-entry-points.test.ts",
+      "server/engine-updates.test.ts",
+      "server/host-files.e2e.test.ts",
+      "server/host-files.test.ts",
+      "server/hosted-models.test.ts",
+      "server/image-engines.test.ts",
+      "server/local-models-once.test.ts",
+      "server/mcp-app-mounts.test.ts",
+      "server/native-cli-drivers.test.ts",
+      "server/native-cli-protocol.test.ts",
+      "server/restart.test.ts",
+      "server/retired-engine.test.ts",
+      "server/routines.test.ts",
+      "server/spend-alert-write-failure.test.ts",
+      "server/spend.test.ts",
+      "server/usage-caps.test.ts",
+      "server/app-settings/cards.test.ts",
+      "server/app-settings/host.test.ts",
+      "server/drivers/agents-bridge-chat.test.ts",
+      "server/drivers/capability-fields.test.ts",
+      "server/drivers/cerebras.test.ts",
+      "server/drivers/chat-host-computer.test.ts",
+      "server/drivers/chat-mcp-browser-args.test.ts",
+      "server/drivers/chat-mcp-elicitation.test.ts",
+      "server/drivers/chat-mcp-tools.test.ts",
+      "server/drivers/chat-size-limit.test.ts",
+      "server/drivers/compat-reasoning.test.ts",
+      "server/drivers/greenference.test.ts",
+      "server/drivers/grok.test.ts",
+      "server/drivers/groq.test.ts",
+      "server/drivers/meta.test.ts",
+      "server/drivers/minimax.test.ts",
+      "server/drivers/mistral.test.ts",
+      "server/drivers/modelgo.test.ts",
+      "server/drivers/ollama-context.test.ts",
+      "server/drivers/ollama.test.ts",
+      "server/drivers/openai-chat-cached-input.test.ts",
+      "server/drivers/openai-chat-local-model.test.ts",
+      "server/drivers/openai-chat-safety-floor.test.ts",
+      "server/drivers/openai-chat-stream-retry.test.ts",
+      "server/drivers/openai-chat-tools.test.ts",
+      "server/drivers/openai-chat.test.ts",
+      "server/drivers/openai-compat-idle.test.ts",
+      "server/drivers/openai-compat-preparation.test.ts",
+      "server/drivers/openai-compat-reasoning.test.ts",
+      "server/drivers/openai-compat-reply-wait.test.ts",
+      "server/drivers/openai-compat.test.ts",
+      "server/drivers/openai-context-window.test.ts",
+      "server/drivers/openai-responses.test.ts",
+      "server/drivers/openrouter-free.test.ts",
+      "server/drivers/pi-agent.test.ts",
+      "server/drivers/tool-scope-coverage.test.ts",
+      "server/harness/registry.test.ts",
+      "server/host/engine-hints.test.ts",
+      "server/host/usage-cap-gate.test.ts",
+      "server/native-office/connections.test.ts",
+      "server/native-office/errors.e2e.test.ts",
+      "server/native-office/errors.test.ts",
+      "server/native-office/weclaw-agent.e2e.test.ts",
+      "server/native-office/weclaw-agent.test.ts",
+      "server/native-office/weclaw-events.test.ts",
+      "server/native-office/weclaw-gateway.test.ts",
+      "server/native-office/weclaw-history.test.ts",
+      "server/native-office/weclaw-runtime.test.ts",
+      "server/native-office/weclaw-sessions.test.ts",
+      "server/native-office/welink-auth.test.ts",
+      "server/native-office/welink-messages.test.ts",
+      "server/native-office/welink-recovery.e2e.test.ts",
+      "server/routes/bot-usage.test.ts",
+      "server/routes/instances.test.ts",
+      "server/routes/openai-compat-endpoints.test.ts",
+      "server/routes/thread-read.test.ts",
+      "server/runtime/capabilities.test.ts",
+      "server/saved-steps/computer-client.test.ts",
+      "server/saved-steps/journal.test.ts",
+      "server/saved-steps/saved-steps.test.ts",
+      "server/themes/tool.test.ts",
+      "server/testing/fake-cua-driver.test.ts",
+      "server/drivers/acp/cline.test.ts",
+      "server/drivers/acp/command-code.test.ts",
+      "server/drivers/acp/copilot.test.ts",
+      "server/drivers/acp/devin.test.ts",
+      "server/drivers/acp/kiro.test.ts",
+      "server/drivers/acp/mistral-vibe.test.ts",
+      "server/drivers/acp/omp.test.ts"
+    ],
+    "windowsMatrix": {
+      "include": [
+        {
+          "os": "windows-2022",
+          "shard": 1,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 2,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 3,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 4,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 5,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 6,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 7,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 8,
+          "shards": 8,
+          "files": ""
+        }
+      ]
+    }
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "affected-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/native-office/connections.test.ts",
+        "server/native-office/welink-auth.test.ts",
+        "server/native-office/welink-recovery.e2e.test.ts"
+      ]
+    },
+    {
+      "name": "delegated-budget",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-10T07:40:59.390Z"
+}
