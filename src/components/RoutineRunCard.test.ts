@@ -42,10 +42,10 @@ describe("RoutineRunCard", () => {
     }));
 
     expect(markup).toContain("Morning brief");
-    expect(markup).toContain("Completed");
+    expect(markup).toContain("Run finished");
     expect(markup).toContain("The brief is ready with three follow-ups.");
     expect(markup).toContain("Open run");
-    expect(markup).toContain('aria-label="Morning brief routine run: Completed"');
+    expect(markup).toContain('aria-label="Morning brief routine run: Run finished"');
   });
 
   it("keeps a long dated report available behind a collapsed disclosure", () => {

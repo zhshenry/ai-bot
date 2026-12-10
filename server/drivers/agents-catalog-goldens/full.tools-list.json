@@ -1170,7 +1170,7 @@
     },
     {
       "name": "trigger",
-      "description": "Create or change automations for recurring or event-based work. Create ordinary AI tasks immediately, without confirmation. Fixed app_action check-ins need a separate account-specific authorization card and stay inactive until confirmed. One-off work now is not an automation; revisiting this chat later is check_back. when=schedule uses a time rule or cron: call trigger_info for current time first. webhook accepts calls to its private address; paste it only into that app's setup. limit_reset follows AI usage resets. update, pause and resume require trigger_id from trigger_info. Pause temporary monitors once their goal is met and read back. delete_trigger only at the person's request. Use the person's words for names and instructions.",
+      "description": "Create, update, pause or resume your routines and webhooks. Create ordinary AI tasks immediately, without confirmation. Fixed app_action check-ins need a separate account-specific authorization card and stay inactive until confirmed. One-off work now is not an automation; revisiting this chat later is check_back. when=schedule uses a time rule or cron: call trigger_info for current time first. webhook accepts calls to its private address; paste it only into that app's setup. limit_reset follows AI usage resets. update, pause and resume require trigger_id from trigger_info. Pause temporary monitors once their goal is met and read back. delete_trigger only at the person's request. Use the person's words for names and instructions.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,

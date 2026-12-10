@@ -144,7 +144,7 @@ describe("RoutinesSection", () => {
       createdAt: Date.UTC(2026, 8, 5, 9),
     };
     const markup = render([activeRoutine], [olderRun, finishedRun]);
-    expect(markup).toContain("Latest: Completed");
+    expect(markup).toContain("Latest: Run finished");
     expect(markup).not.toContain("Latest: Failed");
     expect(markup).toContain('aria-label="Run logs for Morning brief"');
   });

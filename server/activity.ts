@@ -82,6 +82,7 @@ const TEAM_ACTION_KEYS: Record<string, string> = {
   check_back: "activity.tool.team.checkBack",
   add_mcp_server: "activity.tool.team.addMcpServer",
   app_settings: "activity.tool.team.appSettings",
+  connection_info: "activity.tool.team.connectionInfo",
   request_folder_access: "activity.tool.team.requestFolderAccess",
   ask_bot: "activity.tool.team.askBot",
   assignment_status: "activity.tool.team.assignmentStatus",

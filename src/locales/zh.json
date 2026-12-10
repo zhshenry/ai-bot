@@ -11274,6 +11274,7 @@
   "readyBots.bot.checker.description": "对照你的要求和原始资料检查已完成的工作，查找被改动的事实、额外添加的细节和遗漏的要求。",
   "readyBots.bot.checker.try": "对照原文和我的要求检查此次修改",
   "activity.tool.team.appSettings": "应用设置",
+  "activity.tool.team.connectionInfo": "连接诊断",
   "activity.tool.team.renameThread": "重命名对话",
   "activity.tool.team.listModels": "列出模型",
   "activity.tool.team.postToThread": "发送到聊天",

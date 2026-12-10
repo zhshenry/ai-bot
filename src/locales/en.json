@@ -9560,6 +9560,7 @@
   "activity.tool.generatedMedia": "Generated media",
   "activity.tool.team.addMcpServer": "Add mcp server",
   "activity.tool.team.appSettings": "App settings",
+  "activity.tool.team.connectionInfo": "Connection info",
   "activity.tool.team.askBot": "Ask bot",
   "activity.tool.team.assignmentStatus": "Assignment status",
   "activity.tool.team.attachFile": "Attach file",
