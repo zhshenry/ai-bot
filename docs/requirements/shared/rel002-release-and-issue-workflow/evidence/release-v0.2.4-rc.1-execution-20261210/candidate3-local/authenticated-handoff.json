@@ -1,0 +1,10 @@
+{
+  "directory": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-2Telzg",
+  "archive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\48395518323\\1\\16331386782-e0d7a1dafeeebc8508dc964d083d02e2ad385c2b5e861566dd30eb49d8f83d96.zip",
+  "artifactId": 16331386782,
+  "digest": "sha256:e0d7a1dafeeebc8508dc964d083d02e2ad385c2b5e861566dd30eb49d8f83d96",
+  "runId": 48395518323,
+  "attempt": 1,
+  "candidate": "2d10f8ae93f67804191a36b2fcfb637415e73e48",
+  "sourceUrl": "https://github.com/zhshenry/ai-bot/actions/runs/48395518323"
+}

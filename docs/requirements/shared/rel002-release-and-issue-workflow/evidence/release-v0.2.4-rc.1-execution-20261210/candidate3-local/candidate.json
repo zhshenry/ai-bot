@@ -1,0 +1,32 @@
+{
+  "tag": "v0.2.4-rc.1",
+  "candidate": "2d10f8ae93f67804191a36b2fcfb637415e73e48",
+  "base": "1225a628ec1232b02c097e0d05b21940ca4248ac",
+  "worktree": "C:/Users/henry/.codex/worktrees/release-v024-rc1/ai_bot",
+  "createdAt": "2026-12-09T18:28:44.557Z",
+  "sourceFiles": 1030,
+  "originalEvidenceFiles": 850,
+  "fromVersions": [
+    "0.2.3-rc.7",
+    "0.2.3"
+  ],
+  "phase": "main-pushed",
+  "checkoutRecovery": {
+    "repositorySetting": "core.longpaths=true",
+    "maxLocalPath": 280,
+    "maxStandardHostedPath": 243,
+    "sourceUnchanged": true
+  },
+  "priorCandidate": "bad5b3a2501474d0bfd5644d3cf18f1469688db6",
+  "repairedAt": "2026-12-09T19:21:01.105Z",
+  "replacedCandidates": [
+    "61846a7792d7f655e53a9850da21a408003102ca",
+    "bad5b3a2501474d0bfd5644d3cf18f1469688db6"
+  ],
+  "systemModulesRepairedAt": "2026-12-09T20:13:47.494Z",
+  "mainPushedAt": "2026-12-09T20:14:23.955Z",
+  "ciRun": 48395322573,
+  "requestId": "834ba962-67e4-49b3-9e75-e291394bc009",
+  "handoffRequestStatus": "dispatched",
+  "handoffRun": 48395518323
+}

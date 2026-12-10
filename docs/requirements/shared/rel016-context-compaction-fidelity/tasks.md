@@ -1,5 +1,7 @@
 # REL016 任务
 
+2026-12-10 发行补记：本轮压缩进度、超时与检查点恢复增量随 v0.2.4-rc.1 发布，完整 Windows、安装与升级通过；不将其等同于所有模型语义保真、分词精度或真实供应商现场已验收。 [准确候选与认证证据](../rel002-release-and-issue-workflow/release-v0.2.4-rc.1-20261210.md#rc-发行结果)。下文带日期的原始状态和失败不追改。
+
 - [x] 2026-12-09：Pi 请求前压缩的分段超时、恢复与诊断按用户确认的 [REL021 专项](../rel021-model-context-budget/compaction-recovery-20261209.md)完成本地实现和474项去重定向／隔离服务验证；本需求的手动／闲置摘要、来源与质量规则保留，交接、完整 Windows与发行状态见专项原件。
 - [x] 该增量原交接的8项目录／预算失败已按用户确认的REL022[工具契约专项](../rel022-connector-capabilities-and-automation-reliability/tool-contracts-20261209.md)修复，并随316项回归通过。最新交接以该专项原始回执为准；原[失败状态](../rel021-model-context-budget/evidence/compaction-recovery-final-20261209/final-status.md)保留，准确候选完整Windows、安装与真实供应商另验。
 

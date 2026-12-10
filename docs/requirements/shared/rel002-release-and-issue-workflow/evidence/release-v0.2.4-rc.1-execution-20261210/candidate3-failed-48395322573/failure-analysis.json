@@ -1,0 +1,135 @@
+[
+  {
+    "artifact": "ai-bot-vitest-3-2d10f8ae93f67804191a36b2fcfb637415e73e48-1-win22-20261129.381.1-X64-24.22.3",
+    "report": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16334130008\\artifact-YDUTlx\\shard-3.json",
+    "passed": 4815,
+    "failedCount": 0,
+    "pending": 111,
+    "failed": []
+  },
+  {
+    "artifact": "ai-bot-vitest-6-2d10f8ae93f67804191a36b2fcfb637415e73e48-1-win22-20261129.381.1-X64-24.22.3",
+    "report": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16333143705\\artifact-VOafTh\\shard-6.json",
+    "passed": 4851,
+    "failedCount": 1,
+    "pending": 80,
+    "failed": [
+      {
+        "file": "D:/a/ai-bot/ai-bot/src/components/RoutineRunCard.test.ts",
+        "message": "",
+        "failed": [
+          {
+            "name": "RoutineRunCard shows a compact completion receipt and a path to the isolated run",
+            "messages": [
+              "AssertionError: expected '<section aria-label=\"Morning brief ro…' to contain 'Completed'\n    at D:/a/ai-bot/ai-bot/src/components/RoutineRunCard.test.ts:45:20\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+            ],
+            "duration": 6.347300000000018
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "artifact": "ai-bot-vitest-4-2d10f8ae93f67804191a36b2fcfb637415e73e48-1-win22-20261129.381.1-X64-24.22.3",
+    "report": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16331613353\\artifact-ci0dpR\\shard-4.json",
+    "passed": 4632,
+    "failedCount": 1,
+    "pending": 138,
+    "failed": [
+      {
+        "file": "D:/a/ai-bot/ai-bot/server/drivers/agents-bridge.test.ts",
+        "message": "",
+        "failed": [
+          {
+            "name": "find_tool ranks the hidden tool first from how a person would ask: pause or resume one of my routines",
+            "messages": [
+              "AssertionError: expected 'trigger_info' to be 'trigger' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/drivers/agents-bridge.test.ts:285:30\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+            ],
+            "duration": 11.29200000000003
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "artifact": "ai-bot-vitest-5-2d10f8ae93f67804191a36b2fcfb637415e73e48-1-win22-20261129.381.1-X64-24.22.3",
+    "report": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16331418351\\artifact-2EHIzG\\shard-5.json",
+    "passed": 5057,
+    "failedCount": 0,
+    "pending": 264,
+    "failed": []
+  },
+  {
+    "artifact": "ai-bot-vitest-1-2d10f8ae93f67804191a36b2fcfb637415e73e48-1-win22-20261129.381.1-X64-24.22.3",
+    "report": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16331304553\\artifact-UgzZU0\\shard-1.json",
+    "passed": 5179,
+    "failedCount": 2,
+    "pending": 100,
+    "failed": [
+      {
+        "file": "D:/a/ai-bot/ai-bot/src/components/bot-settings/RoutinesSection.test.ts",
+        "message": "",
+        "failed": [
+          {
+            "name": "RoutinesSection shows the newest run's status without relying on completion order",
+            "messages": [
+              "AssertionError: expected '<div class=\"flex flex-col gap-4\"><div…' to contain 'Latest: Completed'\n    at D:/a/ai-bot/ai-bot/src/components/bot-settings/RoutinesSection.test.ts:147:20\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+            ],
+            "duration": 18.361599999999953
+          }
+        ]
+      },
+      {
+        "file": "D:/a/ai-bot/ai-bot/src/components/routines/RoutineViews.test.ts",
+        "message": "",
+        "failed": [
+          {
+            "name": "routine list says how many of the week's runs went fine, and which run started again by itself",
+            "messages": [
+              "AssertionError: expected '<div class=\"space-y-3\" aria-label=\"Ro…' to contain 'Latest: Retried after the AI stalled …'\n    at D:/a/ai-bot/ai-bot/src/components/routines/RoutineViews.test.ts:64:20\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+            ],
+            "duration": 14.941700000000083
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "artifact": "ai-bot-vitest-8-2d10f8ae93f67804191a36b2fcfb637415e73e48-1-win22-20261129.381.1-X64-24.22.3",
+    "report": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16331274690\\artifact-LLZvLF\\shard-8.json",
+    "passed": 4976,
+    "failedCount": 0,
+    "pending": 140,
+    "failed": []
+  },
+  {
+    "artifact": "ai-bot-vitest-7-2d10f8ae93f67804191a36b2fcfb637415e73e48-1-win22-20261129.381.1-X64-24.22.3",
+    "report": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16331019712\\artifact-bqxSll\\shard-7.json",
+    "passed": 5604,
+    "failedCount": 0,
+    "pending": 158,
+    "failed": []
+  },
+  {
+    "artifact": "ai-bot-vitest-2-2d10f8ae93f67804191a36b2fcfb637415e73e48-1-win22-20261129.381.1-X64-24.22.3",
+    "report": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16330849372\\artifact-EFNwNH\\shard-2.json",
+    "passed": 4444,
+    "failedCount": 1,
+    "pending": 71,
+    "failed": [
+      {
+        "file": "D:/a/ai-bot/ai-bot/server/activity.test.ts",
+        "message": "",
+        "failed": [
+          {
+            "name": "describeTool names this app's own tools by an activity.tool key whose English is exactly the label",
+            "messages": [
+              "TypeError: .toMatch() expects to receive a string, but got undefined\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1293:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/server/activity.test.ts:75:39\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+            ],
+            "duration": 9.474099999999908
+          }
+        ]
+      }
+    ]
+  }
+]

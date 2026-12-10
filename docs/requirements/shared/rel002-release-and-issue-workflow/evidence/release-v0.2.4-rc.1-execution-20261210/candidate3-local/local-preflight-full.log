@@ -1,0 +1,1439 @@
+
+> ai-bot@0.2.4-rc.1 release:preflight C:\Users\henry\.codex\worktrees\release-v024-rc1\ai_bot
+> node scripts/release/preflight.mjs "--base" "1225a628ec1232b02c097e0d05b21940ca4248ac" "--windows-matrix" "{\"include\":[{\"os\":\"windows-2022\",\"shard\":1,\"shards\":8,\"files\":\"\"},{\"os\":\"windows-2022\",\"shard\":2,\"shards\":8,\"files\":\"\"},{\"os\":\"windows-2022\",\"shard\":3,\"shards\":8,\"files\":\"\"},{\"os\":\"windows-2022\",\"shard\":4,\"shards\":8,\"files\":\"\"},{\"os\":\"windows-2022\",\"shard\":5,\"shards\":8,\"files\":\"\"},{\"os\":\"windows-2022\",\"shard\":6,\"shards\":8,\"files\":\"\"},{\"os\":\"windows-2022\",\"shard\":7,\"shards\":8,\"files\":\"\"},{\"os\":\"windows-2022\",\"shard\":8,\"shards\":8,\"files\":\"\"}]}"
+
+PREFLIGHT ci-contracts
+
+ RUN  v4.1.11 C:/Users/henry/.codex/worktrees/release-v024-rc1/ai_bot
+
+ ✓ scripts/ci-scope.test.ts (113 tests) 72563ms
+     ✓ runs every test outside the renderer that reads a translation other than English with the locale tests  23269ms
+     ✓ runs every test that reads the docs with the docs tests or in static  4224ms
+     ✓ never loads a test file from other code, so a test under scripts/ affects only the jobs that run it  5027ms
+     ✓ runs only the docs tests, without the build, for a docs-only pull request  939ms
+     ✓ ignores base-only server changes after the pull request diverges  1162ms
+     ✓ retains the original source path on delete  1043ms
+     ✓ retains the original source path on rename  884ms
+     ✓ runs a renderer pull request's tests on Windows, and a translation pull request's locale tests  2104ms
+     ✓ reads filenames with spaces without turning source into docs  954ms
+     ✓ falls back loudly for a missing diff  635ms
+     ✓ falls back loudly for a invalid diff  601ms
+     ✓ falls back loudly for a unavailable diff  1044ms
+     ✓ falls back loudly for a empty diff  650ms
+     ✓ runs everything on every platform for schedule  623ms
+     ✓ runs everything on every platform for workflow_dispatch  609ms
+     ✓ runs main's checks for a merge group, whatever it changes  843ms
+     ✓ bounds the manual ui scope without weakening defaults  651ms
+     ✓ bounds the manual all scope without weakening defaults  644ms
+     ✓ bounds the manual unknown scope without weakening defaults  606ms
+     ✓ skips the runtime jobs for the version bump after a green commit  1393ms
+     ✓ skips the runtime jobs for a docs-only merge after a green commit  1400ms
+     ✓ requires all eight shards before reusing a manual predecessor (complete: false)  1616ms
+     ✓ requires all eight shards before reusing a manual predecessor (complete: true)  1397ms
+     ✓ reuses the checks for a code change the merge queue already passed  1325ms
+     ✓ reuses the checks for the version bump the merge queue already passed  1516ms
+     ✓ runs main's checks for a commit whose merge-group run failed its gate  1693ms
+     ✓ runs main's checks for a commit whose merge-group run has not passed its gate yet  1499ms
+     ✓ runs main's checks for a version bump when the commit before it was replaced by this push  1719ms
+     ✓ runs main's checks for a version bump when the commit before it failed  1503ms
+     ✓ runs main's checks for a version bump when the commit before it never ran  1500ms
+     ✓ runs main's checks for a version bump when the commit before it only passed as a pull request  1708ms
+     ✓ runs main's checks when the pushed commit's CI cannot be read  1374ms
+     ✓ runs main's checks for a code change, asking GitHub only about the merge queue  1522ms
+     ✓ runs main's checks for a version bump with a dependency, asking GitHub only about the merge queue  1342ms
+     ✓ runs main's checks for a version bump with code, asking GitHub only about the merge queue  1411ms
+     ✓ falls back loudly to main's checks for a missing payload  683ms
+     ✓ falls back loudly to main's checks for a new branch  702ms
+     ✓ falls back loudly to main's checks for an unknown commit  701ms
+ ✓ scripts/ci-workflow.test.ts (32 tests) 6752ms
+     ✓ fails closed for every required build outcome when selected  342ms
+     ✓ fails closed for every required vitest outcome when selected  529ms
+     ✓ fails closed for every required release-verification outcome when selected  364ms
+     ✓ fails closed for every required behavior-evals outcome when selected  390ms
+     ✓ fails closed for every required packaged-server outcome when selected  455ms
+     ✓ fails closed for every required windows-cua outcome when selected  443ms
+     ✓ accepts build skipped only when static left it out  395ms
+     ✓ accepts vitest skipped only when static left it out  424ms
+     ✓ accepts release-verification skipped only when static left it out  374ms
+     ✓ accepts behavior-evals skipped only when static left it out  438ms
+     ✓ accepts packaged-server skipped only when static left it out  534ms
+     ✓ accepts windows-cua skipped only when static left it out  341ms
+     ✓ accepts every required job skipped on a docs-only PR, and nothing else  446ms
+     ✓ rejects failed preflight and missing or malformed selection  1041ms
+ ✓ scripts/release/preflight-vitest.test.ts (4 tests) 5400ms
+   ✓ runs a file-backed selection beyond the Windows command limit and propagates success=true  1605ms
+   ✓ runs a file-backed selection beyond the Windows command limit and propagates success=false  1947ms
+   ✓ preserves the named-test filter when arguments arrive through a file  1837ms
+ ✓ scripts/release/windows-regression.test.ts (25 tests) 2118ms
+     ✓ plans from the integrated diff and runs the suite for a manual candidate or unreadable base  2074ms
+ ✓ scripts/testing/verification-docs.test.ts (8 tests) 1609ms
+     ✓ use control:ai-bot verbs that help lists  311ms
+     ✓ cite source files that exist  316ms
+     ✓ cite test files that exist  337ms
+     ✓ cite API routes the server registers  382ms
+stdout | scripts/release/preflight.test.ts > stops on failing guard scripts/testing/store-read-ratchet.test.ts before any contract or helper runs
+PREFLIGHT ci-contracts
+PREFLIGHT locales
+PREFLIGHT model-manifest
+PREFLIGHT contrast
+PREFLIGHT lint
+PREFLIGHT announcements
+PREFLIGHT source-guards
+
+stdout | scripts/release/preflight.test.ts > stops on failing guard server/turn-prompt-budget.test.ts before any contract or helper runs
+PREFLIGHT ci-contracts
+PREFLIGHT locales
+PREFLIGHT model-manifest
+PREFLIGHT contrast
+PREFLIGHT lint
+PREFLIGHT announcements
+PREFLIGHT source-guards
+
+stdout | scripts/release/preflight.test.ts > delegates dependency-only consumers only to a complete full Windows matrix, retaining changed and critical tests
+PREFLIGHT ci-contracts
+PREFLIGHT locales
+PREFLIGHT model-manifest
+PREFLIGHT contrast
+PREFLIGHT lint
+PREFLIGHT announcements
+PREFLIGHT source-guards
+PREFLIGHT file-guard
+PREFLIGHT affected-contracts
+PREFLIGHT delegated-budget
+PREFLIGHT feedback-contracts
+PREFLIGHT release-tools
+
+stdout | scripts/release/preflight.test.ts > records removed tests without invoking missing files, while mandatory missing tests still fail
+PREFLIGHT ci-contracts
+PREFLIGHT locales
+PREFLIGHT model-manifest
+PREFLIGHT contrast
+PREFLIGHT lint
+PREFLIGHT announcements
+PREFLIGHT source-guards
+PREFLIGHT release-tools
+
+ ✓ scripts/release/preflight.test.ts (28 tests) 372ms
+ ✓ scripts/release-ci.test.ts (47 tests) 59ms
+
+ Test Files  7 passed (7)
+      Tests  257 passed (257)
+   Start at  04:18:29
+   Duration  109.64s (transform 6.04s, setup 10.08s, import 7.08s, tests 88.87s, environment 1ms)
+
+PREFLIGHT locales
+
+> ai-bot@0.2.4-rc.1 i18n:check C:\Users\henry\.codex\worktrees\release-v024-rc1\ai_bot
+> node scripts/generate-locale.mjs --check
+
+zh.json: 100% (12498/12498)
+locale catalogs valid (2 languages, 12498 English strings)
+PREFLIGHT model-manifest
+model manifest: valid
+PREFLIGHT contrast
+
+> ai-bot@0.2.4-rc.1 check:contrast C:\Users\henry\.codex\worktrees\release-v024-rc1\ai_bot
+> node scripts/check-skin-contrast.mjs
+
+~ midnight (known upstream gaps)
+    --color-accent-ink on --color-accent: 3.65:1 (needs 4.5:1; baseline 3.65:1)
+    --color-danger-ink on --color-danger: 3.10:1 (needs 4.5:1; baseline 3.10:1)
+✓ atelier — 57 pairs, none below target
+✓ foundry — 57 pairs, none below target
+✓ lagoon — 57 pairs, none below target
+✓ graphite — 57 pairs, none below target
+✓ linen — 57 pairs, none below target
+✓ dusk — 57 pairs, none below target
+✓ daylight — 57 pairs, none below target
+✓ meadow — 57 pairs, none below target
+✓ pop — 57 pairs, none below target
+✓ halloween — 57 pairs, none below target
+✓ diwali — 57 pairs, none below target
+✓ aurora — 57 pairs, none below target
+~ midnight (phone) (known upstream gaps)
+    --color-accent-ink on --color-accent: 3.65:1 (needs 4.5:1; baseline 3.65:1)
+    --color-danger-ink on --color-danger: 3.10:1 (needs 4.5:1; baseline 3.10:1)
+✓ meadow (phone) — 57 pairs, none below target
+✓ frame — the sidebar's colour in all 15 skins, phone widths included
+✓ daylight bubble — editor, controls and paired fills above 4.5:1
+✓ pop bubble — editor, controls and paired fills above 4.5:1
+✓ night card (dusk) — its text and close button clear the sky behind them
+✓ night card (night) — its text and close button clear the sky behind them
+✓ Daylight off-switch outline (ink 50% on #ffffff): 3.32:1
+✓ Midnight off-switch outline (ink 40% on #1f1f1f): 3.56:1
+✓ midnight off-switch outline: 3.56:1
+✓ atelier off-switch outline: 3.36:1
+✓ foundry off-switch outline: 4.71:1
+✓ lagoon off-switch outline: 3.29:1
+✓ graphite off-switch outline: 4.61:1
+✓ linen off-switch outline: 3.20:1
+✓ dusk off-switch outline: 4.63:1
+✓ daylight off-switch outline: 3.32:1
+✓ meadow off-switch outline: 3.42:1
+✓ pop off-switch outline: 3.43:1
+✓ halloween off-switch outline: 4.72:1
+✓ diwali off-switch outline: 4.81:1
+✓ aurora off-switch outline: 4.85:1
+PREFLIGHT lint
+
+> ai-bot@0.2.4-rc.1 lint C:\Users\henry\.codex\worktrees\release-v024-rc1\ai_bot
+> oxlint --deny-warnings . --ignore-pattern "docs/**/evidence/**"
+
+PREFLIGHT announcements
+announcements: valid
+PREFLIGHT source-guards
+
+ RUN  v4.1.11 C:/Users/henry/.codex/worktrees/release-v024-rc1/ai_bot
+
+ ✓ src/locales/vocabulary.test.ts (6 tests) 18879ms
+     ✓ hard-coded strings in src, server, electron and shared use the same words  18754ms
+ ✓ scripts/testing/ci-retry-list.test.ts (11 tests) 11650ms
+     ✓ retries a listed test in CI, records it, and leaves other tests alone  2025ms
+     ✓ stops retrying a file's listed tests once one of them fails every attempt  2446ms
+     ✓ reads its own list in a happy-dom test file, where the global URL is the DOM's  3703ms
+     ✓ runs every test without retries when the list cannot be read  1708ms
+     ✓ never retries outside CI  1739ms
+ ✓ scripts/testing/comment-history.test.ts (1 test) 9045ms
+     ✓ name no pull request or issue of this repo  9041ms
+ ✓ src/components/touch-actions.test.ts (6 tests) 6324ms
+     ✓ finds the hover-revealed controls it guards  1626ms
+     ✓ gives every hover-revealed action a touch fallback  1413ms
+     ✓ reveals every hover-revealed action on keyboard focus  1502ms
+     ✓ keeps the not-an-action list current  1667ms
+ ✓ src/locales/server-lines.test.ts (8 tests) 6950ms
+     ✓ the retained Chinese server lines have English fallbacks, and the server uses each English line  3893ms
+     ✓ only server-lines.ts (English) and server-line-packs.ts (the rest) read the language packs on the server  3025ms
+ ✓ scripts/testing/file-size-ratchet.test.ts (1 test) 5647ms
+     ✓ no listed file grows, and no new file over 1,000 lines goes unlisted  5643ms
+ ✓ scripts/testing/lazy-server-modules.test.ts (1 test) 2632ms
+   ✓ the server loads archive and HTTP modules at first use  2629ms
+ ✓ src/locales/sent-keys.test.ts (2 tests) 3195ms
+     ✓ are all in the English catalog  2954ms
+ ✓ scripts/testing/duration-sequencer.test.ts (15 tests) 2662ms
+     ✓ runs every test file in exactly one shard for one to eight shards  1256ms
+     ✓ never puts two of the slowest files in one shard while a shard is free  1173ms
+stdout | scripts/testing/store-read-ratchet.test.ts > whole-store reads > no file calls useStore() more often than written here
+Fewer useStore() calls than written in scripts/testing/store-read-ratchet.test.ts; lower these numbers (or run node scripts/tighten-ratchets.mjs):
+src/components/ActivityPanel.tsx: 1 → 0
+src/components/CallView.tsx: 4 → 3
+src/components/ChatEmptyState.tsx: 1 → 0
+src/components/ComputerFilesPane.tsx: 1 → 0
+src/components/EngineSetup.tsx: 5 → 4
+src/components/HelperIntro.tsx: 1 → 0
+src/components/LocalComputerSection.tsx: 1 → 0
+src/components/RoutineScheduleNote.tsx: 1 → 0
+src/components/SidebarConnectApps.tsx: 2 → 1
+src/components/SidebarFooter.tsx: 3 → 2
+src/components/WindowFrameBar.tsx: 1 → 0
+src/components/announcements/AnnouncementsPage.tsx: 2 → 1
+src/components/app/PageTools.tsx: 1 → 0
+src/components/bot-panel/use-memory-doc.ts: 1 → 0
+
+ ✓ scripts/testing/store-read-ratchet.test.ts (1 test) 1686ms
+     ✓ no file calls useStore() more often than written here  1681ms
+ ✓ src/locales/data-keys.test.ts (1 test) 1561ms
+   ✓ keeps no Data string that nothing reads  1557ms
+ ✓ src/lib/random-uuid.test.ts (3 tests) 1111ms
+     ✓ never calls crypto.randomUUID() without a fallback  1093ms
+ ✓ scripts/testing/host-e2e.test.ts (5 tests) 913ms
+     ✓ include every e2e file with a test that Linux skips  784ms
+ ✓ src/locales/words.test.ts (3 tests) 74ms
+ ✓ src/locales/settings-words.test.ts (2 tests) 98ms
+ ✓ server/testing/http-listen.test.ts (5 tests) 115ms
+ ✓ src/locales/everyday-words.test.ts (6 tests | 3 todo) 66ms
+ ✓ src/locales/native-keys.test.ts (3 tests) 60ms
+ ✓ src/locales/mcp-sign-in-path.test.ts (1 test) 66ms
+ ✓ src/locales/trial-days.test.ts (3 tests) 25ms
+ ✓ src/locales/departments.test.ts (2 tests) 30ms
+ ✓ src/lib/copy-text.guard.test.ts (2 tests) 33ms
+ ✓ server/turn-prompt-budget.test.ts (1 test) 16ms
+ ✓ src/locales/welcome-words.test.ts (2 tests) 28ms
+ ✓ src/locales/command-words.test.ts (2 tests) 20ms
+ ✓ src/components/Select.guard.test.ts (2 tests) 12ms
+ ✓ scripts/testing/tighten-ratchets.test.ts (3 tests) 11ms
+ ✓ src/components/settings/settings-places.test.ts (3 tests) 14ms
+ ✓ scripts/testing/index-route-ratchet.test.ts (1 test) 14ms
+ ✓ src/locales/screen-words.test.ts (1 test) 9ms
+ ✓ src/locales/vm-confirm.test.ts (1 test) 6ms
+
+ Test Files  31 passed (31)
+      Tests  101 passed | 3 todo (104)
+   Start at  04:20:26
+   Duration  140.33s (transform 3.97s, setup 32.47s, import 19.17s, tests 72.95s, environment 5ms)
+
+PREFLIGHT file-guard
+
+> ai-bot@0.2.4-rc.1 build:file-guard C:\Users\henry\.codex\worktrees\release-v024-rc1\ai_bot
+> node scripts/prepare-file-guard.mjs
+
+C:\Users\henry\.codex\worktrees\release-v024-rc1\ai_bot\.aibot-scratch\build\native\file-guard\win32-x64\aibot-file-guard.exe
+PREFLIGHT affected-contracts
+
+ RUN  v4.1.11 C:/Users/henry/.codex/worktrees/release-v024-rc1/ai_bot
+
+ ✓ server/drivers/openai-chat-tools.test.ts (243 tests) 307139ms
+     ✓ 'openai-compat' streams the 'short' reply with one id per message and nothing doubled, lost or glued  1332ms
+     ✓ 'openai-compat' streams the 'long' reply with one id per message and nothing doubled, lost or glued  1395ms
+     ✓ 'openai-compat' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  1522ms
+     ✓ 'openai-compat' streams the 'code' reply with one id per message and nothing doubled, lost or glued  1526ms
+     ✓ 'openai-compat' streams the 'math' reply with one id per message and nothing doubled, lost or glued  986ms
+     ✓ 'openai-compat' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  1479ms
+     ✓ 'openai-compat' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  1538ms
+     ✓ 'openai-compat' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  1695ms
+     ✓ 'openai-compat' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  1550ms
+     ✓ 'openai-compat' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  1385ms
+     ✓ 'openai-compat' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  1840ms
+     ✓ 'openai-compat' streams the 'error' reply with one id per message and nothing doubled, lost or glued  1578ms
+     ✓ 'grok' streams the 'short' reply with one id per message and nothing doubled, lost or glued  1736ms
+     ✓ 'grok' streams the 'long' reply with one id per message and nothing doubled, lost or glued  1402ms
+     ✓ 'grok' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  1147ms
+     ✓ 'grok' streams the 'code' reply with one id per message and nothing doubled, lost or glued  1030ms
+     ✓ 'grok' streams the 'math' reply with one id per message and nothing doubled, lost or glued  1161ms
+     ✓ 'grok' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  1150ms
+     ✓ 'grok' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  1004ms
+     ✓ 'grok' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  1139ms
+     ✓ 'grok' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  1173ms
+     ✓ 'grok' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  1376ms
+     ✓ 'grok' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  1157ms
+     ✓ 'grok' streams the 'error' reply with one id per message and nothing doubled, lost or glued  1284ms
+     ✓ 'minimax' streams the 'short' reply with one id per message and nothing doubled, lost or glued  1232ms
+     ✓ 'minimax' streams the 'long' reply with one id per message and nothing doubled, lost or glued  1179ms
+     ✓ 'minimax' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  1094ms
+     ✓ 'minimax' streams the 'code' reply with one id per message and nothing doubled, lost or glued  1550ms
+     ✓ 'minimax' streams the 'math' reply with one id per message and nothing doubled, lost or glued  1549ms
+     ✓ 'minimax' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  1604ms
+     ✓ 'minimax' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  1671ms
+     ✓ 'minimax' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  1672ms
+     ✓ 'minimax' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  1608ms
+     ✓ 'minimax' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  1585ms
+     ✓ 'minimax' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  1670ms
+     ✓ 'minimax' streams the 'error' reply with one id per message and nothing doubled, lost or glued  1819ms
+     ✓ 'cerebras' streams the 'short' reply with one id per message and nothing doubled, lost or glued  1530ms
+     ✓ 'cerebras' streams the 'long' reply with one id per message and nothing doubled, lost or glued  1483ms
+     ✓ 'cerebras' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  1711ms
+     ✓ 'cerebras' streams the 'code' reply with one id per message and nothing doubled, lost or glued  1374ms
+     ✓ 'cerebras' streams the 'math' reply with one id per message and nothing doubled, lost or glued  940ms
+     ✓ 'cerebras' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  1221ms
+     ✓ 'cerebras' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  1172ms
+     ✓ 'cerebras' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  1782ms
+     ✓ 'cerebras' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  1570ms
+     ✓ 'cerebras' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  1779ms
+     ✓ 'cerebras' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  1518ms
+     ✓ 'cerebras' streams the 'error' reply with one id per message and nothing doubled, lost or glued  1865ms
+     ✓ 'greenference' streams the 'short' reply with one id per message and nothing doubled, lost or glued  1484ms
+     ✓ 'greenference' streams the 'long' reply with one id per message and nothing doubled, lost or glued  1736ms
+     ✓ 'greenference' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  1431ms
+     ✓ 'greenference' streams the 'code' reply with one id per message and nothing doubled, lost or glued  1391ms
+     ✓ 'greenference' streams the 'math' reply with one id per message and nothing doubled, lost or glued  1463ms
+     ✓ 'greenference' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  1030ms
+     ✓ 'greenference' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  901ms
+     ✓ 'greenference' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  1025ms
+     ✓ 'greenference' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  905ms
+     ✓ 'greenference' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  1515ms
+     ✓ 'greenference' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  1112ms
+     ✓ 'greenference' streams the 'error' reply with one id per message and nothing doubled, lost or glued  1214ms
+     ✓ 'groq' streams the 'short' reply with one id per message and nothing doubled, lost or glued  1014ms
+     ✓ 'groq' streams the 'long' reply with one id per message and nothing doubled, lost or glued  1027ms
+     ✓ 'groq' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  1330ms
+     ✓ 'groq' streams the 'code' reply with one id per message and nothing doubled, lost or glued  1248ms
+     ✓ 'groq' streams the 'math' reply with one id per message and nothing doubled, lost or glued  976ms
+     ✓ 'groq' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  1539ms
+     ✓ 'groq' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  1375ms
+     ✓ 'groq' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  1088ms
+     ✓ 'groq' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  1442ms
+     ✓ 'groq' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  1675ms
+     ✓ 'groq' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  1506ms
+     ✓ 'groq' streams the 'error' reply with one id per message and nothing doubled, lost or glued  1720ms
+     ✓ 'meta' streams the 'short' reply with one id per message and nothing doubled, lost or glued  1489ms
+     ✓ 'meta' streams the 'long' reply with one id per message and nothing doubled, lost or glued  1749ms
+     ✓ 'meta' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  1508ms
+     ✓ 'meta' streams the 'code' reply with one id per message and nothing doubled, lost or glued  1524ms
+     ✓ 'meta' streams the 'math' reply with one id per message and nothing doubled, lost or glued  1618ms
+     ✓ 'meta' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  1552ms
+     ✓ 'meta' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  1081ms
+     ✓ 'meta' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  1089ms
+     ✓ 'meta' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  1136ms
+     ✓ 'meta' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  1188ms
+     ✓ 'meta' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  1301ms
+     ✓ 'meta' streams the 'error' reply with one id per message and nothing doubled, lost or glued  1205ms
+     ✓ 'mistral' streams the 'short' reply with one id per message and nothing doubled, lost or glued  1169ms
+     ✓ 'mistral' streams the 'long' reply with one id per message and nothing doubled, lost or glued  1408ms
+     ✓ 'mistral' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  997ms
+     ✓ 'mistral' streams the 'code' reply with one id per message and nothing doubled, lost or glued  947ms
+     ✓ 'mistral' streams the 'math' reply with one id per message and nothing doubled, lost or glued  1289ms
+     ✓ 'mistral' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  1593ms
+     ✓ 'mistral' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  1466ms
+     ✓ 'mistral' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  1803ms
+     ✓ 'mistral' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  1459ms
+     ✓ 'mistral' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  1744ms
+     ✓ 'mistral' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  1489ms
+     ✓ 'mistral' streams the 'error' reply with one id per message and nothing doubled, lost or glued  1659ms
+     ✓ 'modelgo' streams the 'short' reply with one id per message and nothing doubled, lost or glued  1545ms
+     ✓ 'modelgo' streams the 'long' reply with one id per message and nothing doubled, lost or glued  1504ms
+     ✓ 'modelgo' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  1163ms
+     ✓ 'modelgo' streams the 'code' reply with one id per message and nothing doubled, lost or glued  1454ms
+     ✓ 'modelgo' streams the 'math' reply with one id per message and nothing doubled, lost or glued  1402ms
+     ✓ 'modelgo' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  941ms
+     ✓ 'modelgo' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  1565ms
+     ✓ 'modelgo' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  1030ms
+     ✓ 'modelgo' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  1312ms
+     ✓ 'modelgo' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  1564ms
+     ✓ 'modelgo' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  1551ms
+     ✓ 'modelgo' streams the 'error' reply with one id per message and nothing doubled, lost or glued  1649ms
+     ✓ continues a Chinese announcement into one real tool effect: 我会先运行命令，保存并核对回执。  974ms
+     ✓ continues a Chinese announcement into one real tool effect: 我會先執行命令，保存並核對回執。  1104ms
+     ✓ does not continue a Chinese clarification, approval wait, or completed report: 我会先执行命令，你确认吗？…  1195ms
+     ✓ does not continue a Chinese clarification, approval wait, or completed report: 我会在收到你的许可后发送邮件。  1127ms
+     ✓ does not continue a Chinese clarification, approval wait, or completed report: 我先检查了文件，确认没有问题。  1612ms
+     ✓ recovers a later long announcement after the first nudge and preserves earlier results  1625ms
+     ✓ fails after three nudges even when each recovery makes tool progress  1821ms
+     ✓ stops on a second announcement without tool progress  1368ms
+     ✓ does not nudge after a denied operation  1797ms
+     ✓ does not use an announcement to bypass a failed operation  1599ms
+     ✓ marks a turn whose final reply came back after a failed step as partly done, and no other stop  3268ms
+     ✓ leaves a repeated operation after a nudge to the model and the turn's permissions  1684ms
+     ✓ asks about the tool call_tool runs, and never about a search  2356ms
+     ✓ runs AI Bot's own agents tools without a card, while a configured server's tool still asks  1231ms
+     ✓ keeps "Always allow this session" for that exact tool for the rest of the conversation  4916ms
+     ✓ keeps it for the bot it was given to on that server: not a roommate on the same thread, nor a changed server  4548ms
+     ✓ mounts and executes Data through openai-compat with the shared instructions  1153ms
+     ✓ mounts and executes Data through grok with the shared instructions  1284ms
+     ✓ mounts and executes Data through minimax with the shared instructions  1601ms
+     ✓ mounts and executes Data through cerebras with the shared instructions  1624ms
+     ✓ are guidance the model recovers from, so the turn still succeeds  2156ms
+     ✓ retries a network failure as the same request, and never strips tools mounted by the person  1384ms
+     ✓ delivers localComputer screenshots after tool results and preserves approval  1586ms
+     ✓ delivers browser screenshots after tool results and preserves approval  1605ms
+     ✓ Cerebras gpt-oss-120b keeps the browser and receives screenshots only if it can see images  1672ms
+     ✓ Cerebras qwen-3.8-27b keeps the browser and receives screenshots only if it can see images  1526ms
+     ✓ resends a round the provider refuses as too large once, without the older screenshot and without running the tool again  1572ms
+     ✓ keeps every tool response ahead of screenshots in a multiple-call batch  1596ms
+     ✓ does not execute a denied computer action  1570ms
+     ✓ handles content:null tool calls when a compatible endpoint returns a JSON completion  1724ms
+     ✓ advertises the mounted schema and runs an authorized call before returning its result to the model  1532ms
+     ✓ offers ask_user beside mounted tools and returns the card reply verbatim for many questions  1683ms
+     ✓ completes the turn when an ask_user goes unanswered, instead of ending it as a denial  1503ms
+     ✓ cancels a pending ask with the turn and resolves its card as unanswered  1725ms
+     ✓ denies a malformed ask_user call with teaching text instead of opening a card  1337ms
+     ✓ handles content:null tool calls when a compatible endpoint returns a JSON completion  1045ms
+     ✓ advertises the mounted schema and runs an authorized call before returning its result to the model  1002ms
+     ✓ offers ask_user beside mounted tools and returns the card reply verbatim for many questions  1084ms
+     ✓ completes the turn when an ask_user goes unanswered, instead of ending it as a denial  1080ms
+     ✓ cancels a pending ask with the turn and resolves its card as unanswered  1060ms
+     ✓ denies a malformed ask_user call with teaching text instead of opening a card  947ms
+     ✓ handles content:null tool calls when a compatible endpoint returns a JSON completion  1498ms
+     ✓ advertises the mounted schema and runs an authorized call before returning its result to the model  1190ms
+     ✓ offers ask_user beside mounted tools and returns the card reply verbatim for many questions  1392ms
+     ✓ completes the turn when an ask_user goes unanswered, instead of ending it as a denial  1040ms
+     ✓ cancels a pending ask with the turn and resolves its card as unanswered  1216ms
+     ✓ denies a malformed ask_user call with teaching text instead of opening a card  1156ms
+     ✓ preserves opaque reasoning details and their original order through JSON tool continuation  1182ms
+     ✓ preserves opaque reasoning details and their original order through SSE tool continuation  1635ms
+     ✓ finishes a turn whose streamed reasoning details pass 256 KB of JSON  1414ms
+     ✓ resends a tool continuation without reasoning_content once an endpoint rejects it, and omits it afterwards  2343ms
+     ✓ keeps reasoning_content and fails on unrelated HTTP 400 error {"error":{"message":"Invalid request body."}}  1560ms
+     ✓ keeps reasoning_content and fails on unrelated HTTP 400 error {"error":{"message":"reasoning_content is required for thinking-mode tool calls."}}  1613ms
+     ✓ keeps reasoning_content and fails on unrelated HTTP 401 error {"error":{"message":"'messages.2' : for 'role:assistant' the following must be satisfied[('messages.2' : property 'reasoning_content' is unsupported)]","type":"invalid_request_error"}}  1451ms
+     ✓ keeps reasoning_content and fails on unrelated HTTP 500 error {"error":{"message":"'messages.2' : for 'role:assistant' the following must be satisfied[('messages.2' : property 'reasoning_content' is unsupported)]","type":"invalid_request_error"}}  1590ms
+     ✓ keeps reasoning_content on an answer resent after a steer  1395ms
+     ✓ keeps reasoning_content on an answer resent after an announcement nudge  1310ms
+     ✓ leaves the reply alone when 'an integration token' is a short placeholder like "1"  1531ms
+     ✓ redacts a configured credential echoed by a tool from events, diagnostics, and the returned tool result  1074ms
+     ✓ never promotes a hosted model's textual tool syntax into execution, even when that tool is mounted  1357ms
+     ✓ accepts null continuation fields while accumulating interleaved calls  1311ms
+     ✓ keeps Full access across router model changes without per-tool approvals  1742ms
+     ✓ aggregates model usage across execution and continuation  1317ms
+     ✓ returns denial to the model without treating a convincing final answer as successful execution  1103ms
+     ✓ keeps approvals bound to the pending request and thread  1551ms
+     ✓ reports invalid JSON without granting permission or executing  1556ms
+     ✓ reports non-object arguments without granting permission or executing  1131ms
+     ✓ reports arguments outside the advertised schema without granting permission or executing  1108ms
+     ✓ reports unknown tool without granting permission or executing  1185ms
+     ✓ rejects 'duplicate call IDs' before any tool can execute  1157ms
+     ✓ rejects 'missing call ID' before any tool can execute  1082ms
+     ✓ rejects 'changed call ID' before any tool can execute  1092ms
+     ✓ rejects 'truncated tool completion' before any tool can execute  1258ms
+     ✓ rejects 'tool finish without a call' before any tool can execute  1217ms
+     ✓ returns an MCP tool failure and preserves its unsuccessful operation status  1169ms
+     ✓ never retries a provider error after a tool's effect has already happened  1369ms
+     ✓ resends a refused tool call after a step ran without repeating it, and ends asking only for what's left  1293ms
+     ✓ rejects a repeated call ID in a later model round before duplicating its effect  1270ms
+     ✓ finishes a tool-heavy task that needs more than sixteen steps  1424ms
+     ✓ stops a model that keeps requesting one tool per step at 200 tool calls, with one next action that does not repeat the steps that ran  2526ms
+     ✓ preserves the active task and delivered steering in a cap handoff (1 calls per reply)  2407ms
+     ✓ preserves the active task and delivered steering in a cap handoff (25 calls per reply)  1702ms
+     ✓ finishes a turn that needs more than 64 steps  2367ms
+     ✓ stops at 200 tool calls in one turn without running the batch that crosses it  2371ms
+     ✓ keeps Grok's native log small on a long turn with large tool results  2002ms
+     ✓ cancels during stream, closes execution authority, and settles exactly once  1586ms
+     ✓ cancels during approval, closes execution authority, and settles exactly once  1641ms
+     ✓ cancels during rpc, closes execution authority, and settles exactly once  1634ms
+     ✓ cancels during continuation, closes execution authority, and settles exactly once  1628ms
+     ✓ is skipped with a notice, and the turn runs with the remaining servers  3116ms
+     ✓ sends the first request without waiting for a slow server, and lists its tools from the next round  2618ms
+     ✓ lists fewer tools when servers that joined after a tool call go past the provider's limit  1092ms
+     ✓ sends at most 128 tools, ask_user and every agents tool among them  1343ms
+     ✓ lists fewer built-in tools when they still overflow, says which, and runs the turn  1484ms
+     ✓ reaches a configured server past the limit through the tool search, says so in one line, and keeps the bot's tool budget  1500ms
+     ✓ lists fewer tools once when the provider names a lower limit, learns it for the next turn, and runs the turn  3153ms
+     ✓ sends Gemini's thought signature back with its call on the next round  1361ms
+     ✓ runs both of Gemini's calls from one chunk and answers each by its id  1118ms
+ ✓ server/drivers/chat-mcp-tools.test.ts (147 tests) 236359ms
+     ✓ accepts a webhook grant only from the built-in agents trigger tools  1628ms
+     ✓ mounts USB phone tools and returns their results (undefined)  1374ms
+     ✓ mounts USB phone tools and returns their results ({"allow":["mcp:phone:write"]})  1717ms
+     ✓ mounts Data without computer access and preserves selected tool arguments (undefined)  1535ms
+     ✓ mounts Data without computer access and preserves selected tool arguments ({"allow":["mcp:data:write"]})  1656ms
+     ✓ discovers complete built-in Data definitions and calls with their original identity and arguments  1699ms
+     ✓ keeps explicitly selected Data tools direct and prevents discovery from widening that selection  1526ms
+     ✓ refits Data below the directory's minimum footprint and restores the same catalog names  1430ms
+     ✓ filters original identities before catalog limits, alias conversion and schema compilation  1601ms
+     ✓ executes only selected tools through a custom http server  2267ms
+     ✓ executes only selected tools through a custom sse server  1688ms
+     ✓ discovers without executing, preserves schemas and validates before forwarding original arguments  1145ms
+     ✓ drops a blank url for agent_browser_read only on the built-in browser (browser)  1197ms
+     ✓ drops a blank url for agent_browser_read only on the built-in browser (custom)  1178ms
+     ✓ names the way to read an address when agent_browser_read's url is hidden (browser)  1137ms
+     ✓ names the way to read an address when agent_browser_read's url is hidden (custom)  1043ms
+     ✓ shows a model behind Moonshot each schema fitted to its limit, and still checks calls against the full one  1757ms
+     ✓ starts servers with the widened PATH rather than the bare one the desktop shell inherits  1453ms
+     ✓ lets a PATH set on the server descriptor win over the widened one  1266ms
+     ✓ keeps the operator's control-plane secrets from a chat bot's tool servers, but not what the descriptor grants  1696ms
+     ✓ lets a configured server's own environment, a token included, through the bot box, and no built-in's  1234ms
+     ✓ paginates deterministically and keeps colliding names within 64 characters  1533ms
+     ✓ skips a configured server that fails startup and awaits child cleanup for repeated cursor  1368ms
+     ✓ skips a configured server that fails startup and awaits child cleanup for too many tools  1612ms
+     ✓ skips a configured server that fails startup and awaits child cleanup for duplicate tool  1056ms
+     ✓ skips a configured server that fails startup and awaits child cleanup for invalid RPC  1019ms
+     ✓ skips a configured server that fails startup and awaits child cleanup for oversized incomplete frame  952ms
+     ✓ skips a configured server that fails startup and awaits child cleanup for oversized complete frame  962ms
+     ✓ skips a configured server that fails startup and awaits child cleanup for too many response frames  1494ms
+     ✓ skips a configured server that fails startup and awaits child cleanup for oversized tool catalog  1247ms
+     ✓ fails startup when the agents server can't start, naming it, and awaits child cleanup for too many tools  953ms
+     ✓ fails startup when the agents server can't start, naming it, and awaits child cleanup for invalid RPC  885ms
+       ✓ browser is left out and the turn says so, while the others still mount  2398ms
+       ✓ email is left out and the turn says so, while the others still mount  1935ms
+       ✓ data is left out and the turn says so, while the others still mount  2026ms
+       ✓ fails setup, naming it, when a Local VM can't start, and leaves no server running  1694ms
+       ✓ ends the turn's session when a Local VM fails during a call, instead of going on without it  971ms
+       ✓ ends the turn's session when the agents server fails during a call, instead of going on without it  1527ms
+       ✓ goes on without this desktop's own computer when it fails during a call  1534ms
+       ✓ takes only that server, says which and why, masks its stderr, and leaves the other tools working  1664ms
+       ✓ never runs a call again on a server that stopped, and says why  1464ms
+       ✓ says so on the next call when the server stopped between calls  1596ms
+       ✓ still ends the turn's session when the person stops it  1019ms
+       ✓ reports an overrun in initialize as a startup timeout, not as a request whose outcome is uncertain  1074ms
+       ✓ reports an overrun in tools/list as a startup timeout, not as a request whose outcome is uncertain  3641ms
+     ✓ keeps a server that refused a call, without leaking what it said  1094ms
+     ✓ rejects malformed tool content instead of accepting an empty successful result  1273ms
+     ✓ keeps schema errors recoverable without dispatching or closing the transport  1108ms
+     ✓ returns ordinary MCP tool errors while keeping the session available  1085ms
+     ✓ does not claim success for an unsupported result (has text: false)  1220ms
+     ✓ does not claim success for an unsupported result (has text: true)  1626ms
+     ✓ skips a configured server that fails startup, closes it, and keeps its healthy peers  3030ms
+     ✓ skips servers that refuse sign-in or fail to start, and mounts the rest  4390ms
+     ✓ still fails setup when a harness mount (not a configured server) fails  1372ms
+     ✓ skips an email mount that fails, and keeps the turn alive  2753ms
+     ✓ skips an optional data mount that fails, and keeps the turn alive  2230ms
+     ✓ keeps a configured server that shares the email name alive when the built-in email mount fails  1954ms
+     ✓ fails setup when the Local VM lists no tools, but not when the owner's selection leaves none  2261ms
+     ✓ advertises only name, description and parameters, never outputSchema or other MCP tool fields  1389ms
+     ✓ returns declared tool errors and bounds aggregate text without splitting UTF-8  1152ms
+       ✓ is saved whole to a file there, and the model gets its start and the path  1013ms
+       ✓ is cut as before when it is over the attach limit  13999ms
+       ✓ stays inside the folder whatever the server is called  1028ms
+       ✓ is cut as before when the results folder is a link elsewhere  980ms
+       ✓ masks key-shaped values before the file is written  996ms
+       ✓ masks the turn's own secrets too, and says so in the notice  994ms
+       ✓ keeps only the newest 20 saved results  1008ms
+       ✓ never removes the file it just wrote, even when the clock went back  1043ms
+       ✓ leaves a result under 50KB as it is, with no file  1066ms
+     ✓ cancels initialize and awaits its owned process tree  1034ms
+     ✓ cancels tools/list and awaits its owned process tree  1675ms
+     ✓ cancels tools/call and awaits its owned process tree  1480ms
+     ✓ a slow shutdown resolves close when no call was in flight  1221ms
+     ✓ an unconfirmed shutdown still fails close when a call was in flight  1515ms
+     ✓ the close budget is 15 seconds on Windows and 5 seconds elsewhere  1583ms
+     ✓ the session close fails only when a server with an in-flight call could not be stopped  2209ms
+     ✓ asks nothing for AI Bot's agents server, and grants no session-wide allow on the person's computer  1132ms
+     ✓ ties an allow to the server as launched: the same server keeps it, a changed one under the same name does not  1666ms
+     ✓ knows the harness's mounts by what the harness passed, not by a server's name  1142ms
+     ✓ requires a fresh confirmation for direct and searched ride tools (4 tools)  2216ms
+     ✓ requires a fresh confirmation for direct and searched ride tools (150 tools)  2113ms
+     ✓ searches a 300-tool URL server instead of refusing it at the 128-tool limit  2383ms
+     ✓ neither finds nor runs a tool outside the bot's selection  2214ms
+     ✓ mounts a small URL server's own tools, unchanged  2199ms
+     ✓ fits a Windows turn with 42 agents tools: every agents tool, the screen tools, and one browser  1495ms
+     ✓ fits a Windows turn with 47 agents tools: every agents tool, the screen tools, and one browser  1255ms
+     ✓ lists the computer's own browser tools when the turn has no built-in browser  1529ms
+     ✓ caps built-ins that still overflow instead of failing the turn, keeping the agents server whole and saying what was left out  1502ms
+     ✓ gives the agents server its whole list before a computer mounted ahead of it  1694ms
+     ✓ reaches a configured server that does not fit beside the built-ins through the tool search, leaving room for ask_user  2540ms
+     ✓ keeps room for the tool search when built-ins alone would fill the limit  1206ms
+     ✓ lists the smallest servers whole, and reaches the biggest through the tool search in the same turn  1167ms
+     ✓ searches a server that alone offers more than the limit, and lists only the search's three tools  1193ms
+     ✓ finds and runs only tools in the bot's selection through the tool search  1743ms
+     ✓ gives a searched URL server 30 seconds to list its tools  1844ms
+     ✓ keeps waiting for a slow agents server past the eight seconds other servers get  1530ms
+     ✓ still gives a configured command server 8 seconds, on Windows too  1002ms
+     ✓ retains native unsigned/composition constraints while exposing an object schema  1247ms
+     ✓ carries large images from custom and built-in servers (built-in: false)  1249ms
+     ✓ carries large images from custom and built-in servers (built-in: true)  1251ms
+     ✓ keeps a bounded frame limit for image-enabled custom servers  10471ms
+     ✓ rejects malformed image results without claiming execution success  1424ms
+     ✓ enforces original constraints without defaults or coercion 0  1723ms
+     ✓ enforces original constraints without defaults or coercion 1  1495ms
+     ✓ enforces original constraints without defaults or coercion 2  1752ms
+     ✓ enforces original constraints without defaults or coercion 3  1200ms
+     ✓ enforces original constraints without defaults or coercion 4  941ms
+     ✓ enforces original constraints without defaults or coercion 5  1162ms
+     ✓ retains composition and draft 2020-12 constraints  1223ms
+     ✓ accepts GitHub MCP's x-mcp-header annotation and still enforces the schema  1237ms
+     ✓ accepts Google MCP's x-google-enum-descriptions annotation and still enforces the enum  1049ms
+     ✓ enforces the standard email format  980ms
+     ✓ enforces the standard uri format  1256ms
+     ✓ enforces the standard date-time format  1038ms
+     ✓ mounts a server whose schema carries OpenAPI's example, and still enforces every constraint  1145ms
+     ✓ mounts a server whose schema carries a vendor x- extension and OpenAPI's discriminator, and still enforces every constraint  1565ms
+     ✓ mounts a server whose schema carries VS Code's markdownDescription, and still enforces every constraint  1665ms
+     ✓ mounts a server whose schema carries Effect Schema's repeated $id, and still enforces every constraint  1606ms
+     ✓ mounts a server whose schema carries draft-07 named without its #, and still enforces every constraint  1149ms
+     ✓ keeps a property named like a dropped keyword  1307ms
+     ✓ mounts a tool whose schema has an unknown format, checks what it can and leaves the rest to the server  1310ms
+     ✓ mounts a tool whose schema has an unknown keyword, checks what it can and leaves the rest to the server  1076ms
+     ✓ mounts a tool whose schema has a malformed vendor annotation, checks what it can and leaves the rest to the server  1656ms
+     ✓ mounts a tool whose schema has an external $ref, checks what it can and leaves the rest to the server  1430ms
+     ✓ mounts a tool whose schema has a $ref to a definition it does not hold, checks what it can and leaves the rest to the server  1873ms
+     ✓ honors the configured per-call timeout instead of the fixed default  3398ms
+     ✓ mounts every tool of an Executor gateway, whose skills tool has 2020-12's dependentRequired and no $schema, and enforces it  2276ms
+     ✓ mounts every tool when one schema cannot be compiled at all, and leaves that tool's check to the server  1556ms
+     ✓ mounts one server for entries with the same address and sign-in, keeps the small connectors whole and searches the biggest  2204ms
+     ✓ lists every tool directly for a provider that takes any number  2069ms
+     ✓ lists the turn's tools again within a limit a provider names, and still reaches the rest through the tool search  2052ms
+     ✓ keeps entries with the same address but different sign-ins apart  1897ms
+     ✓ starts the turn once the agents server is up, and lists a slow server's tools when it joins  2762ms
+     ✓ says when a server that was still starting is skipped  2956ms
+     ✓ keeps a listed tool's name when a server joining later would have taken it  1265ms
+     ✓ keeps the tool search's names when a server joining later would have taken them  1587ms
+     ✓ keeps a searched tool's name when a listed server joins the tool search later  1379ms
+     ✓ waits for every server without the agents server, or when not started in the background  2046ms
+ ✓ server/room-roots.e2e.test.ts (15 tests) 327374ms
+   ✓ R1 runs each responder of a person's room message as a root in the room thread  15803ms
+   ✓ R2 a member's coordinate_bots reuses its turn's root, and a Chief's Full reaches the teammate's row and turn  29246ms
+   ✓ R3 parks a member's root on its credential card, keeps the room taking messages, and resumes the member with the provided line  18745ms
+   ✓ R4 Stop in the room cancels the parked root and stops the card; providing afterwards saves but starts nothing  16908ms
+   ✓ R5 queues a member's root on the computer seat at the wait ceiling, FIFO with a direct root, and continues it when the seat frees  25866ms
+   ✓ R6 reruns a member's cut turn once after a restart, in place, with the restart note and the member's resuming chip  30011ms
+   ✓ R6 does not rerun a member's cut turn that already pushed: the root ends with what it did, said once in the room  29373ms
+   ✓ R7 does not rerun a cut goal step after a restart: its run ended with the restart, the step ends with that reason, silently  30055ms
+   ✓ R7 a goal step the watchdog stops after it posted a credential card fails as stalled and stops the card  21034ms
+   ✓ R8 runs a chained @mention as a root of its own, with the hop recorded  13789ms
+   ✓ R8 answers a direct bot @mention again for a bot that already spoke, up to three hops  18161ms
+   ✓ R8 does not run a bot twice for one reply when a nested mention already woke it  17761ms
+   ✓ R8 does not wake a bot that already spoke for an @everyone from another bot  16244ms
+   ✓ R9 a one-on-one goal step hands work to a teammate from its own root, and the root ends with the step  16133ms
+   ✓ R9 does not rerun a one-on-one goal step after a restart: its goal run ended with the restart  28241ms
+ ✓ server/native-office/weclaw-runtime.test.ts (8 tests) 45441ms
+     ✓ binds the gateway to its owned loopback listener and process identity  5697ms
+     ✓ discovers the actual '127.0.0.1' listener rather than assuming port 3009  5040ms
+     ✓ discovers the actual '::1' listener rather than assuming port 3009  3962ms
+     ✓ rejects a healthy lookalike from another executable  2484ms
+     ✓ rejects a listener whose port disagrees with the engine command  3679ms
+     ✓ refuses to choose between two matching instances  4188ms
+     ✓ changes identity when the same installation restarts on the same port  7396ms
+     ✓ SSE reconnect proves a replacement Windows PID and drops the prior process snapshot  12864ms
+ ✓ server/routine-app-actions.e2e.test.ts (1 test) 33316ms
+   ✓ actual Pi proposes a precise grant, then the scheduled check-in and report run without another model call  33312ms
+ ✓ server/native-office/weclaw-permissions.e2e.test.ts (1 test) 38105ms
+   ✓ the real Pi and MCP keep saved history behind Bot permissions and require confirmation for Full and routine writes  38102ms
+ ✓ server/context-budget.e2e.test.ts (3 tests) 58738ms
+   ✓ keeps fresh Pi context below 12K with flags []  17111ms
+   ✓ keeps fresh Pi context below 12K with flags [ '--ordinary' ]  17650ms
+   ✓ keeps fresh Pi context below 12K with flags [ '--max-skills' ]  23972ms
+stdout | server/pi-compaction-recovery.e2e.test.ts > persists partial Pi summaries through failure and continues without replaying completed tools
+Pi recovery evidence: C:\Users\henry\AppData\Local\Temp\aibot-verification-evidence\server-1796848846266-86276.log.compaction-recovery.json
+
+stdout | server/pi-compaction-recovery.e2e.test.ts > keeps a Chief's repeated delegation paused until the model budget changes
+Delegated recovery evidence: C:\Users\henry\AppData\Local\Temp\aibot-verification-evidence\server-1796848863128-86276.log.delegated-compaction-recovery.json
+
+ ✓ server/pi-compaction-recovery.e2e.test.ts (2 tests) 39459ms
+   ✓ persists partial Pi summaries through failure and continues without replaying completed tools  16864ms
+   ✓ keeps a Chief's repeated delegation paused until the model budget changes  22591ms
+ ✓ server/desktop-apps/codeai.test.ts (35 tests) 12485ms
+   ✓ native bindings and task output stay private after revocation or connection replacement  866ms
+   ✓ reconnecting cannot bypass an owned native chat lock while its stop is still pending  672ms
+   ✓ an aborted acknowledgement without process_close remains unconfirmed  8181ms
+ ✓ server/native-office/weclaw-agent.e2e.test.ts (8 tests) 13845ms
+   ✓ the actual MCP child exposes employee-assistant content, task and session tools without submitting on discovery  1818ms
+   ✓ the actual confirmed-chat child sends one task and returns acceptance without completion  1682ms
+   ✓ a direct native CLI client can read models but cannot submit an unconfirmed task  1663ms
+   ✓ unknown receipts are returned once without automatic replay  1667ms
+   ✓ the MCP child rejects oversized tasks and unsupported chat parameters without dispatch  1653ms
+   ✓ an account change blocks both agent tools before dispatch  1769ms
+   ✓ a saved connection binds its environment and rejects a same-account environment change  1735ms
+   ✓ existing transcript and meeting tools still return verified materials  1852ms
+stdout | server/routine-cron.e2e.test.ts > takes cron through the real routine tools, applying the bot's own routine at once, preserving its zone and rejecting invalid API input
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796848920817-50384.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1796848920817-50384.log.cron.json"}
+
+ ✓ server/routine-cron.e2e.test.ts (1 test) 26081ms
+   ✓ takes cron through the real routine tools, applying the bot's own routine at once, preserving its zone and rejecting invalid API input  26077ms
+ ✓ server/native-office/welink-messages.e2e.test.ts (1 test) 20932ms
+   ✓ real Pi and native MCP page, read, deduplicate and stop at one-question reading allowance  20928ms
+ ✓ src/locales/server-lines.test.ts (8 tests) 6243ms
+     ✓ the retained Chinese server lines have English fallbacks, and the server uses each English line  4117ms
+     ✓ only server-lines.ts (English) and server-line-packs.ts (the rest) read the language packs on the server  2103ms
+ ✓ server/native-conversation-create.e2e.test.ts (1 test) 14746ms
+   ✓ an actual Pi creates a native CodeAI chat in the chosen project and receives its persistent ID  14741ms
+ ✓ server/host-files.e2e.test.ts (3 tests) 8112ms
+     ✓ lists them beside the screen tools, checks folder access, and saves only on approved paths  1593ms
+     ✓ reach a chat bot as computer tools, and stay in the list the next turn remembers while the driver starts  5462ms
+     ✓ lists no file tools on a bridge that was not given them  1052ms
+ ✓ server/data-discovery.e2e.test.ts (1 test) 15112ms
+   ✓ runs a complete Data workflow through the actual Pi SDK with discoverable parameters and original results  15108ms
+ ✓ server/skills.test.ts (77 tests) 5118ms
+     ✓ keeps unmentioned references on update, replaces named ones, and removes empty ones  301ms
+stdout | server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > prints each bridged profile beside its unbridged twin, and what the two bridge tools cost
+agents proxy tools/list with the tool bridge on, UTF-8 bytes of the serialized result
+
+  bridged  tools  unbridged  tools  saved  profile
+    15878     18      49172     46    68%  default
+    16659     19      49953     47    67%  voice
+    15878     18      49172     46    68%  shared
+    16659     19      49953     47    67%  shared+voice
+    15905     18      51493     48    69%  skills
+    16686     19      52274     49    68%  skills+voice
+    15905     18      51493     48    69%  skills+shared
+    16686     19      52274     49    68%  skills+shared+voice
+    15864     18      48110     45    67%  non-chief
+    16645     19      48891     46    66%  voice+non-chief
+    15864     18      48110     45    67%  shared+non-chief
+    16645     19      48891     46    66%  shared+voice+non-chief
+    15891     18      50431     47    68%  skills+non-chief
+    16672     19      51212     48    67%  skills+voice+non-chief
+    15891     18      50431     47    68%  skills+shared+non-chief
+    16672     19      51212     48    67%  skills+shared+voice+non-chief
+    16684     19      51345     48    68%  skills+shared+voice+cloud-home
+    16670     19      50283     47    67%  skills+shared+voice+non-chief+cloud-home
+    16686     19      52274     49    68%  skills+shared+voice+x
+    16686     19      52274     49    68%  skills+shared+voice+x+team
+    16714     19      54739     51    69%  skills+shared+voice+x+team+images
+    15878     18      49172     46    68%  default+legacy-switches
+    15930     18      49823     48    68%  default+mausbot
+    16738     19      52925     51    68%  skills+shared+voice+mausbot
+    14906     17      48200     45    69%  default+no-computer-pick
+    14842     17      45614     40    67%  default+room
+    14828     17      44552     39    67%  non-chief+room
+    15906     18      51637     48    69%  default+images
+    16714     19      54739     51    69%  skills+shared+voice+x+team+images+hosting
+    15878     18      49172     46    68%  default+hosting
+    15274     17      46309     44    67%  default+tools-off
+
+the two bridge tools (whole definition | input schema alone); find_tool's description grows with the names it lists:
+     926    185  find_tool  (skills+shared+voice+x+team+images+hosting)
+     591    350  use_tool  (skills+shared+voice+x+team+images+hosting)
+     857    185  find_tool  (non-chief)
+     591    350  use_tool  (non-chief)
+
+ ✓ server/drivers/agents-bridge-wire.test.ts (43 tests) 7215ms
+     ✓ serves the unbridged goldens unless the switch is exactly 1  1141ms
+     ✓ serves the same bridged bytes and answers the bridge's own calls, with no source tree beside it  1778ms
+ ✓ server/native-office/weclaw-history.test.ts (7 tests) 15703ms
+   ✓ replaced files, escaped paths, locks, and unknown schemas are refused  14864ms
+   ✓ bad text parts are not reported as an empty page  327ms
+stdout | server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > prints per-tool and total UTF-8 bytes
+agents proxy tools/list, UTF-8 bytes of the serialized result
+
+total per profile:
+   49172  46 tools  default
+   49953  47 tools  voice
+   49172  46 tools  shared
+   49953  47 tools  shared+voice
+   51493  48 tools  skills
+   52274  49 tools  skills+voice
+   51493  48 tools  skills+shared
+   52274  49 tools  skills+shared+voice
+   48110  45 tools  non-chief
+   48891  46 tools  voice+non-chief
+   48110  45 tools  shared+non-chief
+   48891  46 tools  shared+voice+non-chief
+   50431  47 tools  skills+non-chief
+   51212  48 tools  skills+voice+non-chief
+   50431  47 tools  skills+shared+non-chief
+   51212  48 tools  skills+shared+voice+non-chief
+   51345  48 tools  skills+shared+voice+cloud-home
+   50283  47 tools  skills+shared+voice+non-chief+cloud-home
+   52274  49 tools  skills+shared+voice+x
+   52274  49 tools  skills+shared+voice+x+team
+   54739  51 tools  skills+shared+voice+x+team+images
+   49172  46 tools  default+legacy-switches
+   49823  48 tools  default+mausbot
+   52925  51 tools  skills+shared+voice+mausbot
+   48200  45 tools  default+no-computer-pick
+   45614  40 tools  default+room
+   44552  39 tools  non-chief+room
+   51637  48 tools  default+images
+   54739  51 tools  skills+shared+voice+x+team+images+hosting
+   49172  46 tools  default+hosting
+   46309  44 tools  default+tools-off
+
+per tool (skills+shared+voice+x+team+images+hosting | skills+shared+voice+non-chief); every other profile is a by-name subset with identical tool bytes:
+    5140   5140  trigger
+    2363   2363  session_search
+    2303   2303  show_widget
+    2269   2269  show_html
+    2265   2265  coordinate_bots
+    1978   1978  mcp_server
+    1944   1944  app_settings
+    1740   1740  skill_manage
+    1533   1533  propose_profile
+    1527   1527  create_bot
+    1473   1473  memory_update
+    1386   1386  manage_room
+    1290      -  edit_image
+    1282   1282  request_credential
+    1173      -  generate_image
+    1147   1147  propose_team_memory
+    1129   1129  propose_model
+    1103   1103  trigger_info
+    1070   1070  assignment_status
+    1061      -  retry_thread
+    1046   1046  wait_until
+    1006   1006  post_to_room
+     980    980  request_sign_in
+     971    971  select_computer
+     935    935  vm_exec
+     844    844  post_to_thread
+     843    843  request_folder_access
+     807    807  attach_file
+     780    780  send_voice_note
+     753    753  fill_login
+     732    732  tool_result_read
+     676    676  memory_log
+     673    673  usage_limits
+     635    635  list_threads
+     628    628  list_bots
+     622    622  decide
+     592    592  share
+     579    579  skills_list
+     573    573  what_changed
+     565    565  extract
+     505    505  rename_thread
+     500    500  list_models
+     459    459  check_back
+     433    433  message_person
+     431    431  list_rooms
+     417    417  delete_trigger
+     347    347  list_room_targets
+     339    339  list_waits
+     319    319  connection_info
+     279    279  list_team_library
+     232    232  cancel_wait
+
+ ✓ server/drivers/agents-catalog-wire.test.ts (55 tests) 3493ms
+     ✓ serves the same bytes with no source tree beside it  1025ms
+ ✓ server/drivers/pi-agent.test.ts (82 tests) 1901ms
+     ✓ caps fixture_sum calls and retains a continuation handoff (executed: 200, repeated IDs: false)  446ms
+     ✓ caps missing_tool calls and retains a continuation handoff (executed: 0, repeated IDs: false)  348ms
+     ✓ caps missing_tool calls and retains a continuation handoff (executed: 0, repeated IDs: true)  416ms
+ ✓ server/drivers/agents-proxy.test.ts (160 tests) 1495ms
+ ✓ server/desktop-apps/workbuddy.test.ts (17 tests) 1190ms
+ ✓ src/components/TriggerCard.test.ts (16 tests) 1412ms
+     ✓ opens Edit over the whole page, never inside the transcript the card sits in  1017ms
+ ✓ server/native-office/errors.test.ts (21 tests) 1053ms
+ ✓ server/host-file-recovery.test.ts (8 tests) 556ms
+ ✓ server/imported-skills.test.ts (8 tests) 560ms
+ ✓ server/testing/file-fixture.test.ts (2 tests) 859ms
+   ✓ canonicalizes a Windows short home and overrides inherited data directories in the child  853ms
+ ✓ server/routine-recovery.test.ts (75 tests) 726ms
+     ✓ stops waiting after an hour, and a refusal without a busy code fails at once  311ms
+ ✓ server/native-office/weclaw-events.test.ts (7 tests) 617ms
+ ✓ server/routine-app-actions.test.ts (13 tests) 444ms
+ ✓ src/components/feedback/FeedbackDialog.dom.test.ts (11 tests) 312ms
+ ✓ server/native-office/connections.test.ts (10 tests) 223ms
+ ✓ server/email/host.test.ts (25 tests) 296ms
+ ✓ src/components/inbox/InboxPanel.dom.test.ts (14 tests) 1023ms
+     ✓ paints Allow on the chat's card and in the panel in the colour of the bot the line is from  367ms
+ ✓ server/native-office/weclaw-sessions.test.ts (15 tests) 1182ms
+   ✓ native history is paged, local-profile scoped and excludes reasoning/tool payloads  573ms
+   ✓ saved history is readable while the service is closed and does not claim a live status  412ms
+ ✓ server/drivers/agents-claude-defer.test.ts (4 tests) 490ms
+     ✓ puts the marks on the proxy's tools/list wire  466ms
+ ✓ server/native-office/welink-auth.test.ts (25 tests) 213ms
+ ✓ server/file-revisions.test.ts (3 tests) 410ms
+   ✓ checks the locked file again when separate writers race to replace it  329ms
+ ✓ src/components/bot-panel/SettingsPage.approval.dom.test.ts (11 tests) 263ms
+ ✓ server/mcp-directory.test.ts (41 tests) 173ms
+ ✓ src/components/ChangeReceiptCard.dom.test.ts (6 tests) 136ms
+ ✓ src/components/bot-settings/PermissionsSection.test.ts (13 tests) 130ms
+ ✓ src/components/RichTable.fit.test.ts (8 tests) 191ms
+ ✓ server/drivers/pi-compaction.test.ts (4 tests) 101ms
+ ✓ src/components/NativeOfficeCard.dom.test.ts (10 tests) 95ms
+ ✓ src/components/ApprovalCard.test.ts (46 tests) 109ms
+ ✓ src/components/PendingApproval.command-allowlist.test.ts (15 tests) 71ms
+ ✓ server/native-conversation-create.test.ts (3 tests) 103ms
+ ✓ server/native-office/welink-messages.test.ts (16 tests) 35ms
+ ✓ src/components/ApprovalModeSelector.dom.test.ts (1 test) 40ms
+ ✓ server/thread-events.test.ts (16 tests) 57ms
+ ✓ server/compaction-recovery.test.ts (8 tests) 75ms
+ ✓ server/drivers/agents-call-cards.test.ts (21 tests) 28ms
+ ✓ server/host/chief-notices-retry.test.ts (40 tests) 26ms
+ ✓ src/components/ApprovalCard.team-memory.test.ts (2 tests) 19ms
+ ✓ server/room-turn-timeout.test.ts (29 tests) 27ms
+ ✓ server/native-office/weclaw-agent.test.ts (29 tests) 18ms
+ ✓ server/first-reply-rescue.test.ts (26 tests) 17ms
+ ✓ server/native-office/weclaw-gateway.test.ts (2 tests) 6ms
+ ✓ src/lib/routine-display.test.ts (9 tests) 21ms
+ ✓ server/drivers/agents-call-triggers.test.ts (11 tests) 15ms
+ ✓ server/workspace-backup-policy.test.ts (39 tests) 18ms
+ ✓ src/lib/change-receipts.test.ts (9 tests) 14ms
+ ✓ server/drivers/welink-read-budget.test.ts (8 tests) 10ms
+ ✓ src/lib/live-activity.test.ts (24 tests) 19ms
+ ✓ src/state/turn-status.test.ts (10 tests) 8ms
+ ✓ src/lib/friendly-activity.test.ts (6 tests) 7ms
+ ✓ server/connector-capabilities.test.ts (3 tests) 8ms
+ ✓ src/lib/approval-mode-options.test.ts (5 tests) 3ms
+
+ Test Files  70 passed (70)
+      Tests  1647 passed (1647)
+   Start at  04:22:51
+   Duration  17545.03s (transform 16141.72s, setup 67.56s, import 16191.59s, tests 1251.82s, environment 8.22s)
+
+PREFLIGHT delegated-budget
+
+ RUN  v4.1.11 C:/Users/henry/.codex/worktrees/release-v024-rc1/ai_bot
+
+ ✓ server/direct-coordination.e2e.test.ts (43 tests | 40 skipped) 25517ms
+   ✓ on a headless server, hands a follow-up sent while the teammate still works to its running turn, and one result comes back  8192ms
+   ✓ on the desktop app, hands a follow-up sent while the teammate still works to its running turn, and one result comes back  6707ms
+   ✓ continues a teammate's step cap in place and stops it once it makes no progress  10615ms
+ ❯ server/comms.test.ts (30 tests | 30 skipped) 20169ms
+     ↓ matches a tag at a word start, case-insensitively
+     ↓ prefers the longest name so prefixes never half-match
+     ↓ dedupes repeats and collects multiple bots
+     ↓ ignores emails, hidden bots, and mid-word @
+     ↓ routes Markdown- and punctuation-wrapped mentions
+     ↓ requires a word boundary at the end of the name
+     ↓ routes an unmentioned message to the configured lead
+     ↓ lets explicit mentions override the configured lead
+     ↓ supports everyone and mentions-only room policies
+     ↓ applies the shared mention boundaries to everyone
+     ↓ keeps bot-to-bot channels on their last-speaker routing
+     ↓ seals the internal comms endpoints behind the boot token
+     ↓ carries a question from bot A through the agents proxy to bot B and back as a consultation
+     ↓ lets an independent Pi model connection consult a peer through the agents MCP mount
+     ↓ lets a section Chief create a safe operator and delegate work to it
+     ↓ hands the task off with coordinate_bots and lets B run after A's turn settles
+     ↓ keeps the asker's session when the teammate's result lands instead of rebuilding it
+     ↓ never quotes a routine's prompt as the user's request, and refuses the resumed turn's repeat work to a finished teammate without rework
+     ↓ wakes an agent that cannot load its session with the conversation replayed, not only the result
+     ↓ keeps a Chief available while its delegated teammate is still working
+     ↓ tells a Chief, and shows it, when its delegated teammate is waiting on an approval
+     ↓ keeps Pi agents tools authorized after Stop issues a new bearer
+     ↓ releases the asker at once when the peer is busy and delivers the answer once the peer's turn ends
+     ↓ reports a successful teammate turn with no text reply as a completed chip and resumes the requester
+     ↓ refuses to replace a busy provider and reports an explicitly stopped teammate to its requester
+     ↓ continues a delegated teammate's step cap in place and returns the stall to its delegator
+     ↓ tells an asker why its teammate's turn failed, in the provider's words
+     ↓ reports a crashed teammate turn as a failed chip and resumes the requester
+     ↓ reports a hand-off whose turn could not start as a failed chip
+     ↓ gives a delegated teammate's turn the agents integration with the one tool surface
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 passed | 70 skipped (73)
+   Start at  09:15:10
+   Duration  197.32s (transform 149.43s, setup 1.67s, import 149.47s, tests 45.69s, environment 0ms)
+
+ ELIFECYCLE  Command failed with exit code 1.
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | server/drivers/openai-chat-tools.test.ts > OpenAI-compatible computer images > resends a round the provider refuses as too large once, without the older screenshot and without running the tool again
+openai-compat: fixture-model refused a 202676-byte request as too large; resending smaller (202676 → 2592 bytes, 4 → 4 messages, 2 → 1 images)
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP shutdown verdict > an unconfirmed shutdown still fails close when a call was in flight
+chat-mcp: MCP server "audit" stopped for this turn: MCP server shutdown could not be confirmed; execution outcome may be uncertain
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP startup budgets > still gives a configured command server 8 seconds, on Windows too
+chat-mcp: skipping MCP server "audit" for this turn: MCP startup timed out
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > keeps a bounded frame limit for image-enabled custom servers
+chat-mcp: MCP server "audit" stopped for this turn: MCP response exceeds the frame limit
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > rejects malformed image results without claiming execution success
+chat-mcp: MCP server "audit" stopped for this turn: Invalid or oversized MCP image
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > honors the configured per-call timeout instead of the fixed default
+chat-mcp: MCP server "audit" stopped for this turn: MCP request timed out; execution outcome may be uncertain
+
+stderr | server/host-files.e2e.test.ts > file tools on this computer, through its bridge > reach a chat bot as computer tools, and stay in the list the next turn remembers while the driver starts
+chat-mcp: this computer's tools are still starting; the turn goes on and its first computer call waits for them
+
+stderr | server/skills.test.ts > skills prompt index budget > reports the applicable entry or byte limit and excludes disabled skills
+Skills index for bot test-bot-rphaj4s2: 18 enabled skills omitted by 2500-byte cap: skill-13, skill-14, skill-15, skill-16, skill-17, skill-18, skill-19, skill-20, skill-21, skill-22, skill-23, skill-24, skill-25, skill-26, skill-27, skill-28, skill-29, skill-30
+
+stderr | server/skills.test.ts > skills prompt index budget > explains when even the first entry cannot fit
+Skills index for bot test-bot-zphjz16f: 1 enabled skills omitted by 2500-byte cap: alpha
+
+stderr | server/skills.test.ts > skills prompt index budget > fits the exact UTF-8 boundary and reserves notice bytes when it grows
+Skills index for bot test-bot-yhvhth46: 2 enabled skills omitted by 2500-byte cap: alpha, bravo
+Skills index for bot test-bot-yhvhth46: 1 enabled skills omitted by 2500-byte cap: alpha
+
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 3000
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 3000
+    }
+  ]
+}
+#< CLIXML
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj S="progress" RefId="0"><TN RefId="0"><T>System.Management.Automation.PSCustomObject</T><T>System.Object</T></TN><MS><I64 N="SourceId">1</I64><PR N="Record"><AV>����׼���״�ʹ��ģ�顣</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj></Objs>stderr | src/components/inbox/InboxPanel.dom.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | src/components/inbox/InboxPanel.dom.test.ts > answer buttons in the asking bot's colour > keeps the plain primary for a teammate's line and for a bot this app does not know
+An update to InboxPanel2 inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 3000
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 3000
+    }
+  ]
+}
+stderr | src/components/RichTable.fit.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 3000
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 3000
+    }
+  ]
+}
+stderr | server/first-reply-rescue.test.ts > first-reply rescue > survives a notice it could not write, and watches the next turn
+first-reply rescue: could not post in thread-1: disk full
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/comms.test.ts > routine comms e2e on the Pi job runtime
+Error: server never came up. stderr:
+
+ ❯ server/comms.test.ts:306:40
+    304|       } catch {
+    305|       }
+    306|       if (Date.now() > deadline) throw new Error(`server never came up…
+       |                                        ^
+    307|       if (child.exitCode !== null) throw new Error(`server exited ${ch…
+    308|       await new Promise((r) => setTimeout(r, 150));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+pnpm exec vitest run server/direct-coordination.e2e.test.ts server/comms.test.ts --testNamePattern step cap|follow-up sent failed (1): see output
+Command failed: C:\Program Files\nodejs\node.exe C:\Users\henry\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.mjs release:preflight --base 1225a628ec1232b02c097e0d05b21940ca4248ac --windows-matrix {"include":[{"os":"windows-2022","shard":1,"shards":8,"files":""},{"os":"windows-2022","shard":2,"shards":8,"files":""},{"os":"windows-2022","shard":3,"shards":8,"files":""},{"os":"windows-2022","shard":4,"shards":8,"files":""},{"os":"windows-2022","shard":5,"shards":8,"files":""},{"os":"windows-2022","shard":6,"shards":8,"files":""},{"os":"windows-2022","shard":7,"shards":8,"files":""},{"os":"windows-2022","shard":8,"shards":8,"files":""}]}
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | server/drivers/openai-chat-tools.test.ts > OpenAI-compatible computer images > resends a round the provider refuses as too large once, without the older screenshot and without running the tool again
+openai-compat: fixture-model refused a 202676-byte request as too large; resending smaller (202676 → 2592 bytes, 4 → 4 messages, 2 → 1 images)
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP shutdown verdict > an unconfirmed shutdown still fails close when a call was in flight
+chat-mcp: MCP server "audit" stopped for this turn: MCP server shutdown could not be confirmed; execution outcome may be uncertain
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP startup budgets > still gives a configured command server 8 seconds, on Windows too
+chat-mcp: skipping MCP server "audit" for this turn: MCP startup timed out
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > keeps a bounded frame limit for image-enabled custom servers
+chat-mcp: MCP server "audit" stopped for this turn: MCP response exceeds the frame limit
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > rejects malformed image results without claiming execution success
+chat-mcp: MCP server "audit" stopped for this turn: Invalid or oversized MCP image
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > honors the configured per-call timeout instead of the fixed default
+chat-mcp: MCP server "audit" stopped for this turn: MCP request timed out; execution outcome may be uncertain
+
+stderr | server/host-files.e2e.test.ts > file tools on this computer, through its bridge > reach a chat bot as computer tools, and stay in the list the next turn remembers while the driver starts
+chat-mcp: this computer's tools are still starting; the turn goes on and its first computer call waits for them
+
+stderr | server/skills.test.ts > skills prompt index budget > reports the applicable entry or byte limit and excludes disabled skills
+Skills index for bot test-bot-rphaj4s2: 18 enabled skills omitted by 2500-byte cap: skill-13, skill-14, skill-15, skill-16, skill-17, skill-18, skill-19, skill-20, skill-21, skill-22, skill-23, skill-24, skill-25, skill-26, skill-27, skill-28, skill-29, skill-30
+
+stderr | server/skills.test.ts > skills prompt index budget > explains when even the first entry cannot fit
+Skills index for bot test-bot-zphjz16f: 1 enabled skills omitted by 2500-byte cap: alpha
+
+stderr | server/skills.test.ts > skills prompt index budget > fits the exact UTF-8 boundary and reserves notice bytes when it grows
+Skills index for bot test-bot-yhvhth46: 2 enabled skills omitted by 2500-byte cap: alpha, bravo
+Skills index for bot test-bot-yhvhth46: 1 enabled skills omitted by 2500-byte cap: alpha
+
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 3000
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 3000
+    }
+  ]
+}
+#< CLIXML
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj S="progress" RefId="0"><TN RefId="0"><T>System.Management.Automation.PSCustomObject</T><T>System.Object</T></TN><MS><I64 N="SourceId">1</I64><PR N="Record"><AV>����׼���״�ʹ��ģ�顣</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj></Objs>stderr | src/components/inbox/InboxPanel.dom.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | src/components/inbox/InboxPanel.dom.test.ts > answer buttons in the asking bot's colour > keeps the plain primary for a teammate's line and for a bot this app does not know
+An update to InboxPanel2 inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 3000
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 3000
+    }
+  ]
+}
+stderr | src/components/RichTable.fit.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 3000
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 3000
+    }
+  ]
+}
+stderr | server/first-reply-rescue.test.ts > first-reply rescue > survives a notice it could not write, and watches the next turn
+first-reply rescue: could not post in thread-1: disk full
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/comms.test.ts > routine comms e2e on the Pi job runtime
+Error: server never came up. stderr:
+
+ ❯ server/comms.test.ts:306:40
+    304|       } catch {
+    305|       }
+    306|       if (Date.now() > deadline) throw new Error(`server never came up…
+       |                                        ^
+    307|       if (child.exitCode !== null) throw new Error(`server exited ${ch…
+    308|       await new Promise((r) => setTimeout(r, 150));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+pnpm exec vitest run server/direct-coordination.e2e.test.ts server/comms.test.ts --testNamePattern step cap|follow-up sent failed (1): see output

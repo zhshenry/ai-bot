@@ -1,0 +1,15 @@
+{
+  "releaseId": 476075497,
+  "candidate": "43ac67d3f7ae41945380aa98d9a88933c54a53ef",
+  "checkedAt": "2026-12-10T02:16:07.228Z",
+  "sha256": "c2e490f1b8c22196ed119c44e5ff0bbfbf98b2dc0cf10bd1fb6c81b3976bc415",
+  "file": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.1-20261210/functional-release-notes.md",
+  "extra": "- 受支持的 Coding Agent 可在选定项目中新建持久原生会话并返回会话 ID，便于回读和绑定；桌面窗口是否展示由对应应用决定。",
+  "summary": "### 本次重点\n\n- 应用连接增加能力诊断，CodeAI 和受支持的 Coding Agent 可新建原生会话；员工助手会话能力仍属实验性。\n- WorkBuddy 经确认授权后可定时签到并核对结果；共享记忆和外部触发任务使用更清楚、可撤销的回执卡。\n- WeLink 消息先预览、按需读全文；长对话压缩显示进度，中断后保留可继续的检查点。\n- 表格预览支持缩放，弹窗更贴合内容；Bot 指令在独立弹窗编辑，权限设置更紧凑。\n",
+  "highlights": [
+    "应用连接增加能力诊断，CodeAI 和受支持的 Coding Agent 可新建原生会话；员工助手会话能力仍属实验性。",
+    "WorkBuddy 经确认授权后可定时签到并核对结果；共享记忆和外部触发任务使用更清楚、可撤销的回执卡。",
+    "WeLink 消息先预览、按需读全文；长对话压缩显示进度，中断后保留可继续的检查点。",
+    "表格预览支持缩放，弹窗更贴合内容；Bot 指令在独立弹窗编辑，权限设置更紧凑。"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "runId": 48455113620,
+  "failedAttempt": 1,
+  "reason": "Restore the same draft tag and full identity after notes metadata PATCH; existing four hashes and asset IDs unchanged",
+  "requestedAt": "2026-12-10T02:23:05.510Z"
+}

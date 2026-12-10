@@ -1,0 +1,161 @@
+{
+  "candidate": "43ac67d3f7ae41945380aa98d9a88933c54a53ef",
+  "createdAt": "2026-12-10T01:39:36.043Z",
+  "requests": {
+    "draft": {
+      "id": "a54d6bae-c114-4df8-bd28-43ccbeb5c3d5",
+      "inputs": {
+        "channel": "draft",
+        "upgrade": false
+      },
+      "status": "dispatched",
+      "runId": 48455113620
+    },
+    "published": {
+      "id": "4089234d-bcf0-46a9-8604-e5649a298966",
+      "inputs": {
+        "channel": "published",
+        "upgrade": false
+      },
+      "status": "dispatched",
+      "runId": 48456748772
+    },
+    "upgrade-0.2.3-rc.7": {
+      "id": "11c13848-22d3-4044-b3b0-a72fdd356351",
+      "inputs": {
+        "channel": "published",
+        "upgrade": true,
+        "from_tag": "v0.2.3-rc.7",
+        "bundle_sha256": "84dc260d9355de6be8eb7716677c6ae39b769c0669c86ce1f1f9ceafdd4681ad"
+      },
+      "status": "dispatched",
+      "runId": 48456748327
+    },
+    "upgrade-0.2.3": {
+      "id": "fe974ea7-25fb-490a-8565-0ff76fa809f4",
+      "inputs": {
+        "channel": "published",
+        "upgrade": true,
+        "from_tag": "v0.2.3",
+        "bundle_sha256": "84dc260d9355de6be8eb7716677c6ae39b769c0669c86ce1f1f9ceafdd4681ad"
+      },
+      "status": "dispatched",
+      "runId": 48456751523
+    }
+  },
+  "steps": {
+    "preflight": {
+      "status": "passed",
+      "startedAt": "2026-12-10T01:39:38.002Z",
+      "result": {
+        "candidate": "43ac67d3f7ae41945380aa98d9a88933c54a53ef",
+        "finishedAt": "2026-12-10T01:56:27.564Z"
+      },
+      "finishedAt": "2026-12-10T01:56:27.620Z"
+    },
+    "windows": {
+      "status": "passed",
+      "startedAt": "2026-12-10T01:57:15.706Z",
+      "result": {
+        "runId": 48450024850,
+        "attempt": 1,
+        "candidate": "43ac67d3f7ae41945380aa98d9a88933c54a53ef",
+        "runtime": "win22-20261129.381.1-X64-24.22.3",
+        "url": "https://github.com/zhshenry/ai-bot/actions/runs/48450024850"
+      },
+      "finishedAt": "2026-12-10T02:05:37.489Z"
+    },
+    "handoffs": {
+      "status": "passed",
+      "startedAt": "2026-12-10T02:05:37.490Z",
+      "result": [
+        {
+          "requirement": "REL002",
+          "scope": "冻结候选的运行时、界面、配套测试和发布工具整合交接；文档分别验证。",
+          "remaining": [
+            "准确候选完整 Windows、实际安装和跨版本升级由发行门禁另验；本交接不发布版本。"
+          ],
+          "receiptSha256": "153081a602eb3d3a121f0bf5ee14caf7f189c69e4199541dd40a0f2f7b1a05ab",
+          "windowsProof": {
+            "runId": 48450024850,
+            "attempt": 1,
+            "candidate": "43ac67d3f7ae41945380aa98d9a88933c54a53ef",
+            "runtime": "win22-20261129.381.1-X64-24.22.3",
+            "url": "https://github.com/zhshenry/ai-bot/actions/runs/48450024850"
+          }
+        }
+      ],
+      "finishedAt": "2026-12-10T02:05:49.079Z"
+    },
+    "tag": {
+      "status": "passed",
+      "startedAt": "2026-12-10T02:07:05.464Z",
+      "result": "v0.2.4-rc.1",
+      "finishedAt": "2026-12-10T02:07:10.362Z"
+    },
+    "build": {
+      "status": "passed",
+      "startedAt": "2026-12-10T02:07:10.363Z",
+      "result": [
+        {
+          "name": "AI-Bot-0.2.4-rc.1-setup.exe",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc1\\ai_bot\\release\\AI-Bot-0.2.4-rc.1-setup.exe",
+          "size": 257991752,
+          "sha256": "000414cddc2bfd2ddb31192b29871dd92bac8af42ed7379a3afda2dab855a0b4"
+        },
+        {
+          "name": "AI-Bot-0.2.4-rc.1-setup.exe.blockmap",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc1\\ai_bot\\release\\AI-Bot-0.2.4-rc.1-setup.exe.blockmap",
+          "size": 261118,
+          "sha256": "9c54abd44c704e40689d1c55e6a0ff0bb3b767fcc48684cad53a63472c026757"
+        },
+        {
+          "name": "latest.yml",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc1\\ai_bot\\release\\latest.yml",
+          "size": 356,
+          "sha256": "89cd948bcb9b086c77c66ab746199fdff844d96d8eb08061051d67ab4cb79b12"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc1\\ai_bot\\release\\SHA256SUMS.txt",
+          "size": 274,
+          "sha256": "c88e7f7273e95c9f0229dd4b807beda5941a3a4eb2d0411d7f52d725300280d1"
+        }
+      ],
+      "finishedAt": "2026-12-10T02:10:04.920Z"
+    },
+    "upload": {
+      "status": "passed",
+      "startedAt": "2026-12-10T02:10:05.666Z",
+      "result": "> ai-bot@0.2.4-rc.1 release:upload C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc1\\ai_bot\n> node scripts/release/publish.mjs --upload \"--ci-run\" \"48450024850\"\n\nhttps://github.com/zhshenry/ai-bot/releases/tag/untagged-48fcc87a75f88358a1a9\nRELEASE_ASSET_HASHES [{\"name\":\"AI-Bot-0.2.4-rc.1-setup.exe\",\"size\":257991752,\"sha256\":\"000414cddc2bfd2ddb31192b29871dd92bac8af42ed7379a3afda2dab855a0b4\"},{\"name\":\"AI-Bot-0.2.4-rc.1-setup.exe.blockmap\",\"size\":261118,\"sha256\":\"9c54abd44c704e40689d1c55e6a0ff0bb3b767fcc48684cad53a63472c026757\"},{\"name\":\"latest.yml\",\"size\":356,\"sha256\":\"89cd948bcb9b086c77c66ab746199fdff844d96d8eb08061051d67ab4cb79b12\"},{\"name\":\"SHA256SUMS.txt\",\"size\":274,\"sha256\":\"c88e7f7273e95c9f0229dd4b807beda5941a3a4eb2d0411d7f52d725300280d1\"}]\nRelease draft uploaded: id=476075497",
+      "finishedAt": "2026-12-10T02:14:50.436Z"
+    },
+    "draft": {
+      "status": "passed",
+      "startedAt": "2026-12-10T02:23:12.010Z",
+      "result": {
+        "runId": 48455113620,
+        "bundleSha256": "84dc260d9355de6be8eb7716677c6ae39b769c0669c86ce1f1f9ceafdd4681ad"
+      },
+      "finishedAt": "2026-12-10T02:27:01.584Z"
+    },
+    "publish": {
+      "status": "passed",
+      "startedAt": "2026-12-10T02:28:18.660Z",
+      "result": "https://github.com/zhshenry/ai-bot/releases/tag/v0.2.4-rc.1",
+      "finishedAt": "2026-12-10T02:28:22.616Z"
+    },
+    "public": {
+      "status": "passed",
+      "startedAt": "2026-12-10T02:28:24.816Z",
+      "result": {
+        "published": 48456748772,
+        "upgrades": [
+          48456748327,
+          48456751523
+        ]
+      },
+      "finishedAt": "2026-12-10T02:33:26.451Z"
+    }
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "candidate": "2d10f8ae93f67804191a36b2fcfb637415e73e48",
+  "runId": 48395322573,
+  "attempt": 1,
+  "at": "2026-12-10T01:28:59.531Z",
+  "results": [
+    {
+      "artifactId": 16334130008,
+      "name": "ai-bot-vitest-3-2d10f8ae93f67804191a36b2fcfb637415e73e48-1-win22-20261129.381.1-X64-24.22.3",
+      "digest": "sha256:4a06ff972cdb8e05433b61c4e8b82a88e16138ab34cd13d649a128a581596692",
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16334130008\\artifact-YDUTlx"
+    },
+    {
+      "artifactId": 16333221160,
+      "name": "control-ai-bot-ui-shard-2",
+      "digest": "sha256:5f5678480b4331d4f9302462bad3dcbd2705b03330ff6bd8e756654a50863fd3",
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16333221160\\artifact-Jzp7Xf"
+    },
+    {
+      "artifactId": 16333181005,
+      "name": "control-ai-bot-ui-shard-3",
+      "digest": "sha256:c245d6d908370ed061ff47f76439f8ef830f0147cc88320014e222a875eda087",
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16333181005\\artifact-SiTln7"
+    },
+    {
+      "artifactId": 16333143705,
+      "name": "ai-bot-vitest-6-2d10f8ae93f67804191a36b2fcfb637415e73e48-1-win22-20261129.381.1-X64-24.22.3",
+      "digest": "sha256:4d50d29f5dd9d80ede0e9b3a953df532cbe460a194344f80b0cbe68c4187f20c",
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16333143705\\artifact-VOafTh"
+    },
+    {
+      "artifactId": 16331851383,
+      "name": "control-ai-bot-ui-shard-1",
+      "digest": "sha256:4cb02e98ee8ad353d844788576bd13caa26067dc6c64d2fc5f154701786b8621",
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16331851383\\artifact-YOV9GQ"
+    },
+    {
+      "artifactId": 16331731977,
+      "name": "preflight-48395322573-1",
+      "digest": "sha256:1b5699bee3cd90f9b1f1c1c9ac666505c270ee32c2a62ef9e9c3d7649e0f5910",
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16331731977\\artifact-QpALtQ"
+    },
+    {
+      "artifactId": 16331613353,
+      "name": "ai-bot-vitest-4-2d10f8ae93f67804191a36b2fcfb637415e73e48-1-win22-20261129.381.1-X64-24.22.3",
+      "digest": "sha256:01ec6fc8a4a7c7f04e3d7ff6af3d7a8553ccf64450eee197557384b45cab16d0",
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16331613353\\artifact-ci0dpR"
+    },
+    {
+      "artifactId": 16331418351,
+      "name": "ai-bot-vitest-5-2d10f8ae93f67804191a36b2fcfb637415e73e48-1-win22-20261129.381.1-X64-24.22.3",
+      "digest": "sha256:e889b9a2d59664a49606dea00bbdb91208cf37fc87b00e58bd9fa519f88cf648",
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16331418351\\artifact-2EHIzG"
+    },
+    {
+      "artifactId": 16331304553,
+      "name": "ai-bot-vitest-1-2d10f8ae93f67804191a36b2fcfb637415e73e48-1-win22-20261129.381.1-X64-24.22.3",
+      "digest": "sha256:a9ec33f572dc1706d97b0291137c03f21ad8b643fd80cd844d41921a771d973f",
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16331304553\\artifact-UgzZU0"
+    },
+    {
+      "artifactId": 16331274690,
+      "name": "ai-bot-vitest-8-2d10f8ae93f67804191a36b2fcfb637415e73e48-1-win22-20261129.381.1-X64-24.22.3",
+      "digest": "sha256:04c017c4358838ab0a7e5a5c01a8f710af5d9d1d1d6199d9046921c642c494d6",
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16331274690\\artifact-LLZvLF"
+    },
+    {
+      "artifactId": 16331019712,
+      "name": "ai-bot-vitest-7-2d10f8ae93f67804191a36b2fcfb637415e73e48-1-win22-20261129.381.1-X64-24.22.3",
+      "digest": "sha256:6e2a8cf1dc872f00b3f616a1b6d3170c63928672c66f69db28e43bcfe017e91d",
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16331019712\\artifact-bqxSll"
+    },
+    {
+      "artifactId": 16330849372,
+      "name": "ai-bot-vitest-2-2d10f8ae93f67804191a36b2fcfb637415e73e48-1-win22-20261129.381.1-X64-24.22.3",
+      "digest": "sha256:9bfef17fec12a4f15af761fdde36e334232fd98dff106a31c23e3b7a28dfca0c",
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.1-20261210\\candidate3-failed-48395322573\\16330849372\\artifact-EFNwNH"
+    }
+  ]
+}
