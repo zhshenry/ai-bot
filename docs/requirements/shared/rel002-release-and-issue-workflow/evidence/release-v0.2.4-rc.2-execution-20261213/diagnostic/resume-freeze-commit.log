@@ -1,0 +1,21 @@
+[dev c7db33c] fix: preserve attachment replies and authenticate Windows shard environments
+ 34 files changed, 770 insertions(+), 10 deletions(-)
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/.gitattributes
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/ci-contracts-20261213.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/ci-contracts-20261213.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/decision.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/manifest.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/runtime-policy-proposal.md
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/runtime-policy-red-20261213.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/runtime-policy-targeted-20261213.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/runtime-policy-targeted-v2-20261213.log
+ create mode 100644 docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/.gitattributes
+ create mode 100644 docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/manifest.json
+ create mode 100644 docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/voice-regression-before.json
+ create mode 100644 docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/voice-regression-before.log
+ create mode 100644 docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/voice-repair-lint.log
+ create mode 100644 docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/voice-repair-targeted.json
+ create mode 100644 docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/voice-repair-targeted.log
+ create mode 100644 docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/voice-repair-typecheck.log
+ create mode 100644 docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/voice-unit-before.json
+ create mode 100644 docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/voice-unit-before.log

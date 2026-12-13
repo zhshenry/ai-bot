@@ -1,0 +1,10 @@
+{
+  "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.2-20261211/preserve-ci-original-before-network-retry.json",
+  "originalSha256": "b479863a7ce766c65f886e73159559ae3a932eddc1cfc53e96359c874855a406",
+  "disposition": "Original preserved privately; signed download URL redacted from shareable derivative; recover only missing job log",
+  "errors": [
+    {
+      "error": "Error: Command failed: gh api --allow-escape-sequences repos/zhshenry/ai-bot/actions/jobs/149334105088/logs\nGet \"[download URL] unexpected EOF\n"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "candidate": "c7db33cb8576eba038fd19c408fefde61bfeae47",
+  "runId": 49092603189,
+  "attempt": 1,
+  "retainedAt": "2026-12-13T09:56:22.243Z",
+  "artifacts": [
+    {
+      "name": "ai-bot-vitest-6-c7db33cb8576eba038fd19c408fefde61bfeae47-1-win22-20261207.389.1-X64-24.22.3",
+      "directory": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-5rj22x",
+      "archive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49092603189\\1\\16668475725-a7d975c3d6dea81ed1d0631eb2a83351594acd73a46e71faf62a245bda46f759.zip",
+      "artifactId": 16668475725,
+      "digest": "sha256:a7d975c3d6dea81ed1d0631eb2a83351594acd73a46e71faf62a245bda46f759"
+    },
+    {
+      "name": "ai-bot-vitest-1-c7db33cb8576eba038fd19c408fefde61bfeae47-1-win22-20261207.389.1-X64-24.22.3",
+      "directory": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-DKq7LJ",
+      "archive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49092603189\\1\\16668197206-c7382d517c16f65026fc38711d165c8f1144309021e07d5018aeedccfe1314fc.zip",
+      "artifactId": 16668197206,
+      "digest": "sha256:c7382d517c16f65026fc38711d165c8f1144309021e07d5018aeedccfe1314fc"
+    },
+    {
+      "name": "ai-bot-vitest-5-c7db33cb8576eba038fd19c408fefde61bfeae47-1-win22-20261207.389.1-X64-24.22.3",
+      "directory": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-VMNll8",
+      "archive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49092603189\\1\\16668157485-ffb23f5c3fa002cb3553ea018dd44214dc327953cde01082000d6b5b27e84778.zip",
+      "artifactId": 16668157485,
+      "digest": "sha256:ffb23f5c3fa002cb3553ea018dd44214dc327953cde01082000d6b5b27e84778"
+    },
+    {
+      "name": "ai-bot-vitest-7-c7db33cb8576eba038fd19c408fefde61bfeae47-1-win22-20261207.389.1-X64-24.22.3",
+      "directory": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-a5UJNS",
+      "archive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49092603189\\1\\16668137598-e96939864f036f486581ecc322fc21d097670deed010a20c72eb1ac5515bc817.zip",
+      "artifactId": 16668137598,
+      "digest": "sha256:e96939864f036f486581ecc322fc21d097670deed010a20c72eb1ac5515bc817"
+    },
+    {
+      "name": "ai-bot-vitest-4-c7db33cb8576eba038fd19c408fefde61bfeae47-1-win22-20261207.389.1-X64-24.22.3",
+      "directory": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-hfTrWM",
+      "archive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49092603189\\1\\16667903135-30715a80c83bbbb1045ca4efd7b19074edb9e71ee780d13bc9ed710f327a3655.zip",
+      "artifactId": 16667903135,
+      "digest": "sha256:30715a80c83bbbb1045ca4efd7b19074edb9e71ee780d13bc9ed710f327a3655"
+    },
+    {
+      "name": "ai-bot-vitest-2-c7db33cb8576eba038fd19c408fefde61bfeae47-1-win22-20261207.389.1-X64-24.22.3",
+      "directory": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-u5Xors",
+      "archive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49092603189\\1\\16667838697-9d07a8c9f199ec2e1d60d903ff356ead843d8d4744611950a55e9c7c5b3e4241.zip",
+      "artifactId": 16667838697,
+      "digest": "sha256:9d07a8c9f199ec2e1d60d903ff356ead843d8d4744611950a55e9c7c5b3e4241"
+    },
+    {
+      "name": "ai-bot-vitest-3-c7db33cb8576eba038fd19c408fefde61bfeae47-1-win22-20261207.389.1-X64-24.22.3",
+      "directory": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-5OQILE",
+      "archive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49092603189\\1\\16667329723-acd1a4fc346cbb311f4b8f7eeb26ce33790b2c05698f7a98e5620eda7773763e.zip",
+      "artifactId": 16667329723,
+      "digest": "sha256:acd1a4fc346cbb311f4b8f7eeb26ce33790b2c05698f7a98e5620eda7773763e"
+    },
+    {
+      "name": "ai-bot-vitest-8-c7db33cb8576eba038fd19c408fefde61bfeae47-1-win22-20261207.389.1-X64-24.22.3",
+      "directory": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-Da9gFy",
+      "archive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49092603189\\1\\16667269600-033d370edb5e6f8f8330dbdbfd7c00a77429d4b0b3fd86af621ff6a0f0ea4da8.zip",
+      "artifactId": 16667269600,
+      "digest": "sha256:033d370edb5e6f8f8330dbdbfd7c00a77429d4b0b3fd86af621ff6a0f0ea4da8"
+    }
+  ]
+}

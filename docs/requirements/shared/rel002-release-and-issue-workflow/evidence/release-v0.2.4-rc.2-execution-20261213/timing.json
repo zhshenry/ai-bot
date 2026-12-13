@@ -1,0 +1,63 @@
+{
+  "startedAt": "2026-12-10T16:26:40.074635Z",
+  "frozenAt": "2026-12-13T09:51:04.521Z",
+  "candidatePushedAt": "2026-12-13T09:51:10.444Z",
+  "publishedAt": "2026-12-13T10:47:14Z",
+  "publicAcceptedAt": "2026-12-13T10:58:50.359Z",
+  "stages": {
+    "preflight": {
+      "status": "passed",
+      "startedAt": "2026-12-13T09:52:28.854Z",
+      "finishedAt": "2026-12-13T10:06:09.249Z"
+    },
+    "windows": {
+      "status": "passed",
+      "startedAt": "2026-12-13T10:07:09.504Z",
+      "finishedAt": "2026-12-13T10:22:55.026Z"
+    },
+    "handoffs": {
+      "status": "passed",
+      "startedAt": "2026-12-13T10:22:55.027Z",
+      "finishedAt": "2026-12-13T10:23:04.787Z"
+    },
+    "tag": {
+      "status": "passed",
+      "startedAt": "2026-12-13T10:27:28.919Z",
+      "finishedAt": "2026-12-13T10:27:39.504Z"
+    },
+    "build": {
+      "status": "passed",
+      "startedAt": "2026-12-13T10:27:39.505Z",
+      "finishedAt": "2026-12-13T10:30:21.453Z"
+    },
+    "upload": {
+      "status": "passed",
+      "startedAt": "2026-12-13T10:30:22.170Z",
+      "finishedAt": "2026-12-13T10:40:19.876Z"
+    },
+    "draft": {
+      "status": "passed",
+      "startedAt": "2026-12-13T10:41:01.084Z",
+      "finishedAt": "2026-12-13T10:45:09.580Z"
+    },
+    "publish": {
+      "status": "passed",
+      "startedAt": "2026-12-13T10:47:19.217Z",
+      "finishedAt": "2026-12-13T10:47:32.182Z"
+    },
+    "public": {
+      "status": "passed",
+      "startedAt": "2026-12-13T10:54:21.269Z",
+      "finishedAt": "2026-12-13T10:58:50.359Z"
+    }
+  },
+  "totalToPublicationMinutes": 3980.6,
+  "totalToPublicAcceptanceMinutes": 3992.2,
+  "candidateToPublicationMinutes": 56.1,
+  "resumedAt": "2026-12-13T09:17:39.000Z",
+  "powerRequestResumedAt": "2026-12-13T09:20:01.5263263Z",
+  "waitingFrom": "2026-12-10T17:24:47.5413900Z",
+  "recordedApprovalWaitMinutes": 3832.9,
+  "resumedToPublicationMinutes": 89.6,
+  "resumedToPublicAcceptanceMinutes": 101.2
+}

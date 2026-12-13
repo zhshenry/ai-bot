@@ -1,5 +1,7 @@
 # WeLink 过期状态格式兼容与续期
 
+2026-12-13：本增量已随 v0.2.4-rc.2 发布，准确交接、完整 Windows 及安装／升级结果见 [本次发行](../rel002-release-and-issue-workflow/release-v0.2.4-rc.2-20261211.md#rc-发行结果)。下文 2026-12-10 的原始状态和失败保留；真实厂商账号与现场仍待验。
+
 2026-12-10，归属 [REL007](proposal.md)。修复用户提供的 `User Token: EXPIRED`、UID 和 `Hint: Token will auto-refresh on next command.` 被当成需要扫码的问题。已发布的 v0.2.4-rc.1 仍包含原解析，本增量仅开发源码与隔离验收，不改版本、不发版。
 
 ## 行为与范围

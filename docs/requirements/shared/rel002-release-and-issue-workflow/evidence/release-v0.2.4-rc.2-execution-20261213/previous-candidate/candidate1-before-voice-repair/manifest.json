@@ -1,0 +1,22 @@
+{
+  "candidate": "95a1fcc158fa97e49fef1edb67b8c2ecdc23179e",
+  "files": [
+    {
+      "file": "candidate.json",
+      "sha256": "7019008e34fa250ccb4c59be30a9dfff3f7dccd474e27d589e2fe317c858b347"
+    },
+    {
+      "file": "rc2-manual-stages.json",
+      "sha256": "21f5c9987db86631599361ec24b79d27829a0d990f0d39f0d0880f7689c3514b"
+    },
+    {
+      "file": "authenticated-handoff.json",
+      "sha256": "9202697dd30ae45d665c1559f2a21d38e52229755e101e05abd331bf26bc2501"
+    },
+    {
+      "file": "checkpoint-progress.json",
+      "sha256": "9e226035310286f11197c0dbf28d0332666cfe9b1cbdc62b8c7ca088ecd6286a"
+    }
+  ],
+  "preservedAt": "2026-12-10T17:23:56.586Z"
+}

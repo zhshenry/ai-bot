@@ -1,0 +1,6 @@
+{
+  "at": "2026-12-10T16:37:15.750Z",
+  "originalCheckExit": 2,
+  "scope": "Read-only reproduction against the same staged index after initial preparation check failed; raw evidence keeps CRLF and blank lines. Source and Markdown check retains default rules; all evidence is validated against original raw SHA256 before commit.",
+  "originalEvidenceUnchanged": true
+}

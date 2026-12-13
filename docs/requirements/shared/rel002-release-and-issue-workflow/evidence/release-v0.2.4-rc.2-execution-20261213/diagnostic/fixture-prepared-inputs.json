@@ -1,0 +1,78 @@
+{
+  "base": "51a93f6f5520f182bcf44e4b44fdc510b1a01b07",
+  "parent": "c7db33cb8576eba038fd19c408fefde61bfeae47",
+  "tag": "v0.2.4-rc.2",
+  "fromVersions": [
+    "0.2.4-rc.1",
+    "0.2.3"
+  ],
+  "archive": ".aibot-scratch/archive/v024rc2-fixture-input-20261213",
+  "preparedAt": "2026-12-13T09:50:49.736Z",
+  "files": [
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "1bfb99b9ffaa9ae5b92f7553a94672011d3f83623f82fe3ca7ebae2553969a0c",
+      "size": 52337
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "size": 8
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-green.json",
+      "sha256": "d02392d94d0bd4dca3b6898f8516738754e5fe3b50ea2467a1c7b4f32fbbed6f",
+      "size": 16376
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-green.log",
+      "sha256": "23573d54afa5ac985876fbeb4b11069aa3c2f7bdb0f24492729bde99205e7c6d",
+      "size": 1267
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-red.json",
+      "sha256": "22961359dce6e8128ca0ac606c7850a6837552a6279fad68f91d009612c9cb4c",
+      "size": 1384
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-red.log",
+      "sha256": "45f2c840e6c819310af410e96bd9277b6d5712811078617884baf4af740a8c71",
+      "size": 1406
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-typecheck.log",
+      "sha256": "d4f9ce71f793004c57601e336f198cef67619a3b0e40358bcb4d23b7b07ed3b2",
+      "size": 105
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/manifest.json",
+      "sha256": "f1f208d3ec3e6add8f9dd6ce03bb2df21ed2e6e3f11578e6aaea290e975aa838",
+      "size": 2041
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+      "sha256": "1cc91532c07b11ddd17d76f5791af9c09e80b20045e90fa4c12601872c282b08",
+      "size": 20021
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.2-20261211.md",
+      "sha256": "a875f0f2e37becc664d4951d12d679796964ad5667ae6119fc883b64dafc2e16",
+      "size": 6645
+    },
+    {
+      "file": "server/testing/fake-codeai.test.ts",
+      "sha256": "fbb7829a346e891f452533e323b8c5ccd75c221b61ac1135bc99854be6fbd842",
+      "size": 1701
+    },
+    {
+      "file": "server/testing/fake-codeai.ts",
+      "sha256": "fc8d67d21e21b5baf258ed2281b17b5d94491b97cb5290d920ea0629ea7437a7",
+      "size": 7030
+    }
+  ]
+}

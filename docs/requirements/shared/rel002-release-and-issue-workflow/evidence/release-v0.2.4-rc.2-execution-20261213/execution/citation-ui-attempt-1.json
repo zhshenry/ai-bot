@@ -1,0 +1,9 @@
+{
+  "candidate": "95a1fcc158fa97e49fef1edb67b8c2ecdc23179e",
+  "browser": "Browser plugin not available; existing bundled Playwright and headless Chrome; no dependency installation",
+  "scope": "Production citation and reply components in an isolated preview; not full live conversation navigation",
+  "cases": [],
+  "apiCalls": [],
+  "passed": false,
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n+ actual - expected\n\n+ [\n+   'Failed to load resource: the server responded with a status of 404 (Not Found)'\n+ ]\n- []\n\n    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc2-check-citations.mjs:26:11"
+}

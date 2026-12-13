@@ -1,0 +1,45 @@
+{
+  "checkedAt": "2026-12-13T09:51:04.186Z",
+  "files": [
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-green.json",
+      "sha256": "d02392d94d0bd4dca3b6898f8516738754e5fe3b50ea2467a1c7b4f32fbbed6f",
+      "object": "65abe64b1f20e7e15f3f1d40703e3b4f55e4ea2d"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-green.log",
+      "sha256": "23573d54afa5ac985876fbeb4b11069aa3c2f7bdb0f24492729bde99205e7c6d",
+      "object": "f26f0930841e3208c20b61627f0a6cf0ec56eb98"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-red.json",
+      "sha256": "22961359dce6e8128ca0ac606c7850a6837552a6279fad68f91d009612c9cb4c",
+      "object": "b2b7233a666787460e3b7f283b66259c8c76ec35"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-red.log",
+      "sha256": "45f2c840e6c819310af410e96bd9277b6d5712811078617884baf4af740a8c71",
+      "object": "0b2d71add862a69414fbf2788c955e04367e2e1e"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-typecheck.log",
+      "sha256": "d4f9ce71f793004c57601e336f198cef67619a3b0e40358bcb4d23b7b07ed3b2",
+      "object": "31540b8d2730c54cd0a07be62c11514d2180bc32"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/manifest.json",
+      "sha256": "f1f208d3ec3e6add8f9dd6ce03bb2df21ed2e6e3f11578e6aaea290e975aa838",
+      "object": "e66bb9c82fe039e9998b9d9ae0dfb2e7bcc9d6c5"
+    }
+  ]
+}

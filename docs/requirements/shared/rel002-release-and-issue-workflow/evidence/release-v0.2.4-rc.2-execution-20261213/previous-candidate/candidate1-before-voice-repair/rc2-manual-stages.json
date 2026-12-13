@@ -1,0 +1,22 @@
+{
+  "candidate": "95a1fcc158fa97e49fef1edb67b8c2ecdc23179e",
+  "createdAt": "2026-12-10T16:40:45.591Z",
+  "requests": {},
+  "steps": {
+    "preflight": {
+      "status": "passed",
+      "startedAt": "2026-12-10T16:40:58.695Z",
+      "result": {
+        "candidate": "95a1fcc158fa97e49fef1edb67b8c2ecdc23179e",
+        "finishedAt": "2026-12-10T16:56:49.587Z"
+      },
+      "finishedAt": "2026-12-10T16:56:49.633Z"
+    },
+    "windows": {
+      "status": "failed",
+      "startedAt": "2026-12-10T16:57:49.137Z",
+      "error": "Workflow 48595488372 finished with failure; its evidence is preserved.",
+      "finishedAt": "2026-12-10T17:14:57.285Z"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+
+> ai-bot@0.2.4-rc.2 release:upload C:\Users\henry\.codex\worktrees\release-v024-rc2\ai_bot
+> node scripts/release/publish.mjs --upload "--ci-run" "49094938181"
+
+https://github.com/zhshenry/ai-bot/releases/tag/untagged-148a1ba34230ca3ee85a
+RELEASE_ASSET_HASHES [{"name":"AI-Bot-0.2.4-rc.2-setup.exe","size":257995066,"sha256":"1984d1c450d9af4b620105901cdd2120ecc2979e5f30c2878301f2c8f3f6acf9"},{"name":"AI-Bot-0.2.4-rc.2-setup.exe.blockmap","size":260411,"sha256":"69c07bd68ab9f704ed4ecdbcb770bec98f4bafa552e0eb890ac84c4137e5cc8d"},{"name":"latest.yml","size":356,"sha256":"2dc94b3876c6b6dbb4b6f6d3ac4bbdb061a3b3cefd06d4c4800996095e0f085f"},{"name":"SHA256SUMS.txt","size":274,"sha256":"b4e68c0b1f90df0f5a3e941493fe89efc4fde0b9aba83bc4546240a910475495"}]
+Release draft uploaded: id=480300850

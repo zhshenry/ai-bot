@@ -1,0 +1,183 @@
+{
+  "base": "51a93f6f5520f182bcf44e4b44fdc510b1a01b07",
+  "parent": "95a1fcc158fa97e49fef1edb67b8c2ecdc23179e",
+  "tag": "v0.2.4-rc.2",
+  "fromVersions": [
+    "0.2.4-rc.1",
+    "0.2.3"
+  ],
+  "archive": ".aibot-scratch/archive/v024rc2-resume-input-20261213",
+  "preparedAt": "2026-12-13T09:24:29.185Z",
+  "files": [
+    {
+      "file": ".github/workflows/ai-bot-acceptance.yml",
+      "sha256": "b578077bfd3d6ffc7ec8fa8e0cd4384f0684e18812d1a81728f60015c21ac5e9",
+      "size": 8076
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "sha256": "fb8bb8b421dbeefe4146722a62f2ea73c69117fada6746efd794753f102c64e0",
+      "size": 21409
+    },
+    {
+      "file": "CHANGELOG.md",
+      "sha256": "fab9254cfb41b98269b0d6e14d97a7d9b98632498657b457a113abb9893716db",
+      "size": 17503
+    },
+    {
+      "file": "docs/operations/release.md",
+      "sha256": "119aca982a210581f2aef1bdf714e18929503221cc21439dd8ba4cd6a0801f3e",
+      "size": 28842
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "27eeb9a6c969691d41147935195bbd2074bffbecc952d0941f26939ece0e3549",
+      "size": 52048
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "size": 8
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/ci-contracts-20261213.json",
+      "sha256": "7988ad3810c11aae1c0d593c397639b7be6dafc4a331a8820d70a6098ad01c43",
+      "size": 59810
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/ci-contracts-20261213.log",
+      "sha256": "ca1c942e3347b791b23f4219b1b090baffe5ecfac0287b0cc028c028aa747978",
+      "size": 13938
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/decision.json",
+      "sha256": "309f65e6265eb6d276df7e520836e2f476842be2000d55ba99eb6747d68674f6",
+      "size": 400
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/manifest.json",
+      "sha256": "42826d9d87d9ec5d84d5737e702cf94479976f7e21a96dba095325ace9bef51f",
+      "size": 2291
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/runtime-policy-proposal.md",
+      "sha256": "6ec49dac27e966ff2369c1619405e66d3ef390ae699f6a487a79b79b4825fd7e",
+      "size": 3061
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/runtime-policy-red-20261213.log",
+      "sha256": "0769c98844ff8a6dcc72019d07fa9f48faba80ba74552c31463707c6c8fa5269",
+      "size": 2346
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/runtime-policy-targeted-20261213.log",
+      "sha256": "b9914869a86ae978ecdc3bb3173c14c5127a78cff1e150e6d8439a85e82e0190",
+      "size": 7306
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-runtime-policy-20261213/runtime-policy-targeted-v2-20261213.log",
+      "sha256": "a6daed0b5d53630a16383bf9b702638691f2448f8053279656c88182669bf78f",
+      "size": 1357
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+      "sha256": "d66a7d2c652af3e44dc1a748c3de0e0873ea9302bf6505751f0fc25079d6984d",
+      "size": 19737
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.2-20261211.md",
+      "sha256": "58c5e088401905ed63b770c084841883629477d0ab5d05bb739d62e52767ebd5",
+      "size": 5549
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/empty-reply-recovery-20261210.md",
+      "sha256": "43dc1b35f00b9227498267cc87f99df65d8eef3791bb885cb1595c23d7a0b7bc",
+      "size": 11328
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "size": 8
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/manifest.json",
+      "sha256": "8be7c935dab9f150af7bd38663c9e7785444f5bb171c0f82ce478aa7980e1c9a",
+      "size": 2238
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/voice-regression-before.json",
+      "sha256": "1ea4148d842d344837af68ffaef56363bed93d097975dac2e53946b8e0a44348",
+      "size": 4858
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/voice-regression-before.log",
+      "sha256": "996da5e60ba7c0ce2188c3ca05befc35e33251d92475db54dbc7997e818f6e12",
+      "size": 2665
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/voice-repair-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/voice-repair-targeted.json",
+      "sha256": "37d0e0a4c42cd6df7f83e4757105a7cfddd2d18148bc6e74c6f1265489b6f5fb",
+      "size": 42210
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/voice-repair-targeted.log",
+      "sha256": "1f9c037db7db179fffb56f23a88c8237f42aeebb2396e25d0b68bfc4a30a213e",
+      "size": 3419
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/voice-repair-typecheck.log",
+      "sha256": "d4f9ce71f793004c57601e336f198cef67619a3b0e40358bcb4d23b7b07ed3b2",
+      "size": 105
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/voice-unit-before.json",
+      "sha256": "356a1cc2d0418f03d7d375e7238dd97e1a0436385221ad6b3d393553acb04ec4",
+      "size": 33306
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/voice-unit-before.log",
+      "sha256": "f7144a4c8d404aa94b9a49bf5c4b24ce95d39e9d8b86e8def5f6245a63d7ab0a",
+      "size": 9774
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/proposal.md",
+      "sha256": "7106d9f3357b3bbc8c8a3be23198b827c82897634f91c62a8843a36a23432af2",
+      "size": 9222
+    },
+    {
+      "file": "scripts/release/release-progress.mjs",
+      "sha256": "912b4946f8018dce4c4c01cdce320c656bf9526c30cb25127b43c7dd14df170f",
+      "size": 6072
+    },
+    {
+      "file": "scripts/release/release-progress.node-test.mjs",
+      "sha256": "b2eb5078530072c627bdab13da7594ff65d88e6b7ccdc56a31399d7c66d5f5da",
+      "size": 12044
+    },
+    {
+      "file": "server/contracts.ts",
+      "sha256": "71466fd6bd43b74fa19add9b751eb048c6dd609f8fea61aa7b894d5d4c61ad97",
+      "size": 38545
+    },
+    {
+      "file": "server/drivers/pi-agent.test.ts",
+      "sha256": "7abb09d45db48237f5e231bae1d9fcab4cb245a7c8fb1312f742964d809c72fe",
+      "size": 76322
+    },
+    {
+      "file": "server/drivers/pi-agent.ts",
+      "sha256": "3d7c058b098373988ff7a84bd834b7c05b4539558d4675a2875a8602f9cb837d",
+      "size": 50833
+    },
+    {
+      "file": "server/index.ts",
+      "sha256": "75fa37794c1325014a5bc631931f9401dea9326076ab7c74871ad23e025939db",
+      "size": 1054557
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "candidate": "46af86f22fbf4d61b2579b7f6acdcd819de2f337",
+  "status": "passed",
+  "finishedAt": "2026-12-13T10:59:56.574Z",
+  "result": {
+    "previous": "51a93f6f5520f182bcf44e4b44fdc510b1a01b07",
+    "candidate": "46af86f22fbf4d61b2579b7f6acdcd819de2f337",
+    "cancelled": [
+      49101217909
+    ]
+  }
+}

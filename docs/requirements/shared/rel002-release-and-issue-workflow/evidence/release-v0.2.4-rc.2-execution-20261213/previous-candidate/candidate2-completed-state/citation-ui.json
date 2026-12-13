@@ -1,0 +1,213 @@
+{
+  "candidate": "c7db33cb8576eba038fd19c408fefde61bfeae47",
+  "browser": "Browser plugin not available; existing bundled Playwright and headless Chrome; no dependency installation",
+  "scope": "Production citation and reply components in an isolated preview; not full live conversation navigation",
+  "cases": [
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 1280,
+      "passed": true,
+      "screenshot": "C:/Users/henry/.codex/visualizations/2026/12/04/01a23ea0-db02-7252-8340-614f5a9ae5dd/rc2-20261213/zh-daylight-1280.png",
+      "metrics": {
+        "overflow": false,
+        "capsules": [
+          {
+            "width": 694,
+            "parent": 728,
+            "height": 32,
+            "radius": "3.35544e+07px",
+            "bg": "oklab(0.226448 0.0000102967 0.00000452995 / 0.06)"
+          },
+          {
+            "width": 694,
+            "parent": 728,
+            "height": 32,
+            "radius": "3.35544e+07px",
+            "bg": "oklab(0.226448 0.0000102967 0.00000452995 / 0.06)"
+          },
+          {
+            "width": 694,
+            "parent": 694,
+            "height": 28,
+            "radius": "3.35544e+07px",
+            "bg": "oklab(0.226448 0.0000102967 0.00000452995 / 0.06)"
+          },
+          {
+            "width": 728,
+            "parent": 728,
+            "height": 28,
+            "radius": "3.35544e+07px",
+            "bg": "oklab(0.226448 0.0000102967 0.00000452995 / 0.06)"
+          }
+        ]
+      },
+      "checks": [
+        "page identity",
+        "meaningful content",
+        "no framework overlay",
+        "console health",
+        "screenshot",
+        "source callback",
+        "citation remove",
+        "reply clear",
+        "popover Escape and focus restore"
+      ]
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 1280,
+      "passed": true,
+      "screenshot": "C:/Users/henry/.codex/visualizations/2026/12/04/01a23ea0-db02-7252-8340-614f5a9ae5dd/rc2-20261213/en-midnight-1280.png",
+      "metrics": {
+        "overflow": false,
+        "capsules": [
+          {
+            "width": 694,
+            "parent": 728,
+            "height": 32,
+            "radius": "3.35544e+07px",
+            "bg": "oklab(0.970145 0.0000441968 0.0000194311 / 0.06)"
+          },
+          {
+            "width": 694,
+            "parent": 728,
+            "height": 32,
+            "radius": "3.35544e+07px",
+            "bg": "oklab(0.970145 0.0000441968 0.0000194311 / 0.06)"
+          },
+          {
+            "width": 694,
+            "parent": 694,
+            "height": 28,
+            "radius": "3.35544e+07px",
+            "bg": "oklab(0.970145 0.0000441968 0.0000194311 / 0.06)"
+          },
+          {
+            "width": 728,
+            "parent": 728,
+            "height": 28,
+            "radius": "3.35544e+07px",
+            "bg": "oklab(0.970145 0.0000441968 0.0000194311 / 0.06)"
+          }
+        ]
+      },
+      "checks": [
+        "page identity",
+        "meaningful content",
+        "no framework overlay",
+        "console health",
+        "screenshot",
+        "source callback",
+        "citation remove",
+        "reply clear",
+        "popover Escape and focus restore"
+      ]
+    },
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 430,
+      "passed": true,
+      "screenshot": "C:/Users/henry/.codex/visualizations/2026/12/04/01a23ea0-db02-7252-8340-614f5a9ae5dd/rc2-20261213/zh-daylight-430.png",
+      "metrics": {
+        "overflow": false,
+        "capsules": [
+          {
+            "width": 364,
+            "parent": 398,
+            "height": 32,
+            "radius": "3.35544e+07px",
+            "bg": "oklab(0.226448 0.0000102967 0.00000452995 / 0.06)"
+          },
+          {
+            "width": 364,
+            "parent": 398,
+            "height": 32,
+            "radius": "3.35544e+07px",
+            "bg": "oklab(0.226448 0.0000102967 0.00000452995 / 0.06)"
+          },
+          {
+            "width": 364,
+            "parent": 364,
+            "height": 28,
+            "radius": "3.35544e+07px",
+            "bg": "oklab(0.226448 0.0000102967 0.00000452995 / 0.06)"
+          },
+          {
+            "width": 398,
+            "parent": 398,
+            "height": 28,
+            "radius": "3.35544e+07px",
+            "bg": "oklab(0.226448 0.0000102967 0.00000452995 / 0.06)"
+          }
+        ]
+      },
+      "checks": [
+        "page identity",
+        "meaningful content",
+        "no framework overlay",
+        "console health",
+        "screenshot",
+        "source callback",
+        "citation remove",
+        "reply clear",
+        "popover Escape and focus restore"
+      ]
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 430,
+      "passed": true,
+      "screenshot": "C:/Users/henry/.codex/visualizations/2026/12/04/01a23ea0-db02-7252-8340-614f5a9ae5dd/rc2-20261213/en-midnight-430.png",
+      "metrics": {
+        "overflow": false,
+        "capsules": [
+          {
+            "width": 364,
+            "parent": 398,
+            "height": 32,
+            "radius": "3.35544e+07px",
+            "bg": "oklab(0.970145 0.0000441968 0.0000194311 / 0.06)"
+          },
+          {
+            "width": 364,
+            "parent": 398,
+            "height": 32,
+            "radius": "3.35544e+07px",
+            "bg": "oklab(0.970145 0.0000441968 0.0000194311 / 0.06)"
+          },
+          {
+            "width": 364,
+            "parent": 364,
+            "height": 28,
+            "radius": "3.35544e+07px",
+            "bg": "oklab(0.970145 0.0000441968 0.0000194311 / 0.06)"
+          },
+          {
+            "width": 398,
+            "parent": 398,
+            "height": 28,
+            "radius": "3.35544e+07px",
+            "bg": "oklab(0.970145 0.0000441968 0.0000194311 / 0.06)"
+          }
+        ]
+      },
+      "checks": [
+        "page identity",
+        "meaningful content",
+        "no framework overlay",
+        "console health",
+        "screenshot",
+        "source callback",
+        "citation remove",
+        "reply clear",
+        "popover Escape and focus restore"
+      ]
+    }
+  ],
+  "apiCalls": [],
+  "passed": true
+}

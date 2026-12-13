@@ -1,0 +1,41 @@
+{
+  "candidate": "c7db33cb8576eba038fd19c408fefde61bfeae47",
+  "runId": 49092707295,
+  "attempt": 1,
+  "artifact": {
+    "id": 16667672209,
+    "node_id": "MDg6QXJ0aWZhY3QxNjY2NzY3MjIwOQ==",
+    "name": "development-handoff-49092707295-1",
+    "size_in_bytes": 58955,
+    "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/16667672209",
+    "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/16667672209/zip",
+    "expired": false,
+    "digest": "sha256:a736b174eb453b1fc7c3edfced31e9989d6f987e76a836f6b39f8d6e652c7b08",
+    "created_at": "2026-12-13T09:39:00Z",
+    "updated_at": "2026-12-13T09:39:00Z",
+    "expires_at": "2026-12-16T09:38:59Z",
+    "workflow_run": {
+      "id": 49092707295,
+      "repository_id": 1474130737,
+      "head_repository_id": 1474130737,
+      "head_branch": "main",
+      "head_sha": "c7db33cb8576eba038fd19c408fefde61bfeae47"
+    }
+  },
+  "original": {
+    "archive": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.2-20261211/failed-handoff-49092707295-attempt-1/original.zip",
+    "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.2-20261211\\failed-handoff-49092707295-attempt-1\\artifact-P4JSe7",
+    "artifactId": 16667672209,
+    "digest": "sha256:a736b174eb453b1fc7c3edfced31e9989d6f987e76a836f6b39f8d6e652c7b08"
+  },
+  "archiveSha256": "a736b174eb453b1fc7c3edfced31e9989d6f987e76a836f6b39f8d6e652c7b08",
+  "receiptSha256": "91870ada84aeb0c6ef6d6fefe410a3f56073e6114e9d2c49e448a13b66c360fe",
+  "jobs": [
+    {
+      "id": 151012637948,
+      "name": "handoff",
+      "sha256": "53d6c4bb907d4d187c1857cca6aa01fa175eb37f2c31599182655c464336c7ff"
+    }
+  ],
+  "retainedAt": "2026-12-13T09:46:34.501Z"
+}

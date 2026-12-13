@@ -1,0 +1,14 @@
+file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:80
+      if (run.conclusion !== "success") throw new Error(`Workflow ${runId} finished with ${run.conclusion}; its evidence is preserved.`);
+                                              ^
+
+Error: Workflow 49100169237 finished with failure; its evidence is preserved.
+    at waitForWorkflow (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:80:47)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async verify (file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc2-actions.mjs:28:629)
+    at async Promise.all (index 2)
+    at async file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc2-actions.mjs:34:180
+    at async step (file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc2-actions.mjs:27:316)
+    at async file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc2-actions.mjs:34:102
+
+Node.js v24.16.0

@@ -1,0 +1,124 @@
+{
+  "ci": {
+    "runId": 49094938181,
+    "attempt": 1,
+    "candidate": "46af86f22fbf4d61b2579b7f6acdcd819de2f337",
+    "runtime": "win22-20261207.389.1-X64-24.22.3",
+    "environments": [
+      {
+        "shard": 1,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 2,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 3,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 4,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 5,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 6,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 7,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 8,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      }
+    ],
+    "url": "https://github.com/zhshenry/ai-bot/actions/runs/49094938181"
+  },
+  "totals": {
+    "files": 3167,
+    "passed": 39618,
+    "failed": 0,
+    "pending": 1062,
+    "todo": 3
+  },
+  "rows": [
+    {
+      "file": "ci/shard-1/shard-1.json.gz",
+      "files": 397,
+      "passed": 5291,
+      "failed": 0,
+      "pending": 161,
+      "todo": 0,
+      "success": true
+    },
+    {
+      "file": "ci/shard-2/shard-2.json.gz",
+      "files": 395,
+      "passed": 4243,
+      "failed": 0,
+      "pending": 120,
+      "todo": 0,
+      "success": true
+    },
+    {
+      "file": "ci/shard-3/shard-3.json.gz",
+      "files": 395,
+      "passed": 5862,
+      "failed": 0,
+      "pending": 116,
+      "todo": 0,
+      "success": true
+    },
+    {
+      "file": "ci/shard-4/shard-4.json.gz",
+      "files": 396,
+      "passed": 4858,
+      "failed": 0,
+      "pending": 65,
+      "todo": 3,
+      "success": true
+    },
+    {
+      "file": "ci/shard-5/shard-5.json.gz",
+      "files": 397,
+      "passed": 4591,
+      "failed": 0,
+      "pending": 92,
+      "todo": 0,
+      "success": true
+    },
+    {
+      "file": "ci/shard-6/shard-6.json.gz",
+      "files": 396,
+      "passed": 4193,
+      "failed": 0,
+      "pending": 130,
+      "todo": 0,
+      "success": true
+    },
+    {
+      "file": "ci/shard-7/shard-7.json.gz",
+      "files": 394,
+      "passed": 5231,
+      "failed": 0,
+      "pending": 253,
+      "todo": 0,
+      "success": true
+    },
+    {
+      "file": "ci/shard-8/shard-8.json.gz",
+      "files": 397,
+      "passed": 5349,
+      "failed": 0,
+      "pending": 125,
+      "todo": 0,
+      "success": true
+    }
+  ]
+}

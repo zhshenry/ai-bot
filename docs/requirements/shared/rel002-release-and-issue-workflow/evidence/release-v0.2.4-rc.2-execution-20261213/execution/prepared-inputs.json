@@ -1,0 +1,846 @@
+{
+  "tag": "v0.2.4-rc.2",
+  "base": "51a93f6f5520f182bcf44e4b44fdc510b1a01b07",
+  "archive": ".aibot-scratch/archive/v024rc2-input-20261211",
+  "record": "docs/requirements/shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.2-20261211.md",
+  "fromVersions": [
+    "0.2.4-rc.1",
+    "0.2.3"
+  ],
+  "originalFiles": 203,
+  "files": [
+    {
+      "file": "CHANGELOG.md",
+      "sha256": "a50c31532ce6c15832c46ae9394cdfc425d8dea442c05e42609ac189613d683d"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "e07ee0d793f328dbfb0a90beed497379ba97b33b812684ecc56d63a00d5fbccd"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+      "sha256": "4d36c180c8b9b78eb76b92655ae6ed177236f071410c4087198b3c86884a3197"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.2-20261211.md",
+      "sha256": "75c1ae062045d2a891f25e5276a7c6513368526c96846fe698913b5b898c2373"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/check-docs.mjs",
+      "sha256": "ce7b00b0395429819cf5f5b44f41d279f10aa05b13f170094f552fe05975e9c2"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/compatibility-final-2.json",
+      "sha256": "8d9a92f579ad2819e8417be947f9a89a5e2672e5a4b4016ecf9935a5a39fa0b4"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/compatibility-final-3.json",
+      "sha256": "5763b7e4a658c173645b1a8cb3550cb2eb9903953c0fd1004b9199f0909f2ae1"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/compatibility-final.json",
+      "sha256": "c9079a76c444ac761833db2b4e92c8da6111101600b0ff499db15a2b512147ca"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/compatibility.json",
+      "sha256": "f6b905c24b34c2e3def0664af8b05acb5bf97c096eac8d59aa8e66d3efc1793a"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/evidence-index.json",
+      "sha256": "c670c94a659afa179e92fb8a4e8ea9853e0549143fd0e5d63b54a05bcfe59776"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/fresh-login-red.json",
+      "sha256": "6b8c2b4acb991fa30781f2348d0b45ad1b470354c9b2c3c10a2cd397247779c9"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/green-first.json",
+      "sha256": "ae99dc8baf131d613c250b5ac83fb2b601aa644f4c08e3ade3b52836257e86a7"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/handoff-input.json",
+      "sha256": "47a61525c61cdf9db0e8b7d1ae298000e3946947d9d12ea344acc527cb68c889"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final-2/result.json",
+      "sha256": "98ca38a8a29cc850d03f5b6aaf24f45a6e879dd343aa978b6fccdf48a1075a0e"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final-2/rpc.jsonl",
+      "sha256": "97459900b366d137e9229fc32df5e60c83903af62a23d5f5eb84e7cc8c460b5d"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final-3/result.json",
+      "sha256": "4308822ebdb92e779f5c0595bb6a5309dd26448ce10de14503e383927ae7e447"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final-3/rpc.jsonl",
+      "sha256": "97459900b366d137e9229fc32df5e60c83903af62a23d5f5eb84e7cc8c460b5d"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final/result.json",
+      "sha256": "fec7c2e4d19d08ab2ec717d9732d745d370f3a45732e4a8373e0103ba2eaee52"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-final/rpc.jsonl",
+      "sha256": "57de72dce3d037a6192c00838af92a67384e53e8f2b849f88567ea8165950178"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-first/result.json",
+      "sha256": "c8722a4457d2014ceafd55c5c6584e64c498002c6bc60a1ec3f93f8a70d461fc"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-first/rpc.jsonl",
+      "sha256": "2de46e403ced41b4992b1812fc5740a76b84aaa9add2c2794a05f79db1d61f6a"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/packaged-proxy.mjs",
+      "sha256": "7ae54b3474113be7f125f8938d59f63ff4102624c3f776c5b9617db9b6172e97"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/red-chain.json",
+      "sha256": "9ff5910dbbfaff5a5e5f67237552a16e065b7db549113fa5e7448c11ed3502f3"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/red.json",
+      "sha256": "0b95bd550cdf12b7e0c21cef4193355b6a1fd7351eb4ea9a71948cc7852ef1e0"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/status-diagnostic-mcp-red.json",
+      "sha256": "792319a5e82bacd65e133abe0faf4acaf322796ef8b6a51011e562313ba09755"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-20261210/status-diagnostic-red.json",
+      "sha256": "4af1c97054b7f25f81839b52b64d7afab5db534eaa552beaa86579df95e9e158"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/affected-tests.json",
+      "sha256": "75e336fa12e39151831671c86dcd347b0e9f00eff0504aecf8abdc9aad0c383c"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-10.log",
+      "sha256": "0d5e9f5ea026eda5bba5e5b0a49d767c4dec0e06d9c25bf1db2448f3bd37adef"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-10.log.input.json",
+      "sha256": "82bab5523a78052d1ea4b2fa5c12db88286603646cddb12ea47b2329fa99015f"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-11.log",
+      "sha256": "b7e7870295deb047c23e25757d4ae788aa9c6fad204f91807cf2a94798e5d8cb"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-11.log.input.json",
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-12.log",
+      "sha256": "9f3b3231a86b4e27c7756c651234191a3ad0ca909a7eefe589fecce9eaccfeb5"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-3.log",
+      "sha256": "5b5250d821fad754746d3e0b50a8aab228081e5f74c3796a945fce4ee89d9dab"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-4.log",
+      "sha256": "8b5756ec1d9e6e94b8c023771004ecd6756d55754f394a615aa0f870dd5acadb"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-5.log",
+      "sha256": "9c35aef0507c4554380affb35b25aba9bfb8934d0cebb9997258936c6695212f"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-6.log",
+      "sha256": "1d2ddc9ee5efdd2bebaab011002256eb634445044105efc6067cface89dfe1ea"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-7.log",
+      "sha256": "ec3b38a881892bdbf048d7bff21266b6b39e2dd796c5c5d2d880ca966c53f600"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-7.log.input.json",
+      "sha256": "ff3ccc4f38dfaab94d465417a8b19abef376b9af4c296f5ebf0e4437f1ce712b"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-8.log",
+      "sha256": "a52a067c43e6da558a12815b2bb71807f3818102a977f51a8115378d8fab83cc"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-8.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-9.log",
+      "sha256": "bb8751e647b5bacffdfb5ff7ebcf6e54cc409fdd47ed7937a55dc7bb4a031ca5"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-9.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/discovery.json",
+      "sha256": "c807b66d04cc97be9698765c88f1d5b0b19e19116f8914e7c443f89c460767ce"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/packaged/result.json",
+      "sha256": "4308822ebdb92e779f5c0595bb6a5309dd26448ce10de14503e383927ae7e447"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/packaged/rpc.jsonl",
+      "sha256": "97459900b366d137e9229fc32df5e60c83903af62a23d5f5eb84e7cc8c460b5d"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/receipt.json",
+      "sha256": "5f412d21dffdd19bfb0e6432c4fb9d435b008a5ebeed4a7ee98a2d9621d17ba0"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/affected-tests.json",
+      "sha256": "52a05a58b5efce6736cfc7020a0a587094784fbba1512cca6e2f443ff62aa6c9"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-10.log",
+      "sha256": "d61d909828d363c3cea32db140ccfac2bf0e89b42509ec87e87c19d069113321"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-10.log.input.json",
+      "sha256": "82bab5523a78052d1ea4b2fa5c12db88286603646cddb12ea47b2329fa99015f"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-3.log",
+      "sha256": "3d74ebae8b551349c50a6b93b1bce69c77dcd3ed9b2c8623bfa6686f8aa48162"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-4.log",
+      "sha256": "8b5756ec1d9e6e94b8c023771004ecd6756d55754f394a615aa0f870dd5acadb"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-5.log",
+      "sha256": "9e7d900c8b946cac6f1aa1750ce0c563ddd0de5eb8f1554b0caf811b61b56a39"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-6.log",
+      "sha256": "17d36d484e2de381399290341ab6ddfd1afc5435e5d06a489f4f0642a05a55c5"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-7.log",
+      "sha256": "8739be94225f7c78421398d78349a832fb79056eb7417aadcd48d7cb3706cb8e"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-7.log.input.json",
+      "sha256": "ff3ccc4f38dfaab94d465417a8b19abef376b9af4c296f5ebf0e4437f1ce712b"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-8.log",
+      "sha256": "228df176f8a878627cf5687dd71245be29cd450d4951b2814db25b598b309d2f"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-8.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-9.log",
+      "sha256": "fd63fe23defb6f51a8d4fba72b76fed8f2a1795bbd9d3d52ff17b343288f545d"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-9.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/discovery.json",
+      "sha256": "15d48f889712c155e57e91ddb998b27ff598c387df1bf63493a086745104548d"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/packaged/result.json",
+      "sha256": "98ca38a8a29cc850d03f5b6aaf24f45a6e879dd343aa978b6fccdf48a1075a0e"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/packaged/rpc.jsonl",
+      "sha256": "97459900b366d137e9229fc32df5e60c83903af62a23d5f5eb84e7cc8c460b5d"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/receipt.json",
+      "sha256": "dc833608950d82b33d84de03f7975634b81b2e2129101a1ab36592a7dac80995"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json",
+      "sha256": "5d5e1eebed956a5f544e77e00b41770c382addee8f1575f50a7367aac9df1d99"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md",
+      "sha256": "86468466705ac255142808e7db35af5082ab95697116bfb6c8744f9eefde38f8"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/qa.md",
+      "sha256": "ec49ba6020b003f1feba62f1524834dc3756fa3735dae8dacc3e9547994a189d"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/tasks.md",
+      "sha256": "1bed742390d5e3d39ce6cc5262ef9f8abdbd2daf25d6cb1b81d49e96a36f2255"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/welink-auth-format-20261210.md",
+      "sha256": "dc368091966efd2fb54dc1f042666afb9cc08481cdc1990ec9bb6f9ba7c08e3f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/codeai-20261208.md",
+      "sha256": "a4a9e7e21aa06d25e2803ee0b768f983cbb014929dcc5aa8e59321b9176d7232"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/codeai-history-format-20261210.md",
+      "sha256": "169cc8a0cbd7a786f6f34147dc54ad8999be889935025ae6904ed1e83f9e655e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/analysis-result.json",
+      "sha256": "5f424e2556dd11314ac9834b0e4c7325aa8aeb27aca548300b2320a7b858c181"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/card.json",
+      "sha256": "6daf5a7871510705777e4efe22881aa3368ab0ef2adcf277b27ed98e50af5624"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/check-docs.mjs",
+      "sha256": "46733e9725ff5113e17e1535de472b433ef193a5ab65a46e4ce35b09fc6725b0"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/continuation-e2e/result.json",
+      "sha256": "3c10f186424efc945219303ea2a8a4b3959fc1291b27a3fd9523293bd110c52e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/continuation-e2e/server.log",
+      "sha256": "d4fa27d4be4cc36182dbe21134a17cf1dd6d8eb500a93f213936a0d4c40cd0e3"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/create-compatibility.json",
+      "sha256": "f7a7d983fe6fa652e7e2c9d42f9e3c496956ebbd825d282d73ddc70b6b60256c"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/e2e/result.json",
+      "sha256": "69626d3f0feab2bab8c5e90c1b089b8f8cb94578a4bf0a59f3fdb94e7c779cd3"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/e2e/server.log",
+      "sha256": "4f831591f49d18bdc22236f3c118af3d3d7b92f7866d1390f27a1802a6ecbdd3"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/evidence-index.json",
+      "sha256": "465d5c6e668068d8244ef5ff4ea5987c19f1fdd512de06ab8647eb33c1b68b1d"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/handoff-input.json",
+      "sha256": "a8517284ef93171f11dfda9dced31b8caa803161a1f4416b1cb904ab9054859e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/red.json",
+      "sha256": "6477a4b5cb9534f27be5721038905ff98539247076529f75a016d92c3de11811"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/sdk.json",
+      "sha256": "7ad406af13e93a9dd1969416246ed6f237b35751478c4bdf4cfee4b44a7be95f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-20261210/unit.json",
+      "sha256": "1ee4e45559a1b60e6f162540571193882aed8ad5b40dcac4645ac6b621de3456"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/affected-tests.json",
+      "sha256": "b9f2f049465b29aa9801fd1a85a5386012eb940e427bc4afe5bcd035599a4660"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-10.log",
+      "sha256": "29abfe1fb95b155b22918964a9d89fc4a3ad63aaa2e783addaa1f561625fa584"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-10.log.input.json",
+      "sha256": "8a855d8a01a4522eeca5fde3148c81e7f9c1af65cf04605ea285245151126621"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-11.log",
+      "sha256": "e9f7e6206fbe6fa362533ac904fe44d3f67e8ff0e373860a65cf453ca52c91b2"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-11.log.input.json",
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-12.log",
+      "sha256": "d0a3fa0c29b9a551b823e75f4a2feeddb9951a11184f2c02c6c6e879bc90f819"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-13.log",
+      "sha256": "2fbae5b0003086e6c202477fa59cf117f0f97a7252d6a273e3b9ede7c14ce88e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-3.log",
+      "sha256": "c517f7840e1d73f4fd477437a894e026108d472d72a3d29a202428689dfac90f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-4.log",
+      "sha256": "4ff0b545d8accdb10b2f020014db6c0005084b15e209978e460c66c656a49a45"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-5.log",
+      "sha256": "98d48ee6dd1015cc3e7475916ca69d32aebd3886acd7570e4a0d77478131df88"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-6.log",
+      "sha256": "0138ebf6f70a0b467dda7fc486b5320ddbcaba8043d4022ab8dadc6de31020d2"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-6.log.input.json",
+      "sha256": "d1979a9901f6cff03468f05febac83cebab4da7dcf7f781b3b379fbbcda5c24a"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-7.log",
+      "sha256": "a712d7147fee8da59fadce0b674442b4777e43e9ff04d2ab1a4d194bc4741836"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-7.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-8.log",
+      "sha256": "e6511b3397dbe55de6a3e87a0e077c35a8fd6c09bcacd9882b9478a6ba4ebba9"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-8.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-9.log",
+      "sha256": "07ac7bb0021e02d59d2fe7490e78b3467e0d2114db5c943ba2d81f53f7dc98eb"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/discovery.json",
+      "sha256": "4f1dd32ae4ada192ff88cd324a11fe6440802e54c0cfa9379366229590f22774"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/receipt.json",
+      "sha256": "82c4d3e46ed3be9faa4d248c49fdafdd6d8ca8a38739f474c2f2b4b7e721626a"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+      "sha256": "c5d20242162efbcf8f4901ed388e1273b0ce64968f1533229d4e8b8e70852d8e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa.md",
+      "sha256": "d45a19b593681077cf203680d46c84762ecaffdd3735d3481c4159205e51a3ea"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+      "sha256": "6241683da9334b9e5b4886c1981429fa9b2434a117c82147432f480c7a6a3fd6"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/empty-reply-recovery-20261210.md",
+      "sha256": "090289417256ffd1b4d752f09757171864ab0f8284561b86f6e10e87d5162929"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/core-regression.json",
+      "sha256": "6aec9b02ff45b68d51e02005e9784984f9eadde7a3614f9ce7f04f53920eaa57"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/docs-input.json",
+      "sha256": "ef46cf132a2ae45c10d12dfdc7bc31736db008bc6a705651542f1418519c7680"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/environment-regression.json",
+      "sha256": "6702c672b47cfb1262ff2d7041ebeaa6d8852cc65173a5da7a9e7cc86bbdb17c"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-docs/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-docs/check-1.log",
+      "sha256": "5ec1508df5e53614b3f05a1a2098fbb2fb2099f035ee027702fe4ca29602ee56"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-docs/check-2.log",
+      "sha256": "e3e98c7d3097c71a92d783be8b48acfe30392ce5e2365a0a6e539f0d6ed199b6"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-docs/check-2.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-docs/check-3.log",
+      "sha256": "9b7c9ae975be9679a2684e642835677f925989567616574a6444e0f7021f1f2f"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-docs/check-3.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-docs/check-4.log",
+      "sha256": "008e72c27821a0b86a419b2867ca656417751bc99266a47ef397f13537c0250f"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-docs/receipt.json",
+      "sha256": "0a8b224e34542676dd7cc128b9c33e2a8b66a663c7014e7e9678bbe53485cfbc"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/affected-tests.json",
+      "sha256": "4d2bca9505e5cdc9035e8cbfe91522d561692e7f8c69b2256a13724656175584"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-1.log",
+      "sha256": "551941408aa5f20fa75ff1a17c48d1c8b8ac3435615e46eb723022e97f6c914e"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-2.log",
+      "sha256": "927584ac382a2cff6867871f4c38c838a68e345d25438654a4d3f4ed2e06cd83"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-3.log",
+      "sha256": "517a19adc0e20df7cd3252f5c45930e4b75c8d3f0f70ae977fa218b008efc636"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-3.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-4.log",
+      "sha256": "bc41e31d58cc2f00240a7f21cfb127bd7a8fedf5e3e9ebaa81002a10c5caf553"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-4.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-5.log",
+      "sha256": "07ac7bb0021e02d59d2fe7490e78b3467e0d2114db5c943ba2d81f53f7dc98eb"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-6.log",
+      "sha256": "da0fe59669de81fa0d85816b12fad8f275fdd42346ee383df922d5ac321792a6"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-6.log.input.json",
+      "sha256": "ee094f1c252b6e14f5afb30b160b12fdfaef5afcffa41a7aeca617308f5ca23f"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/discovery.json",
+      "sha256": "002cd4e16c4bfa02d2bfbee5547fa506328c1198ac820572e11c304183366127"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/receipt.json",
+      "sha256": "ad6132064e5651d40d7a16c1551f112ee09443f4b3fc46d4d08748338da092d2"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/affected-tests.json",
+      "sha256": "2e1ba5ede280804e418a38885856439b65780aa3b854fdbcda95e2b848461910"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-1.log",
+      "sha256": "df41958f49eb988e2541aa79e2b35ad01f73a7627e7b468c64b765354c880936"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-2.log",
+      "sha256": "842e6e0f50663209967768b33c4dda31fefc46bbc6ad36ce66283ee6b4f99200"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-3.log",
+      "sha256": "1819bd6dc31488238b5a03e8b59340cc5b199a8906ae22f0a9f181b49d1468fa"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-3.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-4.log",
+      "sha256": "19bbe09104e8d89473bbdb050c2f1c30338182a8b7f6aba950e1c74f9bbf08d4"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-4.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-5.log",
+      "sha256": "07ac7bb0021e02d59d2fe7490e78b3467e0d2114db5c943ba2d81f53f7dc98eb"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-6.log",
+      "sha256": "a606e2e7936bded57f981f4d3fd2e4b9bdcbbc4a97e60e05fecc0d02574689b8"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-6.log.input.json",
+      "sha256": "82977d21d1e2bf6ea89fe0edc2aaf1a6e03adb180313461c4006b8e1bab74950"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/discovery.json",
+      "sha256": "c50a833ee8f0ee1d28b1a11b852013d39828be20f5ed1e6acc82e132fdd94c45"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/receipt.json",
+      "sha256": "ff73ba8f905e4759026374dd7ae21ac397d32346a2e3d143d3f03105d3f6b57c"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/http-regression.json",
+      "sha256": "11fb1623ee239f364f7e371966eb56bf6be5e35aaace064c3ba686f3edabb7e4"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/http-requests-and-messages.json",
+      "sha256": "53c3057f8d4773e90e2eb0b41b386f48756dcc8ef2c43020935cd97f8d473465"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json",
+      "sha256": "79206dbead7e6a109b23eb50ceb0df581c4017d8931b639465cac0ba033f416f"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/reproduction.md",
+      "sha256": "743da0dcc8c07e1e1e27ee870ff447d6ba0a8ed2551bfa8e54af435b2521f536"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/server.log",
+      "sha256": "1b0ad3bad4e25b2b6b685ab9fd422ea495bdbe84d6cd635d218082384b962555"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/source-input.json",
+      "sha256": "17ee1195a9bdf4cbeb284c4cbbff597c278a07a57ffad4f5dd89bc60aa0b48dc"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/feedback-contracts.log",
+      "sha256": "5008eee4c06d3b2a2d7921f63c73b1a17da6be6ad50e6a231746668e6a9f0eb3"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log",
+      "sha256": "b5c59d25e1f823187851e11cb0662d59c90118d36a96e3a2cbd5d04502b0c86c"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools.log",
+      "sha256": "3c3622bf7596663719832915534749d468dc6ead86af1f5cbab36f5c5cf70a91"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/report.json",
+      "sha256": "486b37303460ca743c76353a0dc18f27de77e8c3107c02edd2ad93056f357400"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/runtime-and-contracts.log",
+      "sha256": "c2fd2875fa1b310a4b291286592065bdbf30a31f2bccd8b5ed74a7118b019f6f"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/runtime-and-contracts.log.input.json",
+      "sha256": "a15c5d21bcd499be8f80e22f2c07fa96772f4bf30b0344e465f2b0a52c879d19"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/symlink-environment.json",
+      "sha256": "34071e0a7d7ee89274b646c15ce35c10205b5270097a889786cd08e48482fd8b"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/user-errors-regression.json",
+      "sha256": "08542082072ca8eca0ce96ec23249a61e38bdff9799d6c8f64f3cb82efd6370c"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/proposal.md",
+      "sha256": "b3ea56469d40f07001fd32fd332dfbdb3f704c5272471f7f2ab1ffefdc84fba1"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/qa.md",
+      "sha256": "68c91eedfb5d3ef0818103000e8f908a86566d67fd7c93a1915584aa3085156d"
+    },
+    {
+      "file": "docs/requirements/shared/rel021-model-context-budget/spec.md",
+      "sha256": "6a1031ad48b0524ccd11ef1824c4f41bd155cc36369680184d99a685cc6100ed"
+    },
+    {
+      "file": "package.json",
+      "sha256": "c0acfca4b93ca65a255cb40590a5c437b71c0ab4e03e436f8c1289f29fee2082"
+    },
+    {
+      "file": "server/codeai.e2e.test.ts",
+      "sha256": "2883daec5837040df38367a2e49939361a1923972a3843f2152bd2e9fd4a8984"
+    },
+    {
+      "file": "server/data-format-released.json",
+      "sha256": "60fec0ed5572d538fc59b8ea836c0f607538b1d37e2be453c7098c7d803b12fa"
+    },
+    {
+      "file": "server/desktop-apps/codeai-api.ts",
+      "sha256": "1d91a395c51ac44e0993576a0b3f3cffdaa1e0524686b7f0fb06c38fa0441603"
+    },
+    {
+      "file": "server/desktop-apps/codeai-connection.ts",
+      "sha256": "d74a13f6039f4dd40711b5ce04c0a8cffcac462a289aa8863d52c41155b69bc3"
+    },
+    {
+      "file": "server/desktop-apps/codeai-host.ts",
+      "sha256": "d4a4d6b67649a0400c19bda502595be853033bb4d4d7dc83415790eb3798b79b"
+    },
+    {
+      "file": "server/desktop-apps/codeai.test.ts",
+      "sha256": "c1cf178aeeca2c787aa55ea1d53fb0e02a1b0ce36e2d50a0e99991a41661a404"
+    },
+    {
+      "file": "server/drivers/pi-agent.test.ts",
+      "sha256": "11ace7a1168531ece36541b0bb6553277f0d281bd30b0bc2991cfa5d52ed212d"
+    },
+    {
+      "file": "server/drivers/pi-agent.ts",
+      "sha256": "197be4461d9add5bd0cea68caf44edac20ce288b209ee333df26e8876b0a50b3"
+    },
+    {
+      "file": "server/host/chief-notices-retry.test.ts",
+      "sha256": "c6e8fbc65c472b561cd05ac164ee590bb667e48249c3e689b30bbe2c4abe25c2"
+    },
+    {
+      "file": "server/native-office-mcp.ts",
+      "sha256": "576608be6d7975a047a827b4f9005f7149e994ba67900ee040244576a509c324"
+    },
+    {
+      "file": "server/native-office/cli.ts",
+      "sha256": "562cd1d7cdedbdd9f3740b13af8aff144c87181c83a1489662d52e4018cff978"
+    },
+    {
+      "file": "server/native-office/connections.test.ts",
+      "sha256": "9eecb8d96a5e264a28504851164bae1094da090a1e1c1fbf5e597859c8641e27"
+    },
+    {
+      "file": "server/native-office/connections.ts",
+      "sha256": "739b9e60d0ec7da5bad0c23919eceda68d739247a6217d9a6b73cc810837e364"
+    },
+    {
+      "file": "server/native-office/tools.ts",
+      "sha256": "6aa4df4c3306344a2b4ab10fc998470a5b0835469e14165e67fdca405d949b1b"
+    },
+    {
+      "file": "server/native-office/welink-auth-status.ts",
+      "sha256": "f17dc6294520b57d796d0464c54eafc775a1151fc0e10b0497e106e55a8791e4"
+    },
+    {
+      "file": "server/native-office/welink-auth.test.ts",
+      "sha256": "1836c38dadc43a8ac0944d2169b69fe96fb8d0cf91b8abd9a7a562ac4fca16e3"
+    },
+    {
+      "file": "server/native-office/welink-auth.ts",
+      "sha256": "216967c22c7377e5aecb894b23cb29b8d87766616e253d9b6b3e13e42109b045"
+    },
+    {
+      "file": "server/native-office/welink-recovery.e2e.test.ts",
+      "sha256": "f66ce5cc15a3861bb75c42cc38a81416e9e79a1af5183b33e6c1b46a906e4103"
+    },
+    {
+      "file": "server/pi-empty-reply.e2e.test.ts",
+      "sha256": "b98918fc8e35e99baa39f92090edbab063b479aafdb0e26fee23ca775a4056c9"
+    },
+    {
+      "file": "server/routine-recovery.test.ts",
+      "sha256": "74f88ba891b96b83722f541cd43f8d46fc24fd30111e20f5b188269a5602e325"
+    },
+    {
+      "file": "server/routine-recovery.ts",
+      "sha256": "fb78534ffe700b22d3d916e332911be760eec1c6e47f74c5f8a9fb52f59b3b2c"
+    },
+    {
+      "file": "server/testing/fake-codeai.ts",
+      "sha256": "d90cdb0eff4e9810a9e141fac610b042eac6c4cbe7e8ac65cdf16676a8021656"
+    },
+    {
+      "file": "server/user-errors.ts",
+      "sha256": "ce02c4b86de4dd3da50fbbb9f966c07f8fdf931b7d0256f7195c84ea406157ed"
+    },
+    {
+      "file": "src/components/ChatView.tsx",
+      "sha256": "1c3341da2faa852b6bd15b302a0768f681a6f6d3ce3bd2287417b520104221b0"
+    },
+    {
+      "file": "src/components/CitationUI.tsx",
+      "sha256": "4539be09f5ff211ccb1ec10922eafa882b386781b9d996de1b7cd779ed994182"
+    },
+    {
+      "file": "src/components/Composer.tsx",
+      "sha256": "09521b116be44473576e4180a649187580221b62756b74d2dcf4a10aef8e1518"
+    },
+    {
+      "file": "src/components/ComposerAttachments.citation-chip.test.ts",
+      "sha256": "0d4d4e9c97b7b323468eed129debc80e34feb573ce711e33e2389aef9369aa64"
+    },
+    {
+      "file": "src/components/ComposerAttachments.tsx",
+      "sha256": "d819b4dd73ee3ca544ad68edeebd3eb958cdec45c20c674f4910d365a9700f35"
+    },
+    {
+      "file": "src/components/ReplyQuote.test.ts",
+      "sha256": "c57814a21d3a69297c3b59e637ed75692c0df0d12fe6afffe12b4a1a2972571a"
+    },
+    {
+      "file": "src/components/ReplyQuote.tsx",
+      "sha256": "596e05b5e59ab5988570ba5833052fbe71a5988cf3a205f3a810b24ecf3b49f6"
+    },
+    {
+      "file": "src/components/RoomTextMessage.tsx",
+      "sha256": "809b4688fbd82e10aaa62b2b541d29e5ee3ee5ae36662f00d99078fbd8667050"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "ebc58de95d1ded86d712b2f56d231813ba65955dd5cb852c17ec13d769008246"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "ddbb4a4336aefac5ab0c6a824f3c157ba1b237fd8bf1977c107ee72cae6621fb"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "2198fc2916e5fd8e6b75501f1f46e77c1bc49f1b669238cafa36c370ef1de68b"
+    },
+    {
+      "file": "src/styles.css",
+      "sha256": "bf066a3baa5a65db58cc6d270f40e7fee3d68a224d81aaec4694a881ed0f7b63"
+    }
+  ],
+  "createdAt": "2026-12-10T16:31:34.984Z"
+}

@@ -1,0 +1,8 @@
+{
+  "pid": 2768,
+  "status": "active",
+  "startedAt": "2026-12-13T09:20:01.5263263Z",
+  "automaticSleepPrevention": true,
+  "displayRequired": false,
+  "leaseMinutes": 30
+}

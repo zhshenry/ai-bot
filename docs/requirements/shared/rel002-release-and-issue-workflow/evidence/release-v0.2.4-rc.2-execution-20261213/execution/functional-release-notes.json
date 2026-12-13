@@ -1,0 +1,40 @@
+{
+  "releaseId": 480300850,
+  "candidate": "46af86f22fbf4d61b2579b7f6acdcd819de2f337",
+  "checkedAt": "2026-12-13T10:40:58.337Z",
+  "file": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.2-20261211/functional-release-notes.md",
+  "sha256": "c128f8ddfbfb582dedc71e49abaf3985b77962eb32d5dd442e869d7aa80d8248",
+  "highlights": [
+    "直接聊天只有思考、没有正文时，最多在原轮补答一次；保留已完成的工具结果，失败时明确暂停。",
+    "修复 CodeAI 历史正文读取和改名显示，兼容数字时间戳，格式问题给出明确提示。",
+    "兼容 WeLink 的自动续期提示，过期时先尝试只读恢复，再复核同一账号，减少不必要的扫码。",
+    "引用与回复统一为紧凑的灰色胶囊；输入框中的引用更清楚，发送后的引用与备注顺序更自然。"
+  ],
+  "readOnlySnapshot": true,
+  "assets": [
+    {
+      "id": 874140479,
+      "name": "AI-Bot-0.2.4-rc.2-setup.exe",
+      "size": 257995066,
+      "digest": "sha256:1984d1c450d9af4b620105901cdd2120ecc2979e5f30c2878301f2c8f3f6acf9"
+    },
+    {
+      "id": 874167121,
+      "name": "AI-Bot-0.2.4-rc.2-setup.exe.blockmap",
+      "size": 260411,
+      "digest": "sha256:69c07bd68ab9f704ed4ecdbcb770bec98f4bafa552e0eb890ac84c4137e5cc8d"
+    },
+    {
+      "id": 874168350,
+      "name": "latest.yml",
+      "size": 356,
+      "digest": "sha256:2dc94b3876c6b6dbb4b6f6d3ac4bbdb061a3b3cefd06d4c4800996095e0f085f"
+    },
+    {
+      "id": 874169350,
+      "name": "SHA256SUMS.txt",
+      "size": 274,
+      "digest": "sha256:b4e68c0b1f90df0f5a3e941493fe89efc4fde0b9aba83bc4546240a910475495"
+    }
+  ]
+}

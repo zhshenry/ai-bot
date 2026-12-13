@@ -1,0 +1,16 @@
+{
+  "candidate": "c7db33cb8576eba038fd19c408fefde61bfeae47",
+  "createdAt": "2026-12-13T09:25:47.837Z",
+  "requests": {},
+  "steps": {
+    "preflight": {
+      "status": "passed",
+      "startedAt": "2026-12-13T09:27:18.070Z",
+      "result": {
+        "candidate": "c7db33cb8576eba038fd19c408fefde61bfeae47",
+        "finishedAt": "2026-12-13T09:42:11.150Z"
+      },
+      "finishedAt": "2026-12-13T09:42:11.197Z"
+    }
+  }
+}

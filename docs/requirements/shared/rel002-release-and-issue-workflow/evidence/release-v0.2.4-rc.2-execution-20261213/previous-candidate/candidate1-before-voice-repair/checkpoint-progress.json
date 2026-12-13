@@ -1,0 +1,16 @@
+{
+  "tag": "v0.2.4-rc.2",
+  "status": "awaiting-full-windows-with-renderer-startup-failure",
+  "startedAt": "2026-12-10T16:26:40.074635Z",
+  "base": "51a93f6f5520f182bcf44e4b44fdc510b1a01b07",
+  "fromVersions": [
+    "0.2.4-rc.1",
+    "0.2.3"
+  ],
+  "userAuthorized": "Publish RC2",
+  "next": "First candidate95a1 unchanged. Local preflight passed16m, authenticated schema3 receipt collected. MainCI48595488372 attempt1 still running all8, renderer3 failed before app navigation (aboutblank;HTTP200;noJSerrors). room-pages unchanged vsRC1, isolated local samecandidate fulltest passed45s. Preserve completed failedCI all original artifact ZIP hashes and all job logs before any sameSHA fullrerun; do not treat rerun success as rootcause fix. Original actions gates waiting session23441. Read-only notes helper and finaldocs helper prepared, not run. No build/tag. Ownedawakelease refreshed. Keep full8 same attempt; no narrowing/skipping/assertion changes. Fullgate -> oncebuild -> snapshot4notes readonly -> draft -> identity publish -> public plus2upgrades -> syncdev/close/cleanup. No hibernate.",
+  "candidate": "95a1fcc158fa97e49fef1edb67b8c2ecdc23179e",
+  "ciRun": 48595488372,
+  "handoffRun": 48595619880,
+  "updatedAt": "2026-12-10T17:02:55.5765327Z"
+}

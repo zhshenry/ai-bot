@@ -1,0 +1,11 @@
+[dev 46af86f22] test: bind CodeAI fixture before attaching WebSocket server
+ 13 files changed, 185 insertions(+), 1 deletion(-)
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/.gitattributes
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-green.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-green.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-lint.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-red.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-red.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/codeai-port-typecheck.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/manifest.json
+ create mode 100644 server/testing/fake-codeai.test.ts

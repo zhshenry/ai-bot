@@ -1,0 +1,566 @@
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-10.log:574: new blank line at EOF.
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-11.log:15: new blank line at EOF.
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-7.log:25: new blank line at EOF.
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-8.log:204: new blank line at EOF.
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210-attempt-2/check-9.log:76: new blank line at EOF.
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-7.log:25: new blank line at EOF.
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-8.log:201: new blank line at EOF.
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/check-9.log:77: new blank line at EOF.
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:1: trailing whitespace.
++{
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:2: trailing whitespace.
++  "reason": "Unify nonzero auth-status diagnostics between initial connection and existing maintenance; preserve this interrupted scope and reverify final source.",
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:3: trailing whitespace.
++  "processes": [
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:4: trailing whitespace.
++    {
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:5: trailing whitespace.
++      "ProcessId": 82932,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:6: trailing whitespace.
++      "ParentProcessId": 49704,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:7: trailing whitespace.
++      "Name": "conhost.exe",
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:8: trailing whitespace.
++      "CreationDate": "2026-12-10T15:15:07.973497+08:00"
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:9: trailing whitespace.
++    },
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:10: trailing whitespace.
++    {
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:11: trailing whitespace.
++      "ProcessId": 63976,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:12: trailing whitespace.
++      "ParentProcessId": 49704,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:13: trailing whitespace.
++      "Name": "esbuild.exe",
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:14: trailing whitespace.
++      "CreationDate": "2026-12-10T15:15:08.326451+08:00"
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:15: trailing whitespace.
++    },
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:16: trailing whitespace.
++    {
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:17: trailing whitespace.
++      "ProcessId": 78804,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:18: trailing whitespace.
++      "ParentProcessId": 57160,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:19: trailing whitespace.
++      "Name": "conhost.exe",
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:20: trailing whitespace.
++      "CreationDate": "2026-12-10T15:16:16.566736+08:00"
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:21: trailing whitespace.
++    },
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:22: trailing whitespace.
++    {
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:23: trailing whitespace.
++      "ProcessId": 57160,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:24: trailing whitespace.
++      "ParentProcessId": 81216,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:25: trailing whitespace.
++      "Name": "node.exe",
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:26: trailing whitespace.
++      "CreationDate": "2026-12-10T15:16:16.561289+08:00"
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:27: trailing whitespace.
++    },
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:28: trailing whitespace.
++    {
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:29: trailing whitespace.
++      "ProcessId": 105720,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:30: trailing whitespace.
++      "ParentProcessId": 103384,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:31: trailing whitespace.
++      "Name": "conhost.exe",
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:32: trailing whitespace.
++      "CreationDate": "2026-12-10T15:16:16.622088+08:00"
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:33: trailing whitespace.
++    },
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:34: trailing whitespace.
++    {
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:35: trailing whitespace.
++      "ProcessId": 103384,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:36: trailing whitespace.
++      "ParentProcessId": 81216,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:37: trailing whitespace.
++      "Name": "taskkill.exe",
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:38: trailing whitespace.
++      "CreationDate": "2026-12-10T15:16:16.616059+08:00"
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:39: trailing whitespace.
++    },
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:40: trailing whitespace.
++    {
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:41: trailing whitespace.
++      "ProcessId": 81216,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:42: trailing whitespace.
++      "ParentProcessId": 49704,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:43: trailing whitespace.
++      "Name": "node.exe",
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:44: trailing whitespace.
++      "CreationDate": "2026-12-10T15:15:08.663607+08:00"
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:45: trailing whitespace.
++    },
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:46: trailing whitespace.
++    {
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:47: trailing whitespace.
++      "ProcessId": 49704,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:48: trailing whitespace.
++      "ParentProcessId": 98208,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:49: trailing whitespace.
++      "Name": "node.exe",
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:50: trailing whitespace.
++      "CreationDate": "2026-12-10T15:15:07.968152+08:00"
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:51: trailing whitespace.
++    },
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:52: trailing whitespace.
++    {
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:53: trailing whitespace.
++      "ProcessId": 98208,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:54: trailing whitespace.
++      "ParentProcessId": 11556,
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:55: trailing whitespace.
++      "Name": "node.exe",
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:56: trailing whitespace.
++      "CreationDate": "2026-12-10T15:11:52.431099+08:00"
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:57: trailing whitespace.
++    }
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:58: trailing whitespace.
++  ],
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:59: trailing whitespace.
++  "stoppedAt": "2026-12-10T07:16:17.4675498Z"
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-auth-format-handoff-20261210/stop.json:60: trailing whitespace.
++}
+docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-10.log:581: trailing whitespace.
++#< CLIXML
+docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-10.log:597: trailing whitespace.
++AggregateError: 
+docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-10.log:622: trailing whitespace.
++AggregateError: 
+docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-11.log:15: new blank line at EOF.
+docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-6.log:12: new blank line at EOF.
+docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-7.log:201: new blank line at EOF.
+docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/codeai-history-format-handoff-20261210/check-8.log:69: new blank line at EOF.
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-docs/check-3.log:71: new blank line at EOF.
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-4.log:71: new blank line at EOF.
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source-attempt-2/check-6.log:232: new blank line at EOF.
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-3.log:200: new blank line at EOF.
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-4.log:68: new blank line at EOF.
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/handoff-source/check-6.log:646: new blank line at EOF.
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:1: trailing whitespace.
++[
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:2: trailing whitespace.
++  {
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:3: trailing whitespace.
++    "file": "core-regression.json",
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:4: trailing whitespace.
++    "sha256": "6aec9b02ff45b68d51e02005e9784984f9eadde7a3614f9ce7f04f53920eaa57",
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:5: trailing whitespace.
++    "bytes": 83189
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:6: trailing whitespace.
++  },
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:7: trailing whitespace.
++  {
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:8: trailing whitespace.
++    "file": "http-regression.json",
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:9: trailing whitespace.
++    "sha256": "11fb1623ee239f364f7e371966eb56bf6be5e35aaace064c3ba686f3edabb7e4",
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:10: trailing whitespace.
++    "bytes": 1019
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:11: trailing whitespace.
++  },
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:12: trailing whitespace.
++  {
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:13: trailing whitespace.
++    "file": "http-requests-and-messages.json",
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:14: trailing whitespace.
++    "sha256": "53c3057f8d4773e90e2eb0b41b386f48756dcc8ef2c43020935cd97f8d473465",
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:15: trailing whitespace.
++    "bytes": 493299
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:16: trailing whitespace.
++  },
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:17: trailing whitespace.
++  {
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:18: trailing whitespace.
++    "file": "server.log",
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:19: trailing whitespace.
++    "sha256": "1b0ad3bad4e25b2b6b685ab9fd422ea495bdbe84d6cd635d218082384b962555",
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:20: trailing whitespace.
++    "bytes": 1907
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:21: trailing whitespace.
++  }
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/manifest.json:22: trailing whitespace.
++]
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:1: trailing whitespace.
++✔ a transport interruption retries after authentication and only verified ZIP bytes enter the cache (296.7934ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:2: trailing whitespace.
++✔ changed attempts, sources, digests and permission failures never fall back to cached reports (78.3008ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:3: trailing whitespace.
++✔ transient failures stop after three attempts and reauthenticate before each download (5.4336ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:4: trailing whitespace.
++✔ a rerun during an interrupted transfer stops recovery before downloading another attempt (5.0778ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:5: trailing whitespace.
++✔ owned download processes are stopped on first-byte and stalled-read deadlines, without leaking signed URLs (701.2707ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:6: trailing whitespace.
++✔ ZIP paths, case collisions and symlinks are refused before writing evidence (20.0769ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:7: trailing whitespace.
++✔ an existing parent junction cannot redirect cache writes outside the workspace (3.1055ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:8: trailing whitespace.
++✔ evidence export preserves mixed newlines with an automatic directory rule, and refuses changed originals (85.2964ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:9: trailing whitespace.
++✔ closing rejects incomplete upgrade paths, changed published tags, asset identities and attempts (17.8597ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:10: trailing whitespace.
++✔ closing timings separate authenticated evidence reads and retained-byte validation, preserving failures (152.9112ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:11: trailing whitespace.
++✔ a published asset's changing download count does not invalidate immutable closing evidence (51.4367ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:12: trailing whitespace.
++✔ a single documentation commit waits for both predecessors, preserves evidence and atomically updates both branches (3505.6861ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:13: trailing whitespace.
++✔ a changed index or working file is blocked before a push and staged source changes cannot hide behind a working revert (1437.8541ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:14: trailing whitespace.
++✔ unproven predecessors stop the handoff instead of weakening CI or silently pushing (1465.4345ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:15: trailing whitespace.
++✔ cancellation protects another commit and only removes a duplicate already covered by successful CI (0.6222ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:16: trailing whitespace.
++✔ closing CI waits for publication then authenticates the actual documentation job without build or eight shards (0.5421ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:17: trailing whitespace.
++✔ bounded real evidence files are accepted while release assets are refused (6.8267ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:18: trailing whitespace.
++✔ a real filesystem link cannot leak files through the artifact directory (4.1957ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:19: trailing whitespace.
++ℹ Local Windows file-symlink permission unavailable; real internal directory junction rejection verified. CI still requires the file symlink.
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:20: trailing whitespace.
++✔ a real parent junction or symlink is rejected before enumerating its target (2.7269ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:21: trailing whitespace.
++✔ actual checks create a receipt that survives Git CRLF normalization and preserves scope boundaries (1982.2834ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:22: trailing whitespace.
++✔ a passing command cannot approve files edited during its run, and failed checks retain their logs (1236.493ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:23: trailing whitespace.
++✔ an already completed redundant check does not invalidate current required coverage (1432.27ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:24: trailing whitespace.
++✔ retained handoff logs keep their original bytes after a fresh Git checkout with CRLF conversion (1237.0883ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:25: trailing whitespace.
++✔ uncovered source, changed dependency manifests and stale files block candidate handoff (1651.8913ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:26: trailing whitespace.
++✔ blockers, shell strings and path escapes never become ready receipts (1003.8445ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:27: trailing whitespace.
++✔ passing declared checks cannot bypass an automatically selected old consumer (699.9451ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:28: trailing whitespace.
++✔ missing required checks and old unscoped receipts cannot approve a candidate (1239.5931ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:29: trailing whitespace.
++✔ failed dependency discovery cannot be replaced by a passing unrelated test (548.693ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:30: trailing whitespace.
++✔ a complete Windows plan defers unchanged consumers but keeps changed tests and mandatory checks (1234.4132ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:31: trailing whitespace.
++✔ a deferred handoff needs authenticated full Windows proof for its exact candidate (1631.3158ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:32: trailing whitespace.
++✔ an incomplete Windows plan cannot defer any consumer (386.5161ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:33: trailing whitespace.
++Waiting for workflow 10: in_progress
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:34: trailing whitespace.
++Waiting for workflow 10: in_progress
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:35: trailing whitespace.
++✔ automatic checks do not need a manually chosen test, and a missing mandatory guard blocks before checks (1000.8361ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:36: trailing whitespace.
++✔ workflow acceptance waits for actual completion and refuses foreign or failed runs (0.6415ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:37: trailing whitespace.
++✔ independent metadata reads start together and a failure waits for every read to settle (1.0438ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:38: trailing whitespace.
++✖ release preflight uses one worker in its child even when the parent enables parallel diagnostics (483.419ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:39: trailing whitespace.
++✔ source handoff fast-forwards remote dev after green main and protects the authoritative run (1474.3084ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:40: trailing whitespace.
++✔ verification request matching rejects foreign sources and ambiguous duplicate dispatches (0.6678ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:41: trailing whitespace.
++✔ reviewed closing documents are rendered together without overwriting another writer (16.962ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:42: trailing whitespace.
++✔ archives preserve exact bytes and refuse existing different originals (11.465ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:43: trailing whitespace.
++✔ atomic state replacement preserves old bytes during a temporary Windows lock and refuses permanent denial (186.3094ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:44: trailing whitespace.
++✔ dependency discovery finds an unchanged consumer of a changed source using the installed Vitest (1924.043ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:45: trailing whitespace.
++✔ scoped discovery excludes another writer's dirty source and still selects the unchanged consumer (1073.9567ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:46: trailing whitespace.
++✔ bundling identical updater content preserves tracked CRLF bytes and modification time (342.2115ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:47: trailing whitespace.
++Transient upload failure for AI-Bot-1.2.3-rc.1-setup.exe; refreshing remote state before retry: TLS handshake timeout
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:48: trailing whitespace.
++Transient upload failure for AI-Bot-1.2.3-rc.1-setup.exe; refreshing remote state before retry: TLS disconnect after acceptance
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:49: trailing whitespace.
++✔ release progress resumes with its failures intact and rejects candidate or byte drift (16.8329ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:50: trailing whitespace.
++✔ an upload accepted before a TLS disconnect is discovered without uploading those bytes again (0.757ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:51: trailing whitespace.
++✔ hash mismatches, public releases and authorization failures are not transport retries (0.3517ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:52: trailing whitespace.
++✔ upload timings retain the failed transfer and distinguish remote checks, backoff and accepted-byte recovery (14.4684ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:53: trailing whitespace.
++✔ CI proof requires all eight actual shards from one candidate, attempt and runtime (0.7337ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:54: trailing whitespace.
++✔ authenticated installation evidence rejects cached bytes, wrong source, channels and skipped steps (0.7696ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:55: trailing whitespace.
++✔ upgrade evidence must prove restart into the public accepted bundle (0.2311ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:56: trailing whitespace.
++✔ the collector fetches reports from authenticated current-attempt artifacts, and allows an explicitly bound verifier fix (7.6653ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:57: trailing whitespace.
++✔ installer-only releases check all four original assets (21.7721ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:58: trailing whitespace.
++✔ RC installers verify their own versioned GitHub metadata (10.1575ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:59: trailing whitespace.
++✔ update metadata cannot name another version or installer even when checksums were recomputed (7.4452ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:60: trailing whitespace.
++✔ wrong release tags and unexpected ZIP assets are rejected before any download (5.8424ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:61: trailing whitespace.
++RELEASE_DOWNLOAD_OK AI-Bot-1.2.3-setup.exe sha256=15244366c52c4aa0cdcfac9520b508b233a185a616b4bb289ef0b43e54663453
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:62: trailing whitespace.
++RELEASE_DOWNLOAD_OK AI-Bot-1.2.3-setup.exe.blockmap sha256=09bc5d492c0a86ac994b1553c3519ef8717b512962c622db47482120ebe0797b
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:63: trailing whitespace.
++RELEASE_DOWNLOAD_OK latest.yml sha256=059f871c5abaf17e1a99e8dd287eedbc9de41f2d6078358b1947010775b8d618
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:64: trailing whitespace.
++RELEASE_DOWNLOAD_OK SHA256SUMS.txt sha256=6f359c321fd2c5b721148165293b8b8ce837608faca938cf543f0c4381f01a57
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:65: trailing whitespace.
++✔ four-asset public downloads verify the accepted bytes and update metadata (26.2038ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:66: trailing whitespace.
++✔ publisher refuses an implicit stage before touching GitHub (140.5935ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:67: trailing whitespace.
++✔ the publisher CLI defaults to RC and rejects an unrequested formal publication (714.4728ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:68: trailing whitespace.
++✔ preparing an installer-only release generates three checksums without a ZIP (76.8152ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:69: trailing whitespace.
++RELEASE handoffs
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:70: trailing whitespace.
++RELEASE preflight
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:71: trailing whitespace.
++RELEASE windows
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:72: trailing whitespace.
++RELEASE tag
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:73: trailing whitespace.
++RELEASE build
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:74: trailing whitespace.
++RELEASE upload
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:75: trailing whitespace.
++RELEASE draft
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:76: trailing whitespace.
++RELEASE publish
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:77: trailing whitespace.
++RELEASE public
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:78: trailing whitespace.
++RELEASE close
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:79: trailing whitespace.
++RELEASE cleanup
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:80: trailing whitespace.
++RELEASE handoffs
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:81: trailing whitespace.
++RELEASE preflight
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:82: trailing whitespace.
++RELEASE windows
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:83: trailing whitespace.
++RELEASE tag
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:84: trailing whitespace.
++RELEASE build
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:85: trailing whitespace.
++RELEASE upload
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:86: trailing whitespace.
++RELEASE draft
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:87: trailing whitespace.
++RELEASE publish
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:88: trailing whitespace.
++RELEASE public
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:89: trailing whitespace.
++RELEASE public
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:90: trailing whitespace.
++RELEASE close
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:91: trailing whitespace.
++RELEASE cleanup
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:92: trailing whitespace.
++RELEASE handoffs
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:93: trailing whitespace.
++RELEASE preflight
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:94: trailing whitespace.
++RELEASE windows
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:95: trailing whitespace.
++RELEASE tag
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:96: trailing whitespace.
++RELEASE build
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:97: trailing whitespace.
++RELEASE upload
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:98: trailing whitespace.
++RELEASE draft
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:99: trailing whitespace.
++RELEASE draft
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:100: trailing whitespace.
++RELEASE publish
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:101: trailing whitespace.
++RELEASE public
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:102: trailing whitespace.
++RELEASE close
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:103: trailing whitespace.
++RELEASE cleanup
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:104: trailing whitespace.
++RELEASE handoffs
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:105: trailing whitespace.
++RELEASE preflight
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:106: trailing whitespace.
++RELEASE windows
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:107: trailing whitespace.
++RELEASE tag
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:108: trailing whitespace.
++RELEASE build
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:109: trailing whitespace.
++RELEASE upload
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:110: trailing whitespace.
++RELEASE draft
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:111: trailing whitespace.
++RELEASE draft
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:112: trailing whitespace.
++RELEASE handoffs
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:113: trailing whitespace.
++RELEASE preflight
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:114: trailing whitespace.
++RELEASE windows
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:115: trailing whitespace.
++RELEASE tag
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:116: trailing whitespace.
++RELEASE build
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:117: trailing whitespace.
++RELEASE upload
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:118: trailing whitespace.
++RELEASE draft
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:119: trailing whitespace.
++RELEASE publish
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:120: trailing whitespace.
++RELEASE public
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:121: trailing whitespace.
++RELEASE public
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:122: trailing whitespace.
++RELEASE close
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:123: trailing whitespace.
++RELEASE cleanup
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:124: trailing whitespace.
++RELEASE handoffs
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:125: trailing whitespace.
++RELEASE preflight
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:126: trailing whitespace.
++RELEASE windows
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:127: trailing whitespace.
++RELEASE handoffs
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:128: trailing whitespace.
++RELEASE preflight
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:129: trailing whitespace.
++RELEASE windows
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:130: trailing whitespace.
++RELEASE tag
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:131: trailing whitespace.
++RELEASE build
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:132: trailing whitespace.
++RELEASE handoffs
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:133: trailing whitespace.
++RELEASE preflight
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:134: trailing whitespace.
++RELEASE windows
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:135: trailing whitespace.
++RELEASE tag
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:136: trailing whitespace.
++RELEASE build
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:137: trailing whitespace.
++RELEASE upload
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:138: trailing whitespace.
++RELEASE draft
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:139: trailing whitespace.
++RELEASE draft
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:140: trailing whitespace.
++RELEASE publish
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:141: trailing whitespace.
++RELEASE public
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:142: trailing whitespace.
++RELEASE close
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:143: trailing whitespace.
++RELEASE cleanup
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:144: trailing whitespace.
++RELEASE handoffs
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:145: trailing whitespace.
++RELEASE preflight
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:146: trailing whitespace.
++RELEASE windows
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:147: trailing whitespace.
++RELEASE tag
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:148: trailing whitespace.
++RELEASE build
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:149: trailing whitespace.
++RELEASE upload
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:150: trailing whitespace.
++RELEASE draft
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:151: trailing whitespace.
++RELEASE publish
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:152: trailing whitespace.
++RELEASE public
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:153: trailing whitespace.
++RELEASE close
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:154: trailing whitespace.
++RELEASE cleanup
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:155: trailing whitespace.
++RELEASE cleanup
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:156: trailing whitespace.
++✔ the complete release orders gates and runs all three public verifications concurrently (9.0186ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:157: trailing whitespace.
++✔ receipt failure resumes the same assets and same workflow IDs without another build or dispatch (3.3089ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:158: trailing whitespace.
++✔ an uncertain POST reconciles its saved request identity and is never sent twice (1.0262ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:159: trailing whitespace.
++✔ unknown dispatch outcome without a visible run remains blocked without redispatching (0.5095ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:160: trailing whitespace.
++✔ parallel dispatch failure settles every other state write before the release can resume (0.8821ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:161: trailing whitespace.
++✔ a failed CI cannot tag or build, and an interrupted build is not rebuilt automatically (0.5564ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:162: trailing whitespace.
++✔ candidate or plan drift is rejected on resume, and completed state performs no new mutation (1.1727ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:163: trailing whitespace.
++✔ cleanup interruption resumes after the release checkout is gone without reopening earlier stages (1.6843ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:164: trailing whitespace.
++✔ workflow request identity is carried by the actual verification workflow without increasing permissions (11.456ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:165: trailing whitespace.
++✔ the CLI plan is read-only and execution still needs an exact authorized production candidate (256.8419ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:166: trailing whitespace.
++ℹ tests 69
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:167: trailing whitespace.
++ℹ suites 0
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:168: trailing whitespace.
++ℹ pass 68
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:169: trailing whitespace.
++ℹ fail 1
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:170: trailing whitespace.
++ℹ cancelled 0
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:171: trailing whitespace.
++ℹ skipped 0
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:172: trailing whitespace.
++ℹ todo 0
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:173: trailing whitespace.
++ℹ duration_ms 20911.9942
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:174: trailing whitespace.
++
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:175: trailing whitespace.
++✖ failing tests:
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:176: trailing whitespace.
++
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:177: trailing whitespace.
++test at scripts\release\readiness.node-test.mjs:221:1
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:178: trailing whitespace.
++✖ release preflight uses one worker in its child even when the parent enables parallel diagnostics (483.419ms)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:179: trailing whitespace.
++  Error: Run this entry through pnpm.
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:180: trailing whitespace.
++      at command (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/runner-io.mjs:40:83)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:181: trailing whitespace.
++      at run (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:108:43)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:182: trailing whitespace.
++      at Object.preflight (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:171:13)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:183: trailing whitespace.
++      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/readiness.node-test.mjs:231:16)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:184: trailing whitespace.
++      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:185: trailing whitespace.
++      at async Test.run (node:internal/test_runner/test:1313:7)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/release-tools-retry.log:186: trailing whitespace.
++      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/runtime-and-contracts.log:609: trailing whitespace.
++#< CLIXML
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/runtime-and-contracts.log:625: trailing whitespace.
++AggregateError: 
+docs/requirements/shared/rel021-model-context-budget/evidence/empty-reply-20261210/supplemental/runtime-and-contracts.log:650: trailing whitespace.
++AggregateError: 

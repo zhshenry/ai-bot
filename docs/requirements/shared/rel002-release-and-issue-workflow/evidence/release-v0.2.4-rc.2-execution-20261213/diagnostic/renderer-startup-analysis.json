@@ -1,0 +1,25 @@
+{
+  "candidate": "95a1fcc158fa97e49fef1edb67b8c2ecdc23179e",
+  "runId": 48595488372,
+  "attempt": 1,
+  "failedJob": 149334104689,
+  "failedTest": "scripts/testing/room-pages-ui.e2e.test.ts",
+  "observed": {
+    "appReady": false,
+    "url": "about:blank",
+    "previewHttpStatus": 200,
+    "documentRequestRecorded": true,
+    "consoleErrors": [],
+    "pageErrors": []
+  },
+  "launchAndTestSourceUnchangedFrom": "v0.2.4-rc.1",
+  "localIsolated": {
+    "success": true,
+    "passed": 1,
+    "failed": 0,
+    "startTime": 1796922046829
+  },
+  "environmentComparison": "Same candidate source; separate local and GitHub runner environments",
+  "rootCause": "Unresolved browser navigation / launch timing; no functional assertion was reached in the failed job",
+  "disposition": "Preserve complete failed attempt before a fresh full attempt; do not count rerun as a permanent fix or mix Windows report attempts"
+}

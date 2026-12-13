@@ -1,0 +1,22 @@
+{
+  "files": [
+    {
+      "file": "local-preflight-report.json",
+      "missingOriginal": true,
+      "reason": "Prior candidate report already replaced; prior original command log and manual result retained"
+    },
+    {
+      "file": "local-preflight.log",
+      "sha256": "33a7d31cee4d245420becb90aa13db6433354bb37a0497f3841cd3083e50b18e"
+    },
+    {
+      "file": "citation-ui.json",
+      "sha256": "339c83b30c3e926dd02a373b9074513d0bbe7d10f33e79341bc24537f3d7de63"
+    },
+    {
+      "file": "citation-ui.log",
+      "sha256": "45a98f8c32d9f71180b0a2fbe32966a19d5c36c3f045068b55f4ad000203cb16"
+    }
+  ],
+  "at": "2026-12-13T09:53:21.906Z"
+}

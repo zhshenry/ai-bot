@@ -1,0 +1,45 @@
+Waiting for workflow 49100169125: in_progress
+Waiting for workflow 49100169237: in_progress
+Waiting for workflow 49100169351: in_progress
+Waiting for workflow 49100169125: in_progress
+Waiting for workflow 49100169351: in_progress
+Waiting for workflow 49100169237: in_progress
+Waiting for workflow 49100169125: in_progress
+Waiting for workflow 49100169351: in_progress
+Waiting for workflow 49100169237: in_progress
+Waiting for workflow 49100169125: in_progress
+Waiting for workflow 49100169351: in_progress
+Waiting for workflow 49100169237: in_progress
+Waiting for workflow 49100169125: in_progress
+Waiting for workflow 49100169351: in_progress
+Waiting for workflow 49100169237: in_progress
+Waiting for workflow 49100169125: in_progress
+Waiting for workflow 49100169351: in_progress
+Waiting for workflow 49100169237: in_progress
+Waiting for workflow 49100169351: in_progress
+Waiting for workflow 49100169125: in_progress
+Waiting for workflow 49100169237: in_progress
+Waiting for workflow 49100169125: in_progress
+Waiting for workflow 49100169351: in_progress
+node:internal/errors:985
+  const err = new Error(message);
+              ^
+
+Error: Command failed: gh.exe api repos/zhshenry/ai-bot/actions/runs/49100169237
+Get "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/49100169237": net/http: TLS handshake timeout
+
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at ChildProcess.exithandler (node:child_process:417:12)
+    at ChildProcess.emit (node:events:509:28)
+    at maybeClose (node:internal/child_process:1124:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
+  code: 1,
+  killed: false,
+  signal: null,
+  cmd: 'gh.exe api repos/zhshenry/ai-bot/actions/runs/49100169237',
+  stdout: '',
+  stderr: 'Get "https://api.github.com/repos/zhshenry/ai-bot/actions/runs/49100169237": net/http: TLS handshake timeout\n'
+}
+
+Node.js v24.16.0

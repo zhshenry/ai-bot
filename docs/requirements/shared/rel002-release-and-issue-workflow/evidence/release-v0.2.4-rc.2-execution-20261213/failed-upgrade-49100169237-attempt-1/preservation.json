@@ -1,0 +1,36 @@
+{
+  "candidate": "46af86f22fbf4d61b2579b7f6acdcd819de2f337",
+  "runId": 49100169237,
+  "attempt": 1,
+  "requestId": "c359d874-1ec9-4836-8a28-a8740888dd6b",
+  "artifact": {
+    "id": 16670775570,
+    "node_id": "MDg6QXJ0aWZhY3QxNjY3MDc3NTU3MA==",
+    "name": "ai-bot-upgrade-49100169237-1",
+    "size_in_bytes": 908,
+    "url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/16670775570",
+    "archive_download_url": "https://api.github.com/repos/zhshenry/ai-bot/actions/artifacts/16670775570/zip",
+    "expired": false,
+    "digest": "sha256:4f6218282ee3ecb0082f3d28ed50d442fb315eadbf9eb707fa66cea2bc065927",
+    "created_at": "2026-12-13T10:50:11Z",
+    "updated_at": "2026-12-13T10:50:11Z",
+    "expires_at": "2026-12-16T10:50:10Z",
+    "workflow_run": {
+      "id": 49100169237,
+      "repository_id": 1474130737,
+      "head_repository_id": 1474130737,
+      "head_branch": "main",
+      "head_sha": "46af86f22fbf4d61b2579b7f6acdcd819de2f337"
+    }
+  },
+  "archive": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.2-20261211/failed-upgrade-49100169237-attempt-1/original.zip",
+  "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.2-20261211\\failed-upgrade-49100169237-attempt-1\\artifact-3K2Cy8",
+  "archiveSha256": "4f6218282ee3ecb0082f3d28ed50d442fb315eadbf9eb707fa66cea2bc065927",
+  "jobs": [
+    {
+      "id": 151036235118,
+      "name": "public-upgrade",
+      "sha256": "103e96e79c983e963de0b4e0044b7f0d555f85b8cda2b2aea4fbe9d4bf1b03a6"
+    }
+  ]
+}
