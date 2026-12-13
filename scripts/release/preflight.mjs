@@ -40,7 +40,7 @@ export const CONTRACTS = {
       "server/drivers/agents-catalog-wire.test.ts", "server/drivers/agents-bridge-wire.test.ts", "server/drivers/agents-claude-defer.test.ts",
       "server/routine-cron.e2e.test.ts", "server/room-roots.e2e.test.ts",
       "server/mcp-directory.test.ts", "server/drivers/chat-mcp-tools.test.ts", "server/drivers/pi-agent.test.ts",
-      "server/drivers/openai-chat-tools.test.ts", "server/data-discovery.e2e.test.ts"],
+      "server/drivers/openai-chat-tools.test.ts", "server/data-discovery.e2e.test.ts", "server/codex-conversations.test.ts"],
   },
 };
 

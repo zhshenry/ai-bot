@@ -1,5 +1,7 @@
 # REL006 验收
 
+2026-12-14 RC3 整合复核：旧历史读取失败的明确诊断在 RPC 共用化中丢失，已在只读边界恢复诊断与错误码；共享当前轮控制语义保持，50 项、类型与本项 Lint 通过。完整候选另验，原失败见 [发行证据](../rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/manifest.json)。
+
 ## CLI 会话控制（2026-12-13）
 
 在「应用 → 本机 AI 应用」连接对应的 CLI，然后与有该连接权限、使用 Pi 运行时的 Bot 对话。

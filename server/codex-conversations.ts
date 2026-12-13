@@ -219,5 +219,10 @@ export function readCodexConversations(cli: string, environment: Record<string, 
       messages: (turn.items ?? []).flatMap((item: any) => item.type === "agentMessage" ? [{ role: "assistant", text: clip(String(item.text ?? "")) }]
         : item.type === "userMessage" ? [{ role: "user", text: clip((item.content ?? []).filter((part: any) => part.type === "text").map((part: any) => part.text).join("\n")) }] : []) }));
     return { thread, turns, nextCursor: history.nextCursor ?? null, truncated };
+  }).catch(error => {
+    if (error && typeof error === "object" && "code" in error && typeof error.code === "number") {
+      throw Object.assign(new Error("Codex could not read this conversation. Check its ID, local history and Codex version."), { code: error.code });
+    }
+    throw error;
   });
 }

@@ -50,7 +50,9 @@ describe("Codex native conversation management", () => {
   it("supports older history readers and reports a truncated legacy page", async () => {
     save({ ...state(), legacy: true });
     expect(await readCodexConversations(cli, environment, { action: "read", threadId: "alpha", limit: 1 }, signal())).toMatchObject({ truncated: true, turns: [{ id: "seed-2" }] });
-    await expect(readCodexConversations(cli, environment, { action: "read", threadId: "missing" }, signal())).rejects.toThrow("could not read");
+    await expect(readCodexConversations(cli, environment, { action: "read", threadId: "missing" }, signal())).rejects.toMatchObject({
+      message: expect.stringContaining("could not read"), code: -32600,
+    });
   });
 
   it("reports when an unusually long history message was clipped", async () => {

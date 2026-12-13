@@ -1,0 +1,2 @@
+JSON report written to C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/codex-history-red.json
+Command failed: C:\Program Files\nodejs\node.exe C:\Myself\vibe_coding\ai_bot\scripts\release\preflight-vitest.mjs run .aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/codex-history-red.log.input.json

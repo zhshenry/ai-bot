@@ -1,5 +1,7 @@
 # AI Bot 需求文档规范与总表
 
+2026-12-14：RC3 首轮完整 Windows 的一项旧历史诊断回归已复现修复，并补入关键预检，50 项及类型／Lint 通过。新准确候选的完整门禁仍待实测，原件见 [REL002](shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/manifest.json)。
+
 2026-12-14：[v0.2.4-rc.3 准备与验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.3-20261214.md)已获授权；CLI 会话控制、WorkBuddy Bot 签到／CSV 和固定表格弹窗准备整合。尚未发布，准确候选完整 Windows、安装与升级另验，既有 RC2 结果保留。
 
 2026-12-13：REL022 [WorkBuddy 由 Bot 签到](shared/rel022-connector-capabilities-and-automation-reliability/qa.md#workbuddy-由-bot-签到与-csv-补写)增加原例行的专属领取授权、连接器回执和主 CSV 补写。源码与隔离验收已完成，真实账号和发行候选另验。

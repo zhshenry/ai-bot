@@ -1,0 +1,414 @@
+{
+  "candidate": "8ed4ebf303869fd0c2f843f4361ddb3dc54901a7",
+  "ciRun": 49138464267,
+  "attempt": 1,
+  "classification": "Read-only RPC diagnostic compatibility regression; one failed assertion in the full Windows run",
+  "repair": "Restore sanitized history-read message and numeric RPC code at the read boundary; keep shared control diagnostics. Keep legacy readers in critical preflight when dependency-only consumers move to the full matrix.",
+  "green": {
+    "files": 4,
+    "passed": 50,
+    "failed": 0
+  },
+  "files": [
+    {
+      "file": "codex-history-red.json",
+      "size": 4615,
+      "sha256": "7621193750d2280f59036449045f24bf49436220f47963de8b6871e0d3c287e4",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/codex-history-red.json",
+      "originalSize": 4615,
+      "originalSha256": "7621193750d2280f59036449045f24bf49436220f47963de8b6871e0d3c287e4"
+    },
+    {
+      "file": "codex-history-red.log",
+      "size": 347,
+      "sha256": "5a6abca4f337b24344bc09d25e7f282e1cae0fc83b7c18c3665601dfaf2ec95f",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/codex-history-red.log",
+      "originalSize": 347,
+      "originalSha256": "5a6abca4f337b24344bc09d25e7f282e1cae0fc83b7c18c3665601dfaf2ec95f"
+    },
+    {
+      "file": "codex-history-green.json",
+      "size": 8733,
+      "sha256": "3801e074c7f2421af0d2d429fcededf1008b3b849f66c7cb56dc890d23da4227",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/codex-history-green.json",
+      "originalSize": 8733,
+      "originalSha256": "3801e074c7f2421af0d2d429fcededf1008b3b849f66c7cb56dc890d23da4227"
+    },
+    {
+      "file": "codex-history-green.log",
+      "size": 137,
+      "sha256": "744a2e81e6e266ee7f8faf603826147c1cbdcff356c257c618599f942da20baa",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/codex-history-green.log",
+      "originalSize": 137,
+      "originalSha256": "744a2e81e6e266ee7f8faf603826147c1cbdcff356c257c618599f942da20baa"
+    },
+    {
+      "file": "preflight-legacy-red.json",
+      "size": 9720,
+      "sha256": "d0a0978d79cba7f2556e2167f78f28b2d051534896019ae846fab229f4247f43",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/preflight-legacy-red.json",
+      "originalSize": 9720,
+      "originalSha256": "d0a0978d79cba7f2556e2167f78f28b2d051534896019ae846fab229f4247f43"
+    },
+    {
+      "file": "preflight-legacy-red.log",
+      "size": 353,
+      "sha256": "25d0f2fc967f7bd7fd522152d6eab518070fee29e25c9c2401d0c062d2a07f13",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/preflight-legacy-red.log",
+      "originalSize": 353,
+      "originalSha256": "25d0f2fc967f7bd7fd522152d6eab518070fee29e25c9c2401d0c062d2a07f13"
+    },
+    {
+      "file": "legacy-and-selection-green.json",
+      "size": 17346,
+      "sha256": "2456b1b1b1feab1fea4572774b9ffffc945794bba384ab531a4f314042e02bcc",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/legacy-and-selection-green.json",
+      "originalSize": 17346,
+      "originalSha256": "2456b1b1b1feab1fea4572774b9ffffc945794bba384ab531a4f314042e02bcc"
+    },
+    {
+      "file": "legacy-and-selection-green.log",
+      "size": 144,
+      "sha256": "061b35a746bb942e31d769da058886b36a093bfbfc0e58f4f14ea51b5a9041ef",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/legacy-and-selection-green.log",
+      "originalSize": 144,
+      "originalSha256": "061b35a746bb942e31d769da058886b36a093bfbfc0e58f4f14ea51b5a9041ef"
+    },
+    {
+      "file": "legacy-typecheck.log",
+      "size": 101,
+      "sha256": "0307258b7660497d844a367b9a77cb2df4f6b775584ed7b2ec64ca8f064e0861",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/legacy-typecheck.log",
+      "originalSize": 101,
+      "originalSha256": "0307258b7660497d844a367b9a77cb2df4f6b775584ed7b2ec64ca8f064e0861"
+    },
+    {
+      "file": "legacy-lint.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/legacy-lint.log",
+      "originalSize": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "failed-ci/16685964844.zip",
+      "size": 34066,
+      "sha256": "3f1cf27d3fd9e39b6a93382449151add4a00ec2b283eefe38b69eccb38dfd0f1",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/16685964844.zip",
+      "originalSize": 34066,
+      "originalSha256": "3f1cf27d3fd9e39b6a93382449151add4a00ec2b283eefe38b69eccb38dfd0f1"
+    },
+    {
+      "file": "failed-ci/16686394024.zip",
+      "size": 532200,
+      "sha256": "a38460b6068664633c8e27df0c7fd3e5e8e5625cc85b9ceb050b41015b0f9095",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/16686394024.zip",
+      "originalSize": 532200,
+      "originalSha256": "a38460b6068664633c8e27df0c7fd3e5e8e5625cc85b9ceb050b41015b0f9095"
+    },
+    {
+      "file": "failed-ci/16686829248.zip",
+      "size": 228199,
+      "sha256": "e2cd4837b9e09dd41c123bb23c017d5fc36931874f8031ec848e2592243d11a3",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/16686829248.zip",
+      "originalSize": 228199,
+      "originalSha256": "e2cd4837b9e09dd41c123bb23c017d5fc36931874f8031ec848e2592243d11a3"
+    },
+    {
+      "file": "failed-ci/16687294357.zip",
+      "size": 225926,
+      "sha256": "085dd8b86b22d8c94035de0a4444571d35db86d3c82a4022d8fac73ab64a8335",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/16687294357.zip",
+      "originalSize": 225926,
+      "originalSha256": "085dd8b86b22d8c94035de0a4444571d35db86d3c82a4022d8fac73ab64a8335"
+    },
+    {
+      "file": "failed-ci/16687429538.zip",
+      "size": 258868,
+      "sha256": "5c72ff66731da60118d823cef43210b43ab74a4eb4f8ad4d6f16f7039c7c96f2",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/16687429538.zip",
+      "originalSize": 258868,
+      "originalSha256": "5c72ff66731da60118d823cef43210b43ab74a4eb4f8ad4d6f16f7039c7c96f2"
+    },
+    {
+      "file": "failed-ci/16687481697.zip",
+      "size": 220710,
+      "sha256": "075ad60617fb0361f23c3d440410ad6ca522af64ae2ce7e1112c1ad91730d681",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/16687481697.zip",
+      "originalSize": 220710,
+      "originalSha256": "075ad60617fb0361f23c3d440410ad6ca522af64ae2ce7e1112c1ad91730d681"
+    },
+    {
+      "file": "failed-ci/16687605851.zip",
+      "size": 61360,
+      "sha256": "c9c604cb395ce91c8e0be9f9e83f33731140a2487fa1b4446f175c99f3c2359d",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/16687605851.zip",
+      "originalSize": 61360,
+      "originalSha256": "c9c604cb395ce91c8e0be9f9e83f33731140a2487fa1b4446f175c99f3c2359d"
+    },
+    {
+      "file": "failed-ci/16687662191.zip",
+      "size": 249133,
+      "sha256": "d63a4898a3253910b2066b9042970fe54f313d468c2ad9d48d095222d4ae2461",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/16687662191.zip",
+      "originalSize": 249133,
+      "originalSha256": "d63a4898a3253910b2066b9042970fe54f313d468c2ad9d48d095222d4ae2461"
+    },
+    {
+      "file": "failed-ci/16687750198.zip",
+      "size": 325459,
+      "sha256": "3164395f13e8662e07d5320ab0e2fb82b53741f91f582a60bf5e6f9c57d755ce",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/16687750198.zip",
+      "originalSize": 325459,
+      "originalSha256": "3164395f13e8662e07d5320ab0e2fb82b53741f91f582a60bf5e6f9c57d755ce"
+    },
+    {
+      "file": "failed-ci/16687876767.zip",
+      "size": 236116,
+      "sha256": "6426c8dda197f7fde8076691abcca8bdb72244683be469b2c8a7eb54ab2537cc",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/16687876767.zip",
+      "originalSize": 236116,
+      "originalSha256": "6426c8dda197f7fde8076691abcca8bdb72244683be469b2c8a7eb54ab2537cc"
+    },
+    {
+      "file": "failed-ci/16687941617.zip",
+      "size": 255075,
+      "sha256": "ad71db06467edf4761e1df8643f6517a02a56a3e10e51efc03ab15e4bcae7306",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/16687941617.zip",
+      "originalSize": 255075,
+      "originalSha256": "ad71db06467edf4761e1df8643f6517a02a56a3e10e51efc03ab15e4bcae7306"
+    },
+    {
+      "file": "failed-ci/16688225689.zip",
+      "size": 198641,
+      "sha256": "75cb9394f8afe1f2b17b2f4d00503591522f2a5d143acf481bc4d7c4bc4c52e6",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/16688225689.zip",
+      "originalSize": 198641,
+      "originalSha256": "75cb9394f8afe1f2b17b2f4d00503591522f2a5d143acf481bc4d7c4bc4c52e6"
+    },
+    {
+      "file": "failed-ci/job-151157604071.log",
+      "size": 138988,
+      "sha256": "fdbb2adccfe3aa70840d666b7dd3a030bc0ce790fd475ce697a120bebc26a160",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151157604071.log",
+      "originalSize": 138988,
+      "originalSha256": "fdbb2adccfe3aa70840d666b7dd3a030bc0ce790fd475ce697a120bebc26a160"
+    },
+    {
+      "file": "failed-ci/job-151161956009.log",
+      "size": 33772,
+      "sha256": "ba69be17f5973c93a0766d844ba070d55c7497119bf122038ee671e1d9642326",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151161956009.log",
+      "originalSize": 33772,
+      "originalSha256": "ba69be17f5973c93a0766d844ba070d55c7497119bf122038ee671e1d9642326"
+    },
+    {
+      "file": "failed-ci/job-151161956054.log",
+      "size": 33245,
+      "sha256": "575d7bc7fd8768976399c015d5edd8d9ca80aea2bd3ed50363a7b510de96466d",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151161956054.log",
+      "originalSize": 33245,
+      "originalSha256": "575d7bc7fd8768976399c015d5edd8d9ca80aea2bd3ed50363a7b510de96466d"
+    },
+    {
+      "file": "failed-ci/job-151161956056.log",
+      "size": 40138,
+      "sha256": "f494627c061e8e5b931abf6128c8c5b42c7353043de4ef30a9681fa77f062289",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151161956056.log",
+      "originalSize": 40138,
+      "originalSha256": "f494627c061e8e5b931abf6128c8c5b42c7353043de4ef30a9681fa77f062289"
+    },
+    {
+      "file": "failed-ci/job-151161956063.log",
+      "size": 98436,
+      "sha256": "b1fa391840494f913896dcb7eff9a15050f5a55f48a0ea21240d4c19f9cbc85e",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151161956063.log",
+      "originalSize": 98436,
+      "originalSha256": "b1fa391840494f913896dcb7eff9a15050f5a55f48a0ea21240d4c19f9cbc85e"
+    },
+    {
+      "file": "failed-ci/job-151161956064.log",
+      "size": 35389,
+      "sha256": "3541f8178ace5d7f9f57473ead22375da959bdb4f6d56931c06bb762731fb099",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151161956064.log",
+      "originalSize": 35389,
+      "originalSha256": "3541f8178ace5d7f9f57473ead22375da959bdb4f6d56931c06bb762731fb099"
+    },
+    {
+      "file": "failed-ci/job-151161956072.log",
+      "size": 60892,
+      "sha256": "58c4360b15f166bf3221cf4206e9de69f88c3dcddbffe6684cc9995a69915fad",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151161956072.log",
+      "originalSize": 60892,
+      "originalSha256": "58c4360b15f166bf3221cf4206e9de69f88c3dcddbffe6684cc9995a69915fad"
+    },
+    {
+      "file": "failed-ci/job-151161956074.log",
+      "size": 41053,
+      "sha256": "74f963f159af1df9d6eaa79e76ccf4b54260c35d0590646ced976400b82fadc6",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151161956074.log",
+      "originalSize": 41053,
+      "originalSha256": "74f963f159af1df9d6eaa79e76ccf4b54260c35d0590646ced976400b82fadc6"
+    },
+    {
+      "file": "failed-ci/job-151161956085.log",
+      "size": 41349,
+      "sha256": "f42703baaefe747486d5674ce53bef570c582a82d62b6718787e35f58c7e2d2f",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151161956085.log",
+      "originalSize": 41349,
+      "originalSha256": "f42703baaefe747486d5674ce53bef570c582a82d62b6718787e35f58c7e2d2f"
+    },
+    {
+      "file": "failed-ci/job-151161956157.log",
+      "size": 260463,
+      "sha256": "3d5b5b3d916c2300e2602af3586c162efb51d3a28b4e8e3f05934436d6047a82",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151161956157.log",
+      "originalSize": 260463,
+      "originalSha256": "3d5b5b3d916c2300e2602af3586c162efb51d3a28b4e8e3f05934436d6047a82"
+    },
+    {
+      "file": "failed-ci/job-151161956210.log.gz",
+      "size": 93977,
+      "sha256": "0b0ab99840cb3c62908b2b42639371995bcaea9286b8681939b39488d3fc1a80",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151161956210.log",
+      "originalSize": 537464,
+      "originalSha256": "1b526981efe1afea0ec1f3da0b8dc88ec3f1eff84106d8a637c5acdcfa427442"
+    },
+    {
+      "file": "failed-ci/job-151161956238.log",
+      "size": 325862,
+      "sha256": "1d3addf14647b259bfccf30425c2490066a93054b5e87513aecf93ff4fbf41a8",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151161956238.log",
+      "originalSize": 325862,
+      "originalSha256": "1d3addf14647b259bfccf30425c2490066a93054b5e87513aecf93ff4fbf41a8"
+    },
+    {
+      "file": "failed-ci/job-151161956264.log",
+      "size": 384689,
+      "sha256": "15def7ac3e0edd36c5c2e33c5413a507395eeeec3c31c2fd3a296d004d9800e7",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151161956264.log",
+      "originalSize": 384689,
+      "originalSha256": "15def7ac3e0edd36c5c2e33c5413a507395eeeec3c31c2fd3a296d004d9800e7"
+    },
+    {
+      "file": "failed-ci/job-151161956270.log",
+      "size": 375531,
+      "sha256": "9126d2a50f1c9cfbdfc5be75795cc6e71350311199f50c5448544b58ed035690",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151161956270.log",
+      "originalSize": 375531,
+      "originalSha256": "9126d2a50f1c9cfbdfc5be75795cc6e71350311199f50c5448544b58ed035690"
+    },
+    {
+      "file": "failed-ci/job-151161956272.log",
+      "size": 270526,
+      "sha256": "46f222c5ea8eb157db6fa3a374ab7edbdacfe573cf27f9289648b87fd7ffb078",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151161956272.log",
+      "originalSize": 270526,
+      "originalSha256": "46f222c5ea8eb157db6fa3a374ab7edbdacfe573cf27f9289648b87fd7ffb078"
+    },
+    {
+      "file": "failed-ci/job-151161956294.log",
+      "size": 270839,
+      "sha256": "0479c3619088b1b73af9af96777408104d68180bb8c76b11bc9364d81b8b49af",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151161956294.log",
+      "originalSize": 270839,
+      "originalSha256": "0479c3619088b1b73af9af96777408104d68180bb8c76b11bc9364d81b8b49af"
+    },
+    {
+      "file": "failed-ci/job-151161956310.log.gz",
+      "size": 147707,
+      "sha256": "17ac426d3c1f11a27d625690e10a78cd980d191b5153780899b63a3e4400c51a",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151161956310.log",
+      "originalSize": 845106,
+      "originalSha256": "52d3aa77ae5e9a969c2e254467def645f65fce406cc56ba9aa94cd0a8ad5fb0c"
+    },
+    {
+      "file": "failed-ci/job-151168494168.log",
+      "size": 5839,
+      "sha256": "c1ed6a3931a29385addf88a037f26e33b4bbf25a106cb7ab2caa74d8fae87514",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/job-151168494168.log",
+      "originalSize": 5839,
+      "originalSha256": "c1ed6a3931a29385addf88a037f26e33b4bbf25a106cb7ab2caa74d8fae87514"
+    },
+    {
+      "file": "failed-ci/preservation.json",
+      "size": 7647,
+      "sha256": "8f0da328697a481853679416ba7661325a64b70583d67b75d5f42493562c2eaf",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/preservation.json",
+      "originalSize": 7647,
+      "originalSha256": "8f0da328697a481853679416ba7661325a64b70583d67b75d5f42493562c2eaf"
+    },
+    {
+      "file": "failed-ci/source.json",
+      "size": 112992,
+      "sha256": "2de90113c196d4824cefe95dbefd4dbcddb4fdb2ab5aa33bf0ba573a611803c5",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-ci-49138464267-attempt-1/source.json",
+      "originalSize": 112992,
+      "originalSha256": "2de90113c196d4824cefe95dbefd4dbcddb4fdb2ab5aa33bf0ba573a611803c5"
+    },
+    {
+      "file": "candidate1/accepted-local-preflight-report.json",
+      "size": 135086,
+      "sha256": "1a4f988dfd96a12ce34d402bc585b582df3c0051693fc3c1aea6a63a29b627ab",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/candidate1-state/accepted-local-preflight-report.json",
+      "originalSize": 135086,
+      "originalSha256": "1a4f988dfd96a12ce34d402bc585b582df3c0051693fc3c1aea6a63a29b627ab"
+    },
+    {
+      "file": "candidate1/accepted-local-preflight.log",
+      "size": 93134,
+      "sha256": "e057803094aaf70073931917374da9b94a30f00e7bb3de026ba7e6eb668d2b14",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/candidate1-state/accepted-local-preflight.log",
+      "originalSize": 93134,
+      "originalSha256": "e057803094aaf70073931917374da9b94a30f00e7bb3de026ba7e6eb668d2b14"
+    },
+    {
+      "file": "candidate1/authenticated-handoff.json",
+      "size": 634,
+      "sha256": "40015242b5cc99f2a11018b74d2b57780368bbb85c726a4d288c0d8e25284221",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/candidate1-state/authenticated-handoff.json",
+      "originalSize": 634,
+      "originalSha256": "40015242b5cc99f2a11018b74d2b57780368bbb85c726a4d288c0d8e25284221"
+    },
+    {
+      "file": "candidate1/candidate.json",
+      "size": 553,
+      "sha256": "4afebe362419534e9a05ba8feb6afb6d7364657655493d08e56dd213585ffdf1",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/candidate1-state/candidate.json",
+      "originalSize": 553,
+      "originalSha256": "4afebe362419534e9a05ba8feb6afb6d7364657655493d08e56dd213585ffdf1"
+    },
+    {
+      "file": "candidate1/local-preflight.json",
+      "size": 542,
+      "sha256": "0c1d489f65dd9d149039d2cd1842d001558ddd1cf251d302315e303ce58da153",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/candidate1-state/local-preflight.json",
+      "originalSize": 542,
+      "originalSha256": "0c1d489f65dd9d149039d2cd1842d001558ddd1cf251d302315e303ce58da153"
+    },
+    {
+      "file": "candidate1/prepared-highlights-and-input-cache.json",
+      "size": 1326,
+      "sha256": "10c783d4bea48a34b7fb7a9ab14d96926b15bf6d0a560f0d54cd4cd4240cc6d2",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/candidate1-state/prepared-highlights-and-input-cache.json",
+      "originalSize": 1326,
+      "originalSha256": "10c783d4bea48a34b7fb7a9ab14d96926b15bf6d0a560f0d54cd4cd4240cc6d2"
+    },
+    {
+      "file": "candidate1/handoff-original.zip",
+      "size": 59893,
+      "sha256": "0aec2d2798f0ae8c55d7a4f4e5359e827421532106462a050e9d830ede962e9f",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49138469780\\1\\16686728766-0aec2d2798f0ae8c55d7a4f4e5359e827421532106462a050e9d830ede962e9f.zip",
+      "originalSize": 59893,
+      "originalSha256": "0aec2d2798f0ae8c55d7a4f4e5359e827421532106462a050e9d830ede962e9f"
+    },
+    {
+      "file": "candidate1/handoff-receipt.json",
+      "size": 118842,
+      "sha256": "19d67075480295b56bdbf46a18f7eacbdfa923dc68ac92c6b873dc711707d66c",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-qorQ0r/receipt.json",
+      "originalSize": 118842,
+      "originalSha256": "19d67075480295b56bdbf46a18f7eacbdfa923dc68ac92c6b873dc711707d66c"
+    }
+  ]
+}
