@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { allowsTool, canUseMcpServer } from "../shared/tool-scope.ts";
 import type { RoutineAppAction, RoutineActionResult } from "../shared/routine-app-action.ts";
+import type { WorkBuddyCheckin } from "../shared/workbuddy.ts";
 import { routineAppActionScope, routineAppActionTarget } from "./routine-app-action-schema.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import type { Routine, RoutineRun } from "./routines.ts";
@@ -12,6 +13,17 @@ import { WorkBuddyError } from "./desktop-apps/workbuddy-api.ts";
 
 type Bot = { id: string; mcpServers?: string[]; toolScope?: unknown };
 type GrantedRoutine = Pick<Routine, "id" | "botId" | "schedule" | "timing" | "resultMode" | "runOnStartup">;
+
+export function botCheckinReceipt(run: RoutineRun, value: WorkBuddyCheckin): RoutineActionResult | undefined {
+  const previous = run.actionResult;
+  if (previous?.period && previous.period !== value.period) return;
+  if (previous?.status === "succeeded" || previous?.status === "already-completed" && value.status !== "claimed") return previous;
+  const status = value.status === "claimed" ? value.claimedThisRequest ? "succeeded" : "already-completed" : value.status === "pending" ? "unknown" : "not-executed";
+  const reason = value.status === "unavailable" ? "activity-unavailable" : undefined;
+  if (previous?.status === status && previous.reward === value.reward && previous.reason === reason) return previous;
+  return { actionId: run.id, connectionId: "workbuddy-desktop", status, period: value.period, reward: value.reward, claimedThisRun: value.claimedThisRequest, reason, csv: "pending" };
+}
+
 export class RoutineAppActions {
   private readonly deps: { dataDir: string; vault: Pick<VaultStore, "credential" | "saveCredential">; connection(): Pick<WorkBuddyConnection, "actionTarget" | "checkin" | "serves">; bot(id: string): Bot | null | undefined };
   constructor(deps: RoutineAppActions["deps"]) { this.deps = deps; }
@@ -20,11 +32,11 @@ export class RoutineAppActions {
     if (!bot || bot.mcpServers && !bot.mcpServers.includes("workbuddy") || !canUseMcpServer(bot.toolScope, "workbuddy")
       || !["APP_CHECKIN_STATUS", "APP_CHECKIN_CLAIM"].every(name => allowsTool(bot.toolScope, { kind: "mcp", server: "workbuddy", name }))) throw new WorkBuddyError("blocked");
   }
-  prepare(botId: string): RoutineAppAction {
+  prepare(botId: string, kind: RoutineAppAction["kind"] = "app-checkin"): RoutineAppAction {
     this.permitted(botId);
     const connection = this.deps.connection();
     if (!connection.serves(botId)) throw new WorkBuddyError("blocked");
-    return connection.actionTarget();
+    return { ...connection.actionTarget(), kind };
   }
   private signature(routine: GrantedRoutine, action: RoutineAppAction, create: boolean) {
     const file = join(this.deps.dataDir, "routine-action-key");
@@ -40,21 +52,28 @@ export class RoutineAppActions {
     return createHmac("sha256", Buffer.from(key, "hex")).update(JSON.stringify([routine.id, routine.botId, action.kind, action.connectionId, action.accountRef, action.connectionRevision, action.hostRef, routineAppActionScope(routine)])).digest("hex");
   }
   authorize(routine: GrantedRoutine & Pick<Routine, "appAction">): RoutineAppAction {
-    const target = routineAppActionTarget.parse(routine.appAction), current = this.prepare(routine.botId);
+    const target = routineAppActionTarget.parse(routine.appAction), current = this.prepare(routine.botId, target.kind);
     if (target.accountRef !== current.accountRef || target.connectionRevision !== current.connectionRevision || target.hostRef !== current.hostRef) throw new WorkBuddyError("changed");
     return { ...target, authorization: this.signature(routine, target, true) };
   }
   private assert(routine: Routine, action: RoutineAppAction) {
-    const current = this.prepare(routine.botId);
+    const current = this.prepare(routine.botId, action.kind);
     if (current.accountRef !== action.accountRef || current.connectionRevision !== action.connectionRevision || current.hostRef !== action.hostRef) throw new WorkBuddyError("changed");
     const expected = this.signature(routine, action, false);
     if (!action.authorization || !/^[a-f0-9]{64}$/.test(action.authorization) || !timingSafeEqual(Buffer.from(action.authorization, "hex"), Buffer.from(expected, "hex"))) throw new WorkBuddyError("blocked");
+  }
+  allowsBotRun(run: RoutineRun, routine: Routine | undefined): boolean {
+    if (!routine || run.routineId !== routine.id || run.botId !== routine.botId || run.target !== "bot" || run.runOn !== "maus"
+      || run.appAction?.kind !== "bot-checkin" || routine.appAction?.kind !== "bot-checkin"
+      || run.appAction.authorization !== routine.appAction.authorization) return false;
+    try { this.assert(routine, run.appAction); return true; }
+    catch { return false; }
   }
   async execute(run: RoutineRun, current: () => Routine | undefined, signal: AbortSignal, checkpoint: (result: RoutineActionResult) => void): Promise<RoutineActionResult> {
     const result: RoutineActionResult = { actionId: run.id, connectionId: "workbuddy-desktop", status: "not-executed", claimedThisRun: false, modelTokens: 0 };
     const check = () => {
       signal.throwIfAborted(); const routine = current();
-      if (!routine || !run.appAction || JSON.stringify(routine.appAction) !== JSON.stringify(run.appAction) || routine.botId !== run.botId) throw new WorkBuddyError("changed");
+      if (!routine || run.appAction?.kind !== "app-checkin" || JSON.stringify(routine.appAction) !== JSON.stringify(run.appAction) || routine.botId !== run.botId) throw new WorkBuddyError("changed");
       this.assert(routine, run.appAction);
     };
     try {

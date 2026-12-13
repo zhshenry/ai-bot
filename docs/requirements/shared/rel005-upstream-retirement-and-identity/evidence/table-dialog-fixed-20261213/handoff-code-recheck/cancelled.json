@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "status": "cancelled",
+  "recordedAt": "2026-12-13T15:11:40.3969188Z",
+  "processId": 40888,
+  "reason": "Stopped the owned handoff tree because the pre-added affected-contracts command and the freshly discovered command differed in argument order; restored the standard handoff order with all required checks.",
+  "originalReceipt": "handoff-code-recheck/receipt.json"
+}

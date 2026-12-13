@@ -1,5 +1,27 @@
 # REL006 验收
 
+## CLI 会话控制（2026-12-13）
+
+在「应用 → 本机 AI 应用」连接对应的 CLI，然后与有该连接权限、使用 Pi 运行时的 Bot 对话。
+
+| 连接 | 在 Bot 里能做什么 | 原终端条件 |
+| --- | --- | --- |
+| Codex CLI | 选择并绑定原会话，提交排队消息，按回执查队列 | 使用支持队列的 CLI。消息入队后由 Codex 决定执行时机 |
+| Codex CLI | 查看当前轮、追加指令、停止这一轮 | 原终端和 AI Bot 使用同一个本机 App Server 默认套接字。用 `codex app-server --listen unix://` 启动服务，原终端用 `codex --remote unix://` 连接 |
+| Claude Code CLI | 看后台状态、读取最近输出、停止指定后台会话 | 原终端输入 `/bg`，选择 CLI 报告的后台会话。Agent View 列表区分终端交到后台的会话和普通 shell 任务 |
+
+Codex 操作放在 `codex_threads`，Claude 后台操作放在 `coding_threads`。每次写入先展示目标会话和操作，确认后再次核对连接和身份。Codex 实时操作使用当时的轮次 ID。队列回执、追加受理、请求停止和已停止分别报告。Claude 以连接配置、后台 ID、后台会话 UUID 与项目核对身份，启动时间用于显示和排序。停止后只补查状态，结果未知时保留可核对的标识。
+
+隔离 Pi 走正常 Bot 入口，覆盖 Full 模式下批准与拒绝、未绑定拒绝、旧版队列方法、失去回执后的只读回查、过期轮次、旁路的厂商审批消息，以及 Claude 后台记录状态延迟。应用详情在中英文分别验证 CLI 和 Desktop 文案。Windows 上使用真实厂商二进制和隔离目录、本地模拟模型完成协议操作。Claude Windows 2.1.220 完成后台状态、输出和停止，前台消息仍待兼容版本和原终端授权验收。完整候选八片、真实账号与安装版另验，本增量未发行。
+
+8 个定向文件合计 61 项通过。首轮交接发现首轮工具增加到 25 个，改为复用现有工具并压缩模型侧说明后，三个场景均恢复到 24 个工具，工具定义低于 21,000 字节，整轮粗估低于 12K。首次独立会话与状态测试的原件保留。类型、Lint、语言和构建通过。最终服务包从独立目录启动，回读了确认后的 Codex 队列和 Claude 后台列表。原始证据见 [真实 Codex 0.174.0-alpha.17](evidence/cli-session-control-20261213/codex-native.json)、[真实 Claude](evidence/cli-session-control-20261213/claude-native.json)、[服务包](evidence/cli-session-control-20261213/bundled-final.json)、[首轮失败回执](evidence/cli-session-control-20261213/handoff/receipt.json)。
+
+实际在 Windows Claude Code 2.1.220 的隔离交互终端输入 `/bg`，后台记录出现并可读取原回复。该 CLI 分配了新的后台会话 ID。AI Bot 使用 CLI 返回的后台记录作为目标。另以独立运行中的会话验证停止和状态回读。见 [原终端交接证据](evidence/cli-session-control-20261213/claude-terminal.json)。
+
+官方说明见 [Codex App Server](https://learn.chatgpt.com/docs/app-server#steer-an-active-turn)、[Codex 消息队列](https://learn.chatgpt.com/docs/cli/reference#codex-queue)、[Claude Agent View](https://code.claude.com/docs/en/agent-view#manage-sessions-from-the-shell)及 [Claude 跨会话消息版本条件](https://code.claude.com/docs/en/cross-session-messaging#availability)。
+
+## 前次发行
+
 2026-12-07 发行复核：本轮改动已随 [v0.2.3-rc.3](../rel002-release-and-issue-workflow/release-v0.2.3-rc.3-20261206.md#最终发行结果) 在 main 发布。准确候选完整 Windows 门禁、草稿与公开原件下载、真实 NSIS，以及 RC2／v0.2.2 内置 updater 自动重启与原便利贴 ID 保留通过。 原生会话管理、连接详情和能力词已发行；真实厂商账号、CLI 版本及原窗口历史／即时刷新仍按原专项边界验收。
 
 2026-12-06 用户功能词修正：能力行使用「派发任务 · 查看对话 · 继续对话 · 停止任务」，DSH 为「派发任务 · 对话列表 · 停止任务」；用法明确停止仅限 AI Bot 派发的任务。仅八条中英文文案及对应哈希变化，原限制、连接和后端不改。49 项既有组件检查、语言和构建通过，隔离界面 44 个语言／尺寸组合通过，见 [本次汇总](evidence/native-agent-user-functions-20261206/checks.json)。未发布；旧固定词验收保留下方历史记录。

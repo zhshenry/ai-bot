@@ -1,8 +1,18 @@
 #!/usr/bin/env node
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";
 import { createInterface } from "node:readline";
+import { connect } from "node:net";
 
 if (process.argv.includes("--version")) { console.log("codex-cli 0.171.0"); process.exit(0); }
+if (process.argv.includes("proxy")) {
+  const port = Number(process.env.FAKE_CODEX_PROXY_PORT);
+  if (!port) process.exit(2);
+  const socket = connect(port, "127.0.0.1");
+  socket.on("error", () => process.exit(3)).on("close", () => process.exit(0));
+  process.stdin.pipe(socket).pipe(process.stdout);
+  await new Promise<void>(resolve => socket.once("close", resolve));
+  process.exit(0);
+}
 const file = process.env.FAKE_CODEX_CONVERSATIONS!;
 const send = (message: unknown) => process.stdout.write(`${JSON.stringify({ jsonrpc: "2.0", ...message as object })}\n`);
 let threadId = "", turnId = "";
@@ -30,6 +40,20 @@ for await (const line of createInterface({ input: process.stdin })) {
     case "thread/turns/list":
       if (stored.legacy) send({ id, error: { code: -32601, message: "method not found" } });
       else if (!thread) missing(); else reply(page([...stored.turns[thread.id]].reverse(), params));
+      break;
+    case "thread/queue/add": {
+      if (stored.noQueue) { send({ id, error: { code: -32601, message: "method not found" } }); break; }
+      if (!thread) { missing(); break; }
+      const item = { id: crypto.randomUUID(), clientUserMessageId: params.clientUserMessageId, input: params.input };
+      stored.queue ??= {};
+      (stored.queue[thread.id] ??= []).push(item);
+      writeFileSync(file, JSON.stringify(stored));
+      if (stored.dropQueueAck) process.exit(1);
+      reply({ queuedSubmission: item });
+      break;
+    }
+    case "thread/queue/list":
+      if (!thread) missing(); else reply({ data: stored.queue?.[thread.id] ?? [] });
       break;
     case "thread/resume":
       if (!thread || stored.refuseResume) { missing(); break; }

@@ -1,0 +1,11 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "server/desktop-apps/workbuddy.test.ts",
+    "server/workbuddy.e2e.test.ts",
+    "server/connector-capabilities.test.ts",
+    "src/components/RoutineCalendarPage.test.ts",
+    "src/components/TriggerCard.test.ts",
+    "src/lib/routine-display.test.ts"
+  ]
+}

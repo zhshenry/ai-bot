@@ -8,12 +8,14 @@ import { nativeAppPrograms } from "./native-apps.ts";
 import { assertCodexConversationIdle, codexBindings, codexConversationSource, lockCodexConversation, readCodexConversations, setCodexBinding, type CodexConversation, type CodexConversationQuery } from "./codex-conversations.ts";
 import { assertNativeConversation, lockNativeConversation, nativeBindings, nativeConversationSource, setNativeBinding, type NativeConversation, type NativeConversationQuery } from "./native-conversations.ts";
 import { readNativeFiles } from "./native-conversation-files.ts";
+import { claudeControlHome, controlClaudeCli, controlCodexCli, permitsCliControl, type CliControl, type CliControlApproval } from "./native-cli-control.ts";
 
 type Request = Extract<RuntimeEvent, { type: "request.opened" }>;
 export type NativeCliActivity = (Extract<RuntimeEvent, { type: "item.started" | "item.completed" }> & { itemType: "tool"; itemId: string }) | Extract<RuntimeEvent, { type: "runtime.notice" | "runtime.error" }>;
 export interface NativeCliApps {
   list(): Array<{ id: string; name: string; canCreateConversation?: boolean }>;
   conversations?(query: CodexConversationQuery, parent: SendTurnInput, signal: AbortSignal): Promise<ChatToolResult>;
+  control?(query: CliControl, parent: SendTurnInput, signal: AbortSignal, approve: CliControlApproval): Promise<ChatToolResult>;
   run(id: string, task: string, parent: SendTurnInput, signal: AbortSignal,
     answer: (request: Request) => Promise<{ behavior: "allow" | "deny" | "answer"; message?: string }>,
     settled?: (request: Extract<RuntimeEvent, { type: "request.resolved" }>) => void,
@@ -57,6 +59,37 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
       const entry = configs()[cli.instanceId];
       return entry?.cliConnected === true && entry.enabled !== false && entry.driver === cli.driverKind && isNativeConnection(entry.driver, entry.config) && driverFor(entry.driver);
     }).map(({ instanceId, name }) => ({ id: instanceId, name })).concat(desktopApps?.()?.list() ?? []),
+    async control(query, parent, signal, approve) {
+      if (parent.guestConfined || !parent.botId || !permitsCliControl(parent.toolScope, query.application)) throw new Error("This Bot cannot control this CLI connection.");
+      const { input } = connected(query.application);
+      if (!input.config.cli) throw new Error("The connected CLI executable could not be found.");
+      const current = () => {
+        signal.throwIfAborted();
+        const connection = connected(query.application).input;
+        if (input.config.cli !== connection.config.cli) throw new Error("The CLI connection changed. Select the target again.");
+        return connection.environment;
+      };
+      const base = { cli: input.config.cli, environment: input.environment, signal };
+      let result;
+      if (query.application === "codex") {
+        const source = codexConversationSource(input.environment), botId = parent.botId;
+        const bound = codexBindings(botId, query.application, source).find(thread => thread.id === query.threadId);
+        if (!bound) throw new Error("Bind the chosen Codex CLI conversation to this Bot before controlling it.");
+        const assertCurrent = () => {
+          if (codexConversationSource(current()) !== source || !codexBindings(botId, query.application, source).some(thread => thread.id === bound.id && thread.cwd === bound.cwd)) {
+            throw new Error("The Codex source or binding changed. List and bind the original conversation again.");
+          }
+        };
+        result = await controlCodexCli({ ...base, assertCurrent }, query, bound, approve);
+      } else {
+        const home = claudeControlHome(input.environment), profile = nativeConversationSource(home);
+        const assertCurrent = () => {
+          if (nativeConversationSource(claudeControlHome(current())) !== profile) throw new Error("The Claude Code profile changed. List its background sessions again.");
+        };
+        result = await controlClaudeCli({ ...base, assertCurrent }, query, home, approve);
+      }
+      return { ok: !("status" in result) || result.status !== "unverified", text: JSON.stringify(result) };
+    },
     async conversations(query, parent, signal) {
       const desktop = desktopApps?.();
       if (desktop?.list().some(app => app.id === query.application)) return desktop.conversations!(query, parent, signal);

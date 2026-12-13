@@ -8,6 +8,7 @@ import { RoutineManager, type RoutineInput } from "./routines.ts";
 import { RoutineRequestService, type RoutineRequestMessage, type RoutineRequestOptionCard } from "./routine-requests.ts";
 import type { WorkBuddyCheckin } from "../shared/workbuddy.ts";
 import type { RoutineAppAction } from "../shared/routine-app-action.ts";
+import type { RoutineRun } from "./routines.ts";
 
 const cleanups: Array<() => void> = [];
 afterEach(() => { for (const cleanup of cleanups.splice(0).reverse()) cleanup(); });
@@ -41,6 +42,22 @@ function fixture() {
 
 test("a raw create cannot grant itself automatic application authority", () => {
   const f = fixture(); expect(() => f.manager.create(f.input())).toThrow(/Confirm/); expect(f.manager.listRoutines()).toHaveLength(0);
+});
+
+test("only the matching Bot routine can use a Bot check-in grant", () => {
+  const f = fixture(), fixed = f.create();
+  const routine = { ...fixed, appAction: f.actions.prepare(fixed.botId, "bot-checkin") };
+  routine.appAction = f.actions.authorize(routine);
+  const run = { botId: routine.botId, routineId: routine.id, runOn: "maus", target: "bot", appAction: routine.appAction } as RoutineRun;
+  expect(f.actions.allowsBotRun(run, routine)).toBe(true);
+  expect(f.actions.allowsBotRun({ ...run, routineId: "other-routine" }, routine)).toBe(false);
+  expect(f.actions.allowsBotRun({ ...run, botId: "other-bot" }, routine)).toBe(false);
+  expect(f.actions.allowsBotRun({ ...run, appAction: fixed.appAction }, fixed)).toBe(false);
+  const retyped = { ...fixed.appAction!, kind: "bot-checkin" as const };
+  expect(f.actions.allowsBotRun({ ...run, appAction: retyped }, { ...routine, appAction: retyped })).toBe(false);
+  expect(f.actions.allowsBotRun(run, { ...routine, appAction: { ...routine.appAction, authorization: undefined } })).toBe(false);
+  f.target.accountRef = "c".repeat(64);
+  expect(f.actions.allowsBotRun(run, routine)).toBe(false);
 });
 
 test("changing a granted time rule needs confirmation, and stored key ordering cannot change authority", async () => {

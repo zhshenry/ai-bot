@@ -1,0 +1,1264 @@
+{
+  "browser": "Browser plugin not available; owned Playwright Chrome",
+  "cases": [
+    {
+      "width": 1440,
+      "height": 960,
+      "skin": "daylight",
+      "files": [
+        {
+          "name": "checkin.csv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 170,
+            "y": 120,
+            "width": 1100,
+            "height": 720
+          },
+          "grid": {
+            "x": 183,
+            "y": 188,
+            "width": 1074,
+            "height": 639
+          },
+          "table": {
+            "x": 184,
+            "y": 232,
+            "width": 1072,
+            "height": 173
+          },
+          "states": [
+            {
+              "state": "loading",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "loaded",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "filtered",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "empty",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "cleared",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "zoom-125",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "zoom-reset",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "wrap-off",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "wrap-on",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "ready",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            }
+          ]
+        },
+        {
+          "name": "checkin.tsv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 170,
+            "y": 120,
+            "width": 1100,
+            "height": 720
+          },
+          "grid": {
+            "x": 183,
+            "y": 188,
+            "width": 1074,
+            "height": 639
+          },
+          "table": {
+            "x": 184,
+            "y": 232,
+            "width": 1072,
+            "height": 173
+          },
+          "states": [
+            {
+              "state": "loading",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "loaded",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "filtered",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "empty",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "cleared",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "zoom-125",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "zoom-reset",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "wrap-off",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "wrap-on",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "ready",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            }
+          ]
+        },
+        {
+          "name": "library.csv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 170,
+            "y": 120,
+            "width": 1100,
+            "height": 720
+          },
+          "grid": {
+            "x": 183,
+            "y": 188,
+            "width": 1074,
+            "height": 639
+          },
+          "table": {
+            "x": 184,
+            "y": 232,
+            "width": 1064,
+            "height": 5087
+          },
+          "states": [
+            {
+              "state": "loading",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "loaded",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "filtered",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "empty",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "cleared",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "zoom-125",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "zoom-reset",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "wrap-off",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "wrap-on",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "ready",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "scrolled",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            }
+          ]
+        }
+      ],
+      "markdownDialog": true
+    },
+    {
+      "width": 1440,
+      "height": 960,
+      "skin": "midnight",
+      "files": [
+        {
+          "name": "checkin.csv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 170,
+            "y": 120,
+            "width": 1100,
+            "height": 720
+          },
+          "grid": {
+            "x": 183,
+            "y": 188,
+            "width": 1074,
+            "height": 639
+          },
+          "table": {
+            "x": 184,
+            "y": 232,
+            "width": 1072,
+            "height": 173
+          },
+          "states": [
+            {
+              "state": "loading",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "loaded",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "filtered",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "empty",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "cleared",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "zoom-125",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "zoom-reset",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "wrap-off",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "wrap-on",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "ready",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            }
+          ]
+        },
+        {
+          "name": "checkin.tsv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 170,
+            "y": 120,
+            "width": 1100,
+            "height": 720
+          },
+          "grid": {
+            "x": 183,
+            "y": 188,
+            "width": 1074,
+            "height": 639
+          },
+          "table": {
+            "x": 184,
+            "y": 232,
+            "width": 1072,
+            "height": 173
+          },
+          "states": [
+            {
+              "state": "loading",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "loaded",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "filtered",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "empty",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "cleared",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "zoom-125",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "zoom-reset",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "wrap-off",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "wrap-on",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "ready",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            }
+          ]
+        },
+        {
+          "name": "library.csv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 170,
+            "y": 120,
+            "width": 1100,
+            "height": 720
+          },
+          "grid": {
+            "x": 183,
+            "y": 188,
+            "width": 1074,
+            "height": 639
+          },
+          "table": {
+            "x": 184,
+            "y": 232,
+            "width": 1064,
+            "height": 5087
+          },
+          "states": [
+            {
+              "state": "loading",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "loaded",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "filtered",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "empty",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "cleared",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "zoom-125",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "zoom-reset",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "wrap-off",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "wrap-on",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "ready",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            },
+            {
+              "state": "scrolled",
+              "x": 170,
+              "y": 120,
+              "width": 1100,
+              "height": 720
+            }
+          ]
+        }
+      ],
+      "markdownDialog": true
+    },
+    {
+      "width": 430,
+      "height": 960,
+      "skin": "daylight",
+      "files": [
+        {
+          "name": "checkin.csv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 17.203125,
+            "y": 120,
+            "width": 395.59375,
+            "height": 720
+          },
+          "grid": {
+            "x": 30.203125,
+            "y": 188,
+            "width": 369.59375,
+            "height": 639
+          },
+          "table": {
+            "x": 31.203125,
+            "y": 232,
+            "width": 460.78125,
+            "height": 278
+          },
+          "states": [
+            {
+              "state": "loading",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "loaded",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "filtered",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "empty",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "cleared",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "zoom-125",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "zoom-reset",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "wrap-off",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "wrap-on",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "ready",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            }
+          ]
+        },
+        {
+          "name": "checkin.tsv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 17.203125,
+            "y": 120,
+            "width": 395.59375,
+            "height": 720
+          },
+          "grid": {
+            "x": 30.203125,
+            "y": 188,
+            "width": 369.59375,
+            "height": 639
+          },
+          "table": {
+            "x": 31.203125,
+            "y": 232,
+            "width": 460.78125,
+            "height": 278
+          },
+          "states": [
+            {
+              "state": "loading",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "loaded",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "filtered",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "empty",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "cleared",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "zoom-125",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "zoom-reset",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "wrap-off",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "wrap-on",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "ready",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            }
+          ]
+        },
+        {
+          "name": "library.csv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 17.203125,
+            "y": 120,
+            "width": 395.59375,
+            "height": 720
+          },
+          "grid": {
+            "x": 30.203125,
+            "y": 188,
+            "width": 369.59375,
+            "height": 639
+          },
+          "table": {
+            "x": 31.203125,
+            "y": 232,
+            "width": 700,
+            "height": 5108
+          },
+          "states": [
+            {
+              "state": "loading",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "loaded",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "filtered",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "empty",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "cleared",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "zoom-125",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "zoom-reset",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "wrap-off",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "wrap-on",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "ready",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            },
+            {
+              "state": "scrolled",
+              "x": 17.203125,
+              "y": 120,
+              "width": 395.59375,
+              "height": 720
+            }
+          ]
+        }
+      ],
+      "markdownDialog": true
+    },
+    {
+      "width": 1280,
+      "height": 600,
+      "skin": "midnight",
+      "files": [
+        {
+          "name": "checkin.csv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 90,
+            "y": 42,
+            "width": 1100,
+            "height": 516
+          },
+          "grid": {
+            "x": 103,
+            "y": 110,
+            "width": 1074,
+            "height": 435
+          },
+          "table": {
+            "x": 104,
+            "y": 154,
+            "width": 1072,
+            "height": 173
+          },
+          "states": [
+            {
+              "state": "loading",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "loaded",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "filtered",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "empty",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "cleared",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "zoom-125",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "zoom-reset",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "wrap-off",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "wrap-on",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "ready",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            }
+          ]
+        },
+        {
+          "name": "checkin.tsv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 90,
+            "y": 42,
+            "width": 1100,
+            "height": 516
+          },
+          "grid": {
+            "x": 103,
+            "y": 110,
+            "width": 1074,
+            "height": 435
+          },
+          "table": {
+            "x": 104,
+            "y": 154,
+            "width": 1072,
+            "height": 173
+          },
+          "states": [
+            {
+              "state": "loading",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "loaded",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "filtered",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "empty",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "cleared",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "zoom-125",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "zoom-reset",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "wrap-off",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "wrap-on",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "ready",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            }
+          ]
+        },
+        {
+          "name": "library.csv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 90,
+            "y": 42,
+            "width": 1100,
+            "height": 516
+          },
+          "grid": {
+            "x": 103,
+            "y": 110,
+            "width": 1074,
+            "height": 435
+          },
+          "table": {
+            "x": 104,
+            "y": 154,
+            "width": 1064,
+            "height": 5087
+          },
+          "states": [
+            {
+              "state": "loading",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "loaded",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "filtered",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "empty",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "cleared",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "zoom-125",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "zoom-reset",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "wrap-off",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "wrap-on",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "ready",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            },
+            {
+              "state": "scrolled",
+              "x": 90,
+              "y": 42,
+              "width": 1100,
+              "height": 516
+            }
+          ]
+        }
+      ],
+      "markdownDialog": true
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\table-dialog-fixed\\ui-final-daylight-1440.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\table-dialog-fixed\\ui-final-daylight-1440-long.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\table-dialog-fixed\\ui-final-midnight-1440.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\table-dialog-fixed\\ui-final-daylight-430.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\table-dialog-fixed\\ui-final-midnight-1280.png"
+  ],
+  "url": "http://127.0.0.1:5173/__table-dialog.html",
+  "status": "passed"
+}

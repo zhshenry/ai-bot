@@ -17,7 +17,6 @@ export interface RichTableProps {
   rows: TableCell[][];
   name?: string;
   expanded?: boolean;
-  /** The expanded grid hugs its columns. The pane beside chat leaves this off and keeps the reading width. */
   fit?: boolean;
   direction?: "rtl" | "ltr";
   headless?: boolean;
@@ -25,8 +24,7 @@ export interface RichTableProps {
   card?: boolean;
 }
 
-/** The native modal supplies focus containment, Escape, an inert background and focus restoration.
- * `fit` sizes a table to its grid. A document preview keeps the wide reading frame. */
+/** The native modal supplies focus containment, Escape, an inert background and focus restoration. */
 export function TableDialog({ title, onClose, children, returnFocus, fit = false }: { title: string; onClose: () => void; children: ReactNode; returnFocus: HTMLElement | null; fit?: boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
   const id = useId();
@@ -39,14 +37,14 @@ export function TableDialog({ title, onClose, children, returnFocus, fit = false
     <dialog ref={ref} aria-labelledby={id} onCancel={onClose} onClose={onClose}
       onKeyDown={(event) => { if (event.key === "Escape") event.stopPropagation(); }}
       className={cn(
-        "m-auto flex h-fit max-h-[94dvh] flex-col overflow-hidden rounded-2xl border border-hairline bg-panel p-0 text-ink shadow-2xl backdrop:bg-black/55",
-        fit ? "w-max min-w-[min(92vw,22rem)] max-w-[min(92vw,840px)]" : "w-[min(96vw,1400px)] max-w-none",
+        "m-auto flex max-h-[94dvh] flex-col overflow-hidden rounded-2xl border border-hairline bg-panel p-0 text-ink shadow-2xl backdrop:bg-black/55",
+        fit ? "h-[min(86dvh,720px)] w-[min(92vw,1100px)] max-w-none" : "h-fit w-[min(96vw,1400px)] max-w-none",
       )}>
       <header className="flex shrink-0 items-center justify-between gap-3 border-b border-hairline/40 px-4 py-3">
         <h2 id={id} title={title} className={cn("min-w-0 truncate text-sm font-medium", fit && "max-w-[min(60vw,22rem)]")}>{title}</h2>
         <button type="button" autoFocus onClick={onClose} className="table-action" aria-label={t("table.close")}><X size={16} /></button>
       </header>
-      <div className={cn("min-h-0 overflow-auto", fit ? "p-3" : "p-3 sm:p-5")}>{children}</div>
+      <div className={cn("min-h-0 overflow-auto", fit ? "flex flex-1 flex-col p-3" : "p-3 sm:p-5")}>{children}</div>
     </dialog>, document.body,
   );
 }
@@ -134,7 +132,7 @@ export function RichTable({ columns, rows, name = t("table.title"), expanded = f
         {!large && <button type="button" className="table-action" aria-label={t("table.expand")} title={t("table.expand")} onClick={(event) => { trigger.current = event.currentTarget; setOpen(true); }}><Maximize2 size={14} /></button>}
     </>;
     return (
-    <div className={cn("rich-table max-w-full overflow-hidden rounded-xl border border-hairline/50 bg-composer text-ink", fitted ? "mx-auto w-max min-w-[min(92vw,22rem)]" : "w-fit min-w-[min(100%,var(--chat-prose-max))]")} dir="ltr">
+    <div className={cn("rich-table max-w-full overflow-hidden rounded-xl border border-hairline/50 bg-composer text-ink", fitted ? "flex min-h-0 w-full flex-1 flex-col" : "w-fit min-w-[min(100%,var(--chat-prose-max))]")} dir="ltr">
       {!small && <div className="flex flex-wrap items-center gap-1 border-b border-hairline/40 px-2 py-1.5">
         {search("flex min-w-24 flex-1 items-center gap-2 px-1 text-ink-secondary")}
         {actions}
@@ -151,7 +149,7 @@ export function RichTable({ columns, rows, name = t("table.title"), expanded = f
     </div>
     );
   };
-  return <><div hidden={open} className="chat-table">{surface(expanded, fit)}</div>{open && <TableDialog fit title={name} returnFocus={trigger.current} onClose={() => setOpen(false)}>{surface(true, true)}</TableDialog>}</>;
+  return <><div hidden={open} className={cn("chat-table", fit && !open && "flex min-h-0 flex-1 flex-col")}>{surface(expanded, fit)}</div>{open && <TableDialog fit title={name} returnFocus={trigger.current} onClose={() => setOpen(false)}>{surface(true, true)}</TableDialog>}</>;
 }
 
 /** "panel" is Advanced's table, "quiet" Simple mode's expanded one (no header fill, a faint zebra), "card" the table
@@ -221,13 +219,13 @@ function TableViewport({ columns, rows, order, name, wrap, large, hug = false, z
   const tableStyle = !fit ? { minWidth: widths.reduce((sum, width) => sum + width, 0) } : undefined;
   const locked = zoom !== 1 ? frame.current : null;
   return <div ref={scroll} tabIndex={0} role="region" aria-label={name}
-    className={cn("overflow-auto overscroll-x-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60", card && !fit && "[mask-image:linear-gradient(90deg,#000_calc(100%-40px),transparent)]")}
-    style={locked
+    className={cn("overflow-auto overscroll-x-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60", hug && "min-h-0 flex-1", card && !fit && "[mask-image:linear-gradient(90deg,#000_calc(100%-40px),transparent)]")}
+    style={hug ? undefined : locked
       ? { width: locked.width, height: locked.height, maxHeight: locked.height }
       : { maxHeight: large ? "65dvh" : virtual || !wrap ? 400 : undefined }}
     data-fit={fit || undefined}>
     <div data-table-scale style={zoom === 1 ? undefined : { zoom }}>
-    <table dir={direction} aria-label={name} aria-rowcount={order.length + 1} className={cn("border-separate border-spacing-0 text-[14px]", hug ? "w-max" : "w-full", fit ? "table-auto" : "table-fixed", card && "leading-5")} style={tableStyle}>
+    <table dir={direction} aria-label={name} aria-rowcount={order.length + 1} className={cn("w-full border-separate border-spacing-0 text-[14px]", fit ? "table-auto" : "table-fixed", card && "leading-5")} style={tableStyle}>
       {!fit && <colgroup>{widths.map((width, index) => <col key={index} style={{ width }} />)}</colgroup>}
       <thead ref={heading} hidden={headless} className={cn("sticky top-0 z-10", look === "panel" ? "bg-raised" : look === "card" ? "bg-card" : "bg-composer")}><tr aria-rowindex={1}>
         {columns.map((column, index) => <th key={index} scope="col" aria-sort={sort?.column === index ? sort.descending ? "descending" : "ascending" : "none"}

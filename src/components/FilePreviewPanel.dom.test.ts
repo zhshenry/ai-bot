@@ -146,3 +146,31 @@ describe("a file that keeps the dialog", () => {
     expect(fixture.dispatched).toEqual([]);
   });
 });
+
+describe("table file previews", () => {
+  it.each([
+    { label: "a wide chat CSV", wide: true, inPanel: false, name: "checkin.csv" },
+    { label: "a wide chat TSV", wide: true, inPanel: false, name: "checkin.tsv" },
+    { label: "a narrow chat CSV", wide: false, inPanel: false, name: "checkin.csv" },
+    { label: "a side panel TSV", wide: true, inPanel: true, name: "checkin.tsv" },
+  ])("opens $label in a dialog without replacing the current side panel", async ({ wide, inPanel, name }) => {
+    fixture.wide = wide;
+    fixture.state.computerOpen = true;
+    vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>(() => {})));
+    const chip = createElement(AttachedFileChip, { file: { path: `/workspace/${name}`, name, private: true }, message });
+    await act(async () => root.render(createElement(Fragment, null,
+      createElement("main", { "data-look": "chat" }, inPanel ? createElement("aside", null, chip) : chip),
+      createElement(FilePreviewPanel, { threadId: "t1" }),
+    )));
+    const trigger = host.querySelector<HTMLButtonElement>(`button[aria-label='Preview table: ${name}']`)!;
+    await act(async () => trigger.click());
+    expect(dialog()?.open).toBe(true);
+    expect(dialog()?.querySelector("h2")?.textContent).toBe(name);
+    expect(pane()).toBeNull();
+    expect(fixture.dispatched).toEqual([]);
+    const focus = vi.spyOn(trigger, "focus");
+    await act(async () => dialog()!.querySelector<HTMLButtonElement>("header button")!.click());
+    expect(dialog()).toBeNull();
+    expect(focus).toHaveBeenCalled();
+  });
+});

@@ -106,7 +106,7 @@ export interface RoutineRequestStore {
 }
 
 export interface RoutineRequestServiceOptions {
-  prepareAppAction?: (botId: string, threadId: string) => RoutineAppAction;
+  prepareAppAction?: (botId: string, threadId: string, kind: RoutineAppAction["kind"]) => RoutineAppAction;
   store: RoutineRequestStore;
   routines: RoutineManager;
   now?: () => number;
@@ -641,7 +641,7 @@ function cardCopy(
   const timingText = timing.type === "exact" ? serverLine(language, "server.routines.card.exact") : serverLine(language, "server.routines.card.flexible", { early: timing.earlyMinutes, late: timing.lateMinutes });
   const resultsText = serverLine(language, definition.resultMode === "silent" ? "server.routines.card.resultsSilent" : "server.routines.card.resultsChat");
   if (definition.appAction) {
-    const grant = serverLine(language, "server.appActions.grant", { account: definition.appAction.accountName ?? "WorkBuddy" });
+    const grant = serverLine(language, definition.appAction.kind === "bot-checkin" ? "server.appActions.botGrant" : "server.appActions.grant", { account: definition.appAction.accountName ?? "WorkBuddy" });
     return { title, summary: `${name} · ${when} · ${grant}`, detail: [grant, `Schedule: ${when}`, `Next run: ${nextDescription}`, timingText, resultsText].join("\n"), nextRunAt, tool: operation.action === "create" ? "schedule_routine" : "manage_routine" };
   }
   return {
@@ -954,14 +954,13 @@ export class RoutineRequestService {
       throw new RoutineRequestError(schemaIssue(parsedProposal.error, "Invalid routine proposal"));
     }
     const operation = normalizedOperation(this.routines, botId, parsedProposal.data, at, this.engines, this.timeZone());
-    if (operation.action === "update" && ["schedule", "timing", "resultMode", "runOnStartup"].some(key => Object.hasOwn(operation.changes, key))) {
+    if (operation.action === "update" && !operation.changes.appAction && ["schedule", "timing", "resultMode", "runOnStartup"].some(key => Object.hasOwn(operation.changes, key))) {
       const saved = this.routines.listRoutines().find(routine => routine.id === operation.routineId); if (saved?.appAction) operation.changes.appAction = routineAppActionTarget.parse(saved.appAction);
     }
     const actionDefinition = operation.action === "create" ? operation.routine : operation.action === "update" ? operation.changes : undefined;
     if (actionDefinition?.appAction) {
       if (!this.prepareAppAction) throw new RoutineRequestError("Automatic application actions are not available on this host.", 409);
-      actionDefinition.appAction = this.prepareAppAction(operation.forBot?.botId ?? botId, threadId);
-      if (operation.action === "create" && (operation.routine.runOn !== "maus" || operation.routine.sameConversation || operation.routine.continuity || operation.routine.schedule.type === "limit_reset")) throw new RoutineRequestError("Automatic check-in runs locally without a model or continued conversation.");
+      actionDefinition.appAction = this.prepareAppAction(operation.forBot?.botId ?? botId, threadId, actionDefinition.appAction.kind);
     }
     if (operation.forBot && this.validateTarget) {
       const refusal = this.validateTarget(botId, operation.forBot);
@@ -983,7 +982,9 @@ export class RoutineRequestService {
     const definition = effectiveDefinition(operation, this.routines);
     if (actionDefinition?.appAction && definition) {
       const saved = operation.action === "update" ? this.routines.listRoutines().find(routine => routine.id === operation.routineId) : undefined;
-      if (definition.runOn !== "maus" || definition.continuity || definition.sameConversation || definition.schedule.type === "limit_reset" || saved && (saved.target !== "bot" || saved.modelSelection || saved.checks || saved.access || saved.deliver || saved.attachments?.length)) throw new RoutineRequestError("Automatic check-in requires a local fixed action without model, file, or conversation settings. Remove incompatible settings before authorizing it.");
+      if (definition.runOn !== "maus" || definition.schedule.type === "limit_reset" || saved && saved.target !== "bot") throw new RoutineRequestError("Automatic check-in requires a scheduled Bot on this computer.");
+      if (actionDefinition.appAction.kind === "bot-checkin" && definition.runOnStartup) throw new RoutineRequestError("Bot check-in runs at the scheduled time, not at startup.");
+      if (actionDefinition.appAction.kind === "app-checkin" && (definition.continuity || definition.sameConversation || saved && (saved.modelSelection || saved.checks || saved.access || saved.deliver || saved.attachments?.length))) throw new RoutineRequestError("Fixed check-in runs without model, file, or conversation settings. Remove incompatible settings before authorizing it.");
     }
     const timeZone = definition?.schedule.type === "cron" ? definition.schedule.timeZone : this.timeZone();
     const copy = cardCopy(operation, this.routines, timeZone, cardAt, this.engines, conversationLanguage(threadId));

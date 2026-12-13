@@ -1,0 +1,17 @@
+{
+  "cleaned": true,
+  "version": "2.1.220 (Claude Code)",
+  "launch": true,
+  "state": "working",
+  "sessionIdPresent": true,
+  "outputMatch": true,
+  "modelRequests": 2,
+  "productListedSameId": true,
+  "productReadOutput": true,
+  "productStopStatus": "stopped",
+  "productStopped": true,
+  "finalStates": [
+    "stopped",
+    "stopped"
+  ]
+}

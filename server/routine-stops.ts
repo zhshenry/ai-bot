@@ -1,5 +1,18 @@
 /** Pausing or deleting a routine ends its runs that have not started, and those waiting for the person, whose turns end too. */
-import type { RoutineManagerOptions, RoutineRun } from "./routines.ts";
+import type { Routine, RoutineManagerOptions, RoutineRun } from "./routines.ts";
+
+export function revokeRoutineAppAuthorization(routine: Routine, runs: readonly RoutineRun[], now: number): RoutineRun[] {
+  delete routine.appAction?.authorization;
+  routine.enabled = false;
+  routine.nextRunAt = null;
+  routine.updatedAt = Math.max(now, routine.updatedAt + 1);
+  const stopped = runs.filter(run => run.routineId === routine.id && ["queued", "running", "waiting"].includes(run.status));
+  for (const run of stopped) {
+    run.status = "cancelled";
+    run.finishedAt = now;
+  }
+  return stopped;
+}
 
 /** Cancels this routine's queued and waiting runs; returns them all, and the waiting ones apart. */
 export function cancelUnfinishedRuns(runs: readonly RoutineRun[], routineId: string, now: number, change: "paused" | "deleted") {

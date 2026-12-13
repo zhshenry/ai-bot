@@ -106,10 +106,10 @@ describe("ApprovalCard: the card that lifts a lock on the lent computer", () => 
 });
 
 describe("ApprovalCard routine proposals", () => {
-  it("keeps an account-specific application authorization card pending without reviving legacy routine proposals", () => {
+  it.each(["app-checkin", "bot-checkin"] as const)("keeps the %s authorization card pending without reviving legacy routine proposals", kind => {
     const message: Message = { id: "app-grant", role: "bot", kind: "options", at: 1, card: {
       title: "Authorize automatic check-in", subtitle: "Fixture account on this computer", options: ["Confirm", "Cancel"], requestId: "app-grant", tool: "schedule_routine",
-      routineRequest: { ...routineRequest, requestId: "app-grant", operation: { ...createRoutineOperation, routine: { ...createRoutineOperation.routine, appAction: { kind: "app-checkin", connectionId: "workbuddy-desktop" } } } },
+      routineRequest: { ...routineRequest, requestId: "app-grant", operation: { ...createRoutineOperation, routine: { ...createRoutineOperation.routine, appAction: { kind, connectionId: "workbuddy-desktop" } } } },
     } };
     expect(renderToStaticMarkup(createElement(ApprovalCard, { message }))).not.toContain("Expired");
     expect(pendingApprovals([message])).toHaveLength(1);

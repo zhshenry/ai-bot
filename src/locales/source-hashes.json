@@ -23,6 +23,7 @@
     "zh": {
       "workbuddy.usage": "a8565c744d7e800f524e25f7eb7a90b0a1683b04e9b2dddbb74c74dfb125a125",
       "server.appActions.grant": "5b2390c43430a879fddca9778beba59e62dc8222dcf0d16a3b28116786820430",
+      "server.appActions.botGrant": "06a1b134ef6f8791025c8452e9ea6bdfb1744fcf6b77712f3c5f0312c6833d80",
       "server.appActions.result": "9dbb046d6da30c4b89933c055f968ee6b51cf8ec179b8ecfe1e2fcf2dfa9a7ec",
       "server.appActions.failed": "031a8f0f659df890dfd53c92e45295b0f14c997185bae46e168831e403b273f7",
       "server.appActions.unknown": "eb17905b844b162938b66afd85d95d01c0bcdd523edf295b61bf9984a4dcbcb6",
@@ -34,6 +35,8 @@
       "workbuddy.revoke": "dafa8170dd77f4fc07f2304826793343927fb6c10a24077f9e5b44fe244f818c",
       "workbuddy.revokeHint": "c67ca690897e6b0fc7a8a1eb536f41da879806e3f50ea7dd9be3aeae042dddfa",
       "routines.appAction.fixed": "432c7102d6d479d6c9ad020258848e77713ad778bf2b4d2bc132db1d37bb0174",
+      "routines.appAction.bot": "2e27f9299c0da714c3cfb3a50a4b465666d8c8f2cd549ad24fa80b38cb3ae7be",
+      "routines.appAction.csvPending": "0b8e69734125ab421b676e68169356b2ecb75ef2f3beda46d608519075bf9ddc",
       "receipt.createdBot": "b6e8c6920d8992eae65bcb33ba0986d0576bc7a11f8cb623741d760f1450739c",
       "receipt.createdBots": "fc1f2515ce31db6d76ddb93e5abacdf0453e0e689351534572869c82f857de0e",
       "receipt.updatedFields": "0c7bfd4e62f8d209953b776b45c5ad9b236a67070646da137cfa64eba7f99f25",

@@ -23,6 +23,7 @@ export function createLocalAppsHost(deps: {
   supported: boolean; dataDir: string; vault: VaultStore; cfg(): AppConfig; config: McpConfig; routes: RouteHandler[];
   bot: Parameters<typeof createWorkBuddyHost>[0]["bot"]; mint: Parameters<typeof createWorkBuddyHost>[0]["mint"]; origin: string;
   canClaim: Parameters<typeof createWorkBuddyHost>[0]["canClaim"];
+  botCheckin: Parameters<typeof createWorkBuddyHost>[0]["botCheckin"];
   mintCodeai: Parameters<typeof createCodeAIHost>[0]["mint"];
   mintWorkbuddyLocal: Parameters<typeof createWorkBuddyLocal>[0]["mint"];
 }) {
@@ -34,7 +35,7 @@ export function createLocalAppsHost(deps: {
   const localFixture = join(deps.dataDir, "workbuddy-local-fixture");
   const workbuddyLocal = createWorkBuddyLocal({ supported: deps.supported, dataDir: deps.dataDir, server: () => deps.cfg().mcpServers?.["workbuddy-desktop"], config: deps.config, bot: deps.bot, mint: deps.mintWorkbuddyLocal, origin: deps.origin,
     ...(process.env.AI_BOT_TEST_WORKBUDDY_LOCAL === "1" ? { source: () => ({ profile: localFixture, authFile: join(localFixture, "auth.info"), installation: "WorkBuddy fixture" }) } : {}) });
-  const checkinHost = createWorkBuddyHost({ connection, bot: deps.bot, mint: deps.mint, canClaim: deps.canClaim, origin: deps.origin });
+  const checkinHost = createWorkBuddyHost({ connection, bot: deps.bot, mint: deps.mint, canClaim: deps.canClaim, botCheckin: deps.botCheckin, origin: deps.origin });
   const workbuddy = { ...checkinHost, handle: (body: unknown, capability: Parameters<typeof checkinHost.handle>[1] & { workbuddyLocalRevision?: string }, assertActive: () => void, signal: AbortSignal) => capability.workbuddyLocalRevision ? workbuddyLocal.handle(body, capability, assertActive, signal) : checkinHost.handle(body, capability, assertActive, signal) };
   const codeaiFixture = process.env.AI_BOT_TEST_CODEAI_ORIGIN;
   const codeaiConnection = new CodeAIConnection({ supported: deps.supported, dataDir: deps.dataDir, server: () => deps.cfg().mcpServers?.codeai, config: deps.config,

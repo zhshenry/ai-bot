@@ -1,6 +1,9 @@
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, realpathSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import type { Socket } from "node:net";
+import { Duplex } from "node:stream";
+import WebSocket from "ws";
 import { writeFileAtomic } from "./atomic.ts";
 import { DATA_DIR } from "./config.ts";
 import { nativeCliEnvironment } from "./native-cli-environment.ts";
@@ -93,55 +96,103 @@ export function assertCodexConversationIdle(thread: CodexConversation): void {
 }
 
 type Query = { action: "list" | "read" | "inspect"; threadId?: string; cursor?: string; limit?: number };
+type Request = (method: string, params: unknown) => Promise<any>;
 
-/** Codex app-server queries use the connected source's native home, without loading or resuming its threads. */
-export async function readCodexConversations(cli: string, environment: Record<string, string>, query: Query, signal: AbortSignal): Promise<any> {
+export async function withCodexConversationRpc<T>(
+  cli: string, environment: Record<string, string>, signal: AbortSignal, use: (request: Request) => Promise<T>, shared = false,
+): Promise<T> {
   signal.throwIfAborted();
   const env = nativeCliEnvironment(environment), home = codexHome(env);
   if (!cli || !home) throw new Error("The connected Codex executable or native home is unavailable.");
   const release = await codexLaunchSlot(signal);
   if (!release) { signal.throwIfAborted(); throw new Error("Codex query was cancelled."); }
   let child: ReturnType<typeof spawnCli>;
-  try { child = spawnCli(...codexLaunch(cli, ["app-server", ...codexToolSurfaceArgs()]), { env, cwd: environment.HOME || environment.USERPROFILE || process.cwd(), stdio: ["pipe", "pipe", "pipe"] }); }
+  const args = shared ? ["app-server", "proxy"] : ["app-server", ...codexToolSurfaceArgs()];
+  try { child = spawnCli(...codexLaunch(cli, args), { env, cwd: environment.HOME || environment.USERPROFILE || process.cwd(), stdio: ["pipe", "pipe", "pipe"] }); }
   catch (error) { release(); throw error; }
   let nextId = 0, buffer = "", bytes = 0;
   const pending = new Map<number, { resolve: (value: any) => void; reject: (error: Error) => void }>();
   let stopped: Error | undefined;
-  const fail = (error: Error) => { stopped ??= error; for (const request of pending.values()) request.reject(error); pending.clear(); };
+  let socket: WebSocket | undefined, rejectConnection: ((error: Error) => void) | undefined;
+  const fail = (error: Error) => {
+    stopped ??= error;
+    rejectConnection?.(error);
+    for (const request of pending.values()) request.reject(error);
+    pending.clear();
+  };
   const abort = () => fail(new Error("Codex conversation query was cancelled."));
   const timer = setTimeout(() => fail(new Error("Codex conversation query timed out.")), 30_000);
   signal.addEventListener("abort", abort, { once: true });
+  const unavailable = () => new Error(shared
+    ? "The shared local Codex App Server is unavailable. The original CLI must be connected to the default local socket."
+    : "Codex conversation process closed before answering.");
   child.stderr.resume();
-  child.stdin.on("error", () => fail(new Error("Codex conversation query could not be sent.")));
-  child.on("error", () => fail(new Error("Codex conversation process could not start.")));
-  child.on("close", () => fail(new Error("Codex conversation process closed before answering.")));
-  child.stdout.setEncoding("utf8");
-  child.stdout.on("data", (chunk: string) => {
-    bytes += Buffer.byteLength(chunk);
-    if (bytes > 16 * 1024 * 1024) { fail(new Error("Codex history is too large for one page. Request fewer turns or update Codex for paged history.")); return; }
-    buffer += chunk;
-    let newline: number;
-    while ((newline = buffer.indexOf("\n")) >= 0) {
-      const line = buffer.slice(0, newline); buffer = buffer.slice(newline + 1);
-      if (!line.trim()) continue;
-      let message: any;
-      try { message = JSON.parse(line); } catch { fail(new Error("Codex returned an invalid protocol response.")); return; }
-      if (message.method && message.id !== undefined) child.stdin.write(`${JSON.stringify({ id: message.id, error: { code: -32601, message: "Conversation queries do not execute tools." } })}\n`);
-      const request = !message.method && pending.get(message.id);
-      if (!request) continue;
-      pending.delete(message.id);
-      if (message.error) request.reject(Object.assign(new Error("Codex could not read this conversation. Check its ID, local history and Codex version."), { code: message.error.code }));
-      else request.resolve(message.result);
+  child.stdin.on("error", () => fail(unavailable()));
+  child.on("error", () => fail(unavailable()));
+  child.on("close", () => fail(unavailable()));
+  const send = (value: object) => {
+    const encoded = JSON.stringify(value);
+    if (socket) socket.send(encoded);
+    else child.stdin.write(`${encoded}\n`);
+  };
+  const receive = (line: string) => {
+    if (!line.trim() || stopped) return;
+    let message: any;
+    try { message = JSON.parse(line); } catch { fail(new Error("Codex returned an invalid protocol response.")); return; }
+    if (!message || typeof message !== "object") { fail(new Error("Codex returned an invalid protocol response.")); return; }
+    if (message.method) {
+      if (!shared && message.id !== undefined) send({ id: message.id, error: { code: -32601, message: "Conversation queries do not execute tools." } });
+      return;
     }
-  });
-  const request = (method: string, params: unknown): Promise<any> => {
+    const request = pending.get(message.id);
+    if (!request) return;
+    pending.delete(message.id);
+    if (message.error) request.reject(Object.assign(new Error("Codex could not complete this conversation request. Check its ID and Codex version."), { code: message.error.code }));
+    else request.resolve(message.result);
+  };
+  const request: Request = (method, params) => {
     if (stopped) return Promise.reject(stopped);
-    return new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); child.stdin.write(`${JSON.stringify({ id, method, params })}\n`); });
+    return new Promise((resolve, reject) => { const id = ++nextId; pending.set(id, { resolve, reject }); send({ id, method, params }); });
   };
   try {
     signal.throwIfAborted();
+    if (shared) {
+      // Node 24 accepts a pair of native streams, missing from the Duplex.from type overload.
+      const wire = Duplex.from({ readable: child.stdout, writable: child.stdin } as unknown as Parameters<typeof Duplex.from>[0]);
+      const transport = Object.assign(wire, { setTimeout: () => wire, setNoDelay: () => wire, setKeepAlive: () => wire }) as unknown as Socket;
+      socket = new WebSocket("ws://localhost/", { createConnection: () => transport, handshakeTimeout: 5_500, maxPayload: 16 * 1024 * 1024, perMessageDeflate: false });
+      socket.on("error", () => fail(unavailable()));
+      socket.on("close", () => fail(unavailable()));
+      socket.on("message", (data, binary) => { if (!binary) receive(data.toString()); });
+      await new Promise<void>((resolve, reject) => {
+        rejectConnection = reject;
+        socket!.once("open", () => { rejectConnection = undefined; resolve(); });
+      });
+    } else {
+      child.stdout.setEncoding("utf8").on("data", (chunk: string) => {
+        bytes += Buffer.byteLength(chunk);
+        if (bytes > 16 * 1024 * 1024) { fail(new Error("Codex history is too large for one page. Request fewer turns or update Codex for paged history.")); return; }
+        buffer += chunk;
+        let newline: number;
+        while ((newline = buffer.indexOf("\n")) >= 0) {
+          const line = buffer.slice(0, newline); buffer = buffer.slice(newline + 1);
+          receive(line);
+        }
+      });
+    }
     await request("initialize", { clientInfo: { name: "aibot_conversations", version: "1" }, capabilities: { experimentalApi: true } });
-    child.stdin.write(`${JSON.stringify({ method: "initialized", params: {} })}\n`);
+    send({ method: "initialized", params: {} });
+    return await use(request);
+  } finally {
+    clearTimeout(timer); signal.removeEventListener("abort", abort); fail(new Error("Codex conversation query ended."));
+    socket?.terminate();
+    try { if (!await killCliTree(child)) void keepStopping(() => killCliTree(child), () => child.exitCode === null && child.signalCode === null); } finally { release(); }
+  }
+}
+
+/** Codex app-server queries use the connected source's native home, without loading or resuming its threads. */
+export function readCodexConversations(cli: string, environment: Record<string, string>, query: Query, signal: AbortSignal): Promise<any> {
+  return withCodexConversationRpc(cli, environment, signal, async (request) => {
     const limit = Math.max(1, Math.min(50, Math.trunc(query.limit || 20)));
     if (query.action === "list") {
       // Codex 0.167 defaults to CLI/VS Code sources; Desktop app-server history needs an explicit source filter.
@@ -168,8 +219,5 @@ export async function readCodexConversations(cli: string, environment: Record<st
       messages: (turn.items ?? []).flatMap((item: any) => item.type === "agentMessage" ? [{ role: "assistant", text: clip(String(item.text ?? "")) }]
         : item.type === "userMessage" ? [{ role: "user", text: clip((item.content ?? []).filter((part: any) => part.type === "text").map((part: any) => part.text).join("\n")) }] : []) }));
     return { thread, turns, nextCursor: history.nextCursor ?? null, truncated };
-  } finally {
-    clearTimeout(timer); signal.removeEventListener("abort", abort); fail(new Error("Codex conversation query ended."));
-    try { if (!await killCliTree(child)) void keepStopping(() => killCliTree(child), () => child.exitCode === null && child.signalCode === null); } finally { release(); }
-  }
+  });
 }

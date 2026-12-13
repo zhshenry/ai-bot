@@ -61,7 +61,9 @@ export function sanitizeInput(input: RoutineInput, after: number, validateCadenc
   const groupId = typeof input.groupId === "string" ? input.groupId.trim() : "";
   const runOn = input.runOn ?? "maus";
   const appAction = input.appAction == null ? undefined : routineAppActionSchema.parse(input.appAction);
-  if (appAction && (runOn !== "maus" || target !== "bot" || input.modelSelection || input.sameConversation || input.continuity || input.checks?.length || input.access || input.deliver || input.attachments?.length)) throw new Error("Application actions run locally without a model, conversation continuity, checks or computer attachments.");
+  if (appAction && (runOn !== "maus" || target !== "bot")) throw new Error("WorkBuddy check-in requires a Bot on this computer.");
+  if (appAction?.kind === "app-checkin" && (input.modelSelection || input.sameConversation || input.continuity || input.checks?.length || input.access || input.deliver || input.attachments?.length)) throw new Error("Fixed check-in runs without a model, conversation continuity, checks or computer attachments.");
+  if (appAction?.kind === "bot-checkin" && (input.schedule.type === "limit_reset" || input.runOnStartup)) throw new Error("Bot check-in requires a scheduled run.");
   if (runOn !== "maus" && runOn !== "cloud") throw new Error("Choose where this routine runs");
   const attachments = cleanAttachments(input.attachments);
   const timeoutMinutes = cleanTimeoutMinutes(input.timeoutMinutes);

@@ -1,0 +1,40 @@
+import { useState } from "react";
+import { createRoot } from "react-dom/client";
+import { AttachedFileChip } from "@/components/AttachmentPreview";
+import { ChatMarkdown } from "@/components/ChatMarkdown";
+import { FilePreviewPanel } from "@/components/FilePreviewPanel";
+import { loadLocale } from "@/lib/i18n";
+import { initialState, type Action } from "@/state/store";
+import { StoreContext } from "@/state/store-context";
+import "@/styles.css";
+
+const message = { threadId: "table-fixture", messageId: "reply" };
+const actions: Action[] = [];
+Object.assign(window, { tableFixture: { actions } });
+await loadLocale("zh");
+document.documentElement.dataset.skin = new URLSearchParams(location.search).get("skin") ?? "daylight";
+
+function Preview() {
+  const [state, setState] = useState({ ...initialState, computerOpen: true });
+  const dispatch = (action: Action) => {
+    actions.push(action);
+    if (action.type === "toggleComputer") setState(current => ({ ...current, computerOpen: action.open ?? !current.computerOpen }));
+  };
+  const file = (name: string) => <AttachedFileChip file={{ path: `/workspace/${name}`, name, private: true }} message={message} />;
+  return <StoreContext value={{ state, dispatch, flushBotPatches: async () => null, refreshInstances: async () => {}, refreshModels: async () => {} }}>
+    <div className="flex h-dvh bg-app text-ink">
+      <main data-look="chat" className="min-w-0 flex-1 overflow-auto bg-panel p-6">
+        <h1 className="mb-6 text-xl font-semibold">表格预览隔离验证</h1>
+        <p className="mb-4 text-sm text-ink-secondary">点击附件的表格图标查看数据。</p>
+        <div data-fixture-chat className="mb-6 flex flex-col items-start gap-3">{file("checkin.csv")}{file("checkin.tsv")}</div>
+        <div data-fixture-markdown className="chat-md"><ChatMarkdown text={"| 状态 | 含义 |\n| --- | --- |\n| claimed | 已打卡 |\n| ready | 待领取 |"} message={message} /></div>
+        <textarea aria-label="消息" className="mt-6 w-full rounded-xl border border-hairline bg-composer p-3" defaultValue="保留的聊天草稿" />
+      </main>
+      {state.computerOpen && <aside data-fixture-panel className="w-72 shrink-0 border-s border-hairline bg-panel p-5 max-md:w-40">
+        <h2 className="mb-4 font-semibold">资料库</h2>{file("library.csv")}
+      </aside>}
+      <FilePreviewPanel threadId={message.threadId} />
+    </div>
+  </StoreContext>;
+}
+createRoot(document.getElementById("root")!).render(<Preview />);

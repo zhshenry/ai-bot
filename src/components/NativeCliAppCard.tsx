@@ -19,6 +19,8 @@ export function NativeCliAppCard({ definition, instance, onHost = false, onOpen,
   const connected = instance?.cliConnected === true;
   const name = nativeCliName(definition.name);
   const family = nativeCli(definition.driverKind)!.instanceId;
+  const controlFamily = definition.source !== "cli" ? undefined : family === "claude" ? "claudeCli" as const : family === "codex" ? "codexCli" as const : undefined;
+  const detailKey = controlFamily ?? family;
   const version = instance?.snapshot.version?.match(/\d+\.\d+(?:\.\d+)?(?:[-+][\w.-]+)?/)?.[0];
   const description = instance ? `${version ? `v${version} · ` : ""}${nativeCliStatus(instance)}` : t("nativeCli.checking");
   const connect = async () => {
@@ -61,12 +63,12 @@ export function NativeCliAppCard({ definition, instance, onHost = false, onOpen,
     </div>
     {page && <dl data-native-cli-capabilities className="mt-5 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-2 text-[13px] leading-5">
       <dt className="font-medium text-ink">{t("nativeCli.details.canDo")}</dt>
-      <dd className="min-w-0 text-ink-secondary">{t(`nativeCli.details.capability.${family}`)}</dd>
+      <dd className="min-w-0 text-ink-secondary">{t(`nativeCli.details.capability.${detailKey}`)}</dd>
       <dt className="font-medium text-ink">{t("nativeCli.details.howTo")}</dt>
-      <dd className="min-w-0 text-ink-secondary">{t("nativeCli.details.usage")}</dd>
+      <dd className="min-w-0 text-ink-secondary">{t(controlFamily ? `nativeCli.details.usage.${controlFamily}` : "nativeCli.details.usage")}</dd>
       <dt className="font-medium text-ink">{t("nativeCli.details.limits")}</dt>
       <dd className="min-w-0 text-ink-secondary">
-        <span className={family === "deepseek" ? "font-medium text-ink" : undefined}>{t(`nativeCli.details.limit.${family}`)}</span>
+        <span className={family === "deepseek" ? "font-medium text-ink" : undefined}>{t(`nativeCli.details.limit.${detailKey}`)}</span>
         {definition.source === "desktop" && <> <span className="font-medium text-ink">{t("nativeCli.details.desktopConnection")}</span></>}
       </dd>
     </dl>}

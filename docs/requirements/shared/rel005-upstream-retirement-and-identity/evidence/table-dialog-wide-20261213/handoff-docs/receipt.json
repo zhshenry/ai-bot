@@ -1,0 +1,208 @@
+{
+  "schema": 2,
+  "requirement": "REL005",
+  "scope": "表格弹窗加宽的交互约定、需求状态及隔离尺寸验收证据",
+  "head": "5c2fdaac087d4a14dc1c4907be88c3c7583ef0c6",
+  "files": [
+    {
+      "file": "UX-CONTRACT.md",
+      "object": "0686e159ca836cdab2f0fde77a5ada7b01b66c1e",
+      "sha256": "9e2a461982e47dff2696a34330252ecac271f7f6b05be8186f2deffe3c7ebcf8"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "b0eb0cb505bcf388cdcdc1202ba75993952bceb2",
+      "sha256": "00bffcaf25191855ba797e6e40e419a0c8063650c749b53a82f4d40f8d241cff"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "object": "3db218010313de3da5cec9a5f3fd669c394bc5ee",
+      "sha256": "4c0de16f21526d932edddc82df68b763a1a3ae5d9e39de29c92828b3f26a9d84"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+      "object": "c712d3eeae246d296f83e94aa44131aec1e2e4a5",
+      "sha256": "b0e171de35606f0f570ed486e03ca1341b691d1523680229b471b509e837d66e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-table-dialog-wide-20261213.md",
+      "object": "7e9253d3c7f75c26dc8e5f4fbc5ab677234bb01f",
+      "sha256": "f8e391e1b97809be9c95412a3d19b7495044420835fe035f06b3bb7bfa626177"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/ui-results.json",
+      "object": "ad541f255a6a02dd61aa822810b40b5fa55b60f5",
+      "sha256": "df04a5c0bce6737e84f3aab7db18c08c8c9ea28d52298dc2c4d85da5e6165b68"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/check-ui.mjs.txt",
+      "object": "f245d7d00bafef326e770ef1a853c298af3625f1",
+      "sha256": "2bfa91444fc6ae8d207279580ed86b5890a491c6a2190150b0e984a3fce277f1"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/preview.tsx.txt",
+      "object": "c2d0046615cc8e85ecd97a3a0fca8b1f59ea81fb",
+      "sha256": "fda3a2de43807e5711805bca36b1522e08bc8eb44b3458fb2846339d2888070c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/daylight-1440.png",
+      "object": "bee2f21ade3cf94ae7c0183ba21a94003873c124",
+      "sha256": "4431197feab61688594d38294dd4bfdd59589bc6fd9189f72fc5b79fc19e30a2"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/midnight-1440.png",
+      "object": "dc5be376fcb5353367687ce3dc784f059b3f4853",
+      "sha256": "f4dd757b32ea224070cbb40e925498962f08e5f4d9d9d1eb07bbf3c78b1321ac"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/daylight-430.png",
+      "object": "2c22ddc6fa918e3740077352c48be74aa313c99e",
+      "sha256": "3241dead084602a3d7a540137370953a01aae8e395feb64d9589daf5c5130cde"
+    }
+  ],
+  "remaining": [
+    "准确候选完整 Windows、真实安装及发行另验；源码范围由本项 handoff-code 单独记录"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-13T13:09:26.457Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-13T13:09:26.504Z",
+      "finishedAt": "2026-12-13T13:10:04.493Z",
+      "sha256": "36a3ad9ff840bf4b99381c9d7f81ba0c9434ee39266ae44dfb6995d55aa6913d"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-13T13:10:04.495Z",
+      "finishedAt": "2026-12-13T13:10:41.517Z",
+      "sha256": "1ffda7dd0fda629139da0be3ccf3ee6bce81c4559e250557cd70ec76f9f43c7e"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-13T13:10:41.520Z",
+      "finishedAt": "2026-12-13T13:11:04.663Z",
+      "sha256": "377180233e6f2c363689e2f991a6e6d44aed95b2e9cb098a95bad253df29abb3"
+    }
+  ],
+  "selection": {
+    "base": "5c2fdaac087d4a14dc1c4907be88c3c7583ef0c6",
+    "platform": "win32",
+    "relatedTests": []
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-13T13:11:05.176Z"
+}

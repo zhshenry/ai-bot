@@ -1,0 +1,278 @@
+{
+  "browser": "Browser plugin not available; owned Playwright Chrome",
+  "cases": [
+    {
+      "width": 1440,
+      "skin": "daylight",
+      "files": [
+        {
+          "name": "checkin.csv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 170,
+            "y": 313.75,
+            "width": 1100,
+            "height": 332.5
+          },
+          "grid": {
+            "x": 183,
+            "y": 381.75,
+            "width": 1074,
+            "height": 251.5
+          },
+          "table": {
+            "x": 184,
+            "y": 425.75,
+            "width": 1072,
+            "height": 173
+          }
+        },
+        {
+          "name": "checkin.tsv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 170,
+            "y": 313.75,
+            "width": 1100,
+            "height": 332.5
+          },
+          "grid": {
+            "x": 183,
+            "y": 381.75,
+            "width": 1074,
+            "height": 251.5
+          },
+          "table": {
+            "x": 184,
+            "y": 425.75,
+            "width": 1072,
+            "height": 173
+          }
+        },
+        {
+          "name": "library.csv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 170,
+            "y": 313.75,
+            "width": 1100,
+            "height": 332.5
+          },
+          "grid": {
+            "x": 183,
+            "y": 381.75,
+            "width": 1074,
+            "height": 251.5
+          },
+          "table": {
+            "x": 184,
+            "y": 425.75,
+            "width": 1072,
+            "height": 173
+          }
+        }
+      ],
+      "markdownDialog": true
+    },
+    {
+      "width": 1440,
+      "skin": "midnight",
+      "files": [
+        {
+          "name": "checkin.csv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 170,
+            "y": 313.75,
+            "width": 1100,
+            "height": 332.5
+          },
+          "grid": {
+            "x": 183,
+            "y": 381.75,
+            "width": 1074,
+            "height": 251.5
+          },
+          "table": {
+            "x": 184,
+            "y": 425.75,
+            "width": 1072,
+            "height": 173
+          }
+        },
+        {
+          "name": "checkin.tsv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 170,
+            "y": 313.75,
+            "width": 1100,
+            "height": 332.5
+          },
+          "grid": {
+            "x": 183,
+            "y": 381.75,
+            "width": 1074,
+            "height": 251.5
+          },
+          "table": {
+            "x": 184,
+            "y": 425.75,
+            "width": 1072,
+            "height": 173
+          }
+        },
+        {
+          "name": "library.csv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 170,
+            "y": 313.75,
+            "width": 1100,
+            "height": 332.5
+          },
+          "grid": {
+            "x": 183,
+            "y": 381.75,
+            "width": 1074,
+            "height": 251.5
+          },
+          "table": {
+            "x": 184,
+            "y": 425.75,
+            "width": 1072,
+            "height": 173
+          }
+        }
+      ],
+      "markdownDialog": true
+    },
+    {
+      "width": 430,
+      "skin": "daylight",
+      "files": [
+        {
+          "name": "checkin.csv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 17.203125,
+            "y": 261.25,
+            "width": 395.59375,
+            "height": 437.5
+          },
+          "grid": {
+            "x": 30.203125,
+            "y": 329.25,
+            "width": 369.59375,
+            "height": 356.5
+          },
+          "table": {
+            "x": 31.203125,
+            "y": 373.25,
+            "width": 460.78125,
+            "height": 278
+          }
+        },
+        {
+          "name": "checkin.tsv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 17.203125,
+            "y": 261.25,
+            "width": 395.59375,
+            "height": 437.5
+          },
+          "grid": {
+            "x": 30.203125,
+            "y": 329.25,
+            "width": 369.59375,
+            "height": 356.5
+          },
+          "table": {
+            "x": 31.203125,
+            "y": 373.25,
+            "width": 460.78125,
+            "height": 278
+          }
+        },
+        {
+          "name": "library.csv",
+          "modal": true,
+          "panelPreserved": true,
+          "search": true,
+          "zoom": true,
+          "escape": true,
+          "focusReturned": true,
+          "dialog": {
+            "x": 17.203125,
+            "y": 261.25,
+            "width": 395.59375,
+            "height": 437.5
+          },
+          "grid": {
+            "x": 30.203125,
+            "y": 329.25,
+            "width": 369.59375,
+            "height": 356.5
+          },
+          "table": {
+            "x": 31.203125,
+            "y": 373.25,
+            "width": 460.78125,
+            "height": 278
+          }
+        }
+      ],
+      "markdownDialog": true
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\table-dialog-wide\\daylight-1440.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\table-dialog-wide\\midnight-1440.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\table-dialog-wide\\daylight-430.png"
+  ],
+  "url": "http://127.0.0.1:5173/__table-dialog.html",
+  "status": "passed"
+}

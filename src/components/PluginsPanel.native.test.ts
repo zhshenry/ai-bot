@@ -45,7 +45,7 @@ vi.mock("./PostizCard", () => ({ PostizCard: ({ onConnection }: { onConnection(v
 import { PluginsPanel } from "./PluginsPanel";
 import { StoreSourceContext } from "@/state/store-context";
 import { api } from "@/state/store";
-import { t } from "@/lib/i18n";
+import { loadLocale, setLocale, t } from "@/lib/i18n";
 import { connectedInventoryCopy } from "@/lib/connector-status";
 import { CLI_DEFAULT_MODEL } from "../../shared/native-cli";
 
@@ -281,6 +281,28 @@ it("returns by Escape before closing, retaining the catalog search, category and
   expect(fixture.dispatch).not.toHaveBeenCalledWith({ type: "togglePlugins", open: false });
   await act(async () => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", cancelable: true })); });
   expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "togglePlugins", open: false });
+});
+
+it.each(["en", "zh"])("describes live and background controls on the CLI pages in %s only", async language => {
+  await act(async () => { await loadLocale(language); });
+  try {
+    await draw();
+    for (const [app, capability, limit] of [
+      ["codex", "nativeCli.details.capability.codexCli", "nativeCli.details.limit.codexCli"],
+      ["claude", "nativeCli.details.capability.claudeCli", "nativeCli.details.limit.claudeCli"],
+    ] as const) {
+      await click(`[data-app-tile="cli-${app}"]`);
+      let detail = host.querySelector("[data-native-cli-capabilities]")!;
+      expect(detail.textContent).toContain(t(capability));
+      expect(detail.textContent).toContain(t(limit));
+      await click("[data-apps-back]");
+      await click(`[data-app-tile="cli-${app}-desktop"]`);
+      detail = host.querySelector("[data-native-cli-capabilities]")!;
+      expect(detail.textContent).toContain(t("nativeCli.details.desktopConnection"));
+      expect(detail.textContent).not.toContain(t(capability));
+      await click("[data-apps-back]");
+    }
+  } finally { await act(async () => { setLocale("en"); }); }
 });
 
 it("keeps native connection errors in the detail page and sends mutations only from its action", async () => {

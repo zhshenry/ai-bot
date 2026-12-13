@@ -43,11 +43,11 @@ import { EVENT_RETRY_WINDOW_MS, MAX_EVENT_RECEIPTS, type EventRunReceipt } from 
 import { attachmentPathsOf } from "./routine-attachments.ts";
 import { loadInstalledPackage, matchingRequestReceipt, rememberRequest } from "./routine-load.ts";
 import { applyHolds, holdCauses, type AppliedHolds } from "./routine-holds.ts";
-import { cancelUnfinishedRuns, interruptRunTurns } from "./routine-stops.ts";
+import { cancelUnfinishedRuns, interruptRunTurns, revokeRoutineAppAuthorization } from "./routine-stops.ts";
 import { cloneRoutine, cloneRun, sanitizeInput } from "./routine-input.ts";
 import { applyCheckResult, codedLine, keptRunOutput, routineLine, runLineFields, type RoutineLineCodes, type RoutineTroubleCode } from "./routine-lines.ts";
 import { checkHold, CHECK_BOOT_HOLD_MS, type CheckHold } from "./routine-check-pacing.ts";
-import { resolveRoutineResultsThread, routineRunDefinition, type ResultsThreadAllocation } from "./routine-run-definition.ts";
+import { resolveRoutineResultsThread, routineBotInstructions, routineRunDefinition, type ResultsThreadAllocation } from "./routine-run-definition.ts";
 
 export type { RoutineContextAttachment, RoutineIntervalWindow, RoutineRunStatus, RoutineRunTrigger };
 export { intervalHasRestrictions } from "./routine-intervals.ts";
@@ -330,6 +330,11 @@ export class RoutineManager {
     return this.routines.map(routine => this.routineWithHealth(routine));
   }
 
+  appActionRoutine(id: string): Routine | undefined {
+    const routine = this.routines.find(candidate => candidate.id === id && candidate.appAction);
+    return routine && cloneRoutine(routine);
+  }
+
   clearFrozenResultsThreads(): void {
     if (!this.frozenPending) return;
     for (const routine of this.routines) {
@@ -467,6 +472,13 @@ export class RoutineManager {
     return run ? cloneRun(run) : null;
   }
 
+  recordBotCheckin(id: string, result: RoutineActionResult): void {
+    const run = this.runs.find(candidate => candidate.id === id && candidate.appAction?.kind === "bot-checkin");
+    if (!run) return;
+    this.commitMutation(() => { run.actionResult = result; });
+    this.emitRun(run);
+  }
+
   noteReport(id: string, report: RoutineRunReport | undefined): RoutineRun | null {
     const run = this.runs.find((candidate) => candidate.id === id);
     if (!run) return null;
@@ -521,16 +533,12 @@ export class RoutineManager {
     this.assertWritable();
     const routine = this.routines.find(value => value.id === id);
     if (!routine?.appAction) return null;
-    const stopped: RoutineRun[] = [];
-    this.commitMutation(() => {
-      delete routine.appAction!.authorization;
-      routine.enabled = false; routine.nextRunAt = null; routine.updatedAt = Math.max(this.now(), routine.updatedAt + 1);
-      for (const run of this.runs) {
-        if (run.routineId !== id || !["queued", "running", "waiting"].includes(run.status)) continue;
-        this.appExecutions.get(run.id)?.abort(); run.status = "cancelled"; run.finishedAt = this.now(); stopped.push(run);
-      }
-    });
-    this.emitRoutine(routine); for (const run of stopped) this.emitRun(run);
+    let stopped: RoutineRun[] = [];
+    this.commitMutation(() => { stopped = revokeRoutineAppAuthorization(routine, this.runs, this.now()); });
+    for (const run of stopped) this.appExecutions.get(run.id)?.abort();
+    this.emitRoutine(routine);
+    for (const run of stopped) this.emitRun(run);
+    interruptRunTurns(stopped.filter(run => run.appAction?.kind === "bot-checkin"), this.options);
     return this.routineWithHealth(routine);
   }
 
@@ -1017,7 +1025,7 @@ export class RoutineManager {
             const once = runsOnce(routine.schedule), blocker = once ? undefined : blockingRun(this.runs, routine.id), spaced = once ? null : runSpacing(routine, this.runs);
             const scheduledQueued = this.runs.some(run => run.routineId === routine.id && run.status === "queued" &&
               (run.triggerSource ?? (run.manual ? "manual" : "schedule")) === "schedule");
-            const capped = routine.appAction || routine.target !== "room-goal" && this.options.pausedText?.(routine.botId) ? null : this.options.capSkip?.(routine.botId, routine.id);
+            const capped = routine.appAction?.kind === "app-checkin" || routine.target !== "room-goal" && this.options.pausedText?.(routine.botId) ? null : this.options.capSkip?.(routine.botId, routine.id);
             const skipFor = capped ?? (blocker && !(routine.overlap === "queue" && !scheduledQueued) ? { behind: blocker.run.id, why: blocker.why, waitingSince: blocker.waitingSince }
               : spaced && spaced.until > now ? { behind: spaced.behind, why: spaced.why } : undefined);
             if (!skipFor) {
@@ -1101,7 +1109,7 @@ export class RoutineManager {
         if (state === "missing") { this.failRun(run, this.missingTargetMessage(run.target)); continue; }
         const paused = run.target === "room-goal" ? null : this.options.pausedText?.(run.botId, run);
         if (!this.ledger.ready(run)) continue; if (this.ledger.startedElsewhere(run)) { const line = codedLine("error", "routines.server.duplicate"); Object.assign(run, line.codes); void this.cancelRun(run.id, line.text); continue; }
-        if (paused) { if (triggerSource !== "manual" && this.options.held?.(run.botId)) void this.cancelRun(run.id, paused); else this.failRun(run, paused); continue; } const startedBy = run.byPerson ? "manual" : triggerSource, capped = run.appAction ? null : this.options.capText?.(run.botId, startedBy); if (capped) { if (startedBy === "manual") this.failRun(run, capped); else void this.cancelRun(run.id, capped); continue; } const gated = run.appAction || triggerSource === "manual" ? false : this.gate.hold(run); if (gated === true) { if (this.options.preparing && run.attention !== this.options.preparing) { run.attention = this.options.preparing; this.emitRun(run); } continue; } if (gated) { const again = wakeRetry(run, gated, definition, this.now()); if (again === true) { this.saveLater(); this.emitRun(run); } else this.failRun(run, again); continue; }
+        if (paused) { if (triggerSource !== "manual" && this.options.held?.(run.botId)) void this.cancelRun(run.id, paused); else this.failRun(run, paused); continue; } const startedBy = run.byPerson ? "manual" : triggerSource, fixedAction = run.appAction?.kind === "app-checkin", capped = fixedAction ? null : this.options.capText?.(run.botId, startedBy); if (capped) { if (startedBy === "manual") this.failRun(run, capped); else void this.cancelRun(run.id, capped); continue; } const gated = fixedAction || triggerSource === "manual" ? false : this.gate.hold(run); if (gated === true) { if (this.options.preparing && run.attention !== this.options.preparing) { run.attention = this.options.preparing; this.emitRun(run); } continue; } if (gated) { const again = wakeRetry(run, gated, definition, this.now()); if (again === true) { this.saveLater(); this.emitRun(run); } else this.failRun(run, again); continue; }
         const startedAt = this.now();
         const suffix = ` · ${new Date(startedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}`;
         const title = `${run.routineName.slice(0, 80 - suffix.length).trimEnd()}${suffix}`;
@@ -1120,6 +1128,7 @@ export class RoutineManager {
           continue;
         }
         Object.assign(run, { threadId: task.threadId, startedAt, status: "running" } satisfies Partial<RoutineRun>); this.clock.from(run, "workedMs", startedAt); delete run.workedMs; this.clock.stop(run, "busyMs", true);
+        if (run.appAction?.kind === "bot-checkin") run.actionResult ??= { actionId: run.id, connectionId: run.appAction.connectionId, status: "not-executed", claimedThisRun: false };
         try { this.save(); } catch (error) { Object.assign(run, { status: "queued", startedAt: undefined } satisfies Partial<RoutineRun>); throw error; }
         this.emitRun(run);
         try {
@@ -1129,7 +1138,7 @@ export class RoutineManager {
             continue;
           }
           const triggerSource = run.triggerSource ?? (run.manual ? "manual" : "schedule");
-          if (run.appAction) {
+          if (run.appAction?.kind === "app-checkin") {
             void this.executeApplicationAction(run);
           } else if (run.target === "room-goal") {
             if (!this.options.startGoal) {
@@ -1145,10 +1154,11 @@ export class RoutineManager {
               (message) => this.failThread(task.threadId, message, { cause: "refused" }),
             );
           } else {
+            const instructions = routineBotInstructions(run, prompt);
             await this.options.startTurn(
               run.botId,
               task.threadId,
-              startPrompt(run, prompt, composeExecutionPrompt({ id: run.routineId, name: run.routineName, trigger: triggerSource, runOn: run.runOn ?? "maus" }, prompt, run.attachments, continuityCarry(run, this.routines, this.runs)), (first) => this.options.promptSaid?.(task.threadId, first) === true),
+              startPrompt(run, instructions, composeExecutionPrompt({ id: run.routineId, name: run.routineName, trigger: triggerSource, runOn: run.runOn ?? "maus" }, instructions, run.attachments, continuityCarry(run, this.routines, this.runs)), (first) => this.options.promptSaid?.(task.threadId, first) === true),
               run.runOn ?? "maus",
               triggerSource,
               (message) => this.failThread(task.threadId, message, { cause: "refused" }), run.id,
@@ -1391,7 +1401,7 @@ export class RoutineManager {
   }
 
   private targetState(target: Pick<RoutineRun, "target" | "groupId" | "botId" | "appAction">): "ready" | "busy" | "missing" {
-    if (target.appAction) return this.options.appActionBotState?.(target.botId) ?? "missing";
+    if (target.appAction?.kind === "app-checkin") return this.options.appActionBotState?.(target.botId) ?? "missing";
     if (target.target === "room-goal") {
       if (!this.options.goalState) return "missing";
       return this.options.goalState(target.groupId, target.botId);

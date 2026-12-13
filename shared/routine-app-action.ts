@@ -1,6 +1,6 @@
-/** Only this reviewed application action may run without a model. Its identity is captured by the host before confirmation. */
+/** The host captures the connected account before confirmation. The action kind distinguishes a fixed worker from a Bot turn. */
 export interface RoutineAppAction {
-  kind: "app-checkin";
+  kind: "app-checkin" | "bot-checkin";
   connectionId: "workbuddy-desktop";
   accountRef: string;
   accountName: string;
@@ -18,5 +18,6 @@ export interface RoutineActionResult {
   reward?: number | null;
   claimedThisRun: boolean;
   reason?: string;
-  modelTokens: 0;
+  modelTokens?: 0;
+  csv?: "pending" | "written";
 }

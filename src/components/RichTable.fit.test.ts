@@ -101,7 +101,7 @@ describe("a table in a reply", () => {
     expect(css).toMatch(/\.chat-wide \.chat-md > :not\(\.chat-table\) \{\s*max-width: var\(--chat-prose-max\);\s*min-width: 100%;/);
   });
 
-  it("lets a short file preview hug its columns, and keeps a document preview on the wide frame", () => {
+  it("fixes the table preview frame while documents keep their reading frame", () => {
     const columns = ["date", "status", "auto_claimed", "reward", "note"].map((text) => ({ text }));
     const rows = [
       ["2026-12-08", "claimed", "1", "100", "用户明确要求由鸡代打"],
@@ -109,9 +109,9 @@ describe("a table in a reply", () => {
     ].map((row) => row.map((text) => ({ text })));
     const fitted = parse(renderToStaticMarkup(createElement(RichTable, { columns, rows, name: "checkin-log-main.csv", expanded: true, fit: true })));
     const grid = fitted.querySelector(".rich-table")!;
-    expect(grid.className).toContain("w-max");
+    expect(grid.className).toContain("w-full");
     expect(grid.className).not.toContain("chat-prose-max");
-    expect(fitted.querySelector("table")!.className).toContain("w-max");
+    expect(fitted.querySelector("table")!.className).toContain("w-full");
     const beside = parse(renderToStaticMarkup(createElement(RichTable, { columns, rows, name: "checkin-log-main.csv", expanded: true })));
     expect(beside.querySelector(".rich-table")!.className).toContain("min-w-[min(100%,var(--chat-prose-max))]");
 
@@ -122,11 +122,13 @@ describe("a table in a reply", () => {
     try {
       flushSync(() => root.render(createElement(TableDialog, { title: "checkin-log-main.csv", onClose() {}, returnFocus: null, fit: true, children: "rows" })));
       const preview = document.body.querySelector("dialog")!;
-      expect(preview.className).toContain("w-max");
-      expect(preview.className).toContain("max-w-[min(92vw,840px)]");
+      expect(preview.className).toContain("w-[min(92vw,1100px)]");
+      expect(preview.className).toContain("h-[min(86dvh,720px)]");
+      expect(preview.className).toContain("max-w-none");
       expect(preview.className).not.toContain("1400px");
       flushSync(() => root.render(createElement(TableDialog, { title: "notes.md", onClose() {}, returnFocus: null, children: "doc" })));
       expect(document.body.querySelector("dialog")!.className).toContain("w-[min(96vw,1400px)]");
+      expect(document.body.querySelector("dialog")!.className).toContain("h-fit");
     } finally {
       root.unmount();
       vi.restoreAllMocks();

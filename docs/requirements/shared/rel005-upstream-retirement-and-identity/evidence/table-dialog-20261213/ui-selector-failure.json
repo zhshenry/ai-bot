@@ -1,0 +1,18 @@
+{
+  "browser": "Browser plugin not available; owned Playwright Chrome",
+  "cases": [
+    {
+      "width": 1440,
+      "skin": "daylight",
+      "files": []
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\table-dialog\\failure.png"
+  ],
+  "url": "http://127.0.0.1:5173/__table-dialog.html",
+  "status": "failed",
+  "error": "TimeoutError: locator.innerText: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('dialog[open]').getByRole('button', { name: '重置缩放为 100%' })\u001b[22m\n"
+}

@@ -1,0 +1,213 @@
+{
+  "schema": 2,
+  "requirement": "REL005",
+  "scope": "表格默认弹窗的交互约定、需求状态及隔离界面验收证据",
+  "head": "5c2fdaac087d4a14dc1c4907be88c3c7583ef0c6",
+  "files": [
+    {
+      "file": "UX-CONTRACT.md",
+      "object": "66280d66046055f39edaf58ab9ceee3da41c3304",
+      "sha256": "1ba3de36cbcb5fd87b08ba3fa7e790bce1fcbb35e35a360599765cf7f0bec51d"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "cd677c9058acdced020135c5bda50d3a06359201",
+      "sha256": "9de8a863664d818180d663b2ec837a64d173e989ed3fa247445b6f7e71b067bf"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "object": "63f6fbf8944c88f5b18ad4e010b92496dad309b2",
+      "sha256": "c31d7325224dbdb316f9457f9429095c7127e8eaf15765d1ff6c7f6df74ce734"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+      "object": "ae0e66c1dc6ddba8ac9cb6f26ba04b2c01a4e11f",
+      "sha256": "a538922ceab05f715ad8701f76efdde7d54534d15b27e6a84f64f57d292e0e9b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-table-dialog-20261213.md",
+      "object": "9a6b69be7f496e7d6e2d48697327c8676355e9e0",
+      "sha256": "d8cf83b0864b58913d887e9591fe5bbd8c40c18b618e97609789257d25b10e9a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/ui-results.json",
+      "object": "508454c3f3a2fa98ff2f6dfd9a9cb97e587e1f4f",
+      "sha256": "e85c4320a8dc820d0ecba5d24b1119ffd79e699bb7ed70c8ac85af054af65159"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/ui-selector-failure.json",
+      "object": "270f236a8add265d8a5928abe9e8dc7719d58ebd",
+      "sha256": "4af2eb8faad16c82b0d029cf9c8ddcb4621cb8da1aac266cc924235055a03952"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/check-ui.mjs.txt",
+      "object": "845f7fec691503b7162c013e86833f6d5c154cc2",
+      "sha256": "f313658e96c12107b9e6dbdee0fa5805f13f90e52889150b185f26d6bca09d98"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/preview.tsx.txt",
+      "object": "c2d0046615cc8e85ecd97a3a0fca8b1f59ea81fb",
+      "sha256": "fda3a2de43807e5711805bca36b1522e08bc8eb44b3458fb2846339d2888070c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/daylight-1440.png",
+      "object": "702095ab9b8c2a55ac607145151b89526aa81eb1",
+      "sha256": "e05e65c420718025e6e900bcfda4e20e430e6b3f2d72c10447158bae51c84148"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/midnight-1440.png",
+      "object": "fddfbcfdf9d438f2b46459b469c6f4e05398557f",
+      "sha256": "3bce6622d3e78a34b87ec061b865cd9f730e2d654d45b153c99a4f71d7192020"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/daylight-430.png",
+      "object": "171daedc386c62dd62fc61eb243e92105d5762fd",
+      "sha256": "29c5227801f0f1a3dbe0e5ba1fcc713c03e9146c4cbe17b3bac7cc84903890ad"
+    }
+  ],
+  "remaining": [
+    "准确候选完整 Windows、真实安装及发行另验；源码范围由本项 handoff-code 单独证明"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-13T12:48:38.906Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-13T12:48:38.953Z",
+      "finishedAt": "2026-12-13T12:49:17.444Z",
+      "sha256": "1d891a366029fda2f772fbca3b397fd05a97a5f152726bdca77a3f425cf3e003"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-13T12:49:17.446Z",
+      "finishedAt": "2026-12-13T12:49:54.268Z",
+      "sha256": "ba382c24a9a1ab0fa64c32f64e11071058de4f3c5044f69e5d11595c15db2f31"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-13T12:49:54.270Z",
+      "finishedAt": "2026-12-13T12:50:16.158Z",
+      "sha256": "8ea7f2df8575d3064f07319c2495bb48f7979bab2772820b863e0e2376d332d3"
+    }
+  ],
+  "selection": {
+    "base": "5c2fdaac087d4a14dc1c4907be88c3c7583ef0c6",
+    "platform": "win32",
+    "relatedTests": []
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-13T12:50:16.672Z"
+}

@@ -23,7 +23,8 @@ export function partlyDone(run: RoutineRun): boolean {
 export function routineRunLabel(run: RoutineRun): string {
   if (run.actionResult && !["queued", "running", "waiting"].includes(run.status)) {
     const keys = { succeeded: "server.appActions.succeeded", "already-completed": "server.appActions.alreadyCompleted", "not-executed": "server.appActions.notExecuted", blocked: "server.appActions.blocked", unknown: "server.appActions.unknown", failed: "server.appActions.failed" } as const;
-    return t(keys[run.actionResult.status]);
+    const label = t(keys[run.actionResult.status]);
+    return run.actionResult.csv === "pending" ? `${label} · ${t("routines.appAction.csvPending")}` : label;
   }
   if (run.goalStatus) return t(`routines.goal.${run.goalStatus}`);
   const status = t(partlyDone(run) ? "routines.status.partial" : `routines.status.${run.status}`);
@@ -33,6 +34,7 @@ export function routineRunLabel(run: RoutineRun): string {
 export function routineRunTone(run: RoutineRun): string {
   if (run.status === "waiting" || partlyDone(run) || ["needs-input", "limit-reached", "paused"].includes(run.goalStatus ?? "")) return "text-warning";
   if (["failed", "missed"].includes(run.status) || ["failed", "blocked"].includes(run.goalStatus ?? "")) return "text-danger";
+  if (run.status === "completed" && run.actionResult && !["succeeded", "already-completed"].includes(run.actionResult.status)) return "text-warning";
   if (run.status === "running") return "text-accent";
   if (run.status === "completed" && (!run.goalStatus || run.goalStatus === "completed")) return "text-success";
   return "text-ink-secondary";
