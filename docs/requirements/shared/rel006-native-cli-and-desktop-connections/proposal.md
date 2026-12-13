@@ -1,5 +1,7 @@
 # REL006 · CLI 与桌面端内置引擎独立连接
 
+2026-12-14 发行补记：Codex CLI 原会话控制及 Claude 后台状态／输出／停止已随 v0.2.4-rc.3 发布；准确候选 Windows、安装和升级通过，真实账号、版本条件及 Claude 前台消息继续独立验收。 [本次发行与认证证据](../rel002-release-and-issue-workflow/release-v0.2.4-rc.3-20261214.md#rc-发行结果)。带日期的开发状态和失败原件保留。
+
 2026-12-13 CLI 会话控制在 v0.2.4-rc.2 发布后进入开发。Codex CLI 支持对已绑定的原会话排队和查回执，并通过与原终端共用的本机 App Server 查看、追加和停止指定轮次。Claude Code CLI 支持 `/bg` 交接后的后台状态、最近输出和停止。应用详情仍按 CLI 和 Desktop 分别展示，操作条件及验收见[本次记录](qa.md#cli-会话控制2026-12-13)。新能力待后续候选发行。
 
 2026-12-07 新 Desktop 范围的设计关联：WorkBuddy、TRAE CN、Qoder CN 的应用连接、原聊天与签到由独立 [REL020 方案](../rel020-desktop-app-connections-and-checkin/proposal.md)承载；仅设计，尚未实施。该方案不以新 CLI 会话抵扣 Desktop 原会话验收，不改写本需求已发布七家引擎的范围。

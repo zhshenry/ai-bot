@@ -1,0 +1,102 @@
+{
+  "tag": "v0.2.4-rc.3",
+  "candidate": "7d1763a71dae5c290f897d404bef513881a1b342",
+  "base": "5c2fdaac087d4a14dc1c4907be88c3c7583ef0c6",
+  "ciRun": 49142992461,
+  "handoffs": [
+    "../release-actions/artifact-YNZTrY/receipt.json"
+  ],
+  "fromVersions": [
+    "0.2.4-rc.2",
+    "0.2.3"
+  ],
+  "closing": {
+    "root": "C:\\Myself\\vibe_coding\\ai_bot",
+    "documents": [
+      {
+        "path": "docs/requirements/shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.3-20261214.md",
+        "template": "close/0.md",
+        "templateSha256": "a483e5880d8f778554dcd75c3e114afdefb05295ca21bbea5accf9284c7eaa02",
+        "expectedSha256": "27e791f3df6d2f86070e976c17e2ae183741c05acd059dfe6c238e8603de3ccb"
+      },
+      {
+        "path": "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+        "template": "close/1.md",
+        "templateSha256": "031445c2a0759b40fd879b3550372c16409d0f5182e47bdcfb28d8fb8f4860b5",
+        "expectedSha256": "2b0d36158db76550bf84f0304158e2fd1802fd9fa4f4343fe415a64953a50074"
+      },
+      {
+        "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+        "template": "close/2.md",
+        "templateSha256": "1e9bf52613d1270e74f8ed51e4587ad145f3eefb7548047496efa8eb66f010bf",
+        "expectedSha256": "eb20d04267bf86b59ff570484100c5ea321466d240e1f7e08f5f87de9c1030ff"
+      },
+      {
+        "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+        "template": "close/3.md",
+        "templateSha256": "e0d5226eef5c21db65264a2e77b0253dd734b69fd63f51eb89f81a8b958c23fe",
+        "expectedSha256": "2e962904550eef9ef75640fc94530b00623541db9e1ae14dbc46b393e106d426"
+      },
+      {
+        "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa.md",
+        "template": "close/4.md",
+        "templateSha256": "d7ceed00de0a287c0601230f4698ef2a0c69db36cfd394085c02aa00c273ca3c",
+        "expectedSha256": "b293626a0ffab86734f8c485cd54e3e2b70b28804453440967f407a20bc5115b"
+      },
+      {
+        "path": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/proposal.md",
+        "template": "close/5.md",
+        "templateSha256": "ef321af1440c097b620f4ff267b241ec60493e198218c9ab99fffaae123045d8",
+        "expectedSha256": "a9ae2caa07585360128c21f44259a0f23485a60cc642afa208f81379c494da49"
+      },
+      {
+        "path": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/qa.md",
+        "template": "close/6.md",
+        "templateSha256": "0e4c5d23650212763d52b8dfe7c412ec91efb88a442d4b683212f1309921f405",
+        "expectedSha256": "cb206aedace7c72ab7a0fabc225b8546c472b4aba9edde50290a16b0f9c73ac9"
+      },
+      {
+        "path": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+        "template": "close/7.md",
+        "templateSha256": "ec8e1fc93ae984691f4edfa5a61ee4fc2c8e14a9b623993e70ddea865985ba76",
+        "expectedSha256": "c49871356c511db8a159ef3d226efe363049f07dcc52246fbe531195b469bd8c"
+      },
+      {
+        "path": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
+        "template": "close/8.md",
+        "templateSha256": "5ed9843973d27b867285b35ddd6dca5184227222d606aae4d3c61831d9b52b7c",
+        "expectedSha256": "5de7f68fe91e3974cc5575929d4e144e7f731ef67356aa9bd20e08de8c65f2df"
+      },
+      {
+        "path": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md",
+        "template": "close/9.md",
+        "templateSha256": "0df6e9806c251de3596ede283866f747012edcf85e2d9b8c2d7afcc07afadc19",
+        "expectedSha256": "ab1246bd9f4d9d010a58661e66ba34f88df27e0cfa6501f9def6e9667fb3e277"
+      },
+      {
+        "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-table-dialog-20261213.md",
+        "template": "close/10.md",
+        "templateSha256": "00ebb9f287d20eedde4644e713b77d29e5b2b79329890074c8ebe8d191cddaa8",
+        "expectedSha256": "d8cf83b0864b58913d887e9591fe5bbd8c40c18b618e97609789257d25b10e9a"
+      },
+      {
+        "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-table-dialog-wide-20261213.md",
+        "template": "close/11.md",
+        "templateSha256": "c2f0da0bcfbf7c9a666440f14f3a75f40690021ecfbf80ff974641260920e2a0",
+        "expectedSha256": "f8e391e1b97809be9c95412a3d19b7495044420835fe035f06b3bb7bfa626177"
+      },
+      {
+        "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-table-dialog-fixed-20261213.md",
+        "template": "close/12.md",
+        "templateSha256": "a8b4fafd27261e504dbb14974fd69bf80743b77643c53cb17eb6e3cf56b75cf7",
+        "expectedSha256": "7901b98a8bec21f27bd38d22df25b178bcc6970f122af8fc0be630ca7926776e"
+      },
+      {
+        "path": "docs/requirements/README.md",
+        "template": "close/13.md",
+        "templateSha256": "fb9b5869a7aef9ef8c1a1c1427d7495559c575419893cc8ea7c93874948ab98f",
+        "expectedSha256": "7df36cfffc7503c8d762b2321c681ab4544bfe7418f77e985cb1a1c4a33bb654"
+      }
+    ]
+  }
+}

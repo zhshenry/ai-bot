@@ -1,0 +1,116 @@
+Updating 8ed4ebf30..7d1763a71
+Fast-forward
+ CHANGELOG.md                                       |    2 +
+ docs/requirements/README.md                        |    2 +
+ .../rc3-codex-history-20261214/.gitattributes      |    1 +
+ .../accepted-local-preflight-report.json           | 2645 +++++++++++++++++
+ .../candidate1/accepted-local-preflight.log        | 1258 ++++++++
+ .../candidate1/authenticated-handoff.json          |   10 +
+ .../candidate1/candidate.json                      |   18 +
+ .../candidate1/handoff-original.zip                |  Bin 0 -> 59893 bytes
+ .../candidate1/handoff-receipt.json                | 2732 +++++++++++++++++
+ .../candidate1/local-preflight.json                |   13 +
+ .../prepared-highlights-and-input-cache.json       |   28 +
+ .../codex-history-green.json                       |    1 +
+ .../codex-history-green.log                        |    1 +
+ .../codex-history-red.json                         |    1 +
+ .../codex-history-red.log                          |    2 +
+ .../failed-ci/16685964844.zip                      |  Bin 0 -> 34066 bytes
+ .../failed-ci/16686394024.zip                      |  Bin 0 -> 532200 bytes
+ .../failed-ci/16686829248.zip                      |  Bin 0 -> 228199 bytes
+ .../failed-ci/16687294357.zip                      |  Bin 0 -> 225926 bytes
+ .../failed-ci/16687429538.zip                      |  Bin 0 -> 258868 bytes
+ .../failed-ci/16687481697.zip                      |  Bin 0 -> 220710 bytes
+ .../failed-ci/16687605851.zip                      |  Bin 0 -> 61360 bytes
+ .../failed-ci/16687662191.zip                      |  Bin 0 -> 249133 bytes
+ .../failed-ci/16687750198.zip                      |  Bin 0 -> 325459 bytes
+ .../failed-ci/16687876767.zip                      |  Bin 0 -> 236116 bytes
+ .../failed-ci/16687941617.zip                      |  Bin 0 -> 255075 bytes
+ .../failed-ci/16688225689.zip                      |  Bin 0 -> 198641 bytes
+ .../failed-ci/job-151157604071.log                 | 1444 +++++++++
+ .../failed-ci/job-151161956009.log                 |  435 +++
+ .../failed-ci/job-151161956054.log                 |  432 +++
+ .../failed-ci/job-151161956056.log                 |  485 +++
+ .../failed-ci/job-151161956063.log                 |  803 +++++
+ .../failed-ci/job-151161956064.log                 |  432 +++
+ .../failed-ci/job-151161956072.log                 |  694 +++++
+ .../failed-ci/job-151161956074.log                 |  490 ++++
+ .../failed-ci/job-151161956085.log                 |  487 +++
+ .../failed-ci/job-151161956157.log                 | 2281 +++++++++++++++
+ .../failed-ci/job-151161956210.log.gz              |  Bin 0 -> 93977 bytes
+ .../failed-ci/job-151161956238.log                 | 2860 ++++++++++++++++++
+ .../failed-ci/job-151161956264.log                 | 3090 ++++++++++++++++++++
+ .../failed-ci/job-151161956270.log                 | 3009 +++++++++++++++++++
+ .../failed-ci/job-151161956272.log                 | 2422 +++++++++++++++
+ .../failed-ci/job-151161956294.log                 | 2096 +++++++++++++
+ .../failed-ci/job-151161956310.log.gz              |  Bin 0 -> 147707 bytes
+ .../failed-ci/job-151168494168.log                 |   93 +
+ .../failed-ci/preservation.json                    |  219 ++
+ .../failed-ci/source.json                          | 2978 +++++++++++++++++++
+ .../legacy-and-selection-green.json                |    1 +
+ .../legacy-and-selection-green.log                 |    1 +
+ .../rc3-codex-history-20261214/legacy-lint.log     |    0
+ .../legacy-typecheck.log                           |    4 +
+ .../rc3-codex-history-20261214/manifest.json       |  414 +++
+ .../preflight-legacy-red.json                      |    1 +
+ .../preflight-legacy-red.log                       |    2 +
+ .../rel002-release-and-issue-workflow/proposal.md  |    2 +
+ .../release-v0.2.4-rc.3-20261214.md                |   12 +
+ .../qa.md                                          |    2 +
+ scripts/release/preflight.mjs                      |    2 +-
+ scripts/release/preflight.test.ts                  |    1 +
+ server/codex-conversations.test.ts                 |    4 +-
+ server/codex-conversations.ts                      |    5 +
+ 61 files changed, 31913 insertions(+), 2 deletions(-)
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/.gitattributes
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/candidate1/accepted-local-preflight-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/candidate1/accepted-local-preflight.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/candidate1/authenticated-handoff.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/candidate1/candidate.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/candidate1/handoff-original.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/candidate1/handoff-receipt.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/candidate1/local-preflight.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/candidate1/prepared-highlights-and-input-cache.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/codex-history-green.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/codex-history-green.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/codex-history-red.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/codex-history-red.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16685964844.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16686394024.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16686829248.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16687294357.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16687429538.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16687481697.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16687605851.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16687662191.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16687750198.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16687876767.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16687941617.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16688225689.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151157604071.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956009.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956054.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956056.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956063.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956064.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956072.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956074.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956085.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956157.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956210.log.gz
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956238.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956264.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956270.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956272.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956294.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956310.log.gz
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151168494168.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/preservation.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/source.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/legacy-and-selection-green.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/legacy-and-selection-green.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/legacy-lint.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/legacy-typecheck.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/manifest.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/preflight-legacy-red.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/preflight-legacy-red.log

@@ -1,0 +1,309 @@
+{
+  "files": [
+    {
+      "file": "CHANGELOG.md",
+      "sha256": "641a59201f121b786df06e6f0ff712d90e49d6b2b25ae901e16f62f6452e7f9e",
+      "object": "b7e99cf5870467c7847afc0a8634ea6ed23dc49e"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "7df36cfffc7503c8d762b2321c681ab4544bfe7418f77e985cb1a1c4a33bb654",
+      "object": "b54403bced594a3b8842d01bfe96304679780d74"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/candidate1/accepted-local-preflight-report.json",
+      "sha256": "1a4f988dfd96a12ce34d402bc585b582df3c0051693fc3c1aea6a63a29b627ab",
+      "object": "2b95d73432e9fa58294b5b5eeb0104cbb2b2a70b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/candidate1/accepted-local-preflight.log",
+      "sha256": "e057803094aaf70073931917374da9b94a30f00e7bb3de026ba7e6eb668d2b14",
+      "object": "08cd3dc1fa51f2a9df9363f849722978059e4bc3"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/candidate1/authenticated-handoff.json",
+      "sha256": "40015242b5cc99f2a11018b74d2b57780368bbb85c726a4d288c0d8e25284221",
+      "object": "0cc0250fcb65b96e37cc83b685e4995445fe0cad"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/candidate1/candidate.json",
+      "sha256": "4afebe362419534e9a05ba8feb6afb6d7364657655493d08e56dd213585ffdf1",
+      "object": "86051b085c8b5f6607e587b7d0cbda6b06db45c8"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/candidate1/handoff-original.zip",
+      "sha256": "0aec2d2798f0ae8c55d7a4f4e5359e827421532106462a050e9d830ede962e9f",
+      "object": "6da9bd88605157f3b8c06e0ef58b5842ce6f2f0e"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/candidate1/handoff-receipt.json",
+      "sha256": "19d67075480295b56bdbf46a18f7eacbdfa923dc68ac92c6b873dc711707d66c",
+      "object": "2c28779d970eba436dd9b8e20298486bd77028f8"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/candidate1/local-preflight.json",
+      "sha256": "0c1d489f65dd9d149039d2cd1842d001558ddd1cf251d302315e303ce58da153",
+      "object": "55e25dad31ed6434862452fe48ce4ae299a7cbf3"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/candidate1/prepared-highlights-and-input-cache.json",
+      "sha256": "10c783d4bea48a34b7fb7a9ab14d96926b15bf6d0a560f0d54cd4cd4240cc6d2",
+      "object": "de181abc94a781920b10305f6923bffe5d76767f"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/codex-history-green.json",
+      "sha256": "3801e074c7f2421af0d2d429fcededf1008b3b849f66c7cb56dc890d23da4227",
+      "object": "d1ce34b478875a258497cab3986b3273c5b879e9"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/codex-history-green.log",
+      "sha256": "744a2e81e6e266ee7f8faf603826147c1cbdcff356c257c618599f942da20baa",
+      "object": "9189c5d4083cf2c319e78edc740873b279d30263"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/codex-history-red.json",
+      "sha256": "7621193750d2280f59036449045f24bf49436220f47963de8b6871e0d3c287e4",
+      "object": "37971cc3125268982f35782676cd02d43fd0b3fc"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/codex-history-red.log",
+      "sha256": "5a6abca4f337b24344bc09d25e7f282e1cae0fc83b7c18c3665601dfaf2ec95f",
+      "object": "6670a91b9af2a87794b489acb11d9f969461e11e"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16685964844.zip",
+      "sha256": "3f1cf27d3fd9e39b6a93382449151add4a00ec2b283eefe38b69eccb38dfd0f1",
+      "object": "5147762d770195e6d17254322c8313093b85c17f"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16686394024.zip",
+      "sha256": "a38460b6068664633c8e27df0c7fd3e5e8e5625cc85b9ceb050b41015b0f9095",
+      "object": "ba1c6696f493958053f04969055456eab118698a"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16686829248.zip",
+      "sha256": "e2cd4837b9e09dd41c123bb23c017d5fc36931874f8031ec848e2592243d11a3",
+      "object": "045b88f9986366ffb405bfc9274f8e994749629b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16687294357.zip",
+      "sha256": "085dd8b86b22d8c94035de0a4444571d35db86d3c82a4022d8fac73ab64a8335",
+      "object": "2efd214785ed65276d3f7251bb44be0b931dba26"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16687429538.zip",
+      "sha256": "5c72ff66731da60118d823cef43210b43ab74a4eb4f8ad4d6f16f7039c7c96f2",
+      "object": "070cb1dd5bdb8f615b3335b840cac07b2ca22cc6"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16687481697.zip",
+      "sha256": "075ad60617fb0361f23c3d440410ad6ca522af64ae2ce7e1112c1ad91730d681",
+      "object": "0ec9176efd3f5c4ab4f66e3dad1a7ff066df7668"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16687605851.zip",
+      "sha256": "c9c604cb395ce91c8e0be9f9e83f33731140a2487fa1b4446f175c99f3c2359d",
+      "object": "cbfb1042bbf422ce413c6f18632ae4f88b284b66"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16687662191.zip",
+      "sha256": "d63a4898a3253910b2066b9042970fe54f313d468c2ad9d48d095222d4ae2461",
+      "object": "28e00e77a1ca3484296b4efac1d45b0fd0a74268"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16687750198.zip",
+      "sha256": "3164395f13e8662e07d5320ab0e2fb82b53741f91f582a60bf5e6f9c57d755ce",
+      "object": "759c0ad1a2c01f979d928a6d1b4f2ad4da6471db"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16687876767.zip",
+      "sha256": "6426c8dda197f7fde8076691abcca8bdb72244683be469b2c8a7eb54ab2537cc",
+      "object": "1cf42755a50ddec717a7af82c08495bd5001724d"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16687941617.zip",
+      "sha256": "ad71db06467edf4761e1df8643f6517a02a56a3e10e51efc03ab15e4bcae7306",
+      "object": "1a0dd9702498385f21a52bb3b6cddf9274e66a65"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/16688225689.zip",
+      "sha256": "75cb9394f8afe1f2b17b2f4d00503591522f2a5d143acf481bc4d7c4bc4c52e6",
+      "object": "2a01dfc22fe87351608d3825d641d0e60360beba"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151157604071.log",
+      "sha256": "fdbb2adccfe3aa70840d666b7dd3a030bc0ce790fd475ce697a120bebc26a160",
+      "object": "b8cf5989e9662c4149ff081bb4395e8c0d676107"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956009.log",
+      "sha256": "ba69be17f5973c93a0766d844ba070d55c7497119bf122038ee671e1d9642326",
+      "object": "bb99cb0f162d93c2fe7ac797420f39e678bd538b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956054.log",
+      "sha256": "575d7bc7fd8768976399c015d5edd8d9ca80aea2bd3ed50363a7b510de96466d",
+      "object": "e2512794ff8b8f5272be70d8d01f37145a8e6989"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956056.log",
+      "sha256": "f494627c061e8e5b931abf6128c8c5b42c7353043de4ef30a9681fa77f062289",
+      "object": "851ef333c695b28a78d3485b753091df0a44d686"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956063.log",
+      "sha256": "b1fa391840494f913896dcb7eff9a15050f5a55f48a0ea21240d4c19f9cbc85e",
+      "object": "be31b63cdd57f84b8f13a1dcb2d476404b07f065"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956064.log",
+      "sha256": "3541f8178ace5d7f9f57473ead22375da959bdb4f6d56931c06bb762731fb099",
+      "object": "e890cd92622e1ea515a5850357194cf7c6b77572"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956072.log",
+      "sha256": "58c4360b15f166bf3221cf4206e9de69f88c3dcddbffe6684cc9995a69915fad",
+      "object": "0edebe02a0c3d3dc6c4ae821ff19a0f3d4c9bfaa"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956074.log",
+      "sha256": "74f963f159af1df9d6eaa79e76ccf4b54260c35d0590646ced976400b82fadc6",
+      "object": "98a18a8f4ef5bed12ac50272826903919bbc433b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956085.log",
+      "sha256": "f42703baaefe747486d5674ce53bef570c582a82d62b6718787e35f58c7e2d2f",
+      "object": "1b700ae0678de978f9b948f82f2cbd10b6de2ba0"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956157.log",
+      "sha256": "3d5b5b3d916c2300e2602af3586c162efb51d3a28b4e8e3f05934436d6047a82",
+      "object": "44c9333be24e6968878aa3fe42b4c42862d187c5"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956210.log.gz",
+      "sha256": "0b0ab99840cb3c62908b2b42639371995bcaea9286b8681939b39488d3fc1a80",
+      "object": "8134aee3dda4e359d27e3a8a9042314c31e61b41"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956238.log",
+      "sha256": "1d3addf14647b259bfccf30425c2490066a93054b5e87513aecf93ff4fbf41a8",
+      "object": "759162e380196943b365d061ca896118b91f2aac"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956264.log",
+      "sha256": "15def7ac3e0edd36c5c2e33c5413a507395eeeec3c31c2fd3a296d004d9800e7",
+      "object": "dc7f8d2dc04b878def5c9e5e54d2c03f8899de90"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956270.log",
+      "sha256": "9126d2a50f1c9cfbdfc5be75795cc6e71350311199f50c5448544b58ed035690",
+      "object": "14d8ee681f1a0267f94fb5c273ae3f4d20d66bbc"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956272.log",
+      "sha256": "46f222c5ea8eb157db6fa3a374ab7edbdacfe573cf27f9289648b87fd7ffb078",
+      "object": "9e40e22476a90ec0adca23667cc40567a51d9ed3"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956294.log",
+      "sha256": "0479c3619088b1b73af9af96777408104d68180bb8c76b11bc9364d81b8b49af",
+      "object": "e89d0496e225e188cb49a5a642518ae1e328532b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151161956310.log.gz",
+      "sha256": "17ac426d3c1f11a27d625690e10a78cd980d191b5153780899b63a3e4400c51a",
+      "object": "59a9cf4e81629b300c2737a9c1a63e0ae5455c51"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/job-151168494168.log",
+      "sha256": "c1ed6a3931a29385addf88a037f26e33b4bbf25a106cb7ab2caa74d8fae87514",
+      "object": "5d418f6e5525fcb4624d5f0752745eee4dea9479"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/preservation.json",
+      "sha256": "8f0da328697a481853679416ba7661325a64b70583d67b75d5f42493562c2eaf",
+      "object": "623e0a52cba3097ab2ba3f5684b35dfb8799524d"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/failed-ci/source.json",
+      "sha256": "2de90113c196d4824cefe95dbefd4dbcddb4fdb2ab5aa33bf0ba573a611803c5",
+      "object": "d0e01f6d7c953af2950d8430893c34c9c671c427"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/legacy-and-selection-green.json",
+      "sha256": "2456b1b1b1feab1fea4572774b9ffffc945794bba384ab531a4f314042e02bcc",
+      "object": "ba91345998ab0d74165dfb44dc245c7a326b759f"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/legacy-and-selection-green.log",
+      "sha256": "061b35a746bb942e31d769da058886b36a093bfbfc0e58f4f14ea51b5a9041ef",
+      "object": "e88b3e2dc82519985c02f9cbc968693acd3a00bd"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/legacy-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/legacy-typecheck.log",
+      "sha256": "0307258b7660497d844a367b9a77cb2df4f6b775584ed7b2ec64ca8f064e0861",
+      "object": "861340b1371c4b4109c2674e0f0ff5d4b7d341e6"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/manifest.json",
+      "sha256": "fcdcd3b6d693b8946f6e6dca0fc5f7195938e04c5c7c958751c6a167b70f6fd6",
+      "object": "e6f823168e83ed1b33ab6f7e228dfaceb999d5d0"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/preflight-legacy-red.json",
+      "sha256": "d0a0978d79cba7f2556e2167f78f28b2d051534896019ae846fab229f4247f43",
+      "object": "8e4cf297c31057ed2e062832e4eb729fdae145c6"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/preflight-legacy-red.log",
+      "sha256": "25d0f2fc967f7bd7fd522152d6eab518070fee29e25c9c2401d0c062d2a07f13",
+      "object": "78a198fbd3139cb48794529d4172fc6820bea73e"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+      "sha256": "2b0d36158db76550bf84f0304158e2fd1802fd9fa4f4343fe415a64953a50074",
+      "object": "a6392ca3aac5b905d3d7653278f33dcf3d3a7791"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.3-20261214.md",
+      "sha256": "27e791f3df6d2f86070e976c17e2ae183741c05acd059dfe6c238e8603de3ccb",
+      "object": "d462acdb27136c6f4259f47752ff5e671996d86c"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/qa.md",
+      "sha256": "cb206aedace7c72ab7a0fabc225b8546c472b4aba9edde50290a16b0f9c73ac9",
+      "object": "3734c4b0a5ac1ca1215c299f92b03931a38ff731"
+    },
+    {
+      "file": "scripts/release/preflight.mjs",
+      "sha256": "0f7120638ec1e729f6af561ee4b0e1a5d835fcbb970b193d5f572e8c30c96584",
+      "object": "2b90afaeef8772e937cf5dfdc9dc0254eee3312e"
+    },
+    {
+      "file": "scripts/release/preflight.test.ts",
+      "sha256": "54d83bd82b8c420f648794c177f3b189ea9adf3b36759378b59da5240c1705e7",
+      "object": "b31ed5db4ece2ed72a76c11a0c634caab5825322"
+    },
+    {
+      "file": "server/codex-conversations.test.ts",
+      "sha256": "1971e1ac60dd0c8904f386d5eab38da416826be2e5481449b3a7a73154fadc3e",
+      "object": "4359bc5d962aa3285cc6c47f40ca9da4ec973235"
+    },
+    {
+      "file": "server/codex-conversations.ts",
+      "sha256": "57f994435f756b633c5850ad25df1465cab2d0656e9ac1979135203e7f0a91e2",
+      "object": "3d344b9fb96518d0d18872ba9a143b7cb6234ab3"
+    }
+  ]
+}

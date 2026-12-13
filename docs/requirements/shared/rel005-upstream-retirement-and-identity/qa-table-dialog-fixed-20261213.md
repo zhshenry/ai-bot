@@ -1,5 +1,7 @@
 # 表格弹窗加高并固定尺寸 · 2026-12-13
 
+2026-12-14：本项增量已随 v0.2.4-rc.3 发布，准确候选的完整 Windows、安装／升级与发行见 [本次记录](../rel002-release-and-issue-workflow/release-v0.2.4-rc.3-20261214.md#rc-发行结果)。下文原始开发验收及失败保持原范围。
+
 用户在[加宽预览](evidence/table-dialog-wide-20261213/daylight-1440.png)后要求高度也加大，并固定长宽。本次表格弹窗外框使用 `min(92vw,1100px)` × `min(86dvh,720px)`，宽窗为 1100×720px，小窗保留边距。表格区域填满剩余高度，工具栏与行数栏位于上下两端，滚动在表格视口内完成。文档预览继续按内容取高，默认弹窗路由保持。
 
 仅调整 `src/components/RichTable.tsx` 中表格弹窗及其内部纵向布局；表格视口按固定布局分配空间，缩放不再向该视口写入内容测得的外框尺寸。更新 `RichTable.fit.test.ts` 现有尺寸预期。定向命令 `pnpm exec vitest run src/components/RichTable.fit.test.ts src/components/RichTable.test.ts src/components/FilePreviewPanel.dom.test.ts --maxWorkers=1`，3 文件 28 项通过。

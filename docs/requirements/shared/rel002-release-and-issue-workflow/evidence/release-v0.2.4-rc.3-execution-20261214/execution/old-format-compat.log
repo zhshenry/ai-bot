@@ -1,0 +1,15 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/data-format.test.ts (19 tests | 2 skipped) 15698ms
+     ✓ exits with the one plain line, and creates nothing, when a newer version wrote the data  3290ms
+     ✓ refuses to open a Vault with a large value and an unreadable format marker  5727ms
+     ✓ starts on data the next version marked, as after the Admin rolls a Cloud back one image  3320ms
+     ✓ marks a new data folder with the format it writes  3212ms
+ ✓ scripts/testing/record-data-format.test.ts (3 tests) 4ms
+
+ Test Files  2 passed (2)
+      Tests  20 passed | 2 skipped (22)
+   Start at  01:00:46
+   Duration  19.44s (transform 2.15s, setup 1.88s, import 1.37s, tests 15.70s, environment 0ms)
+

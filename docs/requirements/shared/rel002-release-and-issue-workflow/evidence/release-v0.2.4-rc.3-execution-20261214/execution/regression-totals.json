@@ -1,0 +1,50 @@
+{
+  "proof": {
+    "runId": 49142992461,
+    "attempt": 1,
+    "candidate": "7d1763a71dae5c290f897d404bef513881a1b342",
+    "runtime": "win22-20261207.389.1-X64-24.22.3",
+    "environments": [
+      {
+        "shard": 1,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 2,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 3,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 4,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 5,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 6,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 7,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 8,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      }
+    ],
+    "url": "https://github.com/zhshenry/ai-bot/actions/runs/49142992461"
+  },
+  "totals": {
+    "files": 3169,
+    "passed": 39633,
+    "failed": 0,
+    "skipped": 1062,
+    "todo": 3
+  }
+}

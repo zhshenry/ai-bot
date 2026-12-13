@@ -1,5 +1,7 @@
 # REL006 验收
 
+2026-12-14 发行补记：Codex CLI 原会话控制及 Claude 后台状态／输出／停止已随 v0.2.4-rc.3 发布；准确候选 Windows、安装和升级通过，真实账号、版本条件及 Claude 前台消息继续独立验收。 [本次发行与认证证据](../rel002-release-and-issue-workflow/release-v0.2.4-rc.3-20261214.md#rc-发行结果)。带日期的开发状态和失败原件保留。
+
 2026-12-14 RC3 整合复核：旧历史读取失败的明确诊断在 RPC 共用化中丢失，已在只读边界恢复诊断与错误码；共享当前轮控制语义保持，50 项、类型与本项 Lint 通过。完整候选另验，原失败见 [发行证据](../rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/manifest.json)。
 
 ## CLI 会话控制（2026-12-13）

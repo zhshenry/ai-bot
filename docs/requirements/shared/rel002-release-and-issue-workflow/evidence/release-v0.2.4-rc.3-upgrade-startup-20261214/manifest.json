@@ -1,0 +1,57 @@
+{
+  "candidate": "7d1763a71dae5c290f897d404bef513881a1b342",
+  "runId": 49148459785,
+  "attempt": 1,
+  "status": "failed",
+  "rootCause": "unresolved old RC2 process exit before debug page",
+  "files": [
+    {
+      "file": "attempt-1/source.json",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-upgrade-49148459785-attempt-1/source.json",
+      "size": 19284,
+      "sha256": "5343f47938d5fa0b6fe59a32155f5c8ceaf83bd0c46ae8f2fa4e0293efb9001c"
+    },
+    {
+      "file": "attempt-1/preservation.json",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-upgrade-49148459785-attempt-1/preservation.json",
+      "size": 708,
+      "sha256": "06b29d5caee16c6a57f263d93c06df0e82bd87e382fffa492f6f3abd3d217ab8"
+    },
+    {
+      "file": "attempt-1/16689584852.zip",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-upgrade-49148459785-attempt-1/16689584852.zip",
+      "size": 907,
+      "sha256": "22aeba6329102e941bc21025a12f84af54239274690ef2584d064132303cb5d6"
+    },
+    {
+      "file": "attempt-1/upgrade.json",
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214\\failed-upgrade-49148459785-attempt-1\\artifact-NH1Z9l/upgrade.json",
+      "size": 769,
+      "sha256": "40d47f9c26b9da35a602e09d18d5327efb31787c9642139314e5cae72bd62a05"
+    },
+    {
+      "file": "attempt-1/context.json",
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214\\failed-upgrade-49148459785-attempt-1\\artifact-NH1Z9l/context.json",
+      "size": 418,
+      "sha256": "b72e2f74514b6535c11f6a3d1df540cd2392d820b55ee12f32ed5f503909ecb6"
+    },
+    {
+      "file": "attempt-1/job-151189555599.log",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/failed-upgrade-49148459785-attempt-1/job-151189555599.log",
+      "size": 28531,
+      "sha256": "6a2ba236a4da6098149538b9f515cce32c2776e7fa493fc477d879bdd6a7b81d"
+    },
+    {
+      "file": "runner-stopped-before-recovery.json",
+      "source": ".aibot-scratch/verify-evidence/release-progress/v0.2.4-rc.3/run.json",
+      "size": 8555,
+      "sha256": "8943b51a810b81a04bb92447909e31f08761050d4b759064f254937a47589a62"
+    },
+    {
+      "file": "runner-stopped-before-recovery.log",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/runner.log",
+      "size": 4243,
+      "sha256": "a870b3f73b72d3c8ea790af125edd3d822d3e31ec274ac1e8dd114db9352ae24"
+    }
+  ]
+}

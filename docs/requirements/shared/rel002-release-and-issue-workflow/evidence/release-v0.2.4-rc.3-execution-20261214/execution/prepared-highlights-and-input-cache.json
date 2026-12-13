@@ -1,0 +1,28 @@
+{
+  "candidate": "7d1763a71dae5c290f897d404bef513881a1b342",
+  "checkedAt": "2026-12-13T17:52:31.259Z",
+  "highlights": [
+    "Codex CLI 原会话支持排队消息、查看当前轮次，以及逐次确认后的追加指令和停止；受理与完成状态分别显示。",
+    "Claude Code CLI 可查看后台会话状态与输出，确认后停止指定任务；兼容从原终端通过 /bg 交接的后台记录。",
+    "WorkBuddy 原例行可授权由 Bot 签到，核对领取结果并按日期更新原主 CSV；写入暂不可用时仅补写记录，避免重复领取。",
+    "聊天和资料库的表格弹窗采用最大 1100×720px 固定外框；加载、搜索和缩放不再改变大小，小窗口自动适配。"
+  ],
+  "cache": ".aibot-scratch/build/native/release-v023-input-cache",
+  "results": [
+    {
+      "name": "agent-browser-win32-x64.exe",
+      "size": 22651904,
+      "sha256": "191a4a04bed6fbecc0260eb0fe73f1ab3779a9595bb74e414606b4f57a0ff120"
+    },
+    {
+      "name": "chrome-headless-shell-win64.zip",
+      "size": 120466147,
+      "sha256": "9f405cfaf7bc08bf9e046e653cd3086c0faa1d4e25907de857f7e7f093a20122"
+    },
+    {
+      "name": "cloudflared-windows-amd64.exe",
+      "size": 55329336,
+      "sha256": "76b2805253d0d6ffacb092a7acfbee99e7af6917835c0c5410e23f3ef5052da2"
+    }
+  ]
+}

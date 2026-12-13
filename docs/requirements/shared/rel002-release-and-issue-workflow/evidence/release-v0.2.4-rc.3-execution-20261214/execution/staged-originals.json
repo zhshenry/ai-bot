@@ -1,0 +1,1434 @@
+{
+  "files": [
+    {
+      "file": "CHANGELOG.md",
+      "sha256": "0e552c86462106b518c5f1ce6101a1613059c90e9766aeb9ae52e3c32c599b0c",
+      "object": "04c2525d1a13cdf6a09f20345b2f89355c18faff"
+    },
+    {
+      "file": "UX-CONTRACT.md",
+      "sha256": "63789ad81b2bb658d63a19403276f36d1a8fdf7784b75faf3d89331a05f3149d",
+      "object": "7f41f112195cf777e3a3f49afc8645943df68332"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "707a122b1c9dbba8e51aaeb87c3af24988857a7f5a73b87b7c64ecd34fc7bc3e",
+      "object": "f56b9546247105b8ac05fe1eccd77a2f0bbcd169"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+      "sha256": "af0bae2a06c6bfb839c8e78c0aed9470de338b811e10550a499513763e7adf96",
+      "object": "767ec8c0b385eba229f3805637f2e89e002b6e72"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.3-20261214.md",
+      "sha256": "d55447281dd26b29a7f2465451e371fabf32eeef156a28da5436aa274da15efa",
+      "object": "7535ebec9373c5e595b9dd840e565dd158f28827"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/check-ui.mjs.txt",
+      "sha256": "f313658e96c12107b9e6dbdee0fa5805f13f90e52889150b185f26d6bca09d98",
+      "object": "845f7fec691503b7162c013e86833f6d5c154cc2"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/daylight-1440.png",
+      "sha256": "e05e65c420718025e6e900bcfda4e20e430e6b3f2d72c10447158bae51c84148",
+      "object": "702095ab9b8c2a55ac607145151b89526aa81eb1"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/daylight-430.png",
+      "sha256": "29c5227801f0f1a3dbe0e5ba1fcc713c03e9146c4cbe17b3bac7cc84903890ad",
+      "object": "171daedc386c62dd62fc61eb243e92105d5762fd"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/affected-tests.json",
+      "sha256": "f21a00ee76a63040b2f6bc013fb5ff85bf12eb288feee8af093f1dc1249bccff",
+      "object": "d4e23893014162d6b95c11a1f0003b08b729f61b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/check-2.log",
+      "sha256": "1e90f2eede0290759d4d97fcf3450a757537ba9ed07063c92f08821412799243",
+      "object": "2495bb5b8f734ead133b21533eb3a1ca4ff04de3"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/check-3.log",
+      "sha256": "1907e3717aefae1743c8fa830293ce6733ea6aeaffdc301ce5a10b07bb558578",
+      "object": "67094b74df1158c07b61244f650371ca259495d5"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/check-3.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/check-4.log",
+      "sha256": "e9079f01c34915a84190e2521bed0cc2372dc8d1b5af7e318c9a98d642018c09",
+      "object": "e9ee742495be8d3efa58d4ef2009a891840a10b0"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/check-4.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/check-5.log",
+      "sha256": "d8cd48e0b2d932367b794d1504a24432e16920f516dd41c6eb9e836fe44abca8",
+      "object": "a6123d9872ee59c59822982417d6e591d39b039b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/check-6.log",
+      "sha256": "6c621c757792dd779c2ff9dad5e6688d820610b9b5842483e824d0c2f68c2e29",
+      "object": "57383db542d2b6ed2aa20e29f212222df4731c20"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/check-6.log.input.json",
+      "sha256": "d9ee974735602b3addd2d5b96af51e54bb9c8e2b40a27d15b776fb94dbff7831",
+      "object": "3057a37dd4917ba9fe75b6add8119d5ce2e9976e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/check-7.log",
+      "sha256": "57a2b64f6f75a15eb5fef9c293f49747419064cd937f8e6425ef7db20b987314",
+      "object": "920dc6a155d3b5d30fde203bf53545a1b498125e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/check-7.log.input.json",
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267",
+      "object": "8b3d048aeef6176e64d9f1a1254acc32088a8442"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/check-8.log",
+      "sha256": "3f95bd41f06561c082a3d809b9edb4eacb32f5fb938cc852c40b8e1d75d042fd",
+      "object": "ee25d08ed652b87cc70109577f30cce65d260890"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/check-9.log",
+      "sha256": "781e004fa4f96c40770eb8e2096d8699edfff50ccdaa86f62d54c1219560bf85",
+      "object": "15a3ce2e98a93be7ba56eb4d5beb669e09ca405c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/discovery.json",
+      "sha256": "d5949e1caf4fda481e697bcdeb7bbfa18ce34954b1b86b76b689f83038d5975f",
+      "object": "7435fb0b29f75964bb1ca4fdcd73a08d4f572f16"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-code/receipt.json",
+      "sha256": "1e6d7c409f723a90760364a86bff0bb81c25e26a9820508a7c4e8c5adfea0189",
+      "object": "5dcf78223ba879e9f0d7190a3d5efbd7cd8aa8ce"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-docs/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-docs/check-1.log",
+      "sha256": "1d891a366029fda2f772fbca3b397fd05a97a5f152726bdca77a3f425cf3e003",
+      "object": "081dc951091e06dbf6602a6374a49400e25a1b2b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-docs/check-1.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-docs/check-2.log",
+      "sha256": "ba382c24a9a1ab0fa64c32f64e11071058de4f3c5044f69e5d11595c15db2f31",
+      "object": "fd19d9fd8c924142174df6d44a91774cf7f55ab5"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-docs/check-2.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-docs/check-3.log",
+      "sha256": "8ea7f2df8575d3064f07319c2495bb48f7979bab2772820b863e0e2376d332d3",
+      "object": "60f14585aced70fde5819b7dfbe2e107aad25c55"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/handoff-docs/receipt.json",
+      "sha256": "5d909015ab77dee6dc4ae0165d87e9a8c6d8040cf523a4ab902d84dbf46e8a02",
+      "object": "e590043e87f26f64ce1e6d6b3096afdfa40a8ad2"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/midnight-1440.png",
+      "sha256": "3bce6622d3e78a34b87ec061b865cd9f730e2d654d45b153c99a4f71d7192020",
+      "object": "fddfbcfdf9d438f2b46459b469c6f4e05398557f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/preview.tsx.txt",
+      "sha256": "fda3a2de43807e5711805bca36b1522e08bc8eb44b3458fb2846339d2888070c",
+      "object": "c2d0046615cc8e85ecd97a3a0fca8b1f59ea81fb"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/ui-results.json",
+      "sha256": "e85c4320a8dc820d0ecba5d24b1119ffd79e699bb7ed70c8ac85af054af65159",
+      "object": "508454c3f3a2fa98ff2f6dfd9a9cb97e587e1f4f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-20261213/ui-selector-failure.json",
+      "sha256": "4af2eb8faad16c82b0d029cf9c8ddcb4621cb8da1aac266cc924235055a03952",
+      "object": "270f236a8add265d8a5928abe9e8dc7719d58ebd"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/check-ui.mjs.txt",
+      "sha256": "351451b7a958e36b85431728eb431262ffe6bce5df037a7872f9d9c43527398c",
+      "object": "244d0fdc7c9e20e07167446f5123fad4fbfa93eb"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/daylight-1440-long.png",
+      "sha256": "e511e957e6c0381de707aaa320355c48f0fce31965470bac692f93034196abcc",
+      "object": "14000af8cc3b1810b77a929e2dc5ff7c3c08abb0"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/daylight-1440.png",
+      "sha256": "8265d1926952914b3c27cb812eb32db0018c5c23884c657e85db188e29e75e1a",
+      "object": "7766a3bebc1d35e86064f76c28f911eb85e38671"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/daylight-430.png",
+      "sha256": "381fbff1563d9a7004e54449dedfbf6806823322ac89d46ff2e4da1c5df5575c",
+      "object": "58cbcb6b4ea8b97078c2dce8af41b645fa5373e6"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/guard-recheck.json",
+      "sha256": "3c9e36472401f4fa8e866af0764897cd87725495486c3fc19ce112cbff92975f",
+      "object": "d7ce6a07b83a59e709e633e44ddbbbd9c4dbe2ae"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/guard-restored.json",
+      "sha256": "c4eb995ab6ef2e39beb63e1db62769ac78bafb41cbde5c95049f49bd702c5372",
+      "object": "9d9b6bafa4f18332485432f4d792a9faea252d3a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-final/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-final/affected-tests.json",
+      "sha256": "4970b30a39774c3dc5076b2ec26f8259b57a54380990d99e677409cb3db05081",
+      "object": "9241e7d98aab2226ebd33472c319ab26b954f925"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-final/check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-final/check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-final/check-3.log",
+      "sha256": "99e99fc8a62b5098966155dfda18e9205ba70ddcf6398870a3ab84abfa554b6a",
+      "object": "c3927cef3949756b480eec2871d39e7f20d4d8e4"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-final/check-4.log",
+      "sha256": "7d1382762f9373224f7cf92a858b83c6ceca93c2e60aa805189d8bd7c76122dd",
+      "object": "29d5360625ce7c6b9517f77c376bd55656e1b114"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-final/check-4.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-final/check-5.log",
+      "sha256": "593dfa7bb3e658d9aae752de7fd7f8ea0eab522f0b29a7c7b8227fb71e7af71e",
+      "object": "c324479c4bf5182dc73b9b088dd2fea8c54774da"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-final/check-5.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-final/check-6.log",
+      "sha256": "d8cd48e0b2d932367b794d1504a24432e16920f516dd41c6eb9e836fe44abca8",
+      "object": "a6123d9872ee59c59822982417d6e591d39b039b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-final/check-7.log",
+      "sha256": "f0cde25ef839b17f3cc3a749a2daa4fa1403493ec97ca5ff9065077b4b58c561",
+      "object": "cf730db9299d63118b66d24ddfbd750a7a17b016"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-final/check-7.log.input.json",
+      "sha256": "59f9dac41338ad14afd0ba8c9d4aa8208a735ebf919fa32bf6243f7c5a5f46d2",
+      "object": "7f55ce887e5ff768fa2753f2648af5cb9d29330f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-final/discovery.json",
+      "sha256": "92a8ed0051b2fdf3698963809e402a1a00db3c341255b77e2e316f2496b54053",
+      "object": "c30ade8f2c16fff83c8dbe45176e2f3184fc2926"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-final/receipt.json",
+      "sha256": "341570b161ff75f92cd7c50dfce4be9f32dcfb54ecbc67ba5ab6d02ca78bc2af",
+      "object": "3a35f3b0bcba065c415c665eae58103d3276cf88"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-recheck/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-recheck/affected-tests.json",
+      "sha256": "f21a00ee76a63040b2f6bc013fb5ff85bf12eb288feee8af093f1dc1249bccff",
+      "object": "d4e23893014162d6b95c11a1f0003b08b729f61b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-recheck/cancelled.json",
+      "sha256": "91ce738c04edb23de66ae48070f5ebb4da87c98445558084f780238f6cf2378b",
+      "object": "9b91dd6249ca617813309eeeadc28f2ceb039cb8"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-recheck/check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-recheck/check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-recheck/check-3.log",
+      "sha256": "8220a44032cba8b7772f7c9817a3f4d808eaec9bae2ad20d6340298ef7d54c7c",
+      "object": "8367c2f10d5fd6a91bfd38fb5dcd0ec9eaf43cae"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-recheck/check-4.log",
+      "sha256": "d8cd48e0b2d932367b794d1504a24432e16920f516dd41c6eb9e836fe44abca8",
+      "object": "a6123d9872ee59c59822982417d6e591d39b039b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-recheck/check-5.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-recheck/check-5.log.input.json",
+      "sha256": "bf073a4eeb78354843bd71a9d56e104cd3dcec243a8daea1294182ecbd7af600",
+      "object": "b2e7f641f78b597e196d5c878fa2bc57af8de176"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-recheck/discovery.json",
+      "sha256": "ea1a0037330977abb4470807f26d89f6d29e88cee8c654f3015f2114694f4d99",
+      "object": "e9ace26cdfce555aaa6f5ca0ef0b33af16445eb9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-recheck/receipt.json",
+      "sha256": "b17662682cd329fe2800f83e52bdc15bf1df6b2b7138cc4bdff0479dfecab3f0",
+      "object": "178d555bb429986f6f74aa84268b8c605b2ef7d1"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/affected-tests.json",
+      "sha256": "95a0e504e9222100af5d4a79fc94d9373cf1610f3f0bf0f9a47c4b2d13dc03db",
+      "object": "3e769d8eb926bd344c875668e091bfad27470d5b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/check-10.log",
+      "sha256": "4c6a545124e36e661deed0e4bc3586af803557c37c8289a30848e8dacb3c3997",
+      "object": "fa77e566d8cabcc25be2078c37bbc81574f5e520"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/check-3.log",
+      "sha256": "eb9a80b6a5981617647573025657f0a93a0e443fa4c3956cfdf8a42b4c6d59df",
+      "object": "7f0e798e86b6eb9fc2e069f8772e716968e9584d"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/check-4.log",
+      "sha256": "16c1d93ad566375c6a0422bf08fdd8a2096607c1ba286424089190e120b8fdfb",
+      "object": "dfe59161489cf738e9a7b9fed3eb5eaa3e40a359"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/check-4.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/check-5.log",
+      "sha256": "66fc0461cd7fed2749ce995a3677a9b0e9719811f6eddf6b4619f837834c6efc",
+      "object": "1e1a96cff3c90f81dd7135af42f60bda20c60305"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/check-5.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/check-6.log",
+      "sha256": "d8cd48e0b2d932367b794d1504a24432e16920f516dd41c6eb9e836fe44abca8",
+      "object": "a6123d9872ee59c59822982417d6e591d39b039b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/check-7.log",
+      "sha256": "d664a2f9d4120807f62758e2a07178926ed423917181d0f18745963cdd52f23f",
+      "object": "5d4b5f3a989a25090b83b6a535ce16ff67c0cd5f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/check-7.log.input.json",
+      "sha256": "30af016f885eb2ab9217955e3fd8267701217ccbe5ee867784bd7fdb6b0ec5c5",
+      "object": "48be4f270610066409c54d1904bb2adde7576ec1"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/check-8.log",
+      "sha256": "3f0ad51d908cd3fcc7f92967206068a2d6297e1e6397cd5d6b669ff0129d8629",
+      "object": "a461d4ee5c2bcc964c4af615cafb6873b6832ddb"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/check-8.log.input.json",
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267",
+      "object": "8b3d048aeef6176e64d9f1a1254acc32088a8442"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/check-9.log",
+      "sha256": "baa85d834a77159dec4d6c22f4b27ea49f5e8eea86180b0a246c6358a0f1b9e5",
+      "object": "f41ef68dccf104fca0d013023689b88d158af36c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/discovery.json",
+      "sha256": "47461ce8298e47c91e7855fc27d36a181f6e3bc1a26701e0af30ab1d019eec12",
+      "object": "74a15c622b4364dfe7c00ad0f796c022745cc71f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code-stable/receipt.json",
+      "sha256": "3b3e076c89f022693bd2a5f5d34d2a75916de92164c37a49300fccb74ca04c53",
+      "object": "988c88aa22904bb9f68b4bf0aae36796cebe6b65"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code/affected-tests.json",
+      "sha256": "cb869747de5862112d5efab5b0b2d6334a2e09d17ecb46509f05a3f617aa35a9",
+      "object": "ce48621d85805ae357c91d4f4288e134ab482ac4"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code/check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code/check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code/check-3.log",
+      "sha256": "c11ee03104a68d978494be8ad6138306325dbf7de265500ddc93203e148f0b8a",
+      "object": "cea9cc7fced4252acbcbbe6554bb623adc7f7782"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code/check-4.log",
+      "sha256": "f7163bbf26f18eb3502a68d5bff5a8a4550c284729ce65d894e085f33c2b4a10",
+      "object": "957e4f31defd52800a2c368b47e2f9928ecebe89"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code/check-4.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code/check-5.log",
+      "sha256": "d71f53a32e0a734a558c58d77082f70775d9f4c8bbf29d1607c92d9d7c42b1c1",
+      "object": "5dbba7ac027cae74da20ddf9e720afa86bc14482"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code/check-5.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code/discovery.json",
+      "sha256": "9455489be708231e5b0dcbb9d3bec6eaed91f344db07e8b89869b84664c39ecf",
+      "object": "184ada2367cd691e12e0d8edb2825d6378429d26"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-code/receipt.json",
+      "sha256": "19f10d03ee1aa824dd51408499d45c6c82f124c5d08c20aabd95011d0c7c9805",
+      "object": "3cfcc753b3e2f0604b0b879d2b3e3c8d14fcaac5"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs-final/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs-final/check-1.log",
+      "sha256": "c5dec1da7ea1d7b3a8339e24cf687307dcbb298730241b6b29fa59325b603476",
+      "object": "a9dae5472ab2e4030b658181f0c64053eb6878e3"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs-final/check-1.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs-final/check-2.log",
+      "sha256": "f0e1e077d22c21978cf5fbe769494e18fdef6ce295142d7d020bec83f44fd6a2",
+      "object": "703ac6b6801851301c4c03c60a672aea4ab9a0ac"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs-final/check-2.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs-final/check-3.log",
+      "sha256": "886f04720b3675dbe8bc22e937cb85208e7460f0af6502d10e16c480f3454a39",
+      "object": "07d8e9271aa87bca98a4cf460c625ed389fc9d3c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs-final/receipt.json",
+      "sha256": "a2188bb5beb30414c3643dc40bf474b163547324c06c874d7944cf0f25a9c44e",
+      "object": "ff64d3969fc5ad038674fee95895a204f0093314"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs-stable/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs-stable/check-1.log",
+      "sha256": "48072857366426e7c19b5902204f6da79c2a0beac893ceb3eb5862e89705fe37",
+      "object": "38300d2a66032ee7effb7a4d057fdb69381c0a32"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs-stable/check-1.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs-stable/check-2.log",
+      "sha256": "ab50760bad5a43a20bb3791d354550a03d85d3aa394bf5bea5047e676cde625d",
+      "object": "e4fe10dec77cd26770480619b28a35dda6b7e7bf"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs-stable/check-2.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs-stable/check-3.log",
+      "sha256": "6dbf60f296f03760e295b768735c146da092a7cabf077a8cd4a40f3ba0c2766d",
+      "object": "759408e7f4b05a940407ccc90730a9e93b3054fb"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs-stable/receipt.json",
+      "sha256": "503c7b171a90c1c1f05160737f9496b8b2c1d6384bffba22f090af3400d362af",
+      "object": "0fa50d3c087385939aa97853feac998d922bc94c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs/check-1.log",
+      "sha256": "fcf3621cf9f29c8f9a04036df918e0bf2c74603ba1c08c5f5990a624a7394bff",
+      "object": "86e18799eb20c8ebc60401d6fe259c13d6e35d07"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs/check-1.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs/check-2.log",
+      "sha256": "9de035c1cd44e14a3b33d5eafeceffe7b7c1639e16b09449c97a83d4a017b348",
+      "object": "0ae94cd018e78d9efd3c917f10c22576cf262706"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs/check-2.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/handoff-docs/receipt.json",
+      "sha256": "f5600e6da0d5b1e653df1e5558fc5f56fc3fb2956de7fec82f0b851cb969d7e8",
+      "object": "43118ad315cc858606e19009db6605445cfa069a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/midnight-1280.png",
+      "sha256": "3feaf18facf2bf79549db29d69b17fa29c313ee659b07eb900f9de03267c00c4",
+      "object": "b9fcfe6f925b4936daa117816ababbb7ec9203b7"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/midnight-1440.png",
+      "sha256": "a982cfd3004b4119bc3903838aee87c63096c1bc4830fde8b624b504e749919f",
+      "object": "6c4fbf70e9a5d5f0c0ff141ac7d3ca9f445aea3f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/preview.tsx.txt",
+      "sha256": "fda3a2de43807e5711805bca36b1522e08bc8eb44b3458fb2846339d2888070c",
+      "object": "c2d0046615cc8e85ecd97a3a0fca8b1f59ea81fb"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/ui-results.json",
+      "sha256": "321a58a549a6389f76086cc64d04dcd185c5044ad5964658a81c3b79d2dace65",
+      "object": "79e97028bb9827c1e2024aed8edc83e5fbdc439e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/ui-width-check-failure.json",
+      "sha256": "3074b0d978d8e90e2618766bdae67e02ec4dc0f11303a12fa10a0905681c7003",
+      "object": "f720d639e393b3efe49a5288970d43ae0e415b9d"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-fixed-20261213/wire-recheck.json",
+      "sha256": "41e7a1a0ef16e43d98c4fdb70dddf9f123dbceab9805e95d50e2ff9f7754f199",
+      "object": "59b628cf203efafb828ab51e699b1f9413d98af5"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/check-ui.mjs.txt",
+      "sha256": "2bfa91444fc6ae8d207279580ed86b5890a491c6a2190150b0e984a3fce277f1",
+      "object": "f245d7d00bafef326e770ef1a853c298af3625f1"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/daylight-1440.png",
+      "sha256": "4431197feab61688594d38294dd4bfdd59589bc6fd9189f72fc5b79fc19e30a2",
+      "object": "bee2f21ade3cf94ae7c0183ba21a94003873c124"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/daylight-430.png",
+      "sha256": "3241dead084602a3d7a540137370953a01aae8e395feb64d9589daf5c5130cde",
+      "object": "2c22ddc6fa918e3740077352c48be74aa313c99e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/affected-tests.json",
+      "sha256": "cdfdac61333b2347ddd927ca674e7a9c1b1cd8e7c3bc875810bde2bf7954f4cd",
+      "object": "825a725d1422b4b604892b9385f634393d02c3ac"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/check-10.log",
+      "sha256": "278b29e6751d204c8bc78ab8b8aa1b5b12bfa271ec104bc63752a68cb7236682",
+      "object": "561fd6e7199cb0426cf328af35d91cd4f38f2053"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/check-3.log",
+      "sha256": "1ee21300698b11ab4162cb9b94820849c6a87f3b551711a4f8519027da003796",
+      "object": "5d74434a97432f27ee146d07c66d3479234f195e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/check-4.log",
+      "sha256": "f5a7d3cedd5db045232f9eb08089ccef34a289b14c8f51d8fb5adb015a137030",
+      "object": "3bd51a051481c70d2910d6d5e8b16c2a28dc8c67"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/check-4.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/check-5.log",
+      "sha256": "4caed528a1165903f99652b4223173e869ea467e188104f6ba552c73c879796a",
+      "object": "d5db6d187e73d56b1c4b45aff0ab8108ae8de36a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/check-5.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/check-6.log",
+      "sha256": "d8cd48e0b2d932367b794d1504a24432e16920f516dd41c6eb9e836fe44abca8",
+      "object": "a6123d9872ee59c59822982417d6e591d39b039b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/check-7.log",
+      "sha256": "d7e3f9014d73c39ad2c51f9f8b2ff6914f6cbbc147de7bc271423110eb058df4",
+      "object": "06e5b16c9028adf2cae1d888f634e6076988fe44"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/check-7.log.input.json",
+      "sha256": "5eec22fc1d059537416fc02964c66174464efc4e02c49780e7ad7c850eeb24ed",
+      "object": "9f04e08a1180828cf51e885b85916e98ea4d2e93"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/check-8.log",
+      "sha256": "3abb521e8185a3e23307b0a5bafd70c26370dbae43b5acfec4e712d2b0922a9d",
+      "object": "e75d68b30b0ef00f3634dc7fe532868bf9b1be3a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/check-8.log.input.json",
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267",
+      "object": "8b3d048aeef6176e64d9f1a1254acc32088a8442"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/check-9.log",
+      "sha256": "71bd7356b430e1e6784a7c94a01a37ee710376db7b2e41cc8bce33ac757cfb14",
+      "object": "a8a161bafc1495f6dd9250bf536a43d75f0ad80a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/discovery.json",
+      "sha256": "cbb589b182f331b2527b95028bff9ee890e77e05c5e3ca9ef288a2df5fef3d0f",
+      "object": "b8e0f207205311bf3aa3df4c2fc2df1028c0102f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-code/receipt.json",
+      "sha256": "4590e88d18e779f7e249e9cebe3f2ecd327400059cb7f38d3ed39208f7dcbd4f",
+      "object": "ea78ea175f349d614168719c8941f74483e09399"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-docs/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-docs/check-1.log",
+      "sha256": "36a3ad9ff840bf4b99381c9d7f81ba0c9434ee39266ae44dfb6995d55aa6913d",
+      "object": "02ae0110e8ccbe9e0663573e7d5979e70653e657"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-docs/check-1.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-docs/check-2.log",
+      "sha256": "1ffda7dd0fda629139da0be3ccf3ee6bce81c4559e250557cd70ec76f9f43c7e",
+      "object": "ffa80993be9904650558ea86e7b2961b08f3f10f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-docs/check-2.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-docs/check-3.log",
+      "sha256": "377180233e6f2c363689e2f991a6e6d44aed95b2e9cb098a95bad253df29abb3",
+      "object": "b91c237b609bb6501b2dc9e19e7b6fea1be6699a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/handoff-docs/receipt.json",
+      "sha256": "76df76d71694b74a7b51e4ca3354f8a05ea9918cccfe800d07764ab78971ebfc",
+      "object": "46e499f8bd62e8fc1abd00158aac87a59f81da40"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/midnight-1440.png",
+      "sha256": "f4dd757b32ea224070cbb40e925498962f08e5f4d9d9d1eb07bbf3c78b1321ac",
+      "object": "dc5be376fcb5353367687ce3dc784f059b3f4853"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/preview.tsx.txt",
+      "sha256": "fda3a2de43807e5711805bca36b1522e08bc8eb44b3458fb2846339d2888070c",
+      "object": "c2d0046615cc8e85ecd97a3a0fca8b1f59ea81fb"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/table-dialog-wide-20261213/ui-results.json",
+      "sha256": "df04a5c0bce6737e84f3aab7db18c08c8c9ea28d52298dc2c4d85da5e6165b68",
+      "object": "ad541f255a6a02dd61aa822810b40b5fa55b60f5"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "sha256": "eb20d04267bf86b59ff570484100c5ea321466d240e1f7e08f5f87de9c1030ff",
+      "object": "56753baca9a3b155a477067ff03dacab2c2128f0"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-table-dialog-20261213.md",
+      "sha256": "d8cf83b0864b58913d887e9591fe5bbd8c40c18b618e97609789257d25b10e9a",
+      "object": "9a6b69be7f496e7d6e2d48697327c8676355e9e0"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-table-dialog-fixed-20261213.md",
+      "sha256": "7901b98a8bec21f27bd38d22df25b178bcc6970f122af8fc0be630ca7926776e",
+      "object": "157c13a281601e2839ed8f93b1d1f2b79ce2a96d"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-table-dialog-wide-20261213.md",
+      "sha256": "f8e391e1b97809be9c95412a3d19b7495044420835fe035f06b3bb7bfa626177",
+      "object": "7e9253d3c7f75c26dc8e5f4fbc5ab677234bb01f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+      "sha256": "2e962904550eef9ef75640fc94530b00623541db9e1ae14dbc46b393e106d426",
+      "object": "04616213e1fa3d29744ddfbaed557f5796dbdc63"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/bundled-final.json",
+      "sha256": "9a6b4339d80b7f63503e4f45b7e0c030ee6871fa87d08c0635162dd0bee09b1e",
+      "object": "7d71e60eb563ffe78aa03c54b1f733e0d18eb098"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/bundled.json",
+      "sha256": "9748713af5d198d3a0269e2d05d4e42a9cf446fda538f733f687eebbe1ab5a97",
+      "object": "a129f9e735a4faae56aece2adf3150e1ea22ba82"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/claude-native.json",
+      "sha256": "e186a02344ec53eddea347c43ac3d486d084f9a4a07fcafd49b95779e7fd559a",
+      "object": "9a926421b4c6a182b50d4ca150fa34418f8a9b07"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/claude-terminal.json",
+      "sha256": "03930e6e683cd05ca06dfcd88e378c8edb4e55a56f8459b037bdd9b7eec35033",
+      "object": "3475e7e4cda23db57b424a576b56ed40b24fcc5c"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/codex-native.json",
+      "sha256": "80f0ef4ce7c3caa813b34721b538c3b0eb0e5667645a04ac8294a876d080a922",
+      "object": "1d761a02c7cff83faef0296c469c77bb6135d122"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/affected-tests.json",
+      "sha256": "a7799842ba6696be91a7390cf7e29738dc4089025bc00b8b58916a1dea5c6e5a",
+      "object": "26cdecb2a78a796431eb94d40310c25053a3e9e6"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/check-1.log",
+      "sha256": "95f38ec06eebccce2fca384859ccd4bfd823740b1eff231ec887cc46b769671e",
+      "object": "f2281ea83032d57846c102b59732b8774a92f583"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/check-10.log",
+      "sha256": "71c7ebd956c5a30651e0271124a1a45c7889da720ee1e7d0749eb637297b1479",
+      "object": "942020360dc48f17d8122c6bcf83d8cdc17527a0"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/check-2.log",
+      "sha256": "97e79e60d10db57cfa530c5d9a24cf2d18305e36d5e4eb33811d0e72fe7e376a",
+      "object": "65722e2a190242705e9ecdf8a8faec1cdbd69736"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/check-3.log",
+      "sha256": "07c2603fd470ea7e371469386a04eef370ff16ec4c9331295dfef9f2d9561fb5",
+      "object": "3ce83d650de696b8b4e0fd2ed64aa9461370e26d"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/check-4.log",
+      "sha256": "f92de2c74130fa745b33378e024d2bc5d836d44b394b642463bdea9505da6ac8",
+      "object": "f1f4df3b4d943de2b05a9bb6cdf85e3b442b9bd8"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/check-4.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/check-5.log",
+      "sha256": "85657722e51aa2fa091e2cdbf7bf3b803bdda9e3b627f937bea07439812ee0d3",
+      "object": "28ce95a1e9a7e538cf6f5f399d108a1d804159d1"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/check-5.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/check-6.log",
+      "sha256": "d8cd48e0b2d932367b794d1504a24432e16920f516dd41c6eb9e836fe44abca8",
+      "object": "a6123d9872ee59c59822982417d6e591d39b039b"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/check-7.log",
+      "sha256": "4e2858c774207638ac85620e053e19bb687d6c01d931fd61d2e1abe3ef4cfc04",
+      "object": "b5e6fb26d2d2efbfb6282788079d3cbafb305bc6"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/check-7.log.input.json",
+      "sha256": "983f9bd6856963ec5e2eacaec3ad0665214189dcb62ee2addd95d24511eb1fea",
+      "object": "745ed52e3f707bb17f809e754875777b1a6d5f4f"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/check-8.log",
+      "sha256": "ecda7aa43d880e1d58cd72cb5f3036c9799dcf4b5ffdda754aca1991fbce28f0",
+      "object": "b5a5534da0f8c79e2b9fda82711da50f3ed0cd7d"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/check-8.log.input.json",
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267",
+      "object": "8b3d048aeef6176e64d9f1a1254acc32088a8442"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/check-9.log",
+      "sha256": "9278150033dc85374e2ae4c54792d32b56a3e24aa7ca07d5151f2567516bd3a6",
+      "object": "65b494747c6c2a3c0b6797790eb82ba5f09a3b27"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/discovery.json",
+      "sha256": "1439b4b4ece722d8b199c17b2060e804842a62a54a8c0629a3da6ea2075e55d8",
+      "object": "5566cbbfa2b85eea17b761090bff917e9b842373"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff-verified/receipt.json",
+      "sha256": "e5cbc6c533dd13b7f21caff86ffa1a647b821af245d955eb39382855fc0c3b82",
+      "object": "78c9e68c2f0fe4f15c4950331d154d58b5522a6c"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff/affected-tests.json",
+      "sha256": "8af95944a655fec071e26aa5a1c73fb6d5fbd11eccefae8c0e30b76c37b7d8eb",
+      "object": "c7fd322df36704d1528b3d4725e5ecd9ab6d47d4"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff/check-1.log",
+      "sha256": "95f38ec06eebccce2fca384859ccd4bfd823740b1eff231ec887cc46b769671e",
+      "object": "f2281ea83032d57846c102b59732b8774a92f583"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff/check-2.log",
+      "sha256": "97e79e60d10db57cfa530c5d9a24cf2d18305e36d5e4eb33811d0e72fe7e376a",
+      "object": "65722e2a190242705e9ecdf8a8faec1cdbd69736"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff/check-3.log",
+      "sha256": "07c2603fd470ea7e371469386a04eef370ff16ec4c9331295dfef9f2d9561fb5",
+      "object": "3ce83d650de696b8b4e0fd2ed64aa9461370e26d"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff/check-4.log",
+      "sha256": "34dddcbf49128955ba9f9efa029f14e5de9639525603fc94e201f346ec293d99",
+      "object": "cd80d75f8b6bc99a722260b00692217759d2e93e"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff/check-4.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff/check-5.log",
+      "sha256": "c43bfd6f2129e71fb6ec675bea8cdaf313c126aa3c3c0d6871d492a98b29b7da",
+      "object": "171c05874bf2adb17a57265da0658d3ac5f78694"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff/check-5.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff/check-6.log",
+      "sha256": "d8cd48e0b2d932367b794d1504a24432e16920f516dd41c6eb9e836fe44abca8",
+      "object": "a6123d9872ee59c59822982417d6e591d39b039b"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff/check-7.log",
+      "sha256": "5a208873be154a6224e3772709b20ccb78be4210a73596dc9bda3fba659aa19c",
+      "object": "8354c2aaec2aa96c41daebbb42b8fa387d58b592"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff/check-7.log.input.json",
+      "sha256": "983f9bd6856963ec5e2eacaec3ad0665214189dcb62ee2addd95d24511eb1fea",
+      "object": "745ed52e3f707bb17f809e754875777b1a6d5f4f"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff/discovery.json",
+      "sha256": "b9bab2d14789969f7b6fdf9340d193bd0562ec8d1d114ca28f80216cdfcdbe82",
+      "object": "219021c4f796fb90cc4cd2802cdc60584825fa0e"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-session-control-20261213/handoff/receipt.json",
+      "sha256": "d04e030672d5e663dbaa22eb29744f3edd8fc58d79371d656e2d640f9d9d8fad",
+      "object": "b891e18b87a0f3c9820f2958050c2b1d9d329ad9"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/proposal.md",
+      "sha256": "a9ae2caa07585360128c21f44259a0f23485a60cc642afa208f81379c494da49",
+      "object": "16e03c05d9eeead05500d33b2178ecee0b39a35a"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/qa.md",
+      "sha256": "243fa550fea5f86e25e62bab89e8fbb5eee3992b86d511cda7329380b2116c1c",
+      "object": "59d5a42a725f21733d83f5157001028a0f7e62fd"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/affected-tests.json",
+      "sha256": "b772ed709e67bae69ef1e0eb0e8423eb5a83c5e06e1737e264b92cf8dee23053",
+      "object": "472350f0aa959663c0db0f995fc60a064777d769"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/check-1.log",
+      "sha256": "95f38ec06eebccce2fca384859ccd4bfd823740b1eff231ec887cc46b769671e",
+      "object": "f2281ea83032d57846c102b59732b8774a92f583"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/check-10.log",
+      "sha256": "13fc198d7dd4b3a0c3ad9be3c8df84afb1e6c07eec3375adfdd3781de8934001",
+      "object": "608038dc64c1e3ed78402348361436280b1a771b"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/check-11.log",
+      "sha256": "1bd1ff46b9e815b4b09a06b6177e8addfee6b16e7f190aee96757051afb43e31",
+      "object": "846dfc66e528555e11d5ea971705a8eefb103019"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/check-2.log",
+      "sha256": "d72b90f8249d939a02d8268298957bd7bd81b619f5f44bc0f34c5b066074cc1b",
+      "object": "dad39b3d15b811d8e323b54f860004c5a8e0680b"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/check-3.log",
+      "sha256": "c219ad198cc51a54c4cbff1e369102075323f882cab36df5ea1356b8a31304b9",
+      "object": "e819ee00623bc7bd8b29f59896ae48a41266d96c"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/check-4.log",
+      "sha256": "070e38445ecccd480c3d3596c241bedec5fc9804cefde7f4746baa146944addf",
+      "object": "2389345ed50bc738d0f35ae5e467c0bbbb7daa89"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/check-4.log.input.json",
+      "sha256": "d636ffcf8d31286f95a5a378cbed69794befa1cce53473db2f21b2e3be776c45",
+      "object": "e9998d4f57d98d85150e841a54c76dc7acb627cf"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/check-5.log",
+      "sha256": "a578cc4f341d08a20177565af194a37c561faf7d263b1c839be4555cfb6e08da",
+      "object": "09e327e390cd2d9f4e402b4e7ad980e7300c5007"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/check-5.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/check-6.log",
+      "sha256": "f9f56e498ec04f51c30b9f1e09b3c764acdf7f2e04edbdaea58259b26c73fb38",
+      "object": "f44e1813af86b1fc4c8f469cefe9faa1da06565c"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/check-6.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/check-7.log",
+      "sha256": "d8cd48e0b2d932367b794d1504a24432e16920f516dd41c6eb9e836fe44abca8",
+      "object": "a6123d9872ee59c59822982417d6e591d39b039b"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/check-8.log",
+      "sha256": "571f29dc0fee341210872fc8086c1f4827dc873f4898447348e6800645518fae",
+      "object": "f51c2b35840c085d511c5b633d05b36fbaa9cb4c"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/check-8.log.input.json",
+      "sha256": "26634350ea5d8f0cef90f575dabf7851bd397c8f7ac9a15713ca773cdea99e6a",
+      "object": "0da774d70178442a08dd93bac14bc0586e5c4f8f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/check-9.log",
+      "sha256": "c6e72893713c7b92886af2a15f15bd40f55cc390e644ca1f77ccf4252c31a70d",
+      "object": "3980f0e4998b1f5f72a5fec947f1156f270b41fb"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/check-9.log.input.json",
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267",
+      "object": "8b3d048aeef6176e64d9f1a1254acc32088a8442"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/discovery.json",
+      "sha256": "ff28c099a77c4d1d0e072df1223339a04fad161988a86d291c6fbe8acf298ac8",
+      "object": "e63543d46fe205647ce30c8bd07364265f1d598e"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff-verified/receipt.json",
+      "sha256": "57e2045f6fd0edc5b58a5326cc4bd0be0e902a411e90825307e4fdf724a9b422",
+      "object": "0a598a6695c4a67ecba4eeaa81d8e09fd1a7388e"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff/affected-tests.json",
+      "sha256": "e24302ae8dbb6fc39de30505b43431a20c7bc6731c23a499594371899a03e6bf",
+      "object": "6738c6a38de32211ff15f859d711c98011eb3f7c"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff/check-1.log",
+      "sha256": "95f38ec06eebccce2fca384859ccd4bfd823740b1eff231ec887cc46b769671e",
+      "object": "f2281ea83032d57846c102b59732b8774a92f583"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff/check-2.log",
+      "sha256": "d72b90f8249d939a02d8268298957bd7bd81b619f5f44bc0f34c5b066074cc1b",
+      "object": "dad39b3d15b811d8e323b54f860004c5a8e0680b"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff/check-3.log",
+      "sha256": "c79a9b40ca86b03d5ae9338b7ba7eb58754e5ef7b5d32cf1c8886e5d742918db",
+      "object": "1663d172551c2dd0495e6e89378c9ba9d94fbf2d"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff/check-4.log",
+      "sha256": "3eb0074f76bf94a0524cb36080572d821acce74a208461cc55eb4b03b4319f34",
+      "object": "5a01bb3bc56cebe2ab6ebcf16712bc4da8f30684"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff/check-4.log.input.json",
+      "sha256": "d636ffcf8d31286f95a5a378cbed69794befa1cce53473db2f21b2e3be776c45",
+      "object": "e9998d4f57d98d85150e841a54c76dc7acb627cf"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff/check-5.log",
+      "sha256": "8d719aa7ec937dde09db5489d303949d5cce83074acd14ed91f075c9d3cfb798",
+      "object": "dc14bafad9328bbe345a075961437583c3dac1a3"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff/check-5.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff/check-6.log",
+      "sha256": "5d3f897392a56925569d54fd4e880a4a885b931afb0d5a72afbd63a76d6f93e1",
+      "object": "23784ca32fcb88aadc171e3fce388dedb9c7f1c6"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff/check-6.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff/check-7.log",
+      "sha256": "d8cd48e0b2d932367b794d1504a24432e16920f516dd41c6eb9e836fe44abca8",
+      "object": "a6123d9872ee59c59822982417d6e591d39b039b"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff/check-8.log",
+      "sha256": "e1f00b609354bf9377e7f490b69a7137a3e6cbcaf6a15897d4be71afedc178c4",
+      "object": "1eaecab91221f7df02a21d0b3e5f4a0043afb471"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff/check-8.log.input.json",
+      "sha256": "26634350ea5d8f0cef90f575dabf7851bd397c8f7ac9a15713ca773cdea99e6a",
+      "object": "0da774d70178442a08dd93bac14bc0586e5c4f8f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff/discovery.json",
+      "sha256": "0a668bd55dc83fe074390c30f7e54bbcc7504503be39c920d761fbc082da4bba",
+      "object": "87f07048337bfac8be9a0a0ebf351e1b723d4bcc"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/workbuddy-bot-checkin-20261213/handoff/receipt.json",
+      "sha256": "027ac112181ca752093fe53288405c323c61e672398efba3d9ae2e3c15c9d10f",
+      "object": "53891f300c7e8aae30e0275277bbb77db4b81a96"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+      "sha256": "c49871356c511db8a159ef3d226efe363049f07dcc52246fbe531195b469bd8c",
+      "object": "d2631b53f3255edcdfd0c9cdccb1694eff957974"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md",
+      "sha256": "ab1246bd9f4d9d010a58661e66ba34f88df27e0cfa6501f9def6e9667fb3e277",
+      "object": "49506482de2b57b7318562221ad4d4d405656eb0"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
+      "sha256": "5de7f68fe91e3974cc5575929d4e144e7f731ef67356aa9bd20e08de8c65f2df",
+      "object": "31514147b7137668964d232a6232b36028239098"
+    },
+    {
+      "file": "package.json",
+      "sha256": "a7703af99dcae5f2ec4f0f76add6ef9d1792a239a363c312d85fc44dc977f637",
+      "object": "dff2cfed3b9a7cef3bb362b1b8e88da96ba61458"
+    },
+    {
+      "file": "server/app-checkin/workbuddy-csv.test.ts",
+      "sha256": "bc65c93647a38f620e05ca0b1b1f42b5a098dfa67e74234046ca050beb8a42aa",
+      "object": "1dcee80b331ef1d84acfd483f7c82c6222eedb05"
+    },
+    {
+      "file": "server/app-checkin/workbuddy-csv.ts",
+      "sha256": "513474501903dc55ffd376f5665942999e79d98807684e487a1f09fd96844131",
+      "object": "de02bc9971e35870625fb78958957ef7b31fc9a2"
+    },
+    {
+      "file": "server/codex-conversations.ts",
+      "sha256": "6609b4d38faa673342e51fe47f2d43b3f35b5b9e7864eae6d5eae3a9de1dd6e6",
+      "object": "ec49f8bd49f650a23be584decfcdbf53fc49bfff"
+    },
+    {
+      "file": "server/connector-capabilities.test.ts",
+      "sha256": "c52cfc73a587e92ba1a3756c8b149eeb7a4b770d89ec4fa2d463ceb7618bcd52",
+      "object": "d7d9a8e9d136d5f3c18b2596710ea9ddd77b6de1"
+    },
+    {
+      "file": "server/connector-capabilities.ts",
+      "sha256": "ec1f60d1731929e72ce37c6b1d72142a18f4c67a4631a57fee880c072febe314",
+      "object": "23c4837ee93db61b468edd84c8b237d4e8e3b136"
+    },
+    {
+      "file": "server/data-format-released.json",
+      "sha256": "27bdaeca72c43cc1f599baa3aa8ed97c1ea75366119b976529b74440c66f3881",
+      "object": "f0b098ec387e12ce93b5f068d87ebfaffd89e41d"
+    },
+    {
+      "file": "server/desktop-apps/workbuddy-host.ts",
+      "sha256": "045c83406b5e9468b806de540900c3e3c0da00c680092da5d43d0a3ba388d48e",
+      "object": "76befe83c455724d0f0a12be65d7120db4b477b1"
+    },
+    {
+      "file": "server/drivers/agents-catalog-goldens/full.tools-list.json",
+      "sha256": "d5a09d051321526bbaf03ce4ad6eac13a0dbd8a6f61808313e8dc40871f8dcea",
+      "object": "06f5b51d7b8c6b3e1d9d7004d6a090cd3e91b8c8"
+    },
+    {
+      "file": "server/drivers/agents-catalog-goldens/profiles.json",
+      "sha256": "fa119b347dcb38b95c012bf7aa03e419bbfb7af2c35ccb2aee0527732815eb73",
+      "object": "1917b0187563b71a085ad423e15220ef47352588"
+    },
+    {
+      "file": "server/drivers/agents-catalog.ts",
+      "sha256": "e8081c880acc72ba4236cd299d3df59bcdc4767d512a006a8e832193a87fe5d6",
+      "object": "a07d87033a3a8a19977283afc7d0cc53a9ef60db"
+    },
+    {
+      "file": "server/drivers/agents-proxy.test.ts",
+      "sha256": "12af7b5f36151ccb7a7d870fdb165452110173bae3e16b8deaebd8d519e3f35e",
+      "object": "b87a4fb629c88c54049006a1a0906d1228576f8c"
+    },
+    {
+      "file": "server/drivers/pi-agent.ts",
+      "sha256": "bcc560bedaf379616d2b77a3532860c1ffdaa5318326441f7eb2a48dc0e75e64",
+      "object": "efde4b4edf80134f4fcca50ea26f2f88cc885861"
+    },
+    {
+      "file": "server/host/local-apps.ts",
+      "sha256": "c92bdbf54a735f24934016827d593175b341a75dd049d2074ee566e2024cdaa2",
+      "object": "09cd97e55797aca6e17a8057383fa15e6e6965e0"
+    },
+    {
+      "file": "server/index.ts",
+      "sha256": "e9bc357cb30ab81b2a840bd4779028e26e5fdbbc3d74b932d0dde2c7b58459fb",
+      "object": "cce1a6571d2d7918f4e19c2f43f43b392728499e"
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "sha256": "8d1dd6c003fa4da0aaa37c4888a36e722582f56c7b4c48374b3d7b03e6938154",
+      "object": "42a86fc04bb0510b0e5cac6bec44dc6df3bf2a41"
+    },
+    {
+      "file": "server/native-cli-control.e2e.test.ts",
+      "sha256": "0f4d7977e1013e611705e0276f5934f43b81ec8f8328fa02bda90cc42595531f",
+      "object": "9d144886b8a5a783db879d8b9041bac4200ebd81"
+    },
+    {
+      "file": "server/native-cli-control.ts",
+      "sha256": "d64e6f3bcd98ca242bd0c30d0fe08ea096eca8d56372b719a350f8276641a177",
+      "object": "aaa9afbbb11a988696fab745030b97eaedc19ffd"
+    },
+    {
+      "file": "server/routine-app-action-schema.ts",
+      "sha256": "c9931a59a52584cbf8bf43c199b747f206f679cd0fa6f7c28d30a042fa7bef88",
+      "object": "bdd9a2aaf76dbf0154bd1d1aadc5c4db52cde941"
+    },
+    {
+      "file": "server/routine-app-actions.e2e.test.ts",
+      "sha256": "3aeb20a417ecf532b33f141e27b9a85c8dec71e6458d980132b80d9f013ca3e6",
+      "object": "6f355ffad3a66e97582667d45b624775f82e390e"
+    },
+    {
+      "file": "server/routine-app-actions.test.ts",
+      "sha256": "1dbbb85e3bff291fea502367815a2ff81fa2352eab2667736a5b03f6be298de3",
+      "object": "3c5af4f8df58e4a301be0061eb54a57aaa7c95cd"
+    },
+    {
+      "file": "server/routine-app-actions.ts",
+      "sha256": "9804f2fa03e7cfcee8326e6adca73e2e92985465f79f12146503fbcb0efb2dcf",
+      "object": "d3b0c8b4385fe64d4070dbc04c98619208b5143a"
+    },
+    {
+      "file": "server/routine-input.ts",
+      "sha256": "c0c642f176713db541360bca63a922e7b2ced7b441ff3551060af9f8f925dbcb",
+      "object": "2ce94d94f664d244c880fd27307f9d5d50303816"
+    },
+    {
+      "file": "server/routine-requests.ts",
+      "sha256": "b9d681f6aaae1a69ba8b9a2d63a20368a2bff4f7b6db3462e03be5daaf6d3fb4",
+      "object": "d498c18b7c6e4e94f9f3905792454070bf9a4145"
+    },
+    {
+      "file": "server/routine-run-definition.ts",
+      "sha256": "c929bb19b87009d55b741a8cc39b0cab14524f84b27ffaeb47851f56b376e7b9",
+      "object": "0eb8e3312cdfb11ea457bc19f2fd5c97543912a8"
+    },
+    {
+      "file": "server/routine-stops.ts",
+      "sha256": "453edb63db215ba53e12297a8faf6a800bafd6e9d0871924c67c5cf044502eaf",
+      "object": "3efa0aaf39c69933950232d64d3974d2a00512ce"
+    },
+    {
+      "file": "server/routines.ts",
+      "sha256": "05ecf50252a9530113b7e4ed39058462423d000aca2cb93ded458a73b2668fed",
+      "object": "9640337278789c968f6a8c45d5a5f688b0a70f6d"
+    },
+    {
+      "file": "server/testing/fake-claude-background.ts",
+      "sha256": "83a6d325c515c931e452dc9772520c767a6573e54472380cb5b59266f18fda42",
+      "object": "cb5dc4bb97a0579ad9945cf74eaa1ef42b7bdc3a"
+    },
+    {
+      "file": "server/testing/fake-codex-conversations.ts",
+      "sha256": "824582c698d5e5ad86ad51231ceb02d73e0ddecef5115f2198b66b874bae5f5b",
+      "object": "8307c745ef0b60bae8c18ad730615e6360c061ee"
+    },
+    {
+      "file": "shared/routine-app-action.ts",
+      "sha256": "05cbc02534a69dc7da3c5fc6179531c0802cfbe1126ac886c5e5ee2ec5505625",
+      "object": "2096142013e204b504d7c11f8dcb70fec89b21ed"
+    },
+    {
+      "file": "shared/routine-request.ts",
+      "sha256": "29f89b63a7f5fadbb1434eeee2f719c7a813659701a7aaf9346fd50a154b9575",
+      "object": "83cee523af6ab36e010853fd32d0f29d9b35e0b8"
+    },
+    {
+      "file": "shared/workbuddy.ts",
+      "sha256": "7269c684e76cc701000ce58663f513d0fad3631107dbc4d8eb8c7dde7e4fe01b",
+      "object": "fa86397326d54fda31554394e07a7498249f5ac4"
+    },
+    {
+      "file": "src/components/ApprovalCard.test.ts",
+      "sha256": "0608374264abd716caf6242908119b51e7055c4dd0d2b8e84ba8eb6c0f301271",
+      "object": "19cbb468ddfc3dd901417ecf56a010d6c4d7ff44"
+    },
+    {
+      "file": "src/components/FilePreviewPanel.dom.test.ts",
+      "sha256": "a1f69d758aa528e8be1870d155c81ec306eb780b47aa453102a8961dbe293f7c",
+      "object": "74447cfd01b4165e7d305bcb817f03b8e8a210f4"
+    },
+    {
+      "file": "src/components/NativeCliAppCard.tsx",
+      "sha256": "123847b4eca79f742e7f1553abe286f6fa43fff9439811f7193ae62cf30f1020",
+      "object": "e29c55530fb1a33d1f66a2794f26b0cb401afd01"
+    },
+    {
+      "file": "src/components/PluginsPanel.native.test.ts",
+      "sha256": "0b2dcf7940d5477d598636b93da02cb07a2a139ee1beb65e798437b7a3d52ec6",
+      "object": "1c3154acc2ee318d3e6b8d462b9c61f6d8a209b4"
+    },
+    {
+      "file": "src/components/RichTable.fit.test.ts",
+      "sha256": "7bc503e76f6b117e1fe63801c67df0fe6b8f1d4ddf74422e2acfaf1b2dc17d69",
+      "object": "e5b5ff7f6f7b8a4fb7516c672e500ce41bd57283"
+    },
+    {
+      "file": "src/components/RichTable.tsx",
+      "sha256": "f3895d1dd380dc2125766815a0a95439ed84cc0a4c02588efe66057161a0165e",
+      "object": "ef97e6f61a7acafc216a6f285ae22997bff7c23c"
+    },
+    {
+      "file": "src/components/RoutineCalendarPage.tsx",
+      "sha256": "e0498811a56c06b04d4f0ed5748caa6ff8ec962f1bbdd77833349fe7465f7cb9",
+      "object": "377413012f8eea631a0c529802de9f654e00b0e9"
+    },
+    {
+      "file": "src/components/TableFilePreview.tsx",
+      "sha256": "7d75e2d917d70e34476d858d0062147d21c28bf761df176df85e2c3fa205a6ae",
+      "object": "be45cf65628de24621c9ab16407d4117d84896db"
+    },
+    {
+      "file": "src/components/TriggerCard.tsx",
+      "sha256": "fc60551e5e1a7c40904903521d080ac06ace1e0c7520addeb983442432cf6401",
+      "object": "b7ed8632cbc2a9e74e8ba6213c38e4bdebd875dc"
+    },
+    {
+      "file": "src/lib/routine-display.ts",
+      "sha256": "a1270bca51fcf22f6a63a8265769169a7710ca89579db0d7b4ce026b44a92b7b",
+      "object": "30c56dfb019156dede175a2fc1e86467bc70524f"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "620601c90ab13429d39ded9a79c1eedd04d1b061f5be4c472183afcadb85b850",
+      "object": "dd50a78776a69b68eb32cceea46deace733af97f"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "7d9080767bb221ac84af9c5533495ce152e98cb11976837048fed75c3095ef77",
+      "object": "6b7292e745726299597c6a9458e4f1af6c3f20d0"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "299d95a5ddfe2dee196309892a7b98831b72d81c2aa57a8dcdc9294e6b28e5da",
+      "object": "c0eccd7fe63b34a85a5ab7a084c3e5be7f1599fb"
+    }
+  ]
+}

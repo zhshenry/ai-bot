@@ -1,0 +1,230 @@
+{
+  "worktree": "C:/Users/henry/.codex/worktrees/release-v024-rc3/ai_bot",
+  "schema": 1,
+  "fingerprint": "5d5bec4e9f842aab3338e81fd07c36beea28af9240828b45784cf878412a9b4c",
+  "tag": "v0.2.4-rc.3",
+  "candidate": "7d1763a71dae5c290f897d404bef513881a1b342",
+  "steps": {
+    "handoffs": {
+      "status": "passed",
+      "startedAt": "2026-12-13T18:22:21.045Z",
+      "result": [
+        {
+          "requirement": "REL002",
+          "scope": "冻结候选的运行时、界面、配套测试和发布工具整合交接；文档分别验证。",
+          "remaining": [
+            "准确候选完整 Windows、实际安装和跨版本升级由发行门禁另验；本交接不发布版本。"
+          ],
+          "receiptSha256": "f456705f10f1e28e440ee340f68dffacf39deac5fac8459fb51f9d2176793e34",
+          "windowsProof": {
+            "runId": 49142992461,
+            "attempt": 1,
+            "candidate": "7d1763a71dae5c290f897d404bef513881a1b342",
+            "runtime": "win22-20261207.389.1-X64-24.22.3",
+            "environments": [
+              {
+                "shard": 1,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 2,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 3,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 4,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 5,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 6,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 7,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 8,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              }
+            ],
+            "url": "https://github.com/zhshenry/ai-bot/actions/runs/49142992461"
+          }
+        }
+      ],
+      "finishedAt": "2026-12-13T18:22:27.757Z"
+    },
+    "preflight": {
+      "status": "passed",
+      "startedAt": "2026-12-13T18:22:34.809Z",
+      "result": {
+        "candidate": "7d1763a71dae5c290f897d404bef513881a1b342",
+        "finishedAt": "2026-12-13T18:08:46.075Z",
+        "reusedReport": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.3-20261214/accepted-local-preflight-report.json",
+        "reportSha256": "2a91b45867eaf42b13bbc794488836be8ae5db4b216904ef42667530a053aad2"
+      },
+      "finishedAt": "2026-12-13T18:22:34.813Z"
+    },
+    "windows": {
+      "status": "passed",
+      "startedAt": "2026-12-13T18:22:34.814Z",
+      "result": {
+        "runId": 49142992461,
+        "attempt": 1,
+        "candidate": "7d1763a71dae5c290f897d404bef513881a1b342",
+        "runtime": "win22-20261207.389.1-X64-24.22.3",
+        "environments": [
+          {
+            "shard": 1,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 2,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 3,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 4,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 5,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 6,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 7,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 8,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          }
+        ],
+        "url": "https://github.com/zhshenry/ai-bot/actions/runs/49142992461"
+      },
+      "finishedAt": "2026-12-13T18:22:40.735Z"
+    },
+    "tag": {
+      "status": "passed",
+      "startedAt": "2026-12-13T18:22:44.811Z",
+      "result": "v0.2.4-rc.3",
+      "finishedAt": "2026-12-13T18:22:49.473Z"
+    },
+    "build": {
+      "status": "passed",
+      "startedAt": "2026-12-13T18:22:49.474Z",
+      "result": [
+        {
+          "name": "AI-Bot-0.2.4-rc.3-setup.exe",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc3\\ai_bot\\release\\AI-Bot-0.2.4-rc.3-setup.exe",
+          "size": 258045400,
+          "sha256": "8960b0de0b24bc2f91a8ce766beda7726d27c59081aa81e588449c479821c3d2"
+        },
+        {
+          "name": "AI-Bot-0.2.4-rc.3-setup.exe.blockmap",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc3\\ai_bot\\release\\AI-Bot-0.2.4-rc.3-setup.exe.blockmap",
+          "size": 261157,
+          "sha256": "acd4e0da324aea50bd60a8ae5445193ce4815cb752f37a49524e51c64fb45c1d"
+        },
+        {
+          "name": "latest.yml",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc3\\ai_bot\\release\\latest.yml",
+          "size": 356,
+          "sha256": "67cc12cae61aa8e0d9aee261ff68ea284ca0b50bc84a178e504185268d50dd9c"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc3\\ai_bot\\release\\SHA256SUMS.txt",
+          "size": 274,
+          "sha256": "7098f65e15bb13cc34ea4a164253b3f9a5a92814c38af563e47c616668959ab4"
+        }
+      ],
+      "finishedAt": "2026-12-13T18:25:52.616Z"
+    },
+    "upload": {
+      "status": "passed",
+      "startedAt": "2026-12-13T18:25:53.313Z",
+      "result": "> ai-bot@0.2.4-rc.3 release:upload C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc3\\ai_bot\n> node scripts/release/publish.mjs --upload \"--ci-run\" \"49142992461\"\n\nhttps://github.com/zhshenry/ai-bot/releases/tag/untagged-d800cfadfdbfe7f2fd8b\nRELEASE_ASSET_HASHES [{\"name\":\"AI-Bot-0.2.4-rc.3-setup.exe\",\"size\":258045400,\"sha256\":\"8960b0de0b24bc2f91a8ce766beda7726d27c59081aa81e588449c479821c3d2\"},{\"name\":\"AI-Bot-0.2.4-rc.3-setup.exe.blockmap\",\"size\":261157,\"sha256\":\"acd4e0da324aea50bd60a8ae5445193ce4815cb752f37a49524e51c64fb45c1d\"},{\"name\":\"latest.yml\",\"size\":356,\"sha256\":\"67cc12cae61aa8e0d9aee261ff68ea284ca0b50bc84a178e504185268d50dd9c\"},{\"name\":\"SHA256SUMS.txt\",\"size\":274,\"sha256\":\"7098f65e15bb13cc34ea4a164253b3f9a5a92814c38af563e47c616668959ab4\"}]\nRelease draft uploaded: id=480687568",
+      "finishedAt": "2026-12-13T18:37:52.631Z"
+    },
+    "draft": {
+      "status": "passed",
+      "startedAt": "2026-12-13T18:37:52.633Z",
+      "result": {
+        "runId": 49148019325,
+        "bundleSha256": "4e338801b3138a6a09512318f8039a63e7d4cd5fc09b8b2b406d1297c8746928"
+      },
+      "finishedAt": "2026-12-13T18:41:31.765Z"
+    },
+    "publish": {
+      "status": "passed",
+      "startedAt": "2026-12-13T18:41:31.766Z",
+      "result": "https://github.com/zhshenry/ai-bot/releases/tag/v0.2.4-rc.3",
+      "finishedAt": "2026-12-13T18:42:00.327Z"
+    },
+    "public": {
+      "status": "failed",
+      "startedAt": "2026-12-13T18:42:00.328Z",
+      "error": "Workflow 49148459785 finished with failure; its evidence is preserved.",
+      "finishedAt": "2026-12-13T18:45:08.236Z"
+    }
+  },
+  "requests": {
+    "draft": {
+      "id": "ed87e460-a14a-4a0d-8a87-6cf25813b9e1",
+      "inputs": {
+        "channel": "draft",
+        "upgrade": false
+      },
+      "status": "dispatched",
+      "runId": 49148019325
+    },
+    "published": {
+      "id": "d055c098-21d7-46a2-b122-18a49b856e6b",
+      "inputs": {
+        "channel": "published",
+        "upgrade": false
+      },
+      "status": "dispatched",
+      "runId": 49148459921
+    },
+    "upgrade-0.2.4-rc.2": {
+      "id": "248f302d-f428-4018-9662-a9dc8e61991e",
+      "inputs": {
+        "channel": "published",
+        "upgrade": true,
+        "from_tag": "v0.2.4-rc.2",
+        "bundle_sha256": "4e338801b3138a6a09512318f8039a63e7d4cd5fc09b8b2b406d1297c8746928"
+      },
+      "status": "dispatched",
+      "runId": 49148459785
+    },
+    "upgrade-0.2.3": {
+      "id": "00d1a3c5-dcd0-43e5-b248-eb896e990343",
+      "inputs": {
+        "channel": "published",
+        "upgrade": true,
+        "from_tag": "v0.2.3",
+        "bundle_sha256": "4e338801b3138a6a09512318f8039a63e7d4cd5fc09b8b2b406d1297c8746928"
+      },
+      "status": "dispatched",
+      "runId": 49148459858
+    }
+  },
+  "status": "failed",
+  "error": "Workflow 49148459785 finished with failure; its evidence is preserved."
+}

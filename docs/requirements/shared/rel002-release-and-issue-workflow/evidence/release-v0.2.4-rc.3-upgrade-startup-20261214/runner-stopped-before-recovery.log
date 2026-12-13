@@ -1,0 +1,87 @@
+RELEASE handoffs
+RELEASE preflight
+REUSED same-candidate local preflight 2a91b45867eaf42b13bbc794488836be8ae5db4b216904ef42667530a053aad2
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+Waiting for workflow 49148019325: in_progress
+Waiting for workflow 49148019325: in_progress
+Waiting for workflow 49148019325: in_progress
+Waiting for workflow 49148019325: in_progress
+Waiting for workflow 49148019325: in_progress
+Waiting for workflow 49148019325: in_progress
+Waiting for workflow 49148019325: in_progress
+Waiting for workflow 49148019325: in_progress
+Waiting for workflow 49148019325: in_progress
+Waiting for workflow 49148019325: in_progress
+Waiting for workflow 49148019325: in_progress
+Waiting for workflow 49148019325: in_progress
+Waiting for workflow 49148019325: in_progress
+Waiting for workflow 49148019325: in_progress
+Waiting for workflow 49148019325: in_progress
+Waiting for workflow 49148019325: in_progress
+Waiting for workflow 49148019325: in_progress
+RELEASE publish
+RELEASE public
+Waiting for workflow 49148459921: in_progress
+Waiting for workflow 49148459785: in_progress
+Waiting for workflow 49148459858: in_progress
+Waiting for workflow 49148459921: in_progress
+Waiting for workflow 49148459785: in_progress
+Waiting for workflow 49148459858: in_progress
+Waiting for workflow 49148459921: in_progress
+Waiting for workflow 49148459785: in_progress
+Waiting for workflow 49148459858: in_progress
+Waiting for workflow 49148459785: in_progress
+Waiting for workflow 49148459921: in_progress
+Waiting for workflow 49148459858: in_progress
+Waiting for workflow 49148459785: in_progress
+Waiting for workflow 49148459921: in_progress
+Waiting for workflow 49148459858: in_progress
+Waiting for workflow 49148459785: in_progress
+Waiting for workflow 49148459921: in_progress
+Waiting for workflow 49148459858: in_progress
+Waiting for workflow 49148459785: in_progress
+Waiting for workflow 49148459921: in_progress
+Waiting for workflow 49148459858: in_progress
+Waiting for workflow 49148459921: in_progress
+Waiting for workflow 49148459785: in_progress
+Waiting for workflow 49148459858: in_progress
+Waiting for workflow 49148459785: in_progress
+Waiting for workflow 49148459921: in_progress
+Waiting for workflow 49148459858: in_progress
+Waiting for workflow 49148459785: in_progress
+Waiting for workflow 49148459921: in_progress
+Waiting for workflow 49148459858: in_progress
+Waiting for workflow 49148459785: in_progress
+Waiting for workflow 49148459858: in_progress
+Waiting for workflow 49148459921: in_progress
+Waiting for workflow 49148459921: in_progress
+Waiting for workflow 49148459858: in_progress
+Waiting for workflow 49148459785: in_progress
+Waiting for workflow 49148459858: in_progress
+Waiting for workflow 49148459785: in_progress
+Waiting for workflow 49148459921: in_progress
+Waiting for workflow 49148459921: in_progress
+Waiting for workflow 49148459858: in_progress
+Waiting for workflow 49148459785: in_progress
+Waiting for workflow 49148459921: in_progress
+Waiting for workflow 49148459785: in_progress
+Waiting for workflow 49148459785: in_progress
+file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:80
+      if (run.conclusion !== "success") throw new Error(`Workflow ${runId} finished with ${run.conclusion}; its evidence is preserved.`);
+                                              ^
+
+Error: Workflow 49148459785 finished with failure; its evidence is preserved.
+    at waitForWorkflow (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:80:47)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async verification (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-release.mjs:63:5)
+    at async Promise.allSettled (index 1)
+    at async file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-release.mjs:90:23
+    at async step (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-release.mjs:41:22)
+    at async runRelease (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-release.mjs:89:5)
+    at async file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc3-run.mjs:22:5
+
+Node.js v24.16.0

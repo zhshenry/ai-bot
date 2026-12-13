@@ -1,0 +1,327 @@
+{
+  "candidate": "7d1763a71dae5c290f897d404bef513881a1b342",
+  "tag": "v0.2.4-rc.3",
+  "capturedBeforeDocumentationClose": true,
+  "files": [
+    {
+      "file": "execution/turn.json",
+      "size": 207,
+      "sha256": "f88c045da17166405f303fe2091f95ddad2c47d988d46c19f4998547d7bf0ba2",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/turn.json",
+      "originalSize": 207,
+      "originalSha256": "f88c045da17166405f303fe2091f95ddad2c47d988d46c19f4998547d7bf0ba2"
+    },
+    {
+      "file": "execution/candidate.json",
+      "size": 620,
+      "sha256": "1ddb1388a9debf5ce9c50e14e2c3bdeb5f5228f5defb402d7ce1753601c5fee8",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/candidate.json",
+      "originalSize": 620,
+      "originalSha256": "1ddb1388a9debf5ce9c50e14e2c3bdeb5f5228f5defb402d7ce1753601c5fee8"
+    },
+    {
+      "file": "execution/prepared.json",
+      "size": 428,
+      "sha256": "b6ccdfae2e4f48790876d1e603fb58ec3c9b182d5fe458347a135a78190a217c",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/prepared.json",
+      "originalSize": 428,
+      "originalSha256": "b6ccdfae2e4f48790876d1e603fb58ec3c9b182d5fe458347a135a78190a217c"
+    },
+    {
+      "file": "execution/prepared-highlights-and-input-cache.json",
+      "size": 1326,
+      "sha256": "eb0dfcd909c11a375a6778946c2d09f472e89550493ea0b85f7585a79c5fcf6c",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/prepared-highlights-and-input-cache.json",
+      "originalSize": 1326,
+      "originalSha256": "eb0dfcd909c11a375a6778946c2d09f472e89550493ea0b85f7585a79c5fcf6c"
+    },
+    {
+      "file": "execution/staged-originals.json",
+      "size": 82173,
+      "sha256": "4ab7b0a278209ac206c74fbef62159bf71dee18bbb2ad0d62ebe79489ba4965f",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/staged-originals.json",
+      "originalSize": 82173,
+      "originalSha256": "4ab7b0a278209ac206c74fbef62159bf71dee18bbb2ad0d62ebe79489ba4965f"
+    },
+    {
+      "file": "execution/repair-staged-originals.json",
+      "size": 17418,
+      "sha256": "70dbca6762be530399513589a28604bb1db55a8b24c79afc7566599363498b00",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/repair-staged-originals.json",
+      "originalSize": 17418,
+      "originalSha256": "70dbca6762be530399513589a28604bb1db55a8b24c79afc7566599363498b00"
+    },
+    {
+      "file": "execution/old-format-compat.log",
+      "size": 725,
+      "sha256": "bb446de17b4a21b456e095b9e507a17121902e8a03fb771d8d33648aee9980d3",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/old-format-compat.log",
+      "originalSize": 725,
+      "originalSha256": "bb446de17b4a21b456e095b9e507a17121902e8a03fb771d8d33648aee9980d3"
+    },
+    {
+      "file": "execution/freeze-commit.log",
+      "size": 35532,
+      "sha256": "a4c27a9172b632b8c68f74d221b90e277e17460b1485bfc21e09f31b5ed05914",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/freeze-commit.log",
+      "originalSize": 35532,
+      "originalSha256": "a4c27a9172b632b8c68f74d221b90e277e17460b1485bfc21e09f31b5ed05914"
+    },
+    {
+      "file": "execution/repair-commit.log",
+      "size": 7618,
+      "sha256": "88a6bab3acaa01ec97f4a0bed0150ffa8c6f2888b02860a727d11f713110faea",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/repair-commit.log",
+      "originalSize": 7618,
+      "originalSha256": "88a6bab3acaa01ec97f4a0bed0150ffa8c6f2888b02860a727d11f713110faea"
+    },
+    {
+      "file": "execution/main-integrate.log",
+      "size": 53994,
+      "sha256": "4b3a11b4e8620b8b0ab707d01ecb39f39f6f6e1b99766276011ec47f2305d1b0",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/main-integrate.log",
+      "originalSize": 53994,
+      "originalSha256": "4b3a11b4e8620b8b0ab707d01ecb39f39f6f6e1b99766276011ec47f2305d1b0"
+    },
+    {
+      "file": "execution/candidate2-main-integrate.log",
+      "size": 11834,
+      "sha256": "5803518a2ff3b87847a0987f574f9fa2d3ee6ec13d34f7ed7dc03b28f56e7574",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/candidate2-main-integrate.log",
+      "originalSize": 11834,
+      "originalSha256": "5803518a2ff3b87847a0987f574f9fa2d3ee6ec13d34f7ed7dc03b28f56e7574"
+    },
+    {
+      "file": "execution/authenticated-handoff.json",
+      "size": 634,
+      "sha256": "839caaa2630b5e906aabc9138a0addf2f22153eb1c94012862fef7143059bce9",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/authenticated-handoff.json",
+      "originalSize": 634,
+      "originalSha256": "839caaa2630b5e906aabc9138a0addf2f22153eb1c94012862fef7143059bce9"
+    },
+    {
+      "file": "execution/local-preflight.json",
+      "size": 542,
+      "sha256": "2c2d34bf7cefb70a2fea41bae6cf80c1de4ed0b77b596f2b5e58c18355e2765e",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/local-preflight.json",
+      "originalSize": 542,
+      "originalSha256": "2c2d34bf7cefb70a2fea41bae6cf80c1de4ed0b77b596f2b5e58c18355e2765e"
+    },
+    {
+      "file": "execution/accepted-local-preflight-report.json",
+      "size": 142201,
+      "sha256": "2a91b45867eaf42b13bbc794488836be8ae5db4b216904ef42667530a053aad2",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/accepted-local-preflight-report.json",
+      "originalSize": 142201,
+      "originalSha256": "2a91b45867eaf42b13bbc794488836be8ae5db4b216904ef42667530a053aad2"
+    },
+    {
+      "file": "execution/accepted-local-preflight.log",
+      "size": 93591,
+      "sha256": "3bde0a8376d8884674de83345c63deda11a7473107ea1e61cbb93bd546b5489e",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/accepted-local-preflight.log",
+      "originalSize": 93591,
+      "originalSha256": "3bde0a8376d8884674de83345c63deda11a7473107ea1e61cbb93bd546b5489e"
+    },
+    {
+      "file": "execution/full-ci-cached.json",
+      "size": 5086,
+      "sha256": "ed007600b04d9a5441d5f4b64d03d5ba70a1d1a25f0143fda0329b7f2d75b105",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/full-ci-cached.json",
+      "originalSize": 5086,
+      "originalSha256": "ed007600b04d9a5441d5f4b64d03d5ba70a1d1a25f0143fda0329b7f2d75b105"
+    },
+    {
+      "file": "execution/regression-totals.json",
+      "size": 1117,
+      "sha256": "19eb334f25bd46edaf5797ed2b7119e4dbcdca77e6e6afa45455c0f4d1aeafea",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/regression-totals.json",
+      "originalSize": 1117,
+      "originalSha256": "19eb334f25bd46edaf5797ed2b7119e4dbcdca77e6e6afa45455c0f4d1aeafea"
+    },
+    {
+      "file": "execution/plan.json",
+      "size": 5114,
+      "sha256": "a55825a422700dc98f64f755f461b5bfcc6703a3c559abf476803b4fb21c23dc",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/plan.json",
+      "originalSize": 5114,
+      "originalSha256": "a55825a422700dc98f64f755f461b5bfcc6703a3c559abf476803b4fb21c23dc"
+    },
+    {
+      "file": "execution/functional-release-notes.md",
+      "size": 2790,
+      "sha256": "bf6d5f52fd1dc3691d0cabc5ab17684505a98bad8c28c4503e6b5b417424fecb",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/functional-release-notes.md",
+      "originalSize": 2790,
+      "originalSha256": "bf6d5f52fd1dc3691d0cabc5ab17684505a98bad8c28c4503e6b5b417424fecb"
+    },
+    {
+      "file": "execution/functional-release-notes.json",
+      "size": 1746,
+      "sha256": "4acbafabf4d68beadcebb7fa59f7c9d5dddea9646dfab59f9be0a1a82353f078",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/functional-release-notes.json",
+      "originalSize": 1746,
+      "originalSha256": "4acbafabf4d68beadcebb7fa59f7c9d5dddea9646dfab59f9be0a1a82353f078"
+    },
+    {
+      "file": "execution/publication-before.json",
+      "size": 11936,
+      "sha256": "870a6762435a94e9b601ba0645a41cd59156aaa8a3e5dbd3e201f9a6065e1103",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/publication-before.json",
+      "originalSize": 11936,
+      "originalSha256": "870a6762435a94e9b601ba0645a41cd59156aaa8a3e5dbd3e201f9a6065e1103"
+    },
+    {
+      "file": "execution/publication-after.json",
+      "size": 11989,
+      "sha256": "c244ea73bf311626f77195e8e926b5007ab9c6d3f9eb57f3ab4e169ad76e9df6",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214/publication-after.json",
+      "originalSize": 11989,
+      "originalSha256": "c244ea73bf311626f77195e8e926b5007ab9c6d3f9eb57f3ab4e169ad76e9df6"
+    },
+    {
+      "file": "handoff/original.zip",
+      "size": 59732,
+      "sha256": "a18fba118c4fc7ee9e02ff6107205a66f7a47ee8c18fda9dc6a20a5548d6f420",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49143003562\\1\\16689165441-a18fba118c4fc7ee9e02ff6107205a66f7a47ee8c18fda9dc6a20a5548d6f420.zip",
+      "originalSize": 59732,
+      "originalSha256": "a18fba118c4fc7ee9e02ff6107205a66f7a47ee8c18fda9dc6a20a5548d6f420"
+    },
+    {
+      "file": "handoff/receipt.json",
+      "size": 119666,
+      "sha256": "f456705f10f1e28e440ee340f68dffacf39deac5fac8459fb51f9d2176793e34",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-YNZTrY/receipt.json",
+      "originalSize": 119666,
+      "originalSha256": "f456705f10f1e28e440ee340f68dffacf39deac5fac8459fb51f9d2176793e34"
+    },
+    {
+      "file": "full-ci/shard-1.zip",
+      "size": 198591,
+      "sha256": "2dc843cf74117fed61f61fc9838dd94078a0f2323ded5a8d035bb2b1ec984be1",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49142992461\\1\\16688918102-2dc843cf74117fed61f61fc9838dd94078a0f2323ded5a8d035bb2b1ec984be1.zip",
+      "originalSize": 198591,
+      "originalSha256": "2dc843cf74117fed61f61fc9838dd94078a0f2323ded5a8d035bb2b1ec984be1"
+    },
+    {
+      "file": "full-ci/shard-2.zip",
+      "size": 249176,
+      "sha256": "9871d292407df07f277f4afe272bb5b9cde02f095043af6042097a5f10aa9904",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49142992461\\1\\16689286993-9871d292407df07f277f4afe272bb5b9cde02f095043af6042097a5f10aa9904.zip",
+      "originalSize": 249176,
+      "originalSha256": "9871d292407df07f277f4afe272bb5b9cde02f095043af6042097a5f10aa9904"
+    },
+    {
+      "file": "full-ci/shard-3.zip",
+      "size": 235445,
+      "sha256": "0705d5ffaaeb13479f3cd7e321d884e675db39fc9617f045b99ee5f5d86977fe",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49142992461\\1\\16689545522-0705d5ffaaeb13479f3cd7e321d884e675db39fc9617f045b99ee5f5d86977fe.zip",
+      "originalSize": 235445,
+      "originalSha256": "0705d5ffaaeb13479f3cd7e321d884e675db39fc9617f045b99ee5f5d86977fe"
+    },
+    {
+      "file": "full-ci/shard-4.zip",
+      "size": 258559,
+      "sha256": "c2c16655002b06071e3b7206f6d568afb34477ebee35e7ce43393b3d27eaa175",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49142992461\\1\\16689776364-c2c16655002b06071e3b7206f6d568afb34477ebee35e7ce43393b3d27eaa175.zip",
+      "originalSize": 258559,
+      "originalSha256": "c2c16655002b06071e3b7206f6d568afb34477ebee35e7ce43393b3d27eaa175"
+    },
+    {
+      "file": "full-ci/shard-5.zip",
+      "size": 221032,
+      "sha256": "552a41e02ba3bf65883ef29dbb8891adea98a4a29f5baf29d5237db659accbc0",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49142992461\\1\\16689107523-552a41e02ba3bf65883ef29dbb8891adea98a4a29f5baf29d5237db659accbc0.zip",
+      "originalSize": 221032,
+      "originalSha256": "552a41e02ba3bf65883ef29dbb8891adea98a4a29f5baf29d5237db659accbc0"
+    },
+    {
+      "file": "full-ci/shard-6.zip",
+      "size": 228076,
+      "sha256": "662039ed68cc6ab8b1869994570a569395297cf3d5da078a567a315d9a433b2d",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49142992461\\1\\16689342919-662039ed68cc6ab8b1869994570a569395297cf3d5da078a567a315d9a433b2d.zip",
+      "originalSize": 228076,
+      "originalSha256": "662039ed68cc6ab8b1869994570a569395297cf3d5da078a567a315d9a433b2d"
+    },
+    {
+      "file": "full-ci/shard-7.zip",
+      "size": 226276,
+      "sha256": "c937af3220af9e3b62a83cd474623f24bb01713631a360a70b6c5996c3c9d3ec",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49142992461\\1\\16689234088-c937af3220af9e3b62a83cd474623f24bb01713631a360a70b6c5996c3c9d3ec.zip",
+      "originalSize": 226276,
+      "originalSha256": "c937af3220af9e3b62a83cd474623f24bb01713631a360a70b6c5996c3c9d3ec"
+    },
+    {
+      "file": "full-ci/shard-8.zip",
+      "size": 255020,
+      "sha256": "ea5df21d11c8feb6eeb221fa2fd1a49b41cc60bb714856c67d1f0217024f9754",
+      "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49142992461\\1\\16688918554-ea5df21d11c8feb6eeb221fa2fd1a49b41cc60bb714856c67d1f0217024f9754.zip",
+      "originalSize": 255020,
+      "originalSha256": "ea5df21d11c8feb6eeb221fa2fd1a49b41cc60bb714856c67d1f0217024f9754"
+    },
+    {
+      "file": "commands/build.log",
+      "size": 46044,
+      "sha256": "67f0bf24676d9a5371a5a8f09850988f38d6734fdb2a6697ebbe0e06ec311352",
+      "source": ".aibot-scratch/verify-evidence/release-progress/v0.2.4-rc.3/logs/build.log",
+      "originalSize": 46044,
+      "originalSha256": "67f0bf24676d9a5371a5a8f09850988f38d6734fdb2a6697ebbe0e06ec311352"
+    },
+    {
+      "file": "commands/asset-check.log",
+      "size": 3279,
+      "sha256": "9770806d15c1a3ffea6ec76ebcd5bc228f3adfb6ac37576ba405821e65791191",
+      "source": ".aibot-scratch/verify-evidence/release-progress/v0.2.4-rc.3/logs/asset-check.log",
+      "originalSize": 3279,
+      "originalSha256": "9770806d15c1a3ffea6ec76ebcd5bc228f3adfb6ac37576ba405821e65791191"
+    },
+    {
+      "file": "commands/upload.log",
+      "size": 792,
+      "sha256": "0baf7c934397c2257d8072961f8830fe81279b14d1c633312128642c61e60a96",
+      "source": ".aibot-scratch/verify-evidence/release-progress/v0.2.4-rc.3/logs/upload.log",
+      "originalSize": 792,
+      "originalSha256": "0baf7c934397c2257d8072961f8830fe81279b14d1c633312128642c61e60a96"
+    },
+    {
+      "file": "commands/draft-acceptance.log",
+      "size": 331,
+      "sha256": "e2d32e9c03fd77b37b3e5db8631236bab51e39c2e7cd5d66ebc162eb80fd06f8",
+      "source": ".aibot-scratch/verify-evidence/release-progress/v0.2.4-rc.3/logs/draft-acceptance.log",
+      "originalSize": 331,
+      "originalSha256": "e2d32e9c03fd77b37b3e5db8631236bab51e39c2e7cd5d66ebc162eb80fd06f8"
+    },
+    {
+      "file": "commands/public-acceptance.log",
+      "size": 304,
+      "sha256": "ac59f570d519bfafe4b56330b6a12d80b5beb1d2d2897085e5c43104cc5d7b85",
+      "source": ".aibot-scratch/verify-evidence/release-progress/v0.2.4-rc.3/logs/public-acceptance.log",
+      "originalSize": 304,
+      "originalSha256": "ac59f570d519bfafe4b56330b6a12d80b5beb1d2d2897085e5c43104cc5d7b85"
+    },
+    {
+      "file": "commands/upgrade-0.2.4-rc.2.log",
+      "size": 304,
+      "sha256": "c1bf15baf0dbffacd9a66dcc3b06c5522fcf01631870a11d35d93ae023778847",
+      "source": ".aibot-scratch/verify-evidence/release-progress/v0.2.4-rc.3/logs/upgrade-0.2.4-rc.2.log",
+      "originalSize": 304,
+      "originalSha256": "c1bf15baf0dbffacd9a66dcc3b06c5522fcf01631870a11d35d93ae023778847"
+    },
+    {
+      "file": "commands/upgrade-0.2.3.log",
+      "size": 304,
+      "sha256": "b0063dbac388d3738b8818cfd6241d19c32da483852186206e6c1c1bb57148f1",
+      "source": ".aibot-scratch/verify-evidence/release-progress/v0.2.4-rc.3/logs/upgrade-0.2.3.log",
+      "originalSize": 304,
+      "originalSha256": "b0063dbac388d3738b8818cfd6241d19c32da483852186206e6c1c1bb57148f1"
+    },
+    {
+      "file": "publisher-progress-before-close.json",
+      "size": 44943,
+      "sha256": "de9723c9e80a2216bb128becc3a4788f90a7ab0e219a60ee3b0bd65ec64b853a",
+      "source": "C:/Users/henry/.codex/worktrees/release-v024-rc3/ai_bot/.aibot-scratch/verify-evidence/release-progress/v0.2.4-rc.3/progress.json",
+      "originalSize": 44943,
+      "originalSha256": "de9723c9e80a2216bb128becc3a4788f90a7ab0e219a60ee3b0bd65ec64b853a"
+    }
+  ]
+}

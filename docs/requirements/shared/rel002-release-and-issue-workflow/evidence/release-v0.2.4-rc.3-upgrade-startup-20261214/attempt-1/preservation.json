@@ -1,0 +1,23 @@
+{
+  "candidate": "7d1763a71dae5c290f897d404bef513881a1b342",
+  "runId": 49148459785,
+  "attempt": 1,
+  "artifacts": [
+    {
+      "id": 16689584852,
+      "name": "ai-bot-upgrade-49148459785-1",
+      "digest": "sha256:22aeba6329102e941bc21025a12f84af54239274690ef2584d064132303cb5d6",
+      "file": "16689584852.zip",
+      "extracted": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.3-20261214\\failed-upgrade-49148459785-attempt-1\\artifact-NH1Z9l"
+    }
+  ],
+  "jobs": [
+    {
+      "id": 151189555599,
+      "name": "public-upgrade",
+      "conclusion": "failure",
+      "file": "job-151189555599.log",
+      "sha256": "6a2ba236a4da6098149538b9f515cce32c2776e7fa493fc477d879bdd6a7b81d"
+    }
+  ]
+}

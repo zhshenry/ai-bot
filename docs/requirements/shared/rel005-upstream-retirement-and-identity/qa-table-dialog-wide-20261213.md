@@ -1,5 +1,7 @@
 # 表格弹窗加宽 · 2026-12-13
 
+2026-12-14：本项增量已随 v0.2.4-rc.3 发布，准确候选的完整 Windows、安装／升级与发行见 [本次记录](../rel002-release-and-issue-workflow/release-v0.2.4-rc.3-20261214.md#rc-发行结果)。下文原始开发验收及失败保持原范围。
+
 用户根据[上一轮默认弹窗截图](evidence/table-dialog-20261213/daylight-1440.png)要求弹窗大一些。本次将表格弹窗从随内容收缩、最大 840px，改为窗口的 92%、最大 1100px；表格卡片与表格本身铺满内部宽度。高度继续随内容并受窗口高度限制。范围为表格预览尺寸，沿用现有默认弹窗、工具栏、字体与关闭逻辑。
 
 修改 `src/components/RichTable.tsx` 的表格弹窗、表格卡片及表格宽度；更新 `RichTable.fit.test.ts` 中现有尺寸预期。`pnpm exec vitest run src/components/RichTable.fit.test.ts src/components/RichTable.test.ts src/components/FilePreviewPanel.dom.test.ts --maxWorkers=1`，3 文件 28 项通过。

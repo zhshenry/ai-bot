@@ -1,0 +1,25 @@
+{
+  "candidate": "7d1763a71dae5c290f897d404bef513881a1b342",
+  "verifier": "7d1763a71dae5c290f897d404bef513881a1b342",
+  "oldVersion": "0.2.4-rc.2",
+  "version": "0.2.4-rc.3",
+  "allowPrerelease": true,
+  "status": "failed",
+  "checks": [],
+  "oldInstallerSha256": "1984d1c450d9af4b620105901cdd2120ecc2979e5f30c2878301f2c8f3f6acf9",
+  "error": "Error: Timed out waiting for debug page",
+  "windows": {
+    "executable": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-upgrade-qctsjB\\app\\AI Bot.exe",
+    "entries": [],
+    "version": "0.2.4.0",
+    "processes": [
+      {
+        "Name": "explorer.exe",
+        "ProcessId": 6052,
+        "ParentProcessId": 624,
+        "SessionId": 2,
+        "ExecutablePath": "C:\\Windows\\Explorer.EXE"
+      }
+    ]
+  }
+}

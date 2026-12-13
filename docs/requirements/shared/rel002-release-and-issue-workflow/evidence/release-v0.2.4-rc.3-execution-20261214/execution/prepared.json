@@ -1,0 +1,17 @@
+{
+  "tag": "v0.2.4-rc.3",
+  "base": "5c2fdaac087d4a14dc1c4907be88c3c7583ef0c6",
+  "preparedAt": "2026-12-13T17:03:08.830Z",
+  "record": "docs/requirements/shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.3-20261214.md",
+  "previousFormat": {
+    "version": "0.2.4-rc.2",
+    "writes": 2,
+    "reads": 2
+  },
+  "format": {
+    "version": "0.2.4-rc.3",
+    "writes": 2,
+    "reads": 2
+  },
+  "originalInputFiles": 276
+}

@@ -1,0 +1,51 @@
+
+> ai-bot@0.2.4-rc.3 release:dry-run C:\Users\henry\.codex\worktrees\release-v024-rc3\ai_bot
+> node scripts/release/publish.mjs --dry-run
+
+本地发布检查通过：zhshenry/ai-bot / v0.2.4-rc.3
+release/AI-Bot-0.2.4-rc.3-setup.exe
+release/AI-Bot-0.2.4-rc.3-setup.exe.blockmap
+release/latest.yml
+release/SHA256SUMS.txt
+
+gh.exe release create v0.2.4-rc.3 --repo zhshenry/ai-bot --verify-tag --draft --prerelease --title "AI Bot v0.2.4-rc.3" --notes-file release/metadata/release-notes.md
+
+Windows x64，版本 0.2.4-rc.3。
+本版为 RC 预发布版。已开启「接收预发布更新」的安装版可接收，也可手动下载；不替换正式最新版。
+
+## 更新内容
+
+### 本次重点
+
+- Codex CLI 原会话支持排队消息、查看当前轮次，以及逐次确认后的追加指令和停止；受理与完成状态分别显示。
+- Claude Code CLI 可查看后台会话状态与输出，确认后停止指定任务；兼容从原终端通过 /bg 交接的后台记录。
+- WorkBuddy 原例行可授权由 Bot 签到，核对领取结果并按日期更新原主 CSV；写入暂不可用时仅补写记录，避免重复领取。
+- 聊天和资料库的表格弹窗采用最大 1100×720px 固定外框；加载、搜索和缩放不再改变大小，小窗口自动适配。
+
+### CLI 会话控制
+
+- 在已连接并绑定的原 Codex CLI 会话中排队消息；当前轮追加与停止绑定准确轮次，确认后再次核对目标、项目及连接。
+- 区分队列回执、指令受理、请求停止和已停止；结果未知时先回查状态与原记录，不重复发送写操作。
+- Claude 后台会话按连接、任务 ID、会话与项目核对身份，提供状态、输出及停止；应用详情同步显示中英文用法和限制。
+
+- 旧版 Codex 历史读取失败时保留明确的只读诊断与错误码，兼容旧历史读取入口。
+
+### WorkBuddy 由 Bot 签到
+
+- 可以通过确认卡修改现有定时任务，由其 Bot 在原时间执行签到并在聊天回报，保留原任务及执行历史。
+- 授权绑定任务、Bot、会话回合及 WorkBuddy 账号；换账号、撤销及普通未授权定时回合继续受限，原固定动作模式仍可使用。
+- 沿用原主 CSV 的五列和旧记录，按日期更新并保留已确认领取；文件占用或暂不可写时后台仅补写日志。
+
+### 表格预览
+
+- 表格区域填满固定外框，长表在内部滚动；搜索、换行及缩放保持弹窗位置与大小，减少内容加载时的横向跳动。
+- 聊天表格、CSV／TSV 与资料库表格沿用原预览和虚拟滚动；窄窗和低高度窗口保留边距并自适应。
+
+### 验证边界
+
+CLI 协议已使用受控目录及支持版本验证，真实用户账号、所有 CLI 版本及 Claude 前台跨会话消息仍需按能力条件核验。WorkBuddy 的 Bot 签到和 CSV 补写已通过隔离账号验证，真实账号的下一次定时运行仍需用户确认授权后核对。本次发布不替用户修改现有任务或执行真实签到。
+
+## 安装与数据
+
+安装版（Setup）支持应用内自动下载更新和重启安装。
+桌面设置保存在 %APPDATA%/AI Bot，工作区数据保存在 %USERPROFILE%/.aibot；不共享 ONOSAN 或 CMO 数据。
