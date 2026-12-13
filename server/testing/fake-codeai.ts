@@ -37,6 +37,7 @@ export async function startFakeCodeAI() {
     }
     answer({ success: false }, 404);
   });
+  await listenForFetch(server);
   const sockets = new WebSocketServer({ server, path: "/ws/chat" });
   const emit = (ws: WebSocket, event: string, payload: unknown) => ws.send(JSON.stringify({ event, payload, timestamp: Date.now() }));
   sockets.on("connection", (ws, req) => {
@@ -75,6 +76,5 @@ export async function startFakeCodeAI() {
       else if (!state.holdChat) complete();
     });
   });
-  await listenForFetch(server);
   return { origin: `http://127.0.0.1:${(server.address() as { port: number }).port}`, state, sessions, messages, calls, actions, release: () => release(), finishStop: () => finishStop(), close: async () => { release(); for (const ws of sockets.clients) ws.terminate(); await new Promise<void>(resolve => sockets.close(() => resolve())); server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); } };
 }

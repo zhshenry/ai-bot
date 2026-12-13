@@ -1,0 +1,67 @@
+{
+  "beforeCandidate": "c7db33cb8576eba038fd19c408fefde61bfeae47",
+  "failedHandoff": {
+    "runId": 49092707295,
+    "attempt": 1,
+    "artifactId": 16667672209,
+    "sha256": "a736b174eb453b1fc7c3edfced31e9989d6f987e76a836f6b39f8d6e652c7b08"
+  },
+  "cause": "WebSocketServer forwarded a recoverable HTTP listen EACCES before the port helper could finish retrying",
+  "fix": "Bind HTTP successfully before attaching WebSocketServer; no swallowed errors, extra retries, timeouts or assertion changes",
+  "red": {
+    "failed": 1
+  },
+  "green": {
+    "files": 4,
+    "passed": 52,
+    "failed": 0
+  },
+  "typecheck": "passed",
+  "lint": "passed",
+  "files": [
+    {
+      "file": "codeai-port-red.json",
+      "sha256": "22961359dce6e8128ca0ac606c7850a6837552a6279fad68f91d009612c9cb4c",
+      "size": 1384
+    },
+    {
+      "file": "codeai-port-red.log",
+      "sha256": "45f2c840e6c819310af410e96bd9277b6d5712811078617884baf4af740a8c71",
+      "size": 1406
+    },
+    {
+      "file": "codeai-port-green.json",
+      "sha256": "d02392d94d0bd4dca3b6898f8516738754e5fe3b50ea2467a1c7b4f32fbbed6f",
+      "size": 16376
+    },
+    {
+      "file": "codeai-port-green.log",
+      "sha256": "23573d54afa5ac985876fbeb4b11069aa3c2f7bdb0f24492729bde99205e7c6d",
+      "size": 1267
+    },
+    {
+      "file": "codeai-port-typecheck.log",
+      "sha256": "d4f9ce71f793004c57601e336f198cef67619a3b0e40358bcb4d23b7b07ed3b2",
+      "size": 105
+    },
+    {
+      "file": "codeai-port-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    }
+  ],
+  "source": [
+    {
+      "file": "server/testing/fake-codeai.ts",
+      "sha256": "fc8d67d21e21b5baf258ed2281b17b5d94491b97cb5290d920ea0629ea7437a7"
+    },
+    {
+      "file": "server/testing/fake-codeai.test.ts",
+      "sha256": "fbb7829a346e891f452533e323b8c5ccd75c221b61ac1135bc99854be6fbd842"
+    }
+  ],
+  "remaining": [
+    "New exact candidate handoff, preflight and full Windows",
+    "Installation, upgrades, publication and closing"
+  ]
+}

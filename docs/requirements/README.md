@@ -1,5 +1,7 @@
 # AI Bot 需求文档规范与总表
 
+2026-12-13：RC2 交接的 Windows 端口异常已定位为 CodeAI 夹具的 WebSocket 过早转发，监听顺序补修及 52 项验证通过。新候选仍须完整验收，见 [REL002 原件](shared/rel002-release-and-issue-workflow/evidence/rc2-codeai-port-20261213/manifest.json)。
+
 2026-12-13：用户已批准 [RC2 环境认证调整与续发](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.2-20261211.md#环境认证调整与续发2026-12-13)。固定 Node 完整版本并逐片保留实际镜像；准确新候选交接、完整八片、安装／升级和公开发行仍按各阶段实测登记，不将原候选失败改为通过。
 
 2026-12-11：RC2 首轮完整候选发现仅语音回复被空正文补答逻辑误判，已本机复现并修复，5 文件 119 项语音／补答兼容及类型检查通过。[REL021 原件](shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/manifest.json)与 [本次发行状态](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.2-20261211.md)分别记录；新准确候选的完整验收和发行仍待完成。

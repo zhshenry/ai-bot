@@ -47,3 +47,14 @@ WeLink、CodeAI 原范围 schema 3 交接通过，但共享文件之后有其它
 - [ ] 本次构建、安装／双来源升级、公开发行及文档收尾通过。
 
 首轮 renderer 在应用导航前停留空白页、HTTP 200 且无页面异常的现场，与相同候选本机完整用例通过分别保留；该启动器和用例相对 RC1 未改。将其作为独立启动稳定性维护事项继续定位，不能将重跑通过称为根因修复；本轮新准确候选仍须通过实际 renderer 检查。等待用户确认的日历时间与恢复后的执行时间分开登记，原总起点不重置。
+
+## CodeAI 夹具端口补修（2026-12-13）
+
+候选 `c7db33cb8576eba038fd19c408fefde61bfeae47` 本机预检与三组真实 renderer 通过，但交接 49092707295/1 在未修改消费者 `server/desktop-apps/codeai.test.ts` 启动时超时，并记录 `listen EACCES`。原 ZIP、GitHub 摘要、失败 receipt 和完整 job 日志已认证保留。现有端口助手能重选 Windows 拒绝的端口；原夹具在监听前挂载 WebSocketServer，其错误转发先触发未处理异常。
+
+- [x] 可控注入 EACCES 稳定复现转发问题，保留红测原件。
+- [x] 监听成功后再挂载 WebSocketServer；无错误吞掉、重试／超时增加或功能断言放宽。
+- [x] 原生历史、权限、停止与实际 SDK、HTTP 和 WebSocket 4 文件 52 项、类型及 Lint 通过，见 [补修原件](evidence/rc2-codeai-port-20261213/manifest.json)。
+- [ ] 新准确候选的源码交接、本机预检、完整 Windows、安装升级与发行。
+
+本次只修复隔离验证夹具；重跑须使用新准确候选，旧候选结果单列，不与新 SHA 的完整门禁拼接。
