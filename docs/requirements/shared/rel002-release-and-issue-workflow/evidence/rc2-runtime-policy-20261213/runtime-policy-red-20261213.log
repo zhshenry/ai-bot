@@ -1,0 +1,34 @@
+Transient upload failure for AI-Bot-1.2.3-rc.1-setup.exe; refreshing remote state before retry: TLS handshake timeout
+Transient upload failure for AI-Bot-1.2.3-rc.1-setup.exe; refreshing remote state before retry: TLS disconnect after acceptance
+✔ release progress resumes with its failures intact and rejects candidate or byte drift (18.7974ms)
+✔ an upload accepted before a TLS disconnect is discovered without uploading those bytes again (0.9641ms)
+✔ hash mismatches, public releases and authorization failures are not transport retries (0.3462ms)
+✔ upload timings retain the failed transfer and distinguish remote checks, backoff and accepted-byte recovery (13.2741ms)
+✖ CI proof retains each actual Windows image while requiring the same Node and architecture (1.0767ms)
+✔ CI proof requires all eight actual shards from one candidate, attempt, Node and architecture (0.4812ms)
+✔ authenticated installation evidence rejects cached bytes, wrong source, channels and skipped steps (1.1534ms)
+✔ upgrade evidence must prove restart into the public accepted bundle (0.2472ms)
+✔ the collector fetches reports from authenticated current-attempt artifacts, and allows an explicitly bound verifier fix (7.6521ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 198.8373
+
+✖ failing tests:
+
+test at scripts\release\release-progress.node-test.mjs:72:1
+✖ CI proof retains each actual Windows image while requiring the same Node and architecture (1.0767ms)
+  Error: Windows reports must use the same actual runtime.
+      at requireCheck (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/release-assets.mjs:6:77)
+      at validateCiProof (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/release-progress.mjs:48:5)
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/release-progress.node-test.mjs:75:17)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7)

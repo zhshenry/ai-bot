@@ -34,7 +34,7 @@ AI Bot 通过 `zhshenry/ai-bot` 发布 Windows x64 安装版，产品标识为 `
 
 RC 在与最新主干整合后的候选上先运行完整 CI，再按需启动 [Windows 安装验收](../../.github/workflows/ai-bot-acceptance.yml)；正式候选按冻结 RC 的来源准备，不能因此带入后续主干。选择各自准确分支或标签，核对实际 tested SHA。两条流程均在 `windows-2022` 使用 `AI_BOT_VITEST_E2E=all`，完整矩阵八个分片各用两个 worker，包含通用端到端测试；普通 PR／push 不再自动启动安装验收的第二套全量。按 run/attempt 记录 head、base、实际 tested SHA 和通过、失败、跳过的结果。失败时按[行为变更与回归](../standards/README.md#行为变更与回归)核对预期及原基线。
 
-同一候选安装验收时，可以复用本仓库 CI 或 Windows 验收在 push、夜间或手动运行中实际通过的八个 Vitest 分片。核对完整提交 SHA（包含依赖锁、工作流与用例）、Windows 镜像版本、架构及 Node 版本。八份报告须来自同一 run/attempt，且均在三天保留期内；仅相同 runner 标签不能代替真实镜像版本。工作流摘要及安装验收的 `context.json` 记录复用来源。候选或环境变更、分片失败、证据不全或读取失败时，重新运行完整套件。候选的文档与验收器后续修改单独记录源码 SHA 和验证器 SHA，不将不同 SHA 的完整结果混为一个。
+同一候选安装验收时，可以复用本仓库 CI 或 Windows 验收在 push、夜间或手动运行中实际通过的八个 Vitest 分片。核对完整提交 SHA（包含依赖锁、工作流与用例）、每片实际 Windows 镜像版本、架构及 Node 完整版本。八份报告须来自同一 run/attempt，均为 Windows 2022 x64、同一 Node 完整版本，且在三天保留期内；完整矩阵固定 Node 24.22.3。允许 Windows 2022 托管镜像更新号不同，认证 proof 的 `environments` 逐片记录真实环境，`runtime` 汇总全部实际镜像更新号与唯一 Node 版本；仅相同 runner 标签不能代替真实镜像记录。工作流摘要及安装验收的 `context.json` 记录复用来源。候选、Windows 系列、架构或 Node 完整版本变更、分片失败、证据不全或读取失败时，重新运行完整套件。单一镜像自动复用选择仍采用与调用方环境完全匹配的保守条件。候选的文档与验收器后续修改单独记录源码 SHA 和验证器 SHA，不将不同 SHA 的完整结果混为一个。
 
 重跑 CI 前，先按 run／attempt 认证并下载失败 artifact 与完整 job 日志，核对摘要后保留原始字节；仅保存 artifact ID 或旧链接不等于已归档。下载不可得时明确记录缺项，不能编造报告。恢复环境后的新完整八片须来自同一新 attempt，不拼接旧 attempt 的通过分片；重跑通过只证明本轮结果，夹具根因未修复时继续列为维护事项。
 

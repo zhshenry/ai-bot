@@ -360,7 +360,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
               if (!failure && message.stopReason !== "length" && (!hasText || hasTools)) failure = userError("serverError.model.replyMissing").error;
               return { action: "end" };
             }
-            if (turn.contextRecovery === "person" && message.stopReason === "stop" && message.rawStopReason !== "pause_turn" && !hasText && !hasTools
+            if (turn.contextRecovery === "person" && message.stopReason === "stop" && message.rawStopReason !== "pause_turn" && !hasText && !hasTools && !turn.hasReplyAttachment?.()
               && !signal?.aborted && !abort.signal.aborted && !capped && !failure && !denials.length && !lastToolFailed) {
               recoveringReply = true;continueReply = true;
               return { action: "continue" };

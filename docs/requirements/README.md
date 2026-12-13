@@ -1,5 +1,9 @@
 # AI Bot 需求文档规范与总表
 
+2026-12-13：用户已批准 [RC2 环境认证调整与续发](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.2-20261211.md#环境认证调整与续发2026-12-13)。固定 Node 完整版本并逐片保留实际镜像；准确新候选交接、完整八片、安装／升级和公开发行仍按各阶段实测登记，不将原候选失败改为通过。
+
+2026-12-11：RC2 首轮完整候选发现仅语音回复被空正文补答逻辑误判，已本机复现并修复，5 文件 119 项语音／补答兼容及类型检查通过。[REL021 原件](shared/rel021-model-context-budget/evidence/rc2-voice-only-repair-20261211/manifest.json)与 [本次发行状态](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.2-20261211.md)分别记录；新准确候选的完整验收和发行仍待完成。
+
 2026-12-11：正在准备 [v0.2.4-rc.2](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.2-20261211.md)，整合无正文补答、CodeAI 正文／改名、WeLink 续期格式及引用显示；准确冻结、完整 Windows、安装升级与公开验收通过后再记为已发布。
 
 2026-12-10：REL020 [CodeAI 正文与改名](shared/rel020-desktop-app-connections-and-checkin/codeai-history-format-20261210.md)修复数字时间戳、原生改名优先级及明确格式错误，53 项专项／实际 Pi SDK／兼容及类型、Lint、构建／服务包通过。准确范围交接以原件为准，真实内网与完整候选／安装另验，本增量未发布。

@@ -128,6 +128,8 @@ export interface SendTurnInput {
   threadId: ThreadId;
   /** Only a direct human continuation may reset an unchanged failed summary's retry allowance. */
   contextRecovery?: "person" | "automatic";
+  /** True only while this turn has a saved attachment for its user-visible reply. */
+  hasReplyAttachment?: () => boolean;
   /** Drivers namespace process-level resources (broker socket, CLI session) by botId too: threadIds may coincide across bots. */
   botId?: string;
   text: string;

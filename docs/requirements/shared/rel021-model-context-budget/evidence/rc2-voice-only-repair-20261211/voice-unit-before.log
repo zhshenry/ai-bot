@@ -1,0 +1,132 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ server/drivers/pi-agent.test.ts (99 tests | 1 failed | 97 skipped) 44ms
+     ↓ recovers a thinking-only end_turn after a completed tool without repeating the tool
+     ↓ recovers a whitespace-only openai-completions human reply once
+     ↓ recovers a whitespace-only openai-responses human reply once
+     ↓ recovers a whitespace-only anthropic-messages human reply once
+     ✓ preserves a saved attachment-only reply without suppressing genuinely empty replies (attachment: false) 27ms
+     × preserves a saved attachment-only reply without suppressing genuinely empty replies (attachment: true) 13ms
+     ↓ fails a repeated thinking-only reply after one recovery and retains the original session results
+     ↓ rejects a tool call hallucinated during reply recovery without executing it or taking another model turn
+     ↓ keeps a recovery provider failure diagnostic and authentication flags without allowing a whole-turn retry
+     ↓ does not continue again when the one reply recovery is truncated
+     ↓ does not start the overflow recovery path again after an empty-reply recovery fails
+     ↓ honors Stop at an empty terminal message before sending a recovery request
+     ↓ preserves empty replies outside an explicit human turn (automatic)
+     ↓ preserves empty replies outside an explicit human turn (undefined)
+     ↓ preserves explicit silence text and the provider's pause_turn
+     ↓ does not recover an empty reply after a failed or denied tool (denied: false)
+     ↓ does not recover an empty reply after a failed or denied tool (denied: true)
+     ↓ continues a truncated openai-responses reply through the same SDK loop
+     ↓ continues a truncated anthropic-messages reply through the same SDK loop
+     ↓ continues a truncated response in the same turn without declaring it complete
+     ↓ reports repeated truncation as incomplete instead of retrying indefinitely
+     ↓ compacts earlier tool pairs inside a single task and executes each tool once
+     ↓ reissues a truncated tool call with complete arguments and executes it only once
+     ↓ keeps an already completed tool result when the following reply is truncated
+     ↓ honors Stop after a truncated reply without issuing a continuation request
+     ↓ uses model budgets independently and preserves explicitly configured legacy windows
+     ↓ applies a saved budget on the next tool-round request without interrupting the current one
+     ↓ pauses an oversized tool round, retains its completed result, and resumes after raising the model budget
+     ↓ checks the complete request before calling openai-completions
+     ↓ checks the complete request before calling openai-responses
+     ↓ checks the complete request before calling anthropic-messages
+     ↓ uses the model budget and matching output reserve through openai-completions
+     ↓ uses the model budget and matching output reserve through openai-responses
+     ↓ uses the model budget and matching output reserve through anthropic-messages
+     ↓ compacts and retries only the overflowing provider request without replaying completed tools
+     ↓ stops after a second explicit overflow instead of retrying indefinitely
+     ↓ keeps the provider's real context-limit reason when no history can be reduced
+     ↓ pauses after an invalid summary instead of dispatching a lossy fallback
+     ↓ independently reviews Auto operations: allow
+     ↓ independently reviews Auto operations: deny
+     ↓ independently reviews Auto operations: ask
+     ↓ keeps local desktop input on single-use confirmation at automatic execution
+     ↓ falls back to human confirmation when automatic review is invalid
+     ↓ falls back to human confirmation when automatic review is unavailable
+     ↓ cancels an independent review without executing the pending operation
+     ↓ asks for every ride transaction at Full access and executes only the allowed call
+     ↓ does not advertise retired USB Android control
+     ↓ runs a migrated workspace connection through Pi with its inherited key
+     ↓ does not treat a CLI installation as a configured model connection
+     ↓ streams through the real Pi SDK and reports usage without exposing its key
+     ↓ runs a tool and returns its result to Pi before the final response
+     ↓ waits for approval and does not execute a denied CLI or application tool
+     ↓ retains a failed tool outcome after the model explains the refusal
+     ↓ caps fixture_sum calls and retains a continuation handoff (executed: 200, repeated IDs: false)
+     ↓ caps missing_tool calls and retains a continuation handoff (executed: 0, repeated IDs: false)
+     ↓ caps missing_tool calls and retains a continuation handoff (executed: 0, repeated IDs: true)
+     ↓ uses only the granted webhook bearer in its own turn and masks a reply streamed in fragments
+     ↓ restores the same bot's transcript after the runtime is recreated
+     ↓ restores admitted transcript images after a reset without duplicating warm images
+     ↓ restores admitted transcript images after a missing without duplicating warm images
+     ↓ enables image input for legacy models by default
+       ↓ sends attached pixels unless image input is disabled (supported)
+       ↓ sends attached pixels unless image input is disabled (unsupported)
+       ↓ sends attached pixels unless image input is disabled (unknown)
+       ↓ sends attached pixels unless image input is disabled (undefined)
+       ↓ sends attached pixels unless image input is disabled (supported)
+       ↓ sends attached pixels unless image input is disabled (unsupported)
+       ↓ sends attached pixels unless image input is disabled (unknown)
+       ↓ sends attached pixels unless image input is disabled (undefined)
+       ↓ sends attached pixels unless image input is disabled (supported)
+       ↓ sends attached pixels unless image input is disabled (unsupported)
+       ↓ sends attached pixels unless image input is disabled (unknown)
+       ↓ sends attached pixels unless image input is disabled (undefined)
+     ↓ uses supported screenshot image input while retaining control tools
+     ↓ uses unsupported screenshot image input while retaining control tools
+     ↓ uses unknown screenshot image input while retaining control tools
+     ↓ keeps historical image input when switching between models with different support
+     ↓ uses current instructions and tool grants when resuming while retaining the conversation
+     ↓ does not replay the old context after an explicit context reset
+     ↓ returns a delegated CLI result to Pi without changing the main conversation or model
+     ↓ lets the calling Bot inspect, bind and continue an existing Codex conversation
+     ↓ requires the normal approval for a Codex binding in Ask mode
+     ↓ keeps Codex conversation management inside the calling Bot's grants: {"guestConfined":true}
+     ↓ keeps Codex conversation management inside the calling Bot's grants: {"toolScope":{"deny":["native:codex_threads"]}}
+     ↓ keeps Codex conversation management inside the calling Bot's grants: {"toolScope":{"deny":["native:coding_threads"]}}
+     ↓ lets a custom Bot inspect and bind another engine through the unified conversation tool
+     ↓ does not bypass a Codex deny through the unified tool while other engines remain available
+     ↓ settles a forwarded CLI permission when the native request expires and refuses a late answer
+     ↓ settles a forwarded CLI question when the native request expires and refuses a late answer
+     ↓ keeps delegated tool activity on the Pi turn with unique child IDs and redacted display fields
+     ↓ does not expose CLI applications outside the turn's tool grants: {"guestConfined":true}
+     ↓ does not expose CLI applications outside the turn's tool grants: {"toolScope":{"deny":["native:run_cli"]}}
+     ↓ does not advertise a CLI tool when no applications are connected
+     ↓ stops while a tool is waiting for approval and closes its MCP session
+     ↓ masks configured MCP credentials from tool output and runtime events
+     ↓ uses the Anthropic Messages stream through Pi
+     ↓ uses the OpenAI Responses stream through Pi
+     ↓ reports a rejected model request as a failure and releases tool processes
+     ↓ retains partial text and reports a terminal stream error before completing the turn
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/drivers/pi-agent.test.ts > in-process Pi Agent runtime > preserves a saved attachment-only reply without suppressing genuinely empty replies (attachment: true)
+AssertionError: expected [ …(2) ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ server/drivers/pi-agent.test.ts:118:22
+
+    116|     const { completed } = await run(fixture(), { contextRecovery: "per…
+    117|     expect(completed).toMatchObject({ ok: true, stopReason: "completed…
+ Test Files  1 failed (1)
+    118|     expect(requests).toHaveLength(attachment ? 1 : 2);
+       |                      ^
+      Tests  1 failed | 1 passed | 97 skipped (99)
+   Start at  01:15:22
+   Duration  3.87s (transform 2.18s, setup 1.36s, import 2.21s, tests 44ms, environment 0ms)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/release-v0.2.4-rc.2-20261211/voice-unit-before.json
+    119|     expect(fx.execute).not.toHaveBeenCalled();
+    120|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

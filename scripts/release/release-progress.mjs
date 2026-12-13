@@ -37,7 +37,8 @@ export function validateCiProof({ run, jobs, artifacts, candidate, repo }) {
   requireCheck(jobs.some(job => job.name === "CI" && job.conclusion === "success"), "Missing successful CI gate.");
   const age = Date.now() - Date.parse(run.created_at);
   requireCheck(Number.isFinite(age) && age >= 0 && age < 3 * 24 * 60 * 60_000, "Full Windows proof must be within its three-day retention period.");
-  let runtime;
+  let nodeVersion;
+  const images = new Set(), environments = [];
   for (let shard = 1; shard <= 8; shard++) {
     requireCheck(jobs.some(job => job.name === `vitest (windows-2022, shard ${shard}/8)` && job.conclusion === "success" &&
       job.steps?.some(step => step.name === "Run tests" && step.conclusion === "success")), `Missing successful Windows shard ${shard}.`);
@@ -45,10 +46,12 @@ export function validateCiProof({ run, jobs, artifacts, candidate, repo }) {
     const matches = artifacts.filter(item => item.name.startsWith(prefix) && !item.expired && item.size_in_bytes > 0);
     requireCheck(matches.length === 1, `Missing current-attempt Windows artifact ${shard}.`);
     const environment = matches[0].name.slice(prefix.length);
-    requireCheck(/^win22-[\w.-]+-X64-24\.\d+\.\d+$/.test(environment) && (!runtime || runtime === environment), "Windows reports must use the same actual runtime.");
-    runtime = environment;
+    const runtime = /^win22-([\w.-]+)-X64-(24\.\d+\.\d+)$/.exec(environment);
+    requireCheck(runtime && (!nodeVersion || nodeVersion === runtime[2]), "Windows reports must use Windows 2022 x64 and the same full Node version.");
+    nodeVersion = runtime[2]; images.add(runtime[1]); environments.push({ shard, runtime: environment });
   }
-  return { runId: run.id, attempt: run.run_attempt, candidate, runtime, url: run.html_url };
+  const runtime = `win22-${[...images].sort().join("_")}-X64-${nodeVersion}`;
+  return { runId: run.id, attempt: run.run_attempt, candidate, runtime, environments, url: run.html_url };
 }
 
 const transient = error => /TLS|handshake|ETIMEDOUT|ECONNRESET|ECONNREFUSED|connection (?:reset|closed)|timed? out|timeout|unexpected EOF|HTTP 50[234]/i.test(error.message);

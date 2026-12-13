@@ -111,6 +111,14 @@ describe("in-process Pi Agent runtime", () => {
     expect(fx.execute).not.toHaveBeenCalled();
   });
 
+  it.each([false, true])("preserves a saved attachment-only reply without suppressing genuinely empty replies (attachment: %s)", async attachment => {
+    answer = (_body, n) => stream(n === 1 ? {} : { content: "Recovered visible reply" });
+    const { completed } = await run(fixture(), { contextRecovery: "person", hasReplyAttachment: () => attachment });
+    expect(completed).toMatchObject({ ok: true, stopReason: "completed" });
+    expect(requests).toHaveLength(attachment ? 1 : 2);
+    expect(fx.execute).not.toHaveBeenCalled();
+  });
+
   it("fails a repeated thinking-only reply after one recovery and retains the original session results", async () => {
     answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "saved-result", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ reasoning_content: "PRIVATE_FIXTURE_REASONING" });
     const instance = fixture();

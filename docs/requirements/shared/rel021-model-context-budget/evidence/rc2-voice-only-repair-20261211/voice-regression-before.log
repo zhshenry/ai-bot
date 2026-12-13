@@ -1,0 +1,43 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ server/voice-notes.e2e.test.ts (12 tests | 1 failed) 79065ms
+   ✓ advertises send_voice_note to a ready bot and attaches the clip to the settling reply  6150ms
+   ✓ delivers a WAV voice note from a provider that answers in WAV  5774ms
+   × keeps a voice-only reply's words on the attachment as its transcript when the turn writes no reply 5835ms
+   ✓ hides the tool and refuses the call when no voice is configured  6154ms
+   ✓ hides the tool and refuses the call when voice notes are turned off for the bot  5821ms
+   ✓ attaches a parked voice note to a room post and delivers it exactly once  6082ms
+   ✓ refuses a room post that asks to attach a voice note this turn never recorded  5832ms
+   ✓ keeps the parked note when the room-post append fails, so a retry can attach it  5836ms
+   ✓ keeps a failed turn's voice note above its failure row, and a stopped turn's above its stop line  7322ms
+   ✓ leaves no file and no later-turn attachment when the turn dies mid-synthesis  6526ms
+   ✓ speaks every reply when the Voice setting is on: failed turns too with how they ended, never one the person stopped, a bot's own note, or a bot switched off  8802ms
+   ✓ with the Voice setting off, speaks only for a bot switched on, and says once, quietly, why a bot without a voice cannot  8928ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/voice-notes.e2e.test.ts > keeps a voice-only reply's words on the attachment as its transcript when the turn writes no reply
+AssertionError: expected 'failed' to be 'settled' // Object.is equality
+
+Expected: "settled"
+Received: "failed"
+
+ ❯ server/voice-notes.e2e.test.ts:167:104
+    165|   f.savePlan({ [bot.id]: { steps: [{ tool: "send_voice_note", argument…
+    166|   await f.cli("send", "--bot", bot.id, "--task", bot.activeTaskId, "--…
+    167|   expect((await f.cli("wait", "--bot", bot.id, "--task", bot.activeTas…
+       |                                                                                                        ^
+    168|
+    169|   const messages = await f.messages(bot.activeTaskId);
+ ❯ withVoiceFixture server/voice-notes.e2e.test.ts:32:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 11 passed (12)
+   Start at  01:12:22
+   Duration  82.75s (transform 2.39s, setup 1.43s, import 2.01s, tests 79.07s, environment 0ms)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/release-v0.2.4-rc.2-20261211/voice-regression-before.json

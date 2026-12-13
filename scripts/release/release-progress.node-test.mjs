@@ -69,7 +69,15 @@ function ciProof() {
   return { run, jobs, artifacts, candidate, repo };
 }
 
-test("CI proof requires all eight actual shards from one candidate, attempt and runtime", () => {
+test("CI proof retains each actual Windows image while requiring the same Node and architecture", () => {
+  const source = ciProof();
+  source.artifacts[0].name = source.artifacts[0].name.replace("20261129.381.1", "20261207.389.1");
+  const proof = validateCiProof(source);
+  assert.equal(proof.runtime, "win22-20261129.381.1_20261207.389.1-X64-24.22.3");
+  assert.deepEqual(proof.environments, source.artifacts.map((item, index) => ({ shard: index + 1, runtime: item.name.slice(`ai-bot-vitest-${index + 1}-${candidate}-2-`.length) })));
+});
+
+test("CI proof requires all eight actual shards from one candidate, attempt, Node and architecture", () => {
   assert.equal(validateCiProof(ciProof()).attempt, 2);
   for (const mutate of [
     proof => { proof.run.head_sha = "b".repeat(40); }, proof => { proof.run.path = ".github/workflows/other.yml"; },
@@ -77,6 +85,8 @@ test("CI proof requires all eight actual shards from one candidate, attempt and 
     proof => { proof.artifacts.pop(); }, proof => { proof.artifacts[0].expired = true; },
     proof => { proof.artifacts[0].name = proof.artifacts[0].name.replace("-2-win22", "-1-win22"); },
     proof => { proof.artifacts[0].name = proof.artifacts[0].name.replace("24.22.3", "24.22.4"); },
+    proof => { proof.artifacts[0].name = proof.artifacts[0].name.replace("win22", "win25"); },
+    proof => { proof.artifacts[0].name = proof.artifacts[0].name.replace("X64", "ARM64"); },
     proof => { proof.run.created_at = new Date(Date.now() - 4 * 24 * 60 * 60_000).toISOString(); },
   ]) { const proof = ciProof(); mutate(proof); assert.throws(() => validateCiProof(proof)); }
 });

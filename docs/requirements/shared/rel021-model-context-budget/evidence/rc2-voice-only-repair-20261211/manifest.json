@@ -1,0 +1,76 @@
+{
+  "beforeCandidate": "95a1fcc158fa97e49fef1edb67b8c2ecdc23179e",
+  "checkedAt": "2026-12-10T17:22:56.475Z",
+  "source": [
+    {
+      "file": "server/contracts.ts",
+      "sha256": "71466fd6bd43b74fa19add9b751eb048c6dd609f8fea61aa7b894d5d4c61ad97"
+    },
+    {
+      "file": "server/drivers/pi-agent.ts",
+      "sha256": "3d7c058b098373988ff7a84bd834b7c05b4539558d4675a2875a8602f9cb837d"
+    },
+    {
+      "file": "server/drivers/pi-agent.test.ts",
+      "sha256": "7abb09d45db48237f5e231bae1d9fcab4cb245a7c8fb1312f742964d809c72fe"
+    },
+    {
+      "file": "server/index.ts",
+      "sha256": "75fa37794c1325014a5bc631931f9401dea9326076ab7c74871ad23e025939db"
+    }
+  ],
+  "files": [
+    {
+      "file": "voice-regression-before.json",
+      "size": 4858,
+      "sha256": "1ea4148d842d344837af68ffaef56363bed93d097975dac2e53946b8e0a44348"
+    },
+    {
+      "file": "voice-regression-before.log",
+      "size": 2665,
+      "sha256": "996da5e60ba7c0ce2188c3ca05befc35e33251d92475db54dbc7997e818f6e12"
+    },
+    {
+      "file": "voice-unit-before.json",
+      "size": 33306,
+      "sha256": "356a1cc2d0418f03d7d375e7238dd97e1a0436385221ad6b3d393553acb04ec4"
+    },
+    {
+      "file": "voice-unit-before.log",
+      "size": 9774,
+      "sha256": "f7144a4c8d404aa94b9a49bf5c4b24ce95d39e9d8b86e8def5f6245a63d7ab0a"
+    },
+    {
+      "file": "voice-repair-targeted.json",
+      "size": 42210,
+      "sha256": "37d0e0a4c42cd6df7f83e4757105a7cfddd2d18148bc6e74c6f1265489b6f5fb"
+    },
+    {
+      "file": "voice-repair-targeted.log",
+      "size": 3419,
+      "sha256": "1f9c037db7db179fffb56f23a88c8237f42aeebb2396e25d0b68bfc4a30a213e"
+    },
+    {
+      "file": "voice-repair-typecheck.log",
+      "size": 105,
+      "sha256": "d4f9ce71f793004c57601e336f198cef67619a3b0e40358bcb4d23b7b07ed3b2"
+    },
+    {
+      "file": "voice-repair-lint.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "before": {
+    "passed": 11,
+    "failed": 1
+  },
+  "targeted": {
+    "files": 5,
+    "passed": 119,
+    "failed": 0
+  },
+  "typecheck": "passed",
+  "release": "pending exact candidate Windows, installation and publication",
+  "lint": "passed project oxlint --deny-warnings"
+}

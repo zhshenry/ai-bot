@@ -1,0 +1,90 @@
+✔ evidence export preserves mixed newlines with an automatic directory rule, and refuses changed originals (134.4548ms)
+✔ closing rejects incomplete upgrade paths, changed published tags, asset identities and attempts (25.6609ms)
+✔ closing timings separate authenticated evidence reads and retained-byte validation, preserving failures (154.6053ms)
+✔ a published asset's changing download count does not invalidate immutable closing evidence (53.2826ms)
+✔ a single documentation commit waits for both predecessors, preserves evidence and atomically updates both branches (7304.3417ms)
+✔ a changed index or working file is blocked before a push and staged source changes cannot hide behind a working revert (2475.1433ms)
+✔ unproven predecessors stop the handoff instead of weakening CI or silently pushing (2991.2256ms)
+✔ cancellation protects another commit and only removes a duplicate already covered by successful CI (0.5083ms)
+✔ closing CI waits for publication then authenticates the actual documentation job without build or eight shards (0.3734ms)
+✔ actual checks create a receipt that survives Git CRLF normalization and preserves scope boundaries (3905.0897ms)
+✔ a passing command cannot approve files edited during its run, and failed checks retain their logs (2916.0339ms)
+✔ an already completed redundant check does not invalidate current required coverage (2268.59ms)
+✔ retained handoff logs keep their original bytes after a fresh Git checkout with CRLF conversion (2073.2316ms)
+✔ uncovered source, changed dependency manifests and stale files block candidate handoff (2781.7925ms)
+✔ blockers, shell strings and path escapes never become ready receipts (1838.5633ms)
+✔ passing declared checks cannot bypass an automatically selected old consumer (1211.1629ms)
+✔ missing required checks and old unscoped receipts cannot approve a candidate (2168.2908ms)
+✔ failed dependency discovery cannot be replaced by a passing unrelated test (832.7639ms)
+✔ a complete Windows plan defers unchanged consumers but keeps changed tests and mandatory checks (2117.8679ms)
+✔ a deferred handoff needs authenticated full Windows proof for its exact candidate (2888.4248ms)
+✔ an incomplete Windows plan cannot defer any consumer (561.3261ms)
+Waiting for workflow 10: in_progress
+Waiting for workflow 10: in_progress
+✔ automatic checks do not need a manually chosen test, and a missing mandatory guard blocks before checks (1704.7122ms)
+✔ workflow acceptance waits for actual completion and refuses foreign or failed runs (0.7764ms)
+✔ independent metadata reads start together and a failure waits for every read to settle (1.1566ms)
+✔ release preflight uses one worker in its child even when the parent enables parallel diagnostics (1991.378ms)
+✔ source handoff fast-forwards remote dev after green main and protects the authoritative run (2434.7275ms)
+✔ verification request matching rejects foreign sources and ambiguous duplicate dispatches (0.3734ms)
+✔ reviewed closing documents are rendered together without overwriting another writer (30.758ms)
+✔ archives preserve exact bytes and refuse existing different originals (24.9319ms)
+✔ atomic state replacement preserves old bytes during a temporary Windows lock and refuses permanent denial (190.1578ms)
+✔ dependency discovery finds an unchanged consumer of a changed source using the installed Vitest (5276.2099ms)
+✔ scoped discovery excludes another writer's dirty source and still selects the unchanged consumer (1906.2564ms)
+✔ bundling identical updater content preserves tracked CRLF bytes and modification time (1377.9043ms)
+Transient upload failure for AI-Bot-1.2.3-rc.1-setup.exe; refreshing remote state before retry: TLS handshake timeout
+Transient upload failure for AI-Bot-1.2.3-rc.1-setup.exe; refreshing remote state before retry: TLS disconnect after acceptance
+✔ release progress resumes with its failures intact and rejects candidate or byte drift (24.2124ms)
+✔ an upload accepted before a TLS disconnect is discovered without uploading those bytes again (1.1959ms)
+✔ hash mismatches, public releases and authorization failures are not transport retries (0.7281ms)
+✔ upload timings retain the failed transfer and distinguish remote checks, backoff and accepted-byte recovery (22.3543ms)
+✖ CI proof retains each actual Windows image while requiring the same Node and architecture (2.0285ms)
+✔ CI proof requires all eight actual shards from one candidate, attempt, Node and architecture (0.7831ms)
+✔ authenticated installation evidence rejects cached bytes, wrong source, channels and skipped steps (1.4293ms)
+✔ upgrade evidence must prove restart into the public accepted bundle (0.3453ms)
+✔ the collector fetches reports from authenticated current-attempt artifacts, and allows an explicitly bound verifier fix (11.1003ms)
+ℹ tests 42
+ℹ suites 0
+ℹ pass 41
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40795.9141
+
+✖ failing tests:
+
+test at scripts\release\release-progress.node-test.mjs:72:1
+✖ CI proof retains each actual Windows image while requiring the same Node and architecture (2.0285ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      {
+        runtime: 'win22-20261207.389.1-X64-24.22.3',
+        shard: 1
+      },
+      {
+  +     runtime: 'win22-20261129.381.1-X64-24.22.3',
+  -     runtime: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+        shard: 2
+      },
+      {
+        runtime: 'win22-20261129.381.1-X64-24.22.3',
+        shard: 3
+  
+      at TestContext.<anonymous> (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/release-progress.node-test.mjs:77:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1306:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:897:18)
+      at Test.postRun (node:internal/test_runner/test:1447:19)
+      at Test.run (node:internal/test_runner/test:1372:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:897:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ { shard: 1, runtime: 'win22-20261207.389.1-X64-24.22.3' }, { shard: 2, runtime: 'win22-20261129.381.1-X64-24.22.3' }, { shard: 3, runtime: 'win22-20261129.381.1-X64-24.22.3' }, { shard: 4, runtime: 'win22-20261129.381.1-X64-24.22.3' }, { shard: 5, runtime: 'win22-20261129.381.1-X64-24.22.3' }, { shard: 6, runtime: 'win22-20261129.381.1-X64-24.22.3' }, { shard: 7, runtime: 'win22-20261129.381.1-X64-24.22.3' }, { shard: 8, runtime: 'win22-20261129.381.1-X64-24.22.3' } ],
+    expected: [ { shard: 1, runtime: 'win22-20261207.389.1-X64-24.22.3' }, { shard: 2, runtime: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' }, { shard: 3, runtime: 'win22-20261129.381.1-X64-24.22.3' }, { shard: 4, runtime: 'win22-20261129.381.1-X64-24.22.3' }, { shard: 5, runtime: 'win22-20261129.381.1-X64-24.22.3' }, { shard: 6, runtime: 'win22-20261129.381.1-X64-24.22.3' }, { shard: 7, runtime: 'win22-20261129.381.1-X64-24.22.3' }, { shard: 8, runtime: 'win22-20261129.381.1-X64-24.22.3' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

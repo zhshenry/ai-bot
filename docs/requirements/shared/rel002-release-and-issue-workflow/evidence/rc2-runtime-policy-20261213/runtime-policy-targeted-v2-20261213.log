@@ -1,0 +1,19 @@
+Transient upload failure for AI-Bot-1.2.3-rc.1-setup.exe; refreshing remote state before retry: TLS handshake timeout
+Transient upload failure for AI-Bot-1.2.3-rc.1-setup.exe; refreshing remote state before retry: TLS disconnect after acceptance
+✔ release progress resumes with its failures intact and rejects candidate or byte drift (19.3505ms)
+✔ an upload accepted before a TLS disconnect is discovered without uploading those bytes again (0.8974ms)
+✔ hash mismatches, public releases and authorization failures are not transport retries (0.3549ms)
+✔ upload timings retain the failed transfer and distinguish remote checks, backoff and accepted-byte recovery (15.8007ms)
+✔ CI proof retains each actual Windows image while requiring the same Node and architecture (1.0657ms)
+✔ CI proof requires all eight actual shards from one candidate, attempt, Node and architecture (0.4557ms)
+✔ authenticated installation evidence rejects cached bytes, wrong source, channels and skipped steps (0.895ms)
+✔ upgrade evidence must prove restart into the public accepted bundle (0.2141ms)
+✔ the collector fetches reports from authenticated current-attempt artifacts, and allows an explicitly bound verifier fix (9.1328ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 147.9418

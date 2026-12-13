@@ -1,0 +1,69 @@
+{
+  "recordedAt": "2026-12-13T09:24:28.786Z",
+  "retained": [
+    {
+      "file": "runtime-policy-proposal.md",
+      "size": 3061,
+      "sha256": "6ec49dac27e966ff2369c1619405e66d3ef390ae699f6a487a79b79b4825fd7e"
+    },
+    {
+      "file": "runtime-policy-red-20261213.log",
+      "size": 2346,
+      "sha256": "0769c98844ff8a6dcc72019d07fa9f48faba80ba74552c31463707c6c8fa5269"
+    },
+    {
+      "file": "runtime-policy-targeted-20261213.log",
+      "size": 7306,
+      "sha256": "b9914869a86ae978ecdc3bb3173c14c5127a78cff1e150e6d8439a85e82e0190"
+    },
+    {
+      "file": "runtime-policy-targeted-v2-20261213.log",
+      "size": 1357,
+      "sha256": "a6daed0b5d53630a16383bf9b702638691f2448f8053279656c88182669bf78f"
+    },
+    {
+      "file": "ci-contracts-20261213.log",
+      "size": 13938,
+      "sha256": "ca1c942e3347b791b23f4219b1b090baffe5ecfac0287b0cc028c028aa747978"
+    },
+    {
+      "file": "ci-contracts-20261213.json",
+      "size": 59810,
+      "sha256": "7988ad3810c11aae1c0d593c397639b7be6dafc4a331a8820d70a6098ad01c43"
+    }
+  ],
+  "checks": {
+    "ciContractFiles": 3,
+    "ciContractPassed": 192,
+    "authenticationPassed": 9,
+    "commonClosing": "33 checks passed in the initial combined run; one newly added expectation split the shard-2 name incorrectly and was corrected; all 9 authentication checks then passed"
+  },
+  "source": [
+    {
+      "file": "scripts/release/release-progress.mjs",
+      "sha256": "912b4946f8018dce4c4c01cdce320c656bf9526c30cb25127b43c7dd14df170f"
+    },
+    {
+      "file": "scripts/release/release-progress.node-test.mjs",
+      "sha256": "b2eb5078530072c627bdab13da7594ff65d88e6b7ccdc56a31399d7c66d5f5da"
+    },
+    {
+      "file": ".github/workflows/ci.yml",
+      "sha256": "fb8bb8b421dbeefe4146722a62f2ea73c69117fada6746efd794753f102c64e0"
+    },
+    {
+      "file": ".github/workflows/ai-bot-acceptance.yml",
+      "sha256": "b578077bfd3d6ffc7ec8fa8e0cd4384f0684e18812d1a81728f60015c21ac5e9"
+    },
+    {
+      "file": "docs/operations/release.md",
+      "sha256": "119aca982a210581f2aef1bdf714e18929503221cc21439dd8ba4cd6a0801f3e"
+    }
+  ],
+  "remaining": [
+    "Frozen candidate handoff and preflight",
+    "Full Windows and renderer",
+    "Build and real installations and upgrades",
+    "Publication and closing"
+  ]
+}
