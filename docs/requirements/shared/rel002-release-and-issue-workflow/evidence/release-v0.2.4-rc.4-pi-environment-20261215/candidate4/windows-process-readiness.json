@@ -1,0 +1,12 @@
+{
+  "candidate": "fc7e63a1a96605b15e8b3dd43899f2d41a0bf2a0",
+  "runId": 49378537117,
+  "attempt": 1,
+  "jobId": 151970502026,
+  "status": "passed",
+  "file": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/passed-preflight-49378537117-attempt-1.log",
+  "size": 134131,
+  "sha256": "9a5b0d9ba1e445dc3bd02c48e3370292eff2fecad75e53a1fa6da6e120f6440f",
+  "piReadinessObserved": false,
+  "readiness": []
+}

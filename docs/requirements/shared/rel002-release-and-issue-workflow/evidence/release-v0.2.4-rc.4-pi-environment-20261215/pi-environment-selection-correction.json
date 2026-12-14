@@ -1,0 +1,10 @@
+{
+  "originalSelectionExpected": 7,
+  "originalSelectionExecuted": 6,
+  "originalSelectionReport": "pi-environment-green.json",
+  "incorrectInput": "server/native-live-control.e2e.test.ts",
+  "correctInput": "server/native-live-control.test.ts",
+  "correctionReport": "pi-environment-native-live-green.json",
+  "exitCode": 0,
+  "recordedAt": "2026-12-14T21:08:41.8286159Z"
+}

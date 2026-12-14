@@ -1,0 +1,10 @@
+{
+  "Purpose": "Read-only environment bisection only; all final release gates remain required",
+  "Candidate": "aacbadcf1fb404e7c43c7efabd7d5a7436b82074",
+  "OriginalCandidate": "fc7e63a1a96605b15e8b3dd43899f2d41a0bf2a0",
+  "PreviousProbeCandidate": "d63a67797cb45467216ffca0cb05488a797e9f0e",
+  "RequestId": "375df039-bf40-477d-9a8f-e81a45cf1b15",
+  "Status": "dispatched",
+  "CreatedAt": "2026-12-14T20:32:15.9942230Z",
+  "RunId": 49385982063
+}

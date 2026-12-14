@@ -1,0 +1,795 @@
+﻿2026-12-14T20:04:03.9663699Z Current runner version: '2.338.2'
+2026-12-14T20:04:03.9679315Z ##[group]Runner Image Provisioner
+2026-12-14T20:04:03.9679815Z Hosted Compute Agent
+2026-12-14T20:04:03.9680123Z Version: 20261207.648
+2026-12-14T20:04:03.9680455Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-14T20:04:03.9680884Z Build Date: 2026-12-07T12:11:09Z
+2026-12-14T20:04:03.9681239Z Worker ID: {cdd48195-d505-49f4-962e-0c36e7722a0c}
+2026-12-14T20:04:03.9681613Z Region: westus2
+2026-12-14T20:04:03.9681909Z Cloud: Azure
+2026-12-14T20:04:03.9682184Z ##[endgroup]
+2026-12-14T20:04:03.9682877Z ##[group]Operating System
+2026-12-14T20:04:03.9683214Z Microsoft Windows Server 2022
+2026-12-14T20:04:03.9683538Z 10.0.20348
+2026-12-14T20:04:03.9683821Z Datacenter
+2026-12-14T20:04:03.9684082Z ##[endgroup]
+2026-12-14T20:04:03.9684388Z ##[group]Runner Image
+2026-12-14T20:04:03.9684690Z Image: windows-2022
+2026-12-14T20:04:03.9684989Z Version: 20261207.389.1
+2026-12-14T20:04:03.9685776Z Included Software: https://github.com/actions/runner-images/blob/win22/20261207.389/images/windows/Windows2022-Readme.md
+2026-12-14T20:04:03.9686567Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261207.389
+2026-12-14T20:04:03.9687063Z ##[endgroup]
+2026-12-14T20:04:03.9687696Z ##[group]GITHUB_TOKEN Permissions
+2026-12-14T20:04:03.9688793Z Contents: read
+2026-12-14T20:04:03.9689091Z Metadata: read
+2026-12-14T20:04:03.9689372Z ##[endgroup]
+2026-12-14T20:04:03.9690548Z Secret source: Actions
+2026-12-14T20:04:03.9691015Z Cache mode: write
+2026-12-14T20:04:03.9691367Z Prepare workflow directory
+2026-12-14T20:04:03.9927633Z Prepare all required actions
+2026-12-14T20:04:03.9973209Z Getting action download info
+2026-12-14T20:04:04.4573611Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-14T20:04:04.5232031Z Download action repository 'pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3' (SHA:ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3)
+2026-12-14T20:04:04.9303941Z Download action repository 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020' (SHA:820762786026740c76f36085b0efc47a31fe5020)
+2026-12-14T20:04:05.1430845Z Complete job name: typecheck + build
+2026-12-14T20:04:05.2605275Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-14T20:04:05.2606430Z with:
+2026-12-14T20:04:05.2606862Z   persist-credentials: false
+2026-12-14T20:04:05.2607386Z   repository: zhshenry/ai-bot
+2026-12-14T20:04:05.2611142Z   token: ***
+2026-12-14T20:04:05.2611566Z   ssh-strict: true
+2026-12-14T20:04:05.2611999Z   ssh-user: git
+2026-12-14T20:04:05.2612406Z   clean: true
+2026-12-14T20:04:05.2612846Z   sparse-checkout-cone-mode: true
+2026-12-14T20:04:05.2613366Z   fetch-depth: 1
+2026-12-14T20:04:05.2613794Z   fetch-tags: false
+2026-12-14T20:04:05.2614228Z   show-progress: true
+2026-12-14T20:04:05.2614662Z   lfs: false
+2026-12-14T20:04:05.2615061Z   submodules: false
+2026-12-14T20:04:05.2615520Z   set-safe-directory: true
+2026-12-14T20:04:05.2616017Z   allow-unsafe-pr-checkout: false
+2026-12-14T20:04:05.2616617Z ##[endgroup]
+2026-12-14T20:04:05.3672377Z Syncing repository: zhshenry/ai-bot
+2026-12-14T20:04:05.3673891Z ##[group]Getting Git version info
+2026-12-14T20:04:05.3674472Z Working directory is 'D:\a\ai-bot\ai-bot'
+2026-12-14T20:04:05.4546565Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-14T20:04:05.8312713Z git version 2.56.1.windows.2
+2026-12-14T20:04:05.8337739Z ##[endgroup]
+2026-12-14T20:04:05.8347411Z Temporarily overriding HOME='D:\a\_temp\6d87fc14-089f-461f-823e-cee3eaf49a22' before making global git config changes
+2026-12-14T20:04:05.8347927Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T20:04:05.8354070Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\ai-bot\ai-bot
+2026-12-14T20:04:05.8883830Z Deleting the contents of 'D:\a\ai-bot\ai-bot'
+2026-12-14T20:04:05.8886447Z ##[group]Determining repository object format
+2026-12-14T20:04:05.8888977Z ##[endgroup]
+2026-12-14T20:04:05.8889392Z ##[group]Initializing the repository
+2026-12-14T20:04:05.8893416Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\ai-bot\ai-bot
+2026-12-14T20:04:05.9522445Z Initialized empty Git repository in D:/a/ai-bot/ai-bot/.git/
+2026-12-14T20:04:05.9544267Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/zhshenry/ai-bot
+2026-12-14T20:04:06.0059712Z ##[endgroup]
+2026-12-14T20:04:06.0060218Z ##[group]Disabling automatic garbage collection
+2026-12-14T20:04:06.0064677Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-14T20:04:06.0247117Z ##[endgroup]
+2026-12-14T20:04:06.0248214Z ##[group]Setting up auth
+2026-12-14T20:04:06.0249016Z Removing SSH command configuration
+2026-12-14T20:04:06.0253805Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T20:04:06.0480210Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-14T20:04:07.3558953Z Removing HTTP extra header
+2026-12-14T20:04:07.3568448Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T20:04:07.3768802Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-14T20:04:07.7147598Z Removing includeIf entries pointing to credentials config files
+2026-12-14T20:04:07.7155455Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T20:04:07.7349720Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-14T20:04:08.0761379Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-50cc5783-6640-4c1f-bdd7-586ef49a895b.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-14T20:04:08.1000415Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/ai-bot/ai-bot/.git.path D:\a\_temp\git-credentials-50cc5783-6640-4c1f-bdd7-586ef49a895b.config
+2026-12-14T20:04:08.1198443Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/ai-bot/ai-bot/.git/worktrees/*.path D:\a\_temp\git-credentials-50cc5783-6640-4c1f-bdd7-586ef49a895b.config
+2026-12-14T20:04:08.1433697Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-50cc5783-6640-4c1f-bdd7-586ef49a895b.config
+2026-12-14T20:04:08.1622603Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-50cc5783-6640-4c1f-bdd7-586ef49a895b.config
+2026-12-14T20:04:08.1826684Z ##[endgroup]
+2026-12-14T20:04:08.1826991Z ##[group]Fetching the repository
+2026-12-14T20:04:08.1834690Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +fc7e63a1a96605b15e8b3dd43899f2d41a0bf2a0:refs/remotes/origin/main
+2026-12-14T20:04:15.6730268Z From https://github.com/zhshenry/ai-bot
+2026-12-14T20:04:15.6733258Z  * [new ref]         fc7e63a1a96605b15e8b3dd43899f2d41a0bf2a0 -> origin/main
+2026-12-14T20:04:15.6759772Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/main
+2026-12-14T20:04:15.7036096Z   origin/main
+2026-12-14T20:04:15.7060971Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/main
+2026-12-14T20:04:15.7244842Z fc7e63a1a96605b15e8b3dd43899f2d41a0bf2a0
+2026-12-14T20:04:15.7260457Z ##[endgroup]
+2026-12-14T20:04:15.7262162Z ##[group]Determining the checkout info
+2026-12-14T20:04:15.7262558Z ##[endgroup]
+2026-12-14T20:04:15.7266956Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-14T20:04:15.7575942Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-14T20:04:15.7765991Z ##[group]Checking out the ref
+2026-12-14T20:04:15.7770847Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B main refs/remotes/origin/main
+2026-12-14T20:04:16.8133007Z Updating files:  23% (3428/14390)
+2026-12-14T20:04:16.8829093Z Updating files:  24% (3454/14390)
+2026-12-14T20:04:16.9038710Z Updating files:  25% (3598/14390)
+2026-12-14T20:04:16.9235867Z Updating files:  26% (3742/14390)
+2026-12-14T20:04:16.9456912Z Updating files:  27% (3886/14390)
+2026-12-14T20:04:16.9637231Z Updating files:  28% (4030/14390)
+2026-12-14T20:04:16.9970975Z Updating files:  29% (4174/14390)
+2026-12-14T20:04:17.0251552Z Updating files:  30% (4317/14390)
+2026-12-14T20:04:17.0510266Z Updating files:  31% (4461/14390)
+2026-12-14T20:04:17.1132816Z Updating files:  32% (4605/14390)
+2026-12-14T20:04:17.1739276Z Updating files:  33% (4749/14390)
+2026-12-14T20:04:17.2164270Z Updating files:  34% (4893/14390)
+2026-12-14T20:04:17.2402756Z Updating files:  35% (5037/14390)
+2026-12-14T20:04:17.2579558Z Updating files:  36% (5181/14390)
+2026-12-14T20:04:17.2735504Z Updating files:  37% (5325/14390)
+2026-12-14T20:04:17.2887705Z Updating files:  38% (5469/14390)
+2026-12-14T20:04:17.3550073Z Updating files:  39% (5613/14390)
+2026-12-14T20:04:17.5948785Z Updating files:  40% (5756/14390)
+2026-12-14T20:04:17.6170932Z Updating files:  41% (5900/14390)
+2026-12-14T20:04:17.6451005Z Updating files:  42% (6044/14390)
+2026-12-14T20:04:17.6743835Z Updating files:  43% (6188/14390)
+2026-12-14T20:04:17.6964429Z Updating files:  44% (6332/14390)
+2026-12-14T20:04:17.7364784Z Updating files:  45% (6476/14390)
+2026-12-14T20:04:17.7731542Z Updating files:  46% (6620/14390)
+2026-12-14T20:04:17.7925656Z Updating files:  47% (6764/14390)
+2026-12-14T20:04:17.8086338Z Updating files:  48% (6908/14390)
+2026-12-14T20:04:17.8110407Z Updating files:  49% (7052/14390)
+2026-12-14T20:04:17.8241915Z Updating files:  49% (7073/14390)
+2026-12-14T20:04:17.8407624Z Updating files:  50% (7195/14390)
+2026-12-14T20:04:17.8591231Z Updating files:  51% (7339/14390)
+2026-12-14T20:04:17.8747669Z Updating files:  52% (7483/14390)
+2026-12-14T20:04:17.8907912Z Updating files:  53% (7627/14390)
+2026-12-14T20:04:17.9077330Z Updating files:  54% (7771/14390)
+2026-12-14T20:04:17.9246464Z Updating files:  55% (7915/14390)
+2026-12-14T20:04:17.9413092Z Updating files:  56% (8059/14390)
+2026-12-14T20:04:17.9582962Z Updating files:  57% (8203/14390)
+2026-12-14T20:04:17.9755311Z Updating files:  58% (8347/14390)
+2026-12-14T20:04:17.9914140Z Updating files:  59% (8491/14390)
+2026-12-14T20:04:18.0079730Z Updating files:  60% (8634/14390)
+2026-12-14T20:04:18.0245469Z Updating files:  61% (8778/14390)
+2026-12-14T20:04:18.0428015Z Updating files:  62% (8922/14390)
+2026-12-14T20:04:18.0602766Z Updating files:  63% (9066/14390)
+2026-12-14T20:04:18.0753679Z Updating files:  64% (9210/14390)
+2026-12-14T20:04:18.0916568Z Updating files:  65% (9354/14390)
+2026-12-14T20:04:18.1086746Z Updating files:  66% (9498/14390)
+2026-12-14T20:04:18.1246463Z Updating files:  67% (9642/14390)
+2026-12-14T20:04:18.1440745Z Updating files:  68% (9786/14390)
+2026-12-14T20:04:18.1605703Z Updating files:  69% (9930/14390)
+2026-12-14T20:04:18.1793720Z Updating files:  70% (10073/14390)
+2026-12-14T20:04:18.1950747Z Updating files:  71% (10217/14390)
+2026-12-14T20:04:18.2105475Z Updating files:  72% (10361/14390)
+2026-12-14T20:04:18.2252186Z Updating files:  73% (10505/14390)
+2026-12-14T20:04:18.2396874Z Updating files:  74% (10649/14390)
+2026-12-14T20:04:18.2574755Z Updating files:  75% (10793/14390)
+2026-12-14T20:04:18.2734036Z Updating files:  76% (10937/14390)
+2026-12-14T20:04:18.2915263Z Updating files:  77% (11081/14390)
+2026-12-14T20:04:18.3050575Z Updating files:  78% (11225/14390)
+2026-12-14T20:04:18.3203026Z Updating files:  79% (11369/14390)
+2026-12-14T20:04:18.3360235Z Updating files:  80% (11512/14390)
+2026-12-14T20:04:18.3500803Z Updating files:  81% (11656/14390)
+2026-12-14T20:04:18.3625448Z Updating files:  82% (11800/14390)
+2026-12-14T20:04:18.3808555Z Updating files:  83% (11944/14390)
+2026-12-14T20:04:18.3966406Z Updating files:  84% (12088/14390)
+2026-12-14T20:04:18.4111110Z Updating files:  85% (12232/14390)
+2026-12-14T20:04:18.4300737Z Updating files:  86% (12376/14390)
+2026-12-14T20:04:18.4448918Z Updating files:  87% (12520/14390)
+2026-12-14T20:04:18.4597138Z Updating files:  88% (12664/14390)
+2026-12-14T20:04:18.4739802Z Updating files:  89% (12808/14390)
+2026-12-14T20:04:18.4880213Z Updating files:  90% (12951/14390)
+2026-12-14T20:04:18.5033961Z Updating files:  91% (13095/14390)
+2026-12-14T20:04:18.5177050Z Updating files:  92% (13239/14390)
+2026-12-14T20:04:18.5314727Z Updating files:  93% (13383/14390)
+2026-12-14T20:04:18.5441265Z Updating files:  94% (13527/14390)
+2026-12-14T20:04:18.5574469Z Updating files:  95% (13671/14390)
+2026-12-14T20:04:18.5689930Z Updating files:  96% (13815/14390)
+2026-12-14T20:04:18.5832147Z Updating files:  97% (13959/14390)
+2026-12-14T20:04:18.6020904Z Updating files:  98% (14103/14390)
+2026-12-14T20:04:18.6246658Z Updating files:  99% (14247/14390)
+2026-12-14T20:04:18.6246943Z Updating files: 100% (14390/14390)
+2026-12-14T20:04:18.6247414Z Updating files: 100% (14390/14390), done.
+2026-12-14T20:04:18.6447235Z Switched to a new branch 'main'
+2026-12-14T20:04:18.6498685Z branch 'main' set up to track 'origin/main'.
+2026-12-14T20:04:18.6714011Z ##[endgroup]
+2026-12-14T20:04:18.7052893Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-14T20:04:18.7250265Z fc7e63a1a96605b15e8b3dd43899f2d41a0bf2a0
+2026-12-14T20:04:18.7272942Z ##[group]Removing auth
+2026-12-14T20:04:18.7273109Z Removing SSH command configuration
+2026-12-14T20:04:18.7278735Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T20:04:18.7500093Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-14T20:04:19.1761004Z Removing HTTP extra header
+2026-12-14T20:04:19.1766948Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T20:04:19.1969294Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-14T20:04:19.5566277Z Removing includeIf entries pointing to credentials config files
+2026-12-14T20:04:19.5566799Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T20:04:19.5704614Z includeif.gitdir:D:/a/ai-bot/ai-bot/.git.path
+2026-12-14T20:04:19.5704882Z includeif.gitdir:D:/a/ai-bot/ai-bot/.git/worktrees/*.path
+2026-12-14T20:04:19.5705396Z includeif.gitdir:/github/workspace/.git.path
+2026-12-14T20:04:19.5705699Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T20:04:19.5728559Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/ai-bot/ai-bot/.git.path
+2026-12-14T20:04:19.5903549Z D:\a\_temp\git-credentials-50cc5783-6640-4c1f-bdd7-586ef49a895b.config
+2026-12-14T20:04:19.5925287Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/ai-bot/ai-bot/.git.path D\:\\a\\_temp\\git\-credentials\-50cc5783\-6640\-4c1f\-bdd7\-586ef49a895b\.config
+2026-12-14T20:04:19.6121603Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/ai-bot/ai-bot/.git/worktrees/*.path
+2026-12-14T20:04:19.6294419Z D:\a\_temp\git-credentials-50cc5783-6640-4c1f-bdd7-586ef49a895b.config
+2026-12-14T20:04:19.6315233Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/ai-bot/ai-bot/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-50cc5783\-6640\-4c1f\-bdd7\-586ef49a895b\.config
+2026-12-14T20:04:19.6513330Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-14T20:04:19.6684618Z /github/runner_temp/git-credentials-50cc5783-6640-4c1f-bdd7-586ef49a895b.config
+2026-12-14T20:04:19.6704153Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-50cc5783\-6640\-4c1f\-bdd7\-586ef49a895b\.config
+2026-12-14T20:04:19.6897537Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T20:04:19.7069747Z /github/runner_temp/git-credentials-50cc5783-6640-4c1f-bdd7-586ef49a895b.config
+2026-12-14T20:04:19.7089445Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-50cc5783\-6640\-4c1f\-bdd7\-586ef49a895b\.config
+2026-12-14T20:04:19.7278707Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-14T20:04:20.0837485Z Removing credentials config 'D:\a\_temp\git-credentials-50cc5783-6640-4c1f-bdd7-586ef49a895b.config'
+2026-12-14T20:04:20.0845819Z ##[endgroup]
+2026-12-14T20:04:20.1090556Z ##[group]Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3
+2026-12-14T20:04:20.1090810Z with:
+2026-12-14T20:04:20.1090934Z   dest: ~/setup-pnpm
+2026-12-14T20:04:20.1091057Z   run_install: null
+2026-12-14T20:04:20.1091171Z   cache: false
+2026-12-14T20:04:20.1091299Z   cache_dependency_path: pnpm-lock.yaml
+2026-12-14T20:04:20.1091484Z   package_json_file: package.json
+2026-12-14T20:04:20.1091635Z   standalone: false
+2026-12-14T20:04:20.1091752Z ##[endgroup]
+2026-12-14T20:04:20.2330774Z ##[group]Running self-installer...
+2026-12-14T20:04:20.2375076Z (node:2412) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+2026-12-14T20:04:20.2375611Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-14T20:04:31.9616488Z 
+2026-12-14T20:04:31.9617128Z added 1 package, and audited 2 packages in 8s
+2026-12-14T20:04:31.9617569Z 
+2026-12-14T20:04:31.9617658Z 1 package is looking for funding
+2026-12-14T20:04:31.9617905Z   run `npm fund` for details
+2026-12-14T20:04:31.9622641Z 
+2026-12-14T20:04:31.9622829Z found 0 vulnerabilities
+2026-12-14T20:04:33.6265440Z Checking for updates...
+2026-12-14T20:04:33.7449245Z Switching pnpm from v11.19.0 to v10.33.0...
+2026-12-14T20:04:34.1313130Z .../16d0-1a276282c59-137df0b5b4daa176    | Progress: resolved 1, reused 0, downloaded 0, added 0
+2026-12-14T20:04:34.1325331Z .../16d0-1a276282c59-137df0b5b4daa176    |   +1 +
+2026-12-14T20:04:35.1490229Z .../16d0-1a276282c59-137df0b5b4daa176    | Progress: resolved 1, reused 0, downloaded 1, added 0
+2026-12-14T20:04:35.4694452Z .../16d0-1a276282c59-137df0b5b4daa176    | Progress: resolved 1, reused 0, downloaded 1, added 1, done
+2026-12-14T20:04:35.9117771Z [WARN] Detected a pnpm v10 installation layout at PNPM_HOME. The pnpm shims at PNPM_HOME have been refreshed so the new version is active, but pnpm v11 expects bins in PNPM_HOME/bin. Run "pnpm setup" to migrate your PATH to the v11 layout.
+2026-12-14T20:04:35.9146839Z Successfully updated pnpm to v10.33.0
+2026-12-14T20:04:35.9751418Z ##[endgroup]
+2026-12-14T20:04:35.9752021Z Installation Completed!
+2026-12-14T20:04:35.9968379Z ##[group]Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+2026-12-14T20:04:35.9969122Z with:
+2026-12-14T20:04:35.9969244Z   node-version: 24
+2026-12-14T20:04:35.9969371Z   cache: pnpm
+2026-12-14T20:04:35.9969491Z   check-latest: false
+2026-12-14T20:04:35.9970888Z   token: ***
+2026-12-14T20:04:35.9971020Z   package-manager-cache: true
+2026-12-14T20:04:35.9971164Z env:
+2026-12-14T20:04:35.9971325Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-12-14T20:04:35.9971522Z ##[endgroup]
+2026-12-14T20:04:36.1083880Z Found in cache @ C:\hostedtoolcache\windows\node\24.23.0\x64
+2026-12-14T20:04:36.1087309Z ##[group]Environment details
+2026-12-14T20:04:40.2759717Z node: v24.23.0
+2026-12-14T20:04:40.2759956Z npm: 11.21.3
+2026-12-14T20:04:40.2760142Z yarn: 1.22.22
+2026-12-14T20:04:40.2761856Z ##[endgroup]
+2026-12-14T20:04:40.3186089Z [command]C:\Windows\system32\cmd.exe /D /S /C "C:\Users\runneradmin\setup-pnpm\node_modules\.bin\bin\pnpm.CMD store path --silent"
+2026-12-14T20:04:41.1043981Z D:\.pnpm-store\v10
+2026-12-14T20:04:41.4983014Z Cache hit for: node-cache-Windows-x64-pnpm-d0ba2dcad7fecf30af18dcd7909686ee2aa9f7760de2bfedbcab5c8540dfc034
+2026-12-14T20:04:42.7924725Z Received 58720256 of 310256097 (18.9%), 55.3 MBs/sec
+2026-12-14T20:04:43.8438523Z Received 134217728 of 310256097 (43.3%), 62.1 MBs/sec
+2026-12-14T20:04:44.9955248Z Received 268435456 of 310256097 (86.5%), 79.7 MBs/sec
+2026-12-14T20:04:45.3671165Z Received 310256097 of 310256097 (100.0%), 82.6 MBs/sec
+2026-12-14T20:04:45.3671480Z Cache Size: ~296 MB (310256097 B)
+2026-12-14T20:04:45.3730903Z [command]"C:\Program Files\Git\usr\bin\tar.exe" -xf D:/a/_temp/e257c026-cf4c-4187-8cf8-7a109ffeac76/cache.tzst -P -C D:/a/ai-bot/ai-bot --force-local --use-compress-program "zstd -d"
+2026-12-14T20:04:54.0633744Z Cache restored successfully
+2026-12-14T20:04:54.0823881Z Cache restored from key: node-cache-Windows-x64-pnpm-d0ba2dcad7fecf30af18dcd7909686ee2aa9f7760de2bfedbcab5c8540dfc034
+2026-12-14T20:04:54.1043906Z ##[group]Run pnpm install --frozen-lockfile
+2026-12-14T20:04:54.1044210Z [36;1mpnpm install --frozen-lockfile[0m
+2026-12-14T20:04:54.1055384Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-14T20:04:54.1055632Z env:
+2026-12-14T20:04:54.1055813Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-12-14T20:04:54.1056028Z ##[endgroup]
+2026-12-14T20:04:54.6187449Z Lockfile is up to date, resolution step is skipped
+2026-12-14T20:04:54.6594981Z Progress: resolved 1, reused 0, downloaded 0, added 0
+2026-12-14T20:04:54.7220271Z Packages: +943
+2026-12-14T20:04:54.7220721Z ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+2026-12-14T20:04:55.6655709Z Progress: resolved 943, reused 943, downloaded 0, added 24
+2026-12-14T20:04:56.6672229Z Progress: resolved 943, reused 943, downloaded 0, added 116
+2026-12-14T20:04:57.6676871Z Progress: resolved 943, reused 943, downloaded 0, added 386
+2026-12-14T20:04:58.6699109Z Progress: resolved 943, reused 943, downloaded 0, added 702
+2026-12-14T20:04:59.6696025Z Progress: resolved 943, reused 943, downloaded 0, added 823
+2026-12-14T20:05:00.6728220Z Progress: resolved 943, reused 943, downloaded 0, added 942
+2026-12-14T20:05:00.8031505Z Progress: resolved 943, reused 943, downloaded 0, added 943, done
+2026-12-14T20:05:01.1405147Z 
+2026-12-14T20:05:01.1405824Z dependencies:
+2026-12-14T20:05:01.1406142Z + @clack/prompts 1.7.0
+2026-12-14T20:05:01.1406419Z + @codemirror/lang-sql 6.10.0
+2026-12-14T20:05:01.1406778Z + @codemirror/language 6.13.1
+2026-12-14T20:05:01.1407028Z + @codemirror/state 6.7.6
+2026-12-14T20:05:01.1407324Z + @duckdb/node-api 1.5.6-r.1
+2026-12-14T20:05:01.1407602Z + @earendil-works/pi-agent-core 1.6.0
+2026-12-14T20:05:01.1407869Z + @earendil-works/pi-ai 1.6.0
+2026-12-14T20:05:01.1408142Z + @fontsource-variable/geist 5.3.0
+2026-12-14T20:05:01.1408424Z + @fontsource-variable/geist-mono 5.3.0
+2026-12-14T20:05:01.1408766Z + @fontsource-variable/inter 5.3.0
+2026-12-14T20:05:01.1409054Z + @larksuiteoapi/node-sdk 1.77.0
+2026-12-14T20:05:01.1409559Z + @lezer/highlight 1.2.5
+2026-12-14T20:05:01.1409788Z + @muse-code/sdk 1.4.6
+2026-12-14T20:05:01.1410034Z + @novnc/novnc 1.7.0
+2026-12-14T20:05:01.1410307Z + @resvg/resvg-js 2.6.2
+2026-12-14T20:05:01.1410555Z + @tanstack/react-virtual 3.14.13
+2026-12-14T20:05:01.1410826Z + @tencent-connect/qqbot-nodejs 1.0.6
+2026-12-14T20:05:01.1411109Z + @trycua/cua-driver 0.45.4
+2026-12-14T20:05:01.1411707Z + ag-grid-community 36.2.0
+2026-12-14T20:05:01.1411930Z + ag-grid-react 36.2.0
+2026-12-14T20:05:01.1412145Z + ajv 8.20.0
+2026-12-14T20:05:01.1412490Z + ajv-formats 3.0.1
+2026-12-14T20:05:01.1412781Z + clsx 2.1.1
+2026-12-14T20:05:01.1412925Z + codemirror 6.0.2
+2026-12-14T20:05:01.1413057Z + croner 10.0.1
+2026-12-14T20:05:01.1413189Z + imapflow 2.10.0
+2026-12-14T20:05:01.1413321Z + jmespath 0.16.0
+2026-12-14T20:05:01.1413451Z + jose 6.2.10
+2026-12-14T20:05:01.1413570Z + katex 0.16.47
+2026-12-14T20:05:01.1413708Z + lucide-react 0.539.0
+2026-12-14T20:05:01.1413881Z + mailparser 3.14.1
+2026-12-14T20:05:01.1414041Z + mdast-util-from-markdown 2.0.3
+2026-12-14T20:05:01.1414238Z + mermaid 12.1.0
+2026-12-14T20:05:01.1414481Z + nodemailer 10.3.1
+2026-12-14T20:05:01.1414679Z + papaparse 5.7.0
+2026-12-14T20:05:01.1414881Z + qrcode-generator 2.0.4
+2026-12-14T20:05:01.1415088Z + react 19.2.8
+2026-12-14T20:05:01.1415273Z + react-dom 19.2.8
+2026-12-14T20:05:01.1415494Z + react-markdown 10.1.0
+2026-12-14T20:05:01.1415986Z + rehype-katex 7.0.1
+2026-12-14T20:05:01.1416701Z + remark-gfm 4.0.1
+2026-12-14T20:05:01.1416910Z + remark-math 6.0.0
+2026-12-14T20:05:01.1417094Z + shiki 4.4.3
+2026-12-14T20:05:01.1417280Z + sucrase 3.35.1
+2026-12-14T20:05:01.1417518Z + tailwind-merge 3.6.0
+2026-12-14T20:05:01.1417721Z + tar 7.5.22
+2026-12-14T20:05:01.1417986Z + tldts 7.4.18
+2026-12-14T20:05:01.1418183Z + undici 8.11.2
+2026-12-14T20:05:01.1418361Z + vega 6.4.0
+2026-12-14T20:05:01.1420367Z + vega-embed 7.3.0
+2026-12-14T20:05:01.1420573Z + vega-interpreter 2.3.2
+2026-12-14T20:05:01.1420729Z + vega-lite 6.5.0
+2026-12-14T20:05:01.1420873Z + vega-themes 3.0.0
+2026-12-14T20:05:01.1421001Z + ws 8.22.0
+2026-12-14T20:05:01.1421129Z + yaml 2.9.0
+2026-12-14T20:05:01.1421249Z + zod 4.6.7
+2026-12-14T20:05:01.1421325Z 
+2026-12-14T20:05:01.1421381Z devDependencies:
+2026-12-14T20:05:01.1421560Z + @modelcontextprotocol/ext-apps 2.0.3
+2026-12-14T20:05:01.1421744Z + @tailwindcss/vite 4.3.3
+2026-12-14T20:05:01.1421897Z + @types/jmespath 0.15.2
+2026-12-14T20:05:01.1422047Z + @types/node 26.2.0
+2026-12-14T20:05:01.1422196Z + @types/novnc__novnc 1.6.0
+2026-12-14T20:05:01.1422352Z + @types/papaparse 5.5.2
+2026-12-14T20:05:01.1422527Z + @types/react 19.2.18
+2026-12-14T20:05:01.1422747Z + @types/react-dom 19.2.4
+2026-12-14T20:05:01.1422951Z + @types/ws 8.18.2
+2026-12-14T20:05:01.1423171Z + @typescript/typescript6 6.0.2
+2026-12-14T20:05:01.1423414Z + @vitejs/plugin-react 4.7.0
+2026-12-14T20:05:01.1423631Z + electron 43.7.9
+2026-12-14T20:05:01.1423970Z + electron-builder 26.15.3
+2026-12-14T20:05:01.1424193Z + electron-updater 6.8.9
+2026-12-14T20:05:01.1424396Z + esbuild 0.28.2
+2026-12-14T20:05:01.1424659Z + happy-dom 21.0.4
+2026-12-14T20:05:01.1424835Z + oxlint 1.80.0
+2026-12-14T20:05:01.1425023Z + tailwindcss 4.3.3
+2026-12-14T20:05:01.1425220Z + typebox 1.3.7
+2026-12-14T20:05:01.1425417Z + typescript 7.0.2
+2026-12-14T20:05:01.1425597Z + vite 7.3.8
+2026-12-14T20:05:01.1425776Z + vitest 4.1.11
+2026-12-14T20:05:01.1425950Z + wrangler 4.123.0
+2026-12-14T20:05:01.1426067Z 
+2026-12-14T20:05:01.1616617Z . prepare$ node scripts/install-git-hooks.mjs
+2026-12-14T20:05:01.2341454Z . prepare: Done
+2026-12-14T20:05:01.2365154Z ╭ Warning ─────────────────────────────────────────────────────────────────────╮
+2026-12-14T20:05:01.2365530Z │                                                                              │
+2026-12-14T20:05:01.2365935Z │   Ignored build scripts: @google/genai@2.32.0, protobufjs@7.6.6,             │
+2026-12-14T20:05:01.2384557Z │   workerd@1.20260811.1.                                                      │
+2026-12-14T20:05:01.2385651Z │   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+2026-12-14T20:05:01.2386039Z │   to run scripts.                                                            │
+2026-12-14T20:05:01.2386331Z │                                                                              │
+2026-12-14T20:05:01.2386631Z ╰──────────────────────────────────────────────────────────────────────────────╯
+2026-12-14T20:05:01.2474716Z Done in 6.8s using pnpm v10.33.0
+2026-12-14T20:05:01.2833960Z ##[group]Run pnpm typecheck
+2026-12-14T20:05:01.2834187Z [36;1mpnpm typecheck[0m
+2026-12-14T20:05:01.2843013Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-14T20:05:01.2843249Z env:
+2026-12-14T20:05:01.2843420Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-12-14T20:05:01.2843653Z ##[endgroup]
+2026-12-14T20:05:01.6184620Z 
+2026-12-14T20:05:01.6185467Z > ai-bot@0.2.4-rc.4 typecheck D:\a\ai-bot\ai-bot
+2026-12-14T20:05:01.6185922Z > tsc -b && tsc -p tsconfig.server.json
+2026-12-14T20:05:01.6186051Z 
+2026-12-14T20:05:19.9422947Z ##[group]Run pnpm check:electron
+2026-12-14T20:05:19.9423166Z [36;1mpnpm check:electron[0m
+2026-12-14T20:05:19.9431158Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-14T20:05:19.9431388Z env:
+2026-12-14T20:05:19.9431557Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-12-14T20:05:19.9431755Z ##[endgroup]
+2026-12-14T20:05:20.2348705Z 
+2026-12-14T20:05:20.2349307Z > ai-bot@0.2.4-rc.4 check:electron D:\a\ai-bot\ai-bot
+2026-12-14T20:05:20.2349602Z > node scripts/check-electron.mjs
+2026-12-14T20:05:20.2349708Z 
+2026-12-14T20:05:20.2676194Z Downloading Electron binary...
+2026-12-14T20:05:37.4166504Z Syntax-checked 402 Electron modules.
+2026-12-14T20:05:37.4488413Z ##[group]Run pnpm exec vite build
+2026-12-14T20:05:37.4488711Z [36;1mpnpm exec vite build[0m
+2026-12-14T20:05:37.4498828Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-14T20:05:37.4499199Z env:
+2026-12-14T20:05:37.4499440Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-12-14T20:05:37.4499739Z ##[endgroup]
+2026-12-14T20:05:38.2066842Z [36mvite v7.3.8 [32mbuilding client environment for production...[36m[39m
+2026-12-14T20:05:38.2479181Z transforming...
+2026-12-14T20:05:40.2345882Z Found 2 warnings while optimizing generated CSS:
+2026-12-14T20:05:40.2346177Z 
+2026-12-14T20:05:40.2346260Z Issue #1:
+2026-12-14T20:05:40.2347230Z [2m│   border-radius: 4px;[22m
+2026-12-14T20:05:40.2347783Z [2m│ }[22m
+2026-12-14T20:05:40.2348413Z [2m│[22m ::highlight(search-result-text) {
+2026-12-14T20:05:40.2349388Z [2m┆[22m             [33m[2m^--[22m 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?[39m
+2026-12-14T20:05:40.2350036Z [2m┆[22m
+2026-12-14T20:05:40.2350310Z [2m│   color: var(--color-ink);[22m
+2026-12-14T20:05:40.2350824Z [2m│   background-color: color-mix(in srgb, #1084fe 35%, transparent);[22m
+2026-12-14T20:05:40.2351121Z 
+2026-12-14T20:05:40.2351199Z Issue #2:
+2026-12-14T20:05:40.2351406Z [2m│   }[22m
+2026-12-14T20:05:40.2351620Z [2m│ }[22m
+2026-12-14T20:05:40.2351960Z [2m│[22m ::highlight(aibot-citation-source) {
+2026-12-14T20:05:40.2352777Z [2m┆[22m             [33m[2m^--[22m 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?[39m
+2026-12-14T20:05:40.2353382Z [2m┆[22m
+2026-12-14T20:05:40.2353805Z [2m│   background-color: color-mix(in srgb, #1084fe 35%, transparent);[22m
+2026-12-14T20:05:40.2354315Z [2m│   @supports (color: color-mix(in lab, red, red)) {[22m
+2026-12-14T20:05:40.2354549Z 
+2026-12-14T20:05:42.1809436Z [33mnode_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js (400:0): A comment
+2026-12-14T20:05:42.1809690Z 
+2026-12-14T20:05:42.1810093Z "// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+2026-12-14T20:05:42.1810727Z 
+2026-12-14T20:05:42.1811228Z in "node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.[39m
+2026-12-14T20:05:42.1843433Z [33mnode_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js (74:0): A comment
+2026-12-14T20:05:42.1843631Z 
+2026-12-14T20:05:42.1844025Z "/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+2026-12-14T20:05:42.1844395Z  * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+2026-12-14T20:05:42.1844744Z  * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+2026-12-14T20:05:42.1844932Z 
+2026-12-14T20:05:42.1845431Z in "node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.[39m
+2026-12-14T20:06:01.8554042Z [32m✓[39m 6022 modules transformed.
+2026-12-14T20:06:03.5430886Z rendering chunks...
+2026-12-14T20:06:06.8746916Z computing gzip size...
+2026-12-14T20:06:07.7569809Z [2m.aibot-scratch/build/ui/[22m[32mindex.html                                                 [39m[1m[2m    1.00 kB[22m[1m[22m[2m │ gzip:   0.47 kB[22m
+2026-12-14T20:06:07.7571023Z [2m.aibot-scratch/build/ui/[22m[32mrail.html                                                  [39m[1m[2m    1.07 kB[22m[1m[22m[2m │ gzip:   0.43 kB[22m
+2026-12-14T20:06:07.7575338Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Size3-Regular-CTq5MqoE.woff                   [39m[1m[2m    4.42 kB[22m[1m[22m
+2026-12-14T20:06:07.7576600Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Size4-Regular-Dl5lxZxV.woff2                  [39m[1m[2m    4.93 kB[22m[1m[22m
+2026-12-14T20:06:07.7577620Z [2m.aibot-scratch/build/ui/[22m[32massets/cursor-128-D_P4sIyM.webp                            [39m[1m[2m    4.96 kB[22m[1m[22m
+2026-12-14T20:06:07.7578592Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Size2-Regular-Dy4dx90m.woff2                  [39m[1m[2m    5.21 kB[22m[1m[22m
+2026-12-14T20:06:07.7579598Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Size1-Regular-mCD8mA8B.woff2                  [39m[1m[2m    5.47 kB[22m[1m[22m
+2026-12-14T20:06:07.7580602Z [2m.aibot-scratch/build/ui/[22m[32massets/geist-mono-symbols2-wght-normal-CO5SzqOn.woff2      [39m[1m[2m    5.81 kB[22m[1m[22m
+2026-12-14T20:06:07.7581621Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Size4-Regular-BF-4gkZK.woff                   [39m[1m[2m    5.98 kB[22m[1m[22m
+2026-12-14T20:06:07.7582650Z [2m.aibot-scratch/build/ui/[22m[32massets/geist-mono-cyrillic-ext-wght-normal-X_5orZeX.woff2  [39m[1m[2m    6.18 kB[22m[1m[22m
+2026-12-14T20:06:07.7583678Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Size2-Regular-oD1tc_U0.woff                   [39m[1m[2m    6.19 kB[22m[1m[22m
+2026-12-14T20:06:07.7584663Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Size1-Regular-C195tn64.woff                   [39m[1m[2m    6.50 kB[22m[1m[22m
+2026-12-14T20:06:07.7585676Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Caligraphic-Regular-Di6jR-x-.woff2            [39m[1m[2m    6.91 kB[22m[1m[22m
+2026-12-14T20:06:07.7586694Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Caligraphic-Bold-Dq_IR9rO.woff2               [39m[1m[2m    6.91 kB[22m[1m[22m
+2026-12-14T20:06:07.7587710Z [2m.aibot-scratch/build/ui/[22m[32massets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2       [39m[1m[2m    7.42 kB[22m[1m[22m
+2026-12-14T20:06:07.7588773Z [2m.aibot-scratch/build/ui/[22m[32massets/text-changes.worker-B1Vl7z6B.js                     [39m[1m[2m    7.52 kB[22m[1m[22m
+2026-12-14T20:06:07.7589760Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Size3-Regular-DgpXs0kz.ttf                    [39m[1m[2m    7.59 kB[22m[1m[22m
+2026-12-14T20:06:07.7591881Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Caligraphic-Regular-CTRA-rTL.woff             [39m[1m[2m    7.66 kB[22m[1m[22m
+2026-12-14T20:06:07.7592935Z [2m.aibot-scratch/build/ui/[22m[32massets/geist-mono-vietnamese-wght-normal-DadHysG0.woff2    [39m[1m[2m    7.70 kB[22m[1m[22m
+2026-12-14T20:06:07.7593973Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Caligraphic-Bold-BEiXGLvX.woff                [39m[1m[2m    7.72 kB[22m[1m[22m
+2026-12-14T20:06:07.7594956Z [2m.aibot-scratch/build/ui/[22m[32massets/cursor-192-TWSdnzcT.webp                            [39m[1m[2m    7.92 kB[22m[1m[22m
+2026-12-14T20:06:07.7595953Z [2m.aibot-scratch/build/ui/[22m[32massets/geist-vietnamese-wght-normal-6IgcOCM7.woff2         [39m[1m[2m    8.00 kB[22m[1m[22m
+2026-12-14T20:06:07.7597048Z [2m.aibot-scratch/build/ui/[22m[32massets/island-icons-BBJb7Tog.svg                           [39m[1m[2m    8.02 kB[22m[1m[22m[2m │ gzip:   3.05 kB[22m
+2026-12-14T20:06:07.7598095Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Script-Regular-D3wIWfF6.woff2                 [39m[1m[2m    9.64 kB[22m[1m[22m
+2026-12-14T20:06:07.7599124Z [2m.aibot-scratch/build/ui/[22m[32massets/inter-vietnamese-wght-normal-CBcvBZtf.woff2         [39m[1m[2m   10.25 kB[22m[1m[22m
+2026-12-14T20:06:07.7600162Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_SansSerif-Regular-DDBCnlJ7.woff2              [39m[1m[2m   10.34 kB[22m[1m[22m
+2026-12-14T20:06:07.7601163Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Size4-Regular-DWFBv043.ttf                    [39m[1m[2m   10.36 kB[22m[1m[22m
+2026-12-14T20:06:07.7602727Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Script-Regular-D5yQViql.woff                  [39m[1m[2m   10.59 kB[22m[1m[22m
+2026-12-14T20:06:07.7603772Z [2m.aibot-scratch/build/ui/[22m[32massets/inter-greek-ext-wght-normal-DlzME5K_.woff2          [39m[1m[2m   11.23 kB[22m[1m[22m
+2026-12-14T20:06:07.7604686Z [2m.aibot-scratch/build/ui/[22m[32massets/cursor-256-Mw4jC-Z3.webp                            [39m[1m[2m   11.24 kB[22m[1m[22m
+2026-12-14T20:06:07.7605546Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Fraktur-Regular-CTYiF6lA.woff2                [39m[1m[2m   11.32 kB[22m[1m[22m
+2026-12-14T20:06:07.7606426Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Fraktur-Bold-CL6g_b3V.woff2                   [39m[1m[2m   11.35 kB[22m[1m[22m
+2026-12-14T20:06:07.7607284Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Size2-Regular-B7gKUWhC.ttf                    [39m[1m[2m   11.51 kB[22m[1m[22m
+2026-12-14T20:06:07.7608258Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_SansSerif-Italic-C3H0VqGB.woff2               [39m[1m[2m   12.03 kB[22m[1m[22m
+2026-12-14T20:06:07.7609187Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_SansSerif-Bold-D1sUS0GD.woff2                 [39m[1m[2m   12.22 kB[22m[1m[22m
+2026-12-14T20:06:07.7610028Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Size1-Regular-Dbsnue_I.ttf                    [39m[1m[2m   12.23 kB[22m[1m[22m
+2026-12-14T20:06:07.7611000Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_SansSerif-Regular-CS6fqUqJ.woff               [39m[1m[2m   12.32 kB[22m[1m[22m
+2026-12-14T20:06:07.7612017Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Caligraphic-Regular-wX97UBjC.ttf              [39m[1m[2m   12.34 kB[22m[1m[22m
+2026-12-14T20:06:07.7613031Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Caligraphic-Bold-ATXxdsX0.ttf                 [39m[1m[2m   12.37 kB[22m[1m[22m
+2026-12-14T20:06:07.7613951Z [2m.aibot-scratch/build/ui/[22m[32massets/geist-mono-cyrillic-wght-normal-DiZS0aHC.woff2      [39m[1m[2m   12.94 kB[22m[1m[22m
+2026-12-14T20:06:07.7615037Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Fraktur-Regular-Dxdc4cR9.woff                 [39m[1m[2m   13.21 kB[22m[1m[22m
+2026-12-14T20:06:07.7616062Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Fraktur-Bold-BsDP51OF.woff                    [39m[1m[2m   13.30 kB[22m[1m[22m
+2026-12-14T20:06:07.7616998Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2             [39m[1m[2m   13.57 kB[22m[1m[22m
+2026-12-14T20:06:07.7617965Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_SansSerif-Italic-DN2j7dab.woff                [39m[1m[2m   14.11 kB[22m[1m[22m
+2026-12-14T20:06:07.7618879Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_SansSerif-Bold-DbIhKOiC.woff                  [39m[1m[2m   14.41 kB[22m[1m[22m
+2026-12-14T20:06:07.7619807Z [2m.aibot-scratch/build/ui/[22m[32massets/geist-mono-latin-ext-wght-normal-Bwz-egvJ.woff2     [39m[1m[2m   14.70 kB[22m[1m[22m
+2026-12-14T20:06:07.7620729Z [2m.aibot-scratch/build/ui/[22m[32massets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2           [39m[1m[2m   15.08 kB[22m[1m[22m
+2026-12-14T20:06:07.7621732Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Typewriter-Regular-C0xS9mPB.woff              [39m[1m[2m   16.03 kB[22m[1m[22m
+2026-12-14T20:06:07.7622813Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Math-BoldItalic-CZnvNsCZ.woff2                [39m[1m[2m   16.40 kB[22m[1m[22m
+2026-12-14T20:06:07.7623671Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Math-Italic-t53AETM-.woff2                    [39m[1m[2m   16.44 kB[22m[1m[22m
+2026-12-14T20:06:07.7624578Z [2m.aibot-scratch/build/ui/[22m[32massets/geist-latin-ext-wght-normal-DC-KSUi6.woff2          [39m[1m[2m   16.51 kB[22m[1m[22m
+2026-12-14T20:06:07.7625632Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Script-Regular-C5JkGWo-.ttf                   [39m[1m[2m   16.65 kB[22m[1m[22m
+2026-12-14T20:06:07.7626502Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Main-BoldItalic-DxDJ3AOS.woff2                [39m[1m[2m   16.78 kB[22m[1m[22m
+2026-12-14T20:06:07.7627380Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Main-Italic-NWA7e6Wa.woff2                    [39m[1m[2m   16.99 kB[22m[1m[22m
+2026-12-14T20:06:07.7628275Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Math-BoldItalic-iY-2wyZ7.woff                 [39m[1m[2m   18.67 kB[22m[1m[22m
+2026-12-14T20:06:07.7629147Z [2m.aibot-scratch/build/ui/[22m[32massets/inter-cyrillic-wght-normal-DqGufNeO.woff2           [39m[1m[2m   18.75 kB[22m[1m[22m
+2026-12-14T20:06:07.7630061Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Math-Italic-DA0__PXp.woff                     [39m[1m[2m   18.75 kB[22m[1m[22m
+2026-12-14T20:06:07.7631011Z [2m.aibot-scratch/build/ui/[22m[32massets/inter-greek-wght-normal-CkhJZR-_.woff2              [39m[1m[2m   19.00 kB[22m[1m[22m
+2026-12-14T20:06:07.7632066Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Main-BoldItalic-SpSLRI95.woff                 [39m[1m[2m   19.41 kB[22m[1m[22m
+2026-12-14T20:06:07.7633120Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_SansSerif-Regular-BNo7hRIc.ttf                [39m[1m[2m   19.44 kB[22m[1m[22m
+2026-12-14T20:06:07.7634156Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Fraktur-Regular-CB_wures.ttf                  [39m[1m[2m   19.57 kB[22m[1m[22m
+2026-12-14T20:06:07.7635166Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Fraktur-Bold-BdnERNNW.ttf                     [39m[1m[2m   19.58 kB[22m[1m[22m
+2026-12-14T20:06:07.7636196Z [2m.aibot-scratch/build/ui/[22m[32massets/table-file.worker-KkMx-SNx.js                       [39m[1m[2m   19.61 kB[22m[1m[22m
+2026-12-14T20:06:07.7637207Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Main-Italic-BMLOBm91.woff                     [39m[1m[2m   19.68 kB[22m[1m[22m
+2026-12-14T20:06:07.7638276Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_SansSerif-Italic-YYjJ1zSn.ttf                 [39m[1m[2m   22.36 kB[22m[1m[22m
+2026-12-14T20:06:07.7639335Z [2m.aibot-scratch/build/ui/[22m[32massets/geist-mono-latin-wght-normal-XN7g48iV.woff2         [39m[1m[2m   23.13 kB[22m[1m[22m
+2026-12-14T20:06:07.7640478Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_SansSerif-Bold-CFMepnvq.ttf                   [39m[1m[2m   24.50 kB[22m[1m[22m
+2026-12-14T20:06:07.7641517Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Main-Bold-Cx986IdX.woff2                      [39m[1m[2m   25.32 kB[22m[1m[22m
+2026-12-14T20:06:07.7642571Z [2m.aibot-scratch/build/ui/[22m[32massets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2       [39m[1m[2m   25.96 kB[22m[1m[22m
+2026-12-14T20:06:07.7643632Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Main-Regular-B22Nviop.woff2                   [39m[1m[2m   26.27 kB[22m[1m[22m
+2026-12-14T20:06:07.7644686Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf               [39m[1m[2m   27.56 kB[22m[1m[22m
+2026-12-14T20:06:07.7645712Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_AMS-Regular-BQhdFMY1.woff2                    [39m[1m[2m   28.08 kB[22m[1m[22m
+2026-12-14T20:06:07.7646790Z [2m.aibot-scratch/build/ui/[22m[32massets/geist-latin-wght-normal-BgDaEnEv.woff2              [39m[1m[2m   29.40 kB[22m[1m[22m
+2026-12-14T20:06:07.7647833Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Main-Bold-Jm3AIy58.woff                       [39m[1m[2m   29.91 kB[22m[1m[22m
+2026-12-14T20:06:07.7648796Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Main-Regular-Dr94JaBh.woff                    [39m[1m[2m   30.77 kB[22m[1m[22m
+2026-12-14T20:06:07.7649769Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Math-BoldItalic-B3XSjfu4.ttf                  [39m[1m[2m   31.20 kB[22m[1m[22m
+2026-12-14T20:06:07.7650787Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Math-Italic-flOr_0UB.ttf                      [39m[1m[2m   31.31 kB[22m[1m[22m
+2026-12-14T20:06:07.7651743Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Main-BoldItalic-DzxPMmG6.ttf                  [39m[1m[2m   32.97 kB[22m[1m[22m
+2026-12-14T20:06:07.7652739Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_AMS-Regular-DMm9YOAa.woff                     [39m[1m[2m   33.52 kB[22m[1m[22m
+2026-12-14T20:06:07.7653684Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Main-Italic-3WenGoN9.ttf                      [39m[1m[2m   33.58 kB[22m[1m[22m
+2026-12-14T20:06:07.7654741Z [2m.aibot-scratch/build/ui/[22m[32massets/inter-latin-wght-normal-Dx4kXJAl.woff2              [39m[1m[2m   48.26 kB[22m[1m[22m
+2026-12-14T20:06:07.7655737Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Main-Bold-waoOVXN0.ttf                        [39m[1m[2m   51.34 kB[22m[1m[22m
+2026-12-14T20:06:07.7656697Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_Main-Regular-ypZvNtVU.ttf                     [39m[1m[2m   53.58 kB[22m[1m[22m
+2026-12-14T20:06:07.7657766Z [2m.aibot-scratch/build/ui/[22m[32massets/KaTeX_AMS-Regular-DRggAlZN.ttf                      [39m[1m[2m   63.63 kB[22m[1m[22m
+2026-12-14T20:06:07.7658755Z [2m.aibot-scratch/build/ui/[22m[32massets/inter-latin-ext-wght-normal-DO1Apj_S.woff2          [39m[1m[2m   85.07 kB[22m[1m[22m
+2026-12-14T20:06:07.7659736Z [2m.aibot-scratch/build/ui/[22m[32massets/windowlight-BsjLgr8t.jpg                            [39m[1m[2m  251.71 kB[22m[1m[22m
+2026-12-14T20:06:07.7660687Z [2m.aibot-scratch/build/ui/[22m[32massets/spatial-C8HLLqPG.jpg                                [39m[1m[2m  272.63 kB[22m[1m[22m
+2026-12-14T20:06:07.7661734Z [2m.aibot-scratch/build/ui/[22m[35massets/FilePreviewPanel-CaL-qCyi.css                       [39m[1m[2m    4.12 kB[22m[1m[22m[2m │ gzip:   1.14 kB[22m
+2026-12-14T20:06:07.7662845Z [2m.aibot-scratch/build/ui/[22m[35massets/island-state-mJ40siA_.css                           [39m[1m[2m    5.79 kB[22m[1m[22m[2m │ gzip:   1.39 kB[22m
+2026-12-14T20:06:07.7663907Z [2m.aibot-scratch/build/ui/[22m[35massets/settings-index-Ctu7zrVE.css                         [39m[1m[2m    6.48 kB[22m[1m[22m[2m │ gzip:   1.60 kB[22m
+2026-12-14T20:06:07.7665045Z [2m.aibot-scratch/build/ui/[22m[35massets/katex-BYZTj3zW.css                                  [39m[1m[2m   29.29 kB[22m[1m[22m[2m │ gzip:   8.05 kB[22m
+2026-12-14T20:06:07.7666092Z [2m.aibot-scratch/build/ui/[22m[35massets/island-CI6WaSH9.css                                 [39m[1m[2m   31.63 kB[22m[1m[22m[2m │ gzip:   5.98 kB[22m
+2026-12-14T20:06:07.7667121Z [2m.aibot-scratch/build/ui/[22m[35massets/styles-Br26D6rF.css                                 [39m[1m[2m  361.38 kB[22m[1m[22m[2m │ gzip:  58.00 kB[22m
+2026-12-14T20:06:07.7668152Z [2m.aibot-scratch/build/ui/[22m[36massets/colors-Cc3OSVma.js                                  [39m[1m[2m    0.11 kB[22m[1m[22m[2m │ gzip:   0.12 kB[22m
+2026-12-14T20:06:07.7669158Z [2m.aibot-scratch/build/ui/[22m[36massets/channel-DL-NkHqd.js                                 [39m[1m[2m    0.11 kB[22m[1m[22m[2m │ gzip:   0.13 kB[22m
+2026-12-14T20:06:07.7670201Z [2m.aibot-scratch/build/ui/[22m[36massets/desktop-viewer-CF-OpSo0.js                          [39m[1m[2m    0.13 kB[22m[1m[22m[2m │ gzip:   0.15 kB[22m
+2026-12-14T20:06:07.7671277Z [2m.aibot-scratch/build/ui/[22m[36massets/short-path-CFdoTK8t.js                              [39m[1m[2m    0.15 kB[22m[1m[22m[2m │ gzip:   0.14 kB[22m
+2026-12-14T20:06:07.7672314Z [2m.aibot-scratch/build/ui/[22m[36massets/arrow-left-C5sYr_fz.js                              [39m[1m[2m    0.16 kB[22m[1m[22m[2m │ gzip:   0.16 kB[22m
+2026-12-14T20:06:07.7673356Z [2m.aibot-scratch/build/ui/[22m[36massets/range-OtVwhkKS.js                                   [39m[1m[2m    0.18 kB[22m[1m[22m[2m │ gzip:   0.17 kB[22m
+2026-12-14T20:06:07.7674965Z [2m.aibot-scratch/build/ui/[22m[36massets/tool-groups-CMbCNH9n.js                             [39m[1m[2m    0.19 kB[22m[1m[22m[2m │ gzip:   0.17 kB[22m
+2026-12-14T20:06:07.7676030Z [2m.aibot-scratch/build/ui/[22m[36massets/glass-popup-BcnI83sv.js                             [39m[1m[2m    0.19 kB[22m[1m[22m[2m │ gzip:   0.18 kB[22m
+2026-12-14T20:06:07.7677107Z [2m.aibot-scratch/build/ui/[22m[36massets/chunk-2Q5K7J3B--2LrXKvU.js                          [39m[1m[2m    0.19 kB[22m[1m[22m[2m │ gzip:   0.16 kB[22m
+2026-12-14T20:06:07.7678166Z [2m.aibot-scratch/build/ui/[22m[36massets/bot-profile-BVsTZM4y.js                             [39m[1m[2m    0.21 kB[22m[1m[22m[2m │ gzip:   0.18 kB[22m
+2026-12-14T20:06:07.7679245Z [2m.aibot-scratch/build/ui/[22m[36massets/BotEditorContext-pVM7fzEp.js                        [39m[1m[2m    0.21 kB[22m[1m[22m[2m │ gzip:   0.18 kB[22m
+2026-12-14T20:06:07.7680274Z [2m.aibot-scratch/build/ui/[22m[36massets/moon-CCFMVKZc.js                                    [39m[1m[2m    0.21 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+2026-12-14T20:06:07.7681272Z [2m.aibot-scratch/build/ui/[22m[36massets/log-out-DUlh3CtP.js                                 [39m[1m[2m    0.23 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+2026-12-14T20:06:07.7682332Z [2m.aibot-scratch/build/ui/[22m[36massets/chunk-JWPE2WC7-Dju4W3tI.js                          [39m[1m[2m    0.23 kB[22m[1m[22m[2m │ gzip:   0.17 kB[22m
+2026-12-14T20:06:07.7683398Z [2m.aibot-scratch/build/ui/[22m[36massets/chunk-XXDRQBXY-DAofj-mh.js                          [39m[1m[2m    0.23 kB[22m[1m[22m[2m │ gzip:   0.21 kB[22m
+2026-12-14T20:06:07.7684586Z [2m.aibot-scratch/build/ui/[22m[36massets/room-turn-timeout-BNYUxB5k.js                       [39m[1m[2m    0.23 kB[22m[1m[22m[2m │ gzip:   0.20 kB[22m
+2026-12-14T20:06:07.7685646Z [2m.aibot-scratch/build/ui/[22m[36massets/minimize-2-CipJSjsQ.js                              [39m[1m[2m    0.24 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+2026-12-14T20:06:07.7686705Z [2m.aibot-scratch/build/ui/[22m[36massets/message-circle-BY6WiTPC.js                          [39m[1m[2m    0.24 kB[22m[1m[22m[2m │ gzip:   0.21 kB[22m
+2026-12-14T20:06:07.7687922Z [2m.aibot-scratch/build/ui/[22m[36massets/database-CtcKrL4O.js                                [39m[1m[2m    0.24 kB[22m[1m[22m[2m │ gzip:   0.20 kB[22m
+2026-12-14T20:06:07.7688931Z [2m.aibot-scratch/build/ui/[22m[36massets/users-round-Da4M_v9F.js                             [39m[1m[2m    0.25 kB[22m[1m[22m[2m │ gzip:   0.21 kB[22m
+2026-12-14T20:06:07.7689966Z [2m.aibot-scratch/build/ui/[22m[36massets/plug-zAMd_4xB.js                                    [39m[1m[2m    0.26 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+2026-12-14T20:06:07.7690965Z [2m.aibot-scratch/build/ui/[22m[36massets/file-up-BKqhm_oV.js                                 [39m[1m[2m    0.30 kB[22m[1m[22m[2m │ gzip:   0.21 kB[22m
+2026-12-14T20:06:07.7691966Z [2m.aibot-scratch/build/ui/[22m[36massets/laptop-Cvwjg5xl.js                                  [39m[1m[2m    0.30 kB[22m[1m[22m[2m │ gzip:   0.23 kB[22m
+2026-12-14T20:06:07.7692965Z [2m.aibot-scratch/build/ui/[22m[36massets/folder-plus-D2EvKnzB.js                             [39m[1m[2m    0.30 kB[22m[1m[22m[2m │ gzip:   0.22 kB[22m
+2026-12-14T20:06:07.7693979Z [2m.aibot-scratch/build/ui/[22m[36massets/hourglass-Szv4MjoH.js                               [39m[1m[2m    0.36 kB[22m[1m[22m[2m │ gzip:   0.24 kB[22m
+2026-12-14T20:06:07.7694956Z [2m.aibot-scratch/build/ui/[22m[36massets/image-plus-BNiY7Ps3.js                              [39m[1m[2m    0.36 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
+2026-12-14T20:06:07.7695944Z [2m.aibot-scratch/build/ui/[22m[36massets/chunk-5VM5RSS4-BTwwbk5S.js                          [39m[1m[2m    0.37 kB[22m[1m[22m[2m │ gzip:   0.27 kB[22m
+2026-12-14T20:06:07.7697271Z [2m.aibot-scratch/build/ui/[22m[36massets/calendar-clock-H_lN4epj.js                          [39m[1m[2m    0.37 kB[22m[1m[22m[2m │ gzip:   0.25 kB[22m
+2026-12-14T20:06:07.7698332Z [2m.aibot-scratch/build/ui/[22m[36massets/local-vm-readiness-Bo2_FCVu.js                      [39m[1m[2m    0.37 kB[22m[1m[22m[2m │ gzip:   0.26 kB[22m
+2026-12-14T20:06:07.7699323Z [2m.aibot-scratch/build/ui/[22m[36massets/init-Dmth1JHB.js                                    [39m[1m[2m    0.38 kB[22m[1m[22m[2m │ gzip:   0.19 kB[22m
+2026-12-14T20:06:07.7700288Z [2m.aibot-scratch/build/ui/[22m[36massets/cloud-files-C0540yMp.js                             [39m[1m[2m    0.44 kB[22m[1m[22m[2m │ gzip:   0.31 kB[22m
+2026-12-14T20:06:07.7701338Z [2m.aibot-scratch/build/ui/[22m[36massets/calendar-days-BTnjGpWf.js                           [39m[1m[2m    0.49 kB[22m[1m[22m[2m │ gzip:   0.26 kB[22m
+2026-12-14T20:06:07.7702339Z [2m.aibot-scratch/build/ui/[22m[36massets/chunk-KQW6MTUR-D7M1EEps.js                          [39m[1m[2m    0.51 kB[22m[1m[22m[2m │ gzip:   0.36 kB[22m
+2026-12-14T20:06:07.7703336Z [2m.aibot-scratch/build/ui/[22m[36massets/minimize-CmIha9Gu.js                                [39m[1m[2m    0.54 kB[22m[1m[22m[2m │ gzip:   0.27 kB[22m
+2026-12-14T20:06:07.7704356Z [2m.aibot-scratch/build/ui/[22m[36massets/useConfirmation-CaSUVZ8b.js                         [39m[1m[2m    0.55 kB[22m[1m[22m[2m │ gzip:   0.33 kB[22m
+2026-12-14T20:06:07.7705414Z [2m.aibot-scratch/build/ui/[22m[36massets/swimlanesDiagram-K3J5GTZL-BzpZ5DVH.js               [39m[1m[2m    0.57 kB[22m[1m[22m[2m │ gzip:   0.38 kB[22m
+2026-12-14T20:06:07.7706483Z [2m.aibot-scratch/build/ui/[22m[36massets/Layer-v5IR13MM.js                                   [39m[1m[2m    0.58 kB[22m[1m[22m[2m │ gzip:   0.39 kB[22m
+2026-12-14T20:06:07.7707463Z [2m.aibot-scratch/build/ui/[22m[36massets/wrench-DHIoZPKG.js                                  [39m[1m[2m    0.60 kB[22m[1m[22m[2m │ gzip:   0.38 kB[22m
+2026-12-14T20:06:07.7708493Z [2m.aibot-scratch/build/ui/[22m[36massets/infoDiagram-5W2HQ5XZ-CoCTvR77.js                    [39m[1m[2m    0.61 kB[22m[1m[22m[2m │ gzip:   0.42 kB[22m
+2026-12-14T20:06:07.7709591Z [2m.aibot-scratch/build/ui/[22m[36massets/keyboard-oa3cJ9lU.js                                [39m[1m[2m    0.66 kB[22m[1m[22m[2m │ gzip:   0.34 kB[22m
+2026-12-14T20:06:07.7710585Z [2m.aibot-scratch/build/ui/[22m[36massets/ServiceIcon-Ip5k6q6M.js                             [39m[1m[2m    0.67 kB[22m[1m[22m[2m │ gzip:   0.41 kB[22m
+2026-12-14T20:06:07.7711612Z [2m.aibot-scratch/build/ui/[22m[36massets/use-stable-callback-D4hcx3vl.js                     [39m[1m[2m    0.85 kB[22m[1m[22m[2m │ gzip:   0.42 kB[22m
+2026-12-14T20:06:07.7712661Z [2m.aibot-scratch/build/ui/[22m[36massets/apart-from-turns-pGThQYID.js                        [39m[1m[2m    0.88 kB[22m[1m[22m[2m │ gzip:   0.48 kB[22m
+2026-12-14T20:06:07.7713701Z [2m.aibot-scratch/build/ui/[22m[36massets/app-catalog-cache-DA6KCvQ9.js                       [39m[1m[2m    0.90 kB[22m[1m[22m[2m │ gzip:   0.51 kB[22m
+2026-12-14T20:06:07.7714732Z [2m.aibot-scratch/build/ui/[22m[36massets/AppsSection-DOePy8AB.js                             [39m[1m[2m    0.92 kB[22m[1m[22m[2m │ gzip:   0.49 kB[22m
+2026-12-14T20:06:07.7715730Z [2m.aibot-scratch/build/ui/[22m[36massets/rail-CQO6KEar.js                                    [39m[1m[2m    0.94 kB[22m[1m[22m[2m │ gzip:   0.55 kB[22m
+2026-12-14T20:06:07.7716745Z [2m.aibot-scratch/build/ui/[22m[36massets/sizeCapture-INFHLROL-4TRt8z3b.js                    [39m[1m[2m    0.96 kB[22m[1m[22m[2m │ gzip:   0.54 kB[22m
+2026-12-14T20:06:07.7717800Z [2m.aibot-scratch/build/ui/[22m[36massets/ToolPageShell-YRsaAf1t.js                           [39m[1m[2m    0.98 kB[22m[1m[22m[2m │ gzip:   0.54 kB[22m
+2026-12-14T20:06:07.7719117Z [2m.aibot-scratch/build/ui/[22m[36massets/BotPickerList-Ceg5syDq.js                           [39m[1m[2m    1.04 kB[22m[1m[22m[2m │ gzip:   0.61 kB[22m
+2026-12-14T20:06:07.7720156Z [2m.aibot-scratch/build/ui/[22m[36massets/remote-desktop-CsSfkXSy.js                          [39m[1m[2m    1.24 kB[22m[1m[22m[2m │ gzip:   0.60 kB[22m
+2026-12-14T20:06:07.7721213Z [2m.aibot-scratch/build/ui/[22m[36massets/useBotSettingsDerived-Br22KKfe.js                   [39m[1m[2m    1.31 kB[22m[1m[22m[2m │ gzip:   0.73 kB[22m
+2026-12-14T20:06:07.7721942Z [33m
+2026-12-14T20:06:07.7722279Z (!) Some chunks are larger than 500 kB after minification. Consider:
+2026-12-14T20:06:07.7722706Z - Using dynamic import() to code-split the application
+2026-12-14T20:06:07.7723470Z - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+2026-12-14T20:06:07.7724302Z - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+2026-12-14T20:06:07.7725175Z [2m.aibot-scratch/build/ui/[22m[36massets/x-CFVb88Xo.js                                       [39m[1m[2m    1.36 kB[22m[1m[22m[2m │ gzip:   0.80 kB[22m
+2026-12-14T20:06:07.7726158Z [2m.aibot-scratch/build/ui/[22m[36massets/ordinal-BeghXfj9.js                                 [39m[1m[2m    1.47 kB[22m[1m[22m[2m │ gzip:   0.61 kB[22m
+2026-12-14T20:06:07.7727174Z [2m.aibot-scratch/build/ui/[22m[36massets/speech-services-Bu-zq5UX.js                         [39m[1m[2m    1.53 kB[22m[1m[22m[2m │ gzip:   0.59 kB[22m
+2026-12-14T20:06:07.7728194Z [2m.aibot-scratch/build/ui/[22m[36massets/memory-DjFBtJmN.js                                  [39m[1m[2m    1.53 kB[22m[1m[22m[2m │ gzip:   0.81 kB[22m
+2026-12-14T20:06:07.7729184Z [2m.aibot-scratch/build/ui/[22m[36massets/MenuMotion-D7SIh5nz.js                              [39m[1m[2m    1.54 kB[22m[1m[22m[2m │ gzip:   0.88 kB[22m
+2026-12-14T20:06:07.7730244Z [2m.aibot-scratch/build/ui/[22m[36massets/railroadDiagram-SM67HX2B-C-JeicDt.js                [39m[1m[2m    1.63 kB[22m[1m[22m[2m │ gzip:   0.77 kB[22m
+2026-12-14T20:06:07.7731296Z [2m.aibot-scratch/build/ui/[22m[36massets/dockerfile-BcOcwvcX.js                              [39m[1m[2m    1.74 kB[22m[1m[22m[2m │ gzip:   0.60 kB[22m
+2026-12-14T20:06:07.7732393Z [2m.aibot-scratch/build/ui/[22m[36massets/abnfDiagram-YUKMZFIV-C7-3R5AW.js                    [39m[1m[2m    1.84 kB[22m[1m[22m[2m │ gzip:   0.90 kB[22m
+2026-12-14T20:06:07.7733298Z [2m.aibot-scratch/build/ui/[22m[36massets/connected-apps-B3OfMPnr.js                          [39m[1m[2m    1.86 kB[22m[1m[22m[2m │ gzip:   0.88 kB[22m
+2026-12-14T20:06:07.7734330Z [2m.aibot-scratch/build/ui/[22m[36massets/chunk-7TKQ45FW-BZO7xtdd.js                          [39m[1m[2m    1.88 kB[22m[1m[22m[2m │ gzip:   0.83 kB[22m
+2026-12-14T20:06:07.7735302Z [2m.aibot-scratch/build/ui/[22m[36massets/pegDiagram-BGZESJAR-BxLlkkKt.js                     [39m[1m[2m    1.98 kB[22m[1m[22m[2m │ gzip:   0.94 kB[22m
+2026-12-14T20:06:07.7736413Z [2m.aibot-scratch/build/ui/[22m[36massets/ebnfDiagram-VR2GEFS7-C0s9-Pvk.js                    [39m[1m[2m    2.03 kB[22m[1m[22m[2m │ gzip:   0.89 kB[22m
+2026-12-14T20:06:07.7737512Z [2m.aibot-scratch/build/ui/[22m[36massets/setup-import-B6Eiil98.js                            [39m[1m[2m    2.14 kB[22m[1m[22m[2m │ gzip:   0.89 kB[22m
+2026-12-14T20:06:07.7738578Z [2m.aibot-scratch/build/ui/[22m[36massets/activity-DZwOBaYp.js                                [39m[1m[2m    2.15 kB[22m[1m[22m[2m │ gzip:   1.04 kB[22m
+2026-12-14T20:06:07.7739645Z [2m.aibot-scratch/build/ui/[22m[36massets/SignedInSites-D7dUggFf.js                           [39m[1m[2m    2.36 kB[22m[1m[22m[2m │ gzip:   1.10 kB[22m
+2026-12-14T20:06:07.7740723Z [2m.aibot-scratch/build/ui/[22m[36massets/BrowserDesktop-zl7qoyq2.js                          [39m[1m[2m    2.47 kB[22m[1m[22m[2m │ gzip:   1.29 kB[22m
+2026-12-14T20:06:07.7741854Z [2m.aibot-scratch/build/ui/[22m[36massets/diff-D97Zzqfu.js                                    [39m[1m[2m    2.57 kB[22m[1m[22m[2m │ gzip:   0.70 kB[22m
+2026-12-14T20:06:07.7742899Z [2m.aibot-scratch/build/ui/[22m[36massets/org-library-Ccbu-aO8.js                             [39m[1m[2m    2.67 kB[22m[1m[22m[2m │ gzip:   1.08 kB[22m
+2026-12-14T20:06:07.7744011Z [2m.aibot-scratch/build/ui/[22m[36massets/ShareDepartmentDialog-BEdAVgUn.js                   [39m[1m[2m    2.68 kB[22m[1m[22m[2m │ gzip:   1.12 kB[22m
+2026-12-14T20:06:07.7745085Z [2m.aibot-scratch/build/ui/[22m[36massets/json-Cp-IABpG.js                                    [39m[1m[2m    2.82 kB[22m[1m[22m[2m │ gzip:   0.78 kB[22m
+2026-12-14T20:06:07.7746101Z [2m.aibot-scratch/build/ui/[22m[36massets/InboxActive-C_Q48dRR.js                             [39m[1m[2m    2.88 kB[22m[1m[22m[2m │ gzip:   1.32 kB[22m
+2026-12-14T20:06:07.7747182Z [2m.aibot-scratch/build/ui/[22m[36massets/computer-takeover-Bczwjw83.js                       [39m[1m[2m    2.96 kB[22m[1m[22m[2m │ gzip:   1.34 kB[22m
+2026-12-14T20:06:07.7748225Z [2m.aibot-scratch/build/ui/[22m[36massets/jsonc-Des-eS-w.js                                   [39m[1m[2m    3.11 kB[22m[1m[22m[2m │ gzip:   0.80 kB[22m
+2026-12-14T20:06:07.7749252Z [2m.aibot-scratch/build/ui/[22m[36massets/json5-C9tS-k6U.js                                   [39m[1m[2m    3.25 kB[22m[1m[22m[2m │ gzip:   0.83 kB[22m
+2026-12-14T20:06:07.7750259Z [2m.aibot-scratch/build/ui/[22m[36massets/arc-UbyzOkqk.js                                     [39m[1m[2m    3.42 kB[22m[1m[22m[2m │ gzip:   1.46 kB[22m
+2026-12-14T20:06:07.7751324Z [2m.aibot-scratch/build/ui/[22m[36massets/MarkdownFilePreview-mE7iGnnF.js                     [39m[1m[2m    3.73 kB[22m[1m[22m[2m │ gzip:   1.49 kB[22m
+2026-12-14T20:06:07.7752445Z [2m.aibot-scratch/build/ui/[22m[36massets/OpenAiCompatServers-fHzTA7mv.js                     [39m[1m[2m    4.04 kB[22m[1m[22m[2m │ gzip:   1.63 kB[22m
+2026-12-14T20:06:07.7753545Z [2m.aibot-scratch/build/ui/[22m[36massets/SettingsDialog-D5P6iB3b.js                          [39m[1m[2m    4.25 kB[22m[1m[22m[2m │ gzip:   1.90 kB[22m
+2026-12-14T20:06:07.7754715Z [2m.aibot-scratch/build/ui/[22m[36massets/diagram-UMYRVEAY-apzfB_-V.js                        [39m[1m[2m    4.31 kB[22m[1m[22m[2m │ gzip:   1.90 kB[22m
+2026-12-14T20:06:07.7755813Z [2m.aibot-scratch/build/ui/[22m[36massets/defaultLocale-CzDG__Ur.js                           [39m[1m[2m    4.70 kB[22m[1m[22m[2m │ gzip:   2.19 kB[22m
+2026-12-14T20:06:07.7756925Z [2m.aibot-scratch/build/ui/[22m[36massets/release-highlights-B2Dkgc5X.js                      [39m[1m[2m    4.70 kB[22m[1m[22m[2m │ gzip:   2.12 kB[22m
+2026-12-14T20:06:07.7758073Z [2m.aibot-scratch/build/ui/[22m[36massets/VoiceSetupDialog-C31kn-dQ.js                        [39m[1m[2m    4.72 kB[22m[1m[22m[2m │ gzip:   1.98 kB[22m
+2026-12-14T20:06:07.7759201Z [2m.aibot-scratch/build/ui/[22m[36massets/native-view-obscured-B0LmlwDF.js                    [39m[1m[2m    4.77 kB[22m[1m[22m[2m │ gzip:   2.11 kB[22m
+2026-12-14T20:06:07.7760283Z [2m.aibot-scratch/build/ui/[22m[36massets/index-DVBvMn51.js                                   [39m[1m[2m    4.86 kB[22m[1m[22m[2m │ gzip:   1.93 kB[22m
+2026-12-14T20:06:07.7761344Z [2m.aibot-scratch/build/ui/[22m[36massets/TeamDialog-CxCDkWLz.js                              [39m[1m[2m    4.96 kB[22m[1m[22m[2m │ gzip:   2.19 kB[22m
+2026-12-14T20:06:07.7762460Z [2m.aibot-scratch/build/ui/[22m[36massets/RemoteAgentSettingsPanel-BZRXC-kc.js                [39m[1m[2m    5.10 kB[22m[1m[22m[2m │ gzip:   1.96 kB[22m
+2026-12-14T20:06:07.7763593Z [2m.aibot-scratch/build/ui/[22m[36massets/LiveDesktop-DiWJ2SSa.js                             [39m[1m[2m    5.19 kB[22m[1m[22m[2m │ gzip:   2.14 kB[22m
+2026-12-14T20:06:07.7764865Z [2m.aibot-scratch/build/ui/[22m[36massets/xml-sdJ4AIDG.js                                     [39m[1m[2m    5.38 kB[22m[1m[22m[2m │ gzip:   1.21 kB[22m
+2026-12-14T20:06:07.7765940Z [2m.aibot-scratch/build/ui/[22m[36massets/CookieImportDialog-Blbq8xiT.js                      [39m[1m[2m    5.42 kB[22m[1m[22m[2m │ gzip:   2.05 kB[22m
+2026-12-14T20:06:07.7767038Z [2m.aibot-scratch/build/ui/[22m[36massets/chunk-HTAEGDNF-CJSsESKY.js                          [39m[1m[2m    5.60 kB[22m[1m[22m[2m │ gzip:   2.59 kB[22m
+2026-12-14T20:06:07.7768120Z [2m.aibot-scratch/build/ui/[22m[36massets/IslandChat-DUURHYze.js                              [39m[1m[2m    5.70 kB[22m[1m[22m[2m │ gzip:   2.22 kB[22m
+2026-12-14T20:06:07.7769172Z [2m.aibot-scratch/build/ui/[22m[36massets/index-DcMV1Iss.js                                   [39m[1m[2m    5.75 kB[22m[1m[22m[2m │ gzip:   2.45 kB[22m
+2026-12-14T20:06:07.7770214Z [2m.aibot-scratch/build/ui/[22m[36massets/linear-ChbPfC31.js                                  [39m[1m[2m    5.99 kB[22m[1m[22m[2m │ gzip:   2.46 kB[22m
+2026-12-14T20:06:07.7771200Z [2m.aibot-scratch/build/ui/[22m[36massets/diagram-YEKJPTXX-D1h_aFzj.js                        [39m[1m[2m    6.11 kB[22m[1m[22m[2m │ gzip:   2.64 kB[22m
+2026-12-14T20:06:07.7772218Z [2m.aibot-scratch/build/ui/[22m[36massets/pieDiagram-CAPJLFHJ-Dj_ppvXK.js                     [39m[1m[2m    6.32 kB[22m[1m[22m[2m │ gzip:   2.64 kB[22m
+2026-12-14T20:06:07.7773192Z [2m.aibot-scratch/build/ui/[22m[36massets/toml-vGWfd6FD.js                                    [39m[1m[2m    6.43 kB[22m[1m[22m[2m │ gzip:   1.28 kB[22m
+2026-12-14T20:06:07.7774189Z [2m.aibot-scratch/build/ui/[22m[36massets/proto-C7zT0LnQ.js                                   [39m[1m[2m    6.55 kB[22m[1m[22m[2m │ gzip:   1.42 kB[22m
+2026-12-14T20:06:07.7775234Z [2m.aibot-scratch/build/ui/[22m[36massets/WhatChangedView-uvsO_fSy.js                         [39m[1m[2m    6.71 kB[22m[1m[22m[2m │ gzip:   2.86 kB[22m
+2026-12-14T20:06:07.7776283Z [2m.aibot-scratch/build/ui/[22m[36massets/r-Cf5RLm7j.js                                       [39m[1m[2m    6.74 kB[22m[1m[22m[2m │ gzip:   1.84 kB[22m
+2026-12-14T20:06:07.7777340Z [2m.aibot-scratch/build/ui/[22m[36massets/CommandAllowlistDialog-lW_qS5ZF.js                  [39m[1m[2m    7.16 kB[22m[1m[22m[2m │ gzip:   2.58 kB[22m
+2026-12-14T20:06:07.7778896Z [2m.aibot-scratch/build/ui/[22m[36massets/WebhookTrigger-DAQFcdW3.js                          [39m[1m[2m    7.23 kB[22m[1m[22m[2m │ gzip:   2.42 kB[22m
+2026-12-14T20:06:07.7779972Z [2m.aibot-scratch/build/ui/[22m[36massets/diagram-PFPMY2P6-DUQlwSnk.js                        [39m[1m[2m    8.25 kB[22m[1m[22m[2m │ gzip:   3.69 kB[22m
+2026-12-14T20:06:07.7781019Z [2m.aibot-scratch/build/ui/[22m[36massets/browser-logins-BpvlTHUr.js                          [39m[1m[2m    8.57 kB[22m[1m[22m[2m │ gzip:   3.33 kB[22m
+2026-12-14T20:06:07.7782071Z [2m.aibot-scratch/build/ui/[22m[36massets/dart-bE4Kk8sk.js                                    [39m[1m[2m    8.62 kB[22m[1m[22m[2m │ gzip:   2.00 kB[22m
+2026-12-14T20:06:07.7783095Z [2m.aibot-scratch/build/ui/[22m[36massets/DesktopViewer-C7cWYQWC.js                           [39m[1m[2m    8.75 kB[22m[1m[22m[2m │ gzip:   3.14 kB[22m
+2026-12-14T20:06:07.7784148Z [2m.aibot-scratch/build/ui/[22m[36massets/kotlin-BdnUsdx6.js                                  [39m[1m[2m    8.79 kB[22m[1m[22m[2m │ gzip:   2.13 kB[22m
+2026-12-14T20:06:07.7785172Z [2m.aibot-scratch/build/ui/[22m[36massets/makefile-CHLpvVh8.js                                [39m[1m[2m    8.96 kB[22m[1m[22m[2m │ gzip:   1.77 kB[22m
+2026-12-14T20:06:07.7786247Z [2m.aibot-scratch/build/ui/[22m[36massets/ShareBotDialog-pZNTa194.js                          [39m[1m[2m    9.00 kB[22m[1m[22m[2m │ gzip:   3.34 kB[22m
+2026-12-14T20:06:07.7787592Z [2m.aibot-scratch/build/ui/[22m[36massets/index-Bs8ARkp1.js                                   [39m[1m[2m    9.26 kB[22m[1m[22m[2m │ gzip:   3.86 kB[22m
+2026-12-14T20:06:07.7788685Z [2m.aibot-scratch/build/ui/[22m[36massets/sass-Cj5Yp3dK.js                                    [39m[1m[2m    9.29 kB[22m[1m[22m[2m │ gzip:   2.49 kB[22m
+2026-12-14T20:06:07.7789847Z [2m.aibot-scratch/build/ui/[22m[36massets/AnnouncementsPage-BXFrBWUF.js                       [39m[1m[2m    9.47 kB[22m[1m[22m[2m │ gzip:   4.07 kB[22m
+2026-12-14T20:06:07.7791045Z [2m.aibot-scratch/build/ui/[22m[36massets/cynefinDiagram-3GCD6N5R-CLwzTK__.js                 [39m[1m[2m   10.12 kB[22m[1m[22m[2m │ gzip:   3.65 kB[22m
+2026-12-14T20:06:07.7792308Z [2m.aibot-scratch/build/ui/[22m[36massets/AvatarImageGenerator-BEKB7bwt.js                    [39m[1m[2m   10.19 kB[22m[1m[22m[2m │ gzip:   4.09 kB[22m
+2026-12-14T20:06:07.7793455Z [2m.aibot-scratch/build/ui/[22m[36massets/places-D7F0gwQS.js                                  [39m[1m[2m   10.20 kB[22m[1m[22m[2m │ gzip:   3.19 kB[22m
+2026-12-14T20:06:07.7794558Z [2m.aibot-scratch/build/ui/[22m[36massets/RoomPanel-Yv31uSce.js                               [39m[1m[2m   10.20 kB[22m[1m[22m[2m │ gzip:   3.99 kB[22m
+2026-12-14T20:06:07.7795742Z [2m.aibot-scratch/build/ui/[22m[36massets/TeamFilesPage-DfShQkLt.js                           [39m[1m[2m   10.33 kB[22m[1m[22m[2m │ gzip:   3.67 kB[22m
+2026-12-14T20:06:07.7796895Z [2m.aibot-scratch/build/ui/[22m[36massets/chunk-FVRAUYC3-DsJY4xwk.js                          [39m[1m[2m   10.41 kB[22m[1m[22m[2m │ gzip:   4.32 kB[22m
+2026-12-14T20:06:07.7798078Z [2m.aibot-scratch/build/ui/[22m[36massets/new-bot-Mn6aW0Uu.js                                 [39m[1m[2m   10.49 kB[22m[1m[22m[2m │ gzip:   4.04 kB[22m
+2026-12-14T20:06:07.7799164Z [2m.aibot-scratch/build/ui/[22m[36massets/yaml-Buea-lGh.js                                    [39m[1m[2m   10.51 kB[22m[1m[22m[2m │ gzip:   2.27 kB[22m
+2026-12-14T20:06:07.7800303Z [2m.aibot-scratch/build/ui/[22m[36massets/TeamMemoryDialog-DyIh2w_P.js                        [39m[1m[2m   10.77 kB[22m[1m[22m[2m │ gzip:   3.42 kB[22m
+2026-12-14T20:06:07.7815138Z [2m.aibot-scratch/build/ui/[22m[36massets/diagram-ZIFT7M5P-CPRAIm8w.js                        [39m[1m[2m   11.02 kB[22m[1m[22m[2m │ gzip:   4.29 kB[22m
+2026-12-14T20:06:07.7816451Z [2m.aibot-scratch/build/ui/[22m[36massets/diagram-OVF4WLC6-QZEKkZYR.js                        [39m[1m[2m   11.24 kB[22m[1m[22m[2m │ gzip:   3.99 kB[22m
+2026-12-14T20:06:07.7817689Z [2m.aibot-scratch/build/ui/[22m[36massets/BrowserProfilesManager-ex7vZWVi.js                  [39m[1m[2m   11.89 kB[22m[1m[22m[2m │ gzip:   3.31 kB[22m
+2026-12-14T20:06:07.7818919Z [2m.aibot-scratch/build/ui/[22m[36massets/FilesView-FYomeA61.js                               [39m[1m[2m   11.96 kB[22m[1m[22m[2m │ gzip:   4.01 kB[22m
+2026-12-14T20:06:07.7820073Z [2m.aibot-scratch/build/ui/[22m[36massets/wasm-MzD3tlZU.js                                    [39m[1m[2m   12.01 kB[22m[1m[22m[2m │ gzip:   2.19 kB[22m
+2026-12-14T20:06:07.7821237Z [2m.aibot-scratch/build/ui/[22m[36massets/remote-desktop-panel-xB3L7cv_.js                    [39m[1m[2m   12.09 kB[22m[1m[22m[2m │ gzip:   4.29 kB[22m
+2026-12-14T20:06:07.7822527Z [2m.aibot-scratch/build/ui/[22m[36massets/LocalVmWorkspace-BNp12nrY.js                        [39m[1m[2m   12.38 kB[22m[1m[22m[2m │ gzip:   4.28 kB[22m
+2026-12-14T20:06:07.7823676Z [2m.aibot-scratch/build/ui/[22m[36massets/fish-BvzEVeQv.js                                    [39m[1m[2m   13.04 kB[22m[1m[22m[2m │ gzip:   1.74 kB[22m
+2026-12-14T20:06:07.7824813Z [2m.aibot-scratch/build/ui/[22m[36massets/GroupUsageChip-BHF046Hw.js                          [39m[1m[2m   13.26 kB[22m[1m[22m[2m │ gzip:   4.57 kB[22m
+2026-12-14T20:06:07.7826036Z [2m.aibot-scratch/build/ui/[22m[36massets/github-light-default-D7oLnXFd.js                    [39m[1m[2m   14.16 kB[22m[1m[22m[2m │ gzip:   3.04 kB[22m
+2026-12-14T20:06:07.7827616Z [2m.aibot-scratch/build/ui/[22m[36massets/github-dark-default-Cuk6v7N8.js                     [39m[1m[2m   14.44 kB[22m[1m[22m[2m │ gzip:   3.13 kB[22m
+2026-12-14T20:06:07.7828849Z [2m.aibot-scratch/build/ui/[22m[36massets/DesktopIsland-BLKy7wDg.js                           [39m[1m[2m   15.01 kB[22m[1m[22m[2m │ gzip:   4.79 kB[22m
+2026-12-14T20:06:07.7830023Z [2m.aibot-scratch/build/ui/[22m[36massets/rust-B1yitclQ.js                                    [39m[1m[2m   15.07 kB[22m[1m[22m[2m │ gzip:   2.72 kB[22m
+2026-12-14T20:06:07.7831147Z [2m.aibot-scratch/build/ui/[22m[36massets/lua-BaeVxFsk.js                                     [39m[1m[2m   15.54 kB[22m[1m[22m[2m │ gzip:   3.16 kB[22m
+2026-12-14T20:06:07.7832318Z [2m.aibot-scratch/build/ui/[22m[36massets/chunk-AW2ZBBNX-Z8UzlMgy.js                          [39m[1m[2m   15.73 kB[22m[1m[22m[2m │ gzip:   4.41 kB[22m
+2026-12-14T20:06:07.7833572Z [2m.aibot-scratch/build/ui/[22m[36massets/ishikawaDiagram-K3B6WC7H-CUzLUHhL.js                [39m[1m[2m   17.50 kB[22m[1m[22m[2m │ gzip:   6.66 kB[22m
+2026-12-14T20:06:07.7834823Z [2m.aibot-scratch/build/ui/[22m[36massets/time-CZ0C3Dvk.js                                    [39m[1m[2m   17.58 kB[22m[1m[22m[2m │ gzip:   5.97 kB[22m
+2026-12-14T20:06:07.7836026Z [2m.aibot-scratch/build/ui/[22m[36massets/desktop-notices-R_-czqmb.js                         [39m[1m[2m   17.92 kB[22m[1m[22m[2m │ gzip:   7.78 kB[22m
+2026-12-14T20:06:07.7837207Z [2m.aibot-scratch/build/ui/[22m[36massets/graphql-ChdNCCLP.js                                 [39m[1m[2m   18.00 kB[22m[1m[22m[2m │ gzip:   2.52 kB[22m
+2026-12-14T20:06:07.7838421Z [2m.aibot-scratch/build/ui/[22m[36massets/VoiceSettings-Dlg9bKC5.js                           [39m[1m[2m   19.10 kB[22m[1m[22m[2m │ gzip:   5.81 kB[22m
+2026-12-14T20:06:07.7839642Z [2m.aibot-scratch/build/ui/[22m[36massets/powershell-BmBUJMz7.js                              [39m[1m[2m   20.16 kB[22m[1m[22m[2m │ gzip:   4.07 kB[22m
+2026-12-14T20:06:07.7840898Z [2m.aibot-scratch/build/ui/[22m[36massets/kanban-definition-P3RFRI5V-DWV4kD9b.js              [39m[1m[2m   20.32 kB[22m[1m[22m[2m │ gzip:   7.22 kB[22m
+2026-12-14T20:06:07.7842221Z [2m.aibot-scratch/build/ui/[22m[36massets/index-BQsNV0zQ.js                                   [39m[1m[2m   20.37 kB[22m[1m[22m[2m │ gzip:   7.46 kB[22m
+2026-12-14T20:06:07.7843442Z [2m.aibot-scratch/build/ui/[22m[36massets/sankeyDiagram-UM26HJRW-Bm70tW7t.js                  [39m[1m[2m   23.17 kB[22m[1m[22m[2m │ gzip:   8.55 kB[22m
+2026-12-14T20:06:07.7844784Z [2m.aibot-scratch/build/ui/[22m[36massets/mindmap-definition-LZFPQGKD-Dqyy8u7v.js             [39m[1m[2m   23.21 kB[22m[1m[22m[2m │ gzip:   7.84 kB[22m
+2026-12-14T20:06:07.7846064Z [2m.aibot-scratch/build/ui/[22m[36massets/sql-CRqJ_cUM.js                                     [39m[1m[2m   23.43 kB[22m[1m[22m[2m │ gzip:   7.42 kB[22m
+2026-12-14T20:06:07.7847353Z [2m.aibot-scratch/build/ui/[22m[36massets/journeyDiagram-COXZFDF6-Dq90Tv7H.js                 [39m[1m[2m   23.60 kB[22m[1m[22m[2m │ gzip:   8.36 kB[22m
+2026-12-14T20:06:07.7848702Z [2m.aibot-scratch/build/ui/[22m[36massets/graph-D8UmR1vK.js                                   [39m[1m[2m   23.89 kB[22m[1m[22m[2m │ gzip:   8.30 kB[22m
+2026-12-14T20:06:07.7850078Z [2m.aibot-scratch/build/ui/[22m[36massets/WelcomeGate-BNwjHQj2.js                             [39m[1m[2m   24.24 kB[22m[1m[22m[2m │ gzip:   8.82 kB[22m
+2026-12-14T20:06:07.7851591Z [2m.aibot-scratch/build/ui/[22m[36massets/wardleyDiagram-YMQ3BMBF-Bd08pU5k.js                 [39m[1m[2m   25.53 kB[22m[1m[22m[2m │ gzip:   6.81 kB[22m
+2026-12-14T20:06:07.7852622Z [2m.aibot-scratch/build/ui/[22m[36massets/scss-D5BDwBP9.js                                    [39m[1m[2m   27.20 kB[22m[1m[22m[2m │ gzip:   4.20 kB[22m
+2026-12-14T20:06:07.7853784Z [2m.aibot-scratch/build/ui/[22m[36massets/java-CylS5w8V.js                                    [39m[1m[2m   27.22 kB[22m[1m[22m[2m │ gzip:   4.26 kB[22m
+2026-12-14T20:06:07.7854671Z [2m.aibot-scratch/build/ui/[22m[36massets/cn-DaT-yT0k.js                                      [39m[1m[2m   27.54 kB[22m[1m[22m[2m │ gzip:   8.69 kB[22m
+2026-12-14T20:06:07.7855626Z [2m.aibot-scratch/build/ui/[22m[36massets/InboxPanel-Dh_Rf-Jl.js                              [39m[1m[2m   29.11 kB[22m[1m[22m[2m │ gzip:   9.02 kB[22m
+2026-12-14T20:06:07.7856626Z [2m.aibot-scratch/build/ui/[22m[36massets/gitGraphDiagram-XJZIOB7I-CksMmsmr.js                [39m[1m[2m   29.45 kB[22m[1m[22m[2m │ gzip:   8.71 kB[22m
+2026-12-14T20:06:07.7857626Z [2m.aibot-scratch/build/ui/[22m[36massets/GrokMoveDialog-57osEViU.js                          [39m[1m[2m   29.53 kB[22m[1m[22m[2m │ gzip:  11.30 kB[22m
+2026-12-14T20:06:07.7858637Z [2m.aibot-scratch/build/ui/[22m[36massets/erDiagram-O2IAPWRE-6Lwn4gNu.js                      [39m[1m[2m   30.74 kB[22m[1m[22m[2m │ gzip:  10.59 kB[22m
+2026-12-14T20:06:07.7859642Z [2m.aibot-scratch/build/ui/[22m[36massets/PlacesRail-CA6hH5MP.js                              [39m[1m[2m   30.77 kB[22m[1m[22m[2m │ gzip:   9.33 kB[22m
+2026-12-14T20:06:07.7860674Z [2m.aibot-scratch/build/ui/[22m[36massets/timeline-definition-YOQAKGHF-BB8sQaET.js            [39m[1m[2m   30.91 kB[22m[1m[22m[2m │ gzip:  10.20 kB[22m
+2026-12-14T20:06:07.7861763Z [2m.aibot-scratch/build/ui/[22m[36massets/requirementDiagram-X7JNWC4A-Da5dK09u.js             [39m[1m[2m   31.07 kB[22m[1m[22m[2m │ gzip:   9.78 kB[22m
+2026-12-14T20:06:07.7862806Z [2m.aibot-scratch/build/ui/[22m[36massets/TeamLibraryPanel-gbVutBAg.js                        [39m[1m[2m   31.15 kB[22m[1m[22m[2m │ gzip:  12.63 kB[22m
+2026-12-14T20:06:07.7863795Z [2m.aibot-scratch/build/ui/[22m[36massets/step-CkmJJ7wq.js                                    [39m[1m[2m   32.42 kB[22m[1m[22m[2m │ gzip:   9.77 kB[22m
+2026-12-14T20:06:07.7864805Z [2m.aibot-scratch/build/ui/[22m[36massets/quadrantDiagram-GDMTTRAM-BQMC9Gf5.js                [39m[1m[2m   34.04 kB[22m[1m[22m[2m │ gzip:   9.99 kB[22m
+2026-12-14T20:06:07.7865914Z [2m.aibot-scratch/build/ui/[22m[36massets/AccessSection-DoqzIUfN.js                           [39m[1m[2m   40.69 kB[22m[1m[22m[2m │ gzip:  10.94 kB[22m
+2026-12-14T20:06:07.7866880Z [2m.aibot-scratch/build/ui/[22m[36massets/bash-Yzrsuije.js                                    [39m[1m[2m   41.48 kB[22m[1m[22m[2m │ gzip:   6.09 kB[22m
+2026-12-14T20:06:07.7867896Z [2m.aibot-scratch/build/ui/[22m[36massets/stateDiagram-v2-TBUQTH76-cOMAt4ug.js                [39m[1m[2m   41.77 kB[22m[1m[22m[2m │ gzip:  14.01 kB[22m
+2026-12-14T20:06:07.7868935Z [2m.aibot-scratch/build/ui/[22m[36massets/vennDiagram-BLWOH2XV-9hTgfNMy.js                    [39m[1m[2m   42.01 kB[22m[1m[22m[2m │ gzip:  15.72 kB[22m
+2026-12-14T20:06:07.7869971Z [2m.aibot-scratch/build/ui/[22m[36massets/blockDiagram-E7TT5TSB-CmPWl2uv.js                   [39m[1m[2m   42.76 kB[22m[1m[22m[2m │ gzip:  14.09 kB[22m
+2026-12-14T20:06:07.7870957Z [2m.aibot-scratch/build/ui/[22m[36massets/TriggersPage-D5jbYP4Y.js                            [39m[1m[2m   43.16 kB[22m[1m[22m[2m │ gzip:  12.60 kB[22m
+2026-12-14T20:06:07.7872004Z [2m.aibot-scratch/build/ui/[22m[36massets/xychartDiagram-TAQBALBS-CLx5SbSl.js                 [39m[1m[2m   44.79 kB[22m[1m[22m[2m │ gzip:  12.68 kB[22m
+2026-12-14T20:06:07.7873027Z [2m.aibot-scratch/build/ui/[22m[36massets/dagre-W4DXFKR2-CfXrJIvf.js                          [39m[1m[2m   46.15 kB[22m[1m[22m[2m │ gzip:  16.48 kB[22m
+2026-12-14T20:06:07.7874000Z [2m.aibot-scratch/build/ui/[22m[36massets/go-C27-OAKa.js                                      [39m[1m[2m   46.82 kB[22m[1m[22m[2m │ gzip:   5.18 kB[22m
+2026-12-14T20:06:07.7875302Z [2m.aibot-scratch/build/ui/[22m[36massets/EnginesSettings-ByKvvv2X.js                         [39m[1m[2m   47.61 kB[22m[1m[22m[2m │ gzip:  10.92 kB[22m
+2026-12-14T20:06:07.7876331Z [2m.aibot-scratch/build/ui/[22m[36massets/ExecutionPanel-CkVTixuW.js                          [39m[1m[2m   48.76 kB[22m[1m[22m[2m │ gzip:  15.75 kB[22m
+2026-12-14T20:06:07.7877312Z [2m.aibot-scratch/build/ui/[22m[36massets/css-CLj8gQPS.js                                     [39m[1m[2m   49.04 kB[22m[1m[22m[2m │ gzip:  11.86 kB[22m
+2026-12-14T20:06:07.7878303Z [2m.aibot-scratch/build/ui/[22m[36massets/classDiagram-v2-K4WV4PDN-DvPIRQQD.js                [39m[1m[2m   49.90 kB[22m[1m[22m[2m │ gzip:  16.05 kB[22m
+2026-12-14T20:06:07.7879339Z [2m.aibot-scratch/build/ui/[22m[36massets/VoiceSection-BulIKp4X.js                            [39m[1m[2m   51.11 kB[22m[1m[22m[2m │ gzip:  13.95 kB[22m
+2026-12-14T20:06:07.7880386Z [2m.aibot-scratch/build/ui/[22m[36massets/ganttDiagram-R7TSEDQI-BIJKQOLW.js                   [39m[1m[2m   53.28 kB[22m[1m[22m[2m │ gzip:  18.35 kB[22m
+2026-12-14T20:06:07.7881371Z [2m.aibot-scratch/build/ui/[22m[36massets/ruby-Ct1eTYOr.js                                    [39m[1m[2m   54.78 kB[22m[1m[22m[2m │ gzip:   7.20 kB[22m
+2026-12-14T20:06:07.7882391Z [2m.aibot-scratch/build/ui/[22m[36massets/BotSettingsDialog-NEaetbl-.js                       [39m[1m[2m   55.97 kB[22m[1m[22m[2m │ gzip:  17.67 kB[22m
+2026-12-14T20:06:07.7883381Z [2m.aibot-scratch/build/ui/[22m[36massets/html-pp8916En.js                                    [39m[1m[2m   57.25 kB[22m[1m[22m[2m │ gzip:  11.69 kB[22m
+2026-12-14T20:06:07.7884389Z [2m.aibot-scratch/build/ui/[22m[36massets/engine-javascript-D5Xfc425.js                       [39m[1m[2m   58.84 kB[22m[1m[22m[2m │ gzip:  20.60 kB[22m
+2026-12-14T20:06:07.7885403Z [2m.aibot-scratch/build/ui/[22m[36massets/markdown-Cvjx9yec.js                                [39m[1m[2m   59.34 kB[22m[1m[22m[2m │ gzip:   5.64 kB[22m
+2026-12-14T20:06:07.7886435Z [2m.aibot-scratch/build/ui/[22m[36massets/flowDiagram-OXPTDLAJ-fNaYHH-8.js                    [39m[1m[2m   63.43 kB[22m[1m[22m[2m │ gzip:  20.42 kB[22m
+2026-12-14T20:06:07.7887515Z [2m.aibot-scratch/build/ui/[22m[36massets/ComputerPanel-BgShDNJw.js                           [39m[1m[2m   63.58 kB[22m[1m[22m[2m │ gzip:  18.70 kB[22m
+2026-12-14T20:06:07.7888500Z [2m.aibot-scratch/build/ui/[22m[36massets/c4Diagram-CRA5TL53-B8lBAXlW.js                      [39m[1m[2m   65.85 kB[22m[1m[22m[2m │ gzip:  18.90 kB[22m
+2026-12-14T20:06:07.7889448Z [2m.aibot-scratch/build/ui/[22m[36massets/TeamMapPage-DoLR0r2B.js                             [39m[1m[2m   66.47 kB[22m[1m[22m[2m │ gzip:  21.72 kB[22m
+2026-12-14T20:06:07.7890391Z [2m.aibot-scratch/build/ui/[22m[36massets/python-B6aJPvgy.js                                  [39m[1m[2m   69.95 kB[22m[1m[22m[2m │ gzip:   9.13 kB[22m
+2026-12-14T20:06:07.7891366Z [2m.aibot-scratch/build/ui/[22m[36massets/RoutinesPage-CnD3ykSw.js                            [39m[1m[2m   71.02 kB[22m[1m[22m[2m │ gzip:  18.73 kB[22m
+2026-12-14T20:06:07.7892338Z [2m.aibot-scratch/build/ui/[22m[36massets/c-BIGW1oBm.js                                       [39m[1m[2m   72.11 kB[22m[1m[22m[2m │ gzip:  10.51 kB[22m
+2026-12-14T20:06:07.7893322Z [2m.aibot-scratch/build/ui/[22m[36massets/BrowserPanel-DgswKz79.js                            [39m[1m[2m   75.04 kB[22m[1m[22m[2m │ gzip:  24.73 kB[22m
+2026-12-14T20:06:07.7894333Z [2m.aibot-scratch/build/ui/[22m[36massets/diagram-2UJZ2QOL-v2gRGwuu.js                        [39m[1m[2m   81.15 kB[22m[1m[22m[2m │ gzip:  25.19 kB[22m
+2026-12-14T20:06:07.7895361Z [2m.aibot-scratch/build/ui/[22m[36massets/cose-bilkent-JH36ORCC-Bid5MF1B.js                   [39m[1m[2m   81.73 kB[22m[1m[22m[2m │ gzip:  22.49 kB[22m
+2026-12-14T20:06:07.7896419Z [2m.aibot-scratch/build/ui/[22m[36massets/swift-C2oV4EkX.js                                   [39m[1m[2m   87.23 kB[22m[1m[22m[2m │ gzip:  14.84 kB[22m
+2026-12-14T20:06:07.7897362Z [2m.aibot-scratch/build/ui/[22m[36massets/core-CxBT3yo1.js                                    [39m[1m[2m   88.14 kB[22m[1m[22m[2m │ gzip:  28.33 kB[22m
+2026-12-14T20:06:07.7898320Z [2m.aibot-scratch/build/ui/[22m[36massets/csharp-DSvCPggb.js                                  [39m[1m[2m   90.19 kB[22m[1m[22m[2m │ gzip:  10.75 kB[22m
+2026-12-14T20:06:07.7899284Z [2m.aibot-scratch/build/ui/[22m[36massets/less-B1dDrJ26.js                                    [39m[1m[2m   97.63 kB[22m[1m[22m[2m │ gzip:  14.70 kB[22m
+2026-12-14T20:06:07.7900275Z [2m.aibot-scratch/build/ui/[22m[36massets/settings-index-BK5X4m5t.js                          [39m[1m[2m   98.95 kB[22m[1m[22m[2m │ gzip:  29.80 kB[22m
+2026-12-14T20:06:07.7901292Z [2m.aibot-scratch/build/ui/[22m[36massets/NewBotDialog-DoXAnwQE.js                            [39m[1m[2m  102.57 kB[22m[1m[22m[2m │ gzip:  32.71 kB[22m
+2026-12-14T20:06:07.7902305Z [2m.aibot-scratch/build/ui/[22m[36massets/PluginsPanel-CVuklbpy.js                            [39m[1m[2m  110.85 kB[22m[1m[22m[2m │ gzip:  30.49 kB[22m
+2026-12-14T20:06:07.7903338Z [2m.aibot-scratch/build/ui/[22m[36massets/swimlanes-N4OXWK64-DJSZ3UH-.js                      [39m[1m[2m  110.86 kB[22m[1m[22m[2m │ gzip:  40.52 kB[22m
+2026-12-14T20:06:07.7904338Z [2m.aibot-scratch/build/ui/[22m[36massets/php-Csjmro_R.js                                     [39m[1m[2m  113.09 kB[22m[1m[22m[2m │ gzip:  28.74 kB[22m
+2026-12-14T20:06:07.7905281Z [2m.aibot-scratch/build/ui/[22m[36massets/package-format-zh7L_r4w.js                          [39m[1m[2m  117.89 kB[22m[1m[22m[2m │ gzip:  37.58 kB[22m
+2026-12-14T20:06:07.7906261Z [2m.aibot-scratch/build/ui/[22m[36massets/sequenceDiagram-ZO4K6R2Y-BcrKNJME.js                [39m[1m[2m  118.95 kB[22m[1m[22m[2m │ gzip:  31.98 kB[22m
+2026-12-14T20:06:07.7907244Z [2m.aibot-scratch/build/ui/[22m[36massets/logins-DHVRBr9b.js                                  [39m[1m[2m  126.69 kB[22m[1m[22m[2m │ gzip:  46.71 kB[22m
+2026-12-14T20:06:07.7908159Z [2m.aibot-scratch/build/ui/[22m[36massets/mdx-Cmh6b_Ma.js                                     [39m[1m[2m  136.11 kB[22m[1m[22m[2m │ gzip:  23.35 kB[22m
+2026-12-14T20:06:07.7909201Z [2m.aibot-scratch/build/ui/[22m[36massets/architectureDiagram-47P4ROYG-CHQGlJQz.js            [39m[1m[2m  151.86 kB[22m[1m[22m[2m │ gzip:  43.16 kB[22m
+2026-12-14T20:06:07.7910231Z [2m.aibot-scratch/build/ui/[22m[36massets/javascript-wDzz0qaB.js                              [39m[1m[2m  174.83 kB[22m[1m[22m[2m │ gzip:  16.51 kB[22m
+2026-12-14T20:06:07.7911187Z [2m.aibot-scratch/build/ui/[22m[36massets/tsx-COt5Ahok.js                                     [39m[1m[2m  175.54 kB[22m[1m[22m[2m │ gzip:  16.51 kB[22m
+2026-12-14T20:06:07.7912128Z [2m.aibot-scratch/build/ui/[22m[36massets/jsx-g9-lgVsj.js                                     [39m[1m[2m  177.79 kB[22m[1m[22m[2m │ gzip:  16.61 kB[22m
+2026-12-14T20:06:07.7913084Z [2m.aibot-scratch/build/ui/[22m[36massets/typescript-BPQ3VLAy.js                              [39m[1m[2m  181.08 kB[22m[1m[22m[2m │ gzip:  16.04 kB[22m
+2026-12-14T20:06:07.7914078Z [2m.aibot-scratch/build/ui/[22m[36massets/desktop-connection-DFKFKj7z.js                      [39m[1m[2m  184.35 kB[22m[1m[22m[2m │ gzip:  55.98 kB[22m
+2026-12-14T20:06:07.7915122Z [2m.aibot-scratch/build/ui/[22m[36massets/usecaseDiagram-VIAY4XPW-CAj6kv5o.js                 [39m[1m[2m  189.92 kB[22m[1m[22m[2m │ gzip:  50.76 kB[22m
+2026-12-14T20:06:07.7916115Z [2m.aibot-scratch/build/ui/[22m[36massets/katex-HP8lGamR.js                                   [39m[1m[2m  261.31 kB[22m[1m[22m[2m │ gzip:  77.57 kB[22m
+2026-12-14T20:06:07.7917167Z [2m.aibot-scratch/build/ui/[22m[36massets/island-state-FJBVgaBF.js                            [39m[1m[2m  314.49 kB[22m[1m[22m[2m │ gzip: 124.05 kB[22m
+2026-12-14T20:06:07.7918149Z [2m.aibot-scratch/build/ui/[22m[36massets/SettingsModal-BEHrN8J7.js                           [39m[1m[2m  324.51 kB[22m[1m[22m[2m │ gzip:  83.90 kB[22m
+2026-12-14T20:06:07.7919112Z [2m.aibot-scratch/build/ui/[22m[36massets/App-Bb-dMLPO.js                                     [39m[1m[2m  352.28 kB[22m[1m[22m[2m │ gzip: 102.44 kB[22m
+2026-12-14T20:06:07.7920078Z [2m.aibot-scratch/build/ui/[22m[36massets/cytoscape.esm-BB4DxJjf.js                           [39m[1m[2m  443.04 kB[22m[1m[22m[2m │ gzip: 141.98 kB[22m
+2026-12-14T20:06:07.7921064Z [2m.aibot-scratch/build/ui/[22m[36massets/mermaid.core-BEmpuyVd.js                            [39m[1m[33m  641.54 kB[39m[22m[2m │ gzip: 156.30 kB[22m
+2026-12-14T20:06:07.7922112Z [2m.aibot-scratch/build/ui/[22m[36massets/cynefin-EF2NZ3EQ-ig0zIPIU.js                        [39m[1m[33m  654.41 kB[39m[22m[2m │ gzip: 139.11 kB[22m
+2026-12-14T20:06:07.7923077Z [2m.aibot-scratch/build/ui/[22m[36massets/embed-DIxSrDga.js                                   [39m[1m[33m  775.18 kB[39m[22m[2m │ gzip: 270.08 kB[22m
+2026-12-14T20:06:07.7924018Z [2m.aibot-scratch/build/ui/[22m[36massets/cpp-DddhVWhK.js                                     [39m[1m[33m  796.96 kB[39m[22m[2m │ gzip:  55.59 kB[22m
+2026-12-14T20:06:07.7924942Z [2m.aibot-scratch/build/ui/[22m[36massets/zh-DAQWq99t.js                                      [39m[1m[33m  860.44 kB[39m[22m[2m │ gzip: 258.65 kB[22m
+2026-12-14T20:06:07.7925891Z [2m.aibot-scratch/build/ui/[22m[36massets/DataPanel-BJzeqAq8.js                               [39m[1m[33m1,145.87 kB[39m[22m[2m │ gzip: 342.65 kB[22m
+2026-12-14T20:06:07.7926840Z [2m.aibot-scratch/build/ui/[22m[36massets/styles-DtHtZQ4n.js                                  [39m[1m[33m1,155.54 kB[39m[22m[2m │ gzip: 327.74 kB[22m
+2026-12-14T20:06:07.7927822Z [2m.aibot-scratch/build/ui/[22m[36massets/elk-IJKZMXRS-DNCpFQow.js                            [39m[1m[33m1,476.64 kB[39m[22m[2m │ gzip: 453.51 kB[22m
+2026-12-14T20:06:07.7928825Z [2m.aibot-scratch/build/ui/[22m[36massets/FilePreviewPanel-BjSdMHYK.js                        [39m[1m[33m1,803.34 kB[39m[22m[2m │ gzip: 562.61 kB[22m
+2026-12-14T20:06:07.7929512Z [32m✓ built in 29.54s[39m
+2026-12-14T20:06:07.9790914Z Post job cleanup.
+2026-12-14T20:06:08.0659131Z Cache hit occurred on the primary key node-cache-Windows-x64-pnpm-d0ba2dcad7fecf30af18dcd7909686ee2aa9f7760de2bfedbcab5c8540dfc034, not saving cache.
+2026-12-14T20:06:08.0822212Z Post job cleanup.
+2026-12-14T20:06:08.1865424Z Pruning is unnecessary.
+2026-12-14T20:06:08.2048729Z Post job cleanup.
+2026-12-14T20:06:08.3091252Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-14T20:06:08.3278608Z git version 2.56.1.windows.2
+2026-12-14T20:06:08.3317779Z Temporarily overriding HOME='D:\a\_temp\2e7a1978-3e2a-4df2-a308-1a667248218d' before making global git config changes
+2026-12-14T20:06:08.3318488Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T20:06:08.3324825Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\ai-bot\ai-bot
+2026-12-14T20:06:08.3562648Z Removing SSH command configuration
+2026-12-14T20:06:08.3570037Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T20:06:08.3770735Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-14T20:06:08.7242248Z Removing HTTP extra header
+2026-12-14T20:06:08.7249589Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T20:06:08.7443547Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-14T20:06:09.0836551Z Removing includeIf entries pointing to credentials config files
+2026-12-14T20:06:09.0845557Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T20:06:09.1044162Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-14T20:06:09.4745118Z Cleaning up orphan processes

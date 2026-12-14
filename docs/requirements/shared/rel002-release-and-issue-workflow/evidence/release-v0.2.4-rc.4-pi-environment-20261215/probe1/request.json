@@ -1,0 +1,9 @@
+{
+  "Purpose": "Read-only diagnostic only; not a release candidate or gate waiver",
+  "Candidate": "d63a67797cb45467216ffca0cb05488a797e9f0e",
+  "OriginalCandidate": "fc7e63a1a96605b15e8b3dd43899f2d41a0bf2a0",
+  "RequestId": "3b431ac2-d2c0-492b-aef5-ebebac6e4eed",
+  "Status": "dispatched",
+  "CreatedAt": "2026-12-14T20:23:46.0170062Z",
+  "RunId": 49384345316
+}

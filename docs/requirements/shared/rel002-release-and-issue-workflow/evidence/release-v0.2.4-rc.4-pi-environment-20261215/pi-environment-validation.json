@@ -1,0 +1,48 @@
+{
+  "status": "passed",
+  "startedAt": "2026-12-14T21:04:42.990Z",
+  "sources": [
+    {
+      "file": "scripts/control-ai-bot.ts",
+      "sha256": "00defddf9afd62763f73b7f0de56fa273709e610b0fbb98298a32493c62d86b3"
+    },
+    {
+      "file": "scripts/control-ai-bot.test.ts",
+      "sha256": "a8cb3efaf8380e2fb4813a150f935b3d93a13268f78387f260ae8dcecb1aea84"
+    },
+    {
+      "file": "server/pi-session-occupancy.test.ts",
+      "sha256": "196fdea1fa73631e41f4e5904ca1a581e1a01d58dac51fe63d38310133c12fd0"
+    },
+    {
+      "file": "server/testing/native-app-fixture.ts",
+      "sha256": "619d18ae9a43aac5d1b08e781bef85190f4e58c6c86b6621af65852812c501f9"
+    },
+    {
+      "file": "scripts/release/preflight.mjs",
+      "sha256": "7411796a9f5206dd682d90db506d9fdbe379c6e24b578ab06ff396959bc9dfcd"
+    },
+    {
+      "file": "scripts/release/preflight.test.ts",
+      "sha256": "00692758fe38f05536dbbc818f7b8a0266d0a66df275e73092def9f4d97ab399"
+    }
+  ],
+  "checks": [
+    {
+      "name": "regression",
+      "exitCode": 0,
+      "elapsedMs": 149798
+    },
+    {
+      "name": "typecheck",
+      "exitCode": 0,
+      "elapsedMs": 7755
+    },
+    {
+      "name": "lint",
+      "exitCode": 0,
+      "elapsedMs": 656
+    }
+  ],
+  "finishedAt": "2026-12-14T21:07:21.202Z"
+}

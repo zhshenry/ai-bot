@@ -1,0 +1,10 @@
+{
+  "Purpose": "Read-only environment delta minimization for RC4 Windows PowerShell",
+  "Candidate": "de711a526acabdfebe783dff7ebedf12dc286ae0",
+  "OriginalCandidate": "fc7e63a1a96605b15e8b3dd43899f2d41a0bf2a0",
+  "PreviousProbeCandidate": "aacbadcf1fb404e7c43c7efabd7d5a7436b82074",
+  "RequestId": "6f45fd94-c475-4647-8847-a25c7a50fa98",
+  "Status": "dispatched",
+  "CreatedAt": "2026-12-14T20:47:45.1981124Z",
+  "RunId": 49389080708
+}

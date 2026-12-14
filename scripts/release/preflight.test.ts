@@ -149,6 +149,7 @@ it("delegates dependency-only consumers only to a complete full Windows matrix, 
   expect(calls.flat()).toContain("server/changed.test.ts");
   expect(calls.flat()).toEqual(expect.arrayContaining(CONTRACTS.budget.files));
   expect(calls.flat()).toContain("server/codex-conversations.test.ts");
+  expect(calls.flat()).toContain("server/pi-session-occupancy.test.ts");
   expect(calls.flat()).not.toContain("server/dependency-consumer.test.ts");
   expect(report).toMatchObject({relatedInWindowsMatrix: true, relatedTests: ["server/dependency-consumer.test.ts"]});
 });

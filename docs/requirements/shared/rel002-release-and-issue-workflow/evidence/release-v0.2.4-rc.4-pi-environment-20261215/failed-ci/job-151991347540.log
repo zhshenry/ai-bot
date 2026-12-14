@@ -1,0 +1,93 @@
+﻿2026-12-14T20:24:35.5146362Z Current runner version: '2.338.2'
+2026-12-14T20:24:35.5174048Z ##[group]Runner Image Provisioner
+2026-12-14T20:24:35.5174897Z Hosted Compute Agent
+2026-12-14T20:24:35.5175497Z Version: 20261207.648
+2026-12-14T20:24:35.5176164Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-14T20:24:35.5176938Z Build Date: 2026-12-07T12:11:09Z
+2026-12-14T20:24:35.5177679Z Worker ID: {846ccd17-0dc9-401b-aa72-8d52a482f4eb}
+2026-12-14T20:24:35.5178458Z Region: westcentralus
+2026-12-14T20:24:35.5179078Z Cloud: Azure
+2026-12-14T20:24:35.5179620Z ##[endgroup]
+2026-12-14T20:24:35.5181119Z ##[group]Operating System
+2026-12-14T20:24:35.5181843Z Microsoft Windows Server 2022
+2026-12-14T20:24:35.5182479Z 10.0.20348
+2026-12-14T20:24:35.5182989Z Datacenter
+2026-12-14T20:24:35.5183532Z ##[endgroup]
+2026-12-14T20:24:35.5184074Z ##[group]Runner Image
+2026-12-14T20:24:35.5184681Z Image: windows-2022
+2026-12-14T20:24:35.5185285Z Version: 20261207.389.1
+2026-12-14T20:24:35.5186839Z Included Software: https://github.com/actions/runner-images/blob/win22/20261207.389/images/windows/Windows2022-Readme.md
+2026-12-14T20:24:35.5188698Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261207.389
+2026-12-14T20:24:35.5189796Z ##[endgroup]
+2026-12-14T20:24:35.5190986Z ##[group]GITHUB_TOKEN Permissions
+2026-12-14T20:24:35.5192977Z Contents: read
+2026-12-14T20:24:35.5193607Z Metadata: read
+2026-12-14T20:24:35.5194138Z ##[endgroup]
+2026-12-14T20:24:35.5196268Z Secret source: Actions
+2026-12-14T20:24:35.5197172Z Cache mode: write
+2026-12-14T20:24:35.5197949Z Prepare workflow directory
+2026-12-14T20:24:35.5612099Z Prepare all required actions
+2026-12-14T20:24:35.5693594Z Complete job name: CI
+2026-12-14T20:24:35.7344236Z ##[group]Run node --input-type=module -e '
+2026-12-14T20:24:35.7345342Z [36;1mnode --input-type=module -e '[0m
+2026-12-14T20:24:35.7346204Z [36;1m  const needs = JSON.parse(process.env.NEEDS);[0m
+2026-12-14T20:24:35.7347436Z [36;1m  const rows = Object.entries(needs).map(([job, { result }]) => `${result.padEnd(9)} ${job}`);[0m
+2026-12-14T20:24:35.7348913Z [36;1m  console.log(rows.join("\n"));[0m
+2026-12-14T20:24:35.7349863Z [36;1m  let selected;[0m
+2026-12-14T20:24:35.7351074Z [36;1m  try { selected = JSON.parse(needs.static.outputs.jobs); } catch { selected = null; }[0m
+2026-12-14T20:24:35.7352784Z [36;1m  if (!Array.isArray(selected) || !selected.every((job) => typeof job === "string")) throw new Error("Missing CI selection");[0m
+2026-12-14T20:24:35.7354395Z [36;1m  const bad = Object.entries(needs).filter(([job, { result }]) => {[0m
+2026-12-14T20:24:35.7355933Z [36;1m    const expected = job === "static" || selected.includes(job) ? "success" : "skipped";[0m
+2026-12-14T20:24:35.7357037Z [36;1m    return result !== expected;[0m
+2026-12-14T20:24:35.7357739Z [36;1m  });[0m
+2026-12-14T20:24:35.7359018Z [36;1m  if (bad.length) { console.error(`\n${bad.length} required job(s) did not pass: ${bad.map(([job]) => job).join(", ")}`); process.exit(1); }[0m
+2026-12-14T20:24:35.7360429Z [36;1m'[0m
+2026-12-14T20:24:35.7382651Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-14T20:24:35.7383970Z env:
+2026-12-14T20:24:35.7395103Z   NEEDS: {
+  "static": {
+    "result": "success",
+    "outputs": {
+      "jobs": "[\"build\",\"vitest\",\"release-verification\",\"behavior-evals\",\"packaged-server\",\"ui-smoke\",\"browser-identity\"]",
+      "vitest_os": "[\"windows-2022\"]",
+      "vitest_matrix": "{\"include\":[{\"os\":\"windows-2022\",\"part\":\"shard 1/8\",\"shard\":1,\"shards\":8,\"files\":\"\",\"e2e\":\"all\",\"node_tests\":true,\"workers\":2},{\"os\":\"windows-2022\",\"part\":\"shard 2/8\",\"shard\":2,\"shards\":8,\"files\":\"\",\"e2e\":\"all\",\"node_tests\":false,\"workers\":2},{\"os\":\"windows-2022\",\"part\":\"shard 3/8\",\"shard\":3,\"shards\":8,\"files\":\"\",\"e2e\":\"all\",\"node_tests\":false,\"workers\":2},{\"os\":\"windows-2022\",\"part\":\"shard 4/8\",\"shard\":4,\"shards\":8,\"files\":\"\",\"e2e\":\"all\",\"node_tests\":false,\"workers\":2},{\"os\":\"windows-2022\",\"part\":\"shard 5/8\",\"shard\":5,\"shards\":8,\"files\":\"\",\"e2e\":\"all\",\"node_tests\":false,\"workers\":2},{\"os\":\"windows-2022\",\"part\":\"shard 6/8\",\"shard\":6,\"shards\":8,\"files\":\"\",\"e2e\":\"all\",\"node_tests\":false,\"workers\":2},{\"os\":\"windows-2022\",\"part\":\"shard 7/8\",\"shard\":7,\"shards\":8,\"files\":\"\",\"e2e\":\"all\",\"node_tests\":false,\"workers\":2},{\"os\":\"windows-2022\",\"part\":\"shard 8/8\",\"shard\":8,\"shards\":8,\"files\":\"\",\"e2e\":\"all\",\"node_tests\":false,\"workers\":2}]}",
+      "packaged_server_os": "[\"windows-2022\"]"
+    }
+  },
+  "build": {
+    "result": "success",
+    "outputs": {}
+  },
+  "vitest": {
+    "result": "failure",
+    "outputs": {}
+  },
+  "release-verification": {
+    "result": "success",
+    "outputs": {}
+  },
+  "behavior-evals": {
+    "result": "success",
+    "outputs": {}
+  },
+  "packaged-server": {
+    "result": "success",
+    "outputs": {}
+  },
+  "windows-cua": {
+    "result": "skipped",
+    "outputs": {}
+  }
+}
+2026-12-14T20:24:35.7408991Z ##[endgroup]
+2026-12-14T20:24:38.7466088Z success   static
+2026-12-14T20:24:38.7466472Z success   build
+2026-12-14T20:24:38.7466665Z failure   vitest
+2026-12-14T20:24:38.7466876Z success   release-verification
+2026-12-14T20:24:38.7467117Z success   behavior-evals
+2026-12-14T20:24:38.7467354Z success   packaged-server
+2026-12-14T20:24:38.7467583Z skipped   windows-cua
+2026-12-14T20:24:38.7467802Z 
+2026-12-14T20:24:38.7467933Z 1 required job(s) did not pass: vitest
+2026-12-14T20:24:38.7647276Z ##[error]Process completed with exit code 1.
+2026-12-14T20:24:38.7771547Z Cleaning up orphan processes

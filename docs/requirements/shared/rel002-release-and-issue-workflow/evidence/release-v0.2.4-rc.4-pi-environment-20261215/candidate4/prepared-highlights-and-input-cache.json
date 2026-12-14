@@ -1,0 +1,28 @@
+{
+  "candidate": "fc7e63a1a96605b15e8b3dd43899f2d41a0bf2a0",
+  "checkedAt": "2026-12-14T19:56:40.521Z",
+  "highlights": [
+    "Bot 概览以任务在前展示，角色、模型、权限等设置统一从弹窗编辑；例行任务开关可直接操作。",
+    "桌面搜索统一为 Bot 名录弹窗；机器人在回复或等待确认时保持原位置，搜索结果变化也不再挤动背景列表。",
+    "Coding Agent 会话查询可沿已有 ID 直接定位，准确区分历史与原任务状态，减少额外绑定和重复索要 ID。",
+    "补齐多种原应用的会话入口与操作：WorkBuddy、Qoder CN、TRAE CN 桌面应用，以及 Grok Build、Pi、DSH 等 CLI；按支持版本和连接条件提供能力。"
+  ],
+  "cache": ".aibot-scratch/build/native/release-v023-input-cache",
+  "results": [
+    {
+      "name": "agent-browser-win32-x64.exe",
+      "size": 22651904,
+      "sha256": "191a4a04bed6fbecc0260eb0fe73f1ab3779a9595bb74e414606b4f57a0ff120"
+    },
+    {
+      "name": "chrome-headless-shell-win64.zip",
+      "size": 120466147,
+      "sha256": "9f405cfaf7bc08bf9e046e653cd3086c0faa1d4e25907de857f7e7f093a20122"
+    },
+    {
+      "name": "cloudflared-windows-amd64.exe",
+      "size": 55329336,
+      "sha256": "76b2805253d0d6ffacb092a7acfbee99e7af6917835c0c5410e23f3ef5052da2"
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "Purpose": "Read-only trusted OS module path validation for RC4",
+  "Candidate": "71e4e5f0aaeeaa959e0e2f812faddfec9c1a76fb",
+  "OriginalCandidate": "fc7e63a1a96605b15e8b3dd43899f2d41a0bf2a0",
+  "PreviousProbeCandidate": "de711a526acabdfebe783dff7ebedf12dc286ae0",
+  "RequestId": "be61fcac-68b8-47d2-bd2d-62761632555b",
+  "Status": "dispatched",
+  "CreatedAt": "2026-12-14T20:52:07.6878765Z",
+  "RunId": 49389952394
+}

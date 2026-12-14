@@ -1,0 +1,20 @@
+{
+  "tag": "v0.2.4-rc.4",
+  "candidate": "fc7e63a1a96605b15e8b3dd43899f2d41a0bf2a0",
+  "base": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "checkoutHead": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "worktree": "C:/Users/henry/.codex/worktrees/release-v024-rc4/ai_bot",
+  "createdAt": "2026-12-14T19:55:42.020Z",
+  "sourceFiles": 1786,
+  "fromVersions": [
+    "0.2.4-rc.3",
+    "0.2.3"
+  ],
+  "previousCandidate": "40e84405d42b512b6c1680ec84c2c70df81bd929",
+  "requestId": "34e53b13-9277-4b8b-8944-d265d25f0046",
+  "phase": "main-pushed",
+  "mainPushedAt": "2026-12-14T19:55:52.409Z",
+  "handoffRequestStatus": "dispatched",
+  "ciRun": 49378537117,
+  "handoffRun": 49378540979
+}

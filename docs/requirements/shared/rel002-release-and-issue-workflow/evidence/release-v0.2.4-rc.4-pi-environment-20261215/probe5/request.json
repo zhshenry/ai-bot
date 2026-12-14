@@ -1,0 +1,10 @@
+{
+  "Purpose": "Read-only minimization of trusted module search entries for RC4",
+  "Candidate": "b49891449b303411b6ae4bac9b3612b57f739b79",
+  "OriginalCandidate": "fc7e63a1a96605b15e8b3dd43899f2d41a0bf2a0",
+  "PreviousProbeCandidate": "71e4e5f0aaeeaa959e0e2f812faddfec9c1a76fb",
+  "RequestId": "780797b0-aa99-47c4-993d-c22c41ad0f35",
+  "Status": "dispatched",
+  "CreatedAt": "2026-12-14T20:57:04.8894301Z",
+  "RunId": 49390941294
+}

@@ -12,6 +12,15 @@ import { waitForExit } from "../server/testing/cleanup.ts";
 
 const childEnv = (parentEnv: NodeJS.ProcessEnv) => verificationServerEnvironment(parentEnv, join(tmpdir(), "aibot-fixture-env"), 9100);
 
+it.skipIf(process.platform !== "win32")("gives Windows PowerShell only trusted OS modules without inheriting user modules or credentials", () => {
+  const env = childEnv({ SystemRoot: "C:\\Windows", PSModulePath: "C:\\private\\modules", PATH: "C:\\private\\bin", OPENAI_API_KEY: "secret" });
+  expect(env.PSModulePath).toBe(join("C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "Modules", "CimCmdlets"));
+  expect(env.PATH).not.toContain("private");
+  expect(env).not.toHaveProperty("OPENAI_API_KEY");
+  expect(env.HOME).toBe(join(tmpdir(), "aibot-fixture-env"));
+  expect(env.USERPROFILE).toBe(env.HOME);
+});
+
 it("delivers a graceful stop to an owned fixture process through IPC on Windows too", async () => {
   const args = verificationServerArgs({}).slice(0, -1);
   const child = spawn(process.execPath, [...args, "-e", "process.on('SIGTERM', () => { process.stdout.write('stopped'); process.exit(0); }); process.send('ready');"], { stdio: ["ignore", "pipe", "pipe", "ipc"], windowsHide: true });

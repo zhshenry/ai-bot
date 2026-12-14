@@ -1,0 +1,10 @@
+{
+  "Purpose": "Read-only verification of hermetic PowerShell module directories for RC4",
+  "Candidate": "10a5238a4b296b7763cf1f735e3b5a477270d9e9",
+  "OriginalCandidate": "fc7e63a1a96605b15e8b3dd43899f2d41a0bf2a0",
+  "PreviousProbeCandidate": "b49891449b303411b6ae4bac9b3612b57f739b79",
+  "RequestId": "731ca87e-c28a-4c31-ac86-20047977d13d",
+  "Status": "dispatched",
+  "CreatedAt": "2026-12-14T21:01:02.7697410Z",
+  "RunId": 49391729896
+}

@@ -1,0 +1,846 @@
+{
+  "candidate": "d63a67797cb45467216ffca0cb05488a797e9f0e",
+  "runId": "49384345316",
+  "attempt": "1",
+  "node": "v24.22.3",
+  "arch": "x64",
+  "platform": "win32",
+  "readOnly": true,
+  "processContentsRetained": false,
+  "startedAt": "2026-12-14T20:25:44.759Z",
+  "cases": [
+    {
+      "name": "default-powershell",
+      "program": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "startedAt": "2026-12-14T20:25:44.760Z",
+      "profilePath": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-process-probe-QXHaK6",
+      "environment": {
+        "HOME": {
+          "present": false,
+          "length": 0
+        },
+        "USERPROFILE": {
+          "present": true,
+          "length": 20
+        },
+        "APPDATA": {
+          "present": true,
+          "length": 36
+        },
+        "LOCALAPPDATA": {
+          "present": true,
+          "length": 34
+        },
+        "TEMP": {
+          "present": true,
+          "length": 36
+        },
+        "PATH": {
+          "present": true,
+          "length": 2892
+        },
+        "PSModulePath": {
+          "present": true,
+          "length": 359
+        },
+        "SystemDrive": {
+          "present": true,
+          "length": 2
+        },
+        "ProgramFiles": {
+          "present": true,
+          "length": 16
+        },
+        "ProgramFiles(x86)": {
+          "present": true,
+          "length": 22
+        },
+        "ProgramW6432": {
+          "present": true,
+          "length": 16
+        },
+        "PROCESSOR_ARCHITECTURE": {
+          "present": true,
+          "length": 5
+        },
+        "PROCESSOR_IDENTIFIER": {
+          "present": true,
+          "length": 48
+        },
+        "USERNAME": {
+          "present": true,
+          "length": 11
+        },
+        "USERDOMAIN": {
+          "present": true,
+          "length": 13
+        }
+      },
+      "status": "returned",
+      "stdoutBytes": 19620,
+      "stderr": "",
+      "jsonArray": true,
+      "processCount": 131,
+      "elapsedMs": 5185
+    },
+    {
+      "name": "isolated-hello",
+      "program": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "startedAt": "2026-12-14T20:25:49.948Z",
+      "profilePath": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-process-probe-ZrlDQX",
+      "environment": {
+        "HOME": {
+          "present": true,
+          "length": 63
+        },
+        "USERPROFILE": {
+          "present": true,
+          "length": 63
+        },
+        "APPDATA": {
+          "present": true,
+          "length": 79
+        },
+        "LOCALAPPDATA": {
+          "present": true,
+          "length": 77
+        },
+        "TEMP": {
+          "present": true,
+          "length": 67
+        },
+        "PATH": {
+          "present": true,
+          "length": 43
+        },
+        "PSModulePath": {
+          "present": false,
+          "length": 0
+        },
+        "SystemDrive": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramFiles": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramFiles(x86)": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramW6432": {
+          "present": false,
+          "length": 0
+        },
+        "PROCESSOR_ARCHITECTURE": {
+          "present": false,
+          "length": 0
+        },
+        "PROCESSOR_IDENTIFIER": {
+          "present": false,
+          "length": 0
+        },
+        "USERNAME": {
+          "present": false,
+          "length": 0
+        },
+        "USERDOMAIN": {
+          "present": false,
+          "length": 0
+        }
+      },
+      "status": "failed",
+      "code": null,
+      "signal": "SIGTERM",
+      "killed": true,
+      "stdoutBytes": 0,
+      "stderr": "",
+      "message": "Command failed: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo -NoProfile -NonInteractive -Command Write-Output ready",
+      "elapsedMs": 10022
+    },
+    {
+      "name": "isolated-inventory",
+      "program": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "startedAt": "2026-12-14T20:25:59.972Z",
+      "profilePath": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-process-probe-6ueUcn",
+      "environment": {
+        "HOME": {
+          "present": true,
+          "length": 63
+        },
+        "USERPROFILE": {
+          "present": true,
+          "length": 63
+        },
+        "APPDATA": {
+          "present": true,
+          "length": 79
+        },
+        "LOCALAPPDATA": {
+          "present": true,
+          "length": 77
+        },
+        "TEMP": {
+          "present": true,
+          "length": 67
+        },
+        "PATH": {
+          "present": true,
+          "length": 43
+        },
+        "PSModulePath": {
+          "present": false,
+          "length": 0
+        },
+        "SystemDrive": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramFiles": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramFiles(x86)": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramW6432": {
+          "present": false,
+          "length": 0
+        },
+        "PROCESSOR_ARCHITECTURE": {
+          "present": false,
+          "length": 0
+        },
+        "PROCESSOR_IDENTIFIER": {
+          "present": false,
+          "length": 0
+        },
+        "USERNAME": {
+          "present": false,
+          "length": 0
+        },
+        "USERDOMAIN": {
+          "present": false,
+          "length": 0
+        }
+      },
+      "status": "failed",
+      "code": null,
+      "signal": "SIGTERM",
+      "killed": true,
+      "stdoutBytes": 0,
+      "stderr": "",
+      "message": "Command failed: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo -NoProfile -NonInteractive -Command @(Get-CimInstance Win32_Process | Select-Object ProcessId,CommandLine,ExecutablePath) | ConvertTo-Json -Compress",
+      "elapsedMs": 10033
+    },
+    {
+      "name": "isolated-created-profile-directories",
+      "program": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "startedAt": "2026-12-14T20:26:10.013Z",
+      "profilePath": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-process-probe-RfQrBx",
+      "environment": {
+        "HOME": {
+          "present": true,
+          "length": 63
+        },
+        "USERPROFILE": {
+          "present": true,
+          "length": 63
+        },
+        "APPDATA": {
+          "present": true,
+          "length": 79
+        },
+        "LOCALAPPDATA": {
+          "present": true,
+          "length": 77
+        },
+        "TEMP": {
+          "present": true,
+          "length": 67
+        },
+        "PATH": {
+          "present": true,
+          "length": 43
+        },
+        "PSModulePath": {
+          "present": false,
+          "length": 0
+        },
+        "SystemDrive": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramFiles": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramFiles(x86)": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramW6432": {
+          "present": false,
+          "length": 0
+        },
+        "PROCESSOR_ARCHITECTURE": {
+          "present": false,
+          "length": 0
+        },
+        "PROCESSOR_IDENTIFIER": {
+          "present": false,
+          "length": 0
+        },
+        "USERNAME": {
+          "present": false,
+          "length": 0
+        },
+        "USERDOMAIN": {
+          "present": false,
+          "length": 0
+        }
+      },
+      "status": "failed",
+      "code": null,
+      "signal": "SIGTERM",
+      "killed": true,
+      "stdoutBytes": 0,
+      "stderr": "",
+      "message": "Command failed: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo -NoProfile -NonInteractive -Command @(Get-CimInstance Win32_Process | Select-Object ProcessId,CommandLine,ExecutablePath) | ConvertTo-Json -Compress",
+      "elapsedMs": 10018
+    },
+    {
+      "name": "isolated-system-keys",
+      "program": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "startedAt": "2026-12-14T20:26:20.032Z",
+      "profilePath": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-process-probe-51WpfM",
+      "environment": {
+        "HOME": {
+          "present": true,
+          "length": 63
+        },
+        "USERPROFILE": {
+          "present": true,
+          "length": 63
+        },
+        "APPDATA": {
+          "present": true,
+          "length": 79
+        },
+        "LOCALAPPDATA": {
+          "present": true,
+          "length": 77
+        },
+        "TEMP": {
+          "present": true,
+          "length": 67
+        },
+        "PATH": {
+          "present": true,
+          "length": 43
+        },
+        "PSModulePath": {
+          "present": false,
+          "length": 0
+        },
+        "SystemDrive": {
+          "present": true,
+          "length": 2
+        },
+        "ProgramFiles": {
+          "present": true,
+          "length": 16
+        },
+        "ProgramFiles(x86)": {
+          "present": true,
+          "length": 22
+        },
+        "ProgramW6432": {
+          "present": true,
+          "length": 16
+        },
+        "PROCESSOR_ARCHITECTURE": {
+          "present": true,
+          "length": 5
+        },
+        "PROCESSOR_IDENTIFIER": {
+          "present": true,
+          "length": 48
+        },
+        "USERNAME": {
+          "present": true,
+          "length": 11
+        },
+        "USERDOMAIN": {
+          "present": true,
+          "length": 13
+        }
+      },
+      "status": "failed",
+      "code": null,
+      "signal": "SIGTERM",
+      "killed": true,
+      "stdoutBytes": 0,
+      "stderr": "",
+      "message": "Command failed: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo -NoProfile -NonInteractive -Command @(Get-CimInstance Win32_Process | Select-Object ProcessId,CommandLine,ExecutablePath) | ConvertTo-Json -Compress",
+      "elapsedMs": 10027
+    },
+    {
+      "name": "isolated-trusted-modules",
+      "program": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "startedAt": "2026-12-14T20:26:30.060Z",
+      "profilePath": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-process-probe-N9T08a",
+      "environment": {
+        "HOME": {
+          "present": true,
+          "length": 63
+        },
+        "USERPROFILE": {
+          "present": true,
+          "length": 63
+        },
+        "APPDATA": {
+          "present": true,
+          "length": 79
+        },
+        "LOCALAPPDATA": {
+          "present": true,
+          "length": 77
+        },
+        "TEMP": {
+          "present": true,
+          "length": 67
+        },
+        "PATH": {
+          "present": true,
+          "length": 43
+        },
+        "PSModulePath": {
+          "present": true,
+          "length": 50
+        },
+        "SystemDrive": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramFiles": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramFiles(x86)": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramW6432": {
+          "present": false,
+          "length": 0
+        },
+        "PROCESSOR_ARCHITECTURE": {
+          "present": false,
+          "length": 0
+        },
+        "PROCESSOR_IDENTIFIER": {
+          "present": false,
+          "length": 0
+        },
+        "USERNAME": {
+          "present": false,
+          "length": 0
+        },
+        "USERDOMAIN": {
+          "present": false,
+          "length": 0
+        }
+      },
+      "status": "failed",
+      "code": null,
+      "signal": "SIGTERM",
+      "killed": true,
+      "stdoutBytes": 0,
+      "stderr": "",
+      "message": "Command failed: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo -NoProfile -NonInteractive -Command @(Get-CimInstance Win32_Process | Select-Object ProcessId,CommandLine,ExecutablePath) | ConvertTo-Json -Compress",
+      "elapsedMs": 10026
+    },
+    {
+      "name": "isolated-system-path",
+      "program": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "startedAt": "2026-12-14T20:26:40.091Z",
+      "profilePath": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-process-probe-ViqWY5",
+      "environment": {
+        "HOME": {
+          "present": true,
+          "length": 63
+        },
+        "USERPROFILE": {
+          "present": true,
+          "length": 63
+        },
+        "APPDATA": {
+          "present": true,
+          "length": 79
+        },
+        "LOCALAPPDATA": {
+          "present": true,
+          "length": 77
+        },
+        "TEMP": {
+          "present": true,
+          "length": 67
+        },
+        "PATH": {
+          "present": true,
+          "length": 106
+        },
+        "PSModulePath": {
+          "present": false,
+          "length": 0
+        },
+        "SystemDrive": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramFiles": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramFiles(x86)": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramW6432": {
+          "present": false,
+          "length": 0
+        },
+        "PROCESSOR_ARCHITECTURE": {
+          "present": false,
+          "length": 0
+        },
+        "PROCESSOR_IDENTIFIER": {
+          "present": false,
+          "length": 0
+        },
+        "USERNAME": {
+          "present": false,
+          "length": 0
+        },
+        "USERDOMAIN": {
+          "present": false,
+          "length": 0
+        }
+      },
+      "status": "failed",
+      "code": null,
+      "signal": "SIGTERM",
+      "killed": true,
+      "stdoutBytes": 0,
+      "stderr": "",
+      "message": "Command failed: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo -NoProfile -NonInteractive -Command @(Get-CimInstance Win32_Process | Select-Object ProcessId,CommandLine,ExecutablePath) | ConvertTo-Json -Compress",
+      "elapsedMs": 10014
+    },
+    {
+      "name": "isolated-profile-only",
+      "program": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "startedAt": "2026-12-14T20:26:50.109Z",
+      "profilePath": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-process-probe-v9AvAA",
+      "environment": {
+        "HOME": {
+          "present": true,
+          "length": 63
+        },
+        "USERPROFILE": {
+          "present": true,
+          "length": 20
+        },
+        "APPDATA": {
+          "present": true,
+          "length": 36
+        },
+        "LOCALAPPDATA": {
+          "present": true,
+          "length": 34
+        },
+        "TEMP": {
+          "present": true,
+          "length": 67
+        },
+        "PATH": {
+          "present": true,
+          "length": 43
+        },
+        "PSModulePath": {
+          "present": false,
+          "length": 0
+        },
+        "SystemDrive": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramFiles": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramFiles(x86)": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramW6432": {
+          "present": false,
+          "length": 0
+        },
+        "PROCESSOR_ARCHITECTURE": {
+          "present": false,
+          "length": 0
+        },
+        "PROCESSOR_IDENTIFIER": {
+          "present": false,
+          "length": 0
+        },
+        "USERNAME": {
+          "present": false,
+          "length": 0
+        },
+        "USERDOMAIN": {
+          "present": false,
+          "length": 0
+        }
+      },
+      "status": "failed",
+      "code": null,
+      "signal": "SIGTERM",
+      "killed": true,
+      "stdoutBytes": 0,
+      "stderr": "",
+      "message": "Command failed: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo -NoProfile -NonInteractive -Command @(Get-CimInstance Win32_Process | Select-Object ProcessId,CommandLine,ExecutablePath) | ConvertTo-Json -Compress",
+      "elapsedMs": 10025
+    },
+    {
+      "name": "isolated-system-keys-modules-path",
+      "program": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "startedAt": "2026-12-14T20:27:00.135Z",
+      "profilePath": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-process-probe-XxxiPJ",
+      "environment": {
+        "HOME": {
+          "present": true,
+          "length": 63
+        },
+        "USERPROFILE": {
+          "present": true,
+          "length": 63
+        },
+        "APPDATA": {
+          "present": true,
+          "length": 79
+        },
+        "LOCALAPPDATA": {
+          "present": true,
+          "length": 77
+        },
+        "TEMP": {
+          "present": true,
+          "length": 67
+        },
+        "PATH": {
+          "present": true,
+          "length": 106
+        },
+        "PSModulePath": {
+          "present": true,
+          "length": 50
+        },
+        "SystemDrive": {
+          "present": true,
+          "length": 2
+        },
+        "ProgramFiles": {
+          "present": true,
+          "length": 16
+        },
+        "ProgramFiles(x86)": {
+          "present": true,
+          "length": 22
+        },
+        "ProgramW6432": {
+          "present": true,
+          "length": 16
+        },
+        "PROCESSOR_ARCHITECTURE": {
+          "present": true,
+          "length": 5
+        },
+        "PROCESSOR_IDENTIFIER": {
+          "present": true,
+          "length": 48
+        },
+        "USERNAME": {
+          "present": true,
+          "length": 11
+        },
+        "USERDOMAIN": {
+          "present": true,
+          "length": 13
+        }
+      },
+      "status": "failed",
+      "code": null,
+      "signal": "SIGTERM",
+      "killed": true,
+      "stdoutBytes": 0,
+      "stderr": "",
+      "message": "Command failed: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo -NoProfile -NonInteractive -Command @(Get-CimInstance Win32_Process | Select-Object ProcessId,CommandLine,ExecutablePath) | ConvertTo-Json -Compress",
+      "elapsedMs": 10023
+    },
+    {
+      "name": "isolated-real-paths",
+      "program": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "startedAt": "2026-12-14T20:27:10.163Z",
+      "profilePath": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-process-probe-QYCBPD",
+      "environment": {
+        "HOME": {
+          "present": true,
+          "length": 63
+        },
+        "USERPROFILE": {
+          "present": true,
+          "length": 63
+        },
+        "APPDATA": {
+          "present": true,
+          "length": 79
+        },
+        "LOCALAPPDATA": {
+          "present": true,
+          "length": 77
+        },
+        "TEMP": {
+          "present": true,
+          "length": 67
+        },
+        "PATH": {
+          "present": true,
+          "length": 43
+        },
+        "PSModulePath": {
+          "present": false,
+          "length": 0
+        },
+        "SystemDrive": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramFiles": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramFiles(x86)": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramW6432": {
+          "present": false,
+          "length": 0
+        },
+        "PROCESSOR_ARCHITECTURE": {
+          "present": false,
+          "length": 0
+        },
+        "PROCESSOR_IDENTIFIER": {
+          "present": false,
+          "length": 0
+        },
+        "USERNAME": {
+          "present": false,
+          "length": 0
+        },
+        "USERDOMAIN": {
+          "present": false,
+          "length": 0
+        }
+      },
+      "status": "failed",
+      "code": null,
+      "signal": "SIGTERM",
+      "killed": true,
+      "stdoutBytes": 0,
+      "stderr": "",
+      "message": "Command failed: C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe -NoLogo -NoProfile -NonInteractive -Command @(Get-CimInstance Win32_Process | Select-Object ProcessId,CommandLine,ExecutablePath) | ConvertTo-Json -Compress",
+      "elapsedMs": 10024
+    },
+    {
+      "name": "isolated-pwsh",
+      "program": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+      "startedAt": "2026-12-14T20:27:20.188Z",
+      "profilePath": "C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-process-probe-p8mOjh",
+      "environment": {
+        "HOME": {
+          "present": true,
+          "length": 63
+        },
+        "USERPROFILE": {
+          "present": true,
+          "length": 63
+        },
+        "APPDATA": {
+          "present": true,
+          "length": 79
+        },
+        "LOCALAPPDATA": {
+          "present": true,
+          "length": 77
+        },
+        "TEMP": {
+          "present": true,
+          "length": 67
+        },
+        "PATH": {
+          "present": true,
+          "length": 43
+        },
+        "PSModulePath": {
+          "present": false,
+          "length": 0
+        },
+        "SystemDrive": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramFiles": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramFiles(x86)": {
+          "present": false,
+          "length": 0
+        },
+        "ProgramW6432": {
+          "present": false,
+          "length": 0
+        },
+        "PROCESSOR_ARCHITECTURE": {
+          "present": false,
+          "length": 0
+        },
+        "PROCESSOR_IDENTIFIER": {
+          "present": false,
+          "length": 0
+        },
+        "USERNAME": {
+          "present": false,
+          "length": 0
+        },
+        "USERDOMAIN": {
+          "present": false,
+          "length": 0
+        }
+      },
+      "status": "returned",
+      "stdoutBytes": 19364,
+      "stderr": "",
+      "jsonArray": true,
+      "processCount": 129,
+      "elapsedMs": 611
+    }
+  ],
+  "finishedAt": "2026-12-14T20:27:20.799Z"
+}

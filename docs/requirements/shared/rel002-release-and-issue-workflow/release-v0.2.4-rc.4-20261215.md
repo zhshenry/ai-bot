@@ -57,3 +57,11 @@ Pi 的首次失败原件没有保留具体工具结果。本地单项 1 通过�
 第三候选 `40e84405d42b512b6c1680ec84c2c70df81bd929` 的 [CI 预检](https://github.com/zhshenry/ai-bot/actions/runs/49374042649) 和 [源码交接](https://github.com/zhshenry/ai-bot/actions/runs/49374045426) 在 Pi 首次绑定前再次失败。新增诊断确认两个环境各有两次只读进程查询，在 10,064–10,079ms 返回无法核验；没有发送原会话任务。本轮完整八片未启动。原失败 ZIP、全部 job 日志和四个失败操作的摘要见 [原始证据](evidence/release-v0.2.4-rc.4-pi-readiness-20261215/manifest.json)。
 
 仅在隔离 native-app-fixture 为 Windows Pi 增加只读 CIM／Select／JSON 就绪阶段，使用与隔离服务相同的临时环境，输出丢弃，仅记录实际准备耗时。准备完成后仍运行生产代码原来的新鲜进程扫描及 10 秒限时，不缓存进程表，不放宽审批、占用保护、测试断言或原生任务超时。双 worker 四文件 30 项、全库类型与范围 Lint 通过；新的 Windows 就绪耗时及完整门禁仍待实测，不以本地通过或之后绿色宣称生产运行时已修复。发行起点仍为 02:07:37。
+
+## Windows 隔离环境根因与修复
+
+第四候选 `fc7e63a1a96605b15e8b3dd43899f2d41a0bf2a0` 的完整 Windows [CI](https://github.com/zhshenry/ai-bot/actions/runs/49378537117) 与 [源码交接](https://github.com/zhshenry/ai-bot/actions/runs/49378540979) 仍失败。此前“冷启动就绪”的判断未解决问题，还令 native-live-control 增加一项准备失败；该 30 秒准备逻辑已撤回。第四候选 CI 的 renderer 三片通过；其预检没有执行 Pi 原生场景，不能记为 Pi 通过。四轮候选中第二、第四轮实际启动完整八片，第一、第三轮止于预检；这段排查及失败判断均计入原发行起点 02:07:37 后的实际耗时。
+
+改用六轮只读小诊断。两个 Node 版本均确认：Windows PowerShell 5 在默认环境工作，在隔离环境连简单输出也会触及原 10 秒限时；逐项缩减后仅恢复 `PSModulePath` 即恢复查询，机器级与系统模块根目录组合仍超时，最终只指定 Windows 自带 CimCmdlets 目录时查询成功。隔离环境现在只使用这一可信目录，不继承父进程模块搜索路径、真实用户目录或凭据。生产进程占用查询、原 10 秒限时、取消和外部进程拒绝条件原样保留。
+
+新增真实隔离子进程回归，验证外部 Pi 存活时拒绝、退出后才能继续，并把这项快测固定在预检关键集合。配置隔离及预检选择均保留修复前失败、修复后通过的原报告；七文件双 worker 85 项、本库类型与范围 Lint 通过。所有失败 ZIP、完整 job 日志、六轮只读诊断源码和认证原件见 [环境修复证据](evidence/release-v0.2.4-rc.4-pi-environment-20261215/manifest.json)。本机选择命令曾把 native-live-control 文件误写为 e2e 后缀，实际只执行六文件；核对报告后按正确文件名补验，没有将未执行项记通过，也没有重复六文件。新候选完整 Windows、打包、真实安装及升级仍须通过。

@@ -177,6 +177,8 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
     // A save of bots.json that serializes only the bots it names is checked against the whole serialization.
     AI_BOT_BOTS_SAVE_CHECK: "1",
   });
+  // Windows PowerShell 5.1 stalls on Windows 2022 when its default module paths meet a redirected profile.
+  if (process.platform === "win32") childEnv.PSModulePath = join(childEnv.SYSTEMROOT || "C:/Windows", "System32", "WindowsPowerShell", "v1.0", "Modules", "CimCmdlets");
   // The fake engines' knobs are the one thing a caller may script into the child.
   for (const [key, value] of Object.entries(parentEnv)) {
     // FAKE_CLAUDE_DUMP stays the launcher's: assertions read fixtureDumpPath.
