@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { expect, test } from "vitest";
@@ -13,7 +13,8 @@ test("Pi manages original WorkBuddy chats through its connected private bridge a
   const source = fileURLToPath(new URL("./testing/fake-workbuddy-control.ts", import.meta.url));
   writeFileSync(join(profile, "control.mjs"), `import ${JSON.stringify(pathToFileURL(source).href)};`);
   const { request, raw } = localFixtureClient(fixture.info.url);
-  const output = resolve(".aibot-scratch/verify-evidence/workbuddy-control-20261214/pi-attempt-4-turn-id"); mkdirSync(output, { recursive: true });
+  const base = resolve(".aibot-scratch/verify-evidence/workbuddy-control-20261214"); mkdirSync(base, { recursive: true });
+  const output = mkdtempSync(join(base, "pi-control-"));
   const report: Record<string, unknown> = { passed: false };
   const writes = () => existsSync(join(profile, "control-writes.jsonl")) ? readFileSync(join(profile, "control-writes.jsonl"), "utf8").trim().split("\n").map(line => JSON.parse(line)) : [];
   try {
@@ -66,6 +67,10 @@ test("Pi manages original WorkBuddy chats through its connected private bridge a
     await call({ application, action: "delete", threadId, sessionKey: latest.sessionKey }, { decision: "allow" });
     expect(writes().filter(row => row.channel === "session:delete")).toHaveLength(1);
     await request("PATCH", `/api/bots/${bot.id}`, { toolScope: { deny: ["native:coding_session_control"] } });
+    const readOnly = JSON.parse((await call({ application, action: "status", threadId: created.createdConversation.id })).output);
+    await call({ application, action: "rename", threadId: created.createdConversation.id, sessionKey: readOnly.sessionKey, title: "Blocked title" }, { expectError: true });
+    expect(renames()).toHaveLength(1);
+    await request("PATCH", `/api/bots/${bot.id}`, { mcpServers: [] });
     await call({ application, action: "status", threadId: created.createdConversation.id }, { expectError: true });
     const denied = await raw("POST", "/api/internal/workbuddy/mcp", { method: "tools/list" }); expect([401, 403]).toContain(denied.status);
     await request("DELETE", "/api/workbuddy/desktop/control", {});

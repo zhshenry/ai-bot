@@ -89,7 +89,7 @@ test("direct conversation upgrades an existing WorkBuddy schedule despite omitte
     setPlan([schedule]);
     const update = await say("每天 10 点帮我 WorkBuddy 签到，保留 CSV。依照这次测试时间执行。");
     expect(update).toMatchObject({ autoApplied: true, answered: "allow", options: [], routineRequest: { operation: { action: "update", routineId: fixed.id, changes: { appAction: { kind: "bot-checkin" } } } } });
-    expect(update.subtitle).toContain("checkin-log-main.csv");
+    expect(update.subtitle).toContain("CSV log");
     expect((await list()).routines[0].appAction.kind).toBe("bot-checkin");
     const repeated = await say("以后每天帮我 WorkBuddy 签到，CSV 继续保留。");
     expect(repeated).toMatchObject({ autoApplied: true, options: [], routineRequest: { resultId: fixed.id } });

@@ -1,0 +1,167 @@
+{
+  "candidate": "f5cc33ff6340972cf34900572f82672b9411c006",
+  "ciRun": 49361816275,
+  "handoffRun": 49361820456,
+  "attempt": 1,
+  "classification": "Two stale integrated expectations caught before the full Windows matrix: generic per-app CSV wording and status read access independent of write permission.",
+  "repair": "Keep exact CSV file/content/retry/no-duplicate assertions; verify status with write denied, reject rename without a write grant, then revoke the connection and reject reads. Each WorkBuddy test uses a new evidence directory.",
+  "green": {
+    "files": 3,
+    "passed": 10,
+    "failed": 0
+  },
+  "files": [
+    {
+      "file": "failed-ci/16794999794.zip",
+      "size": 42460,
+      "sha256": "cc4c7d36d33bddf1fa4e098cfe6834b2cbdae17610c26d0c4984eb1ce10a5137",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-ci-49361816275-attempt-1/16794999794.zip",
+      "originalSize": 42460,
+      "originalSha256": "cc4c7d36d33bddf1fa4e098cfe6834b2cbdae17610c26d0c4984eb1ce10a5137"
+    },
+    {
+      "file": "failed-ci/job-151910707756.log",
+      "size": 150943,
+      "sha256": "196ff21cd3fbe2b58bc4edd131633ad9f23c5726fdbef2956515a09abb307efb",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-ci-49361816275-attempt-1/job-151910707756.log",
+      "originalSize": 150943,
+      "originalSha256": "196ff21cd3fbe2b58bc4edd131633ad9f23c5726fdbef2956515a09abb307efb"
+    },
+    {
+      "file": "failed-ci/job-151921590116.log",
+      "size": 5901,
+      "sha256": "ab4beb65456252b80d2dcdd3827f7eb75f96380d21a5d4bbc458cb3dcf3fd4fc",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-ci-49361816275-attempt-1/job-151921590116.log",
+      "originalSize": 5901,
+      "originalSha256": "ab4beb65456252b80d2dcdd3827f7eb75f96380d21a5d4bbc458cb3dcf3fd4fc"
+    },
+    {
+      "file": "failed-ci/preservation.json",
+      "size": 925,
+      "sha256": "f9432457853aff52b2bc95fa0070db37af8102ca75798a9fe30b41c270579cb8",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-ci-49361816275-attempt-1/preservation.json",
+      "originalSize": 925,
+      "originalSha256": "f9432457853aff52b2bc95fa0070db37af8102ca75798a9fe30b41c270579cb8"
+    },
+    {
+      "file": "failed-ci/source.json",
+      "size": 29935,
+      "sha256": "856a7ccf012207a7deba3d9ab54cc3047589299814431957c75cd629be6b4469",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-ci-49361816275-attempt-1/source.json",
+      "originalSize": 29935,
+      "originalSha256": "856a7ccf012207a7deba3d9ab54cc3047589299814431957c75cd629be6b4469"
+    },
+    {
+      "file": "failed-handoff/16795603079.zip",
+      "size": 73408,
+      "sha256": "1d3fd7872f05ea4ee0b26ab304434238c73fb8b53953ed7cb38a95d519c88107",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-handoff-49361820456-attempt-1/16795603079.zip",
+      "originalSize": 73408,
+      "originalSha256": "1d3fd7872f05ea4ee0b26ab304434238c73fb8b53953ed7cb38a95d519c88107"
+    },
+    {
+      "file": "failed-handoff/job-151910736199.log",
+      "size": 59517,
+      "sha256": "197fad1ed25a6c5b1a9f947e57905e9924f33ccbb6559fd977185639bb03eb07",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-handoff-49361820456-attempt-1/job-151910736199.log",
+      "originalSize": 59517,
+      "originalSha256": "197fad1ed25a6c5b1a9f947e57905e9924f33ccbb6559fd977185639bb03eb07"
+    },
+    {
+      "file": "failed-handoff/preservation.json",
+      "size": 727,
+      "sha256": "474a4d19957940064acc920265280632f0c1b11344b70547c00f8b8a8eac49da",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-handoff-49361820456-attempt-1/preservation.json",
+      "originalSize": 727,
+      "originalSha256": "474a4d19957940064acc920265280632f0c1b11344b70547c00f8b8a8eac49da"
+    },
+    {
+      "file": "failed-handoff/source.json",
+      "size": 19105,
+      "sha256": "a9adaf167882785c77502c868252a16443134cd9772bafb040610da2f59a2b48",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-handoff-49361820456-attempt-1/source.json",
+      "originalSize": 19105,
+      "originalSha256": "a9adaf167882785c77502c868252a16443134cd9772bafb040610da2f59a2b48"
+    },
+    {
+      "file": "repair-targeted.json",
+      "size": 4043,
+      "sha256": "4ee735e754d6c2929075139a35103b55c918c920d26fcd9090268fd8f2ecf148",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/repair-targeted.json",
+      "originalSize": 4043,
+      "originalSha256": "4ee735e754d6c2929075139a35103b55c918c920d26fcd9090268fd8f2ecf148"
+    },
+    {
+      "file": "repair-targeted.log",
+      "size": 134,
+      "sha256": "8e6cc24cb3f8791e42b3829a59bc6694d14a6625481b0766ed2b2885d121102c",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/repair-targeted.log",
+      "originalSize": 134,
+      "originalSha256": "8e6cc24cb3f8791e42b3829a59bc6694d14a6625481b0766ed2b2885d121102c"
+    },
+    {
+      "file": "repair-lint-command-error.log",
+      "size": 213,
+      "sha256": "011503f26434170f37232dfc9be7cbb065b0e2b85f991a48ba86ab53802060b3",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/repair-lint-command-error.log",
+      "originalSize": 213,
+      "originalSha256": "011503f26434170f37232dfc9be7cbb065b0e2b85f991a48ba86ab53802060b3"
+    },
+    {
+      "file": "repair-lint.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/repair-lint.log",
+      "originalSize": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "repair-typecheck.log",
+      "size": 105,
+      "sha256": "db3e662cfa6a1e78b2c281744d1f51c2d49465e7151eb0870af57e021730acb9",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/repair-typecheck.log",
+      "originalSize": 105,
+      "originalSha256": "db3e662cfa6a1e78b2c281744d1f51c2d49465e7151eb0870af57e021730acb9"
+    },
+    {
+      "file": "candidate1/candidate.json",
+      "size": 616,
+      "sha256": "d75fe08bde7fc873ce0086955c5f40e9298329b567820b896b75ffcf184c8068",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/candidate1-state/candidate.json",
+      "originalSize": 616,
+      "originalSha256": "d75fe08bde7fc873ce0086955c5f40e9298329b567820b896b75ffcf184c8068"
+    },
+    {
+      "file": "candidate1/local-preflight.json",
+      "size": 24549,
+      "sha256": "33d762be93867512234224ebda5f82f2423cf6505986110fe01b4d996acb5d56",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/candidate1-state/local-preflight.json",
+      "originalSize": 24549,
+      "originalSha256": "33d762be93867512234224ebda5f82f2423cf6505986110fe01b4d996acb5d56"
+    },
+    {
+      "file": "candidate1/local-preflight-run.log",
+      "size": 161908,
+      "sha256": "0dc1d2fd4b58e365798ad83623dc25a3d6190f84c4ba8aee8d87d68955527479",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/candidate1-state/local-preflight-run.log",
+      "originalSize": 161908,
+      "originalSha256": "0dc1d2fd4b58e365798ad83623dc25a3d6190f84c4ba8aee8d87d68955527479"
+    },
+    {
+      "file": "candidate1/local-preflight-report.json",
+      "size": 319468,
+      "sha256": "22146108df190a33aa492411acd726502012f18b7d778403f8af836f0c54f49f",
+      "source": "C:/Users/henry/.codex/worktrees/release-v024-rc4/ai_bot/.aibot-scratch/verify-evidence/release-preflight/report.json",
+      "originalSize": 319468,
+      "originalSha256": "22146108df190a33aa492411acd726502012f18b7d778403f8af836f0c54f49f"
+    },
+    {
+      "file": "candidate1/local-preflight.log",
+      "size": 121927,
+      "sha256": "b4cdd6447c86c89dac661a6c9245808e69022ebe7e4c8ecc2744898e6fd4bab8",
+      "source": ".aibot-scratch/verify-evidence/release-progress/v0.2.4-rc.4/logs/preflight.log",
+      "originalSize": 121927,
+      "originalSha256": "b4cdd6447c86c89dac661a6c9245808e69022ebe7e4c8ecc2744898e6fd4bab8"
+    }
+  ]
+}

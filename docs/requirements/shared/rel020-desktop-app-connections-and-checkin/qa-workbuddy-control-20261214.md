@@ -1,5 +1,7 @@
 # WorkBuddy 原会话控制验收 · 2026-12-14
 
+2026-12-15 RC4 整合补验：RC4 整合预检补齐只读／写入权限契约：禁写后状态查询成功、改名被拒；撤销连接后读取被拒。原生审批、目标换代与私密信息断言保持。 三文件十项、全库类型与范围 Lint 通过；新准确候选 Windows 与安装／发行仍待验。见 [原始证据](../rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/manifest.json)。
+
 本项完成开发接入和隔离验证，不代表已更新安装版或完成厂商账号验收。用户同时要求的 [Qoder CN／TRAE CN 分析](qoder-trae-connection-analysis-20261214.md)已完成；两家没有在本轮启用连接。
 
 两版真实程序的主页面、版本、preload 哈希与固定通道见 [WorkBuddy 程序证据](evidence/workbuddy-control-20261214/workbuddy-program-protocol.json)。方法存在和隔离调用通过分别记录，不等同于厂商账号联调通过。

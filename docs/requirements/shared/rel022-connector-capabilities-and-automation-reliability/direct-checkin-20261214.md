@@ -1,5 +1,7 @@
 # WorkBuddy 对话签到验收
 
+2026-12-15 RC4 整合补验：RC4 整合预检同步各应用 CSV 的统一提示文字；实际 checkin-log-main.csv、原行、防重及恢复写入断言保持。 三文件十项、全库类型与范围 Lint 通过；新准确候选 Windows 与安装／发行仍待验。见 [原始证据](../rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/manifest.json)。
+
 ## 交付范围
 
 用户在自己的 Bot 聊天里说「每天十点帮我签到，保留 CSV」后，Bot 使用正常的计划工具保存安排。服务器从当前真实用户消息取得签到要求，补齐工具参数遗漏的签到用途，核对当前 WorkBuddy 账号并保存授权。聊天直接显示已安排回执。

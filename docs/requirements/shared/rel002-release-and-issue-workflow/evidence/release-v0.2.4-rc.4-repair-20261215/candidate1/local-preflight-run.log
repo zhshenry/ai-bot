@@ -1,0 +1,2342 @@
+node:internal/errors:985
+  const err = new Error(message);
+              ^
+
+Error: Command failed: C:\Program Files\nodejs\node.exe C:\Users\henry\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.mjs release:preflight --base 3b0b0489cdba30b2e89af8909f3e486432f5f8ce --windows-matrix {"include":[{"os":"windows-2022","shard":1,"shards":8,"files":""},{"os":"windows-2022","shard":2,"shards":8,"files":""},{"os":"windows-2022","shard":3,"shards":8,"files":""},{"os":"windows-2022","shard":4,"shards":8,"files":""},{"os":"windows-2022","shard":5,"shards":8,"files":""},{"os":"windows-2022","shard":6,"shards":8,"files":""},{"os":"windows-2022","shard":7,"shards":8,"files":""},{"os":"windows-2022","shard":8,"shards":8,"files":""}]}
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | server/drivers/openai-chat-tools.test.ts > OpenAI-compatible computer images > resends a round the provider refuses as too large once, without the older screenshot and without running the tool again
+openai-compat: fixture-model refused a 202676-byte request as too large; resending smaller (202676 → 2592 bytes, 4 → 4 messages, 2 → 1 images)
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP shutdown verdict > an unconfirmed shutdown still fails close when a call was in flight
+chat-mcp: MCP server "audit" stopped for this turn: MCP server shutdown could not be confirmed; execution outcome may be uncertain
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP startup budgets > still gives a configured command server 8 seconds, on Windows too
+chat-mcp: skipping MCP server "audit" for this turn: MCP startup timed out
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > keeps a bounded frame limit for image-enabled custom servers
+chat-mcp: MCP server "audit" stopped for this turn: MCP response exceeds the frame limit
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > rejects malformed image results without claiming execution success
+chat-mcp: MCP server "audit" stopped for this turn: Invalid or oversized MCP image
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > honors the configured per-call timeout instead of the fixed default
+chat-mcp: MCP server "audit" stopped for this turn: MCP request timed out; execution outcome may be uncertain
+
+stderr | server/host-files.e2e.test.ts > file tools on this computer, through its bridge > reach a chat bot as computer tools, and stay in the list the next turn remembers while the driver starts
+chat-mcp: this computer's tools are still starting; the turn goes on and its first computer call waits for them
+
+stderr | server/skills.test.ts > skills prompt index budget > reports the applicable entry or byte limit and excludes disabled skills
+Skills index for bot test-bot-4f822e1f: 18 enabled skills omitted by 2500-byte cap: skill-13, skill-14, skill-15, skill-16, skill-17, skill-18, skill-19, skill-20, skill-21, skill-22, skill-23, skill-24, skill-25, skill-26, skill-27, skill-28, skill-29, skill-30
+
+stderr | server/skills.test.ts > skills prompt index budget > explains when even the first entry cannot fit
+Skills index for bot test-bot-xnii75x9: 1 enabled skills omitted by 2500-byte cap: alpha
+
+stderr | server/skills.test.ts > skills prompt index budget > fits the exact UTF-8 boundary and reserves notice bytes when it grows
+Skills index for bot test-bot-k7p764l1: 2 enabled skills omitted by 2500-byte cap: alpha, bravo
+Skills index for bot test-bot-k7p764l1: 1 enabled skills omitted by 2500-byte cap: alpha
+
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 366.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 9.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 9.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 9.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 9.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 9.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 9.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 9.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 9.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 7.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 2.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 2.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 2.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 2.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 6.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 6.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 6.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 8.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 6.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 6.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 2.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 3.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 5.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Root element is missing.
+node.exe: 
+Line |
+   2 |  … b9411c006'; node .aibot-scratch/verify-tools/v024rc4-preflight.mjs *> …
+     |                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+     | Cannot process the XML from the 'Error' stream of 'C:\Program Files\nodejs\node.exe': Data at the root level is invalid. Line 1, position 1.
