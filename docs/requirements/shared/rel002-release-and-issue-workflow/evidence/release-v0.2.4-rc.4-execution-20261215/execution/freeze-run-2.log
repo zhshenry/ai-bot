@@ -1,0 +1,29 @@
+node:internal/errors:985
+  const err = new Error(message);
+              ^
+
+Error: Command failed: git -c core.safecrlf=false add -A --pathspec-from-file=.aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/staged-paths.nul --pathspec-file-nul
+fatal: pathspec 'src/components/TeamSettingsDialog.tsx' did not match any files
+
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at checkExecSyncError (node:child_process:925:11)
+    at execFileSync (node:child_process:961:15)
+    at git (file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc4-freeze.mjs:7:32)
+    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc4-freeze.mjs:25:1
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:633:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  status: 128,
+  signal: null,
+  output: [
+    null,
+    '',
+    "fatal: pathspec 'src/components/TeamSettingsDialog.tsx' did not match any files\n"
+  ],
+  pid: 95736,
+  stdout: '',
+  stderr: "fatal: pathspec 'src/components/TeamSettingsDialog.tsx' did not match any files\n"
+}
+
+Node.js v24.16.0

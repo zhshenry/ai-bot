@@ -1,0 +1,133 @@
+Updating 3699a5d05..40e84405d
+Fast-forward
+ .../.gitattributes                                 |    1 +
+ .../accepted-local-preflight-report.json           | 4114 ++++++++++++++++++++
+ .../candidate2/accepted-local-preflight.log        | 1422 +++++++
+ .../candidate2/authenticated-handoff.json          |   10 +
+ .../candidate2/candidate.json                      |   20 +
+ .../candidate2/handoff-original.zip                |  Bin 0 -> 77011 bytes
+ .../candidate2/handoff-receipt.json                | 3565 +++++++++++++++++
+ .../candidate2/local-preflight.json                |   13 +
+ .../prepared-highlights-and-input-cache.json       |   28 +
+ .../failed-ci/16797009690.zip                      |  Bin 0 -> 524497 bytes
+ .../failed-ci/16798569399.zip                      |  Bin 0 -> 2662 bytes
+ .../failed-ci/16798618218.zip                      |  Bin 0 -> 303304 bytes
+ .../failed-ci/16798898871.zip                      |  Bin 0 -> 213827 bytes
+ .../failed-ci/16799113995.zip                      |  Bin 0 -> 253390 bytes
+ .../failed-ci/16799348549.zip                      |  Bin 0 -> 264413 bytes
+ .../failed-ci/16800450187.zip                      |  Bin 0 -> 60690 bytes
+ .../failed-ci/16800456759.zip                      |  Bin 0 -> 218664 bytes
+ .../failed-ci/16800531063.zip                      |  Bin 0 -> 231216 bytes
+ .../failed-ci/16800966047.zip                      |  Bin 0 -> 215296 bytes
+ .../failed-ci/16801121110.zip                      |  Bin 0 -> 249795 bytes
+ .../failed-ci/16801515792.zip                      |  Bin 0 -> 236097 bytes
+ .../failed-ci/job-151926669156.log                 | 1446 +++++++
+ .../failed-ci/job-151937011583.log                 |  805 ++++
+ .../failed-ci/job-151937011646.log                 |  442 +++
+ .../failed-ci/job-151937011761.log                 |  446 +++
+ .../failed-ci/job-151937011799.log                 |  427 ++
+ .../failed-ci/job-151937012019.log                 |  703 ++++
+ .../failed-ci/job-151937012160.log                 |  489 +++
+ .../failed-ci/job-151937012171.log                 |  494 +++
+ .../failed-ci/job-151937012255.log                 |  522 +++
+ .../failed-ci/job-151937012382.log.gz              |  Bin 0 -> 131304 bytes
+ .../failed-ci/job-151937012425.log                 | 2388 ++++++++++++
+ .../failed-ci/job-151937012460.log                 | 2166 +++++++++++
+ .../failed-ci/job-151937012461.log                 | 2169 +++++++++++
+ .../failed-ci/job-151937012477.log                 | 1801 +++++++++
+ .../failed-ci/job-151937012533.log.gz              |  Bin 0 -> 91017 bytes
+ .../failed-ci/job-151937012616.log.gz              |  Bin 0 -> 90978 bytes
+ .../failed-ci/job-151937012766.log                 | 3078 +++++++++++++++
+ .../failed-ci/job-151951571686.log                 |   93 +
+ .../failed-ci/preservation.json                    |  231 ++
+ .../failed-ci/source.json                          | 2978 ++++++++++++++
+ .../manifest.json                                  |  506 +++
+ .../native-diagnostics-lint.log                    |    0
+ .../native-diagnostics-typecheck.log               |    4 +
+ .../native-e2e-before-debug.ts.txt                 |   62 +
+ .../pi-native-parallel.json                        |    1 +
+ .../pi-native-parallel.log                         |    1 +
+ .../pi-native-red.json                             |    1 +
+ .../pi-native-red.log                              |    1 +
+ .../real-renderer/control/chat-ui.png              |  Bin 0 -> 59816 bytes
+ .../real-renderer/control/execution-records.png    |  Bin 0 -> 76443 bytes
+ .../real-renderer/control/model-picker.png         |  Bin 0 -> 71442 bytes
+ .../real-renderer/control/pi-connection-saved.png  |  Bin 0 -> 76500 bytes
+ .../real-renderer/control/search-result.png        |  Bin 0 -> 58598 bytes
+ .../organization/org-library-added.png             |  Bin 0 -> 64832 bytes
+ .../organization/org-library-bot-skills.png        |  Bin 0 -> 108321 bytes
+ .../organization/org-library-preview.png           |  Bin 0 -> 39140 bytes
+ .../organization/org-library-shelf.png             |  Bin 0 -> 45491 bytes
+ .../renderer-repair-lint.log                       |    0
+ .../renderer-repair-typecheck.log                  |    4 +
+ .../renderer-repair.json                           |    1 +
+ .../renderer-repair.log                            |    2 +
+ .../release-v0.2.4-rc.4-20261215.md                |   10 +
+ .../qa-bot-overview-20261215.md                    |    2 +
+ .../qa-search-directory-20261214.md                |    2 +
+ scripts/testing/control-ai-bot-ui.e2e.test.ts      |    3 +-
+ scripts/testing/org-library-ui.e2e.test.ts         |    9 +-
+ server/native-conversations.e2e.test.ts            |    6 +-
+ 68 files changed, 30459 insertions(+), 7 deletions(-)
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/.gitattributes
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/candidate2/accepted-local-preflight-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/candidate2/accepted-local-preflight.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/candidate2/authenticated-handoff.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/candidate2/candidate.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/candidate2/handoff-original.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/candidate2/handoff-receipt.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/candidate2/local-preflight.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/candidate2/prepared-highlights-and-input-cache.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/16797009690.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/16798569399.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/16798618218.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/16798898871.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/16799113995.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/16799348549.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/16800450187.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/16800456759.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/16800531063.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/16800966047.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/16801121110.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/16801515792.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151926669156.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151937011583.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151937011646.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151937011761.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151937011799.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151937012019.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151937012160.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151937012171.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151937012255.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151937012382.log.gz
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151937012425.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151937012460.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151937012461.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151937012477.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151937012533.log.gz
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151937012616.log.gz
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151937012766.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/job-151951571686.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/preservation.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/failed-ci/source.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/manifest.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/native-diagnostics-lint.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/native-diagnostics-typecheck.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/native-e2e-before-debug.ts.txt
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/pi-native-parallel.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/pi-native-parallel.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/pi-native-red.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/pi-native-red.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/real-renderer/control/chat-ui.png
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/real-renderer/control/execution-records.png
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/real-renderer/control/model-picker.png
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/real-renderer/control/pi-connection-saved.png
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/real-renderer/control/search-result.png
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/real-renderer/organization/org-library-added.png
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/real-renderer/organization/org-library-bot-skills.png
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/real-renderer/organization/org-library-preview.png
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/real-renderer/organization/org-library-shelf.png
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/renderer-repair-lint.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/renderer-repair-typecheck.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/renderer-repair.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/renderer-repair.log

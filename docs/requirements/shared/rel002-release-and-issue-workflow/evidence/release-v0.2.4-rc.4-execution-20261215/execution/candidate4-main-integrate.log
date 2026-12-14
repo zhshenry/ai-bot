@@ -1,0 +1,54 @@
+Updating 40e84405d..fc7e63a1a
+Fast-forward
+ .../.gitattributes                                 |    1 +
+ .../candidate3/candidate.json                      |   20 +
+ .../candidate3/local-preflight-report.json         | 4182 ++++++++++++++++++++
+ .../candidate3/local-preflight-run.log             |    1 +
+ .../candidate3/local-preflight.json                |   13 +
+ .../candidate3/local-preflight.log                 | 1442 +++++++
+ .../prepared-highlights-and-input-cache.json       |   28 +
+ .../failed-ci/16802426386.zip                      |  Bin 0 -> 3318 bytes
+ .../failed-ci/job-151954361128.log                 | 1276 ++++++
+ .../failed-ci/job-151962521861.log                 |   93 +
+ .../failed-ci/preservation.json                    |   31 +
+ .../failed-ci/source.json                          |  661 ++++
+ .../failed-handoff/16802965485.zip                 |  Bin 0 -> 79441 bytes
+ .../failed-handoff/job-151954384410.log            |  735 ++++
+ .../failed-handoff/preservation.json               |   24 +
+ .../failed-handoff/source.json                     |  382 ++
+ .../manifest.json                                  |  250 ++
+ .../pi-process-diagnosis.json                      |   58 +
+ .../pi-readiness-green.json                        |    1 +
+ .../pi-readiness-green.log                         |   66 +
+ .../pi-readiness-lint.log                          |    0
+ .../pi-readiness-self-query.json                   |    1 +
+ .../pi-readiness-self-query.log                    |    1 +
+ .../pi-readiness-typecheck.log                     |    4 +
+ .../release-v0.2.4-rc.4-20261215.md                |    6 +
+ .../qa.md                                          |    2 +
+ server/testing/native-app-fixture.ts               |   10 +
+ 27 files changed, 9288 insertions(+)
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/.gitattributes
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/candidate3/candidate.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/candidate3/local-preflight-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/candidate3/local-preflight-run.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/candidate3/local-preflight.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/candidate3/local-preflight.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/candidate3/prepared-highlights-and-input-cache.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-ci/16802426386.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-ci/job-151954361128.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-ci/job-151962521861.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-ci/preservation.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-ci/source.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-handoff/16802965485.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-handoff/job-151954384410.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-handoff/preservation.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-handoff/source.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/manifest.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/pi-process-diagnosis.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/pi-readiness-green.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/pi-readiness-green.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/pi-readiness-lint.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/pi-readiness-self-query.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/pi-readiness-self-query.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/pi-readiness-typecheck.log

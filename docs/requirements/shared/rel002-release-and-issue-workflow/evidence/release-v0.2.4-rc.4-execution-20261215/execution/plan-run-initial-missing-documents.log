@@ -1,0 +1,8 @@
+file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc4-plan.mjs:83
+    throw Error('Missing scoped document: '+path);
+          ^
+
+Error: Missing scoped document: docs/requirements/shared/rel002-release-and-issue-workflow/tasks.md
+    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc4-plan.mjs:83:11
+
+Node.js v24.16.0

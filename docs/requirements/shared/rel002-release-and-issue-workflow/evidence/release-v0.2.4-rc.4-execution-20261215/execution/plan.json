@@ -1,0 +1,210 @@
+{
+  "tag": "v0.2.4-rc.4",
+  "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+  "base": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "ciRun": 49393585900,
+  "handoffs": [
+    "../release-actions/artifact-QPPlwu/receipt.json"
+  ],
+  "fromVersions": [
+    "0.2.4-rc.3",
+    "0.2.3"
+  ],
+  "closing": {
+    "root": "C:\\Myself\\vibe_coding\\ai_bot",
+    "documents": [
+      {
+        "path": "docs/requirements/shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.4-20261215.md",
+        "template": "close/0.md",
+        "templateSha256": "79b076fd73452ca90e80705ed862f85bb71b72b32b986767843d295847cd7d29",
+        "expectedSha256": "d31c34f35bc19af3efa4e9ec58e6b62debc84340130fa51ef85fd4d981b35f04"
+      },
+      {
+        "path": "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+        "template": "close/1.md",
+        "templateSha256": "e542b4ff840ad05b63392243393601f4c4b6e9e9585568b6b077e88a8b39f6a6",
+        "expectedSha256": "62bead01e091fea928701ed17484c69c10a7d565b0235d437a92609d94ba3b9f"
+      },
+      {
+        "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+        "template": "close/2.md",
+        "templateSha256": "849c1f9d823edf5111e51261f2f81678f8f31e8f4d8c33657bf34e810b390da5",
+        "expectedSha256": "4c7adfc7fba12ed47b485bfd181a46f8d5364aca9bbd0c5e4a9a8b18fecb830c"
+      },
+      {
+        "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+        "template": "close/3.md",
+        "templateSha256": "aac38cf978ed09d9f30f2b6b17951a03fc6140165bf788d74429d4f123c28a14",
+        "expectedSha256": "0113363c48f3d8b09c97ca7ffe75caebf921a50cca4e14f78c435848bd969754"
+      },
+      {
+        "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa.md",
+        "template": "close/4.md",
+        "templateSha256": "cb5583c6909048da55a7f286a08090f9921a3a6846e4711c2aa4b2d1053e5b4a",
+        "expectedSha256": "1a421c6ca512b1f66d1b262de1837e809ba97898045a719a6ea74038025606c9"
+      },
+      {
+        "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-search-directory-20261214.md",
+        "template": "close/5.md",
+        "templateSha256": "59f9dac1ea760d484657ee551b8ce395c90d19f668adfbed37b0424a6bb17035",
+        "expectedSha256": "0e73f9e799c8ddd7568731d8ebcde4ba74b9247c996ad470e854a737a7e20f1f"
+      },
+      {
+        "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-bot-overview-20261215.md",
+        "template": "close/6.md",
+        "templateSha256": "30404c91416ea74105239165558389a115c48905503f6dc55b31f38163a55f09",
+        "expectedSha256": "52bb2596bbb9a02fadc04c106aba19dfa7848bf446a3abbf9ee9274bcd1bfb60"
+      },
+      {
+        "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-sidebar-fixed-order-20261214.md",
+        "template": "close/7.md",
+        "templateSha256": "f623dd3947b5fc78f9feae547ab3498f74dff2693a2bd699d1e4996d74de6ce4",
+        "expectedSha256": "f115ffd5964c0686d9fbf9a389bad5689aed5e672e39bf042f257b9ec1f83f26"
+      },
+      {
+        "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-app-detail-sections-20261214.md",
+        "template": "close/8.md",
+        "templateSha256": "4ce55611d1331ba58bcf49312f5bfbacfc60b4939eab9956ba7e87ef643fcb2d",
+        "expectedSha256": "7ea74079fdd46a76b822489ce846a13c0ad9b5e372e9643093ee2e8dbf9e633a"
+      },
+      {
+        "path": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/proposal.md",
+        "template": "close/9.md",
+        "templateSha256": "70b23036602e6e894a137f81924209081d3958b93947b042983d6ae2712b6cff",
+        "expectedSha256": "850b01d7085f978350861886b575ea9a758623fd7da9e02dc97751c954ba8298"
+      },
+      {
+        "path": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/qa.md",
+        "template": "close/10.md",
+        "templateSha256": "6f08b9f20b7300d0171a9607da0547ea77504d112c4dcec95e3165d0cba00caa",
+        "expectedSha256": "e7293c89f53f51d9d017b752eb1cbe7ece0be066b74cad14a6dc7ef3ff7d32cb"
+      },
+      {
+        "path": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/session-query-consistency-20261214.md",
+        "template": "close/11.md",
+        "templateSha256": "a0ab02e3fc1df8ff79e6cb2c67bd7161b9a18b76c241f46d59324b2f264ffb86",
+        "expectedSha256": "f41b4dd4f4e0127db32e86fb4689cfbc4d33084f2ac53a737c5e98fbe645cb89"
+      },
+      {
+        "path": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/cli-live-control-20261214.md",
+        "template": "close/12.md",
+        "templateSha256": "3569f86f0682dea000fdc0caf0fbff266206310b608caa72a870812f0d32685c",
+        "expectedSha256": "67bffb3df0db6576275b75e22740aef50b4e6dae6aeff0983f316ae0eb1c460c"
+      },
+      {
+        "path": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/grok-cli-control-20261214.md",
+        "template": "close/13.md",
+        "templateSha256": "144876038d3f22f045a55319b0a3b5e3358966382a3eff0bb5c363a2bcd1d2d6",
+        "expectedSha256": "ea61447b5c16ffea0e8ccb0739153d522b6dd31067209ae4bba364c162a72e0d"
+      },
+      {
+        "path": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/pi-hermes-dsh-sessions-20261214.md",
+        "template": "close/14.md",
+        "templateSha256": "b5bf26a04c2d62f953bedbc3c703a1688b8a2f984c253b621fb66fdac626a047",
+        "expectedSha256": "677a371701a7b2c8f8c0e0e8e4089a956d8cd2c036f8bb4a6baefbd4dddda432"
+      },
+      {
+        "path": "docs/requirements/shared/rel018-bot-memory-simplification/proposal.md",
+        "template": "close/15.md",
+        "templateSha256": "be3c08bd24e8f75c9e1ddb6a6a7cb100da9a1b283c7f0b97ccd75973b943ae9f",
+        "expectedSha256": "414c7af6bcaedfe326115f7e4d428bcc595712ca5b4b9aa3fe852cbea414f331"
+      },
+      {
+        "path": "docs/requirements/shared/rel018-bot-memory-simplification/tasks.md",
+        "template": "close/16.md",
+        "templateSha256": "c0a9959372724bfcdfe5d13e0b3823bac39373a65f40698083b77d71a0910b98",
+        "expectedSha256": "542c28d2a2d35c5d4df78cf56920e11ad6dafbe0e4764f9f63989786924fefa6"
+      },
+      {
+        "path": "docs/requirements/shared/rel018-bot-memory-simplification/qa.md",
+        "template": "close/17.md",
+        "templateSha256": "6e2de204fffd39f00ef8fe36ea26ef3f91dd7cd5b2fb41b712083791cc3c1989",
+        "expectedSha256": "83a69ce4a576ba508cd4045def320f4de4bd5a03dde6fdd6a402707c624806d4"
+      },
+      {
+        "path": "docs/requirements/shared/rel018-bot-memory-simplification/labels-and-context-view-20261214.md",
+        "template": "close/18.md",
+        "templateSha256": "5a4818644f24035875ed8b7b6218f52b590a954a836f0ef16c0f0752a8a697f2",
+        "expectedSha256": "95c7d219f7f3cea165710e74238f0c5251aaf5d0f3f54f8fd7a9cf177de8b493"
+      },
+      {
+        "path": "docs/requirements/shared/rel018-bot-memory-simplification/archive-visibility-20261214.md",
+        "template": "close/19.md",
+        "templateSha256": "1d444e1e527d2bef0c4f93319f3482789e97431c63a35252833783385d2815d5",
+        "expectedSha256": "0c328b622b556a1371f9d4bd4c8fbee5b4c967fd9ef81ccc31b78555d7b06bce"
+      },
+      {
+        "path": "docs/requirements/shared/rel018-bot-memory-simplification/context-compaction-20261214.md",
+        "template": "close/20.md",
+        "templateSha256": "b8e89cdabcae797366eebd096de86eb94a0888e6732de58ddf18fe4fbcc5636f",
+        "expectedSha256": "988bfafc94612592a4e9bd43ccd9ca075efd5c42ede8c89c19ca1762ce4462d0"
+      },
+      {
+        "path": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+        "template": "close/21.md",
+        "templateSha256": "443e6cb28078d37043b43a5a9d0164226487e98b36668fc10577adbaceaf1df3",
+        "expectedSha256": "8f5385da6ee729e0d85e14e03fd6100fef27bdc6a4c6ebaa376a53fe8fa2c619"
+      },
+      {
+        "path": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+        "template": "close/22.md",
+        "templateSha256": "015d1b686d9b495972c094b40936d8cbb7eec25bfd7f27d17b93eaa169ccacd0",
+        "expectedSha256": "db207392c0b899f4260a8409576f2e64f1d2f2d2407503afbfb561fed961fe93"
+      },
+      {
+        "path": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa.md",
+        "template": "close/23.md",
+        "templateSha256": "b1ed729574238002e96db450dc5f34cb37e8ae1b9c7aa8d251aa3ac3a06c21c8",
+        "expectedSha256": "d45a19b593681077cf203680d46c84762ecaffdd3735d3481c4159205e51a3ea"
+      },
+      {
+        "path": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/workbuddy-control-20261214.md",
+        "template": "close/24.md",
+        "templateSha256": "4c5e94e07b0cbc7dd910370ebb4abecbe6b55e3d994a2d25b8ce9dd46397f607",
+        "expectedSha256": "07cfab3d03f53c9a8730252767d8726da3535d5d0245edc9892e80d4c227b718"
+      },
+      {
+        "path": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-workbuddy-control-20261214.md",
+        "template": "close/25.md",
+        "templateSha256": "c3c81f18941af66b09a325290fb87025e7aa6e34b3c648a33034b296e50997c9",
+        "expectedSha256": "66482870788a61342ee24641b99e8135df681a53892dc8fdb8d9774769eabcbc"
+      },
+      {
+        "path": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qoder-trae-connectors-20261214.md",
+        "template": "close/26.md",
+        "templateSha256": "46b084b8d71373029ba1fdfa93ddb0bec9d802be0d733168427949a41bc32bc7",
+        "expectedSha256": "e17c56f4df42f4074ab7ad120f1e83fa347d7af9572a8ef4cee4d793a25734af"
+      },
+      {
+        "path": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+        "template": "close/27.md",
+        "templateSha256": "7374095b98b3071979cd715be7a80e93936f4220a76f07581efb8d71ae677011",
+        "expectedSha256": "0dc6ad2089dd392c45683d157c92df54912f62f0bfa00243ee7506151b0037f4"
+      },
+      {
+        "path": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
+        "template": "close/28.md",
+        "templateSha256": "dc3c541f8bf17bfbafc2c9b6bd36c3bf8207a9c222da81f08b16418faeecb5bd",
+        "expectedSha256": "408d9015566526a76e01b4f440b71ac4c9e7a74fb81cf0fa1eca2b7d6614787a"
+      },
+      {
+        "path": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md",
+        "template": "close/29.md",
+        "templateSha256": "b4475dfc12860d78f0f5ad7f9422d9eefdde43c3912390ea81abff55e577bcc5",
+        "expectedSha256": "f8f15af55107a7789190124a322a3cbc65c6ce92ab1d45342aa7959666be9390"
+      },
+      {
+        "path": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/direct-checkin-20261214.md",
+        "template": "close/30.md",
+        "templateSha256": "57dc18cf8c7f3b3b7b7bfaaa296ec2020e62743ffb3c3da0c79c6369cb6836fc",
+        "expectedSha256": "cec07631b550ff97cff0fd9e69417c4d286f19684f41bf404674fcc013a0e7e2"
+      },
+      {
+        "path": "docs/requirements/README.md",
+        "template": "close/31.md",
+        "templateSha256": "02c65c36b9d3fcfc6028783383bdad38f804fceaa8cc54eb7653af61693fa92d",
+        "expectedSha256": "3856b52cd18838ff515b6cb17e4d02c0960d381106565986dd1f5c0e0919930a"
+      }
+    ]
+  }
+}

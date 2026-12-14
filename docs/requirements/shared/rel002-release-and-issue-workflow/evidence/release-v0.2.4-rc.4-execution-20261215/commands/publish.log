@@ -1,0 +1,5 @@
+
+> ai-bot@0.2.4-rc.4 release:publish C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot
+> node scripts/release/publish.mjs --publish
+
+Release published: https://github.com/zhshenry/ai-bot/releases/tag/v0.2.4-rc.4; public download and upgrade acceptance are separate remaining stages.

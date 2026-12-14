@@ -1,0 +1,25 @@
+{
+  "observedAt": "2026-12-14T17:07:11.520Z",
+  "thread": {
+    "id": "01a27282-a32d-70d3-a15d-84224cb8437d",
+    "title": "coding agent",
+    "cwd": "C:\\Myself\\vibe_coding\\ai_bot",
+    "status": {
+      "type": "idle"
+    }
+  },
+  "turn": {
+    "id": "01a274f0-b1b8-78c1-ab18-73126652e59f",
+    "status": "completed",
+    "startedAt": 1797258260,
+    "completedAt": 1797267937
+  },
+  "messages": [
+    {
+      "type": "agentMessage",
+      "id": "msg_09818d551186c403016b2021de3c3c87d0884b9bfc157bd0dd",
+      "text": "已修到开发源码，其他已接入 Coding Agent 的同类问题也一起处理了。\n\n- 复用已知会话 ID，读取无需复制 ID 或手动绑定。\n- 分清历史、实时状态和上一轮结果；未知状态说明原因。\n- 更新工具说明，保留写入确认及 Bot 的角色、记忆和历史。\n\n1,095 项主回归、类型／打包检查及开发交接通过。[逐家范围与验收记录](C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/session-query-consistency-20261214/result.md)\n\n**尚未发版**；真实账号、原窗口同步和安装验收仍需后续验证。\n\n",
+      "phase": "final_answer"
+    }
+  ]
+}

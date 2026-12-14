@@ -1,0 +1,139 @@
+{
+  "files": [
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/candidate3/candidate.json",
+      "sha256": "823b16a52daf6eea2556e19f0ed4a5746b84da630d9323a9d9b5e33e865e637d",
+      "object": "441bae8925ebe95be5cdcb9b9611a4b7b7397550"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/candidate3/local-preflight-report.json",
+      "sha256": "62b1f290608d10db56558a3b6f56769521e7242b312234598758cf4044762423",
+      "object": "6b7a57f05b31f2ad1be7060921a9a305c0afcb33"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/candidate3/local-preflight-run.log",
+      "sha256": "bc21407da0f8aace9b4225317d6705c2c234bbaa107b2fd4bb13df705666eeb4",
+      "object": "4bf479234b069f110a7b6dec1e688b3da484a5c6"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/candidate3/local-preflight.json",
+      "sha256": "0b81114f1081df742404cdadeaeab600548a03f5a9b8212c01e4b063a715f67a",
+      "object": "a0c0de3c0317cb3a76d4f2a47c89e5d527c9d9a3"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/candidate3/local-preflight.log",
+      "sha256": "a3ca136b39c2429fe5c42e9fea0977a51608a239419aebd7dc86679b6ac09719",
+      "object": "75073892d736065e7d2350ce54922efbef2b3956"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/candidate3/prepared-highlights-and-input-cache.json",
+      "sha256": "8451b56f43340c6c140020faee746ac290a6a0a4022c4afd43d793226fc8fbf1",
+      "object": "b79debbea7b4bf60b607c7783496414d12976e7b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-ci/16802426386.zip",
+      "sha256": "69ef9a225c883ee9a7db982775d7e345744c59c72170e9025ae98669b19710b8",
+      "object": "6cf6c847fd7ec6485b8221a7ca9f9e52c1f35ba9"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-ci/job-151954361128.log",
+      "sha256": "03a522762c4a0da58a6a8f6d1cfc167015ec579b7664fb71cafbf5cb12956bd4",
+      "object": "8f32853103797f5a1626987df0ae05ad71306aaf"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-ci/job-151962521861.log",
+      "sha256": "4724aef66f9da5291e8272454bb7f3c780810a17e2c0d17f3f73f68b15517cac",
+      "object": "862f01e2f44b73743fb6e53dd67a4d74b1391673"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-ci/preservation.json",
+      "sha256": "86000cd3de3dfbc278477ead941ee501a067f3c00924b6ff9ea360f5ac1cbb95",
+      "object": "546a0f6312577abb98da546059410ef3d96b15da"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-ci/source.json",
+      "sha256": "5e7ac3b2b322e5cea862a05e91ef5a2a5f3fb01cc366458e332c8f0fc4b42b0a",
+      "object": "216a40a382312c2cec9751b0cc97e6a7e2d7d5bd"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-handoff/16802965485.zip",
+      "sha256": "2508a7c4386089856babe38fd48e4e40807b88bd2c04866b33a446cf4d359fae",
+      "object": "ba791c070a63968bdd369b766e417e808fbd3113"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-handoff/job-151954384410.log",
+      "sha256": "134c06d16babd4703ec248815e1b0d749d2dfb5f41b17328e5a24eb737269f2b",
+      "object": "4c779231ecf8f3c8fbb622b43299c47f8da4619c"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-handoff/preservation.json",
+      "sha256": "34d6d60f9f8ce913cb01183af0b877dcb04dacc1b7193131f42e6eff706729c1",
+      "object": "f02d77a72de33dde9fc971393f9314eebddf06b4"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/failed-handoff/source.json",
+      "sha256": "d438ebec67e0dee88c72c16d7f418c5841501e98aef403be50770a12110e8537",
+      "object": "77c2f4d3ed3fb5173deb62d6ccdfc50bddfb1821"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/manifest.json",
+      "sha256": "82f8da625cf683d8bbf954980fd00ef05e7b39b483a2d4a19d0ae60fe60581ce",
+      "object": "4f35fdbd6ea12b6678ae86f52e68f9d904a1acb6"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/pi-process-diagnosis.json",
+      "sha256": "41eedf932fc480a17d58df2e41b423d9184d5f1063304cbac8fe84b1b141732f",
+      "object": "4d588da57f2eafbe2699fe42377770ee70484899"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/pi-readiness-green.json",
+      "sha256": "734a3dc6f278456b34d1f55ee2fee0891c2cc6c2b8ca0cff0a4c58cadfe3bb82",
+      "object": "40ecb04a6a773549d5d8bdb1e918fa641683ca7c"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/pi-readiness-green.log",
+      "sha256": "d8f071c231dcb9932d1f3080310b666f8351b6841c67cabdcc935017befefd2f",
+      "object": "e267967c8083bd9723c53a67c2cd4440712a2643"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/pi-readiness-lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/pi-readiness-self-query.json",
+      "sha256": "c3cae3a1a5f6561ae8a208072decb8b57317552afe52283dfb1021154b4929e7",
+      "object": "ed6d99257b17334e037952649bbdb3be40bfa56e"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/pi-readiness-self-query.log",
+      "sha256": "cdb414d1723bb28ca11793cf4c41eeadbda0c06f7bcf43629477b76bdd9166b1",
+      "object": "7fd1dde0c8bd3485908c8d2329a1de78ff4d765c"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/pi-readiness-typecheck.log",
+      "sha256": "db3e662cfa6a1e78b2c281744d1f51c2d49465e7151eb0870af57e021730acb9",
+      "object": "3fe92a24ae1b56ae42eebd4682c64d1969d3a3d7"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.4-20261215.md",
+      "sha256": "b203244422362c375bcbc03bf591e0cbb39c0723fbbe1e1a13d68443b6312d58",
+      "object": "69dc6cc7ba383f8af44ff624a17c87f23ed9032f"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/qa.md",
+      "sha256": "0ccdb5e057598ef0d96209ddf0241ce152ea1cb4a29be0b6dd19c51e200c6579",
+      "object": "5d42cd28d29af6d494255fb327462cc5193a96cd"
+    },
+    {
+      "file": "server/testing/native-app-fixture.ts",
+      "sha256": "49b4ed5f1ca58a7fabafb19cc28b1fe3bf45e18dda2a87570324d3908fe86e93",
+      "object": "653ec72a0b52751b8d0e5d5179a97e513b745e17"
+    }
+  ]
+}

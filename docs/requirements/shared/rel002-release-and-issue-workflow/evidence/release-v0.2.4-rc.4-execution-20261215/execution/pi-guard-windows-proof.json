@@ -1,0 +1,187 @@
+{
+  "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+  "ciRun": 49393585900,
+  "windowsProof": {
+    "runId": 49393585900,
+    "attempt": 1,
+    "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+    "runtime": "win22-20261207.389.1-X64-24.22.3",
+    "environments": [
+      {
+        "shard": 1,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 2,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 3,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 4,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 5,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 6,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 7,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 8,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      }
+    ],
+    "url": "https://github.com/zhshenry/ai-bot/actions/runs/49393585900"
+  },
+  "files": [
+    {
+      "file": "server/pi-session-occupancy.test.ts",
+      "shard": 3,
+      "passed": 4,
+      "cases": [
+        {
+          "name": "matches the concrete Pi program, excludes owned children, and rejects generic interpreters",
+          "status": "passed",
+          "duration": 3.119199999999978
+        },
+        {
+          "name": "refuses an external Pi process and allows continuation only after that process exits",
+          "status": "passed",
+          "duration": 2667.4488
+        },
+        {
+          "name": "honors cancellation before inspecting any process",
+          "status": "passed",
+          "duration": 0.540599999999813
+        },
+        {
+          "name": "checks external Pi ownership from the sealed Windows fixture environment",
+          "status": "passed",
+          "duration": 1805.6911
+        }
+      ]
+    },
+    {
+      "file": "server/native-conversations.e2e.test.ts",
+      "shard": 5,
+      "passed": 6,
+      "cases": [
+        {
+          "name": "a custom Bot manages its claude native conversation across a server restart",
+          "status": "passed",
+          "duration": 17991.4998
+        },
+        {
+          "name": "a custom Bot manages its cursor native conversation across a server restart",
+          "status": "passed",
+          "duration": 21831.671299999998
+        },
+        {
+          "name": "a custom Bot manages its grok native conversation across a server restart",
+          "status": "passed",
+          "duration": 19078.180200000003
+        },
+        {
+          "name": "a custom Bot manages its deepseek native conversation across a server restart",
+          "status": "passed",
+          "duration": 19122.616499999996
+        },
+        {
+          "name": "a custom Bot manages its hermes native conversation across a server restart",
+          "status": "passed",
+          "duration": 20017.320600000006
+        },
+        {
+          "name": "a custom Bot manages its pi native conversation across a server restart",
+          "status": "passed",
+          "duration": 21778.53379999999
+        }
+      ]
+    },
+    {
+      "file": "server/native-live-control.test.ts",
+      "shard": 3,
+      "passed": 13,
+      "cases": [
+        {
+          "name": "native control remains behind connector and tool permissions with validated arguments",
+          "status": "passed",
+          "duration": 2.927699999999959
+        },
+        {
+          "name": "pi controls only the original session and returns no channel secrets",
+          "status": "passed",
+          "duration": 163.46270000000004
+        },
+        {
+          "name": "pi rejects denial, changed execution and wrong session without writing",
+          "status": "passed",
+          "duration": 78.8551
+        },
+        {
+          "name": "deepseek controls only the original session and returns no channel secrets",
+          "status": "passed",
+          "duration": 93.69740000000002
+        },
+        {
+          "name": "deepseek rejects denial, changed execution and wrong session without writing",
+          "status": "passed",
+          "duration": 63.16399999999999
+        },
+        {
+          "name": "Pi unknown writes keep a receipt and never send a second prompt",
+          "status": "passed",
+          "duration": 94.50459999999998
+        },
+        {
+          "name": "wrong channel authentication cannot inspect or change the original session",
+          "status": "passed",
+          "duration": 61.65730000000008
+        },
+        {
+          "name": "extension installation requires confirmation and preserves conflicting user files",
+          "status": "passed",
+          "duration": 46.51059999999984
+        },
+        {
+          "name": "native source replacement and a new execution invalidate old control snapshots",
+          "status": "passed",
+          "duration": 78.0782999999999
+        },
+        {
+          "name": "redirected channel manifests cannot open other endpoints or native profiles",
+          "status": "passed",
+          "duration": 73.91499999999996
+        },
+        {
+          "name": "two live native instances of the same session cannot be silently selected for writes",
+          "status": "passed",
+          "duration": 67.48789999999985
+        },
+        {
+          "name": "an attached DSH session cannot be continued in a competing ACP process",
+          "status": "passed",
+          "duration": 77.63220000000001
+        },
+        {
+          "name": "Pi Bot tool uses the connected original bridge and Full still confirms writes",
+          "status": "passed",
+          "duration": 13132.981199999998
+        }
+      ]
+    }
+  ],
+  "passed": 23,
+  "failed": 0,
+  "skipped": 0,
+  "verifiedAt": "2026-12-14T21:40:50.824Z"
+}

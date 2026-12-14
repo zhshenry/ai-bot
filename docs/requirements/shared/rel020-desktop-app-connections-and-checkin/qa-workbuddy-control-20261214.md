@@ -1,5 +1,7 @@
 # WorkBuddy 原会话控制验收 · 2026-12-14
 
+2026-12-15 发行补记：WorkBuddy、Qoder CN、TRAE CN 已实现的桌面连接和会话控制已发布；完整候选、安装和升级通过。真实账号、原窗口及不受支持版本继续单独核验，厂商分析中的未实现能力不算交付。 [v0.2.4-rc.4 发行与认证证据](../rel002-release-and-issue-workflow/release-v0.2.4-rc.4-20261215.md#rc-发行结果)。下文带日期的开发状态和原始边界保留。
+
 2026-12-15 RC4 整合补验：RC4 整合预检补齐只读／写入权限契约：禁写后状态查询成功、改名被拒；撤销连接后读取被拒。原生审批、目标换代与私密信息断言保持。 三文件十项、全库类型与范围 Lint 通过；新准确候选 Windows 与安装／发行仍待验。见 [原始证据](../rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/manifest.json)。
 
 本项完成开发接入和隔离验证，不代表已更新安装版或完成厂商账号验收。用户同时要求的 [Qoder CN／TRAE CN 分析](qoder-trae-connection-analysis-20261214.md)已完成；两家没有在本轮启用连接。

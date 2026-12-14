@@ -1,5 +1,7 @@
 # WorkBuddy 对话签到验收
 
+2026-12-15 发行补记：明确用户消息中的 WorkBuddy 定时签到安排、生效回执和原 CSV 补写已发布；完整候选、安装和双来源升级通过。真实账号下一次定时运行、厂商 P0 与个人数据写入仍独立待验。 [v0.2.4-rc.4 发行与认证证据](../rel002-release-and-issue-workflow/release-v0.2.4-rc.4-20261215.md#rc-发行结果)。下文带日期的开发状态和原始边界保留。
+
 2026-12-15 RC4 整合补验：RC4 整合预检同步各应用 CSV 的统一提示文字；实际 checkin-log-main.csv、原行、防重及恢复写入断言保持。 三文件十项、全库类型与范围 Lint 通过；新准确候选 Windows 与安装／发行仍待验。见 [原始证据](../rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/manifest.json)。
 
 ## 交付范围

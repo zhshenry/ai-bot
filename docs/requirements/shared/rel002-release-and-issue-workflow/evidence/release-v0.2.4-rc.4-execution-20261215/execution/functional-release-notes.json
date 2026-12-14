@@ -1,0 +1,39 @@
+{
+  "releaseId": 482341321,
+  "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+  "checkedAt": "2026-12-14T21:51:38.985Z",
+  "file": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-v0.2.4-rc.4-20261214/functional-release-notes.md",
+  "sha256": "5b1909c3f90a706fca41485c4dbc77bfa1a0be06ad6241a022660ca9843b1624",
+  "highlights": [
+    "Bot 概览以任务在前展示，角色、模型、权限等设置统一从弹窗编辑；例行任务开关可直接操作。",
+    "桌面搜索统一为 Bot 名录弹窗；机器人在回复或等待确认时保持原位置，搜索结果变化也不再挤动背景列表。",
+    "Coding Agent 会话查询可沿已有 ID 直接定位，准确区分历史与原任务状态，减少额外绑定和重复索要 ID。",
+    "补齐多种原应用的会话入口与操作：WorkBuddy、Qoder CN、TRAE CN 桌面应用，以及 Grok Build、Pi、DSH 等 CLI；按支持版本和连接条件提供能力。"
+  ],
+  "assets": [
+    {
+      "id": 881901268,
+      "name": "AI-Bot-0.2.4-rc.4-setup.exe",
+      "size": 258126272,
+      "digest": "sha256:c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724"
+    },
+    {
+      "id": 881911074,
+      "name": "AI-Bot-0.2.4-rc.4-setup.exe.blockmap",
+      "size": 260896,
+      "digest": "sha256:dc808c560043a3583d960df69afd447ec443a6d8852607b91c441dd0e1d602fc"
+    },
+    {
+      "id": 881911414,
+      "name": "latest.yml",
+      "size": 356,
+      "digest": "sha256:070862f7de00bb19426b4ddc704fe7efc605f54bc835fa1f1ca8e3d21faeee87"
+    },
+    {
+      "id": 881911818,
+      "name": "SHA256SUMS.txt",
+      "size": 274,
+      "digest": "sha256:12c76e7b90bab5e02ca793d9d755098de8cc2b1a466b515773fef0cd4e11a2b9"
+    }
+  ]
+}

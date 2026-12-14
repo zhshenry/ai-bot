@@ -1,0 +1,253 @@
+Updating 10a5238a4..6d05109e5
+Fast-forward
+ .../.gitattributes                                 |    1 +
+ .../accepted-local-preflight-report.json           | 4206 ++++++++++++++++++++
+ .../candidate4/accepted-local-preflight.log        | 1447 +++++++
+ .../candidate4/candidate.json                      |   20 +
+ .../candidate4/local-preflight-run.log             |    1 +
+ .../candidate4/local-preflight.json                |   13 +
+ .../prepared-highlights-and-input-cache.json       |   28 +
+ .../candidate4/windows-process-readiness.json      |   12 +
+ .../failed-ci/16803708002.zip                      |  Bin 0 -> 60415 bytes
+ .../failed-ci/16803743644.zip                      |  Bin 0 -> 252759 bytes
+ .../failed-ci/16803973851.zip                      |  Bin 0 -> 214463 bytes
+ .../failed-ci/16804264462.zip                      |  Bin 0 -> 249051 bytes
+ .../failed-ci/16804307434.zip                      |  Bin 0 -> 320950 bytes
+ .../failed-ci/16804449492.zip                      |  Bin 0 -> 264007 bytes
+ .../failed-ci/16804917179.zip                      |  Bin 0 -> 231244 bytes
+ .../failed-ci/16804930053.zip                      |  Bin 0 -> 2812 bytes
+ .../failed-ci/16805200204.zip                      |  Bin 0 -> 529111 bytes
+ .../failed-ci/16805510399.zip                      |  Bin 0 -> 235560 bytes
+ .../failed-ci/16805715769.zip                      |  Bin 0 -> 216015 bytes
+ .../failed-ci/16806330671.zip                      |  Bin 0 -> 219347 bytes
+ .../failed-ci/job-151970502026.log                 | 1411 +++++++
+ .../failed-ci/job-151976404526.log                 |  690 ++++
+ .../failed-ci/job-151976404561.log                 |  444 +++
+ .../failed-ci/job-151976404605.log                 |  446 +++
+ .../failed-ci/job-151976404767.log                 |  795 ++++
+ .../failed-ci/job-151976405020.log                 |  436 ++
+ .../failed-ci/job-151976405114.log                 |  479 +++
+ .../failed-ci/job-151976405124.log                 | 3182 +++++++++++++++
+ .../failed-ci/job-151976405135.log                 |  494 +++
+ .../failed-ci/job-151976405137.log                 |  489 +++
+ .../failed-ci/job-151976405151.log.gz              |  Bin 0 -> 88269 bytes
+ .../failed-ci/job-151976405208.log.gz              |  Bin 0 -> 129797 bytes
+ .../failed-ci/job-151976405235.log                 | 2214 +++++++++++
+ .../failed-ci/job-151976405263.log                 | 1865 +++++++++
+ .../failed-ci/job-151976405306.log                 | 2253 +++++++++++
+ .../failed-ci/job-151976405403.log                 | 2368 +++++++++++
+ .../failed-ci/job-151976405414.log                 | 4118 +++++++++++++++++++
+ .../failed-ci/job-151991347540.log                 |   93 +
+ .../failed-ci/preservation.json                    |  231 ++
+ .../failed-ci/source.json                          | 2978 ++++++++++++++
+ .../failed-handoff/16804648572.zip                 |  Bin 0 -> 81333 bytes
+ .../failed-handoff/job-151970529690.log            |  740 ++++
+ .../failed-handoff/preservation.json               |   24 +
+ .../failed-handoff/source.json                     |  382 ++
+ .../manifest.json                                  |  970 +++++
+ .../pi-environment-green.json                      |    1 +
+ .../pi-environment-green.log                       |    1 +
+ .../pi-environment-lint.log                        |    0
+ .../pi-environment-native-live-green.json          |    1 +
+ .../pi-environment-native-live-green.log           |    1 +
+ .../pi-environment-red.json                        |    1 +
+ .../pi-environment-red.log                         |    1 +
+ .../pi-environment-selection-correction.json       |   10 +
+ .../pi-environment-typecheck.log                   |    4 +
+ .../pi-environment-validation.json                 |   48 +
+ .../pi-sealed-local-before-fix.json                |    1 +
+ .../pi-sealed-local-before-fix.log                 |    1 +
+ .../preflight-selection-green.json                 |    1 +
+ .../preflight-selection-green.log                  |    1 +
+ .../preflight-selection-red.json                   |    1 +
+ .../preflight-selection-red.log                    |    1 +
+ .../probe1/16805666594-report.json                 |  846 ++++
+ .../probe1/16805666594.zip                         |  Bin 0 -> 1550 bytes
+ .../probe1/16806351153-report.json                 |  846 ++++
+ .../probe1/16806351153.zip                         |  Bin 0 -> 1553 bytes
+ .../probe1/authenticated.json                      | 1725 ++++++++
+ .../probe1/job-151991253968.log                    |  461 +++
+ .../probe1/job-151991254450.log                    |  460 +++
+ .../probe1/request.json                            |    9 +
+ .../workflows/ai-bot-windows-process-probe.yml     |    0
+ .../scripts/release/windows-process-probe.mjs      |   50 +
+ .../probe2/16806322392-report.json                 | 1063 +++++
+ .../probe2/16806322392.zip                         |  Bin 0 -> 2627 bytes
+ .../probe2/16807481015-report.json                 | 1063 +++++
+ .../probe2/16807481015.zip                         |  Bin 0 -> 2641 bytes
+ .../probe2/authenticated.json                      | 2159 ++++++++++
+ .../probe2/job-151997035287.log                    |  464 +++
+ .../probe2/job-151997036044.log                    |  465 +++
+ .../probe2/request.json                            |   10 +
+ .../workflows/ai-bot-windows-process-probe.yml     |   41 +
+ .../scripts/release/windows-process-probe.mjs      |   52 +
+ .../probe3/16806029987-report.json                 |  863 ++++
+ .../probe3/16806029987.zip                         |  Bin 0 -> 3011 bytes
+ .../probe3/16807058054-report.json                 |  863 ++++
+ .../probe3/16807058054.zip                         |  Bin 0 -> 3001 bytes
+ .../probe3/authenticated.json                      | 1759 ++++++++
+ .../probe3/job-152008033890.log                    |  465 +++
+ .../probe3/job-152008034375.log                    |  452 +++
+ .../probe3/request.json                            |   10 +
+ .../workflows/ai-bot-windows-process-probe.yml     |   41 +
+ .../scripts/release/windows-process-probe.mjs      |   53 +
+ .../probe4/16807489718-report.json                 |  592 +++
+ .../probe4/16807489718.zip                         |  Bin 0 -> 2819 bytes
+ .../probe4/16808637029-report.json                 |  592 +++
+ .../probe4/16808637029.zip                         |  Bin 0 -> 2815 bytes
+ .../probe4/authenticated.json                      | 1217 ++++++
+ .../probe4/job-152011148218.log                    |  443 +++
+ .../probe4/job-152011148805.log                    |  447 +++
+ .../probe4/request.json                            |   10 +
+ .../workflows/ai-bot-windows-process-probe.yml     |   41 +
+ .../scripts/release/windows-process-probe.mjs      |   54 +
+ .../probe5/16808518336-report.json                 |  640 +++
+ .../probe5/16808518336.zip                         |  Bin 0 -> 3073 bytes
+ .../probe5/16809670528-report.json                 |  640 +++
+ .../probe5/16809670528.zip                         |  Bin 0 -> 3075 bytes
+ .../probe5/authenticated.json                      | 1313 ++++++
+ .../probe5/job-152014670274.log                    |  461 +++
+ .../probe5/job-152014670594.log                    |  454 +++
+ .../probe5/request.json                            |   10 +
+ .../workflows/ai-bot-windows-process-probe.yml     |   41 +
+ .../scripts/release/windows-process-probe.mjs      |   58 +
+ .../probe6/16808424614-report.json                 |  631 +++
+ .../probe6/16808424614.zip                         |  Bin 0 -> 3110 bytes
+ .../probe6/16809371815-report.json                 |  631 +++
+ .../probe6/16809371815.zip                         |  Bin 0 -> 3119 bytes
+ .../probe6/authenticated.json                      | 1295 ++++++
+ .../probe6/job-152017495290.log                    |  459 +++
+ .../probe6/job-152017495717.log                    |  456 +++
+ .../probe6/request.json                            |   10 +
+ .../workflows/ai-bot-windows-process-probe.yml     |   41 +
+ .../scripts}/release/windows-process-probe.mjs     |    0
+ .../release-v0.2.4-rc.4-20261215.md                |    8 +
+ .../qa.md                                          |    2 +-
+ scripts/control-ai-bot.test.ts                     |    9 +
+ scripts/control-ai-bot.ts                          |    2 +
+ scripts/release/preflight.mjs                      |    2 +-
+ scripts/release/preflight.test.ts                  |    1 +
+ server/pi-session-occupancy.test.ts                |   24 +-
+ server/testing/native-app-fixture.ts               |   10 -
+ 129 files changed, 57705 insertions(+), 13 deletions(-)
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/.gitattributes
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/candidate4/accepted-local-preflight-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/candidate4/accepted-local-preflight.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/candidate4/candidate.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/candidate4/local-preflight-run.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/candidate4/local-preflight.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/candidate4/prepared-highlights-and-input-cache.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/candidate4/windows-process-readiness.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/16803708002.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/16803743644.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/16803973851.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/16804264462.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/16804307434.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/16804449492.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/16804917179.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/16804930053.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/16805200204.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/16805510399.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/16805715769.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/16806330671.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151970502026.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151976404526.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151976404561.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151976404605.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151976404767.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151976405020.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151976405114.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151976405124.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151976405135.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151976405137.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151976405151.log.gz
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151976405208.log.gz
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151976405235.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151976405263.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151976405306.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151976405403.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151976405414.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/job-151991347540.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/preservation.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-ci/source.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-handoff/16804648572.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-handoff/job-151970529690.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-handoff/preservation.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/failed-handoff/source.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/manifest.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/pi-environment-green.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/pi-environment-green.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/pi-environment-lint.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/pi-environment-native-live-green.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/pi-environment-native-live-green.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/pi-environment-red.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/pi-environment-red.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/pi-environment-selection-correction.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/pi-environment-typecheck.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/pi-environment-validation.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/pi-sealed-local-before-fix.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/pi-sealed-local-before-fix.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/preflight-selection-green.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/preflight-selection-green.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/preflight-selection-red.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/preflight-selection-red.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe1/16805666594-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe1/16805666594.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe1/16806351153-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe1/16806351153.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe1/authenticated.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe1/job-151991253968.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe1/job-151991254450.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe1/request.json
+ rename {.github => docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe1/source/.github}/workflows/ai-bot-windows-process-probe.yml (100%)
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe1/source/scripts/release/windows-process-probe.mjs
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe2/16806322392-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe2/16806322392.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe2/16807481015-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe2/16807481015.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe2/authenticated.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe2/job-151997035287.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe2/job-151997036044.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe2/request.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe2/source/.github/workflows/ai-bot-windows-process-probe.yml
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe2/source/scripts/release/windows-process-probe.mjs
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe3/16806029987-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe3/16806029987.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe3/16807058054-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe3/16807058054.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe3/authenticated.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe3/job-152008033890.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe3/job-152008034375.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe3/request.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe3/source/.github/workflows/ai-bot-windows-process-probe.yml
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe3/source/scripts/release/windows-process-probe.mjs
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe4/16807489718-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe4/16807489718.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe4/16808637029-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe4/16808637029.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe4/authenticated.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe4/job-152011148218.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe4/job-152011148805.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe4/request.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe4/source/.github/workflows/ai-bot-windows-process-probe.yml
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe4/source/scripts/release/windows-process-probe.mjs
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe5/16808518336-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe5/16808518336.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe5/16809670528-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe5/16809670528.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe5/authenticated.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe5/job-152014670274.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe5/job-152014670594.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe5/request.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe5/source/.github/workflows/ai-bot-windows-process-probe.yml
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe5/source/scripts/release/windows-process-probe.mjs
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe6/16808424614-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe6/16808424614.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe6/16809371815-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe6/16809371815.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe6/authenticated.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe6/job-152017495290.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe6/job-152017495717.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe6/request.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe6/source/.github/workflows/ai-bot-windows-process-probe.yml
+ rename {scripts => docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/probe6/source/scripts}/release/windows-process-probe.mjs (100%)

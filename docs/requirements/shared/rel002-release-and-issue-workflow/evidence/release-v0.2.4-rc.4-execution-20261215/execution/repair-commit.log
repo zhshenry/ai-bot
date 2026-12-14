@@ -1,0 +1,23 @@
+[dev 3699a5d] test: align integrated check-in and read-only session contracts
+ 26 files changed, 11510 insertions(+), 3 deletions(-)
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/.gitattributes
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/candidate1/candidate.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/candidate1/local-preflight-report.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/candidate1/local-preflight-run.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/candidate1/local-preflight.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/candidate1/local-preflight.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/failed-ci/16794999794.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/failed-ci/job-151910707756.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/failed-ci/job-151921590116.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/failed-ci/preservation.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/failed-ci/source.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/failed-handoff/16795603079.zip
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/failed-handoff/job-151910736199.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/failed-handoff/preservation.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/failed-handoff/source.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/manifest.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/repair-lint-command-error.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/repair-lint.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/repair-targeted.json
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/repair-targeted.log
+ create mode 100644 docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-repair-20261215/repair-typecheck.log

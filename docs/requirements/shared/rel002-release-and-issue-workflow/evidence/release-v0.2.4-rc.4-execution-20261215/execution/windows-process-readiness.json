@@ -1,0 +1,16 @@
+{
+  "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+  "runId": 49393585900,
+  "attempt": 1,
+  "jobId": 152024068304,
+  "status": "passed",
+  "file": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/passed-preflight-49393585900-attempt-1.log",
+  "size": 134499,
+  "sha256": "7f4cb300eb5db3dee0c509e34bfe712d317c61c7edce1fd1efef909cd72a2b89",
+  "legacyWarmupObserved": false,
+  "readiness": [],
+  "sealedPiGuardObserved": true,
+  "piGuardOutput": [
+    "2026-12-14T21:17:30.9451413Z  ✓ server/pi-session-occupancy.test.ts (4 tests) 2991ms"
+  ]
+}

@@ -1,0 +1,797 @@
+{
+  "repo": "zhshenry/ai-bot",
+  "tag": "v0.2.4-rc.4",
+  "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+  "assets": [
+    {
+      "name": "AI-Bot-0.2.4-rc.4-setup.exe",
+      "size": 258126272,
+      "sha256": "c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724"
+    },
+    {
+      "name": "AI-Bot-0.2.4-rc.4-setup.exe.blockmap",
+      "size": 260896,
+      "sha256": "dc808c560043a3583d960df69afd447ec443a6d8852607b91c441dd0e1d602fc"
+    },
+    {
+      "name": "latest.yml",
+      "size": 356,
+      "sha256": "070862f7de00bb19426b4ddc704fe7efc605f54bc835fa1f1ca8e3d21faeee87"
+    },
+    {
+      "name": "SHA256SUMS.txt",
+      "size": 274,
+      "sha256": "12c76e7b90bab5e02ca793d9d755098de8cc2b1a466b515773fef0cd4e11a2b9"
+    }
+  ],
+  "fingerprint": "51f85ea28a375b2aa65bf9437397e45415ecd039a31fdd26e2ac60f72b97993e",
+  "stages": [
+    {
+      "name": "full-windows-ci",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:45:14.327Z",
+      "result": {
+        "runId": 49393585900,
+        "attempt": 1,
+        "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "runtime": "win22-20261207.389.1-X64-24.22.3",
+        "environments": [
+          {
+            "shard": 1,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 2,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 3,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 4,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 5,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 6,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 7,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 8,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          }
+        ],
+        "url": "https://github.com/zhshenry/ai-bot/actions/runs/49393585900"
+      },
+      "finishedAt": "2026-12-14T21:45:18.143Z",
+      "durationMs": 3816.2826
+    },
+    {
+      "name": "upload-draft",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:45:25.956Z",
+      "finishedAt": "2026-12-14T21:48:25.173Z",
+      "durationMs": 179216.4657
+    },
+    {
+      "name": "upload:AI-Bot-0.2.4-rc.4-setup.exe:remote-check:1",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:45:25.957Z",
+      "result": false,
+      "finishedAt": "2026-12-14T21:45:27.002Z",
+      "durationMs": 1044.6832999999988
+    },
+    {
+      "name": "upload:AI-Bot-0.2.4-rc.4-setup.exe:transfer:1",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:45:27.003Z",
+      "result": "",
+      "finishedAt": "2026-12-14T21:48:07.404Z",
+      "durationMs": 160400.1338
+    },
+    {
+      "name": "upload:AI-Bot-0.2.4-rc.4-setup.exe:verify:1",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:48:07.405Z",
+      "finishedAt": "2026-12-14T21:48:08.489Z",
+      "durationMs": 1084.1171000000031
+    },
+    {
+      "name": "upload:AI-Bot-0.2.4-rc.4-setup.exe.blockmap:remote-check:1",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:48:08.491Z",
+      "result": false,
+      "finishedAt": "2026-12-14T21:48:09.568Z",
+      "durationMs": 1077.2860000000219
+    },
+    {
+      "name": "upload:AI-Bot-0.2.4-rc.4-setup.exe.blockmap:transfer:1",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:48:09.571Z",
+      "result": "",
+      "finishedAt": "2026-12-14T21:48:13.473Z",
+      "durationMs": 3902.748499999987
+    },
+    {
+      "name": "upload:AI-Bot-0.2.4-rc.4-setup.exe.blockmap:verify:1",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:48:13.475Z",
+      "finishedAt": "2026-12-14T21:48:14.621Z",
+      "durationMs": 1146.0108999999939
+    },
+    {
+      "name": "upload:latest.yml:remote-check:1",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:48:14.622Z",
+      "result": false,
+      "finishedAt": "2026-12-14T21:48:15.713Z",
+      "durationMs": 1090.881299999979
+    },
+    {
+      "name": "upload:latest.yml:transfer:1",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:48:15.714Z",
+      "result": "",
+      "finishedAt": "2026-12-14T21:48:18.652Z",
+      "durationMs": 2937.3632999999973
+    },
+    {
+      "name": "upload:latest.yml:verify:1",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:48:18.654Z",
+      "finishedAt": "2026-12-14T21:48:19.718Z",
+      "durationMs": 1064.958100000018
+    },
+    {
+      "name": "upload:SHA256SUMS.txt:remote-check:1",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:48:19.720Z",
+      "result": false,
+      "finishedAt": "2026-12-14T21:48:20.788Z",
+      "durationMs": 1067.9326
+    },
+    {
+      "name": "upload:SHA256SUMS.txt:transfer:1",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:48:20.790Z",
+      "result": "",
+      "finishedAt": "2026-12-14T21:48:24.144Z",
+      "durationMs": 3354.649400000024
+    },
+    {
+      "name": "upload:SHA256SUMS.txt:verify:1",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:48:24.145Z",
+      "finishedAt": "2026-12-14T21:48:25.172Z",
+      "durationMs": 1026.3114999999816
+    },
+    {
+      "name": "draft-actions-verification",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:51:26.187Z",
+      "result": {
+        "runId": 49401242259,
+        "attempt": 1,
+        "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "releaseId": 482341321,
+        "draft": true,
+        "installerSha256": "c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724",
+        "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+        "url": "https://github.com/zhshenry/ai-bot/actions/runs/49401242259",
+        "directory": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-A3Ex6w",
+        "archive": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49401242259\\1\\16811414269-8bb6f50339bd7e027ce4457dd2d400bbe3a32e1e1b86452e61aa445ccaee562f.zip",
+        "artifactId": 16811414269,
+        "digest": "sha256:8bb6f50339bd7e027ce4457dd2d400bbe3a32e1e1b86452e61aa445ccaee562f",
+        "installed": {
+          "status": "passed",
+          "version": "0.2.4-rc.4",
+          "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+          "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+          "installerSha256": "c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724",
+          "installer": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.2.4-rc.4-draft\\AI-Bot-0.2.4-rc.4-setup.exe",
+          "directory": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-6wxtoP",
+          "checks": [
+            "visible NSIS progress and automatic healthy startup",
+            "real NSIS current-user install",
+            "installed protected file runner write, conflict refusal and delete",
+            "installed shelf create/read",
+            "same-version restart preserved note"
+          ],
+          "untested": [
+            "UAC / SmartScreen",
+            "cross-version automatic update",
+            "Linux"
+          ],
+          "visibleInstall": {
+            "status": "passed",
+            "progress": {
+              "title": "AI Bot Setup ",
+              "pid": 1448,
+              "visibleProgress": true
+            },
+            "automaticStartup": {
+              "title": "AI Bot",
+              "pid": 1400,
+              "executable": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-6wxtoP\\app\\AI Bot.exe"
+            }
+          },
+          "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+          "fileGuard": {
+            "status": "passed",
+            "runnerSha256": "f3b752ffaaab1450f5e2825c7edf0e6fd478d65fd939025dbb53c429b47f126e",
+            "checks": [
+              "protected write",
+              "stale-content deletion refused",
+              "protected delete"
+            ]
+          }
+        }
+      },
+      "finishedAt": "2026-12-14T21:51:37.931Z",
+      "durationMs": 11744.432499999999
+    },
+    {
+      "name": "full-windows-ci",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:51:44.670Z",
+      "result": {
+        "runId": 49393585900,
+        "attempt": 1,
+        "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "runtime": "win22-20261207.389.1-X64-24.22.3",
+        "environments": [
+          {
+            "shard": 1,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 2,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 3,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 4,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 5,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 6,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 7,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 8,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          }
+        ],
+        "url": "https://github.com/zhshenry/ai-bot/actions/runs/49393585900"
+      },
+      "finishedAt": "2026-12-14T21:51:48.575Z",
+      "durationMs": 3905.0587
+    },
+    {
+      "name": "draft-actions-verification",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:51:51.059Z",
+      "result": {
+        "runId": 49401242259,
+        "attempt": 1,
+        "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "releaseId": 482341321,
+        "draft": true,
+        "installerSha256": "c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724",
+        "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+        "url": "https://github.com/zhshenry/ai-bot/actions/runs/49401242259",
+        "directory": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-JUStyp",
+        "archive": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49401242259\\1\\16811414269-8bb6f50339bd7e027ce4457dd2d400bbe3a32e1e1b86452e61aa445ccaee562f.zip",
+        "artifactId": 16811414269,
+        "digest": "sha256:8bb6f50339bd7e027ce4457dd2d400bbe3a32e1e1b86452e61aa445ccaee562f",
+        "installed": {
+          "status": "passed",
+          "version": "0.2.4-rc.4",
+          "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+          "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+          "installerSha256": "c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724",
+          "installer": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.2.4-rc.4-draft\\AI-Bot-0.2.4-rc.4-setup.exe",
+          "directory": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-6wxtoP",
+          "checks": [
+            "visible NSIS progress and automatic healthy startup",
+            "real NSIS current-user install",
+            "installed protected file runner write, conflict refusal and delete",
+            "installed shelf create/read",
+            "same-version restart preserved note"
+          ],
+          "untested": [
+            "UAC / SmartScreen",
+            "cross-version automatic update",
+            "Linux"
+          ],
+          "visibleInstall": {
+            "status": "passed",
+            "progress": {
+              "title": "AI Bot Setup ",
+              "pid": 1448,
+              "visibleProgress": true
+            },
+            "automaticStartup": {
+              "title": "AI Bot",
+              "pid": 1400,
+              "executable": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-6wxtoP\\app\\AI Bot.exe"
+            }
+          },
+          "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+          "fileGuard": {
+            "status": "passed",
+            "runnerSha256": "f3b752ffaaab1450f5e2825c7edf0e6fd478d65fd939025dbb53c429b47f126e",
+            "checks": [
+              "protected write",
+              "stale-content deletion refused",
+              "protected delete"
+            ]
+          }
+        }
+      },
+      "finishedAt": "2026-12-14T21:52:00.018Z",
+      "durationMs": 8959.380299999999
+    },
+    {
+      "name": "publish",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:52:00.047Z",
+      "result": "{\"url\":\"https://api.github.com/repos/zhshenry/ai-bot/releases/482341321\",\"assets_url\":\"https://api.github.com/repos/zhshenry/ai-bot/releases/482341321/assets\",\"upload_url\":\"https://uploads.github.com/repos/zhshenry/ai-bot/releases/482341321/assets{?name,label}\",\"html_url\":\"https://github.com/zhshenry/ai-bot/releases/tag/v0.2.4-rc.4\",\"id\":482341321,\"author\":{\"login\":\"zhshenry\",\"id\":54107847,\"node_id\":\"MDQ6VXNlcjU0MTA3ODQ3\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/54107847?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/zhshenry\",\"html_url\":\"https://github.com/zhshenry\",\"followers_url\":\"https://api.github.com/users/zhshenry/followers\",\"following_url\":\"https://api.github.com/users/zhshenry/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/zhshenry/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/zhshenry/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/zhshenry/subscriptions\",\"organizations_url\":\"https://api.github.com/users/zhshenry/orgs\",\"repos_url\":\"https://api.github.com/users/zhshenry/repos\",\"events_url\":\"https://api.github.com/users/zhshenry/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/zhshenry/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"node_id\":\"RE_kwDOV91zMc4cv_HJ\",\"tag_name\":\"v0.2.4-rc.4\",\"target_commitish\":\"main\",\"name\":\"AI Bot v0.2.4-rc.4\",\"draft\":false,\"immutable\":false,\"prerelease\":true,\"created_at\":\"2026-12-14T21:42:51Z\",\"updated_at\":\"2026-12-14T21:52:00Z\",\"published_at\":\"2026-12-14T21:52:00Z\",\"assets\":[{\"url\":\"https://api.github.com/repos/zhshenry/ai-bot/releases/assets/881901268\",\"id\":881901268,\"node_id\":\"RA_kwDOV91zMc40kL7U\",\"name\":\"AI-Bot-0.2.4-rc.4-setup.exe\",\"label\":\"\",\"uploader\":{\"login\":\"zhshenry\",\"id\":54107847,\"node_id\":\"MDQ6VXNlcjU0MTA3ODQ3\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/54107847?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/zhshenry\",\"html_url\":\"https://github.com/zhshenry\",\"followers_url\":\"https://api.github.com/users/zhshenry/followers\",\"following_url\":\"https://api.github.com/users/zhshenry/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/zhshenry/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/zhshenry/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/zhshenry/subscriptions\",\"organizations_url\":\"https://api.github.com/users/zhshenry/orgs\",\"repos_url\":\"https://api.github.com/users/zhshenry/repos\",\"events_url\":\"https://api.github.com/users/zhshenry/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/zhshenry/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"content_type\":\"application/x-msdownload\",\"state\":\"uploaded\",\"size\":258126272,\"digest\":\"sha256:c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724\",\"download_count\":0,\"created_at\":\"2026-12-14T21:45:29Z\",\"updated_at\":\"2026-12-14T21:48:07Z\",\"browser_download_url\":\"https://github.com/zhshenry/ai-bot/releases/download/v0.2.4-rc.4/AI-Bot-0.2.4-rc.4-setup.exe\"},{\"url\":\"https://api.github.com/repos/zhshenry/ai-bot/releases/assets/881911074\",\"id\":881911074,\"node_id\":\"RA_kwDOV91zMc40kOUi\",\"name\":\"AI-Bot-0.2.4-rc.4-setup.exe.blockmap\",\"label\":\"\",\"uploader\":{\"login\":\"zhshenry\",\"id\":54107847,\"node_id\":\"MDQ6VXNlcjU0MTA3ODQ3\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/54107847?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/zhshenry\",\"html_url\":\"https://github.com/zhshenry\",\"followers_url\":\"https://api.github.com/users/zhshenry/followers\",\"following_url\":\"https://api.github.com/users/zhshenry/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/zhshenry/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/zhshenry/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/zhshenry/subscriptions\",\"organizations_url\":\"https://api.github.com/users/zhshenry/orgs\",\"repos_url\":\"https://api.github.com/users/zhshenry/repos\",\"events_url\":\"https://api.github.com/users/zhshenry/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/zhshenry/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"content_type\":\"application/octet-stream\",\"state\":\"uploaded\",\"size\":260896,\"digest\":\"sha256:dc808c560043a3583d960df69afd447ec443a6d8852607b91c441dd0e1d602fc\",\"download_count\":0,\"created_at\":\"2026-12-14T21:48:12Z\",\"updated_at\":\"2026-12-14T21:48:13Z\",\"browser_download_url\":\"https://github.com/zhshenry/ai-bot/releases/download/v0.2.4-rc.4/AI-Bot-0.2.4-rc.4-setup.exe.blockmap\"},{\"url\":\"https://api.github.com/repos/zhshenry/ai-bot/releases/assets/881911414\",\"id\":881911414,\"node_id\":\"RA_kwDOV91zMc40kOZ2\",\"name\":\"latest.yml\",\"label\":\"\",\"uploader\":{\"login\":\"zhshenry\",\"id\":54107847,\"node_id\":\"MDQ6VXNlcjU0MTA3ODQ3\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/54107847?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/zhshenry\",\"html_url\":\"https://github.com/zhshenry\",\"followers_url\":\"https://api.github.com/users/zhshenry/followers\",\"following_url\":\"https://api.github.com/users/zhshenry/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/zhshenry/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/zhshenry/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/zhshenry/subscriptions\",\"organizations_url\":\"https://api.github.com/users/zhshenry/orgs\",\"repos_url\":\"https://api.github.com/users/zhshenry/repos\",\"events_url\":\"https://api.github.com/users/zhshenry/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/zhshenry/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"content_type\":\"application/octet-stream\",\"state\":\"uploaded\",\"size\":356,\"digest\":\"sha256:070862f7de00bb19426b4ddc704fe7efc605f54bc835fa1f1ca8e3d21faeee87\",\"download_count\":0,\"created_at\":\"2026-12-14T21:48:18Z\",\"updated_at\":\"2026-12-14T21:48:18Z\",\"browser_download_url\":\"https://github.com/zhshenry/ai-bot/releases/download/v0.2.4-rc.4/latest.yml\"},{\"url\":\"https://api.github.com/repos/zhshenry/ai-bot/releases/assets/881911818\",\"id\":881911818,\"node_id\":\"RA_kwDOV91zMc40kOgK\",\"name\":\"SHA256SUMS.txt\",\"label\":\"\",\"uploader\":{\"login\":\"zhshenry\",\"id\":54107847,\"node_id\":\"MDQ6VXNlcjU0MTA3ODQ3\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/54107847?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/zhshenry\",\"html_url\":\"https://github.com/zhshenry\",\"followers_url\":\"https://api.github.com/users/zhshenry/followers\",\"following_url\":\"https://api.github.com/users/zhshenry/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/zhshenry/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/zhshenry/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/zhshenry/subscriptions\",\"organizations_url\":\"https://api.github.com/users/zhshenry/orgs\",\"repos_url\":\"https://api.github.com/users/zhshenry/repos\",\"events_url\":\"https://api.github.com/users/zhshenry/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/zhshenry/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"content_type\":\"text/plain; charset=utf-8\",\"state\":\"uploaded\",\"size\":274,\"digest\":\"sha256:12c76e7b90bab5e02ca793d9d755098de8cc2b1a466b515773fef0cd4e11a2b9\",\"download_count\":0,\"created_at\":\"2026-12-14T21:48:23Z\",\"updated_at\":\"2026-12-14T21:48:23Z\",\"browser_download_url\":\"https://github.com/zhshenry/ai-bot/releases/download/v0.2.4-rc.4/SHA256SUMS.txt\"}],\"tarball_url\":\"https://api.github.com/repos/zhshenry/ai-bot/tarball/v0.2.4-rc.4\",\"zipball_url\":\"https://api.github.com/repos/zhshenry/ai-bot/zipball/v0.2.4-rc.4\",\"body\":\"Windows x64，版本 0.2.4-rc.4。\\n本版为 RC 预发布版。已开启「接收预发布更新」的安装版可接收，也可手动下载；不替换正式最新版。\\n\\n## 更新内容\\n\\n### 本次重点\\r\\n\\r\\n- Bot 概览以任务在前展示，角色、模型、权限等设置统一从弹窗编辑；例行任务开关可直接操作。\\r\\n- 桌面搜索统一为 Bot 名录弹窗；机器人在回复或等待确认时保持原位置，搜索结果变化也不再挤动背景列表。\\r\\n- Coding Agent 会话查询可沿已有 ID 直接定位，准确区分历史与原任务状态，减少额外绑定和重复索要 ID。\\r\\n- 补齐多种原应用的会话入口与操作：WorkBuddy、Qoder CN、TRAE CN 桌面应用，以及 Grok Build、Pi、DSH 等 CLI；按支持版本和连接条件提供能力。\\r\\n\\r\\n### Bot 概览、搜索与侧栏\\r\\n\\r\\n- 概览按任务、角色及运行设置分组；角色、模型、审批和回复风格沿用原保存逻辑，以统一弹窗打开。例行任务展示名称、执行时间及独立开关。\\r\\n- 桌面放大镜、图标栏搜索和 Ctrl+K 打开同一个名录。未输入时按保存顺序显示 Bot，输入后保留 Bot、群聊和消息查询及原消息定位。\\r\\n- 搜索加载、空结果和失败保持固定外框；结果在内部滚动。窄窗适配、键盘循环、入口焦点和聊天草稿继续保留。\\r\\n- 侧栏沿用已保存的分组和顺序，运行、排队、未读或等待确认只更新状态。拖动及键盘排序继续保存用户选择的位置。\\r\\n\\r\\n### Coding Agent 查询与原会话操作\\r\\n\\r\\n- 已取得明确会话 ID 时直接定位；只读列表和状态查询使用读取权限，避免额外要求先绑定或开启写权限。\\r\\n- 分开显示历史记录与原服务的实时证据。历史未加载、服务断线或缺少状态时保留未知结果，避免把它们当成空闲或已完成。\\r\\n- Grok Build 合并重复入口，并保留原连接来源及配置。Pi 原生新建和会话占用检查、DSH 历史与原任务控制、Hermes 管理及网关接入按各家实际能力提供。\\r\\n- 原任务操作保留原项目、模型及原生规则。停止、改名、删除等写操作继续核对准确目标并确认，结果不明时先回查。\\r\\n\\r\\n### Desktop 应用与签到\\r\\n\\r\\n- WorkBuddy、Qoder CN、TRAE CN 提供各自的桌面连接与会话入口。首次连接按应用内提示先正常退出原客户端，再由 AI Bot 打开受控连接；断开保留原应用与聊天。\\r\\n- 原会话的新建、续聊、结果读取和可用的管理操作依账号、项目及支持版本提供，原应用自己的工具审批继续在原应用处理。\\r\\n- WorkBuddy 在用户明确要求定时签到并保留 CSV 时，改进正常对话内的安排与生效回执。单条旧签到安排沿用原编号及历史，撤销可恢复旧安排。\\r\\n- 普通提醒、分析、定时唤醒和其他 Bot 不能借用当前用户消息授予领取权限；CSV 写入暂不可用时继续单独补写原记录。\\r\\n\\r\\n### 记忆与上下文\\r\\n\\r\\n- 「仅这个 Bot」作为整个私有区域的标题，常用内容与具体主题分组展示；「所有 Bot」入口保留原范围。\\r\\n- 普通记忆页隐藏归档正文，其他主题继续编辑、自动保存和冲突处理，原归档数据与接口保留。\\r\\n- 发送给模型的自动记忆精简重复来源说明，同时保留业务日期、正文及无法确定的原文；编辑文件与历史记录不因此改写。\\r\\n\\r\\n### 更新说明与入口\\r\\n\\r\\n- 版本公告保留完整发行说明和当前版本标记，移除其中重复的安装／重启按钮；帮助、设置和全局更新入口继续保留。\\r\\n\\r\\n### 使用边界\\r\\n\\r\\n各家原应用的操作依支持版本、账号连接、原服务或扩展接入条件提供，具体限制以应用详情为准。真实账号及原窗口的效果需独立验收；协议、隔离测试和本次发行验收不代表已替用户执行真实签到或控制实际工作会话。\\n\\n## 安装与数据\\n\\n安装版（Setup）支持应用内自动下载更新和重启安装。\\n桌面设置保存在 %APPDATA%/AI Bot，工作区数据保存在 %USERPROFILE%/.aibot；不共享 ONOSAN 或 CMO 数据。\"}",
+      "finishedAt": "2026-12-14T21:52:01.269Z",
+      "durationMs": 1222.3281000000025
+    },
+    {
+      "name": "published-actions-verification",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:54:41.201Z",
+      "result": {
+        "runId": 49401947523,
+        "attempt": 1,
+        "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "releaseId": 482341321,
+        "draft": false,
+        "installerSha256": "c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724",
+        "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+        "url": "https://github.com/zhshenry/ai-bot/actions/runs/49401947523",
+        "directory": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-pyzCrc",
+        "archive": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49401947523\\1\\16813656356-70a2f29ec9e8ecb793995216afdb1c0f8b3d9eb273b2bb5f7a87019e59d9ac9a.zip",
+        "artifactId": 16813656356,
+        "digest": "sha256:70a2f29ec9e8ecb793995216afdb1c0f8b3d9eb273b2bb5f7a87019e59d9ac9a",
+        "installed": {
+          "status": "passed",
+          "version": "0.2.4-rc.4",
+          "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+          "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+          "installerSha256": "c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724",
+          "installer": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.2.4-rc.4-published\\AI-Bot-0.2.4-rc.4-setup.exe",
+          "directory": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-Lf6vNl",
+          "checks": [
+            "visible NSIS progress and automatic healthy startup",
+            "real NSIS current-user install",
+            "installed protected file runner write, conflict refusal and delete",
+            "installed shelf create/read",
+            "same-version restart preserved note"
+          ],
+          "untested": [
+            "UAC / SmartScreen",
+            "cross-version automatic update",
+            "Linux"
+          ],
+          "visibleInstall": {
+            "status": "passed",
+            "progress": {
+              "title": "AI Bot Setup ",
+              "pid": 5876,
+              "visibleProgress": true
+            },
+            "automaticStartup": {
+              "title": "AI Bot",
+              "pid": 6604,
+              "executable": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-Lf6vNl\\app\\AI Bot.exe"
+            }
+          },
+          "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+          "fileGuard": {
+            "status": "passed",
+            "runnerSha256": "f3b752ffaaab1450f5e2825c7edf0e6fd478d65fd939025dbb53c429b47f126e",
+            "checks": [
+              "protected write",
+              "stale-content deletion refused",
+              "protected delete"
+            ]
+          }
+        }
+      },
+      "finishedAt": "2026-12-14T21:54:52.835Z",
+      "durationMs": 11633.9177
+    },
+    {
+      "name": "published-actions-verification",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:54:56.665Z",
+      "result": {
+        "runId": 49401947523,
+        "attempt": 1,
+        "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "releaseId": 482341321,
+        "draft": false,
+        "installerSha256": "c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724",
+        "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+        "url": "https://github.com/zhshenry/ai-bot/actions/runs/49401947523",
+        "directory": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-PGQF4n",
+        "archive": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49401947523\\1\\16813656356-70a2f29ec9e8ecb793995216afdb1c0f8b3d9eb273b2bb5f7a87019e59d9ac9a.zip",
+        "artifactId": 16813656356,
+        "digest": "sha256:70a2f29ec9e8ecb793995216afdb1c0f8b3d9eb273b2bb5f7a87019e59d9ac9a",
+        "installed": {
+          "status": "passed",
+          "version": "0.2.4-rc.4",
+          "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+          "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+          "installerSha256": "c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724",
+          "installer": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.2.4-rc.4-published\\AI-Bot-0.2.4-rc.4-setup.exe",
+          "directory": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-Lf6vNl",
+          "checks": [
+            "visible NSIS progress and automatic healthy startup",
+            "real NSIS current-user install",
+            "installed protected file runner write, conflict refusal and delete",
+            "installed shelf create/read",
+            "same-version restart preserved note"
+          ],
+          "untested": [
+            "UAC / SmartScreen",
+            "cross-version automatic update",
+            "Linux"
+          ],
+          "visibleInstall": {
+            "status": "passed",
+            "progress": {
+              "title": "AI Bot Setup ",
+              "pid": 5876,
+              "visibleProgress": true
+            },
+            "automaticStartup": {
+              "title": "AI Bot",
+              "pid": 6604,
+              "executable": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-Lf6vNl\\app\\AI Bot.exe"
+            }
+          },
+          "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+          "fileGuard": {
+            "status": "passed",
+            "runnerSha256": "f3b752ffaaab1450f5e2825c7edf0e6fd478d65fd939025dbb53c429b47f126e",
+            "checks": [
+              "protected write",
+              "stale-content deletion refused",
+              "protected delete"
+            ]
+          }
+        }
+      },
+      "finishedAt": "2026-12-14T21:55:05.526Z",
+      "durationMs": 8860.4828
+    },
+    {
+      "name": "public-upgrade",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:55:05.530Z",
+      "result": {
+        "runId": 49401947226,
+        "attempt": 1,
+        "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "oldVersion": "0.2.4-rc.3",
+        "version": "0.2.4-rc.4",
+        "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+        "url": "https://github.com/zhshenry/ai-bot/actions/runs/49401947226",
+        "directory": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-vjg51y",
+        "archive": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49401947226\\1\\16814535685-a123f777a5869df05163314e1802305bdcb6dc569f0ef2cf6d5058b802150042.zip",
+        "artifactId": 16814535685,
+        "digest": "sha256:a123f777a5869df05163314e1802305bdcb6dc569f0ef2cf6d5058b802150042"
+      },
+      "finishedAt": "2026-12-14T21:55:16.986Z",
+      "durationMs": 11456.0818
+    },
+    {
+      "name": "published-actions-verification",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:55:20.765Z",
+      "result": {
+        "runId": 49401947523,
+        "attempt": 1,
+        "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "releaseId": 482341321,
+        "draft": false,
+        "installerSha256": "c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724",
+        "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+        "url": "https://github.com/zhshenry/ai-bot/actions/runs/49401947523",
+        "directory": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-0JXo6Q",
+        "archive": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49401947523\\1\\16813656356-70a2f29ec9e8ecb793995216afdb1c0f8b3d9eb273b2bb5f7a87019e59d9ac9a.zip",
+        "artifactId": 16813656356,
+        "digest": "sha256:70a2f29ec9e8ecb793995216afdb1c0f8b3d9eb273b2bb5f7a87019e59d9ac9a",
+        "installed": {
+          "status": "passed",
+          "version": "0.2.4-rc.4",
+          "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+          "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+          "installerSha256": "c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724",
+          "installer": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.2.4-rc.4-published\\AI-Bot-0.2.4-rc.4-setup.exe",
+          "directory": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-Lf6vNl",
+          "checks": [
+            "visible NSIS progress and automatic healthy startup",
+            "real NSIS current-user install",
+            "installed protected file runner write, conflict refusal and delete",
+            "installed shelf create/read",
+            "same-version restart preserved note"
+          ],
+          "untested": [
+            "UAC / SmartScreen",
+            "cross-version automatic update",
+            "Linux"
+          ],
+          "visibleInstall": {
+            "status": "passed",
+            "progress": {
+              "title": "AI Bot Setup ",
+              "pid": 5876,
+              "visibleProgress": true
+            },
+            "automaticStartup": {
+              "title": "AI Bot",
+              "pid": 6604,
+              "executable": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-Lf6vNl\\app\\AI Bot.exe"
+            }
+          },
+          "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+          "fileGuard": {
+            "status": "passed",
+            "runnerSha256": "f3b752ffaaab1450f5e2825c7edf0e6fd478d65fd939025dbb53c429b47f126e",
+            "checks": [
+              "protected write",
+              "stale-content deletion refused",
+              "protected delete"
+            ]
+          }
+        }
+      },
+      "finishedAt": "2026-12-14T21:55:29.688Z",
+      "durationMs": 8922.3869
+    },
+    {
+      "name": "public-upgrade",
+      "status": "passed",
+      "startedAt": "2026-12-14T21:55:29.691Z",
+      "result": {
+        "runId": 49401947476,
+        "attempt": 1,
+        "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "oldVersion": "0.2.3",
+        "version": "0.2.4-rc.4",
+        "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+        "url": "https://github.com/zhshenry/ai-bot/actions/runs/49401947476",
+        "directory": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-3iUdZ5",
+        "archive": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49401947476\\1\\16812699705-ce6d39813f142c3f7ff6392e6665e212a86a16244790768ebc9d6bcd6ff06f91.zip",
+        "artifactId": 16812699705,
+        "digest": "sha256:ce6d39813f142c3f7ff6392e6665e212a86a16244790768ebc9d6bcd6ff06f91"
+      },
+      "finishedAt": "2026-12-14T21:55:41.066Z",
+      "durationMs": 11375.6734
+    }
+  ],
+  "ci": {
+    "runId": 49393585900,
+    "attempt": 1,
+    "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+    "runtime": "win22-20261207.389.1-X64-24.22.3",
+    "environments": [
+      {
+        "shard": 1,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 2,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 3,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 4,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 5,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 6,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 7,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      },
+      {
+        "shard": 8,
+        "runtime": "win22-20261207.389.1-X64-24.22.3"
+      }
+    ],
+    "url": "https://github.com/zhshenry/ai-bot/actions/runs/49393585900"
+  },
+  "releaseId": 482341321,
+  "verification": {
+    "draft": {
+      "runId": 49401242259,
+      "attempt": 1,
+      "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+      "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+      "releaseId": 482341321,
+      "draft": true,
+      "installerSha256": "c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724",
+      "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+      "url": "https://github.com/zhshenry/ai-bot/actions/runs/49401242259",
+      "directory": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-JUStyp",
+      "archive": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49401242259\\1\\16811414269-8bb6f50339bd7e027ce4457dd2d400bbe3a32e1e1b86452e61aa445ccaee562f.zip",
+      "artifactId": 16811414269,
+      "digest": "sha256:8bb6f50339bd7e027ce4457dd2d400bbe3a32e1e1b86452e61aa445ccaee562f",
+      "installed": {
+        "status": "passed",
+        "version": "0.2.4-rc.4",
+        "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "installerSha256": "c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724",
+        "installer": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.2.4-rc.4-draft\\AI-Bot-0.2.4-rc.4-setup.exe",
+        "directory": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-6wxtoP",
+        "checks": [
+          "visible NSIS progress and automatic healthy startup",
+          "real NSIS current-user install",
+          "installed protected file runner write, conflict refusal and delete",
+          "installed shelf create/read",
+          "same-version restart preserved note"
+        ],
+        "untested": [
+          "UAC / SmartScreen",
+          "cross-version automatic update",
+          "Linux"
+        ],
+        "visibleInstall": {
+          "status": "passed",
+          "progress": {
+            "title": "AI Bot Setup ",
+            "pid": 1448,
+            "visibleProgress": true
+          },
+          "automaticStartup": {
+            "title": "AI Bot",
+            "pid": 1400,
+            "executable": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-6wxtoP\\app\\AI Bot.exe"
+          }
+        },
+        "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+        "fileGuard": {
+          "status": "passed",
+          "runnerSha256": "f3b752ffaaab1450f5e2825c7edf0e6fd478d65fd939025dbb53c429b47f126e",
+          "checks": [
+            "protected write",
+            "stale-content deletion refused",
+            "protected delete"
+          ]
+        }
+      }
+    },
+    "published": {
+      "runId": 49401947523,
+      "attempt": 1,
+      "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+      "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+      "releaseId": 482341321,
+      "draft": false,
+      "installerSha256": "c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724",
+      "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+      "url": "https://github.com/zhshenry/ai-bot/actions/runs/49401947523",
+      "directory": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-0JXo6Q",
+      "archive": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49401947523\\1\\16813656356-70a2f29ec9e8ecb793995216afdb1c0f8b3d9eb273b2bb5f7a87019e59d9ac9a.zip",
+      "artifactId": 16813656356,
+      "digest": "sha256:70a2f29ec9e8ecb793995216afdb1c0f8b3d9eb273b2bb5f7a87019e59d9ac9a",
+      "installed": {
+        "status": "passed",
+        "version": "0.2.4-rc.4",
+        "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+        "installerSha256": "c8c9d8916b9330e518a1510822f16c73c83588774a1fb2e4255985cc2285e724",
+        "installer": "D:\\a\\ai-bot\\ai-bot\\release\\downloads\\v0.2.4-rc.4-published\\AI-Bot-0.2.4-rc.4-setup.exe",
+        "directory": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-Lf6vNl",
+        "checks": [
+          "visible NSIS progress and automatic healthy startup",
+          "real NSIS current-user install",
+          "installed protected file runner write, conflict refusal and delete",
+          "installed shelf create/read",
+          "same-version restart preserved note"
+        ],
+        "untested": [
+          "UAC / SmartScreen",
+          "cross-version automatic update",
+          "Linux"
+        ],
+        "visibleInstall": {
+          "status": "passed",
+          "progress": {
+            "title": "AI Bot Setup ",
+            "pid": 5876,
+            "visibleProgress": true
+          },
+          "automaticStartup": {
+            "title": "AI Bot",
+            "pid": 6604,
+            "executable": "C:\\Users\\runneradmin\\AppData\\Local\\Temp\\ai-bot-installed-Lf6vNl\\app\\AI Bot.exe"
+          }
+        },
+        "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+        "fileGuard": {
+          "status": "passed",
+          "runnerSha256": "f3b752ffaaab1450f5e2825c7edf0e6fd478d65fd939025dbb53c429b47f126e",
+          "checks": [
+            "protected write",
+            "stale-content deletion refused",
+            "protected delete"
+          ]
+        }
+      }
+    }
+  },
+  "upgrades": {
+    "0.2.4-rc.3": {
+      "runId": 49401947226,
+      "attempt": 1,
+      "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+      "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+      "oldVersion": "0.2.4-rc.3",
+      "version": "0.2.4-rc.4",
+      "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+      "url": "https://github.com/zhshenry/ai-bot/actions/runs/49401947226",
+      "directory": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-vjg51y",
+      "archive": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49401947226\\1\\16814535685-a123f777a5869df05163314e1802305bdcb6dc569f0ef2cf6d5058b802150042.zip",
+      "artifactId": 16814535685,
+      "digest": "sha256:a123f777a5869df05163314e1802305bdcb6dc569f0ef2cf6d5058b802150042"
+    },
+    "0.2.3": {
+      "runId": 49401947476,
+      "attempt": 1,
+      "candidate": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+      "verifier": "6d05109e5a7b97d053ce64c5ced646948f766e57",
+      "oldVersion": "0.2.3",
+      "version": "0.2.4-rc.4",
+      "installedBundleSha256": "4d5fe727536b2f9d1e5e02507e4d1138f7d501dd65ecbbebeb72a9da3867b874",
+      "url": "https://github.com/zhshenry/ai-bot/actions/runs/49401947476",
+      "directory": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-3iUdZ5",
+      "archive": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc4\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49401947476\\1\\16812699705-ce6d39813f142c3f7ff6392e6665e212a86a16244790768ebc9d6bcd6ff06f91.zip",
+      "artifactId": 16812699705,
+      "digest": "sha256:ce6d39813f142c3f7ff6392e6665e212a86a16244790768ebc9d6bcd6ff06f91"
+    }
+  }
+}

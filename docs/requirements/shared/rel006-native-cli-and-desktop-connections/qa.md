@@ -1,5 +1,7 @@
 # REL006 验收
 
+2026-12-15 发行补记：Coding Agent 已知会话查询、实时状态和权限说明，以及已实现的 Grok／Pi／DSH／Hermes 原会话接入已发布；完整候选、安装和升级通过。真实账号／原窗口、支持版本及 Hermes 实机网关仍单独待验；Pi 隔离环境补修、原失败、只读定位和新增占用保护回归另有原件。 [v0.2.4-rc.4 发行与认证证据](../rel002-release-and-issue-workflow/release-v0.2.4-rc.4-20261215.md#rc-发行结果)。下文带日期的开发状态和原始边界保留。
+
 2026-12-15 RC4 Windows 补验修正：30 秒夹具准备未解决问题，已撤回。只读诊断在两个 Node 版本定位为隔离环境缺少完整可信 PowerShell 模块路径；现只指定 Windows 自带 CIM 模块目录，保留生产占用检查、原 10 秒限时和取消条件。新增隔离子进程的外部占用／退出后续跑回归并固定预检；本地七文件双 worker 通过，准确新候选 Windows、安装与升级仍待验。见 [根因、失败与修复原件](../rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/manifest.json)。
 
 2026-12-14 Pi／Hermes／DSH 增量：原生 Pi 新建和占用保护、Hermes 原网关会话管理／运行代次控制，以及 DSH 0.3.0-rc.1 原生只读历史／模型读取已完成实现和定向验证。真实 Pi SDK Bot 工具链、厂商源码／模拟协议、本机 DSH 真实只读样例、服务包和未验证范围分别见 [本次验收与 checked handoff](pi-hermes-dsh-sessions-20261214.md#实际验收与剩余范围)。本项未发版，不能沿用下方 RC3 的安装认证作为新功能验证。

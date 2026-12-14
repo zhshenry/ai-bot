@@ -1,5 +1,7 @@
 # Bot 概览合并与统一弹窗 · 本地验收
 
+2026-12-15 发行补记：Bot 任务概览、统一编辑弹窗、固定名录搜索、侧栏保存顺序和应用详情分区已发布；完整候选 Windows、安装和双来源升级通过。原隔离界面及失败证据保留。 [v0.2.4-rc.4 发行与认证证据](../rel002-release-and-issue-workflow/release-v0.2.4-rc.4-20261215.md#rc-发行结果)。下文带日期的开发状态和原始边界保留。
+
 2026-12-15 真实 renderer 补验：整合时将组织技能烟测从旧 Activity 页签移到概览资源区，仍验证实际技能安装和启用。 两文件四项、全库类型及范围 Lint 通过；新准确候选的完整 Windows 和安装发行另验。原失败与实测见 [发行证据](../rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/manifest.json)。
 
 本地实现及定向验收完成；未更新安装版、部署或发布。本地范围开发交接及当前文件指纹以[当前 schema 3 交接回执](evidence/bot-overview-20261215/developer-handoffs/handoff-6/receipt.json)为准，本文不替代该门禁或完整 Windows。

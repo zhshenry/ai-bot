@@ -1,5 +1,7 @@
 # REL020 · Desktop 应用连接、会话管理与 Bot 签到
 
+2026-12-15 发行补记：WorkBuddy、Qoder CN、TRAE CN 已实现的桌面连接和会话控制已发布；完整候选、安装和升级通过。真实账号、原窗口及不受支持版本继续单独核验，厂商分析中的未实现能力不算交付。 [v0.2.4-rc.4 发行与认证证据](../rel002-release-and-issue-workflow/release-v0.2.4-rc.4-20261215.md#rc-发行结果)。下文带日期的开发状态和原始边界保留。
+
 2026-12-14 后续：用户确认 Qoder CN／TRAE CN 同时接入签到和 Desktop 会话。已新增原卡连接、专属权限、原生会话操作及 Bot 例行/CSV 共用流程；源码和隔离验收见[两家接入增量](qoder-trae-connectors-20261214.md)。原生审批仍在原应用处理；真实账号、原窗口效果、完整 Windows 与发行继续待验。下方早期“待接入”状态按日期保留，不替代当前增量与最终交接回执。
 
 2026-12-14 WorkBuddy Desktop 原会话控制已接入开发源码：沿用现有卡片和 Bot 权限，新增受控私有桥接及六项原会话操作，独立辅助进程避免断开时关闭应用。隔离 Electron／Pi、原卡交互和服务包已有验证；[Qoder CN／TRAE CN 接入分析](qoder-trae-connection-analysis-20261214.md)已完成，两家仍待接入。范围、检查与剩余厂商验收见 [控制增量](workbuddy-control-20261214.md)和[验收](qa-workbuddy-control-20261214.md)，尚未发行。

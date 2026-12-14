@@ -1,0 +1,3 @@
+To https://github.com/zhshenry/ai-bot.git
+   3b0b0489c..f5cc33ff6  HEAD -> main
+{"tag":"v0.2.4-rc.4","candidate":"f5cc33ff6340972cf34900572f82672b9411c006","base":"3b0b0489cdba30b2e89af8909f3e486432f5f8ce","checkoutHead":"3b0b0489cdba30b2e89af8909f3e486432f5f8ce","worktree":"C:/Users/henry/.codex/worktrees/release-v024-rc4/ai_bot","createdAt":"2026-12-14T18:31:29.122Z","sourceFiles":1676,"fromVersions":["0.2.4-rc.3","0.2.3"],"requestId":"fe22c7b7-f10c-44a5-ae4c-bf99d3af8386","phase":"main-pushed","mainPushedAt":"2026-12-14T18:34:21.942Z","handoffRequestStatus":"dispatched","ciRun":49361816275,"handoffRun":49361820456}

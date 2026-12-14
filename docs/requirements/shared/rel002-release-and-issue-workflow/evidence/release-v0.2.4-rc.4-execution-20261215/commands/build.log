@@ -1,0 +1,453 @@
+
+> ai-bot@0.2.4-rc.4 release:build:win C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot
+> pnpm package:prepare && pnpm build:cua:win && electron-builder --config electron-builder.release.yml --win --publish never && node scripts/release/prepare-release.mjs
+
+
+> ai-bot@0.2.4-rc.4 package:prepare C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot
+> pnpm build && pnpm build:server && pnpm build:updater && pnpm build:cloudflared && pnpm build:browser && pnpm build:duckdb && pnpm build:file-guard
+
+
+> ai-bot@0.2.4-rc.4 build C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot
+> tsc -b && tsc -p tsconfig.server.json && vite build
+
+vite v7.3.8 building client environment for production...
+transforming...
+✓ 6022 modules transformed.
+rendering chunks...
+computing gzip size...
+.aibot-scratch/build/ui/index.html                                                     1.00 kB │ gzip:   0.47 kB
+.aibot-scratch/build/ui/rail.html                                                      1.07 kB │ gzip:   0.43 kB
+.aibot-scratch/build/ui/assets/KaTeX_Size3-Regular-CTq5MqoE.woff                       4.42 kB
+.aibot-scratch/build/ui/assets/KaTeX_Size4-Regular-Dl5lxZxV.woff2                      4.93 kB
+.aibot-scratch/build/ui/assets/cursor-128-D_P4sIyM.webp                                4.96 kB
+.aibot-scratch/build/ui/assets/KaTeX_Size2-Regular-Dy4dx90m.woff2                      5.21 kB
+.aibot-scratch/build/ui/assets/KaTeX_Size1-Regular-mCD8mA8B.woff2                      5.47 kB
+.aibot-scratch/build/ui/assets/geist-mono-symbols2-wght-normal-CO5SzqOn.woff2          5.81 kB
+.aibot-scratch/build/ui/assets/KaTeX_Size4-Regular-BF-4gkZK.woff                       5.98 kB
+.aibot-scratch/build/ui/assets/geist-mono-cyrillic-ext-wght-normal-X_5orZeX.woff2      6.18 kB
+.aibot-scratch/build/ui/assets/KaTeX_Size2-Regular-oD1tc_U0.woff                       6.19 kB
+.aibot-scratch/build/ui/assets/KaTeX_Size1-Regular-C195tn64.woff                       6.50 kB
+.aibot-scratch/build/ui/assets/KaTeX_Caligraphic-Regular-Di6jR-x-.woff2                6.91 kB
+.aibot-scratch/build/ui/assets/KaTeX_Caligraphic-Bold-Dq_IR9rO.woff2                   6.91 kB
+.aibot-scratch/build/ui/assets/geist-cyrillic-ext-wght-normal-DjL33-gN.woff2           7.42 kB
+.aibot-scratch/build/ui/assets/text-changes.worker-B1Vl7z6B.js                         7.52 kB
+.aibot-scratch/build/ui/assets/KaTeX_Size3-Regular-DgpXs0kz.ttf                        7.59 kB
+.aibot-scratch/build/ui/assets/KaTeX_Caligraphic-Regular-CTRA-rTL.woff                 7.66 kB
+.aibot-scratch/build/ui/assets/geist-mono-vietnamese-wght-normal-DadHysG0.woff2        7.70 kB
+.aibot-scratch/build/ui/assets/KaTeX_Caligraphic-Bold-BEiXGLvX.woff                    7.72 kB
+.aibot-scratch/build/ui/assets/cursor-192-TWSdnzcT.webp                                7.92 kB
+.aibot-scratch/build/ui/assets/geist-vietnamese-wght-normal-6IgcOCM7.woff2             8.00 kB
+.aibot-scratch/build/ui/assets/island-icons-BBJb7Tog.svg                               8.02 kB │ gzip:   3.05 kB
+.aibot-scratch/build/ui/assets/KaTeX_Script-Regular-D3wIWfF6.woff2                     9.64 kB
+.aibot-scratch/build/ui/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2            10.25 kB
+.aibot-scratch/build/ui/assets/KaTeX_SansSerif-Regular-DDBCnlJ7.woff2                 10.34 kB
+.aibot-scratch/build/ui/assets/KaTeX_Size4-Regular-DWFBv043.ttf                       10.36 kB
+.aibot-scratch/build/ui/assets/KaTeX_Script-Regular-D5yQViql.woff                     10.59 kB
+.aibot-scratch/build/ui/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2             11.23 kB
+.aibot-scratch/build/ui/assets/cursor-256-Mw4jC-Z3.webp                               11.24 kB
+.aibot-scratch/build/ui/assets/KaTeX_Fraktur-Regular-CTYiF6lA.woff2                   11.32 kB
+.aibot-scratch/build/ui/assets/KaTeX_Fraktur-Bold-CL6g_b3V.woff2                      11.35 kB
+.aibot-scratch/build/ui/assets/KaTeX_Size2-Regular-B7gKUWhC.ttf                       11.51 kB
+.aibot-scratch/build/ui/assets/KaTeX_SansSerif-Italic-C3H0VqGB.woff2                  12.03 kB
+.aibot-scratch/build/ui/assets/KaTeX_SansSerif-Bold-D1sUS0GD.woff2                    12.22 kB
+.aibot-scratch/build/ui/assets/KaTeX_Size1-Regular-Dbsnue_I.ttf                       12.23 kB
+.aibot-scratch/build/ui/assets/KaTeX_SansSerif-Regular-CS6fqUqJ.woff                  12.32 kB
+.aibot-scratch/build/ui/assets/KaTeX_Caligraphic-Regular-wX97UBjC.ttf                 12.34 kB
+.aibot-scratch/build/ui/assets/KaTeX_Caligraphic-Bold-ATXxdsX0.ttf                    12.37 kB
+.aibot-scratch/build/ui/assets/geist-mono-cyrillic-wght-normal-DiZS0aHC.woff2         12.94 kB
+.aibot-scratch/build/ui/assets/KaTeX_Fraktur-Regular-Dxdc4cR9.woff                    13.21 kB
+.aibot-scratch/build/ui/assets/KaTeX_Fraktur-Bold-BsDP51OF.woff                       13.30 kB
+.aibot-scratch/build/ui/assets/KaTeX_Typewriter-Regular-CO6r4hn1.woff2                13.57 kB
+.aibot-scratch/build/ui/assets/KaTeX_SansSerif-Italic-DN2j7dab.woff                   14.11 kB
+.aibot-scratch/build/ui/assets/KaTeX_SansSerif-Bold-DbIhKOiC.woff                     14.41 kB
+.aibot-scratch/build/ui/assets/geist-mono-latin-ext-wght-normal-Bwz-egvJ.woff2        14.70 kB
+.aibot-scratch/build/ui/assets/geist-cyrillic-wght-normal-BEAKL7Jp.woff2              15.08 kB
+.aibot-scratch/build/ui/assets/KaTeX_Typewriter-Regular-C0xS9mPB.woff                 16.03 kB
+.aibot-scratch/build/ui/assets/KaTeX_Math-BoldItalic-CZnvNsCZ.woff2                   16.40 kB
+.aibot-scratch/build/ui/assets/KaTeX_Math-Italic-t53AETM-.woff2                       16.44 kB
+.aibot-scratch/build/ui/assets/geist-latin-ext-wght-normal-DC-KSUi6.woff2             16.51 kB
+.aibot-scratch/build/ui/assets/KaTeX_Script-Regular-C5JkGWo-.ttf                      16.65 kB
+.aibot-scratch/build/ui/assets/KaTeX_Main-BoldItalic-DxDJ3AOS.woff2                   16.78 kB
+.aibot-scratch/build/ui/assets/KaTeX_Main-Italic-NWA7e6Wa.woff2                       16.99 kB
+.aibot-scratch/build/ui/assets/KaTeX_Math-BoldItalic-iY-2wyZ7.woff                    18.67 kB
+.aibot-scratch/build/ui/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2              18.75 kB
+.aibot-scratch/build/ui/assets/KaTeX_Math-Italic-DA0__PXp.woff                        18.75 kB
+.aibot-scratch/build/ui/assets/inter-greek-wght-normal-CkhJZR-_.woff2                 19.00 kB
+.aibot-scratch/build/ui/assets/KaTeX_Main-BoldItalic-SpSLRI95.woff                    19.41 kB
+.aibot-scratch/build/ui/assets/KaTeX_SansSerif-Regular-BNo7hRIc.ttf                   19.44 kB
+.aibot-scratch/build/ui/assets/KaTeX_Fraktur-Regular-CB_wures.ttf                     19.57 kB
+.aibot-scratch/build/ui/assets/KaTeX_Fraktur-Bold-BdnERNNW.ttf                        19.58 kB
+.aibot-scratch/build/ui/assets/table-file.worker-KkMx-SNx.js                          19.61 kB
+.aibot-scratch/build/ui/assets/KaTeX_Main-Italic-BMLOBm91.woff                        19.68 kB
+.aibot-scratch/build/ui/assets/KaTeX_SansSerif-Italic-YYjJ1zSn.ttf                    22.36 kB
+.aibot-scratch/build/ui/assets/geist-mono-latin-wght-normal-XN7g48iV.woff2            23.13 kB
+.aibot-scratch/build/ui/assets/KaTeX_SansSerif-Bold-CFMepnvq.ttf                      24.50 kB
+.aibot-scratch/build/ui/assets/KaTeX_Main-Bold-Cx986IdX.woff2                         25.32 kB
+.aibot-scratch/build/ui/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2          25.96 kB
+.aibot-scratch/build/ui/assets/KaTeX_Main-Regular-B22Nviop.woff2                      26.27 kB
+.aibot-scratch/build/ui/assets/KaTeX_Typewriter-Regular-D3Ib7_Hf.ttf                  27.56 kB
+.aibot-scratch/build/ui/assets/KaTeX_AMS-Regular-BQhdFMY1.woff2                       28.08 kB
+.aibot-scratch/build/ui/assets/geist-latin-wght-normal-BgDaEnEv.woff2                 29.40 kB
+.aibot-scratch/build/ui/assets/KaTeX_Main-Bold-Jm3AIy58.woff                          29.91 kB
+.aibot-scratch/build/ui/assets/KaTeX_Main-Regular-Dr94JaBh.woff                       30.77 kB
+.aibot-scratch/build/ui/assets/KaTeX_Math-BoldItalic-B3XSjfu4.ttf                     31.20 kB
+.aibot-scratch/build/ui/assets/KaTeX_Math-Italic-flOr_0UB.ttf                         31.31 kB
+.aibot-scratch/build/ui/assets/KaTeX_Main-BoldItalic-DzxPMmG6.ttf                     32.97 kB
+.aibot-scratch/build/ui/assets/KaTeX_AMS-Regular-DMm9YOAa.woff                        33.52 kB
+.aibot-scratch/build/ui/assets/KaTeX_Main-Italic-3WenGoN9.ttf                         33.58 kB
+.aibot-scratch/build/ui/assets/inter-latin-wght-normal-Dx4kXJAl.woff2                 48.26 kB
+.aibot-scratch/build/ui/assets/KaTeX_Main-Bold-waoOVXN0.ttf                           51.34 kB
+.aibot-scratch/build/ui/assets/KaTeX_Main-Regular-ypZvNtVU.ttf                        53.58 kB
+.aibot-scratch/build/ui/assets/KaTeX_AMS-Regular-DRggAlZN.ttf                         63.63 kB
+.aibot-scratch/build/ui/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2             85.07 kB
+.aibot-scratch/build/ui/assets/windowlight-BsjLgr8t.jpg                              251.71 kB
+.aibot-scratch/build/ui/assets/spatial-C8HLLqPG.jpg                                  272.63 kB
+.aibot-scratch/build/ui/assets/FilePreviewPanel-CaL-qCyi.css                           4.12 kB │ gzip:   1.14 kB
+.aibot-scratch/build/ui/assets/island-state-mJ40siA_.css                               5.79 kB │ gzip:   1.39 kB
+.aibot-scratch/build/ui/assets/settings-index-Ctu7zrVE.css                             6.48 kB │ gzip:   1.60 kB
+.aibot-scratch/build/ui/assets/katex-BYZTj3zW.css                                     29.29 kB │ gzip:   8.05 kB
+.aibot-scratch/build/ui/assets/island-CI6WaSH9.css                                    31.63 kB │ gzip:   5.98 kB
+.aibot-scratch/build/ui/assets/styles-Br26D6rF.css                                   361.38 kB │ gzip:  58.00 kB
+.aibot-scratch/build/ui/assets/colors-Cc3OSVma.js                                      0.11 kB │ gzip:   0.12 kB
+.aibot-scratch/build/ui/assets/channel-DL-NkHqd.js                                     0.11 kB │ gzip:   0.13 kB
+.aibot-scratch/build/ui/assets/desktop-viewer-CF-OpSo0.js                              0.13 kB │ gzip:   0.15 kB
+.aibot-scratch/build/ui/assets/short-path-CFdoTK8t.js                                  0.15 kB │ gzip:   0.14 kB
+.aibot-scratch/build/ui/assets/arrow-left-C5sYr_fz.js                                  0.16 kB │ gzip:   0.16 kB
+.aibot-scratch/build/ui/assets/range-OtVwhkKS.js                                       0.18 kB │ gzip:   0.17 kB
+.aibot-scratch/build/ui/assets/tool-groups-CMbCNH9n.js                                 0.19 kB │ gzip:   0.17 kB
+.aibot-scratch/build/ui/assets/glass-popup-BcnI83sv.js                                 0.19 kB │ gzip:   0.18 kB
+.aibot-scratch/build/ui/assets/chunk-2Q5K7J3B--2LrXKvU.js                              0.19 kB │ gzip:   0.16 kB
+.aibot-scratch/build/ui/assets/bot-profile-BVsTZM4y.js                                 0.21 kB │ gzip:   0.18 kB
+.aibot-scratch/build/ui/assets/BotEditorContext-pVM7fzEp.js                            0.21 kB │ gzip:   0.18 kB
+.aibot-scratch/build/ui/assets/moon-CCFMVKZc.js                                        0.21 kB │ gzip:   0.19 kB
+.aibot-scratch/build/ui/assets/log-out-DUlh3CtP.js                                     0.23 kB │ gzip:   0.19 kB
+.aibot-scratch/build/ui/assets/chunk-JWPE2WC7-Dju4W3tI.js                              0.23 kB │ gzip:   0.17 kB
+.aibot-scratch/build/ui/assets/chunk-XXDRQBXY-DAofj-mh.js                              0.23 kB │ gzip:   0.21 kB
+.aibot-scratch/build/ui/assets/room-turn-timeout-BNYUxB5k.js                           0.23 kB │ gzip:   0.20 kB
+.aibot-scratch/build/ui/assets/minimize-2-CipJSjsQ.js                                  0.24 kB │ gzip:   0.19 kB
+.aibot-scratch/build/ui/assets/message-circle-BY6WiTPC.js                              0.24 kB │ gzip:   0.21 kB
+.aibot-scratch/build/ui/assets/database-CtcKrL4O.js                                    0.24 kB │ gzip:   0.20 kB
+.aibot-scratch/build/ui/assets/users-round-Da4M_v9F.js                                 0.25 kB │ gzip:   0.21 kB
+.aibot-scratch/build/ui/assets/plug-zAMd_4xB.js                                        0.26 kB │ gzip:   0.19 kB
+.aibot-scratch/build/ui/assets/file-up-BKqhm_oV.js                                     0.30 kB │ gzip:   0.21 kB
+.aibot-scratch/build/ui/assets/laptop-Cvwjg5xl.js                                      0.30 kB │ gzip:   0.23 kB
+.aibot-scratch/build/ui/assets/folder-plus-D2EvKnzB.js                                 0.30 kB │ gzip:   0.22 kB
+.aibot-scratch/build/ui/assets/hourglass-Szv4MjoH.js                                   0.36 kB │ gzip:   0.24 kB
+.aibot-scratch/build/ui/assets/image-plus-BNiY7Ps3.js                                  0.36 kB │ gzip:   0.25 kB
+.aibot-scratch/build/ui/assets/chunk-5VM5RSS4-BTwwbk5S.js                              0.37 kB │ gzip:   0.27 kB
+.aibot-scratch/build/ui/assets/calendar-clock-H_lN4epj.js                              0.37 kB │ gzip:   0.25 kB
+.aibot-scratch/build/ui/assets/local-vm-readiness-Bo2_FCVu.js                          0.37 kB │ gzip:   0.26 kB
+.aibot-scratch/build/ui/assets/init-Dmth1JHB.js                                        0.38 kB │ gzip:   0.19 kB
+.aibot-scratch/build/ui/assets/cloud-files-C0540yMp.js                                 0.44 kB │ gzip:   0.31 kB
+.aibot-scratch/build/ui/assets/calendar-days-BTnjGpWf.js                               0.49 kB │ gzip:   0.26 kB
+.aibot-scratch/build/ui/assets/chunk-KQW6MTUR-D7M1EEps.js                              0.51 kB │ gzip:   0.36 kB
+.aibot-scratch/build/ui/assets/minimize-CmIha9Gu.js                                    0.54 kB │ gzip:   0.27 kB
+.aibot-scratch/build/ui/assets/useConfirmation-CaSUVZ8b.js                             0.55 kB │ gzip:   0.33 kB
+.aibot-scratch/build/ui/assets/swimlanesDiagram-K3J5GTZL-BzpZ5DVH.js                   0.57 kB │ gzip:   0.38 kB
+.aibot-scratch/build/ui/assets/Layer-v5IR13MM.js                                       0.58 kB │ gzip:   0.39 kB
+.aibot-scratch/build/ui/assets/wrench-DHIoZPKG.js                                      0.60 kB │ gzip:   0.38 kB
+.aibot-scratch/build/ui/assets/infoDiagram-5W2HQ5XZ-CoCTvR77.js                        0.61 kB │ gzip:   0.42 kB
+.aibot-scratch/build/ui/assets/keyboard-oa3cJ9lU.js                                    0.66 kB │ gzip:   0.34 kB
+.aibot-scratch/build/ui/assets/ServiceIcon-Ip5k6q6M.js                                 0.67 kB │ gzip:   0.41 kB
+.aibot-scratch/build/ui/assets/use-stable-callback-D4hcx3vl.js                         0.85 kB │ gzip:   0.42 kB
+.aibot-scratch/build/ui/assets/apart-from-turns-pGThQYID.js                            0.88 kB │ gzip:   0.48 kB
+.aibot-scratch/build/ui/assets/app-catalog-cache-DA6KCvQ9.js                           0.90 kB │ gzip:   0.51 kB
+.aibot-scratch/build/ui/assets/AppsSection-DOePy8AB.js                                 0.92 kB │ gzip:   0.49 kB
+.aibot-scratch/build/ui/assets/rail-CQO6KEar.js                                        0.94 kB │ gzip:   0.55 kB
+.aibot-scratch/build/ui/assets/sizeCapture-INFHLROL-4TRt8z3b.js                        0.96 kB │ gzip:   0.54 kB
+.aibot-scratch/build/ui/assets/ToolPageShell-YRsaAf1t.js                               0.98 kB │ gzip:   0.54 kB
+.aibot-scratch/build/ui/assets/BotPickerList-Ceg5syDq.js                               1.04 kB │ gzip:   0.61 kB
+.aibot-scratch/build/ui/assets/remote-desktop-CsSfkXSy.js                              1.24 kB │ gzip:   0.60 kB
+.aibot-scratch/build/ui/assets/useBotSettingsDerived-Br22KKfe.js                       1.31 kB │ gzip:   0.73 kB
+.aibot-scratch/build/ui/assets/x-CFVb88Xo.js                                           1.36 kB │ gzip:   0.80 kB
+.aibot-scratch/build/ui/assets/ordinal-BeghXfj9.js                                     1.47 kB │ gzip:   0.61 kB
+.aibot-scratch/build/ui/assets/speech-services-Bu-zq5UX.js                             1.53 kB │ gzip:   0.59 kB
+.aibot-scratch/build/ui/assets/memory-DjFBtJmN.js                                      1.53 kB │ gzip:   0.81 kB
+.aibot-scratch/build/ui/assets/MenuMotion-D7SIh5nz.js                                  1.54 kB │ gzip:   0.88 kB
+.aibot-scratch/build/ui/assets/railroadDiagram-SM67HX2B-C-JeicDt.js                    1.63 kB │ gzip:   0.77 kB
+.aibot-scratch/build/ui/assets/dockerfile-BcOcwvcX.js                                  1.74 kB │ gzip:   0.60 kB
+.aibot-scratch/build/ui/assets/abnfDiagram-YUKMZFIV-C7-3R5AW.js                        1.84 kB │ gzip:   0.90 kB
+.aibot-scratch/build/ui/assets/connected-apps-B3OfMPnr.js                              1.86 kB │ gzip:   0.88 kB
+.aibot-scratch/build/ui/assets/chunk-7TKQ45FW-BZO7xtdd.js                              1.88 kB │ gzip:   0.83 kB
+.aibot-scratch/build/ui/assets/pegDiagram-BGZESJAR-BxLlkkKt.js                         1.98 kB │ gzip:   0.94 kB
+.aibot-scratch/build/ui/assets/ebnfDiagram-VR2GEFS7-C0s9-Pvk.js                        2.03 kB │ gzip:   0.89 kB
+.aibot-scratch/build/ui/assets/setup-import-B6Eiil98.js                                2.14 kB │ gzip:   0.89 kB
+.aibot-scratch/build/ui/assets/activity-DZwOBaYp.js                                    2.15 kB │ gzip:   1.04 kB
+.aibot-scratch/build/ui/assets/SignedInSites-D7dUggFf.js                               2.36 kB │ gzip:   1.10 kB
+.aibot-scratch/build/ui/assets/BrowserDesktop-zl7qoyq2.js                              2.47 kB │ gzip:   1.29 kB
+.aibot-scratch/build/ui/assets/diff-D97Zzqfu.js                                        2.57 kB │ gzip:   0.70 kB
+.aibot-scratch/build/ui/assets/org-library-Ccbu-aO8.js                                 2.67 kB │ gzip:   1.08 kB
+.aibot-scratch/build/ui/assets/ShareDepartmentDialog-BEdAVgUn.js                       2.68 kB │ gzip:   1.12 kB
+.aibot-scratch/build/ui/assets/json-Cp-IABpG.js                                        2.82 kB │ gzip:   0.78 kB
+.aibot-scratch/build/ui/assets/InboxActive-C_Q48dRR.js                                 2.88 kB │ gzip:   1.32 kB
+.aibot-scratch/build/ui/assets/computer-takeover-Bczwjw83.js                           2.96 kB │ gzip:   1.34 kB
+.aibot-scratch/build/ui/assets/jsonc-Des-eS-w.js                                       3.11 kB │ gzip:   0.80 kB
+.aibot-scratch/build/ui/assets/json5-C9tS-k6U.js                                       3.25 kB │ gzip:   0.83 kB
+.aibot-scratch/build/ui/assets/arc-UbyzOkqk.js                                         3.42 kB │ gzip:   1.46 kB
+.aibot-scratch/build/ui/assets/MarkdownFilePreview-mE7iGnnF.js                         3.73 kB │ gzip:   1.49 kB
+.aibot-scratch/build/ui/assets/OpenAiCompatServers-fHzTA7mv.js                         4.04 kB │ gzip:   1.63 kB
+.aibot-scratch/build/ui/assets/SettingsDialog-D5P6iB3b.js                              4.25 kB │ gzip:   1.90 kB
+.aibot-scratch/build/ui/assets/diagram-UMYRVEAY-apzfB_-V.js                            4.31 kB │ gzip:   1.90 kB
+.aibot-scratch/build/ui/assets/defaultLocale-CzDG__Ur.js                               4.70 kB │ gzip:   2.19 kB
+.aibot-scratch/build/ui/assets/release-highlights-B2Dkgc5X.js                          4.70 kB │ gzip:   2.12 kB
+.aibot-scratch/build/ui/assets/VoiceSetupDialog-C31kn-dQ.js                            4.72 kB │ gzip:   1.98 kB
+.aibot-scratch/build/ui/assets/native-view-obscured-B0LmlwDF.js                        4.77 kB │ gzip:   2.11 kB
+.aibot-scratch/build/ui/assets/index-DVBvMn51.js                                       4.86 kB │ gzip:   1.93 kB
+.aibot-scratch/build/ui/assets/TeamDialog-CxCDkWLz.js                                  4.96 kB │ gzip:   2.19 kB
+.aibot-scratch/build/ui/assets/RemoteAgentSettingsPanel-BZRXC-kc.js                    5.10 kB │ gzip:   1.96 kB
+.aibot-scratch/build/ui/assets/LiveDesktop-DiWJ2SSa.js                                 5.19 kB │ gzip:   2.14 kB
+.aibot-scratch/build/ui/assets/xml-sdJ4AIDG.js                                         5.38 kB │ gzip:   1.21 kB
+.aibot-scratch/build/ui/assets/CookieImportDialog-Blbq8xiT.js                          5.42 kB │ gzip:   2.05 kB
+.aibot-scratch/build/ui/assets/chunk-HTAEGDNF-CJSsESKY.js                              5.60 kB │ gzip:   2.59 kB
+.aibot-scratch/build/ui/assets/IslandChat-DUURHYze.js                                  5.70 kB │ gzip:   2.22 kB
+.aibot-scratch/build/ui/assets/index-DcMV1Iss.js                                       5.75 kB │ gzip:   2.45 kB
+.aibot-scratch/build/ui/assets/linear-ChbPfC31.js                                      5.99 kB │ gzip:   2.46 kB
+.aibot-scratch/build/ui/assets/diagram-YEKJPTXX-D1h_aFzj.js                            6.11 kB │ gzip:   2.64 kB
+.aibot-scratch/build/ui/assets/pieDiagram-CAPJLFHJ-Dj_ppvXK.js                         6.32 kB │ gzip:   2.64 kB
+.aibot-scratch/build/ui/assets/toml-vGWfd6FD.js                                        6.43 kB │ gzip:   1.28 kB
+.aibot-scratch/build/ui/assets/proto-C7zT0LnQ.js                                       6.55 kB │ gzip:   1.42 kB
+.aibot-scratch/build/ui/assets/WhatChangedView-uvsO_fSy.js                             6.71 kB │ gzip:   2.86 kB
+.aibot-scratch/build/ui/assets/r-Cf5RLm7j.js                                           6.74 kB │ gzip:   1.84 kB
+.aibot-scratch/build/ui/assets/CommandAllowlistDialog-lW_qS5ZF.js                      7.16 kB │ gzip:   2.58 kB
+.aibot-scratch/build/ui/assets/WebhookTrigger-DAQFcdW3.js                              7.23 kB │ gzip:   2.42 kB
+.aibot-scratch/build/ui/assets/diagram-PFPMY2P6-DUQlwSnk.js                            8.25 kB │ gzip:   3.69 kB
+.aibot-scratch/build/ui/assets/browser-logins-BpvlTHUr.js                              8.57 kB │ gzip:   3.33 kB
+.aibot-scratch/build/ui/assets/dart-bE4Kk8sk.js                                        8.62 kB │ gzip:   2.00 kB
+.aibot-scratch/build/ui/assets/DesktopViewer-C7cWYQWC.js                               8.75 kB │ gzip:   3.14 kB
+.aibot-scratch/build/ui/assets/kotlin-BdnUsdx6.js                                      8.79 kB │ gzip:   2.13 kB
+.aibot-scratch/build/ui/assets/makefile-CHLpvVh8.js                                    8.96 kB │ gzip:   1.77 kB
+.aibot-scratch/build/ui/assets/ShareBotDialog-pZNTa194.js                              9.00 kB │ gzip:   3.34 kB
+.aibot-scratch/build/ui/assets/index-Bs8ARkp1.js                                       9.26 kB │ gzip:   3.86 kB
+.aibot-scratch/build/ui/assets/sass-Cj5Yp3dK.js                                        9.29 kB │ gzip:   2.49 kB
+.aibot-scratch/build/ui/assets/AnnouncementsPage-BXFrBWUF.js                           9.47 kB │ gzip:   4.07 kB
+.aibot-scratch/build/ui/assets/cynefinDiagram-3GCD6N5R-CLwzTK__.js                    10.12 kB │ gzip:   3.65 kB
+.aibot-scratch/build/ui/assets/AvatarImageGenerator-BEKB7bwt.js                       10.19 kB │ gzip:   4.09 kB
+.aibot-scratch/build/ui/assets/places-D7F0gwQS.js                                     10.20 kB │ gzip:   3.19 kB
+.aibot-scratch/build/ui/assets/RoomPanel-Yv31uSce.js                                  10.20 kB │ gzip:   3.99 kB
+.aibot-scratch/build/ui/assets/TeamFilesPage-DfShQkLt.js                              10.33 kB │ gzip:   3.67 kB
+.aibot-scratch/build/ui/assets/chunk-FVRAUYC3-DsJY4xwk.js                             10.41 kB │ gzip:   4.32 kB
+.aibot-scratch/build/ui/assets/new-bot-Mn6aW0Uu.js                                    10.49 kB │ gzip:   4.04 kB
+.aibot-scratch/build/ui/assets/yaml-Buea-lGh.js                                       10.51 kB │ gzip:   2.27 kB
+.aibot-scratch/build/ui/assets/TeamMemoryDialog-DyIh2w_P.js                           10.77 kB │ gzip:   3.42 kB
+.aibot-scratch/build/ui/assets/diagram-ZIFT7M5P-CPRAIm8w.js                           11.02 kB │ gzip:   4.29 kB
+.aibot-scratch/build/ui/assets/diagram-OVF4WLC6-QZEKkZYR.js                           11.24 kB │ gzip:   3.99 kB
+.aibot-scratch/build/ui/assets/BrowserProfilesManager-ex7vZWVi.js                     11.89 kB │ gzip:   3.31 kB
+.aibot-scratch/build/ui/assets/FilesView-FYomeA61.js                                  11.96 kB │ gzip:   4.01 kB
+.aibot-scratch/build/ui/assets/wasm-MzD3tlZU.js                                       12.01 kB │ gzip:   2.19 kB
+.aibot-scratch/build/ui/assets/remote-desktop-panel-xB3L7cv_.js                       12.09 kB │ gzip:   4.29 kB
+.aibot-scratch/build/ui/assets/LocalVmWorkspace-BNp12nrY.js                           12.38 kB │ gzip:   4.28 kB
+.aibot-scratch/build/ui/assets/fish-BvzEVeQv.js                                       13.04 kB │ gzip:   1.74 kB
+.aibot-scratch/build/ui/assets/GroupUsageChip-BHF046Hw.js                             13.26 kB │ gzip:   4.57 kB
+.aibot-scratch/build/ui/assets/github-light-default-D7oLnXFd.js                       14.16 kB │ gzip:   3.04 kB
+.aibot-scratch/build/ui/assets/github-dark-default-Cuk6v7N8.js                        14.44 kB │ gzip:   3.13 kB
+.aibot-scratch/build/ui/assets/DesktopIsland-BLKy7wDg.js                              15.01 kB │ gzip:   4.79 kB
+.aibot-scratch/build/ui/assets/rust-B1yitclQ.js                                       15.07 kB │ gzip:   2.72 kB
+.aibot-scratch/build/ui/assets/lua-BaeVxFsk.js                                        15.54 kB │ gzip:   3.16 kB
+.aibot-scratch/build/ui/assets/chunk-AW2ZBBNX-Z8UzlMgy.js                             15.73 kB │ gzip:   4.41 kB
+.aibot-scratch/build/ui/assets/ishikawaDiagram-K3B6WC7H-CUzLUHhL.js                   17.50 kB │ gzip:   6.66 kB
+.aibot-scratch/build/ui/assets/time-CZ0C3Dvk.js                                       17.58 kB │ gzip:   5.97 kB
+.aibot-scratch/build/ui/assets/desktop-notices-R_-czqmb.js                            17.92 kB │ gzip:   7.78 kB
+.aibot-scratch/build/ui/assets/graphql-ChdNCCLP.js                                    18.00 kB │ gzip:   2.52 kB
+.aibot-scratch/build/ui/assets/VoiceSettings-Dlg9bKC5.js                              19.10 kB │ gzip:   5.81 kB
+.aibot-scratch/build/ui/assets/powershell-BmBUJMz7.js                                 20.16 kB │ gzip:   4.07 kB
+.aibot-scratch/build/ui/assets/kanban-definition-P3RFRI5V-DWV4kD9b.js                 20.32 kB │ gzip:   7.22 kB
+.aibot-scratch/build/ui/assets/index-BQsNV0zQ.js                                      20.37 kB │ gzip:   7.46 kB
+.aibot-scratch/build/ui/assets/sankeyDiagram-UM26HJRW-Bm70tW7t.js                     23.17 kB │ gzip:   8.55 kB
+.aibot-scratch/build/ui/assets/mindmap-definition-LZFPQGKD-Dqyy8u7v.js                23.21 kB │ gzip:   7.84 kB
+.aibot-scratch/build/ui/assets/sql-CRqJ_cUM.js                                        23.43 kB │ gzip:   7.42 kB
+.aibot-scratch/build/ui/assets/journeyDiagram-COXZFDF6-Dq90Tv7H.js                    23.60 kB │ gzip:   8.36 kB
+.aibot-scratch/build/ui/assets/graph-D8UmR1vK.js                                      23.89 kB │ gzip:   8.30 kB
+.aibot-scratch/build/ui/assets/WelcomeGate-BNwjHQj2.js                                24.24 kB │ gzip:   8.82 kB
+.aibot-scratch/build/ui/assets/wardleyDiagram-YMQ3BMBF-Bd08pU5k.js                    25.53 kB │ gzip:   6.81 kB
+.aibot-scratch/build/ui/assets/scss-D5BDwBP9.js                                       27.20 kB │ gzip:   4.20 kB
+.aibot-scratch/build/ui/assets/java-CylS5w8V.js                                       27.22 kB │ gzip:   4.26 kB
+.aibot-scratch/build/ui/assets/cn-DaT-yT0k.js                                         27.54 kB │ gzip:   8.69 kB
+.aibot-scratch/build/ui/assets/InboxPanel-Dh_Rf-Jl.js                                 29.11 kB │ gzip:   9.02 kB
+.aibot-scratch/build/ui/assets/gitGraphDiagram-XJZIOB7I-CksMmsmr.js                   29.45 kB │ gzip:   8.71 kB
+.aibot-scratch/build/ui/assets/GrokMoveDialog-57osEViU.js                             29.53 kB │ gzip:  11.30 kB
+.aibot-scratch/build/ui/assets/erDiagram-O2IAPWRE-6Lwn4gNu.js                         30.74 kB │ gzip:  10.59 kB
+.aibot-scratch/build/ui/assets/PlacesRail-CA6hH5MP.js                                 30.77 kB │ gzip:   9.33 kB
+.aibot-scratch/build/ui/assets/timeline-definition-YOQAKGHF-BB8sQaET.js               30.91 kB │ gzip:  10.20 kB
+.aibot-scratch/build/ui/assets/requirementDiagram-X7JNWC4A-Da5dK09u.js                31.07 kB │ gzip:   9.78 kB
+.aibot-scratch/build/ui/assets/TeamLibraryPanel-gbVutBAg.js                           31.15 kB │ gzip:  12.63 kB
+.aibot-scratch/build/ui/assets/step-CkmJJ7wq.js                                       32.42 kB │ gzip:   9.77 kB
+.aibot-scratch/build/ui/assets/quadrantDiagram-GDMTTRAM-BQMC9Gf5.js                   34.04 kB │ gzip:   9.99 kB
+.aibot-scratch/build/ui/assets/AccessSection-DoqzIUfN.js                              40.69 kB │ gzip:  10.94 kB
+.aibot-scratch/build/ui/assets/bash-Yzrsuije.js                                       41.48 kB │ gzip:   6.09 kB
+.aibot-scratch/build/ui/assets/stateDiagram-v2-TBUQTH76-cOMAt4ug.js                   41.77 kB │ gzip:  14.01 kB
+.aibot-scratch/build/ui/assets/vennDiagram-BLWOH2XV-9hTgfNMy.js                       42.01 kB │ gzip:  15.72 kB
+.aibot-scratch/build/ui/assets/blockDiagram-E7TT5TSB-CmPWl2uv.js                      42.76 kB │ gzip:  14.09 kB
+.aibot-scratch/build/ui/assets/TriggersPage-D5jbYP4Y.js                               43.16 kB │ gzip:  12.60 kB
+.aibot-scratch/build/ui/assets/xychartDiagram-TAQBALBS-CLx5SbSl.js                    44.79 kB │ gzip:  12.68 kB
+.aibot-scratch/build/ui/assets/dagre-W4DXFKR2-CfXrJIvf.js                             46.15 kB │ gzip:  16.48 kB
+.aibot-scratch/build/ui/assets/go-C27-OAKa.js                                         46.82 kB │ gzip:   5.18 kB
+.aibot-scratch/build/ui/assets/EnginesSettings-ByKvvv2X.js                            47.61 kB │ gzip:  10.92 kB
+.aibot-scratch/build/ui/assets/ExecutionPanel-CkVTixuW.js                             48.76 kB │ gzip:  15.75 kB
+.aibot-scratch/build/ui/assets/css-CLj8gQPS.js                                        49.04 kB │ gzip:  11.86 kB
+.aibot-scratch/build/ui/assets/classDiagram-v2-K4WV4PDN-DvPIRQQD.js                   49.90 kB │ gzip:  16.05 kB
+.aibot-scratch/build/ui/assets/VoiceSection-BulIKp4X.js                               51.11 kB │ gzip:  13.95 kB
+.aibot-scratch/build/ui/assets/ganttDiagram-R7TSEDQI-BIJKQOLW.js                      53.28 kB │ gzip:  18.35 kB
+.aibot-scratch/build/ui/assets/ruby-Ct1eTYOr.js                                       54.78 kB │ gzip:   7.20 kB
+.aibot-scratch/build/ui/assets/BotSettingsDialog-NEaetbl-.js                          55.97 kB │ gzip:  17.67 kB
+.aibot-scratch/build/ui/assets/html-pp8916En.js                                       57.25 kB │ gzip:  11.69 kB
+.aibot-scratch/build/ui/assets/engine-javascript-D5Xfc425.js                          58.84 kB │ gzip:  20.60 kB
+.aibot-scratch/build/ui/assets/markdown-Cvjx9yec.js                                   59.34 kB │ gzip:   5.64 kB
+.aibot-scratch/build/ui/assets/flowDiagram-OXPTDLAJ-fNaYHH-8.js                       63.43 kB │ gzip:  20.42 kB
+.aibot-scratch/build/ui/assets/ComputerPanel-BgShDNJw.js                              63.58 kB │ gzip:  18.70 kB
+.aibot-scratch/build/ui/assets/c4Diagram-CRA5TL53-B8lBAXlW.js                         65.85 kB │ gzip:  18.90 kB
+.aibot-scratch/build/ui/assets/TeamMapPage-DoLR0r2B.js                                66.47 kB │ gzip:  21.72 kB
+.aibot-scratch/build/ui/assets/python-B6aJPvgy.js                                     69.95 kB │ gzip:   9.13 kB
+.aibot-scratch/build/ui/assets/RoutinesPage-CnD3ykSw.js                               71.02 kB │ gzip:  18.73 kB
+.aibot-scratch/build/ui/assets/c-BIGW1oBm.js                                          72.11 kB │ gzip:  10.51 kB
+.aibot-scratch/build/ui/assets/BrowserPanel-DgswKz79.js                               75.04 kB │ gzip:  24.73 kB
+.aibot-scratch/build/ui/assets/diagram-2UJZ2QOL-v2gRGwuu.js                           81.15 kB │ gzip:  25.19 kB
+.aibot-scratch/build/ui/assets/cose-bilkent-JH36ORCC-Bid5MF1B.js                      81.73 kB │ gzip:  22.49 kB
+.aibot-scratch/build/ui/assets/swift-C2oV4EkX.js                                      87.23 kB │ gzip:  14.84 kB
+.aibot-scratch/build/ui/assets/core-CxBT3yo1.js                                       88.14 kB │ gzip:  28.33 kB
+.aibot-scratch/build/ui/assets/csharp-DSvCPggb.js                                     90.19 kB │ gzip:  10.75 kB
+.aibot-scratch/build/ui/assets/less-B1dDrJ26.js                                       97.63 kB │ gzip:  14.70 kB
+.aibot-scratch/build/ui/assets/settings-index-BK5X4m5t.js                             98.95 kB │ gzip:  29.80 kB
+.aibot-scratch/build/ui/assets/NewBotDialog-DoXAnwQE.js                              102.57 kB │ gzip:  32.71 kB
+.aibot-scratch/build/ui/assets/PluginsPanel-CVuklbpy.js                              110.85 kB │ gzip:  30.49 kB
+.aibot-scratch/build/ui/assets/swimlanes-N4OXWK64-DJSZ3UH-.js                        110.86 kB │ gzip:  40.52 kB
+.aibot-scratch/build/ui/assets/php-Csjmro_R.js                                       113.09 kB │ gzip:  28.74 kB
+.aibot-scratch/build/ui/assets/package-format-zh7L_r4w.js                            117.89 kB │ gzip:  37.58 kB
+.aibot-scratch/build/ui/assets/sequenceDiagram-ZO4K6R2Y-BcrKNJME.js                  118.95 kB │ gzip:  31.98 kB
+.aibot-scratch/build/ui/assets/logins-DHVRBr9b.js                                    126.69 kB │ gzip:  46.71 kB
+.aibot-scratch/build/ui/assets/mdx-Cmh6b_Ma.js                                       136.11 kB │ gzip:  23.35 kB
+.aibot-scratch/build/ui/assets/architectureDiagram-47P4ROYG-CHQGlJQz.js              151.86 kB │ gzip:  43.16 kB
+.aibot-scratch/build/ui/assets/javascript-wDzz0qaB.js                                174.83 kB │ gzip:  16.51 kB
+.aibot-scratch/build/ui/assets/tsx-COt5Ahok.js                                       175.54 kB │ gzip:  16.51 kB
+.aibot-scratch/build/ui/assets/jsx-g9-lgVsj.js                                       177.79 kB │ gzip:  16.61 kB
+.aibot-scratch/build/ui/assets/typescript-BPQ3VLAy.js                                181.08 kB │ gzip:  16.04 kB
+.aibot-scratch/build/ui/assets/desktop-connection-DFKFKj7z.js                        184.35 kB │ gzip:  55.98 kB
+.aibot-scratch/build/ui/assets/usecaseDiagram-VIAY4XPW-CAj6kv5o.js                   189.92 kB │ gzip:  50.76 kB
+.aibot-scratch/build/ui/assets/katex-HP8lGamR.js                                     261.31 kB │ gzip:  77.57 kB
+.aibot-scratch/build/ui/assets/island-state-FJBVgaBF.js                              314.49 kB │ gzip: 124.05 kB
+.aibot-scratch/build/ui/assets/SettingsModal-BEHrN8J7.js                             324.51 kB │ gzip:  83.90 kB
+.aibot-scratch/build/ui/assets/App-Bb-dMLPO.js                                       352.28 kB │ gzip: 102.44 kB
+.aibot-scratch/build/ui/assets/cytoscape.esm-BB4DxJjf.js                             443.04 kB │ gzip: 141.98 kB
+.aibot-scratch/build/ui/assets/mermaid.core-BEmpuyVd.js                              641.54 kB │ gzip: 156.30 kB
+.aibot-scratch/build/ui/assets/cynefin-EF2NZ3EQ-ig0zIPIU.js                          654.41 kB │ gzip: 139.11 kB
+.aibot-scratch/build/ui/assets/embed-DIxSrDga.js                                     775.18 kB │ gzip: 270.08 kB
+.aibot-scratch/build/ui/assets/cpp-DddhVWhK.js                                       796.96 kB │ gzip:  55.59 kB
+.aibot-scratch/build/ui/assets/zh-DAQWq99t.js                                        860.44 kB │ gzip: 258.65 kB
+.aibot-scratch/build/ui/assets/DataPanel-BJzeqAq8.js                               1,145.87 kB │ gzip: 342.65 kB
+.aibot-scratch/build/ui/assets/styles-DtHtZQ4n.js                                  1,155.54 kB │ gzip: 327.74 kB
+.aibot-scratch/build/ui/assets/elk-IJKZMXRS-DNCpFQow.js                            1,476.64 kB │ gzip: 453.51 kB
+.aibot-scratch/build/ui/assets/FilePreviewPanel-BjSdMHYK.js                        1,803.34 kB │ gzip: 562.61 kB
+✓ built in 26.39s
+
+> ai-bot@0.2.4-rc.4 build:server C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot
+> tsc -p tsconfig.server.build.json && node scripts/bundle-server.mjs
+
+
+> ai-bot@0.2.4-rc.4 build:updater C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot
+> node scripts/bundle-updater.mjs
+
+patched one-shot organisation relaunch
+
+> ai-bot@0.2.4-rc.4 build:cloudflared C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot
+> node scripts/prepare-cloudflared.mjs
+
+staged cloudflared 2026.10.3 for win32-x64
+
+> ai-bot@0.2.4-rc.4 build:browser C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot
+> node scripts/prepare-browser.mjs
+
+Browser ready: agent-browser 0.45.0 + Chromium headless 153.0.8010.47 (win32-x64)
+
+> ai-bot@0.2.4-rc.4 build:duckdb C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot
+> node scripts/prepare-duckdb.mjs
+
+Staged DuckDB 1.5.6-r.1 for win32-x64 at C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot\.aibot-scratch\build\native\duckdb\win32-x64
+
+> ai-bot@0.2.4-rc.4 build:file-guard C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot
+> node scripts/prepare-file-guard.mjs
+
+C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot\.aibot-scratch\build\native\file-guard\win32-x64\aibot-file-guard.exe
+
+> ai-bot@0.2.4-rc.4 build:cua:win C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot
+> node scripts/prepare-cua-win.mjs
+
+Staged CUA for win32-x64 from C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot\node_modules\.cache\aibot\cua-driver-0.45.4-win\cua-driver.exe
+  • electron-builder  version=26.15.3 os=10.0.26300
+  • loaded configuration  file=C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot\electron-builder.release.yml
+  • loaded parent configuration  file=C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot\electron-builder.yml
+  • executing @electron/rebuild  electronVersion=43.7.9 arch=x64 buildFromSource=false workspaceRoot=C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot projectDir=./ appDir=./
+  • installing native dependencies  arch=x64
+  • completed installing native dependencies
+  • packaging       platform=win32 arch=x64 electron=43.7.9 appOutDir=release\win-unpacked
+  • downloaded      label=electron progress=100%
+  • downloaded electron zip extracted successfully  output=C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot\release\win-unpacked
+  • searching for node modules  pm=pnpm searchDir=C:\Users\henry\.codex\worktrees\release-v024-rc4\ai_bot
+  • duplicate dependency references  dependencies=["@codemirror/language@6.13.1","@codemirror/state@6.7.6","@earendil-works/pi-ai@1.6.0","@lezer/highlight@1.2.5","react-dom@19.2.8","vega-interpreter@2.3.2","vega-lite@6.5.0","vega-themes@3.0.0","@smithy/node-http-handler@4.12.1","vega-expression@6.2.2","@codemirror/autocomplete@6.20.3","@types/mdast@4.0.4","unified@11.0.5","fast-string-width@3.0.2","fast-wrap-ansi@0.2.2","iconv-lite@0.7.3","libmime@5.6.3","remark-parse@11.0.0","@shikijs/types@4.4.3","@types/hast@3.0.5","micromark-util-decode-numeric-character-reference@2.0.2","micromark-util-normalize-identifier@2.0.1","unist-util-visit-parents@6.0.2","vfile@6.0.3","vega-dataflow@6.1.3","vega-format@2.1.3","vega-loader@5.1.3","vega-projection@2.1.3","vega-scale@8.1.3","vega-scenegraph@5.3.0","vega-statistics@2.0.0","vega-time@3.3.0","unist-util-visit@5.1.0","protobufjs@7.6.6","@smithy/core@3.41.1","@smithy/types@4.20.0","debug@4.4.3","@aws-sdk/types@3.975.1","@smithy/fetch-http-handler@5.8.1","mdast-util-to-markdown@2.1.2","unist-util-remove-position@5.0.0","micromark-factory-space@2.0.1","micromark-util-character@2.1.1","@chevrotain/gast@13.2.0","d3-drag@3.0.0","d3-interpolate@3.0.1","d3-time@3.1.0","d3-time-format@4.1.0","d3-transition@3.0.1","micromark-util-combine-extensions@2.0.1","selderee@0.12.0","micromark-util-chunked@2.0.1","micromark-util-resolve-all@2.0.1","micromark-util-subtokenize@2.1.0","unist-util-is@6.0.1","vfile-message@4.0.3","unist-util-position@5.0.0","@smithy/signature-v4@5.7.5","@aws-sdk/nested-clients@3.998.5","@aws-sdk/credential-provider-process@3.972.86","@aws-sdk/credential-provider-sso@3.973.30","@aws-sdk/credential-provider-web-identity@3.972.92","@smithy/credential-provider-imds@4.5.2","strip-ansi@7.2.0","micromark-util-classify-character@2.0.1","stringify-entities@4.0.4","domhandler@5.0.3","@types/estree-jsx@1.0.5","hasown@2.0.4","@smithy/node-http-handler@4.14.2","call-bound@1.0.4","get-intrinsic@1.3.0","call-bind-apply-helpers@1.0.2"]
+  • platform-specific optional dependencies not bundled — add them to your project's optionalDependencies if your app requires them (pnpm 10+ does not auto-install transitive platform binaries)  dependencies=["@resvg/resvg-js-android-arm-eabi@2.6.2","@resvg/resvg-js-android-arm64@2.6.2","@resvg/resvg-js-darwin-arm64@2.6.2","@resvg/resvg-js-darwin-x64@2.6.2","@resvg/resvg-js-linux-arm-gnueabihf@2.6.2","@resvg/resvg-js-linux-arm64-gnu@2.6.2","@resvg/resvg-js-linux-arm64-musl@2.6.2","@resvg/resvg-js-linux-x64-gnu@2.6.2","@resvg/resvg-js-linux-x64-musl@2.6.2","@resvg/resvg-js-win32-ia32-msvc@2.6.2","@trycua/cua-driver-darwin-arm64@0.45.4","@trycua/cua-driver-darwin-x64@0.45.4","@trycua/cua-driver-linux-arm64-gnu@0.45.4","@trycua/cua-driver-linux-x64-gnu@0.45.4","@duckdb/node-bindings-darwin-arm64@1.5.6-r.1","@duckdb/node-bindings-darwin-x64@1.5.6-r.1","@duckdb/node-bindings-linux-arm64@1.5.6-r.1","@duckdb/node-bindings-linux-arm64-musl@1.5.6-r.1","@duckdb/node-bindings-linux-x64@1.5.6-r.1","@duckdb/node-bindings-linux-x64-musl@1.5.6-r.1","@ubjs/node-darwin-arm64@0.31.0-3","@ubjs/node-darwin-x64@0.31.0-3","@ubjs/node-linux-arm64-gnu@0.31.0-3","@ubjs/node-linux-arm64-musl@0.31.0-3","@ubjs/node-linux-x64-gnu@0.31.0-3","@ubjs/node-linux-x64-musl@0.31.0-3"]
+  • updating asar integrity executable resource  executablePath=release\win-unpacked\AI Bot.exe
+  • signing with signtool.exe  path=release\win-unpacked\resources\browser-engine\agent-browser.exe
+  • signing with signtool.exe  path=release\win-unpacked\resources\browser-engine\chrome\chrome-headless-shell-win64\chrome-headless-shell.exe
+  • signing with signtool.exe  path=release\win-unpacked\AI Bot.exe
+  • building        target=nsis file=release\AI-Bot-0.2.4-rc.4-setup.exe archs=x64 oneClick=true perMachine=false
+  • signing with signtool.exe  path=release\win-unpacked\resources\elevate.exe
+  • signing with signtool.exe  path=release\AI-Bot-0.2.4-rc.4-setup.__uninstaller.exe
+  • signing with signtool.exe  path=release\AI-Bot-0.2.4-rc.4-setup.exe
+  • building block map  blockMapFile=release\AI-Bot-0.2.4-rc.4-setup.exe.blockmap
+Verified 4 AI Bot Windows release assets; no upload or publication performed.
+Found 2 warnings while optimizing generated CSS:
+
+Issue #1:
+[2m│   border-radius: 4px;[22m
+[2m│ }[22m
+[2m│[22m ::highlight(search-result-text) {
+[2m┆[22m             [33m[2m^--[22m 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?[39m
+[2m┆[22m
+[2m│   color: var(--color-ink);[22m
+[2m│   background-color: color-mix(in srgb, #1084fe 35%, transparent);[22m
+
+Issue #2:
+[2m│   }[22m
+[2m│ }[22m
+[2m│[22m ::highlight(aibot-citation-source) {
+[2m┆[22m             [33m[2m^--[22m 'highlight' is not recognized as a valid pseudo-element. Did you mean ':highlight' (pseudo-class) or is this a typo?[39m
+[2m┆[22m
+[2m│   background-color: color-mix(in srgb, #1084fe 35%, transparent);[22m
+[2m│   @supports (color: color-mix(in lab, red, red)) {[22m
+
+../../../../../../Myself/vibe_coding/ai_bot/node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "../../../../../../Myself/vibe_coding/ai_bot/node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+../../../../../../Myself/vibe_coding/ai_bot/node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "../../../../../../Myself/vibe_coding/ai_bot/node_modules/.pnpm/zod@4.6.7/node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+
+  .aibot-scratch\build\server\index.js              20.3mb
+  .aibot-scratch\build\server\ai-bot.js              6.2mb
+  .aibot-scratch\build\server\pair-cli.js            6.2mb
+  .aibot-scratch\build\server\mcp-gate.js            1.4mb
+  .aibot-scratch\build\server\vps-container-mcp.js   1.3mb
+  ...and 28 more output files...
+
+Done in 4016ms
+
+  .aibot-scratch\build\server\mcp-server.js  63.4kb
+
+Done in 13ms
+
+  .aibot-scratch\build\server\prepare-cloudflared.js  10.1kb
+
+Done in 20ms
+
+  electron\vendor\electron-updater.cjs  584.3kb
+
+Done in 41ms

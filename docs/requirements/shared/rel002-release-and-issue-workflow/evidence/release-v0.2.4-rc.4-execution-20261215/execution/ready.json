@@ -1,0 +1,42 @@
+{
+  "status": "ready",
+  "tag": "v0.2.4-rc.4",
+  "head": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "releaseBase": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "previousTag": "v0.2.4-rc.3",
+  "releaseStartedAt": "2026-12-14T18:07:37.945Z",
+  "observedAt": "2026-12-14T18:08:30.623Z",
+  "threads": [
+    {
+      "id": "01a255de-6ddf-7401-bf47-ea6eb26574a3",
+      "title": "UI及设计",
+      "turnId": "01a274d3-0ff2-7eb1-92ae-b1cd7248b341",
+      "status": "completed",
+      "threadStatus": "idle",
+      "completedAt": "2026-12-14T17:36:36.000Z"
+    },
+    {
+      "id": "01a27282-a32d-70d3-a15d-84224cb8437d",
+      "title": "coding agent",
+      "turnId": "01a274f0-b1b8-78c1-ab18-73126652e59f",
+      "status": "completed",
+      "threadStatus": "idle",
+      "completedAt": "2026-12-14T17:05:37.000Z"
+    },
+    {
+      "id": "01a27425-61ac-7ab3-ad84-766110298054",
+      "title": "解释暂停团队和共享的用途",
+      "turnId": "01a27543-0420-7bc3-a764-d7978570864a",
+      "status": "completed",
+      "threadStatus": "idle",
+      "completedAt": "2026-12-14T18:06:09.000Z"
+    }
+  ],
+  "deferredGates": [
+    "exact frozen-candidate preflight",
+    "complete Windows eight-shard proof",
+    "draft and public installation",
+    "actual updater upgrades from RC3 and v0.2.3"
+  ],
+  "coordination": "All named chats independently completed; optional messaging permission no longer needed and no messages sent"
+}

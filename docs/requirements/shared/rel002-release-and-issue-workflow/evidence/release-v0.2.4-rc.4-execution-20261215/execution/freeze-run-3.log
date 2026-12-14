@@ -1,0 +1,11 @@
+file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc4-freeze.mjs:31
+ if(!existsSync(file.file)||hash(readFileSync(file.file))!==file.sha256||staged.get(file.file)!==file.object)throw Error('Staged candidate differs: '+file.file);
+                                                                                                                   ^
+
+Error: Staged candidate differs: docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-20261214/affected-stop.json
+    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc4-freeze.mjs:31:116
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:633:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.16.0

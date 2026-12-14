@@ -1,0 +1,19 @@
+{
+  "tag": "v0.2.4-rc.4",
+  "checkoutHead": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "base": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "preparedAt": "2026-12-14T18:16:45.335Z",
+  "record": "docs/requirements/shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.4-20261215.md",
+  "preparationEvidence": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-preparation-20261215",
+  "previousFormat": {
+    "version": "0.2.4-rc.3",
+    "writes": 2,
+    "reads": 2
+  },
+  "format": {
+    "version": "0.2.4-rc.4",
+    "writes": 2,
+    "reads": 2
+  },
+  "originalInputFiles": 1553
+}
