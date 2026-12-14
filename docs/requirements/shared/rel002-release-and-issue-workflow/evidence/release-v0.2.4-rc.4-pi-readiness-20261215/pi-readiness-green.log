@@ -1,0 +1,66 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/native-cli-control.e2e.test.ts (3 tests) 46778ms
+   ✓ Pi manages the connected Grok original session through confirmed, scoped controls  16555ms
+   ✓ Pi queues only the confirmed native Codex message and controls the exact shared turn  19347ms
+   ✓ Pi reads and stops only the selected Claude background chat after confirmation  10873ms
+stdout | server/native-conversations.test.ts > native conversation management > binds and continues the exact cursor conversation with its original model and project
+[perf] engine turn cursorAgent: new process, models waited 0 ms, spawn to initialize 103 ms, session load 2 ms, config 0 calls 0 ms, prompt to first update 3 ms, total 120 ms, ended end_turn
+
+stdout | server/native-conversations.test.ts > native conversation management > binds and continues the exact grok conversation with its original model and project
+[perf] engine turn grokAgent: new process, models waited 0 ms, spawn to initialize 92 ms, authenticate 1 ms, session load 1 ms, config 0 calls 0 ms, prompt to first update 2 ms, total 109 ms, ended end_turn
+
+stdout | server/native-conversations.test.ts > native conversation management > binds and continues the exact deepseek conversation with its original model and project
+[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 77 ms, session resume 1 ms, config 0 calls 0 ms, prompt to first update 2 ms, total 104 ms, ended end_turn
+
+stdout | server/native-conversations.test.ts > native conversation management > binds and continues the exact hermes conversation with its original model and project
+[perf] engine turn hermesAgent: new process, models waited 0 ms, spawn to initialize 100 ms, session load 1 ms, config 1 call 1 ms, prompt to first update 3 ms, total 117 ms, ended end_turn
+
+stdout | server/native-conversations.test.ts > native conversation management > does not rebuild or replay a refused cursor conversation in the execution driver
+[perf] engine turn cursorAgent: new process, models waited 0 ms, spawn to initialize 99 ms, session load 1 ms, config 0 calls 0 ms, no prompt, total 117 ms, ended rpc_error
+
+stdout | server/native-conversations.test.ts > native conversation management > does not rebuild or replay a refused grok conversation in the execution driver
+[perf] engine turn grokAgent: new process, models waited 0 ms, spawn to initialize 87 ms, authenticate 0 ms, session load 1 ms, config 0 calls 0 ms, no prompt, total 101 ms, ended rpc_error
+
+stdout | server/native-conversations.test.ts > native conversation management > does not rebuild or replay a refused deepseek conversation in the execution driver
+[perf] engine turn deepseekAgent: new process, models waited 0 ms, spawn to initialize 87 ms, session resume 1 ms, config 0 calls 0 ms, no prompt, total 110 ms, ended rpc_error
+
+stdout | server/native-conversations.test.ts > native conversation management > does not rebuild or replay a refused hermes conversation in the execution driver
+[perf] engine turn hermesAgent: new process, models waited 0 ms, spawn to initialize 135 ms, session load 1 ms, config 0 calls 0 ms, no prompt, total 144 ms, ended rpc_error
+
+ ✓ server/native-conversations.test.ts (18 tests) 16780ms
+     ✓ creates Pi history in its original profile, then lists, reads, binds and continues the returned file  2838ms
+     ✓ binds and continues the exact claude conversation with its original model and project  452ms
+     ✓ binds and continues the exact cursor conversation with its original model and project  1976ms
+     ✓ binds and continues the exact grok conversation with its original model and project  841ms
+     ✓ binds and continues the exact deepseek conversation with its original model and project  822ms
+     ✓ binds and continues the exact hermes conversation with its original model and project  808ms
+     ✓ binds and continues the exact pi conversation with its original model and project  2626ms
+     ✓ pages native ACP lists without losing entries and reports engine capabilities  1027ms
+     ✓ stops a mismatched native conversation and discards its subsequent successful result  374ms
+     ✓ does not rebuild or replay a refused claude conversation in the execution driver  371ms
+     ✓ does not rebuild or replay a refused cursor conversation in the execution driver  1097ms
+     ✓ does not rebuild or replay a refused grok conversation in the execution driver  485ms
+     ✓ does not rebuild or replay a refused deepseek conversation in the execution driver  517ms
+     ✓ does not rebuild or replay a refused hermes conversation in the execution driver  572ms
+     ✓ does not rebuild or replay a refused pi conversation in the execution driver  1405ms
+ ✓ server/pi-session-occupancy.test.ts (3 tests) 2258ms
+   ✓ refuses an external Pi process and allows continuation only after that process exits  2254ms
+stdout | server/native-conversations.e2e.test.ts > a custom Bot manages its pi native conversation across a server restart
+{"fixture":"pi-process-query-ready","elapsedMs":1302}
+
+ ✓ server/native-conversations.e2e.test.ts (6 tests) 91053ms
+   ✓ a custom Bot manages its claude native conversation across a server restart  14782ms
+   ✓ a custom Bot manages its cursor native conversation across a server restart  15269ms
+   ✓ a custom Bot manages its grok native conversation across a server restart  13324ms
+   ✓ a custom Bot manages its deepseek native conversation across a server restart  13672ms
+   ✓ a custom Bot manages its hermes native conversation across a server restart  13883ms
+   ✓ a custom Bot manages its pi native conversation across a server restart  20121ms
+
+ Test Files  4 passed (4)
+      Tests  30 passed (30)
+   Start at  03:53:02
+   Duration  94.81s (transform 6.08s, setup 3.39s, import 6.20s, tests 156.87s, environment 0ms)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/pi-readiness-green.json

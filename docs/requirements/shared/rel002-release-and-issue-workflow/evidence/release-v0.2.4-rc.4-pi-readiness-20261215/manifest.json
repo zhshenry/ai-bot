@@ -1,0 +1,250 @@
+{
+  "candidate": "40e84405d42b512b6c1680ec84c2c70df81bd929",
+  "ciRun": 49374042649,
+  "handoffRun": 49374045426,
+  "attempt": 1,
+  "diagnosis": {
+    "candidate": "40e84405d42b512b6c1680ec84c2c70df81bd929",
+    "items": [
+      {
+        "phase": "ci",
+        "runId": 49374042649,
+        "attempt": 1,
+        "jobId": 151954361128,
+        "tool": "coding_threads",
+        "application": "pi",
+        "action": "bind",
+        "error": "Pi process activity could not be verified. No native continuation was sent; retry after closing the original Pi terminal.",
+        "startedAt": "2026-12-14T19:44:04.291Z",
+        "nextEventAfterMs": 10074,
+        "sourceSha256": "03a522762c4a0da58a6a8f6d1cfc167015ec579b7664fb71cafbf5cb12956bd4"
+      },
+      {
+        "phase": "ci",
+        "runId": 49374042649,
+        "attempt": 1,
+        "jobId": 151954361128,
+        "tool": "coding_threads",
+        "application": "pi",
+        "action": "bind",
+        "error": "Pi process activity could not be verified. No native continuation was sent; retry after closing the original Pi terminal.",
+        "startedAt": "2026-12-14T19:44:14.882Z",
+        "nextEventAfterMs": 10066,
+        "sourceSha256": "03a522762c4a0da58a6a8f6d1cfc167015ec579b7664fb71cafbf5cb12956bd4"
+      },
+      {
+        "phase": "handoff",
+        "runId": 49374045426,
+        "attempt": 1,
+        "jobId": 151954384410,
+        "tool": "coding_threads",
+        "application": "pi",
+        "action": "bind",
+        "error": "Pi process activity could not be verified. No native continuation was sent; retry after closing the original Pi terminal.",
+        "startedAt": "2026-12-14T19:48:30.096Z",
+        "nextEventAfterMs": 10079,
+        "sourceSha256": "134c06d16babd4703ec248815e1b0d749d2dfb5f41b17328e5a24eb737269f2b"
+      },
+      {
+        "phase": "handoff",
+        "runId": 49374045426,
+        "attempt": 1,
+        "jobId": 151954384410,
+        "tool": "coding_threads",
+        "application": "pi",
+        "action": "bind",
+        "error": "Pi process activity could not be verified. No native continuation was sent; retry after closing the original Pi terminal.",
+        "startedAt": "2026-12-14T19:48:40.592Z",
+        "nextEventAfterMs": 10064,
+        "sourceSha256": "134c06d16babd4703ec248815e1b0d749d2dfb5f41b17328e5a24eb737269f2b"
+      }
+    ],
+    "conclusion": "Both CI contexts each show two bind attempts failing in the read-only Windows inventory guard at its 10000ms limit before any native prompt. Explicit fixture capability readiness is being verified; underlying cold-start cause still needs fresh Windows evidence."
+  },
+  "repair": "Prepare the exact read-only Windows CIM/Select/JSON capability in the disposable server environment before starting the native Pi fixture. Do not cache inventory, alter production deadlines, remove the fresh inventory check, or send a native prompt during readiness.",
+  "green": {
+    "files": 4,
+    "passed": 30,
+    "failed": 0,
+    "workers": 2
+  },
+  "remaining": "Fresh exact-candidate Windows proof is required. Readiness timings and the original guard must be checked there before claiming the cold-environment issue is closed.",
+  "files": [
+    {
+      "file": "failed-ci/16802426386.zip",
+      "size": 3318,
+      "sha256": "69ef9a225c883ee9a7db982775d7e345744c59c72170e9025ae98669b19710b8",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-ci-49374042649-attempt-1/16802426386.zip",
+      "originalSize": 3318,
+      "originalSha256": "69ef9a225c883ee9a7db982775d7e345744c59c72170e9025ae98669b19710b8"
+    },
+    {
+      "file": "failed-ci/job-151954361128.log",
+      "size": 137953,
+      "sha256": "03a522762c4a0da58a6a8f6d1cfc167015ec579b7664fb71cafbf5cb12956bd4",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-ci-49374042649-attempt-1/job-151954361128.log",
+      "originalSize": 137953,
+      "originalSha256": "03a522762c4a0da58a6a8f6d1cfc167015ec579b7664fb71cafbf5cb12956bd4"
+    },
+    {
+      "file": "failed-ci/job-151962521861.log",
+      "size": 5902,
+      "sha256": "4724aef66f9da5291e8272454bb7f3c780810a17e2c0d17f3f73f68b15517cac",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-ci-49374042649-attempt-1/job-151962521861.log",
+      "originalSize": 5902,
+      "originalSha256": "4724aef66f9da5291e8272454bb7f3c780810a17e2c0d17f3f73f68b15517cac"
+    },
+    {
+      "file": "failed-ci/preservation.json",
+      "size": 924,
+      "sha256": "86000cd3de3dfbc278477ead941ee501a067f3c00924b6ff9ea360f5ac1cbb95",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-ci-49374042649-attempt-1/preservation.json",
+      "originalSize": 924,
+      "originalSha256": "86000cd3de3dfbc278477ead941ee501a067f3c00924b6ff9ea360f5ac1cbb95"
+    },
+    {
+      "file": "failed-ci/source.json",
+      "size": 29916,
+      "sha256": "5e7ac3b2b322e5cea862a05e91ef5a2a5f3fb01cc366458e332c8f0fc4b42b0a",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-ci-49374042649-attempt-1/source.json",
+      "originalSize": 29916,
+      "originalSha256": "5e7ac3b2b322e5cea862a05e91ef5a2a5f3fb01cc366458e332c8f0fc4b42b0a"
+    },
+    {
+      "file": "failed-handoff/16802965485.zip",
+      "size": 79441,
+      "sha256": "2508a7c4386089856babe38fd48e4e40807b88bd2c04866b33a446cf4d359fae",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-handoff-49374045426-attempt-1/16802965485.zip",
+      "originalSize": 79441,
+      "originalSha256": "2508a7c4386089856babe38fd48e4e40807b88bd2c04866b33a446cf4d359fae"
+    },
+    {
+      "file": "failed-handoff/job-151954384410.log",
+      "size": 74859,
+      "sha256": "134c06d16babd4703ec248815e1b0d749d2dfb5f41b17328e5a24eb737269f2b",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-handoff-49374045426-attempt-1/job-151954384410.log",
+      "originalSize": 74859,
+      "originalSha256": "134c06d16babd4703ec248815e1b0d749d2dfb5f41b17328e5a24eb737269f2b"
+    },
+    {
+      "file": "failed-handoff/preservation.json",
+      "size": 727,
+      "sha256": "34d6d60f9f8ce913cb01183af0b877dcb04dacc1b7193131f42e6eff706729c1",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-handoff-49374045426-attempt-1/preservation.json",
+      "originalSize": 727,
+      "originalSha256": "34d6d60f9f8ce913cb01183af0b877dcb04dacc1b7193131f42e6eff706729c1"
+    },
+    {
+      "file": "failed-handoff/source.json",
+      "size": 19096,
+      "sha256": "d438ebec67e0dee88c72c16d7f418c5841501e98aef403be50770a12110e8537",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/failed-handoff-49374045426-attempt-1/source.json",
+      "originalSize": 19096,
+      "originalSha256": "d438ebec67e0dee88c72c16d7f418c5841501e98aef403be50770a12110e8537"
+    },
+    {
+      "file": "candidate3/candidate.json",
+      "size": 683,
+      "sha256": "823b16a52daf6eea2556e19f0ed4a5746b84da630d9323a9d9b5e33e865e637d",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/candidate3-completed-state/candidate.json",
+      "originalSize": 683,
+      "originalSha256": "823b16a52daf6eea2556e19f0ed4a5746b84da630d9323a9d9b5e33e865e637d"
+    },
+    {
+      "file": "candidate3/local-preflight.json",
+      "size": 542,
+      "sha256": "0b81114f1081df742404cdadeaeab600548a03f5a9b8212c01e4b063a715f67a",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/candidate3-completed-state/local-preflight.json",
+      "originalSize": 542,
+      "originalSha256": "0b81114f1081df742404cdadeaeab600548a03f5a9b8212c01e4b063a715f67a"
+    },
+    {
+      "file": "candidate3/local-preflight-run.log",
+      "size": 495,
+      "sha256": "bc21407da0f8aace9b4225317d6705c2c234bbaa107b2fd4bb13df705666eeb4",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/candidate3-completed-state/local-preflight-run.log",
+      "originalSize": 495,
+      "originalSha256": "bc21407da0f8aace9b4225317d6705c2c234bbaa107b2fd4bb13df705666eeb4"
+    },
+    {
+      "file": "candidate3/prepared-highlights-and-input-cache.json",
+      "size": 1329,
+      "sha256": "8451b56f43340c6c140020faee746ac290a6a0a4022c4afd43d793226fc8fbf1",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/candidate3-completed-state/prepared-highlights-and-input-cache.json",
+      "originalSize": 1329,
+      "originalSha256": "8451b56f43340c6c140020faee746ac290a6a0a4022c4afd43d793226fc8fbf1"
+    },
+    {
+      "file": "candidate3/local-preflight-report.json",
+      "size": 326628,
+      "sha256": "62b1f290608d10db56558a3b6f56769521e7242b312234598758cf4044762423",
+      "source": "C:/Users/henry/.codex/worktrees/release-v024-rc4/ai_bot/.aibot-scratch/verify-evidence/release-preflight/report.json",
+      "originalSize": 326628,
+      "originalSha256": "62b1f290608d10db56558a3b6f56769521e7242b312234598758cf4044762423"
+    },
+    {
+      "file": "candidate3/local-preflight.log",
+      "size": 108674,
+      "sha256": "a3ca136b39c2429fe5c42e9fea0977a51608a239419aebd7dc86679b6ac09719",
+      "source": ".aibot-scratch/verify-evidence/release-progress/v0.2.4-rc.4/logs/preflight.log",
+      "originalSize": 108674,
+      "originalSha256": "a3ca136b39c2429fe5c42e9fea0977a51608a239419aebd7dc86679b6ac09719"
+    },
+    {
+      "file": "pi-process-diagnosis.json",
+      "size": 2382,
+      "sha256": "41eedf932fc480a17d58df2e41b423d9184d5f1063304cbac8fe84b1b141732f",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/pi-process-diagnosis.json",
+      "originalSize": 2382,
+      "originalSha256": "41eedf932fc480a17d58df2e41b423d9184d5f1063304cbac8fe84b1b141732f"
+    },
+    {
+      "file": "pi-readiness-green.json",
+      "size": 11155,
+      "sha256": "734a3dc6f278456b34d1f55ee2fee0891c2cc6c2b8ca0cff0a4c58cadfe3bb82",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/pi-readiness-green.json",
+      "originalSize": 11155,
+      "originalSha256": "734a3dc6f278456b34d1f55ee2fee0891c2cc6c2b8ca0cff0a4c58cadfe3bb82"
+    },
+    {
+      "file": "pi-readiness-green.log",
+      "size": 6100,
+      "sha256": "d8f071c231dcb9932d1f3080310b666f8351b6841c67cabdcc935017befefd2f",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/pi-readiness-green.log",
+      "originalSize": 6100,
+      "originalSha256": "d8f071c231dcb9932d1f3080310b666f8351b6841c67cabdcc935017befefd2f"
+    },
+    {
+      "file": "pi-readiness-self-query.json",
+      "size": 11183,
+      "sha256": "c3cae3a1a5f6561ae8a208072decb8b57317552afe52283dfb1021154b4929e7",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/pi-readiness-self-query.json",
+      "originalSize": 11183,
+      "originalSha256": "c3cae3a1a5f6561ae8a208072decb8b57317552afe52283dfb1021154b4929e7"
+    },
+    {
+      "file": "pi-readiness-self-query.log",
+      "size": 137,
+      "sha256": "cdb414d1723bb28ca11793cf4c41eeadbda0c06f7bcf43629477b76bdd9166b1",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/pi-readiness-self-query.log",
+      "originalSize": 137,
+      "originalSha256": "cdb414d1723bb28ca11793cf4c41eeadbda0c06f7bcf43629477b76bdd9166b1"
+    },
+    {
+      "file": "pi-readiness-lint.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/pi-readiness-lint.log",
+      "originalSize": 0,
+      "originalSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "pi-readiness-typecheck.log",
+      "size": 105,
+      "sha256": "db3e662cfa6a1e78b2c281744d1f51c2d49465e7151eb0870af57e021730acb9",
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/pi-readiness-typecheck.log",
+      "originalSize": 105,
+      "originalSha256": "db3e662cfa6a1e78b2c281744d1f51c2d49465e7151eb0870af57e021730acb9"
+    }
+  ]
+}

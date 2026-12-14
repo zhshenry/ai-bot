@@ -1,7 +1,10 @@
 import { chmodSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { execFile } from "node:child_process";
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { promisify } from "node:util";
 import { NATIVE_APPS } from "../../shared/native-cli.ts";
+import { verificationServerEnvironment } from "../../scripts/control-ai-bot.ts";
 import type { PiBotPlan } from "../../scripts/testing/pi-fixture-plan.ts";
 import { launchRestartableServer } from "./restartable-server.ts";
 import { localFixtureClient } from "./local-api.ts";
@@ -31,6 +34,13 @@ export async function nativeAppFixture(application: "grok" | "cursor" | "deepsee
       config: { cli: cli ?? fileURLToPath(new URL(application === "claude" ? "./fake-claude-cli.ts" : application === "codex" ? "./fake-codex-conversations.ts" : application === "pi" ? "./fake-pi-cli.ts" : "./fake-acp-cli.ts", import.meta.url)) },
       environment: { ...(application === "cursor" ? { FAKE_ACP_VERSION: "2026.10.22-27dcf5f" } : {}), ...environment(fixture.dataDir) } };
     writeFileSync(path, JSON.stringify(config));
+    if (application === "pi" && process.platform === "win32") {
+      const startedAt = Date.now();
+      await promisify(execFile)(join(process.env.SystemRoot || "C:/Windows", "System32/WindowsPowerShell/v1.0/powershell.exe"),
+        ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", "@(Get-CimInstance Win32_Process | Select-Object ProcessId,CommandLine,ExecutablePath) | ConvertTo-Json -Compress | Out-Null"],
+        { windowsHide: true, timeout: 30_000, env: verificationServerEnvironment(process.env, fixture.dataDir, fixture.port) });
+      console.log(JSON.stringify({ fixture: "pi-process-query-ready", elapsedMs: Date.now() - startedAt }));
+    }
     await fixture.start();
     const plans: Record<string, PiBotPlan> = {};
     return { ...fixture, ...localFixtureClient(fixture.url),

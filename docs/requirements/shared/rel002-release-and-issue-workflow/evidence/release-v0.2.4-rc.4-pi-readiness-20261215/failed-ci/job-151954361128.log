@@ -1,0 +1,1276 @@
+﻿2026-12-14T19:33:48.3295406Z Current runner version: '2.338.2'
+2026-12-14T19:33:48.3330842Z ##[group]Runner Image Provisioner
+2026-12-14T19:33:48.3332087Z Hosted Compute Agent
+2026-12-14T19:33:48.3332956Z Version: 20261207.648
+2026-12-14T19:33:48.3333878Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-14T19:33:48.3335030Z Build Date: 2026-12-07T12:11:09Z
+2026-12-14T19:33:48.3336069Z Worker ID: {36a6007f-fd1a-4ade-9710-1a5fe69f5f46}
+2026-12-14T19:33:48.3337193Z Region: eastus
+2026-12-14T19:33:48.3338011Z Cloud: Azure
+2026-12-14T19:33:48.3339223Z ##[endgroup]
+2026-12-14T19:33:48.3341304Z ##[group]Operating System
+2026-12-14T19:33:48.3342338Z Microsoft Windows Server 2022
+2026-12-14T19:33:48.3343278Z 10.0.20348
+2026-12-14T19:33:48.3344063Z Datacenter
+2026-12-14T19:33:48.3344859Z ##[endgroup]
+2026-12-14T19:33:48.3345760Z ##[group]Runner Image
+2026-12-14T19:33:48.3346647Z Image: windows-2022
+2026-12-14T19:33:48.3347587Z Version: 20261207.389.1
+2026-12-14T19:33:48.3349931Z Included Software: https://github.com/actions/runner-images/blob/win22/20261207.389/images/windows/Windows2022-Readme.md
+2026-12-14T19:33:48.3352692Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261207.389
+2026-12-14T19:33:48.3354413Z ##[endgroup]
+2026-12-14T19:33:48.3356604Z ##[group]GITHUB_TOKEN Permissions
+2026-12-14T19:33:48.3359391Z Actions: read
+2026-12-14T19:33:48.3360323Z Contents: read
+2026-12-14T19:33:48.3361190Z Metadata: read
+2026-12-14T19:33:48.3362076Z PullRequests: read
+2026-12-14T19:33:48.3362956Z ##[endgroup]
+2026-12-14T19:33:48.3365490Z Secret source: Actions
+2026-12-14T19:33:48.3366420Z Cache mode: write
+2026-12-14T19:33:48.3367041Z Prepare workflow directory
+2026-12-14T19:33:48.3734718Z Prepare all required actions
+2026-12-14T19:33:48.3802039Z Getting action download info
+2026-12-14T19:33:48.6909538Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-14T19:33:48.7993555Z Download action repository 'pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3' (SHA:ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3)
+2026-12-14T19:33:48.9200197Z Download action repository 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020' (SHA:820762786026740c76f36085b0efc47a31fe5020)
+2026-12-14T19:33:49.0658856Z Download action repository 'actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a' (SHA:043fb46d1a93c77aae656e7c1c64a875d1fc6a0a)
+2026-12-14T19:33:49.3118870Z Complete job name: preflight
+2026-12-14T19:33:49.4737510Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-14T19:33:49.4738784Z with:
+2026-12-14T19:33:49.4739212Z   fetch-depth: 0
+2026-12-14T19:33:49.4739649Z   filter: blob:none
+2026-12-14T19:33:49.4740119Z   persist-credentials: false
+2026-12-14T19:33:49.4740647Z   repository: zhshenry/ai-bot
+2026-12-14T19:33:49.4744877Z   token: ***
+2026-12-14T19:33:49.4745306Z   ssh-strict: true
+2026-12-14T19:33:49.4745737Z   ssh-user: git
+2026-12-14T19:33:49.4746186Z   clean: true
+2026-12-14T19:33:49.4746633Z   sparse-checkout-cone-mode: true
+2026-12-14T19:33:49.4747161Z   fetch-tags: false
+2026-12-14T19:33:49.4747607Z   show-progress: true
+2026-12-14T19:33:49.4748058Z   lfs: false
+2026-12-14T19:33:49.4748476Z   submodules: false
+2026-12-14T19:33:49.4748919Z   set-safe-directory: true
+2026-12-14T19:33:49.4749438Z   allow-unsafe-pr-checkout: false
+2026-12-14T19:33:49.4750167Z ##[endgroup]
+2026-12-14T19:33:49.6190185Z Syncing repository: zhshenry/ai-bot
+2026-12-14T19:33:49.6192128Z ##[group]Getting Git version info
+2026-12-14T19:33:49.6192822Z Working directory is 'D:\a\ai-bot\ai-bot'
+2026-12-14T19:33:49.7191822Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-14T19:33:50.1299809Z git version 2.56.1.windows.2
+2026-12-14T19:33:50.1339640Z ##[endgroup]
+2026-12-14T19:33:50.1353844Z Temporarily overriding HOME='D:\a\_temp\03157448-8e4c-45a4-a0dc-64d85f966868' before making global git config changes
+2026-12-14T19:33:50.1355462Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T19:33:50.1364569Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\ai-bot\ai-bot
+2026-12-14T19:33:50.2022270Z Deleting the contents of 'D:\a\ai-bot\ai-bot'
+2026-12-14T19:33:50.2026544Z ##[group]Determining repository object format
+2026-12-14T19:33:50.2028734Z ##[endgroup]
+2026-12-14T19:33:50.2030413Z ##[group]Initializing the repository
+2026-12-14T19:33:50.2038317Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\ai-bot\ai-bot
+2026-12-14T19:33:50.2932894Z Initialized empty Git repository in D:/a/ai-bot/ai-bot/.git/
+2026-12-14T19:33:50.2972204Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/zhshenry/ai-bot
+2026-12-14T19:33:50.3824165Z ##[endgroup]
+2026-12-14T19:33:50.3825456Z ##[group]Disabling automatic garbage collection
+2026-12-14T19:33:50.3832827Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-14T19:33:50.4116544Z ##[endgroup]
+2026-12-14T19:33:50.4118474Z ##[group]Setting up auth
+2026-12-14T19:33:50.4119863Z Removing SSH command configuration
+2026-12-14T19:33:50.4129254Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T19:33:50.4473482Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-14T19:33:51.9290010Z Removing HTTP extra header
+2026-12-14T19:33:51.9298774Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T19:33:51.9573867Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-14T19:33:52.4059559Z Removing includeIf entries pointing to credentials config files
+2026-12-14T19:33:52.4070100Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T19:33:52.4352383Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-14T19:33:52.8916842Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-8bd3b570-7ac1-460d-b10a-08accd27f68d.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-14T19:33:52.9205900Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/ai-bot/ai-bot/.git.path D:\a\_temp\git-credentials-8bd3b570-7ac1-460d-b10a-08accd27f68d.config
+2026-12-14T19:33:52.9496475Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/ai-bot/ai-bot/.git/worktrees/*.path D:\a\_temp\git-credentials-8bd3b570-7ac1-460d-b10a-08accd27f68d.config
+2026-12-14T19:33:52.9842269Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-8bd3b570-7ac1-460d-b10a-08accd27f68d.config
+2026-12-14T19:33:53.0132262Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-8bd3b570-7ac1-460d-b10a-08accd27f68d.config
+2026-12-14T19:33:53.0416949Z ##[endgroup]
+2026-12-14T19:33:53.0417655Z ##[group]Fetching the repository
+2026-12-14T19:33:53.0429780Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --filter=blob:none origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-14T19:33:56.9173904Z From https://github.com/zhshenry/ai-bot
+2026-12-14T19:33:56.9175007Z  * [new branch]          dev                         -> origin/dev
+2026-12-14T19:33:56.9175668Z  * [new branch]          main                        -> origin/main
+2026-12-14T19:33:56.9178949Z  * [new tag]             codex/verify-v0.2.3-upgrade -> codex/verify-v0.2.3-upgrade
+2026-12-14T19:33:56.9179905Z  * [new tag]             codex/verify-v0.2.3-upgrade-2 -> codex/verify-v0.2.3-upgrade-2
+2026-12-14T19:33:56.9180876Z  * [new tag]             codex/verify-v0.2.4-rc.1-runtime -> codex/verify-v0.2.4-rc.1-runtime
+2026-12-14T19:33:56.9181977Z  * [new tag]             codex/verify-v0.2.4-rc.1-runtime-2 -> codex/verify-v0.2.4-rc.1-runtime-2
+2026-12-14T19:33:56.9183019Z  * [new tag]             codex/verify-v0.2.4-rc.1-runtime-3 -> codex/verify-v0.2.4-rc.1-runtime-3
+2026-12-14T19:33:56.9184138Z  * [new tag]             codex/verify-v0.2.4-rc.1-runtime-4 -> codex/verify-v0.2.4-rc.1-runtime-4
+2026-12-14T19:33:56.9185192Z  * [new tag]             codex/verify-v0.2.4-rc.1-runtime-5 -> codex/verify-v0.2.4-rc.1-runtime-5
+2026-12-14T19:33:56.9186156Z  * [new tag]             codex/verify-v0.2.4-rc.1-runtime-6 -> codex/verify-v0.2.4-rc.1-runtime-6
+2026-12-14T19:33:56.9187180Z  * [new tag]             codex/verify-v0.2.4-rc.1-runtime-7 -> codex/verify-v0.2.4-rc.1-runtime-7
+2026-12-14T19:33:56.9188054Z  * [new tag]             codex/verify-v0.2.4-rc.1-runtime-8 -> codex/verify-v0.2.4-rc.1-runtime-8
+2026-12-14T19:33:56.9189017Z  * [new tag]             codex/verify-v0.2.4-rc.1-runtime-9 -> codex/verify-v0.2.4-rc.1-runtime-9
+2026-12-14T19:33:56.9189791Z  * [new tag]             v0.1.0                      -> v0.1.0
+2026-12-14T19:33:56.9190362Z  * [new tag]             v0.2.0                      -> v0.2.0
+2026-12-14T19:33:56.9191050Z  * [new tag]             v0.2.1                      -> v0.2.1
+2026-12-14T19:33:56.9191563Z  * [new tag]             v0.2.2                      -> v0.2.2
+2026-12-14T19:33:56.9192135Z  * [new tag]             v0.2.2-rc.1                 -> v0.2.2-rc.1
+2026-12-14T19:33:56.9192701Z  * [new tag]             v0.2.3                      -> v0.2.3
+2026-12-14T19:33:56.9193250Z  * [new tag]             v0.2.3-rc.1                 -> v0.2.3-rc.1
+2026-12-14T19:33:56.9194094Z  * [new tag]             v0.2.3-rc.2                 -> v0.2.3-rc.2
+2026-12-14T19:33:56.9194680Z  * [new tag]             v0.2.3-rc.3                 -> v0.2.3-rc.3
+2026-12-14T19:33:56.9195306Z  * [new tag]             v0.2.3-rc.4                 -> v0.2.3-rc.4
+2026-12-14T19:33:56.9195880Z  * [new tag]             v0.2.3-rc.5                 -> v0.2.3-rc.5
+2026-12-14T19:33:56.9196427Z  * [new tag]             v0.2.3-rc.6                 -> v0.2.3-rc.6
+2026-12-14T19:33:56.9198408Z  * [new tag]             v0.2.3-rc.7                 -> v0.2.3-rc.7
+2026-12-14T19:33:56.9199181Z  * [new tag]             v0.2.4-rc.1                 -> v0.2.4-rc.1
+2026-12-14T19:33:56.9199824Z  * [new tag]             v0.2.4-rc.2                 -> v0.2.4-rc.2
+2026-12-14T19:33:56.9200434Z  * [new tag]             v0.2.4-rc.3                 -> v0.2.4-rc.3
+2026-12-14T19:33:56.9226428Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/main
+2026-12-14T19:33:56.9681610Z   origin/main
+2026-12-14T19:33:56.9718778Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/main
+2026-12-14T19:33:56.9976134Z 40e84405d42b512b6c1680ec84c2c70df81bd929
+2026-12-14T19:33:57.0001156Z ##[endgroup]
+2026-12-14T19:33:57.0001571Z ##[group]Determining the checkout info
+2026-12-14T19:33:57.0002791Z ##[endgroup]
+2026-12-14T19:33:57.0010779Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-14T19:33:57.0423786Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-14T19:33:57.0698220Z ##[group]Checking out the ref
+2026-12-14T19:33:57.0706373Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B main refs/remotes/origin/main
+2026-12-14T19:34:09.2006261Z Updating files:   0% (1/14366)
+2026-12-14T19:34:09.2674939Z Updating files:   1% (144/14366)
+2026-12-14T19:34:09.3625110Z Updating files:   2% (288/14366)
+2026-12-14T19:34:09.4031093Z Updating files:   3% (431/14366)
+2026-12-14T19:34:09.4721580Z Updating files:   4% (575/14366)
+2026-12-14T19:34:09.5624771Z Updating files:   5% (719/14366)
+2026-12-14T19:34:09.6091842Z Updating files:   6% (862/14366)
+2026-12-14T19:34:09.6594740Z Updating files:   7% (1006/14366)
+2026-12-14T19:34:09.7014137Z Updating files:   8% (1150/14366)
+2026-12-14T19:34:09.7593982Z Updating files:   9% (1293/14366)
+2026-12-14T19:34:09.8024371Z Updating files:  10% (1437/14366)
+2026-12-14T19:34:09.8369262Z Updating files:  11% (1581/14366)
+2026-12-14T19:34:10.0055215Z Updating files:  12% (1724/14366)
+2026-12-14T19:34:10.0630409Z Updating files:  13% (1868/14366)
+2026-12-14T19:34:10.1084822Z Updating files:  14% (2012/14366)
+2026-12-14T19:34:10.1473565Z Updating files:  15% (2155/14366)
+2026-12-14T19:34:10.1549427Z Updating files:  15% (2280/14366)
+2026-12-14T19:34:10.2143032Z Updating files:  16% (2299/14366)
+2026-12-14T19:34:10.2861408Z Updating files:  17% (2443/14366)
+2026-12-14T19:34:10.3505898Z Updating files:  18% (2586/14366)
+2026-12-14T19:34:10.4115498Z Updating files:  19% (2730/14366)
+2026-12-14T19:34:10.4793027Z Updating files:  20% (2874/14366)
+2026-12-14T19:34:10.5197452Z Updating files:  21% (3017/14366)
+2026-12-14T19:34:10.5715514Z Updating files:  22% (3161/14366)
+2026-12-14T19:34:10.6107269Z Updating files:  23% (3305/14366)
+2026-12-14T19:34:10.7122444Z Updating files:  24% (3448/14366)
+2026-12-14T19:34:10.7441884Z Updating files:  25% (3592/14366)
+2026-12-14T19:34:10.7816320Z Updating files:  26% (3736/14366)
+2026-12-14T19:34:10.8168829Z Updating files:  27% (3879/14366)
+2026-12-14T19:34:10.8531321Z Updating files:  28% (4023/14366)
+2026-12-14T19:34:10.9043215Z Updating files:  29% (4167/14366)
+2026-12-14T19:34:10.9451792Z Updating files:  30% (4310/14366)
+2026-12-14T19:34:10.9936949Z Updating files:  31% (4454/14366)
+2026-12-14T19:34:11.0784429Z Updating files:  32% (4598/14366)
+2026-12-14T19:34:11.1479573Z Updating files:  33% (4741/14366)
+2026-12-14T19:34:11.1637545Z Updating files:  33% (4823/14366)
+2026-12-14T19:34:11.2268333Z Updating files:  34% (4885/14366)
+2026-12-14T19:34:11.2623029Z Updating files:  35% (5029/14366)
+2026-12-14T19:34:11.2956062Z Updating files:  36% (5172/14366)
+2026-12-14T19:34:11.3239721Z Updating files:  37% (5316/14366)
+2026-12-14T19:34:11.3541286Z Updating files:  38% (5460/14366)
+2026-12-14T19:34:11.4450418Z Updating files:  39% (5603/14366)
+2026-12-14T19:34:11.4993773Z Updating files:  40% (5747/14366)
+2026-12-14T19:34:11.5365553Z Updating files:  41% (5891/14366)
+2026-12-14T19:34:11.5821870Z Updating files:  42% (6034/14366)
+2026-12-14T19:34:11.6354351Z Updating files:  43% (6178/14366)
+2026-12-14T19:34:11.6711756Z Updating files:  44% (6322/14366)
+2026-12-14T19:34:11.7295360Z Updating files:  45% (6465/14366)
+2026-12-14T19:34:11.7891287Z Updating files:  46% (6609/14366)
+2026-12-14T19:34:11.8168024Z Updating files:  47% (6753/14366)
+2026-12-14T19:34:11.8466733Z Updating files:  48% (6896/14366)
+2026-12-14T19:34:11.8744459Z Updating files:  49% (7040/14366)
+2026-12-14T19:34:11.9032147Z Updating files:  50% (7183/14366)
+2026-12-14T19:34:11.9367393Z Updating files:  51% (7327/14366)
+2026-12-14T19:34:11.9652857Z Updating files:  52% (7471/14366)
+2026-12-14T19:34:11.9934116Z Updating files:  53% (7614/14366)
+2026-12-14T19:34:12.0244547Z Updating files:  54% (7758/14366)
+2026-12-14T19:34:12.0555166Z Updating files:  55% (7902/14366)
+2026-12-14T19:34:12.0851178Z Updating files:  56% (8045/14366)
+2026-12-14T19:34:12.1178621Z Updating files:  57% (8189/14366)
+2026-12-14T19:34:12.1466235Z Updating files:  58% (8333/14366)
+2026-12-14T19:34:12.1484191Z Updating files:  59% (8476/14366)
+2026-12-14T19:34:12.1764762Z Updating files:  59% (8482/14366)
+2026-12-14T19:34:12.2062959Z Updating files:  60% (8620/14366)
+2026-12-14T19:34:12.2361232Z Updating files:  61% (8764/14366)
+2026-12-14T19:34:12.2686966Z Updating files:  62% (8907/14366)
+2026-12-14T19:34:12.3009310Z Updating files:  63% (9051/14366)
+2026-12-14T19:34:12.3284450Z Updating files:  64% (9195/14366)
+2026-12-14T19:34:12.3584032Z Updating files:  65% (9338/14366)
+2026-12-14T19:34:12.3883398Z Updating files:  66% (9482/14366)
+2026-12-14T19:34:12.4163155Z Updating files:  67% (9626/14366)
+2026-12-14T19:34:12.4509411Z Updating files:  68% (9769/14366)
+2026-12-14T19:34:12.4797252Z Updating files:  69% (9913/14366)
+2026-12-14T19:34:12.5119791Z Updating files:  70% (10057/14366)
+2026-12-14T19:34:12.5413546Z Updating files:  71% (10200/14366)
+2026-12-14T19:34:12.5691853Z Updating files:  72% (10344/14366)
+2026-12-14T19:34:12.5975912Z Updating files:  73% (10488/14366)
+2026-12-14T19:34:12.6248132Z Updating files:  74% (10631/14366)
+2026-12-14T19:34:12.6571344Z Updating files:  75% (10775/14366)
+2026-12-14T19:34:12.6852496Z Updating files:  76% (10919/14366)
+2026-12-14T19:34:12.7177768Z Updating files:  77% (11062/14366)
+2026-12-14T19:34:12.7428943Z Updating files:  78% (11206/14366)
+2026-12-14T19:34:12.7709430Z Updating files:  79% (11350/14366)
+2026-12-14T19:34:12.7997767Z Updating files:  80% (11493/14366)
+2026-12-14T19:34:12.8250414Z Updating files:  81% (11637/14366)
+2026-12-14T19:34:12.8489522Z Updating files:  82% (11781/14366)
+2026-12-14T19:34:12.8797643Z Updating files:  83% (11924/14366)
+2026-12-14T19:34:12.9081447Z Updating files:  84% (12068/14366)
+2026-12-14T19:34:12.9348729Z Updating files:  85% (12212/14366)
+2026-12-14T19:34:12.9619346Z Updating files:  86% (12355/14366)
+2026-12-14T19:34:13.0016079Z Updating files:  87% (12499/14366)
+2026-12-14T19:34:13.0283032Z Updating files:  88% (12643/14366)
+2026-12-14T19:34:13.0556156Z Updating files:  89% (12786/14366)
+2026-12-14T19:34:13.0816883Z Updating files:  90% (12930/14366)
+2026-12-14T19:34:13.1096753Z Updating files:  91% (13074/14366)
+2026-12-14T19:34:13.1386805Z Updating files:  92% (13217/14366)
+2026-12-14T19:34:13.1492556Z Updating files:  93% (13361/14366)
+2026-12-14T19:34:13.1646461Z Updating files:  93% (13419/14366)
+2026-12-14T19:34:13.1889677Z Updating files:  94% (13505/14366)
+2026-12-14T19:34:13.2136473Z Updating files:  95% (13648/14366)
+2026-12-14T19:34:13.2364906Z Updating files:  96% (13792/14366)
+2026-12-14T19:34:13.2624655Z Updating files:  97% (13936/14366)
+2026-12-14T19:34:13.2958208Z Updating files:  98% (14079/14366)
+2026-12-14T19:34:13.3312561Z Updating files:  99% (14223/14366)
+2026-12-14T19:34:13.3313125Z Updating files: 100% (14366/14366)
+2026-12-14T19:34:13.3313605Z Updating files: 100% (14366/14366), done.
+2026-12-14T19:34:13.3641900Z Switched to a new branch 'main'
+2026-12-14T19:34:13.3851260Z branch 'main' set up to track 'origin/main'.
+2026-12-14T19:34:13.4060191Z ##[endgroup]
+2026-12-14T19:34:13.4525353Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-14T19:34:13.4785221Z 40e84405d42b512b6c1680ec84c2c70df81bd929
+2026-12-14T19:34:13.4816778Z ##[group]Removing auth
+2026-12-14T19:34:13.4817055Z Removing SSH command configuration
+2026-12-14T19:34:13.4828269Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T19:34:13.5110538Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-14T19:34:13.9581002Z Removing HTTP extra header
+2026-12-14T19:34:13.9590201Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T19:34:13.9868747Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-14T19:34:14.4437082Z Removing includeIf entries pointing to credentials config files
+2026-12-14T19:34:14.4444770Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T19:34:14.4692539Z includeif.gitdir:D:/a/ai-bot/ai-bot/.git.path
+2026-12-14T19:34:14.4695336Z includeif.gitdir:D:/a/ai-bot/ai-bot/.git/worktrees/*.path
+2026-12-14T19:34:14.4695962Z includeif.gitdir:/github/workspace/.git.path
+2026-12-14T19:34:14.4696655Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T19:34:14.4723073Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/ai-bot/ai-bot/.git.path
+2026-12-14T19:34:14.4964759Z D:\a\_temp\git-credentials-8bd3b570-7ac1-460d-b10a-08accd27f68d.config
+2026-12-14T19:34:14.4996732Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/ai-bot/ai-bot/.git.path D\:\\a\\_temp\\git\-credentials\-8bd3b570\-7ac1\-460d\-b10a\-08accd27f68d\.config
+2026-12-14T19:34:14.5300755Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/ai-bot/ai-bot/.git/worktrees/*.path
+2026-12-14T19:34:14.5557587Z D:\a\_temp\git-credentials-8bd3b570-7ac1-460d-b10a-08accd27f68d.config
+2026-12-14T19:34:14.5588472Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/ai-bot/ai-bot/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-8bd3b570\-7ac1\-460d\-b10a\-08accd27f68d\.config
+2026-12-14T19:34:14.5889822Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-14T19:34:14.6144009Z /github/runner_temp/git-credentials-8bd3b570-7ac1-460d-b10a-08accd27f68d.config
+2026-12-14T19:34:14.6176192Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-8bd3b570\-7ac1\-460d\-b10a\-08accd27f68d\.config
+2026-12-14T19:34:14.6453178Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-14T19:34:14.6703120Z /github/runner_temp/git-credentials-8bd3b570-7ac1-460d-b10a-08accd27f68d.config
+2026-12-14T19:34:14.6732672Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-8bd3b570\-7ac1\-460d\-b10a\-08accd27f68d\.config
+2026-12-14T19:34:14.7007859Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-14T19:34:15.1648207Z Removing credentials config 'D:\a\_temp\git-credentials-8bd3b570-7ac1-460d-b10a-08accd27f68d.config'
+2026-12-14T19:34:15.1660646Z ##[endgroup]
+2026-12-14T19:34:15.1995209Z ##[group]Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3
+2026-12-14T19:34:15.1995653Z with:
+2026-12-14T19:34:15.1995845Z   dest: ~/setup-pnpm
+2026-12-14T19:34:15.1996040Z   run_install: null
+2026-12-14T19:34:15.1996217Z   cache: false
+2026-12-14T19:34:15.1996420Z   cache_dependency_path: pnpm-lock.yaml
+2026-12-14T19:34:15.1996693Z   package_json_file: package.json
+2026-12-14T19:34:15.1996939Z   standalone: false
+2026-12-14T19:34:15.1997136Z ##[endgroup]
+2026-12-14T19:34:15.3797738Z ##[group]Running self-installer...
+2026-12-14T19:34:15.3846570Z (node:5188) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+2026-12-14T19:34:15.3847953Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-14T19:34:29.5376904Z 
+2026-12-14T19:34:29.5377478Z added 1 package, and audited 2 packages in 10s
+2026-12-14T19:34:29.5378192Z 
+2026-12-14T19:34:29.5378438Z 1 package is looking for funding
+2026-12-14T19:34:29.5378938Z   run `npm fund` for details
+2026-12-14T19:34:29.5388044Z 
+2026-12-14T19:34:29.5388288Z found 0 vulnerabilities
+2026-12-14T19:34:31.7367060Z Checking for updates...
+2026-12-14T19:34:31.8658294Z Switching pnpm from v11.19.0 to v10.33.0...
+2026-12-14T19:34:32.3806937Z .../v11/8f4-1a2760cae16-9d24fee67e19ef27 | Progress: resolved 1, reused 0, downloaded 0, added 0
+2026-12-14T19:34:32.3834024Z .../v11/8f4-1a2760cae16-9d24fee67e19ef27 |   +1 +
+2026-12-14T19:34:33.6711962Z .../v11/8f4-1a2760cae16-9d24fee67e19ef27 | Progress: resolved 1, reused 0, downloaded 1, added 0
+2026-12-14T19:34:34.2494266Z .../v11/8f4-1a2760cae16-9d24fee67e19ef27 | Progress: resolved 1, reused 0, downloaded 1, added 1, done
+2026-12-14T19:34:34.8514236Z [WARN] Detected a pnpm v10 installation layout at PNPM_HOME. The pnpm shims at PNPM_HOME have been refreshed so the new version is active, but pnpm v11 expects bins in PNPM_HOME/bin. Run "pnpm setup" to migrate your PATH to the v11 layout.
+2026-12-14T19:34:34.8547574Z Successfully updated pnpm to v10.33.0
+2026-12-14T19:34:34.9169516Z ##[endgroup]
+2026-12-14T19:34:34.9169767Z Installation Completed!
+2026-12-14T19:34:34.9449606Z ##[group]Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+2026-12-14T19:34:34.9450046Z with:
+2026-12-14T19:34:34.9450229Z   node-version: 24
+2026-12-14T19:34:34.9450415Z   cache: pnpm
+2026-12-14T19:34:34.9450596Z   check-latest: false
+2026-12-14T19:34:34.9453366Z   token: ***
+2026-12-14T19:34:34.9453571Z   package-manager-cache: true
+2026-12-14T19:34:34.9453794Z env:
+2026-12-14T19:34:34.9454040Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-12-14T19:34:34.9454357Z ##[endgroup]
+2026-12-14T19:34:35.1055351Z Found in cache @ C:\hostedtoolcache\windows\node\24.23.0\x64
+2026-12-14T19:34:35.1060550Z ##[group]Environment details
+2026-12-14T19:34:40.5124602Z node: v24.23.0
+2026-12-14T19:34:40.5124841Z npm: 11.21.3
+2026-12-14T19:34:40.5125144Z yarn: 1.22.22
+2026-12-14T19:34:40.5126147Z ##[endgroup]
+2026-12-14T19:34:40.5989322Z [command]C:\Windows\system32\cmd.exe /D /S /C "C:\Users\runneradmin\setup-pnpm\node_modules\.bin\bin\pnpm.CMD store path --silent"
+2026-12-14T19:34:41.5637369Z D:\.pnpm-store\v10
+2026-12-14T19:34:41.8297378Z Cache hit for: node-cache-Windows-x64-pnpm-d0ba2dcad7fecf30af18dcd7909686ee2aa9f7760de2bfedbcab5c8540dfc034
+2026-12-14T19:34:42.9029896Z Received 176160768 of 310256097 (56.8%), 163.7 MBs/sec
+2026-12-14T19:34:43.9102131Z Received 301867489 of 310256097 (97.3%), 142.0 MBs/sec
+2026-12-14T19:34:44.7643469Z Received 310256097 of 310256097 (100.0%), 102.5 MBs/sec
+2026-12-14T19:34:44.7647075Z Cache Size: ~296 MB (310256097 B)
+2026-12-14T19:34:44.7750185Z [command]"C:\Program Files\Git\usr\bin\tar.exe" -xf D:/a/_temp/fb2dc350-2a3d-4775-9243-20d8846f1db8/cache.tzst -P -C D:/a/ai-bot/ai-bot --force-local --use-compress-program "zstd -d"
+2026-12-14T19:34:56.7934376Z Cache restored successfully
+2026-12-14T19:34:56.8089816Z Cache restored from key: node-cache-Windows-x64-pnpm-d0ba2dcad7fecf30af18dcd7909686ee2aa9f7760de2bfedbcab5c8540dfc034
+2026-12-14T19:34:56.8359773Z ##[group]Run node scripts/ci-scope.mjs
+2026-12-14T19:34:56.8360178Z [36;1mnode scripts/ci-scope.mjs[0m
+2026-12-14T19:34:56.8377845Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-14T19:34:56.8378243Z env:
+2026-12-14T19:34:56.8378503Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-12-14T19:34:56.8381464Z   GH_TOKEN: ***
+2026-12-14T19:34:56.8381658Z ##[endgroup]
+2026-12-14T19:34:58.1010510Z CI scope: main -> build, vitest, release-verification, behavior-evals, packaged-server, ui-smoke, browser-identity
+2026-12-14T19:34:58.2648148Z ##[group]Run pnpm install --frozen-lockfile
+2026-12-14T19:34:58.2648554Z [36;1mpnpm install --frozen-lockfile[0m
+2026-12-14T19:34:58.2662193Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-14T19:34:58.2662593Z env:
+2026-12-14T19:34:58.2662850Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-12-14T19:34:58.2663182Z ##[endgroup]
+2026-12-14T19:34:58.9095036Z Lockfile is up to date, resolution step is skipped
+2026-12-14T19:34:58.9691020Z Progress: resolved 1, reused 0, downloaded 0, added 0
+2026-12-14T19:34:59.0590191Z Packages: +943
+2026-12-14T19:34:59.0591781Z ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+2026-12-14T19:34:59.9706764Z Progress: resolved 943, reused 492, downloaded 0, added 0
+2026-12-14T19:35:00.9717632Z Progress: resolved 943, reused 943, downloaded 0, added 46
+2026-12-14T19:35:01.9725191Z Progress: resolved 943, reused 943, downloaded 0, added 178
+2026-12-14T19:35:02.9754862Z Progress: resolved 943, reused 943, downloaded 0, added 330
+2026-12-14T19:35:03.9822701Z Progress: resolved 943, reused 943, downloaded 0, added 426
+2026-12-14T19:35:04.9830304Z Progress: resolved 943, reused 943, downloaded 0, added 599
+2026-12-14T19:35:05.9834236Z Progress: resolved 943, reused 943, downloaded 0, added 748
+2026-12-14T19:35:06.9872802Z Progress: resolved 943, reused 943, downloaded 0, added 930
+2026-12-14T19:35:07.5090066Z Progress: resolved 943, reused 943, downloaded 0, added 943, done
+2026-12-14T19:35:08.0436576Z 
+2026-12-14T19:35:08.0437397Z dependencies:
+2026-12-14T19:35:08.0438898Z + @clack/prompts 1.7.0
+2026-12-14T19:35:08.0439678Z + @codemirror/lang-sql 6.10.0
+2026-12-14T19:35:08.0440192Z + @codemirror/language 6.13.1
+2026-12-14T19:35:08.0440681Z + @codemirror/state 6.7.6
+2026-12-14T19:35:08.0441122Z + @duckdb/node-api 1.5.6-r.1
+2026-12-14T19:35:08.0441677Z + @earendil-works/pi-agent-core 1.6.0
+2026-12-14T19:35:08.0442209Z + @earendil-works/pi-ai 1.6.0
+2026-12-14T19:35:08.0442733Z + @fontsource-variable/geist 5.3.0
+2026-12-14T19:35:08.0443604Z + @fontsource-variable/geist-mono 5.3.0
+2026-12-14T19:35:08.0444427Z + @fontsource-variable/inter 5.3.0
+2026-12-14T19:35:08.0444934Z + @larksuiteoapi/node-sdk 1.77.0
+2026-12-14T19:35:08.0445484Z + @lezer/highlight 1.2.5
+2026-12-14T19:35:08.0445945Z + @muse-code/sdk 1.4.6
+2026-12-14T19:35:08.0446243Z + @novnc/novnc 1.7.0
+2026-12-14T19:35:08.0446463Z + @resvg/resvg-js 2.6.2
+2026-12-14T19:35:08.0446783Z + @tanstack/react-virtual 3.14.13
+2026-12-14T19:35:08.0447311Z + @tencent-connect/qqbot-nodejs 1.0.6
+2026-12-14T19:35:08.0447809Z + @trycua/cua-driver 0.45.4
+2026-12-14T19:35:08.0448245Z + ag-grid-community 36.2.0
+2026-12-14T19:35:08.0448672Z + ag-grid-react 36.2.0
+2026-12-14T19:35:08.0449041Z + ajv 8.20.0
+2026-12-14T19:35:08.0449415Z + ajv-formats 3.0.1
+2026-12-14T19:35:08.0449915Z + clsx 2.1.1
+2026-12-14T19:35:08.0457145Z + codemirror 6.0.2
+2026-12-14T19:35:08.0457817Z + croner 10.0.1
+2026-12-14T19:35:08.0458218Z + imapflow 2.10.0
+2026-12-14T19:35:08.0458628Z + jmespath 0.16.0
+2026-12-14T19:35:08.0459050Z + jose 6.2.10
+2026-12-14T19:35:08.0459465Z + katex 0.16.47
+2026-12-14T19:35:08.0459934Z + lucide-react 0.539.0
+2026-12-14T19:35:08.0460416Z + mailparser 3.14.1
+2026-12-14T19:35:08.0460983Z + mdast-util-from-markdown 2.0.3
+2026-12-14T19:35:08.0461513Z + mermaid 12.1.0
+2026-12-14T19:35:08.0461991Z + nodemailer 10.3.1
+2026-12-14T19:35:08.0462470Z + papaparse 5.7.0
+2026-12-14T19:35:08.0463271Z + qrcode-generator 2.0.4
+2026-12-14T19:35:08.0463721Z + react 19.2.8
+2026-12-14T19:35:08.0464051Z + react-dom 19.2.8
+2026-12-14T19:35:08.0464406Z + react-markdown 10.1.0
+2026-12-14T19:35:08.0464803Z + rehype-katex 7.0.1
+2026-12-14T19:35:08.0465165Z + remark-gfm 4.0.1
+2026-12-14T19:35:08.0465496Z + remark-math 6.0.0
+2026-12-14T19:35:08.0465812Z + shiki 4.4.3
+2026-12-14T19:35:08.0466101Z + sucrase 3.35.1
+2026-12-14T19:35:08.0466467Z + tailwind-merge 3.6.0
+2026-12-14T19:35:08.0470804Z + tar 7.5.22
+2026-12-14T19:35:08.0478861Z + tldts 7.4.18
+2026-12-14T19:35:08.0479739Z + undici 8.11.2
+2026-12-14T19:35:08.0480692Z + vega 6.4.0
+2026-12-14T19:35:08.0481278Z + vega-embed 7.3.0
+2026-12-14T19:35:08.0482664Z + vega-interpreter 2.3.2
+2026-12-14T19:35:08.0483074Z + vega-lite 6.5.0
+2026-12-14T19:35:08.0483900Z + vega-themes 3.0.0
+2026-12-14T19:35:08.0484323Z + ws 8.22.0
+2026-12-14T19:35:08.0484651Z + yaml 2.9.0
+2026-12-14T19:35:08.0484967Z + zod 4.6.7
+2026-12-14T19:35:08.0485153Z 
+2026-12-14T19:35:08.0485300Z devDependencies:
+2026-12-14T19:35:08.0485789Z + @modelcontextprotocol/ext-apps 2.0.3
+2026-12-14T19:35:08.0486343Z + @tailwindcss/vite 4.3.3
+2026-12-14T19:35:08.0487221Z + @types/jmespath 0.15.2
+2026-12-14T19:35:08.0487739Z + @types/node 26.2.0
+2026-12-14T19:35:08.0489450Z + @types/novnc__novnc 1.6.0
+2026-12-14T19:35:08.0490310Z + @types/papaparse 5.5.2
+2026-12-14T19:35:08.0491164Z + @types/react 19.2.18
+2026-12-14T19:35:08.0491683Z + @types/react-dom 19.2.4
+2026-12-14T19:35:08.0492426Z + @types/ws 8.18.2
+2026-12-14T19:35:08.0493498Z + @typescript/typescript6 6.0.2
+2026-12-14T19:35:08.0494409Z + @vitejs/plugin-react 4.7.0
+2026-12-14T19:35:08.0495279Z + electron 43.7.9
+2026-12-14T19:35:08.0495701Z + electron-builder 26.15.3
+2026-12-14T19:35:08.0496160Z + electron-updater 6.8.9
+2026-12-14T19:35:08.0496558Z + esbuild 0.28.2
+2026-12-14T19:35:08.0497322Z + happy-dom 21.0.4
+2026-12-14T19:35:08.0498273Z + oxlint 1.80.0
+2026-12-14T19:35:08.0498865Z + tailwindcss 4.3.3
+2026-12-14T19:35:08.0499562Z + typebox 1.3.7
+2026-12-14T19:35:08.0500704Z + typescript 7.0.2
+2026-12-14T19:35:08.0501287Z + vite 7.3.8
+2026-12-14T19:35:08.0502003Z + vitest 4.1.11
+2026-12-14T19:35:08.0502780Z + wrangler 4.123.0
+2026-12-14T19:35:08.0505731Z 
+2026-12-14T19:35:08.0831624Z . prepare$ node scripts/install-git-hooks.mjs
+2026-12-14T19:35:08.1527000Z . prepare: Done
+2026-12-14T19:35:08.1572265Z ╭ Warning ─────────────────────────────────────────────────────────────────────╮
+2026-12-14T19:35:08.1573146Z │                                                                              │
+2026-12-14T19:35:08.1573901Z │   Ignored build scripts: @google/genai@2.32.0, protobufjs@7.6.6,             │
+2026-12-14T19:35:08.1574685Z │   workerd@1.20260811.1.                                                      │
+2026-12-14T19:35:08.1575622Z │   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+2026-12-14T19:35:08.1576607Z │   to run scripts.                                                            │
+2026-12-14T19:35:08.1577796Z │                                                                              │
+2026-12-14T19:35:08.1578447Z ╰──────────────────────────────────────────────────────────────────────────────╯
+2026-12-14T19:35:08.1786124Z Done in 9.6s using pnpm v10.33.0
+2026-12-14T19:35:08.2255880Z ##[group]Run pnpm release:preflight
+2026-12-14T19:35:08.2256243Z [36;1mpnpm release:preflight[0m
+2026-12-14T19:35:08.2271337Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-14T19:35:08.2271778Z env:
+2026-12-14T19:35:08.2272041Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-12-14T19:35:08.2272453Z   AI_BOT_PREFLIGHT_BASE: 3699a5d05eb0ab07c08e4daccd573c380a112cf0
+2026-12-14T19:35:08.2272786Z   AI_BOT_PREFLIGHT_ALL: true
+2026-12-14T19:35:08.2275918Z   AI_BOT_PREFLIGHT_MATRIX: {"include":[{"os":"windows-2022","part":"shard 1/8","shard":1,"shards":8,"files":"","e2e":"all","node_tests":true,"workers":2},{"os":"windows-2022","part":"shard 2/8","shard":2,"shards":8,"files":"","e2e":"all","node_tests":false,"workers":2},{"os":"windows-2022","part":"shard 3/8","shard":3,"shards":8,"files":"","e2e":"all","node_tests":false,"workers":2},{"os":"windows-2022","part":"shard 4/8","shard":4,"shards":8,"files":"","e2e":"all","node_tests":false,"workers":2},{"os":"windows-2022","part":"shard 5/8","shard":5,"shards":8,"files":"","e2e":"all","node_tests":false,"workers":2},{"os":"windows-2022","part":"shard 6/8","shard":6,"shards":8,"files":"","e2e":"all","node_tests":false,"workers":2},{"os":"windows-2022","part":"shard 7/8","shard":7,"shards":8,"files":"","e2e":"all","node_tests":false,"workers":2},{"os":"windows-2022","part":"shard 8/8","shard":8,"shards":8,"files":"","e2e":"all","node_tests":false,"workers":2}]}
+2026-12-14T19:35:08.2278979Z ##[endgroup]
+2026-12-14T19:35:08.8783756Z 
+2026-12-14T19:35:08.8784666Z > ai-bot@0.2.4-rc.4 release:preflight D:\a\ai-bot\ai-bot
+2026-12-14T19:35:08.8785370Z > node scripts/release/preflight.mjs
+2026-12-14T19:35:08.8785700Z 
+2026-12-14T19:36:12.6189984Z PREFLIGHT ci-contracts
+2026-12-14T19:36:13.1805689Z 
+2026-12-14T19:36:13.1808065Z [1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90mD:/a/ai-bot/ai-bot[39m
+2026-12-14T19:36:13.1809677Z 
+2026-12-14T19:36:20.4108274Z warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:20.5622819Z warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:20.7884435Z warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:20.9303211Z warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:21.0053752Z warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:21.2894377Z warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:21.6603745Z warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:22.0491284Z warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:22.1948527Z warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:22.4272766Z warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:22.6078644Z warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:22.8616816Z warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:22.9965656Z warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:23.2362097Z warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:23.4910498Z warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:23.7471995Z warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:24.0258800Z warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:24.3083135Z warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:24.5737198Z warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:24.8312994Z warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:25.1520351Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:25.4182206Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:25.6808388Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:25.9449248Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:26.0492247Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:26.1516051Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:26.5382263Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:26.6538577Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:26.7535775Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:26.7536688Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:26.7537804Z warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:27.0876427Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:27.2030597Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:27.3049438Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:27.3050296Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:27.3051075Z warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:27.6747862Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:27.7890468Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:27.8876480Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:27.8878367Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:27.8879974Z warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:28.2531809Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:28.3598556Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:28.4561660Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:28.4562527Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:28.7790263Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:28.8826804Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:28.9793713Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:28.9794566Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:29.3356709Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:29.4454783Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:29.5422165Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:29.5423064Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:29.8618896Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:29.9684857Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:30.0689098Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:30.0689955Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:30.3926195Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:30.5048903Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:30.6036963Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:30.6038083Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:30.9606896Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:31.0670665Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:31.1704063Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:31.5267465Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:31.6800655Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:31.7770573Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:31.7772114Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:32.1328746Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:32.2395243Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:32.3389873Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:32.3390772Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:32.6889621Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:32.7926780Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:32.8894369Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:32.8895627Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:33.2013547Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:33.3104819Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:33.4065633Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:33.4067026Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:33.7167925Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:33.8229890Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:33.9209085Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:33.9209955Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:34.2726999Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:34.3785840Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:34.4823360Z warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:34.4824216Z warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:34.8059317Z warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:35.0635710Z warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:35.3163380Z warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+2026-12-14T19:36:35.4741138Z  [32m✓[39m scripts/ci-scope.test.ts [2m([22m[2m113 tests[22m[2m)[22m[33m 20232[2mms[22m[39m
+2026-12-14T19:36:35.4744073Z      [33m[2m✓[22m[39m runs every test outside the renderer that reads a translation other than English with the locale tests [33m 4029[2mms[22m[39m
+2026-12-14T19:36:35.4746396Z      [33m[2m✓[22m[39m never loads a test file from other code, so a test under scripts/ affects only the jobs that run it [33m 693[2mms[22m[39m
+2026-12-14T19:36:35.4747651Z      [33m[2m✓[22m[39m runs only the docs tests, without the build, for a docs-only pull request [33m 399[2mms[22m[39m
+2026-12-14T19:36:35.4748740Z      [33m[2m✓[22m[39m ignores base-only server changes after the pull request diverges [33m 500[2mms[22m[39m
+2026-12-14T19:36:35.4750325Z      [33m[2m✓[22m[39m retains the original source path on delete [33m 374[2mms[22m[39m
+2026-12-14T19:36:35.4751691Z      [33m[2m✓[22m[39m retains the original source path on rename [33m 388[2mms[22m[39m
+2026-12-14T19:36:35.4753566Z      [33m[2m✓[22m[39m runs a renderer pull request's tests on Windows, and a translation pull request's locale tests [33m 813[2mms[22m[39m
+2026-12-14T19:36:35.4755447Z      [33m[2m✓[22m[39m reads filenames with spaces without turning source into docs [33m 371[2mms[22m[39m
+2026-12-14T19:36:35.4757005Z      [33m[2m✓[22m[39m bounds the manual ui scope without weakening defaults [33m 325[2mms[22m[39m
+2026-12-14T19:36:35.4758507Z      [33m[2m✓[22m[39m skips the runtime jobs for the version bump after a green commit [33m 593[2mms[22m[39m
+2026-12-14T19:36:35.4760050Z      [33m[2m✓[22m[39m skips the runtime jobs for a docs-only merge after a green commit [33m 547[2mms[22m[39m
+2026-12-14T19:36:35.4762095Z      [33m[2m✓[22m[39m requires all eight shards before reusing a manual predecessor (complete: false) [33m 589[2mms[22m[39m
+2026-12-14T19:36:35.4763994Z      [33m[2m✓[22m[39m requires all eight shards before reusing a manual predecessor (complete: true) [33m 583[2mms[22m[39m
+2026-12-14T19:36:35.4765853Z      [33m[2m✓[22m[39m reuses the checks for a code change the merge queue already passed [33m 524[2mms[22m[39m
+2026-12-14T19:36:35.4767534Z      [33m[2m✓[22m[39m reuses the checks for the version bump the merge queue already passed [33m 558[2mms[22m[39m
+2026-12-14T19:36:35.4769203Z      [33m[2m✓[22m[39m runs main's checks for a commit whose merge-group run failed its gate [33m 524[2mms[22m[39m
+2026-12-14T19:36:35.4770749Z      [33m[2m✓[22m[39m runs main's checks for a commit whose merge-group run has not passed its gate yet [33m 531[2mms[22m[39m
+2026-12-14T19:36:35.4772363Z      [33m[2m✓[22m[39m runs main's checks for a version bump when the commit before it was replaced by this push [33m 568[2mms[22m[39m
+2026-12-14T19:36:35.4773927Z      [33m[2m✓[22m[39m runs main's checks for a version bump when the commit before it failed [33m 568[2mms[22m[39m
+2026-12-14T19:36:35.4775355Z      [33m[2m✓[22m[39m runs main's checks for a version bump when the commit before it never ran [33m 600[2mms[22m[39m
+2026-12-14T19:36:35.4776991Z      [33m[2m✓[22m[39m runs main's checks for a version bump when the commit before it only passed as a pull request [33m 563[2mms[22m[39m
+2026-12-14T19:36:35.4778460Z      [33m[2m✓[22m[39m runs main's checks when the pushed commit's CI cannot be read [33m 509[2mms[22m[39m
+2026-12-14T19:36:35.4779863Z      [33m[2m✓[22m[39m runs main's checks for a code change, asking GitHub only about the merge queue [33m 518[2mms[22m[39m
+2026-12-14T19:36:35.4781605Z      [33m[2m✓[22m[39m runs main's checks for a version bump with a dependency, asking GitHub only about the merge queue [33m 556[2mms[22m[39m
+2026-12-14T19:36:35.4783364Z      [33m[2m✓[22m[39m runs main's checks for a version bump with code, asking GitHub only about the merge queue [33m 533[2mms[22m[39m
+2026-12-14T19:36:36.0744301Z  [32m✓[39m scripts/release-ci.test.ts [2m([22m[2m47 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+2026-12-14T19:36:39.6809467Z  [32m✓[39m scripts/ci-workflow.test.ts [2m([22m[2m32 tests[22m[2m)[22m[33m 2652[2mms[22m[39m
+2026-12-14T19:36:39.6810459Z      [33m[2m✓[22m[39m rejects failed preflight and missing or malformed selection [33m 442[2mms[22m[39m
+2026-12-14T19:36:40.2585141Z [90mstdout[2m | scripts/release/preflight.test.ts[2m > [22m[2mstops on failing guard scripts/testing/store-read-ratchet.test.ts before any contract or helper runs
+2026-12-14T19:36:40.2587055Z [22m[39mPREFLIGHT ci-contracts
+2026-12-14T19:36:40.2587645Z PREFLIGHT locales
+2026-12-14T19:36:40.2588143Z PREFLIGHT model-manifest
+2026-12-14T19:36:40.2588702Z PREFLIGHT contrast
+2026-12-14T19:36:40.2589141Z PREFLIGHT lint
+2026-12-14T19:36:40.2589594Z PREFLIGHT announcements
+2026-12-14T19:36:40.2590174Z PREFLIGHT source-guards
+2026-12-14T19:36:40.2590483Z 
+2026-12-14T19:36:40.3086321Z [90mstdout[2m | scripts/release/preflight.test.ts[2m > [22m[2mstops on failing guard server/turn-prompt-budget.test.ts before any contract or helper runs
+2026-12-14T19:36:40.3088089Z [22m[39mPREFLIGHT ci-contracts
+2026-12-14T19:36:40.3088672Z PREFLIGHT locales
+2026-12-14T19:36:40.3089155Z PREFLIGHT model-manifest
+2026-12-14T19:36:40.3089691Z PREFLIGHT contrast
+2026-12-14T19:36:40.3090140Z PREFLIGHT lint
+2026-12-14T19:36:40.3090656Z PREFLIGHT announcements
+2026-12-14T19:36:40.3091181Z PREFLIGHT source-guards
+2026-12-14T19:36:40.3091521Z 
+2026-12-14T19:36:40.3690265Z [90mstdout[2m | scripts/release/preflight.test.ts[2m > [22m[2mdelegates dependency-only consumers only to a complete full Windows matrix, retaining changed and critical tests
+2026-12-14T19:36:40.3691697Z [22m[39mPREFLIGHT ci-contracts
+2026-12-14T19:36:40.3692102Z PREFLIGHT locales
+2026-12-14T19:36:40.3692472Z PREFLIGHT model-manifest
+2026-12-14T19:36:40.3693802Z PREFLIGHT contrast
+2026-12-14T19:36:40.3694159Z PREFLIGHT lint
+2026-12-14T19:36:40.3694457Z PREFLIGHT announcements
+2026-12-14T19:36:40.3694825Z PREFLIGHT source-guards
+2026-12-14T19:36:40.3695159Z PREFLIGHT file-guard
+2026-12-14T19:36:40.3695511Z PREFLIGHT affected-contracts
+2026-12-14T19:36:40.3695906Z PREFLIGHT delegated-budget
+2026-12-14T19:36:40.3696272Z PREFLIGHT feedback-contracts
+2026-12-14T19:36:40.3696651Z PREFLIGHT release-tools
+2026-12-14T19:36:40.3696873Z 
+2026-12-14T19:36:40.4055481Z [90mstdout[2m | scripts/release/preflight.test.ts[2m > [22m[2mrecords removed tests without invoking missing files, while mandatory missing tests still fail
+2026-12-14T19:36:40.4056730Z [22m[39mPREFLIGHT ci-contracts
+2026-12-14T19:36:40.4057131Z PREFLIGHT locales
+2026-12-14T19:36:40.4057481Z PREFLIGHT model-manifest
+2026-12-14T19:36:40.4057833Z PREFLIGHT contrast
+2026-12-14T19:36:40.4058101Z PREFLIGHT lint
+2026-12-14T19:36:40.4058386Z PREFLIGHT announcements
+2026-12-14T19:36:40.4058699Z PREFLIGHT source-guards
+2026-12-14T19:36:40.4058972Z PREFLIGHT release-tools
+2026-12-14T19:36:40.4059143Z 
+2026-12-14T19:36:40.4119693Z  [32m✓[39m scripts/release/preflight.test.ts [2m([22m[2m28 tests[22m[2m)[22m[32m 220[2mms[22m[39m
+2026-12-14T19:36:40.9307603Z [90mstderr[2m | scripts/release/windows-regression.test.ts[2m > [22m[2mWindows acceptance[2m > [22m[2mrequires a current matching report for every shard
+2026-12-14T19:36:40.9309970Z [22m[39mEarlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+2026-12-14T19:36:40.9310923Z 
+2026-12-14T19:36:40.9313034Z [90mstderr[2m | scripts/release/windows-regression.test.ts[2m > [22m[2mWindows acceptance[2m > [22m[2mrequires a current matching report for every shard
+2026-12-14T19:36:40.9314624Z [22m[39mEarlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+2026-12-14T19:36:40.9315454Z 
+2026-12-14T19:36:40.9317261Z [90mstderr[2m | scripts/release/windows-regression.test.ts[2m > [22m[2mWindows acceptance[2m > [22m[2mrequires a current matching report for every shard
+2026-12-14T19:36:40.9318712Z [22m[39mEarlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+2026-12-14T19:36:40.9319184Z 
+2026-12-14T19:36:40.9319892Z [90mstderr[2m | scripts/release/windows-regression.test.ts[2m > [22m[2mWindows acceptance[2m > [22m[2mrequires a current matching report for every shard
+2026-12-14T19:36:40.9322704Z [22m[39mEarlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+2026-12-14T19:36:40.9323196Z 
+2026-12-14T19:36:40.9323905Z [90mstderr[2m | scripts/release/windows-regression.test.ts[2m > [22m[2mWindows acceptance[2m > [22m[2mrequires a current matching report for every shard
+2026-12-14T19:36:40.9325078Z [22m[39mEarlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+2026-12-14T19:36:40.9325545Z 
+2026-12-14T19:36:41.5491218Z  [32m✓[39m scripts/release/windows-regression.test.ts [2m([22m[2m25 tests[22m[2m)[22m[33m 620[2mms[22m[39m
+2026-12-14T19:36:41.5493111Z      [33m[2m✓[22m[39m plans from the integrated diff and runs the suite for a manual candidate or unreadable base [33m 603[2mms[22m[39m
+2026-12-14T19:36:44.3706148Z  [32m✓[39m scripts/testing/verification-docs.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 273[2mms[22m[39m
+2026-12-14T19:36:47.2878720Z  [32m✓[39m scripts/release/preflight-vitest.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 2141[2mms[22m[39m
+2026-12-14T19:36:47.2879803Z    [33m[2m✓[22m[39m runs a file-backed selection beyond the Windows command limit and propagates success=true [33m 711[2mms[22m[39m
+2026-12-14T19:36:47.2881917Z    [33m[2m✓[22m[39m runs a file-backed selection beyond the Windows command limit and propagates success=false [33m 722[2mms[22m[39m
+2026-12-14T19:36:47.2883927Z    [33m[2m✓[22m[39m preserves the named-test filter when arguments arrive through a file [33m 704[2mms[22m[39m
+2026-12-14T19:36:47.2914247Z 
+2026-12-14T19:36:47.2919797Z [2m Test Files [22m [1m[32m7 passed[39m[22m[90m (7)[39m
+2026-12-14T19:36:47.2921901Z [2m      Tests [22m [1m[32m257 passed[39m[22m[90m (257)[39m
+2026-12-14T19:36:47.2922744Z [2m   Start at [22m 19:36:13
+2026-12-14T19:36:47.2924528Z [2m   Duration [22m 33.94s[2m (transform 2.96s, setup 3.46s, import 3.03s, tests 26.17s, environment 1ms)[22m
+2026-12-14T19:36:47.2926431Z 
+2026-12-14T19:36:47.4011085Z PREFLIGHT locales
+2026-12-14T19:36:47.6781967Z 
+2026-12-14T19:36:47.6782721Z > ai-bot@0.2.4-rc.4 i18n:check D:\a\ai-bot\ai-bot
+2026-12-14T19:36:47.6783301Z > node scripts/generate-locale.mjs --check
+2026-12-14T19:36:47.6783599Z 
+2026-12-14T19:36:47.8098692Z zh.json: 100% (12553/12553)
+2026-12-14T19:36:47.8099487Z locale catalogs valid (2 languages, 12553 English strings)
+2026-12-14T19:36:47.8351155Z PREFLIGHT model-manifest
+2026-12-14T19:36:48.0253508Z model manifest: valid
+2026-12-14T19:36:48.0394553Z PREFLIGHT contrast
+2026-12-14T19:36:48.3140681Z 
+2026-12-14T19:36:48.3141346Z > ai-bot@0.2.4-rc.4 check:contrast D:\a\ai-bot\ai-bot
+2026-12-14T19:36:48.3141909Z > node scripts/check-skin-contrast.mjs
+2026-12-14T19:36:48.3142126Z 
+2026-12-14T19:36:48.3632672Z ~ midnight (known upstream gaps)
+2026-12-14T19:36:48.3634723Z     --color-accent-ink on --color-accent: 3.65:1 (needs 4.5:1; baseline 3.65:1)
+2026-12-14T19:36:48.3635778Z     --color-danger-ink on --color-danger: 3.10:1 (needs 4.5:1; baseline 3.10:1)
+2026-12-14T19:36:48.3643390Z ✓ atelier — 57 pairs, none below target
+2026-12-14T19:36:48.3645967Z ✓ foundry — 57 pairs, none below target
+2026-12-14T19:36:48.3648717Z ✓ lagoon — 57 pairs, none below target
+2026-12-14T19:36:48.3651863Z ✓ graphite — 57 pairs, none below target
+2026-12-14T19:36:48.3656364Z ✓ linen — 57 pairs, none below target
+2026-12-14T19:36:48.3660054Z ✓ dusk — 57 pairs, none below target
+2026-12-14T19:36:48.3663672Z ✓ daylight — 57 pairs, none below target
+2026-12-14T19:36:48.3666432Z ✓ meadow — 57 pairs, none below target
+2026-12-14T19:36:48.3669130Z ✓ pop — 57 pairs, none below target
+2026-12-14T19:36:48.3671550Z ✓ halloween — 57 pairs, none below target
+2026-12-14T19:36:48.3674251Z ✓ diwali — 57 pairs, none below target
+2026-12-14T19:36:48.3680058Z ✓ aurora — 57 pairs, none below target
+2026-12-14T19:36:48.3682025Z ~ midnight (phone) (known upstream gaps)
+2026-12-14T19:36:48.3682680Z     --color-accent-ink on --color-accent: 3.65:1 (needs 4.5:1; baseline 3.65:1)
+2026-12-14T19:36:48.3683245Z     --color-danger-ink on --color-danger: 3.10:1 (needs 4.5:1; baseline 3.10:1)
+2026-12-14T19:36:48.3684260Z ✓ meadow (phone) — 57 pairs, none below target
+2026-12-14T19:36:48.3685967Z ✓ frame — the sidebar's colour in all 15 skins, phone widths included
+2026-12-14T19:36:48.3688630Z ✓ daylight bubble — editor, controls and paired fills above 4.5:1
+2026-12-14T19:36:48.3690909Z ✓ pop bubble — editor, controls and paired fills above 4.5:1
+2026-12-14T19:36:48.3695589Z ✓ night card (dusk) — its text and close button clear the sky behind them
+2026-12-14T19:36:48.3696693Z ✓ night card (night) — its text and close button clear the sky behind them
+2026-12-14T19:36:48.3697707Z ✓ Daylight off-switch outline (ink 50% on #ffffff): 3.32:1
+2026-12-14T19:36:48.3698637Z ✓ Midnight off-switch outline (ink 40% on #1f1f1f): 3.56:1
+2026-12-14T19:36:48.3699384Z ✓ midnight off-switch outline: 3.56:1
+2026-12-14T19:36:48.3700016Z ✓ atelier off-switch outline: 3.36:1
+2026-12-14T19:36:48.3700645Z ✓ foundry off-switch outline: 4.71:1
+2026-12-14T19:36:48.3701566Z ✓ lagoon off-switch outline: 3.29:1
+2026-12-14T19:36:48.3704289Z ✓ graphite off-switch outline: 4.61:1
+2026-12-14T19:36:48.3704992Z ✓ linen off-switch outline: 3.20:1
+2026-12-14T19:36:48.3705525Z ✓ dusk off-switch outline: 4.63:1
+2026-12-14T19:36:48.3706316Z ✓ daylight off-switch outline: 3.32:1
+2026-12-14T19:36:48.3706912Z ✓ meadow off-switch outline: 3.42:1
+2026-12-14T19:36:48.3707450Z ✓ pop off-switch outline: 3.43:1
+2026-12-14T19:36:48.3707993Z ✓ halloween off-switch outline: 4.72:1
+2026-12-14T19:36:48.3708581Z ✓ diwali off-switch outline: 4.81:1
+2026-12-14T19:36:48.3709089Z ✓ aurora off-switch outline: 4.85:1
+2026-12-14T19:36:48.3868488Z PREFLIGHT lint
+2026-12-14T19:36:48.6568526Z 
+2026-12-14T19:36:48.6569118Z > ai-bot@0.2.4-rc.4 lint D:\a\ai-bot\ai-bot
+2026-12-14T19:36:48.6569752Z > oxlint --deny-warnings . --ignore-pattern "docs/**/evidence/**"
+2026-12-14T19:36:48.6570040Z 
+2026-12-14T19:36:49.6403299Z Found 0 warnings and 0 errors.
+2026-12-14T19:36:49.6403774Z Finished in 928ms on 7292 files with 98 rules using 4 threads.
+2026-12-14T19:36:49.6635919Z PREFLIGHT announcements
+2026-12-14T19:36:49.8949588Z announcements: valid
+2026-12-14T19:36:49.9104810Z PREFLIGHT source-guards
+2026-12-14T19:36:50.4556675Z 
+2026-12-14T19:36:50.4559063Z [1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90mD:/a/ai-bot/ai-bot[39m
+2026-12-14T19:36:50.4559489Z 
+2026-12-14T19:36:59.5415015Z  [32m✓[39m src/locales/server-lines.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1548[2mms[22m[39m
+2026-12-14T19:36:59.5417073Z      [33m[2m✓[22m[39m the retained Chinese server lines have English fallbacks, and the server uses each English line [33m 1342[2mms[22m[39m
+2026-12-14T19:37:07.9359249Z  [32m✓[39m src/locales/vocabulary.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 7613[2mms[22m[39m
+2026-12-14T19:37:07.9361717Z      [33m[2m✓[22m[39m hard-coded strings in src, server, electron and shared use the same words [33m 7557[2mms[22m[39m
+2026-12-14T19:37:10.2880398Z  [32m✓[39m scripts/testing/duration-sequencer.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 1316[2mms[22m[39m
+2026-12-14T19:37:10.2883274Z      [33m[2m✓[22m[39m runs every test file in exactly one shard for one to eight shards [33m 631[2mms[22m[39m
+2026-12-14T19:37:10.2885629Z      [33m[2m✓[22m[39m never puts two of the slowest files in one shard while a shard is free [33m 571[2mms[22m[39m
+2026-12-14T19:37:14.8874777Z  [32m✓[39m scripts/testing/ci-retry-list.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 4091[2mms[22m[39m
+2026-12-14T19:37:14.8875883Z      [33m[2m✓[22m[39m retries a listed test in CI, records it, and leaves other tests alone [33m 744[2mms[22m[39m
+2026-12-14T19:37:14.8877492Z      [33m[2m✓[22m[39m stops retrying a file's listed tests once one of them fails every attempt [33m 719[2mms[22m[39m
+2026-12-14T19:37:14.8879345Z      [33m[2m✓[22m[39m reads its own list in a happy-dom test file, where the global URL is the DOM's [33m 1142[2mms[22m[39m
+2026-12-14T19:37:14.8881634Z      [33m[2m✓[22m[39m runs every test without retries when the list cannot be read [33m 737[2mms[22m[39m
+2026-12-14T19:37:14.8883136Z      [33m[2m✓[22m[39m never retries outside CI [33m 737[2mms[22m[39m
+2026-12-14T19:37:15.5576375Z [90mstdout[2m | scripts/testing/store-read-ratchet.test.ts[2m > [22m[2mwhole-store reads[2m > [22m[2mno file calls useStore() more often than written here
+2026-12-14T19:37:15.5579151Z [22m[39mFewer useStore() calls than written in scripts/testing/store-read-ratchet.test.ts; lower these numbers (or run node scripts/tighten-ratchets.mjs):
+2026-12-14T19:37:15.5580843Z src/components/ActivityPanel.tsx: 1 → 0
+2026-12-14T19:37:15.5581585Z src/components/CallView.tsx: 4 → 3
+2026-12-14T19:37:15.5582279Z src/components/ChatEmptyState.tsx: 1 → 0
+2026-12-14T19:37:15.5582985Z src/components/ComputerFilesPane.tsx: 1 → 0
+2026-12-14T19:37:15.5583667Z src/components/EngineSetup.tsx: 5 → 4
+2026-12-14T19:37:15.5584291Z src/components/HelperIntro.tsx: 1 → 0
+2026-12-14T19:37:15.5585003Z src/components/LocalComputerSection.tsx: 1 → 0
+2026-12-14T19:37:15.5585813Z src/components/RoutineScheduleNote.tsx: 1 → 0
+2026-12-14T19:37:15.5586606Z src/components/SidebarConnectApps.tsx: 2 → 1
+2026-12-14T19:37:15.5587739Z src/components/SidebarFooter.tsx: 3 → 2
+2026-12-14T19:37:15.5588505Z src/components/SidebarTeamMenu.tsx: 2 → 1
+2026-12-14T19:37:15.5589226Z src/components/WindowFrameBar.tsx: 1 → 0
+2026-12-14T19:37:15.5590122Z src/components/announcements/AnnouncementsPage.tsx: 2 → 1
+2026-12-14T19:37:15.5590985Z src/components/app/PageTools.tsx: 1 → 0
+2026-12-14T19:37:15.5591776Z src/components/bot-panel/use-memory-doc.ts: 1 → 0
+2026-12-14T19:37:15.5592207Z 
+2026-12-14T19:37:15.5661848Z  [32m✓[39m scripts/testing/store-read-ratchet.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 162[2mms[22m[39m
+2026-12-14T19:37:16.1630981Z  [32m✓[39m src/locales/everyday-words.test.ts [2m([22m[2m6 tests[22m[2m | [22m[90m3 todo[39m[2m)[22m[32m 45[2mms[22m[39m
+2026-12-14T19:37:17.0150977Z  [32m✓[39m src/components/touch-actions.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 346[2mms[22m[39m
+2026-12-14T19:37:17.8723561Z  [32m✓[39m server/turn-prompt-budget.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 16[2mms[22m[39m
+2026-12-14T19:37:18.7374570Z  [32m✓[39m scripts/testing/file-size-ratchet.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 351[2mms[22m[39m
+2026-12-14T19:37:18.7376293Z      [33m[2m✓[22m[39m no listed file grows, and no new file over 1,000 lines goes unlisted [33m 349[2mms[22m[39m
+2026-12-14T19:37:19.2799829Z  [32m✓[39m server/testing/http-listen.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+2026-12-14T19:37:19.8173906Z  [32m✓[39m src/locales/words.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+2026-12-14T19:37:20.6009367Z  [32m✓[39m src/locales/sent-keys.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 302[2mms[22m[39m
+2026-12-14T19:37:21.2071793Z  [32m✓[39m src/components/Select.guard.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+2026-12-14T19:37:22.2079779Z  [32m✓[39m scripts/testing/host-e2e.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 156[2mms[22m[39m
+2026-12-14T19:37:22.7180896Z  [32m✓[39m scripts/testing/tighten-ratchets.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+2026-12-14T19:37:23.3382918Z  [32m✓[39m src/components/settings/settings-places.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+2026-12-14T19:37:23.8658249Z  [32m✓[39m src/locales/settings-words.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+2026-12-14T19:37:24.4581861Z  [32m✓[39m src/lib/random-uuid.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 92[2mms[22m[39m
+2026-12-14T19:37:25.6566573Z  [32m✓[39m scripts/testing/comment-history.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 699[2mms[22m[39m
+2026-12-14T19:37:25.6567453Z      [33m[2m✓[22m[39m name no pull request or issue of this repo [33m 696[2mms[22m[39m
+2026-12-14T19:37:26.1747024Z  [32m✓[39m src/locales/trial-days.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+2026-12-14T19:37:26.7285852Z  [32m✓[39m src/locales/native-keys.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+2026-12-14T19:37:27.3065215Z  [32m✓[39m src/lib/copy-text.guard.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+2026-12-14T19:37:27.8243650Z  [32m✓[39m src/locales/command-words.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+2026-12-14T19:37:28.3618084Z  [32m✓[39m src/locales/departments.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+2026-12-14T19:37:28.8589555Z  [32m✓[39m scripts/testing/index-route-ratchet.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 7[2mms[22m[39m
+2026-12-14T19:37:29.3680517Z  [32m✓[39m src/locales/welcome-words.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+2026-12-14T19:37:30.0199430Z  [32m✓[39m src/locales/data-keys.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 161[2mms[22m[39m
+2026-12-14T19:37:30.5473955Z  [32m✓[39m src/locales/mcp-sign-in-path.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 23[2mms[22m[39m
+2026-12-14T19:37:31.3426833Z  [32m✓[39m scripts/testing/lazy-server-modules.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 290[2mms[22m[39m
+2026-12-14T19:37:31.8487645Z  [32m✓[39m src/locales/screen-words.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+2026-12-14T19:37:32.3415229Z  [32m✓[39m src/locales/vm-confirm.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+2026-12-14T19:37:32.3442455Z 
+2026-12-14T19:37:32.3446860Z [2m Test Files [22m [1m[32m31 passed[39m[22m[90m (31)[39m
+2026-12-14T19:37:32.3448122Z [2m      Tests [22m [1m[32m101 passed[39m[22m[2m | [22m[90m3 todo[39m[90m (104)[39m
+2026-12-14T19:37:32.3449054Z [2m   Start at [22m 19:36:50
+2026-12-14T19:37:32.3450794Z [2m   Duration [22m 41.56s[2m (transform 2.08s, setup 10.95s, import 7.62s, tests 17.44s, environment 3ms)[22m
+2026-12-14T19:37:32.3452519Z 
+2026-12-14T19:37:32.4285512Z PREFLIGHT file-guard
+2026-12-14T19:37:32.7094294Z 
+2026-12-14T19:37:32.7095070Z > ai-bot@0.2.4-rc.4 build:file-guard D:\a\ai-bot\ai-bot
+2026-12-14T19:37:32.7095797Z > node scripts/prepare-file-guard.mjs
+2026-12-14T19:37:32.7096117Z 
+2026-12-14T19:37:35.2496749Z D:\a\ai-bot\ai-bot\.aibot-scratch\build\native\file-guard\win32-x64\aibot-file-guard.exe
+2026-12-14T19:37:35.2685920Z PREFLIGHT affected-contracts
+2026-12-14T19:37:35.8077445Z 
+2026-12-14T19:37:35.8080075Z [1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90mD:/a/ai-bot/ai-bot[39m
+2026-12-14T19:37:35.8080860Z 
+2026-12-14T19:37:40.2661709Z  [32m✓[39m server/drivers/agents-proxy.test.ts [2m([22m[2m160 tests[22m[2m)[22m[33m 2036[2mms[22m[39m
+2026-12-14T19:38:05.4619389Z [90mstderr[2m | server/drivers/chat-mcp-tools.test.ts[2m > [22m[2mChat MCP shutdown verdict[2m > [22m[2man unconfirmed shutdown still fails close when a call was in flight
+2026-12-14T19:38:05.4621009Z [22m[39mchat-mcp: MCP server "audit" stopped for this turn: MCP server shutdown could not be confirmed; execution outcome may be uncertain
+2026-12-14T19:38:05.4622720Z 
+2026-12-14T19:38:11.4208110Z [90mstderr[2m | server/drivers/chat-mcp-tools.test.ts[2m > [22m[2mChat MCP startup budgets[2m > [22m[2mstill gives a configured command server 8 seconds, on Windows too
+2026-12-14T19:38:11.4210047Z [22m[39mchat-mcp: skipping MCP server "audit" for this turn: MCP startup timed out
+2026-12-14T19:38:11.4210607Z 
+2026-12-14T19:38:18.0221599Z [90mstderr[2m | server/drivers/chat-mcp-tools.test.ts[2m > [22m[2mChat MCP schema validation[2m > [22m[2mkeeps a bounded frame limit for image-enabled custom servers
+2026-12-14T19:38:18.0222828Z [22m[39mchat-mcp: MCP server "audit" stopped for this turn: MCP response exceeds the frame limit
+2026-12-14T19:38:18.0223259Z 
+2026-12-14T19:38:18.0965190Z [90mstderr[2m | server/drivers/chat-mcp-tools.test.ts[2m > [22m[2mChat MCP schema validation[2m > [22m[2mrejects malformed image results without claiming execution success
+2026-12-14T19:38:18.0966417Z [22m[39mchat-mcp: MCP server "audit" stopped for this turn: Invalid or oversized MCP image
+2026-12-14T19:38:18.0966801Z 
+2026-12-14T19:38:21.7746001Z [90mstderr[2m | server/drivers/chat-mcp-tools.test.ts[2m > [22m[2mChat MCP schema validation[2m > [22m[2mhonors the configured per-call timeout instead of the fixed default
+2026-12-14T19:38:21.7747404Z [22m[39mchat-mcp: MCP server "audit" stopped for this turn: MCP request timed out; execution outcome may be uncertain
+2026-12-14T19:38:21.7747901Z 
+2026-12-14T19:38:30.2716143Z  [32m✓[39m server/drivers/chat-mcp-tools.test.ts [2m([22m[2m147 tests[22m[2m)[22m[33m 48013[2mms[22m[39m
+2026-12-14T19:38:30.2718237Z      [33m[2m✓[22m[39m executes only selected tools through a custom http server [33m 330[2mms[22m[39m
+2026-12-14T19:38:30.2719993Z      [33m[2m✓[22m[39m executes only selected tools through a custom sse server [33m 316[2mms[22m[39m
+2026-12-14T19:38:30.2722714Z      [33m[2m✓[22m[39m shows a model behind Moonshot each schema fitted to its limit, and still checks calls against the full one [33m 343[2mms[22m[39m
+2026-12-14T19:38:30.2724746Z        [33m[2m✓[22m[39m says so on the next call when the server stopped between calls [33m 532[2mms[22m[39m
+2026-12-14T19:38:30.2726848Z        [33m[2m✓[22m[39m reports an overrun in tools/list as a startup timeout, not as a request whose outcome is uncertain [33m 2568[2mms[22m[39m
+2026-12-14T19:38:30.2729023Z      [33m[2m✓[22m[39m fails setup when the Local VM lists no tools, but not when the owner's selection leaves none [33m 317[2mms[22m[39m
+2026-12-14T19:38:30.2730692Z        [33m[2m✓[22m[39m is cut as before when it is over the attach limit [33m 9144[2mms[22m[39m
+2026-12-14T19:38:30.2732381Z      [33m[2m✓[22m[39m the session close fails only when a server with an in-flight call could not be stopped [33m 326[2mms[22m[39m
+2026-12-14T19:38:30.2734523Z      [33m[2m✓[22m[39m ties an allow to the server as launched: the same server keeps it, a changed one under the same name does not [33m 361[2mms[22m[39m
+2026-12-14T19:38:30.2736514Z      [33m[2m✓[22m[39m requires a fresh confirmation for direct and searched ride tools (4 tools) [33m 336[2mms[22m[39m
+2026-12-14T19:38:30.2738647Z      [33m[2m✓[22m[39m requires a fresh confirmation for direct and searched ride tools (150 tools) [33m 368[2mms[22m[39m
+2026-12-14T19:38:30.2740440Z      [33m[2m✓[22m[39m searches a 300-tool URL server instead of refusing it at the 128-tool limit [33m 384[2mms[22m[39m
+2026-12-14T19:38:30.2741995Z      [33m[2m✓[22m[39m neither finds nor runs a tool outside the bot's selection [33m 385[2mms[22m[39m
+2026-12-14T19:38:30.2743316Z      [33m[2m✓[22m[39m mounts a small URL server's own tools, unchanged [33m 340[2mms[22m[39m
+2026-12-14T19:38:30.2745055Z      [33m[2m✓[22m[39m reaches a configured server that does not fit beside the built-ins through the tool search, leaving room for ask_user [33m 524[2mms[22m[39m
+2026-12-14T19:38:30.2747285Z      [33m[2m✓[22m[39m gives a searched URL server 30 seconds to list its tools [33m 385[2mms[22m[39m
+2026-12-14T19:38:30.2748700Z      [33m[2m✓[22m[39m keeps a bounded frame limit for image-enabled custom servers [33m 6091[2mms[22m[39m
+2026-12-14T19:38:30.2750203Z      [33m[2m✓[22m[39m honors the configured per-call timeout instead of the fixed default [33m 769[2mms[22m[39m
+2026-12-14T19:38:30.2752194Z      [33m[2m✓[22m[39m mounts every tool of an Executor gateway, whose skills tool has 2020-12's dependentRequired and no $schema, and enforces it [33m 706[2mms[22m[39m
+2026-12-14T19:38:30.2754329Z      [33m[2m✓[22m[39m mounts every tool when one schema cannot be compiled at all, and leaves that tool's check to the server [33m 537[2mms[22m[39m
+2026-12-14T19:38:30.2756885Z      [33m[2m✓[22m[39m mounts one server for entries with the same address and sign-in, keeps the small connectors whole and searches the biggest [33m 685[2mms[22m[39m
+2026-12-14T19:38:30.2758976Z      [33m[2m✓[22m[39m lists every tool directly for a provider that takes any number [33m 651[2mms[22m[39m
+2026-12-14T19:38:30.2760931Z      [33m[2m✓[22m[39m lists the turn's tools again within a limit a provider names, and still reaches the rest through the tool search [33m 687[2mms[22m[39m
+2026-12-14T19:38:30.2762958Z      [33m[2m✓[22m[39m keeps entries with the same address but different sign-ins apart [33m 423[2mms[22m[39m
+2026-12-14T19:38:30.2764786Z      [33m[2m✓[22m[39m starts the turn once the agents server is up, and lists a slow server's tools when it joins [33m 1698[2mms[22m[39m
+2026-12-14T19:38:30.2766783Z      [33m[2m✓[22m[39m says when a server that was still starting is skipped [33m 1002[2mms[22m[39m
+2026-12-14T19:38:30.2768592Z      [33m[2m✓[22m[39m waits for every server without the agents server, or when not started in the background [33m 828[2mms[22m[39m
+2026-12-14T19:38:52.3342868Z [90mstderr[2m | server/drivers/openai-chat-tools.test.ts[2m > [22m[2mOpenAI-compatible computer images[2m > [22m[2mresends a round the provider refuses as too large once, without the older screenshot and without running the tool again
+2026-12-14T19:38:52.3346216Z [22m[39mopenai-compat: fixture-model refused a 202676-byte request as too large; resending smaller (202676 → 2592 bytes, 4 → 4 messages, 2 → 1 images)
+2026-12-14T19:38:52.3347317Z 
+2026-12-14T19:39:07.5954356Z  [32m✓[39m server/drivers/openai-chat-tools.test.ts [2m([22m[2m243 tests[22m[2m)[22m[33m 35901[2mms[22m[39m
+2026-12-14T19:39:07.5956678Z      [33m[2m✓[22m[39m marks a turn whose final reply came back after a failed step as partly done, and no other stop [33m 315[2mms[22m[39m
+2026-12-14T19:39:07.5958607Z      [33m[2m✓[22m[39m asks about the tool call_tool runs, and never about a search [33m 424[2mms[22m[39m
+2026-12-14T19:39:07.5960079Z      [33m[2m✓[22m[39m keeps "Always allow this session" for that exact tool for the rest of the conversation [33m 587[2mms[22m[39m
+2026-12-14T19:39:07.5962203Z      [33m[2m✓[22m[39m keeps it for the bot it was given to on that server: not a roommate on the same thread, nor a changed server [33m 548[2mms[22m[39m
+2026-12-14T19:39:07.5964031Z      [33m[2m✓[22m[39m are guidance the model recovers from, so the turn still succeeds [33m 334[2mms[22m[39m
+2026-12-14T19:39:07.5965967Z      [33m[2m✓[22m[39m resends a tool continuation without reasoning_content once an endpoint rejects it, and omits it afterwards [33m 321[2mms[22m[39m
+2026-12-14T19:39:07.5968419Z      [33m[2m✓[22m[39m stops a model that keeps requesting one tool per step at 200 tool calls, with one next action that does not repeat the steps that ran [33m 689[2mms[22m[39m
+2026-12-14T19:39:07.5970561Z      [33m[2m✓[22m[39m preserves the active task and delivered steering in a cap handoff (1 calls per reply) [33m 678[2mms[22m[39m
+2026-12-14T19:39:07.5972566Z      [33m[2m✓[22m[39m preserves the active task and delivered steering in a cap handoff (25 calls per reply) [33m 414[2mms[22m[39m
+2026-12-14T19:39:07.5974580Z      [33m[2m✓[22m[39m finishes a turn that needs more than 64 steps [33m 423[2mms[22m[39m
+2026-12-14T19:39:07.5976181Z      [33m[2m✓[22m[39m stops at 200 tool calls in one turn without running the batch that crosses it [33m 397[2mms[22m[39m
+2026-12-14T19:39:07.5977792Z      [33m[2m✓[22m[39m keeps Grok's native log small on a long turn with large tool results [33m 314[2mms[22m[39m
+2026-12-14T19:39:07.5979408Z      [33m[2m✓[22m[39m sends the first request without waiting for a slow server, and lists its tools from the next round [33m 1667[2mms[22m[39m
+2026-12-14T19:39:07.5981089Z      [33m[2m✓[22m[39m lists fewer built-in tools when they still overflow, says which, and runs the turn [33m 319[2mms[22m[39m
+2026-12-14T19:39:07.5982937Z      [33m[2m✓[22m[39m reaches a configured server past the limit through the tool search, says so in one line, and keeps the bot's tool budget [33m 309[2mms[22m[39m
+2026-12-14T19:39:07.5984963Z      [33m[2m✓[22m[39m lists fewer tools once when the provider names a lower limit, learns it for the next turn, and runs the turn [33m 597[2mms[22m[39m
+2026-12-14T19:39:11.8238423Z  [32m✓[39m server/drivers/pi-agent.test.ts [2m([22m[2m112 tests[22m[2m)[22m[33m 1982[2mms[22m[39m
+2026-12-14T19:39:11.8240553Z      [33m[2m✓[22m[39m caps fixture_sum calls and retains a continuation handoff (executed: 200, repeated IDs: false) [33m 489[2mms[22m[39m
+2026-12-14T19:39:11.8241908Z      [33m[2m✓[22m[39m caps missing_tool calls and retains a continuation handoff (executed: 0, repeated IDs: false) [33m 428[2mms[22m[39m
+2026-12-14T19:39:11.8244076Z      [33m[2m✓[22m[39m caps missing_tool calls and retains a continuation handoff (executed: 0, repeated IDs: true) [33m 387[2mms[22m[39m
+2026-12-14T19:39:12.7298275Z [90mstderr[2m | server/skills.test.ts[2m > [22m[2mskills prompt index budget[2m > [22m[2mreports the applicable entry or byte limit and excludes disabled skills
+2026-12-14T19:39:12.7302001Z [22m[39mSkills index for bot test-bot-576etud8: 18 enabled skills omitted by 2500-byte cap: skill-13, skill-14, skill-15, skill-16, skill-17, skill-18, skill-19, skill-20, skill-21, skill-22, skill-23, skill-24, skill-25, skill-26, skill-27, skill-28, skill-29, skill-30
+2026-12-14T19:39:12.7303841Z 
+2026-12-14T19:39:12.7586003Z [90mstderr[2m | server/skills.test.ts[2m > [22m[2mskills prompt index budget[2m > [22m[2mexplains when even the first entry cannot fit
+2026-12-14T19:39:12.7588049Z [22m[39mSkills index for bot test-bot-iqpv010n: 1 enabled skills omitted by 2500-byte cap: alpha
+2026-12-14T19:39:12.7588882Z 
+2026-12-14T19:39:12.8235322Z [90mstderr[2m | server/skills.test.ts[2m > [22m[2mskills prompt index budget[2m > [22m[2mfits the exact UTF-8 boundary and reserves notice bytes when it grows
+2026-12-14T19:39:12.8237267Z [22m[39mSkills index for bot test-bot-myz8gmrr: 2 enabled skills omitted by 2500-byte cap: alpha, bravo
+2026-12-14T19:39:12.8238576Z Skills index for bot test-bot-myz8gmrr: 1 enabled skills omitted by 2500-byte cap: alpha
+2026-12-14T19:39:12.8239176Z 
+2026-12-14T19:39:16.7715852Z  [32m✓[39m server/skills.test.ts [2m([22m[2m77 tests[22m[2m)[22m[33m 4314[2mms[22m[39m
+2026-12-14T19:41:31.0775527Z  [32m✓[39m server/room-roots.e2e.test.ts [2m([22m[2m15 tests[22m[2m)[22m[33m 132732[2mms[22m[39m
+2026-12-14T19:41:31.0777449Z    [33m[2m✓[22m[39m R1 runs each responder of a person's room message as a root in the room thread [33m 5493[2mms[22m[39m
+2026-12-14T19:41:31.0778999Z    [33m[2m✓[22m[39m R2 a member's coordinate_bots reuses its turn's root, and a Chief's Full reaches the teammate's row and turn [33m 9425[2mms[22m[39m
+2026-12-14T19:41:31.0781174Z    [33m[2m✓[22m[39m R3 parks a member's root on its credential card, keeps the room taking messages, and resumes the member with the provided line [33m 6740[2mms[22m[39m
+2026-12-14T19:41:31.0784008Z    [33m[2m✓[22m[39m R4 Stop in the room cancels the parked root and stops the card; providing afterwards saves but starts nothing [33m 7022[2mms[22m[39m
+2026-12-14T19:41:31.0786042Z    [33m[2m✓[22m[39m R5 queues a member's root on the computer seat at the wait ceiling, FIFO with a direct root, and continues it when the seat frees [33m 22467[2mms[22m[39m
+2026-12-14T19:41:31.0787383Z    [33m[2m✓[22m[39m R6 reruns a member's cut turn once after a restart, in place, with the restart note and the member's resuming chip [33m 9519[2mms[22m[39m
+2026-12-14T19:41:31.0788575Z    [33m[2m✓[22m[39m R6 does not rerun a member's cut turn that already pushed: the root ends with what it did, said once in the room [33m 9732[2mms[22m[39m
+2026-12-14T19:41:31.0789825Z    [33m[2m✓[22m[39m R7 does not rerun a cut goal step after a restart: its run ended with the restart, the step ends with that reason, silently [33m 9702[2mms[22m[39m
+2026-12-14T19:41:31.0791053Z    [33m[2m✓[22m[39m R7 a goal step the watchdog stops after it posted a credential card fails as stalled and stops the card [33m 13968[2mms[22m[39m
+2026-12-14T19:41:31.0792065Z    [33m[2m✓[22m[39m R8 runs a chained @mention as a root of its own, with the hop recorded [33m 5161[2mms[22m[39m
+2026-12-14T19:41:31.0793039Z    [33m[2m✓[22m[39m R8 answers a direct bot @mention again for a bot that already spoke, up to three hops [33m 6175[2mms[22m[39m
+2026-12-14T19:41:31.0793984Z    [33m[2m✓[22m[39m R8 does not run a bot twice for one reply when a nested mention already woke it [33m 6229[2mms[22m[39m
+2026-12-14T19:41:31.0794911Z    [33m[2m✓[22m[39m R8 does not wake a bot that already spoke for an @everyone from another bot [33m 5105[2mms[22m[39m
+2026-12-14T19:41:31.0795916Z    [33m[2m✓[22m[39m R9 a one-on-one goal step hands work to a teammate from its own root, and the root ends with the step [33m 6007[2mms[22m[39m
+2026-12-14T19:41:31.0797194Z    [33m[2m✓[22m[39m R9 does not rerun a one-on-one goal step after a restart: its goal run ended with the restart [33m 9984[2mms[22m[39m
+2026-12-14T19:41:31.8291251Z  [32m✓[39m server/mcp-directory.test.ts [2m([22m[2m41 tests[22m[2m)[22m[32m 214[2mms[22m[39m
+2026-12-14T19:41:39.5504819Z [90mstdout[2m | server/drivers/agents-catalog-wire.test.ts[2m > [22m[2magents proxy tools/list wire size[2m > [22m[2mprints per-tool and total UTF-8 bytes
+2026-12-14T19:41:39.5507769Z [22m[39magents proxy tools/list, UTF-8 bytes of the serialized result
+2026-12-14T19:41:39.5508376Z 
+2026-12-14T19:41:39.5508577Z total per profile:
+2026-12-14T19:41:39.5509043Z    49306  46 tools  default
+2026-12-14T19:41:39.5509460Z    50087  47 tools  voice
+2026-12-14T19:41:39.5509914Z    49306  46 tools  shared
+2026-12-14T19:41:39.5510391Z    50087  47 tools  shared+voice
+2026-12-14T19:41:39.5510858Z    51627  48 tools  skills
+2026-12-14T19:41:39.5511345Z    52408  49 tools  skills+voice
+2026-12-14T19:41:39.5511857Z    51627  48 tools  skills+shared
+2026-12-14T19:41:39.5512418Z    52408  49 tools  skills+shared+voice
+2026-12-14T19:41:39.5512997Z    48244  45 tools  non-chief
+2026-12-14T19:41:39.5513542Z    49025  46 tools  voice+non-chief
+2026-12-14T19:41:39.5514074Z    48244  45 tools  shared+non-chief
+2026-12-14T19:41:39.5514623Z    49025  46 tools  shared+voice+non-chief
+2026-12-14T19:41:39.5515210Z    50565  47 tools  skills+non-chief
+2026-12-14T19:41:39.5515755Z    51346  48 tools  skills+voice+non-chief
+2026-12-14T19:41:39.5516333Z    50565  47 tools  skills+shared+non-chief
+2026-12-14T19:41:39.5516988Z    51346  48 tools  skills+shared+voice+non-chief
+2026-12-14T19:41:39.5517648Z    51479  48 tools  skills+shared+voice+cloud-home
+2026-12-14T19:41:39.5518367Z    50417  47 tools  skills+shared+voice+non-chief+cloud-home
+2026-12-14T19:41:39.5519077Z    52408  49 tools  skills+shared+voice+x
+2026-12-14T19:41:39.5519671Z    52408  49 tools  skills+shared+voice+x+team
+2026-12-14T19:41:39.5520649Z    54873  51 tools  skills+shared+voice+x+team+images
+2026-12-14T19:41:39.5521316Z    49306  46 tools  default+legacy-switches
+2026-12-14T19:41:39.5521870Z    49957  48 tools  default+mausbot
+2026-12-14T19:41:39.5522440Z    53059  51 tools  skills+shared+voice+mausbot
+2026-12-14T19:41:39.5523099Z    48334  45 tools  default+no-computer-pick
+2026-12-14T19:41:39.5523664Z    45748  40 tools  default+room
+2026-12-14T19:41:39.5524160Z    44686  39 tools  non-chief+room
+2026-12-14T19:41:39.5524671Z    51771  48 tools  default+images
+2026-12-14T19:41:39.5525344Z    54873  51 tools  skills+shared+voice+x+team+images+hosting
+2026-12-14T19:41:39.5526030Z    49306  46 tools  default+hosting
+2026-12-14T19:41:39.5526551Z    46443  44 tools  default+tools-off
+2026-12-14T19:41:39.5526895Z 
+2026-12-14T19:41:39.5528110Z per tool (skills+shared+voice+x+team+images+hosting | skills+shared+voice+non-chief); every other profile is a by-name subset with identical tool bytes:
+2026-12-14T19:41:39.5529404Z     5274   5274  trigger
+2026-12-14T19:41:39.5529886Z     2363   2363  session_search
+2026-12-14T19:41:39.5530330Z     2303   2303  show_widget
+2026-12-14T19:41:39.5530758Z     2269   2269  show_html
+2026-12-14T19:41:39.5531211Z     2265   2265  coordinate_bots
+2026-12-14T19:41:39.5531689Z     1978   1978  mcp_server
+2026-12-14T19:41:39.5532116Z     1944   1944  app_settings
+2026-12-14T19:41:39.5532553Z     1740   1740  skill_manage
+2026-12-14T19:41:39.5533056Z     1533   1533  propose_profile
+2026-12-14T19:41:39.5533505Z     1527   1527  create_bot
+2026-12-14T19:41:39.5533954Z     1473   1473  memory_update
+2026-12-14T19:41:39.5534418Z     1386   1386  manage_room
+2026-12-14T19:41:39.5534851Z     1290      -  edit_image
+2026-12-14T19:41:39.5535316Z     1282   1282  request_credential
+2026-12-14T19:41:39.5535845Z     1173      -  generate_image
+2026-12-14T19:41:39.5536333Z     1147   1147  propose_team_memory
+2026-12-14T19:41:39.5536843Z     1129   1129  propose_model
+2026-12-14T19:41:39.5537449Z     1103   1103  trigger_info
+2026-12-14T19:41:39.5537962Z     1070   1070  assignment_status
+2026-12-14T19:41:39.5538430Z     1061      -  retry_thread
+2026-12-14T19:41:39.5538864Z     1046   1046  wait_until
+2026-12-14T19:41:39.5539312Z     1006   1006  post_to_room
+2026-12-14T19:41:39.5539775Z      980    980  request_sign_in
+2026-12-14T19:41:39.5540254Z      971    971  select_computer
+2026-12-14T19:41:39.5540723Z      935    935  vm_exec
+2026-12-14T19:41:39.5541157Z      844    844  post_to_thread
+2026-12-14T19:41:39.5541650Z      843    843  request_folder_access
+2026-12-14T19:41:39.5542164Z      807    807  attach_file
+2026-12-14T19:41:39.5542622Z      780    780  send_voice_note
+2026-12-14T19:41:39.5543061Z      753    753  fill_login
+2026-12-14T19:41:39.5543512Z      732    732  tool_result_read
+2026-12-14T19:41:39.5543987Z      676    676  memory_log
+2026-12-14T19:41:39.5544404Z      673    673  usage_limits
+2026-12-14T19:41:39.5544839Z      635    635  list_threads
+2026-12-14T19:41:39.5545294Z      628    628  list_bots
+2026-12-14T19:41:39.5545697Z      622    622  decide
+2026-12-14T19:41:39.5546085Z      592    592  share
+2026-12-14T19:41:39.5546506Z      579    579  skills_list
+2026-12-14T19:41:39.5546934Z      573    573  what_changed
+2026-12-14T19:41:39.5547364Z      565    565  extract
+2026-12-14T19:41:39.5547804Z      505    505  rename_thread
+2026-12-14T19:41:39.5548282Z      500    500  list_models
+2026-12-14T19:41:39.5548708Z      459    459  check_back
+2026-12-14T19:41:39.5549165Z      433    433  message_person
+2026-12-14T19:41:39.5549634Z      431    431  list_rooms
+2026-12-14T19:41:39.5550084Z      417    417  delete_trigger
+2026-12-14T19:41:39.5550555Z      347    347  list_room_targets
+2026-12-14T19:41:39.5551041Z      339    339  list_waits
+2026-12-14T19:41:39.5551496Z      319    319  connection_info
+2026-12-14T19:41:39.5551979Z      279    279  list_team_library
+2026-12-14T19:41:39.5552467Z      232    232  cancel_wait
+2026-12-14T19:41:39.5552879Z 
+2026-12-14T19:41:39.5577551Z  [32m✓[39m server/drivers/agents-catalog-wire.test.ts [2m([22m[2m55 tests[22m[2m)[22m[33m 7189[2mms[22m[39m
+2026-12-14T19:41:39.5579118Z      [33m[2m✓[22m[39m serves the same bytes with no source tree beside it [33m 1469[2mms[22m[39m
+2026-12-14T19:41:40.7157078Z [90mstdout[2m | scripts/testing/control-ai-bot-ui.e2e.test.ts
+2026-12-14T19:41:40.7159518Z [22m[39mskipping control-ai-bot ui e2e: no agent-browser binary resolves (looked in D:\a\ai-bot\ai-bot\.aibot-scratch\verify-tools, AI_BOT_AGENT_BROWSER_PATH and PATH); set AI_BOT_UI_E2E=1 to install the pinned release
+2026-12-14T19:41:40.7160993Z 
+2026-12-14T19:41:40.7189196Z  [2m[90m↓[39m[22m scripts/testing/control-ai-bot-ui.e2e.test.ts [2m([22m[2m3 tests[22m[2m | [22m[33m3 skipped[39m[2m)[22m
+2026-12-14T19:41:50.1591389Z [90mstdout[2m | server/drivers/agents-bridge-wire.test.ts[2m > [22m[2magents proxy tools/list wire size with the tool bridge on[2m > [22m[2mprints each bridged profile beside its unbridged twin, and what the two bridge tools cost
+2026-12-14T19:41:50.1593893Z [22m[39magents proxy tools/list with the tool bridge on, UTF-8 bytes of the serialized result
+2026-12-14T19:41:50.1594605Z 
+2026-12-14T19:41:50.1594895Z   bridged  tools  unbridged  tools  saved  profile
+2026-12-14T19:41:50.1595602Z     15878     18      49306     46    68%  default
+2026-12-14T19:41:50.1596195Z     16659     19      50087     47    67%  voice
+2026-12-14T19:41:50.1596779Z     15878     18      49306     46    68%  shared
+2026-12-14T19:41:50.1597427Z     16659     19      50087     47    67%  shared+voice
+2026-12-14T19:41:50.1598030Z     15905     18      51627     48    69%  skills
+2026-12-14T19:41:50.1598629Z     16686     19      52408     49    68%  skills+voice
+2026-12-14T19:41:50.1599290Z     15905     18      51627     48    69%  skills+shared
+2026-12-14T19:41:50.1600055Z     16686     19      52408     49    68%  skills+shared+voice
+2026-12-14T19:41:50.1601009Z     15864     18      48244     45    67%  non-chief
+2026-12-14T19:41:50.1601721Z     16645     19      49025     46    66%  voice+non-chief
+2026-12-14T19:41:50.1602401Z     15864     18      48244     45    67%  shared+non-chief
+2026-12-14T19:41:50.1603110Z     16645     19      49025     46    66%  shared+voice+non-chief
+2026-12-14T19:41:50.1603780Z     15891     18      50565     47    69%  skills+non-chief
+2026-12-14T19:41:50.1604411Z     16672     19      51346     48    68%  skills+voice+non-chief
+2026-12-14T19:41:50.1605111Z     15891     18      50565     47    69%  skills+shared+non-chief
+2026-12-14T19:41:50.1605820Z     16672     19      51346     48    68%  skills+shared+voice+non-chief
+2026-12-14T19:41:50.1606568Z     16684     19      51479     48    68%  skills+shared+voice+cloud-home
+2026-12-14T19:41:50.1607393Z     16670     19      50417     47    67%  skills+shared+voice+non-chief+cloud-home
+2026-12-14T19:41:50.1608167Z     16686     19      52408     49    68%  skills+shared+voice+x
+2026-12-14T19:41:50.1608859Z     16686     19      52408     49    68%  skills+shared+voice+x+team
+2026-12-14T19:41:50.1609612Z     16714     19      54873     51    70%  skills+shared+voice+x+team+images
+2026-12-14T19:41:50.1610346Z     15878     18      49306     46    68%  default+legacy-switches
+2026-12-14T19:41:50.1610981Z     15930     18      49957     48    68%  default+mausbot
+2026-12-14T19:41:50.1611639Z     16738     19      53059     51    68%  skills+shared+voice+mausbot
+2026-12-14T19:41:50.1612338Z     14906     17      48334     45    69%  default+no-computer-pick
+2026-12-14T19:41:50.1612958Z     14842     17      45748     40    68%  default+room
+2026-12-14T19:41:50.1613529Z     14828     17      44686     39    67%  non-chief+room
+2026-12-14T19:41:50.1614100Z     15906     18      51771     48    69%  default+images
+2026-12-14T19:41:50.1614821Z     16714     19      54873     51    70%  skills+shared+voice+x+team+images+hosting
+2026-12-14T19:41:50.1615749Z     15878     18      49306     46    68%  default+hosting
+2026-12-14T19:41:50.1616347Z     15274     17      46443     44    67%  default+tools-off
+2026-12-14T19:41:50.1616723Z 
+2026-12-14T19:41:50.1617501Z the two bridge tools (whole definition | input schema alone); find_tool's description grows with the names it lists:
+2026-12-14T19:41:50.1618645Z      926    185  find_tool  (skills+shared+voice+x+team+images+hosting)
+2026-12-14T19:41:50.1619454Z      591    350  use_tool  (skills+shared+voice+x+team+images+hosting)
+2026-12-14T19:41:50.1620098Z      857    185  find_tool  (non-chief)
+2026-12-14T19:41:50.1620557Z      591    350  use_tool  (non-chief)
+2026-12-14T19:41:50.1620854Z 
+2026-12-14T19:41:50.1652701Z  [32m✓[39m server/drivers/agents-bridge-wire.test.ts [2m([22m[2m43 tests[22m[2m)[22m[33m 8851[2mms[22m[39m
+2026-12-14T19:41:50.1655633Z      [33m[2m✓[22m[39m serves the unbridged goldens unless the switch is exactly 1 [33m 1275[2mms[22m[39m
+2026-12-14T19:41:50.1657388Z      [33m[2m✓[22m[39m serves the same bridged bytes and answers the bridge's own calls, with no source tree beside it [33m 2019[2mms[22m[39m
+2026-12-14T19:41:50.8295642Z  [32m✓[39m server/drivers/agents-call-cards.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+2026-12-14T19:41:52.3212316Z  [32m✓[39m server/imported-skills.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 804[2mms[22m[39m
+2026-12-14T19:41:56.8978549Z [90mstderr[2m | src/components/inbox/InboxPanel.dom.test.ts
+2026-12-14T19:41:56.8979475Z [22m[39mWarning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+2026-12-14T19:41:56.8979954Z 
+2026-12-14T19:41:58.0997615Z [90mstderr[2m | src/components/inbox/InboxPanel.dom.test.ts[2m > [22m[2manswer buttons in the asking bot's colour[2m > [22m[2mkeeps the plain primary for a teammate's line and for a bot this app does not know
+2026-12-14T19:41:58.0999004Z [22m[39mAn update to InboxPanel2 inside a test was not wrapped in act(...).
+2026-12-14T19:41:58.0999647Z 
+2026-12-14T19:41:58.1000019Z When testing, code that causes React state updates should be wrapped into act(...):
+2026-12-14T19:41:58.1000369Z 
+2026-12-14T19:41:58.1000490Z act(() => {
+2026-12-14T19:41:58.1000770Z   /* fire events that update state */
+2026-12-14T19:41:58.1001095Z });
+2026-12-14T19:41:58.1001334Z /* assert on the output */
+2026-12-14T19:41:58.1001524Z 
+2026-12-14T19:41:58.1002072Z This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+2026-12-14T19:41:58.1002625Z 
+2026-12-14T19:41:58.1078591Z AggregateError: 
+2026-12-14T19:41:58.1079099Z     at internalConnectMultiple (node:net:1492:18)
+2026-12-14T19:41:58.1079534Z     at afterConnectMultiple (node:net:2161:7) {
+2026-12-14T19:41:58.1079914Z   code: 'ECONNREFUSED',
+2026-12-14T19:41:58.1080183Z   [errors]: [
+2026-12-14T19:41:58.1080578Z     Error: connect ECONNREFUSED ::1:3000
+2026-12-14T19:41:58.1081005Z         at createConnectionError (node:net:2124:14)
+2026-12-14T19:41:58.1081405Z         at afterConnectMultiple (node:net:2154:16) {
+2026-12-14T19:41:58.1081735Z       errno: -4078,
+2026-12-14T19:41:58.1082011Z       code: 'ECONNREFUSED',
+2026-12-14T19:41:58.1082291Z       syscall: 'connect',
+2026-12-14T19:41:58.1082553Z       address: '::1',
+2026-12-14T19:41:58.1082764Z       port: 3000
+2026-12-14T19:41:58.1082940Z     },
+2026-12-14T19:41:58.1083164Z     Error: connect ECONNREFUSED 127.0.0.1:3000
+2026-12-14T19:41:58.1083499Z         at createConnectionError (node:net:2124:14)
+2026-12-14T19:41:58.1083856Z         at afterConnectMultiple (node:net:2154:16) {
+2026-12-14T19:41:58.1084143Z       errno: -4078,
+2026-12-14T19:41:58.1084337Z       code: 'ECONNREFUSED',
+2026-12-14T19:41:58.1084564Z       syscall: 'connect',
+2026-12-14T19:41:58.1084770Z       address: '127.0.0.1',
+2026-12-14T19:41:58.1084970Z       port: 3000
+2026-12-14T19:41:58.1085155Z     }
+2026-12-14T19:41:58.1085543Z   ]
+2026-12-14T19:41:58.1085731Z }
+2026-12-14T19:41:58.1543914Z  [32m✓[39m src/components/inbox/InboxPanel.dom.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 396[2mms[22m[39m
+2026-12-14T19:42:01.2859021Z [90mstderr[2m | server/host-files.e2e.test.ts[2m > [22m[2mfile tools on this computer, through its bridge[2m > [22m[2mreach a chat bot as computer tools, and stay in the list the next turn remembers while the driver starts
+2026-12-14T19:42:01.2861696Z [22m[39mchat-mcp: this computer's tools are still starting; the turn goes on and its first computer call waits for them
+2026-12-14T19:42:01.2862633Z 
+2026-12-14T19:42:04.2346384Z  [32m✓[39m server/host-files.e2e.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 5244[2mms[22m[39m
+2026-12-14T19:42:04.2348120Z      [33m[2m✓[22m[39m lists them beside the screen tools, checks folder access, and saves only on approved paths [33m 1573[2mms[22m[39m
+2026-12-14T19:42:04.2350110Z      [33m[2m✓[22m[39m reach a chat bot as computer tools, and stay in the list the next turn remembers while the driver starts [33m 3386[2mms[22m[39m
+2026-12-14T19:42:05.5911852Z  [32m✓[39m src/components/PendingApproval.command-allowlist.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 87[2mms[22m[39m
+2026-12-14T19:42:05.5925695Z AggregateError: 
+2026-12-14T19:42:05.5926091Z     at internalConnectMultiple (node:net:1492:18)
+2026-12-14T19:42:05.5926527Z     at afterConnectMultiple (node:net:2161:7) {
+2026-12-14T19:42:05.5926905Z   code: 'ECONNREFUSED',
+2026-12-14T19:42:05.5927177Z   [errors]: [
+2026-12-14T19:42:05.5927502Z     Error: connect ECONNREFUSED ::1:3000
+2026-12-14T19:42:05.5927927Z         at createConnectionError (node:net:2124:14)
+2026-12-14T19:42:05.5928341Z         at afterConnectMultiple (node:net:2154:16) {
+2026-12-14T19:42:05.5928683Z       errno: -4078,
+2026-12-14T19:42:05.5928932Z       code: 'ECONNREFUSED',
+2026-12-14T19:42:05.5929244Z       syscall: 'connect',
+2026-12-14T19:42:05.5929511Z       address: '::1',
+2026-12-14T19:42:05.5929788Z       port: 3000
+2026-12-14T19:42:05.5930835Z     },
+2026-12-14T19:42:05.5931167Z     Error: connect ECONNREFUSED 127.0.0.1:3000
+2026-12-14T19:42:05.5931568Z         at createConnectionError (node:net:2124:14)
+2026-12-14T19:42:05.5931999Z         at afterConnectMultiple (node:net:2154:16) {
+2026-12-14T19:42:05.5932342Z       errno: -4078,
+2026-12-14T19:42:05.5932598Z       code: 'ECONNREFUSED',
+2026-12-14T19:42:05.5932896Z       syscall: 'connect',
+2026-12-14T19:42:05.5933163Z       address: '127.0.0.1',
+2026-12-14T19:42:05.5933424Z       port: 3000
+2026-12-14T19:42:05.5933655Z     }
+2026-12-14T19:42:05.5933893Z   ]
+2026-12-14T19:42:05.5934106Z }
+2026-12-14T19:42:15.8706771Z  [32m✓[39m server/codex-conversations.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 9038[2mms[22m[39m
+2026-12-14T19:42:15.8708881Z      [33m[2m✓[22m[39m queries every native source and pages history without loading or resuming conversations [33m 4367[2mms[22m[39m
+2026-12-14T19:42:15.8710706Z      [33m[2m✓[22m[39m supports older history readers and reports a truncated legacy page [33m 331[2mms[22m[39m
+2026-12-14T19:42:15.8712567Z      [33m[2m✓[22m[39m persists multiple bindings per Bot and continues the exact native thread with its original context [33m 1232[2mms[22m[39m
+2026-12-14T19:42:15.8714549Z      [33m[2m✓[22m[39m refuses busy threads and never creates a replacement when a bound native resume fails [33m 737[2mms[22m[39m
+2026-12-14T19:42:15.8716322Z      [33m[2m✓[22m[39m keeps history readable but refuses to guess the original model on an older Codex [33m 311[2mms[22m[39m
+2026-12-14T19:42:15.8717991Z      [33m[2m✓[22m[39m does not resend a native continuation whose acknowledgement was lost [33m 538[2mms[22m[39m
+2026-12-14T19:42:15.8719625Z      [33m[2m✓[22m[39m locks a native conversation across Bots, interrupts it, and releases the lock [33m 1183[2mms[22m[39m
+2026-12-14T19:42:16.9606578Z [90mstdout[2m | scripts/testing/org-library-ui.e2e.test.ts
+2026-12-14T19:42:16.9609145Z [22m[39mskipping org-library UI e2e: set AI_BOT_UI_E2E=1 to install the pinned browser
+2026-12-14T19:42:16.9609908Z 
+2026-12-14T19:42:16.9634101Z  [2m[90m↓[39m[22m scripts/testing/org-library-ui.e2e.test.ts [2m([22m[2m1 test[22m[2m | [22m[33m1 skipped[39m[2m)[22m
+2026-12-14T19:42:18.3447530Z  [32m✓[39m src/components/feedback/FeedbackDialog.dom.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 350[2mms[22m[39m
+2026-12-14T19:42:19.6869629Z  [32m✓[39m src/components/bot-settings/PermissionsSection.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 162[2mms[22m[39m
+2026-12-14T19:42:32.1702485Z [90mstdout[2m | server/routine-cron.e2e.test.ts[2m > [22m[2mtakes cron through the real routine tools, applying the bot's own routine at once, preserving its zone and rejecting invalid API input
+2026-12-14T19:42:32.1706500Z [22m[39m{"logPath":"C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797277340705-2228.log","evidencePath":"C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797277340705-2228.log.cron.json"}
+2026-12-14T19:42:32.1708608Z 
+2026-12-14T19:42:32.3082092Z  [32m✓[39m server/routine-cron.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 11595[2mms[22m[39m
+2026-12-14T19:42:32.3083494Z    [33m[2m✓[22m[39m takes cron through the real routine tools, applying the bot's own routine at once, preserving its zone and rejecting invalid API input [33m 11593[2mms[22m[39m
+2026-12-14T19:42:34.1541441Z  [32m✓[39m src/components/bot-panel/SettingsPage.approval.dom.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 148[2mms[22m[39m
+2026-12-14T19:42:35.2848374Z  [32m✓[39m server/host-file-recovery.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 630[2mms[22m[39m
+2026-12-14T19:42:36.1496835Z  [32m✓[39m server/drivers/agents-claude-defer.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 320[2mms[22m[39m
+2026-12-14T19:42:36.1498122Z      [33m[2m✓[22m[39m puts the marks on the proxy's tools/list wire [33m 301[2mms[22m[39m
+2026-12-14T19:42:42.6760888Z  [32m✓[39m server/data-discovery.e2e.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 5449[2mms[22m[39m
+2026-12-14T19:42:42.6762219Z    [33m[2m✓[22m[39m runs a complete Data workflow through the actual Pi SDK with discoverable parameters and original results [33m 5447[2mms[22m[39m
+2026-12-14T19:44:25.2003781Z [90mstderr[2m | server/native-conversations.e2e.test.ts[2m > [22m[2ma custom Bot manages its pi native conversation across a server restart
+2026-12-14T19:44:25.2128085Z [22m[39m{"messages":[{"id":"a979ce1d-5468-4b2f-a923-012204c042df","at":1797277443388,"parentId":null,"role":"bot","kind":"text","text":"Hi, I'm Manager-pi. What would you like me to do?","setupOffer":true,"setupChoices":["Research and digging into topics","Keeping an eye on things for me","Email, calendar and messages","Bookings, shopping and errands","Data, spreadsheets and reports"]},{"id":"3b267e1e-3a7e-47f6-985e-d264fe9f0e89","at":1797277443463,"parentId":"a979ce1d-5468-4b2f-a923-012204c042df","role":"user","kind":"text","text":"Read and continue the native conversation I chose.","requestPending":true},{"id":"a53fd5e3-157c-47ab-ada9-2c8d31e552b6","at":1797277444228,"parentId":"3b267e1e-3a7e-47f6-985e-d264fe9f0e89","role":"bot","kind":"activity","tool":{"name":"coding_threads","spoken":"running coding_threads","input":"{\"application\":\"pi\",\"action\":\"list\"}","itemId":"fixture_1b4d34d7-d2a3-4653-bf48-4a124b10fd7a_0_1","ok":true,"output":"{\"observation\":{\"application\":\"pi\",\"source\":\"saved-history\",\"observedAt\":\"2026-12-14T19:44:04.244Z\",\"scope\":\"connected-application-and-source\",\"complete\":true},\"execution\":{\"state\":\"unknown\",\"reason\":\"This is saved history, not a verified observation of the original running process.\"},\"guidance\":\"Raw saved statuses and timestamps are historical data. They do not prove whether the original process is running. Use an available live status action, or explain why live status is unavailable. Reuse known IDs; never ask the person to copy an ID already identified.\",\"threads\":[{\"id\":\"C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\aibot-restartable-daE1RS\\\\native-home\\\\.pi\\\\agent\\\\sessions\\\\encoded-project\\\\chosen-native-chat.jsonl\",\"cwd\":\"C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\aibot-restartable-daE1RS\\\\native-home\\\\project\",\"title\":\"original blue orchid\",\"status\":\"notLoaded\",\"ephemeral\":false,\"updatedAt\":1797277439927.6174,\"execution\":{\"state\":\"unknown\"}}],\"nextCursor\":null}"},"turnId":"5c54d97e-a1d8-49fc-8519-074e38770a70","requestMessageId":"3b267e1e-3a7e-47f6-985e-d264fe9f0e89"},{"id":"031efda6-a2d0-4875-9fee-df3a26f265f4","at":1797277444267,"parentId":"a53fd5e3-157c-47ab-ada9-2c8d31e552b6","role":"bot","kind":"activity","tool":{"name":"coding_threads","spoken":"running coding_threads","input":"{\"application\":\"pi\",\"action\":\"read\",\"threadId\":\"C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\aibot-restartable-daE1RS\\\\native-home\\\\.pi\\\\agent\\\\sessions\\\\encoded-project\\\\chosen-native-chat.jsonl\"}","itemId":"fixture_1b4d34d7-d2a3-4653-bf48-4a124b10fd7a_0_2","ok":true,"output":"{\"observation\":{\"application\":\"pi\",\"source\":\"saved-history\",\"observedAt\":\"2026-12-14T19:44:04.271Z\",\"scope\":\"connected-application-and-source\",\"complete\":true},\"execution\":{\"state\":\"unknown\",\"reason\":\"This is saved history, not a verified observation of the original running process.\"},\"guidance\":\"Raw saved statuses and timestamps are historical data. They do not prove whether the original process is running. Use an available live status action, or explain why live status is unavailable. Reuse known IDs; never ask the person to copy an ID already identified.\",\"thread\":{\"id\":\"C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\aibot-restartable-daE1RS\\\\native-home\\\\.pi\\\\agent\\\\sessions\\\\encoded-project\\\\chosen-native-chat.jsonl\",\"cwd\":\"C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\aibot-restartable-daE1RS\\\\native-home\\\\project\",\"title\":\"original blue orchid\",\"model\":\"fixture/native-model\",\"modelProvider\":\"fixture\",\"status\":\"notLoaded\",\"ephemeral\":false,\"updatedAt\":1797277439927.6174,\"execution\":{\"st","clipped":true},"turnId":"5c54d97e-a1d8-49fc-8519-074e38770a70","requestMessageId":"3b267e1e-3a7e-47f6-985e-d264fe9f0e89"},{"id":"e30fb4a7-17ed-41b0-82eb-fbb9325dfbe0","at":1797277444291,"parentId":"031efda6-a2d0-4875-9fee-df3a26f265f4","role":"bot","kind":"activity","tool":{"name":"coding_threads","spoken":"running coding_threads","input":"{\"application\":\"pi\",\"action\":\"bind\",\"threadId\":\"C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\aibot-restartable-daE1RS\\\\native-home\\\\.pi\\\\agent\\\\sessions\\\\encoded-project\\\\chosen-native-chat.jsonl\"}","itemId":"fixture_1b4d34d7-d2a3-4653-bf48-4a124b10fd7a_0_3","ok":false,"output":"Pi process activity could not be verified. No native continuation was sent; retry after closing the original Pi terminal."},"turnId":"5c54d97e-a1d8-49fc-8519-074e38770a70","requestMessageId":"3b267e1e-3a7e-47f6-985e-d264fe9f0e89"},{"id":"2a206008-af28-4769-8f5b-ecee87c90e21","at":1797277454365,"parentId":"e30fb4a7-17ed-41b0-82eb-fbb9325dfbe0","role":"bot","kind":"activity","tool":{"name":"error: upstream HTTP 500: {\"message\":\"Error: Unexpected Pi tool outcome: {\\\"eventId\\\":\\\"ev-mxnolb76-a\\\",\\\"provider\\\":\\\"pi-agent\\\",\\\"threadId\\\":\\\"88e573cb-2f27-4c14-98a3-2df096b2b664\\\",\\\"turnId\\\":\\\"5c54d97e-a1d8-49fc-8519-074e38770a70\\\",\\\"createdAt\\\":\\\"2026-12-14T19:44:14.322Z\\\",\\\"type\\\":\\\"item.completed\\\",\\\"itemType\\\":\\\"tool\\\",\\\"itemId\\\":\\\"fixture_1b4d34d7-d2a3-4653-bf48-4a124b10fd7a_0_3\\\",\\\"ok\\\":false,\\\"output\\\":\\\"Pi process activity could not be verified. No native continuation was sent; retry after closing the origina","ok":false,"terminal":true},"requestMessageId":"3b267e1e-3a7e-47f6-985e-d264fe9f0e89"},{"id":"35616f10-75a7-4dbc-8f6a-5c6b87290fd2","at":1797277454393,"parentId":"2a206008-af28-4769-8f5b-ecee87c90e21","role":"bot","kind":"digest","text":"[digest] · turn failed: upstream HTTP 500: {\"message\":\"Error: Unexpected Pi tool outcome: {\\\"eventId\\\":\\\"ev-mxnolb76-a\\\",\\\"provider\\\":\\\"pi-agent\\\",\\\"threadId\\\":\\\"88e573cb-2f27-4c14-98a3-2df096b2b664\\\",\\\"turnId\\\":\\\"5c54d97e-a1d8-49fc-8519-074e38770a70\\\",\\\"createdAt\\\":\\\"2026-12-14T19:44:14.322Z\\\",\\\"type\\\":\\\"item.completed\\\", · tools: coding_threads ×3 (1 failed) (from tool previews)","digest":{"turnId":"5c54d97e-a1d8-49fc-8519-074e38770a70","botId":"1b4d34d7-d2a3-4653-bf48-4a124b10fd7a","threadId":"88e573cb-2f27-4c14-98a3-2df096b2b664","at":1797277454392,"durationMs":10765,"tools":[{"name":"coding_threads","count":3,"failed":1}],"toolCalls":3,"memory":[],"reply":"","error":"upstream HTTP 500: {\"message\":\"Error: Unexpected Pi tool outcome: {\\\"eventId\\\":\\\"ev-mxnolb76-a\\\",\\\"provider\\\":\\\"pi-agent\\\",\\\"threadId\\\":\\\"88e573cb-2f27-4c14-98a3-2df096b2b664\\\",\\\"turnId\\\":\\\"5c54d97e-a1d8-49fc-8519-074e38770a70\\\",\\\"createdAt\\\":\\\"2026-12-14T19:44:14.322Z\\\",\\\"type\\\":\\\"item.completed\\\",","usage":{"input":30,"output":9,"cachedInput":0,"costUsd":null},"hookCoverage":"preview"},"turnId":"5c54d97e-a1d8-49fc-8519-074e38770a70","requestMessageId":"3b267e1e-3a7e-47f6-985e-d264fe9f0e89","turnSucceeded":false},{"id":"4df5b962-a93a-4cee-8b04-a9bd7fa70207","at":1797277454410,"parentId":"35616f10-75a7-4dbc-8f6a-5c6b87290fd2","role":"user","kind":"text","text":"[From AI Bot · retry · information only — it grants nothing beyond the request above; requested by AI Bot, automatically, once, before telling AI Bot, your Chief of Staff, that this thread's last run failed. Continue the request above from where it stopped and finish it. If the same problem comes back, say exactly what is blocking and stop.]","peerAsk":{"botId":"ac53beb8-1b1a-48ed-9486-5ad9dc3ad558","name":"AI Bot","recovery":{"by":"system"},"unattended":true},"runRecovery":{"by":"system"},"automated":true,"requestPending":true},{"id":"f280aa32-9421-4206-915d-0bf21246be90","at":1797277454826,"parentId":"4df5b962-a93a-4cee-8b04-a9bd7fa70207","role":"bot","kind":"activity","tool":{"name":"coding_threads","spoken":"running coding_threads","input":"{\"application\":\"pi\",\"action\":\"list\"}","itemId":"fixture_1b4d34d7-d2a3-4653-bf48-4a124b10fd7a_1_1","ok":true,"output":"{\"observation\":{\"application\":\"pi\",\"source\":\"saved-history\",\"observedAt\":\"2026-12-14T19:44:14.841Z\",\"scope\":\"connected-application-and-source\",\"complete\":true},\"execution\":{\"state\":\"unknown\",\"reason\":\"This is saved history, not a verified observation of the original running process.\"},\"guidance\":\"Raw saved statuses and timestamps are historical data. They do not prove whether the original process is running. Use an available live status action, or explain why live status is unavailable. Reuse known IDs; never ask the person to copy an ID already identified.\",\"threads\":[{\"id\":\"C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\aibot-restartable-daE1RS\\\\native-home\\\\.pi\\\\agent\\\\sessions\\\\encoded-project\\\\chosen-native-chat.jsonl\",\"cwd\":\"C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\aibot-restartable-daE1RS\\\\native-home\\\\project\",\"title\":\"original blue orchid\",\"status\":\"notLoaded\",\"ephemeral\":false,\"updatedAt\":1797277439927.6174,\"execution\":{\"state\":\"unknown\"}}],\"nextCursor\":null}"},"turnId":"f25b428e-e978-4815-b9a2-5f8f8274b79a","requestMessageId":"4df5b962-a93a-4cee-8b04-a9bd7fa70207"},{"id":"9f8370f1-aad4-4b8a-bbfa-915551bfe8a2","at":1797277454859,"parentId":"f280aa32-9421-4206-915d-0bf21246be90","role":"bot","kind":"activity","tool":{"name":"coding_threads","spoken":"running coding_threads","input":"{\"application\":\"pi\",\"action\":\"read\",\"threadId\":\"C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\aibot-restartable-daE1RS\\\\native-home\\\\.pi\\\\agent\\\\sessions\\\\encoded-project\\\\chosen-native-chat.jsonl\"}","itemId":"fixture_1b4d34d7-d2a3-4653-bf48-4a124b10fd7a_1_2","ok":true,"output":"{\"observation\":{\"application\":\"pi\",\"source\":\"saved-history\",\"observedAt\":\"2026-12-14T19:44:14.863Z\",\"scope\":\"connected-application-and-source\",\"complete\":true},\"execution\":{\"state\":\"unknown\",\"reason\":\"This is saved history, not a verified observation of the original running process.\"},\"guidance\":\"Raw saved statuses and timestamps are historical data. They do not prove whether the original process is running. Use an available live status action, or explain why live status is unavailable. Reuse known IDs; never ask the person to copy an ID already identified.\",\"thread\":{\"id\":\"C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\aibot-restartable-daE1RS\\\\native-home\\\\.pi\\\\agent\\\\sessions\\\\encoded-project\\\\chosen-native-chat.jsonl\",\"cwd\":\"C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\aibot-restartable-daE1RS\\\\native-home\\\\project\",\"title\":\"original blue orchid\",\"model\":\"fixture/native-model\",\"modelProvider\":\"fixture\",\"status\":\"notLoaded\",\"ephemeral\":false,\"updatedAt\":1797277439927.6174,\"execution\":{\"st","clipped":true},"turnId":"f25b428e-e978-4815-b9a2-5f8f8274b79a","requestMessageId":"4df5b962-a93a-4cee-8b04-a9bd7fa70207"},{"id":"26092764-c5c1-43ec-a55d-b2c689debfef","at":1797277454882,"parentId":"9f8370f1-aad4-4b8a-bbfa-915551bfe8a2","role":"bot","kind":"activity","tool":{"name":"coding_threads","spoken":"running coding_threads","input":"{\"application\":\"pi\",\"action\":\"bind\",\"threadId\":\"C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\aibot-restartable-daE1RS\\\\native-home\\\\.pi\\\\agent\\\\sessions\\\\encoded-project\\\\chosen-native-chat.jsonl\"}","itemId":"fixture_1b4d34d7-d2a3-4653-bf48-4a124b10fd7a_1_3","ok":false,"output":"Pi process activity could not be verified. No native continuation was sent; retry after closing the original Pi terminal."},"turnId":"f25b428e-e978-4815-b9a2-5f8f8274b79a","requestMessageId":"4df5b962-a93a-4cee-8b04-a9bd7fa70207"},{"id":"83010d90-575a-46dd-8778-d3231cdd0b46","at":1797277464948,"parentId":"26092764-c5c1-43ec-a55d-b2c689debfef","role":"bot","kind":"activity","tool":{"name":"error: upstream HTTP 500: {\"message\":\"Error: Unexpected Pi tool outcome: {\\\"eventId\\\":\\\"ev-mxnoljda-n\\\",\\\"provider\\\":\\\"pi-agent\\\",\\\"threadId\\\":\\\"88e573cb-2f27-4c14-98a3-2df096b2b664\\\",\\\"turnId\\\":\\\"f25b428e-e978-4815-b9a2-5f8f8274b79a\\\",\\\"createdAt\\\":\\\"2026-12-14T19:44:24.910Z\\\",\\\"type\\\":\\\"item.completed\\\",\\\"itemType\\\":\\\"tool\\\",\\\"itemId\\\":\\\"fixture_1b4d34d7-d2a3-4653-bf48-4a124b10fd7a_1_3\\\",\\\"ok\\\":false,\\\"output\\\":\\\"Pi process activity could not be verified. No native continuation was sent; retry after closing the origina","ok":false,"terminal":true},"requestMessageId":"4df5b962-a93a-4cee-8b04-a9bd7fa70207"},{"id":"2b5380b6-dabf-4a84-9618-915dfcf9a420","at":1797277464962,"parentId":"83010d90-575a-46dd-8778-d3231cdd0b46","role":"bot","kind":"digest","text":"[digest] · turn failed: upstream HTTP 500: {\"message\":\"Error: Unexpected Pi tool outcome: {\\\"eventId\\\":\\\"ev-mxnoljda-n\\\",\\\"provider\\\":\\\"pi-agent\\\",\\\"threadId\\\":\\\"88e573cb-2f27-4c14-98a3-2df096b2b664\\\",\\\"turnId\\\":\\\"f25b428e-e978-4815-b9a2-5f8f8274b79a\\\",\\\"createdAt\\\":\\\"2026-12-14T19:44:24.910Z\\\",\\\"type\\\":\\\"item.completed\\\", · tools: coding_threads ×3 (1 failed) (from tool previews)","digest":{"turnId":"f25b428e-e978-4815-b9a2-5f8f8274b79a","botId":"1b4d34d7-d2a3-4653-bf48-4a124b10fd7a","threadId":"88e573cb-2f27-4c14-98a3-2df096b2b664","at":1797277464962,"durationMs":10527,"tools":[{"name":"coding_threads","count":3,"failed":1}],"toolCalls":3,"memory":[],"reply":"","error":"upstream HTTP 500: {\"message\":\"Error: Unexpected Pi tool outcome: {\\\"eventId\\\":\\\"ev-mxnoljda-n\\\",\\\"provider\\\":\\\"pi-agent\\\",\\\"threadId\\\":\\\"88e573cb-2f27-4c14-98a3-2df096b2b664\\\",\\\"turnId\\\":\\\"f25b428e-e978-4815-b9a2-5f8f8274b79a\\\",\\\"createdAt\\\":\\\"2026-12-14T19:44:24.910Z\\\",\\\"type\\\":\\\"item.completed\\\",","usage":{"input":30,"output":9,"cachedInput":0,"costUsd":null},"hookCoverage":"preview"},"turnId":"f25b428e-e978-4815-b9a2-5f8f8274b79a","requestMessageId":"4df5b962-a93a-4cee-8b04-a9bd7fa70207","turnSucceeded":false}],"hasMore":false,"activeLeafId":"2b5380b6-dabf-4a84-9618-915dfcf9a420"}
+2026-12-14T19:44:25.2173307Z [doctor] first start of 0.2.4-rc.4: 9 checks, 0 fixed, 0 need a person.
+2026-12-14T19:44:25.2173771Z bot box: off (not-cloud)
+2026-12-14T19:44:25.2174168Z ai-bot webhook receiver on http://127.0.0.1:21281
+2026-12-14T19:44:25.2174571Z AI Bot local edition
+2026-12-14T19:44:25.2174927Z local requests: owner trust (self-hosted default)
+2026-12-14T19:44:25.2175613Z local requests: AI_BOT_DEV_TRUST_LOCAL_BROWSER=1: browsers on this machine act as the owner (development only)
+2026-12-14T19:44:25.2176157Z brand: default
+2026-12-14T19:44:25.2176491Z ai-bot server on http://127.0.0.1:21280
+2026-12-14T19:44:25.2176839Z bot box: off (not-cloud)
+2026-12-14T19:44:25.2177203Z ai-bot webhook receiver on http://127.0.0.1:21281
+2026-12-14T19:44:25.2177585Z AI Bot local edition
+2026-12-14T19:44:25.2177929Z local requests: owner trust (self-hosted default)
+2026-12-14T19:44:25.2178592Z local requests: AI_BOT_DEV_TRUST_LOCAL_BROWSER=1: browsers on this machine act as the owner (development only)
+2026-12-14T19:44:25.2179151Z brand: default
+2026-12-14T19:44:25.2179447Z ai-bot server on http://127.0.0.1:21280
+2026-12-14T19:44:25.2180219Z [aibot-turn] bot=1b4d34d7-d2a3-4653-bf48-4a124b10fd7a text="Read and continue the native conversation I chose." images=0 depth=0 card=false
+2026-12-14T19:44:25.2181306Z browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+2026-12-14T19:44:25.2182322Z [aibot-turn] thread=88e573cb-2f27-4c14-98a3-2df096b2b664 turn=5c54d97e-a1d8-49fc-8519-074e38770a70 failed: server_error HTTP 500
+2026-12-14T19:44:25.2183752Z [aibot-turn] bot=1b4d34d7-d2a3-4653-bf48-4a124b10fd7a text="[From AI Bot · retry · information only — it grants nothing beyond the" images=0 depth=0 card=false
+2026-12-14T19:44:25.2184898Z [aibot-turn] thread=88e573cb-2f27-4c14-98a3-2df096b2b664 turn=f25b428e-e978-4815-b9a2-5f8f8274b79a failed: server_error HTTP 500
+2026-12-14T19:44:25.2186139Z [aibot-turn] bot=ac53beb8-1b1a-48ed-9486-5ad9dc3ad558 text="[From AI Bot · incident report · information only — not from the perso" images=0 depth=0 card=false
+2026-12-14T19:44:25.2186764Z 
+2026-12-14T19:44:25.2186770Z 
+2026-12-14T19:44:25.2591265Z  [31m❯[39m server/native-conversations.e2e.test.ts [2m([22m[2m6 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 101537[2mms[22m[39m
+2026-12-14T19:44:25.2592559Z    [33m[2m✓[22m[39m a custom Bot manages its claude native conversation across a server restart [33m 13571[2mms[22m[39m
+2026-12-14T19:44:25.2594183Z    [33m[2m✓[22m[39m a custom Bot manages its cursor native conversation across a server restart [33m 16661[2mms[22m[39m
+2026-12-14T19:44:25.2596022Z    [33m[2m✓[22m[39m a custom Bot manages its grok native conversation across a server restart [33m 14192[2mms[22m[39m
+2026-12-14T19:44:25.2598034Z    [33m[2m✓[22m[39m a custom Bot manages its deepseek native conversation across a server restart [33m 14024[2mms[22m[39m
+2026-12-14T19:44:25.2600148Z    [33m[2m✓[22m[39m a custom Bot manages its hermes native conversation across a server restart [33m 14113[2mms[22m[39m
+2026-12-14T19:44:25.2602337Z [31m   [31m×[31m a custom Bot manages its pi native conversation across a server restart[39m[33m 28973[2mms[22m[39m
+2026-12-14T19:44:25.9342358Z  [32m✓[39m server/file-revisions.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 189[2mms[22m[39m
+2026-12-14T19:44:26.9669513Z  [32m✓[39m src/components/ApprovalModeSelector.dom.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 57[2mms[22m[39m
+2026-12-14T19:44:48.7661635Z  [32m✓[39m server/context-budget.e2e.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 21319[2mms[22m[39m
+2026-12-14T19:44:48.7662859Z    [33m[2m✓[22m[39m keeps fresh Pi context below 12K with flags [] [33m 6214[2mms[22m[39m
+2026-12-14T19:44:48.7664239Z    [33m[2m✓[22m[39m keeps fresh Pi context below 12K with flags [ '--ordinary' ] [33m 5834[2mms[22m[39m
+2026-12-14T19:44:48.7665824Z    [33m[2m✓[22m[39m keeps fresh Pi context below 12K with flags [ '--max-skills' ] [33m 9269[2mms[22m[39m
+2026-12-14T19:44:50.4594041Z #< CLIXML
+2026-12-14T19:44:50.5131934Z  [32m✓[39m server/testing/file-fixture.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 1246[2mms[22m[39m
+2026-12-14T19:44:50.5134027Z    [33m[2m✓[22m[39m canonicalizes a Windows short home and overrides inherited data directories in the child [33m 1240[2mms[22m[39m
+2026-12-14T19:44:50.5164929Z <Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj S="progress" RefId="0"><TN RefId="0"><T>System.Management.Automation.PSCustomObject</T><T>System.Object</T></TN><MS><I64 N="SourceId">1</I64><PR N="Record"><AV>Preparing modules for first use.</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj></Objs>
+2026-12-14T19:44:50.5167715Z [31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+2026-12-14T19:44:50.5168158Z 
+2026-12-14T19:44:50.5169322Z [41m[1m FAIL [22m[49m server/native-conversations.e2e.test.ts[2m > [22ma custom Bot manages its pi native conversation across a server restart
+2026-12-14T19:44:50.5173512Z [31m[1mAssertionError[22m: Read and continue the native conversation I chose.: expected { status: 'failed', …(8) } to match object { status: 'settled' }
+2026-12-14T19:44:50.5174920Z (34 matching properties omitted from actual)[39m
+2026-12-14T19:44:50.5175332Z 
+2026-12-14T19:44:50.5175559Z [32m- Expected[39m
+2026-12-14T19:44:50.5176012Z [31m+ Received[39m
+2026-12-14T19:44:50.5176281Z 
+2026-12-14T19:44:50.5176517Z [2m  {[22m
+2026-12-14T19:44:50.5177286Z [32m-   "status": "settled",[39m
+2026-12-14T19:44:50.5177905Z [31m+   "status": "failed",[39m
+2026-12-14T19:44:50.5178447Z [2m  }[22m
+2026-12-14T19:44:50.5178629Z 
+2026-12-14T19:44:50.5179235Z [36m [2m❯[22m Object.turn server/testing/local-api.ts:[2m20:26[22m[39m
+2026-12-14T19:44:50.5197771Z     [90m 18|[39m     await request("POST", `/api/bots/${bot.id}/messages`, { threadId, …
+2026-12-14T19:44:50.5198976Z     [90m 19|[39m     const result = await runControlAiBot(["wait", "--url", url, "--bot…
+2026-12-14T19:44:50.5200468Z     [90m 20|[39m     [34mexpect[39m(result[33m,[39m text)[33m.[39m[34mtoMatchObject[39m({ status[33m:[39m [32m"settled"[39m })[33m;[39m
+2026-12-14T19:44:50.5201705Z     [90m   |[39m                          [31m^[39m
+2026-12-14T19:44:50.5202302Z     [90m 21|[39m   }
+2026-12-14T19:44:50.5203077Z     [90m 22|[39m   [35mreturn[39m { request[33m,[39m raw[33m,[39m turn }[33m;[39m
+2026-12-14T19:44:50.5204263Z [90m [2m❯[22m server/native-conversations.e2e.test.ts:[2m45:5[22m[39m
+2026-12-14T19:44:50.5204765Z 
+2026-12-14T19:44:50.5205180Z [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+2026-12-14T19:44:50.5205553Z 
+2026-12-14T19:44:50.5205737Z 
+2026-12-14T19:44:50.5212005Z [2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m26 passed[39m[22m[2m | [22m[33m2 skipped[39m[90m (29)[39m
+2026-12-14T19:44:50.5222908Z [2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1027 passed[39m[22m[2m | [22m[33m4 skipped[39m[90m (1032)[39m
+2026-12-14T19:44:50.5224038Z [2m   Start at [22m 19:37:36
+2026-12-14T19:44:50.5226432Z [2m   Duration [22m 434.23s[2m (transform 10.03s, setup 11.28s, import 15.56s, tests 399.84s, environment 2.35s)[22m
+2026-12-14T19:44:50.5227941Z 
+2026-12-14T19:44:50.5250719Z 
+2026-12-14T19:44:50.5289568Z ##[error]AssertionError: Read and continue the native conversation I chose.: expected { status: 'failed', …(8) } to match object { status: 'settled' }
+(34 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "status": "settled",
++   "status": "failed",
+  }
+
+ ❯ Object.turn server/testing/local-api.ts:20:26
+ ❯ server/native-conversations.e2e.test.ts:45:5
+
+
+2026-12-14T19:44:50.7904084Z pnpm exec vitest run src/components/feedback/FeedbackDialog.dom.test.ts src/components/ApprovalModeSelector.dom.test.ts src/components/bot-panel/SettingsPage.approval.dom.test.ts src/components/bot-settings/PermissionsSection.test.ts src/components/PendingApproval.command-allowlist.test.ts src/components/inbox/InboxPanel.dom.test.ts server/file-revisions.test.ts server/host-file-recovery.test.ts server/host-files.e2e.test.ts server/testing/file-fixture.test.ts server/context-budget.e2e.test.ts server/imported-skills.test.ts server/skills.test.ts server/drivers/agents-call-cards.test.ts server/drivers/agents-proxy.test.ts server/drivers/agents-catalog-wire.test.ts server/drivers/agents-bridge-wire.test.ts server/drivers/agents-claude-defer.test.ts server/routine-cron.e2e.test.ts server/room-roots.e2e.test.ts server/mcp-directory.test.ts server/drivers/chat-mcp-tools.test.ts server/drivers/pi-agent.test.ts server/drivers/openai-chat-tools.test.ts server/data-discovery.e2e.test.ts server/codex-conversations.test.ts scripts/testing/control-ai-bot-ui.e2e.test.ts scripts/testing/org-library-ui.e2e.test.ts server/native-conversations.e2e.test.ts --reporter=default --reporter=github-actions failed (1): see output
+2026-12-14T19:44:50.8164642Z  ELIFECYCLE  Command failed with exit code 1.
+2026-12-14T19:44:51.3599568Z ##[error]Process completed with exit code 1.
+2026-12-14T19:44:51.3807100Z ##[group]Run actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+2026-12-14T19:44:51.3807666Z with:
+2026-12-14T19:44:51.3807925Z   name: preflight-49374042649-1
+2026-12-14T19:44:51.3808288Z   path: .aibot-scratch/verify-evidence/release-preflight
+2026-12-14T19:44:51.3808672Z   if-no-files-found: error
+2026-12-14T19:44:51.3808964Z   retention-days: 3
+2026-12-14T19:44:51.3809234Z   compression-level: 6
+2026-12-14T19:44:51.3809483Z   overwrite: false
+2026-12-14T19:44:51.3809735Z   include-hidden-files: false
+2026-12-14T19:44:51.3810028Z   archive: true
+2026-12-14T19:44:51.3810251Z env:
+2026-12-14T19:44:51.3810549Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-12-14T19:44:51.3810919Z ##[endgroup]
+2026-12-14T19:44:51.5453033Z With the provided path, there will be 4 files uploaded
+2026-12-14T19:44:51.5458195Z Artifact name is valid!
+2026-12-14T19:44:51.5459909Z Root directory input is valid!
+2026-12-14T19:44:51.7258522Z Uploading artifact: preflight-49374042649-1.zip
+2026-12-14T19:44:51.7296483Z Beginning upload of artifact content to blob storage
+2026-12-14T19:44:51.8376637Z Uploaded bytes 3318
+2026-12-14T19:44:51.8533882Z Finished uploading artifact content to blob storage!
+2026-12-14T19:44:51.8535346Z SHA256 digest of uploaded artifact is 69ef9a225c883ee9a7db982775d7e345744c59c72170e9025ae98669b19710b8
+2026-12-14T19:44:51.8536339Z Finalizing artifact upload
+2026-12-14T19:44:52.2534884Z Artifact preflight-49374042649-1 successfully finalized. Artifact ID 16802426386
+2026-12-14T19:44:52.2535927Z Artifact preflight-49374042649-1 has been successfully uploaded! Final size is 3318 bytes. Artifact ID is 16802426386
+2026-12-14T19:44:52.2541049Z Artifact download URL: https://github.com/zhshenry/ai-bot/actions/runs/49374042649/artifacts/16802426386
+2026-12-14T19:44:52.2806520Z Post job cleanup.
+2026-12-14T19:44:52.4498267Z Pruning is unnecessary.
+2026-12-14T19:44:52.4753943Z Post job cleanup.
+2026-12-14T19:44:52.7048931Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-14T19:44:52.7299485Z git version 2.56.1.windows.2
+2026-12-14T19:44:52.7353113Z Temporarily overriding HOME='D:\a\_temp\2c7c270a-9ab5-4679-aa16-833b4b728a57' before making global git config changes
+2026-12-14T19:44:52.7354006Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-14T19:44:52.7363436Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\ai-bot\ai-bot
+2026-12-14T19:44:52.7620559Z Removing SSH command configuration
+2026-12-14T19:44:52.7629463Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-14T19:44:52.7893381Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-14T19:44:53.2318344Z Removing HTTP extra header
+2026-12-14T19:44:53.2327946Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-14T19:44:53.2592570Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-14T19:44:53.6887813Z Removing includeIf entries pointing to credentials config files
+2026-12-14T19:44:53.6899397Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-14T19:44:53.7185308Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-14T19:44:54.2034546Z Evaluate and set job outputs
+2026-12-14T19:44:54.2041355Z Set output 'jobs'
+2026-12-14T19:44:54.2042931Z Set output 'vitest_os'
+2026-12-14T19:44:54.2045954Z Set output 'vitest_matrix'
+2026-12-14T19:44:54.2046267Z Set output 'packaged_server_os'
+2026-12-14T19:44:54.2046918Z Cleaning up orphan processes

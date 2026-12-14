@@ -1,0 +1,24 @@
+{
+  "candidate": "40e84405d42b512b6c1680ec84c2c70df81bd929",
+  "runId": 49374045426,
+  "attempt": 1,
+  "artifacts": [
+    {
+      "file": "16802965485.zip",
+      "id": 16802965485,
+      "name": "development-handoff-49374045426-1",
+      "digest": "sha256:2508a7c4386089856babe38fd48e4e40807b88bd2c04866b33a446cf4d359fae",
+      "size": 79441,
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.4-20261214\\failed-handoff-49374045426-attempt-1\\artifact-w0memM"
+    }
+  ],
+  "jobs": [
+    {
+      "file": "job-151954384410.log",
+      "id": 151954384410,
+      "name": "handoff",
+      "conclusion": "failure",
+      "sha256": "134c06d16babd4703ec248815e1b0d749d2dfb5f41b17328e5a24eb737269f2b"
+    }
+  ]
+}

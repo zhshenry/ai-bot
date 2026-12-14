@@ -1,5 +1,7 @@
 # REL006 验收
 
+2026-12-15 RC4 Windows 补验：首次 Pi 绑定前的只读进程查询在两个 CI 环境均触及 10 秒限时，未发送原任务。隔离夹具现先验证同环境 CIM／JSON 就绪，再执行原生产安全检查；四文件 30 项双 worker、类型与范围 Lint 通过。新候选 Windows 实测及真实厂商边界另验，见 [原始证据](../rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-readiness-20261215/manifest.json)。
+
 2026-12-14 Pi／Hermes／DSH 增量：原生 Pi 新建和占用保护、Hermes 原网关会话管理／运行代次控制，以及 DSH 0.3.0-rc.1 原生只读历史／模型读取已完成实现和定向验证。真实 Pi SDK Bot 工具链、厂商源码／模拟协议、本机 DSH 真实只读样例、服务包和未验证范围分别见 [本次验收与 checked handoff](pi-hermes-dsh-sessions-20261214.md#实际验收与剩余范围)。本项未发版，不能沿用下方 RC3 的安装认证作为新功能验证。
 
 2026-12-14 发行补记：Codex CLI 原会话控制及 Claude 后台状态／输出／停止已随 v0.2.4-rc.3 发布；准确候选 Windows、安装和升级通过，真实账号、版本条件及 Claude 前台消息继续独立验收。 [本次发行与认证证据](../rel002-release-and-issue-workflow/release-v0.2.4-rc.3-20261214.md#rc-发行结果)。带日期的开发状态和失败原件保留。

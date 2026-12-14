@@ -1,0 +1,58 @@
+{
+  "candidate": "40e84405d42b512b6c1680ec84c2c70df81bd929",
+  "items": [
+    {
+      "phase": "ci",
+      "runId": 49374042649,
+      "attempt": 1,
+      "jobId": 151954361128,
+      "tool": "coding_threads",
+      "application": "pi",
+      "action": "bind",
+      "error": "Pi process activity could not be verified. No native continuation was sent; retry after closing the original Pi terminal.",
+      "startedAt": "2026-12-14T19:44:04.291Z",
+      "nextEventAfterMs": 10074,
+      "sourceSha256": "03a522762c4a0da58a6a8f6d1cfc167015ec579b7664fb71cafbf5cb12956bd4"
+    },
+    {
+      "phase": "ci",
+      "runId": 49374042649,
+      "attempt": 1,
+      "jobId": 151954361128,
+      "tool": "coding_threads",
+      "application": "pi",
+      "action": "bind",
+      "error": "Pi process activity could not be verified. No native continuation was sent; retry after closing the original Pi terminal.",
+      "startedAt": "2026-12-14T19:44:14.882Z",
+      "nextEventAfterMs": 10066,
+      "sourceSha256": "03a522762c4a0da58a6a8f6d1cfc167015ec579b7664fb71cafbf5cb12956bd4"
+    },
+    {
+      "phase": "handoff",
+      "runId": 49374045426,
+      "attempt": 1,
+      "jobId": 151954384410,
+      "tool": "coding_threads",
+      "application": "pi",
+      "action": "bind",
+      "error": "Pi process activity could not be verified. No native continuation was sent; retry after closing the original Pi terminal.",
+      "startedAt": "2026-12-14T19:48:30.096Z",
+      "nextEventAfterMs": 10079,
+      "sourceSha256": "134c06d16babd4703ec248815e1b0d749d2dfb5f41b17328e5a24eb737269f2b"
+    },
+    {
+      "phase": "handoff",
+      "runId": 49374045426,
+      "attempt": 1,
+      "jobId": 151954384410,
+      "tool": "coding_threads",
+      "application": "pi",
+      "action": "bind",
+      "error": "Pi process activity could not be verified. No native continuation was sent; retry after closing the original Pi terminal.",
+      "startedAt": "2026-12-14T19:48:40.592Z",
+      "nextEventAfterMs": 10064,
+      "sourceSha256": "134c06d16babd4703ec248815e1b0d749d2dfb5f41b17328e5a24eb737269f2b"
+    }
+  ],
+  "conclusion": "Both CI contexts each show two bind attempts failing in the read-only Windows inventory guard at its 10000ms limit before any native prompt. Explicit fixture capability readiness is being verified; underlying cold-start cause still needs fresh Windows evidence."
+}
