@@ -44,15 +44,11 @@ report.minimalEnvironmentWorks=await query('minimal-hello',environment(necessary
 report.minimalInventoryWorks=await query('minimal-inventory',environment(necessary),necessary,inventory);
 const paths=parent[key(parent,'PSMODULEPATH')].split(';');
 report.parentModuleDirectories=paths;save();
-let required=paths,granularity=2,queries=0;
-while(required.length>1&&queries<16){
- const size=Math.ceil(required.length/granularity);let reduced=false;
- for(let start=0;start<required.length&&queries<16;start+=size){
-  const trial=required.filter((_,index)=>index<start||index>=start+size);queries++;
-  if(await query('module-minimize-'+queries,{...isolated,PSModulePath:trial.join(';')},trial)){required=trial;granularity=Math.max(2,granularity-1);reduced=true;break;}
- }
- if(!reduced){if(granularity>=required.length)break;granularity=Math.min(required.length,granularity*2);}
+const empty=join(data,'powershell-modules');mkdirSync(empty,{recursive:true});
+const system=join(parent[key(parent,'SYSTEMROOT')]||'C:/Windows','System32','WindowsPowerShell','v1.0','Modules');
+for(const [name,modulePaths] of [['isolated-empty-modules',[empty]],['trusted-cim-module',[join(system,'CimCmdlets')]],['isolated-and-system-modules',[empty,system]]]){
+ const env={...isolated,PSModulePath:modulePaths.join(';')};
+ const ready=await query(name+'-hello',env,modulePaths);
+ if(ready)await query(name+'-inventory',env,modulePaths,inventory);
 }
-report.necessaryModuleDirectories=required;report.moduleMinimizationCapped=queries>=16;save();
-await query('minimal-module-inventory',{...isolated,PSModulePath:required.join(';')},required,inventory);
 report.finishedAt=new Date().toISOString();save();
