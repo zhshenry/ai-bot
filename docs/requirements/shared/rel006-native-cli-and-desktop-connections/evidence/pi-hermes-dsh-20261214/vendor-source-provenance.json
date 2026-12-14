@@ -1,0 +1,87 @@
+{
+  "repository": "https://github.com/NousResearch/hermes-agent",
+  "tree": "60f02fd5d097727771f516774922ee6f319ee02f",
+  "sources": [
+    {
+      "path": "hermes_cli/gateway_runtime.py",
+      "blob": "46d5a8cda6ae45b86bd9e40d3505d445451e0d4c",
+      "treeBlob": "46d5a8cda6ae45b86bd9e40d3505d445451e0d4c",
+      "treeMatch": true,
+      "immutableBlob": "https://api.github.com/repos/NousResearch/hermes-agent/git/blobs/46d5a8cda6ae45b86bd9e40d3505d445451e0d4c",
+      "sha256": "0b845966fb910a9c8aeb865e112146a9b60a729610e2ef9d15410d2ae5c137ea"
+    },
+    {
+      "path": "hermes_cli/gateway_runtime_cli.py",
+      "blob": "42e9b79000a25cdf1f4a5488129df52490016f7d",
+      "treeBlob": "42e9b79000a25cdf1f4a5488129df52490016f7d",
+      "treeMatch": true,
+      "immutableBlob": "https://api.github.com/repos/NousResearch/hermes-agent/git/blobs/42e9b79000a25cdf1f4a5488129df52490016f7d",
+      "sha256": "10d1529303e9414dc943227e46bc422bcca7ba5889a11085ec328ba80fce1b4a"
+    },
+    {
+      "path": "hermes_cli/gateway_client.py",
+      "blob": "fc801598402dd13993306f1cef9d66b1ab8098ef",
+      "treeBlob": "fc801598402dd13993306f1cef9d66b1ab8098ef",
+      "treeMatch": true,
+      "immutableBlob": "https://api.github.com/repos/NousResearch/hermes-agent/git/blobs/fc801598402dd13993306f1cef9d66b1ab8098ef",
+      "sha256": "b13e74cd45662b387505b1dbb6aa1fd6c49a66e2ee9393d354dc5a52163a1632"
+    },
+    {
+      "path": "gateway/session_controls.py",
+      "blob": "5fa999829d5fd0a7dcb3b3423cf420882e5e39d8",
+      "treeBlob": "5fa999829d5fd0a7dcb3b3423cf420882e5e39d8",
+      "treeMatch": true,
+      "immutableBlob": "https://api.github.com/repos/NousResearch/hermes-agent/git/blobs/5fa999829d5fd0a7dcb3b3423cf420882e5e39d8",
+      "sha256": "44ea580339a18d14de563b7b117103cce19bb41fd4bdc63cc29504923776442c"
+    },
+    {
+      "path": "gateway/session_local.py",
+      "blob": "50ff19006b281a2c4eec1897f9b922956d795139",
+      "treeBlob": "50ff19006b281a2c4eec1897f9b922956d795139",
+      "treeMatch": true,
+      "immutableBlob": "https://api.github.com/repos/NousResearch/hermes-agent/git/blobs/50ff19006b281a2c4eec1897f9b922956d795139",
+      "sha256": "ee51cb61916543e533acac67b2227cf572f06247fa0eeb575a5c487884aba7f4"
+    },
+    {
+      "path": "gateway/session_mutations.py",
+      "blob": "1c92aacbf219d5e8e9e137a40ac1d871ba56f7f9",
+      "treeBlob": "1c92aacbf219d5e8e9e137a40ac1d871ba56f7f9",
+      "treeMatch": true,
+      "immutableBlob": "https://api.github.com/repos/NousResearch/hermes-agent/git/blobs/1c92aacbf219d5e8e9e137a40ac1d871ba56f7f9",
+      "sha256": "83fed2a77be670b0ef9f4cd5f48ec3792259177e227244dc451cbde93a314f33"
+    },
+    {
+      "path": "persistence/sqlite/authority/_mutation.py",
+      "blob": "0ac954258e4c749525e34372475410c90ed3099c",
+      "treeBlob": "0ac954258e4c749525e34372475410c90ed3099c",
+      "treeMatch": true,
+      "immutableBlob": "https://api.github.com/repos/NousResearch/hermes-agent/git/blobs/0ac954258e4c749525e34372475410c90ed3099c",
+      "sha256": "c693eeb795c008ed2b5e41b1a4cb52e73c1c5f90a8bda2bfd7d7521cdf735589"
+    },
+    {
+      "path": "gateway/session_contract.py",
+      "blob": "7b67332a65cc4734664abd23914e7861f52fc676",
+      "treeBlob": "7b67332a65cc4734664abd23914e7861f52fc676",
+      "treeMatch": true,
+      "immutableBlob": "https://api.github.com/repos/NousResearch/hermes-agent/git/blobs/7b67332a65cc4734664abd23914e7861f52fc676",
+      "sha256": "ed7281cf09315fdfca9bd9af0fd8ba3b212dfe0a4365e398f42c0406d755a168"
+    }
+  ],
+  "skippedIntegrationTests": [
+    {
+      "file": "server/drivers/pi-session-spawn.test.ts",
+      "title": "Pi session spawn setup isolates audience/conversation sandbox plans while resuming persisted turns",
+      "status": "skipped"
+    },
+    {
+      "file": "server/drivers/acp/hermes-gateway.test.ts",
+      "title": "closing one idle conversation leaves the shared Hermes gateway and another conversation's turn running",
+      "status": "skipped"
+    },
+    {
+      "file": "server/drivers/acp/hermes.test.ts",
+      "title": "resolveHermesModels when Hermes has no model to list looks past a PATH entry that can't run to a later runnable hermes",
+      "status": "skipped"
+    }
+  ]
+}

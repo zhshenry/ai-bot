@@ -1,0 +1,19 @@
+{
+  "requirement": "REL002",
+  "scope": "更新入口精简的文档和界面证据交接；源码及完整关联集由同目录 source-2/receipt.json 覆盖。本回执覆盖共享交互契约、本需求任务／总表与最新三组隔离界面证据。",
+  "files": [
+    "UX-CONTRACT.md",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-completion-20261214/source-input.json",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-completion-20261214/ui/desktop.png",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-completion-20261214/ui/narrow.png",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-completion-20261214/ui/dark-en.png",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-completion-20261214/ui/rendered.json"
+  ],
+  "checks": [],
+  "remaining": [
+    "准确冻结候选的完整 Windows、真实 NSIS 安装／升级与公开发行另验；本轮仅完成开发交接。"
+  ],
+  "blockers": []
+}

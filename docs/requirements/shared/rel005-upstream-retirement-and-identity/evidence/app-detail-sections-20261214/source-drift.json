@@ -1,0 +1,22 @@
+[
+  {
+    "file": "src/components/WorkBuddyCard.tsx",
+    "recorded": "4605d81cec19cd491821ba19b7611828f8cfeafd888e6fd02005accfdc5a7960",
+    "current": "2f0e74056c4876495d59cb3e8c0561cf03254923a7b753beeb28e13181ebc449"
+  },
+  {
+    "file": "src/locales/en.json",
+    "recorded": "000f20326a65aeafb1cc1a55f4ee063361e93d7bfcb5892481f51b184be6cc00",
+    "current": "e1aebf3c243b124b949c648cf077653a6f74d2950b484fc2bac429dfb515c4e3"
+  },
+  {
+    "file": "src/locales/zh.json",
+    "recorded": "f3158c390820bfc0c8454dab5b4dacf7b1989d384ad9ae8697a635b2c05b7625",
+    "current": "17c6d3048c156503507fd7fb759435e4dec033b391d5724c1021d55eab8ddd2b"
+  },
+  {
+    "file": "src/locales/source-hashes.json",
+    "recorded": "f3161a500f1e341aae83653ccd736fef21bdda7d0a21c9f579c506b1954683c2",
+    "current": "124e7c7ac1138d73af330abde2029a4ca100ba0f5a225ea73fdabe30b55c28a2"
+  }
+]

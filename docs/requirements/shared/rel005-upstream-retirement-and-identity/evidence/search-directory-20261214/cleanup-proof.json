@@ -1,0 +1,233 @@
+{
+  "at": "2026-12-14T17:21:13.231Z",
+  "removed": "C:\\Users\\henry\\.codex\\worktrees\\search-directory-handoff-20261214\\ai_bot",
+  "rootBranch": "dev",
+  "head": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "immutableInputsVerified": 13956,
+  "archive": {
+    "file": ".aibot-scratch/verify-evidence/search-directory-20261214/frozen-source-v2.tar.gz",
+    "bytes": 183053946,
+    "sha256": "ac0a1cf38f2792192fc6e2961c1562f01471ab684750bce7a1d058d5ff7e944c"
+  },
+  "patches": [
+    {
+      "file": "server/hermes-cli-control.test.ts",
+      "oldSha256": "ee64fd5989526f25d21bfd7e38be8b9c55b9efc2a2cc51acd3ab79583e2aa6da",
+      "sha256": "40495e309d15a7ae148ccf00126c1b073fa63ca0b2ae1a8e09f2c55619fb0adf",
+      "bytes": 15346,
+      "retainedPatch": "frozen-hermes-fixture-v3.ts.txt",
+      "ownerReceipt": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/session-query-consistency-20261214/hermes-fixture-handoff/receipt.json",
+      "ownerReceiptSha256": "fbebb57f45389167ae148fb0d62752bd70ffec9fabf86cdda502fe88a65edada"
+    }
+  ],
+  "extraFilesPreserved": [
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/affected-tests.json",
+      "sha256": "825d601c5dd4513af1b1ce1416e6ae34d9467cc1238239ba29efcca70be5e414"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/check-10.log",
+      "sha256": "c38a2d756b338da2e5d6e20998c368b6ee8b67d73d41a0f02a4b2d164be15431"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/check-11.log",
+      "sha256": "07017f7da030c1daefbdcccc0fca1c28c96208f6d9858b1ae4a4b5fff775d998"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/check-2.log",
+      "sha256": "c46cb69ba890a3725d63c13faf9d2186187d713cb0a527f3e4c2175ff33a1f17"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/check-3.log",
+      "sha256": "98c0441dc28a38e4dfd95b8dcdffa464990c28e2828850802ac204fa6042ae56"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/check-4.log",
+      "sha256": "f84c82df57a153a1d3adcd9d2eaa052b5d8b3b5970b48d3e76dcc8d8ed37e9c9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/check-5.log",
+      "sha256": "809d0853f5ec6b3fee8a28b7d1f6e5202b7f255bfe9a8ac594682534d1bfc4b4"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/check-5.log.input.json",
+      "sha256": "9acbd956b12866777ac55fc8412f31232bfdb9b2491b5caddeb3a8b396d615e9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/check-6.log",
+      "sha256": "d6d64b44da68901564ebbf9b4ee966413c02c94f49db67ea89108b8b280e9cc8"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/check-6.log.input.json",
+      "sha256": "8464440694657884315a5a0f2cd64a14621a08fa2a5c3b7f613b6bd76c17f964"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/check-7.log",
+      "sha256": "5a5a00c153aedf3dbef7269b5c21a9bde2a7b8ae703319051ad52d5c1e5278f9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/check-8.log",
+      "sha256": "9fca63cc4e87dce3e387272b8e68ddac3a4f61e5fdc5cd033449f2b01a3cd17b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/check-8.log.input.json",
+      "sha256": "42a26ff117d585e64d4c52ad3a00acfbd5f844c6c47a3cdcd6a48db0faefc477"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/check-9.log",
+      "sha256": "b3d40ace85979b42ed9ce6f1dd34f1959b9f1b1f594a178d157b49c1a3dbe4cf"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/check-9.log.input.json",
+      "sha256": "2e76f1ea046bcb923db4dab7c086c8d9d0eae5628a6c259fa7591c902b50aafd"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/discovery.json",
+      "sha256": "1f648cd45997e0ef70c5e57c9bf0cdf4772267827d1f02852017aa8ac595dbb4"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/receipt.json",
+      "sha256": "1c71783232a348ab70f8a1c4ef13f52c1b088a724c0d9ad76e8a05c02e788b4e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v2/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v2/affected-tests.json",
+      "sha256": "b96f780ef6f3e68802cb41d0504bb94a9b96bb7f5d2d085747b1da2eb95aa3b7"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v2/check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v2/check-2.log",
+      "sha256": "c46cb69ba890a3725d63c13faf9d2186187d713cb0a527f3e4c2175ff33a1f17"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v2/check-3.log",
+      "sha256": "1ec7334d68cf2a43241af7d2bea602de5507b54210c52ad3cc04bf2d6265b1f9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v2/check-4.log",
+      "sha256": "f84c82df57a153a1d3adcd9d2eaa052b5d8b3b5970b48d3e76dcc8d8ed37e9c9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v2/check-5.log",
+      "sha256": "11ca1fc2aabd2b0474a4d4ef99fcca0f58cc5e1328d00f5352cc65235d5cfa3e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v2/check-5.log.input.json",
+      "sha256": "9acbd956b12866777ac55fc8412f31232bfdb9b2491b5caddeb3a8b396d615e9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v2/check-6.log",
+      "sha256": "9d7c6758769e7ad32362e582ebe4d8568f61f9988fd5face8fca9149d6de2592"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v2/check-6.log.input.json",
+      "sha256": "8464440694657884315a5a0f2cd64a14621a08fa2a5c3b7f613b6bd76c17f964"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v2/check-7.log",
+      "sha256": "5a5a00c153aedf3dbef7269b5c21a9bde2a7b8ae703319051ad52d5c1e5278f9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v2/check-8.log",
+      "sha256": "4153c523287357640acd21e294029a64658b502f13f273503caa50b4269cdc5f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v2/check-8.log.input.json",
+      "sha256": "d8c26e2782ea49a516b4c504237580f76546fd463dcf59b343d2a9c7d5baf080"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v2/discovery.json",
+      "sha256": "ac0e8a34eb560f9131ab86e4f1bfbf7bbcd9e2cae8c3367462788e5486c90577"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v2/receipt.json",
+      "sha256": "2263d45e56a628abafaa7fe25c7520d167c59e9a3e1e9cab6834c4f23daf5ac5"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v3/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v3/affected-tests.json",
+      "sha256": "9657f9af9a1e50d6cbf01b21be93870ca72f319986e9a9272c1e3c9e5fb48a6c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v3/check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v3/check-2.log",
+      "sha256": "c46cb69ba890a3725d63c13faf9d2186187d713cb0a527f3e4c2175ff33a1f17"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v3/check-3.log",
+      "sha256": "6723613c76b3eb45b58e546aae905fa10e5acd64733f0d66d08587e9cdccc86b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v3/check-4.log",
+      "sha256": "f84c82df57a153a1d3adcd9d2eaa052b5d8b3b5970b48d3e76dcc8d8ed37e9c9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v3/check-5.log",
+      "sha256": "f9dadab49e7ffaf84fa36037b6fab030660c574fd516c0a69cb4f5649346ec96"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v3/check-5.log.input.json",
+      "sha256": "9acbd956b12866777ac55fc8412f31232bfdb9b2491b5caddeb3a8b396d615e9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v3/check-6.log",
+      "sha256": "0b3620a4202ca41a7f6444b99b095f722bb67f8e4779987cdeb5fb01a3598b51"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v3/check-6.log.input.json",
+      "sha256": "8464440694657884315a5a0f2cd64a14621a08fa2a5c3b7f613b6bd76c17f964"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v3/check-7.log",
+      "sha256": "5a5a00c153aedf3dbef7269b5c21a9bde2a7b8ae703319051ad52d5c1e5278f9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v3/check-8.log",
+      "sha256": "1e4a93a7804b2a0d6cdcc3c71166b1323d6415f5aa9a0b9ae274cd36f5311df2"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v3/check-8.log.input.json",
+      "sha256": "8e11040979abee7f332fdf7e3045a1d5d2a5432362d0dc327d22c194de923676"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v3/discovery.json",
+      "sha256": "b40af779052787f955df7c1cae4693135c2aa26e9eeac645058e25664b54b452"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v3/receipt.json",
+      "sha256": "6165a9fdcf2be84ed9262f973d5a9670281588f57f244261197038c0dbe26c15"
+    }
+  ],
+  "removedJunction": {
+    "path": "C:\\Users\\henry\\.codex\\worktrees\\search-directory-handoff-20261214\\ai_bot\\node_modules",
+    "target": "C:\\Myself\\vibe_coding\\ai_bot\\node_modules"
+  },
+  "dependencySentinel": {
+    "path": "C:\\Myself\\vibe_coding\\ai_bot\\node_modules\\react\\package.json",
+    "sha256": "e40c3ed9b633c9ecf188e09a4be309780a1ea0a9c068278a30ff6a27e7b2dbb6",
+    "unchanged": true
+  },
+  "codeReceiptSha256": "1c71783232a348ab70f8a1c4ef13f52c1b088a724c0d9ad76e8a05c02e788b4e",
+  "originalEvidencePreserved": true,
+  "previewKeptRunning": true
+}

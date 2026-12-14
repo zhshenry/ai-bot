@@ -10,6 +10,7 @@ pnpm shots /dev/previews/question-cards-preview.html?state=question --url http:/
 
 | 页面 | 用途 |
 | --- | --- |
+| `bot-overview.tsx` | 复用真实 Bot 面板和 StoreProvider 的任务优先概览；须通过隔离验证服务挂载，入口示例在 `.aibot-scratch/verify-tools/bot-overview.html`，不连接实际数据 |
 | `computer-ask-preview.html` | 电脑使用提示 |
 | `feedback.html` | 正式反馈组件；支持 `?lang=zh&skin=daylight`，完整原生功能须使用隔离 Electron 夹具 |
 | `handoff-preview.html` | 任务交接 |
@@ -20,6 +21,8 @@ pnpm shots /dev/previews/question-cards-preview.html?state=question --url http:/
 | `one-home-preview.html` | 工作区归属交互 |
 | `question-cards-preview.html` | 问题与审批卡片 |
 | `storage-preview.html` | 存储状态 |
+| `workbuddy-control.tsx` | 隔离验证通过 `mountPreview` 挂载原 WorkBuddy 详情；请求只连接合成夹具 |
+| `desktop-peers.tsx` | Qoder CN／TRAE CN 原应用卡片与详情；通过隔离预览测试连接、取消及 Bot 权限 |
 
 这些是开发与回归素材，不代表当前产品开放全部同名入口。正式构建仍只使用项目根目录的 `index.html` 和 `rail.html`。
 

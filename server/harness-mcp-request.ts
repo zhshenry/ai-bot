@@ -7,15 +7,17 @@ import { capToolListResult } from "./tool-count-limit.ts";
 import { WORKBUDDY_MCP_TOOLS } from "../shared/workbuddy.ts";
 import { CODEAI_MCP_TOOLS } from "../shared/codeai.ts";
 import { WORKBUDDY_LOCAL_TOOLS } from "../shared/workbuddy-local.ts";
+import { DESKTOP_PEER_READ_TOOLS } from "../shared/desktop-peer.ts";
 
 export const MAX_INPUT_BYTES = 1_048_576;
 export const MAX_OUTPUT_BYTES = 16_777_216;
 export type RpcId = string | number | null;
-export type HarnessMcpKind = "browser" | "computer" | "data" | "email" | "workbuddy" | "codeai";
+export type HarnessMcpKind = "browser" | "computer" | "data" | "email" | "workbuddy" | "codeai" | "desktop";
 
-const NAMES: Record<HarnessMcpKind, string> = { browser: "Browser", computer: "Cloud computer", data: "Data", email: "Email", workbuddy: "WorkBuddy", codeai: "CodeAI" };
+const NAMES: Record<HarnessMcpKind, string> = { browser: "Browser", computer: "Cloud computer", data: "Data", email: "Email", workbuddy: "WorkBuddy", codeai: "CodeAI", desktop: "Native desktop" };
 const INSTRUCTIONS: Partial<Record<HarnessMcpKind, string>> = { data: DATA_INSTRUCTIONS, email: EMAIL_INSTRUCTIONS };
 const RECOVERY: Record<HarnessMcpKind, string> = {
+  desktop: " Read the original native chat or check-in status before repeating any write. Do not replay an uncertain message, claim or create.",
   browser: " This failure does not establish that all browsers are unavailable. Inspect available connections with select_computer if that tool is present. Keep the requested computer and account; do not bypass a permission refusal or human takeover, and do not repeat an uncertain action without checking its result.",
   computer: " Keep working on the assigned cloud computer only; do not bypass a person's control of it, and take a fresh screenshot before repeating an action whose result is uncertain.",
   data: " The tables already loaded are unchanged; check with data_describe or SHOW TABLES before repeating a load, and do not repeat a statement whose result is uncertain.",
@@ -25,7 +27,7 @@ const RECOVERY: Record<HarnessMcpKind, string> = {
 };
 
 export function parseHarnessMcpKind(value: unknown): HarnessMcpKind | null {
-  return value === "browser" || value === "computer" || value === "data" || value === "email" || value === "workbuddy" || value === "codeai" ? value : null;
+  return value === "browser" || value === "computer" || value === "data" || value === "email" || value === "workbuddy" || value === "codeai" || value === "desktop" ? value : null;
 }
 
 /** Node's fetch (undici) rejects with the socket error as its `cause`: refused before anything was sent, reset or closed after. */
@@ -85,6 +87,7 @@ export async function harnessMcpRequest(
   if (message.method === "ping") return { jsonrpc: "2.0", id, result: {} };
   if (connection.kind === "workbuddy" && message.method === "tools/list" && !connection.token) return { jsonrpc: "2.0", id, result: { tools: [...WORKBUDDY_MCP_TOOLS, ...WORKBUDDY_LOCAL_TOOLS] } };
   if (connection.kind === "codeai" && message.method === "tools/list" && !connection.token) return { jsonrpc: "2.0", id, result: { tools: CODEAI_MCP_TOOLS } };
+  if (connection.kind === "desktop" && message.method === "tools/list" && !connection.token) return { jsonrpc: "2.0", id, result: { tools: DESKTOP_PEER_READ_TOOLS } };
   if (message.method !== "tools/list" && message.method !== "tools/call") return failure(id, message.method, "Method not found.", -32601);
   try {
     const url = new URL(connection.url);

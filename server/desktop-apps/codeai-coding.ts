@@ -32,7 +32,9 @@ export function createCodeAICoding(deps: { connection: CodeAIConnection; dataDir
     const found = sessions.filter(session => session.sessionId === id);
     if (found.length !== 1) throw new Error("List CodeAI chats and choose one exact, unambiguous chat ID."); return found[0];
   };
-  const thread = (chat: Chat) => ({ id: chat.sessionId, title: chat.title, cwd: chat.projectPath, model: chat.model, status: "unknown", ephemeral: false, modelPolicy: "current-default" });
+  const thread = (chat: Chat) => ({ id: chat.sessionId, title: chat.title, cwd: chat.projectPath, model: chat.model, status: "unknown",
+    statusReason: "This adapter reads saved conversations; it does not expose a verified live foreground status. Binding does not add that capability.",
+    ...(chat.updatedAt && Number.isFinite(Date.parse(chat.updatedAt)) ? { updatedAt: Date.parse(chat.updatedAt) / 1000 } : {}), ephemeral: false, modelPolicy: "current-default" });
   return {
     list: () => deps.connection.revision() ? [{ id: "codeai-desktop", name: "CodeAI Desktop" }] : [],
     async conversations(query, parent, signal) {

@@ -8,14 +8,12 @@ import { MAUS_COLORS, type MausColor } from "@/lib/mascot";
 import { ELEVATED_CONTROL, ELEVATED_HOVER } from "../elevated";
 import { Switch } from "../SettingsPrimitives";
 
-export const rowCls = "flex min-h-[46px] items-center gap-2.5 px-3.5 py-[11px]";
+export const rowCls = "flex min-h-[46px] items-center gap-2.5 px-3.5 py-[11px] focus-visible:-outline-offset-2";
 export const roundButtonCls = `flex size-[34px] shrink-0 items-center justify-center rounded-full text-ink ${ELEVATED_CONTROL} ${ELEVATED_HOVER} [:root[data-skin=daylight]_&]:shadow-[0_1px_3px_rgb(28_28_28/0.12)]`;
 const titleCls = "text-[14px] font-medium text-ink";
 const hintCls = "mt-px text-[13px] leading-[1.35] text-ink-secondary";
 export const buttonCls =
   "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-[8px] bg-control px-3.5 text-[13px] font-medium text-ink hover:bg-raised-hover disabled:cursor-not-allowed disabled:opacity-50";
-/** The panel's action rows, New conversation and Add a routine: flat like every other row, so the only fill in the
- * tab is the conversation you are in. */
 export const panelActionCls = "flex h-9 min-w-0 items-center gap-2.5 rounded-[8px] [&>svg]:size-4 px-3.5 text-[14px] font-medium text-ink transition-colors hover:bg-ink/[0.04]";
 export const chipCls = (on: boolean) =>
   cn(
@@ -25,21 +23,13 @@ export const chipCls = (on: boolean) =>
 
 export function CardLabel({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
-    <div className="mx-3.5 mb-2 mt-5 flex min-h-5 items-center justify-between gap-3 text-[13px] font-semibold text-ink-secondary">
+    <div data-panel-group-label="" className="mx-3.5 mb-2 mt-5 flex min-h-5 items-center justify-between gap-3 text-[13px] font-normal text-ink-secondary">
       <span className="min-w-0 truncate">{children}</span>
       {action}
     </div>
   );
 }
 
-export function LabelAction({ children, onClick, ...rest }: { children: ReactNode; onClick: () => void; "aria-label"?: string; "data-panel-action"?: string; "data-panel-automations"?: string }) {
-  return (
-    <button type="button" {...rest} onClick={onClick} className="inline-flex shrink-0 items-center gap-0.5 rounded-[6px] px-1 py-px text-[13px] font-normal text-ink-secondary hover:bg-ink/[0.04] hover:text-ink">
-      {children}
-      <ChevronRight size={12} aria-hidden="true" className="text-ink-tertiary rtl:-scale-x-100" />
-    </button>
-  );
-}
 
 export function Card({ label, action, anchor, overflowVisible = false, children }: { label?: ReactNode; action?: ReactNode; anchor?: string; overflowVisible?: boolean; children: ReactNode }) {
   
@@ -49,9 +39,9 @@ export function Card({ label, action, anchor, overflowVisible = false, children 
       <div
         data-panel-card-surface=""
         className={cn(
-          "divide-y divide-ink/[0.05] max-md:rounded-[16px] max-md:border-hairline max-md:bg-card",
+          "divide-y divide-ink/[0.05]",
           overflowVisible ? "overflow-visible" : "overflow-hidden",
-          "rounded-[12px] bg-composer ring-1 ring-inset ring-ink/[0.06] max-md:border max-md:ring-0",
+          "rounded-xl border-[0.5px] border-hairline/60 bg-composer",
         )}
       >
         {children}
@@ -71,15 +61,15 @@ export function RowText({ title, hint }: { title: ReactNode; hint?: ReactNode })
 
 export function RowIcon({ icon: Icon }: { icon: LucideIcon }) {
   return (
-    <span className="flex size-4 shrink-0 items-center justify-center text-ink-secondary max-md:size-8 max-md:rounded-full max-md:bg-ink/[0.05]" aria-hidden="true">
+    <span className="flex size-4 shrink-0 items-center justify-center text-ink-secondary" aria-hidden="true">
       <Icon size={16} />
     </span>
   );
 }
 
-export function BotSwitch({ color, checked, ...props }: Parameters<typeof Switch>[0] & { color: MausColor }) {
+export function BotSwitch({ color, checked, className, ...props }: Parameters<typeof Switch>[0] & { color: MausColor }) {
   const greyBot = color === "silver" || color === "chrome";
-  return <Switch {...props} checked={checked} style={checked && !greyBot ? { backgroundColor: MAUS_COLORS[color] } : undefined} />;
+  return <Switch {...props} checked={checked} className={cn(!checked && "bg-ink/[0.12] ring-1 ring-inset ring-ink/[0.08]", className)} style={checked && !greyBot ? { backgroundColor: MAUS_COLORS[color] } : undefined} />;
 }
 
 export function SwitchRow({ title, hint, icon, checked, onChange, disabled, color, label, tooltip, extra, ...rest }: {
@@ -227,6 +217,7 @@ export function Segmented<V extends string>({ options, value, onChange, label, a
     </div>
   );
 }
+
 
 export function SegmentedRow<V extends string>({ title, hint, footer, ...segmented }: Parameters<typeof Segmented<V>>[0] & {
   title?: ReactNode;

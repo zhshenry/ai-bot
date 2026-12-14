@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "status": "waiting-for-chats",
+  "tag": "v0.2.4-rc.4",
+  "prerelease": true,
+  "requestThread": "01a23ea0-db02-7252-8340-614f5a9ae5dd",
+  "requestTurn": "01a27543-c239-7972-8825-153b184c3031",
+  "requestedAt": "2026-12-14T15:55:04.000Z",
+  "recordedAt": "2026-12-14T15:57:27.850Z",
+  "previousTag": "v0.2.4-rc.3",
+  "previousClosingCommit": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "targets": [
+    {
+      "threadId": "01a255de-6ddf-7401-bf47-ea6eb26574a3",
+      "hostId": "local",
+      "afterCursor": "3f8545b9-d64c-42a0-a27e-3124d4302299:5",
+      "status": {
+        "type": "active",
+        "activeFlags": []
+      },
+      "turn": {
+        "id": "01a274d3-0ff2-7eb1-92ae-b1cd7248b341",
+        "status": "inProgress",
+        "error": null,
+        "startedAt": 1797256319,
+        "completedAt": null,
+        "durationMs": null
+      }
+    },
+    {
+      "threadId": "01a27282-a32d-70d3-a15d-84224cb8437d",
+      "hostId": "local",
+      "afterCursor": "960d3e44-18bb-4942-a1c1-25f2b5086aca:1",
+      "status": {
+        "type": "active",
+        "activeFlags": []
+      },
+      "turn": {
+        "id": "01a274f0-b1b8-78c1-ab18-73126652e59f",
+        "status": "inProgress",
+        "error": null,
+        "startedAt": 1797258260,
+        "completedAt": null,
+        "durationMs": null
+      }
+    },
+    {
+      "threadId": "01a27425-61ac-7ab3-ad84-766110298054",
+      "hostId": "local",
+      "afterCursor": "ebfaf757-721e-4ff7-8a4e-6a930388ad98:4",
+      "status": {
+        "type": "active",
+        "activeFlags": []
+      },
+      "turn": {
+        "id": "01a27543-0420-7bc3-a764-d7978570864a",
+        "status": "inProgress",
+        "error": null,
+        "startedAt": 1797263656,
+        "completedAt": null,
+        "durationMs": null
+      }
+    }
+  ],
+  "authorization": "Wait for the three named chats to finish, then publish the next RC. No cross-chat messages or hibernation requested for RC4."
+}

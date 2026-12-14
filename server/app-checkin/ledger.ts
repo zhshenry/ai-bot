@@ -12,7 +12,8 @@ const ledgerSchema = z.object({ version: z.literal(1), entries: z.record(z.strin
 export class CheckinLedger {
   private readonly operations = new Map<string, Promise<unknown>>();
   private readonly file: string;
-  constructor(file: string) { this.file = file; }
+  private readonly provider: string;
+  constructor(file: string, provider = "workbuddy") { this.file = file; this.provider = provider; }
   private read(): Record<string, Entry> {
     try { return existsSync(this.file) ? ledgerSchema.parse(JSON.parse(readFileSync(this.file, "utf8"))).entries : {}; }
     catch { throw new WorkBuddyError("storage"); }
@@ -21,7 +22,7 @@ export class CheckinLedger {
     try { const entries = this.read(); entries[key] = entry; mkdirSync(dirname(this.file), { recursive: true }); writeFileAtomic(this.file, JSON.stringify({ version: 1, entries }, null, 2)); }
     catch { throw new WorkBuddyError("storage"); }
   }
-  private key(account: string, period: string): string { return JSON.stringify(["workbuddy", account, "daily-checkin", period]); }
+  private key(account: string, period: string): string { return JSON.stringify([this.provider, account, "daily-checkin", period]); }
   async run(account: string, signal: AbortSignal, action: () => Promise<WorkBuddyCheckin>): Promise<WorkBuddyCheckin> {
     const previous = this.operations.get(account) ?? Promise.resolve();
     const next = previous.catch(() => {}).then(() => { signal.throwIfAborted(); return action(); });

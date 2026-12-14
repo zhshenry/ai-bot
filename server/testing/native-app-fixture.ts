@@ -1,5 +1,5 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { chmodSync, copyFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { NATIVE_APPS } from "../../shared/native-cli.ts";
 import type { PiBotPlan } from "../../scripts/testing/pi-fixture-plan.ts";
@@ -23,8 +23,12 @@ export async function nativeAppFixture(application: "grok" | "cursor" | "deepsee
     mkdirSync(directory, { recursive: true });
     writeFileSync(join(directory, profile.file), profile.text);
     const path = join(fixture.dataDir, "config.json"), config = JSON.parse(readFileSync(path, "utf8"));
+    let cli = options.cli;
+    if (cli && basename(cli) === "fake-native-conversations.ts") {
+      const isolated = join(fixture.dataDir, "native-fixture.ts"); copyFileSync(cli, isolated); chmodSync(isolated, 0o755); cli = isolated;
+    }
     config.instances[application] = { driver: NATIVE_APPS.find(app => app.instanceId === application)!.driverKind, cliConnected: true,
-      config: { cli: options.cli ?? fileURLToPath(new URL(application === "claude" ? "./fake-claude-cli.ts" : application === "codex" ? "./fake-codex-conversations.ts" : application === "pi" ? "./fake-pi-cli.ts" : "./fake-acp-cli.ts", import.meta.url)) },
+      config: { cli: cli ?? fileURLToPath(new URL(application === "claude" ? "./fake-claude-cli.ts" : application === "codex" ? "./fake-codex-conversations.ts" : application === "pi" ? "./fake-pi-cli.ts" : "./fake-acp-cli.ts", import.meta.url)) },
       environment: { ...(application === "cursor" ? { FAKE_ACP_VERSION: "2026.10.22-27dcf5f" } : {}), ...environment(fixture.dataDir) } };
     writeFileSync(path, JSON.stringify(config));
     await fixture.start();

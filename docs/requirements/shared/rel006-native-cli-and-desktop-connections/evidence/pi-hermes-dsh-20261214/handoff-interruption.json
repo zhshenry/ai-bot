@@ -1,0 +1,6 @@
+{
+  "status": "interrupted",
+  "receipt": "handoff/receipt.json",
+  "reason": "Own standard check was interrupted during packaging to add missing first-use DSH empty-history handling. Original files and logs were preserved. Fresh hashes and all required checks will run under handoff-v2.",
+  "neverPassed": true
+}

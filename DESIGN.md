@@ -1,5 +1,7 @@
 # AI Bot design rules
 
+Desktop sidebar Search and Ctrl+K open one Bot directory dialog. Use the selected avatar-list layout: a 660×790px frame, 26px corners, 60px original Bot portraits, names with the saved job or description, and quiet saved section headings. Keep the primary Bot and existing pin/section order; do not rank an empty directory by activity. Type filters and keyboard hints remain fixed below the internally scrolling results. The frame adapts to narrow or short windows without changing size between loading, results, empty and error states. Reuse theme surfaces and real portraits; see [REL005 selected design and verification](docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-search-directory-20261214.md).
+
 The product host and desktop release target is Windows x64. Antigravity account, sign-in, install and update controls are retired. Saved accounts and history remain intact; retired connections do not enter the running fleet. Windows-hosted private desktops and remote Linux work environments keep their existing scope. See [REL005 retirement verification](docs/requirements/shared/rel005-upstream-retirement-and-identity/platform-antigravity-retirement-20261202.md).
 
 Bot sidebar sections are called teams in product copy: 添加团队, 创建团队, 团队名称, 团队记忆, and Team in English. Team map stays 团队地图. The sidebar and map use the same membership; shared instructions, memory, skills, defaults, filters, receipts and errors use the same term. Group chats and generic settings/tool/data groupings retain their meanings. Storage fields and routes such as section and department keep their contracts; labels do not create another entity or expand permissions.
@@ -20,27 +22,26 @@ The Bot template gallery places the existing category chips above a full-width r
 The first chat welcome omits the Connect email chip; its message bubbles and existing app connection settings remain available.
 The sidebar entry and gallery title read “BOT模板” in Chinese and “Bot templates” in English.
 The bundled team definitions in `server/team-templates.json` remain available to existing server workflows and Chief suggestions, without appearing as community cards in the template gallery. Existing bots are not rewritten.
-Creating a ready-made Bot opens a read-only preview: avatar, name, job and description above section navigation for Role instructions, Memory, Skills, Routines and Apps. Use the existing Bot avatar, theme surfaces and schedule labels. The preview shows the actual creation draft and its enabled or paused states; customization uses the existing Bot settings after creation. Creation audience and approval checks retain their current rules. New Bot defaults keep their full editor without AI avatar generation; the saved Bot editor retains generation. Identity editing fields read Name, Job and Public display description; the Chinese labels are 名称、职务、对外展示简介. The public description is limited to 140 characters on new writes and is separate from role instructions. The stored title field remains the Bot's job; there is no separate short-name field. Bots have no sidebar hide action. Accessible, unarchived Bots remain listed even if older records contain a sidebarHidden flag. Account visibility and archive rules retain their existing behavior.
-Bot profile labels are Name, Job, Role instructions and Public display description;
-the Chinese labels are 名称、职务、角色设定、对外展示简介. Reuse them in editors,
+Creating a ready-made Bot opens a read-only preview: avatar, name, job and description above section navigation for Role instructions, Memory, Skills, Routines and Apps. Use the existing Bot avatar, theme surfaces and schedule labels. The preview shows the actual creation draft and its enabled or paused states; customization uses the existing Bot settings after creation. Creation audience and approval checks retain their current rules. New Bot defaults keep their full editor without AI avatar generation; the saved Bot editor retains generation. Identity editing fields read Name and Job; the Chinese labels are 名称、职务. Settings and creation do not edit a public display description. A previously saved description stays stored, is not a behavior instruction, and is separate from role instructions. An empty chat shows the job. The stored title field remains the Bot's job; there is no separate short-name field. Bots have no sidebar hide action. Accessible, unarchived Bots remain listed even if older records contain a sidebarHidden flag. Account visibility and archive rules retain their existing behavior.
+Bot profile labels are Name, Job and Role instructions;
+the Chinese labels are 名称、职务、角色设定. Reuse them in editors,
 template navigation, previews, change receipts and history. Keep SOUL.md as a
 technical file name, and retain shared-group and skill instruction terminology.
 The read-only role preview belongs to the role editor, reads SOUL or its current
 creation draft, and has an explicit empty state without a public-bio fallback.
 Reuse the existing modal, focus return, theme and typography. Its trigger can
 wrap with the field heading at narrow widths; closing it preserves the editor.
-On Bot details, Role instructions is one row: the label 角色设定 and its jump
+On Bot Overview, Role instructions is one row: the label 角色设定 and its jump
 control. The row opens that same modal to view and edit the instructions. The
 change journal is not shown on the details page. Job is edited under the name
 in the profile header and is not repeated in the details list. Approval is one
-row labelled 权限, with the current mode in a dropdown on that same row. Each
-mode’s note stays on one line; 代我批准 reads AI 独立审核.
+row labelled 权限, with its current mode and a chevron opening the shared editor dialog. Model, reply style, more settings and context editors use that same dialog shell; switches act directly. The existing ApprovalModeSelector retains its provider choices, confirmation and command allowlist inside the dialog. Each mode’s note stays on one line; 代我批准 reads AI 独立审核.
 
 Vault keeps local saved logins, secrets and credential recovery. 1Password and Bitwarden integrations are retired; legacy sealed fields remain private and inert.
 The main interface always uses the compact sidebar, chat header and pill composer.
 Unread Bots stay in their existing sidebar groups and saved order. There is no built-in Unread section or read-time relocation. Row unread markers, collapsed-group attention, Inbox counts, Chief and pinned positions, and active-first ordering within each group retain their existing behavior.
 Ordinary Bot rows offer no extra-chat or folder creation; existing work-record disclosures and group-chat controls retain their own behavior.
-Bot profiles use Details, Activity, Library and Computer tabs in that order. Details is the default and directly contains the existing Bot settings, under the shared avatar and tab strip, without a separate settings gear or settings-page Back action. Computer shows a compact environment summary and an Open action; screen previews and environment controls live in the computer column. Browser sign-ins use the existing BrowserLogins editor behind a closed disclosure in its Browser tab, preserving its permission and busy states.
+Bot profiles use Overview, Library and Computer tabs in that order. Overview merges settings and activity under the existing avatar and tab strip. Follow the selected task-first layout: Routines, Bot settings, Preferences and More, followed by existing context and access groups. Each group has one small gray heading outside a white theme-backed rounded box; multiple rows share the box. Routines show their actual name, schedule and Bot-colored switch. Task text opens the existing editor; its switch only changes enablement. The editor retains Save/Cancel and a run-records entry. Model, permissions, reply style, more settings and context entries open the role editor’s dialog shell, preserving existing save, authority and return-focus rules. Computer shows a compact environment summary and an Open action; screen previews and environment controls live in the computer column. Browser sign-ins retain BrowserLogins and its permission and busy states. See [REL005 selected design](docs/requirements/shared/rel005-upstream-retirement-and-identity/design/bot-overview-merge-20261214/revision-2/README.md).
 The Chief of Staff role is labelled “总BOT” throughout the Chinese interface, including creation, permissions, badges, onboarding and error copy.
 Model text units retain “Token” / “Tokens” in the Chinese interface, including usage, context and execution records.
 
@@ -117,9 +118,9 @@ They also omit Rename, Copy conversation ID, Hide from sidebar, Edit profile,
 Pause bot, Pause all bots, Chief assignment changes and Duplicate. An empty
 More submenu has no trigger. Pin, Move to Group and the default bot's Demote
 action remain available under their existing permissions.
-The Activity tab omits Find in conversation and Start fresh; the chat's existing
+Overview omits Find in conversation and Start fresh; the chat's existing
 Start fresh actions remain available.
-The Activity tab also omits the default Bot's Try asking heading and example-question buttons; model, execution records and resource rows keep their existing behavior.
+Overview also omits the default Bot's Try asking heading and example-question buttons; model, execution records and resource rows keep their existing behavior.
 Bot API is retired: no card, enable switch, key generation or external message
 endpoint. Historical records remain readable. Independent Webhooks remain available.
 Bot API teammates on other servers are retired: no Settings or search entry,
@@ -144,7 +145,7 @@ Group catalog rows under headings matching the category tabs and their order.
 Hide empty groups after filtering or searching. Keep CLI and Desktop as
 subgroups of Local AI applications; custom connected MCP servers form the
 last group. Grouping reuses the existing connection inventory and detail flow.
-The Desktop subgroup is labeled Desktop apps (桌面应用). WorkBuddy, TRAE CN and Qoder CN have pending setup rows and read-only installation details. Detection checks the executable and application package, excludes pending updates and keeps all discovered sources visible. These rows expose no Connect action, Bot grant or model instance until their authorization and capabilities are verified; they do not increase the connected count.
+The Desktop subgroup is labeled Desktop apps (桌面应用). TRAE CN and Qoder CN retain pending setup rows and read-only installation details. Detection checks the executable and application package, excludes pending updates and keeps all discovered sources visible. Pending rows expose no Connect action, Bot grant or model instance and do not increase the connected count. WorkBuddy separates check-in, saved-chat reading and desktop control in its existing detail page. Desktop control starts a private bridge after the person closes any externally launched WorkBuddy normally; it preserves native chat IDs and configuration. Disconnecting control preserves saved-chat access and leaves WorkBuddy running. Native rename, delete and stop use the existing explicit operation confirmation.
 Gmail is a separate official Google MCP card under Email, using its bundled
 brand icon. Connect reveals the Google setup guide, Client ID and masked
 client secret fields; authorization opens Google's browser consent flow.
@@ -214,8 +215,13 @@ a quiet Connect pill or a checkmark with Connected. Keep the existing two-column
 wide layout and one-column narrow layout; omit descriptions, versions, model
 controls and permission disclosures from these rows. Each row is one button
 that opens its detail page within the same modal, without starting a connection.
-Details use a 56px icon, full name and description, the original connection
-action and grouped configuration or Bot access controls. Keep the modal frame
+Details use a 56px icon, full name and the original connection action. Their
+explanations have three titled sections: What can it do?, Current connection
+status, and Usage tips. Descriptions belong to capabilities; detection,
+authorization and connection feedback belong to status; instructions and
+limitations belong to tips. CLI, Desktop, office, email, hosted apps and custom
+MCP details share this structure. Keep their configuration and Bot access
+controls, compact catalog rows and verified capability boundaries. Keep the modal frame
 stable, with Back at the upper left and Close at the upper right. Back restores
 the catalog search, filter, scroll and entry focus; focus search if that row is
 removed or hidden. Nested editors handle Escape first, then detail returns to
@@ -385,7 +391,9 @@ to manage that Bot's private notes. Shared skills are used for relevant tasks.
 Legacy group context stays archived and is never merged into account memory.
 Memory surfaces use one name, “Memory” / “记忆”, with “Only this Bot” / “仅这个 Bot”
 and “All Bots” / “所有 Bot” as scope labels. The Bot page edits its common and
-subject-specific records together; its All Bots row opens the existing shared-memory
+subject-specific records together. Only this Bot labels the whole private group;
+the first editor is “Common notes” / “常用内容” and detailed editors use their topic names.
+Its All Bots row opens the existing shared-memory
 modal and Escape returns to the same Bot page. Do not show conversation-note fields
 or save-to-conversation receipts. Work preferences stay private unless explicitly shared.
 See [REL018](docs/requirements/shared/rel018-bot-memory-simplification/proposal.md).
@@ -897,7 +905,7 @@ fonts, chat width, pinned pages, drafts and saved bot settings are retained.
 
 All settings pages use their recorded permission rules. Primary controls are visible; maintenance and optional service groups use local disclosures. Search and old links expand and locate the target. Opening a disclosure never changes permission, approval level or a saved Bot setting.
 Bot defaults and rules shows Runtime limits directly as an ordinary group. BETA, immediately before About, contains early-access browser controls and skill authoring, automatic learning and learned-skill sharing. Keep their existing permissions, capability checks, labels, descriptions and save handlers. Browser enablement, proxy and profiles remain in Runtime environments. Its groups are Browser and Skill learning and sharing; each uses a single heading, without the generic early-feature introduction. Skill authoring is the capability switch; Automatically create and improve skills enables background conversation reviews that may create or update skills. Their labels, descriptions, accessibility names and prerequisite hints use the same terminology. Search, old experimental links and the Bot-facing settings map point to BETA; opening the page never enables a control or changes saved values.
-A Bot's Details tab contains its single settings surface. Unique low-frequency permissions, voice and history controls live in More settings on that tab. Saved settings-page links land on Details and keep their requested editor or card. There is no second complete detailed-settings tree. Default call mode lives in AI → Voice and calls beside speech replies and realtime calls, and explicitly applies only to the current device. General retains the device preference for team members and remote clients without the AI page. Computer and context diagnostics keep their own local details without changing the layout.
+A Bot's Overview contains its single settings surface. Unique low-frequency permissions, voice and history controls live in the More settings dialog. Saved settings-page links land on Overview and keep their requested editor or group. There is no second complete detailed-settings tree. Default call mode lives in AI → Voice and calls beside speech replies and realtime calls, and explicitly applies only to the current device. General retains the device preference for team members and remote clients without the AI page. Computer and context diagnostics keep their own local details without changing the layout.
 
 An ordinary Bot has one continuous chat. Its approval card has one shared ApprovalModeSelector; the composer, Add menu and phone footer have no approval choices or override chips. Keep provider-supported levels, local Auto confirmation and the Bot command allowlist in that selector. Display the continuous chat's effective level for legacy data without writing on open; an explicit selection synchronizes the Bot and existing work through the established save path. The popup fits the owning card, and Escape returns focus without closing Bot settings.
 

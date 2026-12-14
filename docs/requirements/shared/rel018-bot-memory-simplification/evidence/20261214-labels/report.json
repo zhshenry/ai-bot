@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "environment": "Isolated temporary server, data and Electron profile; repository CDP verification.",
+  "checks": [
+    "Only this Bot labels the whole private group; the first editor is Common notes, followed by the concrete topic name. All Bots stays outside the private group. Topic typing saves; archive stays hidden; dates and source remain unchanged."
+  ],
+  "screenshots": [
+    "memory-1440-daylight.png",
+    "memory-430-midnight.png"
+  ],
+  "identity": {
+    "url": "http://127.0.0.1:21356/",
+    "title": "AI Bot"
+  }
+}

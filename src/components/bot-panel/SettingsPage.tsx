@@ -1,16 +1,16 @@
 
 
 import { useState } from "react";
-import { Bell, ChevronRight, ExternalLink, Eye, FileText, MessageSquareText, ShieldCheck, Slack } from "lucide-react";
+import { Bell, ChevronRight, ExternalLink, Eye, FileText, ListChecks, MessageSquareText, Settings, ShieldCheck, Slack, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { requestNotificationPermission } from "@/lib/notify";
-import type { Bot } from "@/state/store";
-import { BOT_PROFILE_LIMITS } from "../../../shared/bot-profile";
-import { REPLY_STYLES, type ReplyStyle } from "../../../shared/reply-style";
-import { ApprovalModeSelector } from "../ApprovalModeSelector";
-import { useBotApproval } from "../bot-approval";
+import { currentTaskBot, type Bot } from "@/state/store";
+import { simpleApprovalName } from "@/lib/approval-mode-options";
+import { modelLabel } from "@/lib/model-label";
+import { newChatBot } from "@/state/new-chat";
+import { approvalModeFor } from "../../../shared/approval-mode";
 import { BotInstructionsDialog } from "../BotInstructionsDialog";
 import { SoulField } from "../SoulField";
 import { PackageProvenance } from "../bot-settings/PackageProvenance";
@@ -18,11 +18,10 @@ import { REPLY_STYLE_LABELS } from "../bot-settings/ReplyStyleField";
 import { useChoosesVisibility, visibilityLabel } from "../bot-settings/VisibilitySection";
 import { useSlackManagementUrl } from "../bot-settings/useSlackManagement";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
-import { MoreBotSettings } from "./MoreBotSettings";
-import { HeavyBotRow } from "./HeavyBotRow";
+import { OverviewRoutines } from "./OverviewRoutines";
 import type { PanelPageId } from "./page-registry";
-import { Card, ColRow, NavRow, RowIcon, rowCls, RowText, Segmented, SwitchRow, TrashButton, type SegmentOption } from "./rows";
-import { useStoreActions } from "@/state/store-select";
+import { Card, NavRow, RowIcon, rowCls, RowText, SwitchRow } from "./rows";
+import { sameFields, useStoreActions, useStoreSelector } from "@/state/store-select";
 
 type Derived = ReturnType<typeof useBotSettingsDerived>;
 
@@ -38,20 +37,18 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
   const slackUrl = useSlackManagementUrl(bot.id);
   const choosesVisibility = useChoosesVisibility();
   const { patch } = derived;
-  const approval = useBotApproval(bot);
+  const state = useStoreSelector(s => ({ instances: s.instances, newChat: s.newChat }), sameFields);
+  const thread = currentTaskBot(newChatBot(bot, state.newChat));
+  const engine = state.instances.find(instance => instance.instanceId === thread.modelSelection.instanceId);
+  const approvalBot = currentTaskBot(bot, bot.mainThreadId ?? bot.threadId);
+  const approvalEngine = state.instances.find(instance => instance.instanceId === approvalBot.modelSelection.instanceId);
   const name = bot.name;
 
-  const replyOptions: SegmentOption<ReplyStyle>[] = REPLY_STYLES.map((style) => ({
-    value: style,
-    label: t(REPLY_STYLE_LABELS[style][0]),
-    tooltip: t(REPLY_STYLE_LABELS[style][1]),
-  }));
   const toggleNotifications = () => {
     const enabled = !bot.notifications;
     if (enabled) void requestNotificationPermission();
     patch({ notifications: enabled });
   };
-  const alwaysAllow = bot.alwaysAllow ?? [];
 
   const instructionsOpen = editingInstructions || instructionsOpened;
   const closeInstructions = () => {
@@ -61,12 +58,14 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
   };
 
   return (
-    <div data-panel-settings>
+    <div data-panel-settings className="flex flex-col gap-1 [&>section:first-of-type>[data-panel-group-label]]:mt-0">
       <PackageProvenance bot={bot} />
-      <Card anchor="instructions">
+      <OverviewRoutines bot={bot} routines={derived.botRoutines} />
+      <Card label={t("botPanel.overview.settings")} anchor="configuration">
         <button
           type="button"
           data-panel-edit="soul"
+          data-panel-card="instructions"
           aria-label={t("botSettings.simple.instructions")}
           onClick={() => { setInstructionsOpened(true); onEditInstructions?.(true); }}
           className={cn(rowCls, "w-full text-left hover:bg-ink/[0.03]")}
@@ -75,6 +74,8 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
           <RowText title={t("botSettings.simple.instructions")} />
           <ChevronRight size={15} className="shrink-0 text-ink-tertiary" aria-hidden="true" />
         </button>
+        <NavRow data-panel-page="model" icon={Sparkles} title={t("model.simple.model")} value={modelLabel(engine, thread.modelSelection.model)} onClick={() => onOpen?.("model")} />
+        <NavRow data-panel-row="approval" data-panel-page="approvals" icon={ShieldCheck} title={t("botSettings.simple.permissions")} value={simpleApprovalName(approvalModeFor(approvalBot), approvalEngine?.driverKind)} onClick={() => onOpen?.("approvals")} />
       </Card>
       {instructionsOpen && (
         <BotInstructionsDialog bot={bot} onClose={closeInstructions}>
@@ -90,52 +91,8 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
         </BotInstructionsDialog>
       )}
 
-      <HeavyBotRow bot={bot} />
-
-      <Card anchor="approval" overflowVisible>
-        <div data-panel-row="approval">
-          <div className={rowCls}>
-            <RowIcon icon={ShieldCheck} />
-            <span className="shrink-0 text-[14px] font-medium text-ink">{t("botSettings.simple.permissions")}</span>
-            <div className="min-w-0 flex-1">
-              {approval.choice && <ApprovalModeSelector {...approval.choice} wide menuDirection="down" />}
-            </div>
-          </div>
-          {bot.busy && <p role="status" className="px-3.5 pb-2.5 text-[12px] leading-snug text-ink-secondary">{t("approvalMode.whileWorking")}</p>}
-          {alwaysAllow.length > 0 && (
-            <div data-panel-row="always-allow" className="flex min-w-0 flex-col gap-1 px-3.5 pb-3">
-              <span className="text-[13px] text-ink-secondary">{t("botAccess.always.title")}</span>
-              {alwaysAllow.map((entry) => (
-                <div key={entry} className="flex min-w-0 items-center gap-2">
-                  <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-ink">{entry}</span>
-                  <TrashButton
-                    data-panel-action={`always-allow:${entry}`}
-                    label={t("botAccess.always.remove", { entry })}
-                    onClick={() => patch({ alwaysAllow: alwaysAllow.filter((key) => key !== entry) })}
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </Card>
-
-      <Card anchor="replies">
-        <ColRow data-panel-row="reply-style">
-          <div className="flex items-center gap-2.5">
-            <RowIcon icon={MessageSquareText} />
-            <RowText title={t("botSettings.replyStyle.title")} />
-          </div>
-          <div className="pl-[38px]">
-            <Segmented
-              attr="data-reply-style"
-              label={t("botSettings.replyStyle.title")}
-              value={bot.replyStyle ?? "default"}
-              onChange={(style) => patch({ replyStyle: style })}
-              options={replyOptions}
-            />
-          </div>
-        </ColRow>
+      <Card label={t("botPanel.overview.preferences")} anchor="replies">
+        <NavRow data-panel-row="reply-style" data-panel-page="reply" icon={MessageSquareText} title={t("botSettings.replyStyle.title")} value={t(REPLY_STYLE_LABELS[bot.replyStyle ?? "default"][0])} onClick={() => onOpen?.("reply")} />
         <SwitchRow
           data-panel-row="notifications"
           icon={Bell}
@@ -146,20 +103,11 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
         />
       </Card>
 
-      <Card anchor="uses">
-        <ColRow data-panel-row="description">
-          <label htmlFor={`bot-display-description-${bot.id}`} className="text-[14px] font-medium text-ink">{t("botSettings.identity.blurb")}</label>
-          <textarea
-            id={`bot-display-description-${bot.id}`}
-            aria-label={t("botSettings.identity.blurb")}
-            maxLength={BOT_PROFILE_LIMITS.description}
-            value={bot.description ?? ""}
-            placeholder={t("botSettings.identity.blurbPlaceholder")}
-            onChange={(event) => patch({ description: event.target.value })}
-            className="min-h-[64px] w-full resize-y rounded-[8px] border border-hairline bg-transparent px-2.5 py-2 text-[13px] text-ink outline-none placeholder:text-ink-tertiary focus:border-accent"
-          />
-          <p className="text-[12px] leading-relaxed text-ink-secondary">{t("botSettings.identity.blurbHelp")}</p>
-        </ColRow>
+      <Card label={t("botPanel.overview.more")} anchor="more">
+        <NavRow data-panel-page="execution" icon={ListChecks} title={t("execution.title")} onClick={() => onOpen?.("execution")} />
+        <NavRow data-panel-page="more" icon={Settings} title={t("botPanel.moreSettings")} onClick={() => onOpen?.("more")} />
+      </Card>
+      {(slackUrl || choosesVisibility) && <Card label={t("botSettings.visibility.title")} anchor="uses">
         {slackUrl && (
           <a data-panel-row="slack" href={slackUrl} target="_blank" rel="noopener noreferrer" className={cn(rowCls, "hover:bg-ink/[0.03]")}>
             <RowIcon icon={Slack} />
@@ -176,11 +124,8 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
             onClick={() => onOpen?.("visibility")}
           />
         )}
-      </Card>
+      </Card>}
 
-      <MoreBotSettings bot={bot} derived={derived} />
-
-      {approval.dialogs}
     </div>
   );
 }

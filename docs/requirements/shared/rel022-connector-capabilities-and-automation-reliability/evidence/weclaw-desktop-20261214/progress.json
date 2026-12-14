@@ -1,0 +1,60 @@
+{
+  "status": "in-progress",
+  "release": false,
+  "liveVendorVerified": false,
+  "welinkUnchanged": true,
+  "sourceFiles": {
+    "server/native-office/weclaw-desktop.ts": "6e4e04762dc93eba201eee1213040a83b9ba2da2263af5c38c81984f3646712c",
+    "server/native-office/weclaw-desktop.test.ts": "d6952db53b09d4db675b16d08e24504529582f4e0ee78d4617af5dfac3451ccf",
+    "server/native-office/weclaw-sessions.ts": "7a57da0b57fbcb1ed8f2d4731c8880c4121dbd74688895ca333dd265c8a9b21b",
+    "server/native-office/weclaw-gateway.ts": "829e959fe144278ee0b3d4304ebc67c1280c860fc9a96b4453e50e8b78119dcd",
+    "server/native-office/weclaw-runtime.ts": "939914c6bfa600518ac7fe4a57ed3a270c0735109ddb5b8ba150a7394e37043c",
+    "server/native-office/weclaw-sessions.test.ts": "d55e9f13650cbd1795d755bec129dfbe591903bf412d94bedee6f064282adfb3",
+    "server/testing/fake-office-cli.ts": "c38c22e5a0f9372df9af1344c4c038b6c595df1389ebdb1f2385e2c8cadc11f3",
+    "server/native-office/weclaw-permissions.e2e.test.ts": "6b242b8fbb81bc9488e6ceaaf11a6708991e1d77a178ad64863a780b3f7c9073"
+  },
+  "checks": [
+    {
+      "file": "red.json",
+      "success": false,
+      "passed": 0,
+      "failed": 14
+    },
+    {
+      "file": "green-first.json",
+      "success": true,
+      "passed": 14,
+      "failed": 0
+    },
+    {
+      "file": "compatibility-first.json",
+      "success": false,
+      "passed": 64,
+      "failed": 4
+    },
+    {
+      "file": "compatibility-second.json",
+      "success": true,
+      "passed": 39,
+      "failed": 0
+    },
+    {
+      "file": "targeted.json",
+      "success": true,
+      "passed": 34,
+      "failed": 0
+    },
+    {
+      "file": "current-targeted.json",
+      "success": true,
+      "passed": 72,
+      "failed": 0
+    }
+  ],
+  "remaining": [
+    "Native Desktop process and gateway version proof",
+    "Actual create/chat/history response schemas and requestContext requirements",
+    "Chat schema and visible list/title mapping",
+    "Exact development handoff, package and complete Windows gates"
+  ]
+}

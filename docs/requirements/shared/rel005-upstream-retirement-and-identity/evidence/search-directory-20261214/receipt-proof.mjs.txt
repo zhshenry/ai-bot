@@ -1,0 +1,22 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {existsSync,readFileSync} from 'node:fs';
+import {dirname,relative,resolve} from 'node:path';
+import {fullWindowsMatrix,preflightSteps} from '../../../scripts/release/preflight.mjs';
+export const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+export function verifyReceipt(root,file,{allowDeferredDevelopment=false}={}){
+  const path=resolve(root,file),report=JSON.parse(readFileSync(path,'utf8'));
+  const deferred=report.schema===3;
+  assert([2,3].includes(report.schema));
+  if(deferred){assert(allowDeferredDevelopment,'Full Windows consumer authentication is required for schema 3 release consumption');assert(fullWindowsMatrix(report.selection.windowsMatrix));}
+  else assert.equal(report.selection.windowsMatrix,undefined);
+  assert.equal(report.status,'passed',file);assert.equal(report.blockers.length,0);
+  for(const item of report.files){const actual=resolve(root,item.file);assert(!relative(root,actual).startsWith('..'));assert.equal(digest(readFileSync(actual)),item.sha256,'Changed file: '+item.file);}
+  for(const check of report.checks){assert.equal(check.status,'passed');const log=resolve(dirname(path),check.log);assert(!relative(dirname(path),log).startsWith('..'));assert.equal(digest(readFileSync(log)),check.sha256,'Changed log: '+log);}
+  const expected=preflightSteps(report.files.map(item=>item.file),report.selection.base,report.selection.platform,report.files.filter(item=>item.object!==null).map(item=>item.file),deferred?[]:report.selection.relatedTests).filter(step=>step.name==='file-guard'||step.args.includes('vitest')||step.args[0]==='--test').map(step=>({name:step.name,argv:[step.command,...step.args.filter(arg=>!arg.startsWith('--reporter='))]}));
+  for(const check of expected)assert(report.requiredChecks.some(item=>JSON.stringify(item)===JSON.stringify(check)),'Missing declared mandatory command: '+check.name);
+  for(const {argv} of [...expected,...report.requiredChecks])assert(report.checks.some(check=>check.status==='passed'&&JSON.stringify(check.argv)===JSON.stringify(argv)),'Missing mandatory command: '+JSON.stringify(argv));
+  for(const related of report.selection.relatedTests)assert(existsSync(resolve(root,related)),related);
+  return {file,sha256:digest(readFileSync(path)),schema:report.schema,files:report.files.length,checks:report.checks.length,related:report.selection.relatedTests.length,paths:report.files.map(item=>item.file),environment:report.environment,deferredConsumers:deferred,releaseConsumptionVerified:false};
+}
+if(process.argv[2])console.log(JSON.stringify(verifyReceipt(process.cwd(),process.argv[2]),null,2));

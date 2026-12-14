@@ -1,0 +1,93 @@
+{
+  "requirement": "REL002",
+  "status": "not-ready",
+  "scope": "Announcement release rows are read-only; Help, Settings and the global update indicator are retained",
+  "recordedAt": "2026-12-14T04:21:01.881Z",
+  "sourcesUnchangedSinceFailedHandoff": true,
+  "sources": [
+    {
+      "file": "src/components/announcements/AnnouncementsPage.tsx",
+      "object": "b514b2dfa47664012a248cda60a0ed3bfcc13dea",
+      "sha256": "f1e335ab8cb4d2b1338b1c39915347793be4e86bdda35a7d16b1910d7a53c3e6"
+    },
+    {
+      "file": "src/components/announcements/ReleaseRow.tsx",
+      "object": "955369bd62a42a615597ac83503ccf9089519c9a",
+      "sha256": "d01f640e6058c85b88783f45adfa561edbd692cb501764bd96c3c870bb60f510"
+    },
+    {
+      "file": "src/components/announcements/AnnouncementsPage.test.ts",
+      "object": "dc12bf3ce571e7d66626503b645922a451bc188c",
+      "sha256": "28f9c0a9669a66e28f605d2d51b78dc73b91223d72f33f50db522904d55d4e38"
+    },
+    {
+      "file": "src/lib/updater.ts",
+      "object": "66e691ea1df4a19a7cf7c132bd2f479637cb6d24",
+      "sha256": "b23406e3bbcd98da61297509c6065ccc032031148e2f86fea92af228f869f063"
+    }
+  ],
+  "documentation": [
+    {
+      "file": "UX-CONTRACT.md",
+      "object": "451f2044a3c1153eeff72821f00d74a5a6973e79",
+      "sha256": "80218cd4fe6e64e78d6361a2ebe4c2fe78b091ce0327f8e511e45a196c6df796"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+      "object": "fe29e993786d47e8ae9f5e794c6ab7eb2e6e8378",
+      "sha256": "b5c9ebf82bd8e99d98e02b8974928f2198e5e512f83290e9c399e36575c386c7"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "f3092bd5cc1cb091b83fc9b0bba07c8fd48929ef",
+      "sha256": "4e2ed9c01a0415168a5508b747880cda4845d53834e785f5087fda836a9dbf7e"
+    }
+  ],
+  "checks": {
+    "targetedVitest": {
+      "files": 6,
+      "passed": 52
+    },
+    "rendered": {
+      "status": "passed",
+      "viewports": [
+        {
+          "name": "desktop",
+          "width": 1440,
+          "height": 900
+        },
+        {
+          "name": "narrow",
+          "width": 390,
+          "height": 844
+        },
+        {
+          "name": "dark-en",
+          "width": 1100,
+          "height": 820
+        }
+      ],
+      "evidence": "rendered.json"
+    },
+    "scopedOxlint": "passed",
+    "diffCheck": "passed",
+    "nativeFrontendTypecheck": "failed in concurrent NativeCliAppCard strings",
+    "differentialTypecheck": "no new diagnostics with compatible TypeScript API; see typecheck-comparison.json",
+    "handoff": {
+      "status": "failed",
+      "evidence": "handoff/receipt.json"
+    },
+    "supplemental": {
+      "status": "incomplete affected-contracts; other results preserved",
+      "evidence": "remaining-checks-3/results.json",
+      "fileGuardDirect": "passed",
+      "readinessWorkerDirect": "passed"
+    }
+  },
+  "remaining": [
+    "Shared Select guard in concurrent NativeCliAppCard work and full frontend type diagnostics must be resolved for a ready handoff",
+    "The 225-file supplemental affected suite was stopped and is incomplete",
+    "Final integrated Windows, installed acceptance and any public release are outside this development change"
+  ],
+  "release": "not published; installed application unchanged"
+}

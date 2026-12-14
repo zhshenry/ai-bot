@@ -1,0 +1,121 @@
+{
+  "qoder": {
+    "version": "0.6.9",
+    "main": "./out/main/index.js",
+    "candidates": [
+      {
+        "path": "node_modules/electron-updater/out/main.js",
+        "size": 4494
+      },
+      {
+        "path": "node_modules/electron-updater/node_modules/semver/preload.js",
+        "size": 83
+      },
+      {
+        "path": "node_modules/lazy-val/out/main.js",
+        "size": 605
+      },
+      {
+        "path": "node_modules/mammoth/lib/main.js",
+        "size": 2073
+      },
+      {
+        "path": "node_modules/semver/preload.js",
+        "size": 83
+      },
+      {
+        "path": "out/main/nodeCertificateTrustPreload.js",
+        "size": 486
+      },
+      {
+        "path": "out/main/qoderSdkDaemonHookMockPreload.js",
+        "size": 4210
+      },
+      {
+        "path": "out/preload/chunks/pluginViewRuntime-XnmzRvj8.css",
+        "size": 11269
+      },
+      {
+        "path": "out/preload/chunks/qoder-seti-De-nE9UX.woff",
+        "size": 32520
+      },
+      {
+        "path": "out/preload/crashBinding.cjs",
+        "size": 289
+      },
+      {
+        "path": "out/preload/index.cjs",
+        "size": 641671
+      },
+      {
+        "path": "out/preload/mcpAppGuest.cjs",
+        "size": 514694
+      },
+      {
+        "path": "out/preload/pluginViewDiagramRuntime.cjs",
+        "size": 729458
+      },
+      {
+        "path": "out/preload/pluginViewRuntime.cjs",
+        "size": 3535202
+      },
+      {
+        "path": "out/renderer/office-reader/main.js",
+        "size": 240
+      }
+    ],
+    "matches": [
+      {
+        "path": "package.json",
+        "keys": []
+      },
+      {
+        "path": "out/main/index.js",
+        "keys": [
+          "userData"
+        ]
+      },
+      {
+        "path": "out/preload/index.cjs",
+        "keys": [
+          "exposeInMainWorld",
+          "session:list",
+          "createSession",
+          "sendMessage",
+          "cancelSession",
+          "sessionId"
+        ]
+      },
+      {
+        "path": "out/main/qoderSdkDaemonHookMockPreload.js",
+        "keys": []
+      }
+    ]
+  },
+  "trae": {
+    "version": "3.4.25",
+    "matches": [
+      {
+        "path": "out/vs/workbench/workbench.desktop.main.js",
+        "keys": [
+          "IChatService",
+          "createSession",
+          "renameSession",
+          "deleteSession",
+          "req_source",
+          "workspaceStorage"
+        ]
+      },
+      {
+        "path": "out/main.js",
+        "keys": [
+          "createSession",
+          "cancelChat",
+          "checkin_credits/status",
+          "req_source",
+          "workspaceStorage"
+        ]
+      }
+    ]
+  }
+}

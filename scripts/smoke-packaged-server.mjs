@@ -10,6 +10,10 @@ import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs, promisify } from "node:util";
 import { browserBundlePaths, browserBundleSpec } from "../server/browser-bundle-release.ts";
+import { smokeWorkBuddyPipe } from "./testing/workbuddy-pipe-smoke.mjs";
+import { smokeDesktopPeerProxy } from "./testing/desktop-peer-proxy-smoke.mjs";
+import { smokeDshHistory } from "./testing/dsh-history-smoke.mjs";
+import { smokeNativeLiveResources } from "./testing/native-live-packaged-smoke.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const { values } = parseArgs({ options: { "browser-bundle": { type: "string" } } });
@@ -193,15 +197,27 @@ if (listening) {
     const codeai = await fetch(`http://127.0.0.1:${port}/api/codeai`, { signal: AbortSignal.timeout(5_000) });
     assert.equal(codeai.status, 200); assert.equal(codeai.headers.get("cache-control"), "no-store");
     const codeaiState = await codeai.json(); assert.equal(codeaiState.configured, false); assert.equal(codeaiState.connected, false);
+    for (const id of ["qoder-cn-desktop", "trae-cn-desktop"]) {
+      const response = await fetch(`http://127.0.0.1:${port}/api/desktop-peers/${id}`, { signal: AbortSignal.timeout(5000) });
+      assert.equal(response.status, 200); assert.equal(response.headers.get("cache-control"), "no-store");
+      assert.deepEqual(await response.json(), { supported: process.platform === "win32", configured: false, connected: false, state: "disconnected" });
+    }
     const workbuddyLocal = await fetch(`http://127.0.0.1:${port}/api/workbuddy/desktop`, { signal: AbortSignal.timeout(5_000) });
     assert.equal(workbuddyLocal.status, 200); assert.equal(workbuddyLocal.headers.get("cache-control"), "no-store");
     assert.deepEqual(await workbuddyLocal.json(), { supported: process.platform === "win32", configured: false, connected: false });
-    desktopAppsReport = { ok: true, workbuddy: "unconfigured; no provider request", workbuddyLocal: "unconfigured; no account or history read", codeai: "unconfigured; no provider request" };
+    const workbuddyControl = await fetch(`http://127.0.0.1:${port}/api/workbuddy/desktop/control`, { method: "POST", headers: { origin: `http://127.0.0.1:${port}`, "content-type": "application/json" }, body: JSON.stringify({ id: "1339ed3f-4f52-4fcb-8d83-d954655bb2df" }), signal: AbortSignal.timeout(5_000) });
+    assert.equal(workbuddyControl.status, 400); assert.deepEqual(await workbuddyControl.json(), { problem: "changed" });
+    desktopAppsReport = { ok: true, workbuddy: "unconfigured; no provider request", workbuddyLocal: "unconfigured; no account or history read", workbuddyControl: "unconfigured; refuses launch", codeai: "unconfigured; no provider request" };
   } catch (error) { desktopAppsReport = { ok: false, error: String(error) }; }
 }
 try {
   const { stdout } = await promisify(execFile)(process.execPath, [probe], { cwd: staging, env: fixtureEnv });
   proxyReport = JSON.parse(stdout);
+  proxyReport.workbuddyPipe = await smokeWorkBuddyPipe(proxyReport.resolved.workbuddyPipe, home);
+  proxyReport.desktopPeers = await smokeDesktopPeerProxy(proxyReport.resolved.harnessMcp);
+  proxyReport.dshHistory = await smokeDshHistory(proxyReport.resolved.dshHistory);
+  proxyReport.nativeLiveControl = await smokeNativeLiveResources(proxyReport.resolved, home);
+  console.log("packaged native original-session extensions loaded and private control answered ✓");
 } catch (error) {
   proxyReport = { error: String((error && error.message) || error) };
 }
@@ -343,7 +359,14 @@ if (listening) {
     const workbuddy = await fetch(`http://127.0.0.1:${servicePort}/api/workbuddy`, { signal: AbortSignal.timeout(5_000) });
     assert.equal(workbuddy.status, 403);
     const codeai = await fetch(`http://127.0.0.1:${servicePort}/api/codeai`, { signal: AbortSignal.timeout(5_000) }); assert.equal(codeai.status, 403);
+    for (const id of ["qoder-cn-desktop", "trae-cn-desktop"]) {
+      for (const method of ["GET", "POST"]) {
+        const response = await fetch(`http://127.0.0.1:${servicePort}/api/desktop-peers/${id}`, { method, ...(method === "POST" ? { headers: { origin: `http://127.0.0.1:${servicePort}`, "content-type": "application/json" }, body: JSON.stringify({ id: "1339ed3f-4f52-4fcb-8d83-d954655bb2df" }) } : {}), signal: AbortSignal.timeout(5000) });
+        assert.equal(response.status, 403);
+      }
+    }
     const workbuddyLocal = await fetch(`http://127.0.0.1:${servicePort}/api/workbuddy/desktop`, { signal: AbortSignal.timeout(5_000) }); assert.equal(workbuddyLocal.status, 403);
+    const workbuddyControl = await fetch(`http://127.0.0.1:${servicePort}/api/workbuddy/desktop/control`, { method: "POST", headers: { origin: `http://127.0.0.1:${servicePort}`, "content-type": "application/json" }, body: JSON.stringify({ id: "1339ed3f-4f52-4fcb-8d83-d954655bb2df" }), signal: AbortSignal.timeout(5_000) }); assert.equal(workbuddyControl.status, 403);
     serviceTrustReport = { serving, healthStatus, exportStatus: mutation.status, desktopStatus: desktop.status, workbuddyStatus: workbuddy.status, workbuddyLocalStatus: workbuddyLocal.status, codeaiStatus: codeai.status };
   } catch (error) {
     serviceTrustReport = { error: String(error) };
@@ -555,6 +578,7 @@ if (!serviceTrustReport || serviceTrustReport.error || serviceTrustReport.servin
 }
 console.log(`packaged server started with no node_modules in reach (port ${port}) ✓`);
 console.log(`all ${count} spawned proxy paths resolve inside the packaged server dir ✓`);
+console.log("packaged WorkBuddy private pipe forwards messages and survives control disconnect ✓");
 console.log("packaged MCP stdio server reached the API and flushed its final frames ✓");
 console.log("packaged ai-bot doctor and bots answered from the bundle ✓");
 console.log("packaged Desktop app discovery: four isolated reads and refused mutations ✓");

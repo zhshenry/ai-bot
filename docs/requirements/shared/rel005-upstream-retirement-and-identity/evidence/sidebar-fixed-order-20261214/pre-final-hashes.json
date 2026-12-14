@@ -1,0 +1,198 @@
+[
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-code-final/receipt.json",
+    "file": "src/components/Sidebar.tsx",
+    "recorded": "8df325cd023b7a1450b09bfa3cdf605a366f43ea08f7c6612a4b43a556318310",
+    "current": "8df325cd023b7a1450b09bfa3cdf605a366f43ea08f7c6612a4b43a556318310",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-code-final/receipt.json",
+    "file": "src/components/SidebarBotDrag.tsx",
+    "recorded": "c58c464ae4edc5927469264b1ca648876d7b9798d0d76fd12a76013d24401175",
+    "current": "c58c464ae4edc5927469264b1ca648876d7b9798d0d76fd12a76013d24401175",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-code-final/receipt.json",
+    "file": "src/components/Sidebar.bot-reorder.dom.test.ts",
+    "recorded": "aeb28990919ae78d5d201c1f2930bc8fd7c7dc41e2b3f96cd64645c8021eaa7f",
+    "current": "aeb28990919ae78d5d201c1f2930bc8fd7c7dc41e2b3f96cd64645c8021eaa7f",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-code-final/receipt.json",
+    "file": "src/components/Sidebar.departments.test.ts",
+    "recorded": "ce3ba562bbd268245f7493f0e3b4eff8fe171d2f5e9e951910f96b9756da37e8",
+    "current": "ce3ba562bbd268245f7493f0e3b4eff8fe171d2f5e9e951910f96b9756da37e8",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-code-final/receipt.json",
+    "file": "src/lib/sidebar-layout.ts",
+    "recorded": "36241c3720692943afaf9851fa0d8c66bfd6337dd1e1f8fc7ea2d2c7f8de47dc",
+    "current": "36241c3720692943afaf9851fa0d8c66bfd6337dd1e1f8fc7ea2d2c7f8de47dc",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-code-final/receipt.json",
+    "file": "src/lib/sidebar-layout.test.ts",
+    "recorded": "46abdfed66de7e89aa6746d994793e3eddf72bb20dafb553e843dceefe4f23f2",
+    "current": "46abdfed66de7e89aa6746d994793e3eddf72bb20dafb553e843dceefe4f23f2",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-code-final/receipt.json",
+    "file": "src/lib/sidebar-bot-drop.ts",
+    "recorded": "6cbc2e4e19ae5befc70ca5b4d16167072ae5aa7963edcdbe05f3755129bfa6c8",
+    "current": "6cbc2e4e19ae5befc70ca5b4d16167072ae5aa7963edcdbe05f3755129bfa6c8",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-code-final/receipt.json",
+    "file": "src/lib/sidebar-bot-drop.test.ts",
+    "recorded": "78389c3e71c4ac6772a76fb98c86979c3fd524649254879e32c94fba8c44b7d3",
+    "current": "78389c3e71c4ac6772a76fb98c86979c3fd524649254879e32c94fba8c44b7d3",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "UX-CONTRACT.md",
+    "recorded": "cdf6d559d601ac262501a0dd196ebe14df75094ac74e8cb21c72b8bca3d8c243",
+    "current": "cdf6d559d601ac262501a0dd196ebe14df75094ac74e8cb21c72b8bca3d8c243",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/README.md",
+    "recorded": "9423a5405403557be5f78108cd3de79db53b730a8c14e1ff932e0a8cabdd3c76",
+    "current": "5c2c2ad74be4f002b1baa87202acdbe4737baa3f62f39c4f1aa2ba8938e5ce24",
+    "matches": false
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+    "recorded": "ca524e35b1d28f3e3f174530876376306f5f325f2196cdd9927c25a71f423abd",
+    "current": "ca524e35b1d28f3e3f174530876376306f5f325f2196cdd9927c25a71f423abd",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+    "recorded": "1f20e82ca096ea046c1c826dbe43233d1e1bd747d33b48e515a3c567a5849223",
+    "current": "1f20e82ca096ea046c1c826dbe43233d1e1bd747d33b48e515a3c567a5849223",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-sidebar-fixed-order-20261214.md",
+    "recorded": "5bcc1f3f48a9f11b8776405d511292aabf7873c5f6415c43b11b71305fad5b82",
+    "current": "5bcc1f3f48a9f11b8776405d511292aabf7873c5f6415c43b11b71305fad5b82",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/check-ui.mjs.txt",
+    "recorded": "e42f03629003fd4ef3d81a28f808f7a612b4149a6f7bc64ed0ad62be8ed9ef5d",
+    "current": "e42f03629003fd4ef3d81a28f808f7a612b4149a6f7bc64ed0ad62be8ed9ef5d",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/preview.tsx.txt",
+    "recorded": "c4716ca1e1f2adf25e843286128dde2070c26e17402646f3193159ff82071e3e",
+    "current": "c4716ca1e1f2adf25e843286128dde2070c26e17402646f3193159ff82071e3e",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/remaining-checks.mjs.txt",
+    "recorded": "9515185aac390e83a3f17747b4ec9e8c111c84b5d0d5a5bb5a2d27651d421426",
+    "current": "9515185aac390e83a3f17747b4ec9e8c111c84b5d0d5a5bb5a2d27651d421426",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-code-input.json",
+    "recorded": "f17e991dfd703f1ce19ce4b163dcd4b2528213a0f4f88fcef8e89d5e0db25f9e",
+    "current": "f17e991dfd703f1ce19ce4b163dcd4b2528213a0f4f88fcef8e89d5e0db25f9e",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/sidebar-tests.json",
+    "recorded": "f0cb2e8e95b9ba9d8d6159643d85fc5d1c3ed5599e4a4451e9d5efe1304377fe",
+    "current": "f0cb2e8e95b9ba9d8d6159643d85fc5d1c3ed5599e4a4451e9d5efe1304377fe",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/ui-controls-failure.json",
+    "recorded": "8b26104a1039bbb1b50bf537ed90fc8f5594b17859d357c399b914124e0cc37a",
+    "current": "8b26104a1039bbb1b50bf537ed90fc8f5594b17859d357c399b914124e0cc37a",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/ui-unread-fixture-failure.json",
+    "recorded": "339a26f85ab991bd3053dcd84036551bf6d3d90b7a4cff9be3a9977d9c9d7c7e",
+    "current": "339a26f85ab991bd3053dcd84036551bf6d3d90b7a4cff9be3a9977d9c9d7c7e",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/ui-results.json",
+    "recorded": "fb1c7c33c27804f42e3ecc483abafa637427a96f1d5e5119356f9dc7c075578e",
+    "current": "fb1c7c33c27804f42e3ecc483abafa637427a96f1d5e5119356f9dc7c075578e",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/file-guard-recheck.log",
+    "recorded": "a3ae921141b55503a8dfe89610b4de5301c4f92f8cce8336eb87c3710cc26346",
+    "current": "a3ae921141b55503a8dfe89610b4de5301c4f92f8cce8336eb87c3710cc26346",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/daylight-1440-working.png",
+    "recorded": "96323f58bf409edfd0aeb306dc91e613434b4157075808e77df21d3dae59ea88",
+    "current": "96323f58bf409edfd0aeb306dc91e613434b4157075808e77df21d3dae59ea88",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/daylight-1440-waiting.png",
+    "recorded": "d4c0ee056f53ccce3b1b808aa66f1cdcf1383714a6ffbbec4883e1447f7cfddf",
+    "current": "d4c0ee056f53ccce3b1b808aa66f1cdcf1383714a6ffbbec4883e1447f7cfddf",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/daylight-430-working.png",
+    "recorded": "ca0d7936e9848719d14b73fd67abc0b09f23ba6d816e6fc13b05c38b11c48363",
+    "current": "ca0d7936e9848719d14b73fd67abc0b09f23ba6d816e6fc13b05c38b11c48363",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/daylight-430-waiting.png",
+    "recorded": "e11d71395bf0d3fc16500db7c63bca945130eb5ca0f741d9d63c35594cfb10b0",
+    "current": "e11d71395bf0d3fc16500db7c63bca945130eb5ca0f741d9d63c35594cfb10b0",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/midnight-1440-working.png",
+    "recorded": "3e6d33c47349d54cdbd29a288e0e46e0c5a6a6e7920c0890e33dd7bd257b3e7c",
+    "current": "3e6d33c47349d54cdbd29a288e0e46e0c5a6a6e7920c0890e33dd7bd257b3e7c",
+    "matches": true
+  },
+  {
+    "receipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs/receipt.json",
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/midnight-1440-waiting.png",
+    "recorded": "e523e0dabba50cde77c5b962924a9ee747a5d15686d124b69549447d03ea3638",
+    "current": "e523e0dabba50cde77c5b962924a9ee747a5d15686d124b69549447d03ea3638",
+    "matches": true
+  }
+]

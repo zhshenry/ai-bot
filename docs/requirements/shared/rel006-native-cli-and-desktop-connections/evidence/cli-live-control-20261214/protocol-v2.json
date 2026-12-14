@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-14",
+  "node": "v24.16.0",
+  "platform": "win32",
+  "arch": "x64",
+  "pi": {
+    "version": "1.6.0",
+    "transport": "In-process official Pi extension + private local IPC; original sendUserMessage/abort/setSessionName"
+  },
+  "dsh": {
+    "version": "0.3.0-rc.1",
+    "transport": "Plugin in the same original Host + authenticated private local IPC + native Typert Gateway owner Peer",
+    "listArgument": "_request",
+    "otherArguments": "request",
+    "titleProjection": "values.title string",
+    "modelProjection": "modelSelection.next or lastUsed",
+    "cancel": "accepted request; native API retains pending inbox and has no generation CAS",
+    "competingAcpGuardVerified": true
+  },
+  "hermes": {
+    "callableCliFound": false,
+    "configuredExecutable": null,
+    "realGatewayTested": false,
+    "reason": "Not found on PATH, standard user runtime locations, or the saved Hermes connection. Existing source/isolated gateway support remains."
+  },
+  "safety": {
+    "liveUserDataMutated": false,
+    "realModelAccountsUsed": false,
+    "notes": "Final native fixtures use no-open; an earlier isolated DSH browser launch and its closed temporary directory were cleaned.",
+    "finalFixturesBrowserAutoOpen": false,
+    "earlierIsolatedBrowserProbeCleaned": true
+  },
+  "sources": [
+    {
+      "file": ".aibot-scratch/verify-tools/cli-live-control-native/node_modules/@earendil-works/pi-coding-agent/dist/core/extensions/types.d.ts",
+      "sha256": "3c1728cdf8f9255273047cb260fddb6827637c55eb4edfe06f78f3e18823afd7"
+    },
+    {
+      "file": ".aibot-scratch\\verify-tools\\cli-control-remaining-20261214\\vendor\\dsh-installed\\api-session-controller\\lib\\index.js",
+      "sha256": "b01d403a8519fe3f1b18fd7f4a1733b345c0465582776f594d8d13b3b0310c28"
+    },
+    {
+      "file": ".aibot-scratch\\verify-tools\\cli-control-remaining-20261214\\vendor\\dsh-installed\\api-session-controller\\lib\\typert.host.js",
+      "sha256": "e43cec9764bd7dd2a0e38be6e6fc342d06b1ecc39981f115f9c45d3abe5dafce"
+    },
+    {
+      "file": ".aibot-scratch\\verify-tools\\cli-control-remaining-20261214\\vendor\\dsh-installed\\api-gateway\\lib\\index.js",
+      "sha256": "9040b94bf15da33ff8a0756e7cd408b269c149657d5ca3a1b1692892a22bf1b0"
+    }
+  ]
+}

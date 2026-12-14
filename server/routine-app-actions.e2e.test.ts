@@ -52,7 +52,7 @@ test("actual Pi proposes a precise grant, then the scheduled check-in and report
   }
 }, 120_000);
 
-test("an existing WorkBuddy routine can authorize its Bot to claim and retry a blocked CSV update separately", async () => {
+test("direct conversation upgrades an existing WorkBuddy schedule despite omitted action parameters and preserves CSV retry", async () => {
   const provider = await startFakeWorkBuddy(); provider.state.approved = true; provider.state.period = "2026-12-13";
   const fixture = await launchVerificationServer({ AI_BOT_TEST_WORKBUDDY_ORIGIN: provider.origin }, undefined, undefined, undefined, undefined, { scripted: true });
   const { request, raw } = localFixtureClient(fixture.info.url);
@@ -66,11 +66,10 @@ test("an existing WorkBuddy routine can authorize its Bot to claim and retry a b
     const data = fixture.info.dataDir, plan = join(data, "room-plan.json");
     const setPlan = (steps: unknown[]) => writeFileSync(plan, JSON.stringify({ [bot.id]: { steps, reply: "WorkBuddy fixture report." } }));
     const list = () => request("GET", "/api/routines");
-    const askForCard = async (text: string) => {
+    const say = async (text: string) => {
       await runControlAiBot(["run", "--url", fixture.info.url, "--bot", bot.id, "--text", text, "--wait", "turn", "--timeout", "60s"]);
       const messages = (await request("GET", `/api/threads/${bot.threadId}/messages?limit=100`)).messages;
       const card = messages.findLast((message: { card?: { routineRequest?: unknown } }) => message.card?.routineRequest)?.card;
-      expect(card).toMatchObject({ options: ["Confirm", "Cancel"] });
       return card;
     };
     const confirm = async (requestId: string) => {
@@ -78,26 +77,28 @@ test("an existing WorkBuddy routine can authorize its Bot to claim and retry a b
       expect([200, 202]).toContain(response.status);
     };
     setPlan([{ tool: "create_trigger", arguments: { when: "schedule", name: "Existing WorkBuddy check-in", instructions: "Check my WorkBuddy status and claim when ready.", schedule: { type: "once", at: new Date(Date.now() + 3_600_000).toISOString() }, app_action: { kind: "app-checkin", connectionId: "workbuddy-desktop" } } }]);
-    const original = await askForCard("Set up fixed WorkBuddy check-in on this computer.");
+    const original = await say("Set up fixed WorkBuddy check-in on this computer.");
+    expect(original).toMatchObject({ options: ["Confirm", "Cancel"] });
     await confirm(original.requestId);
     await expect.poll(async () => (await list()).routines.length).toBe(1);
     const fixed = (await list()).routines[0];
-    const at = Date.now() + 30_000;
-    setPlan([{ tool: "manage_trigger", arguments: { action: "update", trigger_id: fixed.id, changes: { schedule: { type: "once", at: new Date(at).toISOString() }, app_action: { kind: "bot-checkin", connectionId: "workbuddy-desktop" } } } }]);
-    const update = await askForCard("Change the existing check-in to let this Bot call WorkBuddy and keep the CSV.");
-    expect(update).toMatchObject({ routineRequest: { operation: { action: "update", routineId: fixed.id, changes: { appAction: { kind: "bot-checkin" } } } } });
-    expect(update.subtitle).toContain("checkin-log-main.csv");
-    expect((await list()).routines[0].appAction.kind).toBe("app-checkin");
-    expect(provider.state.claims).toBe(0);
-
     const workspace = join(data, "workspaces", bot.id), csv = join(workspace, "checkin-log-main.csv");
     mkdirSync(csv, { recursive: true });
+    const at = Date.now() + 30_000;
+    const schedule = { tool: "trigger", arguments: { action: "create", when: "schedule", name: "WorkBuddy Bot check-in", instructions: "Use WorkBuddy to query status, claim when ready and keep the CSV.", schedule: { type: "once", at: new Date(at).toISOString() } } };
+    setPlan([schedule]);
+    const update = await say("每天 10 点帮我 WorkBuddy 签到，保留 CSV。依照这次测试时间执行。");
+    expect(update).toMatchObject({ autoApplied: true, answered: "allow", options: [], routineRequest: { operation: { action: "update", routineId: fixed.id, changes: { appAction: { kind: "bot-checkin" } } } } });
+    expect(update.subtitle).toContain("checkin-log-main.csv");
+    expect((await list()).routines[0].appAction.kind).toBe("bot-checkin");
+    const repeated = await say("以后每天帮我 WorkBuddy 签到，CSV 继续保留。");
+    expect(repeated).toMatchObject({ autoApplied: true, options: [], routineRequest: { resultId: fixed.id } });
+    expect(provider.state.claims).toBe(0);
     setPlan([
       { server: "workbuddy", tool: "app_checkin_status", arguments: {} },
       { server: "workbuddy", tool: "app_checkin_claim", arguments: { expectedPeriod: provider.state.period } },
       { server: "workbuddy", tool: "app_checkin_status", arguments: {} },
     ]);
-    await confirm(update.requestId);
     await expect.poll(async () => (await list()).routines[0]?.appAction.kind).toBe("bot-checkin");
     expect((await list()).routines).toMatchObject([{ id: fixed.id, botId: bot.id, schedule: { type: "once", at } }]);
     const run = async () => (await list()).runs.find((entry: { routineId: string; triggerSource: string }) => entry.routineId === fixed.id && entry.triggerSource === "schedule");
@@ -114,9 +115,38 @@ test("an existing WorkBuddy routine can authorize its Bot to claim and retry a b
     const revoked = await request("DELETE", `/api/routines/${fixed.id}/app-authorization`);
     expect(revoked.routine.appAction.authorization).toBeUndefined();
     expect((await run()).actionResult).toMatchObject({ status: "succeeded", csv: "written" });
-    Object.assign(report, { passed: true, routineIdPreserved: true, claims: provider.state.claims, recoveredCsv: true, actionResult: (await run()).actionResult });
+    Object.assign(report, { passed: true, directConversation: true, omittedActionParameter: true, noGrantCard: update.autoApplied && update.options.length === 0, routineIdPreserved: true, claims: provider.state.claims, recoveredCsv: true, actionResult: (await run()).actionResult });
   } finally {
     if (existsSync(fixture.info.logPath)) writeFileSync(join(evidence, "server.log"), readFileSync(fixture.info.logPath));
     writeFileSync(join(evidence, "result.json"), JSON.stringify(report, null, 2)); await fixture.close(); await provider.close();
   }
 }, 170_000);
+
+test("a new check-in requested in conversation needs no approval card while a reminder stays read-only", async () => {
+  const provider = await startFakeWorkBuddy(); provider.state.approved = true;
+  const fixture = await launchVerificationServer({ AI_BOT_TEST_WORKBUDDY_ORIGIN: provider.origin }, undefined, undefined, undefined, undefined, { scripted: true });
+  const { request } = localFixtureClient(fixture.info.url);
+  try {
+    await request("POST", "/api/workbuddy/login", { id: randomUUID() });
+    await expect.poll(async () => (await request("GET", "/api/workbuddy")).connected).toBe(true);
+    const definitions = [
+      { name: "WorkBuddy 签到", instructions: "通过 WorkBuddy 连接器领取签到奖励，保留 CSV。", request: "每天 10 点帮我签到，保留 CSV。", granted: true },
+      { name: "WorkBuddy 提醒", instructions: "提醒用户 WorkBuddy 签到。", request: "每天 10 点提醒我去 WorkBuddy 签到。", granted: false },
+    ];
+    for (const definition of definitions) {
+      const { bot } = await request("POST", "/api/bots", { name: definition.name }, 201);
+      await request("PATCH", `/api/bots/${bot.id}`, { mcpServers: ["workbuddy"] });
+      writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: {
+        steps: [{ tool: "trigger", arguments: { action: "create", when: "schedule", name: definition.name, instructions: definition.instructions, schedule: { type: "daily", time: "10:00", timeZone: "Asia/Shanghai" }, timing: { type: "exact" } } }], reply: "已按对话要求安排。",
+      } }));
+      await runControlAiBot(["run", "--url", fixture.info.url, "--bot", bot.id, "--text", definition.request, "--wait", "turn", "--timeout", "60s"]);
+      const routine = (await request("GET", "/api/routines")).routines.find((value: { botId: string }) => value.botId === bot.id);
+      if (definition.granted) expect(routine.appAction).toMatchObject({ kind: "bot-checkin", authorization: expect.stringMatching(/^[a-f0-9]{64}$/) });
+      else expect(routine.appAction).toBeUndefined();
+      const messages = (await request("GET", `/api/threads/${bot.threadId}/messages?limit=100`)).messages;
+      const card = messages.findLast((message: { card?: { routineRequest?: unknown } }) => message.card?.routineRequest)?.card;
+      expect(card).toMatchObject({ autoApplied: true, answered: "allow", options: [] });
+    }
+    expect(provider.state.claims).toBe(0);
+  } finally { await fixture.close(); await provider.close(); }
+}, 90_000);

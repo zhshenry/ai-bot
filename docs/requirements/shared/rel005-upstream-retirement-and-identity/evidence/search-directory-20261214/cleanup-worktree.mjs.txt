@@ -1,0 +1,45 @@
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {existsSync,lstatSync,readFileSync,readdirSync,realpathSync,rmdirSync,writeFileSync} from 'node:fs';
+import {isAbsolute,join,relative,resolve} from 'node:path';
+import {digest,verifyReceipt} from './receipt-proof.mjs';
+const root=realpathSync(process.cwd());
+const parent=resolve('C:/Users/henry/.codex/worktrees/search-directory-handoff-20261214');
+const target=resolve(parent,'ai_bot');
+assert.equal(relative(parent,target),'ai_bot');assert.equal(realpathSync(target),target);assert.notEqual(root.toLowerCase(),target.toLowerCase());
+const evidence=join(root,'docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214');
+const output=join(evidence,'cleanup-proof.json');assert(!existsSync(output));
+function git(cwd,args){const r=spawnSync('git',args,{cwd,encoding:'utf8',windowsHide:true});assert.equal(r.status,0,r.stderr);return r.stdout.trim();}
+assert.equal(git(root,['branch','--show-current']),'dev');assert.equal(git(target,['branch','--show-current']),'');
+const head=git(target,['rev-parse','HEAD']);assert.equal(head,'3b0b0489cdba30b2e89af8909f3e486432f5f8ce');
+assert.equal(realpathSync(git(target,['rev-parse','--git-common-dir'])),realpathSync(join(root,'.git')));
+const nodeProcesses=spawnSync('powershell.exe',['-NoProfile','-Command',"@(Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -like '*search-directory-handoff-20261214*' }).Count"],{encoding:'utf8',windowsHide:true});
+assert.equal(nodeProcesses.status,0,nodeProcesses.stderr);assert.equal(Number(nodeProcesses.stdout.trim()),0,'Private worktree still has a running Node process');
+const manifest=JSON.parse(readFileSync(join(evidence,'frozen-source-manifest-v3.json'),'utf8'));
+const proof=JSON.parse(readFileSync(join(evidence,'code-handoff-proof.json'),'utf8'));
+assert.equal(proof.immutableInputs,true);assert.equal(proof.codePassed,true);
+assert.equal(digest(readFileSync(resolve(root,manifest.derivedFrom.archive.file))),manifest.derivedFrom.archive.sha256);
+for(const patch of manifest.patches)assert.equal(digest(readFileSync(join(evidence,patch.retainedPatch))),patch.sha256);
+for(const item of manifest.files){const path=resolve(target,item.file);assert(!relative(target,path).startsWith('..'));if(item.sha256===null)assert(!existsSync(path),item.file);else assert.equal(digest(readFileSync(path)),item.sha256,item.file);}
+const expected=new Set(manifest.files.map(item=>item.file));
+const extra=[];
+for(const file of git(target,['ls-files','--cached','--others','--exclude-standard','--deduplicate','-z']).split('\0').filter(Boolean)){
+  if(expected.has(file)||!existsSync(join(target,file)))continue;
+  assert(!isAbsolute(file));assert(!relative(target,resolve(target,file)).startsWith('..'));
+  assert(existsSync(join(root,file)),'Unpreserved private file: '+file);
+  const sha256=digest(readFileSync(join(target,file)));assert.equal(digest(readFileSync(join(root,file))),sha256,'Different private extra: '+file);extra.push({file,sha256});
+}
+const junction=join(target,'node_modules'),dependencyRoot=realpathSync(join(root,'node_modules'));
+assert(lstatSync(junction).isSymbolicLink());assert.equal(realpathSync(junction),dependencyRoot);
+const links=[];
+function inspect(path){for(const item of readdirSync(path)){const child=join(path,item);const stat=lstatSync(child);if(stat.isSymbolicLink()){links.push(child);continue;}if(stat.isDirectory())inspect(child);}}
+inspect(target);assert.deepEqual(links,[junction]);
+const sentinel=join(root,'node_modules/react/package.json'),before=digest(readFileSync(sentinel));
+const code=verifyReceipt(root,relative(root,join(evidence,'handoff-search-code/receipt.json')));
+rmdirSync(junction);assert(!existsSync(junction));assert.equal(digest(readFileSync(sentinel)),before);assert.equal(realpathSync(join(root,'node_modules')),dependencyRoot);
+git(root,['worktree','remove','--force',target]);assert(!existsSync(target));
+if(readdirSync(parent).length===0)rmdirSync(parent);
+assert.equal(git(root,['branch','--show-current']),'dev');assert(!git(root,['worktree','list','--porcelain']).includes('search-directory-handoff-20261214'));assert.equal(digest(readFileSync(sentinel)),before);
+const result={at:new Date().toISOString(),removed:target,rootBranch:'dev',head,immutableInputsVerified:manifest.files.length,archive:manifest.derivedFrom.archive,patches:manifest.patches,extraFilesPreserved:extra,removedJunction:{path:junction,target:dependencyRoot},dependencySentinel:{path:sentinel,sha256:before,unchanged:true},codeReceiptSha256:code.sha256,originalEvidencePreserved:true,previewKeptRunning:true};
+writeFileSync(output,JSON.stringify(result,null,2)+'\n',{flag:'wx'});
+console.log(JSON.stringify({removed:target,immutableInputsVerified:manifest.files.length,extraFilesPreserved:extra.length,dependenciesUnchanged:true,rootBranch:'dev'}));

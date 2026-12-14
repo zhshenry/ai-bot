@@ -8,7 +8,14 @@ import { nativeAppPrograms } from "./native-apps.ts";
 import { assertCodexConversationIdle, codexBindings, codexConversationSource, lockCodexConversation, readCodexConversations, setCodexBinding, type CodexConversation, type CodexConversationQuery } from "./codex-conversations.ts";
 import { assertNativeConversation, lockNativeConversation, nativeBindings, nativeConversationSource, setNativeBinding, type NativeConversation, type NativeConversationQuery } from "./native-conversations.ts";
 import { readNativeFiles } from "./native-conversation-files.ts";
-import { claudeControlHome, controlClaudeCli, controlCodexCli, permitsCliControl, type CliControl, type CliControlApproval } from "./native-cli-control.ts";
+import { nativeCliConfig } from "./native-cli-config.ts";
+import { nativeCliEnvironment } from "./native-cli-environment.ts";
+import { controlGrokCli } from "./grok-cli-control.ts";
+import { controlHermesCli } from "./hermes-cli-control.ts";
+import { assertDshHostNotAttached, controlLiveCli } from "./native-live-control.ts";
+import { assertPiSessionIdle } from "./pi-session-occupancy.ts";
+import { readDshConversations } from "./dsh-conversations.ts";
+import { claudeControlHome, controlClaudeCli, controlCodexCli, isCliSessionRead, permitsCliSessionAction, type CliControl, type CliControlApproval } from "./native-cli-control.ts";
 
 type Request = Extract<RuntimeEvent, { type: "request.opened" }>;
 export type NativeCliActivity = (Extract<RuntimeEvent, { type: "item.started" | "item.completed" }> & { itemType: "tool"; itemId: string }) | Extract<RuntimeEvent, { type: "runtime.notice" | "runtime.error" }>;
@@ -49,6 +56,8 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
       const source = nativeConversationSource(home);
       const history = !query ? undefined : definition.driverKind === "claudeAgent" || definition.driverKind === "piAgent"
         ? readNativeFiles(definition.driverKind, home, query, signal)
+        : definition.driverKind === "deepseekAgent" ? await readDshConversations(input.config.cli, input.environment, home, query, signal)
+          ?? (instance.nativeConversations ? await instance.nativeConversations(query, signal) : undefined)
         : instance.nativeConversations ? await instance.nativeConversations(query, signal)
           : (() => { throw new Error("This engine does not expose native conversation queries."); })();
       return { source, history };
@@ -60,7 +69,9 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
       return entry?.cliConnected === true && entry.enabled !== false && entry.driver === cli.driverKind && isNativeConnection(entry.driver, entry.config) && driverFor(entry.driver);
     }).map(({ instanceId, name }) => ({ id: instanceId, name })).concat(desktopApps?.()?.list() ?? []),
     async control(query, parent, signal, approve) {
-      if (parent.guestConfined || !parent.botId || !permitsCliControl(parent.toolScope, query.application)) throw new Error("This Bot cannot control this CLI connection.");
+      if (parent.guestConfined || !parent.botId || !permitsCliSessionAction(parent.toolScope, query.application, query.action)) throw new Error("This Bot does not have permission for this session action.");
+      const desktop = desktopApps?.();
+      if (desktop?.list().some(app => app.id === query.application) && desktop.control) return desktop.control(query, parent, signal, approve);
       const { input } = connected(query.application);
       if (!input.config.cli) throw new Error("The connected CLI executable could not be found.");
       const current = () => {
@@ -70,24 +81,46 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
         return connection.environment;
       };
       const base = { cli: input.config.cli, environment: input.environment, signal };
-      let result;
+      let result: Record<string, unknown>;
       if (query.application === "codex") {
         const source = codexConversationSource(input.environment), botId = parent.botId;
-        const bound = codexBindings(botId, query.application, source).find(thread => thread.id === query.threadId);
-        if (!bound) throw new Error("Bind the chosen Codex CLI conversation to this Bot before controlling it.");
+        const existing = isCliSessionRead(query.action) ? undefined : codexBindings(botId, query.application, source).find(thread => thread.id === query.threadId);
+        const bound = isCliSessionRead(query.action) ? undefined : existing
+          ?? await readCodexConversations(input.config.cli, input.environment, { action: "inspect", threadId: query.threadId }, signal) as CodexConversation;
         const assertCurrent = () => {
-          if (codexConversationSource(current()) !== source || !codexBindings(botId, query.application, source).some(thread => thread.id === bound.id && thread.cwd === bound.cwd)) {
-            throw new Error("The Codex source or binding changed. List and bind the original conversation again.");
+          if (codexConversationSource(current()) !== source || existing && !codexBindings(botId, query.application, source).some(thread => thread.id === existing.id && thread.cwd === existing.cwd)) {
+            throw new Error("The Codex source or selected conversation changed. Read the original conversation again.");
           }
         };
         result = await controlCodexCli({ ...base, assertCurrent }, query, bound, approve);
-      } else {
+      } else if (query.application === "grok" || query.application === "cursor" || query.application === "hermes" || query.application === "pi" || query.application === "deepseek") {
+        const instance = await createNativeCliInstance(input, driverFor(connected(query.application).definition.driverKind)!, driverFor);
+        try {
+          const home = instance.nativeConfig?.().directory;
+          const kind = query.application === "hermes" ? "hermesAgent" : query.application === "pi" ? "piAgent" : query.application === "deepseek" ? "deepseekAgent" : "grokAgent";
+          if (!home || nativeConversationSource(home) !== nativeConversationSource(nativeCliConfig(kind, nativeCliEnvironment(input.environment)).directory)) throw new Error("This source does not expose the selected shared-session profile. Check its CLI version.");
+          const source = nativeConversationSource(home);
+          const assertCurrent = () => {
+            if (nativeConversationSource(nativeCliConfig(kind, nativeCliEnvironment(current())).directory) !== source
+              || JSON.stringify(input.environment) !== JSON.stringify(connected(query.application).input.environment)) throw new Error("The CLI connection or profile changed. Read the original source again.");
+          };
+          result = await (query.application === "pi" || query.application === "deepseek" ? controlLiveCli({ ...base, home, assertCurrent }, query, approve)
+            : query.application === "hermes" ? controlHermesCli({ ...base, home, assertCurrent }, query, approve)
+            : controlGrokCli({ ...base, home, assertCurrent }, query, approve));
+          if (result.status === "renamed" || result.status === "deleted") {
+            const threadId = result.threadId;
+            const bound = nativeBindings(parent.botId, query.application, source).find(thread => thread.id === threadId);
+            if (bound) setNativeBinding(parent.botId, query.application, source, { ...bound,
+              ...(result.status === "renamed" && typeof result.title === "string" ? { title: result.title } : {}) }, result.status !== "deleted");
+          }
+        } finally { await instance.dispose(); }
+      } else if (query.application === "claude") {
         const home = claudeControlHome(input.environment), profile = nativeConversationSource(home);
         const assertCurrent = () => {
           if (nativeConversationSource(claudeControlHome(current())) !== profile) throw new Error("The Claude Code profile changed. List its background sessions again.");
         };
         result = await controlClaudeCli({ ...base, assertCurrent }, query, home, approve);
-      }
+      } else throw new Error("Choose a supported CLI session control.");
       return { ok: !("status" in result) || result.status !== "unverified", text: JSON.stringify(result) };
     },
     async conversations(query, parent, signal) {
@@ -110,6 +143,10 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
           const thread = read.history?.thread;
           if (!thread) throw new Error("The engine did not return the selected native conversation.");
           assertNativeConversation(thread);
+          if (connected(query.application).definition.driverKind === "piAgent") {
+            const input = connected(query.application).input;
+            await assertPiSessionIdle(input.config.cli, nativeCliEnvironment(input.environment), signal);
+          }
           setNativeBinding(botId, query.application, source, thread, true);
           return { ok: true, text: JSON.stringify({ bound: thread }) };
         }
@@ -162,6 +199,12 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
           signal.throwIfAborted();
           if (read.source !== source || !read.history?.thread || !nativeBindings(parent.botId!, id, source).some(thread => thread.id === conversation.threadId)) throw new Error("The native source or binding changed before continuation.");
           otherThread = read.history.thread; assertNativeConversation(otherThread); nativeSource = source;
+          if (definition.driverKind === "deepseekAgent") await assertDshHostNotAttached({ cli: input.config.cli, environment: input.environment, signal,
+            home: nativeCliConfig("deepseekAgent", nativeCliEnvironment(input.environment)).directory,
+            assertCurrent() {
+              const current = connected(id).input;
+              if (current.config.cli !== input.config.cli || JSON.stringify(current.environment) !== environmentBefore) throw new Error("The DSH connection changed before continuation.");
+            } }, otherThread.id);
         } catch (error) { unlock(); throw error; }
       } else if (conversation?.threadId) {
         const { source, botId } = codex(id, parent);
@@ -232,7 +275,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
         if (!completed) return { ok: false, text: [output, notice, ...(creating && createdSession ? [JSON.stringify({ createdConversation: { id: createdSession, projectPath: project, scope: "native-engine" } })] : []), "The CLI task was interrupted. Check its state before retrying."].filter(Boolean).join("\n\n") };
         if (creating) {
           const after = connected(id);
-          if (!createdSession || after.input.config.cli !== input.config.cli || JSON.stringify(after.input.environment) !== environmentBefore) return { ok: false, text: "Native conversation creation or source is unverified. Read native history before retrying; no replacement was created." };
+          if (!createdSession || after.input.config.cli !== input.config.cli || JSON.stringify(after.input.environment) !== environmentBefore) return { ok: false, text: [notice, "Native conversation creation or source is unverified. Read native history before retrying; no replacement was created."].filter(Boolean).join("\n") };
           return { ok: completed.ok && !signal.aborted && !invalidNativeSession, text: JSON.stringify({ createdConversation: { id: createdSession, projectPath: project, scope: "native-engine" }, result: [output, notice].filter(Boolean).join("\n\n"), instruction: "This is the engine native session ID. List/read and explicitly bind it before continuing. Desktop window visibility depends on that app; no window control is implied." }) };
         }
         return { ok: completed.ok && !signal.aborted, text: [output, notice].filter(Boolean).join("\n\n") };

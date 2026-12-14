@@ -117,9 +117,6 @@ export function RemoteAgentSettingsPanel({ bot, overlay = false }: {
             <label className="mt-3 block text-[12px] font-medium text-ink-secondary">{t("botSettings.identity.title")}
               <input key={bot.id} defaultValue={bot.title ?? ""} maxLength={BOT_PROFILE_LIMITS.title} onBlur={(event) => { if (event.currentTarget.value !== (bot.title ?? "")) void patch({ title: event.currentTarget.value }); }} className="mt-1 w-full rounded-lg bg-inset px-3 py-2 text-[14px] text-ink focus:outline-none focus:ring-1 focus:ring-accent" />
             </label>
-            <label className="mt-3 block text-[12px] font-medium text-ink-secondary">{t("remoteAgent.description")}
-              <textarea key={bot.id} defaultValue={bot.description ?? ""} maxLength={BOT_PROFILE_LIMITS.description} rows={4} onBlur={(event) => { if (event.currentTarget.value !== (bot.description ?? "")) void patch({ description: event.currentTarget.value }); }} className="mt-1 w-full resize-y rounded-lg bg-inset px-3 py-2 text-[13px] leading-relaxed text-ink focus:outline-none focus:ring-1 focus:ring-accent" />
-            </label>
           </div>
 
           <VoiceSettings

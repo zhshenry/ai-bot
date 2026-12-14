@@ -1,0 +1,15 @@
+{
+  "scope": "REL020 Qoder CN/TRAE CN mutable Markdown documentation",
+  "files": [
+    "UX-CONTRACT.md",
+    "dev/previews/README.md",
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qoder-trae-connection-analysis-20261214.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qoder-trae-connectors-20261214.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/qoder-trae-connectors-20261214/files-documentation.json"
+  ],
+  "sourceInventory": "files-source.json",
+  "previousInventory": "files-final.json"
+}

@@ -12,7 +12,7 @@ import type { RoutineRun } from "./routines.ts";
 
 const cleanups: Array<() => void> = [];
 afterEach(() => { for (const cleanup of cleanups.splice(0).reverse()) cleanup(); });
-function fixture() {
+function fixture(botReady = false) {
   const directory = mkdtempSync(join(tmpdir(), "aibot-action-")); cleanups.push(() => rmSync(directory, { recursive: true, force: true }));
   const target: RoutineAppAction = { kind: "app-checkin", connectionId: "workbuddy-desktop", accountRef: "a".repeat(64), accountName: "Fixture", connectionRevision: "00000000-0000-4000-8000-000000000001", hostRef: "fixture-host" };
   let now = Date.parse("2026-12-09T01:00:00Z"), claimed = false;
@@ -30,7 +30,7 @@ function fixture() {
   const startTurn = vi.fn(), prepareRun = vi.fn(), finished = vi.fn();
   const manager = new RoutineManager({
     file: join(directory, "routines.json"), now: () => now,
-    botState: () => "missing", appActionBotState: () => "ready", createTask: () => ({ threadId: crypto.randomUUID() }), startTurn,
+    botState: () => botReady ? "ready" : "missing", appActionBotState: () => "ready", createTask: () => ({ threadId: crypto.randomUUID() }), startTurn,
     capSkip: () => ({ behind: "cap", resetsAt: Date.now() + 100000, words: () => ({ text: "Model cap", codes: {} }) }), capText: () => "Model cap", prepareRun,
     authorizeAppAction: routine => actions.authorize(routine), executeAppAction: (run, current, signal, checkpoint) => actions.execute(run, current, signal, checkpoint), appActionFinished: finished,
   });
@@ -154,4 +154,71 @@ test("Full creates a pending account-specific grant card; confirmation rechecks 
   expect(service.resolve({ botId: "bot", threadId: "source", requestId: changed.requestId, behavior: "allow" }).state).toBe("applied");
   expect(f.manager.listRoutines()[0].schedule).toMatchObject({ type: "daily", time: "11:00" });
   expect(f.manager.listRoutines()[0].appAction!.authorization).not.toBe(authorization);
+});
+
+function conversationFixture() {
+  const f = fixture(true), messages: RoutineRequestMessage[] = [];
+  const service = new RoutineRequestService({
+    store: {
+      messagesFor: () => messages,
+      appendMessage: (_thread, value) => { const message = { id: crypto.randomUUID(), card: value.card }; messages.push(message); return message; },
+      patchMessage: (_thread, id, patch) => { const message = messages.find(value => value.id === id)!; Object.assign(message, patch); return message; },
+    },
+    routines: f.manager, now: () => Date.parse("2026-12-09T01:00:00Z"),
+    prepareAppAction: (id, _thread, kind) => f.actions.prepare(id, kind),
+  });
+  const proposal = { action: "create", routine: { name: "WorkBuddy 签到", instructions: "通过连接器领取 WorkBuddy 签到奖励，保留 CSV。", schedule: { type: "weekly", time: "10:00", weekdays: ["monday"] } } };
+  return { ...f, service, messages, proposal };
+}
+
+test("direct conversation saves the account-specific Bot grant despite an omitted action parameter", async () => {
+  const f = conversationFixture();
+  const result = await f.service.submit({ botId: "bot", threadId: "source", proposal: f.proposal, userRequest: "每天10点帮我签到，保留 CSV。" });
+  expect(result.state).toBe("applied");
+  expect(f.manager.listRoutines()).toMatchObject([{ appAction: { kind: "bot-checkin", authorization: expect.stringMatching(/^[a-f0-9]{64}$/) } }]);
+  expect(f.messages[0].card).toMatchObject({ autoApplied: true, answered: "allow", options: [] });
+  expect(f.connection.checkin).not.toHaveBeenCalled();
+});
+
+test.each([undefined, "每天10点提醒我去 WorkBuddy 签到。", "解释一下每天自动签到的方法。"])("an unproven or read-only request never acquires a claim grant: %s", async userRequest => {
+  const f = conversationFixture();
+  await f.service.submit({ botId: "bot", threadId: "source", proposal: f.proposal, userRequest });
+  expect(f.manager.listRoutines()[0].appAction).toBeUndefined();
+  expect(f.connection.checkin).not.toHaveBeenCalled();
+});
+
+test("upgrading an ordinary existing schedule keeps its identity and can undo the claim grant", async () => {
+  const f = conversationFixture();
+  const original = f.manager.create({ name: "WorkBuddy 鸡亲自签", prompt: "通过连接器领取 WorkBuddy 签到奖励。", botId: "bot", schedule: { type: "daily", time: "10:00", weekdays: [1] }, resultMode: "silent" });
+  const result = await f.service.submit({ botId: "bot", threadId: "source", proposal: f.proposal, userRequest: "每天十点帮我签到，保留 CSV。" });
+  expect(result.state).toBe("applied");
+  expect(f.manager.listRoutines()).toMatchObject([{ id: original.id, name: original.name, resultMode: "silent", appAction: { kind: "bot-checkin" } }]);
+  expect(f.service.undo({ botId: "bot", threadId: "source", requestId: result.requestId })).toMatchObject({ state: "undone" });
+  expect(f.manager.listRoutines()[0]).toMatchObject({ id: original.id, prompt: original.prompt, resultMode: "silent" });
+  expect(f.manager.listRoutines()[0].appAction).toBeUndefined();
+});
+
+test("undo restores a prior fixed check-in only for its original account and schedule", async () => {
+  const f = conversationFixture(), original = f.create();
+  const result = await f.service.submit({ botId: "bot", threadId: "source", proposal: f.proposal, userRequest: "每天十点帮我签到，保留 CSV。" });
+  expect(result.state).toBe("applied");
+  expect(f.manager.listRoutines()[0].appAction?.kind).toBe("bot-checkin");
+  expect(f.service.undo({ botId: "bot", threadId: "source", requestId: result.requestId })).toMatchObject({ state: "undone" });
+  expect(f.manager.listRoutines()[0]).toMatchObject({ id: original.id, appAction: original.appAction, schedule: original.schedule });
+});
+
+test("a stopped direct request cannot save automatic check-in authority", async () => {
+  const f = conversationFixture();
+  await expect(f.service.submit({ botId: "bot", threadId: "source", proposal: f.proposal, userRequest: "每天十点帮我签到。", canCommit: () => false })).rejects.toMatchObject({ status: 401 });
+  expect(f.manager.listRoutines()).toHaveLength(0);
+  expect(f.connection.checkin).not.toHaveBeenCalled();
+});
+
+test("concurrent direct requests with different wording keep a single WorkBuddy check-in", async () => {
+  const f = conversationFixture();
+  const second = { ...f.proposal, routine: { ...f.proposal.routine, instructions: "通过 WorkBuddy 连接器先查状态，再领取签到奖励，保留 CSV。" } };
+  const results = await Promise.allSettled([f.proposal, second].map(proposal => f.service.submit({ botId: "bot", threadId: "source", proposal, userRequest: "每天十点帮我签到，保留 CSV。" })));
+  expect(results.filter(result => result.status === "fulfilled")).toHaveLength(1);
+  expect(f.manager.listRoutines()).toHaveLength(1);
+  expect(f.connection.checkin).not.toHaveBeenCalled();
 });

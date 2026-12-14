@@ -1,0 +1,47 @@
+{
+  "kind": "supplemental-execution-and-environment-rechecks",
+  "standardHandoffPassed": false,
+  "standardBlocker": "src/components/Select.guard.test.ts reports native select in separate NativeCliAppCard.tsx:88",
+  "original": "results.json",
+  "sourceHashesMatch": true,
+  "affected": {
+    "log": "affected-contracts.log",
+    "passed": 1569,
+    "files": 79,
+    "failed": 0
+  },
+  "delegatedBudget": {
+    "log": "delegated-budget.log",
+    "passed": 4,
+    "files": 2,
+    "skipped": 69
+  },
+  "feedback": {
+    "log": "feedback-contracts.log",
+    "passed": 41,
+    "failed": 0
+  },
+  "fileGuard": {
+    "exitCode": 0,
+    "log": "../file-guard-recheck.log",
+    "command": [
+      "pnpm",
+      "build:file-guard"
+    ]
+  },
+  "releaseTools": {
+    "initialLog": "release-tools.log",
+    "execRecheckLog": "release-tools-pnpm.log",
+    "initialFailure": "The scripts require npm_execpath from a pnpm run script, absent from direct node and pnpm exec",
+    "resolvedBy": {
+      "log": "release-flow-pnpm-script.log",
+      "passed": 34,
+      "command": [
+        "pnpm",
+        "run",
+        "test:release-flow"
+      ],
+      "failed": 0
+    }
+  }
+}

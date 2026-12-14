@@ -1,0 +1,64 @@
+{
+  "at": "2026-12-14T11:12:50.0568832+00:00",
+  "reason": "Shared documentation changed; the combined snapshot cannot pass. Preserve original checks and split source/documentation scopes without deferring required source tests.",
+  "parent": 27172,
+  "testChild": 6476,
+  "changedFiles": [
+    "src/components/Sidebar.tsx",
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md"
+  ],
+  "ownedProcesses": [
+    {
+      "ProcessId": 6476,
+      "ParentProcessId": 27172,
+      "CreationDate": "2026-12-14T19:08:23.085528+08:00"
+    },
+    {
+      "ProcessId": 107236,
+      "ParentProcessId": 6476,
+      "CreationDate": "2026-12-14T19:08:23.091654+08:00"
+    },
+    {
+      "ProcessId": 12868,
+      "ParentProcessId": 6476,
+      "CreationDate": "2026-12-14T19:08:23.486874+08:00"
+    },
+    {
+      "ProcessId": 110068,
+      "ParentProcessId": 6476,
+      "CreationDate": "2026-12-14T19:11:48.137462+08:00"
+    },
+    {
+      "ProcessId": 12828,
+      "ParentProcessId": 110068,
+      "CreationDate": "2026-12-14T19:12:49.266607+08:00"
+    },
+    {
+      "ProcessId": 89048,
+      "ParentProcessId": 110068,
+      "CreationDate": "2026-12-14T19:12:49.277329+08:00"
+    },
+    {
+      "ProcessId": 40324,
+      "ParentProcessId": 110068,
+      "CreationDate": "2026-12-14T19:12:49.336719+08:00"
+    },
+    {
+      "ProcessId": 17060,
+      "ParentProcessId": 12828,
+      "CreationDate": "2026-12-14T19:12:49.272758+08:00"
+    },
+    {
+      "ProcessId": 112048,
+      "ParentProcessId": 89048,
+      "CreationDate": "2026-12-14T19:12:49.282956+08:00"
+    },
+    {
+      "ProcessId": 104200,
+      "ParentProcessId": 40324,
+      "CreationDate": "2026-12-14T19:12:49.344811+08:00"
+    }
+  ]
+}

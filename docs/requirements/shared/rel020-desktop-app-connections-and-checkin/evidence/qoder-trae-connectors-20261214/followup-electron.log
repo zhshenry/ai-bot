@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/desktop-apps/peer-bridge.test.ts (2 tests) 3425ms
+   ✓ qoder-cn-desktop executes its serialized native bridge over a real isolated Electron pipe  1792ms
+   ✓ trae-cn-desktop executes its serialized native bridge over a real isolated Electron pipe  1631ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  17:56:59
+   Duration  4.86s (transform 891ms, setup 1.15s, import 85ms, tests 3.42s, environment 0ms)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/qoder-trae-connectors-20261214/electron-followup.json

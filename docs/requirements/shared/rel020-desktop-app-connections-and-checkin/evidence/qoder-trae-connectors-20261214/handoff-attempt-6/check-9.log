@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stderr | server/drivers/openai-chat-tools.test.ts > OpenAI-compatible computer images > resends a round the provider refuses as too large once, without the older screenshot and without running the tool again
+openai-compat: fixture-model refused a 202676-byte request as too large; resending smaller (202676 → 2592 bytes, 4 → 4 messages, 2 → 1 images)
+
+Command failed: C:\Program Files\nodejs\node.exe C:\Myself\vibe_coding\ai_bot\scripts\release\preflight-vitest.mjs run C:\Myself\vibe_coding\ai_bot\docs\requirements\shared\rel020-desktop-app-connections-and-checkin\evidence\qoder-trae-connectors-20261214\handoff-attempt-6\check-9.log.input.json
+stderr | server/drivers/openai-chat-tools.test.ts > OpenAI-compatible computer images > resends a round the provider refuses as too large once, without the older screenshot and without running the tool again
+openai-compat: fixture-model refused a 202676-byte request as too large; resending smaller (202676 → 2592 bytes, 4 → 4 messages, 2 → 1 images)
+

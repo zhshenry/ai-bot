@@ -15,6 +15,8 @@ import { harnessMcpTokenEnv } from "../harness-mcp-token.ts";
 import { ownerOrAdmin } from "../request-auth.ts";
 import { PASS, type RouteHandler } from "../routes/table.ts";
 import { WorkBuddyHistoryError, workBuddyHistoryIdentity, workBuddyHistoryList, workBuddyHistoryRead, workBuddyHistorySource, type WorkBuddyHistorySource } from "./workbuddy-history.ts";
+import { createWorkBuddyControl } from "./workbuddy-control.ts";
+import type { WorkBuddyLaunch } from "./workbuddy-bridge.ts";
 
 type Bot = { id: string; mcpServers?: string[]; toolScope?: unknown };
 type Turn = { threadId: string; generation: string };
@@ -25,6 +27,7 @@ export function createWorkBuddyLocal(deps: {
   supported: boolean; dataDir: string; server(): unknown; config: Pick<McpConfig, "add" | "replace" | "remove">;
   bot(id: string): Bot | null | undefined; mint(botId: string, turn: Turn, revision: string): string; origin: string;
   source?: () => WorkBuddyHistorySource;
+  launchControl?: WorkBuddyLaunch;
 }) {
   const file = join(deps.dataDir, "workbuddy-desktop.json"), host = createHash("sha256").update(`${process.platform}:${hostname()}`).digest("hex");
   let closed = false;
@@ -37,9 +40,10 @@ export function createWorkBuddyLocal(deps: {
     return saved;
   };
   const revision = () => { try { return binding()?.revision; } catch { return; } };
+  const control = createWorkBuddyControl({ current: verify, launch: deps.launchControl });
   const status = (): WorkBuddyLocalStatus => {
     const state = { supported: deps.supported, configured: false, connected: false };
-    try { const saved = binding(); if (!saved) return state; state.configured = true; verify(); return { ...state, connected: true, account: saved.account }; }
+    try { const saved = binding(); if (!saved) return state; state.configured = true; verify(); return { ...state, connected: true, account: saved.account, control: control.state() }; }
     catch (error) { return { ...state, problem: error instanceof WorkBuddyHistoryError ? error.problem : "history" }; }
   };
   const connect = () => {
@@ -58,16 +62,22 @@ export function createWorkBuddyLocal(deps: {
     return status();
   };
   const disconnect = () => {
+    control.disconnect();
     const current = deps.server();
     if (current && (!isWorkBuddyServer(current) || !("body" in deps.config.remove(WORKBUDDY_LOCAL_SERVER)))) throw new WorkBuddyHistoryError("conflict");
     if (existsSync(file)) unlinkSync(file); return status();
   };
   const allowed = (bot: Bot | null | undefined, name: string) => !!bot && !!deps.server() && mcpServerServes(deps.server() as { bot?: string }, bot.id) && (!bot.mcpServers || bot.mcpServers.includes(WORKBUDDY_LOCAL_SERVER)) && canUseMcpServer(bot.toolScope, WORKBUDDY_LOCAL_SERVER) && allowsTool(bot.toolScope, { kind: "mcp", server: WORKBUDDY_LOCAL_SERVER, name });
   const routes: RouteHandler = async ({ path, method, auth, req, res, readBody, json }) => {
-    if (path !== "/api/workbuddy/desktop") return PASS;
+    if (path !== "/api/workbuddy/desktop" && path !== "/api/workbuddy/desktop/control") return PASS;
     res.setHeader("Cache-Control", "no-store");
     if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner or administrator can manage local WorkBuddy history" });
     try {
+      if (path.endsWith("/control")) {
+        if (method === "POST") { const { id } = z.object({ id: z.string().uuid() }).strict().parse(await readBody(req)); control.start(id); return json(res, 200, status()); }
+        if (method === "DELETE") { const { id } = z.object({ id: z.string().uuid().optional() }).strict().parse(await readBody(req)); control.disconnect(id); return json(res, 200, status()); }
+        return json(res, 405, { error: "Method not allowed" });
+      }
       if (method === "GET") return json(res, 200, status());
       if (method === "POST") { z.object({}).strict().parse(await readBody(req)); return json(res, 200, connect()); }
       if (method === "DELETE") return json(res, 200, disconnect());
@@ -75,7 +85,9 @@ export function createWorkBuddyLocal(deps: {
     } catch (error) { return json(res, 400, { problem: error instanceof WorkBuddyHistoryError ? error.problem : "history" }); }
   };
   return {
-    status, connect, disconnect, revision, routes, close: () => { closed = true; },
+    status, connect, disconnect, revision, routes, control, allowed,
+    history: () => { const saved = verify(); return workBuddyHistoryList(saved.source, saved.account); },
+    close: () => { closed = true; control.close(); },
     mount<T extends Record<string, unknown>>(servers: T, bot: Bot, turn: Turn): T {
       const descriptor = servers[WORKBUDDY_LOCAL_SERVER] as StdioMcpSpec | undefined;
       if (!descriptor) return servers;

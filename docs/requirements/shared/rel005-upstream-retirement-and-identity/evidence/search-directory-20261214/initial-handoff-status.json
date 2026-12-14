@@ -1,0 +1,53 @@
+{
+  "at": "2026-12-14T11:13:51.661Z",
+  "standardStatus": "failed",
+  "ready": false,
+  "declaredFiles": 64,
+  "changedFiles": [
+    "src/components/Sidebar.tsx",
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md"
+  ],
+  "receipt": "handoff/receipt.json",
+  "original": "handoff-original.json",
+  "receiptSha256": "741b31eee4cc3cce57102d16979d8fb87bc04a20fabea35bd2c91822c582effc",
+  "note": "The report argument was a file path. Original receipt and logs remain byte-identical; a copy is placed at the documented relative-log location.",
+  "checks": [
+    {
+      "status": "passed",
+      "log": "check-1.log"
+    },
+    {
+      "status": "passed",
+      "log": "check-2.log"
+    },
+    {
+      "status": "passed",
+      "log": "check-3.log"
+    },
+    {
+      "status": "passed",
+      "log": "check-4.log"
+    },
+    {
+      "status": "passed",
+      "log": "check-5.log"
+    },
+    {
+      "status": "passed",
+      "log": "check-6.log"
+    },
+    {
+      "status": "passed",
+      "log": "check-7.log"
+    },
+    {
+      "status": "failed",
+      "log": "check-8.log"
+    }
+  ],
+  "remaining": [
+    "当前为本地桌面界面开发；准确候选完整 Windows、真实安装与发行另验。"
+  ]
+}

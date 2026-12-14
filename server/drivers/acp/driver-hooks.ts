@@ -197,6 +197,8 @@ export interface AcpSupport extends AcpDriverHooks {
   deviceSignIn?: DeviceSignIn; browserSignIn?: AcpBrowserSignInSpec;
   /** CLI argv AFTER the binary name to enter ACP stdio mode. */
   spawnArgs(config: AcpConfig, turn: SendTurnInput): string[];
+  /** Arguments for a history client that must stay separate from a shared live backend. */
+  nativeHistoryArgs?(args: string[]): string[];
   /** Provider credential variables this ACP child is allowed to inherit. */
   credentialEnv?: readonly string[];
   /** Select the model through a session config option instead of argv (opencode's ACP subcommand

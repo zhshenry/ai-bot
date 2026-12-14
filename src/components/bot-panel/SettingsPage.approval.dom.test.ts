@@ -19,7 +19,7 @@ vi.mock("../SoulField", () => ({ SoulField: () => null }));
 vi.mock("../lazy-screens", () => ({ CommandAllowlistDialog: ({ botId, threadId }: { botId: string; threadId?: string }) => createElement("div", { "data-allowlist-bot": botId, "data-allowlist-thread": threadId ?? "" }) }));
 vi.mock("../LocalComputerAutoWarning", () => ({ LocalComputerAutoWarning: ({ open, onConfirm }: { open: boolean; onConfirm: () => void }) => open ? createElement("button", { onClick: onConfirm }, "Confirm local Auto") : null }));
 
-import { SettingsPage } from "./SettingsPage";
+import { ApprovalSettings as SettingsPage } from "./OverviewEditors";
 
 const bot = { id: "minutes", threadId: "main", name: "Minutes", title: "Meeting notes", description: "Public bio", soul: "Record decisions.", color: "blue", notifications: true, unread: false, messages: [], approvalMode: "ask", modelSelection: { instanceId: "pi", model: "fixture" } } as Bot;
 let host: HTMLDivElement, root: Root;
@@ -27,7 +27,7 @@ const render = async (fields: Partial<Bot> = {}) => {
   const derived = { patch: fixture.patch } as unknown as ComponentProps<typeof SettingsPage>["derived"];
   await act(async () => root.render(createElement(SettingsPage, { bot: { ...bot, ...fields }, derived })));
 };
-const card = () => host.querySelector<HTMLElement>('[data-panel-row="approval"]')!;
+const card = () => host.querySelector<HTMLElement>('[data-panel-approval]')!;
 const trigger = () => card().querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')!;
 const menu = () => document.body.querySelector<HTMLElement>('[role="menu"]')!;
 const choose = async (label: string) => {
@@ -55,16 +55,9 @@ afterEach(async () => {
 
 it("offers one Bot approval selector without a conversation scope or implicit write", async () => {
   await render();
-  const instructions = host.querySelector("[data-panel-edit=soul]")!;
-  expect(instructions.textContent?.trim()).toBe("Role instructions");
-  expect(host.textContent).not.toContain("Record decisions.");
-  expect(host.querySelector("[data-panel-row=soul-changes]")).toBeNull();
-  expect(host.querySelector("[data-panel-row=job]")).toBeNull();
-  await act(async () => (instructions as HTMLButtonElement).click());
-  expect(document.body.querySelector("#bot-instructions-title")?.textContent).toBe("Minutes");
   expect(host.textContent).not.toContain("Applies to this Bot");
   expect(card().querySelectorAll('[aria-haspopup="menu"]')).toHaveLength(1);
-  expect(card().textContent).toContain("Permissions");
+  expect(trigger().getAttribute("aria-label")).toContain("Ask for approval");
   expect(card().textContent).not.toContain("Before Minutes acts");
   expect(card().textContent).toContain("Ask for approval");
   expect(card().textContent).not.toMatch(/conversation|all conversations/iu);

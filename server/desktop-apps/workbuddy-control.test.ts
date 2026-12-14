@@ -1,0 +1,65 @@
+import { beforeEach, expect, test, vi } from "vitest";
+import { createWorkBuddyControl, type WorkBuddyBoundSource } from "./workbuddy-control.ts";
+import { workbuddyControlQuery } from "./workbuddy-control-query.ts";
+const mock = vi.hoisted(() => ({ connect: vi.fn() }));
+vi.mock("./workbuddy-bridge.ts", () => ({ connectWorkBuddyBridge: mock.connect }));
+beforeEach(() => { mock.connect.mockReset(); });
+function bridge() {
+  let active = true;
+  return { closed: false, get alive() { return active; }, reconnect: vi.fn(async () => { active = true; }), request: vi.fn(async () => ({ answer: "private" })), disconnect: vi.fn(() => { active = false; }), dispose: vi.fn(() => { active = false; }) };
+}
+function fixture() {
+  let saved: WorkBuddyBoundSource = { revision: "initial", identity: "owned", account: "fixture-user", source: { profile: "fixture", installation: "fixture", authFile: "fixture" } };
+  const manager = createWorkBuddyControl({ current: () => saved });
+  return { manager, change: (patch: Partial<typeof saved>) => { saved = { ...saved, ...patch }; } };
+}
+test("private startup is shared, creates no duplicate process and can reconnect its owned bridge", async () => {
+  const f = fixture(), client = bridge(); mock.connect.mockResolvedValue(client);
+  f.manager.start("first"); expect(() => f.manager.start("other")).toThrow("already");
+  await vi.waitFor(() => expect(f.manager.state().connected).toBe(true)); expect(mock.connect).toHaveBeenCalledOnce();
+  f.manager.disconnect(); expect(f.manager.state().connected).toBe(false);
+  f.manager.start("again"); await vi.waitFor(() => expect(f.manager.state().connected).toBe(true));
+  expect(mock.connect).toHaveBeenCalledOnce(); expect(client.reconnect).toHaveBeenCalledOnce(); f.manager.close();
+});
+test("a cancelled older startup cannot replace or disconnect the newer connection", async () => {
+  const f = fixture(), old = bridge(), latest = bridge();
+  let finishOld!: (value: typeof old) => void;
+  mock.connect.mockImplementationOnce(() => new Promise(resolve => { finishOld = resolve; })).mockResolvedValueOnce(latest);
+  f.manager.start("old"); f.manager.disconnect("old"); f.manager.start("new");
+  await vi.waitFor(() => expect(f.manager.state().connected).toBe(true));
+  finishOld(old); await vi.waitFor(() => expect(old.dispose).toHaveBeenCalledOnce());
+  expect(f.manager.state().connected).toBe(true); expect(latest.disconnect).not.toHaveBeenCalled();
+  expect(() => f.manager.start("old")).toThrow("cancelled"); f.manager.close();
+});
+
+test("a closed Desktop process is started afresh on explicit reconnect", async () => {
+  const f = fixture(), old = bridge(), latest = bridge(); mock.connect.mockResolvedValueOnce(old).mockResolvedValueOnce(latest);
+  f.manager.start("first"); await vi.waitFor(() => expect(f.manager.state().connected).toBe(true));
+  old.closed = true; old.disconnect(); expect(f.manager.state()).toMatchObject({ connected: false, problem: "offline" });
+  f.manager.start("restart"); await vi.waitFor(() => expect(f.manager.state().connected).toBe(true));
+  expect(mock.connect).toHaveBeenCalledTimes(2); expect(old.reconnect).not.toHaveBeenCalled(); expect(old.dispose).toHaveBeenCalledOnce(); f.manager.close();
+});
+test("source changes during startup and close prevent late authorization", async () => {
+  const f = fixture(), client = bridge(); let finish!: (value: typeof client) => void;
+  mock.connect.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+  f.manager.start("first"); f.change({ identity: "other-account" }); finish(client);
+  await vi.waitFor(() => expect(client.dispose).toHaveBeenCalledOnce()); expect(f.manager.state().connected).toBe(false);
+  f.manager.close(); expect(() => f.manager.start("later")).toThrow("cancelled");
+});
+test("authorization and connection changes during an in-flight read discard its result", async () => {
+  const f = fixture(), client = bridge(); mock.connect.mockResolvedValue(client);
+  f.manager.start("first"); await vi.waitFor(() => expect(f.manager.state().connected).toBe(true));
+  let permitted = true; const check = () => { if (!permitted) throw new Error("Permission revoked"); };
+  const access = f.manager.access(new AbortController().signal, check);
+  let finish!: (value: { answer: string }) => void;
+  client.request.mockImplementation(() => new Promise(resolve => { finish = resolve; }));
+  const pending = access.request("inspect", {}); permitted = false; finish({ answer: "private" });
+  await expect(pending).rejects.toThrow("revoked"); permitted = true;
+  f.change({ revision: "new" }); expect(() => access.assert()).toThrow("again"); f.manager.close();
+});
+test("WorkBuddy controls require an exact selected ID and fresh confirmation keys", () => {
+  const base = { application: "workbuddy-desktop", action: "status", threadId: "native-chat" };
+  expect(workbuddyControlQuery(base)).toEqual(base);
+  for (const patch of [{ threadId: undefined }, { threadId: "../file" }, { action: "steer" }, { action: "delete" }, { action: "rename", sessionKey: "a".repeat(64) }, { action: "interrupt", sessionKey: "a".repeat(64) }]) expect(workbuddyControlQuery({ ...base, ...patch })).toBeNull();
+  expect(workbuddyControlQuery({ ...base, action: "rename", sessionKey: "a".repeat(64), title: "New title" })).not.toBeNull();
+});

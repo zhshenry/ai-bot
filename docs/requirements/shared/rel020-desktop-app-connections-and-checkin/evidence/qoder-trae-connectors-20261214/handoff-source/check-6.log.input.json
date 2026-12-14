@@ -1,0 +1,12 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "scripts/ci-scope.test.ts",
+    "scripts/ci-workflow.test.ts",
+    "scripts/release-ci.test.ts",
+    "scripts/release/windows-regression.test.ts",
+    "scripts/testing/verification-docs.test.ts",
+    "scripts/release/preflight.test.ts",
+    "scripts/release/preflight-vitest.test.ts"
+  ]
+}

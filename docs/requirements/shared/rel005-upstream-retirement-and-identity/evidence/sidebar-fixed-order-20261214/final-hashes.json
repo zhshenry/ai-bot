@@ -1,0 +1,16 @@
+[
+  {
+    "report": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-code-final/receipt.json",
+    "status": "failed",
+    "files": 8,
+    "rawHashesMatch": true,
+    "mismatches": null
+  },
+  {
+    "report": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-docs-final/receipt.json",
+    "status": "failed",
+    "files": 21,
+    "rawHashesMatch": true,
+    "mismatches": null
+  }
+]

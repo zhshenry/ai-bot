@@ -1,0 +1,49 @@
+{
+  "at": "2026-12-14T16:41:23.580Z",
+  "originalFiles": [
+    "src/components/CommandPalette.tsx",
+    "src/components/Sidebar.tsx",
+    "src/components/SidebarSimpleTop.tsx",
+    "src/components/CommandPalette.dom.test.ts",
+    "src/components/CommandPalette.ime.test.ts",
+    "src/components/CommandPalette.theme.dom.test.ts",
+    "src/components/Sidebar.simple-layout.test.ts",
+    "src/components/Sidebar.header.test.ts",
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json"
+  ],
+  "codeFiles": [
+    "src/components/CommandPalette.tsx",
+    "src/components/Sidebar.tsx",
+    "src/components/SidebarSimpleTop.tsx",
+    "src/components/CommandPalette.dom.test.ts",
+    "src/components/CommandPalette.ime.test.ts",
+    "src/components/CommandPalette.theme.dom.test.ts",
+    "src/components/Sidebar.simple-layout.test.ts",
+    "src/components/Sidebar.header.test.ts"
+  ],
+  "metadataFiles": [
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json"
+  ],
+  "allFilesCovered": true,
+  "sourceDiscovery": true,
+  "metadataDiscovery": true,
+  "searchCopyKeysUnchanged": [
+    "palette.label",
+    "palette.bots",
+    "palette.groups",
+    "palette.messages",
+    "palette.all",
+    "palette.myBots",
+    "palette.select",
+    "palette.open",
+    "palette.searching",
+    "palette.enterQuery",
+    "commandPalette.searchLabel",
+    "commandPalette.searchPlaceholder"
+  ],
+  "rule": "Each scope runs the standard CLI with its actual file list, its own automatic mandatory checks and consumers. The shared metadata may use an existing authentic passed receipt only when its current file hashes and required checks match."
+}

@@ -1,0 +1,70 @@
+import { useState } from "react";
+import { createRoot } from "react-dom/client";
+import { Sidebar } from "@/components/Sidebar";
+import { loadLocale } from "@/lib/i18n";
+import { BotEditorStore, initialState, reducer, type Action, type AppState, type Bot } from "@/state/store";
+import "@/styles.css";
+
+await loadLocale("zh");
+document.documentElement.dataset.skin = new URLSearchParams(location.search).get("skin") ?? "daylight";
+const makeBot = (id: string, name: string, extra: Partial<Bot> = {}): Bot => ({
+  id, name, threadId: `${id}-chat`, title: "", description: "", color: "blue", unread: false,
+  notifications: true, messages: [], modelSelection: { instanceId: "test", model: "test" },
+  tasks: [{ threadId: `${id}-chat`, title: "聊天", createdAt: 1 }], ...extra,
+});
+const bots = [
+  makeBot("primary", "AI Bot", { chiefOfStaff: true }),
+  makeBot("pin-a", "常用助手", { pinned: true }),
+  makeBot("pin-b", "资料助手", { pinned: true }),
+  makeBot("general-a", "母鸡BOT"),
+  makeBot("general-b", "研究助手"),
+  makeBot("general-c", "写作助手"),
+  makeBot("daily-a", "WB打卡鸡", { section: "每日打卡" }),
+  makeBot("daily-b", "日程助手", { section: "每日打卡" }),
+  makeBot("work-a", "CODEX监管员", { section: "开发团队" }),
+  makeBot("work-b", "开发助手", { section: "开发团队" }),
+  makeBot("work-c", "测试助手", { section: "开发团队" }),
+];
+const actors = new Set(["pin-b", "general-b", "daily-b", "work-b"]);
+const actions: Action[] = [];
+const fixture = { actions, state: "idle" };
+Object.assign(window, { sidebarFixture: fixture });
+const names = ["idle", "replying", "working", "waiting", "task-working", "task-waiting", "queued", "teammate", "unread"];
+const labels = ["空闲", "回复中", "执行任务", "等我确认", "任务执行中", "任务等我确认", "任务排队", "等待协作", "未读"];
+
+function Preview() {
+  const [state, setState] = useState<AppState>({ ...initialState, connected: true, bots, selectedId: "general-a", sections: ["每日打卡", "开发团队"] });
+  const [status, setStatus] = useState("idle");
+  const dispatch = (action: Action) => { actions.push(action); setState(current => reducer(current, action)); };
+  const change = (next: string) => {
+    fixture.state = next;
+    setStatus(next);
+    setState(current => ({ ...current,
+      pendingQueued: next === "queued" ? Object.fromEntries([...actors].map(id => [`${id}-job`, [{ queueId: `${id}-queued`, text: "后续任务" }]])) : {},
+      bots: current.bots.map(bot => {
+      if (!actors.has(bot.id)) return bot;
+      const base = bots.find(original => original.id === bot.id)!;
+      const tasks = next.startsWith("task-") || next === "queued"
+        ? [...base.tasks!, { threadId: `${bot.id}-job`, title: "隔离验证任务", createdAt: 2,
+          ...(next === "task-working" ? { busy: true, activity: "working" as const } : next === "task-waiting" ? { activity: "waiting-on-you" as const } : {}) }]
+        : base.tasks?.map(task => ({ ...task, unread: next === "unread" }));
+      return { ...base, ...bot, tasks, unread: next === "unread", busy: next === "replying" || next === "working",
+        activity: next === "working" ? "working" : next === "waiting" ? "waiting-on-you" : "idle",
+        waitingForTeammates: next === "teammate" };
+    }) }));
+  };
+  return <BotEditorStore value={{ state, dispatch, flushBotPatches: async () => null, refreshInstances: async () => {}, refreshModels: async () => {} }}>
+    <div style={{ display: "flex", height: "100dvh", width: "100%" }}><Sidebar open onClose={() => {}} />
+      <main style={{ flex: 1, padding: 32 }} data-fixture-main data-fixture-status={status}>
+        <h1 className="text-xl font-semibold">Bot 固定顺序隔离验证</h1>
+        <p className="mt-3 text-ink-secondary">回复、执行任务和等待确认时，Bot 保持原位，仅更新行内状态。</p>
+        <p className="mt-3">当前状态：{labels[names.indexOf(status)]}</p>
+        <p className="mt-3">此页面仅包含测试 Bot 与隔离服务。</p>
+      </main>
+    </div>
+    <div data-fixture-controls style={{ position: "fixed", right: 16, top: 96, zIndex: 1000, display: "flex", maxWidth: 300, flexWrap: "wrap", gap: 8, background: "var(--color-app)", padding: 12 }}>
+      {names.map((name, index) => <button key={name} data-fixture-state={name} className="rounded bg-raised px-2 py-1" onClick={() => change(name)}>{labels[index]}</button>)}
+    </div>
+  </BotEditorStore>;
+}
+createRoot(document.getElementById("root")!).render(<Preview />);

@@ -797,9 +797,10 @@ describe("agents-proxy MCP surface", () => {
     expect(schedule.properties.expression.description).toContain("MON#2");
     expect(schedule.properties.timeZone.description).toContain("IANA");
     expect(create.description).toContain("Create ordinary AI tasks immediately, without confirmation");
-    expect(create.description).toContain("WorkBuddy app_action applies only after account-specific confirmation");
+    expect(create.description).toContain("Direct WorkBuddy, Qoder CN or TRAE CN check-in requests authorize this Bot and reuse the matching app schedule");
+    expect(create.description).toContain("Use one schedule per app; never give one app another app's grant");
     expect(create.inputSchema.properties.app_action).toMatchObject({ additionalProperties: false, required: ["kind", "connectionId"],
-      properties: { kind: { enum: ["app-checkin", "bot-checkin"] }, connectionId: { enum: ["workbuddy-desktop"] } } });
+      properties: { kind: { enum: ["app-checkin", "bot-checkin"] }, connectionId: { enum: ["workbuddy-desktop", "qoder-cn-desktop", "trae-cn-desktop"] } } });
     expect(fullInputSchema("trigger")).toMatchObject({ properties: { schedule: { properties: { every_minutes: { minimum: 5, maximum: 1_440 } } } } });
     expect(create.inputSchema.properties).not.toHaveProperty("timeout_minutes");
     expect(schedule.properties.weekdays.items.enum).toEqual([

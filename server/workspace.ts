@@ -3,7 +3,7 @@ import { closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, open
 import { join } from "node:path";
 
 import { writeFileAtomic } from "./atomic.ts";
-import { alwaysCore, isExpired, isMemoryDate, parseMemoryEntries, untilMark, withoutExpired, withoutSuperseded, type MemoryEntryLine } from "./memory-entries.ts";
+import { alwaysCore, isExpired, isMemoryDate, memoryContextText, parseMemoryEntries, untilMark, withoutExpired, withoutSuperseded, type MemoryEntryLine } from "./memory-entries.ts";
 import { parseTopicHeader, readTopicHead, renderTopicIndex } from "./memory-topics.ts";
 import { indexMemoryFile, indexedMemoryFiles, recallMemory, removeMemoryFile, type MemoryHit, type SearchMode } from "./message-db.ts";
 import { redactSecretsInText } from "./redact.ts";
@@ -578,7 +578,7 @@ export function memoryTopicIndex(botId: string): string {
 
 export const REMEMBER_AND_FORGET =
   " When the person asks you to remember something, save it now with memory_update append, one fact per call, as a plain statement about them, then confirm in one short line of their words." +
-  " When it changes or replaces an entry already in your memory, use memory_update supersede on that old entry instead of append, carrying into the new text whatever in the old entry still holds (pass its until date again if it still applies), so your memory never keeps both." +
+  " For a correction, use memory_update supersede on that old entry instead of append, carrying into the new text whatever in the old entry still holds (pass its until date again if it still applies). Match old fact text, without its shown record-date prefix." +
   " When the person asks you to forget something, call memory_update with action forget and a few words that name it, once per thing: it leaves your notes, topic notes and About me and is not learned again; confirm in one plain line." +
   " Work preferences, project facts and matters stay private to this Bot across its work. Use propose_team_memory only when the person explicitly asks to share with all Bots, never from a lasting preference alone. Read topic files for details when needed.";
 
@@ -601,7 +601,7 @@ export function memoryRulesPrompt(botId: string, opts: MemoryPromptOptions = {})
   const topicDir = join(workspaceDir(botId), "memory");
   const writeGuidance = opts.managedWrites
     ? " Change MEMORY.md only with memory_update" + (opts.fileTools === false ? "; on a conflict, find the current passage with session_search." : ".") + REMEMBER_AND_FORGET
-    : " Keep MEMORY.md short and curated. When you learn something worth keeping, update it with your file tools; remove notes that turn out to be wrong.";
+    : " Keep MEMORY.md short and curated. For durable facts, read it before you update it with your file tools; remove wrong notes.";
   return ` Your private long-term memory file is ${JSON.stringify(memoryFile)}, separate from any custom project folder and` +
     ` shown to you at the start of every session (up to ${MEMORY_MAX_LINES} lines / ${MEMORY_MAX_BYTES / 1000} KB).` +
     MEMORY_ROUTING_GUIDANCE.replace("<topicDir>", JSON.stringify(topicDir)) + writeGuidance +
@@ -612,17 +612,18 @@ export function memoryRulesPrompt(botId: string, opts: MemoryPromptOptions = {})
 export function memoryNotesPrompt(botId: string, opts: MemoryPromptOptions = {}): string {
   if (opts.enabled === false) return "";
   const memory = loadMemory(botId);
+  const notes = memory ? memoryContextText(memory.text) : "";
   const index = topicIndexBlock(botId, opts.fileTools !== false);
   if (opts.writesRefused || memoryReadOnly(opts)) {
     const lead = opts.writesRefused ? NOTES_IN_RESULT : " Your saved memory is supplied as context; this turn has no memory editing tools.";
     if (!memory) return opts.writesRefused ? `${lead}${index}` : "";
-    return `${lead}\n\nYour memory (MEMORY.md):\n${memory.text}${memory.truncated ? " [Only the initial memory excerpt is visible.]" : ""}${index}`;
+    return `${lead}\n\nYour memory (MEMORY.md):\n${notes}${memory.truncated ? " [Only the initial memory excerpt is visible.]" : ""}${index}`;
   }
   if (!memory) return index;
   const truncatedNote = memory.truncated
     ? ` [MEMORY.md is ${memory.lines} lines and ${memory.bytes} bytes; only the first ${MEMORY_MAX_LINES} lines / ${MEMORY_MAX_BYTES} bytes are shown above.]`
     : "";
-  return `\n\nYour memory (MEMORY.md):\n${memory.text}${truncatedNote}${index}`;
+  return `\n\nYour memory (MEMORY.md):\n${notes}${truncatedNote}${index}`;
 }
 
 /** Memory is a prompt-injection persistence vector once a bot copies untrusted text into it.

@@ -135,7 +135,6 @@ const READS: Record<string, number> = {
   "src/components/TeamLibraryPanel.tsx": 1,
   "src/components/TeamMapPage.tsx": 2,
   "src/components/TeamOwner.tsx": 3,
-  "src/components/TeamSettingsDialog.tsx": 1,
   "src/components/TeamSideSwitch.tsx": 2,
   "src/components/TeamWelcome.tsx": 1,
   "src/components/TemplateCard.tsx": 4,

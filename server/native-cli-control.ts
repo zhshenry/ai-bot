@@ -8,30 +8,53 @@ import { userHome } from "./env-path.ts";
 import { nativeCliEnvironment } from "./native-cli-environment.ts";
 import { nativeConversationSource } from "./native-conversations.ts";
 import { execCli } from "./procs.ts";
+import { grokControlActions, type GrokCliControl } from "./grok-cli-control.ts";
+import { hermesControlActions, type HermesCliControl } from "./hermes-cli-control.ts";
+import { workbuddyControlActions, workbuddyControlQuery, type WorkBuddySessionControl } from "./desktop-apps/workbuddy-control-query.ts";
+import { peerControlActions, peerControlQuery, type PeerSessionControl } from "./desktop-apps/peer-control-query.ts";
+import { isDesktopPeer } from "../shared/desktop-peer.ts";
+import { liveControlActions, parseLiveControl, type LiveControl } from "./native-live-control.ts";
 
 export const CODING_SESSION_CONTROL = "coding_session_control";
-const codexActions = ["status", "queue", "queue_status", "steer", "interrupt"] as const;
+const codexActions = ["active_list", "status", "queue", "queue_status", "steer", "interrupt"] as const;
 const claudeActions = ["background_list", "logs", "stop"] as const;
-export const cliControlActions = { codex: codexActions, claude: claudeActions };
+export const cliControlActions = { codex: codexActions, claude: claudeActions, grok: grokControlActions, cursor: grokControlActions, hermes: hermesControlActions, pi: liveControlActions, deepseek: liveControlActions, "workbuddy-desktop": workbuddyControlActions, "qoder-cn-desktop": peerControlActions, "trae-cn-desktop": peerControlActions };
 
 type CodexControl = {
-  application: "codex"; action: typeof codexActions[number]; threadId: string;
-  turnId?: string; message?: string; receiptId?: string;
+  application: "codex"; action: typeof codexActions[number]; threadId?: string;
+  turnId?: string; message?: string; receiptId?: string; cursor?: string; limit?: number;
 };
 type ClaudeControl = { application: "claude"; action: typeof claudeActions[number]; jobId?: string; jobKey?: string };
-export type CliControl = CodexControl | ClaudeControl;
+export type CliControl = CodexControl | ClaudeControl | GrokCliControl | HermesCliControl | LiveControl | WorkBuddySessionControl | PeerSessionControl;
 export type CliControlApproval = (details: Record<string, unknown>) => Promise<boolean>;
 interface ControlSource {
   cli: string; environment: Record<string, string>; signal: AbortSignal; assertCurrent(): void;
 }
 
 export function permitsCliControl(scope: unknown, id: string): id is CliControl["application"] {
-  if (id !== "codex" && id !== "claude") return false;
+  if (id !== "codex" && id !== "claude" && id !== "grok" && id !== "cursor" && id !== "hermes" && id !== "pi" && id !== "deepseek" && id !== "workbuddy-desktop" && !isDesktopPeer(id)) return false;
   const permitted = (name: string) => allowsTool(scope, { kind: "native", name });
   if (!permitted(CODING_SESSION_CONTROL) || !permitted("run_cli")) return false;
-  if (id === "claude") return permitted("coding_threads");
+  if (id !== "codex") return permitted("coding_threads");
   const selected = parseToolScope(scope), denies = selected.ok ? { deny: selected.scope?.deny ?? [] } : scope;
   return permitted("codex_threads") && allowsTool(denies, { kind: "native", name: "coding_threads" });
+}
+
+export function permitsCliSessionRead(scope: unknown, id: string): boolean {
+  if (id !== "codex" && id !== "codex-desktop") return allowsTool(scope, { kind: "native", name: "coding_threads" });
+  const selected = parseToolScope(scope), denied = selected.ok ? { deny: selected.scope?.deny ?? [] } : scope;
+  return ["coding_threads", "codex_threads"].every(name => allowsTool(denied, { kind: "native", name }))
+    && ["coding_threads", "codex_threads"].some(name => allowsTool(scope, { kind: "native", name }));
+}
+
+export function isCliSessionRead(action: string): boolean {
+  return ["status", "active_list", "queue_status", "background_list", "logs"].includes(action);
+}
+
+export function permitsCliSessionAction(scope: unknown, id: string, action: string): boolean {
+  const actions = (cliControlActions as Record<string, readonly string[]>)[id];
+  if (!actions?.includes(action)) return false;
+  return isCliSessionRead(action) ? permitsCliSessionRead(scope, id) : permitsCliControl(scope, id);
 }
 
 const codexId = (value: unknown): value is string => typeof value === "string" && /^[a-z0-9][a-z0-9_-]{0,127}$/i.test(value);
@@ -40,6 +63,24 @@ const claudeId = (value: unknown): value is string => typeof value === "string" 
 export function parseCliControl(raw: unknown): CliControl | null {
   if (!raw || typeof raw !== "object") return null;
   const query = raw as CliControl;
+  if (query.application === "pi" || query.application === "deepseek") return parseLiveControl(raw);
+  if (isDesktopPeer(query.application)) return peerControlQuery(raw);
+  if (query.application === "workbuddy-desktop") return workbuddyControlQuery(raw);
+  if ((query.application === "grok" || query.application === "cursor" || query.application === "hermes") && grokControlActions.includes(query.action)) {
+    if (query.action === "active_list") return query;
+    if (!codexId(query.threadId)) return null;
+    if (query.action === "status") return query;
+    if (typeof query.sessionKey !== "string" || !/^[a-f0-9]{64}$/.test(query.sessionKey)) return null;
+    if (query.action === "rename" && (typeof query.title !== "string" || !query.title.trim() || query.title.length > (query.application === "hermes" ? 100 : 200))) return null;
+    if ((query.action === "steer" || query.action === "interrupt") && (typeof query.runtimeKey !== "string" || !/^[a-f0-9]{64}$/.test(query.runtimeKey))) return null;
+    if (query.action === "steer" && (typeof query.message !== "string" || !query.message.trim() || query.message.length > 4_000)) return null;
+    return query;
+  }
+  if (query.application === "codex" && query.action === "active_list") {
+    if (query.cursor !== undefined && (typeof query.cursor !== "string" || query.cursor.length > 4096)) return null;
+    if (query.limit !== undefined && (!Number.isInteger(query.limit) || query.limit < 1 || query.limit > 50)) return null;
+    return query;
+  }
   if (query.application === "codex" && codexActions.includes(query.action) && codexId(query.threadId)) {
     if ((query.action === "queue" || query.action === "steer") &&
       (typeof query.message !== "string" || !query.message.trim() || query.message.length > 4_000)) return null;
@@ -52,16 +93,41 @@ export function parseCliControl(raw: unknown): CliControl | null {
   return null;
 }
 
-export async function controlCodexCli(source: ControlSource, query: CodexControl, bound: CodexConversation, approve: CliControlApproval) {
+export async function controlCodexCli(source: ControlSource, query: CodexControl, bound: CodexConversation | undefined, approve: CliControlApproval) {
   const { action, threadId, turnId, message } = query;
   const shared = action !== "queue" && action !== "queue_status";
   const writing = action === "queue" || action === "steer" || action === "interrupt";
-  if (writing && !await approve({ application: "Codex CLI", action, threadId, title: bound.title, project: bound.cwd,
+  if (writing && !bound) throw new Error("The selected Codex conversation could not be verified. Read its history again.");
+  if (writing && !await approve({ application: "Codex CLI", action, threadId, title: bound!.title, project: bound!.cwd,
     ...(turnId ? { turnId } : {}), ...(message !== undefined ? { message } : {}) })) throw new Error("Permission denied or expired. Leave the session as it is.");
   source.assertCurrent();
   return withCodexConversationRpc(source.cli, source.environment, source.signal, async request => {
+    if (action === "active_list") {
+      const limit = query.limit ?? 20;
+      let page;
+      try { page = await request("thread/loaded/list", { cursor: query.cursor, limit }); }
+      catch (error) {
+        if ((error as { code?: number }).code === -32601) throw new Error("This Codex version does not expose loaded sessions. Historical notLoaded values cannot establish whether other terminals are running.");
+        throw error;
+      }
+      if (!Array.isArray(page?.data)) throw new Error("Codex did not return its loaded-session list.");
+      const sessions: CodexConversation[] = []; let unavailable = 0;
+      for (const id of page.data.slice(0, limit)) {
+        if (!codexId(id)) { unavailable++; continue; }
+        try {
+          const thread = codexConversation((await request("thread/read", { threadId: id, includeTurns: false })).thread);
+          if (thread.id !== id) throw new Error("Codex returned another session.");
+          sessions.push(thread);
+        } catch { source.signal.throwIfAborted(); unavailable++; }
+      }
+      source.assertCurrent();
+      return { sessions, nextCursor: page.nextCursor ?? null, truncated: page.data.length > limit, unavailable,
+        scope: "connected-shared-local-server", complete: !page.nextCursor && page.data.length <= limit && unavailable === 0,
+        hint: "These are loaded sessions in this shared service, not every terminal on the computer. Check each runtime status; a loaded session can be idle." };
+    }
+    if (!threadId) throw new Error("Choose the conversation already identified in the list or current dialogue.");
     const thread = codexConversation((await request("thread/read", { threadId, includeTurns: false })).thread);
-    if (thread.id !== threadId || thread.ephemeral || thread.cwd !== bound.cwd) throw new Error("The original Codex conversation or project could not be verified. List and bind it again.");
+    if (thread.id !== threadId || writing && (thread.ephemeral || thread.cwd !== bound!.cwd)) throw new Error("The original Codex conversation or project could not be verified. Read the selected conversation again.");
     const input = [{ type: "text", text: message, text_elements: [] }];
     const latestTurns = async (limit = 1) => {
       const result = await request("thread/turns/list", { threadId, itemsView: "notLoaded", sortDirection: "desc", limit });
@@ -101,7 +167,10 @@ export async function controlCodexCli(source: ControlSource, query: CodexControl
     const [latest] = await latestTurns();
     const activeTurnId = thread.status === "active" && latest?.status === "inProgress" && codexId(latest.id) ? latest.id : null;
     source.assertCurrent();
-    if (action === "status") return { threadId, status: thread.status, activeTurnId, latestTurn: latest ? { id: latest.id, status: latest.status } : null };
+    if (action === "status") return { threadId, status: thread.status, activeFlags: thread.activeFlags ?? [], activeTurnId,
+      canControlCurrentTurn: !!activeTurnId,
+      ...(thread.status === "active" && !activeTurnId ? { controlReason: "The service reports activity but has not verified the exact active turn. Refresh status before controlling it." } : {}),
+      latestTurn: latest ? { id: latest.id, status: latest.status } : null };
     if (!activeTurnId || turnId !== activeTurnId) throw new Error("The selected Codex turn changed or ended. Check its shared status before acting.");
     try {
       if (action === "steer") {

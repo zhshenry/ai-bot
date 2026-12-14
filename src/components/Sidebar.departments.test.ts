@@ -350,32 +350,31 @@ describe("bots that are working or waiting on the person", () => {
     fixture.state = { ...fixture.state, bots: fixture.state.bots.map((item) => (item.id === id ? { ...item, ...extra } : item)) };
   };
 
-  it("move to the top of their own list, in the person's order, and go back when done", () => {
+  it("keep their saved positions while working, waiting and returning to idle", () => {
     busy("cleo", { busy: true });
     busy("bea", { activity: "waiting-on-you" });
     busy("echo", { busy: true });
-    expect(listed()).toEqual(["bea", "cleo", "atlas", "echo", "dodo"]);
+    expect(listed()).toEqual(["atlas", "bea", "cleo", "dodo", "echo"]);
     busy("cleo", { busy: false });
     busy("bea", { activity: "idle" });
     busy("echo", { busy: false });
     expect(listed()).toEqual(["atlas", "bea", "cleo", "dodo", "echo"]);
   });
 
-  it("count a working thread, but not a wait on a teammate", () => {
+  it("keep their saved positions with a working thread or a wait on a teammate", () => {
     busy("cleo", { tasks: [{ threadId: "c1", title: "Run", createdAt: 1, busy: true } as Task] });
     busy("bea", { waitingForTeammates: true });
-    expect(listed()).toEqual(["cleo", "atlas", "bea", "dodo", "echo"]);
+    expect(listed()).toEqual(["atlas", "bea", "cleo", "dodo", "echo"]);
   });
 
-  it("never store the shown order: Alt+Up/Down and drops use the person's own order", () => {
+  it("allow Alt+Up/Down and drops in the saved order while working", () => {
     busy("cleo", { busy: true });
     row("atlas").botDrag!.step("atlas", 1);
     expect(actions()).toEqual([{ type: "botsOrdered", botIds: ["bea", "atlas", "cleo"] }]);
     fixture.dispatch.mockClear();
-    // A drop on the list itself finds its row in the shown order (cleo first) and places it by the person's own order.
     drag("atlas");
-    laidOut("cleo", "atlas", "bea");
-    section(BOTS_SECTION_ID).onDrop(at(190) as never);
+    laidOut("atlas", "bea", "cleo");
+    section(BOTS_SECTION_ID).onDrop(at(150) as never);
     expect(actions()).toEqual([{ type: "botsOrdered", botIds: ["bea", "atlas", "cleo"] }]);
   });
 });

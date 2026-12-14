@@ -1,0 +1,266 @@
+{
+  "schema": 3,
+  "requirement": "REL006",
+  "scope": "Affected Hermes control fixture contract: read-only active list remains available without write-control permission, writes stay denied, and assertions parse complete model-received evidence rather than 1000-character UI previews. Product sources unchanged from session-query-consistency handoff-v2. No release.",
+  "head": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "files": [
+    {
+      "file": "server/hermes-cli-control.test.ts",
+      "object": "41cc56b27928bf03ce62ec55a2757e553cbb7629",
+      "sha256": "40495e309d15a7ae148ccf00126c1b073fa63ca0b2ae1a8e09f2c55619fb0adf"
+    }
+  ],
+  "remaining": [
+    "Actual Hermes gateway and account remain unverified on this machine; no callable Hermes CLI is installed.",
+    "Complete candidate Windows, installed acceptance and release remain separate."
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-14T16:06:27.188Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "--project",
+        "tsconfig.server.json",
+        "--noEmit"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-14T16:07:32.451Z",
+      "finishedAt": "2026-12-14T16:07:38.717Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "server/hermes-cli-control.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-14T16:07:38.719Z",
+      "finishedAt": "2026-12-14T16:07:39.110Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-14T16:07:39.113Z",
+      "finishedAt": "2026-12-14T16:08:18.509Z",
+      "sha256": "5f4d3f93a818ec74705acdd80ce983231388a6406c3362e717a6f2938fe475f4"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-14T16:08:18.511Z",
+      "finishedAt": "2026-12-14T16:08:57.162Z",
+      "sha256": "6e44d39afdff223b4209feaa0566d7c21dff2dc647c7ad1716d73ad19ba8e92d"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/hermes-cli-control.test.ts"
+      ],
+      "log": "check-5.log",
+      "status": "passed",
+      "startedAt": "2026-12-14T16:08:57.166Z",
+      "finishedAt": "2026-12-14T16:09:14.023Z",
+      "sha256": "3cc56849212031a5556829b4b9d84f69e854a77d6ae2cef6a039fba66ddb5c2f"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-6.log",
+      "status": "passed",
+      "startedAt": "2026-12-14T16:09:14.027Z",
+      "finishedAt": "2026-12-14T16:09:40.796Z",
+      "sha256": "214b9d10e8aa9f792ae7c1eb22f03be1f42257b951ce5a9ea7b79355044ebad5"
+    }
+  ],
+  "selection": {
+    "base": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+    "platform": "win32",
+    "relatedTests": [
+      "server/hermes-cli-control.test.ts"
+    ],
+    "windowsMatrix": {
+      "include": [
+        {
+          "os": "windows-2022",
+          "shard": 1,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 2,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 3,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 4,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 5,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 6,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 7,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 8,
+          "shards": 8,
+          "files": ""
+        }
+      ]
+    }
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "affected-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/hermes-cli-control.test.ts"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-14T16:09:40.844Z"
+}

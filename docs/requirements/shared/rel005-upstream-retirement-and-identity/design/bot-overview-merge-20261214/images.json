@@ -1,0 +1,23 @@
+[
+  {
+    "concept": "概览优先",
+    "file": "overview-priority.png",
+    "width": 1118,
+    "height": 1407,
+    "sha256": "0069de76f2459511767522250885972235beba5125d1087d42e24ec3cd96a1fc"
+  },
+  {
+    "concept": "常用控制优先",
+    "file": "controls-priority.png",
+    "width": 1118,
+    "height": 1407,
+    "sha256": "c871ac4621137d812ca301e14d6b023f070482cbed7d399ebe7f72665d800d37"
+  },
+  {
+    "concept": "执行记录优先",
+    "file": "execution-priority.png",
+    "width": 1118,
+    "height": 1407,
+    "sha256": "fca7f03b1efd44e943dfc71f6e07d7bdec4429269865b18f5754dc20c13bdea7"
+  }
+]

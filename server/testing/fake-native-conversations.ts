@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { createInterface } from "node:readline";
 
 const kind = process.env.FAKE_NATIVE_KIND || "cursor";
@@ -17,6 +18,15 @@ const saveTurn = (text: string, model: string) => {
   if (kind === "claude" && stored.transcript) {
     appendFileSync(stored.transcript, `${JSON.stringify({ type: "user", sessionId: stored.id, cwd: stored.cwd, uuid: crypto.randomUUID(), message: { content: text } })}\n`);
     appendFileSync(stored.transcript, `${JSON.stringify({ type: "assistant", sessionId: stored.id, cwd: stored.cwd, uuid: crypto.randomUUID(), message: { model, content: [{ type: "text", text: `original blue orchid: ${text}` }] } })}\n`);
+  }
+  if (kind === "pi" && sessionId) {
+    const rows = readFileSync(sessionId, "utf8").trim().split("\n").map(line => JSON.parse(line));
+    const modelId = crypto.randomUUID(), userId = crypto.randomUUID();
+    appendFileSync(sessionId, [
+      { type: "model_change", id: modelId, parentId: rows.at(-1)?.id ?? null, provider: model.split("/")[0], modelId: model.split("/").slice(1).join("/") },
+      { type: "message", id: userId, parentId: modelId, message: { role: "user", content: text } },
+      { type: "message", id: crypto.randomUUID(), parentId: userId, message: { role: "assistant", content: `original blue orchid: ${text}` } },
+    ].map(row => JSON.stringify(row)).join("\n") + "\n");
   }
 };
 let model = state().model, sessionId = "", queryProcess = false;
@@ -43,7 +53,12 @@ for await (const line of createInterface({ input: process.stdin })) {
   }
   if (kind === "pi") {
     const reply = (data: unknown) => send({ type: "response", command: input.type, success: true, data });
-    if (input.type === "switch_session") { if (!existsSync(input.sessionPath) || stored.refuseResume || stored.refuseResumeWhenSending) { send({ type: "response", command: input.type, success: false, error: "missing session" }); continue; } sessionId = input.sessionPath; reply({ cancelled: false }); }
+    if (input.type === "new_session") {
+      const directory = stored.unexpectedPiSession ? stored.cwd : process.argv[process.argv.indexOf("--session-dir") + 1];
+      mkdirSync(directory, { recursive: true }); sessionId = join(directory, `${crypto.randomUUID()}.jsonl`);
+      writeFileSync(sessionId, JSON.stringify({ type: "session", version: 3, id: crypto.randomUUID(), cwd: process.cwd() }) + "\n");
+      reply({ cancelled: false });
+    } else if (input.type === "switch_session") { if (!existsSync(input.sessionPath) || stored.refuseResume || stored.refuseResumeWhenSending) { send({ type: "response", command: input.type, success: false, error: "missing session" }); continue; } sessionId = input.sessionPath; reply({ cancelled: false }); }
     else if (input.type === "get_state") reply({ sessionFile: sessionId, model: { id: model.split("/").slice(1).join("/"), provider: model.split("/")[0] } });
     else if (input.type === "set_model") { model = `${input.provider}/${input.modelId}`; reply({ provider: input.provider, id: input.modelId }); }
     else if (input.type === "prompt") {

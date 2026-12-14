@@ -5,7 +5,7 @@ import { appVersion, desktopAppVersion } from "@/lib/app-links";
 import { openExternalLink } from "@/lib/app-links";
 import { cn } from "@/lib/cn";
 import { activeLocale, t } from "@/lib/i18n";
-import { installUpdate, useUpdaterState } from "@/lib/updater";
+import { useUpdaterState } from "@/lib/updater";
 import { useStore } from "@/state/store";
 import { localized, type AnnouncementAction, type AnnouncementPlace } from "../../../shared/announcements";
 import { announcementPlaceAction, KIND_ICON, MARK } from "../AnnouncementCard";
@@ -59,9 +59,9 @@ function Row({ item, locale, to }: {
 }
 
 /** The list itself, as the page draws it: newest first. */
-export function AnnouncementList({ items, locale = activeLocale(), to, release = { installed: appVersion(), updater: null }, onRestart = () => {} }: {
+export function AnnouncementList({ items, locale = activeLocale(), to, release = { installed: appVersion() } }: {
   items: readonly HistoryItem[]; locale?: string; to: AnnouncementRun;
-  release?: ReleaseContext; onRestart?: () => void;
+  release?: ReleaseContext;
 }) {
   if (!items.length) {
     return <section aria-label={t("announcements.empty")} className="px-6 py-16 text-center">
@@ -71,7 +71,7 @@ export function AnnouncementList({ items, locale = activeLocale(), to, release =
   }
   return <ul aria-label={t("announcements.title")} className="flex flex-col divide-y divide-hairline/40 rounded-2xl border border-hairline/50 bg-card/40">
     {items.map(item => item.source === "release"
-      ? <ReleaseRow key={`${item.source}:${item.id}`} item={item} date={dateText(item.at, locale)} context={release} onRestart={onRestart} />
+      ? <ReleaseRow key={`${item.source}:${item.id}`} item={item} date={dateText(item.at, locale)} context={release} />
       : <Row key={`${item.source}:${item.id}`} item={item} locale={locale} to={to} />)}
   </ul>;
 }
@@ -98,7 +98,7 @@ export function AnnouncementsPage() {
       <div className="min-h-0 flex-1 overflow-y-auto" data-announcements={items.length}>
         <div className={cn("mx-auto w-full max-w-2xl p-4 sm:p-6")}>
           <AnnouncementList items={items} to={to}
-            release={{ installed: desktopAppVersion(), updater }} onRestart={() => void installUpdate().catch(() => undefined)} />
+            release={{ installed: desktopAppVersion() }} />
         </div>
       </div>
     </ToolPage>

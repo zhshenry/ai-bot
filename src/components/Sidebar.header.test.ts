@@ -39,17 +39,6 @@ const render = () => renderToStaticMarkup(
   createElement(StoreProvider, null, createElement(Sidebar, { open: true, onClose: () => {} })),
 );
 
-it("offers an accessible collapse control in the expanded sidebar", () => {
-  const html = render();
-  expect(html).toMatch(/data-sidebar-toggle=""[^>]*aria-label="Collapse sidebar"[^>]*aria-expanded="true"/);
-});
-
-it("offers an accessible expand control in the icon sidebar", () => {
-  fixture.density = "icons";
-  const html = render();
-  expect(html).toMatch(/data-sidebar-toggle=""[^>]*aria-label="Expand sidebar"[^>]*aria-expanded="false"/);
-});
-
 beforeEach(() => {
   fixture.density = "comfortable";
   fixture.advanced = true;
@@ -66,23 +55,23 @@ afterEach(() => {
 });
 
 describe("sidebar header", () => {
-  it.each(["comfortable", "icons"] as const)("keeps Inbox and add beside the density control at %s density", (density) => {
+  it.each(["comfortable", "icons"] as const)("keeps Inbox and add at %s density", (density) => {
     fixture.density = density;
     const html = render();
     expect(html).toContain('aria-label="Inbox"');
     expect(html).not.toContain('aria-label="Active Threads"');
     expect(html).toContain('aria-label="New or share"');
-    expect(html).toContain('data-sidebar-toggle=""');
+    expect(html).not.toContain("data-sidebar-toggle");
   });
 
-  it.each(["comfortable", "icons"] as const)("keeps Inbox, add and the resize edge with the density control at %s density", (density) => {
+  it.each(["comfortable", "icons"] as const)("keeps Inbox, add and the resize edge at %s density", (density) => {
     fixture.advanced = false;
     fixture.density = density;
     const html = render();
     expect(html).toContain('aria-label="Inbox"');
     expect(html).not.toContain('aria-label="Active Threads"');
     expect(html).toContain('aria-label="New or share"');
-    expect(html).toContain('data-sidebar-toggle=""');
+    expect(html).not.toContain("data-sidebar-toggle");
     expect(html, "the edge that is dragged, open or as avatars, so the avatars are never a dead end").toMatch(/role="separator" aria-label="Resize sidebar"/);
   });
 });
@@ -128,7 +117,7 @@ describe("sidebar top row", () => {
     expect(buttons).toBeGreaterThan(slot);
     expect(classesOf(row, "data-sidebar-top-buttons")).toEqual(expect.arrayContaining(["shrink-0", "pointer-events-auto"]));
     expect(row.slice(buttons).match(/<button/g)).toHaveLength(2);
-    expect(row).toMatch(/data-sidebar-search-toggle="true" aria-label="Search bots and messages" aria-expanded="false" title="Search bots and messages" class="[^"]*\bsize-\[26px\][^"]*\brounded-lg\b[^"]*\btext-ink-secondary\b/);
+    expect(row).toMatch(/data-sidebar-search-toggle="true" aria-label="Search bots and messages" aria-haspopup="dialog" title="Search bots and messages" class="[^"]*\bsize-\[26px\][^"]*\brounded-lg\b[^"]*\btext-ink-secondary\b/);
     expect(row, "no round box round either").not.toContain("bg-composer");
     expect(html).toMatch(/aria-label="New or share" class="[^"]*\bsize-\[26px\][^"]*\brounded-lg\b/);
     expect(html).not.toContain("data-sidebar-edge-toggle");
@@ -146,13 +135,13 @@ describe("sidebar top row", () => {
     expect(row).toMatch(/^data-sidebar-top-row="simple"/);
     expect(classesOf(row, "data-sidebar-top-row")).toEqual(expect.arrayContaining(["h-[60px]", "items-start", "pt-3"]));
     const round = [...row.matchAll(/<button[^>]*class="([^"]*)"/g)].map((match) => match[1].split(" "));
-    expect(round.length, "the sidebar button, rail button, search and +").toBe(4);
+    expect(round.length, "the rail button, search and +").toBe(3);
     for (const classes of round) expect(classes).toContain("size-9");
     expect(row).toMatch(/data-rail-toggle/);
     const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "styles.css"), "utf8").replace(/\r\n/g, "\n");
     const beside = ':root:has([data-chathead-tabs="simple"]) [data-sidebar-top-row="simple"]';
     expect(css).toContain(`${beside} { padding-top: 14px; }`);
-    expect(css).toContain(`${beside} :is([data-rail-toggle], [data-sidebar-toggle], [data-sidebar-top-buttons] button.size-9) { width: 32px; height: 32px; }`);
+    expect(css).toContain(`${beside} :is([data-rail-toggle], [data-sidebar-top-buttons] button.size-9) { width: 32px; height: 32px; }`);
   });
 
   it("leaves space and dragging to a platform's native title bar", () => {
@@ -198,6 +187,7 @@ describe("sidebar top row", () => {
       at("data-sidebar-account"),
     ];
     expect(positions).toEqual([...positions].sort((a, b) => a - b));
+    expect(foot).not.toContain("data-sidebar-account-name");
     expect(foot).toMatch(/data-tour="nav-apps" data-sidebar-nav="apps"[^>]*aria-label="Connect apps"[^>]*class="[^"]*\bsize-9\b[^"]*"><svg[^>]*lucide-grid-2x2-plus/);
     expect(foot).not.toContain("data-workspace-switcher");
     expect(foot).not.toContain('data-sidebar-nav="automations"');
@@ -217,7 +207,7 @@ describe("sidebar top row", () => {
     expect(classesOf(row, "data-sidebar-top-row")).toEqual(["flex", "items-center", "flex-col", "gap-1", "px-2", "pt-3.5", "pb-1"]);
     expect(row).not.toContain("data-traffic-light-space");
     expect(classesOf(row, "data-sidebar-rail-top")).toEqual(["flex", "flex-col", "items-center", "gap-2", "pt-1"]);
-    expect(html).toContain("data-sidebar-toggle");
+    expect(html).not.toContain("data-sidebar-toggle");
     expect(html).not.toContain("Switch server:");
   });
 });
@@ -262,17 +252,16 @@ describe("the button that hides and shows the window's rail of places", () => {
     expect(toggle(row())).toContain('aria-label="Show your computers" title="Show your computers" aria-expanded="false"');
   });
 
-  it("tops the column of buttons on Linux when the sidebar shows only avatars", () => {
+  it("leaves the places button out of the avatar column", () => {
     fixture.windowChrome = "native";
     fixture.density = "icons";
     const column = render();
-    expect(column.indexOf("data-rail-toggle")).toBeGreaterThan(-1);
-    expect(column.indexOf("data-rail-toggle")).toBeLessThan(column.indexOf("data-sidebar-rail-top"));
-    expect(toggle(column)).toMatch(/class="[^"]*\bsize-9\b[^"]*\brounded-full\b/);
+    expect(column).not.toContain("data-rail-toggle");
+    expect(column.indexOf("data-sidebar-rail-top")).toBeGreaterThan(-1);
     fixture.advanced = false;
-    const rail = render();
-    expect(rail.indexOf("data-rail-toggle")).toBeLessThan(rail.indexOf("data-sidebar-rail-top"));
-    expect(toggle(rail)).toMatch(/class="[^"]*\bsize-9\b[^"]*\brounded-full\b/);
+    const collapsed = render();
+    expect(collapsed).not.toContain("data-rail-toggle");
+    expect(collapsed.indexOf('aria-label="Search bots and messages"')).toBeLessThan(collapsed.indexOf('aria-label="New or share"'));
   });
 
   it("is nowhere without a rail to hide: one place, a browser, an older app, or a page that isn't beside it", () => {

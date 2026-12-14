@@ -13,7 +13,7 @@ vi.mock("./bot-settings/useBotSettingsDerived", () => ({ useBotSettingsDerived: 
 vi.mock("./bot-settings/SkillsSection", async original => ({ ...await original<typeof import("./bot-settings/SkillsSection")>(), useManagedSkills: () => ({ skills: [], loading: false }) }));
 vi.mock("./bot-panel/use-memory-doc", () => ({ useMemoryDoc: () => ({ docs: [], thread: null, error: false }) }));
 vi.mock("./bot-panel/use-bot-library", () => ({ useBotLibrary: () => null }));
-vi.mock("./bot-panel/pages", () => ({ PageBody: ({ page }: { page: string }) => createElement("div", { "data-opened-panel-page": page }), pageSurfaceCls: "" }));
+vi.mock("./bot-panel/pages", () => ({ PageBody: ({ page, onOpen }: { page: string; onOpen: (page: string) => void }) => createElement("div", { "data-opened-panel-page": page }, page === "settings" && createElement("button", { "data-panel-page": "execution", onClick: () => onOpen("execution") }, "Execution records")), pageSurfaceCls: "" }));
 vi.mock("@/state/store", async original => {
   const store = await original<typeof import("@/state/store")>();
   return { ...store, useStore: () => ({ state: { ...store.initialState, botSettingsSection: fixture.section, botSettingsExpandAccordion: true }, dispatch: fixture.dispatch, flushBotPatches: vi.fn() }) };
@@ -38,7 +38,7 @@ beforeEach(() => {
 afterEach(() => { act(() => root.unmount()); host.remove(); });
 const show = () => act(() => root.render(createElement(DesktopCapabilitiesProvider, null, createElement(BotSettingsDialog, { bot }))));
 const click = (selector: string) => {
-  const button = host.querySelector<HTMLButtonElement>(selector);
+  const button = document.querySelector<HTMLButtonElement>(selector);
   expect(button, selector).not.toBeNull();
   act(() => button!.click());
 };
@@ -51,21 +51,19 @@ describe("Bot panel library and resource navigation", () => {
     for (const page of ["memory", "skills", "folder", "execution"]) expect(host.querySelector(`button[data-panel-page="${page}"]`)).toBeNull();
   });
 
-  it("opens resources from Activity and keeps Bot settings directly in Details", () => {
+  it("opens resource dialogs above Overview and keeps Bot settings in place", () => {
     fixture.section = "overview";
     show();
     expect(host.querySelector('[data-opened-panel-page="settings"]')).not.toBeNull();
-    click('button[data-panel-tab="details"]');
     for (const page of ["memory", "skills", "execution"]) {
       click(`button[data-panel-page="${page}"]`);
-      expect(host.querySelector("[data-opened-panel-page]")?.getAttribute("data-opened-panel-page")).toBe(page);
-      click("button[data-panel-back]");
-      expect(host.querySelector('[data-panel-tabpanel="details"]')).not.toBeNull();
+      expect(document.querySelector("[data-panel-page-view] [data-opened-panel-page]")?.getAttribute("data-opened-panel-page")).toBe(page);
+      click('[aria-modal="true"] button[aria-label="Close"]');
+      expect(host.querySelector('[data-panel-tabpanel="settings"]')).not.toBeNull();
     }
     click('button[data-panel-tab="settings"]');
     expect(host.querySelector('[data-opened-panel-page="settings"]')).not.toBeNull();
     expect(fixture.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "toggleSettings", section: "access" }));
-    click('button[data-panel-tab="details"]');
     fixture.dispatch.mockClear();
     click('button[data-panel-page="folder"]');
     expect(fixture.dispatch.mock.calls.map(([action]) => action)).toEqual([

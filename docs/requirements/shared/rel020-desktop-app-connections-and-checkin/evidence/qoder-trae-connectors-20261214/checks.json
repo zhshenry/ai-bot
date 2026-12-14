@@ -1,0 +1,147 @@
+{
+  "scope": "REL020 Qoder CN/TRAE CN development and isolated verification only",
+  "startedAt": "2026-12-14T09:51:46.177Z",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "pnpm",
+        "typecheck"
+      ],
+      "log": "typecheck.log",
+      "startedAt": "2026-12-14T09:51:46.177Z",
+      "status": "failed",
+      "exitCode": 1,
+      "finishedAt": "2026-12-14T09:51:58.722Z"
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "server/desktop-apps/peer-bridge.ts",
+        "server/desktop-apps/peer-protocol.ts",
+        "server/desktop-apps/peer-host.ts",
+        "server/desktop-apps/peer-coding.ts",
+        "server/desktop-apps/peer-connection.ts",
+        "server/desktop-apps/peer-control-query.ts",
+        "server/desktop-apps/qoder-renderer.ts",
+        "server/desktop-apps/qoder-campaign.ts",
+        "server/desktop-apps/trae-renderer.ts",
+        "shared/desktop-peer.ts",
+        "src/components/DesktopPeerCard.tsx",
+        "src/components/DesktopAppCard.tsx",
+        "scripts/testing/desktop-peer-proxy-smoke.mjs"
+      ],
+      "log": "lint.log",
+      "startedAt": "2026-12-14T09:51:46.191Z",
+      "status": "passed",
+      "exitCode": 0,
+      "finishedAt": "2026-12-14T09:51:47.075Z"
+    },
+    {
+      "name": "i18n",
+      "argv": [
+        "pnpm",
+        "i18n:check"
+      ],
+      "log": "i18n.log",
+      "startedAt": "2026-12-14T09:51:46.202Z",
+      "status": "passed",
+      "exitCode": 0,
+      "finishedAt": "2026-12-14T09:51:47.135Z"
+    },
+    {
+      "name": "targeted",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/desktop-apps/peer-renderer.test.ts",
+        "server/desktop-apps/peer-connection.test.ts",
+        "src/components/DesktopPeerCard.dom.test.ts",
+        "server/routine-workbuddy-request.test.ts",
+        "server/routine-app-actions.test.ts",
+        "server/connector-capabilities.test.ts",
+        "src/components/PluginsPanel.native.test.ts",
+        "src/components/WorkBuddyCard.dom.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "--maxWorkers=1",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/qoder-trae-connectors-20261214/targeted-final.json"
+      ],
+      "log": "targeted.log",
+      "startedAt": "2026-12-14T09:51:46.213Z",
+      "status": "failed",
+      "exitCode": 1,
+      "finishedAt": "2026-12-14T09:52:05.852Z"
+    },
+    {
+      "name": "electron",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/desktop-apps/peer-bridge.test.ts",
+        "--maxWorkers=1",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/qoder-trae-connectors-20261214/electron.json"
+      ],
+      "log": "electron.log",
+      "startedAt": "2026-12-14T09:52:05.853Z",
+      "status": "passed",
+      "exitCode": 0,
+      "finishedAt": "2026-12-14T09:52:12.251Z"
+    },
+    {
+      "name": "contracts",
+      "argv": [
+        "node",
+        "--experimental-strip-types",
+        ".aibot-scratch/verify-tools/qoder-trae-20261214/contracts.mjs",
+        "final"
+      ],
+      "log": "contracts.log",
+      "startedAt": "2026-12-14T09:52:12.251Z",
+      "status": "passed",
+      "exitCode": 0,
+      "finishedAt": "2026-12-14T09:52:12.355Z"
+    },
+    {
+      "name": "ui",
+      "argv": [
+        "node",
+        "--experimental-strip-types",
+        ".aibot-scratch/verify-tools/qoder-trae-20261214/check-ui.mjs",
+        "final"
+      ],
+      "log": "ui.log",
+      "startedAt": "2026-12-14T09:52:12.356Z",
+      "status": "passed",
+      "exitCode": 0,
+      "finishedAt": "2026-12-14T09:52:40.101Z"
+    },
+    {
+      "name": "build",
+      "argv": [
+        "pnpm",
+        "build:server"
+      ],
+      "log": "build.log",
+      "startedAt": "2026-12-14T09:52:40.102Z",
+      "status": "failed",
+      "exitCode": 2,
+      "finishedAt": "2026-12-14T09:52:45.893Z"
+    }
+  ],
+  "ok": false,
+  "externalAcceptance": "not-run",
+  "release": "not-requested",
+  "finishedAt": "2026-12-14T09:52:47.604Z"
+}

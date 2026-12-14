@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {digest} from './receipt-proof.mjs';
+const tools='.aibot-scratch/verify-tools/search-directory-20261214';
+const evidence='docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214';
+const oldPath='docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/session-query-consistency-20261214/shared-metadata-handoff-v2/receipt.json';
+const old=JSON.parse(readFileSync(oldPath,'utf8'));
+assert.equal(old.status,'passed');assert.equal(old.schema,3);
+const locales=['src/locales/en.json','src/locales/zh.json','src/locales/source-hashes.json'];
+for(const file of locales)assert.equal(digest(readFileSync(file)),old.files.find(item=>item.file===file).sha256);
+const changed=old.files.filter(item=>digest(readFileSync(item.file))!==item.sha256).map(item=>({file:item.file,expected:item.sha256,actual:digest(readFileSync(item.file))}));
+assert.deepEqual(changed.map(item=>item.file),['docs/requirements/README.md']);
+writeFileSync(evidence+'/shared-register-drift.json',JSON.stringify({at:new Date().toISOString(),oldReceipt:oldPath,oldReceiptSha256:digest(readFileSync(oldPath)),oldStatusPreserved:old.status,currentDrift:changed,localesUnchanged:true,action:'New three-locale standard schema 3 handoff; current shared README belongs to the final documentation snapshot. Full eight-shard Windows execution remains required for candidate consumption.'},null,2)+'\n',{flag:'wx'});
+const input={requirement:'REL005',scope:'搜索名录十二条文案所在三份共享语言目录的当前完整文件；范围不含易并行变化的需求索引，保留完整发现清单并将未修改消费者交给准确候选的完整 Windows 八片',files:locales,checks:[['pnpm','i18n:check'],['pnpm','typecheck']],windowsMatrix:old.selection.windowsMatrix,remaining:['仅本地开发交接。明确安排准确候选的完整 Windows 八片执行并认证本回执保留的未修改消费者；当前未运行，不可仅凭本地 passed 发版。','八份搜索代码以其 schema 2 标准回执为准；当前需求索引、专项文档和原件另做文档快照。','未进行安装验收或发布。'],blockers:[]};
+writeFileSync(tools+'/handoff-locales-closure.json',JSON.stringify(input,null,2)+'\n',{flag:'wx'});
+console.log(JSON.stringify({locales:locales.length,changed:changed.map(item=>item.file),matrixShards:input.windowsMatrix.include.length,releaseReady:false}));

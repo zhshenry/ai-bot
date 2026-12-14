@@ -1,0 +1,9 @@
+
+> ai-bot@0.2.4-rc.3 build:server C:\Myself\vibe_coding\ai_bot
+> tsc -p tsconfig.server.build.json && node scripts/bundle-server.mjs
+
+server/desktop-apps/trae-renderer.ts(64,11): error TS7022: 'result' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
+server/desktop-apps/trae-renderer.ts(64,26): error TS2448: Block-scoped variable 'messages' used before its declaration.
+server/desktop-apps/trae-renderer.ts(65,11): error TS7022: 'selected' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
+server/desktop-apps/trae-renderer.ts(67,11): error TS7022: 'messages' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.
+ ELIFECYCLE  Command failed with exit code 2.

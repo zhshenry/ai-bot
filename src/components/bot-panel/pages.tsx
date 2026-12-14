@@ -18,6 +18,8 @@ import { RoutineList } from "../routines/RoutineList";
 import { BrowserLogins } from "./browser-logins";
 import { useOpenComputer, WherePage } from "./ComputerTab";
 import { SettingsPage } from "./SettingsPage";
+import { ApprovalSettings, ModelSettings, ReplySettings } from "./OverviewEditors";
+import { MoreBotSettings } from "./MoreBotSettings";
 import { MemoryText } from "./MemoryText";
 import { AccountMemoryDialog } from "../TeamMemoryDialog";
 import { LendingReviewNotice } from "../bot-settings/MemorySection";
@@ -89,12 +91,15 @@ export function MemoryPage({ bot }: PageContext) {
     <div key={bot.id} data-panel-memory="" className="flex flex-col gap-4 px-1 pt-2">
       {!memory.mine && <MemoryReviewNotice bot={bot} />}
       <p className="px-3.5 text-[13px] leading-normal text-ink-secondary">{t("memoryPage.description")}</p>
-      <MemoryText attr="bot" label={t("memoryPage.onlyBot")} doc={index} placeholder={t("memoryPage.empty")}
-        save={(text, hash) => saveMemoryDoc(bot.id, MEMORY_INDEX, text, hash, memory.mine)} />
-      {topics.map((doc) => (
-        <MemoryText key={doc.path} attr={doc.path} label={doc.path.replace(/^memory\//, "").replace(/\.md$/, "")} doc={doc} placeholder={t("memoryPage.empty")}
-          save={(text, hash) => saveMemoryDoc(bot.id, doc.path, text, hash, memory.mine)} />
-      ))}
+      <section aria-labelledby="memory-private-heading" className="flex flex-col gap-4">
+        <h2 id="memory-private-heading" className="px-3.5 text-[13px] font-medium leading-normal text-ink-secondary">{t("memoryPage.onlyBot")}</h2>
+        <MemoryText attr="bot" label={t("memoryPage.common")} doc={index} placeholder={t("memoryPage.empty")}
+          save={(text, hash) => saveMemoryDoc(bot.id, MEMORY_INDEX, text, hash, memory.mine)} />
+        {topics.map((doc) => (
+          <MemoryText key={doc.path} attr={doc.path} label={doc.path.replace(/^memory\//, "").replace(/\.md$/, "")} doc={doc} placeholder={t("memoryPage.empty")}
+            save={(text, hash) => saveMemoryDoc(bot.id, doc.path, text, hash, memory.mine)} />
+        ))}
+      </section>
       {!memory.mine && <Card><LinkRow onClick={() => setSharedOpen(true)}>{t("memoryPage.allBots")}</LinkRow></Card>}
       {sharedOpen && <AccountMemoryDialog onClose={() => setSharedOpen(false)} />}
       {teamSaved.entries.length > 0 && (
@@ -226,6 +231,14 @@ export function PageBody({ page, onOpen, editingInstructions, onEditInstructions
   switch (page) {
     case "settings":
       return <SettingsPage {...context} onOpen={onOpen} editingInstructions={editingInstructions} onEditInstructions={onEditInstructions} />;
+    case "model":
+      return <ModelSettings {...context} />;
+    case "approvals":
+      return <ApprovalSettings {...context} />;
+    case "reply":
+      return <ReplySettings {...context} />;
+    case "more":
+      return <MoreBotSettings {...context} />;
     case "where":
       return <WherePage {...context} />;
     case "routines":

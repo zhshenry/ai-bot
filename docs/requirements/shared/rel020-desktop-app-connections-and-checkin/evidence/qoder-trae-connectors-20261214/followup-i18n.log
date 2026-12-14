@@ -1,0 +1,7 @@
+
+> ai-bot@0.2.4-rc.3 i18n:check C:\Myself\vibe_coding\ai_bot
+> node scripts/generate-locale.mjs --check
+
+zh.json: 100% (12539/12539)
+zh.json: nativeCli.details.capability.pi: English source changed; refresh the translation or remove it for English fallback
+ ELIFECYCLE  Command failed with exit code 1.

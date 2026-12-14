@@ -1,0 +1,60 @@
+{
+  "readOnly": true,
+  "scope": "installed program metadata and preload contract only; no personal chats or login",
+  "records": [
+    {
+      "version": "5.12.2",
+      "packageVersion": "5.12.2",
+      "main": "main/index.js",
+      "renderer": "renderer/index.html",
+      "rendererPresent": true,
+      "preloadSha256": "c4c3b5a8f5f0b87a50329b38cb5d82e5fabcdc72338c37d01003da73f86a19d7",
+      "globals": [
+        "__wbInvoke",
+        "__wbEventBridge",
+        "workbuddyDesktop"
+      ],
+      "channels": [
+        "auth:getAccount",
+        "session:create",
+        "session:get",
+        "session:load",
+        "session:sendMessage",
+        "session:cancel",
+        "session:rename",
+        "session:delete",
+        "session:resolvePermission",
+        "session:rejectPermission",
+        "session:answerQuestion",
+        "session:cancelQuestion"
+      ]
+    },
+    {
+      "version": "5.13.1",
+      "packageVersion": "5.13.1",
+      "main": "main/index.js",
+      "renderer": "renderer/index.html",
+      "rendererPresent": true,
+      "preloadSha256": "336893935ca199ddaf434acbedc392ac8e8b7ac844cf2cfc476d6f30136d4e20",
+      "globals": [
+        "__wbInvoke",
+        "__wbEventBridge",
+        "workbuddyDesktop"
+      ],
+      "channels": [
+        "auth:getAccount",
+        "session:create",
+        "session:get",
+        "session:load",
+        "session:sendMessage",
+        "session:cancel",
+        "session:rename",
+        "session:delete",
+        "session:resolvePermission",
+        "session:rejectPermission",
+        "session:answerQuestion",
+        "session:cancelQuestion"
+      ]
+    }
+  ]
+}

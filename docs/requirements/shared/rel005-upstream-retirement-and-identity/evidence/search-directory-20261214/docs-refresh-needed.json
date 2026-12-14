@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-14T14:32:41.8385427Z",
+  "ready": false,
+  "scope": "documentation",
+  "file": "docs/requirements/README.md",
+  "before": "606dcb48646f086b93d89d50be9da0522695c83ca12b16079c6fc5b0a1e88b8d",
+  "after": "d116997b7d81ad47abd8ec7d7ba64f98d37544ee774966bd31f7e19faf7c3f97",
+  "sourceStatus": "running",
+  "action": "Preserve concurrent register update; refresh documentation receipt after source completion."
+}

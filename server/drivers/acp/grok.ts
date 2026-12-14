@@ -557,6 +557,7 @@ const support: AcpSupport = {
     ...(turn.effort ? ["--reasoning-effort", turn.effort] : []),
     "stdio",
   ],
+  nativeHistoryArgs: args => [...args.slice(0, -1), "--no-leader", args.at(-1)!],
   oneShotModel: (model, env) => {
     const resolved = ensureGrokInjectSlug(model, env);
     return resolved !== "default" && SLUG.test(resolved) ? resolved : undefined;

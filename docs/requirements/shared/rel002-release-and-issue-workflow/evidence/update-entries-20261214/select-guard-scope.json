@@ -1,0 +1,35 @@
+{
+  "method": "Same native select predicate as the failed shared guard, compared with HEAD source without touching the workspace",
+  "findings": [
+    {
+      "file": "src/components/announcements/AnnouncementsPage.tsx",
+      "currentRawSelects": 0,
+      "headRawSelects": 0,
+      "sha256": "f1e335ab8cb4d2b1338b1c39915347793be4e86bdda35a7d16b1910d7a53c3e6"
+    },
+    {
+      "file": "src/components/announcements/ReleaseRow.tsx",
+      "currentRawSelects": 0,
+      "headRawSelects": 0,
+      "sha256": "d01f640e6058c85b88783f45adfa561edbd692cb501764bd96c3c870bb60f510"
+    },
+    {
+      "file": "src/components/announcements/AnnouncementsPage.test.ts",
+      "currentRawSelects": 0,
+      "headRawSelects": 0,
+      "sha256": "28f9c0a9669a66e28f605d2d51b78dc73b91223d72f33f50db522904d55d4e38"
+    },
+    {
+      "file": "src/lib/updater.ts",
+      "currentRawSelects": 0,
+      "headRawSelects": 0,
+      "sha256": "b23406e3bbcd98da61297509c6065ccc032031148e2f86fea92af228f869f063"
+    },
+    {
+      "file": "src/components/NativeCliAppCard.tsx",
+      "currentRawSelects": 1,
+      "headRawSelects": 0,
+      "sha256": "78856c7b425fbd2d78584bfcab33212a1aadba3728add5878e7c781fb9ae4f59"
+    }
+  ]
+}

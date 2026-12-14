@@ -1,0 +1,6 @@
+{
+  "at": "2026-12-15T01:11:28.4166101+08:00",
+  "reason": "Final consumer audit found LabelAction and ChoiceMenu became orphaned by this change; remove only those retired helpers and their imports before the final source snapshot.",
+  "ownedSupervisor": 26688,
+  "countInterruptedAsPass": false
+}

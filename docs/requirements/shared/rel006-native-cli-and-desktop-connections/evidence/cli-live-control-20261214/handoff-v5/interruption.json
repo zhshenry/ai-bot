@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-14T11:02:37.003Z",
+  "reason": "Shared requirements register was saved after the snapshot; preserve original attempt and rebuild after both writers finish saving.",
+  "drift": [
+    "docs/requirements/README.md"
+  ],
+  "originalStatus": "running",
+  "passedChecks": 12
+}

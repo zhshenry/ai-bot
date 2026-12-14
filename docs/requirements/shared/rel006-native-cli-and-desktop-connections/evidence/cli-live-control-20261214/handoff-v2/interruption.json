@@ -1,0 +1,6 @@
+{
+  "reason": "Stopped own second handoff after confirmed locale-file drift; original receipt and logs preserved",
+  "command": "node  scripts/release/handoff.mjs \"--input\" \".aibot-scratch/verify-tools/cli-control-remaining-20261214/handoff-input-v2.json\" \"--report\" \"docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-live-control-20261214/handoff-v2/receipt.json\"",
+  "at": "2026-12-14T10:23:55.7914143Z",
+  "pid": 4212
+}

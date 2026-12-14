@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-14",
+  "scope": "Grok Build CLI unified listing and shared-session controls; development only",
+  "vendor": "grok 1.0.30",
+  "model": "loopback fixture only",
+  "checks": {
+    "typecheck": "passed",
+    "scopedLint": "passed",
+    "locale": "passed",
+    "uiBuild": "passed",
+    "serverBuild": "passed",
+    "packagedSmoke": "passed",
+    "ui": "passed",
+    "controlTests": "17 passed",
+    "selectAndCatalogTests": "30 passed"
+  },
+  "files": [
+    {
+      "file": "native-grok.json",
+      "sha256": "5c039cd9ae4a7883651b780341eb3882927b60587263f9f2658cc0e9e677c095"
+    },
+    {
+      "file": "control-final.json",
+      "sha256": "8b00bcd8eff712e09f707922e8a7160e8b101c00dbe2db4bdcb00709ca5ddd3f"
+    },
+    {
+      "file": "ui.json",
+      "sha256": "75e829980d89c5fb9451428ebfb2ce2939e02bf377e0026c63a0b926d0daf360"
+    },
+    {
+      "file": "list-zh-wide.png",
+      "sha256": "30ab7b263d5cec6720b1b2efa47d00da80e5e3a1973d4ab2eba76cebd507a0ba"
+    },
+    {
+      "file": "detail-zh-1280.png",
+      "sha256": "332ddfc6e67a1a82157a1c4178890532f5bfc0ff0aca7f4299b203de533e8c55"
+    },
+    {
+      "file": "detail-en-430.png",
+      "sha256": "54323a298b82cc4e41ec8f05fd5f74c4aac67c183cb6324954d0e303d5efc11d"
+    }
+  ],
+  "remaining": [
+    "exact release candidate full Windows matrix",
+    "installed acceptance and release",
+    "real account and legacy/unified-version field qualification"
+  ]
+}

@@ -1,0 +1,14 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/hermes-cli-control.test.ts (13 tests) 12468ms
+   ✓ Hermes rename and idle deletion use revision-fenced native mutations  384ms
+   ✓ Hermes confirms every write, refuses busy deletion and invalidates changed confirmations  445ms
+   ✓ Hermes inserts only into the exact running generation and interrupts with the queue held  437ms
+   ✓ Pi exposes scoped Hermes controls and Full still confirms each write through the connected native application  10184ms
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  00:08:57
+   Duration  16.22s (transform 2.45s, setup 1.16s, import 2.38s, tests 12.47s, environment 0ms)
+

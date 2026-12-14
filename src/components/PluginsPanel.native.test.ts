@@ -82,8 +82,8 @@ it("opens native and direct MCP apps without requesting the Composio catalog, in
   expect(host.textContent).toContain("GitHub");
   expect(host.textContent).not.toContain(t("connectors.setupNeeded"));
   expect(Array.from(host.querySelectorAll("[data-apps-category]")).map(button => button.getAttribute("data-apps-category"))).toEqual(["company", "travel", "food", "email", "developer-tools"]);
-  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(11);
-  expect(host.querySelectorAll('[data-native-app-group="cli"] [data-native-cli]')).toHaveLength(7);
+  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(10);
+  expect(host.querySelectorAll('[data-native-app-group="cli"] [data-native-cli]')).toHaveLength(6);
   expect(host.querySelectorAll('[data-native-app-group="desktop"] [data-native-cli]')).toHaveLength(4);
   expect([...host.querySelectorAll('[data-apps-grid] h2, [data-apps-grid] h3')].map(heading => heading.textContent)).toEqual([
     t("apps.filter.company"), t("apps.filter.travel"), t("apps.filter.food"), t("apps.filter.email"), t("apps.category.developerTools"),
@@ -126,7 +126,7 @@ it("keeps search inside its category and restores that category when cleared", a
   await click('[data-apps-filter="all"]');
   expect(host.querySelectorAll("[data-hosted-app]")).toHaveLength(HOSTED_MCP_APPS.length);
   expect(officeShown("welink")).toBe(true); expect(officeShown("weclaw")).toBe(true);
-  expect(nativeShown("email")).toBe(true); expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(11);
+  expect(nativeShown("email")).toBe(true); expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(10);
 });
 
 it("keeps the global connected count and connection filter while changing categories", async () => {
@@ -147,8 +147,9 @@ it("searches individual CLI cards and includes explicit connections in Connected
     snapshot: { state: "available", version: "1.0.30" }, models: { default: "", options: [] } } as InstanceInfo];
   await draw();
   expect(host.querySelector('[data-apps-filter="connected"]')!.textContent).toContain(t("apps.connectedCount", { count: 1 }));
-  await search("Grok");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(3);
-  expect([...host.querySelectorAll("[data-app-tile]")].map(row => row.getAttribute("data-app-tile"))).toEqual(expect.arrayContaining(["cli-cursor", "cli-grok", "cli-cursor-desktop"]));
+  await search("Grok");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(2);
+  expect([...host.querySelectorAll("[data-app-tile]")].map(row => row.getAttribute("data-app-tile"))).toEqual(expect.arrayContaining(["cli-grok", "cli-cursor-desktop"]));
+  expect(host.querySelector('[data-app-tile="cli-cursor"]')).toBeNull();
   await search("");await click('[data-apps-filter="connected"]');
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(1);
   expect(host.querySelector('[data-app-tile="cli-grok"]')).not.toBeNull();
@@ -159,6 +160,32 @@ it("keeps the removed AgentMail app out of search", async () => {
   expect(host.querySelectorAll("[data-hosted-app]")).toHaveLength(0);
   expect(host.querySelector('[data-hosted-app="agentmail"]')).toBeNull();
   expect(nativeShown("email")).toBe(false); expect(host.querySelector('[data-native-card="postiz"]')).toBeNull();
+});
+
+it("merges Grok CLI sources, keeps their settings separate, and disconnects the product", async () => {
+  const source = (instanceId: string, driverKind: string, cli: string, directory: string, version: string) => ({
+    instanceId, driverKind, displayName: "Grok Build", cli, cliConnected: true, snapshot: { state: "available", version },
+    nativeConfig: { directory, directoryExists: true, state: "detected" }, models: { default: CLI_DEFAULT_MODEL, options: [{ id: CLI_DEFAULT_MODEL, label: "Follow CLI" }] },
+  }) as InstanceInfo;
+  fixture.state.instances = [source("grok", "grokAgent", "C:/fixture/grok.exe", "C:/fixture/.grok", "1.0.30"),
+    source("cursor", "cursorAgent", "C:/fixture/cursor-agent.exe", "C:/fixture/.cursor", "2026.12.01")];
+  await draw();
+  expect(host.querySelector('[data-app-tile="cli-cursor"]')).toBeNull();
+  expect(host.querySelector('[data-apps-filter="connected"]')!.textContent).toContain(t("apps.connectedCount", { count: 1 }));
+  await search("cursor-agent"); expect(host.querySelector('[data-app-tile="cli-grok"]')).not.toBeNull();
+  await click('[data-app-tile="cli-grok"]');
+  const select = host.querySelector<HTMLSelectElement>("[data-grok-cli-source]")!;
+  expect(select.value).toBe("grok");
+  expect(host.querySelector('[data-app-detail]')!.textContent).toContain("C:/fixture/.grok");
+  await act(async () => { select.value = "cursor"; select.dispatchEvent(new Event("change", { bubbles: true })); });
+  expect(host.querySelector('[data-native-cli-setup="cursorAgent"]')).not.toBeNull();
+  expect(host.querySelector('[data-app-detail]')!.textContent).toContain("C:/fixture/.cursor");
+  expect(api).not.toHaveBeenCalled();
+  await click("[data-cli-connect]");
+  expect(vi.mocked(api).mock.calls.filter(([path]) => String(path).startsWith("/api/instances/"))).toEqual([
+    ["/api/instances/grok", { method: "PATCH", body: JSON.stringify({ cliConnected: false }) }],
+    ["/api/instances/cursor", { method: "PATCH", body: JSON.stringify({ cliConnected: false }) }],
+  ]);
 });
 
 it("does not bring a removed app back through search, and clearing search restores native apps", async () => {
@@ -194,10 +221,10 @@ it("filters only local AI applications and keeps search inside that category", a
   expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "togglePlugins", open: true, surface: "local-ai" });
   fixture.state = { ...fixture.state, pluginsSurface: "local-ai" };await draw();
   expect(host.querySelector('[data-apps-filter="local-ai"]')!.getAttribute("aria-pressed")).toBe("true");
-  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(11);
+  expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(10);
   expect(host.querySelectorAll("[data-hosted-app]")).toHaveLength(0);
   expect(nativeShown("email")).toBe(false);expect(host.querySelector("[data-mcp-servers]")).toBeNull();
-  await search("Grok");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(3);
+  await search("Grok");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(2);
   await search("Whop");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(0);
   expect(host.querySelector('[data-apps-section="apps-local-ai-title"] [role="status"]')?.textContent).toContain(t("connectors.noAppsFound"));
   await search("");await click('[data-apps-filter="local-ai"]');
@@ -257,9 +284,9 @@ it("keeps the catalog compact and opens native setup in a separate page without 
   expect(detail.textContent).toContain("0.173.0");
   expect(detail.querySelector('[data-native-cli-setup="codex"]')).not.toBeNull();
   const capabilities = detail.querySelector("[data-native-cli-capabilities]")!;
-  expect([...capabilities.querySelectorAll("dt")].map(heading => heading.textContent)).toEqual([t("nativeCli.details.canDo"), t("nativeCli.details.howTo"), t("nativeCli.details.limits")]);
+  expect([...detail.querySelectorAll("[data-app-detail-section] > h4")].map(heading => heading.textContent)).toEqual([t("apps.detail.capabilities"), t("apps.detail.status"), t("apps.detail.tips")]);
   expect(capabilities.textContent).toContain(t("nativeCli.details.capability.codex"));
-  expect(capabilities.textContent).toContain(t("nativeCli.details.desktopConnection"));
+  expect(detail.querySelector('[data-app-detail-section="tips"]')!.textContent).toContain(t("nativeCli.details.desktopConnection"));
   expect(host.querySelector("[data-apps-back]")).toBe(document.activeElement);
   expect(api).not.toHaveBeenCalled();
   await click("[data-apps-back]");
@@ -292,12 +319,12 @@ it.each(["en", "zh"])("describes live and background controls on the CLI pages i
       ["claude", "nativeCli.details.capability.claudeCli", "nativeCli.details.limit.claudeCli"],
     ] as const) {
       await click(`[data-app-tile="cli-${app}"]`);
-      let detail = host.querySelector("[data-native-cli-capabilities]")!;
+      let detail = host.querySelector("[data-app-detail]")!;
       expect(detail.textContent).toContain(t(capability));
       expect(detail.textContent).toContain(t(limit));
       await click("[data-apps-back]");
       await click(`[data-app-tile="cli-${app}-desktop"]`);
-      detail = host.querySelector("[data-native-cli-capabilities]")!;
+      detail = host.querySelector("[data-app-detail]")!;
       expect(detail.textContent).toContain(t("nativeCli.details.desktopConnection"));
       expect(detail.textContent).not.toContain(t(capability));
       await click("[data-apps-back]");

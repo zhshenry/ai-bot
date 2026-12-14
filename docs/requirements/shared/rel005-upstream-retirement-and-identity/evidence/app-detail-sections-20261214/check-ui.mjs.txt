@@ -1,0 +1,140 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {launchVerificationServer} from '../../../scripts/control-ai-bot.ts';
+import {mountPreview} from '../../../scripts/testing/preview-fixture.ts';
+
+const require=createRequire('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json');
+const {chromium}=require('playwright');
+const output=join(process.cwd(),'.aibot-scratch/verify-evidence/app-detail-sections-20261214');
+const pictures='C:/Users/henry/.codex/visualizations/2026/12/08/01a255de-6ddf-7401-bf47-ea6eb26574a3/app-detail-sections';
+const runName=process.argv[2]??'ui';mkdirSync(output,{recursive:true});mkdirSync(pictures,{recursive:true});
+const report={browser:'Browser plugin not available; owned Playwright Chrome',cases:[],errors:[],console:[],screenshots:[]};
+let fixture,preview,browser,activePage;
+try{
+  fixture=await launchVerificationServer(process.env,undefined,undefined,undefined,undefined,{scripted:true});
+  preview=await mountPreview(fixture,{entry:'/.aibot-scratch/verify-tools/app-detail-sections-20261214/preview.tsx',route:'/__app-detail-sections.html',title:'AI Bot app detail sections fixture',logLevel:'error'});
+  report.url=preview.previewUrl;
+  browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',ignoreDefaultArgs:['--hide-scrollbars']});
+  const quick=process.argv[3]==='github';
+  const matrix=quick?[['zh','daylight',430]]:process.argv[3]==='dark'?[['en','midnight',1440]]:[['zh','daylight',1440],['en','midnight',1440],['zh','daylight',430]];
+  for(const [language,skin,width] of matrix){
+    const locale=JSON.parse(readFileSync(`src/locales/${language}.json`,'utf8'));
+    const context=await browser.newContext({viewport:{width,height:1000}});
+    const page=await context.newPage();activePage=page;
+    page.on('pageerror',error=>report.errors.push(String(error)));
+    page.on('console',message=>{if(['warning','error'].includes(message.type()))report.console.push(message.text());});
+    let codeaiConnected=false,codeaiProblem='offline';
+    const writes=[];
+    const server=(name)=>({name,command:'fixture-mcp',args:[],envKeys:[],enabled:true});
+    const servers=()=>[server('fixture-notes'),...(codeaiConnected?[{...server('codeai'),command:'node',args:['/fixture/harness-mcp-proxy.ts','codeai','00000000-0000-4000-8000-000000000000']}]:[])];
+    await page.route('**/api/**',async route=>{
+      const request=route.request(),path=new URL(request.url()).pathname,method=request.method();
+      if(!['GET','HEAD'].includes(method))writes.push({path,method});
+      let body;
+      if(path==='/api/mcp/servers')body={servers:servers()};
+      else if(path==='/api/codeai'){
+        if(method==='POST'){codeaiConnected=true;codeaiProblem=null;}
+        if(method==='DELETE'){codeaiConnected=false;codeaiProblem=null;}
+        body={supported:true,configured:codeaiConnected,connected:codeaiConnected,...(codeaiProblem?{problem:codeaiProblem}:{})};
+      }
+      else if(path==='/api/workbuddy')body={supported:true,configured:true,connected:true,account:{id:'fixture-account',name:'测试用户'},checkin:{status:'claimed'}};
+      else if(path==='/api/workbuddy/desktop')body={supported:true,configured:false,connected:false,control:{configured:false,connected:false,starting:false}};
+      else if(path.startsWith('/api/desktop-apps/'))body={supported:true,installations:[{executable:'C:/Fixture/App/app.exe',version:'1.2.3'}]};
+      else if(path.startsWith('/api/native-office/'))body={supported:true,configured:false,connected:false,auth:{state:'needs-login'}};
+      else if(path==='/api/email')body={state:'ready',accounts:[]};
+      else if(path.startsWith('/api/instances/')&&method==='PATCH'){
+        const id=decodeURIComponent(path.split('/')[3]),connected=request.postDataJSON().cliConnected;
+        await page.evaluate(([id,connected])=>{window.appDetailsFixture.nativeConnected[id]=connected;},[id,connected]);body={ok:true};
+      }
+      if(body!==undefined)return route.fulfill({json:body});
+      if(!['GET','HEAD'].includes(method))throw new Error(`Unexpected fixture write ${method} ${path}`);
+      return route.continue();
+    });
+    await page.goto(`${preview.previewUrl}?language=${language}&skin=${skin}`);
+    assert.equal(await page.title(),'AI Bot app detail sections fixture');
+    assert.equal(new URL(page.url()).pathname,'/__app-detail-sections.html');
+    await page.locator('[data-apps-list] [data-app-tile="codeai-desktop"]:visible').waitFor();
+    await page.evaluate(()=>document.fonts.ready);
+    assert.equal(await page.locator('vite-error-overlay').count(),0);
+    const entry={language,skin,width,details:[],interactions:[],writes};report.cases.push(entry);
+    const modal=page.locator('[data-tour="apps-panel"]');
+    await modal.evaluate(async element=>{await Promise.all(element.getAnimations().map(animation=>animation.finished));});
+    const frame=await modal.boundingBox();
+    entry.frame=frame;
+    const shot=async name=>{const path=join(pictures,`${runName}-${language}-${skin}-${width}-${name}.png`);await page.screenshot({path});report.screenshots.push(path);};
+    const check=async id=>{
+      const detail=page.locator('[data-app-detail]');
+      await detail.locator(`[data-app-tile="${id}"]`).waitFor();
+      const headings=await detail.locator('[data-app-detail-section] > h4').allTextContents();
+      assert.deepEqual(headings,['capabilities','status','tips'].map(kind=>locale[`apps.detail.${kind}`]),id);
+      for(const kind of ['capabilities','status','tips'])assert((await detail.locator(`[data-app-detail-section="${kind}"]`).innerText()).length>headings[['capabilities','status','tips'].indexOf(kind)].length,id);
+      const overflow=await detail.evaluate(element=>({client:element.clientWidth,scroll:element.scrollWidth}));
+      assert(overflow.scroll<=overflow.client+1,`${id} overflows horizontally`);
+      const current=await modal.boundingBox();for(const key of ['x','width'])assert(Math.abs(current[key]-frame[key])<1.1,`${id} moved modal ${key}`);
+      return {id,headings,overflow,frame:current};
+    };
+    const back=async()=>{await page.locator('[data-apps-back]').click();await page.locator('[data-app-detail]').waitFor({state:'detached'});};
+    const ids=await page.locator('[data-apps-list] [data-app-tile]:visible').evaluateAll(elements=>elements.map(element=>element.dataset.appTile));
+    assert(ids.includes('codeai-desktop')&&ids.includes('workbuddy-desktop')&&ids.includes('email')&&ids.includes('github')&&ids.includes('welink'));
+    for(const id of quick?['github']:ids){
+      const trigger=page.locator(`[data-apps-list] [data-app-tile="${id}"]:visible`);
+      await trigger.click();entry.details.push(await check(id));
+      if(['codeai-desktop','workbuddy-desktop','cli-grok','welink'].includes(id)&&width===1440&&language==='zh')await shot(id);
+      if(id==='codeai-desktop'&&(width===430||language==='en'))await shot(id);
+      await back();assert.equal(await trigger.evaluate(element=>element===document.activeElement),true);
+    }
+    assert.equal(writes.length,0,'opening details caused a write');
+    await page.locator('[data-apps-list] [data-app-tile="codeai-desktop"]:visible').click();
+    await page.locator('[data-app-detail-section="status"]').getByText(locale['codeai.problem.offline'],{exact:true}).waitFor();
+    await page.locator('[data-app-detail] [data-app-action]').click();
+    await page.locator('[data-app-detail-section="status"]').getByText(locale['codeai.connected'],{exact:true}).waitFor();
+    await check('codeai-desktop');
+    await page.locator('[data-app-detail] [data-app-bot-access="codeai"]').waitFor();
+    if(width===1440&&language==='zh')await shot('codeai-connected');
+    await page.locator('[data-app-detail] [data-app-action]').click();
+    await page.locator('[data-app-detail-section="status"]').getByText(locale['codeai.openApp'],{exact:true}).waitFor();
+    entry.interactions.push('CodeAI offline -> connected -> disconnected, retained three sections');await back();
+    codeaiProblem='auth';
+    await page.locator('[data-apps-list] [data-app-tile="codeai-desktop"]:visible').click();
+    await page.locator('[data-app-detail-section="status"]').getByText(locale['codeai.problem.auth'],{exact:true}).waitFor();
+    await check('codeai-desktop');await back();
+    entry.interactions.push('CodeAI authorization error appears inside connection status');
+    await page.locator('[data-apps-list] [data-app-tile="github"]:visible').click();
+    await page.locator('[data-app-detail] [data-app-action]').click();
+    await page.locator('[data-app-detail-section="status"] input[type="password"]').fill('fixture-never-submitted');
+    if(quick){
+      const submit=page.locator('[data-app-detail] form button[type="submit"]');
+      await page.waitForFunction(()=>{const button=document.querySelector('[data-app-detail] form button[type="submit"]');return button&&!button.disabled;});
+      await submit.evaluate(async element=>{await Promise.all(element.getAnimations().map(animation=>animation.finished.catch(()=>{})));});
+      entry.githubSubmit=await submit.evaluate(element=>{const style=getComputedStyle(element);return {text:element.textContent,disabled:element.disabled,color:style.color,background:style.backgroundColor,opacity:style.opacity};});
+      assert.equal(entry.githubSubmit.text,locale['connectors.action.connect']);
+      assert.notEqual(entry.githubSubmit.color,'rgba(0, 0, 0, 0)');
+    }
+    await check('github');if(width===430)await shot('github-setup');
+    await back();await page.locator('[data-apps-list] [data-app-tile="github"]:visible').click();
+    assert.equal(await page.locator('[data-app-detail] input[type="password"]').count(),0);await back();
+    entry.interactions.push('GitHub setup stays inside status, Back clears unsaved token');
+    await page.locator('[data-apps-list] [data-app-tile="email"]:visible').click();
+    await page.locator('[data-app-detail] [data-app-action]').click();
+    await page.locator('[data-app-detail-section="status"] [data-email-form]').waitFor();await check('email');await back();
+    entry.interactions.push('Email connection form stays inside status');
+    const nativeId=ids.find(id=>id.startsWith('cli-'));
+    await page.locator(`[data-apps-list] [data-app-tile="${nativeId}"]:visible`).click();
+    await page.locator('[data-app-detail] [data-cli-connect]').click();
+    await page.locator('[data-app-detail] [data-cli-connected="true"]').waitFor();await check(nativeId);await back();
+    entry.interactions.push('Native CLI connection updates current status');
+    await page.locator('[data-apps-filter="connected"]').click();
+    await page.locator('[data-apps-list] [data-app-tile="fixture-notes"]:visible').click();
+    entry.details.push(await check('fixture-notes'));
+    if(width===1440&&language==='zh')await shot('custom-mcp');
+    await page.locator('[data-app-detail] [data-app-action]').click();
+    assert.equal(await page.locator('[data-apps-filter="mcp"]').getAttribute('aria-pressed'),'true');
+    entry.interactions.push('Custom MCP details retain management navigation');
+    assert.deepEqual(writes.map(write=>write.path).sort(),['/api/codeai','/api/codeai',`/api/instances/${nativeId.slice(4)}`].sort());
+    await context.close();
+  }
+  assert.deepEqual(report.errors,[]);assert.deepEqual(report.console,[]);report.passed=true;
+}catch(error){report.failure=String(error.stack??error);process.exitCode=1;if(activePage&&!activePage.isClosed())await activePage.screenshot({path:join(pictures,`${runName}-failure.png`)});}
+finally{await browser?.close();await preview?.close();await fixture?.close();writeFileSync(join(output,`${runName}-results.json`),JSON.stringify(report,null,2));console.log(JSON.stringify({passed:report.passed??false,cases:report.cases.length,details:report.cases.map(item=>item.details.length),errors:report.errors,console:report.console,failure:report.failure,screenshots:report.screenshots},null,2));}

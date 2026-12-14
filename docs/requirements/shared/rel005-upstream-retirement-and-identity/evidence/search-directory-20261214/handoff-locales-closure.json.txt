@@ -1,0 +1,77 @@
+{
+  "requirement": "REL005",
+  "scope": "搜索名录十二条文案所在三份共享语言目录的当前完整文件；范围不含易并行变化的需求索引，保留完整发现清单并将未修改消费者交给准确候选的完整 Windows 八片",
+  "files": [
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json"
+  ],
+  "checks": [
+    [
+      "pnpm",
+      "i18n:check"
+    ],
+    [
+      "pnpm",
+      "typecheck"
+    ]
+  ],
+  "windowsMatrix": {
+    "include": [
+      {
+        "os": "windows-2022",
+        "shard": 1,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 2,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 3,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 4,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 5,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 6,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 7,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 8,
+        "shards": 8,
+        "files": ""
+      }
+    ]
+  },
+  "remaining": [
+    "仅本地开发交接。明确安排准确候选的完整 Windows 八片执行并认证本回执保留的未修改消费者；当前未运行，不可仅凭本地 passed 发版。",
+    "八份搜索代码以其 schema 2 标准回执为准；当前需求索引、专项文档和原件另做文档快照。",
+    "未进行安装验收或发布。"
+  ],
+  "blockers": []
+}

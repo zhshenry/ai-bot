@@ -29,8 +29,8 @@ const bot = (id: string, extra: Partial<Bot> = {}): Bot => ({
 const dispatch = vi.fn();
 let host: HTMLDivElement;
 let root: Root;
-const render = (bots: Bot[]) => flushSync(() => root.render(createElement(BotEditorStore, {
-  value: { state: { ...initialState, connected: true, bots, selectedId: bots[0]!.id }, dispatch,
+const render = (bots: Bot[], pendingQueued = initialState.pendingQueued) => flushSync(() => root.render(createElement(BotEditorStore, {
+  value: { state: { ...initialState, connected: true, bots, selectedId: bots[0]!.id, pendingQueued }, dispatch,
     flushBotPatches: async () => null, refreshInstances: async () => {}, refreshModels: async () => {} },
   children: createElement(Sidebar, { open: true, onClose: () => {} }),
 })));
@@ -94,6 +94,32 @@ for (const advanced of [false, true]) {
   describe(`dragging a bot in ${advanced ? "Advanced" : "Simple"} mode`, () => {
     beforeEach(() => { mode.advanced = advanced; });
 
+    it("keeps saved positions and mounted rows through status changes", () => {
+      const alpha = bot("alpha"), bravo = bot("bravo"), charlie = bot("charlie");
+      render([alpha, bravo, charlie]);
+      const row = document.querySelector('[data-sidebar-bot-row="bravo"]');
+      const states: Partial<Bot>[] = [
+        { busy: true },
+        { activity: "working" },
+        { activity: "waiting-on-you" },
+        { tasks: [{ threadId: "bravo-job", title: "Job", createdAt: 1, busy: true, activity: "working" }] },
+        { tasks: [{ threadId: "bravo-job", title: "Job", createdAt: 1, activity: "waiting-on-you" }] },
+        { waitingForTeammates: true },
+        { unread: true },
+        {},
+      ];
+      for (const state of states) {
+        render([alpha, { ...bravo, ...state }, charlie]);
+        expect(order(), JSON.stringify(state)).toEqual(["alpha", "bravo", "charlie"]);
+        expect(document.querySelector('[data-sidebar-bot-row="bravo"]')).toBe(row);
+        expect(saved()).toEqual([]);
+      }
+      render([alpha, bravo, charlie], { "bravo-t": [{ queueId: "queued", text: "Next task" }] });
+      expect(order()).toEqual(["alpha", "bravo", "charlie"]);
+      expect(document.querySelector('[data-sidebar-bot-row="bravo"]')).toBe(row);
+      expect(saved()).toEqual([]);
+    });
+
     it("moves it below another bot and saves the order", () => {
       render([bot("alpha"), bot("bravo"), bot("charlie"), bot("delta")]);
       expect(order()).toEqual(["alpha", "bravo", "charlie", "delta"]);
@@ -101,45 +127,44 @@ for (const advanced of [false, true]) {
       expect(saved()).toEqual([{ type: "botsOrdered", botIds: ["alpha", "bravo", "delta", "charlie"] }]);
     });
 
-    it("puts a bot dropped above a working one first among the rest, without storing the working one's place", () => {
-      // Saved alpha, bravo, charlie, delta; delta is working, so it is drawn first.
+    it("lets a working bot move manually from its saved place", () => {
       render([bot("alpha"), bot("bravo"), bot("charlie"), bot("delta", { busy: true })]);
-      expect(order()).toEqual(["delta", "alpha", "bravo", "charlie"]);
-      dragOnto("charlie", "delta", "top");
-      expect(saved()).toEqual([{ type: "botsOrdered", botIds: ["charlie", "alpha", "bravo", "delta"] }]);
+      expect(order()).toEqual(["alpha", "bravo", "charlie", "delta"]);
+      dragOnto("delta", "alpha", "top");
+      expect(saved()).toEqual([{ type: "botsOrdered", botIds: ["delta", "alpha", "bravo", "charlie"] }]);
     });
 
-    it("says only a keyboard move the rows show: Alt+Up past a working bot changes nothing", () => {
+    it("moves by keyboard through working bots in the saved order", () => {
       render([bot("alpha"), bot("bravo"), bot("delta", { busy: true })]);
-      expect(order()).toEqual(["delta", "alpha", "bravo"]);
+      expect(order()).toEqual(["alpha", "bravo", "delta"]);
       const press = (id: string, key: string) => flushSync(() => document.querySelector(`[data-sidebar-bot-row="${id}"]`)!
         .dispatchEvent(new KeyboardEvent("keydown", { key, altKey: true, bubbles: true, cancelable: true })));
       press("alpha", "ArrowUp");
       expect(saved()).toEqual([]);
       expect(document.body.textContent).not.toContain("moved to position");
-      press("alpha", "ArrowDown");
-      expect(saved()).toEqual([{ type: "botsOrdered", botIds: ["bravo", "alpha", "delta"] }]);
-      expect(document.body.textContent).toContain("Alpha moved to position 3 of 3");
+      press("bravo", "ArrowDown");
+      expect(saved()).toEqual([{ type: "botsOrdered", botIds: ["alpha", "delta", "bravo"] }]);
+      expect(document.body.textContent).toContain("Bravo moved to position 3 of 3");
     });
 
-    it("moves a bot below a waiting one's place among the rows as drawn", () => {
+    it("moves a bot below a waiting bot at its saved position", () => {
       render([bot("alpha"), bot("bravo", { activity: "waiting-on-you" }), bot("charlie"), bot("delta")]);
-      expect(order()).toEqual(["bravo", "alpha", "charlie", "delta"]);
+      expect(order()).toEqual(["alpha", "bravo", "charlie", "delta"]);
       dragOnto("delta", "bravo", "bottom");
-      expect(saved()).toEqual([{ type: "botsOrdered", botIds: ["delta", "alpha", "bravo", "charlie"] }]);
+      expect(saved()).toEqual([{ type: "botsOrdered", botIds: ["alpha", "bravo", "delta", "charlie"] }]);
     });
 
     it("includes unread bots in the saved order alongside the rest of their list", () => {
       const unread = bot("echo", { tasks: [{ threadId: "echo-t", title: "Chat", createdAt: 1, unread: true }] });
       render([bot("alpha"), bot("bravo"), bot("charlie"), bot("delta", { busy: true }), unread]);
-      expect(order()).toEqual(["delta", "alpha", "bravo", "charlie", "echo"]);
-      dragOnto("charlie", "delta", "top");
+      expect(order()).toEqual(["alpha", "bravo", "charlie", "delta", "echo"]);
+      dragOnto("charlie", "alpha", "top");
       expect(saved()).toEqual([{ type: "botsOrdered", botIds: ["charlie", "alpha", "bravo", "delta", "echo"] }]);
       dispatch.mockReset();
       flushSync(() => document.querySelector('[data-sidebar-bot-row="alpha"]')!
         .dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", altKey: true, bubbles: true, cancelable: true })));
       expect(saved()).toEqual([{ type: "botsOrdered", botIds: ["bravo", "alpha", "charlie", "delta", "echo"] }]);
-      expect(document.body.textContent).toContain("Alpha moved to position 3 of 5");
+      expect(document.body.textContent).toContain("Alpha moved to position 2 of 5");
     });
   });
 }

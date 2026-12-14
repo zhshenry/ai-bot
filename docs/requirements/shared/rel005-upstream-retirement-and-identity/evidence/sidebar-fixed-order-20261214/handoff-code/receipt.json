@@ -1,0 +1,333 @@
+{
+  "schema": 2,
+  "requirement": "REL005",
+  "scope": "Bot 侧栏按保存顺序显示，回复、执行任务、等待确认等状态只更新提示，保留分组、拖动与键盘排序",
+  "head": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "files": [
+    {
+      "file": "src/components/Sidebar.tsx",
+      "object": "f4c826aa5bb9a94371e0036c2c295b77b51a68b7",
+      "sha256": "8df325cd023b7a1450b09bfa3cdf605a366f43ea08f7c6612a4b43a556318310"
+    },
+    {
+      "file": "src/components/SidebarBotDrag.tsx",
+      "object": "f5612787e4b0786ffec6a1a5eef938b239cc3a3d",
+      "sha256": "c58c464ae4edc5927469264b1ca648876d7b9798d0d76fd12a76013d24401175"
+    },
+    {
+      "file": "src/components/Sidebar.bot-reorder.dom.test.ts",
+      "object": "4e1d1833846d25945c4e627674d6e458f946d486",
+      "sha256": "e67fe03cc0a5b2ec1b8034a1b23cace877ec0407ba2db261cbdade9803a96264"
+    },
+    {
+      "file": "src/components/Sidebar.departments.test.ts",
+      "object": "29e2c2f157c7e15fc696781891ffe476cdefcc9f",
+      "sha256": "ce3ba562bbd268245f7493f0e3b4eff8fe171d2f5e9e951910f96b9756da37e8"
+    },
+    {
+      "file": "src/lib/sidebar-layout.ts",
+      "object": "e314b68a42308c21529ab2d9b98491d6a4abea76",
+      "sha256": "36241c3720692943afaf9851fa0d8c66bfd6337dd1e1f8fc7ea2d2c7f8de47dc"
+    },
+    {
+      "file": "src/lib/sidebar-layout.test.ts",
+      "object": "34e8cd08458dc9418ed103c3eff37dfbcfbfb066",
+      "sha256": "46abdfed66de7e89aa6746d994793e3eddf72bb20dafb553e843dceefe4f23f2"
+    },
+    {
+      "file": "src/lib/sidebar-bot-drop.ts",
+      "object": "eb4dbd985f5df79625471117eeacb64f6d9f919c",
+      "sha256": "6cbc2e4e19ae5befc70ca5b4d16167072ae5aa7963edcdbe05f3755129bfa6c8"
+    },
+    {
+      "file": "src/lib/sidebar-bot-drop.test.ts",
+      "object": "c48359a5e75b873403abb182542efb30a9cdc0f6",
+      "sha256": "6d4d627effee7c6f86a9cfba65c673fa6981fb73c7c76f97c14e92bd7ffcddff"
+    }
+  ],
+  "remaining": [
+    "本项仅本地开发；准确候选完整 Windows、真实安装和发行另验"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-14T03:27:38.856Z",
+  "status": "failed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "src/components/Sidebar.tsx",
+        "src/components/SidebarBotDrag.tsx",
+        "src/components/Sidebar.bot-reorder.dom.test.ts",
+        "src/components/Sidebar.departments.test.ts",
+        "src/lib/sidebar-layout.ts",
+        "src/lib/sidebar-layout.test.ts",
+        "src/lib/sidebar-bot-drop.ts",
+        "src/lib/sidebar-bot-drop.test.ts"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-14T03:28:37.227Z",
+      "finishedAt": "2026-12-14T03:28:37.658Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "tsc",
+        "-b"
+      ],
+      "log": "check-2.log",
+      "status": "failed",
+      "startedAt": "2026-12-14T03:28:37.661Z",
+      "finishedAt": "2026-12-14T03:28:39.925Z",
+      "sha256": "e46633a0ad8e0c17feeac12c323ba6189f117434e68d35d38dda976bf4a8ddd3"
+    }
+  ],
+  "selection": {
+    "base": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+    "platform": "win32",
+    "relatedTests": [
+      "src/App.engine-status.test.ts",
+      "src/App.inbox-panel.test.ts",
+      "src/App.settings-links.test.ts",
+      "src/App.viewer-close.test.ts",
+      "src/state/held-in-background.test.ts",
+      "src/state/snapshot-tail.test.ts",
+      "src/state/tail-review.test.ts",
+      "src/lib/automation-note.test.ts",
+      "src/lib/default-bot.test.ts",
+      "src/lib/sidebar-bot-drop.test.ts",
+      "src/lib/sidebar-layout.test.ts",
+      "src/lib/sidebar-preferences.test.ts",
+      "src/lib/team-bulk-settings.test.ts",
+      "src/components/ArchivedBotsPanel.test.ts",
+      "src/components/bot-archive.test.ts",
+      "src/components/BotContextMenu.member.test.ts",
+      "src/components/BotContextMenu.position.test.ts",
+      "src/components/BotModelBadge.test.ts",
+      "src/components/BotThreads.test.ts",
+      "src/components/sidebar-preview.test.ts",
+      "src/components/Sidebar.bot-reorder.dom.test.ts",
+      "src/components/Sidebar.bulk-folders.test.ts",
+      "src/components/Sidebar.continuous-chat.test.ts",
+      "src/components/Sidebar.departments.test.ts",
+      "src/components/Sidebar.folder-archived.dom.test.ts",
+      "src/components/Sidebar.folder-count-archived.dom.test.ts",
+      "src/components/Sidebar.folder-show-all.test.ts",
+      "src/components/Sidebar.header-menus.test.ts",
+      "src/components/Sidebar.header.test.ts",
+      "src/components/Sidebar.i18n.test.ts",
+      "src/components/Sidebar.memo-isolation.dom.test.ts",
+      "src/components/Sidebar.open-bot.test.ts",
+      "src/components/Sidebar.perf-polish.dom.test.ts",
+      "src/components/Sidebar.pinned-circle-threads.test.ts",
+      "src/components/Sidebar.pinned-show-all.dom.test.ts",
+      "src/components/Sidebar.plus-menu.test.ts",
+      "src/components/Sidebar.refresh-permissions.test.ts",
+      "src/components/Sidebar.rows.test.ts",
+      "src/components/Sidebar.simple-layout.test.ts",
+      "src/components/Sidebar.simple-mode.test.ts",
+      "src/components/SidebarBotListItem.expansion.test.ts",
+      "src/components/SidebarBotListItem.test.ts",
+      "src/components/SidebarBotRead.test.ts",
+      "src/components/SidebarRoomDrag.test.ts",
+      "src/components/SidebarThreadLabels.dom.test.ts",
+      "src/components/SidebarThreadLabels.pins.dom.test.ts",
+      "src/components/SidebarThreadRow.relative-now.test.ts",
+      "src/components/SidebarThreadRow.snooze-expiry.test.ts",
+      "src/components/SidebarTiles.test.ts",
+      "src/components/TeamOwner.test.ts",
+      "src/components/TeamSideSwitch.dom.test.ts",
+      "src/components/WindowFrameBar.test.ts",
+      "src/components/bot-panel/Conversations.dom.test.ts"
+    ]
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "file-guard",
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ]
+    },
+    {
+      "name": "affected-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/feedback/FeedbackDialog.dom.test.ts",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/codex-conversations.test.ts",
+        "src/components/Sidebar.bot-reorder.dom.test.ts",
+        "src/components/Sidebar.departments.test.ts",
+        "src/lib/sidebar-layout.test.ts",
+        "src/lib/sidebar-bot-drop.test.ts",
+        "src/App.engine-status.test.ts",
+        "src/App.inbox-panel.test.ts",
+        "src/App.settings-links.test.ts",
+        "src/App.viewer-close.test.ts",
+        "src/state/held-in-background.test.ts",
+        "src/state/snapshot-tail.test.ts",
+        "src/state/tail-review.test.ts",
+        "src/lib/automation-note.test.ts",
+        "src/lib/default-bot.test.ts",
+        "src/lib/sidebar-preferences.test.ts",
+        "src/lib/team-bulk-settings.test.ts",
+        "src/components/ArchivedBotsPanel.test.ts",
+        "src/components/bot-archive.test.ts",
+        "src/components/BotContextMenu.member.test.ts",
+        "src/components/BotContextMenu.position.test.ts",
+        "src/components/BotModelBadge.test.ts",
+        "src/components/BotThreads.test.ts",
+        "src/components/sidebar-preview.test.ts",
+        "src/components/Sidebar.bulk-folders.test.ts",
+        "src/components/Sidebar.continuous-chat.test.ts",
+        "src/components/Sidebar.folder-archived.dom.test.ts",
+        "src/components/Sidebar.folder-count-archived.dom.test.ts",
+        "src/components/Sidebar.folder-show-all.test.ts",
+        "src/components/Sidebar.header-menus.test.ts",
+        "src/components/Sidebar.header.test.ts",
+        "src/components/Sidebar.i18n.test.ts",
+        "src/components/Sidebar.memo-isolation.dom.test.ts",
+        "src/components/Sidebar.open-bot.test.ts",
+        "src/components/Sidebar.perf-polish.dom.test.ts",
+        "src/components/Sidebar.pinned-circle-threads.test.ts",
+        "src/components/Sidebar.pinned-show-all.dom.test.ts",
+        "src/components/Sidebar.plus-menu.test.ts",
+        "src/components/Sidebar.refresh-permissions.test.ts",
+        "src/components/Sidebar.rows.test.ts",
+        "src/components/Sidebar.simple-layout.test.ts",
+        "src/components/Sidebar.simple-mode.test.ts",
+        "src/components/SidebarBotListItem.expansion.test.ts",
+        "src/components/SidebarBotListItem.test.ts",
+        "src/components/SidebarBotRead.test.ts",
+        "src/components/SidebarRoomDrag.test.ts",
+        "src/components/SidebarThreadLabels.dom.test.ts",
+        "src/components/SidebarThreadLabels.pins.dom.test.ts",
+        "src/components/SidebarThreadRow.relative-now.test.ts",
+        "src/components/SidebarThreadRow.snooze-expiry.test.ts",
+        "src/components/SidebarTiles.test.ts",
+        "src/components/TeamOwner.test.ts",
+        "src/components/TeamSideSwitch.dom.test.ts",
+        "src/components/WindowFrameBar.test.ts",
+        "src/components/bot-panel/Conversations.dom.test.ts"
+      ]
+    },
+    {
+      "name": "delegated-budget",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ]
+    },
+    {
+      "name": "feedback-contracts",
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs",
+        "scripts/feedback-receiver/images.node-test.mjs"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:\\Users\\henry\\AppData\\Local\\pnpm\\store\\v11\\links\\@\\pnpm\\10.33.0\\85a40e0fec3fc3b22c9a205879caa8e7940c2153063351f9f1178b9f8843d8c3\\node_modules\\pnpm\\bin\\pnpm.cjs exec tsc -b\n",
+  "finishedAt": "2026-12-14T03:28:39.928Z"
+}

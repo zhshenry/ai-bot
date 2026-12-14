@@ -1,0 +1,35 @@
+{
+  "at": "2026-12-14T11:39:55.0408349+00:00",
+  "reason": "Real Chrome reproduction confirmed backdrop cancellation loses opener focus after browser default focus. Preserve this snapshot and re-run full source checks after fixing the defect.",
+  "reproduction": "backdrop-focus-before.json",
+  "keptParent": [
+    101940
+  ],
+  "stoppedOwnedTests": [
+    {
+      "ProcessId": 38696,
+      "ParentProcessId": 101940,
+      "CreationDate": "2026-12-14T19:21:09.601775+08:00"
+    },
+    {
+      "ProcessId": 90516,
+      "ParentProcessId": 38696,
+      "CreationDate": "2026-12-14T19:21:09.60836+08:00"
+    },
+    {
+      "ProcessId": 50216,
+      "ParentProcessId": 38696,
+      "CreationDate": "2026-12-14T19:21:09.96452+08:00"
+    },
+    {
+      "ProcessId": 90708,
+      "ParentProcessId": 38696,
+      "CreationDate": "2026-12-14T19:39:52.658006+08:00"
+    },
+    {
+      "ProcessId": 80712,
+      "ParentProcessId": 90708,
+      "CreationDate": "2026-12-14T19:39:54.707503+08:00"
+    }
+  ]
+}

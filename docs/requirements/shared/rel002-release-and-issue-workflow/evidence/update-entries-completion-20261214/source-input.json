@@ -1,0 +1,36 @@
+{
+  "requirement": "REL002",
+  "scope": "更新入口精简的源码交接：公告版本条目只读，帮助、设置和全局图标保留；完整类型、隔离界面及全部自动选测实际执行。文档另单验收。",
+  "files": [
+    "src/components/announcements/AnnouncementsPage.tsx",
+    "src/components/announcements/ReleaseRow.tsx",
+    "src/components/announcements/AnnouncementsPage.test.ts",
+    "src/lib/updater.ts"
+  ],
+  "checks": [
+    [
+      "pnpm",
+      "typecheck"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "oxlint",
+      "--deny-warnings",
+      "src/components/announcements/AnnouncementsPage.tsx",
+      "src/components/announcements/ReleaseRow.tsx",
+      "src/components/announcements/AnnouncementsPage.test.ts",
+      "src/lib/updater.ts"
+    ],
+    [
+      "node",
+      "--experimental-strip-types",
+      ".aibot-scratch/verify-tools/update-entries-20261214/verify-completion.mjs"
+    ]
+  ],
+  "remaining": [
+    "文档与界面证据由独立文档回执覆盖。",
+    "完整候选 Windows、真实 NSIS 安装、跨版本升级和公开发行另验；本轮未发版。"
+  ],
+  "blockers": []
+}

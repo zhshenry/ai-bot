@@ -1,0 +1,96 @@
+{
+  "status": "passed",
+  "requirement": "REL002",
+  "recordedAt": "2026-12-14T14:32:25.020Z",
+  "receipts": [
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-completion-20261214/source-2/receipt.json",
+      "sha256": "bc6468bc5cb17312be3f124e00610f7bad0c58ca622ffc0f4bdf85b62934483d",
+      "status": "passed",
+      "checks": 10,
+      "files": 4,
+      "environment": {
+        "node": "v24.16.0",
+        "arch": "x64",
+        "workers": 1
+      }
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-completion-20261214/documents/receipt.json",
+      "sha256": "cf0e5f362df172bbe10e7181352602c7f2c2512352bc5e81a632d85e91417d9b",
+      "status": "passed",
+      "checks": 3,
+      "files": 8,
+      "environment": {
+        "node": "v24.16.0",
+        "arch": "x64",
+        "workers": 1
+      }
+    }
+  ],
+  "files": [
+    {
+      "file": "src/components/announcements/AnnouncementsPage.tsx",
+      "object": "b514b2dfa47664012a248cda60a0ed3bfcc13dea",
+      "sha256": "f1e335ab8cb4d2b1338b1c39915347793be4e86bdda35a7d16b1910d7a53c3e6"
+    },
+    {
+      "file": "src/components/announcements/ReleaseRow.tsx",
+      "object": "955369bd62a42a615597ac83503ccf9089519c9a",
+      "sha256": "d01f640e6058c85b88783f45adfa561edbd692cb501764bd96c3c870bb60f510"
+    },
+    {
+      "file": "src/components/announcements/AnnouncementsPage.test.ts",
+      "object": "dc12bf3ce571e7d66626503b645922a451bc188c",
+      "sha256": "28f9c0a9669a66e28f605d2d51b78dc73b91223d72f33f50db522904d55d4e38"
+    },
+    {
+      "file": "src/lib/updater.ts",
+      "object": "66e691ea1df4a19a7cf7c132bd2f479637cb6d24",
+      "sha256": "b23406e3bbcd98da61297509c6065ccc032031148e2f86fea92af228f869f063"
+    },
+    {
+      "file": "UX-CONTRACT.md",
+      "object": "3c03982b6f96a20cf2e1cf2d487698e5080a3811",
+      "sha256": "bd4d4c663928d773556f9daa73d971a948c63befe03c9df462508180629a3ab0"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+      "object": "004b696ce6c7916c063271ed353a0a83b2bdfc93",
+      "sha256": "6ff8e63a4517c494dc276f130dc4500ae99aae7f6310fea05e2bbf35b3f8b313"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "11ca06c3796eba5441ab3ce127b7f1d204d38100",
+      "sha256": "d116997b7d81ad47abd8ec7d7ba64f98d37544ee774966bd31f7e19faf7c3f97"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-completion-20261214/source-input.json",
+      "object": "9660cf592038597d370a343f94d62e95fc8bc7bd",
+      "sha256": "fd9261ecf36bc421e4b558bbd9a3ae495f18ed305913a18cdbbb525d96ac627a"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-completion-20261214/ui/desktop.png",
+      "object": "deaca2bc9feabb103310d525655c48b1ccacefd6",
+      "sha256": "243565cd22b83b07ebd8fddc7228b3dae98407684d3ea67bd3baec6741bda59b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-completion-20261214/ui/narrow.png",
+      "object": "8d2e9eeda9d46acd4a41e1b71e360774663b5523",
+      "sha256": "da669c27aed1979ff073d581a63c86024d5dcd50f63978da3927e555d8bb9f0a"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-completion-20261214/ui/dark-en.png",
+      "object": "e4b807165782299ba91894b39e251677afd99ffc",
+      "sha256": "1e76ec66070aca0e8d3618d125a19f626bb809cddcc0478d6f4b145711cd3c78"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-completion-20261214/ui/rendered.json",
+      "object": "9a459204dee927dd464666c7913c292c920469a0",
+      "sha256": "65166746f6c425f883fe38e47bdea771cdf4971a29eb5440516fd7eadbe6d6d9"
+    }
+  ],
+  "remaining": [
+    "准确冻结候选的完整 Windows、真实 NSIS 安装／跨版本升级和公开发行另验；本轮未发版。"
+  ]
+}

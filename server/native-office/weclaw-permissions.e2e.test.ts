@@ -16,6 +16,10 @@ test("the real Pi and MCP keep saved history behind Bot permissions and require 
   try {
     const connection = await request("POST", "/api/native-office/weclaw/connect", {});
     expect(connection.connected).toBe(true);
+    const mappingRoot = join(fixture.info.dataDir, ".local/share/weclaw"); mkdirSync(mappingRoot, { recursive: true });
+    const mapping = new DatabaseSync(join(mappingRoot, "session-pro.db"));
+    mapping.exec("CREATE TABLE AgentSession (agent_id TEXT, session_id TEXT, directory TEXT)");
+    mapping.prepare("INSERT INTO AgentSession VALUES (?, ?, ?)").run("fixture-agent", "ses_fixture", "C:/fixture"); mapping.close();
     const folder = join(fixture.info.dataDir, ".local/share/weclaw/pro"); mkdirSync(folder, { recursive: true });
     const file = join(folder, "opencode.db"); createHistoryDatabase(file);
     const database = new DatabaseSync(file);
@@ -64,7 +68,7 @@ test("the real Pi and MCP keep saved history behind Bot permissions and require 
     const full = await permission(bot.threadId);
     await request("POST", `/api/threads/${bot.threadId}/respond`, { requestId: full.requestId, behavior: "allow" });
     await runControlAiBot(["wait", "--url", fixture.info.url, "--bot", bot.id, "--task", bot.threadId, "--timeout", "60s"]);
-    expect(posts()).toHaveLength(1); expect(posts()[0]!.path).toBe("/session/ses_fixture/prompt_async");
+    expect(posts()).toHaveLength(1); expect(posts()[0]!.path).toBe("/v1/agents/fixture-agent/chat");
     const { routine } = await request("POST", "/api/routines", { name: "WeClaw confirmation fixture", prompt: "ROUTINE_WRITE_FIXTURE: This routine must still ask for confirmation.", botId: bot.id, timeoutMinutes: 5, schedule: { type: "cron", expression: "0 7 * * *", timeZone: "Asia/Shanghai" } }, 201);
     await request("POST", `/api/routines/${routine.id}/run`, {}, 201);
     const routineRun = async () => (await request("GET", "/api/routines")).runs.find((row: any) => row.routineId === routine.id);

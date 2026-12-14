@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "version": "0.3.0-rc.1",
+  "originalSessionRetained": true,
+  "originalModelRoute": "fixture/native-model",
+  "sameHostGateway": true,
+  "rename": true,
+  "messageInOriginalSession": true,
+  "steering": true,
+  "interruptWithoutKillingHost": true,
+  "competingAcpRejected": true,
+  "prompts": 4,
+  "claims": "Installed DSH in isolated HOME with native JSONL + Session Controller + Gateway and loopback fake model; no live user data or real model account"
+}

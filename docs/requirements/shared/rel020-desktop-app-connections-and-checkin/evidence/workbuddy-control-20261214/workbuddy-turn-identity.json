@@ -1,0 +1,17 @@
+{
+  "readOnly": true,
+  "records": [
+    {
+      "version": "5.12.2",
+      "serverSha256": "06a03c20bf7400b34a17926407d8b1efce29ee35975d1f31f5b8880b4addc49f",
+      "found": true,
+      "contract": "function getOwnerHistoryUserMessageId(e){if(e.update?.sessionUpdate!==`user_message_chunk`)return null;let t=e._meta?.[`codebuddy.ai`];if(!t||typeof t!=`object`)return null;let n=t.messageId??t.userMessageId;return typeof n==`string`&&n.trim().length>0?n:null}function isSyntheticOwnerHistoryEvent(e){let t=e._meta?.[`codebuddy.ai`];return!!t&&typeof t==`object`&&t.syntheticOwnerHistory===!0}function getTeamMemberEventName(e){let t=[e.update?._meta,e._meta];"
+    },
+    {
+      "version": "5.13.1",
+      "serverSha256": "866b3c534663aab35e4a882d44d8fdec1584f0ba93f81a224f7d57ca68dce952",
+      "found": true,
+      "contract": "function getOwnerHistoryUserMessageId(e){if(e.update?.sessionUpdate!==`user_message_chunk`)return null;let t=e._meta?.[`codebuddy.ai`];if(!t||typeof t!=`object`)return null;let n=t.messageId??t.userMessageId;return typeof n==`string`&&n.trim().length>0?n:null}function isSyntheticOwnerHistoryEvent(e){let t=e._meta?.[`codebuddy.ai`];return!!t&&typeof t==`object`&&t.syntheticOwnerHistory===!0}function getTeamMemberEventName(e){let t=[e.update?._meta,e._meta];"
+    }
+  ]
+}

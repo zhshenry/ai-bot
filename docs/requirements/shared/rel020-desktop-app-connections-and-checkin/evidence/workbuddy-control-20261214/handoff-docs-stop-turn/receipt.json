@@ -1,0 +1,583 @@
+{
+  "schema": 2,
+  "requirement": "REL020",
+  "scope": "WorkBuddy 停止目标补修后的准确状态、Qoder/TRAE 接入分析与全部原始证据；全局门禁失败保留，旧通过不充当当前就绪",
+  "head": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "files": [
+    {
+      "file": "docs/requirements/README.md",
+      "object": "225d4089059252c5b0a52f69a40d4fcf8798578a",
+      "sha256": "4271b892b0e6095ded7ecb3278c23ad8d3ae43a6e18701bcbacb4c51a696a975"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+      "object": "2930402177ec5e59616480a36ad51f600a34b1cf",
+      "sha256": "961d6d86c989d1a25f1dafe521b79831d6b24373f7995b355839a1578fb7a766"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+      "object": "8963cb7f68d7ef3d8ed30916a1aee31563e7133f",
+      "sha256": "efe7e4abbf2490bd9a206ea56c6331f68a693891b45e2b1cfaee0089a225a75d"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/workbuddy-control-20261214.md",
+      "object": "69f25b919ecde287f80c12225db62867bce5da5b",
+      "sha256": "07cfab3d03f53c9a8730252767d8726da3535d5d0245edc9892e80d4c227b718"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-workbuddy-control-20261214.md",
+      "object": "e9f05bd40364480639311956cb146677d97a408e",
+      "sha256": "376068429ae9f53e38efb99a78f0058253fbf22f7afe169651ab2e5d34f4a4e6"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qoder-trae-connection-analysis-20261214.md",
+      "object": "b868197456d44125172a35d55273bee2d2f2cffd",
+      "sha256": "eaa5e976b7281dc89ea7e2b8caa4078d41e42265f140b0169ad1cc7d9e0d2ef3"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/compatibility.json",
+      "object": "9adea1c443f4e49934d211d262e178cabfeade05",
+      "sha256": "d23da9d092adda130246552512e0684ab8b077c6d4bfbec6091333a6b22c4e0b"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/final-core.json",
+      "object": "ae055760f40ab27260a88106bb9bfbb9abfb29e9",
+      "sha256": "3c7f1b031a7f82323f26671f5f6f09e9bf26d89eaf34f49530ea4ad748b6a009"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/final-scoped.json",
+      "object": "8b2ce29befb0e204b27dfe2f77de647dcb011baf",
+      "sha256": "aebeab6c72c02f351bd441ee68b6f2aca4edbcdbd3af94037c5e08a8eb9b85a2"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/guards-and-cli.json",
+      "object": "d1692eba840cef03aabda053d8c4973aee58a2d8",
+      "sha256": "da6186878c89e60efa972b779c2e94c6ccc22c8eccf65bb5a7901f7cbd35845f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/affected-tests.json",
+      "object": "4fc09d1681772d1c82adef12d94dc98d099c531b",
+      "sha256": "4f4d9abf15bab885c5f770b98cc75576d0991632c6a0c1e05128990a3355d901"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/check-1.log",
+      "object": "861340b1371c4b4109c2674e0f0ff5d4b7d341e6",
+      "sha256": "0307258b7660497d844a367b9a77cb2df4f6b775584ed7b2ec64ca8f064e0861"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/check-10.log",
+      "object": "972a12d40ea5ffd18358a5fc289e47f5a83b5495",
+      "sha256": "a4555a250c356f68671e86ddf3dc89c3b049022404cd50e3b54caeddde21b9db"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/check-11.log",
+      "object": "9a7b93967a642b2e42bf53b773dc39f5e35b6de2",
+      "sha256": "a8b7c58467a34098b2dde6bf0eb86fd76f04a37a863e0452105ad265d40aee2b"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/check-2.log",
+      "object": "ec7b5644561a1d513120f0d0062bdcf675a5d253",
+      "sha256": "980e2f8368e0350c8e484b406fbbe5cbc480bb64efe2b1e2b191222fc2dae145"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/check-3.log",
+      "object": "40c6f8f0688b15c447671d724f310ece86ba5979",
+      "sha256": "ce811a938f8f3620ffc56e9e7093aa730a6959af83099a7b5aa396f90cd828c2"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/check-4.log",
+      "object": "be87efe08b1f4efaf3e2ee129332563ff77cc418",
+      "sha256": "f82e138019ff9e833bd4b843836fb666de14e662fb9ed6f386be4b99fb29d0ba"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/check-4.log.input.json",
+      "object": "708e6e00aeb41d4581585971a933eff1e84d349d",
+      "sha256": "e0b330fde35743d6b4808c92ad4bbb61224b09bd8bb078657c3eaf5e30b52537"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/check-5.log",
+      "object": "e79fb2d15660bff8a9a919fb2fa4c856c3b7382c",
+      "sha256": "fc77e01fc402dc1ef7a51934716fa849b43337dc3695f16433157585524fa539"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/check-5.log.input.json",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/check-6.log",
+      "object": "882878810ddf95d801ee9de848620f923bb80880",
+      "sha256": "4503f071eb41c3dbf55a851b7c3df7f151aa98951f50c8ff49d4b4e7a214101e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/check-6.log.input.json",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/check-7.log",
+      "object": "54f102bb45df84ec85e2f4dd38c8e642d553f5c6",
+      "sha256": "7a24123991633764f18a13a22a6eaa8e4a1e39bfec12e9157e1165117d4fe173"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/check-8.log",
+      "object": "919a72a3a518460c099502508023f4a7e3281fec",
+      "sha256": "aef5b251470ec07f4117fe5b1a7e8ec9cf8f1591c71e6f8c7816a3e913f01c0b"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/check-8.log.input.json",
+      "object": "1be5a2dc5183970255c1dba36c8e270607d71994",
+      "sha256": "535f52383f16bac6d62b2f71b3e8c6356c5c4fdaf32e2bce5c5bbc1da45fa060"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/check-9.log",
+      "object": "b93694f65d486ce26667a7086583a72068fe7647",
+      "sha256": "fd2f4a8fe4fba66d7a109f9e6dd81c357b3c3da3056c3b4ca392d8b26f125392"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/check-9.log.input.json",
+      "object": "8b3d048aeef6176e64d9f1a1254acc32088a8442",
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/discovery.json",
+      "object": "d5c2dba59ac0d2a86101c13882d4d81167aeebd0",
+      "sha256": "dae7c8ace502cd98d0dc09f0b6a79ab553d419d92597e5fa4f01d549a0bfdd12"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code/receipt.json",
+      "object": "1e551bab8f628e7d7802b44a29312b89ce6d4c8e",
+      "sha256": "22fdece9293d7686e0cd438225dd299e5a3a82a75d0d4016e04a8a7d1388fc65"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/affected-tests.json",
+      "object": "b5af046551d01d161069b9bd304c683acb20628a",
+      "sha256": "9ac6f17d874d1cd1e951a560f4cb3ab8009c64aefbac87e76578e287998716cc"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/check-1.log",
+      "object": "861340b1371c4b4109c2674e0f0ff5d4b7d341e6",
+      "sha256": "0307258b7660497d844a367b9a77cb2df4f6b775584ed7b2ec64ca8f064e0861"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/check-10.log",
+      "object": "0662c5cfc8bbe58064bc0c018917d6fc5d2e17a8",
+      "sha256": "b40cf493efb87d20f9bbcf0c9ac5cdd6ea6a7973f16fc1bb49d087ef0bea338f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/check-11.log",
+      "object": "390c78c4f06abd4062621eeb487c7771275e67ee",
+      "sha256": "f8af2f1c29deef623c4ceb03d6f3c805034de2e283486d575f7f275f7f9adb67"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/check-2.log",
+      "object": "ec7b5644561a1d513120f0d0062bdcf675a5d253",
+      "sha256": "980e2f8368e0350c8e484b406fbbe5cbc480bb64efe2b1e2b191222fc2dae145"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/check-3.log",
+      "object": "5d2fae6fa1f32677b889802a9bbb1b05af1e94f9",
+      "sha256": "414b766fa25cc10cdf3f7f9cbf9d30e2d1a4e5f3954115565ef587efd66d201a"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/check-4.log",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/check-5.log",
+      "object": "d9f67eb64b1d82506d6c267182ddb31e1db28fe0",
+      "sha256": "071a15046af5f2514fd3e5b0603d68e4e7411c37258ad42cf189389d4ac1085f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/check-5.log.input.json",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/check-6.log",
+      "object": "7bbd30648882081276d3a1343fd2891ff60f08c1",
+      "sha256": "e04c4e23da284984155bd0a3c3a7e6b7c974a27e666736b3fa2a0058a10abc02"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/check-6.log.input.json",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/check-7.log",
+      "object": "54f102bb45df84ec85e2f4dd38c8e642d553f5c6",
+      "sha256": "7a24123991633764f18a13a22a6eaa8e4a1e39bfec12e9157e1165117d4fe173"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/check-8.log",
+      "object": "3d2f4dcb50120669622a7a546c586fe58efbc31a",
+      "sha256": "198b6911b244deaa8054c75b265a5649d2b2ac73b1cca4321837643e7cf647c5"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/check-8.log.input.json",
+      "object": "1be5a2dc5183970255c1dba36c8e270607d71994",
+      "sha256": "535f52383f16bac6d62b2f71b3e8c6356c5c4fdaf32e2bce5c5bbc1da45fa060"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/check-9.log",
+      "object": "3892060063d58ebf19500315a464763464d7916a",
+      "sha256": "97dab1cbf88bec580e32d6c3dff65e4e4b74fb14153ff35c09f72d632428f77b"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/check-9.log.input.json",
+      "object": "8b3d048aeef6176e64d9f1a1254acc32088a8442",
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/discovery.json",
+      "object": "2b30d4fda169ec153c8cfee935f8af50e5c74077",
+      "sha256": "250a53849458197fbc31d8f6cc97c518755d3adaee24c51ead00655d5bb89028"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-final/receipt.json",
+      "object": "389430bae4c30f39039fd0b4b8362f6a1c042939",
+      "sha256": "f1f607de7cbb774951b213a8ca6baf7779536d1215d7d9e2d1db4002d8f6068e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-turn-id/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-turn-id/affected-tests.json",
+      "object": "fd46f7cc6d3a5eba4d0f0625ac5050872a15d4a8",
+      "sha256": "34665622442580fbca06cebd80493d8457417fca4b12e7e7d5d83906ac1e6663"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-turn-id/check-1.log",
+      "object": "861340b1371c4b4109c2674e0f0ff5d4b7d341e6",
+      "sha256": "0307258b7660497d844a367b9a77cb2df4f6b775584ed7b2ec64ca8f064e0861"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-turn-id/check-2.log",
+      "object": "ec7b5644561a1d513120f0d0062bdcf675a5d253",
+      "sha256": "980e2f8368e0350c8e484b406fbbe5cbc480bb64efe2b1e2b191222fc2dae145"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-turn-id/check-3.log",
+      "object": "84d32dc952eb99151895e214acfa7633033c731d",
+      "sha256": "02c8afb7dc3f20fd2386170a901909afaccce6e0006d3c447ddad956f9afe2b3"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-turn-id/check-4.log",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-turn-id/check-5.log",
+      "object": "7db1e1cdd8bc4abfc3638fba7dcc2e80baa34667",
+      "sha256": "23b32fad3beb96d48e0e38dfccb9ddef2046d8257abc40076b813dc02411a965"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-turn-id/check-5.log.input.json",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-turn-id/check-6.log",
+      "object": "f71e33f26fccbd7699b179d307deb1384d685cc4",
+      "sha256": "68ce9c4a1e2f3d473a6a81e097ee0c0219fcdbeb52d6610403a0b90a19294fce"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-turn-id/check-6.log.input.json",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-turn-id/discovery.json",
+      "object": "4c103d616b33815d03a66550a6ca4adf836aae37",
+      "sha256": "c537dffd2c9ce88833b3f18f31713674bfde3cf0e203ce7b3e7c8f8adaa44d31"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-code-turn-id/receipt.json",
+      "object": "7416315ecd80e5f52679908497e61f2527f4957e",
+      "sha256": "4465ec0ed34153e046b394c50224b737df4f577d0d7a526dd48a288d840498bd"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-docs/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-docs/check-1.log",
+      "object": "e09ff9f2e294e49f403c360fe65fade511628c9b",
+      "sha256": "4167260b8ddfc87d0e3901d4060e7881ef03cc096916109f4fd8a277c26ae5b7"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-docs/check-1.log.input.json",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-docs/check-2.log",
+      "object": "40f875e11061460e9d328cdfb588162417883476",
+      "sha256": "8c9e8c05d5742604682910e43127b31195ac48a75f07e61449ba2de07054919f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-docs/check-2.log.input.json",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-docs/check-3.log",
+      "object": "7c1e5529578f472ab4b2fece7d8bd60564c81c26",
+      "sha256": "1fb356457b324a092454e7a6a81184fa5166c26852b6acb479562a7f774ee47e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-docs/receipt.json",
+      "object": "2eb62137b21c0b0e692cd6b6b4da63edb52121e9",
+      "sha256": "8d2bc1662993007e6e52ff41b8aea91af742ab692c64e1abfd89220f1862fa07"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-docs-final/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-docs-final/check-1.log",
+      "object": "7349b3edb14ca827e76feb23742d1ad3d5fd2a1d",
+      "sha256": "7bd154147c7b427a5c93c1ff99420015f70de58e534f2a059c232e23e4fae528"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-docs-final/check-1.log.input.json",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-docs-final/check-2.log",
+      "object": "20169c4a57ff41cde82231a33c643fef8d5fda60",
+      "sha256": "4e398c4b97fe5639f944bb9924d102fa38915af0075ef6c2389e5aaa18b64c6e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-docs-final/check-2.log.input.json",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-docs-final/check-3.log",
+      "object": "7fb3397e2c3733064d2172fd6af8bc45a8aff9ac",
+      "sha256": "e23102d68167a8a48fcec859e80a0046c0504e91e42270281069bc43e7c89415"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/handoff-docs-final/receipt.json",
+      "object": "255026e3e50f5096103a95e55012ce206595fb1e",
+      "sha256": "d3f4b99fb609dbdbc2415e97496bc4744802ef0c94ad2455122275f463f257d8"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/late-events.json",
+      "object": "ca64731964d9d740b65aa6735910918e0546977d",
+      "sha256": "d38dc1fe2411644efdf18ef3320096398858058df362928f8aeb3f4d26575195"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/peers/program-protocol.json",
+      "object": "305045424661481ca03b962d38920e45d950c3f5",
+      "sha256": "12bbaf5024854d710398bcec193d23ac06e90d52cebcd6b4ea0e62999aa00a0e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/peers/summary.json",
+      "object": "9749e0cf6f1d4ac9354ac8402d7e5ef1d1fc1acb",
+      "sha256": "41c816435722b2ff59eb8caee6029987add42d391110b3671c90bb101a275ad8"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/pi-turn-id/result.json",
+      "object": "2ad4de334f4d5e8094fd79e616355b5ba497e1cf",
+      "sha256": "376caeb7969edec8e90a8a7bda93d15019b4fdb705c1c70133e9539af96836c8"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/pi-turn-id/server.log",
+      "object": "819b68da5f402ef8c850b07061296edcf982daa6",
+      "sha256": "3bddbbb2324c6d03eb2347937a982ebdc800cdab777ee670c83f8cc916ac3f1f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/stop-turn.json",
+      "object": "c18805731e03be56d0a41050d83278d92dc613c8",
+      "sha256": "5c45182322ac68d2f753075cf8bf52c5e18acf4be67c6dff7a2a717b75f5d7eb"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/targeted.json",
+      "object": "8d2c0e6d6500a5e6496cf154083e19ce1df057d4",
+      "sha256": "5930e5007b36ffa4de3312f30f670d606f58430b24aefe0a03001106fd5f31b3"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/ui-final/en-midnight-1440-connected.png",
+      "object": "786e98c8867e7ca8630fa94352d3a9c1e418f323",
+      "sha256": "f410904b8519365ede2160cb4397ad7ed4f740f7a7525dbddcfec93c2da44528"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/ui-final/en-midnight-430-connected.png",
+      "object": "9c4f71a4510707427fe9cb5db18df0291ac76508",
+      "sha256": "6fd07e43ee57fe28b21f8fc7cd70dcb8addb7950f4274a133e95a3cf6d62a340"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/ui-final/report.json",
+      "object": "42b46167ede355f2d4ad60d8113e31598ce5b098",
+      "sha256": "6b5e44fd14ea1b4a96ca5a6a92396ab68f40476350d0a791833ea5b9e628a089"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/ui-final/zh-daylight-1440-connected.png",
+      "object": "e72216020d70c7870554c03ce500a163da2e78e9",
+      "sha256": "da89863a0a225b99c3da5b598c040b2e1178af1c8824df753f5d4278e1abc6ee"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/ui-final/zh-daylight-390-connected.png",
+      "object": "64cdfa3e5ef2b11912dfca37e67feaa0932e50b7",
+      "sha256": "c88322182acfd1ce1aff946e88661dce4d6032f0bde4ba8e986346ddfe3d7228"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/workbuddy-program-protocol.json",
+      "object": "bc1a0e619d4ba462d35f0e1cee1f318ced20925d",
+      "sha256": "ab7ef13c0d277eb1f338f1d8f5bbd4b3a042a35a470870f1c2cbe032004c0bd8"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/workbuddy-turn-identity.json",
+      "object": "0b6f4aa0a8531d3caac422d1d7e249e0c21a4025",
+      "sha256": "125413b6354b69377499560ade66518fb302e01a0d8ad290ec45c1bb9213b222"
+    }
+  ],
+  "remaining": [
+    "并行 Pi CLI 文件长度守卫及共享 native-cli-apps.ts 收口后，重新生成准确整合交接。",
+    "真实厂商账号、原窗口、完整 Windows 和安装发行另验。",
+    "Qoder/TRAE 仅分析未实现。"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-14T06:57:40.069Z",
+  "status": "failed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-14T06:57:40.116Z",
+      "finishedAt": "2026-12-14T06:58:17.559Z",
+      "sha256": "e1598452deab09ab6ae943fa1991510ecfac7ed3d1e484908b08dea9d844d6e3"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "failed",
+      "startedAt": "2026-12-14T06:58:17.562Z",
+      "finishedAt": "2026-12-14T06:58:54.302Z",
+      "sha256": "c1d9aa1fbc54633f58d1fcef4fdfbb5cc370e8a957efa5363451c4fdc8ff26c2"
+    }
+  ],
+  "selection": {
+    "base": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+    "platform": "win32",
+    "relatedTests": []
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:\\Myself\\vibe_coding\\ai_bot\\scripts\\release\\preflight-vitest.mjs run C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel020-desktop-app-connections-and-checkin\\evidence\\workbuddy-control-20261214\\handoff-docs-stop-turn\\check-2.log.input.json\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  scripts/testing/file-size-ratchet.test.ts > source files stay a readable size > no listed file grows, and no new file over 1,000 lines goes unlisted\nAssertionError: See server/host/README.md: expected [ Array(1) ] to deeply equal []\n\n- Expected\n+ Received\n\n- []\n+ [\n+   \"server/drivers/pi.ts is 1021 lines: a new file over 1000 lines needs a line here and a reason in the PR\",\n+ ]\n\n ❯ scripts/testing/file-size-ratchet.test.ts:74:51\n     72|       }\n     73|     }\n     74|     expect(problems, \"See server/host/README.md\").toEqual([]);\n       |                                                   ^\n     75|   });\n     76| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯\n\n",
+  "finishedAt": "2026-12-14T06:58:54.305Z"
+}

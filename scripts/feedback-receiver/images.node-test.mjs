@@ -5,6 +5,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { createReceiver } from './server.mjs'
+import { listenForFetch } from '../../server/testing/http-listen.ts'
 import { DeliveryError, GitHubDelivery } from './github.mjs'
 import { feedbackImageForm, readFeedbackPackage } from './package.mjs'
 import { validateImages, imageMarker } from './images.mjs'
@@ -18,7 +19,7 @@ async function fixture(t, github = { create: async () => 10, find: async () => n
   const directory = mkdtempSync(join(tmpdir(), 'ai-bot-image-server-'))
   let now = Date.now()
   const receiver = createReceiver({ dbPath: join(directory, 'queue.db'), github, workerInterval: 0, clock: () => now, ...options })
-  await new Promise((resolve, reject) => { receiver.server.once('error', reject); receiver.server.listen(0, '127.0.0.1', resolve) })
+  await listenForFetch(receiver.server)
   const origin = 'http://127.0.0.1:' + receiver.server.address().port
   t.after(async () => { await receiver.close(); rmSync(directory, { recursive: true, force: true }) })
   return { receiver, directory, origin, advance: value => { now += value },

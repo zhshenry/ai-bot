@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "pnpm",
+    "typecheck"
+  ],
+  "exitCode": 0,
+  "finishedAt": "2026-12-14T16:34:55.3941211Z",
+  "log": ".aibot-scratch/verify-evidence/coding-session-consistency-20261215-global-typecheck.log",
+  "logSha256": "426613e1add52f95e5309ae6c490e5c8d712e1bfd7eb4bb4c817b34120e0aed8"
+}

@@ -1,0 +1,255 @@
+{
+  "passed": true,
+  "browser": "Browser plugin not available; isolated Playwright Chrome",
+  "cases": [
+    {
+      "language": "zh",
+      "skin": "daylight",
+      "width": 1440,
+      "writes": [
+        {
+          "path": "/api/workbuddy/desktop",
+          "method": "POST",
+          "body": {}
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "POST",
+          "body": {
+            "id": "3e77f3de-3f3b-43f1-8515-6443698ba863"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "DELETE",
+          "body": {
+            "id": "3e77f3de-3f3b-43f1-8515-6443698ba863"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "POST",
+          "body": {
+            "id": "92cc3547-898a-4255-ae89-f78ec1617346"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "DELETE",
+          "body": {
+            "id": "92cc3547-898a-4255-ae89-f78ec1617346"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "POST",
+          "body": {
+            "id": "5d77387c-a974-4a43-a4b0-d519913f2bdd"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "DELETE",
+          "body": {
+            "id": "5d77387c-a974-4a43-a4b0-d519913f2bdd"
+          }
+        }
+      ],
+      "states": [
+        "unconfigured",
+        "starting",
+        "cancelled",
+        "connected",
+        "disconnected"
+      ],
+      "overflow": 0
+    },
+    {
+      "language": "en",
+      "skin": "midnight",
+      "width": 1440,
+      "writes": [
+        {
+          "path": "/api/workbuddy/desktop",
+          "method": "POST",
+          "body": {}
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "POST",
+          "body": {
+            "id": "6cbbb4d4-5348-4b44-8f9a-62a7c208b7ba"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "DELETE",
+          "body": {
+            "id": "6cbbb4d4-5348-4b44-8f9a-62a7c208b7ba"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "POST",
+          "body": {
+            "id": "5a295e62-3702-4016-8233-974c79e1a357"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "DELETE",
+          "body": {
+            "id": "5a295e62-3702-4016-8233-974c79e1a357"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "POST",
+          "body": {
+            "id": "03fc1461-9c46-4db8-93b9-37c7f322e42b"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "DELETE",
+          "body": {
+            "id": "03fc1461-9c46-4db8-93b9-37c7f322e42b"
+          }
+        }
+      ],
+      "states": [
+        "unconfigured",
+        "starting",
+        "cancelled",
+        "connected",
+        "disconnected"
+      ],
+      "overflow": 0
+    },
+    {
+      "language": "zh",
+      "skin": "daylight",
+      "width": 390,
+      "writes": [
+        {
+          "path": "/api/workbuddy/desktop",
+          "method": "POST",
+          "body": {}
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "POST",
+          "body": {
+            "id": "870392b8-9a68-4d32-a751-31adcb0321e6"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "DELETE",
+          "body": {
+            "id": "870392b8-9a68-4d32-a751-31adcb0321e6"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "POST",
+          "body": {
+            "id": "19797437-894a-4ade-a708-a581ff5c30b9"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "DELETE",
+          "body": {
+            "id": "19797437-894a-4ade-a708-a581ff5c30b9"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "POST",
+          "body": {
+            "id": "c1cc6d0c-5c31-4cb8-9f93-1e85ea92c84c"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "DELETE",
+          "body": {
+            "id": "c1cc6d0c-5c31-4cb8-9f93-1e85ea92c84c"
+          }
+        }
+      ],
+      "states": [
+        "unconfigured",
+        "starting",
+        "cancelled",
+        "connected",
+        "disconnected"
+      ],
+      "overflow": 0
+    },
+    {
+      "language": "en",
+      "skin": "midnight",
+      "width": 430,
+      "writes": [
+        {
+          "path": "/api/workbuddy/desktop",
+          "method": "POST",
+          "body": {}
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "POST",
+          "body": {
+            "id": "5f6eb66e-aa1d-4572-b112-cfc2ff66b215"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "DELETE",
+          "body": {
+            "id": "5f6eb66e-aa1d-4572-b112-cfc2ff66b215"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "POST",
+          "body": {
+            "id": "8c4ae583-52f6-48d3-874d-741ef8ea8f95"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "DELETE",
+          "body": {
+            "id": "8c4ae583-52f6-48d3-874d-741ef8ea8f95"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "POST",
+          "body": {
+            "id": "2a60c6da-337e-4f73-bfcd-47efceef2c15"
+          }
+        },
+        {
+          "path": "/api/workbuddy/desktop/control",
+          "method": "DELETE",
+          "body": {
+            "id": "2a60c6da-337e-4f73-bfcd-47efceef2c15"
+          }
+        }
+      ],
+      "states": [
+        "unconfigured",
+        "starting",
+        "cancelled",
+        "connected",
+        "disconnected"
+      ],
+      "overflow": 0
+    }
+  ],
+  "errors": []
+}

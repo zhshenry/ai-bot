@@ -1,0 +1,23 @@
+import {readFileSync, writeFileSync, mkdirSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import {join} from 'node:path';
+import {command} from '../../../scripts/release/runner-io.mjs';
+
+const root = process.cwd();
+const previous = JSON.parse(readFileSync(join(root, 'docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/handoff-code-final/receipt.json'), 'utf8'));
+const output = join(root, '.aibot-scratch/verify-evidence/sidebar-fixed-order-20261214/remaining-checks');
+mkdirSync(output, {recursive:true});
+const report = {note:'Supplemental execution of checks not reached by the failed standard handoff; does not replace or pass that receipt.', status:'running', files:previous.files, checks:[]};
+const save = () => writeFileSync(join(output,'results.json'),JSON.stringify(report,null,2));
+const attempted = new Set(previous.checks.map(check=>JSON.stringify(check.argv)));
+for(const required of previous.requiredChecks.filter(check=>!attempted.has(JSON.stringify(check.argv)))) {
+  const item = {name:required.name,argv:required.argv,status:'running',log:`${required.name}.log`,startedAt:new Date().toISOString()};
+  report.checks.push(item); save();
+  try { await command(root,required.argv,join(output,item.log)); item.status='passed'; }
+  catch(error){item.status='failed';item.error=String(error.message).split('\n')[0];process.exitCode=1;}
+  item.finishedAt=new Date().toISOString();save();
+}
+report.hashesMatch=previous.files.every(file=>createHash('sha256').update(readFileSync(join(root,file.file))).digest('hex')===file.sha256);
+report.status=report.hashesMatch && report.checks.every(check=>check.status==='passed')?'passed':'failed';
+save();
+console.log(JSON.stringify({status:report.status,hashesMatch:report.hashesMatch,checks:report.checks.map(({name,status})=>({name,status}))}));

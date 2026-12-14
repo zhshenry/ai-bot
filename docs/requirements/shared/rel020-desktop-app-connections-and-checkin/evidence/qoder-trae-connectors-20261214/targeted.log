@@ -1,0 +1,146 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stdout | server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > prints per-tool and total UTF-8 bytes
+agents proxy tools/list, UTF-8 bytes of the serialized result
+
+total per profile:
+   49306  46 tools  default
+   50087  47 tools  voice
+   49306  46 tools  shared
+   50087  47 tools  shared+voice
+   51627  48 tools  skills
+   52408  49 tools  skills+voice
+   51627  48 tools  skills+shared
+   52408  49 tools  skills+shared+voice
+   48244  45 tools  non-chief
+   49025  46 tools  voice+non-chief
+   48244  45 tools  shared+non-chief
+   49025  46 tools  shared+voice+non-chief
+   50565  47 tools  skills+non-chief
+   51346  48 tools  skills+voice+non-chief
+   50565  47 tools  skills+shared+non-chief
+   51346  48 tools  skills+shared+voice+non-chief
+   51479  48 tools  skills+shared+voice+cloud-home
+   50417  47 tools  skills+shared+voice+non-chief+cloud-home
+   52408  49 tools  skills+shared+voice+x
+   52408  49 tools  skills+shared+voice+x+team
+   54873  51 tools  skills+shared+voice+x+team+images
+   49306  46 tools  default+legacy-switches
+   49957  48 tools  default+mausbot
+   53059  51 tools  skills+shared+voice+mausbot
+   48334  45 tools  default+no-computer-pick
+   45748  40 tools  default+room
+   44686  39 tools  non-chief+room
+   51771  48 tools  default+images
+   54873  51 tools  skills+shared+voice+x+team+images+hosting
+   49306  46 tools  default+hosting
+   46443  44 tools  default+tools-off
+
+per tool (skills+shared+voice+x+team+images+hosting | skills+shared+voice+non-chief); every other profile is a by-name subset with identical tool bytes:
+    5274   5274  trigger
+    2363   2363  session_search
+    2303   2303  show_widget
+    2269   2269  show_html
+    2265   2265  coordinate_bots
+    1978   1978  mcp_server
+    1944   1944  app_settings
+    1740   1740  skill_manage
+    1533   1533  propose_profile
+    1527   1527  create_bot
+    1473   1473  memory_update
+    1386   1386  manage_room
+    1290      -  edit_image
+    1282   1282  request_credential
+    1173      -  generate_image
+    1147   1147  propose_team_memory
+    1129   1129  propose_model
+    1103   1103  trigger_info
+    1070   1070  assignment_status
+    1061      -  retry_thread
+    1046   1046  wait_until
+    1006   1006  post_to_room
+     980    980  request_sign_in
+     971    971  select_computer
+     935    935  vm_exec
+     844    844  post_to_thread
+     843    843  request_folder_access
+     807    807  attach_file
+     780    780  send_voice_note
+     753    753  fill_login
+     732    732  tool_result_read
+     676    676  memory_log
+     673    673  usage_limits
+     635    635  list_threads
+     628    628  list_bots
+     622    622  decide
+     592    592  share
+     579    579  skills_list
+     573    573  what_changed
+     565    565  extract
+     505    505  rename_thread
+     500    500  list_models
+     459    459  check_back
+     433    433  message_person
+     431    431  list_rooms
+     417    417  delete_trigger
+     347    347  list_room_targets
+     339    339  list_waits
+     319    319  connection_info
+     279    279  list_team_library
+     232    232  cancel_wait
+
+ ✓ server/drivers/agents-catalog-wire.test.ts (55 tests) 2363ms
+     ✓ serves the same bytes with no source tree beside it  854ms
+ ✓ server/desktop-apps/peer-connection.test.ts (10 tests) 844ms
+ ✓ src/components/PluginsPanel.native.test.ts (27 tests) 560ms
+ ✓ server/routine-app-actions.test.ts (22 tests) 542ms
+ ✓ src/components/WorkBuddyCard.dom.test.ts (9 tests) 61ms
+ ✓ src/components/DesktopPeerCard.dom.test.ts (6 tests) 45ms
+ ❯ server/desktop-apps/peer-renderer.test.ts (13 tests | 2 failed) 25ms
+   ✓ Qoder projects native identities and history pages without credentials 4ms
+   ✓ Qoder retains native model/agent and exactly correlates our input/turn 2ms
+   ✓ Qoder refuses wrong accounts, projects, endpoints and busy chats 1ms
+   ✓ Qoder creates in registered local projects and never stops another turn 1ms
+   ✓ Qoder reads its native deletion state rather than assuming a boolean receipt 1ms
+   ✓ Qoder message segments preserve their identity and never silently switch pages 1ms
+   × TRAE uses initialized native APIs and paginates without exporting auth 4ms
+   ✓ TRAE follows native model/rules and correlates exact parent messages 1ms
+   ✓ TRAE rejects busy/foreign/remote chats and a changed cancel target 1ms
+   ✓ TRAE uses native check-in identity and refuses a mismatched daily period 4ms
+   ✓ TRAE refuses to send another project's chat through the current IDE context 1ms
+   × TRAE can read a single message segment and rejects an ID outside this page 1ms
+   ✓ TRAE uses the native server clock instead of the host's calendar day 1ms
+ ✓ server/routine-workbuddy-request.test.ts (24 tests) 10ms
+ ✓ server/connector-capabilities.test.ts (6 tests) 6ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/desktop-apps/peer-renderer.test.ts > TRAE uses initialized native APIs and paginates without exporting auth
+ReferenceError: Cannot access 'messages2' before initialization
+ ❯ traeRenderer evalmachine.<anonymous>:75:20
+ ❯ server/desktop-apps/peer-renderer.test.ts:75:131
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  server/desktop-apps/peer-renderer.test.ts > TRAE can read a single message segment and rejects an ID outside this page
+ReferenceError: Cannot access 'messages2' before initialization
+ ❯ traeRenderer evalmachine.<anonymous>:75:20
+ ❯ server/desktop-apps/peer-renderer.test.ts:93:28
+     91| });
+     92| test("TRAE can read a single message segment and rejects an ID outside…
+     93|   const f = trae(); expect(await f.call("read", { messageId: "reply", …
+       |                            ^
+     94|   await expect(f.call("read", { messageId: "absent", textOffset: 1 }))…
+     95| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 8 passed (9)
+      Tests  2 failed | 170 passed (172)
+   Start at  17:51:48
+   Duration  17.61s (transform 5.15s, setup 5.50s, import 4.02s, tests 4.46s, environment 1.75s)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/qoder-trae-connectors-20261214/targeted-final.json

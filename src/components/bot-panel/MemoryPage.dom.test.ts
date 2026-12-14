@@ -79,6 +79,7 @@ it("shows this Bot's memory, as plain text that saves itself", async () => {
   await show(bot("main"));
   expect(field("thread")).toBeNull();
   expect(field("bot")?.value).toBe("- Prefers short replies.\n");
+  expect(host.querySelector('[data-memory-scope="bot"] h3')?.textContent).toBe("Common notes");
   expect(host.textContent).toContain("All Bots");
   await type("bot", "- Prefers short replies.\n- Works from Pune.\n");
   expect(puts).toEqual([]);
@@ -87,17 +88,26 @@ it("shows this Bot's memory, as plain text that saves itself", async () => {
   expect(host.textContent).toContain("Saved");
 });
 
-it("ignores old conversation notes and shows topic details in the same memory page", async () => {
+it("shows current topic details without loading archive or old conversation notes", async () => {
   files["memory/threads/acme.md"] = "Old private conversation note";
+  files["memory/archive.md"] = "Expired historical memory";
   files["memory/project.md"] = "Project owner: Ada";
   await show(bot("acme"));
   expect(field("thread")).toBeNull();
+  expect(field("memory/archive.md")).toBeNull();
   expect(field("memory/project.md")?.value).toBe("Project owner: Ada");
+  const privateMemory = host.querySelector('section[aria-labelledby="memory-private-heading"]');
+  expect(privateMemory?.querySelector("#memory-private-heading")?.textContent).toBe("Only this Bot");
+  expect(privateMemory?.contains(field("bot"))).toBe(true);
+  expect(privateMemory?.contains(field("memory/project.md"))).toBe(true);
+  expect(privateMemory?.textContent).not.toContain("All Bots");
+  expect(vi.mocked(fetch).mock.calls.some(([url]) => new URL(String(url), "http://x").searchParams.get("path") === "memory/archive.md")).toBe(false);
   expect(host.textContent).toContain("Only this Bot");
   expect(host.textContent).not.toContain("This thread");
   await type("memory/project.md", "Project owner: Ada; deadline Friday");
   await autosave();
   expect(files["memory/project.md"]).toContain("deadline Friday");
+  expect(files["memory/archive.md"]).toBe("Expired historical memory");
   expect(files["memory/threads/acme.md"]).toBe("Old private conversation note");
   expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes("/memory/thread/"))).toBe(false);
 });

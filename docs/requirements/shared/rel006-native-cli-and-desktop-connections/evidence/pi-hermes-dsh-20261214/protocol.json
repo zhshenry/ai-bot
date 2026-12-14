@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-14",
+  "scope": "Read-only vendor source and isolated original data only; no user accounts or conversations mutated",
+  "hermes": {
+    "installedRuntimeTested": false,
+    "transport": "native gateway attach --json -> one-use ticket -> loopback WebSocket hermes-gateway-v1",
+    "methods": [
+      "runtime.describe",
+      "session.active_list",
+      "session.resume omit_messages",
+      "session.mutate",
+      "session.steer",
+      "session.interrupt"
+    ],
+    "evidence": "Official NousResearch/hermes-agent sources read on 2026-12-14; source hashes retained; isolated protocol and real Pi SDK tests"
+  },
+  "dsh": {
+    "installedCliVersion": "0.3.0-rc.1",
+    "readerVersion": "0.3.0-rc.1",
+    "sessionFormat": 4,
+    "encoding": "zstd",
+    "nativeFixture": "deepseek-ai/deepseek-harness/packages/experimental/webworker-runtime/tests/fixtures/vfs-example/home/sessions/--dsh-workspace--/preview-turn-spacing/session.v4.jsonl",
+    "originalFilesUnchanged": true,
+    "proof": "dsh-native-read.json",
+    "limitations": [
+      "No real account model call",
+      "Native continuation verified with isolated ACP fixture; no live Desktop window assertions",
+      "Older persistence versions remain unsupported for local history; existing ACP list remains available"
+    ]
+  },
+  "pi": {
+    "versionContract": "1.6.0 RPC; native encoded project session directory",
+    "runtime": "Isolated CLI and process fixtures; real Pi SDK Bot tool chain"
+  },
+  "sources": [
+    {
+      "file": "gateway_runtime.py",
+      "sha256": "0b845966fb910a9c8aeb865e112146a9b60a729610e2ef9d15410d2ae5c137ea"
+    },
+    {
+      "file": "gateway_runtime_cli.py",
+      "sha256": "10d1529303e9414dc943227e46bc422bcca7ba5889a11085ec328ba80fce1b4a"
+    },
+    {
+      "file": "gateway_client.py",
+      "sha256": "b13e74cd45662b387505b1dbb6aa1fd6c49a66e2ee9393d354dc5a52163a1632"
+    },
+    {
+      "file": "hermes-session_controls.py",
+      "sha256": "44ea580339a18d14de563b7b117103cce19bb41fd4bdc63cc29504923776442c"
+    },
+    {
+      "file": "hermes-session-local.py",
+      "sha256": "ee51cb61916543e533acac67b2227cf572f06247fa0eeb575a5c487884aba7f4"
+    },
+    {
+      "file": "hermes-session_mutations.py",
+      "sha256": "83fed2a77be670b0ef9f4cd5f48ec3792259177e227244dc451cbde93a314f33"
+    },
+    {
+      "file": "hermes-mutation-store.py",
+      "sha256": "c693eeb795c008ed2b5e41b1a4cb52e73c1c5f90a8bda2bfd7d7521cdf735589"
+    },
+    {
+      "file": "hermes-session_contract.py",
+      "sha256": "ed7281cf09315fdfca9bd9af0fd8ba3b212dfe0a4365e398f42c0406d755a168"
+    },
+    {
+      "file": "pi-session-manager.ts",
+      "sha256": "6c9e5f3acdeba6c09df1bdcb148276e64a7a6ce1e6459cabc716608a0257e3b8"
+    },
+    {
+      "file": "dsh-v4-preview-fixture.jsonl",
+      "sha256": "f589e21b9827ed21e1186fd2725aa656ffb8b74f365ef854bd88e443fbf71e7d"
+    }
+  ]
+}

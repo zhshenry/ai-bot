@@ -1,0 +1,665 @@
+{
+  "tag": "v0.2.4-rc.4",
+  "before": [
+    {
+      "file": "package.json",
+      "sha256": "a7703af99dcae5f2ec4f0f76add6ef9d1792a239a363c312d85fc44dc977f637"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "sha256": "641a59201f121b786df06e6f0ff712d90e49d6b2b25ae901e16f62f6452e7f9e"
+    },
+    {
+      "file": "server/data-format-released.json",
+      "sha256": "27bdaeca72c43cc1f599baa3aa8ed97c1ea75366119b976529b74440c66f3881"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "8155b0b2434b263b4a2c3cf33da25d6332d0d6b919848eb5ee145641c4a6efd9"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "5b1cddd63cf1beb9b9acb3abe4fdafde635a161d37144dd3a527418737ff9083"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "17e7c1d9d2e772041bd3cbffe0074a3c53d7d3685443a5dc015be0a697f112e2"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+      "sha256": "6ff8e63a4517c494dc276f130dc4500ae99aae7f6310fea05e2bbf35b3f8b313"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "07d3608fc57232fa4954d2756540bf45b02fc81335736d9b3abfdd79eed4e83d"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-bot-overview-20261215.md",
+      "sha256": "71cb3220d8b53cda02443cde3dde1a79fbaafb0bbf46fd4e715dfa6beeac6e4d"
+    }
+  ],
+  "previousFormat": {
+    "version": "0.2.4-rc.3",
+    "writes": 2,
+    "reads": 2
+  },
+  "format": {
+    "version": "0.2.4-rc.4",
+    "writes": 2,
+    "reads": 2
+  },
+  "retained": [
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/request.json",
+      "file": "request.json",
+      "size": 1951,
+      "sha256": "867b03600fe181014dfb500153df2f33c96a7cc13939b0b3e1f9ac0f8a278715"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/ready.json",
+      "file": "ready.json",
+      "size": 1433,
+      "sha256": "301e8159328a38f491b87453bc90c81da8079fa68e289fa862243588e4f2a16f"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/completed-coding-chat.json",
+      "file": "completed-coding-chat.json",
+      "size": 1230,
+      "sha256": "5c641914db298b0999b6ca9c6ae9fdaf520613257a209855da7c44897a986111"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/completed-ui-chat.json",
+      "file": "completed-ui-chat.json",
+      "size": 923,
+      "sha256": "95917512cf0a9b8754e738a158ca080e8d7823a83045128b3e869c0dbd5fe0f9"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/completed-bot-overview-chat.json",
+      "file": "completed-bot-overview-chat.json",
+      "size": 987,
+      "sha256": "7ea28faff1f016c2dd4130a5853668b79a89112f89c668a79d63af33dba51bdc"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/old-format-compat.json",
+      "file": "old-format-compat.json",
+      "size": 8247,
+      "sha256": "ce93bb180ee34742968b7079a8fc89e1f7be189ee96563bf6e021742da5bade1"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/old-format-compat.log",
+      "file": "old-format-compat.log",
+      "size": 136,
+      "sha256": "0e266a204d1ab7e378c969d52dbbc208da611ba19d78689a53d96c8434a87395"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff\\affected-tests.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff\\affected-tests.json",
+      "size": 76980,
+      "sha256": "5dda7bf6ef2f3a1123abc7bacaa4d6f45d8d07651745a092bc0acfbd4c6b0c49"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff\\check-1.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff\\check-1.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff\\check-2.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff\\check-2.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff\\check-3.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff\\check-3.log",
+      "size": 87,
+      "sha256": "02ab611c633d9596a9e40dc7ae6b9fd4d57473a8a899928db2d96bcac6c2c78e"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff\\check-4.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff\\check-4.log",
+      "size": 37640,
+      "sha256": "7e2a66a1d5536385a1ad5c97e9f7002d83a06da0b958d8c032df9cc487240aa8"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff\\check-5.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff\\check-5.log",
+      "size": 16208,
+      "sha256": "14236cd2ab94dccc9e841cde7c505157f3e7b952c48abfd9a583121375b7b8e2"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff\\check-5.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff\\check-5.log.input.json",
+      "size": 353,
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff\\check-6.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff\\check-6.log",
+      "size": 3940,
+      "sha256": "0461a1906a950080a66309379b3be9098e1440c71ab57f128f7e5c50416bdccb"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff\\check-6.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff\\check-6.log.input.json",
+      "size": 814,
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff\\check-7.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff\\check-7.log",
+      "size": 205,
+      "sha256": "7a24123991633764f18a13a22a6eaa8e4a1e39bfec12e9157e1165117d4fe173"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff\\check-8.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff\\check-8.log",
+      "size": 62246,
+      "sha256": "fe45df763bcaa80f9051360287dbee411cb756d5a3c172bec389902318b049cd"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff\\check-8.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff\\check-8.log.input.json",
+      "size": 51244,
+      "sha256": "a5b84352f94e324fe41287887f1f7cefbb96b74001ea1cb0425cd5544334850d"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff\\discovery.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff\\discovery.json",
+      "size": 2806,
+      "sha256": "c46211790fad6d4b78bd61de459d1de439950aa7f0fb39947a1fa4c691446708"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff\\interrupted-scope-drift.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff\\interrupted-scope-drift.json",
+      "size": 1701,
+      "sha256": "88b1e6981d8680eeb4c3d31620322c438df587db72477bb353b2e3710b04a695"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff\\receipt.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff\\receipt.json",
+      "size": 188319,
+      "sha256": "b83b51d3b5fa04fc83b460ab7fc5c004459e6eeee4ad51ee6340da6533d63b30"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-2\\affected-tests.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-2\\affected-tests.json",
+      "size": 76980,
+      "sha256": "26b85e9a99a0a76be2dd864d6b313f07b784422f91ea4a2b8c5ca491fe909065"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-2\\check-1.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-2\\check-1.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-2\\check-2.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-2\\check-2.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-2\\check-3.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-2\\check-3.log",
+      "size": 87,
+      "sha256": "02ab611c633d9596a9e40dc7ae6b9fd4d57473a8a899928db2d96bcac6c2c78e"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-2\\check-4.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-2\\check-4.log",
+      "size": 37640,
+      "sha256": "8b4c16485939aab03aaba9e5b886a6776f75fcce204ae31c7d4830e50920e400"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-2\\check-5.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-2\\check-5.log",
+      "size": 16605,
+      "sha256": "979a2dfba450673c78657c26ecc31cab3e7e2cee6577e11f480a249067d2e93d"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-2\\check-5.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-2\\check-5.log.input.json",
+      "size": 353,
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-2\\check-6.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-2\\check-6.log",
+      "size": 4185,
+      "sha256": "349213fd2664191b9ce877b29366383c5357370d620d3aaf6f549c397e5df567"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-2\\check-6.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-2\\check-6.log.input.json",
+      "size": 814,
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-2\\check-7.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-2\\check-7.log",
+      "size": 205,
+      "sha256": "7a24123991633764f18a13a22a6eaa8e4a1e39bfec12e9157e1165117d4fe173"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-2\\check-8.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-2\\check-8.log",
+      "size": 279,
+      "sha256": "619c6ccb61ba7bfc875757dc0e9f10c9cc5987e384342772863fa03037964f7e"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-2\\check-8.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-2\\check-8.log.input.json",
+      "size": 51244,
+      "sha256": "27b6864e5e5dc7bfd22f8c2a708719722b8fd7dc2ab8853d034864ec3d19b082"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-2\\discovery.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-2\\discovery.json",
+      "size": 2808,
+      "sha256": "40db571a2c1a8c16831ef7bbea4cad6c2a6d47fa24218b98e80f12c9fa6cef90"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-2\\interrupted-for-focus-fix.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-2\\interrupted-for-focus-fix.json",
+      "size": 370,
+      "sha256": "2878821a746e7f55d486736b5d03063a6978afbb56559094a731e596ae8a8244"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-2\\receipt.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-2\\receipt.json",
+      "size": 181835,
+      "sha256": "b56be24d71ccb312d870a56fb55ebd35db9a542b3330b669a2c28661ab8696e7"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-3\\affected-tests.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-3\\affected-tests.json",
+      "size": 76980,
+      "sha256": "2a8ac35249474c33813522bbab63548d4581b46d94a8ade0431fb329f1f34367"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-3\\check-1.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-3\\check-1.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-3\\check-2.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-3\\check-2.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-3\\check-3.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-3\\check-3.log",
+      "size": 87,
+      "sha256": "02ab611c633d9596a9e40dc7ae6b9fd4d57473a8a899928db2d96bcac6c2c78e"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-3\\check-4.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-3\\check-4.log",
+      "size": 37640,
+      "sha256": "5a042fca41313c1b028e1f3f87e6882796cc5400a2b0a01229bb40cfc8e51025"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-3\\check-5.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-3\\check-5.log",
+      "size": 15899,
+      "sha256": "8b407d5b198693761dc9df7a1786972068550cec519195392f22aa4b6c024e10"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-3\\check-5.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-3\\check-5.log.input.json",
+      "size": 353,
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-3\\check-6.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-3\\check-6.log",
+      "size": 3938,
+      "sha256": "25ef37db9f1b0551cc657ad105f85c7fc148b0b8a65c81ca78ed7eeacb8a20b8"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-3\\check-6.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-3\\check-6.log.input.json",
+      "size": 814,
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-3\\check-7.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-3\\check-7.log",
+      "size": 205,
+      "sha256": "7a24123991633764f18a13a22a6eaa8e4a1e39bfec12e9157e1165117d4fe173"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-3\\check-8.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-3\\check-8.log",
+      "size": 995,
+      "sha256": "91087f0b08b73c563eb29ab4cba90b3ef29bf96a40da1dd9d94cb79fef9e05f6"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-3\\check-8.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-3\\check-8.log.input.json",
+      "size": 51244,
+      "sha256": "c49e1d552d3cde768e26fc02d367df81de76f1954572d1850e9ee52a3a38ad22"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-3\\discovery.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-3\\discovery.json",
+      "size": 3291,
+      "sha256": "e7fea7c697885c15dda705da6bee1ae8a1ed47242d2d310edeb41611d83a8079"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-3\\interrupted-for-orphan-cleanup.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-3\\interrupted-for-orphan-cleanup.json",
+      "size": 302,
+      "sha256": "1db58c3ccc842c71504193b2962bf7066b9257b1afc6997e807a4a2a0b3306a7"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-3\\receipt.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-3\\receipt.json",
+      "size": 183363,
+      "sha256": "afe74ba75647cb458bf250ad87181845a70340693cf1f940240ba1129f3c4a09"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-4\\affected-tests.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-4\\affected-tests.json",
+      "size": 76980,
+      "sha256": "24dfcab3dec98b7dfa08f721dc047723e60da2dc257adc14d8810e86b98b7f5a"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-4\\check-1.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-4\\check-1.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-4\\check-2.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-4\\check-2.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-4\\check-3.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-4\\check-3.log",
+      "size": 87,
+      "sha256": "02ab611c633d9596a9e40dc7ae6b9fd4d57473a8a899928db2d96bcac6c2c78e"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-4\\check-4.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-4\\check-4.log",
+      "size": 37640,
+      "sha256": "1b227cd0e0f6e1e728278a6e40c6d45c95cf83444814986953b7825f4d494009"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-4\\check-5.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-4\\check-5.log",
+      "size": 15995,
+      "sha256": "2a1bc97b775aa936dd47088f28ef2a8245dd2c2892fba99aa0307b75cac41fd7"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-4\\check-5.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-4\\check-5.log.input.json",
+      "size": 353,
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-4\\check-6.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-4\\check-6.log",
+      "size": 4060,
+      "sha256": "98e4b76f25c3fb18fa914d49d13192490919c96ff80f76b8770f98f3013e0b54"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-4\\check-6.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-4\\check-6.log.input.json",
+      "size": 814,
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-4\\check-7.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-4\\check-7.log",
+      "size": 205,
+      "sha256": "7a24123991633764f18a13a22a6eaa8e4a1e39bfec12e9157e1165117d4fe173"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-4\\check-8.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-4\\check-8.log",
+      "size": 60042,
+      "sha256": "6e77fbe3f35a2d8e4cb88ae2a298426dee735108f4c17988a15938d30c900b85"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-4\\check-8.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-4\\check-8.log.input.json",
+      "size": 51244,
+      "sha256": "9c6e4ffb43625f46a2b87845c37d9fb8a59af3ab5b2cb0a95035dd1519ca62ad"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-4\\discovery.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-4\\discovery.json",
+      "size": 3409,
+      "sha256": "0cf80bb7bc2efed0f9ea116dfb5ef526abf0d1461c56958210954d962da42e34"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-4\\interrupted-for-schema3.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-4\\interrupted-for-schema3.json",
+      "size": 515,
+      "sha256": "cd59b73c198445c4ba3fa412d386a9a263c1fb98e70229263485be88244ab29d"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-4\\receipt.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-4\\receipt.json",
+      "size": 189777,
+      "sha256": "0843ba5309fbe09f2f5b1a80f0152140421bb680e1d297f69cc80cc8c9110220"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-5\\affected-tests.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-5\\affected-tests.json",
+      "size": 76980,
+      "sha256": "79b70344bbb1597b03ae62fc1e1b62fabe51fd33954ea298cf7263260a38afb4"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-5\\check-1.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-5\\check-1.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-5\\check-2.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-5\\check-2.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-5\\check-3.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-5\\check-3.log",
+      "size": 87,
+      "sha256": "02ab611c633d9596a9e40dc7ae6b9fd4d57473a8a899928db2d96bcac6c2c78e"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-5\\check-4.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-5\\check-4.log",
+      "size": 37640,
+      "sha256": "3a2124ad02504c3e4d6342bb6630f6eb491ace48cbc022c9a8345983bc1c7848"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-5\\check-5.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-5\\check-5.log",
+      "size": 16326,
+      "sha256": "1c793350121341aa5185970e8ace602fde15080d509853917a81ad0c17f6b652"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-5\\check-5.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-5\\check-5.log.input.json",
+      "size": 353,
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-5\\check-6.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-5\\check-6.log",
+      "size": 4185,
+      "sha256": "dd8a13f44878ba329958f2fc8eb69124a67bae6e4b0930473730823608b0bd55"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-5\\check-6.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-5\\check-6.log.input.json",
+      "size": 814,
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-5\\check-7.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-5\\check-7.log",
+      "size": 205,
+      "sha256": "7a24123991633764f18a13a22a6eaa8e4a1e39bfec12e9157e1165117d4fe173"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-5\\check-8.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-5\\check-8.log",
+      "size": 54455,
+      "sha256": "366899aef98f7e3d52fd03865f9f39fd6169ca15043809dfa149cc78a4da3926"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-5\\check-8.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-5\\check-8.log.input.json",
+      "size": 1600,
+      "sha256": "90a21b6749cb8a91bb556cba4747503305755b620791b12b25182d22997a1c46"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-5\\check-9.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-5\\check-9.log",
+      "size": 5325,
+      "sha256": "be40bd4856344a65d82eb149eeb97a749697ef24d12a28f13df1f10d14b4a21a"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-5\\check-9.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-5\\check-9.log.input.json",
+      "size": 194,
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-5\\discovery.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-5\\discovery.json",
+      "size": 3409,
+      "sha256": "1b33c8506930f37047da764116e20528713b2d15496d969e8498e39db2ba7899"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-5\\receipt.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-5\\receipt.json",
+      "size": 77875,
+      "sha256": "76f7b4340187cd7b2954703a54edd37b7e53fae6fc5430d02fc947dcb3b8f3a8"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\affected-tests.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\affected-tests.json",
+      "size": 77032,
+      "sha256": "285560085b1b1bd2e9da7e7b18cdc9ea6b28b275f500de7c7051916b9b465c03"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\check-1.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\check-1.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\check-10.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\check-10.log",
+      "size": 676,
+      "sha256": "8242ca7f9a019d0f0b305ae5a17c21dcf7f8871a62682ac711cebde76887e464"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\check-10.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\check-10.log.input.json",
+      "size": 166,
+      "sha256": "e98346f873c7f14ba2cd05026a201e86448dfa038a60b85ed54db5818cd0eb76"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\check-11.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\check-11.log",
+      "size": 4211,
+      "sha256": "604e90e4637f0a2d97655a3cc21f890565f743b739db129b5877210e4d3b3a41"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\check-12.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\check-12.log",
+      "size": 9661,
+      "sha256": "e2d7b51acb3a546432e1aded4f95f4bf1d49bda103b29cd80ae72e4fdaee809a"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\check-2.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\check-2.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\check-3.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\check-3.log",
+      "size": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\check-4.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\check-4.log",
+      "size": 87,
+      "sha256": "02ab611c633d9596a9e40dc7ae6b9fd4d57473a8a899928db2d96bcac6c2c78e"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\check-5.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\check-5.log",
+      "size": 37640,
+      "sha256": "f7b19acd5837d34abc0c8890b15818c8fc135e468d10b5098096a86af8b759b4"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\check-6.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\check-6.log",
+      "size": 15850,
+      "sha256": "6a171feb9b1dc9bb00a97e9bfe0e9a4378b7835d3097a433f2707e5d47072e90"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\check-6.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\check-6.log.input.json",
+      "size": 353,
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\check-7.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\check-7.log",
+      "size": 3937,
+      "sha256": "8725569554110b28b6553b5d341345906c1caae6fbfbdf7f902526cf4be957fe"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\check-7.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\check-7.log.input.json",
+      "size": 814,
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\check-8.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\check-8.log",
+      "size": 205,
+      "sha256": "7a24123991633764f18a13a22a6eaa8e4a1e39bfec12e9157e1165117d4fe173"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\check-9.log",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\check-9.log",
+      "size": 56428,
+      "sha256": "f376aaa742daa55553d7293b88efd3a638a12d886fe2fe5604682d5ce2975ee3"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\check-9.log.input.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\check-9.log.input.json",
+      "size": 1628,
+      "sha256": "d2b2608d200fca375916263a4687ca444ea1425b438b9f81d39f3cf72e7204b7"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\discovery.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\discovery.json",
+      "size": 3554,
+      "sha256": "88649b92b68769ebdb1325011bcfd7ae1886a53c52a3e8d4c236b562c2942c9f"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\bot-overview-20261215\\handoff-6\\receipt.json",
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\bot-overview-20261215\\developer-handoffs\\handoff-6\\receipt.json",
+      "size": 78672,
+      "sha256": "efcf3f6ad61ecaa10d1d30d7e116606cac9e6b0746e05f357566d7e5db9ba0a3"
+    }
+  ]
+}

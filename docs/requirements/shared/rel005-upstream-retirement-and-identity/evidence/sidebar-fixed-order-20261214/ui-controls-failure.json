@@ -1,0 +1,120 @@
+{
+  "browser": "Browser plugin not available; owned Playwright Chrome",
+  "cases": [
+    {
+      "width": 1440,
+      "height": 960,
+      "skin": "daylight",
+      "initial": [
+        {
+          "id": "primary",
+          "x": 42.5,
+          "y": 70,
+          "height": 92,
+          "text": "AI Bot",
+          "label": "AI Bot · 总BOT",
+          "markers": [
+            "chief-badge"
+          ]
+        },
+        {
+          "id": "pin-a",
+          "x": 141.5,
+          "y": 70,
+          "height": 92,
+          "text": "常用助手",
+          "label": "常用助手",
+          "markers": []
+        },
+        {
+          "id": "pin-b",
+          "x": 92,
+          "y": 174,
+          "height": 92,
+          "text": "资料助手",
+          "label": "资料助手",
+          "markers": []
+        },
+        {
+          "id": "general-a",
+          "x": 12,
+          "y": 282,
+          "height": 54,
+          "text": "母鸡BOT",
+          "label": null,
+          "markers": []
+        },
+        {
+          "id": "general-b",
+          "x": 12,
+          "y": 338,
+          "height": 54,
+          "text": "研究助手",
+          "label": null,
+          "markers": []
+        },
+        {
+          "id": "general-c",
+          "x": 12,
+          "y": 394,
+          "height": 54,
+          "text": "写作助手",
+          "label": null,
+          "markers": []
+        },
+        {
+          "id": "daily-a",
+          "x": 12,
+          "y": 482,
+          "height": 54,
+          "text": "WB打卡鸡",
+          "label": null,
+          "markers": []
+        },
+        {
+          "id": "daily-b",
+          "x": 12,
+          "y": 538,
+          "height": 54,
+          "text": "日程助手",
+          "label": null,
+          "markers": []
+        },
+        {
+          "id": "work-a",
+          "x": 12,
+          "y": 626,
+          "height": 54,
+          "text": "CODEX监管员",
+          "label": null,
+          "markers": []
+        },
+        {
+          "id": "work-b",
+          "x": 12,
+          "y": 682,
+          "height": 54,
+          "text": "开发助手",
+          "label": null,
+          "markers": []
+        },
+        {
+          "id": "work-c",
+          "x": 12,
+          "y": 738,
+          "height": 54,
+          "text": "测试助手",
+          "label": null,
+          "markers": []
+        }
+      ],
+      "states": [],
+      "requests": []
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "screenshots": [],
+  "url": "http://127.0.0.1:5173/__sidebar-fixed-order.html",
+  "failure": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-fixture-state=\"replying\"]')\u001b[22m\n\u001b[2m    - locator resolved to <button data-fixture-state=\"replying\" class=\"rounded bg-raised px-2 py-1\">回复中</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - element is outside of the viewport\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - element is outside of the viewport\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    8 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - element is outside of the viewport\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 500ms\u001b[22m\n\u001b[2m  - element was detached from the DOM, retrying\u001b[22m\n\u001b[2m    - waiting for \"http://127.0.0.1:5173/__sidebar-fixed-order.html?skin=daylight\" navigation to finish...\u001b[22m\n\u001b[2m    - navigated to \"http://127.0.0.1:5173/__sidebar-fixed-order.html?skin=daylight\"\u001b[22m\n\u001b[2m    - locator resolved to <button data-fixture-state=\"replying\" class=\"rounded bg-raised px-2 py-1\">回复中</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - element is outside of the viewport\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is visible, enabled and stable\u001b[22m\n\u001b[2m      - scrolling into view if needed\u001b[22m\n\u001b[2m      - done scrolling\u001b[22m\n\u001b[2m      - element is outside of the viewport\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    35 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is visible, enabled and stable\u001b[22m\n\u001b[2m       - scrolling into view if needed\u001b[22m\n\u001b[2m       - done scrolling\u001b[22m\n\u001b[2m       - element is outside of the viewport\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m    - element is visible, enabled and stable\u001b[22m\n\u001b[2m    - scrolling into view if needed\u001b[22m\n\n    at change (C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\sidebar-fixed-order-20261214\\check-ui.mjs:43:62)\n    at C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\sidebar-fixed-order-20261214\\check-ui.mjs:54:13"
+}

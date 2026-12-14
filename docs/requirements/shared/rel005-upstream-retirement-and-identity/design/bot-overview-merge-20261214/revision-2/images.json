@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-14",
+  "timezone": "Asia/Shanghai",
+  "status": "selected-for-local-implementation",
+  "selected": "routines-first",
+  "references": [
+    "reference-grok-single.png",
+    "reference-grok-multiple.png",
+    "../reference-current.png"
+  ],
+  "images": [
+    {
+      "name": "settings-first",
+      "title": "设置集中",
+      "file": "settings-first.png",
+      "width": 887,
+      "height": 1774,
+      "sha256": "61c18ca6e9bc42b1e3dcad39d855bc193bf45453a12aea60d7b4e74d5bb0c884",
+      "source": "C:\\Users\\henry\\.codex\\generated_images\\01a27425-61ac-7ab3-ad84-766110298054\\exec-e4249587-ff29-4f3b-a3e2-7dc6b16a0528.png"
+    },
+    {
+      "name": "routines-first",
+      "title": "任务在前",
+      "file": "routines-first.png",
+      "width": 887,
+      "height": 1774,
+      "sha256": "7ef4f49adbba53ec31a9cac6056c404c62c1e4efd4a228f33164790246c0ff74",
+      "source": "C:\\Users\\henry\\.codex\\generated_images\\01a27425-61ac-7ab3-ad84-766110298054\\exec-ba555613-2b26-47c8-b54c-417797ec45b9.png"
+    },
+    {
+      "name": "purpose-groups",
+      "title": "按用途分组",
+      "file": "purpose-groups.png",
+      "width": 887,
+      "height": 1774,
+      "sha256": "1f6606776067424134ecaaded49f8c67711cc3589229aceb5a1a93e872ac9957",
+      "source": "C:\\Users\\henry\\.codex\\generated_images\\01a27425-61ac-7ab3-ad84-766110298054\\exec-900cd7d4-f44b-475a-bfaa-7d7ff573b222.png"
+    }
+  ],
+  "verification": "Source and saved copies have identical SHA256; images visually reviewed; interactions not implemented."
+}

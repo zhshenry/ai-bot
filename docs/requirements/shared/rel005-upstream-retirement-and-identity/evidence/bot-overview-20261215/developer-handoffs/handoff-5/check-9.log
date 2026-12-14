@@ -1,0 +1,87 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/direct-coordination.e2e.test.ts (43 tests | 40 skipped) 19972ms
+   ✓ on a headless server, hands a follow-up sent while the teammate still works to its running turn, and one result comes back  6146ms
+   ✓ on the desktop app, hands a follow-up sent while the teammate still works to its running turn, and one result comes back  5958ms
+   ✓ continues a teammate's step cap in place and stops it once it makes no progress  7867ms
+ ❯ server/comms.test.ts (30 tests | 30 skipped) 3937ms
+     ↓ matches a tag at a word start, case-insensitively
+     ↓ prefers the longest name so prefixes never half-match
+     ↓ dedupes repeats and collects multiple bots
+     ↓ ignores emails, hidden bots, and mid-word @
+     ↓ routes Markdown- and punctuation-wrapped mentions
+     ↓ requires a word boundary at the end of the name
+     ↓ routes an unmentioned message to the configured lead
+     ↓ lets explicit mentions override the configured lead
+     ↓ supports everyone and mentions-only room policies
+     ↓ applies the shared mention boundaries to everyone
+     ↓ keeps bot-to-bot channels on their last-speaker routing
+     ↓ seals the internal comms endpoints behind the boot token
+     ↓ carries a question from bot A through the agents proxy to bot B and back as a consultation
+     ↓ lets an independent Pi model connection consult a peer through the agents MCP mount
+     ↓ lets a section Chief create a safe operator and delegate work to it
+     ↓ hands the task off with coordinate_bots and lets B run after A's turn settles
+     ↓ keeps the asker's session when the teammate's result lands instead of rebuilding it
+     ↓ never quotes a routine's prompt as the user's request, and refuses the resumed turn's repeat work to a finished teammate without rework
+     ↓ wakes an agent that cannot load its session with the conversation replayed, not only the result
+     ↓ keeps a Chief available while its delegated teammate is still working
+     ↓ tells a Chief, and shows it, when its delegated teammate is waiting on an approval
+     ↓ keeps Pi agents tools authorized after Stop issues a new bearer
+     ↓ releases the asker at once when the peer is busy and delivers the answer once the peer's turn ends
+     ↓ reports a successful teammate turn with no text reply as a completed chip and resumes the requester
+     ↓ refuses to replace a busy provider and reports an explicitly stopped teammate to its requester
+     ↓ continues a delegated teammate's step cap in place and returns the stall to its delegator
+     ↓ tells an asker why its teammate's turn failed, in the provider's words
+     ↓ reports a crashed teammate turn as a failed chip and resumes the requester
+     ↓ reports a hand-off whose turn could not start as a failed chip
+     ↓ gives a delegated teammate's turn the agents integration with the one tool surface
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 passed | 70 skipped (73)
+   Start at  01:40:11
+   Duration  28.01s (transform 2.36s, setup 1.40s, import 2.31s, tests 23.91s, environment 0ms)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/comms.test.ts > routine comms e2e on the Pi job runtime
+Error: server exited 70. stderr:
+crash guard: uncaught exception outside any turn [EADDRINUSE]: Error: listen EADDRINUSE: address already in use 127.0.0.1:22112 — the server closes and starts again
+    at Server.setupListenHandle [as _listen2] (node:net:2008:16)
+    at listenInCluster (node:net:2065:12)
+    at node:net:2274:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+ ❯ server/comms.test.ts:307:42
+    305|       }
+    306|       if (Date.now() > deadline) throw new Error(`server never came up…
+    307|       if (child.exitCode !== null) throw new Error(`server exited ${ch…
+       |                                          ^
+    308|       await new Promise((r) => setTimeout(r, 150));
+    309|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+Command failed: C:\Program Files\nodejs\node.exe C:\Myself\vibe_coding\ai_bot\scripts\release\preflight-vitest.mjs run C:\Myself\vibe_coding\ai_bot\.aibot-scratch\verify-evidence\bot-overview-20261215\handoff-5\check-9.log.input.json
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/comms.test.ts > routine comms e2e on the Pi job runtime
+Error: server exited 70. stderr:
+crash guard: uncaught exception outside any turn [EADDRINUSE]: Error: listen EADDRINUSE: address already in use 127.0.0.1:22112 — the server closes and starts again
+    at Server.setupListenHandle [as _listen2] (node:net:2008:16)
+    at listenInCluster (node:net:2065:12)
+    at node:net:2274:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:90:21)
+
+ ❯ server/comms.test.ts:307:42
+    305|       }
+    306|       if (Date.now() > deadline) throw new Error(`server never came up…
+    307|       if (child.exitCode !== null) throw new Error(`server exited ${ch…
+       |                                          ^
+    308|       await new Promise((r) => setTimeout(r, 150));
+    309|     }
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

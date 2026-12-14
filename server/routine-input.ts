@@ -104,7 +104,7 @@ export function sanitizeInput(input: RoutineInput, after: number, validateCadenc
   if (input.deliver != null && (input.deliver !== "brief" || target !== "bot")) throw userErrorThrown("serverError.routine.deliver");
   return {
     name,
-    ...(appAction ? { appAction } : {}),
+    appAction,
     prompt,
     target,
     botId,

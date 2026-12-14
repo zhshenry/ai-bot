@@ -2,14 +2,15 @@ import { allowsTool, canUseMcpServer } from "../shared/tool-scope.ts";
 import { nativeOfficeApp } from "../shared/native-office.ts";
 import { isWorkBuddyServer } from "../shared/workbuddy.ts";
 import { isCodeAIServer } from "../shared/codeai.ts";
+import { isDesktopPeerServer } from "../shared/desktop-peer.ts";
 import { hostedMcpEndpoint, HOSTED_MCP_ENDPOINTS } from "../shared/hosted-mcp.ts";
-import { permitsCliControl } from "./native-cli-control.ts";
+import { permitsCliControl, permitsCliSessionRead } from "./native-cli-control.ts";
 
 type State = "available" | "bot-denied" | "connection-disabled" | "authorization-needed" | "confirmation-required" | "verification-needed" | "mode-unavailable" | "model-tools-unavailable";
 interface Operation { operation: string; tool?: string; state: State; reason?: string }
 export function connectorCapabilities(input: {
   servers: Record<string, unknown>; bot: { id?: string; mcpServers?: string[]; toolScope?: unknown; computer?: string | null };
-  directUser: boolean; workbuddyRoutine?: boolean; modelTools?: boolean; nativeApps?: Array<{ id: string; name: string }>;
+  directUser: boolean; workbuddyRoutine?: boolean; desktopRoutines?: string[]; modelTools?: boolean; nativeApps?: Array<{ id: string; name: string }>;
 }) {
   const connections: Array<{ connection: string; family: string; operations: Operation[] }> = [];
   for (const [name, raw] of Object.entries(input.servers)) {
@@ -26,14 +27,17 @@ export function connectorCapabilities(input: {
     if (isWorkBuddyServer(server)) {
       family = "workbuddy";
       const canClaim = input.directUser || input.workbuddyRoutine;
-      operations = [gate("checkin-status", "APP_CHECKIN_STATUS", "available"), gate("claim-checkin", "APP_CHECKIN_CLAIM", canClaim ? "available" : "authorization-needed", canClaim ? undefined : "This turn cannot claim. A Bot-run check-in needs an account-specific bot-checkin grant for this routine. Full does not grant it.")];
+      operations = [gate("checkin-status", "APP_CHECKIN_STATUS", "available"), gate("claim-checkin", "APP_CHECKIN_CLAIM", canClaim ? "available" : "authorization-needed", canClaim ? undefined : "Ask the person in a direct chat to schedule WorkBuddy check-in. The app binds the request to the Bot and connected account.")];
+    } else if (isDesktopPeerServer(server)) {
+      family = name; const claim = input.directUser || input.desktopRoutines?.includes(name);
+      operations = [gate("read-sessions", "DESKTOP_SESSION_READ", "available"), gate("read-live-session", "DESKTOP_SESSION_READ", "verification-needed", "Status reads the verified original Desktop service without binding or an execution grant."), gate("checkin-status", "APP_CHECKIN_STATUS", "available"), gate("claim-checkin", "APP_CHECKIN_CLAIM", claim ? "available" : "authorization-needed", "A direct automatic check-in request binds this Bot, app, account and schedule; CSV is recorded from connector receipts."), gate("native-session-control", undefined, "verification-needed", "Resolve the exact chat and project from the conversation. Native tool approvals remain in the original app. Rename/delete/stop need confirmation; unknown writes are never replayed.")];
     } else if (nativeOfficeApp(server)) {
       family = nativeOfficeApp(server)!;
       operations = family === "welink"
         ? [gate("read-office", "WELINK_READ", "available"), gate("write-office", "WELINK_WRITE", "confirmation-required", "Every write needs confirmation, including Full. Recovery retries reads only.")]
         : [gate("read-materials", "WECLAW_MEETING_CONTENT", "available"), gate("submit-task", "WECLAW_AGENT_TASK", "confirmation-required", "Accepted is not completed."), gate("read-sessions", "WECLAW_SESSION_READ", "verification-needed", "Online reads need the verified local service. Saved history is not the current login or live status."), gate("create-session", "WECLAW_SESSION_CREATE", "confirmation-required", "Requires a supported native API and explicit project. Offline history cannot create."), gate("stop-session", "WECLAW_SESSION_STOP", "confirmation-required", "Abort receipt is not proof of idle; trace-only cancellation is not claimed.")];
     } else if (isCodeAIServer(server)) {
-      family = "codeai"; operations = [gate("read-sessions", "DESKTOP_SESSION_READ", "available"), gate("continue-session", undefined, "verification-needed", "Choose and bind an original session, preserve its project, and use CodeAI current default model."), gate("create-session", undefined, allowsTool(input.bot.toolScope, { kind: "native", name: "run_cli" }) ? "available" : "bot-denied", "Explicit newConversation and an existing projectPath create a native chat with the app current default model.")];
+      family = "codeai"; operations = [gate("read-sessions", "DESKTOP_SESSION_READ", "available", "Saved history is readable. This adapter does not expose a verified live foreground-status query; binding does not add it."), gate("continue-session", undefined, "verification-needed", "Resolve the original chat and project; the app prepares its internal association and uses CodeAI current default model."), gate("create-session", undefined, allowsTool(input.bot.toolScope, { kind: "native", name: "run_cli" }) ? "available" : "bot-denied", "Explicit newConversation and an existing projectPath create a native chat with the app current default model.")];
     } else {
       let endpoint: string | undefined;
       try { if (server.url) { const url = new URL(server.url); url.search = ""; endpoint = hostedMcpEndpoint(url.href); } } catch {}
@@ -46,9 +50,10 @@ export function connectorCapabilities(input: {
     }
     connections.push({ connection: name, family, operations });
   }
-  const native: typeof connections = (input.nativeApps ?? []).filter(() => allowsTool(input.bot.toolScope, { kind: "native", name: "run_cli" })).map(app => ({ connection: app.id, family: "coding-agent", operations: [
-    { operation: "create-session", state: input.modelTools === false ? "model-tools-unavailable" : "available", reason: "A new persistent native-engine session requires explicit projectPath and its first task; this does not prove Desktop-window visibility." },
-    { operation: "continue-session", state: "verification-needed", reason: "Original project/model, explicit binding, native approval and version capabilities still apply. Accepted, completed and stopped are distinct." },
+  const native: typeof connections = (input.nativeApps ?? []).map(app => ({ connection: app.id, family: "coding-agent", operations: [
+    { operation: "read-sessions", tool: (app.id === "codex" || app.id === "codex-desktop") && allowsTool(input.bot.toolScope, { kind: "native", name: "codex_threads" }) ? "codex_threads" : "coding_threads", state: input.modelTools === false ? "model-tools-unavailable" : permitsCliSessionRead(input.bot.toolScope, app.id) ? "available" : "bot-denied", reason: "Saved history does not prove live execution. Reuse the exact target already resolved in the dialogue; reading needs no binding." },
+    { operation: "create-session", state: input.modelTools === false ? "model-tools-unavailable" : allowsTool(input.bot.toolScope, { kind: "native", name: "run_cli" }) ? "available" : "bot-denied", reason: "A new persistent native-engine session requires explicit projectPath and its first task; this does not prove Desktop-window visibility." },
+    { operation: "continue-session", state: input.modelTools === false ? "model-tools-unavailable" : allowsTool(input.bot.toolScope, { kind: "native", name: "run_cli" }) && permitsCliSessionRead(input.bot.toolScope, app.id) ? "verification-needed" : "bot-denied", reason: "The app prepares the internal association for the unambiguous target. Original project/model, native approval and version capabilities still apply. Accepted, completed and stopped are distinct." },
     ...cliSessionOperations(app.id, input.bot.toolScope, input.modelTools !== false),
   ] }));
   return { scope: "current-bot-and-turn", purpose: "diagnostic-only", connections: [...connections, ...native], files: {
@@ -58,11 +63,20 @@ export function connectorCapabilities(input: {
 }
 
 function cliSessionOperations(id: string, scope: unknown, modelTools: boolean): Operation[] {
-  if (id !== "codex" && id !== "claude") return [];
+  if (id !== "codex" && id !== "claude" && id !== "grok" && id !== "cursor" && id !== "hermes" && id !== "pi" && id !== "deepseek") return [];
   const operation = (name: string, state: State, reason: string): Operation => ({
-    operation: name, tool: id === "codex" ? "codex_threads" : "coding_threads",
-    state: !modelTools ? "model-tools-unavailable" : permitsCliControl(scope, id) ? state : "bot-denied", reason,
+    operation: name, tool: id === "codex" && allowsTool(scope, { kind: "native", name: "codex_threads" }) ? "codex_threads" : "coding_threads",
+    state: !modelTools ? "model-tools-unavailable" : (name.startsWith("read-") ? permitsCliSessionRead(scope, id) : permitsCliControl(scope, id)) ? state : "bot-denied", reason,
   });
+  if (id === "pi" || id === "deepseek") return [
+    operation("read-live-sessions", "verification-needed", "Requires the opt-in bridge loaded in the original Pi process or DSH Host. Status needs read permission, not binding or execution grants."),
+    operation("control-active-turn", "confirmation-required", "Enable the verified original-process bridge, then use its current sessionKey/runtimeKey. Native approvals remain in the original app; unknown writes are not replayed."),
+  ];
+  if (id === "grok" || id === "cursor" || id === "hermes") return [
+    operation("read-live-sessions", "verification-needed", id === "hermes" ? "Requires gateway attach to the existing local gateway with the same profile, instance and authority epoch. Older gateways may not expose it." : "Requires the connected Grok CLI shared leader. Legacy Cursor versions may not expose this protocol."),
+    operation("rename-delete-session", "confirmation-required", "Use a current status sessionKey and confirm the chosen original chat. Running sessions cannot be deleted."),
+    operation("control-active-turn", "confirmation-required", id === "hermes" ? "Status supplies runtimeKey and native execution generation. Instructions queue at a native safe point; interrupt holds queued work. Unknown writes are not retried." : "Status supplies runtimeKey for the selected session. Mid-turn instructions need the native steer setting and a safe point; unknown writes are not retried."),
+  ];
   return id === "codex" ? [
     operation("queue-message", "confirmation-required", "Supports a bound original Codex CLI session on versions with a queue. Queued means accepted by the queue."),
     operation("read-active-turn", "verification-needed", "Requires access to the same default local App Server as the original CLI."),

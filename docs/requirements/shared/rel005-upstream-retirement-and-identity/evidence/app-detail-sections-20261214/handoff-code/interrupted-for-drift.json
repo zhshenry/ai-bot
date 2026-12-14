@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-14T13:26:25.4146123+08:00",
+  "reason": "Scoped files changed during the standard handoff due to parallel WorkBuddy control implementation. Stop only this owned test child and let the handoff parent record failure. This is not a passed or skipped receipt.",
+  "changedFiles": [
+    "src/components/WorkBuddyCard.tsx",
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json"
+  ],
+  "handoffParent": 104724,
+  "ownedTestChild": 93596,
+  "stopped": [
+    93596,
+    64888,
+    71084,
+    104212
+  ]
+}

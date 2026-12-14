@@ -1,0 +1,18 @@
+{
+  "tag": "v0.2.4-rc.4",
+  "reason": "The first freeze guard rejected Git line-ending normalization before any commit; scoped -text rules preserve the original evidence bytes.",
+  "originalFile": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-20261214/affected-stop.json",
+  "originalSha256": "694e128ee3611126b3c8bbee91fa837a49d20c2f20a37c6b7df0f038ec6d10c3",
+  "created": [
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-20261214/.gitattributes",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-completion-20261214/.gitattributes",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/bot-overview-20261215/.gitattributes",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/sidebar-fixed-order-20261214/.gitattributes",
+    "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/session-query-consistency-20261214/.gitattributes",
+    "docs/requirements/shared/rel018-bot-memory-simplification/evidence/20261214-archive/.gitattributes",
+    "docs/requirements/shared/rel018-bot-memory-simplification/evidence/20261214-labels/.gitattributes",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/qoder-trae-connectors-20261214/.gitattributes",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/workbuddy-control-20261214/.gitattributes",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/direct-checkin-20261214/.gitattributes"
+  ]
+}

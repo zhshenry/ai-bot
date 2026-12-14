@@ -1,0 +1,6 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "server/hermes-cli-control.test.ts"
+  ]
+}

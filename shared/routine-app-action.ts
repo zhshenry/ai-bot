@@ -1,7 +1,7 @@
 /** The host captures the connected account before confirmation. The action kind distinguishes a fixed worker from a Bot turn. */
 export interface RoutineAppAction {
   kind: "app-checkin" | "bot-checkin";
-  connectionId: "workbuddy-desktop";
+  connectionId: "workbuddy-desktop" | "qoder-cn-desktop" | "trae-cn-desktop";
   accountRef: string;
   accountName: string;
   connectionRevision: string;
@@ -12,7 +12,7 @@ export interface RoutineAppAction {
 /** Business evidence is independent from the scheduler and from any model-written report. */
 export interface RoutineActionResult {
   actionId: string;
-  connectionId: "workbuddy-desktop";
+  connectionId: RoutineAppAction["connectionId"];
   status: "succeeded" | "already-completed" | "not-executed" | "blocked" | "unknown" | "failed";
   period?: string;
   reward?: number | null;

@@ -1,0 +1,4 @@
+Error: Run this entry through pnpm.
+    at command (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/runner-io.mjs:40:83)
+    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/update-entries-20261214/remaining-checks.mjs:24:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)

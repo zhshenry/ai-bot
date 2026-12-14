@@ -1,0 +1,20 @@
+import assert from 'node:assert/strict';
+import {constants,copyFileSync,existsSync,readFileSync,writeFileSync} from 'node:fs';
+import {basename,join} from 'node:path';
+import {digest,verifyReceipt} from './receipt-proof.mjs';
+const root=process.cwd();
+const scratch='.aibot-scratch/verify-evidence/search-directory-20261214';
+const evidence='docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214';
+const copy=(source)=>{const target=join(evidence,basename(source));if(existsSync(target))assert(readFileSync(source).equals(readFileSync(target)));else copyFileSync(source,target,constants.COPYFILE_EXCL);};
+const ui=JSON.parse(readFileSync(join(scratch,'closure-ui-results.json'),'utf8'));
+assert.equal(ui.passed,true);assert.equal(ui.cases.length,5);assert.deepEqual(ui.errors,[]);assert.deepEqual(ui.console,[]);
+for(const item of ui.cases){assert.equal(item.interactions.length,8);assert.deepEqual(item.writes,[]);for(const frame of item.frames)assert.deepEqual(frame,item.frames[0]);}
+copy(join(scratch,'closure-ui-results.json'));for(const path of ui.screenshots)copy(path);
+const code=verifyReceipt(root,evidence+'/handoff-search-code/receipt.json');
+assert.equal(code.files,8);assert.equal(code.related,198);assert.equal(code.schema,2);
+const metadata=verifyReceipt(root,evidence+'/handoff-locales-closure/receipt.json',{allowDeferredDevelopment:true});
+assert.deepEqual(new Set(metadata.paths),new Set(['src/locales/en.json','src/locales/zh.json','src/locales/source-hashes.json']));
+assert.equal(metadata.schema,3);assert.equal(metadata.checks,9);
+const report={at:new Date().toISOString(),code,metadata,developmentChecksPassed:true,releaseReady:false,remaining:[`Metadata schema 3 retains ${metadata.related} discovered consumers; unmodified consumers require authenticated full Windows eight-shard results for the exact candidate.`,'Installation and publishing were not requested or performed.'],ui:{file:evidence+'/closure-ui-results.json',sha256:digest(readFileSync(join(evidence,'closure-ui-results.json'))),environments:ui.cases.length}};
+writeFileSync(join(evidence,'closure-receipt-proof.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});
+console.log(JSON.stringify({code:{files:code.files,checks:code.checks,related:code.related},metadata:{files:metadata.files,checks:metadata.checks,schema:metadata.schema,deferredConsumers:metadata.deferredConsumers},ui:ui.cases.length,screenshots:ui.screenshots.length}));

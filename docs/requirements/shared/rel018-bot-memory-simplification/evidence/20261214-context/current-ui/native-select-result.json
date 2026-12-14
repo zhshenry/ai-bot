@@ -1,0 +1,12 @@
+{
+  "command": [
+    "pnpm",
+    "exec",
+    "vitest",
+    "run",
+    "src/components/Select.guard.test.ts",
+    "src/components/NativeCliSettings.dom.test.ts",
+    "src/components/PluginsPanel.native.test.ts"
+  ],
+  "exitCode": 0
+}

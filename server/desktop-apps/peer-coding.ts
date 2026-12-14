@@ -1,0 +1,111 @@
+import { createHash, randomUUID } from "node:crypto";
+import { mkdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { isAbsolute, join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { z } from "zod";
+import { desktopPeerName, isDesktopPeer } from "../../shared/desktop-peer.ts";
+import { allowsTool } from "../../shared/tool-scope.ts";
+import { redactSecretsInText } from "../../shared/redact.ts";
+import { writeFileAtomic } from "../atomic.ts";
+import type { NativeCliApps } from "../native-cli-apps.ts";
+import { lockNativeConversation } from "../native-conversations.ts";
+import type { SendTurnInput } from "../contracts.ts";
+import type { createPeerHost } from "./peer-host.ts";
+import type { PeerSession } from "./peer-protocol.ts";
+
+const schema = z.array(z.object({ app: z.string(), bot: z.string(), revision: z.string(), id: z.string(), project: z.string() }).strict());
+export function createPeerCoding(deps: { host: ReturnType<typeof createPeerHost>; dataDir: string; bot(id: string): { id: string; mcpServers?: string[]; toolScope?: unknown } | null | undefined }): NativeCliApps {
+  const file = join(deps.dataDir, "desktop-peer-chats.json");
+  const bindings = () => { try { return schema.parse(JSON.parse(readFileSync(file, "utf8"))); } catch (error) { if ((error as NodeJS.ErrnoException).code === "ENOENT") return []; throw error; } };
+  const save = (rows: z.infer<typeof schema>) => { mkdirSync(deps.dataDir, { recursive: true }); writeFileAtomic(file, JSON.stringify(rows)); };
+  const open = (id: string, parent: SendTurnInput, signal: AbortSignal, write = false) => {
+    if (!isDesktopPeer(id)) throw new Error("Unknown desktop app.");
+    const check = () => {
+      const bot = parent.botId ? deps.bot(parent.botId) : undefined;
+      if (parent.guestConfined || !bot || !deps.host.allowed(id, bot, "DESKTOP_SESSION_READ") || !allowsTool(bot.toolScope, { kind: "native", name: "coding_threads" }) || write && !allowsTool(bot.toolScope, { kind: "native", name: "run_cli" })) throw new Error("This Bot cannot access the native app.");
+    };
+    return deps.host.connections[id].access(signal, check);
+  };
+  const reply = (value: unknown, ok = true) => ({ ok, text: redactSecretsInText(JSON.stringify(value)) });
+  const thread = (row: PeerSession) => ({ id: row.id, title: row.title, cwd: row.project, model: row.model, status: row.status, updatedAt: row.updatedAt, ephemeral: false });
+  const seal = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
+  return {
+    list: () => Object.values(deps.host.connections).filter(value => value.status().connected).map(value => ({ id: value.id, name: desktopPeerName(value.id), canCreateConversation: true })),
+    async conversations(query, parent, signal) {
+      const access = open(query.application, parent, signal), mine = () => bindings().filter(row => row.app === query.application && row.bot === parent.botId && row.revision === access.revision);
+      if (query.action === "bindings") return reply({ threads: mine().map(row => ({ id: row.id, cwd: row.project })) });
+      if (query.action === "unbind") { access.assert(); save(bindings().filter(row => !(row.app === query.application && row.bot === parent.botId && row.revision === access.revision && row.id === query.threadId))); return reply({ unbound: query.threadId }); }
+      if (query.action === "list") { const value = await access.request<any>("list", { limit: Math.min(query.limit ?? 20, 20), cursor: query.cursor }); return reply({ threads: value.threads.map(thread), nextCursor: value.nextCursor, untrusted: true }); }
+      const row = await access.request<PeerSession>("inspect", { sessionId: query.threadId });
+      if (query.action === "bind") {
+        access.assert(); save([...bindings().filter(item => !(item.app === query.application && item.bot === parent.botId && item.id === row.id)), { app: query.application, bot: parent.botId!, revision: access.revision, id: row.id, project: row.project }]);
+        return reply({ bound: thread(row), instruction: "Use run_cli to continue this original Desktop chat. Native permissions remain in the original app." });
+      }
+      return reply({ thread: thread(row), history: await access.request("read", { sessionId: row.id, limit: Math.min(query.limit ?? 20, 20), cursor: query.cursor }), untrusted: true });
+    },
+    async run(id, task, parent, signal, _answer, _settled, _activity, conversation) {
+      if (!conversation || !task.trim() || task.length > 100000) throw new Error("Select and bind a native chat, or create one in a native project.");
+      const access = open(id, parent, signal, true), jobId = randomUUID();
+      let selected: { sessionId: string; project: string; workspace?: unknown; newSession?: boolean }, created = false;
+      if (conversation.create) {
+        if (conversation.threadId || !conversation.projectPath || !isAbsolute(conversation.projectPath)) throw new Error("Choose one absolute native project path.");
+        const project = realpathSync(conversation.projectPath); if (!statSync(project).isDirectory()) throw new Error("Project is not a directory.");
+        selected = { ...await access.request<any>("create", { project }), project }; created = true;
+      } else {
+        const bound = bindings().find(row => row.app === id && row.bot === parent.botId && row.revision === access.revision && row.id === conversation.threadId);
+        if (!bound) throw new Error("Bind the user-chosen chat to this Bot first.");
+        selected = { sessionId: bound.id, project: bound.project };
+      }
+      const unlock = lockNativeConversation(`${id}:${access.identity}`, selected.sessionId);
+      let dispatched = false;
+      try {
+        access.assert(); signal.throwIfAborted(); dispatched = true;
+        const receipt = await access.request<any>("start", { ...selected, jobId, message: task });
+        if (!receipt.accepted || !receipt.turnId) throw new Error("No exact native message receipt.");
+        const row = await access.request<PeerSession>("inspect", selected);
+        access.assert();
+        if (created) save([...bindings(), { app: id, bot: parent.botId!, revision: access.revision, id: row.id, project: row.project }]);
+        const deadline = Date.now() + 30 * 60000;
+        for (;;) {
+          if (Date.now() >= deadline) throw new Error("Native task deadline reached.");
+          if (!bindings().some(item => item.app === id && item.bot === parent.botId && item.revision === access.revision && item.id === selected.sessionId && item.project === selected.project)) throw new Error("Native chat was unbound.");
+          const value = await access.request<any>("poll", { ...selected, jobId });
+          if (value.nativeApproval || value.phase !== "running") return reply({ sessionId: selected.sessionId, turnId: receipt.turnId, status: value.nativeApproval ? "waiting-user" : value.phase, response: value.text,
+            ...(created ? { createdConversation: { id: selected.sessionId, projectPath: selected.project, persisted: true, scope: "native-desktop" } } : {}),
+            ...(value.nativeApproval ? { instruction: "Confirm the native permission request in the original app. Do not resend this message. Read the same chat afterwards." } : {}) }, value.phase === "completed");
+          await delay(500, undefined, { signal });
+        }
+      } catch {
+        if (signal.aborted && dispatched) await access.request("cancel", { ...selected, jobId }, AbortSignal.timeout(8000)).catch(() => {});
+        return reply({ sessionId: selected.sessionId, status: dispatched ? "unverified" : "not-sent", instruction: "Read the original chat before any new request. No message or create was replayed." }, false);
+      } finally { unlock(); await access.request("release", { jobId }, AbortSignal.timeout(2000)).catch(() => {}); }
+    },
+    async control(query, parent, signal, approve) {
+      if (!isDesktopPeer(query.application) || !["status", "rename", "delete", "interrupt"].includes(query.action)) throw new Error("Unknown native control.");
+      const use = query as { application: typeof query.application; action: string; threadId: string; sessionKey?: string; runtimeKey?: string; title?: string }, access = open(use.application, parent, signal, query.action !== "status");
+      const bound = use.action === "status" ? undefined : bindings().find(row => row.app === use.application && row.bot === parent.botId && row.revision === access.revision && row.id === use.threadId);
+      const initial = await access.request<PeerSession>("inspect", { sessionId: use.threadId, ...(bound ? { project: bound.project } : {}) });
+      if (initial.id !== use.threadId || bound && initial.project !== bound.project) throw new Error("The selected native chat or project changed.");
+      const target = { id: initial.id, project: initial.project };
+      const snapshot = async () => {
+        access.assert(); if (bound && !bindings().some(row => JSON.stringify(row) === JSON.stringify(bound))) throw new Error("Chat binding changed.");
+        const row = await access.request<PeerSession>("inspect", { sessionId: target.id, project: target.project });
+        if (row.id !== target.id || row.project !== target.project) throw new Error("The selected native chat or project changed.");
+        const sessionKey = seal([access.revision, access.account, row.id, row.project, row.title, row.model]);
+        return { ...row, sessionKey, runtimeKey: seal([sessionKey, row.turnId, row.status]) };
+      };
+      const before = await snapshot(); if (use.action === "status") return reply(before);
+      if (use.sessionKey !== before.sessionKey || use.action === "interrupt" && (!before.turnId || use.runtimeKey !== before.runtimeKey)) throw new Error("Native target changed. Check status again.");
+      if (!await approve({ application: desktopPeerName(use.application), action: use.action, threadId: target.id, title: before.title, project: target.project, ...(use.title ? { newTitle: use.title } : {}) })) throw new Error("Permission denied.");
+      const fresh = await snapshot(); if (fresh.sessionKey !== before.sessionKey || fresh.runtimeKey !== before.runtimeKey) throw new Error("Native task changed during confirmation.");
+      const unlock = use.action === "interrupt" ? () => {} : lockNativeConversation(`${use.application}:${access.identity}`, target.id);
+      try {
+        const value = await access.request<any>(use.action === "interrupt" ? "cancel" : use.action as "rename" | "delete", { sessionId: target.id, project: target.project, title: use.title, turnId: fresh.turnId });
+        if (use.action === "rename") return reply({ status: value.title === use.title ? "renamed" : "unverified" }, value.title === use.title);
+        if (use.action === "delete") { const deleted = value.deleted === true; if (deleted) save(bindings().filter(row => !(row.app === use.application && row.id === target.id && row.revision === access.revision))); return reply({ status: deleted ? "deleted" : "unverified" }, deleted); }
+        return reply({ status: value.requested ? "stop-requested" : "unverified" }, value.requested === true);
+      } catch { return reply({ status: "unverified", instruction: "Inspect the original chat. No write was replayed." }, false); }
+      finally { unlock(); }
+    },
+  };
+}

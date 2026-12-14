@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "environment": "Isolated temporary server, data and Electron profile; repository CDP verification.",
+  "checks": [
+    "Archive is absent from the page while common notes and WorkBuddy topic remain visible; topic typing saves; archive API content and overview are unchanged; dates/source remain in common memory."
+  ],
+  "screenshots": [
+    "memory-1440-daylight.png",
+    "memory-430-midnight.png"
+  ],
+  "identity": {
+    "url": "http://127.0.0.1:20666/",
+    "title": "AI Bot"
+  }
+}

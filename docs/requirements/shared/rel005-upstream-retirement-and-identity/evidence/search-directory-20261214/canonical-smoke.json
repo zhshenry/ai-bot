@@ -1,0 +1,14 @@
+{
+  "at": "2026-12-14T11:41:22.445Z",
+  "passed": true,
+  "url": "http://127.0.0.1:5173/__search-directory.html",
+  "launcher": "canonical requirement prototype/serve.mjs",
+  "checks": [
+    "Actual sidebar entry",
+    "Autofocus",
+    "Outside dismissal with focus return",
+    "Ctrl+K",
+    "Escape",
+    "No console errors"
+  ]
+}

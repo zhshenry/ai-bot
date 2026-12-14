@@ -10,6 +10,12 @@ export async function startFakeOfficeCli() {
     const chunks: Buffer[] = []; for await (const chunk of req) chunks.push(chunk);
     const url = new URL(req.url!, "http://127.0.0.1"), path = url.pathname;
     const reply = (value: unknown) => { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(value)); };
+    if (path === "/v1/health") return reply({ service: "agent-bridge", userId: owner, env: native.env });
+    if (path === "/v1/agents/fixture-agent/chat") {
+      const body = JSON.parse(Buffer.concat(chunks).toString()); native.calls.push({ method: req.method!, path, body });
+      return reply({ agent_id: "fixture-agent", trace_id: body.trace_id });
+    }
+    if (path.startsWith("/v1/opencode/db/sessions/")) { if (!native.holdMessages) reply(native.messages); return; }
     if (path === "/doc") return reply({ paths: { "/session": { get: {}, post: {} }, "/session/status": { get: {} }, "/session/{sessionID}/message": { get: {} }, "/session/{sessionID}/prompt_async": { post: {} }, "/session/{sessionID}/abort": { post: {} }, ...(native.events ? { "/event": { get: {} } } : {}) } });
     if (path === "/event") { native.opened++; streams.add(res); res.writeHead(200, { "content-type": "text/event-stream" }); res.write(": owned fixture\n\n"); res.once("close", () => { native.closed++; streams.delete(res); }); return; }
     if (path.startsWith("/session")) {
@@ -22,6 +28,7 @@ export async function startFakeOfficeCli() {
       if (path.endsWith("/abort")) { native.status = "idle"; return reply(true); }
       res.statusCode = 404; return res.end();
     }
+    if (req.method === "GET") { res.statusCode = 404; return res.end(); }
     const { args } = JSON.parse(Buffer.concat(chunks).toString()); const app = path.slice(1); calls.push({ app, args });
     if (args[0] === "auth" && args[1] === "login") { login = res; res.write("+--------+\n| █ ▄ █ |\n+--------+\n"); return; }
     if (args[0] === "auth") return res.end(loggedIn ? `UID: ${owner}\nUser Token: valid (expires in 1h)\n` : "User Token: expired");

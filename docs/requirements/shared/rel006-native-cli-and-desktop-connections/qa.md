@@ -1,5 +1,7 @@
 # REL006 验收
 
+2026-12-14 Pi／Hermes／DSH 增量：原生 Pi 新建和占用保护、Hermes 原网关会话管理／运行代次控制，以及 DSH 0.3.0-rc.1 原生只读历史／模型读取已完成实现和定向验证。真实 Pi SDK Bot 工具链、厂商源码／模拟协议、本机 DSH 真实只读样例、服务包和未验证范围分别见 [本次验收与 checked handoff](pi-hermes-dsh-sessions-20261214.md#实际验收与剩余范围)。本项未发版，不能沿用下方 RC3 的安装认证作为新功能验证。
+
 2026-12-14 发行补记：Codex CLI 原会话控制及 Claude 后台状态／输出／停止已随 v0.2.4-rc.3 发布；准确候选 Windows、安装和升级通过，真实账号、版本条件及 Claude 前台消息继续独立验收。 [本次发行与认证证据](../rel002-release-and-issue-workflow/release-v0.2.4-rc.3-20261214.md#rc-发行结果)。带日期的开发状态和失败原件保留。
 
 2026-12-14 RC3 整合复核：旧历史读取失败的明确诊断在 RPC 共用化中丢失，已在只读边界恢复诊断与错误码；共享当前轮控制语义保持，50 项、类型与本项 Lint 通过。完整候选另验，原失败见 [发行证据](../rel002-release-and-issue-workflow/evidence/rc3-codex-history-20261214/manifest.json)。
@@ -187,3 +189,21 @@ node --experimental-strip-types .aibot-scratch/verify-tools/grok-build-20261205/
 | 静态及标准包验证 | 服务端类型、本次文件 lint、`build:server`、打包 smoke 全部通过 | [构建](evidence/dsh-discovery-20261205/build.log)、[打包 smoke](evidence/dsh-discovery-20261205/packaged-smoke.log) |
 
 自动发现的实际 Electron 前后对照与完整打包服务的显式路径验证分别记录，没有把密封夹具当成操作系统自动发现。只验证程序识别、启动解析和版本，没有发送模型任务或使用真实账户。没有运行完整 Windows 发行门禁、提交、推送或更新已安装应用；当前安装版仍须后续包含修复的版本才能生效，无需重装 DSH。原始工具和中间结果位于 `.aibot-scratch/verify-tools/dsh-discovery-20261205/` 与 `.aibot-scratch/verify-evidence/dsh-discovery-20261205/`。
+## 2026-12-14 Pi／DSH 原终端控制
+
+2026-12-14 后续 Pi／DSH 原进程控制、Hermes 程序核查、权限与打包边界见 [原终端控制专项](cli-live-control-20261214.md)。该专项复用原连接和工具；不以控制插件的安装回执表示原进程已经就绪，不把消息受理当作完成，不代答原生审批。源码、隔离原生运行时、真实账号、完整 Windows 和发行分别记录。
+
+## 2026-12-14 会话查询、目标与权限一致性
+
+见 [实施与逐家范围](session-query-consistency-20261214.md)。回归覆盖已知 ID 内部关联、读取显式拒绝、只读不依赖执行／控制授权及损坏书签、原服务活动与历史 notLoaded／旧轮 interrupted 并存、分页覆盖、断线未知，以及审批期间任务结束阻止旧停止。真实 Pi SDK 读取模型实际收到的完整工具结果，HTTP 工具摘要仅是界面预览，不能用其截断文本充当协议正文。
+
+最终 [交接回执](evidence/session-query-consistency-20261214/handoff-v3/receipt.json)同时收口前一批 Pi／DSH 原终端控制，保留旧轮失败／中断证据。实施、准确快照的本地检查、完整 Windows、真实厂商、安装与发行分别记录；本轮不发布。
+
+## 2026-12-14 Grok CLI 统一入口与共享会话控制
+
+实现、任务、真实协议与范围见 [本轮专项](grok-cli-control-20261214.md)。本机 Grok 1.0.30 配合独立 HOME、项目、socket 和本机假模型，生产模块完成改名、原轮次追加、停止和删除回读。特别覆盖追加后 `request_id` 已变而原主任务仍在执行的回执差异；停止按实际被取消的 prompt ID 与同一会话空闲确认。
+
+Pi 真实 SDK 的隔离服务验证工具发现、Full 下确认、拒绝与权限撤销，并复验 Codex／Claude 原控制；界面验证合并后来源配置保留、连接计数、统一 Select、键盘、返回及中英文宽窄布局。最终交接、原始结果、截图和构建摘要均从专项链接，不用开发期结果替代准确候选的 Windows、安装或真实账号验收。
+
+标准交接期间共用详情分区更新，首轮出现新旧结构混用的界面断言失败，原件保留。合并后的目录／来源选择 29 项及真实渲染已重新通过，最终交接状态见专项所链接的新回执。
+

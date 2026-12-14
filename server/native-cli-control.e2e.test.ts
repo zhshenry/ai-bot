@@ -34,8 +34,49 @@ async function call(fixture: Fixture, bot: Bot, args: Record<string, unknown>, o
   const result = (await get()).filter(row => row.tool?.name === tool).at(-1)?.tool;
   expect(result, JSON.stringify(settled).slice(-4_000)).toMatchObject({ ok: !expectError });
   expect(settled).toMatchObject({ status: "settled" });
-  return result;
+  const traces = readFileSync(fixture.planPath + ".evidence.jsonl", "utf8").trim().split("\n").map(line => JSON.parse(line));
+  const trace = traces.findLast(row => row.botId === bot.id && row.evidence?.some((entry: any) => entry.step.tool === tool));
+  const evidence = trace?.evidence.findLast((entry: any) => entry.step.tool === tool);
+  expect(evidence?.message.role).toBe("tool");
+  expect(evidence?.event.ok).toBe(!expectError);
+  expect(typeof evidence?.message.content).toBe("string");
+  return { ...result, output: evidence.message.content as string };
 }
+
+test("Pi manages the connected Grok original session through confirmed, scoped controls", async () => {
+  let file = "";
+  const fixture = await nativeAppFixture("grok", dataDir => {
+    const home = join(dataDir, ".grok"); file = join(dataDir, "grok-control.json");
+    writeFileSync(join(home, "config.toml"), 'model = "fixture-model"\n[ui]\nfollow_up_behavior = "steer"\n');
+    writeFileSync(file, JSON.stringify({ sessions: [{ sessionId: "grok-original", cwd: dataDir, title: "Original Grok fixture", modelId: "fixture-model", activity: "idle", resident: true, origin: { kind: "local" } }],
+      summaries: { "grok-original": { info: { id: "grok-original", cwd: dataDir }, grok_home: home, created_at: "2026-12-14T00:00:00Z", request_id: "grok-prompt", attempt_id: "grok-attempt", next_trace_turn: 1 } } }));
+    return { HOME: dataDir, USERPROFILE: dataDir, GROK_HOME: home, FAKE_GROK_CONTROL_FILE: file };
+  }, { cli: fileURLToPath(new URL("./testing/fake-grok-control.ts", import.meta.url)) });
+  try {
+    const bot = await manager(fixture), args = { application: "grok", threadId: "grok-original" };
+    const read = () => JSON.parse(readFileSync(file, "utf8"));
+    const listed = await call(fixture, bot, { application: "grok", action: "active_list" });
+    expect(JSON.parse(listed.output)).toMatchObject({ sessions: [{ threadId: args.threadId }] });
+    const status = JSON.parse((await call(fixture, bot, { ...args, action: "status" })).output);
+    await call(fixture, bot, { ...args, action: "rename", title: "Denied name", sessionKey: status.sessionKey }, { decision: "deny", beforeApproval: () => expect(read().writes).toBeUndefined() });
+    expect(read().sessions[0].title).toBe("Original Grok fixture");
+    const renamed = await call(fixture, bot, { ...args, action: "rename", title: "Approved name", sessionKey: status.sessionKey }, { decision: "allow" });
+    expect(JSON.parse(renamed.output)).toMatchObject({ status: "renamed" });
+    const state = read(); state.sessions[0].activity = "working"; writeFileSync(file, JSON.stringify(state));
+    const active = JSON.parse((await call(fixture, bot, { ...args, action: "status" })).output);
+    const target = { ...args, sessionKey: active.sessionKey, runtimeKey: active.runtimeKey };
+    expect(JSON.parse((await call(fixture, bot, { ...target, action: "steer", message: "Only analyse this fixture" }, { decision: "allow" })).output)).toMatchObject({ status: "instructionAccepted" });
+    const stop = JSON.parse((await call(fixture, bot, { ...args, action: "status" })).output);
+    expect(JSON.parse((await call(fixture, bot, { ...target, runtimeKey: stop.runtimeKey, action: "interrupt" }, { decision: "allow" })).output)).toMatchObject({ status: "interrupted", cancelledPromptIds: ["grok-prompt"] });
+    await fixture.request("PATCH", `/api/bots/${bot.id}`, { toolScope: { deny: ["native:coding_session_control"] } });
+    expect(JSON.parse((await call(fixture, bot, { ...args, action: "status" })).output)).toHaveProperty("observation.source", "original-runtime");
+    await call(fixture, bot, { ...target, action: "interrupt" }, { expectError: true });
+    expect(read().writes).toBe(3);
+    await fixture.request("PATCH", `/api/bots/${bot.id}`, { toolScope: {} });
+    expect(JSON.parse((await call(fixture, bot, { ...args, action: "delete", sessionKey: status.sessionKey }, { decision: "allow" })).output)).toMatchObject({ status: "deleted" });
+    expect(read().sessions).toEqual([]);
+  } finally { await fixture.close(); }
+}, 180_000);
 
 test("Pi queues only the confirmed native Codex message and controls the exact shared turn", async () => {
   const threadId = "fixture-original-codex", turnId = "fixture-running-codex";
@@ -43,19 +84,21 @@ test("Pi queues only the confirmed native Codex message and controls the exact s
   const http = createServer();
   await new Promise<void>(resolve => http.listen(0, "127.0.0.1", resolve));
   const socket = new WebSocketServer({ server: http });
-  let path = "", liveStatus = "inProgress";
+  let path = "", liveStatus = "inProgress", loadedNext: string | null = null, unavailable = false;
+  let savedTurnStatus: string | undefined;
   socket.on("connection", client => client.on("message", raw => {
     const request = JSON.parse(raw.toString());
     nativeCalls.push(request);
     const send = (result: unknown) => client.send(JSON.stringify({ id: request.id, result }));
     switch (request.method) {
-      case "initialize": send({ userAgent: "isolated-shared-codex" }); break;
+      case "initialize": if (unavailable) client.close(); else send({ userAgent: "isolated-shared-codex" }); break;
+      case "thread/loaded/list": send({ data: [threadId], nextCursor: request.params.cursor ? null : loadedNext }); break;
       case "thread/read":
-        send({ thread: { id: threadId, cwd: path, modelProvider: "fixture", status: { type: liveStatus === "inProgress" ? "active" : "idle" } } });
+        send({ thread: { id: threadId, cwd: path, modelProvider: "fixture", status: { type: liveStatus === "inProgress" ? "active" : "idle", activeFlags: [] } } });
         break;
       case "thread/turns/list":
         client.send(JSON.stringify({ id: 999, method: "item/commandExecution/requestApproval", params: { threadId, turnId } }));
-        send({ data: [{ id: turnId, status: liveStatus }] });
+        send({ data: [{ id: turnId, status: savedTurnStatus ?? liveStatus }] });
         break;
       case "turn/steer": send({ turnId }); break;
       case "turn/interrupt": liveStatus = "interrupted"; send({}); break;
@@ -74,10 +117,25 @@ test("Pi queues only the confirmed native Codex message and controls the exact s
     const bot = await manager(fixture), args = { application: "codex", threadId };
     const store = join(fixture.dataDir, "native-history.json");
     const read = () => JSON.parse(readFileSync(store, "utf8"));
-    const blocked = await call(fixture, bot, { ...args, action: "queue", message: "Unbound message" }, { expectError: true });
-    expect(blocked).toMatchObject({ ok: false, output: expect.stringContaining("Bind the chosen") });
-    fixture.plan(bot.id, { steps: [{ tool: "codex_threads", arguments: { ...args, action: "bind" } }], reply: "Bound." });
-    await fixture.turn(bot, "Bind the original fixture conversation.");
+    await fixture.request("PATCH", `/api/bots/${bot.id}`, { toolScope: { deny: ["native:run_cli", "native:coding_session_control"] } });
+    const historical = JSON.parse((await call(fixture, bot, { application: "codex", action: "list" })).output);
+    expect(historical.threads[0]).toMatchObject({ id: threadId, status: "notLoaded", execution: { state: "unknown" } });
+    const current = JSON.parse((await call(fixture, bot, { ...args, action: "status" })).output);
+    expect(current).toMatchObject({ status: "active", activeTurnId: turnId, canControlCurrentTurn: true, execution: { state: "running" } });
+    savedTurnStatus = "interrupted";
+    const changing = JSON.parse((await call(fixture, bot, { ...args, action: "status" })).output);
+    expect(changing).toMatchObject({ status: "active", latestTurn: { status: "interrupted" }, activeTurnId: null, canControlCurrentTurn: false, execution: { state: "running" } });
+    savedTurnStatus = undefined;
+    const active = JSON.parse((await call(fixture, bot, { application: "codex", action: "active_list" })).output);
+    expect(active).toMatchObject({ sessions: [{ id: threadId, execution: { state: "running" } }], complete: true });
+    loadedNext = "next-loaded-page";
+    const partial = JSON.parse((await call(fixture, bot, { application: "codex", action: "active_list", limit: 1 })).output);
+    expect(partial).toMatchObject({ nextCursor: loadedNext, observation: { complete: false }, executionSummary: { verdict: "incomplete" } });
+    const finalPage = JSON.parse((await call(fixture, bot, { application: "codex", action: "active_list", cursor: loadedNext, limit: 1 })).output);
+    expect(finalPage.observation.complete).toBe(true);
+    expect(nativeCalls.filter(call => call.method === "thread/loaded/list").at(-1)?.params).toEqual({ cursor: loadedNext, limit: 1 });
+    expect(JSON.parse((await call(fixture, bot, { application: "codex", action: "bindings" })).output).threads).toEqual([]);
+    await fixture.request("PATCH", `/api/bots/${bot.id}`, { toolScope: {} });
     const queue = { ...args, action: "queue", message: "Approved message" };
     const denied = await call(fixture, bot, queue, { decision: "deny", beforeApproval: () => expect(read().queue).toBeUndefined() });
     expect(denied.ok).toBe(false);
@@ -110,6 +168,10 @@ test("Pi queues only the confirmed native Codex message and controls the exact s
     expect(JSON.parse(interrupted.output)).toMatchObject({ threadId, turnId, status: "interrupted" });
     expect(nativeCalls.filter(rpc => rpc.method === "turn/interrupt")).toEqual([expect.objectContaining({ params: { threadId, turnId } })]);
     expect(nativeCalls.some(rpc => ["turn/start", "thread/start", "thread/resume"].includes(rpc.method ?? "") || "error" in rpc)).toBe(false);
+    unavailable = true;
+    const disconnected = JSON.parse((await call(fixture, bot, { ...args, action: "status" }, { expectError: true })).output);
+    expect(disconnected).toMatchObject({ execution: { state: "unknown" }, observation: { complete: false } });
+    expect(disconnected.error).toContain("shared local Codex App Server");
   } finally {
     await fixture?.close();
     for (const client of socket.clients) client.terminate();

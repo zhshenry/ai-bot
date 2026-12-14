@@ -7,6 +7,7 @@ import { useActiveLocale } from "@/lib/use-active-locale";
 import { AppBotAccess } from "./AppBotAccess";
 import type { McpServerListing } from "./mcp-draft";
 import { AppCatalogRow } from "./AppCatalogRow";
+import { AppDetailSection } from "./AppDetailSection";
 
 export { NATIVE_OFFICE_APPS };
 export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = false }: { id: NativeOfficeApp; refreshKey: number; onConnection(id: NativeOfficeApp, connected: boolean): void; onOpen?(): void; page?: boolean }) {
@@ -63,15 +64,18 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
   const statusLabel = id === "welink" && (!status || configured || waiting) && !connected ? t(`nativeOffice.status.${state}`) : undefined;
   const icon = <div className={page ? "flex size-14 shrink-0 items-center justify-center rounded-2xl bg-control text-ink-secondary" : "flex size-10 shrink-0 items-center justify-center rounded-xl bg-control text-ink-secondary"}><Icon size={page ? 28 : 21} /></div>;
   if (onOpen) return <AppCatalogRow id={id} name={label} icon={icon} connected={connected} statusLabel={statusLabel} onOpen={onOpen} />;
-  return <div data-app-tile={id} className={page ? "flex min-w-0 flex-col" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
+  return <div data-app-tile={id} className={page ? "flex min-w-0 flex-col gap-5" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
     <div className={page ? "flex items-center gap-4" : "flex items-center gap-3"}>
       {icon}
-      <div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><span className={page ? "break-words text-[20px] font-semibold leading-7 text-ink" : "truncate text-[14px] font-semibold text-ink"}>{label}</span>{connected && <Check size={13} className="text-success" aria-label={t("apps.connected")} />}</div><p className={page ? "mt-1 text-[13px] leading-5 text-ink-secondary" : "truncate text-[13px] text-ink-secondary"} title={t(`nativeOffice.${id}Description`)}>{t(`nativeOffice.${id}Description`)}</p></div>
+      <div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><span className={page ? "break-words text-[20px] font-semibold leading-7 text-ink" : "truncate text-[14px] font-semibold text-ink"}>{label}</span>{connected && <Check size={13} className="text-success" aria-label={t("apps.connected")} />}</div>{!page && <p className="truncate text-[13px] text-ink-secondary" title={t(`nativeOffice.${id}Description`)}>{t(`nativeOffice.${id}Description`)}</p>}</div>
       <button type="button" data-app-action={page || undefined} data-app-connect={page && !configured || undefined} className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !status || !status.supported || waiting}
         aria-label={t(configured ? "hostedMcp.disconnect" : "hostedMcp.connect", { service: label })}
         onClick={() => void change(configured ? "DELETE" : "POST", configured ? "" : "/connect", configured ? undefined : path.trim() ? { executable: path.trim() } : {})}>{t(configured ? "connectors.disconnect" : "connectors.action.connect")}</button>
     </div>
-    <div className={page ? "mt-6 rounded-2xl border border-ink/10 p-4 text-[13px] leading-5 text-ink-secondary" : "ps-[52px] text-[12px] text-ink-secondary"}>
+    {page && <AppDetailSection kind="capabilities"><p>{t(`nativeOffice.${id}Description`)}</p></AppDetailSection>}
+    <AppDetailSection kind="status" page={page}>
+    {page && <p role="status">{!status ? t("common.checking") : connected ? t("apps.connected") : statusLabel ?? t("apps.detail.disconnected")}</p>}
+    <div className={page ? "rounded-2xl border border-ink/10 p-4 text-[13px] leading-5 text-ink-secondary" : "ps-[52px] text-[12px] text-ink-secondary"}>
       {status && !status.supported && <p className="mt-2">{t("nativeOffice.windowsOnly")}</p>}
       {status?.account && <p className="mt-1 break-all">{t("nativeOffice.account", { account: status.account })}</p>}
       {auth && auth.state !== "ready" && <p role={["checking", "renewing"].includes(auth.state) ? "status" : "alert"} className="mt-2">{t(`nativeOffice.auth.${auth.state}`)}</p>}
@@ -87,8 +91,10 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
       {waiting && <div className="mt-2 flex min-w-0 flex-col gap-2"><p>{t("nativeOffice.scan")}</p>{status.login?.qr && <pre aria-label={t("nativeOffice.qr")} className="max-w-full overflow-x-auto rounded-lg bg-white p-2 font-mono text-[8px] leading-[8px] text-black">{status.login.qr}</pre>}<button type="button" className="ui-button ui-button-sm self-start" disabled={busy} onClick={() => void change("DELETE", "/login", { id: status.login!.id })}>{t("mcp.auth.cancel")}</button></div>}
       {status?.login?.state === "failed" && <p role="alert" className="mt-2 text-danger">{t("nativeOffice.loginFailed")}</p>}
       {status?.supported && !configured && !waiting && <details open={open || undefined} className="mt-2" onToggle={event => setOpen(event.currentTarget.open)}><summary className="cursor-pointer">{t("nativeOffice.component")}</summary><p className="mt-2 leading-relaxed">{t(`nativeOffice.${id}Login`)}</p><input className="mt-2 h-8 w-full min-w-0 rounded-lg bg-inset px-2 text-[13px] text-ink" aria-label={t("nativeOffice.path")} placeholder={status.executable || `${id}-cli.exe`} value={path} disabled={busy} onChange={event => setPath(event.target.value)} autoComplete="off" /></details>}
-      <details className="mt-1"><summary className="cursor-pointer">{t("hostedMcp.access")}</summary><p className="mt-2 leading-relaxed">{t(id === "welink" ? "nativeOffice.welinkAccess" : "nativeOffice.weclawAccess")}</p></details>
+      {!page && <details className="mt-1"><summary className="cursor-pointer">{t("hostedMcp.access")}</summary><p className="mt-2 leading-relaxed">{t(id === "welink" ? "nativeOffice.welinkAccess" : "nativeOffice.weclawAccess")}</p></details>}
       {configured && server && <AppBotAccess app={label} access={{ kind: "mcp", server, servers }} disabled={busy} />}
     </div>
+    </AppDetailSection>
+    {page && <AppDetailSection kind="tips"><p>{t(id === "welink" ? "nativeOffice.welinkAccess" : "nativeOffice.weclawAccess")}</p></AppDetailSection>}
   </div>;
 }

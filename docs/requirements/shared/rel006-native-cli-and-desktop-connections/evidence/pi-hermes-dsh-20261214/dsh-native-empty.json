@@ -1,0 +1,16 @@
+{
+  "installedVersion": "0.3.0-rc.1",
+  "isolated": true,
+  "before": false,
+  "after": false,
+  "result": {
+    "capabilities": {
+      "read": true,
+      "resume": true
+    },
+    "threads": [],
+    "nextCursor": null,
+    "source": "saved-native-log",
+    "liveStatus": "unknown"
+  }
+}

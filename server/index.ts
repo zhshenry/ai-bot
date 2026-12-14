@@ -8302,12 +8302,12 @@ registry.onSignedIn((instanceId) => modelLimits.signedIn(instanceId));
 const automationDestinations = createAutomationDestinations({ store, mainThread: botMainThread, runs: () => routines?.listRuns() ?? [],
   cloud: CLOUD_HOME ? { owner: CLOUD_OWNER_KEY!, opener: (id, routine) => (routine && teamRoutines.opener(routine)) || routineOpener(id), reportFromOthers: cloudReportFromOthers, opened: (threadId, person) => threadStarters.set(threadId, person), outside: (threadId) => outsideLineage.mark(threadId) } : null });
 const routineModelChecks: RoutineModelChecks = { check: (raw) => checkedModelSelection(raw), bot: (botId) => store.bot(botId), engineSwitchNeedsAsk };
-const routineAppActions = new RoutineAppActions({ dataDir: DATA_DIR, vault: logins, connection: () => localApps.workbuddy.connection, bot: (id) => store.bot(id) });
-function authorizedWorkBuddyRun(turn: Pick<InternalCapability, "botId" | "threadId" | "generation" | "roomHandoffId" | "externalRuntime">): RoutineRun | undefined {
+const routineAppActions = new RoutineAppActions({ dataDir: DATA_DIR, vault: logins, connection: id => id === "qoder-cn-desktop" || id === "trae-cn-desktop" ? localApps.desktop.connections[id] : localApps.workbuddy.connection, bot: (id) => store.bot(id) });
+function authorizedWorkBuddyRun(turn: Pick<InternalCapability, "botId" | "threadId" | "generation" | "roomHandoffId" | "externalRuntime">, connectionId: "workbuddy-desktop" | "qoder-cn-desktop" | "trae-cn-desktop" = "workbuddy-desktop"): RoutineRun | undefined {
   if (turn.roomHandoffId || turn.externalRuntime) return;
   const run = activeRoutineRunForThread(turn.threadId);
   const owner = directRequestOwners.get(turn.threadId);
-  if (!run || run.botId !== turn.botId || !owner || owner.stopped || owner.generation !== turn.generation
+  if (!run || run.appAction?.connectionId !== connectionId || run.botId !== turn.botId || !owner || owner.stopped || owner.generation !== turn.generation
     || owner.automationRunId !== run.id || owner.automation !== run.triggerSource
     || (owner.automation !== "schedule" && owner.automation !== "manual")) return;
   return routineAppActions.allowsBotRun(run, routines?.appActionRoutine(run.routineId)) ? run : undefined;
@@ -8541,9 +8541,9 @@ async function cloudRoutineReadiness(botId: string, threadId?: string): Promise<
   }
 }
 const routineRequests = new RoutineRequestService({
-  prepareAppAction: (botId, threadId, kind) => {
+  prepareAppAction: (botId, threadId, kind, connectionId) => {
     if (CLOUD_HOME || CLOUD_TEAM || outsideWorkStaysHere(threadId) || activeRoutineRunForThread(threadId)) throw new Error("Automatic application authorization needs a direct local user conversation.");
-    return routineAppActions.prepare(botId, kind);
+    return routineAppActions.prepare(botId, kind, connectionId);
   },
   store,
   routines, engines: { name: engineName, resetAt: (engine) => limitClock.resetAt(engine), botEngine: (botId) => store.bot(botId)?.modelSelection.instanceId },
@@ -11874,24 +11874,25 @@ const instanceRoutes = createInstanceRoutes({
   cliProbeEnvironment, threadBusy, botForThread, activeGroupTurnForBot, checkInstance: testedAi.check,
 }); ROUTES.push(createCustomDomainRoutes({ desktopManaged: DESKTOP_MANAGED, status: customDomainStatus, verify: (domain) => customDomainVerifier.verify(domain), save: (origin) => { saveConfig({ customDomain: origin }); cfg.customDomain = origin; }, sessionEnded: (auth) => auth.kind === "session" && !sessions.isLive(auth.session.id) })); const windowPrefs = createWindowPrefs({ broadcast, ownerOrAdmin, windowOpen: () => [...sseClients].some((client) => client.admin && client.appWindow) }); const themeStore = createThemeStore({ dataDir: DATA_DIR }); const themeChanged = (person: string, skin?: string) => broadcast({ kind: "theme", ...(skin ? { skin } : {}) }, CLOUD_TEAM ? { person } : { adminOnly: true }); ROUTES.push(createThemeRoutes({ store: themeStore, changed: themeChanged, person: (auth) => (CLOUD_TEAM ? (auth.kind === "session" ? personKey(auth.session) : null) : ownerOrAdmin(auth) ? "owner" : null) })); const themeTool = createThemeTool({ store: themeStore, changed: themeChanged, person: (turn) => (CLOUD_TEAM ? actingPeople.requester(turn.threadId, turn.generation) : null), sources: (turn) => ({ roots: messageFileRootsForThread(turn.botId, turn.threadId).filter((root) => root !== ATTACHMENTS_DIR), attachmentsDir: ATTACHMENTS_DIR, attachments: conversationAttachments(store.messagesFor(turn.threadId)) }) }); const appSettings = createAppSettings({ themes: themeTool, cards: { here: (id) => id === "ai-sign-in" || DESKTOP_MANAGED, on: () => null }, store, dataDir: DATA_DIR, entries: routeBackedRegistry({ cfg: () => cfg, store, routes: { config: configRoutes, botOrder: botOrderRoutes, botPatch: botPatchRoutes, sections: sidebarRoutes, instances: instanceRoutes, starterAwake: starterAwakeRoutes, skills: skillsRoutes }, providers: registry, credentials: () => botLogins.credentialConfig(cfg), window: windowPrefs, paused: () => starterAwake.paused() }), turnOwner: () => null, ownerRefusal: () => "self-profile" as const, guestDriven: cloudGuestDriven, automated: (turn) => { const request = directRequestOwners.get(turn.threadId); return Boolean(request?.automation) && (request!.generation === turn.generation || request!.generations.has(turn.generation)); }, requestCredential: (bot, threadId, body) => secretCards.requestCredential(bot, threadId, body), connectorThread, language: threadLanguage, pictures: createPictureFiles({ attachmentsDir: ATTACHMENTS_DIR, ownFolders: (turn) => messageFileRootsForThread(turn.botId, turn.threadId).filter((root) => root !== ATTACHMENTS_DIR), inConversation: (turn, name) => threadsReferencing(name).includes(turn.threadId), save: (bytes, mime) => saveImage(bytes, mime).path, remove: deleteAttachment }) }); ROUTES.push(instanceRoutes, windowPrefs.routes);
 const localApps = createLocalAppsHost({ supported: process.platform === "win32" && !CLOUD_HOME && !CLOUD_TEAM, dataDir: DATA_DIR, vault: logins, cfg: () => cfg, config: mcpConfig, routes: ROUTES, bot: (id) => store.bot(id), origin: `http://127.0.0.1:${PORT}`,
-  botCheckin: turn => {
-    const run = authorizedWorkBuddyRun(turn);
+  botCheckin: (turn, connectionId = "workbuddy-desktop") => {
+    const run = authorizedWorkBuddyRun(turn, connectionId);
     if (!run) return;
     return { period: run.actionResult?.period, record: value => {
-      const current = authorizedWorkBuddyRun(turn);
+      const current = authorizedWorkBuddyRun(turn, connectionId);
       const result = current && botCheckinReceipt(current, value);
       if (!current || !result) return "The CSV records the original check-in period of this run.";
       if (result !== current.actionResult) {
         try { routines?.recordBotCheckin(current.id, result); }
-        catch { return "The WorkBuddy result is shown above. The CSV receipt could not be saved."; }
+        catch { return "The app result is shown above. The CSV receipt could not be saved."; }
       }
       return result.csv === "written" || syncRoutineCheckinCsv(current.botId, result)
-        ? "The app recorded the result in checkin-log-main.csv."
-        : "CSV update pending. The app will retry the file update independently of the WorkBuddy request.";
+        ? `The app recorded the result in ${connectionId === "workbuddy-desktop" ? "checkin-log-main.csv" : connectionId === "qoder-cn-desktop" ? "qoder-checkin-log-main.csv" : "trae-cn-checkin-log-main.csv"}.`
+        : "CSV update pending. The app will retry the file update independently of the check-in request.";
     } };
   },
   canClaim: (turn) => turnOrigin(turn).kind === "user", mintCodeai: (botId, turn, codeaiRevision) => mintInternalCapability({ botId, ...turn, codeaiRevision, kind: "codeai", depth: 0, skillAuthoring: false, createdBots: 0, openedThreads: 0 }), mintWorkbuddyLocal: (botId, turn, workbuddyLocalRevision) => mintInternalCapability({ botId, ...turn, workbuddyLocalRevision, kind: "workbuddy", depth: 0, skillAuthoring: false, createdBots: 0, openedThreads: 0 }),
-  mint: (botId, turn, workbuddyRevision) => mintInternalCapability({ botId, ...turn, workbuddyRevision, kind: "workbuddy", depth: 0, skillAuthoring: false, createdBots: 0, openedThreads: 0 }) });
+  mint: (botId, turn, workbuddyRevision) => mintInternalCapability({ botId, ...turn, workbuddyRevision, kind: "workbuddy", depth: 0, skillAuthoring: false, createdBots: 0, openedThreads: 0 }),
+  mintDesktop: (botId, turn, desktopRevision, desktopAppId) => mintInternalCapability({ botId, ...turn, desktopRevision, desktopAppId, kind: "desktop", depth: 0, skillAuthoring: false, createdBots: 0, openedThreads: 0 }) });
 const checkinCsvRetry = setInterval(() => {
   for (const run of routines?.listRuns() ?? []) {
     if (run.appAction?.kind === "bot-checkin" && run.actionResult?.csv === "pending" && store.bot(run.botId)) syncRoutineCheckinCsv(run.botId, run.actionResult);
@@ -12783,7 +12784,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
       
       if (method === "GET" && path === "/api/internal/connection-capabilities") {
         if (!connectorThread(internalSender.id, internalCapability.threadId)) return json(res, 403, { error: "source conversation does not belong to sender" });
-        const capabilities = connectorCapabilities({ bot: internalSender, servers: cfg.mcpServers ?? {}, directUser: turnOrigin(internalCapability).kind === "user", workbuddyRoutine: !!authorizedWorkBuddyRun(internalCapability), nativeApps: NATIVE_APPS.filter(app => { const saved = providerConfigs()[app.instanceId]; return saved?.cliConnected && saved.enabled !== false && saved.driver === app.driverKind; }).map(app => ({ id: app.instanceId, name: app.name })) });
+        const capabilities = connectorCapabilities({ bot: internalSender, servers: cfg.mcpServers ?? {}, directUser: turnOrigin(internalCapability).kind === "user", workbuddyRoutine: !!authorizedWorkBuddyRun(internalCapability), desktopRoutines: (["qoder-cn-desktop", "trae-cn-desktop"] as const).filter(id => authorizedWorkBuddyRun(internalCapability, id)), nativeApps: NATIVE_APPS.filter(app => { const saved = providerConfigs()[app.instanceId]; return saved?.cliConnected && saved.enabled !== false && saved.driver === app.driverKind; }).map(app => ({ id: app.instanceId, name: app.name })) });
         const mail = emailHost.capabilities(internalSender.id); if (mail) capabilities.connections.push(mail);
         return json(res, 200, capabilities);
       }
@@ -12851,6 +12852,8 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
           botId: from.id,
           threadId: fromThreadId,
           proposal: proposedInput,
+          userRequest: !CLOUD_HOME && !CLOUD_TEAM && !owner.group && !internalCapability.roomHandoffId && !internalCapability.externalRuntime && turnOrigin(internalCapability).kind === "user"
+            ? store.messagesFor(fromThreadId).find(message => message.id === directRequestOwners.get(fromThreadId)?.messageId)?.text : undefined,
           from: sender,
           canCommit: () => internalCapabilityIsActive(internalCapability),
         });

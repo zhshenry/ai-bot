@@ -1,0 +1,40 @@
+{
+  "inspected": "2026-12-14T09:52:47.604Z",
+  "readOnly": true,
+  "liveAccountRead": false,
+  "liveProviderRequests": 0,
+  "programs": [
+    {
+      "name": "Qoder CN 0.6.9 ASAR",
+      "path": "C:/Users/henry/AppData/Local/Programs/Qoder CN/.qoder-versions/0.6.9/resources/app.asar",
+      "sha256": "f28069dc7111fa3979cc142ae2431e7bd7d85adfb84062102b523d853030bb18"
+    },
+    {
+      "name": "TRAE CN 3.4.25 main",
+      "path": "C:/Users/henry/AppData/Local/Programs/Trae CN/resources/app/out/main.js",
+      "sha256": "c457afda4039ddd2d2ef7daefd6d117b5d45fd5292d895dc71003f4204144ad5"
+    },
+    {
+      "name": "TRAE native chat module",
+      "path": "C:/Users/henry/AppData/Local/Programs/Trae CN/resources/app/node_modules/@byted-icube/ai-modules-chat/dist/index.mjs",
+      "sha256": "d6e88abc5742f601d3479373315259c54df170782d90d54d8ef2aad99399f15d"
+    },
+    {
+      "name": "TRAE sandbox preload",
+      "path": "C:/Users/henry/AppData/Local/Programs/Trae CN/resources/app/out/vs/base/parts/sandbox/electron-browser/preload.js",
+      "sha256": "2cbb3633d29ad1c9d521c79b91b1c59bf3156b46f6feb6ed34017ac4504c0115"
+    },
+    {
+      "name": "TRAE Agent window module",
+      "path": "C:/Users/henry/AppData/Local/Programs/Trae CN/resources/app/out/vs/workbench/workbench.desktop.main.solo-lite-slim.js",
+      "sha256": "8af512ab186664439aa4db0012984daed3b9cdcfb3486f7290311be8282c6c6b"
+    }
+  ],
+  "protocol": "Pinned native APIs; static definitions and actual Qoder schema, not live vendor acceptance",
+  "traeNativeChannels": [
+    "refreshServerData",
+    "fetchCheckinCreditsStatus",
+    "claimCheckinCredits"
+  ],
+  "traeNativeClock": "serverTimeInfo; original app account and registered device"
+}

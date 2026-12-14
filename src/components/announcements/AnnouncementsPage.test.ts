@@ -128,20 +128,16 @@ describe("Announcements", () => {
       expect(line.textContent).toBe("Bold <img src=x onerror=alert(1)> text");
     });
 
-    it("Restart to update shows only on a downloaded update's row, and restarts as the update card does", async () => {
-      desktopApp({ status: "downloading", version: "0.1.2", percent: 40 });
+    it.each(["downloading", "downloaded"] as const)("release notes stay read-only when an update is %s", async status => {
+      desktopApp({ status, version: "0.1.2", percent: 40 });
       f.found = withReleases();
       await open();
       expect(document.querySelector("[data-release-restart]")).toBeNull();
-      await act(async () => root?.unmount()); root = null;
-      desktopApp({ status: "downloaded", version: "0.1.2" });
-      await open();
-      const restart = row("0.1.2").querySelector<HTMLButtonElement>("[data-release-restart]")!;
-      expect(restart.textContent).toBe("Restart to update");
-      expect(document.querySelectorAll("[data-release-restart]")).toHaveLength(1);
-      await click(restart);
-      expect(install).toHaveBeenCalledTimes(1);
-      expect(restart.disabled).toBe(true);
+      const buttons = [...row("0.1.2").querySelectorAll("button")];
+      expect(buttons.map(button => button.textContent)).toEqual(["See all changes"]);
+      await click(buttons[0]);
+      expect(row("0.1.2").querySelector("[data-release-notes]")).not.toBeNull();
+      expect(install).not.toHaveBeenCalled();
     });
 
     it("a downloaded update the list does not have yet gets a row on top from its own notes", async () => {
@@ -151,7 +147,10 @@ describe("Announcements", () => {
       expect(rows()[0]!.dataset.announcementItem).toBe("release-0.1.3");
       expect(rows()[0]!.textContent).toContain("What's new in 0.1.3");
       expect(rows()[0]!.textContent).toContain("Replies stream sooner.");
-      expect(rows()[0]!.querySelector("[data-release-restart]")).not.toBeNull();
+      expect(rows()[0]!.querySelector("[data-release-restart]")).toBeNull();
+      await click(rows()[0]!.querySelector("button"));
+      expect(rows()[0]!.querySelector("[data-release-notes]")?.textContent).toContain("Replies stream sooner.");
+      expect(install).not.toHaveBeenCalled();
     });
 
     it("a branded build shows no releases, not even a downloaded update", async () => {

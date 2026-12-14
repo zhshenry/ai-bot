@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ src/components/PluginsPanel.native.test.ts (27 tests) 551ms
+ ✓ src/components/NativeCliSettings.dom.test.ts (26 tests) 183ms
+
+ Test Files  2 passed (2)
+      Tests  53 passed (53)
+   Start at  12:53:47
+   Duration  4.70s (transform 1.55s, setup 1.50s, import 962ms, tests 734ms, environment 1.13s)
+

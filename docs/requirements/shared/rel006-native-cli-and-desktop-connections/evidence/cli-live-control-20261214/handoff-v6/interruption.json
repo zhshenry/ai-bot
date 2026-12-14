@@ -1,0 +1,9 @@
+{
+  "at": "2026-12-14T11:12:02.510Z",
+  "reason": "A newly active third UI author updated the shared register outside the two coordinated chats. Preserve this invalidated attempt while requesting authorization to coordinate the new writer.",
+  "drift": [
+    "docs/requirements/README.md"
+  ],
+  "originalStatus": "running",
+  "passedChecks": 12
+}

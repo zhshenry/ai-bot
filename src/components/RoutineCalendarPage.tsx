@@ -235,7 +235,7 @@ export function EventEditor({
   defaultRunOn,
   routinesOnly = false,
   plain = false, onClose,
-  onSavedCall,
+  onSavedCall, onLogs,
 }: {
   seed: EventSeed;
   bots: Bot[];
@@ -244,6 +244,7 @@ export function EventEditor({
   routinesOnly?: boolean; plain?: boolean;
   onClose: () => void;
   onSavedCall: (call: CalendarCall) => void;
+  onLogs?: () => void;
 }) {
   const { state, dispatch } = useStore();
   const existingRoutine = seed.routine;
@@ -769,6 +770,7 @@ export function EventEditor({
       <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={t(existingRoutine || existingCall ? "routines.event.editLabel" : "routines.event.createLabel")} tabIndex={-1} className="max-h-[94vh] w-full max-w-[760px] overflow-y-auto rounded-2xl border border-hairline/60 bg-panel shadow-2xl">
         <div className="sticky top-0 z-20 flex items-center justify-between border-b border-hairline/40 bg-panel/95 px-5 py-3.5 backdrop-blur">
           <div className="text-[15px] font-semibold text-ink">{headerTitle}</div>
+          {onLogs && existingRoutine && <button type="button" onClick={onLogs} className="ml-auto mr-3 rounded-lg px-2 py-1.5 text-[13px] text-ink-secondary hover:bg-raised hover:text-ink">{t("routines.logs")}</button>}
           <button onClick={onClose} className="rounded-full p-2 text-ink-secondary hover:bg-raised hover:text-ink" aria-label={t("common.close")}><X size={18} /></button>
         </div>
 
@@ -1340,13 +1342,14 @@ export function RoutineEditor({
   bots,
   lockedBotId, initialBotId,
   defaultRunOn, plain,
-  onClose,
+  onClose, onLogs,
 }: {
   routine?: Routine;
   bots: Bot[];
   lockedBotId?: string; initialBotId?: string;
   defaultRunOn?: RoutineRunOn; plain?: boolean;
   onClose: () => void;
+  onLogs?: () => void;
 }) {
   const at = routine?.schedule.type === "once"
     ? routine.schedule.at
@@ -1357,5 +1360,5 @@ export function RoutineEditor({
       : routine?.schedule.type === "cron"
         ? routine.nextRunAt ?? nextHour()
       : nextHour();
-  return <EventEditor seed={{ kind: "routine", at, durationMinutes: routine?.durationMinutes ?? 30, botIds: lockedBotId ? [lockedBotId] : routine ? [routine.botId] : initialBotId ? [initialBotId] : bots.length === 1 ? [bots[0]!.id] : [], routine }} bots={bots} lockedBotId={lockedBotId} defaultRunOn={defaultRunOn} plain={plain} onClose={onClose} onSavedCall={() => {}} />;
+  return <EventEditor seed={{ kind: "routine", at, durationMinutes: routine?.durationMinutes ?? 30, botIds: lockedBotId ? [lockedBotId] : routine ? [routine.botId] : initialBotId ? [initialBotId] : bots.length === 1 ? [bots[0]!.id] : [], routine }} bots={bots} lockedBotId={lockedBotId} defaultRunOn={defaultRunOn} plain={plain} onClose={onClose} onLogs={onLogs} onSavedCall={() => {}} />;
 }

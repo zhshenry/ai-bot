@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { activeBotsFirst, BOT_CHATS_SECTION_ID, BOTS_SECTION_ID, CHANNELS_SECTION_ID, PINNED_SECTION_ID, mergeSectionOrder, moveSection, orderedSidebarSections, partitionSidebarBots, partitionSidebarGroups, pinnedCircleThreadListVisible, placeSection, sidebarConnectorPreview, sidebarLayoutInteractive, sidebarGoalRunPreview, sidebarSectionCollapsed, sidebarSectionLabel, simpleOrderedSections, simpleSidebarSections, sectionsInUse, sidebarBotRows, userSectionId, userSectionName, withPrimaryTile } from "./sidebar-layout";
+import { BOT_CHATS_SECTION_ID, BOTS_SECTION_ID, CHANNELS_SECTION_ID, PINNED_SECTION_ID, mergeSectionOrder, moveSection, orderedSidebarSections, partitionSidebarBots, partitionSidebarGroups, pinnedCircleThreadListVisible, placeSection, sidebarConnectorPreview, sidebarLayoutInteractive, sidebarGoalRunPreview, sidebarSectionCollapsed, sidebarSectionLabel, simpleOrderedSections, simpleSidebarSections, sectionsInUse, sidebarBotRows, userSectionId, userSectionName, withPrimaryTile } from "./sidebar-layout";
 
 describe("sidebar virtual sections", () => {
   it("keeps reserved labels separate from identically named user sections", () => {
@@ -299,38 +299,23 @@ describe("the primary tile", () => {
   });
 });
 
-describe("active bots first", () => {
-  it("moves active bots up inside each list, keeps everyone's order, and touches nothing else", () => {
-    const parts = { pinnedBots: ["p1", "p2", "p3"], sectionedBots: ["w1", "h1", "w2"], unsectionedBots: ["a", "b", "c"], other: "kept" };
-    const active = new Set(["p3", "w2", "h1", "c", "b"]);
-    expect(activeBotsFirst(parts, (id) => active.has(id))).toEqual({
-      pinnedBots: ["p3", "p1", "p2"],
-      sectionedBots: ["h1", "w2", "w1"],
-      unsectionedBots: ["b", "c", "a"],
-    });
-    expect(parts.unsectionedBots).toEqual(["a", "b", "c"]);
-    expect(parts.pinnedBots).toEqual(["p1", "p2", "p3"]);
-    expect(parts.sectionedBots).toEqual(["w1", "h1", "w2"]);
-  });
-});
-
 describe("bots stay in their saved sections", () => {
   const bot = (id: string, unread = false) => ({ id, unread });
   const ids = (bots: { id: string }[]) => bots.map((candidate) => candidate.id);
 
-  it("keeps unread bots and section chiefs in place while active bots lead only their own lists", () => {
+  it("keeps pinned, grouped and ordinary bots in their saved order through activity", () => {
     const saved = {
-      pinnedBots: [bot("p1", true), bot("p2")],
+      pinnedBots: [bot("p1", true), { ...bot("p2"), busy: true }],
       sectionChiefs: [bot("lead", true)],
-      sectionedBots: [bot("w1"), bot("w2", true), bot("w3")],
-      unsectionedBots: [bot("a"), bot("u", true), bot("b")],
+      sectionedBots: [bot("w1"), bot("w2", true), { ...bot("w3"), activity: "waiting-on-you" }],
+      unsectionedBots: [bot("a"), bot("u", true), { ...bot("b"), busy: true }],
     };
-    const rows = sidebarBotRows(saved, candidate => ["b", "w3", "p2"].includes(candidate.id));
-    expect(ids(rows.pinnedBots)).toEqual(["p2", "p1"]);
+    const rows = sidebarBotRows(saved);
+    expect(ids(rows.pinnedBots)).toEqual(["p1", "p2"]);
     expect(ids(rows.sectionChiefs)).toEqual(["lead"]);
-    expect(ids(rows.sectionedBots)).toEqual(["w3", "w1", "w2"]);
-    expect(ids(rows.unsectionedBots)).toEqual(["b", "a", "u"]);
-    expect(ids(rows.filed)).toEqual(["w3", "w1", "w2", "lead"]);
+    expect(ids(rows.sectionedBots)).toEqual(["w1", "w2", "w3"]);
+    expect(ids(rows.unsectionedBots)).toEqual(["a", "u", "b"]);
+    expect(ids(rows.filed)).toEqual(["w1", "w2", "w3", "lead"]);
     expect(ids(rows.inPlace.unsectionedBots)).toEqual(["a", "u", "b"]);
     expect(ids(rows.inPlace.sectionedBots)).toEqual(["w1", "w2", "w3"]);
     expect(rows.inPlace).toBe(saved);
@@ -345,7 +330,7 @@ describe("bots stay in their saved sections", () => {
           { id: "second", unread: true, tasks: [{ unread: true, updatedAt: 90 }] },
         ],
       };
-      const rows = sidebarBotRows(saved, () => false);
+      const rows = sidebarBotRows(saved);
       expect(ids(rows.sectionedBots)).toEqual(["first", "second"]);
       expect(ids(rows.inPlace.sectionedBots)).toEqual(["first", "second"]);
     }

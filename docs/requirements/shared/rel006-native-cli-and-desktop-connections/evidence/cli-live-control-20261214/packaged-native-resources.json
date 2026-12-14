@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "resources": [
+    {
+      "file": "drivers/pi-control-extension.js",
+      "sha256": "249728144daa441b2bb78602cc6e46123b80ef9cd83fca889602fccd47acca6b"
+    },
+    {
+      "file": "dsh-control-plugin.js",
+      "sha256": "e8cde72776d20c18206bf6da98e8615f270536517741797c6be85d526a3661e7"
+    },
+    {
+      "file": "native-live-bridge.js",
+      "sha256": "de77075f6c68d6571f725fff747d337a0d4e3a17e4c3c8552378ffa20d261fe0"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "file": "server/native-live-bridge.ts",
+      "sha256": "a394d5585b79e06e0b0bf319265e8b9c479afaa6102ee6d2c59adb32060db06f"
+    },
+    {
+      "file": "server/native-live-install.ts",
+      "sha256": "8c0009c9b0b2e4f06f264e9afd9a062e66476ad3ad9c9776dab82c0af4d301c1"
+    },
+    {
+      "file": "server/native-live-control.ts",
+      "sha256": "44ab8cbe507e0ac5a8eab285def022b0566367382f4f2e5b24bd345230918980"
+    },
+    {
+      "file": "server/drivers/pi-control-extension.ts",
+      "sha256": "d31f8a0ae42c346b5de7c0f209542777c5d999e1c1a04f7f80caebbaf1349036"
+    },
+    {
+      "file": "server/dsh-control-plugin.ts",
+      "sha256": "8bbf8e8b9dc2f2681f36907dfe3c83f23253daca2960d94e1ae009b2e0a731ae"
+    }
+  ],
+  "harness": ".aibot-scratch\\verify-tools\\cli-control-remaining-20261214\\prepare-production-native.mjs",
+  "claims": "Actual self-contained server resource bytes were loaded by the official Pi and installed DSH; isolated native conversations and loopback fake models only"
+}

@@ -1,0 +1,99 @@
+{
+  "browser": "Browser plugin not available; isolated Playwright Chrome",
+  "cases": [
+    {
+      "id": "qoder-cn-desktop",
+      "language": "zh",
+      "skin": "daylight",
+      "width": 1440,
+      "connect": true,
+      "disconnect": true,
+      "readOnlyOpen": true,
+      "overflow": false
+    },
+    {
+      "id": "trae-cn-desktop",
+      "language": "zh",
+      "skin": "daylight",
+      "width": 1440,
+      "connect": true,
+      "disconnect": true,
+      "readOnlyOpen": true,
+      "overflow": false
+    },
+    {
+      "id": "qoder-cn-desktop",
+      "language": "en",
+      "skin": "midnight",
+      "width": 1440,
+      "connect": true,
+      "disconnect": true,
+      "readOnlyOpen": true,
+      "overflow": false
+    },
+    {
+      "id": "trae-cn-desktop",
+      "language": "en",
+      "skin": "midnight",
+      "width": 1440,
+      "connect": true,
+      "disconnect": true,
+      "readOnlyOpen": true,
+      "overflow": false
+    },
+    {
+      "id": "qoder-cn-desktop",
+      "language": "zh",
+      "skin": "daylight",
+      "width": 430,
+      "connect": true,
+      "disconnect": true,
+      "readOnlyOpen": true,
+      "overflow": false
+    },
+    {
+      "id": "trae-cn-desktop",
+      "language": "zh",
+      "skin": "daylight",
+      "width": 430,
+      "connect": true,
+      "disconnect": true,
+      "readOnlyOpen": true,
+      "overflow": false
+    },
+    {
+      "id": "qoder-cn-desktop",
+      "language": "en",
+      "skin": "midnight",
+      "width": 430,
+      "connect": true,
+      "disconnect": true,
+      "readOnlyOpen": true,
+      "overflow": false
+    },
+    {
+      "id": "trae-cn-desktop",
+      "language": "en",
+      "skin": "midnight",
+      "width": 430,
+      "connect": true,
+      "disconnect": true,
+      "readOnlyOpen": true,
+      "overflow": false
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\desktop-peers\\followup-qoder-cn-desktop-zh-daylight-1440.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\desktop-peers\\followup-trae-cn-desktop-zh-daylight-1440.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\desktop-peers\\followup-qoder-cn-desktop-en-midnight-1440.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\desktop-peers\\followup-trae-cn-desktop-en-midnight-1440.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\desktop-peers\\followup-qoder-cn-desktop-zh-daylight-430.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\desktop-peers\\followup-trae-cn-desktop-zh-daylight-430.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\desktop-peers\\followup-qoder-cn-desktop-en-midnight-430.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\01\\01a22f57-4fa3-7153-9780-3225f6801f23\\desktop-peers\\followup-trae-cn-desktop-en-midnight-430.png"
+  ],
+  "url": "http://127.0.0.1:5173/__desktop-peers.html",
+  "ok": true
+}

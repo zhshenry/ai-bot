@@ -138,16 +138,6 @@ export function withPrimaryTile<T extends SidebarBot>(parts: ReturnType<typeof p
   return { ...parts, primary, unsectionedChief: null, pinnedBots: others(parts.pinnedBots), unsectionedBots: others(parts.unsectionedBots) };
 }
 
-/** Bots that are working or waiting on the person move to the top of their own list (pinned, main, each department),
- * keeping the person's order among them; the rest follow in that same order. Only how the list is shown changes. */
-export function activeBotsFirst<T>(parts: { pinnedBots: T[]; sectionedBots: T[]; unsectionedBots: T[] }, active: (bot: T) => boolean) {
-  const first = (bots: T[]) => {
-    const flags = bots.map(active);
-    return [...bots.filter((_, index) => flags[index]), ...bots.filter((_, index) => !flags[index])];
-  };
-  return { pinnedBots: first(parts.pinnedBots), sectionedBots: first(parts.sectionedBots), unsectionedBots: first(parts.unsectionedBots) };
-}
-
 /** The departments to list: the given ones, then any other that a bot or a room shown here is filed under. */
 export function sectionsInUse(names: readonly string[], filed: ReadonlyArray<{ section?: string | null }>): string[] {
   const result = [...names];
@@ -155,11 +145,10 @@ export function sectionsInUse(names: readonly string[], filed: ReadonlyArray<{ s
   return result;
 }
 
-export function sidebarBotRows<T>(saved: { pinnedBots: T[]; sectionChiefs: T[]; sectionedBots: T[]; unsectionedBots: T[] }, busy: (bot: T) => boolean) {
-  const ordered = { ...saved, ...activeBotsFirst(saved, busy) };
+export function sidebarBotRows<T>(saved: { pinnedBots: T[]; sectionChiefs: T[]; sectionedBots: T[]; unsectionedBots: T[] }) {
   return {
-    ...ordered,
-    filed: [...ordered.sectionedBots, ...ordered.sectionChiefs],
+    ...saved,
+    filed: [...saved.sectionedBots, ...saved.sectionChiefs],
     inPlace: saved,
   };
 }

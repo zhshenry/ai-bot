@@ -1,0 +1,57 @@
+{
+  "at": "2026-12-14T14:05:26.254Z",
+  "ready": false,
+  "originalReceipt": "handoff-source-final/receipt.json",
+  "originalStatus": "failed",
+  "originalChecks": [
+    {
+      "status": "passed",
+      "log": "check-1.log"
+    },
+    {
+      "status": "passed",
+      "log": "check-2.log"
+    },
+    {
+      "status": "passed",
+      "log": "check-3.log"
+    },
+    {
+      "status": "passed",
+      "log": "check-4.log"
+    },
+    {
+      "status": "passed",
+      "log": "check-5.log"
+    },
+    {
+      "status": "passed",
+      "log": "check-6.log"
+    },
+    {
+      "status": "passed",
+      "log": "check-7.log"
+    },
+    {
+      "status": "failed",
+      "log": "check-8.log"
+    }
+  ],
+  "relatedRun": {
+    "file": "handoff-source-final/check-8.log",
+    "passedFiles": 1112,
+    "skippedFiles": 5,
+    "passedTests": 14648,
+    "skippedTests": 93,
+    "todo": 3,
+    "unhandledError": "Vitest forks worker startup timed out for src/components/ComputerPanel.tabs.test.ts"
+  },
+  "isolatedRetry": {
+    "success": true,
+    "passed": 10,
+    "failed": 0,
+    "report": "computer-tabs-retry.json"
+  },
+  "nextReceipt": "handoff-source-recheck/receipt.json",
+  "note": "单文件通过不替代非零退出的标准回执；保留原配置重新执行全部必需检查。"
+}

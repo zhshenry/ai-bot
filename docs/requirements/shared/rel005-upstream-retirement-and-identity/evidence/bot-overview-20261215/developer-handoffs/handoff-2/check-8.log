@@ -1,0 +1,4 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+Command failed: C:\Program Files\nodejs\node.exe C:\Myself\vibe_coding\ai_bot\scripts\release\preflight-vitest.mjs run C:\Myself\vibe_coding\ai_bot\.aibot-scratch\verify-evidence\bot-overview-20261215\handoff-2\check-8.log.input.json

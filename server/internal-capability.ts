@@ -1,5 +1,6 @@
 import type { LocalVmTarget } from "./container-computer.ts";
 import type { ExternalRuntimeGrant } from "./external-runtime.ts";
+import type { DesktopPeerId } from "../shared/desktop-peer.ts";
 
 /** Identity and route family are issued by the host for one active turn. */
 export type InternalCapability = {
@@ -7,7 +8,7 @@ export type InternalCapability = {
   threadId: string;
   generation: string;
   depth: number;
-  kind: "agents" | "connectors" | "computer" | "browser" | "hooks" | "data" | "email" | "workbuddy" | "codeai" | "lent";
+  kind: "agents" | "connectors" | "computer" | "browser" | "hooks" | "data" | "email" | "workbuddy" | "codeai" | "desktop" | "lent";
   skillAuthoring: boolean;
   createdBots: number;
   createdRooms?: number;
@@ -32,4 +33,6 @@ export type InternalCapability = {
   workbuddyRevision?: string;
   workbuddyLocalRevision?: string;
   codeaiRevision?: string;
+  desktopRevision?: string;
+  desktopAppId?: DesktopPeerId;
 };

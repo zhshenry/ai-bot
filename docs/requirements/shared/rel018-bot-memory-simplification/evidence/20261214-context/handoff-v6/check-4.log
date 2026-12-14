@@ -1,0 +1,40 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/memory-order.e2e.test.ts (4 tests) 26250ms
+   ✓ starts the person's own line ahead of a hand-off that was already waiting for memory, and the hand-off right after  7206ms
+   ✓ on Starter, hand-offs to busy bots start at once: one thread per bot holds only what a person or a routine starts  6433ms
+   ✓ on Starter, a routine for a bot the plan paused runs: it waits for one of the two places at once and never fails  5332ms
+   ✓ a typed stop ends a turn waiting for memory at once and never starts it, and a stop for an idle bot starts nothing  7278ms
+ ✓ server/memory-layer.e2e.test.ts (1 test) 22134ms
+   ✓ recalls, captures, suggests, forgets and tidies a bot's memory  22132ms
+ ✓ server/memory-room-capture.e2e.test.ts (2 tests) 13245ms
+   ✓ captures a member bot's Pi work in the room's memory journal using its selected model  6173ms
+   ✓ captures a member bot's Codex application work in the room's memory journal using its selected model  7071ms
+ ✓ server/thread-memory.e2e.test.ts (1 test) 8083ms
+   ✓ retires conversation notes while keeping private memory, explicit sharing and historical recall  8081ms
+ ✓ server/memory-routes.test.ts (10 tests) 5852ms
+     ✓ journals a topic written during a turn as the bot's, tied to the chat  866ms
+     ✓ disables memory prompts and automatic logs for a bot without deleting existing files  503ms
+ ✓ server/memory-room-prompt.e2e.test.ts (1 test) 6263ms
+   ✓ gives a room turn the memory_update guidance, not the file-tools one  6261ms
+ ✓ server/workspace.test.ts (45 tests | 1 skipped) 1545ms
+     ✓ keeps every note when many threads write at once: none lost, none duplicated  603ms
+ ✓ server/memory-upkeep-writes.test.ts (5 tests) 1273ms
+     ✓ writes memory-upkeep.json once for a tick that tidies every bot  321ms
+ ✓ server/memory-upkeep.test.ts (55 tests) 1309ms
+ ✓ server/memory-upkeep-lifecycle.test.ts (16 tests) 757ms
+ ✓ server/recall.test.ts (20 tests) 353ms
+ ✓ server/continuous-memory.test.ts (13 tests) 160ms
+ ✓ server/memory-append-forgotten.test.ts (6 tests) 133ms
+ ✓ server/memory-entries.test.ts (20 tests) 68ms
+ ✓ server/memory-forget-details.test.ts (3 tests) 46ms
+ ✓ server/memory-forget.test.ts (5 tests) 8ms
+ ✓ server/conversation-history.test.ts (3 tests) 5ms
+ ✓ server/memory-entry-continuations.test.ts (6 tests) 5ms
+
+ Test Files  18 passed (18)
+      Tests  215 passed | 1 skipped (216)
+   Start at  13:03:24
+   Duration  105.34s (transform 3.50s, setup 6.87s, import 7.54s, tests 87.49s, environment 1ms)
+

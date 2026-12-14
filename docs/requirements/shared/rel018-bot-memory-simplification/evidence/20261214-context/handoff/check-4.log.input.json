@@ -1,0 +1,23 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "server/workspace.test.ts",
+    "server/memory-entries.test.ts",
+    "server/memory-entry-continuations.test.ts",
+    "server/recall.test.ts",
+    "server/memory-routes.test.ts",
+    "server/memory-forget.test.ts",
+    "server/memory-forget-details.test.ts",
+    "server/memory-append-forgotten.test.ts",
+    "server/memory-upkeep.test.ts",
+    "server/memory-upkeep-writes.test.ts",
+    "server/memory-upkeep-lifecycle.test.ts",
+    "server/memory-layer.e2e.test.ts",
+    "server/memory-room-prompt.e2e.test.ts",
+    "server/memory-room-capture.e2e.test.ts",
+    "server/memory-order.e2e.test.ts",
+    "server/thread-memory.e2e.test.ts",
+    "server/continuous-memory.test.ts",
+    "server/conversation-history.test.ts"
+  ]
+}

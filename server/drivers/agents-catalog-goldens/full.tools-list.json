@@ -1170,7 +1170,7 @@
     },
     {
       "name": "trigger",
-      "description": "Create, update, pause or resume your routines and webhooks. Create ordinary AI tasks immediately, without confirmation. WorkBuddy app_action applies only after account-specific confirmation. One-off work now is not an automation; revisiting this chat later is check_back. when=schedule uses a time rule or cron: call trigger_info for current time first. webhook accepts calls to its private address; paste it only into that app's setup. limit_reset follows AI usage resets. update, pause and resume require trigger_id from trigger_info. Pause temporary monitors once their goal is met and read back. delete_trigger only at the person's request. Use the person's words for names and instructions.",
+      "description": "Create, update, pause or resume your routines and webhooks. Create ordinary AI tasks immediately, without confirmation. Direct WorkBuddy, Qoder CN or TRAE CN check-in requests authorize this Bot and reuse the matching app schedule. Use one schedule per app; never give one app another app's grant. One-off work now is not an automation; revisiting this chat later is check_back. when=schedule uses a time rule or cron: call trigger_info for current time first. webhook accepts calls to its private address; paste it only into that app's setup. limit_reset follows AI usage resets. update, pause and resume require trigger_id from trigger_info. Pause temporary monitors once their goal is met and read back. delete_trigger only at the person's request. Use the person's words for names and instructions.",
       "inputSchema": {
         "type": "object",
         "additionalProperties": false,
@@ -1362,7 +1362,9 @@
               "connectionId": {
                 "type": "string",
                 "enum": [
-                  "workbuddy-desktop"
+                  "workbuddy-desktop",
+                  "qoder-cn-desktop",
+                  "trae-cn-desktop"
                 ]
               }
             },
@@ -1370,7 +1372,7 @@
               "kind",
               "connectionId"
             ],
-            "description": "WorkBuddy schedule. app-checkin runs without a model. bot-checkin lets the Bot claim and logs to CSV. Both need confirmation."
+            "description": "Normally omit: direct WorkBuddy, Qoder CN or TRAE CN automatic check-in requests bind that Bot, app and account automatically. Use one schedule per app."
           },
           "same_conversation": {
             "type": "boolean",

@@ -1297,7 +1297,8 @@ export function createAcpDriver(support: AcpSupport): ProviderDriver<AcpConfig> 
           const env = childEnv(), turn: SendTurnInput = { threadId: "native-history", text: "", approvalMode: "ask" };
           const readConfig = { ...config, fullAuto: false };
           const launch = support.resolveCommand ? await support.resolveCommand(env, readConfig, instanceId) : { command: config.cli };
-          return readAcpConversations({ command: launch.command, args: [...(launch.args ?? []), ...support.spawnArgs(readConfig, turn)],
+          const args = support.spawnArgs(readConfig, turn);
+          return readAcpConversations({ command: launch.command, args: [...(launch.args ?? []), ...(support.nativeHistoryArgs?.(args) ?? args)],
             env: launch.env ?? env, cwd: input.environment.HOME || input.environment.USERPROFILE || homedir(), resumeMethod: support.resumeMethod,
             clientMeta: support.clientCapabilitiesMeta, auth: methods => support.pickAuthMethod(methods, env) }, query, signal);
         } } satisfies Pick<ProviderInstance, "nativeConversations"> : {}),

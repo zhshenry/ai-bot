@@ -12,7 +12,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { mentionedBots, normalizeGroupDefaultResponder, roomResponders } from "./store.ts";
 import { removeTempDir, waitForExit } from "./testing/cleanup.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
-import { workerPort } from "./testing/worker-port.ts";
+import { freePortBlock } from "./testing/ports.ts";
 import { startPiFixture } from "../scripts/testing/pi-fixture.ts";
 import type { PiPlan } from "../scripts/testing/pi-fixture-plan.ts";
 import { ownTurnText } from "./testing/room-handoff-agent.ts";
@@ -22,12 +22,11 @@ import { writeFixtureFailure } from "./testing/fixture-diagnostics.ts";
 const SERVER_DIR = dirname(fileURLToPath(import.meta.url));
 const FAKE_CLAUDE_CLI = join(SERVER_DIR, "testing", "fake-claude-cli.ts");
 const TEST_CAPABILITY_KEY = "comms-test-capability-key-0123456789abcdef";
-const PORT = workerPort(18800, 10_000);
-const BASE = `http://127.0.0.1:${PORT}`;
+let base: string;
 // A fresh connection per request: a request sent on an idle kept-alive socket while the server's event loop is busy
 // (seconds, on a Windows runner) is reset when Node's keep-alive timeout fires before the server reads it (Node 24).
 const request = (path: string, init: { method?: string; headers?: Record<string, string>; body?: string } = {}) =>
-  fetch(`${BASE}${path}`, { ...init, headers: { ...init.headers, connection: "close" } });
+  fetch(`${base}${path}`, { ...init, headers: { ...init.headers, connection: "close" } });
 const SETTLED = "Your downstream room requests have settled.";
 const WOKE_WITH_RESULT = "woke after delegation: saw the result";
 const WOKE_WITHOUT_RESULT = "woke after delegation: no result";
@@ -232,6 +231,8 @@ describe("routine comms e2e on the Pi job runtime", () => {
   const runState = async (id: string) => (await api("GET", "/api/routines")).body.runs.find((run: any) => run.id === id);
 
   beforeAll(async () => {
+    const port = await freePortBlock([0, 1], 18800, 10_000);
+    base = `http://127.0.0.1:${port}`;
     home = mkdtempSync(join(tmpdir(), "aibot-comms-test-"));
     gateFile = join(home, "helper-gate");
     holdFile = join(home, "helper-hold");
@@ -268,7 +269,7 @@ describe("routine comms e2e on the Pi job runtime", () => {
     await new Promise<void>((resolve) => compat.listen(0, "127.0.0.1", resolve));
     compatUrl = `http://127.0.0.1:${(compat.address() as AddressInfo).port}/v1`;
     mkdirSync(join(home, ".aibot"), { recursive: true });
-    piFixture = await startPiFixture({ dataDir: join(home, ".aibot"), harnessOrigin: BASE, scripted: true,
+    piFixture = await startPiFixture({ dataDir: join(home, ".aibot"), harnessOrigin: base, scripted: true,
       models: ["fake-model", "gemini-3.8-flash-high"], defaultPlan: { gateFile: holdFile, reply: "hello from fake acp" } });
     mkdirSync(join(home, ".claude"), { recursive: true });
     writeFileSync(join(home, ".claude", "settings.json"), JSON.stringify({ model: "fixture-model" }));
@@ -281,7 +282,7 @@ describe("routine comms e2e on the Pi job runtime", () => {
     const env: NodeJS.ProcessEnv = {
       HOME: home,
       USERPROFILE: home,
-      AI_BOT_PORT: String(PORT),
+      AI_BOT_PORT: String(port),
       AI_BOT_TEST_PI_TRACE: join(home, "pi-trace.json"),
       AI_BOT_TEST_PI_PROMPTS: join(home, ".aibot", "pi-prompts.jsonl"),
       AI_BOT_TEST_INTERNAL_CAPABILITY_KEY: TEST_CAPABILITY_KEY,

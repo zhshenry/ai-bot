@@ -1,0 +1,6 @@
+{
+  "action": "Stopped only the supplemental affected-contracts process tree",
+  "time": "2026-12-14T04:16:43.7959757Z",
+  "processCount": 4,
+  "reason": "The authoritative handoff had already failed on the independent NativeCliAppCard shared guard. Supplemental run is incomplete and cannot certify readiness."
+}

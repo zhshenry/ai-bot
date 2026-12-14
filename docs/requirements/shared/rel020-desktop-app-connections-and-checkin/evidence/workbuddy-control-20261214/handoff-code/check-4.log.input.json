@@ -1,0 +1,13 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "server/desktop-apps/workbuddy-local.test.ts",
+    "server/workbuddy-local.e2e.test.ts",
+    "server/native-cli-apps.test.ts",
+    "server/native-cli-control.e2e.test.ts",
+    "server/desktop-apps/workbuddy.test.ts",
+    "server/app-checkin/workbuddy-csv.test.ts",
+    "server/routine-app-actions.test.ts",
+    "src/components/PluginsPanel.native.test.ts"
+  ]
+}

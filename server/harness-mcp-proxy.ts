@@ -10,7 +10,7 @@ export { harnessMcpRequest } from "./harness-mcp-request.ts";
 const MAX_PENDING = 16;
 
 function run(kind: HarnessMcpKind): void {
-  const connection = { url: process.env.AI_BOT_HARNESS_URL ?? "", token: process.env[harnessMcpTokenEnv(kind)] ?? "", kind, toolLimit: toolLimitFromEnv() };
+  const connection = { url: process.env.AI_BOT_HARNESS_URL ?? "", token: process.env[harnessMcpTokenEnv(kind, process.argv[4])] ?? "", kind, toolLimit: toolLimitFromEnv() };
   let input = Buffer.alloc(0);
   let pending = 0;
   const output = (message: unknown) => {
@@ -50,7 +50,7 @@ function run(kind: HarnessMcpKind): void {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const kind = parseHarnessMcpKind(process.argv[2]);
   if (!kind) {
-    process.stderr.write("usage: harness-mcp-proxy browser|computer|data|email|device|workbuddy|codeai\n");
+    process.stderr.write("usage: harness-mcp-proxy browser|computer|data|email|device|workbuddy|codeai|desktop\n");
     process.exitCode = 2;
   } else run(kind);
 }

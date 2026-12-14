@@ -1,0 +1,161 @@
+{
+  "scope": "REL020 Qoder CN/TRAE CN development and isolated verification only",
+  "startedAt": "2026-12-14T09:56:36.182Z",
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "pnpm",
+        "typecheck"
+      ],
+      "log": "followup-typecheck.log",
+      "startedAt": "2026-12-14T09:56:36.182Z",
+      "status": "passed",
+      "exitCode": 0,
+      "finishedAt": "2026-12-14T09:56:47.084Z"
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "server/desktop-apps/peer-bridge.ts",
+        "server/desktop-apps/peer-protocol.ts",
+        "server/desktop-apps/peer-host.ts",
+        "server/desktop-apps/peer-coding.ts",
+        "server/desktop-apps/peer-connection.ts",
+        "server/desktop-apps/peer-control-query.ts",
+        "server/desktop-apps/qoder-renderer.ts",
+        "server/desktop-apps/qoder-campaign.ts",
+        "server/desktop-apps/trae-renderer.ts",
+        "shared/desktop-peer.ts",
+        "src/components/DesktopPeerCard.tsx",
+        "src/components/DesktopAppCard.tsx",
+        "scripts/testing/desktop-peer-proxy-smoke.mjs"
+      ],
+      "log": "followup-lint.log",
+      "startedAt": "2026-12-14T09:56:36.195Z",
+      "status": "passed",
+      "exitCode": 0,
+      "finishedAt": "2026-12-14T09:56:36.997Z"
+    },
+    {
+      "name": "i18n",
+      "argv": [
+        "pnpm",
+        "i18n:check"
+      ],
+      "log": "followup-i18n.log",
+      "startedAt": "2026-12-14T09:56:36.205Z",
+      "status": "failed",
+      "exitCode": 1,
+      "finishedAt": "2026-12-14T09:56:37.045Z"
+    },
+    {
+      "name": "targeted",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/desktop-apps/peer-renderer.test.ts",
+        "server/desktop-apps/peer-connection.test.ts",
+        "src/components/DesktopPeerCard.dom.test.ts",
+        "src/components/DesktopAppCard.dom.test.ts",
+        "src/lib/hosted-mcp-apps.test.ts",
+        "server/routine-workbuddy-request.test.ts",
+        "server/routine-app-actions.test.ts",
+        "server/connector-capabilities.test.ts",
+        "src/components/PluginsPanel.native.test.ts",
+        "src/components/WorkBuddyCard.dom.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "--maxWorkers=1",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/qoder-trae-connectors-20261214/targeted-followup.json"
+      ],
+      "log": "followup-targeted.log",
+      "startedAt": "2026-12-14T09:56:36.214Z",
+      "status": "passed",
+      "exitCode": 0,
+      "finishedAt": "2026-12-14T09:56:57.912Z"
+    },
+    {
+      "name": "electron",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/desktop-apps/peer-bridge.test.ts",
+        "--maxWorkers=1",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile=docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/qoder-trae-connectors-20261214/electron-followup.json"
+      ],
+      "log": "followup-electron.log",
+      "startedAt": "2026-12-14T09:56:57.913Z",
+      "status": "passed",
+      "exitCode": 0,
+      "finishedAt": "2026-12-14T09:57:04.127Z"
+    },
+    {
+      "name": "contracts",
+      "argv": [
+        "node",
+        "--experimental-strip-types",
+        ".aibot-scratch/verify-tools/qoder-trae-20261214/contracts.mjs",
+        "followup"
+      ],
+      "log": "followup-contracts.log",
+      "startedAt": "2026-12-14T09:57:04.128Z",
+      "status": "passed",
+      "exitCode": 0,
+      "finishedAt": "2026-12-14T09:57:04.232Z"
+    },
+    {
+      "name": "ui",
+      "argv": [
+        "node",
+        "--experimental-strip-types",
+        ".aibot-scratch/verify-tools/qoder-trae-20261214/check-ui.mjs",
+        "followup"
+      ],
+      "log": "followup-ui.log",
+      "startedAt": "2026-12-14T09:57:04.232Z",
+      "status": "passed",
+      "exitCode": 0,
+      "finishedAt": "2026-12-14T09:57:31.819Z"
+    },
+    {
+      "name": "build",
+      "argv": [
+        "pnpm",
+        "build:server"
+      ],
+      "log": "followup-build.log",
+      "startedAt": "2026-12-14T09:57:31.819Z",
+      "status": "passed",
+      "exitCode": 0,
+      "finishedAt": "2026-12-14T09:57:38.370Z"
+    },
+    {
+      "name": "packaged",
+      "argv": [
+        "node",
+        "scripts/smoke-packaged-server.mjs"
+      ],
+      "log": "followup-packaged.log",
+      "startedAt": "2026-12-14T09:57:38.371Z",
+      "status": "passed",
+      "exitCode": 0,
+      "finishedAt": "2026-12-14T09:58:02.839Z"
+    }
+  ],
+  "ok": false,
+  "externalAcceptance": "not-run",
+  "release": "not-requested",
+  "finishedAt": "2026-12-14T09:58:03.089Z"
+}

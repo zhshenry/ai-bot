@@ -1,0 +1,23 @@
+{
+  "starts": "2026-12-14T23:10:24.3650041+08:00",
+  "ends": "2026-12-14T23:40:24.3650041+08:00",
+  "scope": "This chat keeps the four saved shared files read-only; isolated snapshot checks continue.",
+  "files": [
+    {
+      "file": "src/locales/en.json",
+      "sha256": "d9d970e3ed465d7041d159ef90760d2f32908050fd1467fc45733f4bf54e2b4b"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "9eb7e1413aedf7df863645e95f09218f6c7ce0acffdeaaee045afce6d0785015"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "b89ca8a1c7bc589c42b69e80f2cbef3b15a9847dd2bf2282a351635e9c7d40fc"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "4e5130ce50c5c8acecf98d393a25c3ed64bad408194093b576015e1f0e0fe700"
+    }
+  ]
+}

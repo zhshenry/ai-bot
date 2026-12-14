@@ -1,0 +1,54 @@
+{
+  "at": "2026-12-14T13:32:20.0907537+08:00",
+  "note": "Current source snapshot after parallel WorkBuddy changes; not a passed source handoff.",
+  "files": [
+    {
+      "file": "src/components/AppDetailSection.tsx",
+      "sha256": "a99346c19c15b7551b2ac324728a1b785a9f49f4cbecced70ab556a0bf049339"
+    },
+    {
+      "file": "src/components/CodeAICard.tsx",
+      "sha256": "3e0ef456721306b6162fd93de64f65407ea1ba64751bc23aadfe9583fa6f065d"
+    },
+    {
+      "file": "src/components/DesktopAppCard.tsx",
+      "sha256": "a336caf16fde854f1366618fc4993af60e5c3b63a93053b6c10a31ede32e8b20"
+    },
+    {
+      "file": "src/components/WorkBuddyCard.tsx",
+      "sha256": "2f0e74056c4876495d59cb3e8c0561cf03254923a7b753beeb28e13181ebc449"
+    },
+    {
+      "file": "src/components/NativeCliAppCard.tsx",
+      "sha256": "3ec264c4a2a6b7a3109ab8923e8e872dbba98247cc2091b927eafb5ef96a37cb"
+    },
+    {
+      "file": "src/components/NativeOfficeCard.tsx",
+      "sha256": "a2e9b37a0be4d893fe09b542d542d8b6325869aac08d170148d4e1a64c438a7e"
+    },
+    {
+      "file": "src/components/EmailCard.tsx",
+      "sha256": "46471330476059fa5efb559ee31ad50592b0be6eba6f04baad143185176074cf"
+    },
+    {
+      "file": "src/components/McpServersPanel.tsx",
+      "sha256": "32cb853d6f1df0d894894cfb3e871d58af919f64fffb998c6c7d3a626ef5a24e"
+    },
+    {
+      "file": "src/components/PluginsPanel.native.test.ts",
+      "sha256": "fec1f0d463138dc0780b4dc1d4a4f04f5c7e4fb9c202083def0cae6034c00801"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "e1aebf3c243b124b949c648cf077653a6f74d2950b484fc2bac429dfb515c4e3"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "17c6d3048c156503507fd7fb759435e4dec033b391d5724c1021d55eab8ddd2b"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "124e7c7ac1138d73af330abde2029a4ca100ba0f5a225ea73fdabe30b55c28a2"
+    }
+  ]
+}

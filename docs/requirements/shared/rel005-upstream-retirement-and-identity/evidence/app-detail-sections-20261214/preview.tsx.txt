@@ -1,0 +1,34 @@
+import { useState } from "react";
+import { createRoot } from "react-dom/client";
+import { PluginsPanel } from "@/components/PluginsPanel";
+import { BotEditorStore, initialState, reducer, type AppState, type Bot, type InstanceInfo } from "@/state/store";
+import { loadLocale } from "@/lib/i18n";
+import { NATIVE_APPS, CLI_DEFAULT_MODEL } from "../../../shared/native-cli";
+import "@/styles.css";
+
+const parameters = new URLSearchParams(location.search);
+await loadLocale(parameters.get("language") ?? "zh");
+document.documentElement.dataset.skin = parameters.get("skin") ?? "daylight";
+const fixture = { nativeConnected: {} as Record<string, boolean>, actions: [] as unknown[] };
+Object.assign(window, { appDetailsFixture: fixture });
+const bot: Bot = { id: "fixture-bot", name: "测试助手", threadId: "fixture-chat", title: "", description: "", color: "blue", unread: false,
+  notifications: true, messages: [], modelSelection: { instanceId: "test", model: "test" }, tasks: [] };
+const instances = NATIVE_APPS.map(app => ({ instanceId: app.instanceId, driverKind: app.driverKind, displayName: app.name,
+  cliConnected: false, snapshot: { state: "available", version: "1.2.3" },
+  nativeConfig: { directory: `C:/Fixture/${app.instanceId}`, directoryExists: true, state: "detected" },
+  models: { default: CLI_DEFAULT_MODEL, options: [{ id: CLI_DEFAULT_MODEL, label: "Follow CLI" }] },
+} as InstanceInfo));
+
+function Preview() {
+  const [state, setState] = useState<AppState>({ ...initialState, connected: true, pluginsSurface: "apps", bots: [bot], instances });
+  return <BotEditorStore value={{ state,
+    dispatch: action => { fixture.actions.push(action); setState(current => reducer(current, action)); },
+    flushBotPatches: async () => null,
+    refreshInstances: async () => setState(current => ({ ...current, instances: current.instances.map(instance => ({ ...instance, cliConnected: fixture.nativeConnected[instance.instanceId] ?? false })) })),
+    refreshModels: async () => {},
+  }}>
+    <main style={{ padding: 24 }}><h1>应用详情三段说明隔离验证</h1><p>测试数据页面，不连接个人应用或账号。</p></main>
+    <PluginsPanel />
+  </BotEditorStore>;
+}
+createRoot(document.getElementById("root")!).render(<Preview />);

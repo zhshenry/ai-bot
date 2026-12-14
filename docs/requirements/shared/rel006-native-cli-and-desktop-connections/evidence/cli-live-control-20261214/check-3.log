@@ -1,0 +1,3 @@
+{"status":"passed","version":"0.3.0-rc.1","originalSessionRetained":true,"originalModelRoute":"fixture/native-model","sameHostGateway":true,"rename":true,"messageInOriginalSession":true,"steering":true,"interruptWithoutKillingHost":true,"prompts":4,"claims":"Installed DSH in isolated HOME with native JSONL + Session Controller + Gateway and loopback fake model; no live user data or real model account"}
+(node:30884) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

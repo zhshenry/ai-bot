@@ -1,0 +1,143 @@
+{
+  "requirement": "REL006",
+  "scope": "Pi native persistent creation and external-process occupancy guard; Hermes native gateway confirmed session mutations and exact generation controls; DSH 0.3.0-rc.1 vendor read-only history/model inspection and original-session continuation; development only",
+  "base": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "files": [
+    "server/drivers/pi-session.ts",
+    "server/drivers/pi.ts",
+    "server/pi-session-occupancy.ts",
+    "server/pi-session-occupancy.test.ts",
+    "server/native-cli-apps.ts",
+    "server/native-cli-control.ts",
+    "server/native-conversations.test.ts",
+    "server/testing/fake-native-conversations.ts",
+    "server/testing/native-app-fixture.ts",
+    "server/hermes-gateway.ts",
+    "server/hermes-cli-control.ts",
+    "server/hermes-cli-control.test.ts",
+    "server/testing/fake-hermes-control.ts",
+    "server/drivers/pi-agent.ts",
+    "server/connector-capabilities.ts",
+    "server/connector-capabilities.test.ts",
+    "server/dsh-conversations.ts",
+    "server/dsh-conversations.test.ts",
+    "server/dsh-history-worker.ts",
+    "server/testing/dsh-history-fixture.ts",
+    "server/proxy-paths.ts",
+    "server/proxy-paths.test.ts",
+    "scripts/bundle-server.mjs",
+    "scripts/smoke-packaged-server.mjs",
+    "scripts/testing/dsh-history-smoke.mjs",
+    "src/components/NativeCliAppCard.tsx",
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json",
+    "docs/requirements/shared/rel006-native-cli-and-desktop-connections/pi-hermes-dsh-sessions-20261214.md"
+  ],
+  "windowsMatrix": {
+    "include": [
+      {
+        "os": "windows-2022",
+        "shard": 1,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 2,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 3,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 4,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 5,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 6,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 7,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 8,
+        "shards": 8,
+        "files": ""
+      }
+    ]
+  },
+  "checks": [
+    [
+      "pnpm",
+      "typecheck"
+    ],
+    [
+      "pnpm",
+      "i18n:check"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "oxlint",
+      "--deny-warnings",
+      "server/drivers/pi-session.ts",
+      "server/drivers/pi.ts",
+      "server/pi-session-occupancy.ts",
+      "server/pi-session-occupancy.test.ts",
+      "server/native-cli-apps.ts",
+      "server/native-cli-control.ts",
+      "server/native-conversations.test.ts",
+      "server/testing/fake-native-conversations.ts",
+      "server/testing/native-app-fixture.ts",
+      "server/hermes-gateway.ts",
+      "server/hermes-cli-control.ts",
+      "server/hermes-cli-control.test.ts",
+      "server/testing/fake-hermes-control.ts",
+      "server/drivers/pi-agent.ts",
+      "server/connector-capabilities.ts",
+      "server/connector-capabilities.test.ts",
+      "server/dsh-conversations.ts",
+      "server/dsh-conversations.test.ts",
+      "server/dsh-history-worker.ts",
+      "server/testing/dsh-history-fixture.ts",
+      "server/proxy-paths.ts",
+      "server/proxy-paths.test.ts",
+      "scripts/bundle-server.mjs",
+      "scripts/smoke-packaged-server.mjs",
+      "scripts/testing/dsh-history-smoke.mjs",
+      "src/components/NativeCliAppCard.tsx"
+    ],
+    [
+      "pnpm",
+      "test:packaged-server"
+    ]
+  ],
+  "remaining": [
+    "Full Windows eight-shard gate and installed/updater acceptance for the exact future release candidate are separate and not run here.",
+    "Hermes native gateway protocol and Pi native CLI were verified with isolated source-based protocol/process fixtures; real vendor accounts and original terminals require field acceptance.",
+    "DSH 0.3.0-rc.1 installed vendor reader was verified on its official compressed isolated fixture with identical before/after file hashes; real model execution and original Desktop refresh are not certified.",
+    "DSH other persistence versions/backends are explicitly unsupported for local body/model reads; older ACP list fallback remains. Pi occupancy is conservative same-program detection, not an atomic external-session lock or terminal-control interface.",
+    "No release/tag/installer is authorized for this development increment."
+  ],
+  "blockers": []
+}

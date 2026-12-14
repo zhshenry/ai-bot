@@ -1,0 +1,11 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ src/components/PluginsPanel.native.test.ts (27 tests) 855ms
+ ✓ src/components/WorkBuddyCard.dom.test.ts (9 tests) 72ms
+
+ Test Files  2 passed (2)
+      Tests  36 passed (36)
+   Start at  19:04:50
+   Duration  5.08s (transform 1.65s, setup 1.53s, import 1.06s, tests 927ms, environment 1.16s)
+

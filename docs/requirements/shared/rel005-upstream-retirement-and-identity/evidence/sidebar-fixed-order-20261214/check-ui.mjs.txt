@@ -1,0 +1,99 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdirSync, writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {launchVerificationServer} from '../../../scripts/control-ai-bot.ts';
+import {mountPreview} from '../../../scripts/testing/preview-fixture.ts';
+
+const require = createRequire('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1205-35-0_26.1205.35.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json');
+const {chromium} = require('playwright');
+const output = join(process.cwd(), '.aibot-scratch/verify-evidence/sidebar-fixed-order-20261214');
+const pictures = 'C:/Users/henry/.codex/visualizations/2026/12/08/01a255de-6ddf-7401-bf47-ea6eb26574a3/sidebar-fixed-order';
+const runName = process.argv[2] ?? 'ui';
+mkdirSync(output, {recursive:true}); mkdirSync(pictures, {recursive:true});
+const report = {browser:'Browser plugin not available; owned Playwright Chrome', cases:[], errors:[], console:[], screenshots:[]};
+let fixture, preview, browser, activePage;
+try {
+  fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, {scripted:true});
+  preview = await mountPreview(fixture, {entry:'/.aibot-scratch/verify-tools/sidebar-fixed-order-20261214/preview.tsx', route:'/__sidebar-fixed-order.html', title:'AI Bot sidebar fixed order fixture', logLevel:'error'});
+  report.url = preview.previewUrl;
+  browser = await chromium.launch({headless:true, executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+  for (const [width,height,skin] of [[1440,960,'daylight'],[1440,960,'midnight'],[430,960,'daylight']]) {
+    const context = await browser.newContext({viewport:{width,height}});
+    const page = await context.newPage(); activePage = page;
+    page.on('pageerror',error=>report.errors.push(String(error)));
+    page.on('console',message=>{if(['warning','error'].includes(message.type()))report.console.push(message.text());});
+    const requests = [];
+    await page.route('**/api/bots/order', route=>{
+      requests.push(route.request().postDataJSON());
+      return route.fulfill({json:{ok:true}});
+    });
+    await page.goto(`${preview.previewUrl}?skin=${skin}`);
+    assert.equal(await page.title(),'AI Bot sidebar fixed order fixture');
+    await page.getByRole('heading',{name:'Bot 固定顺序隔离验证'}).waitFor({state:'attached'});
+    await page.waitForFunction(()=>document.querySelectorAll('[data-sidebar-bot-row]').length===11);
+    assert.equal(await page.locator('vite-error-overlay').count(),0);
+    const rows = () => page.locator('[data-sidebar-bot-row]').evaluateAll(elements=>elements.map(element=>({id:element.dataset.sidebarBotRow,x:element.getBoundingClientRect().x,y:element.getBoundingClientRect().y,height:element.getBoundingClientRect().height,text:element.textContent,label:element.getAttribute('aria-label'),markers:[...element.querySelectorAll('[data-testid]')].map(marker=>marker.dataset.testid)})));
+    const initial = await rows();
+    const order = initial.map(row=>row.id);
+    assert.deepEqual(order,['primary','pin-a','pin-b','general-a','general-b','general-c','daily-a','daily-b','work-a','work-b','work-c']);
+    await page.evaluate(()=>{window.sidebarNodes=new Map([...document.querySelectorAll('[data-sidebar-bot-row]')].map(row=>[row.dataset.sidebarBotRow,row]));});
+    const entry = {width,height,skin,initial,states:[],requests}; report.cases.push(entry);
+    const change = async status=>{
+      await page.locator(`[data-fixture-state="${status}"]`).click();
+      await page.locator(`[data-fixture-status="${status}"]`).waitFor({state:'attached'});
+      await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    };
+    const capture = async status=>{
+      await page.locator('[data-fixture-controls]').evaluate(element=>element.style.visibility='hidden');
+      const path=join(pictures,`${runName}-${skin}-${width}-${status}.png`);
+      await page.screenshot({path}); report.screenshots.push(path);
+      await page.locator('[data-fixture-controls]').evaluate(element=>element.style.visibility='visible');
+    };
+    for(const status of ['replying','working','waiting','task-working','task-waiting','queued','teammate','unread','idle']) {
+      await change(status);
+      const current = await rows();
+      assert.deepEqual(current.map(row=>row.id),order,`${status} changed order`);
+      assert.equal(await page.evaluate(()=>[...document.querySelectorAll('[data-sidebar-bot-row]')].every(row=>window.sidebarNodes.get(row.dataset.sidebarBotRow)===row)),true);
+      assert.equal(await page.evaluate(()=>window.sidebarFixture.actions.filter(action=>action.type==='botsOrdered').length),0);
+      const actor=current.find(row=>row.id==='general-b');
+      if(['replying','working','waiting','task-working','task-waiting','queued','teammate','unread'].includes(status)) assert.notEqual(`${actor.text}|${actor.label}|${actor.markers}`,`${initial[4].text}|${initial[4].label}|${initial[4].markers}`,`${status} has no status signal`);
+      entry.states.push({status,rows:current});
+      if(['working','waiting'].includes(status)) await capture(status);
+    }
+    if(width>700) {
+      await change('working');
+      const row=page.locator('[data-sidebar-bot-row="general-b"]');
+      await row.focus(); await page.keyboard.press('Alt+ArrowUp');
+      await page.waitForFunction(()=>window.sidebarFixture.actions.some(action=>action.type==='botsOrdered'));
+      const keyboard=await rows();
+      const expected=[...order]; [expected[3],expected[4]]=[expected[4],expected[3]];
+      assert.deepEqual(keyboard.map(row=>row.id),expected);
+      await change('waiting'); assert.deepEqual((await rows()).map(row=>row.id),expected);
+      const from=page.locator('[data-sidebar-bot-row="general-c"]').locator('xpath=..');
+      const onto=page.locator('[data-sidebar-bot-row="general-b"]').locator('xpath=..');
+      assert.equal(await from.getAttribute('draggable'),'true');
+      await from.dragTo(onto,{targetPosition:{x:20,y:2}});
+      await page.waitForFunction(()=>window.sidebarFixture.actions.filter(action=>action.type==='botsOrdered').length===2);
+      const dragged=await rows();
+      const afterDrag=[...order.slice(0,3),'general-c','general-b','general-a',...order.slice(6)];
+      assert.deepEqual(dragged.map(row=>row.id),afterDrag);
+      await change('idle'); assert.deepEqual((await rows()).map(row=>row.id),afterDrag);
+      assert.equal(requests.length,2);
+      assert.deepEqual(requests[0],{botIds:['general-b','general-a','general-c']});
+      assert.deepEqual(requests[1],{botIds:['general-c','general-b','general-a']});
+      entry.keyboard=keyboard; entry.dragged=dragged;
+    }
+    await context.close();
+  }
+  assert.deepEqual(report.errors,[]); assert.deepEqual(report.console,[]);
+  report.passed=true;
+} catch(error) {
+  report.failure=String(error.stack??error);process.exitCode=1;
+  if(activePage && !activePage.isClosed()) await activePage.screenshot({path:join(pictures,`${runName}-failure.png`)});
+}
+finally {
+  await browser?.close(); await preview?.close(); await fixture?.close();
+  writeFileSync(join(output,`${runName}-results.json`),JSON.stringify(report,null,2));
+  console.log(JSON.stringify({passed:report.passed??false,cases:report.cases.length,states:report.cases.map(entry=>entry.states.length),screenshots:report.screenshots,errors:report.errors,console:report.console,failure:report.failure},null,2));
+}

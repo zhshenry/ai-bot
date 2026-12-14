@@ -54,7 +54,7 @@ import { SidebarResizeHandle } from "./SidebarResizeHandle";
 import { SidebarTileGrid } from "./SidebarTiles";
 import { GlassBar, GlassScrollFrame, GlassScroller } from "./GlassScrollFrame";
 import { SidebarSectionHeader } from "./SidebarSectionHeader";
-import { SidebarSearchPill, SidebarSearchToggle } from "./SidebarSimpleTop";
+import { SidebarSearchButton } from "./SidebarSimpleTop";
 import { SidebarRailSeparator, SimpleRailFooter } from "./SidebarSimpleRail";
 
 const bot = (id: string, extra: Partial<Bot> = {}): Bot => ({
@@ -239,25 +239,14 @@ describe("Simple-mode sidebar layout", () => {
     expect(headers(tree).find((header) => header.props.name === "Work")!.props.collapsed).toBe(true);
   });
 
-  it("toggles a search pill from the round search button, and closing it clears the filter", () => {
-    const toggle = () => render().tree.find((node) => node.type === SidebarSearchToggle)!.props as Parameters<typeof SidebarSearchToggle>[0];
-    const pill = () => render().tree.find((node) => node.type === SidebarSearchPill)?.props as Parameters<typeof SidebarSearchPill>[0] | undefined;
+  it("opens the shared palette without inserting a sidebar filter or changing the saved list", () => {
+    const opened = vi.fn();
+    window.addEventListener("aibot:open-command-palette", opened);
+    const search = render().tree.find((node) => node.type === SidebarSearchButton)!.props as Parameters<typeof SidebarSearchButton>[0];
+    search.onOpen();
+    expect(opened).toHaveBeenCalledOnce();
     expect(render().tree.some((node) => node.props["aria-label"] === "Search bots and messages" && node.type === "input")).toBe(false);
-    expect(pill()).toBeUndefined();
-    expect(toggle().open).toBe(false);
-    toggle().onToggle();
-    expect(toggle().open).toBe(true);
-    pill()!.onQuery("bea");
-    expect(pill()!.query).toBe("bea");
-    expect(listedBots(render().tree)).toEqual(["bea"]);
-    pill()!.onClose();
-    expect(pill()).toBeUndefined();
     expect(listedBots(render().tree)).toEqual(["atlas", "bea", "dodo"]);
-    toggle().onToggle();
-    pill()!.onQuery("atlas");
-    toggle().onToggle();
-    expect(pill()).toBeUndefined();
-    expect(listedBots(render().tree)).toHaveLength(3);
   });
 
   it("opens at 280px in Simple and in Advanced, each remembering its own resized width", () => {
@@ -333,7 +322,7 @@ describe("Simple-mode sidebar layout", () => {
     expect(listedBots(tree)).toEqual(["atlas", "bea", "dodo"]);
     expect(headers(tree)).toEqual([]);
     expect(tree.filter((node) => node.type === SidebarRailSeparator)).toHaveLength(2);
-    expect(tree.some((node) => node.type === SidebarSearchToggle)).toBe(false);
+    expect(tree.some((node) => node.type === SidebarSearchButton)).toBe(false);
     expect(edge(tree)?.avatars, "the rail keeps its edge, to drag it open again").toBe(true);
     expect(edge(tree)?.avatarsWidth).toBe(92);
     expect(tree.some((node) => node.props["data-sidebar-top-buttons"] !== undefined)).toBe(false);
@@ -382,13 +371,15 @@ describe("Simple-mode sidebar layout", () => {
 
   const railSearch = (tree: ReactElement<Props>[]) => tree.find((node) => node.type === "button" && node.props["aria-label"] === "Search bots and messages")!.props.onClick as () => void;
 
-  it("opens the search pill from the rail's search button by expanding the sidebar", () => {
+  it("opens the shared palette from the rail without expanding the sidebar", () => {
+    const opened = vi.fn();
+    window.addEventListener("aibot:open-command-palette", opened);
     setSidebarDensity("icons");
-    expect(render().tree.some((node) => node.type === SidebarSearchPill)).toBe(false);
     railSearch(render().tree)();
     const { tree } = render();
-    expect(tree.some((node) => node.type === SimpleRailFooter)).toBe(false);
-    expect(tree.some((node) => node.type === SidebarSearchPill)).toBe(true);
+    expect(opened).toHaveBeenCalledOnce();
+    expect(tree.some((node) => node.type === SimpleRailFooter)).toBe(true);
+    expect(tree.some((node) => node.type === "input")).toBe(false);
   });
 
   it("opens the command palette instead when a side panel holds the sidebar collapsed", () => {
@@ -487,14 +478,13 @@ describe("unread bots stay in their own sections", () => {
     expect(headers(tree).some(header => header.props.name === "Unread")).toBe(true);
   });
 
-  it("keeps matching unread bots in their own sections while searching", () => {
+  it("keeps unread bots in their saved sections while opening global search", () => {
     withUnread();
-    (render().tree.find(node => node.type === SidebarSearchToggle)!.props as Parameters<typeof SidebarSearchToggle>[0]).onToggle();
-    (render().tree.find(node => node.type === SidebarSearchPill)!.props as Parameters<typeof SidebarSearchPill>[0]).onQuery("o");
+    (render().tree.find(node => node.type === SidebarSearchButton)!.props as Parameters<typeof SidebarSearchButton>[0]).onOpen();
     const { tree } = render();
     expect(sectionOrder(tree)).not.toContain("builtin:unread");
-    expect(inSection(tree, BOTS_SECTION_ID)).toEqual(["cora"]);
-    expect(inSection(tree, userSectionId("Work"))).toEqual(["dodo"]);
+    expect(inSection(tree, BOTS_SECTION_ID)).toEqual(["atlas", "bea", "cora"]);
+    expect(inSection(tree, userSectionId("Work"))).toEqual(["dodo", "eve"]);
   });
 
   it("keeps unread bots in their sections in the icon rail too", () => {

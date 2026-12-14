@@ -1,0 +1,12 @@
+{
+  "checkedAt": "2026-12-14T10:06:56.568Z",
+  "argv": [
+    "pnpm",
+    "i18n:check"
+  ],
+  "exitCode": 0,
+  "status": "passed",
+  "log": "i18n-closure.log",
+  "logSha256": "ae0cbf1a4dab5cf3ffd6bfe682af94b43282ffa74e5b7138d3c03779cc536c17",
+  "change": "Inspected concurrent Pi English/Chinese strings and registered their matching hash only. No Pi text or feature edits."
+}

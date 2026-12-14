@@ -1,0 +1,10 @@
+{
+  "status": "failed",
+  "originalReceiptStatus": "failed",
+  "originalReceiptSha256": "dfa16e1042cd2a887e4d9f5de61a12ca4da37302d713652bf5fd9c10d7f2124b",
+  "scope": "Complete only the required commands not reached by the failed handoff; this report cannot certify a passed handoff",
+  "startedAt": "2026-12-14T03:56:25.637Z",
+  "checks": [],
+  "error": "Expected values to be strictly deep-equal:\n+ actual - expected\n... Skipped lines\n\n  [\n    {\n      file: 'src/components/announcements/AnnouncementsPage.tsx',\n      object: 'b514b2dfa47664012a248cda60a0ed3bfcc13dea',\n      sha256: 'f1e335ab8cb4d2b1338b1c39915347793be4e86bdda35a7d16b1910d7a53c3e6'\n...\n      file: 'docs/requirements/README.md',\n+     object: '27b1b25982fe07696c5ab2cc0a2d30132e28ee77',\n+     sha256: 'd223c4bb31203a58a6ff8b5d303c23f0b4ee8015e61250e118346f19fba0ff46'\n-     object: '97147efc1672ba80884f2915d942e330a3ca73c5',\n-     sha256: '5c2c2ad74be4f002b1baa87202acdbe4737baa3f62f39c4f1aa2ba8938e5ce24'\n    },\n    {\n      file: 'docs/requirements/shared/rel002-release-and-issue-workflow/evidence/update-entries-20261214/desktop.png',\n      object: '3cd30a68b8f3a115e91118e8429ec0919b2c5d44',\n      sha256: 'bf2cc4250862d0ce77dca3ba3843c632ddc73bf7806ee8185ebfa0983827f9a0'\n",
+  "finishedAt": "2026-12-14T03:56:26.192Z"
+}

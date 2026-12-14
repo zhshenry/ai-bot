@@ -1,0 +1,21 @@
+{
+  "at": "2026-12-14T16:24:59.449Z",
+  "sourceRoot": "C:\\Myself\\vibe_coding\\ai_bot",
+  "snapshotRoot": "C:/Users/henry/.codex/worktrees/search-directory-handoff-20261214/ai_bot",
+  "base": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "immutable": true,
+  "inputFiles": 13956,
+  "archiveFiles": 13953,
+  "missing": [],
+  "changed": [],
+  "archive": {
+    "file": ".aibot-scratch/verify-evidence/search-directory-20261214/frozen-source-v2.tar.gz",
+    "bytes": 183053946,
+    "sha256": "ac0a1cf38f2792192fc6e2961c1562f01471ab684750bce7a1d058d5ff7e944c"
+  },
+  "receipt": {
+    "file": "handoff-source-snapshot-v2/receipt.json",
+    "status": "failed"
+  },
+  "note": "Inputs and raw failed receipt retained before replacing the superseded CLI inputs. No assertion, budget or automatic consumer set changed."
+}

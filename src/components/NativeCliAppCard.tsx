@@ -4,22 +4,27 @@ import { api, type InstanceInfo } from "@/state/store";
 import { useStoreActions } from "@/state/store-select";
 import { t } from "@/lib/i18n";
 import { nativeCliName } from "@/lib/native-cli-name";
+import { preferredGrokCli } from "@/lib/grok-cli-app";
 import { nativeCli, type NativeAppDefinition } from "../../shared/native-cli";
 import { InstanceProviderMark } from "./ProviderIcons";
 import { NativeCliSetup, nativeCliStatus } from "./NativeCliSettings";
 import { SettingsLook } from "./SettingsPrimitives";
 import { AppCatalogRow } from "./AppCatalogRow";
+import { AppDetailSection } from "./AppDetailSection";
+import { Select } from "./Select";
 
-export function NativeCliAppCard({ definition, instance, onHost = false, onOpen, page = false }: {
-  definition: NativeAppDefinition; instance?: InstanceInfo; onHost?: boolean; onOpen?(): void; page?: boolean;
+export function NativeCliAppCard({ definition, instance: initialInstance, sources, onHost = false, onOpen, page = false }: {
+  definition: NativeAppDefinition; instance?: InstanceInfo; sources?: readonly InstanceInfo[]; onHost?: boolean; onOpen?(): void; page?: boolean;
 }) {
   const setupId = useId();
   const { refreshInstances } = useStoreActions();
+  const [source, setSource] = useState<string>();
+  const instance = sources ? preferredGrokCli(sources, source) : initialInstance;
   const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
-  const connected = instance?.cliConnected === true;
+  const connected = sources ? sources.some(instance => instance.cliConnected === true) : instance?.cliConnected === true;
   const name = nativeCliName(definition.name);
   const family = nativeCli(definition.driverKind)!.instanceId;
-  const controlFamily = definition.source !== "cli" ? undefined : family === "claude" ? "claudeCli" as const : family === "codex" ? "codexCli" as const : undefined;
+  const controlFamily = definition.source !== "cli" ? undefined : family === "claude" ? "claudeCli" as const : family === "codex" ? "codexCli" as const : family === "grok" ? "grokCli" as const : family === "hermes" ? "hermes" as const : undefined;
   const detailKey = controlFamily ?? family;
   const version = instance?.snapshot.version?.match(/\d+\.\d+(?:\.\d+)?(?:[-+][\w.-]+)?/)?.[0];
   const description = instance ? `${version ? `v${version} · ` : ""}${nativeCliStatus(instance)}` : t("nativeCli.checking");
@@ -27,7 +32,8 @@ export function NativeCliAppCard({ definition, instance, onHost = false, onOpen,
     if (!instance || busy) return;
     setBusy(true);setError("");
     try {
-      await api(`/api/instances/${encodeURIComponent(instance.instanceId)}`, { method: "PATCH", body: JSON.stringify({ cliConnected: !connected }) });
+      const targets = connected && sources ? sources.filter(item => item.cliConnected === true) : [instance];
+      for (const target of targets) await api(`/api/instances/${encodeURIComponent(target.instanceId)}`, { method: "PATCH", body: JSON.stringify({ cliConnected: !connected }) });
       await refreshInstances({ reportErrors: true });
     } catch (error) { setError(error instanceof Error ? error.message : String(error));setOpen(true); }
     finally { setBusy(false); }
@@ -45,7 +51,7 @@ export function NativeCliAppCard({ definition, instance, onHost = false, onOpen,
   if (onOpen) return <AppCatalogRow id={`cli-${definition.instanceId}`} name={name} icon={icon} connected={connected} onOpen={onOpen}
     data-native-cli={definition.driverKind} data-native-source={definition.source} data-cli-connected={connected} />;
   return <div data-app-tile={`cli-${definition.instanceId}`} data-native-cli={definition.driverKind} data-native-source={definition.source} data-cli-connected={connected}
-    className={page ? "flex min-w-0 flex-col" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
+    className={page ? "flex min-w-0 flex-col gap-5" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
     <div className={page ? "flex items-center gap-4" : "flex items-center gap-3"}>
       {icon}
       <div className="min-w-0 flex-1">
@@ -53,7 +59,7 @@ export function NativeCliAppCard({ definition, instance, onHost = false, onOpen,
           <span title={name} className={page ? "min-w-0 break-words text-[20px] font-semibold leading-7 text-ink" : "truncate text-[14px] font-semibold leading-5 text-ink"}>{name}</span>
           {connected && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
         </div>
-        <p className={page ? "mt-1 text-[13px] leading-5 text-ink-secondary" : "truncate text-[13px] leading-[18px] text-ink-secondary"} title={description}>{description}</p>
+        {!page && <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={description}>{description}</p>}
       </div>
       <button type="button" data-cli-connect data-app-action={page || undefined} data-app-connect={page && !connected || undefined} disabled={busy || !instance} aria-busy={busy || undefined}
         aria-label={t(connected ? "nativeCli.disconnectApp" : "nativeCli.connectApp", { name })} onClick={() => void connect()}
@@ -61,27 +67,31 @@ export function NativeCliAppCard({ definition, instance, onHost = false, onOpen,
         {busy ? <Loader2 size={14} className="animate-spin" aria-hidden="true" /> : t(connected ? "connectors.disconnect" : "connectors.action.connect")}
       </button>
     </div>
-    {page && <dl data-native-cli-capabilities className="mt-5 grid grid-cols-[max-content_minmax(0,1fr)] gap-x-3 gap-y-2 text-[13px] leading-5">
-      <dt className="font-medium text-ink">{t("nativeCli.details.canDo")}</dt>
-      <dd className="min-w-0 text-ink-secondary">{t(`nativeCli.details.capability.${detailKey}`)}</dd>
-      <dt className="font-medium text-ink">{t("nativeCli.details.howTo")}</dt>
-      <dd className="min-w-0 text-ink-secondary">{t(controlFamily ? `nativeCli.details.usage.${controlFamily}` : "nativeCli.details.usage")}</dd>
-      <dt className="font-medium text-ink">{t("nativeCli.details.limits")}</dt>
-      <dd className="min-w-0 text-ink-secondary">
-        <span className={family === "deepseek" ? "font-medium text-ink" : undefined}>{t(`nativeCli.details.limit.${detailKey}`)}</span>
-        {definition.source === "desktop" && <> <span className="font-medium text-ink">{t("nativeCli.details.desktopConnection")}</span></>}
-      </dd>
-    </dl>}
-    {instance && <div className={page ? "mt-6 min-w-0 rounded-2xl border border-ink/10 p-4" : "min-w-0 ps-[52px]"}>
+    {page && <AppDetailSection kind="capabilities"><p data-native-cli-capabilities>{t(`nativeCli.details.capability.${detailKey}`)}</p></AppDetailSection>}
+    <AppDetailSection kind="status" page={page}>
+    {page && <p>{description}{instance && <> · {t(connected ? "apps.connected" : "apps.detail.disconnected")}</>}</p>}
+    {instance && <div className={page ? "min-w-0 rounded-2xl border border-ink/10 p-4" : "min-w-0 ps-[52px]"}>
       {error && <p role="alert" className="mt-1.5 text-[12px] leading-4 text-danger">{error}</p>}
       {!page && <button type="button" data-cli-details aria-expanded={open} aria-controls={setupId} onClick={() => setOpen(!open)}
         className="mt-1 inline-flex items-center gap-1 text-[12px] leading-5 text-ink-secondary hover:text-ink">
         <ChevronRight size={12} aria-hidden="true" className={open ? "rotate-90" : ""} />{t("nativeCli.appDetails")}
       </button>}
       {(page || open) && <div id={setupId} className="min-w-0 pt-2">
+        {page && sources && sources.length > 1 && <label className="mb-3 flex min-w-0 flex-col gap-1 text-[12px] text-ink-secondary">
+          {t("nativeCli.codexSource")}
+          <Select popup="menu" data-grok-cli-source value={instance.instanceId} disabled={busy} onChange={event => setSource(event.currentTarget.value)} className="w-full">
+            {sources.map(item => <option key={item.instanceId} value={item.instanceId}>{nativeCli(item.driverKind)!.command}{item.snapshot.version ? ` · ${item.snapshot.version}` : ""}</option>)}
+          </Select>
+        </label>}
         <button type="button" disabled={busy} onClick={() => void rescan()} className="ui-button ui-button-sm mb-3">{t("nativeCli.rescan")}</button>
-        <SettingsLook.Provider value={true}><div data-settings-look="simple"><NativeCliSetup instance={instance} onHost={onHost} className="px-0 pb-1" /></div></SettingsLook.Provider>
+        <SettingsLook.Provider value={true}><div data-settings-look="simple"><NativeCliSetup key={instance.instanceId} instance={instance} onHost={onHost} className="px-0 pb-1" /></div></SettingsLook.Provider>
       </div>}
     </div>}
+    </AppDetailSection>
+    {page && <AppDetailSection kind="tips"><ul className="list-disc space-y-2 ps-4">
+      <li>{t(controlFamily ? `nativeCli.details.usage.${controlFamily}` : "nativeCli.details.usage")}</li>
+      <li className={family === "deepseek" ? "font-medium text-ink" : undefined}>{t(`nativeCli.details.limit.${detailKey}`)}</li>
+      {definition.source === "desktop" && <li>{t("nativeCli.details.desktopConnection")}</li>}
+    </ul></AppDetailSection>}
   </div>;
 }

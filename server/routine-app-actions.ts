@@ -21,22 +21,24 @@ export function botCheckinReceipt(run: RoutineRun, value: WorkBuddyCheckin): Rou
   const status = value.status === "claimed" ? value.claimedThisRequest ? "succeeded" : "already-completed" : value.status === "pending" ? "unknown" : "not-executed";
   const reason = value.status === "unavailable" ? "activity-unavailable" : undefined;
   if (previous?.status === status && previous.reward === value.reward && previous.reason === reason) return previous;
-  return { actionId: run.id, connectionId: "workbuddy-desktop", status, period: value.period, reward: value.reward, claimedThisRun: value.claimedThisRequest, reason, csv: "pending" };
+  return { actionId: run.id, connectionId: run.appAction?.connectionId ?? "workbuddy-desktop", status, period: value.period, reward: value.reward, claimedThisRun: value.claimedThisRequest, reason, csv: "pending" };
 }
 
 export class RoutineAppActions {
-  private readonly deps: { dataDir: string; vault: Pick<VaultStore, "credential" | "saveCredential">; connection(): Pick<WorkBuddyConnection, "actionTarget" | "checkin" | "serves">; bot(id: string): Bot | null | undefined };
+  private readonly deps: { dataDir: string; vault: Pick<VaultStore, "credential" | "saveCredential">; connection(id?: RoutineAppAction["connectionId"]): Pick<WorkBuddyConnection, "actionTarget" | "checkin" | "serves">; bot(id: string): Bot | null | undefined };
   constructor(deps: RoutineAppActions["deps"]) { this.deps = deps; }
-  private permitted(botId: string) {
+  private permitted(botId: string, id: RoutineAppAction["connectionId"]) {
     const bot = this.deps.bot(botId);
-    if (!bot || bot.mcpServers && !bot.mcpServers.includes("workbuddy") || !canUseMcpServer(bot.toolScope, "workbuddy")
-      || !["APP_CHECKIN_STATUS", "APP_CHECKIN_CLAIM"].every(name => allowsTool(bot.toolScope, { kind: "mcp", server: "workbuddy", name }))) throw new WorkBuddyError("blocked");
+    const server = id === "workbuddy-desktop" ? "workbuddy" : id;
+    if (!bot || bot.mcpServers && !bot.mcpServers.includes(server) || !canUseMcpServer(bot.toolScope, server)
+      || !["APP_CHECKIN_STATUS", "APP_CHECKIN_CLAIM"].every(name => allowsTool(bot.toolScope, { kind: "mcp", server, name }))) throw new WorkBuddyError("blocked");
   }
-  prepare(botId: string, kind: RoutineAppAction["kind"] = "app-checkin"): RoutineAppAction {
-    this.permitted(botId);
-    const connection = this.deps.connection();
+  prepare(botId: string, kind: RoutineAppAction["kind"] = "app-checkin", id: RoutineAppAction["connectionId"] = "workbuddy-desktop"): RoutineAppAction {
+    this.permitted(botId, id);
+    const connection = this.deps.connection(id);
     if (!connection.serves(botId)) throw new WorkBuddyError("blocked");
-    return { ...connection.actionTarget(), kind };
+    const target = connection.actionTarget(); if (target.connectionId !== id) throw new WorkBuddyError("changed");
+    return { ...target, kind };
   }
   private signature(routine: GrantedRoutine, action: RoutineAppAction, create: boolean) {
     const file = join(this.deps.dataDir, "routine-action-key");
@@ -52,12 +54,12 @@ export class RoutineAppActions {
     return createHmac("sha256", Buffer.from(key, "hex")).update(JSON.stringify([routine.id, routine.botId, action.kind, action.connectionId, action.accountRef, action.connectionRevision, action.hostRef, routineAppActionScope(routine)])).digest("hex");
   }
   authorize(routine: GrantedRoutine & Pick<Routine, "appAction">): RoutineAppAction {
-    const target = routineAppActionTarget.parse(routine.appAction), current = this.prepare(routine.botId, target.kind);
+    const target = routineAppActionTarget.parse(routine.appAction), current = this.prepare(routine.botId, target.kind, target.connectionId);
     if (target.accountRef !== current.accountRef || target.connectionRevision !== current.connectionRevision || target.hostRef !== current.hostRef) throw new WorkBuddyError("changed");
     return { ...target, authorization: this.signature(routine, target, true) };
   }
   private assert(routine: Routine, action: RoutineAppAction) {
-    const current = this.prepare(routine.botId, action.kind);
+    const current = this.prepare(routine.botId, action.kind, action.connectionId);
     if (current.accountRef !== action.accountRef || current.connectionRevision !== action.connectionRevision || current.hostRef !== action.hostRef) throw new WorkBuddyError("changed");
     const expected = this.signature(routine, action, false);
     if (!action.authorization || !/^[a-f0-9]{64}$/.test(action.authorization) || !timingSafeEqual(Buffer.from(action.authorization, "hex"), Buffer.from(expected, "hex"))) throw new WorkBuddyError("blocked");
@@ -70,14 +72,14 @@ export class RoutineAppActions {
     catch { return false; }
   }
   async execute(run: RoutineRun, current: () => Routine | undefined, signal: AbortSignal, checkpoint: (result: RoutineActionResult) => void): Promise<RoutineActionResult> {
-    const result: RoutineActionResult = { actionId: run.id, connectionId: "workbuddy-desktop", status: "not-executed", claimedThisRun: false, modelTokens: 0 };
+    const result: RoutineActionResult = { actionId: run.id, connectionId: run.appAction?.connectionId ?? "workbuddy-desktop", status: "not-executed", claimedThisRun: false, modelTokens: 0 };
     const check = () => {
       signal.throwIfAborted(); const routine = current();
       if (!routine || run.appAction?.kind !== "app-checkin" || JSON.stringify(routine.appAction) !== JSON.stringify(run.appAction) || routine.botId !== run.botId) throw new WorkBuddyError("changed");
       this.assert(routine, run.appAction);
     };
     try {
-      check(); const connection = this.deps.connection();
+      check(); const connection = this.deps.connection(result.connectionId);
       const initial = await connection.checkin(undefined, signal, check); check();
       result.period = run.actionResult?.period ?? initial.period;
       if (result.period !== initial.period) { result.status = "blocked"; result.reason = "original-period-ended"; return result; }

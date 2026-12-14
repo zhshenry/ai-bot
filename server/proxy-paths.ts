@@ -13,6 +13,11 @@ export function resolveProxy(relative: string): string {
 export const SPAWNED_PROXIES = {
   nativeOffice: resolveProxy("native-office-mcp"),
   harnessMcp: resolveProxy("harness-mcp-proxy"),
+  workbuddyPipe: resolveProxy("desktop-apps/workbuddy-pipe-worker"),
+  dshHistory: resolveProxy("dsh-history-worker"),
+  nativeLiveBridge: resolveProxy("native-live-bridge"),
+  piControlExtension: resolveProxy("drivers/pi-control-extension"),
+  dshControlPlugin: resolveProxy("dsh-control-plugin"),
   localComputer: resolveProxy("local-computer-proxy"),
   permission: resolveProxy("permission-proxy"),
   containerMcp: resolveProxy("container-mcp"),

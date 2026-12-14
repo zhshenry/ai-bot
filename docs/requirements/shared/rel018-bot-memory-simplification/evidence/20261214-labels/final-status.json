@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-14",
+  "requirement": "REL018",
+  "implementation": "Private scope heading and Common notes label implemented; token context view is proposal only.",
+  "readyForHandoff": false,
+  "checks": [
+    {
+      "command": "pnpm exec vitest run src/components/bot-panel/MemoryPage.dom.test.ts src/components/bot-panel/MemoryPage.team.test.ts src/locales/",
+      "status": "passed",
+      "files": 17,
+      "passed": 48,
+      "todo": 3,
+      "log": "targeted-tests.log"
+    },
+    {
+      "command": "node scripts/generate-locale.mjs --check",
+      "status": "passed"
+    },
+    {
+      "command": "pnpm exec oxlint --deny-warnings src/components/bot-panel/pages.tsx src/components/bot-panel/use-memory-doc.ts src/components/bot-panel/MemoryPage.dom.test.ts",
+      "status": "passed"
+    },
+    {
+      "command": "pnpm exec vite build --outDir .aibot-scratch/build/ui/memory-labels-20261214",
+      "status": "passed"
+    },
+    {
+      "command": "node .aibot-scratch/verify-tools/memory-labels-20261214/ui-verify.mjs",
+      "status": "passed",
+      "report": "report.json"
+    },
+    {
+      "command": "pnpm release:handoff --input .aibot-scratch/verify-tools/memory-labels-20261214/handoff.json --report docs/requirements/shared/rel018-bot-memory-simplification/evidence/20261214-labels/handoff/receipt.json",
+      "status": "failed",
+      "report": "handoff/receipt.json",
+      "reason": "Global typecheck TS2353 in concurrently modified Sidebar.bot-reorder.dom.test.ts:107 (queued is not a Task field)."
+    }
+  ],
+  "remaining": [
+    "Full checked handoff remains unpassed; 1096 discovered test files and remaining required groups not run.",
+    "Token context-view proposal not implemented.",
+    "Exact release candidate Windows, installation and publishing not run."
+  ],
+  "files": [
+    {
+      "path": "src/components/bot-panel/pages.tsx",
+      "sha256": "562780fd4111229e018fe9b4a9cd3db65337f34ec9ab00b056396806cfe6bb2e"
+    },
+    {
+      "path": "src/components/bot-panel/use-memory-doc.ts",
+      "sha256": "c844b8d55af42089bcdf7b37978fd583e4764d1afc990512e218381f4083f9dd"
+    },
+    {
+      "path": "src/components/bot-panel/MemoryPage.dom.test.ts",
+      "sha256": "9a69cf35aff92d0b8023ada404cab25df83e73f61f800db9cf6b57aa5f7a2851"
+    },
+    {
+      "path": "src/locales/en.json",
+      "sha256": "6ed7728ea7a467b505bac63af04510875331940a7cba789fdb085633a5f8ea22"
+    },
+    {
+      "path": "src/locales/zh.json",
+      "sha256": "ec55bc0487dfacf025a3774a93dd5ddde58e61820e746ce4bad9a8dfae7295d4"
+    },
+    {
+      "path": "src/locales/source-hashes.json",
+      "sha256": "b649319eab540722d5c39f1c23c0454c26d9d59258ce6423914fce740841650a"
+    },
+    {
+      "path": "DESIGN.md",
+      "sha256": "c6b074c57c0ab280d31bdeb6bc61029b1cbc1a1c79f4e6c59c0daf6dfc6e9769"
+    },
+    {
+      "path": "UX-CONTRACT.md",
+      "sha256": "811c961281c73f7961d6b532ffae016fef3468e161fb561d0ef174d5aa0ea2d4"
+    },
+    {
+      "path": "docs/requirements/README.md",
+      "sha256": "3f9c5ec8595cb650cc8360ee6e9474ec69a9783636dddcea4b026528b736c3c5"
+    },
+    {
+      "path": "docs/requirements/shared/rel018-bot-memory-simplification/proposal.md",
+      "sha256": "e395106ba258943d86fcfb2abe75a582cff7f3dc10015303e457c783079abe48"
+    },
+    {
+      "path": "docs/requirements/shared/rel018-bot-memory-simplification/tasks.md",
+      "sha256": "d7ff8e9de53a5773baf708ca81a40c5b029bdda64eaab6e02ea6848ade460980"
+    },
+    {
+      "path": "docs/requirements/shared/rel018-bot-memory-simplification/qa.md",
+      "sha256": "76ba6af5ae8d5f852b9aef5cb4dc81068e3d36fe030af54ee50ad0a2054630ee"
+    },
+    {
+      "path": "docs/requirements/shared/rel018-bot-memory-simplification/archive-visibility-20261214.md",
+      "sha256": "0c328b622b556a1371f9d4bd4c8fbee5b4c967fd9ef81ccc31b78555d7b06bce"
+    },
+    {
+      "path": "docs/requirements/shared/rel018-bot-memory-simplification/labels-and-context-view-20261214.md",
+      "sha256": "5b7cfcd8fc2c353f2ffb47213a817225c12bda7149b762faca3f78ce9c8936eb"
+    },
+    {
+      "path": "docs/requirements/shared/rel018-bot-memory-simplification/evidence/20261214-archive/report.json",
+      "sha256": "73715b1552cdee8e638ce058b42a26d8b26e12b4dcabc69041b754f22c272d42"
+    },
+    {
+      "path": "docs/requirements/shared/rel018-bot-memory-simplification/evidence/20261214-archive/memory-1440-daylight.png",
+      "sha256": "e6b301c9bf6689aa983b4a1a0ac199598db4c89fe635e1355914c2baa691efa5"
+    },
+    {
+      "path": "docs/requirements/shared/rel018-bot-memory-simplification/evidence/20261214-archive/memory-430-midnight.png",
+      "sha256": "135f98c685e563497aa182141cf05a6f76d54e3ec8a4299a86dccc58940bdc77"
+    },
+    {
+      "path": "docs/requirements/shared/rel018-bot-memory-simplification/evidence/20261214-labels/report.json",
+      "sha256": "057bcb5457d204ef9ed6ece379bffa53ac634b80c97e2afe2a08358c6b474f0b"
+    },
+    {
+      "path": "docs/requirements/shared/rel018-bot-memory-simplification/evidence/20261214-labels/memory-1440-daylight.png",
+      "sha256": "f538ed0ea626843f16b3ad7058a1f22fc325b5e6a645a772979c9df2da858446"
+    },
+    {
+      "path": "docs/requirements/shared/rel018-bot-memory-simplification/evidence/20261214-labels/memory-430-midnight.png",
+      "sha256": "6f7f77e00560dee5a9107bcdb157fb59875ee7adab0dbd050be2d909308e582f"
+    },
+    {
+      "path": "docs/requirements/shared/rel018-bot-memory-simplification/evidence/20261214-labels/targeted-tests.log",
+      "sha256": "887f2a81126a550abb31fce4b5b2bdcae04ba9c11240bd8abc14d6373758ca94"
+    }
+  ]
+}

@@ -67,7 +67,7 @@ const settle = async () => {
   for (let i = 0; i < 3; i++) await new Promise((resolve) => setTimeout(resolve, 0));
 };
 const tab = () => host.querySelector('[role="tab"][aria-selected="true"]')?.getAttribute("data-panel-tab") ?? null;
-const page = () => host.querySelector("[data-panel-page-view]")?.getAttribute("data-panel-page-view") ?? null;
+const page = () => document.querySelector("[data-panel-page-view]")?.getAttribute("data-panel-page-view") ?? null;
 const click = (element: Element | null) => {
   if (!element) throw new Error("nothing to click");
   flushSync(() => element.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: 1 })));
@@ -110,9 +110,8 @@ afterEach(() => {
 });
 
 describe("named links into the bot panel", () => {
-  it("opens Files for the selected bot directly from Activity", () => {
+  it("opens Files for the selected bot directly from Overview", () => {
     render(null);
-    click(host.querySelector('[data-panel-tab="details"]'));
     click(host.querySelector('[data-panel-page="folder"]'));
     expect(fixture.dispatch).toHaveBeenCalledWith({ type: "select", id: bot.id });
     expect(fixture.openComputer).toHaveBeenCalledWith("files");
@@ -146,8 +145,8 @@ describe("named links into the bot panel", () => {
     await settle();
     expect(tab()).toBe("computer");
 
-    click(host.querySelector('[data-panel-tab="details"]'));
-    expect(tab()).toBe("details");
+    click(host.querySelector('[data-panel-tab="settings"]'));
+    expect(tab()).toBe("settings");
 
     flushSync(() => openBotSettings(fixture.dispatch, "access"));
     render("access");
@@ -165,23 +164,22 @@ describe("named links into the bot panel", () => {
     press(host.querySelector('[data-stub-page="settings"]'), "Escape");
     expect(host.querySelector('[data-stub-page="settings"]')?.getAttribute("data-editing-instructions")).toBeNull();
     expect(dialogCloses).not.toHaveBeenCalled();
-    click(host.querySelector('[data-panel-tab="details"]'));
-    expect([tab(), page()]).toEqual(["details", null]);
+    click(host.querySelector('[data-panel-tab="library"]'));
+    expect([tab(), page()]).toEqual(["library", null]);
     click(host.querySelector('[data-panel-tab="settings"]'));
     expect(host.querySelector('[data-stub-page="settings"]')?.getAttribute("data-editing-instructions")).toBeNull();
   });
 
-  it("scrolls a permissions link to Before it acts on the Bot settings page", async () => {
-    const scrolled = vi.mocked(HTMLElement.prototype.scrollIntoView);
+  it("opens a permissions link in an editor above Overview", async () => {
     openBotSettings(fixture.dispatch, "permissions");
     render("permissions");
     await settle();
-    expect([tab(), page()]).toEqual(["settings", null]);
-    expect(scrolled.mock.contexts).toContain(host.querySelector('[data-panel-card="approval"]'));
+    expect([tab(), page()]).toEqual(["settings", "approvals"]);
+    expect(document.querySelector('[aria-modal="true"]')).not.toBeNull();
   });
 
-  it("routes low-frequency settings to Details and keeps usage in Activity", async () => {
-    for (const [section, targetTab, targetPage] of [["usage", "details", null], ["history", "settings", null], ["voice", "settings", null], ["visibility", null, "visibility"], ["overview", "settings", null]] as const) {
+  it("routes low-frequency editors and usage to Overview", async () => {
+    for (const [section, targetTab, targetPage] of [["usage", "settings", null], ["history", "settings", "more"], ["voice", "settings", "more"], ["visibility", "settings", "visibility"], ["overview", "settings", null]] as const) {
       openBotSettings(fixture.dispatch, section);
       render(section);
       await settle();
@@ -191,11 +189,11 @@ describe("named links into the bot panel", () => {
 });
 
 describe("the panel's tabs", () => {
-  it("are Details, Activity, Library and Computer, opening on Details with settings in place", async () => {
+  it("are Overview, Library and Computer, opening with settings in place", async () => {
     render(null);
     await settle();
     expect([...host.querySelectorAll('[role="tab"]')].map((element) => [element.getAttribute("data-panel-tab"), element.textContent]))
-      .toEqual([["settings", "Details"], ["details", "Activity"], ["library", "Library"], ["computer", "Computer"]]);
+      .toEqual([["settings", "Overview"], ["library", "Library"], ["computer", "Computer"]]);
     expect(tab()).toBe("settings");
     expect(host.querySelector('[data-stub-page="settings"]')).not.toBeNull();
     expect(host.querySelector('[data-panel-gear], [data-panel-back]')).toBeNull();
@@ -203,43 +201,42 @@ describe("the panel's tabs", () => {
     expect(strip).toEqual(expect.arrayContaining(["sticky", "top-0", "bg-(--side-panel-surface)", "after:from-(--side-panel-surface)"]));
     expect(host.querySelector('[role="tab"]')!.parentElement!.className.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "bg-ink/[0.05]"]));
     expect(host.querySelector('[role="tab"]')!.className.split(" ")).toEqual(expect.arrayContaining(["h-[26px]", "text-[13px]", "bg-ink/[0.1]", "font-medium"]));
-    for (const id of ["details", "library", "computer", "settings"]) {
+    for (const id of ["library", "computer", "settings"]) {
       click(host.querySelector(`[data-panel-tab="${id}"]`));
       expect(tab()).toBe(id);
       expect(host.querySelector(id === "settings" ? '[data-stub-page="settings"]' : `[data-stub-${id}]`), id).not.toBeNull();
     }
   });
 
-  it("moves focus across all four tabs with arrow and boundary keys", async () => {
+  it("moves focus across all three tabs with arrow and boundary keys", async () => {
     render(null);
     await settle();
-    for (const [key, next] of [["ArrowLeft", "computer"], ["Home", "settings"], ["ArrowRight", "details"], ["End", "computer"]] as const) {
+    for (const [key, next] of [["ArrowLeft", "computer"], ["Home", "settings"], ["ArrowRight", "library"], ["End", "computer"]] as const) {
       press(host.querySelector('[role="tab"][aria-selected="true"]'), key);
       expect(tab()).toBe(next);
       expect(document.activeElement).toBe(host.querySelector(`[data-panel-tab="${next}"]`));
     }
   });
 
-  it.each(["memory", "skills", "execution"])("opens %s from Activity with a focused page and returns to its context", async (id) => {
+  it.each(["memory", "skills", "execution"])("opens %s above Overview and returns to its context", async (id) => {
     render(null);
     await settle();
-    click(host.querySelector('[data-panel-tab="details"]'));
     click(host.querySelector(`[data-panel-page="${id}"]`));
     expect(page()).toBe(id);
-    expect(tab()).toBeNull();
-    expect(host.querySelector("[data-panel-avatar]")).toBeNull();
-    expect(host.querySelector("[data-panel-name-row]")).toBeNull();
-    expect(host.querySelector('[role="tablist"]')).toBeNull();
+    expect(tab()).toBe("settings");
+    expect(host.querySelector("[data-panel-avatar]")).not.toBeNull();
+    expect(host.querySelector("[data-panel-name-row]")).not.toBeNull();
+    expect(host.querySelector('[role="tablist"]')).not.toBeNull();
     expect(host.querySelectorAll("#bot-settings-title")).toHaveLength(1);
-    expect(host.querySelector('[data-panel-page-view] [data-stub-page]')?.getAttribute("data-stub-page")).toBe(id);
+    expect(document.querySelector('[data-panel-page-view] [data-stub-page]')?.getAttribute("data-stub-page")).toBe(id);
 
-    click(host.querySelector("[data-panel-back]"));
-    expect([tab(), page()]).toEqual(["details", null]);
+    click(document.querySelector('[aria-modal="true"] button[aria-label="Close"]'));
+    expect([tab(), page()]).toEqual(["settings", null]);
     expect(host.querySelector("[data-stub-details]")).not.toBeNull();
     expect(host.querySelector("[data-panel-avatar]")).not.toBeNull();
 
     click(host.querySelector(`[data-panel-page="${id}"]`));
-    press(host.querySelector("[data-panel-back]"), "Escape");
+    press(document.querySelector("[data-panel-page-view]"), "Escape");
     click(host.querySelector('[data-panel-tab="computer"]'));
     expect([tab(), page()]).toEqual(["computer", null]);
     expect(host.querySelector("[data-stub-computer]")).not.toBeNull();
@@ -251,17 +248,17 @@ describe("the panel's tabs", () => {
     }))));
     show("first");
     await settle();
-    expect([tab(), page()]).toEqual([null, "execution"]);
+    expect([tab(), page()]).toEqual(["settings", "execution"]);
     const avatar = host.querySelector("[data-panel-avatar]");
-    click(host.querySelector("[data-panel-back]"));
+    press(document.querySelector("[data-panel-page-view]"), "Escape");
     click(host.querySelector('[data-panel-tab="computer"]'));
     expect([tab(), page()]).toEqual(["computer", null]);
     show("second");
     await settle();
-    expect([tab(), page()]).toEqual([null, "execution"]);
+    expect([tab(), page()]).toEqual(["settings", "execution"]);
     expect(host.querySelector("[data-panel-avatar]")).toBe(avatar);
-    expect(press(host.querySelector("[data-stub-page]"), "Escape").defaultPrevented).toBe(true);
-    expect([tab(), page()]).toEqual(["details", null]);
+    expect(press(document.querySelector("[data-panel-page-view]"), "Escape").defaultPrevented).toBe(true);
+    expect([tab(), page()]).toEqual(["settings", null]);
     expect(onClose).not.toHaveBeenCalled();
   });
 });
@@ -280,10 +277,10 @@ describe("the panel's top", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it("opens settings directly from the Details tab after visiting any other tab", async () => {
+  it("opens settings directly from Overview after visiting any other tab", async () => {
     render(null);
     await settle();
-    for (const id of ["details", "library", "computer"]) {
+    for (const id of ["library", "computer"]) {
       click(host.querySelector(`[data-panel-tab="${id}"]`));
       click(host.querySelector('[data-panel-tab="settings"]'));
       expect([tab(), page()]).toEqual(["settings", null]);
@@ -386,14 +383,14 @@ describe("Escape in the bot panel", () => {
 
   it("goes back from a drill-in page instead of closing the panel, though the panel sits in a dialog", async () => {
     await onPage();
-    const back = host.querySelector<HTMLElement>("[data-panel-back]");
+    const back = document.querySelector<HTMLElement>("[data-panel-page-view]");
     back?.focus();
     const event = press(back, "Escape");
     expect(event.defaultPrevented).toBe(true);
-    expect([tab(), page()]).toEqual(["details", null]);
+    expect([tab(), page()]).toEqual(["settings", null]);
     expect(dialogCloses).not.toHaveBeenCalled();
     // On a tab, Escape is the dialog's: it closes the panel.
-    press(host.querySelector('[data-panel-tab="details"]'), "Escape");
+    press(host.querySelector('[data-panel-tab="settings"]'), "Escape");
     expect(dialogCloses).toHaveBeenCalledTimes(1);
   });
 
@@ -418,7 +415,7 @@ describe("Escape in the bot panel", () => {
     expect(menu()).toBeNull();
     expect(page()).toBe("skills");
     press(moreButton(), "Escape");
-    expect([tab(), page()]).toEqual(["details", null]);
+    expect([tab(), page()]).toEqual(["settings", null]);
     expect(dialogCloses).not.toHaveBeenCalled();
   });
 });

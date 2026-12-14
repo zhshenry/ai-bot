@@ -63,6 +63,7 @@ export function setNativeBinding(botId: string, application: string, source: str
 }
 export function assertNativeConversation(thread: NativeConversation): void {
   if (thread.ephemeral || !thread.id || !thread.cwd || !thread.model) throw new Error("This engine did not expose the original session, project and model. It cannot be bound or continued safely.");
+  if (thread.status === "unknown") throw new Error("The engine did not expose the conversation state. Continuation readiness is unverified; check the original runtime before sending.");
   if (thread.status !== "idle" && thread.status !== "notLoaded") throw new Error("This native conversation is busy. Finish its current task before handing it over.");
 }
 export function lockNativeConversation(source: string, id: string): () => void {

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { InstanceConfigMap, SendTurnInput } from "./contracts.ts";
-import { readCodexConversations } from "./codex-conversations.ts";
+import { codexConversation, readCodexConversations } from "./codex-conversations.ts";
 import { CodexDriver } from "./drivers/codex.ts";
 import { createNativeCliApps } from "./native-cli-apps.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
@@ -19,6 +19,10 @@ const calls = (): any[] => {
   try { return readFileSync(environment.FAKE_CODEX_CALL_LOG, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line)); } catch { return []; }
 };
 const query = (action: "list" | "read" | "bind" | "unbind" | "bindings", threadId?: string, turn = parent) => apps().conversations!({ application: "codex", action, threadId }, turn, signal());
+
+it("does not manufacture notLoaded when native runtime status is missing", () => {
+  expect(codexConversation({ id: "missing-status", cwd: "C:/fixture", modelProvider: "fixture" }).status).toBe("unknown");
+});
 
 beforeEach(() => {
   scratch = mkdtempSync(join(tmpdir(), "aibot-codex-conversations-"));

@@ -1,7 +1,6 @@
 
 import { type Bot } from "@/state/store";
 import type { MausMotion, MausState } from "@/lib/mascot";
-import { cn } from "@/lib/cn";
 import { BOT_PROFILE_LIMITS } from "../../../shared/bot-profile";
 import { BotProfileAvatarCard } from "../BotProfileAvatarCard";
 import { Field, inputCls } from "./field";
@@ -10,10 +9,10 @@ import { useBotEditor } from "./BotEditorContext";
 import { PackageProvenance } from "./PackageProvenance";
 import { ProposalStatus } from "./ProposalStatus";
 import { randomBotName } from "@/lib/random-bot-name";
-import { intlLocale, t } from "@/lib/i18n";
+import { t } from "@/lib/i18n";
 import { useStoreRef } from "@/state/store-ref";
 
-export type IdentityPart = "avatar" | "provenance" | "name" | "title" | "blurb";
+export type IdentityPart = "avatar" | "provenance" | "name" | "title";
 
 export function IdentitySection({
   bot,
@@ -71,31 +70,6 @@ export function IdentitySection({
           onChange={(e) => patch({ title: e.target.value })}
         />
       </Field>}
-      {shows("blurb") && <div className="block">
-        <div className="mb-1.5 flex items-center justify-between gap-3">
-          <label htmlFor={`bot-instructions-${bot.id}`} className="text-[13px] text-ink-secondary">
-            {t("botSettings.identity.blurb")}
-          </label>
-        </div>
-        <ProposalStatus bot={bot} kind="chief" />
-        <textarea
-          id={`bot-instructions-${bot.id}`}
-          className={cn(inputCls, "min-h-[72px] resize-none leading-relaxed")}
-          maxLength={BOT_PROFILE_LIMITS.description}
-          placeholder={t("botSettings.identity.blurbPlaceholder")}
-          aria-label={t("botSettings.identity.blurb")}
-          value={bot.description}
-          onChange={(e) => patch({ description: e.target.value })}
-        />
-        <div className="mt-1.5 flex items-start justify-between gap-3 text-[11px] text-ink-secondary">
-          <span>{t("botSettings.identity.blurbHelp")}</span>
-          {bot.description.length > 100 && (
-            <span className="shrink-0 tabular-nums">
-              {bot.description.length.toLocaleString(intlLocale())} / {BOT_PROFILE_LIMITS.description.toLocaleString(intlLocale())}
-            </span>
-          )}
-        </div>
-      </div>}
 
     </div>
   );

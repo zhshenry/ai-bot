@@ -1,0 +1,59 @@
+{
+  "at": "2026-12-14T17:36:12.267Z",
+  "code": {
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/receipt.json",
+    "sha256": "1c71783232a348ab70f8a1c4ef13f52c1b088a724c0d9ad76e8a05c02e788b4e",
+    "schema": 2,
+    "files": 8,
+    "checks": 11,
+    "related": 198,
+    "paths": [
+      "src/components/CommandPalette.tsx",
+      "src/components/Sidebar.tsx",
+      "src/components/SidebarSimpleTop.tsx",
+      "src/components/CommandPalette.dom.test.ts",
+      "src/components/CommandPalette.ime.test.ts",
+      "src/components/CommandPalette.theme.dom.test.ts",
+      "src/components/Sidebar.simple-layout.test.ts",
+      "src/components/Sidebar.header.test.ts"
+    ],
+    "environment": {
+      "node": "v24.16.0",
+      "arch": "x64",
+      "workers": 1
+    },
+    "deferredConsumers": false,
+    "releaseConsumptionVerified": false
+  },
+  "metadata": {
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-locales-closure/receipt.json",
+    "sha256": "c4a28993f2748f8a8e817091eaa74c1a7ba7f9854c30129f1e3dae982c8a9dcb",
+    "schema": 3,
+    "files": 3,
+    "checks": 9,
+    "related": 1104,
+    "paths": [
+      "src/locales/en.json",
+      "src/locales/zh.json",
+      "src/locales/source-hashes.json"
+    ],
+    "environment": {
+      "node": "v24.16.0",
+      "arch": "x64",
+      "workers": 1
+    },
+    "deferredConsumers": true,
+    "releaseConsumptionVerified": false
+  },
+  "developmentChecksPassed": true,
+  "releaseReady": false,
+  "remaining": [
+    "Metadata schema 3 retains 1104 discovered consumers; unmodified consumers require authenticated full Windows eight-shard results for the exact candidate.",
+    "Installation and publishing were not requested or performed."
+  ],
+  "ui": {
+    "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/closure-ui-results.json",
+    "sha256": "776dc86d6cc134d7164f9431e25e427a81cbd5203df738b528128fed4d12f31f",
+    "environments": 5
+  }
+}

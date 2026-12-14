@@ -13,7 +13,7 @@ import { isNativeOfficeWrite } from "../../shared/native-office.ts";
 const cleanups: Array<() => Promise<void> | void> = [];
 afterEach(async () => { vi.unstubAllEnvs(); for (const cleanup of cleanups.splice(0).reverse()) await cleanup(); });
 async function fixture() {
-  const state = { account: "fixture-user", runtime: "owned-runtime", status: "idle" as string, abortIdle: true, loseSend: false, writable: true, advertiseStatus: true, posts: [] as Array<{ path: string; body: unknown }>, sent: "", changeAccount: false, history: [
+  const state = { account: "fixture-user", runtime: "owned-runtime", status: "idle" as string, abortIdle: true, loseSend: false, advertiseStatus: true, links: [{ agentId: "fixture-agent", sessionId: "ses_fixture", directory: "C:/fixture" }], posts: [] as Array<{ path: string; body: unknown }>, sent: "", changeAccount: false, history: [
     { info: { id: "msg_old", sessionID: "ses_fixture", role: "assistant", parentID: "msg_unrelated", finish: "stop", time: { created: 1, completed: 2 } }, parts: [{ type: "text", text: "Unrelated completed work" }] },
     { info: { id: "msg_user", sessionID: "ses_fixture", role: "user", time: { created: 3 } }, parts: [{ type: "text", text: "User task" }] },
     { info: { id: "msg_reply", sessionID: "ses_fixture", role: "assistant", parentID: "msg_user", finish: "stop", time: { created: 4, completed: 5 } }, parts: [{ type: "reasoning", text: "private reasoning" }, { type: "text", text: "Actual result" }] },
@@ -24,11 +24,13 @@ async function fixture() {
     const reply = (value: unknown) => { res.setHeader("content-type", "application/json"); res.end(JSON.stringify(value)); };
     if (req.method === "POST") state.posts.push({ path, body: bytes ? JSON.parse(bytes) : undefined });
     if (path === "/doc") return reply({ paths: {
-      "/session": { get: {}, ...(state.writable ? { post: {} } : {}) }, ...(state.advertiseStatus ? { "/session/status": { get: {} } } : {}),
+      "/session": { get: {}, post: {} }, ...(state.advertiseStatus ? { "/session/status": { get: {} } } : {}),
       "/session/{sessionID}/message": { get: {} }, "/session/{sessionID}/prompt_async": { post: {} }, "/session/{sessionID}/abort": { post: {} },
     } });
     if (path === "/session") return reply(req.method === "POST" ? { id: "ses_created", title: "Created", directory: "C:/fixture" } : [{ id: "ses_fixture", title: "Fixture", directory: "C:/fixture" }]);
     if (path === "/session/status") return reply(state.status === "missing" ? {} : { ses_fixture: { type: state.status } });
+    if (path === "/v1/agents") { state.links.push({ agentId: "created-agent", sessionId: "ses_created", directory: "C:/fixture" }); return reply({ agent_id: "created-agent" }); }
+    if (path === "/v1/agents/fixture-agent/chat") { state.sent = JSON.parse(bytes).trace_id; if (state.loseSend) return req.socket.destroy(); return reply({ agent_id: "fixture-agent", trace_id: state.sent }); }
     if (path.endsWith("/message")) { if (state.changeAccount) state.account = "another-account"; return reply(state.history); }
     if (path.endsWith("/abort")) { if (state.abortIdle) state.status = "idle"; return reply(true); }
     if (path.endsWith("/prompt_async")) { state.sent = JSON.parse(bytes).messageID; if (state.loseSend) return req.socket.destroy(); res.statusCode = 204; return res.end(); }
@@ -37,7 +39,7 @@ async function fixture() {
   await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve));
   cleanups.push(async () => { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); });
   const origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
-  const client = new WeclawSessions({ executable: "owned-fixture-cli", account: "fixture-user", runner: { run: async () => JSON.stringify({ account: state.account, env: "pro" }) }, locate: async () => ({ origin, identity: state.runtime }), mapping: () => ({ sessionId: "ses_fixture", directory: "C:/fixture" }) });
+  const client = new WeclawSessions({ executable: "owned-fixture-cli", account: "fixture-user", runner: { run: async () => JSON.stringify({ account: state.account, env: "pro" }) }, locate: async () => ({ origin, identity: state.runtime }), mapping: () => ({ sessionId: "ses_fixture", directory: "C:/fixture" }), gateway: async () => ({ state: "verified", origin, identity: "owned-bridge", env: "pro" }), links: () => state.links });
   return { state, client, origin };
 }
 const signal = () => new AbortController().signal;
@@ -68,12 +70,12 @@ test("older versions without live status can return an exact completed message b
   await expect(f.client.call("WECLAW_SESSION_SEND", { sessionId: "ses_fixture", text: "Do not send" }, signal())).rejects.toThrow(/idle/);
   expect(f.state.posts).toHaveLength(0);
 });
-test("a missing idle status blocks sends, and unknown submissions retain an exact message ID without retry", async () => {
+test("a missing idle status blocks sends, and unknown gateway submissions retain their dispatch trace without retry", async () => {
   const f = await fixture(); f.state.status = "missing";
   await expect(f.client.call("WECLAW_SESSION_SEND", { sessionId: "ses_fixture", text: "Do it" }, signal())).rejects.toThrow(/idle/); expect(f.state.posts).toHaveLength(0);
   f.state.status = "idle"; f.state.loseSend = true;
   const value = await f.client.call("WECLAW_SESSION_SEND", { sessionId: "ses_fixture", text: "Do it" }, signal());
-  expect(value).toMatchObject({ status: "unknown", messageId: f.state.sent }); expect(f.state.posts).toHaveLength(1);
+  expect(value).toMatchObject({ status: "unknown", traceId: f.state.sent }); expect(f.state.posts).toHaveLength(1);
 });
 test("session abort requires verified idle rather than merely an accepted request", async () => {
   const f = await fixture(); f.state.status = "busy"; f.state.abortIdle = false;
@@ -84,11 +86,11 @@ test("session abort requires verified idle rather than merely an accepted reques
 test("account changes discard read results and unsupported creation contracts never POST", async () => {
   const f = await fixture(); f.state.changeAccount = true;
   await expect(f.client.call("WECLAW_SESSION_READ", { sessionId: "ses_fixture" }, signal())).rejects.toThrow(/account or environment changed/);
-  f.state.account = "fixture-user"; f.state.writable = false;
-  await expect(f.client.call("WECLAW_SESSION_CREATE", { directory: "C:/fixture", title: "New" }, signal())).rejects.toThrow(/version/); expect(f.state.posts).toHaveLength(0);
+  f.state.account = "fixture-user";
+  await expect(f.client.call("WECLAW_SESSION_CREATE", { directory: "C:/fixture", title: "New" }, signal())).rejects.toMatchObject({ reason: "status-unsupported", preflight: true }); expect(f.state.posts).toHaveLength(0);
 });
 test("native creation returns the vendor ID, and every session write remains an office hard-confirm operation", async () => {
-  const f = await fixture(); expect(await f.client.call("WECLAW_SESSION_CREATE", { directory: "C:/fixture", title: "New" }, signal())).toMatchObject({ status: "created", session: { id: "ses_created", directory: "C:/fixture" } });
+  const f = await fixture(); expect(await f.client.call("WECLAW_SESSION_CREATE", { title: "New" }, signal())).toMatchObject({ status: "created", agentId: "created-agent", sessionId: "ses_created", directory: "C:/fixture" });
   for (const name of ["WECLAW_SESSION_CREATE", "WECLAW_SESSION_SEND", "WECLAW_SESSION_STOP"]) expect(isNativeOfficeWrite(`weclaw__${name}`)).toBe(true);
   expect(isNativeOfficeWrite("WECLAW_TASK_STATUS")).toBe(false);
 });

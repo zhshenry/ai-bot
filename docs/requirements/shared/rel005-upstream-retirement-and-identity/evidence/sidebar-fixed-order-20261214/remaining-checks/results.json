@@ -1,0 +1,204 @@
+{
+  "note": "Supplemental execution of checks not reached by the failed standard handoff; does not replace or pass that receipt.",
+  "status": "failed",
+  "files": [
+    {
+      "file": "src/components/Sidebar.tsx",
+      "object": "f4c826aa5bb9a94371e0036c2c295b77b51a68b7",
+      "sha256": "8df325cd023b7a1450b09bfa3cdf605a366f43ea08f7c6612a4b43a556318310"
+    },
+    {
+      "file": "src/components/SidebarBotDrag.tsx",
+      "object": "f5612787e4b0786ffec6a1a5eef938b239cc3a3d",
+      "sha256": "c58c464ae4edc5927469264b1ca648876d7b9798d0d76fd12a76013d24401175"
+    },
+    {
+      "file": "src/components/Sidebar.bot-reorder.dom.test.ts",
+      "object": "fce09412232279484e952d505f7026b1597e845d",
+      "sha256": "aeb28990919ae78d5d201c1f2930bc8fd7c7dc41e2b3f96cd64645c8021eaa7f"
+    },
+    {
+      "file": "src/components/Sidebar.departments.test.ts",
+      "object": "29e2c2f157c7e15fc696781891ffe476cdefcc9f",
+      "sha256": "ce3ba562bbd268245f7493f0e3b4eff8fe171d2f5e9e951910f96b9756da37e8"
+    },
+    {
+      "file": "src/lib/sidebar-layout.ts",
+      "object": "e314b68a42308c21529ab2d9b98491d6a4abea76",
+      "sha256": "36241c3720692943afaf9851fa0d8c66bfd6337dd1e1f8fc7ea2d2c7f8de47dc"
+    },
+    {
+      "file": "src/lib/sidebar-layout.test.ts",
+      "object": "34e8cd08458dc9418ed103c3eff37dfbcfbfb066",
+      "sha256": "46abdfed66de7e89aa6746d994793e3eddf72bb20dafb553e843dceefe4f23f2"
+    },
+    {
+      "file": "src/lib/sidebar-bot-drop.ts",
+      "object": "eb4dbd985f5df79625471117eeacb64f6d9f919c",
+      "sha256": "6cbc2e4e19ae5befc70ca5b4d16167072ae5aa7963edcdbe05f3755129bfa6c8"
+    },
+    {
+      "file": "src/lib/sidebar-bot-drop.test.ts",
+      "object": "cf670dd4b94a2d83c46b033d2d4d02d469287ddd",
+      "sha256": "78389c3e71c4ac6772a76fb98c86979c3fd524649254879e32c94fba8c44b7d3"
+    }
+  ],
+  "checks": [
+    {
+      "name": "file-guard",
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ],
+      "status": "failed",
+      "log": "file-guard.log",
+      "startedAt": "2026-12-14T03:37:19.621Z",
+      "error": "Run this entry through pnpm.",
+      "finishedAt": "2026-12-14T03:37:19.622Z"
+    },
+    {
+      "name": "affected-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/feedback/FeedbackDialog.dom.test.ts",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/codex-conversations.test.ts",
+        "src/components/Sidebar.bot-reorder.dom.test.ts",
+        "src/components/Sidebar.departments.test.ts",
+        "src/lib/sidebar-layout.test.ts",
+        "src/lib/sidebar-bot-drop.test.ts",
+        "src/App.engine-status.test.ts",
+        "src/App.inbox-panel.test.ts",
+        "src/App.settings-links.test.ts",
+        "src/App.viewer-close.test.ts",
+        "src/components/ArchivedBotsPanel.test.ts",
+        "src/components/bot-archive.test.ts",
+        "src/components/BotContextMenu.member.test.ts",
+        "src/components/BotContextMenu.position.test.ts",
+        "src/components/BotModelBadge.test.ts",
+        "src/components/BotThreads.test.ts",
+        "src/components/sidebar-preview.test.ts",
+        "src/components/Sidebar.bulk-folders.test.ts",
+        "src/components/Sidebar.continuous-chat.test.ts",
+        "src/components/Sidebar.folder-archived.dom.test.ts",
+        "src/components/Sidebar.folder-count-archived.dom.test.ts",
+        "src/components/Sidebar.folder-show-all.test.ts",
+        "src/components/Sidebar.header-menus.test.ts",
+        "src/components/Sidebar.header.test.ts",
+        "src/components/Sidebar.i18n.test.ts",
+        "src/components/Sidebar.memo-isolation.dom.test.ts",
+        "src/components/Sidebar.open-bot.test.ts",
+        "src/components/Sidebar.perf-polish.dom.test.ts",
+        "src/components/Sidebar.pinned-circle-threads.test.ts",
+        "src/components/Sidebar.pinned-show-all.dom.test.ts",
+        "src/components/Sidebar.plus-menu.test.ts",
+        "src/components/Sidebar.refresh-permissions.test.ts",
+        "src/components/Sidebar.rows.test.ts",
+        "src/components/Sidebar.simple-layout.test.ts",
+        "src/components/Sidebar.simple-mode.test.ts",
+        "src/components/SidebarBotListItem.expansion.test.ts",
+        "src/components/SidebarBotListItem.test.ts",
+        "src/components/SidebarBotRead.test.ts",
+        "src/components/SidebarRoomDrag.test.ts",
+        "src/components/SidebarThreadLabels.dom.test.ts",
+        "src/components/SidebarThreadLabels.pins.dom.test.ts",
+        "src/components/SidebarThreadRow.relative-now.test.ts",
+        "src/components/SidebarThreadRow.snooze-expiry.test.ts",
+        "src/components/SidebarTiles.test.ts",
+        "src/components/TeamOwner.test.ts",
+        "src/components/TeamSideSwitch.dom.test.ts",
+        "src/components/WindowFrameBar.test.ts",
+        "src/lib/automation-note.test.ts",
+        "src/lib/default-bot.test.ts",
+        "src/lib/sidebar-preferences.test.ts",
+        "src/lib/team-bulk-settings.test.ts",
+        "src/state/held-in-background.test.ts",
+        "src/state/snapshot-tail.test.ts",
+        "src/state/tail-review.test.ts",
+        "src/components/bot-panel/Conversations.dom.test.ts"
+      ],
+      "status": "passed",
+      "log": "affected-contracts.log",
+      "startedAt": "2026-12-14T03:37:19.622Z",
+      "finishedAt": "2026-12-14T03:49:15.364Z"
+    },
+    {
+      "name": "delegated-budget",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "status": "passed",
+      "log": "delegated-budget.log",
+      "startedAt": "2026-12-14T03:49:15.364Z",
+      "finishedAt": "2026-12-14T03:49:55.000Z"
+    },
+    {
+      "name": "feedback-contracts",
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs",
+        "scripts/feedback-receiver/images.node-test.mjs"
+      ],
+      "status": "passed",
+      "log": "feedback-contracts.log",
+      "startedAt": "2026-12-14T03:49:55.000Z",
+      "finishedAt": "2026-12-14T03:49:55.695Z"
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "status": "failed",
+      "log": "release-tools.log",
+      "startedAt": "2026-12-14T03:49:55.695Z",
+      "error": "Command failed: C:\\Program Files\\nodejs\\node.exe --test scripts/release/release.node-test.mjs scripts/release/release-progress.node-test.mjs scripts/release/actions-artifact.node-test.mjs scripts/release/close-release.node-test.mjs scripts/release/readiness.node-test.mjs scripts/release/run-release.node-test.mjs scripts/release/evidence.node-test.mjs",
+      "finishedAt": "2026-12-14T03:50:20.209Z"
+    }
+  ],
+  "hashesMatch": true
+}

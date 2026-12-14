@@ -1,0 +1,72 @@
+{
+  "at": "2026-12-14T16:40:06.5857967Z",
+  "reason": "Only three non-search overview translation values changed in the shared catalogs. The code scope stays unchanged. Separate the eight search code/test files from the three global locale files; each scope retains its own standard mandatory selection and no file or consumer is silently dropped.",
+  "runnerCommand": "\"C:\\Program Files\\nodejs\\node.exe\" C:\\Users\\henry\\.codex\\worktrees\\search-directory-handoff-20261214\\ai_bot\\scripts\\release\\preflight-vitest.mjs run C:\\Users\\henry\\.codex\\worktrees\\search-directory-handoff-20261214\\ai_bot\\docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\search-directory-20261214\\handoff-source-snapshot-v3\\check-8.log.input.json",
+  "processes": [
+    {
+      "ProcessId": 29148,
+      "ParentProcessId": 105708,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-15T00:33:18.671872+08:00"
+    },
+    {
+      "ProcessId": 111952,
+      "ParentProcessId": 29148,
+      "Name": "conhost.exe",
+      "CreationDate": "2026-12-15T00:33:18.677819+08:00"
+    },
+    {
+      "ProcessId": 46700,
+      "ParentProcessId": 29148,
+      "Name": "esbuild.exe",
+      "CreationDate": "2026-12-15T00:33:19.032999+08:00"
+    },
+    {
+      "ProcessId": 111256,
+      "ParentProcessId": 29148,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-15T00:39:40.27896+08:00"
+    },
+    {
+      "ProcessId": 109764,
+      "ParentProcessId": 111256,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-15T00:39:59.403767+08:00"
+    },
+    {
+      "ProcessId": 106512,
+      "ParentProcessId": 111256,
+      "Name": "taskkill.exe",
+      "CreationDate": "2026-12-15T00:39:59.521332+08:00"
+    },
+    {
+      "ProcessId": 62712,
+      "ParentProcessId": 109764,
+      "Name": "conhost.exe",
+      "CreationDate": "2026-12-15T00:39:59.410081+08:00"
+    },
+    {
+      "ProcessId": 42824,
+      "ParentProcessId": 106512,
+      "Name": "conhost.exe",
+      "CreationDate": "2026-12-15T00:39:59.526693+08:00"
+    }
+  ],
+  "stopped": [
+    111256,
+    46700,
+    111952,
+    29148
+  ],
+  "changedSharedFiles": [
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json"
+  ],
+  "changedEnglishKeys": [
+    "botPanel.overview.settings",
+    "botPanel.overview.preferences",
+    "botPanel.overview.more"
+  ],
+  "handoffParentKept": 105708
+}

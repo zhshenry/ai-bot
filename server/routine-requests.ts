@@ -5,6 +5,7 @@ export { RoutineRequestError } from "./routine-request-schemas.ts";
 import { instructionsUpdateRefusal } from "./automation-instructions.ts";
 import { routineAppActionTarget } from "./routine-app-action-schema.ts";
 import type { RoutineAppAction } from "../shared/routine-app-action.ts";
+import { assertWorkbuddyRoutineDefinition, workbuddyRoutineRequest } from "./routine-workbuddy-request.ts";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { formatInstant, routineCronText } from "./routine-cron-text.ts";
@@ -106,7 +107,7 @@ export interface RoutineRequestStore {
 }
 
 export interface RoutineRequestServiceOptions {
-  prepareAppAction?: (botId: string, threadId: string, kind: RoutineAppAction["kind"]) => RoutineAppAction;
+  prepareAppAction?: (botId: string, threadId: string, kind: RoutineAppAction["kind"], connectionId?: RoutineAppAction["connectionId"]) => RoutineAppAction;
   store: RoutineRequestStore;
   routines: RoutineManager;
   now?: () => number;
@@ -133,6 +134,7 @@ export interface ProposeRoutineRequestArgs {
   from?: { botId: string; name: string; color: string };
   /** Caller/turn lease, checked synchronously right before the durable card append. */
   canCommit?: () => boolean;
+  userRequest?: string;
 }
 
 export interface RoutineProposalResult {
@@ -641,7 +643,8 @@ function cardCopy(
   const timingText = timing.type === "exact" ? serverLine(language, "server.routines.card.exact") : serverLine(language, "server.routines.card.flexible", { early: timing.earlyMinutes, late: timing.lateMinutes });
   const resultsText = serverLine(language, definition.resultMode === "silent" ? "server.routines.card.resultsSilent" : "server.routines.card.resultsChat");
   if (definition.appAction) {
-    const grant = serverLine(language, definition.appAction.kind === "bot-checkin" ? "server.appActions.botGrant" : "server.appActions.grant", { account: definition.appAction.accountName ?? "WorkBuddy" });
+    const app = serverLine(language, definition.appAction.connectionId === "qoder-cn-desktop" ? "server.appActions.qoder" : definition.appAction.connectionId === "trae-cn-desktop" ? "server.appActions.trae" : "server.appActions.workbuddy");
+    const grant = serverLine(language, definition.appAction.kind === "bot-checkin" ? "server.appActions.botGrant" : "server.appActions.grant", { app, account: definition.appAction.accountName ?? app });
     return { title, summary: `${name} · ${when} · ${grant}`, detail: [grant, `Schedule: ${when}`, `Next run: ${nextDescription}`, timingText, resultsText].join("\n"), nextRunAt, tool: operation.action === "create" ? "schedule_routine" : "manage_routine" };
   }
   return {
@@ -783,6 +786,8 @@ function revalidateOperation(operation: RoutineRequestOperation, manager: Routin
     const schedule = asSchedule(definition.schedule, now);
     const comparable = (value: RoutineSchedule) => value.type === "daily" || value.type === "interval" ? { ...requestSchedule(value), timeZone: value.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone } : requestSchedule(value);
     const duplicate = manager.listRoutines().find((routine) => {
+      if (definition.appAction?.kind === "bot-checkin" && routine.enabled && routine.target === "bot" && routine.botId === owner
+        && routine.appAction?.connectionId === definition.appAction.connectionId && routine.appAction.accountRef === definition.appAction.accountRef) throw new RoutineRequestError(`A check-in for this app already exists (${routine.id}). Use trigger_info and update that schedule.`, 409, { terminal: true });
       if (!routine.enabled || routine.target !== "bot" || routine.botId !== owner
         || routine.runOn !== definition.runOn || routine.prompt !== definition.instructions
         || (definition.timing !== undefined && JSON.stringify(routine.timing) !== JSON.stringify(definition.timing))
@@ -868,6 +873,7 @@ function routineSnapshot(routine: Routine): RoutineRequestSnapshot | undefined {
   if (routine.attachments?.length) return undefined;
   if (redactSecretsInText(routine.name) !== routine.name || redactSecretsInText(routine.prompt) !== routine.prompt) return undefined;
   const snapshot: RoutineRequestSnapshot = {
+    ...(routine.appAction ? { appAction: routineAppActionTarget.parse(routine.appAction) } : {}),
     name: routine.name,
     instructions: routine.prompt,
     schedule: requestSchedule(routine.schedule),
@@ -891,6 +897,7 @@ function restorePatch(before: RoutineRequestSnapshot, now: number): Partial<Rout
   const schedule = asSchedule(before.schedule, now);
   return {
     name: before.name,
+    appAction: before.appAction ? routineAppActionTarget.parse(before.appAction) : undefined,
     prompt: before.instructions,
     timing: before.timing ?? { type: "exact" },
     resultMode: before.resultMode ?? "chat",
@@ -936,7 +943,6 @@ export class RoutineRequestService {
     return this.prepare(args);
   }
 
-  /** Applies ordinary changes immediately; application actions require an explicit identity-bound confirmation. */
   async submit(args: ProposeRoutineRequestArgs) {
     const proposal = await this.prepare(args, true);
     return { ...proposal, state: proposal.result ? "applied" as const : "confirmation-required" as const };
@@ -953,14 +959,15 @@ export class RoutineRequestService {
     if (!parsedProposal.success) {
       throw new RoutineRequestError(schemaIssue(parsedProposal.error, "Invalid routine proposal"));
     }
-    const operation = normalizedOperation(this.routines, botId, parsedProposal.data, at, this.engines, this.timeZone());
+    const requested = workbuddyRoutineRequest(parsedProposal.data, botId, submitted ? args.userRequest : undefined, this.routines.listRoutines());
+    const operation = normalizedOperation(this.routines, botId, requested.proposal, at, this.engines, this.timeZone());
     if (operation.action === "update" && !operation.changes.appAction && ["schedule", "timing", "resultMode", "runOnStartup"].some(key => Object.hasOwn(operation.changes, key))) {
       const saved = this.routines.listRoutines().find(routine => routine.id === operation.routineId); if (saved?.appAction) operation.changes.appAction = routineAppActionTarget.parse(saved.appAction);
     }
     const actionDefinition = operation.action === "create" ? operation.routine : operation.action === "update" ? operation.changes : undefined;
     if (actionDefinition?.appAction) {
       if (!this.prepareAppAction) throw new RoutineRequestError("Automatic application actions are not available on this host.", 409);
-      actionDefinition.appAction = this.prepareAppAction(operation.forBot?.botId ?? botId, threadId, actionDefinition.appAction.kind);
+      actionDefinition.appAction = this.prepareAppAction(operation.forBot?.botId ?? botId, threadId, actionDefinition.appAction.kind, actionDefinition.appAction.connectionId);
     }
     if (operation.forBot && this.validateTarget) {
       const refusal = this.validateTarget(botId, operation.forBot);
@@ -980,12 +987,7 @@ export class RoutineRequestService {
       operation,
     };
     const definition = effectiveDefinition(operation, this.routines);
-    if (actionDefinition?.appAction && definition) {
-      const saved = operation.action === "update" ? this.routines.listRoutines().find(routine => routine.id === operation.routineId) : undefined;
-      if (definition.runOn !== "maus" || definition.schedule.type === "limit_reset" || saved && saved.target !== "bot") throw new RoutineRequestError("Automatic check-in requires a scheduled Bot on this computer.");
-      if (actionDefinition.appAction.kind === "bot-checkin" && definition.runOnStartup) throw new RoutineRequestError("Bot check-in runs at the scheduled time, not at startup.");
-      if (actionDefinition.appAction.kind === "app-checkin" && (definition.continuity || definition.sameConversation || saved && (saved.modelSelection || saved.checks || saved.access || saved.deliver || saved.attachments?.length))) throw new RoutineRequestError("Fixed check-in runs without model, file, or conversation settings. Remove incompatible settings before authorizing it.");
-    }
+    assertWorkbuddyRoutineDefinition(actionDefinition?.appAction ? definition : null, operation.action === "update" ? this.routines.listRoutines().find(routine => routine.id === operation.routineId) : undefined);
     const timeZone = definition?.schedule.type === "cron" ? definition.schedule.timeZone : this.timeZone();
     const copy = cardCopy(operation, this.routines, timeZone, cardAt, this.engines, conversationLanguage(threadId));
     const messageInput: Parameters<RoutineRequestStore["appendMessage"]>[1] = {
@@ -1003,7 +1005,7 @@ export class RoutineRequestService {
     if (args.from) messageInput.from = args.from;
     const owner = operation.forBot?.botId ?? botId;
     const grant = submitted ? this.autoApply?.(botId, threadId, owner) ?? null : null;
-    const automatic = submitted && !actionDefinition?.appAction;
+    const automatic = submitted && (!actionDefinition?.appAction || requested.directGrant);
     // Check and append stay adjacent and synchronous, so no other proposal can interleave.
     const persistence = this.canPersist?.(botId, threadId, !automatic);
     if (persistence && !persistence.ok) {
@@ -1130,7 +1132,7 @@ export class RoutineRequestService {
           const patch = operation.action === "update"
             ? restorePatch(undo.before!, now)
             : { enabled: operation.action === "pause" };
-          if (!this.routines.update(routineId, patch)) return stale;
+          if (!this.routines.update(routineId, patch, patch.appAction ? { ...requestCommit(payload, message.id), action: "update", appActionConfirmed: true } : undefined)) return stale;
           break;
         }
         case "delete": {

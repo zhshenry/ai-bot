@@ -1,0 +1,793 @@
+{
+  "dir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9",
+  "home": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\.grok",
+  "project": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+  "socket": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\.grok\\leader.sock",
+  "leaderPid": 112872,
+  "checks": [
+    {
+      "method": "initialize",
+      "response": {
+        "meta": {
+          "grokShell": true,
+          "defaultAuthMethodId": "xai.api_key",
+          "x.ai/mcp/sdk": true,
+          "x.ai/pluginDirs": true,
+          "currentWorkingDirectory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+          "agentVersion": "1.0.30",
+          "agentId": "d24c7805-dc4a-5a05-8bb0-ab102a40e6d9",
+          "agentInstanceId": "d44ceb12-f00f-4b22-a347-87d4d2bd570b",
+          "hostname": "OnOSaN",
+          "modelState": {
+            "currentModelId": "fixture",
+            "availableModels": [
+              {
+                "modelId": "fixture",
+                "name": "fixture",
+                "_meta": {
+                  "totalContextTokens": 500000,
+                  "agentType": "grok-build-plan"
+                }
+              }
+            ]
+          },
+          "mcpServers": [],
+          "mcpApps": false,
+          "metadata": null,
+          "availableCommands": [
+            {
+              "name": "compact",
+              "description": "Compress conversation history to save context window",
+              "input": {
+                "hint": "optional context about what to preserve"
+              }
+            },
+            {
+              "name": "always-approve",
+              "description": "Toggle always-approve mode (skip all permission prompts)",
+              "input": {
+                "hint": "on|off"
+              }
+            },
+            {
+              "name": "context",
+              "description": "Show context window usage and session stats",
+              "input": null
+            },
+            {
+              "name": "session-info",
+              "description": "Show session details (model, turns, context usage)",
+              "input": null
+            },
+            {
+              "name": "deep-research",
+              "description": "Research with bounded parallel agents, cross-check evidence, and write a cited report",
+              "input": {
+                "hint": "<query>"
+              }
+            },
+            {
+              "name": "workflow",
+              "description": "Launch a saved workflow, list runs, or manage a run (pause, resume, stop, save)",
+              "input": {
+                "hint": "<name> [--agent-budget N] [--effort LEVEL] [args] | runs | pause|resume|stop|save [name]"
+              }
+            }
+          ],
+          "cancelRewind": true,
+          "sessionRecap": true,
+          "feedbackTraceOffer": false,
+          "voiceMode": true
+        }
+      }
+    },
+    {
+      "method": "rename",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 4,
+        "result": {
+          "success": true
+        }
+      }
+    },
+    {
+      "method": "initialize",
+      "response": {
+        "meta": {
+          "grokShell": true,
+          "defaultAuthMethodId": "xai.api_key",
+          "x.ai/mcp/sdk": true,
+          "x.ai/pluginDirs": true,
+          "currentWorkingDirectory": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+          "agentVersion": "1.0.30",
+          "agentId": "d24c7805-dc4a-5a05-8bb0-ab102a40e6d9",
+          "agentInstanceId": "d44ceb12-f00f-4b22-a347-87d4d2bd570b",
+          "hostname": "OnOSaN",
+          "modelState": {
+            "currentModelId": "fixture",
+            "availableModels": [
+              {
+                "modelId": "fixture",
+                "name": "fixture",
+                "_meta": {
+                  "totalContextTokens": 500000,
+                  "agentType": "grok-build-plan"
+                }
+              }
+            ]
+          },
+          "mcpServers": [],
+          "mcpApps": false,
+          "metadata": null,
+          "availableCommands": [
+            {
+              "name": "compact",
+              "description": "Compress conversation history to save context window",
+              "input": {
+                "hint": "optional context about what to preserve"
+              }
+            },
+            {
+              "name": "always-approve",
+              "description": "Toggle always-approve mode (skip all permission prompts)",
+              "input": {
+                "hint": "on|off"
+              }
+            },
+            {
+              "name": "context",
+              "description": "Show context window usage and session stats",
+              "input": null
+            },
+            {
+              "name": "session-info",
+              "description": "Show session details (model, turns, context usage)",
+              "input": null
+            },
+            {
+              "name": "deep-research",
+              "description": "Research with bounded parallel agents, cross-check evidence, and write a cited report",
+              "input": {
+                "hint": "<query>"
+              }
+            },
+            {
+              "name": "workflow",
+              "description": "Launch a saved workflow, list runs, or manage a run (pause, resume, stop, save)",
+              "input": {
+                "hint": "<name> [--agent-budget N] [--effort LEVEL] [args] | runs | pause|resume|stop|save [name]"
+              }
+            }
+          ],
+          "cancelRewind": true,
+          "sessionRecap": true,
+          "feedbackTraceOffer": false,
+          "voiceMode": true
+        }
+      }
+    },
+    {
+      "method": "second-client-list",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 3,
+        "result": {
+          "result": {
+            "sessions": [
+              {
+                "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+                "title": "isolated active original",
+                "cwd": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+                "isWorktree": false,
+                "modelId": "fixture",
+                "yolo": false,
+                "activity": "idle",
+                "resident": true,
+                "lastChangeUnixMs": 1797221371498,
+                "origin": {
+                  "kind": "local"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "method": "AI-Bot-active-list",
+      "response": {
+        "sessions": [
+          {
+            "threadId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+            "title": "isolated active original",
+            "project": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+            "model": "fixture",
+            "activity": "idle",
+            "resident": true
+          }
+        ],
+        "truncated": false,
+        "hint": "Use status on the chosen ID before a write. Only sessions in this shared leader are live here."
+      }
+    },
+    {
+      "method": "AI-Bot-rename",
+      "response": {
+        "threadId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+        "status": "renamed",
+        "title": "AI Bot renamed original"
+      }
+    },
+    {
+      "method": "busy-list",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 6,
+        "result": {
+          "result": {
+            "sessions": [
+              {
+                "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+                "title": "AI Bot renamed original",
+                "cwd": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+                "isWorktree": false,
+                "modelId": "fixture",
+                "yolo": false,
+                "activity": "working",
+                "resident": true,
+                "lastChangeUnixMs": 1797221373185,
+                "origin": {
+                  "kind": "local"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "method": "busy-state",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 7,
+        "result": {
+          "summary": {
+            "info": {
+              "id": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+              "cwd": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project"
+            },
+            "agent_id": "ag1.afae66b355b244359ca448db10478880",
+            "attempt_id": "at1.c93c59a4b98444ae87ce3cc2a78c048e",
+            "session_summary": "isolated active original",
+            "created_at": "2026-12-14T04:09:31.381716700Z",
+            "updated_at": "2026-12-14T04:09:33.104723300Z",
+            "num_messages": 1,
+            "num_chat_messages": 4,
+            "current_model_id": "fixture",
+            "next_trace_turn": 1,
+            "chat_format_version": 1,
+            "request_id": "fixture-original-prompt",
+            "grok_home": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\.grok",
+            "last_active_at": "2026-12-14T04:09:33.104723300Z",
+            "generated_title": "AI Bot renamed original",
+            "title_is_manual": true,
+            "agent_name": "grok-build-plan",
+            "sandbox_profile": "off"
+          }
+        }
+      }
+    },
+    {
+      "method": "busy-info",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 8,
+        "result": {
+          "result": {
+            "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+            "cwd": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+            "agentName": "grok-build-plan",
+            "model": "fixture",
+            "modelDisplayName": "fixture",
+            "resolvedModelId": null,
+            "modelFingerprint": null,
+            "showModelFingerprint": false,
+            "apiBackend": "ChatCompletions",
+            "turns": 3,
+            "turnIndex": 1,
+            "context": {
+              "used": 1422,
+              "total": 500000,
+              "systemPromptTokens": 1410,
+              "toolDefinitionsCount": 25,
+              "toolDefinitionsTokens": 9117,
+              "compactionCount": 0,
+              "turnCount": 1,
+              "toolCallCount": 0,
+              "messageCount": 4,
+              "messageTokens": 632,
+              "freeTokens": 498578,
+              "usagePct": 0,
+              "autoCompactThresholdPercent": 85,
+              "usageCategories": [
+                {
+                  "label": "Workflows",
+                  "tokens": 99,
+                  "detail": "1 workflow"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "method": "AI-Bot-active-status",
+      "response": {
+        "threadId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+        "title": "AI Bot renamed original",
+        "project": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+        "model": "fixture",
+        "activity": "working",
+        "resident": true,
+        "sessionKey": "39c485e66720963c12442efbb95664895be6ee939e7ffbdbb2074c0002331a41",
+        "lastRequestId": "fixture-original-prompt",
+        "runtimeKey": "51b9f3fd74fdd9039c39c31dbf07652d354bcd4ff6bee44ef70f764950d37498"
+      }
+    },
+    {
+      "method": "AI-Bot-second-active-status",
+      "response": {
+        "threadId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+        "title": "AI Bot renamed original",
+        "project": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+        "model": "fixture",
+        "activity": "working",
+        "resident": true,
+        "sessionKey": "39c485e66720963c12442efbb95664895be6ee939e7ffbdbb2074c0002331a41",
+        "lastRequestId": "fixture-original-prompt",
+        "runtimeKey": "51b9f3fd74fdd9039c39c31dbf07652d354bcd4ff6bee44ef70f764950d37498"
+      }
+    },
+    {
+      "method": "raw-state-before-steer",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 9,
+        "result": {
+          "summary": {
+            "info": {
+              "id": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+              "cwd": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project"
+            },
+            "agent_id": "ag1.afae66b355b244359ca448db10478880",
+            "attempt_id": "at1.c93c59a4b98444ae87ce3cc2a78c048e",
+            "session_summary": "isolated active original",
+            "created_at": "2026-12-14T04:09:31.381716700Z",
+            "updated_at": "2026-12-14T04:09:33.104723300Z",
+            "num_messages": 1,
+            "num_chat_messages": 4,
+            "current_model_id": "fixture",
+            "next_trace_turn": 1,
+            "chat_format_version": 1,
+            "request_id": "fixture-original-prompt",
+            "grok_home": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\.grok",
+            "last_active_at": "2026-12-14T04:09:33.104723300Z",
+            "generated_title": "AI Bot renamed original",
+            "title_is_manual": true,
+            "agent_name": "grok-build-plan",
+            "sandbox_profile": "off"
+          }
+        }
+      }
+    },
+    {
+      "method": "steer-result",
+      "response": {
+        "threadId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+        "status": "instructionAccepted",
+        "receiptId": "7f58fd45-8ff0-4352-9104-7ef06c310017"
+      }
+    },
+    {
+      "method": "after-steer-list",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 10,
+        "result": {
+          "result": {
+            "sessions": [
+              {
+                "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+                "title": "AI Bot renamed original",
+                "cwd": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+                "isWorktree": false,
+                "modelId": "fixture",
+                "yolo": false,
+                "activity": "working",
+                "resident": true,
+                "lastChangeUnixMs": 1797221374527,
+                "origin": {
+                  "kind": "local"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "method": "AI-Bot-before-stop-status",
+      "response": {
+        "threadId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+        "title": "AI Bot renamed original",
+        "project": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+        "model": "fixture",
+        "activity": "working",
+        "resident": true,
+        "sessionKey": "39c485e66720963c12442efbb95664895be6ee939e7ffbdbb2074c0002331a41",
+        "lastRequestId": "7f58fd45-8ff0-4352-9104-7ef06c310017",
+        "runtimeKey": "a8ede28e178c30b0fb20e188665a30a3c84afa7b1115b48d700432640c5f1aa0"
+      }
+    },
+    {
+      "method": "raw-before-stop-state",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 11,
+        "result": {
+          "summary": {
+            "info": {
+              "id": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+              "cwd": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project"
+            },
+            "agent_id": "ag1.afae66b355b244359ca448db10478880",
+            "attempt_id": "at1.c93c59a4b98444ae87ce3cc2a78c048e",
+            "session_summary": "isolated active original",
+            "created_at": "2026-12-14T04:09:31.381716700Z",
+            "updated_at": "2026-12-14T04:09:34.555583100Z",
+            "num_messages": 3,
+            "num_chat_messages": 6,
+            "current_model_id": "fixture",
+            "next_trace_turn": 2,
+            "chat_format_version": 1,
+            "request_id": "7f58fd45-8ff0-4352-9104-7ef06c310017",
+            "grok_home": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\.grok",
+            "last_active_at": "2026-12-14T04:09:34.555583100Z",
+            "generated_title": "AI Bot renamed original",
+            "title_is_manual": true,
+            "agent_name": "grok-build-plan",
+            "sandbox_profile": "off"
+          }
+        }
+      }
+    },
+    {
+      "method": "AI-Bot-stop",
+      "response": {
+        "threadId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+        "cancelledPromptIds": [
+          "fixture-original-prompt"
+        ],
+        "status": "interrupted"
+      }
+    },
+    {
+      "method": "original-prompt-end",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 5,
+        "result": {
+          "stopReason": "cancelled",
+          "_meta": {
+            "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+            "requestId": "fixture-original-prompt",
+            "promptId": "fixture-original-prompt",
+            "totalTokens": 1410,
+            "modelId": "fixture",
+            "cancellationCategory": "MidTurnAbort",
+            "cancellationContext": {
+              "trigger": "ctrl_c"
+            },
+            "cancelTrigger": "ctrl_c"
+          }
+        }
+      }
+    },
+    {
+      "method": "after-stop-list",
+      "response": {
+        "jsonrpc": "2.0",
+        "id": 12,
+        "result": {
+          "result": {
+            "sessions": [
+              {
+                "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+                "title": "AI Bot renamed original",
+                "cwd": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+                "isWorktree": false,
+                "modelId": "fixture",
+                "yolo": false,
+                "activity": "idle",
+                "resident": true,
+                "lastChangeUnixMs": 1797221375081,
+                "origin": {
+                  "kind": "local"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "method": "AI-Bot-delete",
+      "response": {
+        "threadId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+        "status": "deleted"
+      }
+    }
+  ],
+  "infoError": {
+    "message": "Error: Command failed: C:/Users/henry/.grok/bin/grok.exe leader info --json --leader-socket C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\.grok\\leader.sock\nError: no reachable leader found for target wss://code.grok.com/ws/code-agent\n",
+    "stdout": "",
+    "stderr": "Error: no reachable leader found for target wss://code.grok.com/ws/code-agent\n"
+  },
+  "pidInfoError": {
+    "message": "Error: Command failed: C:/Users/henry/.grok/bin/grok.exe leader info --json --pid 112872 --leader-socket C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\.grok\\leader.sock\nError: no leader candidate found for pid 112872\n",
+    "stdout": "",
+    "stderr": "Error: no leader candidate found for pid 112872\n"
+  },
+  "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+  "callsAtBusy": [
+    {
+      "method": "GET",
+      "url": "/v1/models"
+    },
+    {
+      "method": "GET",
+      "url": "/"
+    },
+    {
+      "method": "POST",
+      "url": "/v1/chat/completions"
+    },
+    {
+      "method": "POST",
+      "url": "/v1/chat/completions"
+    }
+  ],
+  "events": [
+    {
+      "jsonrpc": "2.0",
+      "method": "_x.ai/sessions/changed",
+      "params": {
+        "upserted": [
+          {
+            "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+            "title": "AI Bot renamed original",
+            "cwd": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+            "isWorktree": false,
+            "modelId": "fixture",
+            "yolo": false,
+            "activity": "working",
+            "resident": true,
+            "lastChangeUnixMs": 1797221373081,
+            "origin": {
+              "kind": "local"
+            }
+          }
+        ],
+        "removed": []
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "_x.ai/sessions/changed",
+      "params": {
+        "upserted": [
+          {
+            "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+            "title": "AI Bot renamed original",
+            "cwd": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+            "isWorktree": false,
+            "modelId": "fixture",
+            "yolo": false,
+            "activity": "working",
+            "resident": true,
+            "lastChangeUnixMs": 1797221373081,
+            "origin": {
+              "kind": "local"
+            }
+          }
+        ],
+        "removed": []
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "_x.ai/sessions/changed",
+      "params": {
+        "upserted": [
+          {
+            "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+            "title": "AI Bot renamed original",
+            "cwd": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+            "isWorktree": false,
+            "modelId": "fixture",
+            "yolo": false,
+            "activity": "working",
+            "resident": true,
+            "lastChangeUnixMs": 1797221374014,
+            "origin": {
+              "kind": "local"
+            }
+          }
+        ],
+        "removed": []
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "_x.ai/sessions/changed",
+      "params": {
+        "upserted": [
+          {
+            "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+            "title": "AI Bot renamed original",
+            "cwd": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+            "isWorktree": false,
+            "modelId": "fixture",
+            "yolo": false,
+            "activity": "working",
+            "resident": true,
+            "lastChangeUnixMs": 1797221374014,
+            "origin": {
+              "kind": "local"
+            }
+          }
+        ],
+        "removed": []
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "_x.ai/session/interjection",
+      "params": {
+        "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+        "text": "Additional fixture instruction.",
+        "interjectionId": "7f58fd45-8ff0-4352-9104-7ef06c310017"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "_x.ai/session/interjection",
+      "params": {
+        "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+        "text": "Additional fixture instruction.",
+        "interjectionId": "7f58fd45-8ff0-4352-9104-7ef06c310017"
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "_x.ai/session/prompt_complete",
+      "params": {
+        "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+        "promptId": "fixture-original-prompt",
+        "stopReason": "cancelled",
+        "agentResult": null,
+        "cancelTrigger": "ctrl_c",
+        "cancellationCategory": "MidTurnAbort",
+        "cancellationContext": {
+          "trigger": "ctrl_c"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "_x.ai/sessions/changed",
+      "params": {
+        "upserted": [
+          {
+            "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+            "title": "AI Bot renamed original",
+            "cwd": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+            "isWorktree": false,
+            "modelId": "fixture",
+            "yolo": false,
+            "activity": "idle",
+            "resident": true,
+            "lastChangeUnixMs": 1797221375073,
+            "origin": {
+              "kind": "local"
+            }
+          }
+        ],
+        "removed": []
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "_x.ai/session/prompt_complete",
+      "params": {
+        "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+        "promptId": "fixture-original-prompt",
+        "stopReason": "cancelled",
+        "agentResult": null,
+        "cancelTrigger": "ctrl_c",
+        "cancellationCategory": "MidTurnAbort",
+        "cancellationContext": {
+          "trigger": "ctrl_c"
+        }
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "_x.ai/sessions/changed",
+      "params": {
+        "upserted": [
+          {
+            "sessionId": "01a272bd-cdf2-74f0-898b-4dd0ba66ad16",
+            "title": "AI Bot renamed original",
+            "cwd": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-grok-control-ucfuV9\\project",
+            "isWorktree": false,
+            "modelId": "fixture",
+            "yolo": false,
+            "activity": "idle",
+            "resident": true,
+            "lastChangeUnixMs": 1797221375073,
+            "origin": {
+              "kind": "local"
+            }
+          }
+        ],
+        "removed": []
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "_x.ai/sessions/changed",
+      "params": {
+        "upserted": [],
+        "removed": [
+          "01a272bd-cdf2-74f0-898b-4dd0ba66ad16"
+        ]
+      }
+    },
+    {
+      "jsonrpc": "2.0",
+      "method": "_x.ai/sessions/changed",
+      "params": {
+        "upserted": [],
+        "removed": [
+          "01a272bd-cdf2-74f0-898b-4dd0ba66ad16"
+        ]
+      }
+    }
+  ],
+  "http": [
+    {
+      "method": "GET",
+      "url": "/v1/models"
+    },
+    {
+      "method": "GET",
+      "url": "/"
+    },
+    {
+      "method": "POST",
+      "url": "/v1/chat/completions"
+    },
+    {
+      "method": "POST",
+      "url": "/v1/chat/completions"
+    },
+    {
+      "method": "POST",
+      "url": "/v1/chat/completions"
+    }
+  ],
+  "stderr": "\u001b[2m2026-12-14T04:09:29.886103Z\u001b[0m \u001b[33m WARN\u001b[0m failed to watch project .grok directory (non-recursive) \u001b[3merror\u001b[0m\u001b[2m=\u001b[0mInput watch path is neither a file nor a directory.\n"
+}

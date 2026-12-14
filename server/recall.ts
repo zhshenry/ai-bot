@@ -2,7 +2,7 @@
 import { recallMessages, recallTerms, type MemoryHit, type RecallHit } from "./message-db.ts";
 import { parseTopicHeader, readTopicHead, topicBody, topicWords } from "./memory-topics.ts";
 import { listMemoryTopics, memoryDate, readMemoryTopic, searchMemoryFiles, workspaceDir } from "./workspace.ts";
-import { withoutExpired, withoutSuperseded } from "./memory-entries.ts";
+import { memoryContextSnippet, memoryContextText, withoutExpired, withoutSuperseded } from "./memory-entries.ts";
 import { hasCjk } from "./cjk-search.ts";
 import { join } from "node:path";
 import { isForgotten } from "./profile-learned.ts";
@@ -145,7 +145,7 @@ export function topicPassages(botId: string, query: string): RecallPassage[] {
       if (topic.name === "archive.md") continue;
       const words = topicWords(topic.name, parseTopicHeader(readTopicHead(join(dir, topic.name))));
       if (!terms.some((term) => words.some((word) => sameWord(term, word)))) continue;
-      const body = topicBody(withoutSuperseded(withoutExpired(readMemoryTopic(botId, topic.name) ?? "", memoryDate()).text));
+      const body = memoryContextText(topicBody(withoutSuperseded(withoutExpired(readMemoryTopic(botId, topic.name) ?? "", memoryDate()).text)));
       if (!body) continue;
       out.push({ source: "memory", label: `memory/${topic.name}`, snippet: body.length > TOPIC_PASSAGE_CHARS ? `${body.slice(0, TOPIC_PASSAGE_CHARS)}…` : body });
       if (out.length >= MEMORY_HITS) break;
@@ -165,7 +165,10 @@ export function memoryPassages(botId: string, query: string): RecallPassage[] {
   }
   return hits
     .filter((hit) => recalled(hit.file) && enoughMatches(query, hit.snippet))
-    .map((hit) => ({ source: "memory" as const, label: hit.file, at: hit.at, snippet: plain(hit.snippet) }));
+    .map((hit) => ({
+      source: "memory" as const, label: hit.file, at: hit.at,
+      snippet: memoryContextSnippet(readMemoryTopic(botId, hit.file.slice("memory/".length)) ?? "", plain(hit.snippet)),
+    }));
 }
 
 export function conversationPassages(input: RecallInput, query: string): RecallPassage[] {

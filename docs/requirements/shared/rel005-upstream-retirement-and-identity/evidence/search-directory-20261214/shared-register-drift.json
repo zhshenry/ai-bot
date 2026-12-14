@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-14T17:21:44.162Z",
+  "oldReceipt": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/session-query-consistency-20261214/shared-metadata-handoff-v2/receipt.json",
+  "oldReceiptSha256": "33622cedd9922a345576ed4e4c425c22713560f75ac79593359ee19f450e8753",
+  "oldStatusPreserved": "passed",
+  "currentDrift": [
+    {
+      "file": "docs/requirements/README.md",
+      "expected": "ec38e0ffe7aa4c5a4457f4cf94a6c7ade362a99d160d3fb088dd8914676e3627",
+      "actual": "07d3608fc57232fa4954d2756540bf45b02fc81335736d9b3abfdd79eed4e83d"
+    }
+  ],
+  "localesUnchanged": true,
+  "action": "New three-locale standard schema 3 handoff; current shared README belongs to the final documentation snapshot. Full eight-shard Windows execution remains required for candidate consumption."
+}

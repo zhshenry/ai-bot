@@ -89,7 +89,7 @@ const TRIGGER_FIELDS_SCHEMA = {
   },
   timing: { type: "object", additionalProperties: false, properties: { type: { type: "string", enum: ["exact", "flexible"] }, earlyMinutes: { type: "integer", minimum: 0, maximum: 1440 }, lateMinutes: { type: "integer", minimum: 0, maximum: 1440 } }, required: ["type"], description: "Schedules: recurring work defaults to flexible, 15 minutes early/late. Use exact only when the person asks for punctual timing; one-time reminders default to exact. Flexible requires both minute fields; zero disables that side." },
   result_mode: { type: "string", enum: ["chat", "silent"], description: "Schedules: chat reports here; silent keeps execution records without posting results or completion notifications." },
-  app_action: { type: "object", additionalProperties: false, properties: { kind: { type: "string", enum: ["app-checkin", "bot-checkin"] }, connectionId: { type: "string", enum: ["workbuddy-desktop"] } }, required: ["kind", "connectionId"], description: "WorkBuddy schedule. app-checkin runs without a model. bot-checkin lets the Bot claim and logs to CSV. Both need confirmation." },
+  app_action: { type: "object", additionalProperties: false, properties: { kind: { type: "string", enum: ["app-checkin", "bot-checkin"] }, connectionId: { type: "string", enum: ["workbuddy-desktop", "qoder-cn-desktop", "trae-cn-desktop"] } }, required: ["kind", "connectionId"], description: "Normally omit: direct WorkBuddy, Qoder CN or TRAE CN automatic check-in requests bind that Bot, app and account automatically. Use one schedule per app." },
   same_conversation: { type: "boolean", description: "Webhook only: continue its previous event conversation." },
 } as const;
 
@@ -597,7 +597,7 @@ const TOOL_DEFINITIONS = [
   {
     name: "trigger",
     description:
-      "Create, update, pause or resume your routines and webhooks. Create ordinary AI tasks immediately, without confirmation. WorkBuddy app_action applies only after account-specific confirmation. One-off work now is not an automation; revisiting this chat later is check_back. when=schedule uses a time rule or cron: call trigger_info for current time first. webhook accepts calls to its private address; paste it only into that app's setup. limit_reset follows AI usage resets. update, pause and resume require trigger_id from trigger_info. Pause temporary monitors once their goal is met and read back. delete_trigger only at the person's request. Use the person's words for names and instructions.",
+      "Create, update, pause or resume your routines and webhooks. Create ordinary AI tasks immediately, without confirmation. Direct WorkBuddy, Qoder CN or TRAE CN check-in requests authorize this Bot and reuse the matching app schedule. Use one schedule per app; never give one app another app's grant. One-off work now is not an automation; revisiting this chat later is check_back. when=schedule uses a time rule or cron: call trigger_info for current time first. webhook accepts calls to its private address; paste it only into that app's setup. limit_reset follows AI usage resets. update, pause and resume require trigger_id from trigger_info. Pause temporary monitors once their goal is met and read back. delete_trigger only at the person's request. Use the person's words for names and instructions.",
     inputSchema: {
       type: "object",
       additionalProperties: false,

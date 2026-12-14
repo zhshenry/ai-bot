@@ -1,0 +1,75 @@
+{
+  "at": "2026-12-14T15:53:17.5487276Z",
+  "reason": "The unchanged 21,000-byte schema budget is already failing in all three diagnostic cases; the CLI owner is fixing those inputs. Stop this superseded long test batch, retain its standard failed receipt, and capture the settled code again.",
+  "runnerCommand": "\"C:\\Program Files\\nodejs\\node.exe\" C:\\Users\\henry\\.codex\\worktrees\\search-directory-handoff-20261214\\ai_bot\\scripts\\release\\preflight-vitest.mjs run C:\\Users\\henry\\.codex\\worktrees\\search-directory-handoff-20261214\\ai_bot\\docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\search-directory-20261214\\handoff-source-snapshot\\check-8.log.input.json",
+  "processes": [
+    {
+      "ProcessId": 15972,
+      "ParentProcessId": 108536,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-14T23:19:29.078934+08:00"
+    },
+    {
+      "ProcessId": 111572,
+      "ParentProcessId": 15972,
+      "Name": "conhost.exe",
+      "CreationDate": "2026-12-14T23:19:29.088313+08:00"
+    },
+    {
+      "ProcessId": 8772,
+      "ParentProcessId": 15972,
+      "Name": "esbuild.exe",
+      "CreationDate": "2026-12-14T23:19:30.270508+08:00"
+    },
+    {
+      "ProcessId": 98924,
+      "ParentProcessId": 15972,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-14T23:52:59.831661+08:00"
+    },
+    {
+      "ProcessId": 91472,
+      "ParentProcessId": 98924,
+      "Name": "taskkill.exe",
+      "CreationDate": "2026-12-14T23:53:09.073469+08:00"
+    },
+    {
+      "ProcessId": 105148,
+      "ParentProcessId": 98924,
+      "Name": "taskkill.exe",
+      "CreationDate": "2026-12-14T23:53:09.336474+08:00"
+    },
+    {
+      "ProcessId": 1972,
+      "ParentProcessId": 98924,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-14T23:53:09.355116+08:00"
+    },
+    {
+      "ProcessId": 40888,
+      "ParentProcessId": 91472,
+      "Name": "conhost.exe",
+      "CreationDate": "2026-12-14T23:53:09.087975+08:00"
+    },
+    {
+      "ProcessId": 51300,
+      "ParentProcessId": 105148,
+      "Name": "conhost.exe",
+      "CreationDate": "2026-12-14T23:53:09.37324+08:00"
+    },
+    {
+      "ProcessId": 87120,
+      "ParentProcessId": 1972,
+      "Name": "conhost.exe",
+      "CreationDate": "2026-12-14T23:53:09.375726+08:00"
+    }
+  ],
+  "stopped": [
+    8772,
+    111572,
+    15972
+  ],
+  "originalArchive": "frozen-source.tar.gz",
+  "diagnostic": "snapshot-schema-budget.json",
+  "handoffParentKept": 108536
+}

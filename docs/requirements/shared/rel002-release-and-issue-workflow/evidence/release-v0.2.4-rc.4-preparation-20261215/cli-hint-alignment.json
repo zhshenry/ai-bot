@@ -1,0 +1,38 @@
+{
+  "reason": "Active NativeCliAppCard tips still required manual association despite the new read/continuation behavior; write confirmations and supported-runtime limits remain.",
+  "changes": [
+    {
+      "key": "nativeCli.details.usage",
+      "before": {
+        "en": "For a new chat, specify its project and first task. Bind a chat before continuing. Stop affects only AI Bot delegated work.",
+        "zh": "新建会话需说明项目和首条任务；续聊先绑定；停止仅限 AI Bot 派发的任务。"
+      },
+      "after": {
+        "en": "Select a conversation from the current chat or list. For a new conversation, specify the project and first task.",
+        "zh": "从当前对话或列表选定会话；新建时说明项目和首条任务。"
+      }
+    },
+    {
+      "key": "nativeCli.details.usage.codexCli",
+      "before": {
+        "en": "Bind the original chat to queue a message or check its current turn. Specify a project for a new chat.",
+        "zh": "先绑定原会话，再让 Bot 排队消息或查看当前轮。新建需指定项目。"
+      },
+      "after": {
+        "en": "Select the original conversation to check its current turn or queue a message. The tool prepares any required association; specify the project for a new conversation.",
+        "zh": "选定原会话后可查看当前轮次或排队消息；需要的关联由工具准备。新建时请说明项目。"
+      }
+    },
+    {
+      "key": "nativeCli.details.usage.claudeCli",
+      "before": {
+        "en": "Enter /bg in the terminal, then ask your Bot for status, output, or stop. Bind chats before continuing.",
+        "zh": "在终端输入 /bg，回到 Bot 查状态、看输出或停止。续聊先绑定。"
+      },
+      "after": {
+        "en": "Use /bg in the original terminal to hand off a background task. Select its conversation to check status, read output, or request a stop. Stopping requires confirmation.",
+        "zh": "在原终端用 /bg 交接后台任务；选定会话后查看状态、读取输出或请求停止。停止须确认。"
+      }
+    }
+  ]
+}

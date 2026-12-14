@@ -6,9 +6,10 @@ import { RuntimeNoticeError, runtimeErrorText } from "./runtime-notice-error.ts"
 // holds no key; resumeCursor is pi's `sessionFile` (switch_session).
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { nativeHistoryPath } from "../native-conversation-files.ts";
+import { join } from "node:path";
 import { nativeCliConfig } from "../native-cli-config.ts";
+import { nativeHistoryPath } from "../native-conversation-files.ts";
+import { assertPiSessionIdle } from "../pi-session-occupancy.ts";
 
 import { PROVIDER_CREDENTIAL_ENV, stripWorkspaceCredentialEnv } from "../config.ts";
 import { openStartupModelCatalog, unconfirmedModelCatalog, writeStartupModelCache } from "../startup-model-catalog.ts";
@@ -51,7 +52,7 @@ import {
 import { appendNative } from "./native.ts";
 import { allowsTool, parseToolScope } from "../../shared/tool-scope.ts";
 import { buildMcpServers } from "./pi-mcp-servers.ts";
-import { piSessionDir, piSessionPath, piTurnArgs } from "./pi-session.ts";
+import { piNativeSessionConfirmed, piSessionLocation, piToolScopeReady, piTurnArgs } from "./pi-session.ts";
 import { piAgentDir, readPiDefaultModel, withOwnPiAgentDir } from "./pi-agent-dir.ts";
 import { noticeFailure } from "../chat-notices.ts";
 
@@ -397,17 +398,15 @@ export const PiDriver: ProviderDriver<PiConfig> = {
       const images = readPiPromptImages(turn);
 
       // Before any credential-bearing temp file, so a model setup failure leaves nothing to clean up.
-      const turnEnv = turn.nativeExistingThread ? sourceEnvironment() : withOwnPiAgentDir(sourceEnvironment(), instanceId);
+      const nativePersistent = input.nativeConfig === true && turn.ephemeral === false;
+      const turnEnv = nativePersistent ? sourceEnvironment() : withOwnPiAgentDir(sourceEnvironment(), instanceId);
       if (typeof turn.model === "string" && turn.model) ensurePiInjectModel(turn.model, turnEnv);
 
       // The MCP config carries credentials: a 0600 temp file removed at settle, never argv.
       // Written on every turn: the extension also carries ask_user.
       const mcpServers = buildMcpServers(turn);
       const askUser = toolScope === undefined || allowsTool(toolScope, { kind: "native", name: ASK_USER_TOOL });
-      if (turn.nativeExistingThread && (!input.nativeConfig || turn.sessionReset || turn.resumeCursor !== turn.nativeExistingThread.id)) throw new Error("Native Pi continuation requires its exact bound session file.");
-      const nativePath = turn.nativeExistingThread ? nativeHistoryPath(nativeCliConfig("piAgent", turnEnv).directory, turn.nativeExistingThread.id) : null;
-      const sessionDir = nativePath ? dirname(nativePath) : piSessionDir(turn, input.instanceId);
-      const sessionPath = nativePath ?? piSessionPath(turn, sessionDir);
+      const { nativePath, sessionDir, sessionPath } = piSessionLocation(turn, turnEnv, input.nativeConfig === true, input.instanceId);
       // A cursor that cannot be resumed here starts a new session, which gets the conversation the harness built for it.
       if (!sessionPath && typeof turn.resumeCursor === "string" && !turn.sessionReset && turn.recoveryText?.trim()) turn = { ...turn, text: turn.recoveryText };
       const childArgs = [...piTurnArgs(sessionDir), "-e", SPAWNED_PROXIES.piMcpExtension];
@@ -824,6 +823,11 @@ export const PiDriver: ProviderDriver<PiConfig> = {
         } catch {}
       }
       if (settled) return { turnId };
+      if (nativePersistent && !nativePath && !piNativeSessionConfirmed(sessionFile, sessionDir)) {
+        emit({ ...base(threadId, turnId), type: "runtime.error", message: "Pi did not confirm a session in the selected native project directory. No prompt was sent." });
+        await settle(false);
+        return { turnId };
+      }
       if (sessionOpened) emit({ ...base(threadId, turnId), type: "session.started", sessionId, model: confirmedModel });
 
       // After the model: the supported level set is model-dependent.
@@ -836,18 +840,11 @@ export const PiDriver: ProviderDriver<PiConfig> = {
       }
       if (settled) return { turnId };
 
-      if (scopeReadyPath) {
-        let ready = false;
-        try {
-          const receipt = JSON.parse(readFileSync(scopeReadyPath, "utf8")) as { ok?: unknown; toolScope?: unknown };
-          ready = receipt.ok === true && JSON.stringify(receipt.toolScope) === JSON.stringify(toolScope);
-        } catch { /* Missing or malformed readiness is never a grant. */ }
-        if (!ready) {
-          const message = "Pi tool selection enforcement is unavailable. Update Pi and check the AI Bot extension before retrying.";
-          emit({ ...base(threadId, turnId), type: "runtime.error", message });
-          settle(false);
-          throw new Error(message);
-        }
+      if (scopeReadyPath && !piToolScopeReady(scopeReadyPath, toolScope)) {
+        const message = "Pi tool selection enforcement is unavailable. Update Pi and check the AI Bot extension before retrying.";
+        emit({ ...base(threadId, turnId), type: "runtime.error", message });
+        settle(false);
+        throw new Error(message);
       }
 
       const halves = promptHalves(turn);
@@ -870,6 +867,8 @@ export const PiDriver: ProviderDriver<PiConfig> = {
         message = turn.system ? `${turn.system}\n\n${turn.text}` : turn.text;
       }
       try {
+        if (turn.nativeExistingThread) await assertPiSessionIdle(config.cli, turnEnv, AbortSignal.timeout(12_000), child.pid);
+        if (settled) return { turnId };
           // pi answers the prompt only after preflight accepts it, and rejects it while a compaction runs.
         const accepted = awaitResponse("prompt", 120_000);
         send({ type: "prompt", message, ...(images.length ? { images } : {}) });

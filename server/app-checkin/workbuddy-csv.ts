@@ -15,7 +15,8 @@ function priority(row: string[]): number {
 
 export function syncWorkBuddyCsv(workspace: string, result: RoutineActionResult): void {
   if (!result.period || !lstatSync(workspace).isDirectory() || !lstatSync(join(workspace, "..")).isDirectory()) throw new Error("Check-in CSV workspace unavailable");
-  const file = join(workspace, FILE);
+  const name = result.connectionId === "workbuddy-desktop" ? FILE : `${result.connectionId === "qoder-cn-desktop" ? "qoder" : "trae-cn"}-checkin-log-main.csv`;
+  const file = join(workspace, name);
   const stat = lstatSync(file, { throwIfNoEntry: false });
   if (stat && (!stat.isFile() || stat.size > MAX_BYTES)) throw new Error("Check-in CSV is not a supported file");
   const source = stat ? new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(readFileSync(file)) : "";
@@ -26,7 +27,8 @@ export function syncWorkBuddyCsv(workspace: string, result: RoutineActionResult)
 
   const claimed = result.status === "succeeded" || result.status === "already-completed";
   const status = claimed ? "claimed" : result.status === "unknown" ? "pending" : result.reason === "activity-unavailable" ? "unavailable" : "ready";
-  const notes = { claimed: result.claimedThisRun ? "Scheduled Bot. WorkBuddy confirmed the claim." : "Scheduled Bot. Already checked in.", pending: "Scheduled Bot. Claim result needs a status check.", unavailable: "Scheduled Bot. Check-in unavailable.", ready: "Scheduled Bot. Awaiting claim." };
+  const provider = result.connectionId === "workbuddy-desktop" ? "WorkBuddy" : result.connectionId === "qoder-cn-desktop" ? "Qoder CN" : "TRAE CN";
+  const notes = { claimed: result.claimedThisRun ? `Scheduled Bot. ${provider} confirmed the claim.` : "Scheduled Bot. Already checked in.", pending: "Scheduled Bot. Claim result needs a status check.", unavailable: "Scheduled Bot. Check-in unavailable.", ready: "Scheduled Bot. Awaiting claim." };
   const row = [result.period, status, result.claimedThisRun ? "1" : "0", result.reward == null ? "" : String(result.reward), notes[status]];
   const existing = rows.findIndex(entry => entry[0] === result.period);
   if (existing < 0) rows.push(row);
@@ -37,7 +39,7 @@ export function syncWorkBuddyCsv(workspace: string, result: RoutineActionResult)
     rows[existing] = row;
   }
   const newline = parsed.meta.linebreak || "\r\n";
-  const temporary = join(workspace, `.${FILE}.${randomUUID()}.tmp`);
+  const temporary = join(workspace, `.${name}.${randomUUID()}.tmp`);
   try {
     writeFileSync(temporary, bom + Papa.unparse(rows, { newline }) + newline, { flag: "wx", mode: stat ? stat.mode & 0o777 : 0o600, flush: true });
     renameWithRetry(temporary, file, (from, to) => {

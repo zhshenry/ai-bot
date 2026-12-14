@@ -1,0 +1,103 @@
+{
+  "at": "2026-12-14T13:56:54.4009489+08:00",
+  "scope": "All Apps detail pages: capabilities, current connection status, usage tips",
+  "sourceHandoff": {
+    "status": "failed",
+    "receipt": "handoff-code/receipt.json",
+    "ready": false,
+    "reason": "Parallel WorkBuddy and locale edits invalidated the original source snapshot; the owned incomplete related-test run was stopped and recorded as failed."
+  },
+  "supplementHandoff": {
+    "status": "passed",
+    "receipt": "handoff-docs-fixed-ports/receipt.json",
+    "verifiedFiles": 49,
+    "changedFiles": []
+  },
+  "targetedVerification": {
+    "report": "targeted-current.json",
+    "passed": 294,
+    "todo": 3,
+    "note": "Passed on the retained verification snapshot, not a substitute for a full source handoff."
+  },
+  "uiVerification": {
+    "report": "ui-current-results.json",
+    "environments": 3,
+    "detailViews": 75,
+    "status": "passed",
+    "note": "Isolated fixtures, no personal account or app data"
+  },
+  "finalDiffCheck": "passed",
+  "finalLocaleCheck": {
+    "status": "passed",
+    "log": "i18n-final.log",
+    "commonDetailKeys": "all six expected values retained"
+  },
+  "sourceChangesSinceTargetedSnapshot": [
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json"
+  ],
+  "currentSourceFiles": [
+    {
+      "file": "src/components/AppDetailSection.tsx",
+      "sha256": "a99346c19c15b7551b2ac324728a1b785a9f49f4cbecced70ab556a0bf049339"
+    },
+    {
+      "file": "src/components/CodeAICard.tsx",
+      "sha256": "3e0ef456721306b6162fd93de64f65407ea1ba64751bc23aadfe9583fa6f065d"
+    },
+    {
+      "file": "src/components/DesktopAppCard.tsx",
+      "sha256": "a336caf16fde854f1366618fc4993af60e5c3b63a93053b6c10a31ede32e8b20"
+    },
+    {
+      "file": "src/components/WorkBuddyCard.tsx",
+      "sha256": "2f0e74056c4876495d59cb3e8c0561cf03254923a7b753beeb28e13181ebc449"
+    },
+    {
+      "file": "src/components/NativeCliAppCard.tsx",
+      "sha256": "3ec264c4a2a6b7a3109ab8923e8e872dbba98247cc2091b927eafb5ef96a37cb"
+    },
+    {
+      "file": "src/components/NativeOfficeCard.tsx",
+      "sha256": "a2e9b37a0be4d893fe09b542d542d8b6325869aac08d170148d4e1a64c438a7e"
+    },
+    {
+      "file": "src/components/EmailCard.tsx",
+      "sha256": "46471330476059fa5efb559ee31ad50592b0be6eba6f04baad143185176074cf"
+    },
+    {
+      "file": "src/components/McpServersPanel.tsx",
+      "sha256": "32cb853d6f1df0d894894cfb3e871d58af919f64fffb998c6c7d3a626ef5a24e"
+    },
+    {
+      "file": "src/components/PluginsPanel.native.test.ts",
+      "sha256": "fec1f0d463138dc0780b4dc1d4a4f04f5c7e4fb9c202083def0cae6034c00801"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "905fd72bb9258e96253b1342962e18709fd60f9c5b88626aa5d3e4274f52dde9"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "e57629cd46bcd31a595da79e0f2e600a8d43276e52c77b3b74bbed3882e7f3de"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "4723e80053fca2ac1a9284c69cd2472bbaedfa78c4f8847fc597790e534945fc"
+    },
+    {
+      "file": "scripts/feedback-receiver/server.test.mjs",
+      "sha256": "439aadd3db30a057040827b12a0209595d6671ba64d93fb1412eacc472d3da20"
+    },
+    {
+      "file": "scripts/feedback-receiver/images.node-test.mjs",
+      "sha256": "d405cd411a09faca475febbe244fdefe28309004bca58af2224de02d7cee5d91"
+    }
+  ],
+  "remaining": [
+    "Rerun the complete source handoff after shared WorkBuddy and locale edits stabilize.",
+    "Exact-candidate complete Windows checks, real accounts, installed acceptance and release were not performed."
+  ],
+  "released": false
+}

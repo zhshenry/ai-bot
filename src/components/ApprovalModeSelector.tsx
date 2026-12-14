@@ -164,7 +164,7 @@ export function ApprovalModeSelector({
         >
           <div className="px-2 pb-1 pt-1.5">
             <div className="text-[14px] font-medium text-ink">
-              {t("approvalMode.question", { provider: providerName })}
+              {t("approvalMode.question")}
             </div>
             {busy && <p role="status" className="mt-1 text-[12px] leading-snug text-ink-secondary">{t("approvalMode.whileWorking")}</p>}
             <button

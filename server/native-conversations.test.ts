@@ -1,4 +1,4 @@
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,13 +49,42 @@ function fixture(application: string) {
     application === "claude" || application === "cursor" ? JSON.stringify({ model: "changed-default" }) : application === "grok" ? 'model = "changed-default"\n' : 'model: changed-default\n');
   writeFileSync(file, JSON.stringify({ id, cwd: project, model, defaultModel: "changed-default", transcript, instructions: "original native persona", turns: [] }));
   const driver = drivers[application], environment = { HOME: home, USERPROFILE: home, FAKE_NATIVE_KIND: application, FAKE_NATIVE_STORE: file, FAKE_NATIVE_LOG: log };
-  const configs: InstanceConfigMap = { [application]: { driver: driver.driverKind, cliConnected: true, config: { cli }, environment } };
+  const executable = join(home, "native-fixture.ts"); copyFileSync(cli, executable); chmodSync(executable, 0o755);
+  const configs: InstanceConfigMap = { [application]: { driver: driver.driverKind, cliConnected: true, config: { cli: executable }, environment } };
   const apps = createNativeCliApps(() => configs, kind => Object.values(drivers).find(driver => driver.driverKind === kind));
   return { apps, configs, file, log, threadId, model, project, nativeHome, application,
     calls: () => readFileSync(log, "utf8").trim().split("\n").map(line => JSON.parse(line)) };
 }
 
 describe("native conversation management", () => {
+  it("creates Pi history in its original profile, then lists, reads, binds and continues the returned file", async () => {
+    const f = fixture("pi"), settings = join(f.nativeHome, "settings.json"), before = readFileSync(settings, "utf8");
+    const created = await f.apps.run("pi", "First native task", parent, signal(), async () => ({ behavior: "allow" }), undefined, undefined, { create: true, projectPath: f.project });
+    expect(created.ok, created.text).toBe(true);
+    const id = JSON.parse(created.text).createdConversation.id;
+    const list = JSON.parse((await f.apps.conversations!({ application: "pi", action: "list" }, parent, signal())).text);
+    expect(list.threads.some((thread: any) => thread.id === id)).toBe(true);
+    expect(readFileSync(settings, "utf8")).toBe(before);
+    const read = async () => JSON.parse((await f.apps.conversations!({ application: "pi", action: "read", threadId: id }, parent, signal())).text);
+    expect(JSON.stringify(await read())).toContain("First native task");
+    await f.apps.conversations!({ application: "pi", action: "bind", threadId: id }, parent, signal());
+    writeFileSync(settings, JSON.stringify({ defaultProvider: "fixture", defaultModel: "different-default" }));
+    const continued = await f.apps.run("pi", "Second native task", parent, signal(), async () => ({ behavior: "allow" }), undefined, undefined, { threadId: id });
+    expect(continued.ok, continued.text).toBe(true);
+    expect(JSON.stringify(await read())).toContain("Second native task");
+    const turns = JSON.parse(readFileSync(f.file, "utf8")).turns;
+    expect(turns.map((turn: any) => turn.model)).toEqual(["fixture/changed-default", "fixture/changed-default"]);
+    expect(turns.every((turn: any) => turn.piHome === undefined || turn.piHome === f.nativeHome)).toBe(true);
+  });
+
+  it("does not send the first Pi prompt when the returned new session belongs to another directory", async () => {
+    const f = fixture("pi"), stored = JSON.parse(readFileSync(f.file, "utf8")); stored.unexpectedPiSession = true; writeFileSync(f.file, JSON.stringify(stored));
+    const result = await f.apps.run("pi", "Must not run", parent, signal(), async () => ({ behavior: "allow" }), undefined, undefined, { create: true, projectPath: f.project });
+    expect(result.ok).toBe(false);
+    expect(result.text).toContain("No prompt was sent");
+    expect(JSON.parse(readFileSync(f.file, "utf8")).turns).toEqual([]);
+  });
+
   it.each(Object.keys(drivers))("binds and continues the exact %s conversation with its original model and project", async application => {
     const f = fixture(application), inspect = (action: "list" | "read" | "bind" | "bindings" | "unbind") => f.apps.conversations!({ application, action, threadId: f.threadId }, parent, signal());
     const listed = JSON.parse((await inspect("list")).text);

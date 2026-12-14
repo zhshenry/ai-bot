@@ -1,0 +1,6 @@
+
+> ai-bot@0.2.4-rc.3 i18n:check C:\Users\henry\.codex\worktrees\search-directory-handoff-20261214\ai_bot
+> node scripts/generate-locale.mjs --check
+
+zh.json: 100% (12550/12550)
+locale catalogs valid (2 languages, 12550 English strings)

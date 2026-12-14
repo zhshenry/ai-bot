@@ -1,0 +1,12 @@
+[
+  {
+    "skin": "daylight",
+    "checked": "false",
+    "background": "oklab(0.226448 0.0000102967 0.00000452995 / 0.12)"
+  },
+  {
+    "skin": "midnight",
+    "checked": "false",
+    "background": "oklab(0.970145 0.0000441968 0.0000194311 / 0.12)"
+  }
+]

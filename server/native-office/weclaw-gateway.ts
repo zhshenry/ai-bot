@@ -14,12 +14,14 @@ export class WeclawFailure extends Error {
   readonly reason: WeclawReason | undefined;
   readonly availability: boolean;
   readonly preflight: boolean;
-  constructor(message: string, options: { reason?: WeclawReason; availability?: boolean; preflight?: boolean } = {}) {
+  readonly httpStatus: number | undefined;
+  constructor(message: string, options: { reason?: WeclawReason; availability?: boolean; preflight?: boolean; httpStatus?: number } = {}) {
     super(message);
     this.name = "WeclawFailure";
     this.reason = options.reason;
     this.availability = options.availability === true;
     this.preflight = options.preflight === true;
+    this.httpStatus = options.httpStatus;
   }
 }
 
@@ -114,7 +116,7 @@ export async function readLoopbackJson(origin: string, path: string, signal: Abo
   if (!response.ok) {
     await response.body?.cancel().catch(() => {});
     const unavailable = response.status >= 500 || response.status === 429;
-    throw new WeclawFailure("Employee Assistant session request failed.", { availability: unavailable, preflight: init.preflight === true && unavailable });
+    throw new WeclawFailure("Employee Assistant session request failed.", { availability: unavailable, preflight: init.preflight === true && unavailable, httpStatus: response.status });
   }
   const reader = response.body?.getReader();
   if (!reader) throw new WeclawFailure("Missing native response.");

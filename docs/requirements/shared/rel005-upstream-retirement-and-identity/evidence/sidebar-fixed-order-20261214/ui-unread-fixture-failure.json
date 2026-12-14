@@ -1,0 +1,922 @@
+{
+  "browser": "Browser plugin not available; owned Playwright Chrome",
+  "cases": [
+    {
+      "width": 1440,
+      "height": 960,
+      "skin": "daylight",
+      "initial": [
+        {
+          "id": "primary",
+          "x": 42.5,
+          "y": 70,
+          "height": 92,
+          "text": "AI Bot",
+          "label": "AI Bot · 总BOT",
+          "markers": [
+            "chief-badge"
+          ]
+        },
+        {
+          "id": "pin-a",
+          "x": 141.5,
+          "y": 70,
+          "height": 92,
+          "text": "常用助手",
+          "label": "常用助手",
+          "markers": []
+        },
+        {
+          "id": "pin-b",
+          "x": 92,
+          "y": 174,
+          "height": 92,
+          "text": "资料助手",
+          "label": "资料助手",
+          "markers": []
+        },
+        {
+          "id": "general-a",
+          "x": 12,
+          "y": 282,
+          "height": 54,
+          "text": "母鸡BOT",
+          "label": null,
+          "markers": []
+        },
+        {
+          "id": "general-b",
+          "x": 12,
+          "y": 338,
+          "height": 54,
+          "text": "研究助手",
+          "label": null,
+          "markers": []
+        },
+        {
+          "id": "general-c",
+          "x": 12,
+          "y": 394,
+          "height": 54,
+          "text": "写作助手",
+          "label": null,
+          "markers": []
+        },
+        {
+          "id": "daily-a",
+          "x": 12,
+          "y": 482,
+          "height": 54,
+          "text": "WB打卡鸡",
+          "label": null,
+          "markers": []
+        },
+        {
+          "id": "daily-b",
+          "x": 12,
+          "y": 538,
+          "height": 54,
+          "text": "日程助手",
+          "label": null,
+          "markers": []
+        },
+        {
+          "id": "work-a",
+          "x": 12,
+          "y": 626,
+          "height": 54,
+          "text": "CODEX监管员",
+          "label": null,
+          "markers": []
+        },
+        {
+          "id": "work-b",
+          "x": 12,
+          "y": 682,
+          "height": 54,
+          "text": "开发助手",
+          "label": null,
+          "markers": []
+        },
+        {
+          "id": "work-c",
+          "x": 12,
+          "y": 738,
+          "height": 54,
+          "text": "测试助手",
+          "label": null,
+          "markers": []
+        }
+      ],
+      "states": [
+        {
+          "status": "replying",
+          "rows": [
+            {
+              "id": "primary",
+              "x": 42.5,
+              "y": 70,
+              "height": 92,
+              "text": "AI Bot",
+              "label": "AI Bot · 总BOT",
+              "markers": [
+                "chief-badge"
+              ]
+            },
+            {
+              "id": "pin-a",
+              "x": 141.5,
+              "y": 70,
+              "height": 92,
+              "text": "常用助手",
+              "label": "常用助手",
+              "markers": []
+            },
+            {
+              "id": "pin-b",
+              "x": 92,
+              "y": 174,
+              "height": 92,
+              "text": "资料助手",
+              "label": "资料助手 · 工作中",
+              "markers": [
+                "working-dot"
+              ]
+            },
+            {
+              "id": "general-a",
+              "x": 12,
+              "y": 282,
+              "height": 54,
+              "text": "母鸡BOT",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "general-b",
+              "x": 12,
+              "y": 338,
+              "height": 54,
+              "text": "研究助手思考中工作中",
+              "label": null,
+              "markers": [
+                "working-dot"
+              ]
+            },
+            {
+              "id": "general-c",
+              "x": 12,
+              "y": 394,
+              "height": 54,
+              "text": "写作助手",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "daily-a",
+              "x": 12,
+              "y": 482,
+              "height": 54,
+              "text": "WB打卡鸡",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "daily-b",
+              "x": 12,
+              "y": 538,
+              "height": 54,
+              "text": "日程助手思考中工作中",
+              "label": null,
+              "markers": [
+                "working-dot"
+              ]
+            },
+            {
+              "id": "work-a",
+              "x": 12,
+              "y": 626,
+              "height": 54,
+              "text": "CODEX监管员",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "work-b",
+              "x": 12,
+              "y": 682,
+              "height": 54,
+              "text": "开发助手思考中工作中",
+              "label": null,
+              "markers": [
+                "working-dot"
+              ]
+            },
+            {
+              "id": "work-c",
+              "x": 12,
+              "y": 738,
+              "height": 54,
+              "text": "测试助手",
+              "label": null,
+              "markers": []
+            }
+          ]
+        },
+        {
+          "status": "working",
+          "rows": [
+            {
+              "id": "primary",
+              "x": 42.5,
+              "y": 70,
+              "height": 92,
+              "text": "AI Bot",
+              "label": "AI Bot · 总BOT",
+              "markers": [
+                "chief-badge"
+              ]
+            },
+            {
+              "id": "pin-a",
+              "x": 141.5,
+              "y": 70,
+              "height": 92,
+              "text": "常用助手",
+              "label": "常用助手",
+              "markers": []
+            },
+            {
+              "id": "pin-b",
+              "x": 92,
+              "y": 174,
+              "height": 92,
+              "text": "资料助手",
+              "label": "资料助手 · 工作中",
+              "markers": [
+                "working-dot"
+              ]
+            },
+            {
+              "id": "general-a",
+              "x": 12,
+              "y": 282,
+              "height": 54,
+              "text": "母鸡BOT",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "general-b",
+              "x": 12,
+              "y": 338,
+              "height": 54,
+              "text": "研究助手思考中工作中",
+              "label": null,
+              "markers": [
+                "working-dot"
+              ]
+            },
+            {
+              "id": "general-c",
+              "x": 12,
+              "y": 394,
+              "height": 54,
+              "text": "写作助手",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "daily-a",
+              "x": 12,
+              "y": 482,
+              "height": 54,
+              "text": "WB打卡鸡",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "daily-b",
+              "x": 12,
+              "y": 538,
+              "height": 54,
+              "text": "日程助手思考中工作中",
+              "label": null,
+              "markers": [
+                "working-dot"
+              ]
+            },
+            {
+              "id": "work-a",
+              "x": 12,
+              "y": 626,
+              "height": 54,
+              "text": "CODEX监管员",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "work-b",
+              "x": 12,
+              "y": 682,
+              "height": 54,
+              "text": "开发助手思考中工作中",
+              "label": null,
+              "markers": [
+                "working-dot"
+              ]
+            },
+            {
+              "id": "work-c",
+              "x": 12,
+              "y": 738,
+              "height": 54,
+              "text": "测试助手",
+              "label": null,
+              "markers": []
+            }
+          ]
+        },
+        {
+          "status": "waiting",
+          "rows": [
+            {
+              "id": "primary",
+              "x": 42.5,
+              "y": 70,
+              "height": 92,
+              "text": "AI Bot",
+              "label": "AI Bot · 总BOT",
+              "markers": [
+                "chief-badge"
+              ]
+            },
+            {
+              "id": "pin-a",
+              "x": 141.5,
+              "y": 70,
+              "height": 92,
+              "text": "常用助手",
+              "label": "常用助手",
+              "markers": []
+            },
+            {
+              "id": "pin-b",
+              "x": 92,
+              "y": 174,
+              "height": 92,
+              "text": "!资料助手",
+              "label": "资料助手 · 等待你的回应…",
+              "markers": [
+                "waiting-dot"
+              ]
+            },
+            {
+              "id": "general-a",
+              "x": 12,
+              "y": 282,
+              "height": 54,
+              "text": "母鸡BOT",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "general-b",
+              "x": 12,
+              "y": 338,
+              "height": 54,
+              "text": "研究助手等待你的回应…",
+              "label": null,
+              "markers": [
+                "waiting-dot"
+              ]
+            },
+            {
+              "id": "general-c",
+              "x": 12,
+              "y": 394,
+              "height": 54,
+              "text": "写作助手",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "daily-a",
+              "x": 12,
+              "y": 482,
+              "height": 54,
+              "text": "WB打卡鸡",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "daily-b",
+              "x": 12,
+              "y": 538,
+              "height": 54,
+              "text": "日程助手等待你的回应…",
+              "label": null,
+              "markers": [
+                "waiting-dot"
+              ]
+            },
+            {
+              "id": "work-a",
+              "x": 12,
+              "y": 626,
+              "height": 54,
+              "text": "CODEX监管员",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "work-b",
+              "x": 12,
+              "y": 682,
+              "height": 54,
+              "text": "开发助手等待你的回应…",
+              "label": null,
+              "markers": [
+                "waiting-dot"
+              ]
+            },
+            {
+              "id": "work-c",
+              "x": 12,
+              "y": 738,
+              "height": 54,
+              "text": "测试助手",
+              "label": null,
+              "markers": []
+            }
+          ]
+        },
+        {
+          "status": "task-working",
+          "rows": [
+            {
+              "id": "primary",
+              "x": 42.5,
+              "y": 70,
+              "height": 92,
+              "text": "AI Bot",
+              "label": "AI Bot · 总BOT",
+              "markers": [
+                "chief-badge"
+              ]
+            },
+            {
+              "id": "pin-a",
+              "x": 141.5,
+              "y": 70,
+              "height": 92,
+              "text": "常用助手",
+              "label": "常用助手",
+              "markers": []
+            },
+            {
+              "id": "pin-b",
+              "x": 92,
+              "y": 174,
+              "height": 92,
+              "text": "资料助手",
+              "label": "资料助手 · 工作中",
+              "markers": [
+                "working-dot"
+              ]
+            },
+            {
+              "id": "general-a",
+              "x": 12,
+              "y": 282,
+              "height": 54,
+              "text": "母鸡BOT",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "general-b",
+              "x": 12,
+              "y": 338,
+              "height": 54,
+              "text": "研究助手思考中工作中",
+              "label": null,
+              "markers": [
+                "working-dot"
+              ]
+            },
+            {
+              "id": "general-c",
+              "x": 12,
+              "y": 432,
+              "height": 54,
+              "text": "写作助手",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "daily-a",
+              "x": 12,
+              "y": 520,
+              "height": 54,
+              "text": "WB打卡鸡",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "daily-b",
+              "x": 12,
+              "y": 576,
+              "height": 54,
+              "text": "日程助手思考中工作中",
+              "label": null,
+              "markers": [
+                "working-dot"
+              ]
+            },
+            {
+              "id": "work-a",
+              "x": 12,
+              "y": 702,
+              "height": 54,
+              "text": "CODEX监管员",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "work-b",
+              "x": 12,
+              "y": 758,
+              "height": 54,
+              "text": "开发助手思考中工作中",
+              "label": null,
+              "markers": [
+                "working-dot"
+              ]
+            },
+            {
+              "id": "work-c",
+              "x": 12,
+              "y": 852,
+              "height": 54,
+              "text": "测试助手",
+              "label": null,
+              "markers": []
+            }
+          ]
+        },
+        {
+          "status": "task-waiting",
+          "rows": [
+            {
+              "id": "primary",
+              "x": 42.5,
+              "y": 70,
+              "height": 92,
+              "text": "AI Bot",
+              "label": "AI Bot · 总BOT",
+              "markers": [
+                "chief-badge"
+              ]
+            },
+            {
+              "id": "pin-a",
+              "x": 141.5,
+              "y": 70,
+              "height": 92,
+              "text": "常用助手",
+              "label": "常用助手",
+              "markers": []
+            },
+            {
+              "id": "pin-b",
+              "x": 92,
+              "y": 174,
+              "height": 92,
+              "text": "!资料助手",
+              "label": "资料助手 · 等待你的回应…",
+              "markers": [
+                "waiting-dot"
+              ]
+            },
+            {
+              "id": "general-a",
+              "x": 12,
+              "y": 282,
+              "height": 54,
+              "text": "母鸡BOT",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "general-b",
+              "x": 12,
+              "y": 338,
+              "height": 54,
+              "text": "研究助手等待你的回应…",
+              "label": null,
+              "markers": [
+                "waiting-dot"
+              ]
+            },
+            {
+              "id": "general-c",
+              "x": 12,
+              "y": 432,
+              "height": 54,
+              "text": "写作助手",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "daily-a",
+              "x": 12,
+              "y": 520,
+              "height": 54,
+              "text": "WB打卡鸡",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "daily-b",
+              "x": 12,
+              "y": 576,
+              "height": 54,
+              "text": "日程助手等待你的回应…",
+              "label": null,
+              "markers": [
+                "waiting-dot"
+              ]
+            },
+            {
+              "id": "work-a",
+              "x": 12,
+              "y": 702,
+              "height": 54,
+              "text": "CODEX监管员",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "work-b",
+              "x": 12,
+              "y": 758,
+              "height": 54,
+              "text": "开发助手等待你的回应…",
+              "label": null,
+              "markers": [
+                "waiting-dot"
+              ]
+            },
+            {
+              "id": "work-c",
+              "x": 12,
+              "y": 852,
+              "height": 54,
+              "text": "测试助手",
+              "label": null,
+              "markers": []
+            }
+          ]
+        },
+        {
+          "status": "queued",
+          "rows": [
+            {
+              "id": "primary",
+              "x": 42.5,
+              "y": 70,
+              "height": 92,
+              "text": "AI Bot",
+              "label": "AI Bot · 总BOT",
+              "markers": [
+                "chief-badge"
+              ]
+            },
+            {
+              "id": "pin-a",
+              "x": 141.5,
+              "y": 70,
+              "height": 92,
+              "text": "常用助手",
+              "label": "常用助手",
+              "markers": []
+            },
+            {
+              "id": "pin-b",
+              "x": 92,
+              "y": 174,
+              "height": 92,
+              "text": "资料助手",
+              "label": "资料助手 · 已排入队列",
+              "markers": [
+                "queued-dot"
+              ]
+            },
+            {
+              "id": "general-a",
+              "x": 12,
+              "y": 282,
+              "height": 54,
+              "text": "母鸡BOT",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "general-b",
+              "x": 12,
+              "y": 338,
+              "height": 54,
+              "text": "研究助手已排入队列",
+              "label": null,
+              "markers": [
+                "queued-dot"
+              ]
+            },
+            {
+              "id": "general-c",
+              "x": 12,
+              "y": 432,
+              "height": 54,
+              "text": "写作助手",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "daily-a",
+              "x": 12,
+              "y": 520,
+              "height": 54,
+              "text": "WB打卡鸡",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "daily-b",
+              "x": 12,
+              "y": 576,
+              "height": 54,
+              "text": "日程助手已排入队列",
+              "label": null,
+              "markers": [
+                "queued-dot"
+              ]
+            },
+            {
+              "id": "work-a",
+              "x": 12,
+              "y": 702,
+              "height": 54,
+              "text": "CODEX监管员",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "work-b",
+              "x": 12,
+              "y": 758,
+              "height": 54,
+              "text": "开发助手已排入队列",
+              "label": null,
+              "markers": [
+                "queued-dot"
+              ]
+            },
+            {
+              "id": "work-c",
+              "x": 12,
+              "y": 852,
+              "height": 54,
+              "text": "测试助手",
+              "label": null,
+              "markers": []
+            }
+          ]
+        },
+        {
+          "status": "teammate",
+          "rows": [
+            {
+              "id": "primary",
+              "x": 42.5,
+              "y": 70,
+              "height": 92,
+              "text": "AI Bot",
+              "label": "AI Bot · 总BOT",
+              "markers": [
+                "chief-badge"
+              ]
+            },
+            {
+              "id": "pin-a",
+              "x": 141.5,
+              "y": 70,
+              "height": 92,
+              "text": "常用助手",
+              "label": "常用助手",
+              "markers": []
+            },
+            {
+              "id": "pin-b",
+              "x": 92,
+              "y": 174,
+              "height": 92,
+              "text": "资料助手",
+              "label": "资料助手 · 正在等待队友…",
+              "markers": [
+                "teammate-wait-dot"
+              ]
+            },
+            {
+              "id": "general-a",
+              "x": 12,
+              "y": 282,
+              "height": 54,
+              "text": "母鸡BOT",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "general-b",
+              "x": 12,
+              "y": 338,
+              "height": 54,
+              "text": "研究助手正在等待队友…",
+              "label": null,
+              "markers": [
+                "teammate-wait-dot"
+              ]
+            },
+            {
+              "id": "general-c",
+              "x": 12,
+              "y": 394,
+              "height": 54,
+              "text": "写作助手",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "daily-a",
+              "x": 12,
+              "y": 482,
+              "height": 54,
+              "text": "WB打卡鸡",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "daily-b",
+              "x": 12,
+              "y": 538,
+              "height": 54,
+              "text": "日程助手正在等待队友…",
+              "label": null,
+              "markers": [
+                "teammate-wait-dot"
+              ]
+            },
+            {
+              "id": "work-a",
+              "x": 12,
+              "y": 626,
+              "height": 54,
+              "text": "CODEX监管员",
+              "label": null,
+              "markers": []
+            },
+            {
+              "id": "work-b",
+              "x": 12,
+              "y": 682,
+              "height": 54,
+              "text": "开发助手正在等待队友…",
+              "label": null,
+              "markers": [
+                "teammate-wait-dot"
+              ]
+            },
+            {
+              "id": "work-c",
+              "x": 12,
+              "y": 738,
+              "height": 54,
+              "text": "测试助手",
+              "label": null,
+              "markers": []
+            }
+          ]
+        }
+      ],
+      "requests": []
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\sidebar-fixed-order\\ui-layout-daylight-1440-working.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\sidebar-fixed-order\\ui-layout-daylight-1440-waiting.png"
+  ],
+  "url": "http://127.0.0.1:5173/__sidebar-fixed-order.html",
+  "failure": "AssertionError [ERR_ASSERTION]: unread has no status signal\n    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/sidebar-fixed-order-20261214/check-ui.mjs:60:127"
+}

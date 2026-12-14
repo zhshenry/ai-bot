@@ -1,5 +1,7 @@
 # REL002 · Windows 发版与 Issue 自动开发交接
 
+2026-12-15：三项指定聊天完成后，按用户授权准备 [v0.2.4-rc.4](release-v0.2.4-rc.4-20261215.md)。覆盖 Bot 概览与搜索／侧栏、Coding Agent 会话及桌面连接、记忆和签到增量；准确候选 Windows、一次构建、安装与双来源升级尚待本轮实测。
+
 2026-12-14 发行补记：v0.2.4-rc.3 已公开，准确候选、本机预检、完整 Windows、一次构建及安装／双来源升级通过；完整证据和收尾 CI 分别记录，逐项用例价值审查继续独立。 [本次发行与认证证据](release-v0.2.4-rc.3-20261214.md#rc-发行结果)。带日期的开发状态和失败原件保留。
 
 2026-12-14 RC3 补修：首轮完整 Windows 暴露旧历史读取诊断回归，已复现、修复并把旧读用例列为关键预检；50 项及类型／Lint 通过，新候选完整门禁仍须重新验证。见 [发行记录](release-v0.2.4-rc.3-20261214.md#首轮完整候选与旧历史读取补修)。
@@ -131,6 +133,65 @@ GrokBot 调度交接仍按原记录处理；Linux 产品主机已退役。旧 re
 - [x] 修正候选取得完整 Windows（39020 通过、0 失败）、全部 renderer UI（18 项）、原生 UI（18 组）、准确八片复用及真实 NSIS 安装／重启结果；此前失败证据保留。
 - [x] v0.2.2-rc.1 真实 GitHub 发布、NSIS 安装、冻结源码重新构建正式版、公开安装及 RC → 正式自动升级通过，见 [发行验收](release-v0.2.2-20261204.md)。
 - [ ] 真实 RC → 下一 RC 升级；本轮没有创建 RC.2。保持预发布订阅开启的正式接续仅有真实 bundled SDK／回环覆盖，不冒充实际安装升级。
+
+## 更新入口精简（2026-12-14）
+
+用户确认保留「帮助 → 检查更新」、「设置 → 关于 → 更新」及全局更新图标；仅移除公告页的重复安装按钮。全局图标按布局在侧栏或标题栏择一显示，原有下载进度、用户确认安装和失败重试沿用现状。
+
+| 场景 | 原预期 | 本次预期及兼容范围 |
+| --- | --- | --- |
+| 已下载版本的公告条目 | 提供重启安装按钮 | 仅提供版本说明的展开／收起，不触发安装 |
+| 已下载版本尚未进入发布列表 | 补齐版本说明和安装按钮 | 继续补齐版本说明，不提供安装按钮 |
+| 当前版本、历史说明及产品公告 | 当前版本标记、内容展开和公告动作 | 保留原行为 |
+| 帮助、设置及全局图标 | 检查、下载进度和确认安装 | 保留原行为，复用现有更新回归 |
+
+完成条件与任务：
+
+- [x] 移除公告页安装按钮及回调，只保留更新状态用于补齐版本说明。
+- [x] 更新并运行公告用例及三个保留入口的回归，检查类型与静态规则，结果见下表。
+- [x] 在隔离页面验证桌面／窄屏的说明展开与收起，无安装入口。
+- [x] 记录首轮文件范围、实际检查、界面证据及未完成范围，保留[首轮失败回执](evidence/update-entries-20261214/handoff/receipt.json)。
+- [x] 续接完成此前未完成的关联回归，分别执行源码和文档 checked handoff；最新状态及完整范围见[交接续接](#交接续接2026-12-14)的两份回执。
+
+| 实际检查 | 结果与边界 |
+| --- | --- |
+| Vitest：`AnnouncementsPage`、`announcement-history`、`AppSettingsRows.updates`、`SidebarProfileMenu.update`／`updates`、`UpdateIndicator` | 6 文件 52 项通过；公告只读、说明补齐及三个保留入口均覆盖 |
+| 变更的 4 个源／测试文件执行 `oxlint --deny-warnings` | 通过；清理公告回调及其唯一使用的 `installUpdate` 帮助函数 |
+| `pnpm exec tsc -p tsconfig.json --noEmit --incremental false` | 未通过：当时 `NativeCliAppCard.tsx` 的 3 项 Grok CLI 文案键诊断，属于已有并行改动 |
+| [同环境前后类型对比](evidence/update-entries-20261214/typecheck-comparison.json) | 使用已安装的兼容 TypeScript 6 API，在同一份工作区文本上仅把本次 4 文件换回 HEAD；前后均为相同 11 项诊断，全部位于其他并行文件，本次无新增。此辅助对比不等同于全量类型通过 |
+| [实际界面与交互](evidence/update-entries-20261214/rendered.json) | 独立 Vite、临时 Chrome 资料、隔离状态／公告／更新桥；1440×900 中文浅色、390×844 中文浅色、1100×820 英文深色均通过。页面身份、非空、无错误遮罩／运行错误、无横向溢出；点击展开、Enter 收起、返回聊天通过，检查／安装调用均为 0 |
+| [标准交接](evidence/update-entries-20261214/handoff/receipt.json) | CI 契约通过；公共源码守卫 100 项通过、1 项失败、3 项待办。失败为并行 CLI 页使用原生 `<select>`，[与 HEAD 的源码对比](evidence/update-entries-20261214/select-guard-scope.json)确认本次四个文件前后均未引入该控件；原件保留为 failed |
+| [未到达的交接检查](evidence/update-entries-20261214/remaining-checks-3/results.json) | 单独执行原回执尚未执行的命令。225 文件关联集在标准交接已有独立阻塞后[主动中止](evidence/update-entries-20261214/affected-stop.json)，未完成，部分日志保留；其余短检查逐项记录，不能将失败交接改为通过。过程中总表被并行修改，本次四个源／测试文件与原回执保持一致 |
+| [直接运行文件保护构建](evidence/update-entries-20261214/file-guard-direct.log) | `pnpm build:file-guard` 通过；补充执行器的首次该项调用缺少 pnpm 入口环境，原失败日志分别保留 |
+| 补充预算／反馈契约 | 原交接的名称筛选命令 4 项通过、69 项不匹配筛选；反馈 Node 41 项通过，见补充检查目录原始日志 |
+| 发布工具契约 | 原组 69 项通过、1 项因缺少 `npm_execpath` 失败；验证真实 pnpm 入口后，[仅复验失败用例](evidence/update-entries-20261214/readiness-worker-direct.log) 1 项通过。整组失败原件保留，不改写为整组通过 |
+
+界面证据：[桌面](evidence/update-entries-20261214/desktop.png)、[窄屏](evidence/update-entries-20261214/narrow.png)、[英文深色](evidence/update-entries-20261214/dark-en.png)。浏览器插件及 Playwright 未提供，复用项目既有 headless Chrome／CDP 工具，没有新增依赖。夹具与临时失败原件保留在 `.aibot-scratch/verify-tools/update-entries-20261214/` 和对应 `verify-evidence/`。
+
+CI 沿用现有 Vitest 发现与依赖选测；不改变打包依赖、NSIS 或发布配置。上述为首轮失败及中止历史，[首轮范围与哈希](evidence/update-entries-20261214/final-status.json)保持 not-ready，不作为最新就绪回执。当前验收与完整交接见下方续接记录；完整候选 Windows、真实安装及发行另验。
+
+### 交接续接（2026-12-14）
+
+用户要求继续补齐交接。当前工作区已改用共享 Select，此前的公共下拉框守卫和类型阻塞已消除。首轮失败、中止及本轮临时端口冲突原件全部保留。
+
+- [x] 复验公共守卫，运行完整前后端类型与范围 Lint。
+- [x] 重新验证当前隔离界面，并完整执行自动发现的关联集，没有后移用例。
+- [x] 执行源码和文档两份 checked handoff，分别冻结范围；同步本任务与总表。最终就绪须两份回执均为 passed 且当前文件指纹匹配。
+
+| 本轮检查 | 实际结果与原件 |
+| --- | --- |
+| 完整类型与范围 Lint | `pnpm typecheck`（前端和服务端）及四个源／测试文件的 `oxlint --deny-warnings` 均通过，见源码回执 check-1／check-2 |
+| 当前隔离界面 | 1440×900 中文浅色、390×844 中文浅色、1100×820 英文深色均通过；无运行错误、错误遮罩或横向溢出，说明点击展开／Enter 收起正常，返回按钮发出 showChat 动作，检查／安装调用均为 0。使用隔离 store、公告和更新桥，不代表已安装版本或真实更新安装验收 |
+| 公共源码守卫 | 31 文件，101 项通过、3 项原有 todo；原生下拉框守卫 2 项复验通过。没有新增跳过或改变断言 |
+| Windows 文件保护 | `pnpm build:file-guard` 通过，使用标准 pnpm 交接入口 |
+| 完整关联回归 | 225 文件、2,933 项全部通过，实际 1,289.22 秒；包括 201 个依赖发现文件及保守契约，原件为源码回执 check-7.log |
+| 预算、反馈与发布工具 | 按原名称筛选的预算 4 项通过、69 项不匹配筛选；反馈 Node 41 项、发布工具 Node 70 项全部通过 |
+| [源码 checked handoff](evidence/update-entries-completion-20261214/source-2/receipt.json) | schema 2，四个源／测试文件，10 项检查全部 passed；前后原始 SHA256 和 Git 对象一致 |
+| [文档 checked handoff](evidence/update-entries-completion-20261214/documents/receipt.json) | schema 2，覆盖 UX-CONTRACT、本 proposal、总表、检查单及最新界面证据共 8 文件；实际状态、必测命令及指纹直接保存在原件中 |
+
+最新界面：[桌面](evidence/update-entries-completion-20261214/ui/desktop.png)、[窄屏](evidence/update-entries-completion-20261214/ui/narrow.png)、[英文深色](evidence/update-entries-completion-20261214/ui/dark-en.png)及[交互报告](evidence/update-entries-completion-20261214/ui/rendered.json)。隔离工具遇到被占用的默认端口后改用系统临时空闲端口，[该次失败](evidence/update-entries-completion-20261214/source/receipt.json)原样保留。
+
+两份回执共同覆盖本项开发交付，源码先完成全部必测，文档在最后独立冻结；保持一个 worker、schema 2 和原发布门禁。本轮未创建版本、更新安装版或发版，准确候选的完整 Windows、真实 NSIS 安装及跨版本升级仍由后续发行单独认证。
 
 ## GrokBot 更新界面参考（暂缓实现）
 

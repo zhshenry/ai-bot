@@ -49,7 +49,9 @@ describe("BotInstructionsDialog", () => {
 
     expect(markup).toContain(instructions);
     expect(markup).not.toContain("PUBLIC-DISPLAY-BIO");
+    expect(markup).not.toContain("Research specialist");
     expect(markup).not.toContain("line-clamp");
+    expect(markup).toContain("Role instructions");
   });
 
   it("renders a clear empty state for blank instructions", () => {

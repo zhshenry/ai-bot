@@ -1,0 +1,49 @@
+{
+  "at": "2026-12-14T11:45:54.482Z",
+  "files": [
+    {
+      "file": "src/components/CommandPalette.tsx",
+      "sha256": "f4d0087e0a5147a10fdbfb07c8df745ca09914bbd557610ce564c9902caeee5c"
+    },
+    {
+      "file": "src/components/Sidebar.tsx",
+      "sha256": "4172ce4d9134b3583e172b1dfe83991c3d6920dba7155d61ff22d24de3027545"
+    },
+    {
+      "file": "src/components/SidebarSimpleTop.tsx",
+      "sha256": "bfee4de8a09ee144f420a4e1f1a3082307d15414b1e2553986404254e2f65881"
+    },
+    {
+      "file": "src/components/CommandPalette.dom.test.ts",
+      "sha256": "2ebeb0ed2ec5bd516effeae61895e5b0c14f751180a56838d5a11b7553ec197c"
+    },
+    {
+      "file": "src/components/CommandPalette.ime.test.ts",
+      "sha256": "d778c8f13311e8b9667e0fc750950a3b1eb13f03cbcee563c5e8ba0783dbfc4b"
+    },
+    {
+      "file": "src/components/CommandPalette.theme.dom.test.ts",
+      "sha256": "9d8167f950fa54049028e79e0570d2bde98682d9985be495b576e8228d3ae252"
+    },
+    {
+      "file": "src/components/Sidebar.simple-layout.test.ts",
+      "sha256": "9a92c43ae25496043c0031d94dedd2c9756ed3a1eccd71995e605b2bb30b9d04"
+    },
+    {
+      "file": "src/components/Sidebar.header.test.ts",
+      "sha256": "af4f2ed352ecf836a5aa89a17be44db44a5d57a4c2daaf1727e547f737baa8fb"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "d9d970e3ed465d7041d159ef90760d2f32908050fd1467fc45733f4bf54e2b4b"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "9eb7e1413aedf7df863645e95f09218f6c7ce0acffdeaaee045afce6d0785015"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "b89ca8a1c7bc589c42b69e80f2cbef3b15a9847dd2bf2282a351635e9c7d40fc"
+    }
+  ]
+}

@@ -1,0 +1,834 @@
+{
+  "readOnly": true,
+  "scope": "installed application code only; no personal history, login tokens, provider calls or GUI actions",
+  "qoder": {
+    "version": "0.6.9",
+    "main": "./out/main/index.js",
+    "archiveBytes": 209963447,
+    "candidates": [
+      {
+        "path": "node_modules/electron-updater/out/main.js",
+        "size": 4494
+      },
+      {
+        "path": "node_modules/electron-updater/node_modules/semver/preload.js",
+        "size": 83
+      },
+      {
+        "path": "node_modules/lazy-val/out/main.js",
+        "size": 605
+      },
+      {
+        "path": "node_modules/mammoth/lib/main.js",
+        "size": 2073
+      },
+      {
+        "path": "node_modules/semver/preload.js",
+        "size": 83
+      },
+      {
+        "path": "out/main/nodeCertificateTrustPreload.js",
+        "size": 486
+      },
+      {
+        "path": "out/main/qoderSdkDaemonHookMockPreload.js",
+        "size": 4210
+      },
+      {
+        "path": "out/preload/chunks/pluginViewRuntime-XnmzRvj8.css",
+        "size": 11269
+      },
+      {
+        "path": "out/preload/chunks/qoder-seti-De-nE9UX.woff",
+        "size": 32520
+      },
+      {
+        "path": "out/preload/crashBinding.cjs",
+        "size": 289
+      },
+      {
+        "path": "out/preload/index.cjs",
+        "size": 641671
+      },
+      {
+        "path": "out/preload/mcpAppGuest.cjs",
+        "size": 514694
+      },
+      {
+        "path": "out/preload/pluginViewDiagramRuntime.cjs",
+        "size": 729458
+      },
+      {
+        "path": "out/preload/pluginViewRuntime.cjs",
+        "size": 3535202
+      },
+      {
+        "path": "out/renderer/office-reader/main.js",
+        "size": 240
+      }
+    ],
+    "files": [
+      {
+        "path": "package.json",
+        "bytes": 3301,
+        "sha256": "23f45c1910f38c746b1020c5cb94b4fc7436a68f80fbf68a4996c0b9f6681b9a",
+        "matches": [
+          {
+            "key": "exposeInMainWorld",
+            "found": false
+          },
+          {
+            "key": "ipcMain.handle",
+            "found": false
+          },
+          {
+            "key": "listSessions",
+            "found": false
+          },
+          {
+            "key": "session:list",
+            "found": false
+          },
+          {
+            "key": "conversation:list",
+            "found": false
+          },
+          {
+            "key": "thread:list",
+            "found": false
+          },
+          {
+            "key": "createSession",
+            "found": false
+          },
+          {
+            "key": "renameSession",
+            "found": false
+          },
+          {
+            "key": "sendMessage",
+            "found": false
+          },
+          {
+            "key": "cancelSession",
+            "found": false
+          },
+          {
+            "key": "threadId",
+            "found": false
+          },
+          {
+            "key": "sessionId",
+            "found": false
+          },
+          {
+            "key": "sessionStore",
+            "found": false
+          },
+          {
+            "key": "sdk-daemon",
+            "found": false
+          },
+          {
+            "key": "userData",
+            "found": false
+          }
+        ]
+      },
+      {
+        "path": "out/main/index.js",
+        "bytes": 4509,
+        "sha256": "ffda666fa0cbc20c607902554485bb36641e177573d7a43e20a39701b725227f",
+        "matches": [
+          {
+            "key": "exposeInMainWorld",
+            "found": false
+          },
+          {
+            "key": "ipcMain.handle",
+            "found": false
+          },
+          {
+            "key": "listSessions",
+            "found": false
+          },
+          {
+            "key": "session:list",
+            "found": false
+          },
+          {
+            "key": "conversation:list",
+            "found": false
+          },
+          {
+            "key": "thread:list",
+            "found": false
+          },
+          {
+            "key": "createSession",
+            "found": false
+          },
+          {
+            "key": "renameSession",
+            "found": false
+          },
+          {
+            "key": "sendMessage",
+            "found": false
+          },
+          {
+            "key": "cancelSession",
+            "found": false
+          },
+          {
+            "key": "threadId",
+            "found": false
+          },
+          {
+            "key": "sessionId",
+            "found": false
+          },
+          {
+            "key": "sessionStore",
+            "found": false
+          },
+          {
+            "key": "sdk-daemon",
+            "found": false
+          },
+          {
+            "key": "userData",
+            "found": true,
+            "excerpt": "ror(\"DATA_DIRECTORY_REQUEST_INVALID\");const o=p(U(n),\"progress-profile\");await K(o,{recursive:!0}),i.setPath(\"userData\",o),i.setPath(\"sessionData\",o),i.on(\"window-all-closed\",()=>{}),await i.whenReady();const d=i.getLocale();for(;;){const T=await B(n,\"utf8\");if(T.length>1024)break;const c=JSON.parse(T),x=c.interfaceLanguage;if(typeof c.pid!=\"number\"||!Number.isInteger(c.pid)||c.pid<=0||!V(c.pid)||x!==void 0"
+          }
+        ]
+      },
+      {
+        "path": "out/preload/index.cjs",
+        "bytes": 641671,
+        "sha256": "84cf9c39185d68b958f275d27cd47fffbb1a67eff7b8c3bee0f643bd5029a6af",
+        "matches": [
+          {
+            "key": "exposeInMainWorld",
+            "found": true,
+            "excerpt": "op-pet\",sw=new URLSearchParams(window.location.search).get(\"surface\")===\"companion-activity\";ee.contextBridge.exposeInMainWorld(\"qoderRendererLifecycle\",ca),ee.contextBridge.exposeInMainWorld(\"qoderGuiUsage\",{report:t=>s.invoke(o.guiUsageReport,t)});nw?ee.contextBridge.exposeInMainWorld(\"qoderOnboardingOverlay\",Yy):iw?ee.contextBridge.exposeInMainWorld(\"qoderLiveVoiceOverlay\",$y):ow?ee.contextBridge.exposeI"
+          },
+          {
+            "key": "ipcMain.handle",
+            "found": false
+          },
+          {
+            "key": "listSessions",
+            "found": false
+          },
+          {
+            "key": "session:list",
+            "found": true,
+            "excerpt": "hat-session:record-message-action\",chatSessionExport:\"chat-session:export\",chatSessionListSharePdfFonts:\"chat-session:list-share-pdf-fonts\",chatSessionGetShareExportOptions:\"chat-session:get-share-export-options\",chatSessionPrepareShare:\"chat-session:prepare-share\",chatSessionPrepareArtifactShare:\"chat-session:prepare-artifact-share\",pluginArtifactShareSend:\"chat-session:plugin-artifact-share-send\",chatSess"
+          },
+          {
+            "key": "conversation:list",
+            "found": false
+          },
+          {
+            "key": "thread:list",
+            "found": false
+          },
+          {
+            "key": "createSession",
+            "found": true,
+            "excerpt": "function Wl(t,e,n){if(!t||typeof e!=\"function\")throw new Error(\"APP_PLUGIN_VIEW_VOICE_UNAVAILABLE\");const i=t.createSession(e),a=()=>{if(!n())throw new Error(\"APP_PLUGIN_VIEW_VOICE_USER_ACTION_REQUIRED\")};return{start:()=>(a(),i.start()),stop:()=>i.stop(),dispose:()=>i.dispose(),openPermissionSettings:()=>(a(),i.openPermissionSettings())}}function da(t,e,n=!1){return typeof t!=\"string\"?void 0:t.replace(new "
+          },
+          {
+            "key": "renameSession",
+            "found": false
+          },
+          {
+            "key": "sendMessage",
+            "found": true,
+            "excerpt": "ITY_UNAVAILABLE\",\"APPLICATION_CANCELLED\",\"QBOT_UPLOAD_FAILED\",\"QBOT_FILE_UNAVAILABLE\",\"QBOT_FILE_TOO_LARGE\"]},sendMessage:{input:WI,output:d(t=>{const e=r(t,\"output\");return{inputId:l(e.inputId,\"output.inputId\"),duplicate:v(e.duplicate,\"output.duplicate\")}}),scope:I.qbotSend,capability:\"qbot.sendMessage.v1\",errors:[\"APPLICATION_PERMISSION_DENIED\",\"APPLICATION_CAPABILITY_UNAVAILABLE\",\"APPLICATION_INVALID_REQ"
+          },
+          {
+            "key": "cancelSession",
+            "found": true,
+            "excerpt": "esumeSessionImport:t=>s.invoke(o.sessionImportResume,t),pauseSessionImport:()=>s.invoke(o.sessionImportPause),cancelSessionImport:()=>s.invoke(o.sessionImportCancel),onSessionImportProgressChanged:t=>{const e=(n,i)=>t(i);return s.on(o.sessionImportProgressChanged,e),()=>s.removeListener(o.sessionImportProgressChanged,e)},inspectRemoteQoderIdeImport:t=>s.invoke(o.remoteQoderIdeMigrationInspect,t),importRemot"
+          },
+          {
+            "key": "threadId",
+            "found": false
+          },
+          {
+            "key": "sessionId",
+            "found": true,
+            "excerpt": "(t=>{const e=r(t,\"session\");return{authorityEndpointId:l(e.authorityEndpointId,\"session.authorityEndpointId\"),sessionId:l(e.sessionId,\"session.sessionId\")}}),Z=d(t=>{const e=r(t,\"workspace\");return{endpointId:l(e.endpointId,\"workspace.endpointId\"),workspaceId:l(e.workspaceId,\"workspace.workspaceId\")}});function fd(t,e){if(t!==void 0)return A(t,e,(n,i)=>{const a=r(n,i);return{endpointId:l(a.endpointId,\"\"+i+\""
+          },
+          {
+            "key": "sessionStore",
+            "found": false
+          },
+          {
+            "key": "sdk-daemon",
+            "found": false
+          },
+          {
+            "key": "userData",
+            "found": false
+          }
+        ]
+      },
+      {
+        "path": "out/main/qoderSdkDaemonHookMockPreload.js",
+        "bytes": 4210,
+        "sha256": "d31a67fb6995b13333c62a7d32102cb1a15bfcc9a32f614aefc549d3ba07726c",
+        "matches": [
+          {
+            "key": "exposeInMainWorld",
+            "found": false
+          },
+          {
+            "key": "ipcMain.handle",
+            "found": false
+          },
+          {
+            "key": "listSessions",
+            "found": false
+          },
+          {
+            "key": "session:list",
+            "found": false
+          },
+          {
+            "key": "conversation:list",
+            "found": false
+          },
+          {
+            "key": "thread:list",
+            "found": false
+          },
+          {
+            "key": "createSession",
+            "found": false
+          },
+          {
+            "key": "renameSession",
+            "found": false
+          },
+          {
+            "key": "sendMessage",
+            "found": false
+          },
+          {
+            "key": "cancelSession",
+            "found": false
+          },
+          {
+            "key": "threadId",
+            "found": false
+          },
+          {
+            "key": "sessionId",
+            "found": false
+          },
+          {
+            "key": "sessionStore",
+            "found": false
+          },
+          {
+            "key": "sdk-daemon",
+            "found": false
+          },
+          {
+            "key": "userData",
+            "found": false
+          }
+        ]
+      }
+    ],
+    "bridgeChannels": [
+      "chatSessions.read",
+      "chatSessions.artifacts.read",
+      "chatSessions.submit",
+      "chatSessions.control",
+      "chatSessions.write",
+      "chatSessions.browserAccess",
+      "chatSessions.mcpApps",
+      "chatSessions.readSourceIcon.v1",
+      "chatSessions.updatePresentation.v1",
+      "chatSessions.getContextUsage.v1",
+      "chatSessions.addDirectories.v1",
+      "chatSessions.beginLiveVoiceActivity.v1",
+      "chatSessions.renewLiveVoiceActivity.v1",
+      "chatSessions.endLiveVoiceActivity.v1",
+      "chatSessions.catalog.list.v1",
+      "chatSessions.catalog.watch.v1",
+      "chatSessions.backgroundTasks.v1",
+      "chatSessions.fileChanges.v1",
+      "chatSessions.stageAttachment.v1",
+      "chatSessions.stageStructuredAttachment.v1",
+      "chatSessions.workspaceEntryOrigin.v1",
+      "chatSessions.discardAttachments.v1",
+      "chatSessions.prepareAttachment",
+      "chatSessions.prepareAttachment.v1",
+      "chatSessions.watchAttachmentPreparation",
+      "chatSessions.watchAttachmentPreparation.v1",
+      "chatSessions.stageAttachmentChunk",
+      "chatSessions.stageAttachmentChunk.v1",
+      "chatSessions.stageAttachment",
+      "chatSessions.discardAttachments",
+      "chatSessions.history.cache.v1",
+      "chatSessions.list.v1",
+      "chatSessions.listActivity.v1",
+      "chatSessions.getCreationOptions.v1",
+      "chatSessions.open.v1",
+      "chatSessions.readSummary.v1",
+      "chatSessions.readHistory.v1",
+      "chatSessions.submitRich.v1",
+      "chatSessions.explicitCreationModel.v1",
+      "chatSessions.interrupt.v1",
+      "chatSessions.respondInteraction.v1",
+      "chatSessions.setModel.v2",
+      "chatSessions.setPermissionMode.v2",
+      "chatSessions.setPlanMode.v2",
+      "chatSessions.markRead.v1",
+      "chatSessions.markUnread.v1",
+      "chatSessions.setWorkspacePinned.v1",
+      "chatSessions.rename.v2",
+      "chatSessions.archive.v2",
+      "chatSessions.restore.v1",
+      "chatSessions.changeArchiveScope.v1",
+      "chatSessions.changeDeletionScope.v1",
+      "chatSessions.delete.v1",
+      "chatSessions.fork.v1",
+      "chatSessions.listDevelopmentServers.v1",
+      "chatSessions.stopDevelopmentServer.v1",
+      "chatSessions.browserAccess.v1",
+      "chatSessions.restoreWorktree.v1",
+      "chatSessions.listWorktreeInitializations.v1",
+      "chatSessions.watchWorktreeInitialization.v2",
+      "chatSessions.watchState.v1",
+      "chatSessions.watchMessages.v1",
+      "chatSessions.watchCatalog.v1",
+      "chatSessions.mcpApps.entrypoints.v1",
+      "chatSessions.mcpApps.v1",
+      "chatSessions.setMessageFeedback.v1",
+      "chatSessions.submitDiagnosticFeedback.v1",
+      "chatSessions.controllerOwnedSessionExclusion.v1",
+      "chatSessions.prepareLiveVoice.v1",
+      "chatSessions.commitLiveVoice.v1",
+      "chatSessions.releaseLiveVoicePreparation.v1",
+      "chatSessions.appendLiveVoiceTranscript.v1",
+      "chatSessions.readAsyncQuestionAnswers.v1",
+      "chatSessions.search.v1",
+      "chatSessions.catalog.search.v1",
+      "chatSessions.readGeneratedImages.v1",
+      "chatSessions.readVisualization.v1",
+      "chatSessions.readMarkdownImages.v1",
+      "chatSessions.readShareImageThumbnail.v1",
+      "chatSessions.readMessageImageAttachment.v1",
+      "chatSessions.readComposerCatalog.v1",
+      "chatSessions.listComposerBrowserTabs.v1",
+      "chatSessions.readComposerPluginCapabilitySlice.v1",
+      "chatSessions.watchComposerCatalog.v1",
+      "chatSessions.searchReferenceCandidates.v1",
+      "chatSessions.resolveReference.v1",
+      "chatSessions.listHighlights.v1",
+      "chatSessions.watchHighlights.v2",
+      "chatSessions.removeHighlightSource.v2",
+      "chatSessions.listTurnArtifacts.v1",
+      "chatSessions.readTurnArtifact.v1",
+      "chatSessions.readTurnIndex.v1",
+      "chatSessions.readHistoryAround.v1",
+      "chatSessions.readControl.v1",
+      "chatSessions.watchControl.v1",
+      "chatSessions.snoozeUserQuestion.v1",
+      "chatSessions.dismissSuggestedPrompts.v1",
+      "chatSessions.editAndResend.v1",
+      "chatSessions.editAndResendAttachments.v1",
+      "chatSessions.mutateQueue.v1",
+      "chatSessions.steerQueuedTurn.v1",
+      "chatSessions.interruptAndRunQueuedTurn.v1",
+      "chatSessions.withdrawQueuedTurn.v1",
+      "chatSessions.watchHandoffGeneration.v2",
+      "chatSessions.registerHandoffDraft.v1",
+      "chatSessions.createFromHandoff.v1",
+      "chatSessions.discardHandoff.v1",
+      "chatSessions.submitHandoff.v1",
+      "chatSessions.goal.v1",
+      "chatSessions.skillEvolution.v1",
+      "chatSessions.sidebar.v1",
+      "chatSessions.listSideChats.v1",
+      "chatSessions.watchSideChats.v1",
+      "chatSessions.createSideChat.v1",
+      "chatSessions.cleanupSideChat.v1",
+      "chatSessions.cleanupExpiredSideChats.v1",
+      "chatSessions.ensureTurnCredits.v1",
+      "chatSessions.mcpApps.open",
+      "chatSessions.mcpApps.openEntrypoint",
+      "chatSessions.mcpApps.readCatalog",
+      "chatSessions.mcpApps.watchCatalog",
+      "chatSessions.mcpApps.readBootstrapChunk",
+      "chatSessions.mcpApps.callTool",
+      "chatSessions.mcpApps.listResources",
+      "chatSessions.mcpApps.readResource",
+      "chatSessions.mcpApps.readHostState",
+      "chatSessions.mcpApps.updateModelContext",
+      "chatSessions.mcpApps.sendMessage",
+      "chatSessions.mcpApps.close",
+      "chatSessions.mcpApps.clearModelContext",
+      "chatSessions.mcpApps.cancelMessage",
+      "chatSessions.mcpApps.confirmPresented",
+      "chatSessions.mcpApps.decideCreation",
+      "chatSessions.list",
+      "chatSessions.catalog.list",
+      "chatSessions.catalog.watch",
+      "chatSessions.listActivity",
+      "chatSessions.getCreationOptions",
+      "chatSessions.open",
+      "chatSessions.readSummary",
+      "chatSessions.readHistory",
+      "chatSessions.ensureTurnCredits",
+      "chatSessions.submitRich",
+      "chatSessions.prepareLiveVoice",
+      "chatSessions.commitLiveVoice",
+      "chatSessions.releaseLiveVoicePreparation",
+      "chatSessions.appendLiveVoiceTranscript",
+      "chatSessions.beginLiveVoiceActivity",
+      "chatSessions.renewLiveVoiceActivity",
+      "chatSessions.endLiveVoiceActivity",
+      "chatSessions.interrupt",
+      "chatSessions.respondInteraction",
+      "chatSessions.readControl",
+      "chatSessions.watchControl",
+      "chatSessions.snoozeUserQuestion",
+      "chatSessions.dismissSuggestedPrompts",
+      "chatSessions.editAndResend",
+      "chatSessions.mutateQueue",
+      "chatSessions.steerQueuedTurn",
+      "chatSessions.interruptAndRunQueuedTurn",
+      "chatSessions.withdrawQueuedTurn",
+      "chatSessions.setModel",
+      "chatSessions.setPermissionMode",
+      "chatSessions.setPlanMode",
+      "chatSessions.setMessageFeedback",
+      "chatSessions.submitDiagnosticFeedback",
+      "chatSessions.replaceControllerOwnedSessions",
+      "chatSessions.markRead",
+      "chatSessions.markUnread",
+      "chatSessions.setWorkspacePinned",
+      "chatSessions.replaceSidebarPlacements",
+      "chatSessions.listSidebarGroups",
+      "chatSessions.createSidebarGroup",
+      "chatSessions.updateSidebarGroup",
+      "chatSessions.setSidebarGroupMembership",
+      "chatSessions.clearSidebarGroup",
+      "chatSessions.archiveSidebarGroupSessions",
+      "chatSessions.rename",
+      "chatSessions.updatePresentation",
+      "chatSessions.readSourceIcon",
+      "chatSessions.archive",
+      "chatSessions.restore",
+      "chatSessions.changeArchiveScope",
+      "chatSessions.changeDeletionScope",
+      "chatSessions.delete",
+      "chatSessions.fork",
+      "chatSessions.listDevelopmentServers",
+      "chatSessions.stopDevelopmentServer",
+      "chatSessions.watchBrowserAccess",
+      "chatSessions.restoreWorktree",
+      "chatSessions.listWorktreeInitializations",
+      "chatSessions.watchWorktreeInitialization",
+      "chatSessions.watchState",
+      "chatSessions.watchMessages",
+      "chatSessions.watchCatalog",
+      "chatSessions.listHighlights",
+      "chatSessions.listTurnArtifacts",
+      "chatSessions.readTurnArtifact",
+      "chatSessions.watchHighlights",
+      "chatSessions.removeHighlightSource",
+      "chatSessions.readTurnIndex",
+      "chatSessions.readHistoryAround",
+      "chatSessions.readAsyncQuestionAnswers",
+      "chatSessions.search",
+      "chatSessions.catalog.search",
+      "chatSessions.listComposerBrowserTabs",
+      "chatSessions.readComposerCatalog",
+      "chatSessions.readComposerPluginCapabilitySlice",
+      "chatSessions.watchComposerCatalog",
+      "chatSessions.searchReferenceCandidates",
+      "chatSessions.resolveReference",
+      "chatSessions.readGeneratedImages",
+      "chatSessions.readVisualization",
+      "chatSessions.readMarkdownImages",
+      "chatSessions.readShareImageThumbnail",
+      "chatSessions.readMessageImageAttachment",
+      "chatSessions.getContextUsage",
+      "chatSessions.addDirectories",
+      "chatSessions.watchHandoffGeneration",
+      "chatSessions.registerHandoffDraft",
+      "chatSessions.createFromHandoff",
+      "chatSessions.discardHandoff",
+      "chatSessions.submitHandoff",
+      "chatSessions.getGoal",
+      "chatSessions.setGoal",
+      "chatSessions.resumeGoal",
+      "chatSessions.clearGoal",
+      "chatSessions.setGoalMaxTurns",
+      "chatSessions.readSkillEvolution",
+      "chatSessions.actSkillEvolution",
+      "chatSessions.stopBackgroundAgent",
+      "chatSessions.stopBackgroundProcess",
+      "chatSessions.moveTasksToBackground",
+      "chatSessions.readSubagentLiveContent",
+      "chatSessions.readBackgroundProcessOutput",
+      "chatSessions.readSubagentTranscript",
+      "chatSessions.fileChanges.getReview",
+      "chatSessions.fileChanges.getPatch",
+      "chatSessions.fileChanges.previewUndo",
+      "chatSessions.fileChanges.undo",
+      "chatSessions.listSideChats",
+      "chatSessions.watchSideChats",
+      "chatSessions.createSideChat",
+      "chatSessions.cleanupSideChat",
+      "chatSessions.cleanupExpiredSideChats",
+      "chat-session:sidebar-action-requested",
+      "chat-session:sidebar-action-respond",
+      "chat-session:sidebar-action-host-register",
+      "chat-session:sidebar-action-cancelled",
+      "chat-session:activity-playground-report",
+      "chat-session:assert-openable",
+      "chat-session:visualization-frame-url",
+      "chat-session:mcp-app-presented",
+      "chat-session:mcp-app-open",
+      "chat-session:mcp-app-call-tool",
+      "chat-session:mcp-app-list-resources",
+      "chat-session:mcp-app-read-resource",
+      "chat-session:mcp-app-close",
+      "chat-session:recording-note-create",
+      "chat-session:recording-note-complete",
+      "chat-session:recording-note-state-update",
+      "chat-session:recording-note-delete",
+      "chat-session:record-message-action",
+      "chat-session:export",
+      "chat-session:list-share-pdf-fonts",
+      "chat-session:get-share-export-options",
+      "chat-session:prepare-share",
+      "chat-session:prepare-artifact-share",
+      "chat-session:plugin-artifact-share-send",
+      "chat-session:release-artifact-share",
+      "chat-session:finalize-share",
+      "chat-session:share-to-discussions",
+      "chat-session:share-to-issues",
+      "chat-session:save-share",
+      "chat-session:save-spec-plan",
+      "chat-session:automation-archive",
+      "chat-session:sessions-archived",
+      "chat-session:deletion-block-reason",
+      "chat-session:subagent-live-content-watch",
+      "chat-session:subagent-live-content-unwatch",
+      "chat-session:subagent-live-content-changed",
+      "chat-session:background-process-output-watch",
+      "chat-session:background-process-output-unwatch",
+      "chat-session:background-process-output-changed",
+      "chat-session:default-dispatch-mode-get",
+      "chat-session:default-dispatch-mode-set",
+      "chat-session:default-dispatch-mode-changed",
+      "chat-session:user-question-silent-skip-get",
+      "chat-session:user-question-silent-skip-set",
+      "chat-session:user-question-silent-skip-changed",
+      "chat-session:prompt-suggestions-get",
+      "chat-session:prompt-suggestions-set",
+      "chat-session:prompt-suggestions-changed",
+      "chat-session:goal-max-turns-preference-get",
+      "chat-session:goal-max-turns-preference-set",
+      "chat-session:goal-max-turns-preference-changed",
+      "chat-session:recap-preferences-get",
+      "chat-session:recap-preferences-update",
+      "chat-session:recap-preferences-changed",
+      "chat-session:user-question-view-active",
+      "chat-session:user-question-activity"
+    ],
+    "exposedGlobals": [
+      "qoderRendererLifecycle",
+      "qoderGuiUsage",
+      "qoderOnboardingOverlay",
+      "qoderLiveVoiceOverlay",
+      "qoderDesktopPet",
+      "qoderDynamicIsland",
+      "qoderCompanionActivity",
+      "qoderDesktop"
+    ],
+    "contracts": {
+      "path": "out/preload/index.cjs",
+      "bytes": 641671,
+      "sha256": "84cf9c39185d68b958f275d27cd47fffbb1a67eff7b8c3bee0f643bd5029a6af",
+      "matches": [
+        {
+          "key": "exposeInMainWorld(\"qoderDesktop\"",
+          "found": true,
+          "excerpt": "\"qoderDynamicIsland\",ew):sw?ee.contextBridge.exposeInMainWorld(\"qoderCompanionActivity\",Jy):(ee.contextBridge.exposeInMainWorld(\"qoderDesktop\",pe),s.on(o.applicationMenuCloseShortcut,()=>{to?.()||pe.closeWindow().catch(()=>{})}));\n"
+        },
+        {
+          "key": "chatSessions.list.v1",
+          "found": true,
+          "excerpt": "n;const n=p(t,e,{minLength:1,maxLength:bx});return n.trim()||h(e,\"系统提示词不能为空白\"),n}const B=Object.freeze({list:\"chatSessions.list.v1\",listActivity:\"chatSessions.listActivity.v1\",getCreationOptions:\"chatSessions.getCreationOptions.v1\",open:\"chatSessions.open.v1\",readSummary:\"chatSessions.readSummary.v1\",readHistory:\"chatSessions.readHistory.v1\",historyCache:vx,submitRich:\"chatSessions.submitRich.v1\",explicitCr"
+        },
+        {
+          "key": "chatSessions.submitRich.v1",
+          "found": true,
+          "excerpt": "adSummary:\"chatSessions.readSummary.v1\",readHistory:\"chatSessions.readHistory.v1\",historyCache:vx,submitRich:\"chatSessions.submitRich.v1\",explicitCreationModel:\"chatSessions.explicitCreationModel.v1\",interrupt:\"chatSessions.interrupt.v1\",respondInteraction:\"chatSessions.respondInteraction.v1\",setModel:\"chatSessions.setModel.v2\",setPermissionMode:\"chatSessions.setPermissionMode.v2\",setPlanMode:\"chatSessions."
+        },
+        {
+          "key": "chatSessions.rename.v2",
+          "found": true,
+          "excerpt": "d.v1\",markUnread:\"chatSessions.markUnread.v1\",setWorkspacePinned:\"chatSessions.setWorkspacePinned.v1\",rename:\"chatSessions.rename.v2\",archive:\"chatSessions.archive.v2\",restore:\"chatSessions.restore.v1\",changeArchiveScope:\"chatSessions.changeArchiveScope.v1\",changeDeletionScope:\"chatSessions.changeDeletionScope.v1\",delete:\"chatSessions.delete.v1\",fork:\"chatSessions.fork.v1\",listDevelopmentServers:\"chatSessio"
+        },
+        {
+          "key": "chatSessions.readControl.v1",
+          "found": true,
+          "excerpt": "Around,errors:jc})}),Mk=[\"preparing\",\"starting-session\",\"waiting-model\",\"responding\"],He=Object.freeze({read:\"chatSessions.readControl.v1\",watch:\"chatSessions.watchControl.v1\",snoozeUserQuestion:\"chatSessions.snoozeUserQuestion.v1\",dismissSuggestedPrompts:\"chatSessions.dismissSuggestedPrompts.v1\",editAndResend:\"chatSessions.editAndResend.v1\",editAndResendAttachments:\"chatSessions.editAndResendAttachments.v1"
+        },
+        {
+          "key": "chatSessions.stopBackgroundAgent",
+          "found": true,
+          "excerpt": "chatSessions.readSkillEvolution\":ad.readSkillEvolution,\"chatSessions.actSkillEvolution\":ad.actSkillEvolution,\"chatSessions.stopBackgroundAgent\":Ut.stopBackgroundAgent,\"chatSessions.stopBackgroundProcess\":Ut.stopBackgroundProcess,\"chatSessions.moveTasksToBackground\":Ut.moveTasksToBackground,\"chatSessions.readSubagentLiveContent\":Ut.readSubagentLiveContent,\"chatSessions.readBackgroundProcessOutput\":Ut.readBac"
+        },
+        {
+          "key": "chatSessions.createFromHandoff.v1",
+          "found": true,
+          "excerpt": "eration:\"chatSessions.watchHandoffGeneration.v2\",registerDraft:\"chatSessions.registerHandoffDraft.v1\",create:\"chatSessions.createFromHandoff.v1\",discard:\"chatSessions.discardHandoff.v1\",submit:\"chatSessions.submitHandoff.v1\"}),XE=16*1024,YE=d(t=>{const e=r(t,\"input\");return{session:E.parse(e.session),purpose:p(e.purpose,\"input.purpose\",{maxLength:null})}});function ul(t,e){const n=r(t,e),i=m(n.phase,\"\"+e+\"."
+        },
+        {
+          "key": "\"chatSessions\"",
+          "found": true,
+          "excerpt": "Keys:[]},AGENT_TEAM_ACCEPTANCE_UNAVAILABLE:{domain:\"agentTeams\",detailKeys:[]},CHAT_SESSION_NOT_FOUND:{domain:\"chatSessions\",detailKeys:[]},PLUGIN_PREVIEW_TRANSPORT_UNSUPPORTED:{domain:\"pluginPreviews\",detailKeys:[]},CHAT_SESSION_CONFLICT:{domain:\"chatSessions\",detailKeys:[\"state\"]},CHAT_SESSION_FORGE_PERMISSION_SYNC_FAILED:{domain:\"chatSessions\",detailKeys:[\"failedCount\",\"failedSessionIds\",\"leaderCommitted"
+        }
+      ]
+    }
+  },
+  "trae": {
+    "version": "3.4.25",
+    "files": [
+      {
+        "path": "out/vs/workbench/workbench.desktop.main.js",
+        "bytes": 19447912,
+        "sha256": "8b58a93406afad274aafec0d4004fcb09893f8d10fcb43282fa415cc3c03e24e",
+        "matches": [
+          {
+            "key": "ICubeChatService",
+            "found": false
+          },
+          {
+            "key": "IChatService",
+            "found": true,
+            "excerpt": "[i.Cancelled=2]=\"Cancelled\",i[i.Failed=3]=\"Failed\",i[i.NeedsInput=4]=\"NeedsInput\"})(BHi||(BHi={}));var jn=Ee(\"IChatService\"),zie=\"accessibility.voice.keywordActivation\";U();var qD;(function(i){i[i.Output=1]=\"Output\",i[i.OutputItems=2]=\"OutputItems\",i[i.ExecutionState=3]=\"ExecutionState\"})(qD||(qD={}));var TNe=Ee(\"INotebookExecutionService\"),CE;(function(i){function e(p){return{mime:p.mime,valueBytes:p.data}"
+          },
+          {
+            "key": "ICubeAiAgentService",
+            "found": false
+          },
+          {
+            "key": "getChatHistory",
+            "found": false
+          },
+          {
+            "key": "getSessionList",
+            "found": false
+          },
+          {
+            "key": "createSession",
+            "found": true,
+            "excerpt": "s?br([...Nw.providerScopes[0],...e.additionalScopes]):Nw.providerScopes[0],n=await this.authenticationService.createSession(t,s,{extraAuthorizeParameters:{get_started_with:\"copilot-vscode\"},provider:e?.useSocialProvider});this.authenticationExtensionsService.updateAccountPreference(Nw.extensionId,t,n.account),this.authenticationExtensionsService.updateAccountPreference(Nw.chatExtensionId,t,n.account);const "
+          },
+          {
+            "key": "renameSession",
+            "found": true,
+            "excerpt": "ession==\"object\"&&e.session!==null}return!1}var Nus=class y3s extends q{static{this.id=\"workbench.action.chat.renameSession\"}constructor(){super({id:y3s.id,title:h(6e3,null),f1:!1,category:nn,icon:P.pencil,keybinding:{weight:200,primary:60,when:C.equals(\"focusedView\",\"workbench.view.chat.sessions.local\")}})}async run(e,t){if(!t)return;const s=t.session.label,n=e.get(cp),r=e.get(ve),o=e.get(jn);try{await n.s"
+          },
+          {
+            "key": "deleteSession",
+            "found": true,
+            "excerpt": "alGetIndex().entries).length>0}isSessionEmpty(e){return this.internalGetIndex().entries[e]?.isEmpty??!0}async deleteSession(e){await this.storeQueue.queue(async()=>{await this.internalDeleteSession(e),await this.flushIndex()})}async clearAllSessions(){await this.storeQueue.queue(async()=>{const e=this.internalGetIndex(),t=Object.keys(e.entries);this.logService.info(`ChatSessionStore: Clearing ${t.length} ch"
+          },
+          {
+            "key": "cancelChat",
+            "found": false
+          },
+          {
+            "key": "checkin_credits/status",
+            "found": false
+          },
+          {
+            "key": "req_source",
+            "found": true,
+            "excerpt": "is._cnEntitlementRequestGeneration||n!==this._cnEntitlementFreshnessRevision)return;const c={require_usage:!0,req_source:Ry(this.productService)?$Ye.Lite:$Ye.IDE},d=Date.now();let u;try{u=await this.ttNetService.fetchJSON({url:l,method:\"POST\",data:c,headers:{\"Content-Type\":\"application/json\",Authorization:`Cloud-IDE-JWT ${a.token}`,...this._envHeader},timeout:cJt})}catch(g){throw this._reportCommercialApiRe"
+          },
+          {
+            "key": "workspaceStorage",
+            "found": true,
+            "excerpt": ":kW.STORAGE_IN_MEMORY})),this.profileStorage=this._register(new q5(new MRe,{hint:kW.STORAGE_IN_MEMORY})),this.workspaceStorage=this._register(new q5(new MRe,{hint:kW.STORAGE_IN_MEMORY})),this.iCubeProfileStorage=this._register(new q5(new MRe,{hint:kW.STORAGE_IN_MEMORY})),this._register(this.workspaceStorage.onDidChangeStorage(i=>this.emitDidChangeValue(1,i))),this._register(this.profileStorage.onDidChangeSt"
+          }
+        ]
+      },
+      {
+        "path": "out/main.js",
+        "bytes": 3828106,
+        "sha256": "c457afda4039ddd2d2ef7daefd6d117b5d45fd5292d895dc71003f4204144ad5",
+        "matches": [
+          {
+            "key": "ICubeChatService",
+            "found": false
+          },
+          {
+            "key": "IChatService",
+            "found": false
+          },
+          {
+            "key": "ICubeAiAgentService",
+            "found": false
+          },
+          {
+            "key": "getChatHistory",
+            "found": false
+          },
+          {
+            "key": "getSessionList",
+            "found": false
+          },
+          {
+            "key": "createSession",
+            "found": true,
+            "excerpt": ".cloneFile(r,s)}onFileChange(t,e){const i=new Y({onWillAddFirstListener:()=>{this.sessionToWatcher.set(e,this.createSessionFileWatcher(t,i))},onDidRemoveLastListener:()=>{Sn(this.sessionToWatcher.get(e)),this.sessionToWatcher.delete(e)}});return i.event}async watch(t,e,i,r,s){const n=this.sessionToWatcher.get(e);if(n){const o=this.transformIncoming(t,r),a=n.watch(i,o,s);this.watchRequests.set(e+i,a)}}async "
+          },
+          {
+            "key": "renameSession",
+            "found": false
+          },
+          {
+            "key": "deleteSession",
+            "found": false
+          },
+          {
+            "key": "cancelChat",
+            "found": true,
+            "excerpt": ":Yg.WIDTH},minHeight:PC,maxWidth:W$,maxHeight:0})),r.add(Ne(()=>{this._chatResize=void 0}))}const n=()=>this._cancelChatInteraction();i.on(\"blur\",n),i.on(\"hide\",n),i.webContents.on(\"render-process-gone\",n),i.webContents.on(\"did-start-loading\",n);const o=()=>this._setQuickInputVoiceActive(!1);if(i.webContents.on(\"render-process-gone\",o),i.webContents.on(\"did-start-loading\",o),r.add(Ne(()=>{i.removeListener(\""
+          },
+          {
+            "key": "checkin_credits/status",
+            "found": true,
+            "excerpt": "\",\"activity_info\",void 0,void 0,this.userInfo,e),fetchCheckin:e=>this._requestCheckinCredits(\"/trae/api/v2/ug/checkin_credits/status\",\"POST\",\"checkin_status\",e),action:e=>this._requestCommercialActivity(\"/trae/api/v2/ug/activity/action\",\"activity_handle\",Uv,void 0,this.userInfo,e),invalidate:e=>{e.generation!==this.accountGeneration||e.userId!==this.userInfo?.userId||(this.pendingFetchRequest=void 0,this.pe"
+          },
+          {
+            "key": "req_source",
+            "found": true,
+            "excerpt": "ube/deviceModelHeader.js\"(){\"use strict\"}});function Ptt(t,e,i){return{trae_client:t?\"Lite\":\"IDE\",device_id:e,req_source:t?2:1,client_version:i}}function Rtt(t){if(!Array.isArray(t.balance_summary))return;const e=t.total_balance===void 0&&t.balance_summary.length===0?0:t.total_balance;if(typeof e!=\"number\"||!Number.isFinite(e))return;const i=[];let r,s;for(const c of t.balance_summary){if(!c||typeof c.sourc"
+          },
+          {
+            "key": "workspaceStorage",
+            "found": true,
+            "excerpt": "turn this.args.extHostLogsPath?de.file(this.args.extHostLogsPath):void 0}get sync(){return this.args.sync}get workspaceStorageHome(){return mt(this.appSettingsHome,\"workspaceStorage\")}get localHistoryHome(){return mt(this.appSettingsHome,\"History\")}get keyboardLayoutResource(){return mt(this.userRoamingDataHome,\"keyboardLayout.json\")}get argvResource(){const t=Qr.VSCODE_PORTABLE;return t?de.file(Q(t,\"argv.j"
+          }
+        ]
+      }
+    ]
+  }
+}

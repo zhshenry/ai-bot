@@ -1,0 +1,64 @@
+{
+  "at": "2026-12-14T16:22:22.5815253Z",
+  "reason": "Owner-verified Hermes consumer fixture changed after capture. Stop before applying the corrected read-permission and full-model-reply assertions; preserve the old archive and report, then re-freeze before running gates.",
+  "runnerCommand": "\"C:\\Program Files\\nodejs\\node.exe\" C:\\Users\\henry\\.codex\\worktrees\\search-directory-handoff-20261214\\ai_bot\\scripts\\release\\preflight-vitest.mjs run C:\\Users\\henry\\.codex\\worktrees\\search-directory-handoff-20261214\\ai_bot\\docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\search-directory-20261214\\handoff-source-snapshot-v2\\check-8.log.input.json",
+  "processes": [
+    {
+      "ProcessId": 112880,
+      "ParentProcessId": 90064,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-15T00:07:35.552919+08:00"
+    },
+    {
+      "ProcessId": 91752,
+      "ParentProcessId": 112880,
+      "Name": "conhost.exe",
+      "CreationDate": "2026-12-15T00:07:35.559183+08:00"
+    },
+    {
+      "ProcessId": 90468,
+      "ParentProcessId": 112880,
+      "Name": "esbuild.exe",
+      "CreationDate": "2026-12-15T00:07:35.960105+08:00"
+    },
+    {
+      "ProcessId": 108060,
+      "ParentProcessId": 112880,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-15T00:22:01.09724+08:00"
+    },
+    {
+      "ProcessId": 106388,
+      "ParentProcessId": 108060,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-15T00:22:15.957319+08:00"
+    },
+    {
+      "ProcessId": 33028,
+      "ParentProcessId": 108060,
+      "Name": "node.exe",
+      "CreationDate": "2026-12-15T00:22:16.88536+08:00"
+    },
+    {
+      "ProcessId": 98444,
+      "ParentProcessId": 106388,
+      "Name": "conhost.exe",
+      "CreationDate": "2026-12-15T00:22:16.011664+08:00"
+    },
+    {
+      "ProcessId": 95556,
+      "ParentProcessId": 33028,
+      "Name": "conhost.exe",
+      "CreationDate": "2026-12-15T00:22:16.890891+08:00"
+    }
+  ],
+  "stopped": [
+    95556,
+    33028,
+    90468,
+    91752,
+    112880
+  ],
+  "archive": "frozen-source-v2.tar.gz",
+  "handoffParentKept": 90064
+}

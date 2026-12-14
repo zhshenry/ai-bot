@@ -2,6 +2,12 @@ import { describe, expect, it } from "vitest";
 import { HOSTED_MCP_APPS, hostedConnections, hostedMcpApp, hostedServerName, ownMcpServer } from "./hosted-mcp-apps";
 
 describe("retired hosted apps", () => {
+  it("keeps native Qoder/TRAE connections in their own cards while retaining unrelated aliases", () => {
+    for (const name of ["qoder-cn-desktop", "trae-cn-desktop"]) {
+      const server = { name, command: "node", args: ["/fixture/harness-mcp-proxy.js", "desktop", "00000000-0000-4000-8000-000000000001", name] };
+      expect(ownMcpServer(server)).toBe(false); expect(ownMcpServer({ ...server, name: "unrelated-alias" })).toBe(true);
+    }
+  });
   it("offers official food and travel apps and ignores retired connection counts", () => {
     expect(HOSTED_MCP_APPS.map((app) => app.id)).toEqual(["gmail", "github", "mcd", "luckin", "amap", "amap-ride", "didi"]);
     expect(Object.values(hostedConnections([{ type: "http", url: "https://mcp.agentmail.to/mcp", enabled: true, auth: "signed-in" }])).every((connected) => !connected)).toBe(true);

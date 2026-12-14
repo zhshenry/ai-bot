@@ -1,0 +1,30 @@
+from PIL import Image, ImageChops, ImageDraw, ImageOps
+from pathlib import Path
+import json
+import sys
+
+root = Path.cwd()
+source = root / 'docs/requirements/shared/rel005-upstream-retirement-and-identity/design/search-directory-20261214/selected.png'
+pictures = Path('C:/Users/henry/.codex/visualizations/2026/12/08/01a255de-6ddf-7401-bf47-ea6eb26574a3/search-directory')
+run = sys.argv[1] if len(sys.argv) > 1 else 'first-ui'
+tag = 'final' if run == 'final-ui' else 'first'
+implementation = pictures / (run + '-zh-daylight-1440x1024-directory.png')
+images = [Image.open(path).convert('RGB') for path in [source, implementation]]
+bounds = []
+for image in images:
+    mask = ImageChops.darker(ImageChops.darker(*image.split()[:2]), image.split()[2]).point(lambda value: 255 if value > 244 else 0)
+    bounds.append(mask.getbbox())
+full = Image.new('RGB', (2880, 1056), '#eeeeee')
+detail = Image.new('RGB', (1360, 834), '#eeeeee')
+for index, image in enumerate(images):
+    full.paste(ImageOps.contain(image, (1440, 1024)), (index * 1440, 32))
+    detail.paste(ImageOps.contain(image.crop(bounds[index]), (660, 790)), (index * 680, 40))
+for image in [full, detail]:
+    draw = ImageDraw.Draw(image)
+    draw.text((16, 10), 'SELECTED REFERENCE', fill='black')
+    draw.text((image.width // 2 + 16, 10), 'RENDERED IMPLEMENTATION', fill='black')
+full.save(pictures / ('comparison-' + tag + '-full.png'))
+detail.save(pictures / ('comparison-' + tag + '-detail.png'))
+result = {'source': str(source), 'implementation': str(implementation), 'pixels': [image.size for image in images], 'modalBounds': bounds, 'normalizedDetail': [660, 790]}
+(pictures / ('comparison-' + tag + '.json')).write_text(json.dumps(result, indent=2), encoding='utf8')
+print(json.dumps(result))

@@ -1,0 +1,7 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "src/components/NativeCliSettings.dom.test.ts",
+    "src/components/PluginsPanel.native.test.ts"
+  ]
+}

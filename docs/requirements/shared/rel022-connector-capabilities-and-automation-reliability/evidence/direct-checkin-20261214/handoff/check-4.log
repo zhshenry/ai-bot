@@ -1,0 +1,43 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/routine-requests.test.ts (94 tests) 2307ms
+     ✓ keeps a monthly cron rule and its own timezone through confirmation, update, pause and resume  911ms
+ ✓ server/desktop-apps/workbuddy.test.ts (17 tests) 1217ms
+ ✓ src/components/TriggerCard.test.ts (16 tests) 1159ms
+     ✓ opens Edit over the whole page, never inside the transcript the card sits in  769ms
+ ✓ src/components/ApprovalCard.test.ts (47 tests) 68ms
+ ✓ server/app-checkin/workbuddy-csv.test.ts (2 tests) 22ms
+ ✓ src/lib/routine-display.test.ts (9 tests) 16ms
+ ✓ server/connector-capabilities.test.ts (4 tests) 7ms
+
+ Test Files  7 passed (7)
+      Tests  189 passed (189)
+   Start at  11:23:53
+   Duration  16.45s (transform 6.45s, setup 4.05s, import 5.67s, tests 4.80s, environment 714ms)
+
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 3000
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 3000
+    }
+  ]
+}

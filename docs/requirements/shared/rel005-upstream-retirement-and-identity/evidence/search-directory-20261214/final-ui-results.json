@@ -1,0 +1,297 @@
+{
+  "browser": "Independent Chrome with explicit user approval after in-app browser startup failed twice (0x800705AA)",
+  "cases": [
+    {
+      "language": "zh",
+      "skin": "daylight",
+      "width": 1440,
+      "height": 1024,
+      "interactions": [
+        "Entry opens Bot directory in saved order",
+        "Tab loop, Escape focus return and preserved draft",
+        "Typing searches all; Enter uses original message landing and selected Bot",
+        "Group category opens original group",
+        "Explicit Bot filter and IME Enter safety",
+        "Empty, error, loading and clear-query states keep frame fixed; Ctrl+K toggles",
+        "Long list scrolls internally without width change"
+      ],
+      "frames": [
+        {
+          "x": 390,
+          "y": 133,
+          "width": 660,
+          "height": 790
+        },
+        {
+          "x": 390,
+          "y": 133,
+          "width": 660,
+          "height": 790
+        },
+        {
+          "x": 390,
+          "y": 133,
+          "width": 660,
+          "height": 790
+        },
+        {
+          "x": 390,
+          "y": 133,
+          "width": 660,
+          "height": 790
+        },
+        {
+          "x": 390,
+          "y": 133,
+          "width": 660,
+          "height": 790
+        }
+      ],
+      "writes": []
+    },
+    {
+      "language": "en",
+      "skin": "midnight",
+      "width": 1440,
+      "height": 1024,
+      "interactions": [
+        "Entry opens Bot directory in saved order",
+        "Tab loop, Escape focus return and preserved draft",
+        "Typing searches all; Enter uses original message landing and selected Bot",
+        "Group category opens original group",
+        "Explicit Bot filter and IME Enter safety",
+        "Empty, error, loading and clear-query states keep frame fixed; Ctrl+K toggles",
+        "Long list scrolls internally without width change"
+      ],
+      "frames": [
+        {
+          "x": 390,
+          "y": 133,
+          "width": 660,
+          "height": 790
+        },
+        {
+          "x": 390,
+          "y": 133,
+          "width": 660,
+          "height": 790
+        },
+        {
+          "x": 390,
+          "y": 133,
+          "width": 660,
+          "height": 790
+        },
+        {
+          "x": 390,
+          "y": 133,
+          "width": 660,
+          "height": 790
+        },
+        {
+          "x": 390,
+          "y": 133,
+          "width": 660,
+          "height": 790
+        }
+      ],
+      "writes": []
+    },
+    {
+      "language": "zh",
+      "skin": "daylight",
+      "width": 430,
+      "height": 900,
+      "interactions": [
+        "Entry opens Bot directory in saved order",
+        "Tab loop, Escape focus return and preserved draft",
+        "Typing searches all; Enter uses original message landing and selected Bot",
+        "Group category opens original group",
+        "Explicit Bot filter and IME Enter safety",
+        "Empty, error, loading and clear-query states keep frame fixed; Ctrl+K toggles",
+        "Long list scrolls internally without width change"
+      ],
+      "frames": [
+        {
+          "x": 16,
+          "y": 71,
+          "width": 398,
+          "height": 790
+        },
+        {
+          "x": 16,
+          "y": 71,
+          "width": 398,
+          "height": 790
+        },
+        {
+          "x": 16,
+          "y": 71,
+          "width": 398,
+          "height": 790
+        },
+        {
+          "x": 16,
+          "y": 71,
+          "width": 398,
+          "height": 790
+        },
+        {
+          "x": 16,
+          "y": 71,
+          "width": 398,
+          "height": 790
+        }
+      ],
+      "writes": []
+    },
+    {
+      "language": "en",
+      "skin": "midnight",
+      "width": 430,
+      "height": 900,
+      "interactions": [
+        "Entry opens Bot directory in saved order",
+        "Tab loop, Escape focus return and preserved draft",
+        "Typing searches all; Enter uses original message landing and selected Bot",
+        "Group category opens original group",
+        "Explicit Bot filter and IME Enter safety",
+        "Empty, error, loading and clear-query states keep frame fixed; Ctrl+K toggles",
+        "Long list scrolls internally without width change"
+      ],
+      "frames": [
+        {
+          "x": 16,
+          "y": 71,
+          "width": 398,
+          "height": 790
+        },
+        {
+          "x": 16,
+          "y": 71,
+          "width": 398,
+          "height": 790
+        },
+        {
+          "x": 16,
+          "y": 71,
+          "width": 398,
+          "height": 790
+        },
+        {
+          "x": 16,
+          "y": 71,
+          "width": 398,
+          "height": 790
+        },
+        {
+          "x": 16,
+          "y": 71,
+          "width": 398,
+          "height": 790
+        }
+      ],
+      "writes": []
+    },
+    {
+      "language": "zh",
+      "skin": "daylight",
+      "width": 1100,
+      "height": 650,
+      "interactions": [
+        "Entry opens Bot directory in saved order",
+        "Tab loop, Escape focus return and preserved draft",
+        "Typing searches all; Enter uses original message landing and selected Bot",
+        "Group category opens original group",
+        "Explicit Bot filter and IME Enter safety",
+        "Empty, error, loading and clear-query states keep frame fixed; Ctrl+K toggles",
+        "Long list scrolls internally without width change"
+      ],
+      "frames": [
+        {
+          "x": 220,
+          "y": 56,
+          "width": 660,
+          "height": 570
+        },
+        {
+          "x": 220,
+          "y": 56,
+          "width": 660,
+          "height": 570
+        },
+        {
+          "x": 220,
+          "y": 56,
+          "width": 660,
+          "height": 570
+        },
+        {
+          "x": 220,
+          "y": 56,
+          "width": 660,
+          "height": 570
+        },
+        {
+          "x": 220,
+          "y": 56,
+          "width": 660,
+          "height": 570
+        }
+      ],
+      "writes": []
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "expectedErrors": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "url": "http://127.0.0.1:5173/api/search?q=error&limit=40"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "url": "http://127.0.0.1:5173/api/search?q=error&limit=40"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "url": "http://127.0.0.1:5173/api/search?q=error&limit=40"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "url": "http://127.0.0.1:5173/api/search?q=error&limit=40"
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+      "url": "http://127.0.0.1:5173/api/search?q=error&limit=40"
+    }
+  ],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-zh-daylight-1440x1024-directory.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-zh-daylight-1440x1024-messages.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-zh-daylight-1440x1024-empty.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-en-midnight-1440x1024-directory.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-en-midnight-1440x1024-messages.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-en-midnight-1440x1024-empty.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-zh-daylight-430x900-directory.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-zh-daylight-430x900-messages.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-zh-daylight-430x900-empty.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-zh-daylight-430x900-error.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-zh-daylight-430x900-long-list.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-en-midnight-430x900-directory.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-en-midnight-430x900-messages.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-en-midnight-430x900-empty.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-en-midnight-430x900-error.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-en-midnight-430x900-long-list.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-zh-daylight-1100x650-directory.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-zh-daylight-1100x650-messages.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\search-directory\\final-ui-zh-daylight-1100x650-empty.png"
+  ],
+  "browserVersion": "156.0.8078.80",
+  "passed": true
+}

@@ -1,0 +1,80 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ src/locales/vocabulary.test.ts (6 tests) 12344ms
+     ✓ hard-coded strings in src, server, electron and shared use the same words  12246ms
+ ✓ scripts/testing/ci-retry-list.test.ts (11 tests) 9365ms
+     ✓ retries a listed test in CI, records it, and leaves other tests alone  1656ms
+     ✓ stops retrying a file's listed tests once one of them fails every attempt  1526ms
+     ✓ reads its own list in a happy-dom test file, where the global URL is the DOM's  2897ms
+     ✓ runs every test without retries when the list cannot be read  1630ms
+     ✓ never retries outside CI  1630ms
+ ✓ src/locales/server-lines.test.ts (8 tests) 3561ms
+     ✓ the retained Chinese server lines have English fallbacks, and the server uses each English line  3028ms
+     ✓ only server-lines.ts (English) and server-line-packs.ts (the rest) read the language packs on the server  499ms
+ ✓ scripts/testing/duration-sequencer.test.ts (15 tests) 2221ms
+     ✓ runs every test file in exactly one shard for one to eight shards  1091ms
+     ✓ never puts two of the slowest files in one shard while a shard is free  943ms
+ ✓ scripts/testing/comment-history.test.ts (1 test) 5866ms
+     ✓ name no pull request or issue of this repo  5861ms
+ ✓ scripts/testing/file-size-ratchet.test.ts (1 test) 1771ms
+     ✓ no listed file grows, and no new file over 1,000 lines goes unlisted  1767ms
+ ✓ scripts/testing/lazy-server-modules.test.ts (1 test) 1116ms
+   ✓ the server loads archive and HTTP modules at first use  1112ms
+ ✓ src/components/touch-actions.test.ts (6 tests) 2701ms
+     ✓ finds the hover-revealed controls it guards  673ms
+     ✓ gives every hover-revealed action a touch fallback  934ms
+     ✓ reveals every hover-revealed action on keyboard focus  481ms
+     ✓ keeps the not-an-action list current  457ms
+ ✓ src/locales/sent-keys.test.ts (2 tests) 1290ms
+     ✓ are all in the English catalog  1092ms
+stdout | scripts/testing/store-read-ratchet.test.ts > whole-store reads > no file calls useStore() more often than written here
+Fewer useStore() calls than written in scripts/testing/store-read-ratchet.test.ts; lower these numbers (or run node scripts/tighten-ratchets.mjs):
+src/components/ActivityPanel.tsx: 1 → 0
+src/components/CallView.tsx: 4 → 3
+src/components/ChatEmptyState.tsx: 1 → 0
+src/components/ComputerFilesPane.tsx: 1 → 0
+src/components/EngineSetup.tsx: 5 → 4
+src/components/HelperIntro.tsx: 1 → 0
+src/components/LocalComputerSection.tsx: 1 → 0
+src/components/RoutineScheduleNote.tsx: 1 → 0
+src/components/SidebarConnectApps.tsx: 2 → 1
+src/components/SidebarFooter.tsx: 3 → 2
+src/components/SidebarTeamMenu.tsx: 2 → 1
+src/components/WindowFrameBar.tsx: 1 → 0
+src/components/announcements/AnnouncementsPage.tsx: 2 → 1
+src/components/app/PageTools.tsx: 1 → 0
+src/components/bot-panel/use-memory-doc.ts: 1 → 0
+
+ ✓ scripts/testing/store-read-ratchet.test.ts (1 test) 802ms
+     ✓ no file calls useStore() more often than written here  798ms
+ ✓ src/locales/data-keys.test.ts (1 test) 662ms
+   ✓ keeps no Data string that nothing reads  658ms
+ ✓ scripts/testing/host-e2e.test.ts (5 tests) 608ms
+     ✓ include every e2e file with a test that Linux skips  511ms
+ ✓ src/lib/random-uuid.test.ts (3 tests) 484ms
+     ✓ never calls crypto.randomUUID() without a fallback  468ms
+ ✓ server/testing/http-listen.test.ts (5 tests) 197ms
+ ✓ src/locales/everyday-words.test.ts (6 tests | 3 todo) 70ms
+ ✓ src/locales/settings-words.test.ts (2 tests) 61ms
+ ✓ src/locales/words.test.ts (3 tests) 53ms
+ ✓ src/locales/mcp-sign-in-path.test.ts (1 test) 44ms
+ ✓ src/components/Select.guard.test.ts (2 tests) 15ms
+ ✓ src/locales/native-keys.test.ts (3 tests) 31ms
+ ✓ src/lib/copy-text.guard.test.ts (2 tests) 32ms
+ ✓ src/locales/departments.test.ts (2 tests) 26ms
+ ✓ src/locales/trial-days.test.ts (3 tests) 25ms
+ ✓ server/turn-prompt-budget.test.ts (1 test) 21ms
+ ✓ src/locales/welcome-words.test.ts (2 tests) 17ms
+ ✓ src/locales/command-words.test.ts (2 tests) 18ms
+ ✓ scripts/testing/index-route-ratchet.test.ts (1 test) 12ms
+ ✓ src/components/settings/settings-places.test.ts (3 tests) 13ms
+ ✓ scripts/testing/tighten-ratchets.test.ts (3 tests) 10ms
+ ✓ src/locales/screen-words.test.ts (1 test) 8ms
+ ✓ src/locales/vm-confirm.test.ts (1 test) 7ms
+
+ Test Files  31 passed (31)
+      Tests  101 passed | 3 todo (104)
+   Start at  23:24:07
+   Duration  95.26s (transform 3.48s, setup 24.88s, import 13.85s, tests 43.45s, environment 5ms)
+

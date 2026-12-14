@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {constants,copyFileSync,existsSync,readFileSync,readdirSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+const tools='.aibot-scratch/verify-tools/search-directory-20261214';
+const base='docs/requirements/shared/rel005-upstream-retirement-and-identity';
+const evidence=base+'/evidence/search-directory-20261214';
+const proof=JSON.parse(readFileSync(evidence+'/code-handoff-proof.json','utf8'));
+assert.equal(proof.codePassed,true);assert.equal(proof.immutableInputs,true);
+assert(existsSync(evidence+'/cleanup-proof.json'));
+for(const name of ['receipt-proof.mjs','prepare-closure.mjs','prepare-locale-closure.mjs','handoff-locales-closure.json','cleanup-worktree.mjs','prepare-docs-closure.mjs','verify-closure.mjs']){
+  const from=join(tools,name),to=join(evidence,name+'.txt');
+  if(existsSync(to))assert(readFileSync(from).equals(readFileSync(to)));else copyFileSync(from,to,constants.COPYFILE_EXCL);
+}
+const files=['DESIGN.md','UX-CONTRACT.md','docs/requirements/README.md',base+'/proposal.md',base+'/tasks.md',base+'/qa-search-directory-20261214.md'];
+const generated=new Set(['handoff-docs-closure','handoff-locales-closure','closure-receipt-proof.json','final-status.json'].map(name=>evidence+'/'+name));
+function add(folder){for(const item of readdirSync(folder,{withFileTypes:true})){const path=folder+'/'+item.name;if(generated.has(path))continue;assert(!item.isSymbolicLink());if(item.isDirectory())add(path);else files.push(path);}}
+for(const dir of [base+'/design/search-directory-20261214',base+'/prototype/search-directory-20261214',evidence])add(dir);
+assert.equal(files.length,new Set(files).size);
+const input={requirement:'REL005',scope:'Bot 名录搜索的当前文档、需求索引、选稿、隔离原型及全部保留证据；源码和语言分别使用独立标准回执',files,checks:[['node','--check',base+'/prototype/search-directory-20261214/serve.mjs']],remaining:['本地开发验收；语言 schema 3 的未修改消费者仍需准确候选完整 Windows 八片及认证。','未进行真实安装或发布。'],blockers:[]};
+writeFileSync(tools+'/handoff-docs-closure.json',JSON.stringify(input,null,2)+'\n',{flag:'wx'});
+console.log(JSON.stringify({files:files.length,input:tools+'/handoff-docs-closure.json'}));

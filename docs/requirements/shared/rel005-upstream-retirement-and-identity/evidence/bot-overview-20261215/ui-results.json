@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "url": "http://127.0.0.1:5174/.aibot-scratch/verify-tools/bot-overview.html",
+  "checks": [
+    "three tabs; selected group order; one routine group",
+    "routine toggle persists without opening; task text opens editor; logs entry; Escape returns",
+    "role modal; Escape restores entry focus",
+    "model modal; picker Escape closes child then parent",
+    "permissions modal retains real save path",
+    "reply selection persists; notification switch persists",
+    "desktop/daylight: bounded pane, internal scroll, editable dialog, Escape",
+    "narrow/daylight: bounded pane, internal scroll, editable dialog, Escape",
+    "phone/daylight: bounded pane, internal scroll, editable dialog, Escape",
+    "short/daylight: bounded pane, internal scroll, editable dialog, Escape",
+    "desktop/midnight: bounded pane, internal scroll, editable dialog, Escape",
+    "narrow/midnight: bounded pane, internal scroll, editable dialog, Escape",
+    "phone/midnight: bounded pane, internal scroll, editable dialog, Escape",
+    "short/midnight: bounded pane, internal scroll, editable dialog, Escape"
+  ],
+  "errors": []
+}

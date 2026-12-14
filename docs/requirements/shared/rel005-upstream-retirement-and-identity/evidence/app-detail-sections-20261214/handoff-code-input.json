@@ -1,0 +1,26 @@
+{
+  "requirement": "REL005",
+  "scope": "所有 Apps 详情统一为能做什么、当前连接状态和使用 tips 三块说明，沿用各应用的原连接、配置和权限操作",
+  "files": [
+    "src/components/AppDetailSection.tsx",
+    "src/components/CodeAICard.tsx",
+    "src/components/DesktopAppCard.tsx",
+    "src/components/WorkBuddyCard.tsx",
+    "src/components/NativeCliAppCard.tsx",
+    "src/components/NativeOfficeCard.tsx",
+    "src/components/EmailCard.tsx",
+    "src/components/McpServersPanel.tsx",
+    "src/components/PluginsPanel.native.test.ts",
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json"
+  ],
+  "checks": [
+    ["pnpm", "exec", "oxlint", "--deny-warnings", "src/components/AppDetailSection.tsx", "src/components/CodeAICard.tsx", "src/components/DesktopAppCard.tsx", "src/components/WorkBuddyCard.tsx", "src/components/NativeCliAppCard.tsx", "src/components/NativeOfficeCard.tsx", "src/components/EmailCard.tsx", "src/components/McpServersPanel.tsx", "src/components/PluginsPanel.native.test.ts"],
+    ["pnpm", "exec", "tsc", "-b"],
+    ["pnpm", "exec", "vite", "build"],
+    ["pnpm", "i18n:check"]
+  ],
+  "remaining": ["本项为本地界面开发；准确候选完整 Windows、真实安装和发行另验"],
+  "blockers": []
+}

@@ -1,0 +1,101 @@
+{
+  "status": "passed",
+  "scope": "Actual AnnouncementsPage and release notes, isolated store/feed/updater, no user data",
+  "browser": "Browser plugin not available; Playwright not installed; repository headless Chrome CDP helper used without new dependencies",
+  "checks": [
+    {
+      "name": "desktop",
+      "width": 1440,
+      "height": 900,
+      "skin": "daylight",
+      "lang": "zh",
+      "url": "http://127.0.0.1:5173/.aibot-scratch/verify-tools/update-entries-20261214/fixture.html?skin=daylight&lang=zh",
+      "title": "AI Bot · 更新入口隔离验证",
+      "text": "公告2026年12月14日0.2.5 的新变化版本说明仍可阅读。. 更新操作更集中。.查看全部更改2026年12月13日0.2.4 的新变化更清晰的更新入口。. 保留完整版本记录。.查看全部更改当前版本2026年12月9日0.2.3 的新变化历史说明继续保留。.查看全部更改",
+      "buttons": [
+        "查看全部更改",
+        "查看全部更改",
+        "查看全部更改"
+      ],
+      "releases": [
+        "0.2.5",
+        "0.2.4",
+        "0.2.3"
+      ],
+      "overflow": false,
+      "errors": [],
+      "overlay": false,
+      "calls": {
+        "install": 0,
+        "check": 0,
+        "actions": []
+      },
+      "interaction": "Mouse expands notes; Enter collapses; Back returns to chat; no check or install calls",
+      "screenshot": "desktop.png"
+    },
+    {
+      "name": "narrow",
+      "width": 390,
+      "height": 844,
+      "skin": "daylight",
+      "lang": "zh",
+      "url": "http://127.0.0.1:5173/.aibot-scratch/verify-tools/update-entries-20261214/fixture.html?skin=daylight&lang=zh",
+      "title": "AI Bot · 更新入口隔离验证",
+      "text": "公告2026年12月14日0.2.5 的新变化版本说明仍可阅读。. 更新操作更集中。.查看全部更改2026年12月13日0.2.4 的新变化更清晰的更新入口。. 保留完整版本记录。.查看全部更改当前版本2026年12月9日0.2.3 的新变化历史说明继续保留。.查看全部更改",
+      "buttons": [
+        "查看全部更改",
+        "查看全部更改",
+        "查看全部更改"
+      ],
+      "releases": [
+        "0.2.5",
+        "0.2.4",
+        "0.2.3"
+      ],
+      "overflow": false,
+      "errors": [],
+      "overlay": false,
+      "calls": {
+        "install": 0,
+        "check": 0,
+        "actions": []
+      },
+      "interaction": "Mouse expands notes; Enter collapses; Back returns to chat; no check or install calls",
+      "screenshot": "narrow.png"
+    },
+    {
+      "name": "dark-en",
+      "width": 1100,
+      "height": 820,
+      "skin": "midnight",
+      "lang": "en",
+      "url": "http://127.0.0.1:5173/.aibot-scratch/verify-tools/update-entries-20261214/fixture.html?skin=midnight&lang=en",
+      "title": "AI Bot · 更新入口隔离验证",
+      "text": "AnnouncementsDec 14, 2026What's new in 0.2.5版本说明仍可阅读。. 更新操作更集中。.See all changesDec 13, 2026What's new in 0.2.4更清晰的更新入口。. 保留完整版本记录。.See all changesYou're on this versionDec 9, 2026What's new in 0.2.3历史说明继续保留。.See all changes",
+      "buttons": [
+        "See all changes",
+        "See all changes",
+        "See all changes"
+      ],
+      "releases": [
+        "0.2.5",
+        "0.2.4",
+        "0.2.3"
+      ],
+      "overflow": false,
+      "errors": [],
+      "overlay": false,
+      "calls": {
+        "install": 0,
+        "check": 0,
+        "actions": []
+      },
+      "interaction": "Mouse expands notes; Enter collapses; Back returns to chat; no check or install calls",
+      "screenshot": "dark-en.png"
+    }
+  ],
+  "limitations": [
+    "No installed-app update or public release"
+  ],
+  "url": "http://127.0.0.1:5173/.aibot-scratch/verify-tools/update-entries-20261214/fixture.html"
+}

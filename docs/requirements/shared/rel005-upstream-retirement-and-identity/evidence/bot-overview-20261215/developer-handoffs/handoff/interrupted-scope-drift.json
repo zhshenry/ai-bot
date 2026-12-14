@@ -1,0 +1,39 @@
+{
+  "at": "2026-12-15T00:55:28.7424708+08:00",
+  "reason": "Parallel content changes to three shared requirement documents invalidate this exact-scope receipt; source and test hashes are unchanged.",
+  "drift": [
+    {
+      "file": "docs/requirements/README.md",
+      "beforeObject": "b0f39854a848f35685616565feae9e908e1d1b6a",
+      "afterObject": "16daf5f5cc60e7d7600934a39f9497ecd504cb5b",
+      "beforeSha256": "b9387041c6b10ff367ed6d1e68148ead43bef7e3e7261b3b930c4472570fd59f",
+      "afterSha256": "ec38e0ffe7aa4c5a4457f4cf94a6c7ade362a99d160d3fb088dd8914676e3627"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "beforeObject": "bb4a49ff22c654d601897c7faa23847bdeda7c08",
+      "afterObject": "3b84239899afa26944d93b7148496f59f1d2d19a",
+      "beforeSha256": "9b5b20827fa17d3aa12a80b09c84e95fdcafb8c2e4354028e914635283d88d8b",
+      "afterSha256": "05de7627bf66701ea6ff43acad74d3b53a58285d327496ec66a3dcd057df82c9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+      "beforeObject": "dc14108dd66fabf923e857085b09182336c94b1c",
+      "afterObject": "764809aba77d840836e11138796aad4f1f6902e9",
+      "beforeSha256": "315c29d9730af916e63afc5c3fc249eb996a890f2fdb1bd9d1f945e5c240b8b9",
+      "afterSha256": "ce1f4b9d1149c7322be49b5ea093206d772f2964d4bab6de49d2f4b573dc3fe5"
+    }
+  ],
+  "stableFiles": 37,
+  "passedChecks": [
+    "check-1.log",
+    "check-2.log",
+    "check-3.log",
+    "check-4.log",
+    "check-5.log",
+    "check-6.log",
+    "check-7.log"
+  ],
+  "interruptedCheck": "check-8.log",
+  "countInterruptedAsPass": false
+}

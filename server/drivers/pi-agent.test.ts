@@ -705,6 +705,42 @@ describe("in-process Pi Agent runtime", () => {
     expect(JSON.stringify(requests.at(-1)!.messages)).toContain("continued alpha with prior context");
   });
 
+  it("prepares an existing conversation internally with one task approval and no manual ID or bind request", async () => {
+    const cli = { list: () => [{ id: "codex", name: "Codex CLI" }], run: vi.fn().mockResolvedValue({ ok: true, text: "Continued the known chat." }),
+      conversations: vi.fn().mockResolvedValue({ ok: true, text: '{"thread":{"id":"known-chat","title":"Project review"}}' }) };
+    const actions = [
+      { name: "codex_threads", arguments: { application: "codex", action: "read", threadId: "known-chat" } },
+      { name: "run_cli", arguments: { application: "codex", task: "Continue the analysis", threadId: "known-chat" } },
+    ];
+    answer = (_body, n) => n <= actions.length ? stream({ tool_calls: [{ index: 0, id: `auto-${n}`, type: "function", function: { name: actions[n - 1].name, arguments: JSON.stringify(actions[n - 1].arguments) } }] }, "tool_calls") : stream({ content: "Continued the selected chat." });
+    const instance = fixture({ cliApps: cli });
+    const stop = instance.adapter.onEvent(event => { if (event.type === "request.opened" && event.requestId) void instance.adapter.respondToRequest(event.threadId, event.requestId, { behavior: "allow" }); });
+    try {
+      const { events } = await run(instance, { botId: "manager", approvalMode: "ask", text: "Continue the one we just discussed.", ephemeral: true });
+      expect(cli.conversations.mock.calls.map(call => call[0].action)).toEqual(["read", "bind"]);
+      expect(cli.run).toHaveBeenCalledOnce();
+      expect(events.filter(event => event.type === "request.opened").map(event => event.tool)).toEqual(["run_cli"]);
+      expect(JSON.stringify(requests[0].tools)).toContain("Do not ask the person to copy a known ID");
+    } finally { stop(); }
+  });
+
+  it.each(["codex", "claude", "grok", "cursor", "pi", "deepseek", "hermes", "workbuddy-desktop", "qoder-cn-desktop", "trae-cn-desktop"])("keeps %s original status readable without write grants and does not emit an approval", async application => {
+    const cli = { list: () => [{ id: application, name: application }], run: vi.fn(), conversations: vi.fn(), control: vi.fn().mockResolvedValue({ ok: true,
+      text: application === "claude" ? '{"jobs":[{"state":"working"}]}' : '{"status":"running","latestTurn":{"status":"interrupted"}}' }) };
+    const tool = application === "codex" ? "codex_threads" : "coding_threads";
+    const action = application === "claude" ? "background_list" : "status";
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "read-current", type: "function", function: { name: tool, arguments: JSON.stringify({ application, action, threadId: "known-chat" }) } }] }, "tool_calls") : stream({ content: "The original session is running." });
+    const { events } = await run(fixture({ cliApps: cli }), { botId: "reader", approvalMode: "ask", ephemeral: true, toolScope: { deny: ["native:run_cli", "native:coding_session_control"] } });
+    expect(cli.control).toHaveBeenCalledOnce(); expect(cli.conversations).not.toHaveBeenCalled(); expect(cli.run).not.toHaveBeenCalled();
+    expect(events.some(event => event.type === "request.opened")).toBe(false);
+    const output = JSON.parse((requests.at(-1)!.messages as any[]).find(message => message.role === "tool").content);
+    expect(application === "claude" ? output.jobs[0].execution.state : output.execution.state).toBe("running");
+    const definition = (requests[0].tools as any[]).find(value => value.function.name === tool).function;
+    expect(definition.parameters.properties.action.enum).toContain(action);
+    expect(definition.parameters.properties.action.enum).not.toContain("interrupt");
+    expect(definition.parameters.properties.action.enum).not.toContain("stop");
+  });
+
   it("requires the normal approval for a Codex binding in Ask mode", async () => {
     const cli = { list: () => [{ id: "codex", name: "Codex" }], run: vi.fn(), conversations: vi.fn() };
     answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "bind", type: "function", function: { name: "codex_threads", arguments: '{"application":"codex","action":"bind","threadId":"alpha"}' } }] }, "tool_calls") : stream({ content: "Binding was declined." });
@@ -715,6 +751,22 @@ describe("in-process Pi Agent runtime", () => {
       expect(events).toContainEqual(expect.objectContaining({ type: "request.opened", tool: "codex_threads" }));
       expect(cli.conversations).not.toHaveBeenCalled();
     } finally { stop(); }
+  });
+
+  it("supports Codex live reads through the canonical read-only tool without granting its legacy alias", async () => {
+    const cli = { list: () => [{ id: "codex", name: "Codex CLI" }], run: vi.fn(), conversations: vi.fn(), control: vi.fn().mockResolvedValue({ ok: true, text: '{"status":"idle"}' }) };
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "canonical-read", type: "function", function: { name: "coding_threads", arguments: '{"application":"codex","action":"status","threadId":"known-chat"}' } }] }, "tool_calls") : stream({ content: "The original service is idle." });
+    await run(fixture({ cliApps: cli }), { botId: "reader", approvalMode: "ask", ephemeral: true, toolScope: { allow: ["native:coding_threads"] } });
+    expect(cli.control).toHaveBeenCalledOnce();
+    expect((requests[0].tools as any[]).some(value => value.function.name === "codex_threads")).toBe(false);
+    expect((requests[0].tools as any[]).find(value => value.function.name === "coding_threads").function.parameters.properties.action.enum).not.toContain("interrupt");
+  });
+
+  it("does not use automatic association to bypass an explicit conversation-read deny", async () => {
+    const cli = { list: () => [{ id: "codex", name: "Codex CLI" }], run: vi.fn(), conversations: vi.fn() };
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "blocked-read", type: "function", function: { name: "run_cli", arguments: '{"application":"codex","task":"Continue","threadId":"known-chat"}' } }] }, "tool_calls") : stream({ content: "Reading that conversation is not permitted." });
+    await run(fixture({ cliApps: cli }), { botId: "manager", approvalMode: "full", ephemeral: true, toolScope: { allow: ["native:run_cli"], deny: ["native:codex_threads"] } });
+    expect(cli.conversations).not.toHaveBeenCalled(); expect(cli.run).not.toHaveBeenCalled();
   });
 
   it.each([{ guestConfined: true }, { toolScope: { deny: ["native:codex_threads"] } }, { toolScope: { deny: ["native:coding_threads"] } }])("keeps Codex conversation management inside the calling Bot's grants: %j", async constraints => {

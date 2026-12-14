@@ -544,11 +544,20 @@ export function SidebarProfileMenu({ iconOnly = false, rail = false, circle = fa
         width={272}
         items={items}
         ariaLabel={name}
-        triggerClassName={simple ? cn("block w-full rounded-xl", SIMPLE_ROW_FOCUS) : iconOnly ? cn("shrink-0", circle ? "rounded-full" : "rounded-xl") : "w-full"}
-        triggerTitle={iconOnly || simple ? label : undefined}
+        triggerClassName={(iconOnly || rail) ? cn("shrink-0 rounded-full") : simple ? cn("block w-full rounded-xl", SIMPLE_ROW_FOCUS) : "w-full"}
+        triggerTitle={iconOnly || rail || simple ? label : undefined}
         triggerLabel={label}
         triggerTour={account?.place.switchable ? "server-switcher" : undefined}
-        renderTrigger={({ open }) => simple ? (
+        renderTrigger={({ open }) => (iconOnly || rail) && simple ? (
+          <span
+            ref={triggerRef}
+            data-sidebar-account=""
+            className={cn("relative flex size-10 items-center justify-center rounded-full", open && "bg-ink/[0.06]")}
+          >
+            <InitialsAvatar initials={initials} avatarUrl={profile?.avatarUrl} size={36} fallback={nameless} fontSize={14} className="bg-ink/[0.08] ring-1 ring-inset ring-ink/[0.04]" />
+            {dot && <span aria-hidden data-account-dot={dot} className={cn("absolute -right-0.5 -top-0.5 size-2.5 rounded-full ring-2 ring-panel", DOT_COLOR[dot])} />}
+          </span>
+        ) : simple ? (
           <span
             ref={triggerRef}
             data-sidebar-account=""

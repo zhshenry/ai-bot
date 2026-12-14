@@ -1,12 +1,11 @@
 import type { LocaleKey } from "@/locales";
 import type { BotSettingsSection } from "@/state/store";
 
-export const PANEL_TABS = ["settings", "details", "library", "computer"] as const;
+export const PANEL_TABS = ["settings", "library", "computer"] as const;
 export type PanelTab = (typeof PANEL_TABS)[number];
 
 export const TAB_LABEL: Record<PanelTab, LocaleKey> = {
-  settings: "botPanel.tab.settings",
-  details: "botPanel.tab.details",
+  settings: "botPanel.page.overview",
   library: "botPanel.tab.library",
   computer: "botPanel.tab.computer",
 };
@@ -17,10 +16,10 @@ export type PageId =
   | "memory" | "skills" | "execution"
   | "browser" | "folder" | "android"
   | "voice" | "blurb" | "team" | "chiefteams" | "mcp" | "tools" | "webhooks" | "visibility" | "slack"
-  | "overview" | "prompt" | "history";
+  | "overview" | "prompt" | "history" | "reply" | "more";
 
 /** The pages Simple mode draws; a link to any other page lands where its section does. */
-export const PANEL_PAGES = ["settings", "routines", "visibility", "memory", "skills", "execution", "browser", "where"] as const satisfies readonly PageId[];
+export const PANEL_PAGES = ["settings", "model", "approvals", "reply", "more", "routines", "visibility", "memory", "skills", "execution", "browser", "where"] as const satisfies readonly PageId[];
 export type PanelPageId = (typeof PANEL_PAGES)[number];
 
 export function isPanelPage(page: PageId): page is PanelPageId {
@@ -36,31 +35,33 @@ export interface PageMeta {
 export const PAGES: Record<PageId, PageMeta> = {
   settings: { title: "botPanel.page.settings", home: "settings" },
   where: { title: "computer.simple.whereWorks", home: "computer" },
-  setup: { title: "botSetup.ideas", home: "details" },
-  model: { title: "model.simple.model", home: "details" },
-  instructions: { title: "botSettings.simple.instructions", home: "details" },
-  approvals: { title: "botPanel.page.approvals", home: "details" },
-  routines: { title: "botSettings.simple.routines", home: "details" },
-  apps: { title: "botPanel.appsRow", home: "details", intro: "botPanel.apps.intro" },
-  memory: { title: "botPanel.memoryRow", home: "details" },
-  execution: { title: "execution.title", home: "details" },
-  skills: { title: "botSettings.simple.skills", home: "details", intro: "botSettings.simple.skillsHint" },
+  setup: { title: "botSetup.ideas", home: "settings" },
+  model: { title: "model.simple.model", home: "settings" },
+  instructions: { title: "botSettings.simple.instructions", home: "settings" },
+  approvals: { title: "botSettings.simple.permissions", home: "settings" },
+  reply: { title: "botSettings.replyStyle.title", home: "settings" },
+  more: { title: "botPanel.moreSettings", home: "settings" },
+  routines: { title: "botSettings.simple.routines", home: "settings" },
+  apps: { title: "botPanel.appsRow", home: "settings", intro: "botPanel.apps.intro" },
+  memory: { title: "botPanel.memoryRow", home: "settings" },
+  execution: { title: "execution.title", home: "settings" },
+  skills: { title: "botSettings.simple.skills", home: "settings", intro: "botSettings.simple.skillsHint" },
   browser: { title: "settings.sites.title", home: "computer" },
   folder: { title: "computer.files.folder", home: "computer" },
   android: { title: "botPanel.page.android", home: "computer" },
-  voice: { title: "botPanel.page.voice", home: "details" },
-  blurb: { title: "botPanel.page.blurb", home: "details" },
-  team: { title: "botPanel.page.team", home: "details" },
-  chiefteams: { title: "botPanel.page.chiefTeams", home: "details" },
-  mcp: { title: "connectors.tab.mcp", home: "details" },
-  tools: { title: "botAccess.tools.title", home: "details" },
-  webhooks: { title: "botPanel.page.webhooks", home: "details" },
-  always: { title: "botPanel.page.always", home: "details" },
+  voice: { title: "botPanel.page.voice", home: "settings" },
+  blurb: { title: "botPanel.page.blurb", home: "settings" },
+  team: { title: "botPanel.page.team", home: "settings" },
+  chiefteams: { title: "botPanel.page.chiefTeams", home: "settings" },
+  mcp: { title: "connectors.tab.mcp", home: "settings" },
+  tools: { title: "botAccess.tools.title", home: "settings" },
+  webhooks: { title: "botPanel.page.webhooks", home: "settings" },
+  always: { title: "botPanel.page.always", home: "settings" },
   visibility: { title: "botSettings.visibility.title", home: "settings" },
-  slack: { title: "botPanel.page.slack", home: "details" },
-  overview: { title: "botPanel.page.overview", home: "details" },
-  prompt: { title: "botPanel.page.prompt", home: "details" },
-  history: { title: "botPanel.page.history", home: "details" },
+  slack: { title: "botPanel.page.slack", home: "settings" },
+  overview: { title: "botPanel.page.overview", home: "settings" },
+  prompt: { title: "botPanel.page.prompt", home: "settings" },
+  history: { title: "botPanel.page.history", home: "settings" },
 };
 
 export const PAGE_IDS = Object.keys(PAGES) as PageId[];
@@ -76,19 +77,19 @@ export interface PanelTarget {
 const SECTION_TARGET: Record<BotSettingsSection, PanelTarget> = {
   overview: { tab: "settings" },
   identity: { tab: "settings" },
-  slack: { tab: "settings", anchor: "more" },
+  slack: { tab: "settings", page: "more" },
   soul: { tab: "settings", anchor: "instructions", editInstructions: true },
-  skills: { tab: "details", page: "skills" },
-  memory: { tab: "details", page: "memory" },
+  skills: { tab: "settings", page: "skills" },
+  memory: { tab: "settings", page: "memory" },
   library: { tab: "library" },
-  routines: { tab: "details", page: "routines" },
+  routines: { tab: "settings", anchor: "routines" },
   access: { tab: "computer" },
-  model: { tab: "details", anchor: "model" },
-  permissions: { tab: "settings", anchor: "approval" },
-  voice: { tab: "settings", anchor: "more" },
+  model: { tab: "settings", page: "model" },
+  permissions: { tab: "settings", page: "approvals" },
+  voice: { tab: "settings", page: "more" },
   visibility: { tab: "settings", page: "visibility" },
-  history: { tab: "settings", anchor: "more" },
-  usage: { tab: "details" },
+  history: { tab: "settings", page: "more" },
+  usage: { tab: "settings" },
 };
 
 export function sectionTarget(section: BotSettingsSection): PanelTarget {

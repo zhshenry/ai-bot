@@ -1,0 +1,3 @@
+{"status":"passed","version":"1.6.0","originalSessionRetained":true,"originalModelRetained":true,"rename":true,"messageInOriginalHistory":true,"steering":true,"interruptWithoutKillingOriginalProcess":true,"oldSessionRejectedAfterSwitch":true,"claims":"Official isolated Pi CLI + installed extension + loopback fake model; no user data or real model account","prompts":5,"bridgeTokensExposed":false}
+(node:111344) ExperimentalWarning: stripTypeScriptTypes is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)

@@ -43,7 +43,7 @@ test("connected detail shows Bot permissions and separates check-in from Desktop
   fixture.api.mockImplementation(async (path: string) => path === "/api/workbuddy/desktop" ? empty : path === "/api/mcp/servers" ? { servers: [{ name: "workbuddy", enabled: true }] } : { ...empty, connected: true, configured: true, auth: "ready", account: { id: "wb-fixture", name: "Fixture" }, checkin: { status: "ready" } });
   await act(async () => root.render(createElement(DesktopAppCard, { id: "workbuddy-desktop" })));
   expect(host.textContent).toContain("wb-fixture"); expect(host.textContent).toContain(t("workbuddy.checkin.ready")); expect(host.querySelector("[data-bot-access]")).not.toBeNull();
-  expect(host.textContent).toContain(t("desktopApps.pending")); expect(host.textContent).toContain(t("workbuddy.usage"));
+  expect(host.textContent).toContain(t("workbuddy.control.usage")); expect(host.querySelector("[data-workbuddy-control-action]")).not.toBeNull(); expect(host.textContent).toContain(t("workbuddy.usage"));
 });
 
 test("local history connects without check-in login and exposes independent Bot access", async () => {
@@ -57,4 +57,44 @@ test("local history connects without check-in login and exposes independent Bot 
   expect(host.textContent).toContain("local-account"); expect(report).toHaveBeenLastCalledWith(true);
   expect(host.querySelector('[data-bot-access="workbuddy-desktop"]')).not.toBeNull(); expect(host.querySelector('[data-bot-access="workbuddy"]')).toBeNull();
   expect(fixture.api.mock.calls.some(([path]) => path === "/api/workbuddy/login")).toBe(false);
+});
+
+test("desktop control connects the local account once and cancels the same pending request", async () => {
+  let localConnected = false, requestId: string | undefined;
+  fixture.api.mockImplementation(async (path: string, init: RequestInit) => {
+    if (path === "/api/workbuddy/desktop") { if (init.method === "POST") localConnected = true; return { supported: true, configured: localConnected, connected: localConnected }; }
+    if (path === "/api/workbuddy/desktop/control") { requestId = init.method === "POST" ? JSON.parse(init.body as string).id : undefined; return { supported: true, configured: true, connected: true, control: { connected: false, ...(requestId ? { starting: true, requestId } : {}) } }; }
+    return path === "/api/mcp/servers" ? { servers: [] } : empty;
+  });
+  await act(async () => root.render(createElement(DesktopAppCard, { id: "workbuddy-desktop" })));
+  await act(async () => host.querySelector<HTMLButtonElement>("[data-workbuddy-control-action]")!.click());
+  expect(host.textContent).toContain(t("workbuddy.control.starting"));
+  const started = fixture.api.mock.calls.find(([path, init]) => path.endsWith("/control") && init.method === "POST")!, id = JSON.parse(started[1].body).id;
+  expect(id).toMatch(/^[a-f0-9-]{36}$/); expect(fixture.api.mock.calls.filter(([path, init]) => path === "/api/workbuddy/desktop" && init.method === "POST")).toHaveLength(1);
+  await act(async () => host.querySelector<HTMLButtonElement>("[data-workbuddy-control-action]")!.click());
+  expect(fixture.api.mock.calls.some(([path, init]) => path.endsWith("/control") && init.method === "DELETE" && JSON.parse(init.body).id === id)).toBe(true);
+  expect(fixture.api.mock.calls.some(([path]) => path === "/api/workbuddy/login")).toBe(false);
+});
+
+test("closing a pending desktop control connection cancels its owned request without disconnecting history", async () => {
+  let finish!: (value: unknown) => void;
+  fixture.api.mockImplementation((path: string, init: RequestInit) => path.endsWith("/control") && init.method === "POST" ? new Promise(resolve => { finish = resolve; }) : Promise.resolve(path === "/api/mcp/servers" ? { servers: [] } : path === "/api/workbuddy/desktop" ? { supported: true, configured: true, connected: true } : empty));
+  await act(async () => root.render(createElement(DesktopAppCard, { id: "workbuddy-desktop" })));
+  await act(async () => host.querySelector<HTMLButtonElement>("[data-workbuddy-control-action]")!.click());
+  const started = fixture.api.mock.calls.find(([path, init]) => path.endsWith("/control") && init.method === "POST")!, id = JSON.parse(started[1].body).id;
+  await act(async () => root.render(null));
+  expect(fixture.api.mock.calls.some(([path, init]) => path.endsWith("/control") && init.method === "DELETE" && JSON.parse(init.body).id === id)).toBe(true);
+  expect(fixture.api.mock.calls.some(([path, init]) => path === "/api/workbuddy/desktop" && init.method === "DELETE")).toBe(false);
+  await act(async () => finish({ supported: true, configured: true, connected: true, control: { connected: true } }));
+  expect(host.textContent).toBe("");
+});
+
+test("disconnecting desktop control preserves account and local-history access", async () => {
+  fixture.api.mockImplementation(async (path: string, init: RequestInit) => path === "/api/workbuddy/desktop" || path.endsWith("/control") ? { supported: true, configured: true, connected: true, account: "local-account", control: { connected: init.method !== "DELETE" } } : path === "/api/mcp/servers" ? { servers: [{ name: "workbuddy-desktop", enabled: true }] } : empty);
+  await act(async () => root.render(createElement(DesktopAppCard, { id: "workbuddy-desktop" })));
+  expect(host.textContent).toContain(t("workbuddy.control.connected"));
+  await act(async () => host.querySelector<HTMLButtonElement>("[data-workbuddy-control-action]")!.click());
+  expect(host.textContent).toContain("local-account"); expect(host.textContent).toContain(t("workbuddy.local.connected"));
+  expect(fixture.api.mock.calls.some(([path, init]) => path.endsWith("/control") && init.method === "DELETE" && init.body === "{}")).toBe(true);
+  expect(fixture.api.mock.calls.some(([path, init]) => path === "/api/workbuddy/desktop" && init.method === "DELETE")).toBe(false);
 });

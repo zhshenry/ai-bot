@@ -1,0 +1,10 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+const path='src/locales/source-hashes.json';
+const source=JSON.parse(readFileSync('src/locales/en.json','utf8'));
+const hashes=JSON.parse(readFileSync(path,'utf8'));
+for(const key of ['capabilities','status','tips','disconnected','mcpCapabilities','mcpTips']){
+  const name=`apps.detail.${key}`;
+  hashes[name]=createHash('sha256').update(source[name]).digest('hex');
+}
+writeFileSync(path,JSON.stringify(hashes,null,2)+'\n');

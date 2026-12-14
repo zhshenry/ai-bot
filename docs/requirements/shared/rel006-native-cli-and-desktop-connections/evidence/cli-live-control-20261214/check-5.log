@@ -1,0 +1,217 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ scripts/testing/ci-retry-list.test.ts (11 tests) 4404ms
+     ✓ retries a listed test in CI, records it, and leaves other tests alone  780ms
+     ✓ stops retrying a file's listed tests once one of them fails every attempt  811ms
+     ✓ reads its own list in a happy-dom test file, where the global URL is the DOM's  1320ms
+     ✓ runs every test without retries when the list cannot be read  732ms
+     ✓ never retries outside CI  749ms
+ ✓ src/locales/vocabulary.test.ts (6 tests) 4850ms
+     ✓ hard-coded strings in src, server, electron and shared use the same words  4797ms
+ ❯ src/locales/server-lines.test.ts (8 tests | 1 failed) 2095ms
+     × come from the language packs, never as English written into the code 6ms
+     ✓ lists only lines that are still there 1ms
+     ✓ the retained Chinese server lines have English fallbacks, and the server uses each English line  1857ms
+     ✓ only server-lines.ts (English) and server-line-packs.ts (the rest) read the language packs on the server 225ms
+     ✓ tells every module the language of a conversation's person (server/server-lines.ts) 3ms
+     ✓ finds a new English line in each place a line is made 1ms
+     ✓ lets through a line from the packs, an id, a tool's name and text no line is made of 0ms
+     ✓ finds English handed to a line from the packs 0ms
+ ✓ scripts/testing/comment-history.test.ts (1 test) 1992ms
+     ✓ name no pull request or issue of this repo  1990ms
+ ✓ src/components/touch-actions.test.ts (6 tests) 910ms
+ ✓ scripts/testing/duration-sequencer.test.ts (15 tests) 862ms
+     ✓ runs every test file in exactly one shard for one to eight shards  404ms
+     ✓ never puts two of the slowest files in one shard while a shard is free  379ms
+ ❯ scripts/testing/file-size-ratchet.test.ts (1 test | 1 failed) 683ms
+     × no listed file grows, and no new file over 1,000 lines goes unlisted 681ms
+ ✓ src/locales/sent-keys.test.ts (2 tests) 411ms
+     ✓ are all in the English catalog  326ms
+ ✓ scripts/testing/lazy-server-modules.test.ts (1 test) 358ms
+   ✓ the server loads archive and HTTP modules at first use  357ms
+ ✓ src/locales/data-keys.test.ts (1 test) 345ms
+   ✓ keeps no Data string that nothing reads  344ms
+stdout | scripts/testing/store-read-ratchet.test.ts > whole-store reads > no file calls useStore() more often than written here
+Fewer useStore() calls than written in scripts/testing/store-read-ratchet.test.ts; lower these numbers (or run node scripts/tighten-ratchets.mjs):
+src/components/ActivityPanel.tsx: 1 → 0
+src/components/CallView.tsx: 4 → 3
+src/components/ChatEmptyState.tsx: 1 → 0
+src/components/ComputerFilesPane.tsx: 1 → 0
+src/components/EngineSetup.tsx: 5 → 4
+src/components/HelperIntro.tsx: 1 → 0
+src/components/LocalComputerSection.tsx: 1 → 0
+src/components/RoutineScheduleNote.tsx: 1 → 0
+src/components/SidebarConnectApps.tsx: 2 → 1
+src/components/SidebarFooter.tsx: 3 → 2
+src/components/WindowFrameBar.tsx: 1 → 0
+src/components/announcements/AnnouncementsPage.tsx: 2 → 1
+src/components/app/PageTools.tsx: 1 → 0
+src/components/bot-panel/use-memory-doc.ts: 1 → 0
+
+ ✓ scripts/testing/store-read-ratchet.test.ts (1 test) 322ms
+     ✓ no file calls useStore() more often than written here  321ms
+ ❯ src/lib/random-uuid.test.ts (3 tests | 1 failed) 246ms
+     ✓ uses crypto.randomUUID where the page has it 1ms
+     ✓ still makes v4 ids on plain http, where crypto.randomUUID is missing 3ms
+     × never calls crypto.randomUUID() without a fallback 240ms
+ ✓ scripts/testing/host-e2e.test.ts (5 tests) 233ms
+ ✓ server/testing/http-listen.test.ts (5 tests) 43ms
+ ✓ src/locales/everyday-words.test.ts (6 tests | 3 todo) 35ms
+ ✓ src/locales/settings-words.test.ts (2 tests) 24ms
+ ✓ src/locales/words.test.ts (3 tests) 23ms
+ ✓ src/locales/mcp-sign-in-path.test.ts (1 test) 15ms
+ ✓ src/lib/copy-text.guard.test.ts (2 tests) 15ms
+ ✓ src/locales/native-keys.test.ts (3 tests) 13ms
+ ✓ server/turn-prompt-budget.test.ts (1 test) 11ms
+ ✓ src/locales/trial-days.test.ts (3 tests) 10ms
+ ✓ src/locales/departments.test.ts (2 tests) 10ms
+ ✓ src/locales/welcome-words.test.ts (2 tests) 8ms
+ ✓ src/components/settings/settings-places.test.ts (3 tests) 5ms
+ ✓ src/locales/command-words.test.ts (2 tests) 5ms
+ ✓ scripts/testing/index-route-ratchet.test.ts (1 test) 6ms
+ ✓ scripts/testing/tighten-ratchets.test.ts (3 tests) 4ms
+ ✓ src/components/Select.guard.test.ts (2 tests) 4ms
+ ✓ src/locales/screen-words.test.ts (1 test) 3ms
+ ✓ src/locales/vm-confirm.test.ts (1 test) 2ms
+
+ Test Files  3 failed | 28 passed (31)
+      Tests  3 failed | 98 passed | 3 todo (104)
+   Start at  18:09:38
+   Duration  39.46s (transform 1.57s, setup 10.68s, import 5.21s, tests 17.94s, environment 2ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/testing/file-size-ratchet.test.ts > source files stay a readable size > no listed file grows, and no new file over 1,000 lines goes unlisted
+AssertionError: See server/host/README.md: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "server/routine-requests.ts grew to 1469 lines (listed at 1468): move code out, do not add here",
++ ]
+
+ ❯ scripts/testing/file-size-ratchet.test.ts:74:51
+     72|       }
+     73|     }
+     74|     expect(problems, "See server/host/README.md").toEqual([]);
+       |                                                   ^
+     75|   });
+     76| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/locales/server-lines.test.ts > lines the server writes for a person > come from the language packs, never as English written into the code
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "server/routine-requests.ts:646: \"Qoder CN\" (card card at server/routine-requests.ts:994)",
++   "server/routine-requests.ts:646: \"TRAE CN\" (card card at server/routine-requests.ts:994)",
++ ]
+
+ ❯ src/locales/server-lines.test.ts:512:23
+    510|     // A line a person reads: add its words under "server." in en.json…
+    511|     // the language lineLanguage gives for the person it is for. Text …
+    512|     expect(offending).toEqual([]);
+       |                       ^
+    513|   });
+    514|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/lib/random-uuid.test.ts > browser code > never calls crypto.randomUUID() without a fallback
+AssertionError: expected [ 'components\DesktopPeerCard.tsx:47' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "components\\DesktopPeerCard.tsx:47",
++ ]
+
+ ❯ src/lib/random-uuid.test.ts:45:23
+     43|     };
+     44|     walk(src);
+     45|     expect(offenders).toEqual([]);
+       |                       ^
+     46|   });
+     47| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+Command failed: C:\Program Files\nodejs\node.exe C:\Myself\vibe_coding\ai_bot\scripts\release\preflight-vitest.mjs run C:\Myself\vibe_coding\ai_bot\docs\requirements\shared\rel006-native-cli-and-desktop-connections\evidence\cli-live-control-20261214\check-5.log.input.json
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/testing/file-size-ratchet.test.ts > source files stay a readable size > no listed file grows, and no new file over 1,000 lines goes unlisted
+AssertionError: See server/host/README.md: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "server/routine-requests.ts grew to 1469 lines (listed at 1468): move code out, do not add here",
++ ]
+
+ ❯ scripts/testing/file-size-ratchet.test.ts:74:51
+     72|       }
+     73|     }
+     74|     expect(problems, "See server/host/README.md").toEqual([]);
+       |                                                   ^
+     75|   });
+     76| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/locales/server-lines.test.ts > lines the server writes for a person > come from the language packs, never as English written into the code
+AssertionError: expected [ …(2) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "server/routine-requests.ts:646: \"Qoder CN\" (card card at server/routine-requests.ts:994)",
++   "server/routine-requests.ts:646: \"TRAE CN\" (card card at server/routine-requests.ts:994)",
++ ]
+
+ ❯ src/locales/server-lines.test.ts:512:23
+    510|     // A line a person reads: add its words under "server." in en.json…
+    511|     // the language lineLanguage gives for the person it is for. Text …
+    512|     expect(offending).toEqual([]);
+       |                       ^
+    513|   });
+    514|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/lib/random-uuid.test.ts > browser code > never calls crypto.randomUUID() without a fallback
+AssertionError: expected [ 'components\DesktopPeerCard.tsx:47' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "components\\DesktopPeerCard.tsx:47",
++ ]
+
+ ❯ src/lib/random-uuid.test.ts:45:23
+     43|     };
+     44|     walk(src);
+     45|     expect(offenders).toEqual([]);
+       |                       ^
+     46|   });
+     47| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

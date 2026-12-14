@@ -1,0 +1,232 @@
+{
+  "kind": "supplemental-checks",
+  "status": "failed",
+  "startedAt": "2026-12-14T04:18:10.550Z",
+  "officialHandoff": "docs/requirements/shared/rel018-bot-memory-simplification/evidence/20261214-context/handoff-ready/receipt.json",
+  "officialHandoffStatus": "failed",
+  "note": "This supplements the failed handoff and does not change its status or prove release readiness.",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32",
+    "workers": "1"
+  },
+  "files": [
+    {
+      "file": "server/memory-entries.ts",
+      "object": "0b73810b3b66ab2b186a358eaf6a0bd9adb507aa",
+      "sha256": "90a69a2e63b7ffc370afc3cd9be323272696a2457d885021ae6dd970b72617b3"
+    },
+    {
+      "file": "server/workspace.ts",
+      "object": "c0ff37e9258723a57ea2e3ff17ecef6286f5bae7",
+      "sha256": "cfc4570a822e71608913d102aead3cc1f0321ca269248127b00d0465a8119811"
+    },
+    {
+      "file": "server/recall.ts",
+      "object": "3ce9a17f14eb48fb8e61ca60b01f10a05dded669",
+      "sha256": "24e9d921d1321bfb8e9fa9f8d00a31e2f65562d00eb83000342efdab72efb760"
+    },
+    {
+      "file": "server/memory-context.test.ts",
+      "object": "112a8f2f192850674dc0ccbc914abe356e795027",
+      "sha256": "39d527c76b6063decc0e86afc64284cb9ec6fc7774dd63338155a8e17c3d0326"
+    },
+    {
+      "file": "server/memory-context-text.test.ts",
+      "object": "1c31dbf23d701b124c45f2f2fdd4cd30913850ad",
+      "sha256": "bee101af82407064f0fdcf1d5ea5b6ad27add5499ac0b99d9fc744b37dd98dca"
+    },
+    {
+      "file": "server/memory-context.e2e.test.ts",
+      "object": "bb99324649f92c6c1f0f26b1de1680e734c5b9d9",
+      "sha256": "35577a02e5a0cbef9e508c944f3fdbbde740d769453bbabdd58e1d21438aa29a"
+    },
+    {
+      "file": "src/components/NativeCliAppCard.tsx",
+      "object": "8274c48a4dd0a9fe05763145d3f1c054c301f842",
+      "sha256": "665cdcf7038db2bb9ac78426ea0f4408c9cfa336771c6da56b0e2a4a08c4b2bc"
+    }
+  ],
+  "checks": [
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "source-guards.log",
+      "status": "passed",
+      "startedAt": "2026-12-14T04:18:10.828Z",
+      "finishedAt": "2026-12-14T04:18:48.015Z",
+      "sha256": "d54b365d89e8a32f4f1ad38233b10acd0083d3572a63a775a5170dbf05df8461"
+    },
+    {
+      "name": "file-guard",
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ],
+      "log": "file-guard.log",
+      "status": "failed",
+      "startedAt": "2026-12-14T04:18:48.018Z",
+      "error": "Run this entry through pnpm.",
+      "finishedAt": "2026-12-14T04:18:48.019Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "affected-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/feedback/FeedbackDialog.dom.test.ts",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/codex-conversations.test.ts",
+        "server/memory-context.test.ts",
+        "server/memory-context-text.test.ts",
+        "server/memory-context.e2e.test.ts"
+      ],
+      "log": "affected-contracts.log",
+      "status": "passed",
+      "startedAt": "2026-12-14T04:18:48.021Z",
+      "finishedAt": "2026-12-14T04:28:44.139Z",
+      "sha256": "c8b759dc41465351e280f98681df50f73424c56b73bc624103c126a192284cf5"
+    },
+    {
+      "name": "delegated-budget",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "log": "delegated-budget.log",
+      "status": "passed",
+      "startedAt": "2026-12-14T04:28:44.143Z",
+      "finishedAt": "2026-12-14T04:29:24.321Z",
+      "sha256": "f33505b346a4b5b8a6e0b4fcc44ebc211bba1df2c5b2d98b9276171fe5898d73"
+    },
+    {
+      "name": "feedback-contracts",
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs",
+        "scripts/feedback-receiver/images.node-test.mjs"
+      ],
+      "log": "feedback-contracts.log",
+      "status": "passed",
+      "startedAt": "2026-12-14T04:29:24.323Z",
+      "finishedAt": "2026-12-14T04:29:25.024Z",
+      "sha256": "8177269f95478180becfdd6aefa648dab5bc74700b03893c371e15ada4a9ef59"
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "release-tools.log",
+      "status": "failed",
+      "startedAt": "2026-12-14T04:29:25.027Z",
+      "error": "Command failed: C:\\Program Files\\nodejs\\node.exe --test scripts/release/release.node-test.mjs scripts/release/release-progress.node-test.mjs scripts/release/actions-artifact.node-test.mjs scripts/release/close-release.node-test.mjs scripts/release/readiness.node-test.mjs scripts/release/run-release.node-test.mjs scripts/release/evidence.node-test.mjs\n",
+      "finishedAt": "2026-12-14T04:29:45.836Z",
+      "sha256": "a9a9f8b02bd0b22c899f3bc8b7276989cd13afe263e99d74c8aafba645b238c6"
+    }
+  ],
+  "filesAfter": [
+    {
+      "file": "server/memory-entries.ts",
+      "object": "0b73810b3b66ab2b186a358eaf6a0bd9adb507aa",
+      "sha256": "90a69a2e63b7ffc370afc3cd9be323272696a2457d885021ae6dd970b72617b3"
+    },
+    {
+      "file": "server/workspace.ts",
+      "object": "c0ff37e9258723a57ea2e3ff17ecef6286f5bae7",
+      "sha256": "cfc4570a822e71608913d102aead3cc1f0321ca269248127b00d0465a8119811"
+    },
+    {
+      "file": "server/recall.ts",
+      "object": "3ce9a17f14eb48fb8e61ca60b01f10a05dded669",
+      "sha256": "24e9d921d1321bfb8e9fa9f8d00a31e2f65562d00eb83000342efdab72efb760"
+    },
+    {
+      "file": "server/memory-context.test.ts",
+      "object": "112a8f2f192850674dc0ccbc914abe356e795027",
+      "sha256": "39d527c76b6063decc0e86afc64284cb9ec6fc7774dd63338155a8e17c3d0326"
+    },
+    {
+      "file": "server/memory-context-text.test.ts",
+      "object": "1c31dbf23d701b124c45f2f2fdd4cd30913850ad",
+      "sha256": "bee101af82407064f0fdcf1d5ea5b6ad27add5499ac0b99d9fc744b37dd98dca"
+    },
+    {
+      "file": "server/memory-context.e2e.test.ts",
+      "object": "bb99324649f92c6c1f0f26b1de1680e734c5b9d9",
+      "sha256": "35577a02e5a0cbef9e508c944f3fdbbde740d769453bbabdd58e1d21438aa29a"
+    },
+    {
+      "file": "src/components/NativeCliAppCard.tsx",
+      "object": "8274c48a4dd0a9fe05763145d3f1c054c301f842",
+      "sha256": "665cdcf7038db2bb9ac78426ea0f4408c9cfa336771c6da56b0e2a4a08c4b2bc"
+    }
+  ],
+  "filesUnchanged": true,
+  "finishedAt": "2026-12-14T04:29:46.126Z"
+}

@@ -18,7 +18,7 @@ function IslandWelcome({ bot }: { bot: Bot }) {
   </div>;
 }
 
-/** A chat with no messages yet: the bot, its name (renamable in Advanced) and what it is for. */
+/** A chat with no messages yet: the bot, its name, and its job. */
 export function EmptyChat({ bot }: { bot: Bot }) {
   if (isIslandChat()) return <IslandWelcome bot={bot} />;
   return (
@@ -26,7 +26,7 @@ export function EmptyChat({ bot }: { bot: Bot }) {
       <BotAvatar bot={bot} state="idle" size={64} motion="none" motionKey={0} />
       {<div className="text-[17px] font-semibold text-ink">{bot.name}</div>}
       <div className="max-w-[360px] text-[14px] text-ink-secondary">
-        {bot.description || t("chat.emptyPrompt")}
+        {bot.title.trim() || t("chat.emptyPrompt")}
       </div>
     </div>
   );

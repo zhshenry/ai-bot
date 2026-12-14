@@ -1,0 +1,497 @@
+{
+  "browser": "Browser plugin not available; owned Playwright Chrome",
+  "cases": [
+    {
+      "language": "en",
+      "skin": "midnight",
+      "width": 1440,
+      "details": [
+        {
+          "id": "welink",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "weclaw",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "amap",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "amap-ride",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "didi",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "mcd",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "luckin",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "gmail",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "email",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "github",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "cli-claude",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "cli-codex",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "cli-grok",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "cli-pi",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "cli-deepseek",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "cli-hermes",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "cli-claude-desktop",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "cli-codex-desktop",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "cli-cursor-desktop",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "cli-deepseek-desktop",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "codeai-desktop",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "workbuddy-desktop",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "trae-cn-desktop",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "qoder-cn-desktop",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        },
+        {
+          "id": "fixture-notes",
+          "headings": [
+            "What can it do?",
+            "Current connection status:",
+            "Usage tips:"
+          ],
+          "overflow": {
+            "client": 770,
+            "scroll": 770
+          },
+          "frame": {
+            "x": 330,
+            "y": 120,
+            "width": 780,
+            "height": 760
+          }
+        }
+      ],
+      "interactions": [
+        "CodeAI offline -> connected -> disconnected, retained three sections",
+        "CodeAI authorization error appears inside connection status",
+        "GitHub setup stays inside status, Back clears unsaved token",
+        "Email connection form stays inside status",
+        "Native CLI connection updates current status",
+        "Custom MCP details retain management navigation"
+      ],
+      "writes": [
+        {
+          "path": "/api/codeai",
+          "method": "POST"
+        },
+        {
+          "path": "/api/codeai",
+          "method": "DELETE"
+        },
+        {
+          "path": "/api/instances/claude",
+          "method": "PATCH"
+        }
+      ],
+      "frame": {
+        "x": 330,
+        "y": 120,
+        "width": 780,
+        "height": 760
+      }
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\app-detail-sections\\ui-dark-en-midnight-1440-codeai-desktop.png"
+  ],
+  "url": "http://127.0.0.1:5173/__app-detail-sections.html",
+  "passed": true
+}

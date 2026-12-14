@@ -1,12 +1,11 @@
 import { execFile } from "node:child_process";
-import { realpathSync, existsSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
-import { homedir } from "node:os";
-import { DatabaseSync } from "node:sqlite";
 import { officeEnvironment, officeFixture } from "./cli.ts";
 import { WeclawFailure } from "./weclaw-gateway.ts";
 import { windowsProcessOwnerScript } from "./windows-process-owner.ts";
+import { readWeclawAgentLinks } from "./weclaw-desktop.ts";
 
 const runtimeScript = String.raw`
 $ErrorActionPreference = "Stop"
@@ -51,12 +50,7 @@ export async function weclawRuntime(executable: string, signal: AbortSignal): Pr
 
 export function weclawAgentSession(agentId: string): { sessionId: string; directory: string } {
   if (!/^[a-zA-Z0-9._-]{1,128}$/.test(agentId)) throw new Error("Invalid Employee Assistant agent ID.");
-  const file = join(process.env.USERPROFILE || homedir(), ".local", "share", "weclaw", "session-pro.db");
-  if (!existsSync(file)) throw new Error("Employee Assistant's local agent/session mapping is unavailable.");
-  const database = new DatabaseSync(file, { readOnly: true });
-  try {
-    const rows = database.prepare('SELECT session_id, directory FROM AgentSession WHERE agent_id = ? LIMIT 2').all(agentId);
-    if (rows.length !== 1 || typeof rows[0].session_id !== "string" || !/^ses_[a-zA-Z0-9]+$/.test(rows[0].session_id) || typeof rows[0].directory !== "string") throw new Error("The agent does not map to one verified local session.");
-    return { sessionId: rows[0].session_id, directory: rows[0].directory };
-  } finally { database.close(); }
+  const selected = readWeclawAgentLinks("pro").find(row => row.agentId === agentId);
+  if (!selected) throw new WeclawFailure("The agent does not map to one verified local session.", { preflight: true });
+  return { sessionId: selected.sessionId, directory: selected.directory };
 }

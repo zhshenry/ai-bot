@@ -4,6 +4,7 @@ import { api } from "@/state/api";
 import { t } from "@/lib/i18n";
 import { useActiveLocale } from "@/lib/use-active-locale";
 import { AppCatalogRow } from "./AppCatalogRow";
+import { AppDetailSection } from "./AppDetailSection";
 import { AppBotAccess } from "./AppBotAccess";
 import type { McpServerListing } from "./mcp-draft";
 
@@ -53,14 +54,16 @@ export function CodeAICard({ icon, onOpen, onConnection, refreshKey = 0 }: { ico
     <div className="flex items-center gap-4">{icon}<h3 className="min-w-0 flex-1 break-words text-[20px] font-semibold leading-7 text-ink">CodeAI</h3>
       <button type="button" data-app-action className="ui-button ui-button-sm shrink-0 rounded-full" disabled={busy || !status?.supported} onClick={() => void change(status?.connected === true)}>{t(status?.connected ? "connectors.disconnect" : "connectors.action.connect")}</button>
     </div>
-    <p className="text-[13px] leading-5 text-ink-secondary">{t("codeai.description")}</p>
+    <AppDetailSection kind="capabilities"><p>{t("codeai.description")}</p></AppDetailSection>
+    <AppDetailSection kind="status">
     <div role={failed || status?.problem ? "alert" : "status"} aria-live="polite" className="text-[13px] leading-5 text-ink-secondary">
       {failed ? t("codeai.error") : !status ? t("desktopApps.checking") : !status.supported ? t("nativeOffice.windowsOnly") : status.problem ? t(`codeai.problem.${status.problem}`) : t(status.connected ? "codeai.connected" : "codeai.openApp")}
     </div>
-    <p className="text-[13px] leading-5 text-ink-secondary">{t("codeai.usage")}</p>
-    <p className="text-[13px] leading-5 text-ink-secondary">{t("codeai.limit")}</p>
-    <p data-codeai-creation className="text-[13px] leading-5 text-ink-secondary">{t("codeai.creation")}</p>
     {status?.configured && !status.connected && <button type="button" className="ui-button ui-button-sm self-start rounded-full" disabled={busy} onClick={() => void change(true)}>{t("connectors.disconnect")}</button>}
+    </AppDetailSection>
+    <AppDetailSection kind="tips"><ul className="list-disc space-y-2 ps-4">
+      <li>{t("codeai.usage")}</li><li>{t("codeai.limit")}</li><li data-codeai-creation>{t("codeai.creation")}</li>
+    </ul></AppDetailSection>
     {server && <AppBotAccess app="CodeAI" access={{ kind: "mcp", server, servers }} disabled={busy || !status?.connected} />}
   </div>;
 }

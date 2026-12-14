@@ -1,0 +1,4 @@
+
+> ai-bot@0.2.4-rc.3 typecheck C:\Users\henry\.codex\worktrees\search-directory-handoff-20261214\ai_bot
+> tsc -b && tsc -p tsconfig.server.json
+

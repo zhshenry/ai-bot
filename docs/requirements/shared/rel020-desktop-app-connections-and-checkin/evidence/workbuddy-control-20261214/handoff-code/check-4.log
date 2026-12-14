@@ -1,0 +1,21 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/native-cli-control.e2e.test.ts (3 tests) 41183ms
+   ✓ Pi manages the connected Grok original session through confirmed, scoped controls  14031ms
+   ✓ Pi queues only the confirmed native Codex message and controls the exact shared turn  14240ms
+   ✓ Pi reads and stops only the selected Claude background chat after confirmation  12910ms
+ ✓ server/workbuddy-local.e2e.test.ts (1 test) 5522ms
+   ✓ an actual Pi Bot reads only the granted Desktop account without WorkBuddy check-in login  5520ms
+ ✓ server/desktop-apps/workbuddy.test.ts (17 tests) 1209ms
+ ✓ server/desktop-apps/workbuddy-local.test.ts (14 tests) 437ms
+ ✓ src/components/PluginsPanel.native.test.ts (27 tests) 560ms
+ ✓ server/routine-app-actions.test.ts (22 tests) 514ms
+ ✓ server/native-cli-apps.test.ts (11 tests) 419ms
+ ✓ server/app-checkin/workbuddy-csv.test.ts (2 tests) 24ms
+
+ Test Files  8 passed (8)
+      Tests  97 passed (97)
+   Start at  14:03:26
+   Duration  61.31s (transform 4.38s, setup 4.17s, import 4.97s, tests 49.87s, environment 732ms)
+

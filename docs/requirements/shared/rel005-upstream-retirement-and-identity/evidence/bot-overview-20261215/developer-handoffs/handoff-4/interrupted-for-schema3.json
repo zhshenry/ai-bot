@@ -1,0 +1,8 @@
+{
+  "at": "2026-12-15T01:26:28.1925954+08:00",
+  "reason": "Use the existing REL002 schema-3 division: execute new/modified tests and critical contracts locally; retain all unchanged dependency consumers for mandatory frozen-candidate full Windows eight-shard certification. No matrix result is claimed.",
+  "relatedTestFiles": 1121,
+  "standard": "docs/requirements/shared/rel002-release-and-issue-workflow/handoff-windows-matrix-20261209.md",
+  "ownedSupervisor": 67624,
+  "countInterruptedAsPass": false
+}

@@ -1,0 +1,291 @@
+{
+  "schema": 1,
+  "status": "passed",
+  "requirement": "REL006",
+  "verifiedAt": "2026-12-14T17:03:01.837Z",
+  "branch": "dev",
+  "head": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "scope": "Coding Agent session targeting, independent read permissions, saved-history/runtime evidence and prior Pi/DSH original-process controls; development handoff only.",
+  "receipts": [
+    {
+      "name": "core",
+      "path": "handoff-v3/receipt.json",
+      "sha256": "7ca50c1e370df020b93727167f6641421cd3130708e7030cf962c3585a9e2dab",
+      "status": "passed",
+      "files": 47,
+      "checks": 15,
+      "environment": {
+        "node": "v24.16.0",
+        "arch": "x64",
+        "workers": 1
+      },
+      "head": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+      "finishedAt": "2026-12-14T16:32:48.952Z"
+    },
+    {
+      "name": "sharedMetadata",
+      "path": "shared-metadata-handoff-v2/receipt.json",
+      "sha256": "33622cedd9922a345576ed4e4c425c22713560f75ac79593359ee19f450e8753",
+      "status": "passed",
+      "files": 4,
+      "checks": 8,
+      "environment": {
+        "node": "v24.16.0",
+        "arch": "x64",
+        "workers": 1
+      },
+      "head": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+      "finishedAt": "2026-12-14T17:00:49.940Z"
+    },
+    {
+      "name": "hermesSupplement",
+      "path": "hermes-fixture-handoff/receipt.json",
+      "sha256": "fbebb57f45389167ae148fb0d62752bd70ffec9fabf86cdda502fe88a65edada",
+      "status": "passed",
+      "files": 1,
+      "checks": 6,
+      "environment": {
+        "node": "v24.16.0",
+        "arch": "x64",
+        "workers": 1
+      },
+      "head": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+      "finishedAt": "2026-12-14T16:09:40.844Z"
+    }
+  ],
+  "sourceFiles": [
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "ec38e0ffe7aa4c5a4457f4cf94a6c7ade362a99d160d3fb088dd8914676e3627"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/cli-live-control-20261214.md",
+      "sha256": "67bffb3df0db6576275b75e22740aef50b4e6dae6aeff0983f316ae0eb1c460c"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-live-control-20261214/dsh-native-v2.json",
+      "sha256": "1944e5f7010e1f1dc6e68f34f1e2dae3cf5e63fb15f423df0e13ebadf4cf899f"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-live-control-20261214/dsh-native.json",
+      "sha256": "fe3dcdb8b6ee0a0014d4c1859a864ca6fad44b3fb1f0738dfd42a06d358c5df7"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-live-control-20261214/dsh-packaged-native.json",
+      "sha256": "1944e5f7010e1f1dc6e68f34f1e2dae3cf5e63fb15f423df0e13ebadf4cf899f"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-live-control-20261214/packaged-native-resources.json",
+      "sha256": "bc3c496153dfe940bbb2538e8d42faa79caddeba4f332c87c8a9fbaa65f09acc"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-live-control-20261214/pi-native.json",
+      "sha256": "09f3260621d77787ab216c5681156862147954b4dbc24ce9d06d381d7fead165"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-live-control-20261214/pi-packaged-native.json",
+      "sha256": "09f3260621d77787ab216c5681156862147954b4dbc24ce9d06d381d7fead165"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-live-control-20261214/protocol-v2.json",
+      "sha256": "a25ccf011cd56d56f50977f487c7e22dc60fab1d31c99c6fd9664b2a786124f0"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/cli-live-control-20261214/protocol.json",
+      "sha256": "1389d0ecb533d16045c90cc1916afca80fc9ad8d96b532381919967359267ea8"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/session-query-consistency-20261214/targeted-budget-and-trace-initial.json",
+      "sha256": "78d7cf4fd56e5b616620f209d1b7815b9f33f50803725183677fb733c166a63f"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/session-query-consistency-20261214/targeted-budget-v2.json",
+      "sha256": "b90111c51766ff71ca09586a14927c1d608219eee66660cee09fe845513dae87"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/session-query-consistency-20261214/ui-contract-current.json",
+      "sha256": "5e2a37fcb23a96c5118bf6b3c37e10975adc599afc2ab3aec0a6b7dd1a8ca2e9"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/proposal.md",
+      "sha256": "850b01d7085f978350861886b575ea9a758623fd7da9e02dc97751c954ba8298"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/qa.md",
+      "sha256": "5d4a1e7fa62f1b025535552bf27d5b6b8f71864b09dfe42fbd339ca3aa237f79"
+    },
+    {
+      "file": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/session-query-consistency-20261214.md",
+      "sha256": "f41b4dd4f4e0127db32e86fb4689cfbc4d33084f2ac53a737c5e98fbe645cb89"
+    },
+    {
+      "file": "scripts/bundle-server.mjs",
+      "sha256": "3cb08395f0cb1088822ae0949a2f0713506ae0ff1436549c9078f27955f4ef05"
+    },
+    {
+      "file": "scripts/smoke-packaged-server.mjs",
+      "sha256": "049c520fd45a8dfae528136e5a2c1c78bd5dcbbf124dcf87da577fc522f50bbc"
+    },
+    {
+      "file": "scripts/testing/dsh-live-control-smoke.mjs",
+      "sha256": "46893858fa509f67827c61ce15349b8243386621f0641329e87eeed3e2dbb87b"
+    },
+    {
+      "file": "scripts/testing/native-live-packaged-smoke.mjs",
+      "sha256": "fac1bd14b281946914c060221a48230a5add6d16305fccb38765f7da5e7185dd"
+    },
+    {
+      "file": "scripts/testing/pi-live-control-smoke.mjs",
+      "sha256": "b4f82575593865ac2402266b093410ea09d0b8a64ccd4502c99f1e285f7a795c"
+    },
+    {
+      "file": "server/codex-conversations.test.ts",
+      "sha256": "4c0eb57921ae02651319c8fce697ec66e721f70ce6badebf3bbcb1cf030f9564"
+    },
+    {
+      "file": "server/codex-conversations.ts",
+      "sha256": "f1502b6ddc1f9984f3b3281f6b4b20d81da5043ac523fd525190ac0f507cf4a5"
+    },
+    {
+      "file": "server/coding-session-evidence.test.ts",
+      "sha256": "751d9c3274ebf044ca18f0ba8bbfd8d225214b4fa21b1a3e2d815da661475902"
+    },
+    {
+      "file": "server/coding-session-evidence.ts",
+      "sha256": "a288544e163d56f51b78b301afb98a44f9f4d604b93f6f718e5f1eef09e551d4"
+    },
+    {
+      "file": "server/connector-capabilities.test.ts",
+      "sha256": "2ca45b7472e2bd60b1a8e205486dd238a29ba00e23ae11b5ab79d4be21fe378c"
+    },
+    {
+      "file": "server/connector-capabilities.ts",
+      "sha256": "f6049670eadb3b851e7f616f62d72d19e23c07444e7d72f3d7a1e12e0712ab20"
+    },
+    {
+      "file": "server/desktop-apps/codeai-coding.ts",
+      "sha256": "d5e30b924bbf3cb6c53826fb3495c2dfd7dfc8e048db49d4a452ededee39a200"
+    },
+    {
+      "file": "server/desktop-apps/coding-read-access.test.ts",
+      "sha256": "0dcef61d7731d90617c970fa8773a37b777f57cd8e30e9baa8fe90513bcf059e"
+    },
+    {
+      "file": "server/desktop-apps/peer-coding.ts",
+      "sha256": "52e40cbb8bbccc611b0837f7b21343a3d8ebc58f4517b7cfa6506da0cc249c5c"
+    },
+    {
+      "file": "server/desktop-apps/workbuddy-coding.ts",
+      "sha256": "ed8fe228795039a8a07aa49b788331f19646ab8e55c88fb91495d579ef73c8df"
+    },
+    {
+      "file": "server/drivers/agents-proxy.test.ts",
+      "sha256": "0bbf17d6e1af634d75fb3bcca23965398ca34778b49bf40cf78938a7d7fdab48"
+    },
+    {
+      "file": "server/drivers/pi-agent.test.ts",
+      "sha256": "a5518d5ea697e3f63801abcb8f16e7f65bca4c2ee2db75f7feb9e27319e68efd"
+    },
+    {
+      "file": "server/drivers/pi-agent.ts",
+      "sha256": "babfb6356ae57f586fae42784400c203bdfa9614687fef5e2b858ab9ce063776"
+    },
+    {
+      "file": "server/drivers/pi-control-extension.ts",
+      "sha256": "d31f8a0ae42c346b5de7c0f209542777c5d999e1c1a04f7f80caebbaf1349036"
+    },
+    {
+      "file": "server/dsh-control-plugin.ts",
+      "sha256": "8bbf8e8b9dc2f2681f36907dfe3c83f23253daca2960d94e1ae009b2e0a731ae"
+    },
+    {
+      "file": "server/hermes-cli-control.test.ts",
+      "sha256": "40495e309d15a7ae148ccf00126c1b073fa63ca0b2ae1a8e09f2c55619fb0adf"
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "sha256": "f84eda7db6d09bb7734c880df680dc0e7d70d76616e9f72c355552f885cdb83d"
+    },
+    {
+      "file": "server/native-cli-control.e2e.test.ts",
+      "sha256": "198ef98857725d0adbda2a33432229c8a6f8d91c97d4e64726c74d4679108582"
+    },
+    {
+      "file": "server/native-cli-control.ts",
+      "sha256": "22c2ab52941a3355d052109f2798263c54cb2900ed9ff771f3ab815adc1a9606"
+    },
+    {
+      "file": "server/native-conversations.ts",
+      "sha256": "be6568ed9b959483e19c17a524b194e52e122da293360838e1ad25f55cfb0d42"
+    },
+    {
+      "file": "server/native-live-bridge.ts",
+      "sha256": "a394d5585b79e06e0b0bf319265e8b9c479afaa6102ee6d2c59adb32060db06f"
+    },
+    {
+      "file": "server/native-live-control.test.ts",
+      "sha256": "773375d8d1b06a4cea0d9289cfd1ca0e9c09c1c65181baa28e41e8a7f093d88a"
+    },
+    {
+      "file": "server/native-live-control.ts",
+      "sha256": "44ab8cbe507e0ac5a8eab285def022b0566367382f4f2e5b24bd345230918980"
+    },
+    {
+      "file": "server/native-live-install.ts",
+      "sha256": "8c0009c9b0b2e4f06f264e9afd9a062e66476ad3ad9c9776dab82c0af4d301c1"
+    },
+    {
+      "file": "server/native-office/weclaw-sessions.ts",
+      "sha256": "f5c4a898d51ad414bb0613d71967b675b53a998f93aa0b49901a72550cf72534"
+    },
+    {
+      "file": "server/proxy-paths.test.ts",
+      "sha256": "688073281df17e72d2b1aac4945be427d3639c9b7850d9d242fde64ab6343066"
+    },
+    {
+      "file": "server/proxy-paths.ts",
+      "sha256": "4da198de5b3d7bab8e8e9528ae9cb87ff4ce54756fd6a430c115e48d2d56a9e4"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "8155b0b2434b263b4a2c3cf33da25d6332d0d6b919848eb5ee145641c4a6efd9"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "17e7c1d9d2e772041bd3cbffe0074a3c53d7d3685443a5dc015be0a697f112e2"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "5b1cddd63cf1beb9b9acb3abe4fdafde635a161d37144dd3a527418737ff9083"
+    }
+  ],
+  "testGroups": {
+    "core": {
+      "files": 33,
+      "tests": 1095
+    },
+    "metadata": {
+      "files": 26,
+      "tests": 1022
+    },
+    "countsOverlap": true
+  },
+  "globalTypecheck": {
+    "argv": [
+      "pnpm",
+      "typecheck"
+    ],
+    "exitCode": 0,
+    "finishedAt": "2026-12-14T16:34:55.3941211Z",
+    "record": "global-typecheck/result.json",
+    "retainedLog": "global-typecheck/check.log",
+    "logSha256": "426613e1add52f95e5309ae6c490e5c8d712e1bfd7eb4bb4c817b34120e0aed8"
+  },
+  "remaining": [
+    "Full frozen-candidate Windows eight-shard gates, real accounts and original-window acceptance, installer/updater and release remain separate.",
+    "Pi/DSH native program qualification used isolated profiles/projects and fake loopback models. Hermes has no callable local CLI here; actual gateway/account unverified.",
+    "CodeAI has no verified foreground runtime-status API in this adapter; default-model continuation policy remains.",
+    "WeClaw gateway/database vendor qualification belongs to the separate migration scope; this task only updates READ/task-status wording.",
+    "Shared files retain parallel authors content; their feature scopes require separate handoffs."
+  ]
+}

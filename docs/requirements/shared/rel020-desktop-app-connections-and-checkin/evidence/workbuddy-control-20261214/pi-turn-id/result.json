@@ -1,0 +1,103 @@
+{
+  "passed": true,
+  "controlState": {
+    "supported": true,
+    "configured": true,
+    "connected": true,
+    "account": "local-account",
+    "control": {
+      "connected": true
+    }
+  },
+  "writes": [
+    {
+      "channel": "session:sendMessage",
+      "args": [
+        "native-chat",
+        [
+          {
+            "type": "text",
+            "text": "fixture-permission: analyse only"
+          }
+        ],
+        {
+          "codebuddy.ai": {
+            "requestId": "bcf867b9-5a26-4893-a69f-dfd88e9506e6",
+            "clientRequestId": "bcf867b9-5a26-4893-a69f-dfd88e9506e6",
+            "emitSyntheticUserPromptLive": true
+          }
+        }
+      ]
+    },
+    {
+      "channel": "session:resolvePermission",
+      "args": [
+        "native-chat",
+        "native-permission",
+        "once"
+      ]
+    },
+    {
+      "channel": "session:rename",
+      "args": [
+        "native-chat",
+        "Approved title"
+      ]
+    },
+    {
+      "channel": "session:create",
+      "args": [
+        {
+          "cwd": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-ctEHbI"
+        }
+      ]
+    },
+    {
+      "channel": "session:sendMessage",
+      "args": [
+        "created-9bf03d0e-93fd-4b97-8a53-732bd9a58299",
+        [
+          {
+            "type": "text",
+            "text": "Create my fixture project chat"
+          }
+        ],
+        {
+          "codebuddy.ai": {
+            "requestId": "60338e23-6a01-4b00-bf35-30b039fc5db5",
+            "clientRequestId": "60338e23-6a01-4b00-bf35-30b039fc5db5",
+            "emitSyntheticUserPromptLive": true
+          }
+        }
+      ]
+    },
+    {
+      "channel": "session:cancel",
+      "args": [
+        "native-chat"
+      ]
+    },
+    {
+      "channel": "session:delete",
+      "args": [
+        "native-chat"
+      ]
+    }
+  ],
+  "created": {
+    "id": "created-9bf03d0e-93fd-4b97-8a53-732bd9a58299",
+    "projectPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-ctEHbI",
+    "scope": "native-desktop",
+    "persisted": true
+  },
+  "continuation": {
+    "name": "run_cli",
+    "spoken": "running run_cli",
+    "input": "{\"application\":\"workbuddy-desktop\",\"threadId\":\"native-chat\",\"task\":\"fixture-permission: analyse only\"}",
+    "itemId": "fixture_4582ea49-e164-4a98-bcf4-edc93b626369_2_1",
+    "ok": true,
+    "output": "{\"sessionId\":\"native-chat\",\"jobId\":\"bcf867b9-5a26-4893-a69f-dfd88e9506e6\",\"status\":\"completed\",\"response\":\"Owned WorkBuddy answer for fixture-permission: analyse only\"}"
+  },
+  "deniedPrivateStatus": 401,
+  "nativeHistoryExists": true
+}

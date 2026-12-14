@@ -10,6 +10,7 @@ export function routineActionText(run: Pick<RoutineRun, "actionResult" | "schedu
     unknown: "server.appActions.unknown", failed: "server.appActions.failed",
   };
   return serverLine(language, "server.appActions.result", {
+    app: serverLine(language, result.connectionId === "qoder-cn-desktop" ? "server.appActions.qoder" : result.connectionId === "trae-cn-desktop" ? "server.appActions.trae" : "server.appActions.workbuddy"),
     status: serverLine(language, keys[result.status]), period: result.period ?? "—",
     reward: result.reward == null ? "—" : String(result.reward),
   });

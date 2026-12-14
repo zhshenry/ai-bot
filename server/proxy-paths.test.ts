@@ -58,3 +58,23 @@ describe("harness MCP proxy runtime path", () => {
     expect(entryPoints).not.toMatch(/["']browser-proxy\.ts["']/);
   });
 });
+
+describe("DSH read-only history runtime path", () => {
+  it("ships the vendor-reader helper as a separate packaged entry", () => {
+    expect(SPAWNED_PROXIES.dshHistory).toBe(join(SERVER_ROOT, "dsh-history-worker.ts"));
+    expect(existsSync(SPAWNED_PROXIES.dshHistory)).toBe(true);
+    const script = readFileSync(join(SERVER_ROOT, "../scripts/bundle-server.mjs"), "utf8");
+    expect(script.match(/const ENTRY_POINTS = \[([\s\S]*?)\];/)?.[1]).toContain('"dsh-history-worker.ts"');
+  });
+});
+
+describe("native original-process control resources", () => {
+    it("ships both opt-in plugins and their development runtime", () => {
+      const script = readFileSync(join(SERVER_ROOT, "../scripts/bundle-server.mjs"), "utf8");
+      for (const [key, entry] of [["piControlExtension", "drivers/pi-control-extension"], ["dshControlPlugin", "dsh-control-plugin"], ["nativeLiveBridge", "native-live-bridge"]] as const) {
+        expect(SPAWNED_PROXIES[key]).toBe(join(SERVER_ROOT, `${entry}.ts`));
+        expect(existsSync(SPAWNED_PROXIES[key])).toBe(true);
+        expect(script.match(/const ENTRY_POINTS = \[([\s\S]*?)\];/)?.[1]).toContain(`"${entry}.ts"`);
+      }
+    });
+});

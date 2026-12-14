@@ -1,6 +1,5 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { once } from 'node:events'
 import { randomUUID, generateKeyPairSync, verify } from 'node:crypto'
 import { mkdtempSync, readdirSync, unlinkSync, rmdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,6 +8,7 @@ import { DatabaseSync } from 'node:sqlite'
 import { spawn } from 'node:child_process'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { createReceiver } from './server.mjs'
+import { listenForFetch } from '../../server/testing/http-listen.ts'
 import { DeliveryError, GitHubDelivery } from './github.mjs'
 import { formatIssue, normalize, issueMarker } from './payload.mjs'
 
@@ -22,7 +22,7 @@ async function fixture(t, github = { create: async () => 1, find: async () => nu
   let url
   async function open() {
     receiver = createReceiver({ dbPath, github, clock: () => now, rateSalt: 'test-only-salt', workerInterval: 0, ...options })
-    await once(receiver.server.listen(0, '127.0.0.1'), 'listening')
+    await listenForFetch(receiver.server)
     url = 'http://127.0.0.1:' + receiver.server.address().port
   }
   await open()

@@ -1,0 +1,158 @@
+{
+  "status": "passed",
+  "scopedFiles": 30,
+  "sourceDrift": [],
+  "checks": [
+    {
+      "status": "passed",
+      "log": "check-1.log",
+      "argv": [
+        "pnpm",
+        "typecheck"
+      ],
+      "summaries": []
+    },
+    {
+      "status": "passed",
+      "log": "check-2.log",
+      "argv": [
+        "pnpm",
+        "i18n:check"
+      ],
+      "summaries": []
+    },
+    {
+      "status": "passed",
+      "log": "check-3.log",
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "server/drivers/pi-session.ts"
+      ],
+      "summaries": []
+    },
+    {
+      "status": "passed",
+      "log": "check-4.log",
+      "argv": [
+        "pnpm",
+        "test:packaged-server"
+      ],
+      "summaries": [
+        "packaged server started with no node_modules in reach (port 12878) ✓",
+        "all 15 spawned proxy paths resolve inside the packaged server dir ✓"
+      ]
+    },
+    {
+      "status": "passed",
+      "log": "check-5.log",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts"
+      ],
+      "summaries": [
+        " Test Files  7 passed (7)",
+        "      Tests  257 passed (257)",
+        "   Duration  37.38s (transform 1.96s, setup 2.91s, import 2.45s, tests 30.87s, environment 0ms)"
+      ]
+    },
+    {
+      "status": "passed",
+      "log": "check-6.log",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/"
+      ],
+      "summaries": [
+        " Test Files  31 passed (31)",
+        "      Tests  101 passed | 3 todo (104)",
+        "   Duration  35.82s (transform 1.54s, setup 9.89s, import 4.72s, tests 16.11s, environment 2ms)"
+      ]
+    },
+    {
+      "status": "passed",
+      "log": "check-7.log",
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ],
+      "summaries": []
+    },
+    {
+      "status": "passed",
+      "log": "check-8.log",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/feedback/FeedbackDialog.dom.test.ts"
+      ],
+      "summaries": [
+        " Test Files  32 passed (32)",
+        "      Tests  1060 passed (1060)",
+        "   Duration  626.90s (transform 7.03s, setup 10.94s, import 14.93s, tests 592.52s, environment 3.12s)"
+      ]
+    },
+    {
+      "status": "passed",
+      "log": "check-9.log",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts"
+      ],
+      "summaries": [
+        " Test Files  2 passed (2)",
+        "      Tests  4 passed | 69 skipped (73)",
+        "   Duration  37.68s (transform 2.39s, setup 1.51s, import 2.34s, tests 33.43s, environment 0ms)"
+      ]
+    },
+    {
+      "status": "passed",
+      "log": "check-10.log",
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs"
+      ],
+      "summaries": [
+        "ℹ tests 41"
+      ]
+    },
+    {
+      "status": "passed",
+      "log": "check-11.log",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs"
+      ],
+      "summaries": [
+        "ℹ tests 70"
+      ]
+    }
+  ],
+  "remaining": [
+    "Full Windows eight-shard gate and installed/updater acceptance for the exact future release candidate are separate and not run here.",
+    "Hermes native gateway protocol and Pi native CLI were verified with isolated source-based protocol/process fixtures; real vendor accounts and original terminals require field acceptance.",
+    "DSH 0.3.0-rc.1 installed vendor reader was verified on its official compressed isolated fixture with identical before/after file hashes; real model execution and original Desktop refresh are not certified.",
+    "DSH other persistence versions/backends are explicitly unsupported for local body/model reads; older ACP list fallback remains. Pi occupancy is conservative same-program detection, not an atomic external-session lock or terminal-control interface.",
+    "No release/tag/installer is authorized for this development increment."
+  ],
+  "releasePerformed": false
+}

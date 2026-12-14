@@ -1,0 +1,25 @@
+{
+  "at": "2026-12-14T11:41:20.970Z",
+  "restored": true,
+  "observed": {
+    "tag": "BUTTON",
+    "search": true,
+    "events": [
+      {
+        "tag": "BUTTON",
+        "search": true,
+        "role": null
+      },
+      {
+        "tag": "INPUT",
+        "search": false,
+        "role": "combobox"
+      },
+      {
+        "tag": "BUTTON",
+        "search": true,
+        "role": null
+      }
+    ]
+  }
+}

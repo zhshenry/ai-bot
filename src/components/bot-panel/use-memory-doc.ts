@@ -15,7 +15,8 @@ export interface MemoryNotesState {
 async function readDocs(botId: string, mine: boolean, includeTopics: boolean): Promise<MemoryDoc[]> {
   if (!mine && !includeTopics) return [await fetchMemoryDoc(botId, MEMORY_INDEX)];
   const overview = await fetchMemoryOverview(botId, mine);
-  return Promise.all([MEMORY_INDEX, ...overview.topics.map((topic) => topic.path)].map((path) => fetchMemoryDoc(botId, path, mine)));
+  const topics = overview.topics.filter((topic) => topic.path !== "memory/archive.md");
+  return Promise.all([MEMORY_INDEX, ...topics.map((topic) => topic.path)].map((path) => fetchMemoryDoc(botId, path, mine)));
 }
 
 export function useMemoryDoc(bot: Pick<Bot, "id" | "memoryEnabled" | "busy">, includeTopics = false): MemoryNotesState {

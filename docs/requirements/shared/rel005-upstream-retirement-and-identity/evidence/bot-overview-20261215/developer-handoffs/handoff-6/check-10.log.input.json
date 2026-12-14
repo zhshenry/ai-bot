@@ -1,0 +1,8 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "server/direct-coordination.e2e.test.ts",
+    "--testNamePattern",
+    "step cap|follow-up sent"
+  ]
+}

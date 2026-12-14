@@ -6,59 +6,35 @@ import { configStatusFromFrame, type ConfigStatusFrame } from "@/lib/config-stat
 import type { ConfigStatus } from "@/state/config-status";
 
 const fixture = vi.hoisted(() => ({
-  calls: [] as Array<{ path: string; body: unknown }>,
-  admin: true as boolean | null,
   config: { pausedByPerson: { bots: [] as string[], departments: [] as string[] }, heldBots: [] as string[] } as Pick<ConfigStatus, "pausedByPerson" | "heldBots">,
 }));
-vi.mock("@/state/api", () => ({ api: async (path: string, init: { body: string }) => { fixture.calls.push({ path, body: JSON.parse(init.body) }); return { stopped: 2 }; } }));
 vi.mock("@/state/store", () => ({ api: vi.fn(), useStore: () => ({ state: { config: fixture.config, bots: [], groups: [] }, dispatch: vi.fn() }) }));
-vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => fixture.admin }));
 import { TeamMenuItems } from "./SidebarTeamMenu";
 import { RoutineList } from "./routines/RoutineList";
 
 let container: HTMLDivElement, root: Root;
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  fixture.calls = [];
-  fixture.admin = true;
   fixture.config = { pausedByPerson: { bots: [], departments: [] }, heldBots: [] };
   container = document.createElement("div"); document.body.append(container); root = createRoot(container);
 });
 afterEach(async () => { await act(async () => root.unmount()); container.remove(); vi.unstubAllGlobals(); });
 
-const menu = (onRead = vi.fn()) => createElement(TeamMenuItems, { department: "Sales", onRead, onAddBots: vi.fn(), onRename: vi.fn(), onShare: vi.fn(), onDelete: vi.fn() });
+const menu = (onShare = vi.fn()) => createElement(TeamMenuItems, { department: "Sales", onAddBots: vi.fn(), onRename: vi.fn(), onShare, onDelete: vi.fn() });
 const baseFrame: ConfigStatusFrame = {
   connectedApps: { configured: false }, box: { configured: false }, vps: { configured: false, sshAlias: "" },
   rooms: { turnTimeoutMinutes: 10 }, localVm: { mode: "shared", maxInstances: 1 },
 };
 
-it("lets an admin pause a department, and resume it once paused", async () => {
-  const onRead = vi.fn();
-  await act(async () => root.render(menu(onRead)));
-  const pause = container.querySelector<HTMLButtonElement>('[data-team-pause="pause"]')!;
-  expect(pause.textContent).toBe("Pause team");
-  await act(async () => pause.click());
-  expect(fixture.calls).toEqual([{ path: "/api/paused", body: { kind: "department", id: "Sales", paused: true } }]);
-  expect(onRead).toHaveBeenCalled();
-
-  const pausedFrame = { ...baseFrame, pausedByPerson: { bots: [], departments: ["Sales"] }, heldBots: ["ada"] };
-  fixture.config = configStatusFromFrame(pausedFrame);
-  await act(async () => root.render(menu()));
-  const resume = container.querySelector<HTMLButtonElement>('[data-team-pause="resume"]');
-  expect(resume?.textContent).toBe("Resume team");
-  await act(async () => resume!.click());
-  expect(fixture.calls.at(-1)).toEqual({ path: "/api/paused", body: { kind: "department", id: "Sales", paused: false } });
-
-  const resumedFrame = { ...baseFrame, pausedByPerson: { bots: [], departments: [] }, heldBots: [] };
-  fixture.config = configStatusFromFrame(resumedFrame);
-  await act(async () => root.render(menu()));
-  expect(container.querySelector('[data-team-pause="pause"]')?.textContent).toBe("Pause team");
-});
-
-it("offers nothing to someone who is not an owner or admin", async () => {
-  fixture.admin = false;
-  await act(async () => root.render(menu()));
+it.each([false, true])("omits team pause, resume and bulk settings while preserving the other actions (paused: %s)", async (paused) => {
+  fixture.config = configStatusFromFrame({ ...baseFrame, pausedByPerson: { bots: [], departments: paused ? ["Sales"] : [] }, heldBots: paused ? ["ada"] : [] });
+  const onShare = vi.fn();
+  await act(async () => root.render(menu(onShare)));
+  const items = [...container.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')];
+  expect(items.map((item) => item.textContent)).toEqual(["Add bots", "Rename team", "Share", "Delete team"]);
   expect(container.querySelector("[data-team-pause]")).toBeNull();
+  await act(async () => items.find((item) => item.textContent === "Share")!.click());
+  expect(onShare).toHaveBeenCalledOnce();
 });
 
 it("says on a routine that its bot is paused", async () => {

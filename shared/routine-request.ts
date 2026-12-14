@@ -142,5 +142,5 @@ export interface RoutineRequestCardData {
 export function isRoutineAppAuthorization(request: RoutineRequestCardData | undefined): boolean {
   const operation = request?.operation;
   const action = operation?.action === "create" ? operation.routine.appAction : operation?.action === "update" ? operation.changes.appAction : undefined;
-  return (action?.kind === "app-checkin" || action?.kind === "bot-checkin") && action.connectionId === "workbuddy-desktop";
+  return (action?.kind === "app-checkin" || action?.kind === "bot-checkin") && ["workbuddy-desktop", "qoder-cn-desktop", "trae-cn-desktop"].includes(action.connectionId);
 }

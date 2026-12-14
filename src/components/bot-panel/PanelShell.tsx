@@ -8,6 +8,7 @@ import { t } from "@/lib/i18n";
 import type { AppState, Bot, BotSettingsSection } from "@/state/store";
 import { ChatShareMenu } from "@/components/ChatMoreMenu";
 import { useCaptionChrome } from "../DesktopCapabilities";
+import { BotInstructionsDialog } from "../BotInstructionsDialog";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
 import { AvatarEditorCard } from "./AvatarEditorCard";
 import { ComputerTab, useOpenComputer } from "./ComputerTab";
@@ -17,10 +18,10 @@ import { PANEL_TABS, PAGES, TAB_LABEL, type PanelTab, type PanelTarget, type Pan
 import { PageBody, pageSurfaceCls } from "./pages";
 import { linkTarget, usePanelLink, type PanelLink } from "./panel-link";
 import { PanelHero } from "./PanelHero";
-import { PageHeader, roundButtonCls } from "./rows";
+import { roundButtonCls } from "./rows";
 
 function initialTarget(section: BotSettingsSection | null, link: PanelLink | null, execution: boolean): PanelTarget {
-  if (execution) return { tab: "details", page: "execution" };
+  if (execution) return { tab: "settings", page: "execution" };
   return section ? linkTarget(section, link) : { tab: "settings" };
 }
 
@@ -53,7 +54,6 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
   const bodyRef = useRef<HTMLDivElement>(null);
   const editorRef = useRef<HTMLDivElement>(null);
   const page = stack.at(-1) ?? null;
-  const showProfile = page === null || PAGES[page].home === "library";
 
   const scrollTop = () => bodyRef.current?.scrollTo({ top: 0 });
   const go = (target: PanelTarget) => {
@@ -68,7 +68,6 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
   const openPage = (next: PanelPageId) => {
     setStack((current) => [...current, next]);
     setEditorOpen(false);
-    scrollTop();
   };
   const closeEditor = () => {
     setEditorOpen(false);
@@ -77,7 +76,6 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
   };
   const back = () => {
     setStack((current) => current.slice(0, -1));
-    scrollTop();
   };
 
   // A new link re-runs this even when it names the section already linked, so a repeated link lands there again.
@@ -114,7 +112,6 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
     event.stopPropagation();
   };
 
-  const backLabel = stack.length > 1 ? t(PAGES[stack[stack.length - 2]!].title, { name: bot.name }) : t(TAB_LABEL[tab]);
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" onKeyDown={onKeyDown}>
@@ -126,8 +123,8 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
         </button>
       </div>
 
-      <div ref={bodyRef} className="@container relative min-h-0 flex-1 overflow-y-auto px-4 pb-7 [scrollbar-gutter:stable]">
-        {showProfile && (
+      <div ref={bodyRef} data-panel-scroll="" className="@container relative min-h-0 flex-1 overflow-y-auto px-4 pb-7 [scrollbar-gutter:stable]">
+        {(
           <>
             <div className="relative mt-3.5" ref={editorRef}>
               <PanelHero
@@ -181,10 +178,10 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
             </div>
           </>
         )}
-        {page === null ? (
+        {(
           <div id="bot-panel-content" role="tabpanel" aria-labelledby={"bot-panel-tab-" + tab}>
             {tab === "settings" && (
-              <div data-panel-tabpanel="settings" className={cn("mt-4", pageSurfaceCls)}>
+              <div data-panel-tabpanel="settings" className={pageSurfaceCls}>
                 <PageBody
                   page="settings"
                   bot={bot}
@@ -193,22 +190,16 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
                   editingInstructions={editingInstructions}
                   onEditInstructions={setEditingInstructions}
                 />
+                <DetailsTab bot={bot} derived={derived} onOpen={openPage} onOpenFiles={openFiles} />
               </div>
             )}
-            {tab === "details" && <DetailsTab bot={bot} derived={derived} onOpen={openPage} onOpenFiles={openFiles} />}
             {tab === "library" && <LibraryTab bot={bot} onOpen={openPage} />}
             {tab === "computer" && <ComputerTab bot={bot} />}
           </div>
-        ) : (
-          <div data-panel-page-view={page} role={showProfile ? "tabpanel" : undefined} className={showProfile ? "mt-4" : undefined}>
-            {!showProfile && <span id="bot-settings-title" className="sr-only">{bot.name}</span>}
-            <PageHeader
-              back={backLabel}
-              title={t(PAGES[page].title, { name: bot.name })}
-              intro={PAGES[page].intro ? t(PAGES[page].intro, { name: bot.name }) : undefined}
-              onBack={back}
-            />
-            <div className={cn("mt-4", pageSurfaceCls)}>
+        )}
+        {page && <BotInstructionsDialog key={page} bot={bot} title={t(PAGES[page].title, { name: bot.name })} onClose={back}>
+            <div data-panel-page-view={page} className={pageSurfaceCls}>
+              {PAGES[page].intro && <p className="text-[13px] text-ink-secondary">{t(PAGES[page].intro, { name: bot.name })}</p>}
               <PageBody
                 page={page}
                 bot={bot}
@@ -219,8 +210,7 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
                 onEditInstructions={setEditingInstructions}
               />
             </div>
-          </div>
-        )}
+        </BotInstructionsDialog>}
       </div>
     </div>
   );

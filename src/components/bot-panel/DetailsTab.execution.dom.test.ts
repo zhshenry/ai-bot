@@ -4,12 +4,13 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";
 import { BotEditorStore, initialState, type Bot } from "@/state/store";
-import { DetailsTab } from "./DetailsTab";
+import { SettingsPage } from "./SettingsPage";
 
 vi.mock("../bot-settings/SkillsSection", () => ({ useManagedSkills: () => ({ skills: [], loading: false }), skillSwitchOn: () => true }));
 vi.mock("./use-memory-doc", () => ({ useMemoryDoc: () => ({ docs: [], thread: null, error: false }) }));
 vi.mock("../ModelPicker", () => ({ ModelPicker: () => null, EffortRow: () => null }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
+vi.mock("../bot-settings/useSlackManagement", () => ({ useSlackManagementUrl: () => null }));
 
 it("opens execution records inside the current bot panel instead of replacing it", () => {
   const bot: Bot = {
@@ -29,7 +30,7 @@ it("opens execution records inside the current bot panel instead of replacing it
   try {
     flushSync(() => root.render(createElement(BotEditorStore, {
       value,
-      children: createElement(DetailsTab, { bot, derived: { botRoutines: [] } as never, onOpen, onOpenFiles: vi.fn() }),
+      children: createElement(SettingsPage, { bot, derived: { botRoutines: [] } as never, onOpen }),
     })));
     const entry = host.querySelector<HTMLButtonElement>('[data-panel-page="execution"]');
     expect(entry).not.toBeNull();

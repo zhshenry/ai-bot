@@ -1,0 +1,15 @@
+
+ RUN  v4.1.11 C:/Users/henry/.codex/worktrees/search-directory-handoff-20261214/ai_bot
+
+ ✓ server/direct-coordination.e2e.test.ts (43 tests | 40 skipped) 19718ms
+   ✓ on a headless server, hands a follow-up sent while the teammate still works to its running turn, and one result comes back  6259ms
+   ✓ on the desktop app, hands a follow-up sent while the teammate still works to its running turn, and one result comes back  5124ms
+   ✓ continues a teammate's step cap in place and stops it once it makes no progress  8333ms
+ ✓ server/comms.test.ts (30 tests | 29 skipped) 13507ms
+     ✓ continues a delegated teammate's step cap in place and returns the stall to its delegator  9344ms
+
+ Test Files  2 passed (2)
+      Tests  4 passed | 69 skipped (73)
+   Start at  01:02:57
+   Duration  37.82s (transform 2.82s, setup 1.49s, import 2.75s, tests 33.23s, environment 0ms)
+

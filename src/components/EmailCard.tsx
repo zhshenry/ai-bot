@@ -8,6 +8,7 @@ import { EMAIL_FIELD, EMAIL_LINK, EMAIL_PILL, EmailCheckLines, EmailMailbox, Ema
 import { SidebarPopoverMenu } from "./SidebarPopoverMenu";
 import { AppBotAccess } from "./AppBotAccess";
 import { AppCatalogRow } from "./AppCatalogRow";
+import { AppDetailSection } from "./AppDetailSection";
 
 export function EmailIcon({ large = false }: { large?: boolean } = {}) {
   return (
@@ -139,7 +140,7 @@ export function EmailCard({ refreshKey = 0, onConnection, onOpen, page = false }
   if (onOpen) return <AppCatalogRow id="email" name={t("email.title")} icon={<EmailIcon />} connected={connected} onOpen={onOpen} data-email-state={status?.state ?? "loading"} />;
 
   return (
-    <div data-app-tile="email" data-email-state={status?.state ?? "loading"} className={page ? "flex min-w-0 flex-col" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
+    <div data-app-tile="email" data-email-state={status?.state ?? "loading"} className={page ? "flex min-w-0 flex-col gap-5" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
       <div className={page ? "flex items-center gap-4" : "flex items-center gap-3"}>
         <EmailIcon large={page} />
         <div className="min-w-0 flex-1">
@@ -147,7 +148,7 @@ export function EmailCard({ refreshKey = 0, onConnection, onOpen, page = false }
             <span className={page ? "text-[20px] font-semibold leading-7 text-ink" : "truncate text-[14px] font-semibold leading-5 text-ink"}>{t("email.title")}</span>
             {connected && <Check size={13} strokeWidth={2.5} className="shrink-0 text-success" aria-label={t("apps.connected")} />}
           </div>
-          <p className={page ? "mt-1 break-all text-[13px] leading-5 text-ink-secondary" : "truncate text-[13px] leading-[18px] text-ink-secondary"} title={description}>{description}</p>
+          {!page && <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={description}>{description}</p>}
         </div>
         {status === null ? (
           loadFailed
@@ -171,7 +172,10 @@ export function EmailCard({ refreshKey = 0, onConnection, onOpen, page = false }
           </div>
         )}
       </div>
-      <div className={page ? "mt-6 flex min-w-0 flex-col gap-3" : "flex flex-col gap-3 ps-[52px]"}>
+      {page && <AppDetailSection kind="capabilities"><p>{t("email.description")}</p></AppDetailSection>}
+      <AppDetailSection kind="status" page={page}>
+      {page && <p className="break-all">{status === null ? t("common.checking") : connected ? description : t("apps.detail.disconnected")}</p>}
+      <div className={page ? "flex min-w-0 flex-col gap-3" : "flex flex-col gap-3 ps-[52px]"}>
         {done && <p role="status" className="mt-1.5 text-[12px] text-ink-secondary">{done}</p>}
         {accounts.map((account) => <EmailMailbox key={`${account.address}:${account.connectedAt}`} compact account={account} onChanged={load} />)}
         {connected && <AppBotAccess app={t("email.title")} access={{ kind: "email" }} />}
@@ -183,6 +187,8 @@ export function EmailCard({ refreshKey = 0, onConnection, onOpen, page = false }
           </button>
         )}
       </div>
+      </AppDetailSection>
+      {page && <AppDetailSection kind="tips"><p>{t("email.help")}</p></AppDetailSection>}
     </div>
   );
 }

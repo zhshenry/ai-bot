@@ -63,6 +63,56 @@ export function parseMemoryEntries(text: string): MemoryEntryLine[] {
   return out;
 }
 
+export function memoryContextText(text: string): string {
+  let frontmatter = /^(?:\uFEFF)?---\r?\n/.test(text);
+  let fence: string | undefined;
+  return text.split("\n").map((line, index) => {
+    if (frontmatter) {
+      if (index > 0 && /^(?:---|\.\.\.)\r?$/.test(line)) frontmatter = false;
+      return line;
+    }
+    const marker = /^ {0,3}(`{3,}|~{3,})/.exec(line);
+    if (marker) {
+      if (!fence) fence = marker[1];
+      else if (marker[1][0] === fence[0] && marker[1].length >= fence.length && !line.slice(marker[0].length).trim()) fence = undefined;
+      return line;
+    }
+    if (fence) return line;
+    const match = DATED.exec(line.replace(/\r$/, ""));
+    if (!match || !/ · from \S/.test(match[1]) || !isMemoryDate(match[2])) return line;
+    return "- [recorded " + match[2] + "] " + line.slice(match[1].length);
+  }).join("\n");
+}
+
+export function memoryContextSnippet(text: string, snippet: string): string {
+  const compact = memoryContextText(text).split("\n");
+  const lines: string[] = [];
+  const edits: Array<{ start: number; end: number; text: string }> = [];
+  let offset = 0;
+  for (const [index, raw] of text.split("\n").entries()) {
+    const line = raw.replace(/\s+/g, " ").trim();
+    if (!line) continue;
+    lines.push(line);
+    if (compact[index] !== raw) {
+      const match = DATED.exec(raw.replace(/\r$/, ""))!;
+      const prefix = match[1].replace(/\s+/g, " ").trimEnd();
+      edits.push({ start: offset, end: offset + prefix.length, text: "- [recorded " + match[2] + "]" });
+    }
+    offset += line.length + 1;
+  }
+  if (!edits.length) return snippet;
+  let shown = snippet.replace(/^…\s*|\s*…$/g, "").trim();
+  const full = lines.join(" ");
+  const start = full.indexOf(shown), end = start + shown.length;
+  if (!shown || start < 0 || full.indexOf(shown, start + 1) >= 0) return snippet;
+  for (const edit of edits.reverse()) {
+    if (edit.start >= start && edit.end <= end) {
+      shown = shown.slice(0, edit.start - start) + edit.text + shown.slice(edit.end - start);
+    }
+  }
+  return (snippet.startsWith("…") ? "…" : "") + shown + (snippet.endsWith("…") ? "…" : "");
+}
+
 export function isExpired(entry: Pick<MemoryEntryLine, "until" | "struck">, today: string): boolean {
   return !entry.struck && entry.until !== null && entry.until < today;
 }

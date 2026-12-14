@@ -1,0 +1,124 @@
+{
+  "before": {
+    "--C-Myself-vibe_coding-ai_bot-.aibot-scratch-verify-tools-pi-hermes-dsh-20261214-dsh-native-v4--\\official-v4-fixture\\session.v4.jsonl.zstd": "a66651ad7ee2552772fa8918f60f744aea46c8ac16832b8cdff8a1f500d8cac4"
+  },
+  "after": {
+    "--C-Myself-vibe_coding-ai_bot-.aibot-scratch-verify-tools-pi-hermes-dsh-20261214-dsh-native-v4--\\official-v4-fixture\\session.v4.jsonl.zstd": "a66651ad7ee2552772fa8918f60f744aea46c8ac16832b8cdff8a1f500d8cac4"
+  },
+  "unchanged": true,
+  "results": [
+    {
+      "action": "list",
+      "result": {
+        "capabilities": {
+          "read": true,
+          "resume": true
+        },
+        "threads": [
+          {
+            "id": "official-v4-fixture",
+            "title": "Turn spacing sample",
+            "cwd": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\pi-hermes-dsh-20261214/dsh-native-v4",
+            "status": "notLoaded",
+            "ephemeral": false,
+            "model": "deepseek-official/deepseek-v4-flash",
+            "updatedAt": 1787472300043
+          }
+        ],
+        "nextCursor": null,
+        "source": "saved-native-log",
+        "liveStatus": "unknown"
+      }
+    },
+    {
+      "action": "inspect",
+      "result": {
+        "thread": {
+          "id": "official-v4-fixture",
+          "title": "Turn spacing sample",
+          "cwd": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\pi-hermes-dsh-20261214/dsh-native-v4",
+          "status": "notLoaded",
+          "ephemeral": false,
+          "model": "deepseek-official/deepseek-v4-flash",
+          "updatedAt": 1787472300043
+        },
+        "source": "saved-native-log",
+        "liveStatus": "unknown"
+      }
+    },
+    {
+      "action": "read",
+      "result": {
+        "thread": {
+          "id": "official-v4-fixture",
+          "title": "Turn spacing sample",
+          "cwd": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\pi-hermes-dsh-20261214/dsh-native-v4",
+          "status": "notLoaded",
+          "ephemeral": false,
+          "model": "deepseek-official/deepseek-v4-flash",
+          "updatedAt": 1787472300043
+        },
+        "turns": [
+          {
+            "id": "40:0",
+            "messages": [
+              {
+                "role": "assistant",
+                "text": "## Turn 3 — closing\n\nThe last Turn has a two-step shape: one process step and one closing body.\n\nSpacing sample complete: compare these process rows with the reply clearance around each Turn body."
+              }
+            ]
+          },
+          {
+            "id": "31:0",
+            "messages": [
+              {
+                "role": "user",
+                "text": "Finish the sample with one more multi-step Turn."
+              }
+            ]
+          },
+          {
+            "id": "27:0",
+            "messages": [
+              {
+                "role": "assistant",
+                "text": "## Turn 2 — follow-up\n\nA shorter Turn still separates its process group from this body by the reply clearance, so consecutive Turns stay readable.\n\nThe gap between the previous Turn and this user message is the ordinary flow gap."
+              }
+            ]
+          },
+          {
+            "id": "20:0",
+            "messages": [
+              {
+                "role": "user",
+                "text": "Continue the sample with a second body and a shorter process."
+              }
+            ]
+          },
+          {
+            "id": "16:0",
+            "messages": [
+              {
+                "role": "assistant",
+                "text": "## Turn 1 — setup\n\nThis Turn has three steps: two process steps and one closing body. Inside an expanded group the process rows use the tightened gap, while this body keeps the reply clearance from the rows above.\n\nExpand the Turn control above to compare the tightened process rhythm with the reply rhythm."
+              }
+            ]
+          },
+          {
+            "id": "1:0",
+            "messages": [
+              {
+                "role": "user",
+                "text": "Show how multiple Turns and their process steps sit on the tightened spacing."
+              }
+            ]
+          }
+        ],
+        "nextCursor": null,
+        "source": "saved-native-log",
+        "liveStatus": "unknown",
+        "truncated": false
+      }
+    }
+  ]
+}

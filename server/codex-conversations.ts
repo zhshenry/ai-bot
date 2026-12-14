@@ -27,6 +27,8 @@ export interface CodexConversation {
   modelProvider: string;
   model?: string;
   status: string;
+  activeFlags?: string[];
+  createdAt?: number;
   ephemeral: boolean;
   updatedAt?: number;
 }
@@ -84,7 +86,9 @@ export function lockCodexConversation(source: string, threadId: string): () => v
 export function codexConversation(thread: any): CodexConversation {
   if (typeof thread?.id !== "string" || typeof thread.cwd !== "string" || typeof thread.modelProvider !== "string") throw new Error("Codex returned incomplete conversation metadata. Update Codex before managing this conversation.");
   return { id: thread.id, title: String(thread.name || thread.preview || thread.id).slice(0, 500), cwd: thread.cwd,
-    modelProvider: thread.modelProvider, status: thread.status?.type ?? "notLoaded", ephemeral: thread.ephemeral === true,
+    modelProvider: thread.modelProvider, status: typeof thread.status?.type === "string" ? thread.status.type : "unknown", ephemeral: thread.ephemeral === true,
+    ...(Array.isArray(thread.status?.activeFlags) ? { activeFlags: thread.status.activeFlags.filter((value: unknown) => typeof value === "string").slice(0, 20) } : {}),
+    ...(typeof thread.createdAt === "number" ? { createdAt: thread.createdAt } : {}),
     ...(typeof thread.model === "string" ? { model: thread.model } : {}),
     ...(typeof thread.updatedAt === "number" ? { updatedAt: thread.updatedAt } : {}) };
 }
@@ -92,6 +96,7 @@ export function codexConversation(thread: any): CodexConversation {
 export function assertCodexConversationIdle(thread: CodexConversation): void {
   if (thread.ephemeral) throw new Error("Temporary Codex conversations cannot be bound or continued.");
   if (!thread.model) throw new Error("This Codex version does not expose the conversation's original model. Update Codex before binding or continuing it.");
+  if (thread.status === "unknown") throw new Error("Codex did not provide the conversation state. Continuation readiness is unverified; check the original runtime or update Codex.");
   if (thread.status !== "idle" && thread.status !== "notLoaded") throw new Error("This Codex conversation is busy or unavailable. Finish its current turn before continuing it.");
 }
 
@@ -198,7 +203,7 @@ export function readCodexConversations(cli: string, environment: Record<string, 
       // Codex 0.167 defaults to CLI/VS Code sources; Desktop app-server history needs an explicit source filter.
       const result = await request("thread/list", { cursor: query.cursor, limit, modelProviders: [], sortKey: "updated_at",
         sourceKinds: ["cli", "vscode", "exec", "appServer", "subAgent", "subAgentReview", "subAgentCompact", "subAgentThreadSpawn", "subAgentOther", "unknown"] });
-      return { threads: (result.data ?? []).map(codexConversation), nextCursor: result.nextCursor ?? null };
+      return { threads: (result.data ?? []).map(codexConversation), nextCursor: result.nextCursor ?? null, order: "updatedAt-desc" };
     }
     if (!query.threadId?.trim()) throw new Error("Provide the exact Codex threadId returned by the conversation list.");
     const result = await request("thread/read", { threadId: query.threadId, includeTurns: false });

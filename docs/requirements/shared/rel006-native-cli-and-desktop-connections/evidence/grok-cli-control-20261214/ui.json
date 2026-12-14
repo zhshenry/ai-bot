@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "scope": "isolated production renderer, both legacy connection IDs retained, fake CLI programs",
+  "checks": [
+    "one Grok CLI row, Desktop remains separate",
+    "keyboard source switch preserves both connection IDs and configurations",
+    "Chinese and English, wide and narrow list/detail layouts without horizontal overflow"
+  ],
+  "screenshots": [
+    "list-zh-wide.png",
+    "detail-zh-wide.png",
+    "detail-zh-1280.png",
+    "detail-zh-430.png",
+    "detail-en-1280.png",
+    "detail-en-430.png"
+  ]
+}

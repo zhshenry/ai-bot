@@ -1,0 +1,148 @@
+{
+  "compiler": "6.0.3",
+  "head": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "method": "Supplemental TypeScript 6 API comparison: same cached workspace content; baseline replaces only the four scoped source/test files with HEAD; other concurrent work is identical",
+  "files": [
+    "src/components/announcements/AnnouncementsPage.tsx",
+    "src/components/announcements/ReleaseRow.tsx",
+    "src/components/announcements/AnnouncementsPage.test.ts",
+    "src/lib/updater.ts"
+  ],
+  "current": [
+    {
+      "file": "server/native-cli-apps.ts",
+      "code": 7034,
+      "start": 6361,
+      "message": "Variable 'result' implicitly has type 'any' in some locations where its type cannot be determined."
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "code": 2339,
+      "start": 8301,
+      "message": "Property 'status' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; } | { hint: string; receiptId?: string | undefined; threadId: string; status: string; } | ... 4 more ... | { ...; }'.\n  Property 'status' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; }'."
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "code": 2339,
+      "start": 8332,
+      "message": "Property 'status' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; } | { hint: string; receiptId?: string | undefined; threadId: string; status: string; } | ... 4 more ... | { ...; }'.\n  Property 'status' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; }'."
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "code": 7005,
+      "start": 8467,
+      "message": "Variable 'result' implicitly has an 'any' type."
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "code": 2339,
+      "start": 8589,
+      "message": "Property 'status' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; } | { hint: string; receiptId?: string | undefined; threadId: string; status: string; } | ... 4 more ... | { ...; }'.\n  Property 'status' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; }'."
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "code": 2339,
+      "start": 8628,
+      "message": "Property 'title' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; } | { hint: string; receiptId?: string | undefined; threadId: string; status: string; } | ... 4 more ... | { ...; }'.\n  Property 'title' does not exist on type '{ hint: string; receiptId?: string | undefined; threadId: string; status: string; }'."
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "code": 2339,
+      "start": 8652,
+      "message": "Property 'status' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; } | { hint: string; receiptId?: string | undefined; threadId: string; status: string; } | ... 4 more ... | { ...; }'.\n  Property 'status' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; }'."
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "code": 2345,
+      "start": 9139,
+      "message": "Argument of type 'GrokCliControl | ClaudeControl' is not assignable to parameter of type 'ClaudeControl'.\n  Type 'GrokCliControl' is not assignable to type 'ClaudeControl'.\n    Types of property 'application' are incompatible.\n      Type '\"cursor\" | \"grok\"' is not assignable to type '\"claude\"'.\n        Type '\"cursor\"' is not assignable to type '\"claude\"'."
+    },
+    {
+      "file": "src/components/NativeCliAppCard.tsx",
+      "code": 2345,
+      "start": 5515,
+      "message": "Argument of type '\"nativeCli.details.capability.claude\" | \"nativeCli.details.capability.codex\" | \"nativeCli.details.capability.claudeCli\" | \"nativeCli.details.capability.codexCli\" | \"nativeCli.details.capability.grok\" | ... 4 more ... | \"nativeCli.details.capability.grokCli\"' is not assignable to parameter of type '\"routines.appAction.fixed\" | \"routines.appAction.bot\" | \"routines.appAction.csvPending\" | \"workbuddy.revokeHint\" | \"workbuddy.revoke\" | \"codeai.creation\" | \"server.appActions.succeeded\" | ... 12502 more ... | \"feedback.imageStorageFull\"'.\n  Type '\"nativeCli.details.capability.grokCli\"' is not assignable to type '\"routines.appAction.fixed\" | \"routines.appAction.bot\" | \"routines.appAction.csvPending\" | \"workbuddy.revokeHint\" | \"workbuddy.revoke\" | \"codeai.creation\" | \"server.appActions.succeeded\" | ... 12502 more ... | \"feedback.imageStorageFull\"'. Did you mean '\"nativeCli.details.capability.grok\"'?"
+    },
+    {
+      "file": "src/components/NativeCliAppCard.tsx",
+      "code": 2345,
+      "start": 5699,
+      "message": "Argument of type '\"nativeCli.details.usage\" | \"nativeCli.details.usage.claudeCli\" | \"nativeCli.details.usage.codexCli\" | \"nativeCli.details.usage.grokCli\"' is not assignable to parameter of type '\"routines.appAction.fixed\" | \"routines.appAction.bot\" | \"routines.appAction.csvPending\" | \"workbuddy.revokeHint\" | \"workbuddy.revoke\" | \"codeai.creation\" | \"server.appActions.succeeded\" | ... 12502 more ... | \"feedback.imageStorageFull\"'.\n  Type '\"nativeCli.details.usage.grokCli\"' is not assignable to type '\"routines.appAction.fixed\" | \"routines.appAction.bot\" | \"routines.appAction.csvPending\" | \"workbuddy.revokeHint\" | \"workbuddy.revoke\" | \"codeai.creation\" | \"server.appActions.succeeded\" | ... 12502 more ... | \"feedback.imageStorageFull\"'. Did you mean '\"nativeCli.details.usage.codexCli\"'?"
+    },
+    {
+      "file": "src/components/NativeCliAppCard.tsx",
+      "code": 2345,
+      "start": 6014,
+      "message": "Argument of type '\"nativeCli.details.limit.claude\" | \"nativeCli.details.limit.codex\" | \"nativeCli.details.limit.claudeCli\" | \"nativeCli.details.limit.codexCli\" | \"nativeCli.details.limit.grok\" | ... 4 more ... | \"nativeCli.details.limit.grokCli\"' is not assignable to parameter of type '\"routines.appAction.fixed\" | \"routines.appAction.bot\" | \"routines.appAction.csvPending\" | \"workbuddy.revokeHint\" | \"workbuddy.revoke\" | \"codeai.creation\" | \"server.appActions.succeeded\" | ... 12502 more ... | \"feedback.imageStorageFull\"'.\n  Type '\"nativeCli.details.limit.grokCli\"' is not assignable to type '\"routines.appAction.fixed\" | \"routines.appAction.bot\" | \"routines.appAction.csvPending\" | \"workbuddy.revokeHint\" | \"workbuddy.revoke\" | \"codeai.creation\" | \"server.appActions.succeeded\" | ... 12502 more ... | \"feedback.imageStorageFull\"'. Did you mean '\"nativeCli.details.limit.grok\"'?"
+    }
+  ],
+  "baseline": [
+    {
+      "file": "server/native-cli-apps.ts",
+      "code": 7034,
+      "start": 6361,
+      "message": "Variable 'result' implicitly has type 'any' in some locations where its type cannot be determined."
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "code": 2339,
+      "start": 8301,
+      "message": "Property 'status' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; } | { hint: string; receiptId?: string | undefined; threadId: string; status: string; } | ... 4 more ... | { ...; }'.\n  Property 'status' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; }'."
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "code": 2339,
+      "start": 8332,
+      "message": "Property 'status' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; } | { hint: string; receiptId?: string | undefined; threadId: string; status: string; } | ... 4 more ... | { ...; }'.\n  Property 'status' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; }'."
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "code": 7005,
+      "start": 8467,
+      "message": "Variable 'result' implicitly has an 'any' type."
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "code": 2339,
+      "start": 8589,
+      "message": "Property 'status' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; } | { hint: string; receiptId?: string | undefined; threadId: string; status: string; } | ... 4 more ... | { ...; }'.\n  Property 'status' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; }'."
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "code": 2339,
+      "start": 8628,
+      "message": "Property 'title' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; } | { hint: string; receiptId?: string | undefined; threadId: string; status: string; } | ... 4 more ... | { ...; }'.\n  Property 'title' does not exist on type '{ hint: string; receiptId?: string | undefined; threadId: string; status: string; }'."
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "code": 2339,
+      "start": 8652,
+      "message": "Property 'status' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; } | { hint: string; receiptId?: string | undefined; threadId: string; status: string; } | ... 4 more ... | { ...; }'.\n  Property 'status' does not exist on type '{ activity: string; sessionKey: string; turnId: string | null; runtimeKey: string; threadId: string; title: string; project: string; model: any; resident: boolean; }'."
+    },
+    {
+      "file": "server/native-cli-apps.ts",
+      "code": 2345,
+      "start": 9139,
+      "message": "Argument of type 'GrokCliControl | ClaudeControl' is not assignable to parameter of type 'ClaudeControl'.\n  Type 'GrokCliControl' is not assignable to type 'ClaudeControl'.\n    Types of property 'application' are incompatible.\n      Type '\"cursor\" | \"grok\"' is not assignable to type '\"claude\"'.\n        Type '\"cursor\"' is not assignable to type '\"claude\"'."
+    },
+    {
+      "file": "src/components/NativeCliAppCard.tsx",
+      "code": 2345,
+      "start": 5515,
+      "message": "Argument of type '\"nativeCli.details.capability.claude\" | \"nativeCli.details.capability.codex\" | \"nativeCli.details.capability.claudeCli\" | \"nativeCli.details.capability.codexCli\" | \"nativeCli.details.capability.grok\" | ... 4 more ... | \"nativeCli.details.capability.grokCli\"' is not assignable to parameter of type '\"routines.appAction.fixed\" | \"routines.appAction.bot\" | \"routines.appAction.csvPending\" | \"workbuddy.revokeHint\" | \"workbuddy.revoke\" | \"codeai.creation\" | \"server.appActions.succeeded\" | ... 12502 more ... | \"feedback.imageStorageFull\"'.\n  Type '\"nativeCli.details.capability.grokCli\"' is not assignable to type '\"routines.appAction.fixed\" | \"routines.appAction.bot\" | \"routines.appAction.csvPending\" | \"workbuddy.revokeHint\" | \"workbuddy.revoke\" | \"codeai.creation\" | \"server.appActions.succeeded\" | ... 12502 more ... | \"feedback.imageStorageFull\"'. Did you mean '\"nativeCli.details.capability.grok\"'?"
+    },
+    {
+      "file": "src/components/NativeCliAppCard.tsx",
+      "code": 2345,
+      "start": 5699,
+      "message": "Argument of type '\"nativeCli.details.usage\" | \"nativeCli.details.usage.claudeCli\" | \"nativeCli.details.usage.codexCli\" | \"nativeCli.details.usage.grokCli\"' is not assignable to parameter of type '\"routines.appAction.fixed\" | \"routines.appAction.bot\" | \"routines.appAction.csvPending\" | \"workbuddy.revokeHint\" | \"workbuddy.revoke\" | \"codeai.creation\" | \"server.appActions.succeeded\" | ... 12502 more ... | \"feedback.imageStorageFull\"'.\n  Type '\"nativeCli.details.usage.grokCli\"' is not assignable to type '\"routines.appAction.fixed\" | \"routines.appAction.bot\" | \"routines.appAction.csvPending\" | \"workbuddy.revokeHint\" | \"workbuddy.revoke\" | \"codeai.creation\" | \"server.appActions.succeeded\" | ... 12502 more ... | \"feedback.imageStorageFull\"'. Did you mean '\"nativeCli.details.usage.codexCli\"'?"
+    },
+    {
+      "file": "src/components/NativeCliAppCard.tsx",
+      "code": 2345,
+      "start": 6014,
+      "message": "Argument of type '\"nativeCli.details.limit.claude\" | \"nativeCli.details.limit.codex\" | \"nativeCli.details.limit.claudeCli\" | \"nativeCli.details.limit.codexCli\" | \"nativeCli.details.limit.grok\" | ... 4 more ... | \"nativeCli.details.limit.grokCli\"' is not assignable to parameter of type '\"routines.appAction.fixed\" | \"routines.appAction.bot\" | \"routines.appAction.csvPending\" | \"workbuddy.revokeHint\" | \"workbuddy.revoke\" | \"codeai.creation\" | \"server.appActions.succeeded\" | ... 12502 more ... | \"feedback.imageStorageFull\"'.\n  Type '\"nativeCli.details.limit.grokCli\"' is not assignable to type '\"routines.appAction.fixed\" | \"routines.appAction.bot\" | \"routines.appAction.csvPending\" | \"workbuddy.revokeHint\" | \"workbuddy.revoke\" | \"codeai.creation\" | \"server.appActions.succeeded\" | ... 12502 more ... | \"feedback.imageStorageFull\"'. Did you mean '\"nativeCli.details.limit.grok\"'?"
+    }
+  ],
+  "status": "no-new-diagnostics"
+}

@@ -1,0 +1,46 @@
+{
+  "at": "2026-12-14T17:08:48.127Z",
+  "codePassed": true,
+  "immutableInputs": true,
+  "inputFiles": 13956,
+  "drift": [],
+  "archiveBase": {
+    "file": ".aibot-scratch/verify-evidence/search-directory-20261214/frozen-source-v2.tar.gz",
+    "bytes": 183053946,
+    "sha256": "ac0a1cf38f2792192fc6e2961c1562f01471ab684750bce7a1d058d5ff7e944c"
+  },
+  "patches": [
+    {
+      "file": "server/hermes-cli-control.test.ts",
+      "oldSha256": "ee64fd5989526f25d21bfd7e38be8b9c55b9efc2a2cc51acd3ab79583e2aa6da",
+      "sha256": "40495e309d15a7ae148ccf00126c1b073fa63ca0b2ae1a8e09f2c55619fb0adf",
+      "bytes": 15346,
+      "retainedPatch": "frozen-hermes-fixture-v3.ts.txt",
+      "ownerReceipt": "docs/requirements/shared/rel006-native-cli-and-desktop-connections/evidence/session-query-consistency-20261214/hermes-fixture-handoff/receipt.json",
+      "ownerReceiptSha256": "fbebb57f45389167ae148fb0d62752bd70ffec9fabf86cdda502fe88a65edada"
+    }
+  ],
+  "receipts": [
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-source-snapshot-v3/receipt.json",
+      "status": "failed",
+      "sha256": "6165a9fdcf2be84ed9262f973d5a9670281588f57f244261197038c0dbe26c15",
+      "checks": 8,
+      "files": 11,
+      "related": 1102
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/search-directory-20261214/handoff-search-code/receipt.json",
+      "status": "passed",
+      "sha256": "1c71783232a348ab70f8a1c4ef13f52c1b088a724c0d9ad76e8a05c02e788b4e",
+      "checks": 11,
+      "files": 8,
+      "related": 198
+    }
+  ],
+  "remaining": [
+    "Shared locale/register receipt and current documentation receipt must match root files.",
+    "Current unrelated approval navigation belongs to its own author; this scope retains a paired earlier component/test version.",
+    "Full Windows, installation and release are outside this request."
+  ]
+}

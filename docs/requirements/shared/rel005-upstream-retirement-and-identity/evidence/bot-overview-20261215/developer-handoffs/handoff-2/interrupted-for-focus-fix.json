@@ -1,0 +1,7 @@
+{
+  "at": "2026-12-15T01:00:43.7847267+08:00",
+  "reason": "Supplemental real-browser check found task editor autofocus prevented focus returning to its entry. Stop unfinished checks before applying a focused UI correction and creating a new exact snapshot.",
+  "ownedSupervisor": 91344,
+  "focusEvidence": "routine-focus.json",
+  "countInterruptedAsPass": false
+}

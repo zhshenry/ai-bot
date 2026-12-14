@@ -45,11 +45,10 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-it("keeps the public bio editor separate from the role preview", async () => {
-  await act(async () => root.render(createElement(IdentitySection, { bot, patch: fixture.patch, activeState: "idle", mascotMotion: null, parts: ["blurb"] })));
-  expect(host.querySelector<HTMLTextAreaElement>('textarea[aria-label="Public display description"]')?.value).toBe(bot.description);
-  expect(previewButton()).toBeUndefined();
-  expect(host.querySelector('[role="dialog"]')).toBeNull();
+it("does not offer a public display description editor", async () => {
+  await act(async () => root.render(createElement(IdentitySection, { bot, patch: fixture.patch, activeState: "idle", mascotMotion: null })));
+  expect(host.querySelector('textarea[aria-label="Public display description"]')).toBeNull();
+  expect(host.textContent).not.toContain("Public display description");
   expect(fixture.patch).not.toHaveBeenCalled();
 });
 

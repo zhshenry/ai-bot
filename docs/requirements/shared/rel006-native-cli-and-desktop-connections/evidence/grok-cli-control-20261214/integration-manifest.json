@@ -1,0 +1,30 @@
+{
+  "scope": "Current shared app-detail sections combined with Grok CLI source selection; originals retained",
+  "checks": {
+    "ui": "passed",
+    "uiTests": "29 passed",
+    "uiBuild": "passed"
+  },
+  "files": [
+    {
+      "file": "ui-integrated.json",
+      "sha256": "75e829980d89c5fb9451428ebfb2ce2939e02bf377e0026c63a0b926d0daf360"
+    },
+    {
+      "file": "detail-integrated-zh-1280.png",
+      "sha256": "106eddc359dae28ad76f4dd6b94dd477658b668edbe148f6deac6071a392f1e7"
+    },
+    {
+      "file": "detail-integrated-en-430.png",
+      "sha256": "7b41ae0acf6077fb9462089c1fc01f2b8f20773563ebecce2a6d44494068f069"
+    },
+    {
+      "file": "ui-integrated-tests.json",
+      "sha256": "2251a81c5918a2cd5952d3731cf56d127dd14371f5a917e925d74b92f6dcdf9e"
+    }
+  ],
+  "previousHandoff": "handoff/receipt.json",
+  "previousHandoffStatus": "failed; the UI and its expectations changed during execution",
+  "previousUiStartup": "../../../../../../.aibot-scratch/verify-evidence/grok-cli-20261214/ui-1797223796216/ui.json",
+  "nextHandoff": "handoff-v2/receipt.json"
+}

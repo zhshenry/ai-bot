@@ -1,0 +1,222 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/agents-bridge-switch.test.ts (147 tests | 2 skipped) 2445ms
+     ✓ is bounded: the oldest mark goes first, and all it costs is a row shown as use_tool  1329ms
+ ✓ src/components/Sidebar.header.test.ts (19 tests) 207ms
+ ✓ server/drivers/openai-chat-tools.test.ts (243 tests) 183642ms
+     ✓ 'openai-compat' streams the 'short' reply with one id per message and nothing doubled, lost or glued  801ms
+     ✓ 'openai-compat' streams the 'long' reply with one id per message and nothing doubled, lost or glued  891ms
+     ✓ 'openai-compat' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  819ms
+     ✓ 'openai-compat' streams the 'code' reply with one id per message and nothing doubled, lost or glued  827ms
+     ✓ 'openai-compat' streams the 'math' reply with one id per message and nothing doubled, lost or glued  839ms
+     ✓ 'openai-compat' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  794ms
+     ✓ 'openai-compat' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  634ms
+     ✓ 'openai-compat' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  713ms
+     ✓ 'openai-compat' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  875ms
+     ✓ 'openai-compat' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  862ms
+     ✓ 'openai-compat' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  941ms
+     ✓ 'openai-compat' streams the 'error' reply with one id per message and nothing doubled, lost or glued  688ms
+     ✓ 'grok' streams the 'short' reply with one id per message and nothing doubled, lost or glued  702ms
+     ✓ 'grok' streams the 'long' reply with one id per message and nothing doubled, lost or glued  759ms
+     ✓ 'grok' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  756ms
+     ✓ 'grok' streams the 'code' reply with one id per message and nothing doubled, lost or glued  712ms
+     ✓ 'grok' streams the 'math' reply with one id per message and nothing doubled, lost or glued  845ms
+     ✓ 'grok' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  734ms
+     ✓ 'grok' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  847ms
+     ✓ 'grok' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  847ms
+     ✓ 'grok' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  809ms
+     ✓ 'grok' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  813ms
+     ✓ 'grok' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  835ms
+     ✓ 'grok' streams the 'error' reply with one id per message and nothing doubled, lost or glued  975ms
+     ✓ 'minimax' streams the 'short' reply with one id per message and nothing doubled, lost or glued  917ms
+     ✓ 'minimax' streams the 'long' reply with one id per message and nothing doubled, lost or glued  865ms
+     ✓ 'minimax' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  844ms
+     ✓ 'minimax' streams the 'code' reply with one id per message and nothing doubled, lost or glued  813ms
+     ✓ 'minimax' streams the 'math' reply with one id per message and nothing doubled, lost or glued  828ms
+     ✓ 'minimax' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  747ms
+     ✓ 'minimax' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  767ms
+     ✓ 'minimax' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  955ms
+     ✓ 'minimax' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  831ms
+     ✓ 'minimax' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  770ms
+     ✓ 'minimax' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  778ms
+     ✓ 'minimax' streams the 'error' reply with one id per message and nothing doubled, lost or glued  813ms
+     ✓ 'cerebras' streams the 'short' reply with one id per message and nothing doubled, lost or glued  738ms
+     ✓ 'cerebras' streams the 'long' reply with one id per message and nothing doubled, lost or glued  864ms
+     ✓ 'cerebras' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  907ms
+     ✓ 'cerebras' streams the 'code' reply with one id per message and nothing doubled, lost or glued  950ms
+     ✓ 'cerebras' streams the 'math' reply with one id per message and nothing doubled, lost or glued  779ms
+     ✓ 'cerebras' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  758ms
+     ✓ 'cerebras' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  904ms
+     ✓ 'cerebras' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  872ms
+     ✓ 'cerebras' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  780ms
+     ✓ 'cerebras' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  796ms
+     ✓ 'cerebras' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  871ms
+     ✓ 'cerebras' streams the 'error' reply with one id per message and nothing doubled, lost or glued  820ms
+     ✓ 'greenference' streams the 'short' reply with one id per message and nothing doubled, lost or glued  820ms
+     ✓ 'greenference' streams the 'long' reply with one id per message and nothing doubled, lost or glued  805ms
+     ✓ 'greenference' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  818ms
+     ✓ 'greenference' streams the 'code' reply with one id per message and nothing doubled, lost or glued  791ms
+     ✓ 'greenference' streams the 'math' reply with one id per message and nothing doubled, lost or glued  785ms
+     ✓ 'greenference' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  859ms
+     ✓ 'greenference' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  712ms
+     ✓ 'greenference' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  765ms
+     ✓ 'greenference' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  729ms
+     ✓ 'greenference' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  948ms
+     ✓ 'greenference' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  863ms
+     ✓ 'greenference' streams the 'error' reply with one id per message and nothing doubled, lost or glued  777ms
+     ✓ 'groq' streams the 'short' reply with one id per message and nothing doubled, lost or glued  855ms
+     ✓ 'groq' streams the 'long' reply with one id per message and nothing doubled, lost or glued  733ms
+     ✓ 'groq' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  857ms
+     ✓ 'groq' streams the 'code' reply with one id per message and nothing doubled, lost or glued  659ms
+     ✓ 'groq' streams the 'math' reply with one id per message and nothing doubled, lost or glued  781ms
+     ✓ 'groq' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  718ms
+     ✓ 'groq' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  760ms
+     ✓ 'groq' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  896ms
+     ✓ 'groq' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  779ms
+     ✓ 'groq' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  876ms
+     ✓ 'groq' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  854ms
+     ✓ 'groq' streams the 'error' reply with one id per message and nothing doubled, lost or glued  826ms
+     ✓ 'meta' streams the 'short' reply with one id per message and nothing doubled, lost or glued  936ms
+     ✓ 'meta' streams the 'long' reply with one id per message and nothing doubled, lost or glued  757ms
+     ✓ 'meta' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  834ms
+     ✓ 'meta' streams the 'code' reply with one id per message and nothing doubled, lost or glued  727ms
+     ✓ 'meta' streams the 'math' reply with one id per message and nothing doubled, lost or glued  879ms
+     ✓ 'meta' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  827ms
+     ✓ 'meta' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  830ms
+     ✓ 'meta' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  820ms
+     ✓ 'meta' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  758ms
+     ✓ 'meta' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  871ms
+     ✓ 'meta' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  1044ms
+     ✓ 'meta' streams the 'error' reply with one id per message and nothing doubled, lost or glued  967ms
+     ✓ 'mistral' streams the 'short' reply with one id per message and nothing doubled, lost or glued  766ms
+     ✓ 'mistral' streams the 'long' reply with one id per message and nothing doubled, lost or glued  808ms
+     ✓ 'mistral' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  684ms
+     ✓ 'mistral' streams the 'code' reply with one id per message and nothing doubled, lost or glued  811ms
+     ✓ 'mistral' streams the 'math' reply with one id per message and nothing doubled, lost or glued  862ms
+     ✓ 'mistral' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  856ms
+     ✓ 'mistral' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  919ms
+     ✓ 'mistral' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  789ms
+     ✓ 'mistral' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  828ms
+     ✓ 'mistral' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  814ms
+     ✓ 'mistral' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  840ms
+     ✓ 'mistral' streams the 'error' reply with one id per message and nothing doubled, lost or glued  773ms
+     ✓ 'modelgo' streams the 'short' reply with one id per message and nothing doubled, lost or glued  831ms
+     ✓ 'modelgo' streams the 'long' reply with one id per message and nothing doubled, lost or glued  695ms
+     ✓ 'modelgo' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  775ms
+     ✓ 'modelgo' streams the 'code' reply with one id per message and nothing doubled, lost or glued  817ms
+     ✓ 'modelgo' streams the 'math' reply with one id per message and nothing doubled, lost or glued  768ms
+     ✓ 'modelgo' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  813ms
+     ✓ 'modelgo' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  690ms
+     ✓ 'modelgo' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  771ms
+     ✓ 'modelgo' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  931ms
+     ✓ 'modelgo' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  881ms
+     ✓ 'modelgo' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  767ms
+     ✓ 'modelgo' streams the 'error' reply with one id per message and nothing doubled, lost or glued  703ms
+     ✓ continues a Chinese announcement into one real tool effect: 我会先运行命令，保存并核对回执。  1038ms
+     ✓ continues a Chinese announcement into one real tool effect: 我會先執行命令，保存並核對回執。  1021ms
+     ✓ does not continue a Chinese clarification, approval wait, or completed report: 我会先执行命令，你确认吗？…  853ms
+     ✓ does not continue a Chinese clarification, approval wait, or completed report: 我会在收到你的许可后发送邮件。  835ms
+     ✓ does not continue a Chinese clarification, approval wait, or completed report: 我先检查了文件，确认没有问题。  937ms
+     ✓ recovers a later long announcement after the first nudge and preserves earlier results  850ms
+     ✓ fails after three nudges even when each recovery makes tool progress  815ms
+     ✓ stops on a second announcement without tool progress  766ms
+     ✓ does not nudge after a denied operation  841ms
+     ✓ does not use an announcement to bypass a failed operation  814ms
+     ✓ marks a turn whose final reply came back after a failed step as partly done, and no other stop  1626ms
+     ✓ leaves a repeated operation after a nudge to the model and the turn's permissions  813ms
+     ✓ asks about the tool call_tool runs, and never about a search  1041ms
+     ✓ runs AI Bot's own agents tools without a card, while a configured server's tool still asks  959ms
+     ✓ keeps "Always allow this session" for that exact tool for the rest of the conversation  3002ms
+     ✓ keeps it for the bot it was given to on that server: not a roommate on the same thread, nor a changed server  3575ms
+     ✓ mounts and executes Data through openai-compat with the shared instructions  886ms
+     ✓ mounts and executes Data through grok with the shared instructions  820ms
+     ✓ mounts and executes Data through minimax with the shared instructions  849ms
+     ✓ mounts and executes Data through cerebras with the shared instructions  878ms
+     ✓ are guidance the model recovers from, so the turn still succeeds  901ms
+     ✓ retries a network failure as the same request, and never strips tools mounted by the person  760ms
+     ✓ delivers localComputer screenshots after tool results and preserves approval  820ms
+     ✓ delivers browser screenshots after tool results and preserves approval  857ms
+     ✓ Cerebras gpt-oss-120b keeps the browser and receives screenshots only if it can see images  789ms
+     ✓ Cerebras qwen-3.8-27b keeps the browser and receives screenshots only if it can see images  792ms
+     ✓ resends a round the provider refuses as too large once, without the older screenshot and without running the tool again  889ms
+     ✓ keeps every tool response ahead of screenshots in a multiple-call batch  904ms
+     ✓ does not execute a denied computer action  760ms
+     ✓ handles content:null tool calls when a compatible endpoint returns a JSON completion  849ms
+     ✓ advertises the mounted schema and runs an authorized call before returning its result to the model  815ms
+     ✓ offers ask_user beside mounted tools and returns the card reply verbatim for many questions  825ms
+     ✓ completes the turn when an ask_user goes unanswered, instead of ending it as a denial  849ms
+     ✓ cancels a pending ask with the turn and resolves its card as unanswered  832ms
+     ✓ denies a malformed ask_user call with teaching text instead of opening a card  849ms
+     ✓ handles content:null tool calls when a compatible endpoint returns a JSON completion  830ms
+     ✓ advertises the mounted schema and runs an authorized call before returning its result to the model  928ms
+     ✓ offers ask_user beside mounted tools and returns the card reply verbatim for many questions  875ms
+     ✓ completes the turn when an ask_user goes unanswered, instead of ending it as a denial  830ms
+     ✓ cancels a pending ask with the turn and resolves its card as unanswered  965ms
+     ✓ denies a malformed ask_user call with teaching text instead of opening a card  914ms
+     ✓ handles content:null tool calls when a compatible endpoint returns a JSON completion  723ms
+     ✓ advertises the mounted schema and runs an authorized call before returning its result to the model  736ms
+     ✓ offers ask_user beside mounted tools and returns the card reply verbatim for many questions  754ms
+     ✓ completes the turn when an ask_user goes unanswered, instead of ending it as a denial  792ms
+     ✓ cancels a pending ask with the turn and resolves its card as unanswered  801ms
+     ✓ denies a malformed ask_user call with teaching text instead of opening a card  827ms
+     ✓ preserves opaque reasoning details and their original order through JSON tool continuation  784ms
+     ✓ preserves opaque reasoning details and their original order through SSE tool continuation  775ms
+     ✓ finishes a turn whose streamed reasoning details pass 256 KB of JSON  945ms
+     ✓ resends a tool continuation without reasoning_content once an endpoint rejects it, and omits it afterwards  1814ms
+     ✓ keeps reasoning_content and fails on unrelated HTTP 400 error {"error":{"message":"Invalid request body."}}  853ms
+     ✓ keeps reasoning_content and fails on unrelated HTTP 400 error {"error":{"message":"reasoning_content is required for thinking-mode tool calls."}}  797ms
+     ✓ keeps reasoning_content and fails on unrelated HTTP 401 error {"error":{"message":"'messages.2' : for 'role:assistant' the following must be satisfied[('messages.2' : property 'reasoning_content' is unsupported)]","type":"invalid_request_error"}}  744ms
+     ✓ keeps reasoning_content and fails on unrelated HTTP 500 error {"error":{"message":"'messages.2' : for 'role:assistant' the following must be satisfied[('messages.2' : property 'reasoning_content' is unsupported)]","type":"invalid_request_error"}}  849ms
+     ✓ keeps reasoning_content on an answer resent after a steer  710ms
+     ✓ keeps reasoning_content on an answer resent after an announcement nudge  762ms
+     ✓ leaves the reply alone when 'an integration token' is a short placeholder like "1"  777ms
+     ✓ redacts a configured credential echoed by a tool from events, diagnostics, and the returned tool result  865ms
+     ✓ never promotes a hosted model's textual tool syntax into execution, even when that tool is mounted  680ms
+     ✓ accepts null continuation fields while accumulating interleaved calls  808ms
+     ✓ keeps Full access across router model changes without per-tool approvals  762ms
+     ✓ aggregates model usage across execution and continuation  932ms
+     ✓ returns denial to the model without treating a convincing final answer as successful execution  660ms
+     ✓ keeps approvals bound to the pending request and thread  865ms
+     ✓ reports invalid JSON without granting permission or executing  828ms
+     ✓ reports non-object arguments without granting permission or executing  783ms
+     ✓ reports arguments outside the advertised schema without granting permission or executing  781ms
+     ✓ reports unknown tool without granting permission or executing  895ms
+     ✓ rejects 'duplicate call IDs' before any tool can execute  842ms
+     ✓ rejects 'missing call ID' before any tool can execute  803ms
+     ✓ rejects 'changed call ID' before any tool can execute  717ms
+     ✓ rejects 'truncated tool completion' before any tool can execute  709ms
+     ✓ rejects 'tool finish without a call' before any tool can execute  733ms
+     ✓ returns an MCP tool failure and preserves its unsuccessful operation status  768ms
+     ✓ never retries a provider error after a tool's effect has already happened  698ms
+     ✓ resends a refused tool call after a step ran without repeating it, and ends asking only for what's left  839ms
+     ✓ rejects a repeated call ID in a later model round before duplicating its effect  864ms
+     ✓ finishes a tool-heavy task that needs more than sixteen steps  1079ms
+     ✓ stops a model that keeps requesting one tool per step at 200 tool calls, with one next action that does not repeat the steps that ran  1615ms
+     ✓ preserves the active task and delivered steering in a cap handoff (1 calls per reply)  1396ms
+     ✓ preserves the active task and delivered steering in a cap handoff (25 calls per reply)  1042ms
+     ✓ finishes a turn that needs more than 64 steps  1153ms
+     ✓ stops at 200 tool calls in one turn without running the batch that crosses it  1096ms
+     ✓ keeps Grok's native log small on a long turn with large tool results  964ms
+     ✓ cancels during stream, closes execution authority, and settles exactly once  796ms
+     ✓ cancels during approval, closes execution authority, and settles exactly once  736ms
+     ✓ cancels during rpc, closes execution authority, and settles exactly once  810ms
+     ✓ cancels during continuation, closes execution authority, and settles exactly once  807ms
+     ✓ is skipped with a notice, and the turn runs with the remaining servers  1640ms
+     ✓ sends the first request without waiting for a slow server, and lists its tools from the next round  2285ms
+     ✓ lists fewer tools when servers that joined after a tool call go past the provider's limit  903ms
+     ✓ sends at most 128 tools, ask_user and every agents tool among them  1069ms
+     ✓ lists fewer built-in tools when they still overflow, says which, and runs the turn  1268ms
+     ✓ reaches a configured server past the limit through the tool search, says so in one line, and keeps the bot's tool budget  1278ms
+     ✓ lists fewer tools once when the provider names a lower limit, learns it for the next turn, and runs the turn  2364ms
+     ✓ sends Gemini's thought signature back with its call on the next round  777ms
+     ✓ runs both of Gemini's calls from one chunk and answers each by its id  836ms
+ ❯ server/room-roots.e2e.test.ts (0 test)
+ ❯ server/drivers/claude.test.ts (0 test)
+stderr | server/drivers/openai-chat-tools.test.ts > OpenAI-compatible computer images > resends a round the provider refuses as too large once, without the older screenshot and without running the tool again
+openai-compat: fixture-model refused a 202676-byte request as too large; resending smaller (202676 → 2592 bytes, 4 → 4 messages, 2 → 1 images)
+
+Command failed: C:\Program Files\nodejs\node.exe C:\Myself\vibe_coding\ai_bot\scripts\release\preflight-vitest.mjs run C:\Myself\vibe_coding\ai_bot\docs\requirements\shared\rel005-upstream-retirement-and-identity\evidence\search-directory-20261214\check-8.log.input.json
+stderr | server/drivers/openai-chat-tools.test.ts > OpenAI-compatible computer images > resends a round the provider refuses as too large once, without the older screenshot and without running the tool again
+openai-compat: fixture-model refused a 202676-byte request as too large; resending smaller (202676 → 2592 bytes, 4 → 4 messages, 2 → 1 images)
+
