@@ -1,0 +1,13 @@
+{
+  "candidate": "3699a5d05eb0ab07c08e4daccd573c380a112cf0",
+  "base": "3b0b0489cdba30b2e89af8909f3e486432f5f8ce",
+  "status": "passed",
+  "startedAt": "2026-12-14T18:56:14.715Z",
+  "result": {
+    "candidate": "3699a5d05eb0ab07c08e4daccd573c380a112cf0",
+    "finishedAt": "2026-12-14T19:14:59.631Z"
+  },
+  "finishedAt": "2026-12-14T19:14:59.682Z",
+  "report": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.4-20261214/accepted-local-preflight-report.json",
+  "sha256": "1089c3bf9424437c2fdcaa476d21674c4ce46d9fbb5787915126ef81e5003605"
+}

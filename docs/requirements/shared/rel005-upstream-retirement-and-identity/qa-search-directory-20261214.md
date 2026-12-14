@@ -1,5 +1,7 @@
 # Bot 名录式搜索弹窗 · 2026-12-14
 
+2026-12-15 真实 renderer 补验：整合时同步真实浏览器烟测的搜索 combobox 名称与角色，仍验证命中高亮和原消息定位。 两文件四项、全库类型及范围 Lint 通过；新准确候选的完整 Windows 和安装发行另验。原失败与实测见 [发行证据](../rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-renderer-repair-20261215/manifest.json)。
+
 用户选定第二张高保真稿，原件保留为[选稿](design/search-directory-20261214/selected.png)。本项将桌面侧栏放大镜、图标栏搜索和 Ctrl+K 合并到实际 `CommandPalette`，沿用 Bot、群聊和消息搜索及消息定位；不改变聊天、权限或后端协议。手机列表中的底部筛选不计作本次桌面入口验收，430px 检查使用同一 Ctrl+K 弹窗。
 
 ## 行为与兼容

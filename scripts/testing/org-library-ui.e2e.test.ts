@@ -1,6 +1,6 @@
 import type { ChildProcess } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it } from "vitest";
@@ -69,7 +69,9 @@ describe("the organization library in the real renderer", () => {
     const press = (keys: string) => ui("press", "--keys", keys);
     const snapshot = async () => (await ui("snapshot")).snapshot as string;
     const api = (path: string, method = "GET", body?: unknown) => request(path, { method, ...(body === undefined ? {} : { body: JSON.stringify(body) }) }, info.url);
-    const evidence = (name: string) => ui("screenshot", "--out", join(ROOT, ".aibot-scratch", "verify-evidence", name));
+    const evidenceRoot = join(ROOT, ".aibot-scratch", "verify-evidence", "org-library-ui"); mkdirSync(evidenceRoot, { recursive: true });
+    const evidenceDir = mkdtempSync(join(evidenceRoot, "run-"));
+    const evidence = (name: string) => ui("screenshot", "--out", join(evidenceDir, name));
 
     await click("New or share");
     await click("Bot templates");
@@ -133,11 +135,10 @@ describe("the organization library in the real renderer", () => {
     await expect.poll(async () => {
       const settings = await ui("eval", "--js", "Boolean(document.querySelector('[data-panel-tab=settings][aria-selected=true]'))");
       if (settings.result === true) return true;
-      await click("Details");
+      await click("Overview");
       return false;
     }, { timeout: 10_000 }).toBe(true);
     await expect.poll(snapshot, { timeout: 10_000 }).toContain("From Sales desk 1.3.0 · Acme Partners");
-    await click("Activity");
     await expect.poll(async () => (await ui("eval", "--js", "Boolean(document.querySelector('[data-panel-page=\"skills\"]'))")).result, { timeout: 10_000 }).toBe(true);
     await ui("eval", "--js", "document.querySelector('[data-panel-page=\"skills\"]').click(); true");
     await expect.poll(snapshot, { timeout: 10_000 }).toContain("Skills your organization shares");

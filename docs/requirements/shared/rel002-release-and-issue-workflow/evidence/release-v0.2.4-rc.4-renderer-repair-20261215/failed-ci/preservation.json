@@ -1,0 +1,231 @@
+{
+  "candidate": "3699a5d05eb0ab07c08e4daccd573c380a112cf0",
+  "runId": 49366274023,
+  "attempt": 1,
+  "artifacts": [
+    {
+      "file": "16801515792.zip",
+      "id": 16801515792,
+      "name": "ai-bot-vitest-2-3699a5d05eb0ab07c08e4daccd573c380a112cf0-1-win22-20261207.389.1-X64-24.22.3",
+      "digest": "sha256:e6eb281e7398b609ed33bb40a9de68e77412e89e913c72c4a5cc9fa0f2e8b747",
+      "size": 236097,
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.4-20261214\\failed-ci-49366274023-attempt-1\\artifact-eLO4wK"
+    },
+    {
+      "file": "16801121110.zip",
+      "id": 16801121110,
+      "name": "ai-bot-vitest-1-3699a5d05eb0ab07c08e4daccd573c380a112cf0-1-win22-20261207.389.1-X64-24.22.3",
+      "digest": "sha256:f2762f7743b9cb270b7b0896138cff04892c8554791487f5b46f67c31a316228",
+      "size": 249795,
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.4-20261214\\failed-ci-49366274023-attempt-1\\artifact-J8YMev"
+    },
+    {
+      "file": "16800966047.zip",
+      "id": 16800966047,
+      "name": "ai-bot-vitest-4-3699a5d05eb0ab07c08e4daccd573c380a112cf0-1-win22-20261207.389.1-X64-24.22.3",
+      "digest": "sha256:e51c493bd75070065ce54a6547680216943b799cc2f89deb211a49e2a12d3f29",
+      "size": 215296,
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.4-20261214\\failed-ci-49366274023-attempt-1\\artifact-4Apjex"
+    },
+    {
+      "file": "16800531063.zip",
+      "id": 16800531063,
+      "name": "ai-bot-vitest-5-3699a5d05eb0ab07c08e4daccd573c380a112cf0-1-win22-20261207.389.1-X64-24.22.3",
+      "digest": "sha256:fed515df74f823c2f42f6751920d8dfbd9f6320848cd5f12bfb50cf9666a7e7f",
+      "size": 231216,
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.4-20261214\\failed-ci-49366274023-attempt-1\\artifact-CIKyEb"
+    },
+    {
+      "file": "16800456759.zip",
+      "id": 16800456759,
+      "name": "ai-bot-vitest-3-3699a5d05eb0ab07c08e4daccd573c380a112cf0-1-win22-20261207.389.1-X64-24.22.3",
+      "digest": "sha256:7688e1003693b721fe5ed8cac81f31ff615eb6af302d78642d52ff5deda25063",
+      "size": 218664,
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.4-20261214\\failed-ci-49366274023-attempt-1\\artifact-TRnEJs"
+    },
+    {
+      "file": "16800450187.zip",
+      "id": 16800450187,
+      "name": "control-ai-bot-ui-shard-1",
+      "digest": "sha256:d9011610155a659216fb874a6d85115c7a18e832a60bc929e838cee2c23e4b82",
+      "size": 60690,
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.4-20261214\\failed-ci-49366274023-attempt-1\\artifact-jMgOzT"
+    },
+    {
+      "file": "16799348549.zip",
+      "id": 16799348549,
+      "name": "ai-bot-vitest-8-3699a5d05eb0ab07c08e4daccd573c380a112cf0-1-win22-20261207.389.1-X64-24.22.3",
+      "digest": "sha256:6173de1f44e35d96c572ce3d5cbfd2c663bf413e515b8fc3f7440cc97f7dc2f2",
+      "size": 264413,
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.4-20261214\\failed-ci-49366274023-attempt-1\\artifact-lY1PIM"
+    },
+    {
+      "file": "16799113995.zip",
+      "id": 16799113995,
+      "name": "ai-bot-vitest-7-3699a5d05eb0ab07c08e4daccd573c380a112cf0-1-win22-20261207.389.1-X64-24.22.3",
+      "digest": "sha256:c96e5d80498a942da3999db107f1d281d03fbac20a2d9306b6f3c89d7a70b69b",
+      "size": 253390,
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.4-20261214\\failed-ci-49366274023-attempt-1\\artifact-8ySLtv"
+    },
+    {
+      "file": "16798898871.zip",
+      "id": 16798898871,
+      "name": "ai-bot-vitest-6-3699a5d05eb0ab07c08e4daccd573c380a112cf0-1-win22-20261207.389.1-X64-24.22.3",
+      "digest": "sha256:26ba440ec71f79992f338143a2c78cbcc0cd4dd3b74851a7f3bfa1d69c73216c",
+      "size": 213827,
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.4-20261214\\failed-ci-49366274023-attempt-1\\artifact-rlH0n6"
+    },
+    {
+      "file": "16798618218.zip",
+      "id": 16798618218,
+      "name": "control-ai-bot-ui-shard-2",
+      "digest": "sha256:adabcfbd18000068998a881653cce8284b8f77d3e59fd2e411e59598d943e3b3",
+      "size": 303304,
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.4-20261214\\failed-ci-49366274023-attempt-1\\artifact-GaVZcc"
+    },
+    {
+      "file": "16798569399.zip",
+      "id": 16798569399,
+      "name": "preflight-49366274023-1",
+      "digest": "sha256:fdd7952da4b1aeba1d6264e97b269a3b4510b12471fcfd9362c6a4ccd5ff8a50",
+      "size": 2662,
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.4-20261214\\failed-ci-49366274023-attempt-1\\artifact-JCLylj"
+    },
+    {
+      "file": "16797009690.zip",
+      "id": 16797009690,
+      "name": "control-ai-bot-ui-shard-3",
+      "digest": "sha256:366a1561c81c8c2c9140e1cc70212f7525b43a4a79e2bd0d49d9295f57bb6c74",
+      "size": 524497,
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.4-20261214\\failed-ci-49366274023-attempt-1\\artifact-uRn2c7"
+    }
+  ],
+  "jobs": [
+    {
+      "file": "job-151926669156.log",
+      "id": 151926669156,
+      "name": "preflight",
+      "conclusion": "success",
+      "sha256": "a1d10b670b3e5150de9ad794ecbefb7b53dfa73d48fb1569614c10602676e756"
+    },
+    {
+      "file": "job-151937011583.log",
+      "id": 151937011583,
+      "name": "typecheck + build",
+      "conclusion": "success",
+      "sha256": "ece5365fb8b5804bd17aaef5e20f0056b620844169f2bf36d5cd226393a88c84"
+    },
+    {
+      "file": "job-151937011646.log",
+      "id": 151937011646,
+      "name": "packaged server smoke (windows-2022)",
+      "conclusion": "success",
+      "sha256": "02b02875b270f910d1f4fb079cdec74d293f0c21e25c617c2ebfa8cf0b215730"
+    },
+    {
+      "file": "job-151937011761.log",
+      "id": 151937011761,
+      "name": "behavior evals (offline tiers 1-3)",
+      "conclusion": "success",
+      "sha256": "110c66a3fa3e144760fd04c672e687138d14e04c00e496be52667c82d59e03a3"
+    },
+    {
+      "file": "job-151937011799.log",
+      "id": 151937011799,
+      "name": "browser identity (windows-2022)",
+      "conclusion": "success",
+      "sha256": "8cd5be44eb69a03ab4eea0161e4bfba5ef343fc1e428951811dfe41bb9313d50"
+    },
+    {
+      "file": "job-151937012019.log",
+      "id": 151937012019,
+      "name": "release-verification",
+      "conclusion": "success",
+      "sha256": "7391cab92600575839528d546f053b47c68ec2a329f94b6e1afdf2e8335575cc"
+    },
+    {
+      "file": "job-151937012160.log",
+      "id": 151937012160,
+      "name": "renderer smoke (Windows, shard 3/3)",
+      "conclusion": "success",
+      "sha256": "70b8bf856c23d6c16c991e87f8c3f1c61d0ade72d70e5ec52ab5a8e3524ebfd6"
+    },
+    {
+      "file": "job-151937012171.log",
+      "id": 151937012171,
+      "name": "renderer smoke (Windows, shard 2/3)",
+      "conclusion": "success",
+      "sha256": "7145b5bf4454fff1b332199361206359e2cdbe77510e9d32c4aa09c8437c4337"
+    },
+    {
+      "file": "job-151937012255.log",
+      "id": 151937012255,
+      "name": "renderer smoke (Windows, shard 1/3)",
+      "conclusion": "failure",
+      "sha256": "2c240c7fda32828fe35da647dad3a07cdc4b043f539e0cbedeff68c70580c7e6"
+    },
+    {
+      "file": "job-151937012382.log",
+      "id": 151937012382,
+      "name": "vitest (windows-2022, shard 1/8)",
+      "conclusion": "success",
+      "sha256": "2c6eb1026aa4b09295035709eaba031fba62640e88c0beca277802e6f708a013"
+    },
+    {
+      "file": "job-151937012425.log",
+      "id": 151937012425,
+      "name": "vitest (windows-2022, shard 7/8)",
+      "conclusion": "success",
+      "sha256": "07ddf9031d626b7b3efe3132a3f907d95cc718a6d87656fbe15dc5e264af0c2b"
+    },
+    {
+      "file": "job-151937012460.log",
+      "id": 151937012460,
+      "name": "vitest (windows-2022, shard 5/8)",
+      "conclusion": "failure",
+      "sha256": "589ff039471b6e5d1d1a6c6688a52af56b8a9b8f43e0fa392286f9ad6ca33966"
+    },
+    {
+      "file": "job-151937012461.log",
+      "id": 151937012461,
+      "name": "vitest (windows-2022, shard 6/8)",
+      "conclusion": "success",
+      "sha256": "01377677322a229f1ce28035c3d397fea41d841a0b686d6dbbb455deb6f46294"
+    },
+    {
+      "file": "job-151937012477.log",
+      "id": 151937012477,
+      "name": "vitest (windows-2022, shard 4/8)",
+      "conclusion": "success",
+      "sha256": "e7c0edd40831bfa81fbe1c1dd45220866ebcc61305242a811f08d06d39de7f61"
+    },
+    {
+      "file": "job-151937012533.log",
+      "id": 151937012533,
+      "name": "vitest (windows-2022, shard 2/8)",
+      "conclusion": "success",
+      "sha256": "db4830d41cbc1aca02fe3453ba77090302dfa2508c2c7ef5ef7c5a6d78a2be87"
+    },
+    {
+      "file": "job-151937012616.log",
+      "id": 151937012616,
+      "name": "vitest (windows-2022, shard 8/8)",
+      "conclusion": "success",
+      "sha256": "cdcc6f7779cc9df81a3623813d5c21560583356aed533181674068765768effa"
+    },
+    {
+      "file": "job-151937012766.log",
+      "id": 151937012766,
+      "name": "vitest (windows-2022, shard 3/8)",
+      "conclusion": "success",
+      "sha256": "bfa05e5d66982559cd17ab6151e9a35706ded4c6c62cef1911b507b73210b1fd"
+    },
+    {
+      "file": "job-151951571686.log",
+      "id": 151951571686,
+      "name": "CI",
+      "conclusion": "failure",
+      "sha256": "b2eaf5a3b9b68fc0b6b7266ec07d0549e3667ed135c962e746fe5657f492fb04"
+    }
+  ]
+}

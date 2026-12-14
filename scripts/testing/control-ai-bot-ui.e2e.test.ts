@@ -152,9 +152,8 @@ describe("control-ai-bot ui drives the real renderer", () => {
     await ui("type", info.ui, "--name", "Find in this conversation", "--text", "task completed");
     await expect.poll(highlighted, { timeout: 10_000 }).toBe("task completed");
     await ui("press", info.ui, "--keys", "Escape");
-    // The sidebar's search opens from its button into a field of the same name.
     await ui("click", info.ui, "--name", "Search bots and messages");
-    const [searchField] = refsNamed(await ui("snapshot", info.ui, "--interactive"), "Search bots and messages", "textbox");
+    const [searchField] = refsNamed(await ui("snapshot", info.ui, "--interactive"), "Search Bots, group chats and chat history", "combobox");
     expect(searchField).toBeDefined();
     await ui("type", info.ui, "--ref", searchField, "--text", "zebra");
     await expect.poll(async () => (await ui("eval", info.ui, "--js", "[...document.querySelectorAll('mark')].some(mark => mark.textContent === 'zebra')")).result, { timeout: 10_000 }).toBe(true);

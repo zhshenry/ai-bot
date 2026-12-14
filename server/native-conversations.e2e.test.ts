@@ -42,7 +42,11 @@ it.each(["claude", "cursor", "grok", "deepseek", "hermes", "pi"] as const)("a cu
       { tool: "coding_threads", arguments: { application, action: "bind", threadId } },
       { tool: "run_cli", arguments: { application, threadId, task: "first continuation" } },
     ], reply: "The original native conversation continued." });
-    await fixture.turn(bot, "Read and continue the native conversation I chose.");
+    await fixture.turn(bot, "Read and continue the native conversation I chose.").catch(async error => {
+      console.error(JSON.stringify(await fixture.request("GET", `/api/threads/${bot.threadId}/messages`)));
+      console.error(readFileSync(fixture.logPath, "utf8"));
+      throw error;
+    });
     const first = await fixture.request("GET", `/api/threads/${bot.threadId}/messages`);
     expect(first.messages.some((message: any) => message.tool?.name === "run_cli" && message.tool.ok && message.tool.output.includes("original blue orchid")), JSON.stringify(first.messages.filter((message: any) => message.tool))).toBe(true);
     await fixture.stop(); await fixture.start();
