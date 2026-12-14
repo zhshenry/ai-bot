@@ -42,13 +42,17 @@ const necessary=['PSMODULEPATH'];
 report.necessaryEnvironmentKeys=necessary;save();
 report.minimalEnvironmentWorks=await query('minimal-hello',environment(necessary),necessary);
 report.minimalInventoryWorks=await query('minimal-inventory',environment(necessary),necessary,inventory);
-const windows=parent[key(parent,'SYSTEMROOT')]||'C:/Windows';
-const machine=join(parent[key(parent,'PROGRAMFILES')]||'C:/Program Files','WindowsPowerShell','Modules');
-const system=join(windows,'System32','WindowsPowerShell','v1.0','Modules');
-const isolatedUser=join(data,'Documents','WindowsPowerShell','Modules');
-for(const [name,paths] of [['system-modules-only',[system]],['machine-and-system-modules',[machine,system]],['isolated-user-and-os-modules',[isolatedUser,machine,system]]]){
- const env={...isolated,PSModulePath:paths.join(';')};
- const ready=await query(name+'-hello',env);
- if(ready)await query(name+'-inventory',env,[],inventory);
+const paths=parent[key(parent,'PSMODULEPATH')].split(';');
+report.parentModuleDirectories=paths;save();
+let required=paths,granularity=2,queries=0;
+while(required.length>1&&queries<16){
+ const size=Math.ceil(required.length/granularity);let reduced=false;
+ for(let start=0;start<required.length&&queries<16;start+=size){
+  const trial=required.filter((_,index)=>index<start||index>=start+size);queries++;
+  if(await query('module-minimize-'+queries,{...isolated,PSModulePath:trial.join(';')},trial)){required=trial;granularity=Math.max(2,granularity-1);reduced=true;break;}
+ }
+ if(!reduced){if(granularity>=required.length)break;granularity=Math.min(required.length,granularity*2);}
 }
+report.necessaryModuleDirectories=required;report.moduleMinimizationCapped=queries>=16;save();
+await query('minimal-module-inventory',{...isolated,PSModulePath:required.join(';')},required,inventory);
 report.finishedAt=new Date().toISOString();save();
