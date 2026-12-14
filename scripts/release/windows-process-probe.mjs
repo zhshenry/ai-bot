@@ -16,20 +16,22 @@ const key=(env,name)=>Object.keys(env).find(k=>k.toUpperCase()===name.toUpperCas
 const value=(env,name)=>env[key(env,name)];
 const restore=(env,names)=>{for(const name of names){const k=key(parent,name);if(k)env[k]=parent[k];}return env;};
 const osPath=env=>({...env,PATH:[dirname(process.execPath),system32,dirname(powershell)].join(';')});
+const replace=(env,source,names)=>{for(const name of names){const k=key(env,name);if(k)delete env[k];const original=key(source,name);if(original)env[original]=source[original];}return env;};
 const cases=[
  {name:'default-powershell',environment:()=>parent},
  {name:'isolated-hello',command:'Write-Output ready'},
- {name:'isolated-inventory'},
- {name:'isolated-created-profile-directories',directories:true},
- {name:'isolated-system-keys',change:env=>restore(env,systemKeys)},
- {name:'isolated-trusted-modules',change:env=>({...env,PSModulePath:modules})},
- {name:'isolated-system-path',change:osPath},
- {name:'isolated-profile-only',change:env=>restore(env,['HOME','USERPROFILE','APPDATA','LOCALAPPDATA'])},
- {name:'isolated-system-keys-modules-path',change:env=>osPath({...restore(env,systemKeys),PSModulePath:modules})},
- {name:'isolated-real-paths',realPaths:true,directories:true},
+ {name:'default-isolated-profile',change:env=>replace({...parent},env,['HOME','USERPROFILE','APPDATA','LOCALAPPDATA'])},
+ {name:'default-isolated-temp',change:env=>replace({...parent},env,['TEMP','TMP','TMPDIR'])},
+ {name:'default-sealed-path',change:env=>replace({...parent},env,['PATH'])},
+ {name:'default-no-module-path',change:()=>replace({...parent},{},['PSModulePath'])},
+ {name:'isolated-computername',change:env=>restore(env,['COMPUTERNAME'])},
+ {name:'isolated-storage-keys',change:env=>restore(env,['ProgramData','ALLUSERSPROFILE','PUBLIC'])},
+ {name:'isolated-execution-policy',change:env=>restore(env,['PSExecutionPolicyPreference','__PSLockdownPolicy','POWERSHELL_DISTRIBUTION_CHANNEL'])},
+ {name:'isolated-processor-os',change:env=>restore(env,['PROCESSOR_ARCHITECTURE','PROCESSOR_IDENTIFIER','NUMBER_OF_PROCESSORS','OS'])},
+ {name:'isolated-common-windows-keys',change:env=>osPath({...restore(env,[...systemKeys,'COMPUTERNAME','ProgramData','ALLUSERSPROFILE','PUBLIC','NUMBER_OF_PROCESSORS','OS']),PSModulePath:modules})},
  ...(parent.PROBE_PWSH_PATH?[{name:'isolated-pwsh',program:parent.PROBE_PWSH_PATH}]:[]),
 ];
-const report={candidate:parent.GITHUB_SHA??null,runId:parent.GITHUB_RUN_ID??null,attempt:parent.GITHUB_RUN_ATTEMPT??null,node:process.version,arch:process.arch,platform:process.platform,readOnly:true,processContentsRetained:false,startedAt:new Date().toISOString(),cases:[]};
+const report={candidate:parent.GITHUB_SHA??null,runId:parent.GITHUB_RUN_ID??null,attempt:parent.GITHUB_RUN_ATTEMPT??null,node:process.version,arch:process.arch,platform:process.platform,readOnly:true,processContentsRetained:false,parentEnvironmentNames:Object.keys(parent).sort(),startedAt:new Date().toISOString(),cases:[]};
 for(const item of cases){
  const raw=mkdtempSync(join(tmpdir(),'aibot-process-probe-')),data=item.realPaths?realpathSync(raw):raw;
  mkdirSync(join(data,'tmp'),{recursive:true});
