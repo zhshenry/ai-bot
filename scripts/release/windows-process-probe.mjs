@@ -38,16 +38,17 @@ const query=async(name,env,restored=[],command='Write-Output ready')=>{
 if(!await query('default-hello',parent))throw Error('Default environment failed');
 if(await query('isolated-hello',isolated))throw Error('Isolated failure did not reproduce');
 if(!await query('restore-all',environment(differences),differences))throw Error('Restoring the parent environment did not recover PowerShell');
-let necessary=differences,granularity=2,queries=0;
-while(necessary.length>1&&queries<28){
- const size=Math.ceil(necessary.length/granularity);let reduced=false;
- for(let start=0;start<necessary.length&&queries<28;start+=size){
-  const trial=necessary.filter((_,index)=>index<start||index>=start+size);queries++;
-  if(await query('minimize-'+queries,environment(trial),trial)){necessary=trial;granularity=Math.max(2,granularity-1);reduced=true;break;}
- }
- if(!reduced){if(granularity>=necessary.length)break;granularity=Math.min(necessary.length,granularity*2);}
-}
-report.necessaryEnvironmentKeys=necessary;report.minimizationCapped=queries>=28;save();
+const necessary=['PSMODULEPATH'];
+report.necessaryEnvironmentKeys=necessary;save();
 report.minimalEnvironmentWorks=await query('minimal-hello',environment(necessary),necessary);
 report.minimalInventoryWorks=await query('minimal-inventory',environment(necessary),necessary,inventory);
+const windows=parent[key(parent,'SYSTEMROOT')]||'C:/Windows';
+const machine=join(parent[key(parent,'PROGRAMFILES')]||'C:/Program Files','WindowsPowerShell','Modules');
+const system=join(windows,'System32','WindowsPowerShell','v1.0','Modules');
+const isolatedUser=join(data,'Documents','WindowsPowerShell','Modules');
+for(const [name,paths] of [['system-modules-only',[system]],['machine-and-system-modules',[machine,system]],['isolated-user-and-os-modules',[isolatedUser,machine,system]]]){
+ const env={...isolated,PSModulePath:paths.join(';')};
+ const ready=await query(name+'-hello',env);
+ if(ready)await query(name+'-inventory',env,[],inventory);
+}
 report.finishedAt=new Date().toISOString();save();
