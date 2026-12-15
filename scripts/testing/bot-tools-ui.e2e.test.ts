@@ -17,7 +17,7 @@ if (!enabled) console.log("skipping bot tools UI e2e: no agent-browser; set AI_B
 const LAUNCH_TIMEOUT_MS = forced && !binary ? 600_000 : 180_000;
 
 interface FixtureInfo { ui: string; url: string; dataDir: string; logPath: string }
-interface SavedBot { id: string; name: string; soul?: string; mcpServers?: string[]; computer?: string; browser?: boolean }
+interface SavedBot { id: string; name: string; soul?: string; mcpServers?: string[]; computer?: string; browser?: boolean; approvalMode?: string }
 
 describe("bot setup and tools in the real renderer", () => {
   let child: ChildProcess | undefined;
@@ -86,12 +86,17 @@ describe("bot setup and tools in the real renderer", () => {
     expect(original.map((bot) => bot.name)).not.toContain(created[0].name);
     expect(created[0].computer).toBe(original[0].computer);
     expect(created[0].browser).toBe(original[0].browser);
+    expect(created[0].approvalMode).toBe("ask");
     // Its chat is open, ready for the first message.
     await expect.poll(() => evaluate("document.activeElement?.getAttribute('aria-label')"), { timeout: 10_000 }).toBe(`Message ${created[0].name}`);
     expect(await dialogCount()).toBe(0);
 
     // Give the selected disposable bot real usage so its header shortcut
     // exercises the same external open action as the shipped chat header.
+    const allowed = await fetch(`${info.url}/api/bots/${created[0].id}`, {
+      method: "PATCH", headers: { origin: info.url, "content-type": "application/json" }, body: JSON.stringify({ approvalMode: "full" }),
+    });
+    expect(allowed.status).toBe(200);
     await runControlAiBot(["send", "--bot", created[0].id, "--text", "Reply briefly for the sidebar test.", "--url", info.url]);
     expect((await runControlAiBot(["wait", "--bot", created[0].id, "--timeout", "20", "--url", info.url]) as { status: string }).status).toBe("settled");
     await openApps();

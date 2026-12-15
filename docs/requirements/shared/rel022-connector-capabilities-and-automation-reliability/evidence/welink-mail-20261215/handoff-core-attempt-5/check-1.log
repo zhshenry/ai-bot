@@ -1,0 +1,68 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/native-office/welink-mail.e2e.test.ts (1 test) 9609ms
+   ✓ real Pi conversation reads mail by reference, confirms Full writes, records attempts and honors revocation  9607ms
+ ✓ server/native-office/welink-mail-host.test.ts (3 tests) 3264ms
+   ✓ the real MCP advertises mail but its owner-bound host executes it and still asks in Full  741ms
+   ✓ denying a mail domain tool also excludes the legacy generic alias  1251ms
+   ✓ a client without trusted runtime ownership cannot borrow saved environment authority  1271ms
+ ❯ server/native-office/welink-mail-backup.test.ts (1 test | 1 failed) 1021ms
+   × encrypted backup restores unresolved mail records and managed files without carrying partial downloads 1019ms
+ ✓ server/native-office/office-process.test.ts (2 tests) 223ms
+ ✓ server/native-office/welink-mail.test.ts (21 tests) 333ms
+ ✓ server/native-office/welink-mail-attachments.test.ts (6 tests) 44ms
+ ✓ server/native-office/welink-mail-store.test.ts (3 tests) 60ms
+ ✓ server/native-office/welink-mail-data.test.ts (16 tests) 13ms
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  1 failed | 52 passed (53)
+   Start at  22:08:19
+   Duration  22.29s (transform 2.76s, setup 3.27s, import 2.97s, tests 14.57s, environment 0ms)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/current-source-mail-5.json
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/native-office/welink-mail-backup.test.ts > encrypted backup restores unresolved mail records and managed files without carrying partial downloads
+Error: The workspace restore failed and the previous workspace was recovered.
+ ❯ applyPendingWorkspaceRestore server/workspace-backup.ts:970:11
+    968|     writeJson(journalFile, { ...journal, phase: "rolled-back" });
+    969|     rmSync(pendingFile, { force: true });
+    970|     throw new Error("The workspace restore failed and the previous wor…
+       |           ^
+    971|   }
+    972|   return finishRestore(dataDir, pending.id);
+ ❯ server/native-office/welink-mail-backup.test.ts:22:60
+
+Caused by: Error: EPERM: operation not permitted, rename 'C:\Myself\vibe_coding\ai_bot\.aibot-scratch\verify-tools\mail-backup-target-k9lETX\.backups\c9d9a9c5-0d48-4eac-8a1b-6398c9ddb3b7\apply\data\box-uploads' -> 'C:\Myself\vibe_coding\ai_bot\.aibot-scratch\verify-tools\mail-backup-target-k9lETX\box-uploads'
+ ❯ applyPendingWorkspaceRestore server/workspace-backup.ts:963:81
+ ❯ server/native-office/welink-mail-backup.test.ts:22:60
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -4048, code: 'EPERM', syscall: 'rename', path: 'C:\Myself\vibe_coding\ai_bot\.aibot-scratch\verify-tools\mail-backup-target-k9lETX\.backups\c9d9a9c5-0d48-4eac-8a1b-6398c9ddb3b7\apply\data\box-uploads', dest: 'C:\Myself\vibe_coding\ai_bot\.aibot-scratch\verify-tools\mail-backup-target-k9lETX\box-uploads' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+Command failed: C:\Program Files\nodejs\node.exe C:\Myself\vibe_coding\ai_bot\scripts\release\preflight-vitest.mjs run C:\Myself\vibe_coding\ai_bot\docs\requirements\shared\rel022-connector-capabilities-and-automation-reliability\evidence\welink-mail-20261215\handoff-core-attempt-5\check-1.log.input.json
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/native-office/welink-mail-backup.test.ts > encrypted backup restores unresolved mail records and managed files without carrying partial downloads
+Error: The workspace restore failed and the previous workspace was recovered.
+ ❯ applyPendingWorkspaceRestore server/workspace-backup.ts:970:11
+    968|     writeJson(journalFile, { ...journal, phase: "rolled-back" });
+    969|     rmSync(pendingFile, { force: true });
+    970|     throw new Error("The workspace restore failed and the previous wor…
+       |           ^
+    971|   }
+    972|   return finishRestore(dataDir, pending.id);
+ ❯ server/native-office/welink-mail-backup.test.ts:22:60
+
+Caused by: Error: EPERM: operation not permitted, rename 'C:\Myself\vibe_coding\ai_bot\.aibot-scratch\verify-tools\mail-backup-target-k9lETX\.backups\c9d9a9c5-0d48-4eac-8a1b-6398c9ddb3b7\apply\data\box-uploads' -> 'C:\Myself\vibe_coding\ai_bot\.aibot-scratch\verify-tools\mail-backup-target-k9lETX\box-uploads'
+ ❯ applyPendingWorkspaceRestore server/workspace-backup.ts:963:81
+ ❯ server/native-office/welink-mail-backup.test.ts:22:60
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -4048, code: 'EPERM', syscall: 'rename', path: 'C:\Myself\vibe_coding\ai_bot\.aibot-scratch\verify-tools\mail-backup-target-k9lETX\.backups\c9d9a9c5-0d48-4eac-8a1b-6398c9ddb3b7\apply\data\box-uploads', dest: 'C:\Myself\vibe_coding\ai_bot\.aibot-scratch\verify-tools\mail-backup-target-k9lETX\box-uploads' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

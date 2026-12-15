@@ -1,0 +1,34 @@
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+import { afterEach, expect, test } from "vitest";
+import { removeTempDir } from "../testing/cleanup.ts";
+import { commitPendingWorkspaceRestore, createWorkspaceBackup, omittedFromWorkspaceBackup, stageWorkspaceBackup } from "../workspace-backup.ts";
+import { WelinkMailStore } from "./welink-mail-store.ts";
+
+const roots: string[] = [];
+afterEach(async () => { for (const root of roots.splice(0)) await removeTempDir(root); });
+test("encrypted backup restores unresolved mail records and managed files without carrying partial downloads", async () => {
+  const base = resolve(".aibot-scratch/verify-tools"); mkdirSync(base, { recursive: true });
+  const source = mkdtempSync(join(base, "mail-backup-source-")), target = mkdtempSync(join(base, "mail-backup-target-")); roots.push(source, target);
+  const owner = { botId: "bot", threadId: "thread", turnId: "turn", interactive: true }, store = new WelinkMailStore(source);
+  const input = { to: ["peer@example.test"], cc: [], bcc: [], subject: "No raw subject in record", text: "No raw body in record" };
+  await store.submit(owner, "source", input, async () => ({ state: "unknown" }));
+  writeFileSync(join(store.staging(), "partial.bin"), "not a saved attachment");
+  const file = join(source, "box-uploads", owner.botId, owner.threadId, "welink-saved", "mail-test.txt"); mkdirSync(join(file, ".."), { recursive: true }); writeFileSync(file, "saved fixture");
+  expect(omittedFromWorkspaceBackup("cache/welink-mail/partial.bin")).toBe(true);
+  expect(omittedFromWorkspaceBackup("welink-mail/operation-record.json")).toBe(false);
+  const exported = await createWorkspaceBackup(source, { password: "fixture-only-backup-password" });
+  const staged = await stageWorkspaceBackup(target, exported.path, { password: "fixture-only-backup-password" });
+  commitPendingWorkspaceRestore(target, staged.id);
+  const { stdout } = await promisify(execFile)(process.execPath, ["--experimental-strip-types", "--input-type=module", "-e", 'import { applyPendingWorkspaceRestore } from "./server/workspace-backup.ts"; console.log(JSON.stringify(applyPendingWorkspaceRestore(process.argv[1])));', target], { cwd: process.cwd(), windowsHide: true });
+  expect(JSON.parse(stdout)).toMatchObject({ restored: true });
+  const restored = new WelinkMailStore(target);
+  expect(restored.list(owner, "source", 10)).toMatchObject([{ state: "unknown", subjectHash: expect.any(String) }]);
+  expect(readFileSync(join(target, "box-uploads", owner.botId, owner.threadId, "welink-saved", "mail-test.txt"), "utf8")).toBe("saved fixture");
+  expect(existsSync(join(target, "cache/welink-mail/partial.bin"))).toBe(false);
+  let invoked = false;
+  await expect(restored.submit({ ...owner, turnId: "next-turn" }, "source", input, async () => { invoked = true; return { state: "unknown" }; })).rejects.toThrow("unresolved_submission");
+  expect(invoked).toBe(false);
+});

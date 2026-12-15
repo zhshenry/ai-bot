@@ -1,0 +1,99 @@
+{
+  "at": "2026-12-15T09:50:19.841Z",
+  "ready": false,
+  "developmentReady": false,
+  "featureVerified": true,
+  "releaseReady": false,
+  "scope": "本 Bot 与所有 Bot 通过同窗标题区页签切换",
+  "receipt": {
+    "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-scope-tabs-20261215/handoff/receipt.json",
+    "sha256": "764a916b76f85efdd559befb4f38ffb86dd32ebaaed115e973bbb7169fcaf26a",
+    "status": "failed",
+    "files": 55,
+    "checks": [
+      {
+        "argv": [
+          "pnpm",
+          "typecheck"
+        ],
+        "status": "passed"
+      },
+      {
+        "argv": [
+          "pnpm",
+          "i18n:check"
+        ],
+        "status": "passed"
+      },
+      {
+        "argv": [
+          "pnpm",
+          "exec",
+          "oxlint",
+          "--deny-warnings",
+          "src/components/BotInstructionsDialog.tsx",
+          "src/components/TeamMemoryDialog.tsx",
+          "src/components/bot-panel/MemoryDialog.tsx",
+          "src/components/bot-panel/MemoryDialog.dom.test.ts",
+          "src/components/bot-panel/MemoryPage.dom.test.ts",
+          "src/components/bot-panel/PanelShell.tsx",
+          "src/components/bot-panel/PanelShell.dom.test.ts",
+          "src/components/bot-panel/pages.tsx",
+          "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/memory-scope-tabs-20261215/serve.mjs"
+        ],
+        "status": "passed"
+      },
+      {
+        "argv": [
+          "pnpm",
+          "exec",
+          "vitest",
+          "run",
+          "scripts/testing/file-size-ratchet.test.ts",
+          "src/lib/copy-text.guard.test.ts"
+        ],
+        "status": "failed"
+      }
+    ],
+    "relatedConsumers": 1106,
+    "unrun": [
+      "ci-contracts",
+      "source-guards",
+      "file-guard",
+      "affected-contracts",
+      "delegated-budget",
+      "feedback-contracts",
+      "release-tools"
+    ]
+  },
+  "targeted": {
+    "files": 8,
+    "passed": 59,
+    "nativeOptionBeforeFailed": 1
+  },
+  "ui": {
+    "cases": 4,
+    "browser": "159.0.8154.59",
+    "report": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-scope-tabs-20261215/fourth-ui.json"
+  },
+  "fullTypecheck": "passed",
+  "i18n": "passed",
+  "scopedLint": "passed",
+  "diffCheck": "passed",
+  "scopedFingerprintsMatch": true,
+  "independentBlockersUnchanged": [
+    {
+      "file": "src/components/AttachmentPreview.tsx",
+      "sha256": "af7f207adfcc2be8a6ac21bccf83ea5f67ff55c260741d3373d9956e8f283429"
+    },
+    {
+      "file": "src/components/bot-panel/LibraryTab.tsx",
+      "sha256": "17d850ed6e9388f3c4834c24111eea6d8b468673753a4464fa61b9ddf8db3afe"
+    }
+  ],
+  "cleanup": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-scope-tabs-20261215/cleanup.json",
+  "remaining": [
+    "另外两处 UI 文件的三项公共守卫仍失败；后续必需检查未执行，不计为完整交接就绪。",
+    "完整 Windows、真实安装及发行未请求、未执行。"
+  ]
+}

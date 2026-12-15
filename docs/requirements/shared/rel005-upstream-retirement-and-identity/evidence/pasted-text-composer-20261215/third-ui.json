@@ -1,0 +1,337 @@
+{
+  "startedAt": "2026-12-15T13:29:53.811Z",
+  "info": {
+    "url": "http://127.0.0.1:5173/__pasted-text-composer.html",
+    "backend": "http://127.0.0.1:21806",
+    "botId": "a9cb279a-27da-48fb-a0b1-c7d950a06490",
+    "pid": 35648,
+    "backendPid": 46728,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-UqWAA2"
+  },
+  "cases": [
+    {
+      "botId": "0fbcd42f-062e-416c-9e23-52f90fd1e476",
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 1200,
+      "height": 480,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\third-zh-daylight-1200.png",
+      "multipleScreenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\third-zh-daylight-1200-multiple.png",
+      "geometry": {
+        "card": {
+          "x": 62,
+          "y": 174,
+          "width": 472,
+          "height": 68,
+          "right": 534,
+          "bottom": 242
+        },
+        "shell": {
+          "x": 48,
+          "y": 160,
+          "width": 1104,
+          "height": 160,
+          "right": 1152,
+          "bottom": 320
+        },
+        "row": {
+          "x": 62,
+          "y": 266,
+          "width": 1076,
+          "height": 40,
+          "right": 1138,
+          "bottom": 306
+        },
+        "inside": true,
+        "border": "0px",
+        "rowBorder": "0px",
+        "background": "oklab(0.226448 0.0000102967 0.00000452995 / 0.04)",
+        "buttons": [
+          {
+            "x": 402.84375,
+            "y": 192,
+            "width": 81.15625,
+            "height": 32,
+            "right": 484,
+            "bottom": 224
+          },
+          {
+            "x": 494,
+            "y": 194,
+            "width": 28,
+            "height": 28,
+            "right": 522,
+            "bottom": 222
+          }
+        ],
+        "overflow": false
+      },
+      "fullTextExpanded": true,
+      "focusAtEnd": true,
+      "twoPastesWrapped": true,
+      "removeIndependent": true,
+      "fixtureSendBodyComplete": true,
+      "sendStatus": 202
+    },
+    {
+      "botId": "330b7a61-994f-47b9-9c5a-0841f10b322f",
+      "lang": "en",
+      "skin": "midnight",
+      "width": 1200,
+      "height": 480,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\third-en-midnight-1200.png",
+      "multipleScreenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\third-en-midnight-1200-multiple.png",
+      "geometry": {
+        "card": {
+          "x": 62,
+          "y": 174,
+          "width": 472,
+          "height": 68,
+          "right": 534,
+          "bottom": 242
+        },
+        "shell": {
+          "x": 48,
+          "y": 160,
+          "width": 1104,
+          "height": 160,
+          "right": 1152,
+          "bottom": 320
+        },
+        "row": {
+          "x": 62,
+          "y": 266,
+          "width": 1076,
+          "height": 40,
+          "right": 1138,
+          "bottom": 306
+        },
+        "inside": true,
+        "border": "0px",
+        "rowBorder": "0px",
+        "background": "oklab(0.970145 0.0000441968 0.0000194311 / 0.04)",
+        "buttons": [
+          {
+            "x": 376.390625,
+            "y": 192,
+            "width": 107.609375,
+            "height": 32,
+            "right": 484,
+            "bottom": 224
+          },
+          {
+            "x": 494,
+            "y": 194,
+            "width": 28,
+            "height": 28,
+            "right": 522,
+            "bottom": 222
+          }
+        ],
+        "overflow": false
+      },
+      "fullTextExpanded": true,
+      "focusAtEnd": true,
+      "twoPastesWrapped": true,
+      "removeIndependent": true,
+      "fixtureSendBodyComplete": true,
+      "sendStatus": 202
+    },
+    {
+      "botId": "2ec3e5a7-1abe-4ef9-994d-6ece0fccbbe6",
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 390,
+      "height": 844,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\third-zh-daylight-390.png",
+      "multipleScreenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\third-zh-daylight-390-multiple.png",
+      "geometry": {
+        "card": {
+          "x": 80,
+          "y": 356,
+          "width": 282,
+          "height": 68,
+          "right": 362,
+          "bottom": 424
+        },
+        "shell": {
+          "x": 16,
+          "y": 350,
+          "width": 358,
+          "height": 148,
+          "right": 374,
+          "bottom": 498
+        },
+        "row": {
+          "x": 80,
+          "y": 436,
+          "width": 282,
+          "height": 56,
+          "right": 362,
+          "bottom": 492
+        },
+        "inside": true,
+        "border": "0px",
+        "rowBorder": "0px",
+        "background": "oklab(0.226448 0.0000102967 0.00000452995 / 0.04)",
+        "buttons": [
+          {
+            "x": 230.84375,
+            "y": 374,
+            "width": 81.15625,
+            "height": 32,
+            "right": 312,
+            "bottom": 406
+          },
+          {
+            "x": 322,
+            "y": 376,
+            "width": 28,
+            "height": 28,
+            "right": 350,
+            "bottom": 404
+          }
+        ],
+        "overflow": false
+      },
+      "fullTextExpanded": true,
+      "focusAtEnd": true,
+      "twoPastesWrapped": true,
+      "removeIndependent": true,
+      "fixtureSendBodyComplete": true,
+      "sendStatus": 202
+    },
+    {
+      "botId": "679697e9-0be7-46e9-81cb-4c176b2b9c6a",
+      "lang": "en",
+      "skin": "midnight",
+      "width": 390,
+      "height": 844,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\third-en-midnight-390.png",
+      "multipleScreenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\third-en-midnight-390-multiple.png",
+      "geometry": {
+        "card": {
+          "x": 80,
+          "y": 366,
+          "width": 282,
+          "height": 68,
+          "right": 362,
+          "bottom": 434
+        },
+        "shell": {
+          "x": 16,
+          "y": 360,
+          "width": 358,
+          "height": 128,
+          "right": 374,
+          "bottom": 488
+        },
+        "row": {
+          "x": 80,
+          "y": 446,
+          "width": 282,
+          "height": 36,
+          "right": 362,
+          "bottom": 482
+        },
+        "inside": true,
+        "border": "0px",
+        "rowBorder": "0px",
+        "background": "oklab(0.970145 0.0000441968 0.0000194311 / 0.04)",
+        "buttons": [
+          {
+            "x": 204.390625,
+            "y": 384,
+            "width": 107.609375,
+            "height": 32,
+            "right": 312,
+            "bottom": 416
+          },
+          {
+            "x": 322,
+            "y": 386,
+            "width": 28,
+            "height": 28,
+            "right": 350,
+            "bottom": 414
+          }
+        ],
+        "overflow": false
+      },
+      "fullTextExpanded": true,
+      "focusAtEnd": true,
+      "twoPastesWrapped": true,
+      "removeIndependent": true,
+      "fixtureSendBodyComplete": true,
+      "sendStatus": 202
+    },
+    {
+      "botId": "2fdb48c5-612c-42ff-b913-f3adb8d2152c",
+      "lang": "en",
+      "skin": "daylight",
+      "width": 320,
+      "height": 640,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\third-en-daylight-320.png",
+      "multipleScreenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\third-en-daylight-320-multiple.png",
+      "geometry": {
+        "card": {
+          "x": 80,
+          "y": 242,
+          "width": 212,
+          "height": 68,
+          "right": 292,
+          "bottom": 310
+        },
+        "shell": {
+          "x": 16,
+          "y": 236,
+          "width": 288,
+          "height": 172,
+          "right": 304,
+          "bottom": 408
+        },
+        "row": {
+          "x": 80,
+          "y": 322,
+          "width": 212,
+          "height": 80,
+          "right": 292,
+          "bottom": 402
+        },
+        "inside": true,
+        "border": "0px",
+        "rowBorder": "0px",
+        "background": "oklab(0.226448 0.0000102967 0.00000452995 / 0.04)",
+        "buttons": [
+          {
+            "x": 134.390625,
+            "y": 260,
+            "width": 107.609375,
+            "height": 32,
+            "right": 242,
+            "bottom": 292
+          },
+          {
+            "x": 252,
+            "y": 262,
+            "width": 28,
+            "height": 28,
+            "right": 280,
+            "bottom": 290
+          }
+        ],
+        "overflow": false
+      },
+      "fullTextExpanded": true,
+      "focusAtEnd": true,
+      "twoPastesWrapped": true,
+      "removeIndependent": true,
+      "fixtureSendBodyComplete": true,
+      "sendStatus": 202
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "browser": "159.0.8154.59",
+  "passed": true
+}

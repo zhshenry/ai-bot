@@ -1,0 +1,9 @@
+{
+  "command": [
+    "pnpm",
+    "lint"
+  ],
+  "exitCode": 0,
+  "observedAt": "2026-12-15T08:48:09.035Z",
+  "basis": "Actual exec_command after the UI owner repaired its standalone prototype; prior failure retained"
+}

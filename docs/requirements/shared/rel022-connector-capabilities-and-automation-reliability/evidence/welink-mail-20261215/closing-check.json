@@ -1,0 +1,19 @@
+{
+  "recordedAt": "2026-12-15T14:22:11.400Z",
+  "sourceChanged": [],
+  "metadataChanged": [],
+  "metadataFiles": 134,
+  "metadataHandoff": "handoff-metadata-attempt-2/receipt.json",
+  "metadataStatus": "failed",
+  "coreHandoff": "handoff-core-attempt-6/receipt.json",
+  "currentMailTests": "53 passed; 0 failed",
+  "documents": 6,
+  "missingLocalLinks": [],
+  "scopedDiffCheck": "passed",
+  "ready": false,
+  "blockers": [
+    "AttachmentPreview size guard",
+    "Two LibraryTab clipboard guard assertions"
+  ],
+  "releasePerformed": false
+}

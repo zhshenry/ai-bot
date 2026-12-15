@@ -1,0 +1,11 @@
+{
+  "requirement": "REL005",
+  "scope": "Bot概览例行任务右键菜单：暂停/继续、编辑、红色删除分隔项；保留原确认、开关、编辑和键盘焦点语义",
+  "files": ["src/components/bot-panel/OverviewRoutines.tsx", "src/components/bot-panel/OverviewRoutines.dom.test.ts"],
+  "checks": [
+    ["pnpm", "typecheck"],
+    ["pnpm", "exec", "oxlint", "--deny-warnings", "src/components/bot-panel/OverviewRoutines.tsx", "src/components/bot-panel/OverviewRoutines.dom.test.ts"]
+  ],
+  "remaining": ["当前共用工作区已有独立桌面状态文案断言失败记录；本项不修改桌面连接及其他作者代码，若关联检查命中则保留实际失败状态。", "准确候选完整Windows、真实安装及发行另验，本次未请求。"],
+  "blockers": []
+}

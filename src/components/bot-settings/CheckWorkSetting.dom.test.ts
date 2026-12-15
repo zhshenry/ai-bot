@@ -36,7 +36,8 @@ describe("Check before done", () => {
     render(nib());
     expect(toggle().getAttribute("aria-checked")).toBe("false");
     expect(toggle().getAttribute("aria-label")).toBe("Check before done");
-    expect(host.textContent).toContain("Another bot or AI checks each finished answer against your request before it counts as done: up to 3 checks and 2 fixes per answer, each a full AI turn.");
+    expect(host.querySelector('[role="tooltip"]')?.textContent).toBe("Another bot or AI checks each finished answer against your request before it counts as done: up to 3 checks and 2 fixes per answer, each a full AI turn.");
+    expect(host.querySelector("[data-check-work] p")).toBeNull();
     expect(picker()).toBeNull();
     flushSync(() => toggle().click());
     expect(fixture.dispatched).toEqual([{ type: "updateBot", botId: "nib", patch: { checkWork: {} } }]);

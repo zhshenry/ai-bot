@@ -1,0 +1,5 @@
+[data-settings-block="token-usage"] {
+  --token-usage-cache: color-mix(in srgb, #5898ff 94%, var(--color-ink) 6%);
+  --token-usage-input: color-mix(in srgb, #37cbbb 94%, var(--color-ink) 6%);
+  --token-usage-output: color-mix(in srgb, #f3be62 94%, var(--color-ink) 6%);
+}

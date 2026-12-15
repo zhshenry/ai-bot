@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {readFileSync,writeFileSync} from 'node:fs';
+import {dirname,resolve,relative} from 'node:path';
+import {preflightSteps} from '../../../scripts/release/preflight.mjs';
+const evidence='docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/routine-context-menu-20261215';
+const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+const read=path=>JSON.parse(readFileSync(path,'utf8'));
+const scope=read(evidence+'/scope.json');for(const item of scope.files)assert.equal(hash(readFileSync(item.file)),item.sha256,item.file);
+const receipts=[];
+for(const name of ['handoff-source',process.argv[2]??'handoff-docs']){
+  const path=evidence+'/'+name+'/receipt.json',r=read(path);assert.equal(r.schema,2);assert(['passed','failed'].includes(r.status));assert.deepEqual(r.blockers,[]);assert.equal(r.selection.windowsMatrix,undefined);
+  for(const item of r.files)assert.equal(hash(readFileSync(item.file)),item.sha256,item.file);
+  for(const check of r.checks){const log=resolve(dirname(path),check.log);assert(!relative(resolve(dirname(path)),log).startsWith('..'));assert.equal(hash(readFileSync(log)),check.sha256,check.log);assert(['passed','failed'].includes(check.status));}
+  const required=preflightSteps(r.files.map(x=>x.file),r.selection.base,r.selection.platform,r.files.filter(x=>x.object!==null).map(x=>x.file),r.selection.relatedTests).filter(s=>s.name==='file-guard'||s.args.includes('vitest')||s.args[0]==='--test').map(s=>({name:s.name,argv:[s.command,...s.args.filter(a=>!a.startsWith('--reporter='))]}));
+  for(const item of required)assert(r.requiredChecks.some(x=>JSON.stringify(x)===JSON.stringify(item)),item.name);
+  const notRun=required.filter(item=>!r.checks.some(x=>JSON.stringify(x.argv)===JSON.stringify(item.argv))).map(x=>x.name);
+  if(r.status==='passed'){assert.deepEqual(notRun,[]);assert(r.checks.every(x=>x.status==='passed'));}
+  const failures=[];for(const check of r.checks.filter(x=>x.status==='failed')){const text=readFileSync(resolve(dirname(path),check.log),'utf8').replace(/\x1b\[[0-9;]*m/g,'');failures.push(...text.split('\n').filter(x=>/^ FAIL /.test(x)));}
+  receipts.push({path,sha256:hash(readFileSync(path)),status:r.status,files:r.files.length,checks:r.checks.length,related:r.selection.relatedTests.length,notRun,failures:[...new Set(failures)]});
+}
+assert.equal(receipts[1].status,'passed');
+const tests=read(evidence+'/after-focus.json');assert.equal(tests.success,true);assert.equal(tests.numPassedTests,32);assert.equal(tests.numFailedTests,0);
+const ui=read(evidence+'/third-ui.json');assert.equal(ui.passed,true);assert.equal(ui.cases.length,6);assert.deepEqual(ui.errors,[]);assert.deepEqual(ui.console,[]);
+for(const item of ui.cases.slice(0,4)){assert.equal(item.frame.width,200);assert(item.pauseResume&&item.editor&&item.keyboard&&item.focusReturn&&item.outside&&item.edge&&item.deleteCancel&&item.deleteConfirm);}
+const ready=receipts.every(x=>x.status==='passed');
+const baseline=read(evidence+'/independent-blocker.json');for(const item of baseline.files)assert.equal(hash(readFileSync(item.file)),item.sha256,item.file);assert.equal(hash(readFileSync(baseline.beforeTaskEvidence)),baseline.beforeTaskEvidenceSha256);
+if(!ready){assert.equal(receipts[0].failures.length,1);assert(receipts[0].failures[0].includes(baseline.failure));}
+const output={at:new Date().toISOString(),ready,developmentReady:ready,featureVerified:true,releaseReady:false,scope:'Bot概览例行任务右键菜单',receipts,targeted:{files:tests.testResults.length,passed:tests.numPassedTests},ui:{environments:6,browser:ui.version,report:evidence+'/third-ui.json'},blockers:ready?[]:[{scope:'标准源码交接',reason:'独立桌面状态文案断言失败，测试/组件/翻译与本任务前的失败快照一致',proof:evidence+'/independent-blocker.json'}],remaining:[...(!ready?['标准源码回执存在失败，未执行的必需检查保留，不计作交接就绪。']:[]),'准确候选完整Windows、真实安装及发行未请求、未执行。']};
+writeFileSync(evidence+'/final-status.json',JSON.stringify(output,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify(output,null,2));

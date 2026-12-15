@@ -1,0 +1,13 @@
+evalmachine.<anonymous>:9
+function Tk(t,e=CUi(),i=Rci()){if(!e)return t;const r=Object.entries(e.linkAttribution);if(r.length===0)return t;let n;try{n=new URL(t)}catch{return t}if(!i.has(n.host)||r.some(([o])=>n.searchParams.has(o)))return t;const s=r.map(([o,a])=>""+o+"="+encodeURIComponent(a)).join("&");return kUi(t,s)}
+                ^
+
+ReferenceError: Rci is not defined
+    at Tk (evalmachine.<anonymous>:9:17)
+    at Object.PUi (evalmachine.<anonymous>:10:278)
+    at file:///C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-20261215/verify.mjs:136:37
+    at check (file:///C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-20261215/verify.mjs:130:47)
+    at file:///C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-20261215/verify.mjs:132:9
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v24.16.0

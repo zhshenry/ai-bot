@@ -1,0 +1,18 @@
+{
+  "requirement": "REL005",
+  "scope": "仅将记忆用途与共享范围说明移到 Bot 名称下方的固定标题区，正文移除重复；其余弹窗、文案、编辑与共享语义保留",
+  "files": [
+    "src/components/BotInstructionsDialog.tsx",
+    "src/components/bot-panel/PanelShell.tsx",
+    "src/components/bot-panel/pages.tsx",
+    "src/components/bot-panel/PanelShell.dom.test.ts",
+    "src/components/bot-panel/MemoryPage.team.test.ts"
+  ],
+  "checks": [
+    ["pnpm", "typecheck"],
+    ["pnpm", "exec", "oxlint", "--deny-warnings", "src/components/BotInstructionsDialog.tsx", "src/components/bot-panel/PanelShell.tsx", "src/components/bot-panel/pages.tsx", "src/components/bot-panel/PanelShell.dom.test.ts", "src/components/bot-panel/MemoryPage.team.test.ts"],
+    ["pnpm", "exec", "vitest", "run", "scripts/testing/file-size-ratchet.test.ts", "src/lib/copy-text.guard.test.ts"]
+  ],
+  "remaining": ["已知并行资料库菜单的大小及复制守卫前置复核；失败时保留全部未执行必需检查，不计作就绪，不更改标准选择。", "完整候选 Windows、真实安装及发行另验，本次未请求。"],
+  "blockers": []
+}

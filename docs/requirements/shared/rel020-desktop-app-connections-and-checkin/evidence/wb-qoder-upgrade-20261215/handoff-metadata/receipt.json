@@ -1,0 +1,179 @@
+{
+  "schema": 2,
+  "requirement": "REL020",
+  "scope": "WorkBuddy and Qoder upgrade compatibility requirement entry, task checklist, register and actual acceptance. Product source and native/UI evidence are covered separately by the passed 59-file core receipt.",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    {
+      "file": "docs/requirements/README.md",
+      "object": "b81d534e795e12d4ef5fec33657900e1eb4770a1",
+      "sha256": "8a0adfcb4e82cff27867fab4a78eaf7e8b37938436afeb4265586c1f333df5a0"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+      "object": "29800a1bc5e6a476d77ebe56c8ec8416c9cdcf3c",
+      "sha256": "ca2ae1bd1dd8f170d0dc8d18bc285fee503e8913e539ca1644e81d63ff8305c4"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+      "object": "2992e9d885e820e6f62cff1173a5ae1402334c3e",
+      "sha256": "2799884d6ec2ee37147340153218044e5c5746c397c0f0dbc650bd11cb9a81db"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/wb-qoder-upgrade-compatibility-20261215.md",
+      "object": "af83a1ad8a1197ba3a68f5054e78b7e1dc9ad5b9",
+      "sha256": "f799c9b74d27898bc6f0526a4e21a4cfa4d9471e4fc63fa465d2e5ca0785d704"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/metadata-checklist.json",
+      "object": "e4aadec29dc1392a8a15b7875d488ff962f48b43",
+      "sha256": "021f65c1711180a09ac10d71c34d45fb8be4a232baacc41b93d53de8a0f2cdd0"
+    }
+  ],
+  "remaining": [
+    "Complete Windows matrix, real controlled vendor account and original window behavior, actual installer/upgrade and release remain separate; this document handoff does not rerun product source.",
+    "Earlier interrupted and path-conflict handoffs are preserved as original evidence. No independent Qoder/TRAE check-in production adapter was added."
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-15T07:07:02.760Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T07:07:02.813Z",
+      "finishedAt": "2026-12-15T07:07:44.798Z",
+      "sha256": "3397c662db3a186db3349bcac31fd2f583366a92c16ae0cfc9a478601d5bd62b"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T07:07:44.802Z",
+      "finishedAt": "2026-12-15T07:08:23.399Z",
+      "sha256": "efdc718fb9aa2d42a958f385948ef79a5ae694adb8ad1091e10698a4cd24dc69"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T07:08:23.401Z",
+      "finishedAt": "2026-12-15T07:08:46.409Z",
+      "sha256": "df7b7458f2d349ee2c1320690ce89f7a62188a9e9683bcdf4e0e4176c4d501b5"
+    }
+  ],
+  "selection": {
+    "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+    "platform": "win32",
+    "relatedTests": []
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-15T07:08:46.773Z"
+}

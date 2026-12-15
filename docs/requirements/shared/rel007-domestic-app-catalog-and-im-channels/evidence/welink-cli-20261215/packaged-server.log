@@ -1,0 +1,10 @@
+packaged native original-session extensions loaded and private control answered ✓
+packaged server started with no node_modules in reach (port 7625) ✓
+all 18 spawned proxy paths resolve inside the packaged server dir ✓
+packaged WorkBuddy private pipe forwards messages and survives control disconnect ✓
+packaged MCP stdio server reached the API and flushed its final frames ✓
+packaged ai-bot doctor and bots answered from the bundle ✓
+packaged Desktop app discovery: four isolated reads and refused mutations ✓
+packaged backup worker exported an encrypted archive ✓
+packaged loopback trust gate: health serves; a public mutation and private Desktop paths are refused at service trust ✓
+packaged desktop entry started the server twice on its compile cache (1 entries) ✓

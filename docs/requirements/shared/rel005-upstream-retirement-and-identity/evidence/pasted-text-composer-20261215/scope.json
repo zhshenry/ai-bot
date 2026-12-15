@@ -1,0 +1,36 @@
+{
+  "files": [
+    {
+      "file": "src/components/Composer.tsx",
+      "sha256": "8de89e1836a90ba77987b39c15e0db3d1a5de24b350a3f4f73d881a4f010d7ce"
+    },
+    {
+      "file": "src/components/ComposerAttachments.tsx",
+      "sha256": "9f2255a9d93bc08939c2347892b7e295c0362861d925eaf8e17b28d452591753"
+    },
+    {
+      "file": "src/components/Composer.simple.test.ts",
+      "sha256": "20d55fad2caf8fd07fb860235c7ad0838a7b98e6629a2177fd58250f71fa6399"
+    },
+    {
+      "file": "src/components/Composer.phone.test.ts",
+      "sha256": "72275dff8e2f7ad5c3c90481342a037842b140530b524c860abba115d90c6b4b"
+    },
+    {
+      "file": "src/lib/attach-notice.test.ts",
+      "sha256": "d87c802c4a06bf6033cabe82d9b496411e8a58240a028896ff93b75622c3f5c9"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "56c78bb8f0c3d5bf22aa1eb6c1420444785aeb5db9ed69c6ee0d752e3091417c"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "4ed6adf6eb5b821cfb9a32429bc0867902c32952c3badde5df15445e486c2bf3"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "ba89282d31584a5cab19539fa776ca581e5d46a6dfbcf88f81784501291bad13"
+    }
+  ]
+}

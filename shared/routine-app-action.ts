@@ -19,5 +19,6 @@ export interface RoutineActionResult {
   claimedThisRun: boolean;
   reason?: string;
   modelTokens?: 0;
+  /** Compatibility-only receipt metadata; it does not schedule file writes. */
   csv?: "pending" | "written";
 }

@@ -1,0 +1,51 @@
+{
+  "at": "2026-12-15T10:40:26.133Z",
+  "ready": false,
+  "developmentReady": false,
+  "featureVerified": true,
+  "releaseReady": false,
+  "scope": "审批卡操作栏调整及实际 Codex/电脑调用来源核对",
+  "receipt": {
+    "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/approval-action-footer-20261215/handoff/receipt.json",
+    "sha256": "5c38840ba1f68dc6c91bff78a5fbba905e5fc8182d6a79207c6edd2aa2bc9e5e",
+    "status": "failed",
+    "files": 28,
+    "checks": [
+      "passed",
+      "passed",
+      "failed"
+    ],
+    "relatedConsumers": 209,
+    "unrun": [
+      "ci-contracts",
+      "source-guards",
+      "file-guard",
+      "affected-contracts",
+      "delegated-budget",
+      "feedback-contracts",
+      "release-tools"
+    ]
+  },
+  "targeted": {
+    "files": 5,
+    "passed": 104
+  },
+  "ui": {
+    "cases": 4,
+    "browser": "159.0.8154.59",
+    "simulatedDecisionsOnly": true,
+    "report": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/approval-action-footer-20261215/second-ui.json"
+  },
+  "fullTypecheck": "passed",
+  "scopedLint": "passed",
+  "previewTypecheck": "passed",
+  "diffCheck": "passed",
+  "scopedFingerprintsMatch": true,
+  "metadataDrift": [],
+  "diagnosis": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/approval-action-footer-20261215/observed-cause.json",
+  "remaining": [
+    "另外两处 UI 文件的三项公共守卫仍失败，未执行必需项不计作通过。",
+    "工具选择混用已核对，未修改模型路由策略或真实权限范围。",
+    "完整 Windows、实际安装与发行未请求、未执行。"
+  ]
+}

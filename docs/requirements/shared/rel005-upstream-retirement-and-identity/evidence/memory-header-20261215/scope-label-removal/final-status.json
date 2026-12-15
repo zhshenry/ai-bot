@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-15T09:24:23.478Z",
+  "ready": false,
+  "featureVerified": true,
+  "developmentReady": false,
+  "releaseReady": false,
+  "scope": "删除记忆正文重复的仅这个 Bot 可见标题",
+  "receipt": {
+    "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/scope-label-removal/handoff/receipt.json",
+    "sha256": "effee5510c0f88f4fdecedd33f02d0ecc801555e3ec783d11491371339ca5f1c",
+    "status": "failed",
+    "files": 23,
+    "checks": [
+      "passed",
+      "passed",
+      "failed"
+    ],
+    "relatedConsumers": 183,
+    "unrun": [
+      "ci-contracts",
+      "source-guards",
+      "file-guard",
+      "affected-contracts",
+      "delegated-budget",
+      "feedback-contracts",
+      "release-tools"
+    ]
+  },
+  "targeted": {
+    "files": 5,
+    "passed": 42
+  },
+  "ui": {
+    "cases": 2,
+    "browser": "159.0.8154.59",
+    "report": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/scope-label-removal/ui-v2.json"
+  },
+  "scopedFingerprintsMatch": true,
+  "fullTypecheck": "passed",
+  "scopedLint": "passed",
+  "diffCheck": "passed",
+  "remaining": [
+    "另外两处 UI 文件的三项公共守卫仍失败，未执行必需检查不计作通过。",
+    "完整 Windows、真实安装和发行未请求、未执行。"
+  ],
+  "previousRecords": "原标题区交接与原始失败保留，当前新字节以本范围回执为准。"
+}

@@ -1,0 +1,11 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "server/desktop-apps/peer-checkin-http.test.ts",
+    "server/desktop-apps/peer-checkin.test.ts",
+    "server/desktop-apps/peer-checkin-device.test.ts",
+    "server/desktop-apps/peer-connection.test.ts",
+    "server/peer-checkin.e2e.test.ts",
+    "src/components/DesktopPeerCard.dom.test.ts"
+  ]
+}

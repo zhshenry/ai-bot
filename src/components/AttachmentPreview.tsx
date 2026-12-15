@@ -35,10 +35,13 @@ import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { revealBridge, revealHostPath, revealProblemText, REVEALABLE_PATH } from "@/lib/reveal-host-path";
 import { serverErrorText } from "@/lib/server-error";
+import { tableDelimiter } from "@/lib/table-data";
+import { AttachmentSaveStatus } from "./AttachmentSaveStatus";
 import { CopyImageButton } from "./CopyImageButton";
 import { FilePreviewButton } from "./FilePreviewButton";
 import { chipNameAction, SaveIconButton, useHtmlPreview } from "./HtmlFilePreview";
 import { ImageLoading } from "./ImageLoading"; import { openLinkedFolder } from "./RevealOriginalMenu"; import { serverFetch } from "@/lib/relay-server";
+import { useRowMenu, type RowMenuItem } from "./use-row-menu";
 
 export interface PreviewImage {
   src: string;
@@ -882,15 +885,24 @@ export function MarkdownImagePreview({
   );
 }
 
-export function AttachedFileChip({ file, message, linked = false, compact = false, className, note }: {
+export function AttachedFileChip({ file, message, linked = false, compact = false, className, note, menuItems }: {
   file: TranscriptFileAttachment & { shownPath?: string };
   message?: MessageAttachmentContext;
   linked?: boolean;
   compact?: boolean;
   className?: string; note?: string; // note: a quiet word after the name, such as the conversation it came from
+  menuItems?: readonly RowMenuItem[];
 }) {
   const save = useLocalFileSave(file.path, file.name, message);
   const preview = useHtmlPreview(file.path, file.name, message, file.shownPath);
+  const [tableOpen, setTableOpen] = useState(false);
+  const previewable = preview.opens || Boolean(tableDelimiter(file.name) ?? tableDelimiter(file.path));
+  const openItem: RowMenuItem = { id: "open", label: t("brief.card.open"), icon: Eye, onSelect: (opener) => { if (!preview.opens) setTableOpen(true); else if (opener) preview.show({ currentTarget: opener }); } };
+  const menu = useRowMenu(file.name, [
+    ...(previewable ? [openItem] : []),
+    { id: "download", label: t("attach.download"), icon: Download, onSelect: () => void save.save(), disabled: save.state === "saving" },
+    ...(menuItems ?? []),
+  ]);
   const failed = save.state === "failed";
   if (compact) return <CompactFileChip file={file} message={message} linked={linked} save={save} preview={preview} className={className} />;
   if (!message || (!file.private && !linked)) {
@@ -906,6 +918,7 @@ export function AttachedFileChip({ file, message, linked = false, compact = fals
     <div
       title={save.state === "saved" && save.savedTo ? t("attach.savedTo", { path: save.savedTo }) : file.name}
       className={cn("max-w-[280px] overflow-hidden rounded-lg border border-hairline/40 bg-inset/70 text-[12px] text-ink-secondary", className)}
+      {...(menuItems ? menu.trigger : {})}
     >
       <div className="flex items-center pe-1">
         <button
@@ -925,29 +938,14 @@ export function AttachedFileChip({ file, message, linked = false, compact = fals
             <Download size={13} className="shrink-0" />
           )}
         </button>
-        {preview.opens ? <SaveIconButton name={file.name} save={save} retryable={save.retryable} /> : <FilePreviewButton path={file.path} shownPath={file.shownPath} name={file.name} message={message} />}
+        {preview.opens ? <SaveIconButton name={file.name} save={save} retryable={save.retryable} /> : <FilePreviewButton path={file.path} shownPath={file.shownPath} name={file.name} message={message} open={tableOpen} onOpenChange={setTableOpen} />}
         {preview.dialog}
       </div>
       {save.state !== "idle" && (
-        <div
-          role={failed ? "alert" : "status"}
-          className={cn(
-            "border-t border-hairline/30 px-2.5 py-1.5 text-[11px]",
-            failed ? "text-danger" : save.state === "saved" ? "text-success" : "text-ink-secondary",
-          )}
-        >
-          {save.state === "saving"
-            ? t("attach.downloading")
-            : save.state === "saved"
-              ? t("attach.downloaded")
-              : saveFailureText(save)}
-          {failed && save.outsideWorkspace && (
-            <div className="mt-1 flex flex-wrap items-center gap-x-1.5">
-              <OutsideWorkspaceFile filePath={file.shownPath ?? file.path} />
-            </div>
-          )}
-        </div>
+        <AttachmentSaveStatus state={save.state} failure={failed ? saveFailureText(save) : ""}
+          outsideWorkspace={failed && save.outsideWorkspace ? <OutsideWorkspaceFile filePath={file.shownPath ?? file.path} /> : undefined} />
       )}
+      {menuItems && menu.node}
     </div>
   );
 }

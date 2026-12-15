@@ -1411,8 +1411,9 @@ describe("agents-proxy MCP surface", () => {
     const list = await rpc("tools/list");
     const tool = list.result.tools.find((t: { name: string }) => t.name === "session_search");
     expect(tool.inputSchema.required).toBeUndefined();
-    expect(Object.keys(tool.inputSchema.properties)).toEqual(["query", "since", "until", "limit", "scope", "bot_id", "thread_id", "message_id"]);
-    expect(tool.description).toContain("Search your earlier conversations");
+    expect(Object.keys(tool.inputSchema.properties)).toEqual(["query", "since", "until", "limit", "scope", "bot_id", "thread_id", "message_id", "memory_file", "memory_offset", "memory_revision", "memory_view"]);
+    expect(tool.description).toContain("Search your conversations");
+    expect(tool.description).toContain("scope=memory + memory_file");
 
     const res = await callTool("session_search", { query: "audit broken links", limit: 5 });
     expect(lastSessionSearchUrl).toContain("fromBotId=bot-asker");

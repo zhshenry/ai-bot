@@ -25,7 +25,7 @@ async function fixture() {
       await refreshGate; if (refreshFailure) { res.statusCode = 401; return res.end(refreshFailure); }
       health = "ready"; if (switchedAfterRefresh) owner = "z00987654"; return res.end("{}");
     }
-    if (args[0] === "mail") {
+    if (args[0] === "search") {
       if (expireReads > 0 || brokenRead) { expireReads--; if (!brokenRead) health = "refreshable"; res.statusCode = 401; return res.end("token expired"); }
       return res.end('{"code":200,"data":[{"subject":"FIXTURE_MAIL"}]}');
     }
@@ -50,10 +50,10 @@ async function fixture() {
   return { connection, servers, changes, calls, client, modern(failed = false) { modern = true; statusFailure = failed; }, owner(value: string) { owner = value; }, health(value: string) { health = value; }, expireReads(value = 1) { expireReads = value; }, brokenRead() { brokenRead = true; }, uncertainWrite() { uncertainWrite = true; }, switchAfterRefresh() { switchedAfterRefresh = true; },
     refreshFailure(value?: string) { refreshFailure = value; },
     holdRefresh(gate: Promise<unknown>) { refreshGate = gate; }, confirm() { health = "ready"; login!.end("Login successful"); },
-    reads: () => calls.filter(args => args[0] === "mail"), writes: () => calls.filter(args => args[0] === "im" && args[1] === "send-to-user"), renewals: () => calls.filter(args => args[0] === "im" && args[1] === "query-recent-conversation"),
+    reads: () => calls.filter(args => args[0] === "search"), writes: () => calls.filter(args => args[0] === "im" && args[1] === "send-to-user"), renewals: () => calls.filter(args => args[0] === "im" && args[1] === "query-recent-conversation"),
   };
 }
-const read = { name: "WELINK_READ", arguments: { service: "mail", subcommand: "list", args: ["--max", "5"] } };
+const read = { name: "WELINK_READ", arguments: { service: "search", subcommand: "person", args: ["--text", "fixture"] } };
 const write = { name: "WELINK_WRITE", arguments: { service: "im", subcommand: "send-to-user", args: ["--receiver", "fixture", "--text", "fixture"] } };
 const signal = () => new AbortController().signal;
 

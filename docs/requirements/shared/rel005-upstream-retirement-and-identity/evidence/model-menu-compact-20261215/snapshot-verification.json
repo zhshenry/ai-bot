@@ -1,0 +1,56 @@
+{
+  "at": "2026-12-15T04:53:13.099Z",
+  "integrityPassed": true,
+  "sourceStatus": "failed",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "snapshot": "C:/Users/henry/.codex/worktrees/model-menu-compact-20261215/ai_bot",
+  "manifestSha256": "77290d4c2b3d7cde76e47d2395a45d6471a511ead46106ec42595f78896c6b8c",
+  "archiveSha256": "b24059d30cfd4b80ce4ba3df79559e1c644b520055ee2a0bd545a96e9119d3f2",
+  "overlayFiles": 175,
+  "scoped": [
+    {
+      "file": "src/components/ModelPicker.tsx",
+      "sha256": "8f7ffa44c3f8adac8a2554bf1a58122ad209ed3cffd0494783ee53b8b6093f9f"
+    },
+    {
+      "file": "src/components/SimpleModelMenu.tsx",
+      "sha256": "3fc93422df5ee36144fb5681f229ff5214e8c7bec9aa6588dc0d2d5a63676f34"
+    },
+    {
+      "file": "src/components/model-menu-keys.ts",
+      "sha256": "d894bb1eda3bd35b7221023b151ec38fce429a71b6e6520fa6f43c99ed0a0ef0"
+    },
+    {
+      "file": "src/components/ModelPicker.simple.test.ts",
+      "sha256": "969e76988f4ee64e0dd0df3e4b4d4e067fd164d7625b7840a7ee33399694157b"
+    },
+    {
+      "file": "src/components/ModelPicker.primary.dom.test.ts",
+      "sha256": "40eb1bfa328e06a115b0dd697905074f585bb50c6d3ff90057e633347f712078"
+    },
+    {
+      "file": "src/components/ModelPicker.dom.test.ts",
+      "sha256": "f59ad138834dfd27e515e0cafcbbecd0bc4f1ba8106901d955e265df8fb2ef74"
+    }
+  ],
+  "checks": 6,
+  "related": 194,
+  "summary": [
+    " Test Files  1 failed | 218 passed (219)",
+    "      Tests  1 failed | 2968 passed (2969)",
+    "   Duration  918.08s (transform 34.96s, setup 62.98s, import 150.05s, tests 619.32s, environment 50.56s)"
+  ],
+  "receiptSha256": "325e16562bedad49675f3e01616e8dc415bb62a19ec27e6898687c848de9bf5e",
+  "rootDriftOutsideScope": [
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-model-menu-compact-20261215.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/preview.html",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/ui.mjs",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/verify.mjs",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+    "server/desktop-apps/peer-bridge.test.ts",
+    "server/desktop-apps/peer-renderer.test.ts",
+    "server/desktop-apps/trae-renderer.ts"
+  ],
+  "boundary": "Six declared source/test files match the fixed verification snapshot. The failed standard source receipt remains failed; other authors features or later integration are not certified."
+}

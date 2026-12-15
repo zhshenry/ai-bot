@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
+import {join} from 'node:path';
+const require=createRequire('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1214-906-0_26.1214.906.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json');
+const {chromium}=require('playwright');
+const output=join(process.cwd(),'.aibot-scratch/verify-evidence/routine-context-menu-20261215');
+const info=JSON.parse(readFileSync(join(output,'preview.json'),'utf8'));
+const pictures='C:/Users/henry/.codex/visualizations/2026/12/08/01a255de-6ddf-7401-bf47-ea6eb26574a3/routine-context-menu';mkdirSync(pictures,{recursive:true});
+const prefix=process.argv[2]??'first';
+const report={browser:'Browser plugin not available; previously authorized independent Chrome; fresh contexts, no personal profile',cases:[],errors:[],console:[],screenshots:[]};
+let browser,page;
+try{
+  browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});report.version=browser.version();
+  for(const [lang,skin,width,height] of [['zh','daylight',1440,900],['en','midnight',1440,900],['zh','daylight',390,844],['en','midnight',390,844]]){
+    const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:width>1000?2:1,timezoneId:'Asia/Shanghai'});page=await context.newPage();
+    page.on('pageerror',error=>report.errors.push(String(error)));page.on('console',message=>{if(['error','warning'].includes(message.type()))report.console.push({type:message.type(),text:message.text()});});
+    await page.goto(info.url+`?lang=${lang}&skin=${skin}`,{waitUntil:'domcontentloaded'});
+    assert.equal(await page.title(),'例行任务右键菜单隔离验证');assert(page.url().includes('/__routine-context-menu.html'));
+    const row=page.locator('[data-panel-routine="daily"]'),trigger=row.locator('button').first(),menu=page.getByRole('menu');
+    await row.waitFor();await page.evaluate(()=>document.fonts.ready);assert.equal(await page.locator('vite-error-overlay').count(),0);
+    const open=async()=>{await trigger.click({button:'right'});await menu.waitFor();await menu.evaluate(node=>Promise.all(node.getAnimations().map(a=>a.finished.catch(()=>{}))));};
+    await open();const items=menu.getByRole('menuitem');assert.deepEqual(await items.allTextContents(),lang==='zh'?['暂停','编辑','删除']:['Pause','Edit','Delete']);
+    assert.equal(await menu.locator('svg').count(),3);assert.equal(await menu.getByRole('separator').count(),1);
+    const frame=await menu.boundingBox();assert.equal(frame.width,200);assert(frame.x>=8&&frame.x+frame.width<=width-8);assert(frame.y>=8&&frame.y+frame.height<=height-8);
+    const colors=await items.evaluateAll(nodes=>nodes.map(n=>getComputedStyle(n).color));assert.notEqual(colors[0],colors[2]);
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    const box=await row.boundingBox(),y=Math.max(0,box.y-40),clip={x:Math.max(0,width-360),y,width:Math.min(360,width),height:Math.min(280,height-y)};
+    const picture=join(pictures,`${prefix}-${lang}-${skin}-${width}.png`);await page.screenshot({path:picture,clip});report.screenshots.push(picture);
+    await items.first().click();await menu.waitFor({state:'hidden'});assert.equal(await row.getByRole('switch').getAttribute('aria-checked'),'false');
+    await open();assert.equal(await items.first().innerText(),lang==='zh'?'继续':'Resume');await items.first().click();await menu.waitFor({state:'hidden'});assert.equal(await row.getByRole('switch').getAttribute('aria-checked'),'true');
+    await open();await items.nth(1).click();const editor=page.getByRole('dialog');await editor.waitFor();await page.keyboard.press('Escape');await editor.waitFor({state:'hidden'});assert(await trigger.evaluate(n=>n===document.activeElement));
+    await trigger.focus();await page.keyboard.press('Shift+F10');await menu.waitFor();await page.keyboard.press('ArrowDown');assert.equal(await page.evaluate(()=>document.activeElement.textContent),lang==='zh'?'编辑':'Edit');await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});assert(await trigger.evaluate(n=>n===document.activeElement));
+    await open();await page.locator('[data-outside]').click();await menu.waitFor({state:'hidden'});assert(await page.locator('[data-outside]').evaluate(n=>n===document.activeElement));
+    await row.evaluate(n=>{n.style.position='fixed';n.style.bottom='0';n.style.right='0';n.style.width='288px';});await open();const edge=await menu.boundingBox();assert(edge.x>=8&&edge.x+edge.width<=width-8&&edge.y>=8&&edge.y+edge.height<=height-8);await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});await row.evaluate(n=>n.removeAttribute('style'));
+    await open();page.once('dialog',dialog=>dialog.dismiss());await items.nth(2).click();await menu.waitFor({state:'hidden'});assert.equal(await row.count(),1);
+    await open();page.once('dialog',dialog=>dialog.accept());await items.nth(2).click();await row.waitFor({state:'detached'});
+    assert(await page.locator('[data-panel-action="new-routine"]').evaluate(n=>n===document.activeElement));
+    const actions=JSON.parse(await page.locator('[data-actions]').textContent());assert.deepEqual(actions.filter(x=>x.type==='updateRoutine').map(x=>x.patch.enabled),[false,true]);assert.deepEqual(actions.filter(x=>x.type==='deleteRoutine'),[{type:'deleteRoutine',routineId:'daily'}]);
+    report.cases.push({lang,skin,width,height,frame,colors,pauseResume:true,editor:true,keyboard:true,focusReturn:true,outside:true,edge:true,deleteCancel:true,deleteConfirm:true});await context.close();
+  }
+  for(const flag of ['unreadable','finished']){
+    const context=await browser.newContext({viewport:{width:390,height:844},timezoneId:'Asia/Shanghai'});page=await context.newPage();page.on('pageerror',e=>report.errors.push(String(e)));page.on('console',m=>{if(['error','warning'].includes(m.type()))report.console.push({type:m.type(),text:m.text()});});
+    await page.goto(info.url+'?lang=zh&skin=daylight&'+flag+'=1',{waitUntil:'domcontentloaded'});const row=page.locator('[data-panel-routine]');await row.waitFor();await row.locator('button').first().click({button:'right'});const menu=page.getByRole('menu');await menu.waitFor();const disabled=await menu.getByRole('menuitem').evaluateAll(nodes=>nodes.map(n=>n.disabled));assert.deepEqual(disabled,flag==='unreadable'?[true,false,true]:[true,false,false]);await page.keyboard.press('Escape');await menu.waitFor({state:'hidden'});assert.equal(await page.locator('[data-actions]').textContent(),'[]');report.cases.push({flag,width:390,height:844,disabled,escape:true,noWrites:true});await context.close();
+  }
+  assert.deepEqual(report.errors,[]);assert.deepEqual(report.console,[]);report.passed=true;
+}catch(error){report.passed=false;report.failure=String(error);report.url=page?.url();report.body=await page?.locator('body').innerText().catch(()=>null);process.exitCode=1;}
+finally{await browser?.close();writeFileSync(join(output,prefix+'-ui.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify({passed:report.passed,cases:report.cases.length,errors:report.errors,console:report.console,failure:report.failure}));}

@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { Clock3, Plus } from "lucide-react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Clock3, MessageCircle, Pause, Play, Plus, Trash2 } from "lucide-react";
 import { t } from "@/lib/i18n";
 import { routineFinished, routineHeldNote, routineScheduleState } from "@/lib/routine-display";
 import type { Routine } from "@/lib/routines";
@@ -9,6 +9,10 @@ import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-se
 import { RoutineEditor } from "../RoutinesPage";
 import { Layer } from "../Layer";
 import { BotSwitch, Card, NoteRow, RowIcon } from "./rows";
+import { usePopoverDismiss } from "@/hooks/use-popover-dismiss";
+import { useHeldMenuMotion } from "../MenuMotion";
+import { MENU_ITEM, MENU_ITEM_SEPARATOR, MENU_SHEET } from "../menu-recipe";
+import { nextMenuIndex } from "../SidebarPopoverMenu";
 
 export function OverviewRoutines({ bot, routines }: { bot: Bot; routines: Routine[] }) {
   const dispatch = useStoreDispatch();
@@ -16,6 +20,32 @@ export function OverviewRoutines({ bot, routines }: { bot: Bot; routines: Routin
   const [editing, setEditing] = useState<Routine | "new" | null>(null);
   const entry = useRef<HTMLButtonElement | null>(null);
   const addEntry = useRef<HTMLButtonElement | null>(null);
+  const [menu, setMenu] = useState<{ id: string; left: number; top: number } | null>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuEntry = useRef<HTMLButtonElement | null>(null);
+  const motion = useHeldMenuMotion(menu);
+  const selected = routines.find(routine => routine.id === motion.value?.id);
+  const closeMenu = () => { setMenu(null); menuEntry.current?.focus(); };
+  const showMenu = (routine: Routine, row: HTMLElement, left: number, top: number) => {
+    menuEntry.current = row.querySelector("button");
+    setMenu({ id: routine.id, left, top });
+  };
+  usePopoverDismiss(menu !== null, menuRef, closeMenu);
+  useLayoutEffect(() => {
+    const node = menuRef.current;
+    if (!menu || !node) return;
+    const width = node.offsetWidth, height = node.offsetHeight;
+    node.style.left = `${Math.max(8, Math.min(menu.left, window.innerWidth - width - 8))}px`;
+    node.style.top = `${Math.max(8, Math.min(menu.top, window.innerHeight - height - 8))}px`;
+    node.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus();
+  }, [menu]);
+  useEffect(() => {
+    if (!menu) return;
+    const close = () => setMenu(null);
+    window.addEventListener("resize", close);
+    window.addEventListener("scroll", close, true);
+    return () => { window.removeEventListener("resize", close); window.removeEventListener("scroll", close, true); };
+  }, [menu]);
   const openEditor = (button: HTMLButtonElement, routine: Routine | "new") => { entry.current = button; setEditing(routine); };
   const closeEditor = () => { setEditing(null); queueMicrotask(() => (entry.current?.isConnected ? entry.current : addEntry.current)?.focus()); };
   return <>
@@ -34,7 +64,14 @@ export function OverviewRoutines({ bot, routines }: { bot: Bot; routines: Routin
           || (routine.failureStreak ? t("routines.failureStreak", { count: routine.failureStreak }) : null)
           || (routine.noStartStreak ? t("routines.noStartStreak", { count: routine.noStartStreak }) : null);
         const schedule = scheduleLabel(routine.schedule);
-        return <div key={routine.id} data-panel-routine={routine.id} className="flex min-h-[68px] items-center gap-3 pr-3.5">
+        return <div key={routine.id} data-panel-routine={routine.id} className="flex min-h-[68px] items-center gap-3 pr-3.5"
+          onContextMenu={event => { event.preventDefault(); event.stopPropagation(); showMenu(routine, event.currentTarget, event.clientX, event.clientY); }}
+          onKeyDown={event => {
+            if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return;
+            event.preventDefault(); event.stopPropagation();
+            const box = event.currentTarget.getBoundingClientRect();
+            showMenu(routine, event.currentTarget, box.left + 8, box.bottom);
+          }}>
           <button type="button" onClick={event => openEditor(event.currentTarget, routine)} className="flex min-w-0 flex-1 items-center gap-2.5 py-3 pl-3.5 text-left hover:bg-ink/[0.03]">
             <RowIcon icon={Clock3} />
             <span className="min-w-0 flex-1">
@@ -50,6 +87,29 @@ export function OverviewRoutines({ bot, routines }: { bot: Bot; routines: Routin
         </div>;
       })}
     </Card>
+    {motion.shown && motion.value && selected && <Layer><div ref={menuRef} role="menu" aria-label={selected.name} {...motion.exitProps}
+      style={{ left: motion.value.left, top: motion.value.top }} className={`fixed z-50 w-[200px] max-w-[calc(100vw-16px)] ${MENU_SHEET} ${motion.className}`}
+      onKeyDown={event => {
+        if (event.key === "Escape" || event.key === "Tab") { event.preventDefault(); event.stopPropagation(); closeMenu(); return; }
+        const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')];
+        const next = nextMenuIndex(event.key, buttons.indexOf(document.activeElement as HTMLButtonElement), buttons.length);
+        if (next !== null) { event.preventDefault(); buttons[next]?.focus(); }
+      }}>
+      <button type="button" role="menuitem" disabled={state.config?.routinesUnreadable || routineFinished(selected)} className={`${MENU_ITEM} text-ink hover:bg-menu-hover disabled:opacity-50`}
+        onClick={() => { dispatch({ type: "updateRoutine", routineId: selected.id, patch: { enabled: !selected.enabled } }); closeMenu(); }}>
+        {selected.enabled ? <Pause size={16} className="text-ink-secondary" /> : <Play size={16} className="text-ink-secondary" />}{t(selected.enabled ? "routines.pause" : "routines.resume")}
+      </button>
+      <button type="button" role="menuitem" className={`${MENU_ITEM} text-ink hover:bg-menu-hover`}
+        onClick={() => { closeMenu(); if (menuEntry.current) openEditor(menuEntry.current, selected); }}><MessageCircle size={16} className="text-ink-secondary" />{t("routines.edit")}</button>
+      <div role="separator" className={MENU_ITEM_SEPARATOR} />
+      <button type="button" role="menuitem" disabled={state.config?.routinesUnreadable} className={`${MENU_ITEM} text-danger hover:bg-danger/10 disabled:opacity-50`}
+        onClick={() => {
+          closeMenu();
+          if (!window.confirm(t("routines.event.deleteConfirm", { title: selected.name }))) return;
+          dispatch({ type: "deleteRoutine", routineId: selected.id });
+          addEntry.current?.focus();
+        }}><Trash2 size={16} />{t("routines.delete")}</button>
+    </div></Layer>}
     {editing && <Layer modal><RoutineEditor key={editing === "new" ? "new" : editing.id} routine={editing === "new" ? undefined : editing} bots={[bot]} lockedBotId={bot.id} onClose={closeEditor} onLogs={editing === "new" ? undefined : () => {
       dispatch({ type: "showRoutines", section: "logs", botId: bot.id, routineId: editing.id });
       setEditing(null);

@@ -1,0 +1,87 @@
+{
+  "recordedAt": "2026-12-15T13:52:08.837Z",
+  "requirement": "REL009",
+  "implementationVerified": true,
+  "readyForHandoff": false,
+  "installedAppChanged": false,
+  "published": false,
+  "targetedTests": {
+    "passed": 25,
+    "failed": 0
+  },
+  "browser": {
+    "cases": 4,
+    "errors": [],
+    "console": []
+  },
+  "handoff": {
+    "path": "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/evidence/receipt-executor-20261215/handoff/receipt.json",
+    "status": "failed",
+    "scopedFileCount": 20,
+    "allFilesMatch": true,
+    "fileDrift": [],
+    "allLogsMatch": true,
+    "logDrift": [],
+    "performed": [
+      {
+        "argv": [
+          "pnpm",
+          "typecheck"
+        ],
+        "status": "passed",
+        "log": "check-1.log"
+      },
+      {
+        "argv": [
+          "pnpm",
+          "exec",
+          "tsc",
+          "-p",
+          ".aibot-scratch/verify-tools/receipt-executor-20261215/tsconfig-preview.json"
+        ],
+        "status": "passed",
+        "log": "check-2.log"
+      },
+      {
+        "argv": [
+          "pnpm",
+          "exec",
+          "oxlint",
+          "--deny-warnings",
+          "src/components/OperationReceiptCard.tsx",
+          "src/components/OperationReceiptCard.dom.test.ts",
+          "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/prototype/receipt-executor-20261215/preview.tsx",
+          "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/prototype/receipt-executor-20261215/serve.mjs"
+        ],
+        "status": "passed",
+        "log": "check-3.log"
+      },
+      {
+        "argv": [
+          "pnpm",
+          "exec",
+          "vitest",
+          "run",
+          "scripts/testing/file-size-ratchet.test.ts",
+          "src/lib/copy-text.guard.test.ts"
+        ],
+        "status": "failed",
+        "log": "check-4.log"
+      }
+    ]
+  },
+  "blockers": [
+    "AttachmentPreview.tsx: 1038 lines, original limit 1025; not modified by this task.",
+    "LibraryTab.tsx: two direct clipboard write guard failures; not modified by this task."
+  ],
+  "remaining": [
+    "Default mandatory checks after the failed global guard remain unrun, not waived.",
+    "Full Windows, actual install and release were not requested."
+  ],
+  "cleanup": {
+    "pidsStopped": true,
+    "path": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-UaUo8j",
+    "recordedAt": "2026-12-15T13:51:24.8592709Z",
+    "removed": true
+  }
+}

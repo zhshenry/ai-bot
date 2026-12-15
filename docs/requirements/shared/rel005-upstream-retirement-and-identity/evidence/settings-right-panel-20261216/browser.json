@@ -1,0 +1,316 @@
+{
+  "cases": [
+    {
+      "name": "overview-2048",
+      "width": 2048,
+      "height": 1213,
+      "query": "lang=zh",
+      "tab": "settings",
+      "close": "button",
+      "before": {
+        "chatWidth": 1728,
+        "panel": true,
+        "scrollTop": 0,
+        "tab": "settings"
+      },
+      "during": {
+        "samePanel": true,
+        "sameScroller": true,
+        "chatWidth": 1728,
+        "panel": true,
+        "scrollTop": 0,
+        "tab": "settings"
+      },
+      "after": {
+        "samePanel": true,
+        "sameScroller": true,
+        "chatWidth": 1728,
+        "panel": true,
+        "scrollTop": 0,
+        "tab": "settings"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/auth/session"
+        },
+        {
+          "method": "GET",
+          "path": "/api/bots/settings-panel-fixture/slack-management"
+        },
+        {
+          "method": "GET",
+          "path": "/api/bots/settings-panel-fixture/skills"
+        },
+        {
+          "method": "GET",
+          "path": "/api/bots/settings-panel-fixture/memory/file"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/window-prefs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/diagnostics/storage"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "openScreenshot": "third-overview-2048-open.png",
+      "closedScreenshot": "third-overview-2048-closed.png",
+      "status": "passed",
+      "openScreenshotSha256": "937f9a8da5df9047c9533c4c433af9f1cd28f1fdfc217e683358422d646bd74b",
+      "closedScreenshotSha256": "dc3139f8de04bf60f67d7c0ddffd2602c94267cbb77e8bfc7cca0bba740664da"
+    },
+    {
+      "name": "overview-1440",
+      "width": 1440,
+      "height": 900,
+      "query": "lang=zh",
+      "tab": "settings",
+      "close": "button",
+      "before": {
+        "chatWidth": 1120,
+        "panel": true,
+        "scrollTop": 180,
+        "tab": "settings"
+      },
+      "during": {
+        "samePanel": true,
+        "sameScroller": true,
+        "chatWidth": 1120,
+        "panel": true,
+        "scrollTop": 180,
+        "tab": "settings"
+      },
+      "after": {
+        "samePanel": true,
+        "sameScroller": true,
+        "chatWidth": 1120,
+        "panel": true,
+        "scrollTop": 180,
+        "tab": "settings"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/auth/session"
+        },
+        {
+          "method": "GET",
+          "path": "/api/bots/settings-panel-fixture/slack-management"
+        },
+        {
+          "method": "GET",
+          "path": "/api/bots/settings-panel-fixture/skills"
+        },
+        {
+          "method": "GET",
+          "path": "/api/bots/settings-panel-fixture/memory/file"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/window-prefs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/diagnostics/storage"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "openScreenshot": "third-overview-1440-open.png",
+      "closedScreenshot": "third-overview-1440-closed.png",
+      "status": "passed",
+      "openScreenshotSha256": "24fa49cf7cdc01375bb9cd9b6fce62f7b47aa6f0aff5cd56d6333dd6a4355160",
+      "closedScreenshotSha256": "a3656518f1ed48ce76a093155fe4ae2c0a5dba95c6880a29822d69af1ea7b060"
+    },
+    {
+      "name": "library-1440",
+      "width": 1440,
+      "height": 900,
+      "query": "lang=zh",
+      "tab": "library",
+      "close": "escape",
+      "before": {
+        "chatWidth": 1120,
+        "panel": true,
+        "scrollTop": 180,
+        "tab": "library"
+      },
+      "during": {
+        "samePanel": true,
+        "sameScroller": true,
+        "chatWidth": 1120,
+        "panel": true,
+        "scrollTop": 180,
+        "tab": "library"
+      },
+      "after": {
+        "samePanel": true,
+        "sameScroller": true,
+        "chatWidth": 1120,
+        "panel": true,
+        "scrollTop": 180,
+        "tab": "library"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/auth/session"
+        },
+        {
+          "method": "GET",
+          "path": "/api/bots/settings-panel-fixture/slack-management"
+        },
+        {
+          "method": "GET",
+          "path": "/api/bots/settings-panel-fixture/skills"
+        },
+        {
+          "method": "GET",
+          "path": "/api/bots/settings-panel-fixture/memory/file"
+        },
+        {
+          "method": "GET",
+          "path": "/api/bots/settings-panel-fixture/library"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/window-prefs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/diagnostics/storage"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "openScreenshot": "third-library-1440-open.png",
+      "closedScreenshot": "third-library-1440-closed.png",
+      "status": "passed",
+      "openScreenshotSha256": "03f3487a9988b158e11a5b778db672bdc7c455e9677a59f763995fac70bbd2bd",
+      "closedScreenshotSha256": "c6d9be2925c9947142c8d1cb6f18dc51d6be06df351dd47c31d5e6430694be17"
+    },
+    {
+      "name": "library-en-1024",
+      "width": 1024,
+      "height": 768,
+      "query": "lang=en&skin=midnight",
+      "tab": "library",
+      "close": "button",
+      "before": {
+        "chatWidth": 704,
+        "panel": true,
+        "scrollTop": 180,
+        "tab": "library"
+      },
+      "during": {
+        "samePanel": true,
+        "sameScroller": true,
+        "chatWidth": 704,
+        "panel": true,
+        "scrollTop": 180,
+        "tab": "library"
+      },
+      "after": {
+        "samePanel": true,
+        "sameScroller": true,
+        "chatWidth": 704,
+        "panel": true,
+        "scrollTop": 180,
+        "tab": "library"
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/auth/session"
+        },
+        {
+          "method": "GET",
+          "path": "/api/bots/settings-panel-fixture/slack-management"
+        },
+        {
+          "method": "GET",
+          "path": "/api/bots/settings-panel-fixture/skills"
+        },
+        {
+          "method": "GET",
+          "path": "/api/bots/settings-panel-fixture/memory/file"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/window-prefs"
+        },
+        {
+          "method": "GET",
+          "path": "/api/bots/settings-panel-fixture/library"
+        },
+        {
+          "method": "GET",
+          "path": "/api/diagnostics/storage"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "openScreenshot": "third-library-en-1024-open.png",
+      "closedScreenshot": "third-library-en-1024-closed.png",
+      "status": "passed",
+      "openScreenshotSha256": "be4cc05ee83d15d93ea2b1cc5e1314b90659a69eebf1e5a35ee3184905a62072",
+      "closedScreenshotSha256": "a4f0556754502198d4c8674a7fc699a15760b1b51fc4d9f125e24f4ac4db68b5"
+    },
+    {
+      "name": "closed-1440",
+      "width": 1440,
+      "height": 900,
+      "query": "lang=zh&closed=1",
+      "tab": null,
+      "close": "escape",
+      "before": {
+        "chatWidth": 1440,
+        "panel": false,
+        "scrollTop": null,
+        "tab": null
+      },
+      "during": {
+        "samePanel": true,
+        "sameScroller": true,
+        "chatWidth": 1440,
+        "panel": false,
+        "scrollTop": null,
+        "tab": null
+      },
+      "after": {
+        "samePanel": true,
+        "sameScroller": true,
+        "chatWidth": 1440,
+        "panel": false,
+        "scrollTop": null,
+        "tab": null
+      },
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/auth/session"
+        },
+        {
+          "method": "GET",
+          "path": "/api/diagnostics/storage"
+        },
+        {
+          "method": "PUT",
+          "path": "/api/window-prefs"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "openScreenshot": "third-closed-1440-open.png",
+      "closedScreenshot": "third-closed-1440-closed.png",
+      "status": "passed",
+      "openScreenshotSha256": "8ca149d78ede6e3e2ec2c206fde80faf326887a0e023c02f5c27b315879fcb0b",
+      "closedScreenshotSha256": "6857ff3d71a55230c04ac9bbb06576310672729c7a2ec6035193283adce062fc"
+    }
+  ],
+  "realAccountAccess": false
+}

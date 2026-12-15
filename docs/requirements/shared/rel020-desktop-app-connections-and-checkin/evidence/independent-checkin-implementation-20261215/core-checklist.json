@@ -1,0 +1,151 @@
+{
+  "requirement": "REL020",
+  "scope": "Independent Qoder CN/TRAE CN browser authorization, sealed credential rotation and HTTP check-in; separate Desktop control; remove built-in WorkBuddy/Qoder/TRAE CSV writes and retries while preserving personal instructions and existing files; enforce host-signed per-run grants only for two check-in tools, preserving every other permission.",
+  "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    "server/contracts.ts",
+    "server/index.ts",
+    "server/routine-app-actions.ts",
+    "server/routine-run-definition.ts",
+    "server/routine-app-actions.e2e.test.ts",
+    "server/desktop-apps/workbuddy-host.ts",
+    "server/desktop-apps/peer-host.ts",
+    "server/desktop-apps/peer-connection.ts",
+    "server/desktop-apps/peer-connection.test.ts",
+    "server/desktop-apps/peer-checkin-api.ts",
+    "server/desktop-apps/peer-checkin-auth.ts",
+    "server/desktop-apps/peer-checkin-connection.ts",
+    "server/desktop-apps/peer-checkin-device.ts",
+    "server/desktop-apps/peer-checkin-http.ts",
+    "server/desktop-apps/peer-checkin.test.ts",
+    "server/desktop-apps/peer-checkin-device.test.ts",
+    "server/desktop-apps/peer-checkin-http.test.ts",
+    "server/testing/fake-peer-checkin.ts",
+    "server/peer-checkin.e2e.test.ts",
+    "server/host/local-apps.ts",
+    "server/drivers/chat-mcp-options.ts",
+    "server/drivers/chat-mcp-tools.ts",
+    "server/drivers/chat-mcp-tools.test.ts",
+    "server/drivers/pi-agent.ts",
+    "server/drivers/openai-chat.ts",
+    "shared/desktop-peer.ts",
+    "shared/workbuddy.ts",
+    "shared/routine-app-action.ts",
+    "src/components/DesktopPeerCard.tsx",
+    "src/components/DesktopPeerCard.dom.test.ts",
+    "src/lib/routine-display.ts",
+    "src/lib/routine-display.test.ts",
+    "scripts/control-ai-bot.ts",
+    "scripts/control-ai-bot.test.ts",
+    "server/app-checkin/workbuddy-csv.ts",
+    "server/app-checkin/workbuddy-csv.test.ts"
+  ],
+  "checks": [
+    [
+      "pnpm",
+      "typecheck"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "oxlint",
+      "--deny-warnings",
+      "server/contracts.ts",
+      "server/index.ts",
+      "server/routine-app-actions.ts",
+      "server/routine-run-definition.ts",
+      "server/routine-app-actions.e2e.test.ts",
+      "server/desktop-apps/workbuddy-host.ts",
+      "server/desktop-apps/peer-host.ts",
+      "server/desktop-apps/peer-connection.ts",
+      "server/desktop-apps/peer-connection.test.ts",
+      "server/desktop-apps/peer-checkin-api.ts",
+      "server/desktop-apps/peer-checkin-auth.ts",
+      "server/desktop-apps/peer-checkin-connection.ts",
+      "server/desktop-apps/peer-checkin-device.ts",
+      "server/desktop-apps/peer-checkin-http.ts",
+      "server/desktop-apps/peer-checkin.test.ts",
+      "server/desktop-apps/peer-checkin-device.test.ts",
+      "server/desktop-apps/peer-checkin-http.test.ts",
+      "server/testing/fake-peer-checkin.ts",
+      "server/peer-checkin.e2e.test.ts",
+      "server/host/local-apps.ts",
+      "server/drivers/chat-mcp-options.ts",
+      "server/drivers/chat-mcp-tools.ts",
+      "server/drivers/chat-mcp-tools.test.ts",
+      "server/drivers/pi-agent.ts",
+      "server/drivers/openai-chat.ts",
+      "shared/desktop-peer.ts",
+      "shared/workbuddy.ts",
+      "shared/routine-app-action.ts",
+      "src/components/DesktopPeerCard.tsx",
+      "src/components/DesktopPeerCard.dom.test.ts",
+      "src/lib/routine-display.ts",
+      "src/lib/routine-display.test.ts",
+      "scripts/control-ai-bot.ts",
+      "scripts/control-ai-bot.test.ts"
+    ],
+    [
+      "pnpm",
+      "test:packaged-server"
+    ]
+  ],
+  "windowsMatrix": {
+    "include": [
+      {
+        "os": "windows-2022",
+        "shard": 1,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 2,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 3,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 4,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 5,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 6,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 7,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 8,
+        "shards": 8,
+        "files": ""
+      }
+    ]
+  },
+  "remaining": [
+    "Unmodified discovered consumers require the exact next frozen candidate full Windows eight-shard matrix; local checks are not that certification.",
+    "Real provider authorization/device acceptance, real check-in with Desktop closed across expiry, native CLI engine approval behavior, and real installation/upgrades are not certified by synthetic fixtures.",
+    "No release, tag, version bump or live user data mutation."
+  ],
+  "blockers": []
+}

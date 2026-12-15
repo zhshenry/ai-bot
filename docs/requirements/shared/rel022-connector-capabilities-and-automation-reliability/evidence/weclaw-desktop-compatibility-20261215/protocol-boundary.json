@@ -1,0 +1,22 @@
+{
+  "vendorInstalledHere": false,
+  "observedVendorVersion": "not verified on this machine",
+  "reportedVersion": "7.11.100-1130.1",
+  "source": "user-provided read-only report from another computer",
+  "reportedMapping": {
+    "primaryKey": [
+      "agent_id",
+      "groupId"
+    ],
+    "unique": [
+      "session_id"
+    ]
+  },
+  "intranetEvidenceNeeded": [
+    "exact create and send routes and response shapes",
+    "atomic group/session targeting",
+    "Chat registry and title mapping",
+    "complete DDL and version"
+  ],
+  "realUserMutations": 0
+}

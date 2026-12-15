@@ -1,0 +1,346 @@
+{
+  "requirement": "REL022",
+  "sourceFiles": 34,
+  "sourceUnchanged": true,
+  "dependencies": [
+    {
+      "file": "shared/welink-cli.mjs",
+      "before": "900b36d0a606a5a63263ff542da46056927b1a9a92d8969d803b8a08267c533e",
+      "after": "900b36d0a606a5a63263ff542da46056927b1a9a92d8969d803b8a08267c533e"
+    },
+    {
+      "file": "shared/welink-cli.d.mts",
+      "before": "99acb4e7a05a53af226d06c9eb2aada9066d1b89e2cb6263e621dbe52bf44ad2",
+      "after": "99acb4e7a05a53af226d06c9eb2aada9066d1b89e2cb6263e621dbe52bf44ad2"
+    },
+    {
+      "file": "shared/welink-cli-install.mjs",
+      "before": "63d2361d12f3f59b39bb11edc3f62f0e52627c4b057a5b7dadad3af0b0afb1ae",
+      "after": "63d2361d12f3f59b39bb11edc3f62f0e52627c4b057a5b7dadad3af0b0afb1ae"
+    },
+    {
+      "file": "shared/welink-cli-install.d.mts",
+      "before": "1933adb0b34cebbc159dda8f7f2191934c75d65d5a6231b7a865fa4cb0b38da7",
+      "after": "1933adb0b34cebbc159dda8f7f2191934c75d65d5a6231b7a865fa4cb0b38da7"
+    },
+    {
+      "file": "server/desktop-apps/peer-checkin-api.ts",
+      "before": "23e29dc00e36310acf659917daef8663591baad44b66704929f3c515c6aa5838",
+      "after": "23e29dc00e36310acf659917daef8663591baad44b66704929f3c515c6aa5838"
+    },
+    {
+      "file": "server/desktop-apps/peer-checkin-connection.ts",
+      "before": "1531b3c01cfdbfc7dca64c529856d3df59075c3af6f77f14f1c64f13f9e55951",
+      "after": "1531b3c01cfdbfc7dca64c529856d3df59075c3af6f77f14f1c64f13f9e55951"
+    }
+  ],
+  "mailTests": 53,
+  "handoffStatus": "failed",
+  "handoffError": "Command failed: C:\\Program Files\\nodejs\\node.exe scripts/smoke-packaged-server.mjs",
+  "originalHandoff": "handoff-core-attempt-6/receipt.json",
+  "files": [
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/prototype/verify-welink-mail-bundle-20261215.mjs",
+      "before": "f21ecc10fcf2086c421d3e8e5a2e8a1fc3b5029238e0de688f7ef47802eabed0",
+      "after": "f21ecc10fcf2086c421d3e8e5a2e8a1fc3b5029238e0de688f7ef47802eabed0"
+    },
+    {
+      "file": "server/drivers/chat-mcp-options.ts",
+      "before": "1c712d12cbae31652a38a41f574a9b8a2e27aaf86db0711cfb4b9d1f463551c0",
+      "after": "1c712d12cbae31652a38a41f574a9b8a2e27aaf86db0711cfb4b9d1f463551c0"
+    },
+    {
+      "file": "server/drivers/chat-mcp-tools.ts",
+      "before": "7c8fb3dfd48acd6455f42b11ab87e3e5ff770c291c686b859aa508c569256d8f",
+      "after": "7c8fb3dfd48acd6455f42b11ab87e3e5ff770c291c686b859aa508c569256d8f"
+    },
+    {
+      "file": "server/drivers/openai-chat.ts",
+      "before": "bb6cb46ecea506b8c3380b102b76c2c70c3981a28eb6d58f913f1c8287273d2d",
+      "after": "bb6cb46ecea506b8c3380b102b76c2c70c3981a28eb6d58f913f1c8287273d2d"
+    },
+    {
+      "file": "server/drivers/pi-agent.ts",
+      "before": "faa3f8340bf0ee8287e4d4871511a766db766fb9bc0a011061b5ae2796e391a7",
+      "after": "faa3f8340bf0ee8287e4d4871511a766db766fb9bc0a011061b5ae2796e391a7"
+    },
+    {
+      "file": "server/drivers/welink-read-budget.ts",
+      "before": "44782f14cb8c077c2b644b2b030548425622c1ff844fb42b0781f8af542a5ba9",
+      "after": "44782f14cb8c077c2b644b2b030548425622c1ff844fb42b0781f8af542a5ba9"
+    },
+    {
+      "file": "server/host/local-apps.ts",
+      "before": "b675a6029dd06cc17a04f57cecf156f79c30d73dfc0ad40b4348e8277d3602b8",
+      "after": "b675a6029dd06cc17a04f57cecf156f79c30d73dfc0ad40b4348e8277d3602b8"
+    },
+    {
+      "file": "server/native-office-mcp.ts",
+      "before": "2503077525976eb4d0c3f482d17b6172e873e215f92baa98ee2a4009df9d2fde",
+      "after": "2503077525976eb4d0c3f482d17b6172e873e215f92baa98ee2a4009df9d2fde"
+    },
+    {
+      "file": "server/native-office/cli.ts",
+      "before": "30a35c5e8b950b3c005f81774a6ec938439b5932304628331af0d2ae03694391",
+      "after": "30a35c5e8b950b3c005f81774a6ec938439b5932304628331af0d2ae03694391"
+    },
+    {
+      "file": "server/native-office/connections.test.ts",
+      "before": "85286ee7eedfa72c639185e206ee232aea954da01342c0abc3aac5d208b1fdaa",
+      "after": "85286ee7eedfa72c639185e206ee232aea954da01342c0abc3aac5d208b1fdaa"
+    },
+    {
+      "file": "server/native-office/connections.ts",
+      "before": "09d796cabd60439ba22c8912321ff7e2d6320607db8b036f53817f2a8874b5ec",
+      "after": "09d796cabd60439ba22c8912321ff7e2d6320607db8b036f53817f2a8874b5ec"
+    },
+    {
+      "file": "server/native-office/errors.e2e.test.ts",
+      "before": "84de9e8276865bd94b73cacb6feb18e9a4a69d0e03e6f64d409b6909befdea3a",
+      "after": "84de9e8276865bd94b73cacb6feb18e9a4a69d0e03e6f64d409b6909befdea3a"
+    },
+    {
+      "file": "server/native-office/office-process.test.ts",
+      "before": "dd0ec2a1dfbc6f84cb72747d616be6a432bde0aceac605bffdba43c7c841fdaf",
+      "after": "dd0ec2a1dfbc6f84cb72747d616be6a432bde0aceac605bffdba43c7c841fdaf"
+    },
+    {
+      "file": "server/native-office/tools.ts",
+      "before": "c0603c01885ca91080f3e82a06f59fb38e27f2d6977b263a738a904c91d2a00d",
+      "after": "c0603c01885ca91080f3e82a06f59fb38e27f2d6977b263a738a904c91d2a00d"
+    },
+    {
+      "file": "server/native-office/weclaw-agent.ts",
+      "before": "b4243b25c267ac8ef53004351e9b4cf95a8e585f2097f25f749504cb0b41eb0d",
+      "after": "b4243b25c267ac8ef53004351e9b4cf95a8e585f2097f25f749504cb0b41eb0d"
+    },
+    {
+      "file": "server/native-office/welink-auth.ts",
+      "before": "f2675a544c4c7225fa576975da5ddbbf121ef85f368b2e64c2ba492ab161eb0c",
+      "after": "f2675a544c4c7225fa576975da5ddbbf121ef85f368b2e64c2ba492ab161eb0c"
+    },
+    {
+      "file": "server/native-office/welink-mail-attachments.test.ts",
+      "before": "3b3ea35fa66a3c287761fe52f9ccdf85ae3159947b87a9b9cc001dded85056c4",
+      "after": "3b3ea35fa66a3c287761fe52f9ccdf85ae3159947b87a9b9cc001dded85056c4"
+    },
+    {
+      "file": "server/native-office/welink-mail-attachments.ts",
+      "before": "e776159dc8e71b2ed69b2c998fe2d37ed036f8970c1ae08fa98d1278903c2972",
+      "after": "e776159dc8e71b2ed69b2c998fe2d37ed036f8970c1ae08fa98d1278903c2972"
+    },
+    {
+      "file": "server/native-office/welink-mail-backup.test.ts",
+      "before": "b6dbda947b1e36d7f8ebf192adc765ca2b7113221037f287ac5e7370e24637e2",
+      "after": "b6dbda947b1e36d7f8ebf192adc765ca2b7113221037f287ac5e7370e24637e2"
+    },
+    {
+      "file": "server/native-office/welink-mail-cache.ts",
+      "before": "aaab35c60cb30783c37ddfd215267d8d90fe58e616558d63d4b41c20b7bc91f6",
+      "after": "aaab35c60cb30783c37ddfd215267d8d90fe58e616558d63d4b41c20b7bc91f6"
+    },
+    {
+      "file": "server/native-office/welink-mail-capabilities.ts",
+      "before": "bcf45f177f0ead8f0e481f15eb3b2832add7da6db9b5c5577d3a48eee13cb24e",
+      "after": "bcf45f177f0ead8f0e481f15eb3b2832add7da6db9b5c5577d3a48eee13cb24e"
+    },
+    {
+      "file": "server/native-office/welink-mail-data.test.ts",
+      "before": "39076221ca9e83d02c5e109b65e5627f5f9f4717b6754984ea9729f2e855fb00",
+      "after": "39076221ca9e83d02c5e109b65e5627f5f9f4717b6754984ea9729f2e855fb00"
+    },
+    {
+      "file": "server/native-office/welink-mail-data.ts",
+      "before": "bd2ac153402e23082319386ad205b32a741ebdd542d6260e8be0674d8eb997e7",
+      "after": "bd2ac153402e23082319386ad205b32a741ebdd542d6260e8be0674d8eb997e7"
+    },
+    {
+      "file": "server/native-office/welink-mail-host.test.ts",
+      "before": "52a460740d8093231ae725c14a077162e5a45d88bc105d8ba0a35c7e412eec44",
+      "after": "52a460740d8093231ae725c14a077162e5a45d88bc105d8ba0a35c7e412eec44"
+    },
+    {
+      "file": "server/native-office/welink-mail-legacy.ts",
+      "before": "96dd675f6f80df9501cf49bc054395b09c757176275af0c8a538bf11be7627cb",
+      "after": "96dd675f6f80df9501cf49bc054395b09c757176275af0c8a538bf11be7627cb"
+    },
+    {
+      "file": "server/native-office/welink-mail-store.test.ts",
+      "before": "60852d26b25a8d90f9acc97883ae0aa91bb2652041597ea5a8ff55209904916c",
+      "after": "60852d26b25a8d90f9acc97883ae0aa91bb2652041597ea5a8ff55209904916c"
+    },
+    {
+      "file": "server/native-office/welink-mail-store.ts",
+      "before": "dbf8dd3a0bc5d264794af7ea054fc71ecca91cb44dfba99604149dd60c63c7b5",
+      "after": "dbf8dd3a0bc5d264794af7ea054fc71ecca91cb44dfba99604149dd60c63c7b5"
+    },
+    {
+      "file": "server/native-office/welink-mail.e2e.test.ts",
+      "before": "196b99de4096b6b147fbcb1b1905624ab76150647ff4fddb92dd99db7b237b62",
+      "after": "196b99de4096b6b147fbcb1b1905624ab76150647ff4fddb92dd99db7b237b62"
+    },
+    {
+      "file": "server/native-office/welink-mail.test.ts",
+      "before": "789fe3e440660e2f74f092666f39d1d1a8a1036c94e51d6e46f16eb51821c864",
+      "after": "789fe3e440660e2f74f092666f39d1d1a8a1036c94e51d6e46f16eb51821c864"
+    },
+    {
+      "file": "server/native-office/welink-mail.ts",
+      "before": "da3b220bafd909251a89953dcd984f2b794fa2629e4fecfaa284a84eeb284891",
+      "after": "da3b220bafd909251a89953dcd984f2b794fa2629e4fecfaa284a84eeb284891"
+    },
+    {
+      "file": "server/native-office/welink-recovery.e2e.test.ts",
+      "before": "227287b7d50fb26c3de42ddff2c2f477d45f08d7922597a1d5e3302480f81f84",
+      "after": "227287b7d50fb26c3de42ddff2c2f477d45f08d7922597a1d5e3302480f81f84"
+    },
+    {
+      "file": "server/testing/welink-mail.ts",
+      "before": "af890e3411da7ccb7f9c52d933580f13f5199d83c239fb6bb2726d4a9b8f8a97",
+      "after": "af890e3411da7ccb7f9c52d933580f13f5199d83c239fb6bb2726d4a9b8f8a97"
+    },
+    {
+      "file": "shared/native-office.ts",
+      "before": "d9f3d4359cd5ed3e8fb25c1a7d40abe6af910ee7ae10012d85342182893dc1d6",
+      "after": "d9f3d4359cd5ed3e8fb25c1a7d40abe6af910ee7ae10012d85342182893dc1d6"
+    },
+    {
+      "file": "shared/welink-mail.ts",
+      "before": "11b85beb664a9aa5c76f6c50e55c84db4c0ca9fc1a3a577f432abc40844a9e5d",
+      "after": "11b85beb664a9aa5c76f6c50e55c84db4c0ca9fc1a3a577f432abc40844a9e5d"
+    }
+  ],
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/native-office/welink-mail-data.test.ts",
+        "server/native-office/welink-mail-store.test.ts",
+        "server/native-office/welink-mail.test.ts",
+        "server/native-office/welink-mail-host.test.ts",
+        "server/native-office/welink-mail-attachments.test.ts",
+        "server/native-office/welink-mail-backup.test.ts",
+        "server/native-office/welink-mail.e2e.test.ts",
+        "server/native-office/office-process.test.ts",
+        "--reporter=default",
+        "--reporter=json",
+        "--outputFile.json=docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/current-source-mail-6.json"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T14:13:20.250Z",
+      "finishedAt": "2026-12-15T14:13:43.775Z",
+      "sha256": "6fd5bab66e1d75e4be1d34d9fefbf11f1f8360eae0ebe929248459261d4b86dc",
+      "summaries": [
+        " Test Files  8 passed (8)",
+        "      Tests  53 passed (53)"
+      ],
+      "logSha256": "6fd5bab66e1d75e4be1d34d9fefbf11f1f8360eae0ebe929248459261d4b86dc"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "typecheck"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T14:13:43.778Z",
+      "finishedAt": "2026-12-15T14:13:50.242Z",
+      "sha256": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313",
+      "summaries": [],
+      "logSha256": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "lint"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T14:13:50.245Z",
+      "finishedAt": "2026-12-15T14:13:51.062Z",
+      "sha256": "5597d5c844b25724ec9d96a079084b56dcc293e27c822bd708b35545ad8e21ca",
+      "summaries": [],
+      "logSha256": "5597d5c844b25724ec9d96a079084b56dcc293e27c822bd708b35545ad8e21ca"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "build:server"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T14:13:51.065Z",
+      "finishedAt": "2026-12-15T14:13:58.122Z",
+      "sha256": "4a7d2a4cf764c946e08c5be6c978e17ae9482d668be5db1217c0006d12f92410",
+      "summaries": [],
+      "logSha256": "4a7d2a4cf764c946e08c5be6c978e17ae9482d668be5db1217c0006d12f92410"
+    },
+    {
+      "argv": [
+        "node",
+        "--experimental-strip-types",
+        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/prototype/verify-welink-mail-bundle-20261215.mjs",
+        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/bundled-handoff-6.json"
+      ],
+      "log": "check-5.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T14:13:58.125Z",
+      "finishedAt": "2026-12-15T14:14:01.207Z",
+      "sha256": "a1553e581091b802555bfada605af1d742f961151d7ea5a327d59613dd0fade8",
+      "summaries": [],
+      "logSha256": "a1553e581091b802555bfada605af1d742f961151d7ea5a327d59613dd0fade8"
+    },
+    {
+      "argv": [
+        "node",
+        "scripts/smoke-packaged-server.mjs"
+      ],
+      "log": "check-6.log",
+      "status": "failed",
+      "startedAt": "2026-12-15T14:14:01.210Z",
+      "finishedAt": "2026-12-15T14:14:26.428Z",
+      "sha256": "fbc1759912270e9d49c87976988570f5c87116e828cf861cbbbbf7900c188854",
+      "summaries": [],
+      "logSha256": "fbc1759912270e9d49c87976988570f5c87116e828cf861cbbbbf7900c188854"
+    }
+  ],
+  "actualPiProof": {
+    "file": "pi-permission-proof-attempt-6.json",
+    "sha256": "ebf842d5068daab3dc7c6195e0ee2c9c59ddd8a5dfc9662c80c1c91ab1b486cc"
+  },
+  "artifacts": [
+    {
+      "file": ".aibot-scratch/build/server/index.js",
+      "sha256": "db3a591ef8d6f75b798fcc74026e01fccbe2575a66e3033a46fb4c879451a56f",
+      "modifiedAt": "2026-12-15T14:15:22.078Z"
+    },
+    {
+      "file": ".aibot-scratch/build/server/native-office-mcp.js",
+      "sha256": "646e308ff6d0fa6649e8f24f72c9f4efd081800c4e523ce120361e3c14a5da18",
+      "modifiedAt": "2026-12-15T14:15:22.051Z"
+    }
+  ],
+  "independentUiSources": [
+    {
+      "file": "src/components/AttachmentPreview.tsx",
+      "sha256": "af7f207adfcc2be8a6ac21bccf83ea5f67ff55c260741d3373d9956e8f283429",
+      "modifiedAt": "2026-12-15T07:33:23.343Z"
+    },
+    {
+      "file": "src/components/bot-panel/LibraryTab.tsx",
+      "sha256": "17d850ed6e9388f3c4834c24111eea6d8b468673753a4464fa61b9ddf8db3afe",
+      "modifiedAt": "2026-12-15T07:32:38.063Z"
+    }
+  ],
+  "boundaries": [
+    "No real mailbox operations or vendor validation",
+    "Production sending, attachment downloads and background mail reads remain disabled until verified",
+    "No complete Windows, installer, upgrade or release",
+    "Unmodified dependency consumers require the exact candidate's authenticated full Windows matrix"
+  ],
+  "recordedAt": "2026-12-15T14:16:30.243Z"
+}

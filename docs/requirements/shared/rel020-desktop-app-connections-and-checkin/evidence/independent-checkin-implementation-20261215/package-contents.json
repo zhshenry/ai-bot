@@ -1,0 +1,10 @@
+{
+  "at": "2026-12-15T15:04:07.859Z",
+  "file": ".aibot-scratch/build/server/index.js",
+  "sha256": "785a2ba4910de116a71acd40404d25f82c57e24d93d9a143c5672999e89c1999",
+  "independentQoder": true,
+  "independentTrae": true,
+  "legacyCsvWriter": false,
+  "legacyCsvRetry": false,
+  "fullInstalledAcceptance": false
+}

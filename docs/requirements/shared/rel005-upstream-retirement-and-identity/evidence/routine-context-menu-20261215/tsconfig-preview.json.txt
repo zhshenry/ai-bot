@@ -1,0 +1,5 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": { "incremental": false },
+  "include": ["../../../docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/routine-context-menu-20261215/preview.tsx", "../../../src/**/*.d.ts"]
+}

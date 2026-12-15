@@ -1,0 +1,62 @@
+{
+  "at": "2026-12-15T04:58:03.574Z",
+  "ready": false,
+  "developmentReady": false,
+  "featureVerified": true,
+  "releaseReady": false,
+  "scope": "模型菜单288px和左侧连接图标",
+  "receipts": [
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/handoff-source/receipt.json",
+      "sha256": "5d5e2533a2ff0586977bda8dc497e51be413b22a1e25a44f542f630c369ca73b",
+      "status": "failed",
+      "files": 6,
+      "checks": 6,
+      "notRun": [
+        "delegated-budget",
+        "feedback-contracts",
+        "release-tools"
+      ]
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/handoff-source-snapshot/receipt.json",
+      "sha256": "325e16562bedad49675f3e01616e8dc415bb62a19ec27e6898687c848de9bf5e",
+      "status": "failed",
+      "files": 6,
+      "checks": 6,
+      "notRun": [
+        "delegated-budget",
+        "feedback-contracts",
+        "release-tools"
+      ]
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/handoff-docs/receipt.json",
+      "sha256": "9d88460b4b2d981e9c2e79fdb1336fcbfa9ee1bc6e33764cc12cd80bcfce014e",
+      "status": "passed",
+      "files": 62,
+      "checks": 4,
+      "notRun": []
+    }
+  ],
+  "targeted": {
+    "files": 6,
+    "passed": 140
+  },
+  "ui": {
+    "environments": 5,
+    "browser": "159.0.8154.59"
+  },
+  "blockers": [
+    {
+      "scope": "标准源码交接",
+      "test": "src/components/DesktopAppCard.dom.test.ts",
+      "reason": "独立桌面状态文案断言失败；同环境撤回菜单改动仍复现相同失败",
+      "proof": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/independent-failure.json"
+    }
+  ],
+  "remaining": [
+    "标准源码回执保持 failed，未执行的必需检查留待并行桌面连接问题修复后复验。",
+    "准确候选完整 Windows、真实安装及发行未请求、未执行。"
+  ]
+}

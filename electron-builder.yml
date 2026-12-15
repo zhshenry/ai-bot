@@ -34,6 +34,8 @@ files:
   - shared/app-protocol.mjs
   - shared/feedback.mjs
   - shared/feedback-images.mjs
+  - shared/welink-cli.mjs
+  - shared/welink-cli-install.mjs
   - shared/runtime-identity.cjs
   - shared/require-supported-host.mjs
   - shared/storage-identity.mjs
@@ -43,6 +45,8 @@ files:
 asar: true
 
 extraResources:
+  - from: third_party/ai-hub-huawei/LICENSE
+    to: licenses/ai-hub-huawei-LICENSE.txt
   # Ship the app's own license terms in every desktop distribution.
   - from: LICENSE
     to: licenses/AI-Bot-LICENSE.txt

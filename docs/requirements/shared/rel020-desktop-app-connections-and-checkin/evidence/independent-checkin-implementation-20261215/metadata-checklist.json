@@ -1,0 +1,93 @@
+{
+  "requirement": "REL020",
+  "scope": "Independent check-in UI copy, personal CSV boundary, canonical requirement and actual validation; product source is recorded in the separate blocked core receipt.",
+  "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    "DESIGN.md",
+    "UX-CONTRACT.md",
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json",
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/independent-checkin-analysis-20261215.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/independent-checkin-implementation-20261215.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-implementation-20261215/preview.html",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-implementation-20261215/ui.mjs"
+  ],
+  "checks": [
+    [
+      "pnpm",
+      "i18n:check"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "oxlint",
+      "--deny-warnings",
+      "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-implementation-20261215/ui.mjs"
+    ]
+  ],
+  "windowsMatrix": {
+    "include": [
+      {
+        "os": "windows-2022",
+        "shard": 1,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 2,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 3,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 4,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 5,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 6,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 7,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 8,
+        "shards": 8,
+        "files": ""
+      }
+    ]
+  },
+  "remaining": [
+    "Unmodified discovered consumers require the exact next frozen candidate full Windows eight-shard matrix; local checks are not that certification.",
+    "Real provider authorization/device acceptance, real check-in with Desktop closed across expiry, native CLI engine approval behavior, and real installation/upgrades are not certified by synthetic fixtures.",
+    "No release, tag, version bump or live user data mutation."
+  ],
+  "blockers": [
+    "Current worktree source-guards fail on independent AttachmentPreview size and LibraryTab clipboard changes; the core standard receipt is not passed."
+  ]
+}

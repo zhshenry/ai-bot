@@ -1,0 +1,1323 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ scripts/ci-scope.test.ts (113 tests | 15 failed) 38173ms
+     ✓ runs only the docs tests, without the build, for documentation, its evidence and the docs site 1ms
+     ✓ runs a test under scripts/ wherever the suite runs, without the build 0ms
+     ✓ runs the build, affected renderer tests and renderer smoke for a renderer change 0ms
+     ✓ selects verifier contracts without runtime fan-out, keeping publisher and packaging changes in the full scope 1ms
+     ✓ runs the locale tests alone for translations, their tests and their hashes 0ms
+     ✓ runs every check that runs the server for "server/index.ts" 0ms
+     ✓ runs every check that runs the server for "shared/types.ts" 0ms
+     ✓ runs every check that runs the server for "server/remote-client-policy.ts" 0ms
+     ✓ runs every check that runs the server for "shared/retired-phone-access.json" 0ms
+     ✓ runs every check that runs the server for "tests/evals/runners/run-evals.ts" 0ms
+     ✓ runs every check that runs the server for "server/codex-conversations.ts" 0ms
+     ✓ runs every check that runs the server for "server/codex-conversations.e2e.test.ts" 0ms
+     ✓ runs every check that runs the server for "server/testing/fake-codex-conversations.ts" 0ms
+     ✓ runs every check that runs the server for "skills/pdf/SKILL.md" 0ms
+     ✓ runs every check that runs the server for "Dockerfile" 0ms
+     ✓ runs every check that runs the server for "ops/deploy/podman/run.sh" 0ms
+     ✓ runs every check that runs the server for "src/components/app/app-frame-host.ts" 0ms
+     ✓ runs every check that runs the server for "src/lib/citations.ts" 0ms
+     ✓ runs every check that runs the server for "src/lib/composer-attachments.ts" 0ms
+     ✓ runs every check that runs the server for "src/lib/peer-message.ts" 0ms
+     ✓ runs every check that runs the server for "src/lib/random-uuid.ts" 0ms
+     ✓ runs every check that runs the server for "src/lib/receipts.ts" 0ms
+     ✓ runs every check that runs the server for "src/lib/relay-server.ts" 0ms
+     ✓ runs the Windows computer-control smokes too for "electron/cua.mjs", which they start as the installed app does 1ms
+     ✓ runs the Windows computer-control smokes too for "electron/shared-computer-access.mjs", which they start as the installed app does 0ms
+     ✓ runs the Windows computer-control smokes too for "electron/capabilities.cjs", which they start as the installed app does 0ms
+     ✓ runs the Windows computer-control smokes too for "electron/screen-status.mjs", which they start as the installed app does 0ms
+     ✓ runs the server's checks for the desktop's "electron/main.mjs" 0ms
+     ✓ runs the server's checks for the desktop's "build/icon.icns" 0ms
+     ✓ runs the server's checks for the desktop's "electron-builder.yml" 0ms
+     ✓ runs the server's checks for the desktop's "index.html" 0ms
+     ✓ runs the server's checks for the desktop's "rail.html" 0ms
+     ✓ runs nothing beyond static, which validates them, for the announcements file, its schema and pictures 0ms
+     ✓ selects every area's checks for a change across areas 0ms
+     ✓ keeps filenames containing newlines as one path that can affect anything 0ms
+     ✓ runs everything for undefined 0ms
+     ✓ runs everything for "" 0ms
+     ✓ runs everything for "docs/../server/file.md" 0ms
+     ✓ runs everything for "./src/App.tsx" 0ms
+     ✓ runs everything for ".github/workflows/ci.yml" 0ms
+     ✓ runs everything for "scripts/ci-scope.mjs" 0ms
+     ✓ runs everything for "scripts/testing/host-e2e.ts" 0ms
+     ✓ runs everything for ".gitattributes" 0ms
+     ✓ runs everything for "package.json" 0ms
+     ✓ runs everything for "pnpm-lock.yaml" 0ms
+     ✓ runs everything for "pnpm-workspace.yaml" 0ms
+     ✓ runs everything for "tsconfig.json" 0ms
+     ✓ runs everything for "vite.config.ts" 0ms
+     ✓ runs everything for ".oxlintrc.json" 0ms
+     ✓ runs everything for "third_party/browser/agent-browser-windows-stdio.patch" 0ms
+     ✓ runs everything for "scripts/testing/ci-retry-runner.ts" 0ms
+     ✓ runs everything for "unknown/file" 0ms
+     ✓ runs everything for "src/App.tsx" 0ms
+     ✓ lists every check in some area and every check of an area in the full scope 0ms
+     ✓ runs a renderer change's tests on Windows only 0ms
+     ✓ runs a server change's tests on Windows and Windows, and its other checks 0ms
+     ✓ runs the locale tests in their own shards, with the Electron node tests, when no full Windows run covers them 0ms
+     ✓ runs the docs tests in one job for docs, and skips the build 0ms
+     ✓ skips the build and every job when nothing is selected, keeping a full matrix for the skipped vitest job 0ms
+     ✓ runs every job, on every platform the event covers, for the full scope 0ms
+     ✓ puts every e2e-capable platform's shards in the vitest job only when its tests are selected 0ms
+     ✓ runs Windows's and Windows' every shard, the short Windows checks for main 0ms
+     ✓ reuses the checks a commit already passed in the merge queue 0ms
+     ✓ names each event's lane: a pull request its areas, main and the merge queue Windows, the rest every platform 0ms
+     ✓ runs every test outside the renderer that reads a translation other than English with the locale tests  7897ms
+     ✓ runs every test that reads the docs with the docs tests or in static  1393ms
+     ✓ never loads a test file from other code, so a test under scripts/ affects only the jobs that run it  2764ms
+     ✓ runs only the docs tests, without the build, for a docs-only pull request  637ms
+     ✓ ignores base-only server changes after the pull request diverges  922ms
+     ✓ retains the original source path on delete  669ms
+     ✓ retains the original source path on rename  686ms
+     ✓ runs a renderer pull request's tests on Windows, and a translation pull request's locale tests  1301ms
+     ✓ reads filenames with spaces without turning source into docs  645ms
+     ✓ falls back loudly for a missing diff  454ms
+     ✓ falls back loudly for a invalid diff  440ms
+     ✓ falls back loudly for a unavailable diff  521ms
+     ✓ falls back loudly for a empty diff  485ms
+     ✓ runs everything on every platform for schedule  490ms
+     ✓ runs everything on every platform for workflow_dispatch  452ms
+     ✓ runs main's checks for a merge group, whatever it changes  439ms
+     ✓ is only a changed top-level version 0ms
+     ✓ is false for the same version 0ms
+     ✓ is false for a dependency added 0ms
+     ✓ is false for a script changed 0ms
+     ✓ is false for a nested version changed 0ms
+     ✓ is false for other keys reordered 0ms
+     ✓ is false for no version before 0ms
+     ✓ is false for not JSON 0ms
+     ✓ is false for not an object 0ms
+     ✓ scopes a push by its own files 0ms
+     ✓ never narrows a push the way it narrows a pull request 0ms
+     ✓ bounds the manual ui scope without weakening defaults  442ms
+     ✓ bounds the manual all scope without weakening defaults  441ms
+     ✓ bounds the manual unknown scope without weakening defaults  440ms
+     × skips the runtime jobs for the version bump after a green commit 1021ms
+     × skips the runtime jobs for a docs-only merge after a green commit 879ms
+     × requires all eight shards before reusing a manual predecessor (complete: false) 872ms
+     × requires all eight shards before reusing a manual predecessor (complete: true) 940ms
+     × reuses the checks for a code change the merge queue already passed 949ms
+     × reuses the checks for the version bump the merge queue already passed 969ms
+     × runs main's checks for a commit whose merge-group run failed its gate 876ms
+     × runs main's checks for a commit whose merge-group run has not passed its gate yet 925ms
+     × runs main's checks for a version bump when the commit before it was replaced by this push 973ms
+     × runs main's checks for a version bump when the commit before it failed 956ms
+     × runs main's checks for a version bump when the commit before it never ran 1004ms
+     × runs main's checks for a version bump when the commit before it only passed as a pull request 986ms
+     ✓ runs main's checks when the pushed commit's CI cannot be read  950ms
+     × runs main's checks for a code change, asking GitHub only about the merge queue 948ms
+     × runs main's checks for a version bump with a dependency, asking GitHub only about the merge queue 1068ms
+     × runs main's checks for a version bump with code, asking GitHub only about the merge queue 901ms
+     ✓ falls back loudly to main's checks for a missing payload  453ms
+     ✓ falls back loudly to main's checks for a new branch  474ms
+     ✓ falls back loudly to main's checks for an unknown commit  499ms
+ ✓ scripts/ci-workflow.test.ts (32 tests) 3211ms
+     ✓ rejects failed preflight and missing or malformed selection  529ms
+ ❯ scripts/release/preflight-vitest.test.ts (4 tests | 2 failed) 2680ms
+   ✓ keeps dependency and module changes global while version and command changes use the dependency graph 1ms
+   × runs a file-backed selection beyond the Windows command limit and propagates success=true 952ms
+   ✓ runs a file-backed selection beyond the Windows command limit and propagates success=false  850ms
+   × preserves the named-test filter when arguments arrive through a file 874ms
+ ✓ scripts/release/windows-regression.test.ts (25 tests) 989ms
+     ✓ plans from the integrated diff and runs the suite for a manual candidate or unreadable base  978ms
+ ✓ scripts/testing/verification-docs.test.ts (8 tests) 1062ms
+     ✓ cite source files that exist  334ms
+stdout | scripts/release/preflight.test.ts > stops on failing guard scripts/testing/store-read-ratchet.test.ts before any contract or helper runs
+PREFLIGHT ci-contracts
+PREFLIGHT locales
+PREFLIGHT model-manifest
+PREFLIGHT contrast
+PREFLIGHT lint
+PREFLIGHT announcements
+PREFLIGHT source-guards
+
+stdout | scripts/release/preflight.test.ts > stops on failing guard server/turn-prompt-budget.test.ts before any contract or helper runs
+PREFLIGHT ci-contracts
+PREFLIGHT locales
+PREFLIGHT model-manifest
+PREFLIGHT contrast
+PREFLIGHT lint
+PREFLIGHT announcements
+PREFLIGHT source-guards
+
+stdout | scripts/release/preflight.test.ts > delegates dependency-only consumers only to a complete full Windows matrix, retaining changed and critical tests
+PREFLIGHT ci-contracts
+PREFLIGHT locales
+PREFLIGHT model-manifest
+PREFLIGHT contrast
+PREFLIGHT lint
+PREFLIGHT announcements
+PREFLIGHT source-guards
+PREFLIGHT file-guard
+PREFLIGHT affected-contracts
+PREFLIGHT delegated-budget
+PREFLIGHT feedback-contracts
+PREFLIGHT release-tools
+
+stdout | scripts/release/preflight.test.ts > records removed tests without invoking missing files, while mandatory missing tests still fail
+PREFLIGHT ci-contracts
+PREFLIGHT locales
+PREFLIGHT model-manifest
+PREFLIGHT contrast
+PREFLIGHT lint
+PREFLIGHT announcements
+PREFLIGHT source-guards
+PREFLIGHT release-tools
+
+ ✓ scripts/release/preflight.test.ts (28 tests) 175ms
+ ✓ scripts/release-ci.test.ts (47 tests) 16ms
+
+ Test Files  2 failed | 5 passed (7)
+      Tests  17 failed | 240 passed (257)
+   Start at  19:36:00
+   Duration  55.35s (transform 2.94s, setup 3.57s, import 3.68s, tests 46.31s, environment 0ms)
+
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > skips the runtime jobs for the version bump after a green commit
+AssertionError: expected { …(4) } to deeply equal { jobs: [ 'build' ], …(3) }
+
+- Expected
++ Received
+
+@@ -1,8 +1,14 @@
+  {
+    "jobs": [
+      "build",
++     "vitest",
++     "release-verification",
++     "behavior-evals",
++     "packaged-server",
++     "ui-smoke",
++     "browser-identity",
+    ],
+    "packaged_server_os": [
+      "windows-2022",
+    ],
+    "vitest_matrix": {
+
+ ❯ scripts/ci-scope.test.ts:658:22
+    656|     try {
+    657|       const { output, stderr } = await runPush(directory, { before, af…
+    658|       expect(output).toEqual(change === docs ? ciOutputs({ checks: ["d…
+       |                      ^
+    659|       expect(stderr).toBe("");
+    660|       expect(api.requests).toEqual([runsOf(after), runsOf(before)]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯
+
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > skips the runtime jobs for a docs-only merge after a green commit
+AssertionError: expected { …(4) } to deeply equal { jobs: [ 'vitest' ], …(3) }
+
+- Expected
++ Received
+
+@@ -1,22 +1,98 @@
+  {
+    "jobs": [
++     "build",
+      "vitest",
++     "release-verification",
++     "behavior-evals",
++     "packaged-server",
++     "ui-smoke",
++     "browser-identity",
+    ],
+    "packaged_server_os": [
+      "windows-2022",
+    ],
+    "vitest_matrix": {
+      "include": [
+        {
+          "e2e": "all",
+-         "files": "src/locales/vocabulary.test.ts",
++         "files": "",
++         "node_tests": true,
++         "os": "windows-2022",
++         "part": "shard 1/8",
++         "shard": 1,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
+          "node_tests": false,
+          "os": "windows-2022",
+-         "part": "docs tests",
+-         "shard": 1,
+-         "shards": 1,
++         "part": "shard 2/8",
++         "shard": 2,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 3/8",
++         "shard": 3,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 4/8",
++         "shard": 4,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 5/8",
++         "shard": 5,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 6/8",
++         "shard": 6,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 7/8",
++         "shard": 7,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 8/8",
++         "shard": 8,
++         "shards": 8,
+          "workers": 2,
+        },
+      ],
+    },
+    "vitest_os": [
+
+ ❯ scripts/ci-scope.test.ts:658:22
+    656|     try {
+    657|       const { output, stderr } = await runPush(directory, { before, af…
+    658|       expect(output).toEqual(change === docs ? ciOutputs({ checks: ["d…
+       |                      ^
+    659|       expect(stderr).toBe("");
+    660|       expect(api.requests).toEqual([runsOf(after), runsOf(before)]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯
+
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > requires all eight shards before reusing a manual predecessor (complete: false)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ scripts/ci-scope.test.ts:675:65
+    673|       const { output, stderr } = await runPush(directory, { before, af…
+    674|       expect(output).toEqual(complete ? ciOutputs({ checks: ["docs-tes…
+    675|       expect(stderr.includes("has no green CI run of its own")).toBe(!…
+       |                                                                 ^
+    676|       expect(api.requests).toContain("GET /repos/o/r/actions/runs/79/j…
+    677|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯
+
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > requires all eight shards before reusing a manual predecessor (complete: true)
+AssertionError: expected { …(4) } to deeply equal { jobs: [ 'vitest' ], …(3) }
+
+- Expected
++ Received
+
+@@ -1,22 +1,98 @@
+  {
+    "jobs": [
++     "build",
+      "vitest",
++     "release-verification",
++     "behavior-evals",
++     "packaged-server",
++     "ui-smoke",
++     "browser-identity",
+    ],
+    "packaged_server_os": [
+      "windows-2022",
+    ],
+    "vitest_matrix": {
+      "include": [
+        {
+          "e2e": "all",
+-         "files": "src/locales/vocabulary.test.ts",
++         "files": "",
++         "node_tests": true,
++         "os": "windows-2022",
++         "part": "shard 1/8",
++         "shard": 1,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
+          "node_tests": false,
+          "os": "windows-2022",
+-         "part": "docs tests",
+-         "shard": 1,
+-         "shards": 1,
++         "part": "shard 2/8",
++         "shard": 2,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 3/8",
++         "shard": 3,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 4/8",
++         "shard": 4,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 5/8",
++         "shard": 5,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 6/8",
++         "shard": 6,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 7/8",
++         "shard": 7,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 8/8",
++         "shard": 8,
++         "shards": 8,
+          "workers": 2,
+        },
+      ],
+    },
+    "vitest_os": [
+
+ ❯ scripts/ci-scope.test.ts:674:22
+    672|     try {
+    673|       const { output, stderr } = await runPush(directory, { before, af…
+    674|       expect(output).toEqual(complete ? ciOutputs({ checks: ["docs-tes…
+       |                      ^
+    675|       expect(stderr.includes("has no green CI run of its own")).toBe(!…
+    676|       expect(api.requests).toContain("GET /repos/o/r/actions/runs/79/j…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯
+
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > reuses the checks for a code change the merge queue already passed
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > reuses the checks for the version bump the merge queue already passed
+AssertionError: expected { …(4) } to deeply equal { jobs: [], …(3) }
+
+- Expected
++ Received
+
+@@ -1,7 +1,15 @@
+  {
+-   "jobs": [],
++   "jobs": [
++     "build",
++     "vitest",
++     "release-verification",
++     "behavior-evals",
++     "packaged-server",
++     "ui-smoke",
++     "browser-identity",
++   ],
+    "packaged_server_os": [
+      "windows-2022",
+    ],
+    "vitest_matrix": {
+      "include": [
+
+ ❯ scripts/ci-scope.test.ts:690:22
+    688|     try {
+    689|       const { output, stderr } = await runPush(directory, { before, af…
+    690|       expect(output).toEqual(ciOutputs(QUEUED_SCOPE, MAIN));
+       |                      ^
+    691|       expect(stderr).toBe("");
+    692|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯
+
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a commit whose merge-group run failed its gate
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a commit whose merge-group run has not passed its gate yet
+AssertionError: expected 'CI scope: using main\'s checks becaus…' to be '' // Object.is equality
+
+- Expected
++ Received
+
++ CI scope: using main's checks because the push diff or its CI is unavailable: fetch failed
++
+
+ ❯ scripts/ci-scope.test.ts:706:22
+    704|       const { output, stderr } = await runPush(directory, { before, af…
+    705|       expect(output).toEqual(mainLane());
+    706|       expect(stderr).toBe("");
+       |                      ^
+    707|       expect(api.requests).toEqual([runsOf(after), "GET /repos/o/r/act…
+    708|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯
+
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a version bump when the commit before it was replaced by this push
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a version bump when the commit before it failed
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a version bump when the commit before it never ran
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a version bump when the commit before it only passed as a pull request
+AssertionError: expected 'CI scope: using main\'s checks becaus…' to contain 'has no green CI run of its own'
+
+- Expected
++ Received
+
+- has no green CI run of its own
++ CI scope: using main's checks because the push diff or its CI is unavailable: fetch failed
++
+
+ ❯ scripts/ci-scope.test.ts:724:22
+    722|       const { output, stderr } = await runPush(directory, { before, af…
+    723|       expect(output).toEqual(mainLane());
+    724|       expect(stderr).toContain("has no green CI run of its own");
+       |                      ^
+    725|     } finally {
+    726|       await api.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯
+
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a code change, asking GitHub only about the merge queue
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a version bump with a dependency, asking GitHub only about the merge queue
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a version bump with code, asking GitHub only about the merge queue
+AssertionError: expected 'CI scope: using main\'s checks becaus…' to be '' // Object.is equality
+
+- Expected
++ Received
+
++ CI scope: using main's checks because the push diff or its CI is unavailable: fetch failed
++
+
+ ❯ scripts/ci-scope.test.ts:747:22
+    745|       const { output, stderr } = await runPush(directory, { before, af…
+    746|       expect(output).toEqual(mainLane());
+    747|       expect(stderr).toBe("");
+       |                      ^
+    748|       expect(api.requests).toEqual([runsOf(after)]);
+    749|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯
+
+ FAIL  scripts/release/preflight-vitest.test.ts > runs a file-backed selection beyond the Windows command limit and propagates success=true
+AssertionError: 
+ RUN  v4.1.11 C:/Users/henry/AppData/Local/Packages/openai.codex_2p2nqsd0c76g0/AC/#!sandbox.{05bfe157-3ba5-435f-85e8-623f4cdefc83}/Temp/aibot-vitest-input-quMslO
+
+ ❯ selected.test.ts (0 test)
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  19:36:46
+   Duration  286ms (transform 0ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+
+The project root contains the "#" character (C:/Users/henry/AppData/Local/Packages/openai.codex_2p2nqsd0c76g0/AC/#!sandbox.{05bfe157-3ba5-435f-85e8-623f4cdefc83}/Temp/aibot-vitest-input-quMslO), which may not work when running Vite. Consider renaming the directory / file to remove the characters.
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  selected.test.ts [ selected.test.ts ]
+Error: Cannot find module '/@id/C:/Users/henry/AppData/Local/Packages/openai.codex_2p2nqsd0c76g0/AC/#!sandbox.{05bfe157-3ba5-435f-85e8-623f4cdefc83}/Temp/aibot-vitest-input-quMslO/selected.test.ts'
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ scripts/release/preflight-vitest.test.ts:28:56
+     26|   const result = spawnSync(process.execPath, [resolve("scripts/release…
+     27|   expect(result.error).toBeUndefined();
+     28|   expect(result.status, result.stdout + result.stderr).toBe(passed ? 0…
+       |                                                        ^
+     29|   expect(result.stdout + result.stderr).toMatch(/1 (?:passed|failed)/);
+     30| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯
+
+ FAIL  scripts/release/preflight-vitest.test.ts > preserves the named-test filter when arguments arrive through a file
+AssertionError: 
+ RUN  v4.1.11 C:/Users/henry/AppData/Local/Packages/openai.codex_2p2nqsd0c76g0/AC/#!sandbox.{05bfe157-3ba5-435f-85e8-623f4cdefc83}/Temp/aibot-vitest-filter-HDrQFj
+
+ ❯ selected.test.ts (0 test)
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  19:36:48
+   Duration  269ms (transform 0ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+
+The project root contains the "#" character (C:/Users/henry/AppData/Local/Packages/openai.codex_2p2nqsd0c76g0/AC/#!sandbox.{05bfe157-3ba5-435f-85e8-623f4cdefc83}/Temp/aibot-vitest-filter-HDrQFj), which may not work when running Vite. Consider renaming the directory / file to remove the characters.
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  selected.test.ts [ selected.test.ts ]
+Error: Cannot find module '/@id/C:/Users/henry/AppData/Local/Packages/openai.codex_2p2nqsd0c76g0/AC/#!sandbox.{05bfe157-3ba5-435f-85e8-623f4cdefc83}/Temp/aibot-vitest-filter-HDrQFj/selected.test.ts'
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ scripts/release/preflight-vitest.test.ts:39:56
+     37|   const env = {...process.env}; delete env.NODE_TEST_CONTEXT;
+     38|   const result = spawnSync(process.execPath, [resolve("scripts/release…
+     39|   expect(result.status, result.stdout + result.stderr).toBe(0);
+       |                                                        ^
+     40|   expect(result.stdout + result.stderr).toMatch(/1 passed/);
+     41|   expect(result.stdout + result.stderr).toMatch(/1 skipped/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯
+
+Command failed: C:\Program Files\nodejs\node.exe C:\Myself\vibe_coding\ai_bot\scripts\release\preflight-vitest.mjs run C:\Myself\vibe_coding\ai_bot\.aibot-scratch\verify-evidence\token-composition-20261215\handoff-docs\check-2.log.input.json
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 17 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > skips the runtime jobs for the version bump after a green commit
+AssertionError: expected { …(4) } to deeply equal { jobs: [ 'build' ], …(3) }
+
+- Expected
++ Received
+
+@@ -1,8 +1,14 @@
+  {
+    "jobs": [
+      "build",
++     "vitest",
++     "release-verification",
++     "behavior-evals",
++     "packaged-server",
++     "ui-smoke",
++     "browser-identity",
+    ],
+    "packaged_server_os": [
+      "windows-2022",
+    ],
+    "vitest_matrix": {
+
+ ❯ scripts/ci-scope.test.ts:658:22
+    656|     try {
+    657|       const { output, stderr } = await runPush(directory, { before, af…
+    658|       expect(output).toEqual(change === docs ? ciOutputs({ checks: ["d…
+       |                      ^
+    659|       expect(stderr).toBe("");
+    660|       expect(api.requests).toEqual([runsOf(after), runsOf(before)]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/17]⎯
+
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > skips the runtime jobs for a docs-only merge after a green commit
+AssertionError: expected { …(4) } to deeply equal { jobs: [ 'vitest' ], …(3) }
+
+- Expected
++ Received
+
+@@ -1,22 +1,98 @@
+  {
+    "jobs": [
++     "build",
+      "vitest",
++     "release-verification",
++     "behavior-evals",
++     "packaged-server",
++     "ui-smoke",
++     "browser-identity",
+    ],
+    "packaged_server_os": [
+      "windows-2022",
+    ],
+    "vitest_matrix": {
+      "include": [
+        {
+          "e2e": "all",
+-         "files": "src/locales/vocabulary.test.ts",
++         "files": "",
++         "node_tests": true,
++         "os": "windows-2022",
++         "part": "shard 1/8",
++         "shard": 1,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
+          "node_tests": false,
+          "os": "windows-2022",
+-         "part": "docs tests",
+-         "shard": 1,
+-         "shards": 1,
++         "part": "shard 2/8",
++         "shard": 2,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 3/8",
++         "shard": 3,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 4/8",
++         "shard": 4,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 5/8",
++         "shard": 5,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 6/8",
++         "shard": 6,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 7/8",
++         "shard": 7,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 8/8",
++         "shard": 8,
++         "shards": 8,
+          "workers": 2,
+        },
+      ],
+    },
+    "vitest_os": [
+
+ ❯ scripts/ci-scope.test.ts:658:22
+    656|     try {
+    657|       const { output, stderr } = await runPush(directory, { before, af…
+    658|       expect(output).toEqual(change === docs ? ciOutputs({ checks: ["d…
+       |                      ^
+    659|       expect(stderr).toBe("");
+    660|       expect(api.requests).toEqual([runsOf(after), runsOf(before)]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/17]⎯
+
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > requires all eight shards before reusing a manual predecessor (complete: false)
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ scripts/ci-scope.test.ts:675:65
+    673|       const { output, stderr } = await runPush(directory, { before, af…
+    674|       expect(output).toEqual(complete ? ciOutputs({ checks: ["docs-tes…
+    675|       expect(stderr.includes("has no green CI run of its own")).toBe(!…
+       |                                                                 ^
+    676|       expect(api.requests).toContain("GET /repos/o/r/actions/runs/79/j…
+    677|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/17]⎯
+
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > requires all eight shards before reusing a manual predecessor (complete: true)
+AssertionError: expected { …(4) } to deeply equal { jobs: [ 'vitest' ], …(3) }
+
+- Expected
++ Received
+
+@@ -1,22 +1,98 @@
+  {
+    "jobs": [
++     "build",
+      "vitest",
++     "release-verification",
++     "behavior-evals",
++     "packaged-server",
++     "ui-smoke",
++     "browser-identity",
+    ],
+    "packaged_server_os": [
+      "windows-2022",
+    ],
+    "vitest_matrix": {
+      "include": [
+        {
+          "e2e": "all",
+-         "files": "src/locales/vocabulary.test.ts",
++         "files": "",
++         "node_tests": true,
++         "os": "windows-2022",
++         "part": "shard 1/8",
++         "shard": 1,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
+          "node_tests": false,
+          "os": "windows-2022",
+-         "part": "docs tests",
+-         "shard": 1,
+-         "shards": 1,
++         "part": "shard 2/8",
++         "shard": 2,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 3/8",
++         "shard": 3,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 4/8",
++         "shard": 4,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 5/8",
++         "shard": 5,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 6/8",
++         "shard": 6,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 7/8",
++         "shard": 7,
++         "shards": 8,
++         "workers": 2,
++       },
++       {
++         "e2e": "all",
++         "files": "",
++         "node_tests": false,
++         "os": "windows-2022",
++         "part": "shard 8/8",
++         "shard": 8,
++         "shards": 8,
+          "workers": 2,
+        },
+      ],
+    },
+    "vitest_os": [
+
+ ❯ scripts/ci-scope.test.ts:674:22
+    672|     try {
+    673|       const { output, stderr } = await runPush(directory, { before, af…
+    674|       expect(output).toEqual(complete ? ciOutputs({ checks: ["docs-tes…
+       |                      ^
+    675|       expect(stderr.includes("has no green CI run of its own")).toBe(!…
+    676|       expect(api.requests).toContain("GET /repos/o/r/actions/runs/79/j…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/17]⎯
+
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > reuses the checks for a code change the merge queue already passed
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > reuses the checks for the version bump the merge queue already passed
+AssertionError: expected { …(4) } to deeply equal { jobs: [], …(3) }
+
+- Expected
++ Received
+
+@@ -1,7 +1,15 @@
+  {
+-   "jobs": [],
++   "jobs": [
++     "build",
++     "vitest",
++     "release-verification",
++     "behavior-evals",
++     "packaged-server",
++     "ui-smoke",
++     "browser-identity",
++   ],
+    "packaged_server_os": [
+      "windows-2022",
+    ],
+    "vitest_matrix": {
+      "include": [
+
+ ❯ scripts/ci-scope.test.ts:690:22
+    688|     try {
+    689|       const { output, stderr } = await runPush(directory, { before, af…
+    690|       expect(output).toEqual(ciOutputs(QUEUED_SCOPE, MAIN));
+       |                      ^
+    691|       expect(stderr).toBe("");
+    692|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/17]⎯
+
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a commit whose merge-group run failed its gate
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a commit whose merge-group run has not passed its gate yet
+AssertionError: expected 'CI scope: using main\'s checks becaus…' to be '' // Object.is equality
+
+- Expected
++ Received
+
++ CI scope: using main's checks because the push diff or its CI is unavailable: fetch failed
++
+
+ ❯ scripts/ci-scope.test.ts:706:22
+    704|       const { output, stderr } = await runPush(directory, { before, af…
+    705|       expect(output).toEqual(mainLane());
+    706|       expect(stderr).toBe("");
+       |                      ^
+    707|       expect(api.requests).toEqual([runsOf(after), "GET /repos/o/r/act…
+    708|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/17]⎯
+
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a version bump when the commit before it was replaced by this push
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a version bump when the commit before it failed
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a version bump when the commit before it never ran
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a version bump when the commit before it only passed as a pull request
+AssertionError: expected 'CI scope: using main\'s checks becaus…' to contain 'has no green CI run of its own'
+
+- Expected
++ Received
+
+- has no green CI run of its own
++ CI scope: using main's checks because the push diff or its CI is unavailable: fetch failed
++
+
+ ❯ scripts/ci-scope.test.ts:724:22
+    722|       const { output, stderr } = await runPush(directory, { before, af…
+    723|       expect(output).toEqual(mainLane());
+    724|       expect(stderr).toContain("has no green CI run of its own");
+       |                      ^
+    725|     } finally {
+    726|       await api.close();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/17]⎯
+
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a code change, asking GitHub only about the merge queue
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a version bump with a dependency, asking GitHub only about the merge queue
+ FAIL  scripts/ci-scope.test.ts > CI scope CLI on a push to main > runs main's checks for a version bump with code, asking GitHub only about the merge queue
+AssertionError: expected 'CI scope: using main\'s checks becaus…' to be '' // Object.is equality
+
+- Expected
++ Received
+
++ CI scope: using main's checks because the push diff or its CI is unavailable: fetch failed
++
+
+ ❯ scripts/ci-scope.test.ts:747:22
+    745|       const { output, stderr } = await runPush(directory, { before, af…
+    746|       expect(output).toEqual(mainLane());
+    747|       expect(stderr).toBe("");
+       |                      ^
+    748|       expect(api.requests).toEqual([runsOf(after)]);
+    749|     } finally {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/17]⎯
+
+ FAIL  scripts/release/preflight-vitest.test.ts > runs a file-backed selection beyond the Windows command limit and propagates success=true
+AssertionError: 
+ RUN  v4.1.11 C:/Users/henry/AppData/Local/Packages/openai.codex_2p2nqsd0c76g0/AC/#!sandbox.{05bfe157-3ba5-435f-85e8-623f4cdefc83}/Temp/aibot-vitest-input-quMslO
+
+ ❯ selected.test.ts (0 test)
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  19:36:46
+   Duration  286ms (transform 0ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+
+The project root contains the "#" character (C:/Users/henry/AppData/Local/Packages/openai.codex_2p2nqsd0c76g0/AC/#!sandbox.{05bfe157-3ba5-435f-85e8-623f4cdefc83}/Temp/aibot-vitest-input-quMslO), which may not work when running Vite. Consider renaming the directory / file to remove the characters.
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  selected.test.ts [ selected.test.ts ]
+Error: Cannot find module '/@id/C:/Users/henry/AppData/Local/Packages/openai.codex_2p2nqsd0c76g0/AC/#!sandbox.{05bfe157-3ba5-435f-85e8-623f4cdefc83}/Temp/aibot-vitest-input-quMslO/selected.test.ts'
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ scripts/release/preflight-vitest.test.ts:28:56
+     26|   const result = spawnSync(process.execPath, [resolve("scripts/release…
+     27|   expect(result.error).toBeUndefined();
+     28|   expect(result.status, result.stdout + result.stderr).toBe(passed ? 0…
+       |                                                        ^
+     29|   expect(result.stdout + result.stderr).toMatch(/1 (?:passed|failed)/);
+     30| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/17]⎯
+
+ FAIL  scripts/release/preflight-vitest.test.ts > preserves the named-test filter when arguments arrive through a file
+AssertionError: 
+ RUN  v4.1.11 C:/Users/henry/AppData/Local/Packages/openai.codex_2p2nqsd0c76g0/AC/#!sandbox.{05bfe157-3ba5-435f-85e8-623f4cdefc83}/Temp/aibot-vitest-filter-HDrQFj
+
+ ❯ selected.test.ts (0 test)
+
+ Test Files  1 failed (1)
+      Tests  no tests
+   Start at  19:36:48
+   Duration  269ms (transform 0ms, setup 0ms, import 0ms, tests 0ms, environment 0ms)
+
+The project root contains the "#" character (C:/Users/henry/AppData/Local/Packages/openai.codex_2p2nqsd0c76g0/AC/#!sandbox.{05bfe157-3ba5-435f-85e8-623f4cdefc83}/Temp/aibot-vitest-filter-HDrQFj), which may not work when running Vite. Consider renaming the directory / file to remove the characters.
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  selected.test.ts [ selected.test.ts ]
+Error: Cannot find module '/@id/C:/Users/henry/AppData/Local/Packages/openai.codex_2p2nqsd0c76g0/AC/#!sandbox.{05bfe157-3ba5-435f-85e8-623f4cdefc83}/Temp/aibot-vitest-filter-HDrQFj/selected.test.ts'
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ scripts/release/preflight-vitest.test.ts:39:56
+     37|   const env = {...process.env}; delete env.NODE_TEST_CONTEXT;
+     38|   const result = spawnSync(process.execPath, [resolve("scripts/release…
+     39|   expect(result.status, result.stdout + result.stderr).toBe(0);
+       |                                                        ^
+     40|   expect(result.stdout + result.stderr).toMatch(/1 passed/);
+     41|   expect(result.stdout + result.stderr).toMatch(/1 skipped/);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/17]⎯
+

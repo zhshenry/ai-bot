@@ -1,0 +1,77 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ scripts/testing/file-size-ratchet.test.ts (1 test | 1 failed) 759ms
+     × no listed file grows, and no new file over 1,000 lines goes unlisted 757ms
+ ❯ server/pi-tool-review.e2e.test.ts (1 test | 1 failed) 492ms
+   × uses human instruction history for Auto review and requires a human decision after reviewer denial or failure 491ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/pi-tool-review.e2e.test.ts > uses human instruction history for Auto review and requires a human decision after reviewer denial or failure
+Error: verification server exited before it was ready; see C:\Users\henry\AppData\Local\Temp\aibot-verification-evidence\server-1797333580370-41884.log
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+file:///C:/Myself/vibe_coding/ai_bot/server/drivers/chat-mcp-tools.ts:178
+  /** `configured`: a server the person set up, whose own environment passes the bot box as theirs. */
+  constructor(server: Server, computerUse = false, configured = false, elicit?: McpElicitation, private readonly officeOwner?: WelinkMailOwner) {
+                                                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    if (nativeOfficeApp(server) === "welink") this.officeBinding = { executable: server.args[2]!, account: server.args[3]! };
+
+
+SyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]: TypeScript parameter property is not supported in strip-only mode
+    at parseTypeScript (node:internal/modules/typescript:68:40)
+    at processTypeScriptCode (node:internal/modules/typescript:146:42)
+    at stripTypeScriptModuleTypes (node:internal/modules/typescript:209:22)
+    at ModuleLoader.<anonymous> (node:internal/modules/esm/translators:645:29)
+    at #translate (node:internal/modules/esm/loader:435:20)
+    at afterLoad (node:internal/modules/esm/loader:491:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:496:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:549:36)
+    at afterResolve (node:internal/modules/esm/loader:597:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:603:12) {
+  code: 'ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX'
+}
+
+Node.js v24.16.0
+
+ ❯ launchVerificationServer scripts/control-ai-bot.ts:428:15
+    426|       if (signal?.aborted) throw new ControlAiBotError("verification l…
+    427|       if (child.exitCode !== null || child.signalCode !== null) {
+    428|         throw new Error(`verification server exited before it was read…
+       |               ^
+    429|       }
+    430|       try {
+ ❯ server/pi-tool-review.e2e.test.ts:27:19
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  scripts/testing/file-size-ratchet.test.ts > source files stay a readable size > no listed file grows, and no new file over 1,000 lines goes unlisted
+AssertionError: See server/host/README.md: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "src/components/AttachmentPreview.tsx grew to 1038 lines (listed at 1025): move code out, do not add here",
++ ]
+
+ ❯ scripts/testing/file-size-ratchet.test.ts:74:51
+     72|       }
+     73|     }
+     74|     expect(problems, "See server/host/README.md").toEqual([]);
+       |                                                   ^
+     75|   });
+     76| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  2 failed | 7 passed (9)
+      Tests  2 failed | 333 passed (335)
+   Start at  19:17:55
+   Duration  110.40s (transform 3.54s, setup 3.44s, import 4.60s, tests 100.86s, environment 0ms)
+

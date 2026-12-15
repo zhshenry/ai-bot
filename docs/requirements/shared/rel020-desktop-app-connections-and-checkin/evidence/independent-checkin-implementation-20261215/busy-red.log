@@ -1,0 +1,53 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ server/desktop-apps/peer-checkin-http.test.ts (7 tests | 3 failed | 4 skipped) 11ms
+   × provider saturation is temporary busy, not a device or login failure: {"status":200,"code":9074} 7ms
+   × provider saturation is temporary busy, not a device or login failure: {"status":403,"code":"9074"} 1ms
+   × provider saturation is temporary busy, not a device or login failure: {"status":429} 0ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/desktop-apps/peer-checkin-http.test.ts > provider saturation is temporary busy, not a device or login failure: {"status":200,"code":9074}
+ FAIL  server/desktop-apps/peer-checkin-http.test.ts > provider saturation is temporary busy, not a device or login failure: {"status":403,"code":"9074"}
+AssertionError: expected error to match asymmetric matcher
+
+- Expected
++ Received
+
+- ObjectContaining {
+-   "problem": "busy",
++ WorkBuddyError {
++   "message": "WorkBuddy blocked; check the connection and operation result.",
++   "problem": "blocked",
+  }
+
+ ❯ server/desktop-apps/peer-checkin-http.test.ts:8:69
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  server/desktop-apps/peer-checkin-http.test.ts > provider saturation is temporary busy, not a device or login failure: {"status":429}
+AssertionError: expected error to match asymmetric matcher
+
+- Expected
++ Received
+
+- ObjectContaining {
+-   "problem": "busy",
++ WorkBuddyError {
++   "message": "WorkBuddy protocol; check the connection and operation result.",
++   "problem": "protocol",
+  }
+
+ ❯ server/desktop-apps/peer-checkin-http.test.ts:8:69
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  3 failed | 4 skipped (7)
+   Start at  23:07:47
+   Duration  1.52s (transform 911ms, setup 1.23s, import 28ms, tests 11ms, environment 0ms)
+

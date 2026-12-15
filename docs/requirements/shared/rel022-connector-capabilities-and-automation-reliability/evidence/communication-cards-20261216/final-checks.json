@@ -1,0 +1,39 @@
+[
+  {
+    "name": "typecheck",
+    "cmd": "pnpm typecheck",
+    "chunk_id": "43352c",
+    "wall_time_seconds": 0.0000104,
+    "session_id": 55265,
+    "original_token_count": 0,
+    "output": "\n> ai-bot@0.2.4-rc.4 typecheck C:\\Myself\\vibe_coding\\ai_bot\n> tsc -b && tsc -p tsconfig.server.json\n\n",
+    "exit_code": 0
+  },
+  {
+    "name": "preview-typecheck",
+    "cmd": "pnpm exec tsc -p .aibot-scratch/verify-tools/communication-cards-20261216/tsconfig-preview.json",
+    "chunk_id": "5c3e82",
+    "wall_time_seconds": 3.4058441,
+    "exit_code": 0,
+    "original_token_count": 0,
+    "output": ""
+  },
+  {
+    "name": "i18n",
+    "cmd": "pnpm i18n:check",
+    "chunk_id": "00c06e",
+    "wall_time_seconds": 2.0735161,
+    "exit_code": 0,
+    "original_token_count": 48,
+    "output": "\n> ai-bot@0.2.4-rc.4 i18n:check C:\\Myself\\vibe_coding\\ai_bot\n> node scripts/generate-locale.mjs --check\n\nzh.json: 100% (12660/12660)\nlocale catalogs valid (2 languages, 12660 English strings)\n"
+  },
+  {
+    "name": "global-lint",
+    "cmd": "pnpm lint",
+    "chunk_id": "35c543",
+    "wall_time_seconds": 2.4950925,
+    "exit_code": 1,
+    "original_token_count": 165,
+    "output": "\n> ai-bot@0.2.4-rc.4 lint C:\\Myself\\vibe_coding\\ai_bot\n> oxlint --deny-warnings . --ignore-pattern \"docs/**/evidence/**\"\n\ndocs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-compact-20261215/verify.mjs:4:10: warning eslint(no-unused-vars): Identifier 'existsSync' is imported but never used. help: Consider removing this import.\ndocs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-20261215/verify.mjs:4:10: warning eslint(no-unused-vars): Identifier 'existsSync' is imported but never used. help: Consider removing this import.\n ELIFECYCLE  Command failed with exit code 1.\n"
+  }
+]

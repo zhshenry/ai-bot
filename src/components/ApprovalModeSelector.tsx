@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, ListChecks } from "lucide-react";
 
@@ -32,6 +32,7 @@ export function ApprovalModeSelector({
   align = "left",
   menuDirection = "up",
   wide = false,
+  renderTrigger,
   busy = false,
   trustedModesAvailable = true,
   trustedModesNotice,
@@ -45,6 +46,7 @@ export function ApprovalModeSelector({
   align?: "left" | "right";
   menuDirection?: "up" | "down";
   wide?: boolean;
+  renderTrigger?: (props: ComponentProps<"button"> & { currentLabel: string; open: boolean }) => ReactNode;
   busy?: boolean;
   trustedModesAvailable?: boolean;
   trustedModesNotice?: string;
@@ -75,12 +77,13 @@ export function ApprovalModeSelector({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  const fillsRow = wide || renderTrigger !== undefined;
   useLayoutEffect(() => {
     if (!open) return;
     const place = () => {
       const anchor = triggerRef.current?.getBoundingClientRect();
       if (!anchor) return;
-      const size = { width: wide ? anchor.width : 340, height: menuRef.current?.scrollHeight || 480 };
+      const size = { width: fillsRow ? anchor.width : 340, height: menuRef.current?.scrollHeight || 480 };
       const viewport = { width: window.innerWidth, height: window.innerHeight };
       const automatic = pickerPlacement(anchor, size, viewport);
       const fits = menuDirection === "up" ? anchor.top - 14 >= size.height : viewport.height - anchor.bottom - 14 >= size.height;
@@ -90,7 +93,7 @@ export function ApprovalModeSelector({
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
     return () => { window.removeEventListener("resize", place);window.removeEventListener("scroll", place, true); };
-  }, [open, wide, menuDirection, align, driverKind]);
+  }, [open, fillsRow, menuDirection, align, driverKind]);
 
   useEffect(() => {
     if (!open) return;
@@ -123,16 +126,20 @@ export function ApprovalModeSelector({
       {t("commandAllowlist.title")}
     </button>
   );
+  const triggerProps = {
+    ref: triggerRef,
+    type: "button" as const,
+    "aria-haspopup": "menu" as const,
+    "aria-expanded": open,
+    onClick: () => setOpen((value) => !value),
+  };
   return (
-    <div className={cn("relative flex items-center", wide && "w-full")} ref={wrapperRef}>
+    <div className={cn("relative flex items-center", fillsRow && "w-full")} ref={wrapperRef}>
+      {renderTrigger ? renderTrigger({ ...triggerProps, currentLabel: current.label, open }) : (
       <button
-        ref={triggerRef}
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
+        {...triggerProps}
         aria-label={t("approvalMode.triggerAria", { mode: current.label, provider: providerName })}
         title={wide ? undefined : current.chip}
-        onClick={() => setOpen((value) => !value)}
         className={cn(
           wide
             ? "flex h-8 w-full items-center justify-between rounded-lg border border-hairline/40 bg-inset px-2.5 text-[13px] text-ink hover:bg-raised"
@@ -149,6 +156,7 @@ export function ApprovalModeSelector({
         )}
         {wide && <ChevronDown size={14} aria-hidden className="shrink-0 text-ink-secondary" />}
       </button>
+      )}
 
       {motion.shown && createPortal(
         <div

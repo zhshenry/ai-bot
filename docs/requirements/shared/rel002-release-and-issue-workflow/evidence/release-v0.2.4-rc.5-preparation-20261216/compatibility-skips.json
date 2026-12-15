@@ -1,0 +1,24 @@
+{
+  "dataFormat": {
+    "version": "0.2.4-rc.4",
+    "writes": 2,
+    "reads": 2
+  },
+  "skips": [
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/server/data-format.test.ts",
+      "title": "the data folder's format marker starts on a marker this user cannot read, and on a folder it cannot write",
+      "status": "skipped"
+    },
+    {
+      "file": "C:/Myself/vibe_coding/ai_bot/server/data-format.test.ts",
+      "title": "a server starting on a data folder starts, and puts a good marker back, on a marker a power loss left empty or full of NULs",
+      "status": "skipped"
+    }
+  ],
+  "reasons": [
+    "POSIX unreadable/unwritable permissions case is intentionally skipped on Windows.",
+    "The recovery-to-format-1 case is intentionally skipped because DATA_FORMAT.writes is 2. The corresponding unreadable-format refusal case executed and passed."
+  ],
+  "envOmission": false
+}

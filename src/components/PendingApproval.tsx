@@ -259,6 +259,7 @@ export function PendingApprovalActions({
   onCancelTurn,
   part,
   tag,
+  communication,
 }: {
   pending: Pending;
   threadId: string;
@@ -267,6 +268,7 @@ export function PendingApprovalActions({
   part?: "primary" | "more";
   /** Marks each answer for the surface that shows it, as data-<tag>-action. */
   tag?: string;
+  communication?: { label: string; disabled: boolean };
 }) {
   const { dispatch } = useStore();
   const ownerOrAdmin = useOwnerOrAdmin();
@@ -301,7 +303,7 @@ export function PendingApprovalActions({
     });
   };
 
-  const allow = pending.message.card?.yourComputer ? { className: ASK_DARK_PRIMARY, style: undefined } : askPrimary(bot?.color);
+  const allow = communication || pending.message.card?.yourComputer ? { className: ASK_DARK_PRIMARY, style: undefined } : askPrimary(bot?.color);
   const marked = (action: string) => (tag ? { [`data-${tag}-action`]: action } : {});
   const showPrimary = part !== "more";
   const showMore = part !== "primary";
@@ -322,7 +324,7 @@ export function PendingApprovalActions({
       </>
     );
   }
-  const always = durableRequest || pending.message.card?.yourComputer ? null
+  const always = communication || durableRequest || pending.message.card?.yourComputer ? null
     : bot && pending.allowKey
       ? { label: t("approval.action.alwaysAllow"), name: t("approval.action.alwaysAllow"), hint: t("approval.action.stopAsking", { name: bot.name, key: pending.allowKey }), run: () => decide("allow", true) }
       : canRememberCommand && pending.commandAllowlist
@@ -355,20 +357,20 @@ export function PendingApprovalActions({
       type="button"
       onClick={() => decide("deny")}
       autoFocus={titled}
-      className={ASK_SECONDARY_BUTTON}
+      className={cn(ASK_SECONDARY_BUTTON, communication && "min-h-10 flex-1 justify-center")}
     >
-      {pending.message.card?.lendingLift ? pending.message.card.options[1] : isRoutineRequest || isProfileRequest || titled ? t("approval.action.cancel") : t("approval.action.deny")}
+      {communication ? t("approval.action.cancel") : pending.message.card?.lendingLift ? pending.message.card.options[1] : isRoutineRequest || isProfileRequest || titled ? t("approval.action.cancel") : t("approval.action.deny")}
     </button>,
     <button
       key="allow"
       {...marked("allow")}
       type="button"
       onClick={() => decide("allow")}
-      disabled={isSkillRequest && !reviewedSha256}
-      className={allow.className}
+      disabled={communication?.disabled || isSkillRequest && !reviewedSha256}
+      className={cn(allow.className, communication && "min-h-10 flex-1 justify-center")}
       style={allow.style}
     >
-      {titled && pending.message.card ? titledCardAction(pending.message.card) : isSkillRequest
+      {communication ? communication.label : titled && pending.message.card ? titledCardAction(pending.message.card) : isSkillRequest
         ? pending.message.card?.skillRequest?.action === "update"
           ? t("approval.action.update")
           : t("approval.action.enable")

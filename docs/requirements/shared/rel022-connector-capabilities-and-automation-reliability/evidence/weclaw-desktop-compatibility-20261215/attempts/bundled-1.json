@@ -1,0 +1,8 @@
+{
+  "ok": false,
+  "fixtureOnly": true,
+  "checks": [
+    "standalone bundled MCP reads compound Agent/group mappings",
+    "explicit session selection cannot bypass unverified group routing"
+  ]
+}

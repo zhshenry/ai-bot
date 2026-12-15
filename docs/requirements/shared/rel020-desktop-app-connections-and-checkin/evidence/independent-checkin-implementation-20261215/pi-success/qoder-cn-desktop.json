@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "id": "qoder-cn-desktop",
+  "period": "2026-12-15",
+  "claims": 1,
+  "refreshes": 1,
+  "desktopConnected": false,
+  "nativeLaunch": false,
+  "approvalMode": "ask",
+  "csvCreated": false,
+  "actionResult": {
+    "actionId": "a2028f13-4778-4e65-8857-f614212c32a9",
+    "connectionId": "qoder-cn-desktop",
+    "status": "succeeded",
+    "period": "2026-12-15",
+    "reward": 37,
+    "claimedThisRun": true
+  }
+}

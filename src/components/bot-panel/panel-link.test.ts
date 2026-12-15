@@ -22,7 +22,7 @@ describe("named links into a bot's settings", () => {
 
   it("lands the access callers on the Simple page that holds what they are about, else on the Computer tab", () => {
     expect(linkTarget("access", link({ section: "access", page: "apps" }))).toEqual({ tab: "computer" });
-    expect(linkTarget("access", link({ section: "access", page: "folder" }))).toEqual({ tab: "computer" });
+    expect(linkTarget("access", link({ section: "access", page: "folder" }))).toEqual({ tab: "settings", page: "folder" });
     expect(linkTarget("access", link({ section: "access", page: "mcp" }))).toEqual({ tab: "computer" });
     expect(linkTarget("access", link({ section: "access", page: "tools" }))).toEqual({ tab: "computer" });
     // A plain Access link (the team map's computer button) still opens the Computer tab, where Works on lives.

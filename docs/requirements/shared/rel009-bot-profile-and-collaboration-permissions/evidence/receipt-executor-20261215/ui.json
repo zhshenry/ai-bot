@@ -1,0 +1,67 @@
+{
+  "startedAt": "2026-12-15T13:47:53.459Z",
+  "info": {
+    "url": "http://127.0.0.1:5174/__receipt-executor.html",
+    "backend": "http://127.0.0.1:20027",
+    "pid": 42176,
+    "backendPid": 36896,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-UaUo8j"
+  },
+  "cases": [
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 1440,
+      "height": 900,
+      "other": false,
+      "grouped": false,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\receipt-executor\\zh-daylight-1440-self.png",
+      "selfFooterRemoved": true,
+      "sameNameDifferentIdRetained": false,
+      "detailsAndEscapeRetained": true,
+      "simulatedUndoRequestUnchanged": true
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 390,
+      "height": 844,
+      "other": false,
+      "grouped": false,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\receipt-executor\\en-midnight-390-self.png",
+      "selfFooterRemoved": true,
+      "sameNameDifferentIdRetained": false,
+      "detailsAndEscapeRetained": true,
+      "simulatedUndoRequestUnchanged": true
+    },
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 800,
+      "height": 600,
+      "other": true,
+      "grouped": false,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\receipt-executor\\zh-daylight-800-other.png",
+      "selfFooterRemoved": false,
+      "sameNameDifferentIdRetained": true,
+      "detailsAndEscapeRetained": true,
+      "simulatedUndoRequestUnchanged": true
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 1000,
+      "height": 700,
+      "other": false,
+      "grouped": true,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\receipt-executor\\en-midnight-1000-grouped-self.png",
+      "selfFooterRemoved": true,
+      "sameNameDifferentIdRetained": false,
+      "detailsAndEscapeRetained": true,
+      "simulatedUndoRequestUnchanged": true
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "passed": true
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TRAE connection fixture</title></head>
+  <body>
+    <main id="root" style="max-width:760px;margin:24px auto;padding:24px"></main>
+    <script>
+      window.fixtureErrors = [];
+      addEventListener("error", event => window.fixtureErrors.push(String(event.error ?? event.message)));
+      addEventListener("unhandledrejection", event => window.fixtureErrors.push(String(event.reason)));
+    </script>
+    <script type="module">
+      import React from "react";
+      import { createRoot } from "react-dom/client";
+      import { DesktopPeerCard } from "/src/components/DesktopPeerCard.tsx";
+      import { loadLocale } from "/src/lib/i18n.ts";
+      import "/src/styles.css";
+      await loadLocale(new URLSearchParams(location.search).get("lang") ?? "en");
+      createRoot(document.getElementById("root")).render(React.createElement(DesktopPeerCard, {
+        id: "trae-cn-desktop", icon: React.createElement("img", { src: "/app-logos/trae-cn.png", width: 64, height: 64, alt: "TRAE CN" }),
+      }));
+    </script>
+  </body>
+</html>

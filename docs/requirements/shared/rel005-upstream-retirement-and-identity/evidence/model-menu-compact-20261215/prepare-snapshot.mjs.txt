@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync, symlinkSync } from 'node:fs';
+import { dirname, join, resolve, relative } from 'node:path';
+
+const root = 'C:/Myself/vibe_coding/ai_bot';
+const target = 'C:/Users/henry/.codex/worktrees/model-menu-compact-20261215/ai_bot';
+const evidence = 'docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215';
+const tools = '.aibot-scratch/verify-tools/model-menu-compact-20261215';
+const git = (cwd, args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 8 * 1024 * 1024 });
+const hash = value => createHash('sha256').update(value).digest('hex');
+const head = git(root, ['rev-parse', 'HEAD']).trim();
+assert.equal(head, '756b8012d56d4375508a8374ce08f3d0dfa7ccfc');
+assert.equal(git(root, ['branch', '--show-current']).trim(), 'dev');
+assert.equal(git(target, ['rev-parse', 'HEAD']).trim(), head);
+assert.equal(git(target, ['status', '--porcelain']).trim(), '');
+const changed = git(root, ['diff', '--name-only', '-z', 'HEAD']).split('\0').filter(Boolean);
+const untracked = git(root, ['ls-files', '--others', '--exclude-standard', '-z']).split('\0').filter(Boolean);
+const entries = [...new Set([...changed, ...untracked])].sort();
+const overlay = join(root, '.aibot-scratch/verify-evidence/model-menu-compact-20261215/frozen-overlay');
+assert(!existsSync(overlay));
+mkdirSync(overlay, { recursive: true });
+const files = [];
+for (const file of entries) {
+  assert(!relative(root, resolve(root, file)).startsWith('..'));
+  const source = join(root, file), destination = join(target, file);
+  if (!existsSync(source)) {
+    assert(!existsSync(destination) || lstatSync(destination).isFile());
+    if (existsSync(destination)) rmSync(destination);
+    files.push({ file, deleted: true });
+    continue;
+  }
+  assert(lstatSync(source).isFile(), file);
+  const bytes = readFileSync(source);
+  mkdirSync(dirname(destination), { recursive: true });
+  writeFileSync(destination, bytes);
+  const retained = join(overlay, file);
+  mkdirSync(dirname(retained), { recursive: true });
+  writeFileSync(retained, bytes);
+  files.push({ file, sha256: hash(bytes), size: bytes.length });
+}
+assert(!existsSync(join(target, 'node_modules')));
+symlinkSync(join(root, 'node_modules'), join(target, 'node_modules'), 'junction');
+const input = JSON.parse(readFileSync(join(root, tools, 'handoff-source.json'), 'utf8'));
+input.scope += '；在当前工作区逐文件固定副本中执行，未修改并行作者代码';
+input.remaining.push('本次固定快照包含当时共用依赖；只交接声明的六文件，不认证其他作者功能或后续整合候选。');
+mkdirSync(join(target, tools), { recursive: true });
+writeFileSync(join(target, tools, 'handoff-source-snapshot.json'), JSON.stringify(input, null, 2) + '\n');
+const manifest = { at: new Date().toISOString(), head, root, target, branch: 'dev', files, scoped: input.files.map(file => ({file, sha256: hash(readFileSync(join(target, file)))})), nodeModules: { sharedJunction: join(target, 'node_modules'), source: join(root, 'node_modules'), packageSha256: hash(readFileSync(join(root, 'node_modules', 'vitest', 'package.json'))) }, rootStatus: git(root, ['status', '--porcelain', '-z']) };
+writeFileSync(join(root, evidence, 'snapshot-manifest.json'), JSON.stringify(manifest, null, 2) + '\n', {flag:'wx'});
+console.log(JSON.stringify({head, files: files.length, target, manifest: evidence+'/snapshot-manifest.json'}));

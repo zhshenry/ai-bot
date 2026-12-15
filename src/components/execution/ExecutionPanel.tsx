@@ -179,7 +179,7 @@ export function ExecutionPanel({ bot, target, embedded = false }: { bot?: Bot; t
       {loading && !roots.length && <p role="status" className="flex items-center gap-2 py-6 text-[13px] text-ink-secondary"><Loader2 size={15} className="animate-spin" />{t("activity.panel.loading")}</p>}
       {!loading && !groups.length && !error && <p role="status" className="py-6 text-[13px] leading-relaxed text-ink-secondary">{t(roots.length ? "execution.noMatches" : "execution.empty")}</p>}
       {groups.map(([day, runs]) => <section key={day}>
-        <h4 className="bg-app pb-3 pt-3 text-[13px] font-medium text-ink-secondary">{day}</h4>
+        <h4 className="pb-3 pt-3 text-[13px] font-medium text-ink-secondary">{day}</h4>
         <div className="flex flex-col gap-2">{runs.map((root) => <ExecutionCard key={root.id} root={root} bot={bot} activity={activity} open={open === root.id} focused={focused?.id === root.id} onSnapshot={updateSnapshot} onToggle={() => { initialized.current = true; if (open !== root.id) setFocused(root); setOpen(open === root.id ? null : root.id); }} />)}</div>
       </section>)}
       {page?.next !== undefined && <button type="button" aria-disabled={loading} onClick={() => { if (!loading) void load(page.next); }} className={cn("mt-4 h-8 rounded-lg px-3 text-[13px] text-accent hover:bg-raised", loading ? "cursor-wait opacity-50" : "cursor-pointer")}>{t("usage.page.more")}</button>}

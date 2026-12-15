@@ -1,0 +1,32 @@
+{
+  "recordedAt": "2026-12-15T10:39:04.003Z",
+  "requestAt": "2026-12-15T10:07:47.689Z",
+  "installedVersion": "0.2.4-rc.4",
+  "inspection": "Read-only control-ai-bot doctor/bots/messages; no messages sent, decisions answered or data changed",
+  "binding": {
+    "botIdSha256": "fc037f564b819fb813621c5dfaadabf543c80857f1c86e0c8132e1e0221ed777",
+    "userMessageIdSha256": "96eb818b4b5e9013fbdbd91b6a932e00b4adcdc2da9c3a2091cd685f8889772f"
+  },
+  "initialAttempt": [
+    "computer_read_file",
+    "computer_list_windows"
+  ],
+  "afterExplicitConnectorRequest": [
+    "computer_read_file",
+    "codex_threads",
+    "computer_read_file",
+    "codex_threads",
+    "codex_threads",
+    "coding_threads",
+    "agents_find_tool",
+    "codex_threads"
+  ],
+  "observedConsentTitle": "I need to read and save files in your folders on this computer. Allow once?",
+  "observedLaterConsent": "allow",
+  "conclusion": "A computer file request preceded the connector query; this was not a connector-only authorization mislabeled as computer access.",
+  "limitations": [
+    "Headless output omits tool parameters and card internals, so exact file paths were not inferred.",
+    "No live chat content or Codex conversation contents archived here.",
+    "This change does not alter model tool-selection strategy or actual permission scope."
+  ]
+}

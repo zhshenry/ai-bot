@@ -62,6 +62,19 @@ test("a new Desktop account or logout marker invalidates reads without losing pe
   writeFileSync(f.native.source.authFile + ".logged-out", "logged out"); expect(f.host.status()).toMatchObject({ configured: true, connected: false, problem: "account" });
   expect(await f.invoke("DESKTOP_SESSION_LIST")).toMatchObject({ isError: true }); expect(f.servers["workbuddy-desktop"]).toBe(grant);
 });
+test("a trusted installation upgrade preserves the same account's history revision and Bot grants", async () => {
+  const f = fixture(); f.host.connect(); const revision = f.host.revision(), server = f.servers["workbuddy-desktop"];
+  const saved = readFileSync(join(f.dir, "aibot", "workbuddy-desktop.json"), "utf8");
+  f.native.source.installation = join(f.dir, "updated-installation", "WorkBuddy-app.exe");
+  expect(f.host.status()).toMatchObject({ connected: true, account: "local-account" });
+  expect(f.host.revision()).toBe(revision); expect(f.servers["workbuddy-desktop"]).toBe(server);
+  expect((await f.value("DESKTOP_SESSION_LIST")).total).toBe(2);
+  expect(readFileSync(join(f.dir, "aibot", "workbuddy-desktop.json"), "utf8")).toBe(saved);
+  const profile = f.native.source.profile; f.native.source.profile = join(f.dir, "other-profile");
+  expect(f.host.status()).toMatchObject({ configured: true, connected: false, problem: "changed" }); f.native.source.profile = profile;
+  writeFileSync(f.native.source.authFile, JSON.stringify({ account: { uid: "another-account" } }));
+  expect(f.host.status()).toMatchObject({ configured: true, connected: false, problem: "changed" });
+});
 test("connection revisions, owner changes and revocation at result delivery invalidate old calls", async () => {
   const f = fixture(); f.host.connect(); const old = f.host.revision(); f.servers["workbuddy-desktop"].bot = "reader"; f.host.connect();
   expect(f.servers["workbuddy-desktop"].bot).toBe("reader"); expect(await f.invoke("DESKTOP_SESSION_LIST", {}, () => {}, old)).toMatchObject({ isError: true });

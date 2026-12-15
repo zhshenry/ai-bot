@@ -93,7 +93,7 @@ function MenuModel({ instance, row, onPick }: { instance: InstanceInfo; row: Men
       onClick={() => onPick(instance, row.model ?? option.id, row.variant)}
       className={cn(SIMPLE_MENU_ROW, "peer/row pe-8")}
     >
-      <Gutter />
+      <Gutter><InstanceProviderMark instance={instance} size={14} subtle /></Gutter>
       <RowLines label={<span className="flex min-w-0 items-center gap-2"><span className="truncate">{row.label}</span>{imageInput && <span data-model-image-input className="shrink-0 text-[12px] font-normal text-ink-secondary">{imageInput}</span>}</span>}>
         {row.route && <span data-simple-route className={SIMPLE_MENU_META}>{row.route}</span>}
         {row.detail && <span data-simple-model-detail className={SIMPLE_MENU_META}>{row.detail}</span>}

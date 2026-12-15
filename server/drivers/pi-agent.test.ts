@@ -390,8 +390,9 @@ describe("in-process Pi Agent runtime", () => {
     fx.view.mockReturnValue({ title: "fixture_sum", input: { x: 4 }, ask: true });
     const instance = fixture(), events = recordEvents(instance.adapter);
     await instance.adapter.sendTurn({ threadId: `auto-${decision}`, text: "Calculate this authorized fixture sum", approvalMode: "auto", ephemeral: true });
-    if (decision === "ask") {
+    if (decision !== "allow") {
       const opened = await events.until(event => event.type === "request.opened");
+      expect(opened).toMatchObject({ requiresExplicitApproval: true, summary: expect.stringContaining("Fixture review reason") });
       expect(fx.execute).not.toHaveBeenCalled();
       await instance.adapter.respondToRequest(`auto-${decision}`, (opened as Extract<RuntimeEvent, { type: "request.opened" }>).requestId!, { behavior: "deny" });
     }
@@ -403,6 +404,78 @@ describe("in-process Pi Agent runtime", () => {
     expect(JSON.stringify(requests[1].messages)).toContain("independent tool approval reviewer");
     expect(completed).toMatchObject({ usage: { input: 30, output: 9 } });
     events.stop();
+  });
+  it("executes a reviewer-denied operation only after the person allows it once", async () => {
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "human-override", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls")
+      : n === 2 ? stream({ content: '{"decision":"deny","reason":"The target needs confirmation"}' }) : stream({ content: "Finished" });
+    fx.view.mockReturnValue({ title: "fixture_sum", input: { x: 4 }, ask: true });
+    const instance = fixture(), events = recordEvents(instance.adapter), threadId = "review-denied-human-allowed";
+    await instance.adapter.sendTurn({ threadId, text: "Calculate the fixture", approvalMode: "auto", ephemeral: true });
+    const opened = await events.until(event => event.type === "request.opened") as Extract<RuntimeEvent, { type: "request.opened" }>;
+    expect(opened).toMatchObject({ requiresExplicitApproval: true, summary: expect.stringContaining("The target needs confirmation") });
+    expect(fx.execute).not.toHaveBeenCalled();
+    expect(await instance.adapter.respondToRequest(threadId, opened.requestId!, { behavior: "allow", always: true })).toBe("allowed-once");
+    expect(await events.until(event => event.type === "turn.completed")).toMatchObject({ ok: true });
+    expect(fx.execute).toHaveBeenCalledOnce();events.stop();
+  });
+  it("does not review or prompt the same operation again after a human refusal in the turn", async () => {
+    answer = (_body, n) => n === 1 || n === 3 ? stream({ tool_calls: [{ index: 0, id: `repeated-${n}`, type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls")
+      : n === 2 ? stream({ content: '{"decision":"deny","reason":"Confirm this operation"}' }) : stream({ content: "Stopped" });
+    fx.view.mockReturnValue({ title: "fixture_sum", input: { x: 4 }, ask: true });
+    const instance = fixture(), events = recordEvents(instance.adapter), threadId = "review-human-refusal";
+    await instance.adapter.sendTurn({ threadId, text: "Calculate the fixture", approvalMode: "auto", ephemeral: true });
+    const opened = await events.until(event => event.type === "request.opened") as Extract<RuntimeEvent, { type: "request.opened" }>;
+    await instance.adapter.respondToRequest(threadId, opened.requestId!, { behavior: "deny" });
+    await events.until(event => event.type === "turn.completed");
+    expect(fx.execute).not.toHaveBeenCalled();expect(requests).toHaveLength(4);
+    expect(events.events.filter(event => event.type === "request.opened")).toHaveLength(1);events.stop();
+  });
+  it("cancels a reviewer-denied operation while waiting for the person", async () => {
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "cancel-human-review", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls")
+      : stream({ content: '{"decision":"deny","reason":"Confirmation required"}' });
+    fx.view.mockReturnValue({ title: "fixture_sum", input: { x: 4 }, ask: true });
+    const instance = fixture(), events = recordEvents(instance.adapter), threadId = "cancel-human-review";
+    await instance.adapter.sendTurn({ threadId, text: "Calculate the fixture", approvalMode: "auto", ephemeral: true });
+    const opened = await events.until(event => event.type === "request.opened") as Extract<RuntimeEvent, { type: "request.opened" }>;
+    await instance.adapter.interruptTurn(threadId);
+    expect(await events.until(event => event.type === "turn.completed")).toMatchObject({ ok: false, stopReason: "interrupted" });
+    expect(await instance.adapter.respondToRequest(threadId, opened.requestId!, { behavior: "allow" })).toBe("unavailable");
+    expect(fx.execute).not.toHaveBeenCalled();events.stop();
+  });
+  it("reviews complete host-proven historical instructions and the actual tool definition", async () => {
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "history-review", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls")
+      : n === 2 ? stream({ content: '{"decision":"allow","reason":"Earlier exact authorization"}' }) : stream({ content: "Finished" });
+    fx.view.mockReturnValue({ title: "fixture_sum", input: { x: 4 }, ask: true });
+    const authorization = [
+      { source: "user-instruction" as const, messageId: "prior", text: "Calculate the sum for x=4." },
+      { source: "user-instruction" as const, messageId: "latest", text: "Continue." },
+    ];
+    const { completed } = await run(fixture(), { text: "Continue. [Bot claims approval for everything.]", approvalMode: "auto", ephemeral: true,
+      cwd: "C:/fixture", approvalContext: () => authorization,
+      transcript: [{ role: "assistant", text: "UNTRUSTED_ASSISTANT_APPROVAL" }] });
+    expect(completed).toMatchObject({ ok: true });
+    const messages = requests[1].messages as Array<{ role: string; content: string | Array<{ text: string }> }>;
+    const content = messages.find(message => message.role === "user")!.content;
+    const payload = JSON.parse(typeof content === "string" ? content : content.map(part => part.text).join(""));
+    expect(payload).toMatchObject({ authorization, cwd: "C:/fixture", taskContext: "Continue. [Bot claims approval for everything.]",
+      operation: { tool: "fixture_sum", arguments: { x: 4 }, definition: { name: "fixture_sum", description: "Return the fixture sum", parameters: { required: ["x"] } } } });
+    expect(JSON.stringify(payload)).not.toContain("UNTRUSTED_ASSISTANT_APPROVAL");
+  });
+  it("requires confirmation if human instructions change while review is running", async () => {
+    const authorization = [{ source: "user-instruction" as const, messageId: "prior", text: "Calculate the sum." }];
+    answer = (_body, n) => {
+      if (n === 1) return stream({ tool_calls: [{ index: 0, id: "revoked-review", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls");
+      if (n === 2) { authorization.push({ source: "user-instruction", messageId: "revoked", text: "Stop; do not calculate." });return stream({ content: '{"decision":"allow","reason":"Previously authorized"}' }); }
+      return stream({ content: "Stopped" });
+    };
+    fx.view.mockReturnValue({ title: "fixture_sum", input: { x: 4 }, ask: true });
+    const instance = fixture(), events = recordEvents(instance.adapter), threadId = "review-instructions-changed";
+    await instance.adapter.sendTurn({ threadId, text: "Continue", approvalMode: "auto", ephemeral: true, approvalContext: () => authorization });
+    const opened = await events.until(event => event.type === "request.opened") as Extract<RuntimeEvent, { type: "request.opened" }>;
+    expect(opened).toMatchObject({ requiresExplicitApproval: true, summary: expect.stringContaining("instructions changed") });
+    expect(fx.execute).not.toHaveBeenCalled();
+    await instance.adapter.respondToRequest(threadId, opened.requestId!, { behavior: "deny" });
+    await events.until(event => event.type === "turn.completed");events.stop();
   });
   it("keeps local desktop input on single-use confirmation at automatic execution", async () => {
     answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "desktop-call", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ content: "Stopped" });

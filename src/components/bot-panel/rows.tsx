@@ -1,6 +1,6 @@
 
-import type { ReactNode, Ref } from "react";
-import { Check, ChevronLeft, ChevronRight, Trash2, type LucideIcon } from "lucide-react";
+import type { ComponentProps, ReactNode, Ref } from "react";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Trash2, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 
@@ -100,6 +100,31 @@ export function SwitchRow({ title, hint, icon, checked, onChange, disabled, colo
         className="disabled:cursor-not-allowed"
       />
     </div>
+  );
+}
+
+export function MenuRow({ icon, label, value, className, ...rest }: {
+  icon: LucideIcon;
+  label: ReactNode;
+  value?: ReactNode;
+  className?: string;
+} & ComponentProps<"button">) {
+  const expanded = rest["aria-expanded"] === true || rest["aria-expanded"] === "true";
+  return (
+    <button
+      {...rest}
+      type="button"
+      className={cn(rowCls, "w-full text-left enabled:hover:bg-ink/[0.03] disabled:cursor-not-allowed disabled:opacity-45", className)}
+    >
+      <RowIcon icon={icon} />
+      <div className="min-w-[45%] flex-1">
+        <div className={titleCls}>{label}</div>
+      </div>
+      {value !== undefined && value !== null && value !== "" && (
+        <span className="inline-flex min-w-0 max-w-[45%] items-center text-[13px] text-ink-secondary"><span className="truncate">{value}</span></span>
+      )}
+      <ChevronDown size={15} className={cn("shrink-0 text-ink-tertiary motion-reduce:rotate-0", expanded && "rotate-180")} aria-hidden="true" />
+    </button>
   );
 }
 

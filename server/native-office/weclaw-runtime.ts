@@ -5,7 +5,7 @@ import { promisify } from "node:util";
 import { officeEnvironment, officeFixture } from "./cli.ts";
 import { WeclawFailure } from "./weclaw-gateway.ts";
 import { windowsProcessOwnerScript } from "./windows-process-owner.ts";
-import { readWeclawAgentLinks } from "./weclaw-desktop.ts";
+import { readWeclawAgentLinks, selectWeclawAgentLink } from "./weclaw-desktop.ts";
 
 const runtimeScript = String.raw`
 $ErrorActionPreference = "Stop"
@@ -48,9 +48,8 @@ export async function weclawRuntime(executable: string, signal: AbortSignal): Pr
   return { origin: `http://${row.address === "::1" ? "[::1]" : row.address}:${row.port}`, identity: [engine.toLowerCase(), row.pid, row.started].join(":") };
 }
 
-export function weclawAgentSession(agentId: string): { sessionId: string; directory: string } {
+export function weclawAgentSession(agentId: string, sessionId?: string): { sessionId: string; directory: string } {
   if (!/^[a-zA-Z0-9._-]{1,128}$/.test(agentId)) throw new Error("Invalid Employee Assistant agent ID.");
-  const selected = readWeclawAgentLinks("pro").find(row => row.agentId === agentId);
-  if (!selected) throw new WeclawFailure("The agent does not map to one verified local session.", { preflight: true });
+  const selected = selectWeclawAgentLink(readWeclawAgentLinks("pro"), { agentId, sessionId });
   return { sessionId: selected.sessionId, directory: selected.directory };
 }

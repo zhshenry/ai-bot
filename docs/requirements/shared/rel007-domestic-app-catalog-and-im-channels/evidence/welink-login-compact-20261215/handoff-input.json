@@ -1,0 +1,22 @@
+{
+  "requirement": "REL007",
+  "scope": "精简 WeLink 反馈界面：扫码只保留检查和更多，完整工具路径与手动转交默认折叠，原登录与发送规则保持",
+  "files": [
+    "src/components/feedback/FeedbackDialog.tsx",
+    "src/components/feedback/FeedbackDialog.dom.test.ts",
+    "src/components/feedback/feedback.css",
+    "src/components/feedback/WelinkLoginPanel.tsx",
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-compact-20261215/renderer.tsx",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-compact-20261215/main.mjs",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-compact-20261215/verify.mjs"
+  ],
+  "checks": [],
+  "remaining": [
+    "真实公司网络、手机扫码、WeLink 账号及投递另验",
+    "完整 Windows、安装与发布未请求"
+  ],
+  "blockers": []
+}

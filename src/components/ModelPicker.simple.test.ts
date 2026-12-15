@@ -187,14 +187,14 @@ describe("the current model connection picker", () => {
   });
 
   it("uses the compact shared menu and sends connection setup to AI settings", () => {
-    expect(SIMPLE_POPOVER_WIDTH).toBe(324);
+    expect(SIMPLE_POPOVER_WIDTH).toBe(288);
     fixture.instances = [claude(false)];
     const forBot = bot();
     const opened = open(forBot);
     const content = opened.nodes.find(node => node.props["data-model-picker-content"] !== undefined)!;
     expect(String(content.props.className)).toContain("menu-surface");
     expect(String(content.props.className)).not.toMatch(/\bborder\b|shadow-2xl|rounded-2xl/);
-    expect(menu(opened.html)).toContain("width:324px");
+    expect(menu(opened.html)).toContain("width:288px");
     pane(opened)!.props.onSetUp(instance("claude"), false);
     expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "toggleAppSettings", open: true, section: "engines" });
     expect(render(forBot).nodes.some(node => node.type === EngineSetup)).toBe(false);

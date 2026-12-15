@@ -99,7 +99,7 @@ async function until<T>(probe: () => Promise<T> | T, what: string, timeoutMs = 3
       [info.botId]: { steps: [{ server: "agents", tool: "show_html", arguments: { html: PAGE, title: "Coffee counter", height: 180 } }], reply: "Page ready." },
       [basil.id]: { steps: [{ server: "board", tool: "show_board", arguments: { cards: 4 } }], reply: "Board ready." },
     }));
-    await api("PATCH", `/api/bots/${basil.id}`, { mcpServers: ["board"] });
+    await api("PATCH", `/api/bots/${basil.id}`, { mcpServers: ["board"], approvalMode: "full" });
     const settled = () => until(async () => !(await api("GET", "/api/bots?messages=0")).bots.some((bot: any) => bot.busy), "the room's turns to end", 60_000);
 
     const row = `[data-sidebar-group-row="${room.id}"]`;

@@ -1,0 +1,32 @@
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { createServer } from "vite";
+import react from "@vitejs/plugin-react";
+import tailwindcss from "@tailwindcss/vite";
+
+const output = join(process.cwd(), ".aibot-scratch/verify-evidence/receipt-job-label-20261215");
+mkdirSync(output, { recursive: true });
+const route = "/__receipt-job-label.html";
+const entry = "/docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/prototype/receipt-executor-20261215/preview.tsx";
+let preview;
+try {
+  preview = await createServer({
+    configFile: false, root: process.cwd(), logLevel: "error", cacheDir: join(process.cwd(), ".aibot-scratch/tsbuild/receipt-job-vite/node_modules/.vite"),
+    optimizeDeps: { entries: [join(process.cwd(), entry.slice(1))] },
+    resolve: { alias: { "@": join(process.cwd(), "src") } }, server: { host: "127.0.0.1", port: 0 },
+    plugins: [react(), tailwindcss(), { name: "receipt-job-fixture", configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const pathname = (req.url ?? "").split("?")[0];
+        if (pathname === "/favicon.ico") { res.setHeader("content-type", "image/svg+xml"); res.end(readFileSync("public/app-icon.svg")); return; }
+        if (pathname?.startsWith("/api/")) { res.statusCode = 404; res.setHeader("content-type", "application/json"); res.end(JSON.stringify({ error: "frontend fixture only" })); return; }
+        if (pathname !== route) { next(); return; }
+        void server.transformIndexHtml(route, `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>资料更新回执职务隐藏验证</title></head><body><div id="root"></div><script type="module" src="${entry}"></script></body></html>`)
+          .then((html) => { res.setHeader("content-type", "text/html"); res.end(html); }).catch(next);
+      });
+    } }],
+  });
+  await preview.listen();
+  const info = { url: preview.resolvedUrls.local[0].replace(/\/$/, "") + route, pid: process.pid, kind: "frontend-fixture", backend: null, userDataAccess: false };
+  writeFileSync(join(output, "preview.json"), JSON.stringify(info, null, 2) + "\n"); console.log(JSON.stringify(info));
+  await new Promise((resolve) => { process.once("SIGINT", resolve); process.once("SIGTERM", resolve); });
+} finally { await preview?.close(); }

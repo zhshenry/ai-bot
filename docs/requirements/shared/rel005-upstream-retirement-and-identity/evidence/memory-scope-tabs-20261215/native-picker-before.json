@@ -1,0 +1,17 @@
+{
+  "events": [
+    {
+      "key": "Escape",
+      "target": "OPTION",
+      "path": [
+        "OPTION",
+        "SELECT",
+        "DIV",
+        "DIV"
+      ],
+      "selectOpen": true,
+      "parentSelect": "SELECT"
+    }
+  ],
+  "dialogCount": 0
+}

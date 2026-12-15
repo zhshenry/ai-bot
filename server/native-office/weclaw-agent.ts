@@ -13,7 +13,7 @@ export const WECLAW_AGENT_TOOLS = [
   { name: "WECLAW_AGENT_TASK", description: "Submit one user-requested task to Employee Assistant's default agent, optionally selecting a model from WECLAW_AGENT_MODELS. The employee assistant executes it in its own context and under its own rules. Every submission needs explicit confirmation in AI Bot chat, including Full access. An accepted receipt contains agentId and traceId; it is NOT a completed task or final result. Report accepted/completion unverified and the receipt IDs. Use WECLAW_TASK_STATUS for native session state and exact-message results when available. AgentSession mapping alone does not prove this trace completed. WECLAW_SESSION_STOP targets a confirmed native session, not an arbitrary trace. Never resend an unknown or interrupted submission automatically; stopping this call does not cancel the employee assistant's task.", inputSchema: { type: "object", properties: { task: { type: "string", minLength: 1, maxLength: MAX_TASK_CHARS }, model: { type: "string", maxLength: 1024, pattern: "^[^\\s:]+:[^\\s]+$" } }, required: ["task"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true } },
 ];
 
-async function checkAccount(runner: ReturnType<typeof officeRunner>, account: string, signal: AbortSignal) {
+async function checkAccount(runner: Pick<ReturnType<typeof officeRunner>, "run">, account: string, signal: AbortSignal) {
   signal.throwIfAborted();
   const current = weclawAccount(await runner.run(["whoami"], 5000, signal));
   signal.throwIfAborted();
@@ -23,7 +23,7 @@ function unknown(reason: "receipt-unverified" | "account-unverified") {
   return { status: "unknown", completion: "unverified", reason, message: "The submission may have reached Employee Assistant. Do not resend automatically. Check the original operation in Employee Assistant; use the native session status tools when available; never infer completion or cancellation from this receipt." };
 }
 
-export async function callWeclawAgent(runner: ReturnType<typeof officeRunner>, account: string, name: string, value: unknown, signal: AbortSignal) {
+export async function callWeclawAgent(runner: Pick<ReturnType<typeof officeRunner>, "run">, account: string, name: string, value: unknown, signal: AbortSignal) {
   if (name === "WECLAW_AGENT_MODELS") {
     z.object({}).strict().parse(value ?? {});
     await checkAccount(runner, account, signal);

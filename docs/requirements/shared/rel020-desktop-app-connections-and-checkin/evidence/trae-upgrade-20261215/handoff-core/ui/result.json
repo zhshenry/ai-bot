@@ -1,0 +1,106 @@
+{
+  "status": "passed",
+  "fixtureOrigin": "http://127.0.0.1:14641",
+  "browser": "Chrome/159.0.8154.59",
+  "writes": 0,
+  "cases": [
+    {
+      "language": "en",
+      "width": 1280,
+      "issue": "protocol",
+      "screenshot": "en-1280-protocol.png",
+      "text": "The v3.4.33 app interface needs an updated AI Bot adapter.",
+      "tone": "attention",
+      "scrollWidth": 1280,
+      "body": "TRAE CN\nConnect\nWhat can it do?\n\nChats\nView · Create · Continue · Stop · Rename · Delete\n\nDaily credits\nQuery · Claim · Scheduled Bot check-in · CSV log\n\nCurrent connection status:\nThe v3.4.33 app interface needs an updated AI Bot adapter.\nUsage tips:\nFirst close the app normally, then connect here to open it through AI Bot. TRAE needs an IDE window. Disconnecting leaves the app open.\nBind a chat before continuing. New chats use registered projects. In TRAE, open that project in the connected IDE window first; original model and rules apply.\nRename, delete and stop need confirmation. Native tool approvals stay in the original app. Unknown results are not retried.\nSay “Check me in daily and keep a CSV log” in this Bot’s chat. Rewards and eligibility come from the current activity; no activity means no claim.\nProtocol checked against v3.4.25 / 3.4.33; real account and native-window acceptance is still pending.",
+      "url": "http://127.0.0.1:14641/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/preview.html?lang=en&issue=protocol",
+      "errors": []
+    },
+    {
+      "language": "en",
+      "width": 1280,
+      "issue": "restart",
+      "screenshot": "en-1280-restart.png",
+      "text": "Save your work, close the app normally, then connect here.",
+      "tone": "attention",
+      "scrollWidth": 1280,
+      "body": "TRAE CN\nConnect\nWhat can it do?\n\nChats\nView · Create · Continue · Stop · Rename · Delete\n\nDaily credits\nQuery · Claim · Scheduled Bot check-in · CSV log\n\nCurrent connection status:\nSave your work, close the app normally, then connect here.\nUsage tips:\nFirst close the app normally, then connect here to open it through AI Bot. TRAE needs an IDE window. Disconnecting leaves the app open.\nBind a chat before continuing. New chats use registered projects. In TRAE, open that project in the connected IDE window first; original model and rules apply.\nRename, delete and stop need confirmation. Native tool approvals stay in the original app. Unknown results are not retried.\nSay “Check me in daily and keep a CSV log” in this Bot’s chat. Rewards and eligibility come from the current activity; no activity means no claim.\nProtocol checked against v3.4.25 / 3.4.33; real account and native-window acceptance is still pending.",
+      "url": "http://127.0.0.1:14641/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/preview.html?lang=en&issue=restart",
+      "errors": []
+    },
+    {
+      "language": "en",
+      "width": 430,
+      "issue": "protocol",
+      "screenshot": "en-430-protocol.png",
+      "text": "The v3.4.33 app interface needs an updated AI Bot adapter.",
+      "tone": "attention",
+      "scrollWidth": 430,
+      "body": "TRAE CN\nConnect\nWhat can it do?\n\nChats\nView · Create · Continue · Stop · Rename · Delete\n\nDaily credits\nQuery · Claim · Scheduled Bot check-in · CSV log\n\nCurrent connection status:\nThe v3.4.33 app interface needs an updated AI Bot adapter.\nUsage tips:\nFirst close the app normally, then connect here to open it through AI Bot. TRAE needs an IDE window. Disconnecting leaves the app open.\nBind a chat before continuing. New chats use registered projects. In TRAE, open that project in the connected IDE window first; original model and rules apply.\nRename, delete and stop need confirmation. Native tool approvals stay in the original app. Unknown results are not retried.\nSay “Check me in daily and keep a CSV log” in this Bot’s chat. Rewards and eligibility come from the current activity; no activity means no claim.\nProtocol checked against v3.4.25 / 3.4.33; real account and native-window acceptance is still pending.",
+      "url": "http://127.0.0.1:14641/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/preview.html?lang=en&issue=protocol",
+      "errors": []
+    },
+    {
+      "language": "en",
+      "width": 430,
+      "issue": "restart",
+      "screenshot": "en-430-restart.png",
+      "text": "Save your work, close the app normally, then connect here.",
+      "tone": "attention",
+      "scrollWidth": 430,
+      "body": "TRAE CN\nConnect\nWhat can it do?\n\nChats\nView · Create · Continue · Stop · Rename · Delete\n\nDaily credits\nQuery · Claim · Scheduled Bot check-in · CSV log\n\nCurrent connection status:\nSave your work, close the app normally, then connect here.\nUsage tips:\nFirst close the app normally, then connect here to open it through AI Bot. TRAE needs an IDE window. Disconnecting leaves the app open.\nBind a chat before continuing. New chats use registered projects. In TRAE, open that project in the connected IDE window first; original model and rules apply.\nRename, delete and stop need confirmation. Native tool approvals stay in the original app. Unknown results are not retried.\nSay “Check me in daily and keep a CSV log” in this Bot’s chat. Rewards and eligibility come from the current activity; no activity means no claim.\nProtocol checked against v3.4.25 / 3.4.33; real account and native-window acceptance is still pending.",
+      "url": "http://127.0.0.1:14641/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/preview.html?lang=en&issue=restart",
+      "errors": []
+    },
+    {
+      "language": "zh",
+      "width": 1280,
+      "issue": "protocol",
+      "screenshot": "zh-1280-protocol.png",
+      "text": "v3.4.33 的应用接口尚不兼容，需要更新 AI Bot 连接适配。",
+      "tone": "attention",
+      "scrollWidth": 1280,
+      "body": "TRAE CN\n连接\n能做什么？\n\n会话管理\n查看 · 新建 · 续聊 · 停止 · 改名 · 删除\n\n每日签到\n查询 · 领取 · Bot 定时打卡 · CSV 记录\n\n当前连接状态：\nv3.4.33 的应用接口尚不兼容，需要更新 AI Bot 连接适配。\n使用 tips：\n首次连接前先正常退出原应用，再从这里由 AI Bot 打开。TRAE 需要 IDE 窗口；断开连接会保留原应用。\n先绑定会话再续聊，新会话使用已登记项目。TRAE 须先在连接的 IDE 窗口打开该项目，沿用原模型和规则。\n改名、删除、停止须确认；原生工具审批在原应用处理。结果不明时不会重发。\n在此 Bot 聊天里说“每天帮我签到并保留 CSV”。奖励和资格以当期活动为准，没有活动就不领取。\n协议已对照 v3.4.25 / 3.4.33；真实账号与原窗口效果仍待验收。",
+      "url": "http://127.0.0.1:14641/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/preview.html?lang=zh&issue=protocol",
+      "errors": []
+    },
+    {
+      "language": "zh",
+      "width": 1280,
+      "issue": "restart",
+      "screenshot": "zh-1280-restart.png",
+      "text": "请先保存工作、正常退出原应用，再点连接。",
+      "tone": "attention",
+      "scrollWidth": 1280,
+      "body": "TRAE CN\n连接\n能做什么？\n\n会话管理\n查看 · 新建 · 续聊 · 停止 · 改名 · 删除\n\n每日签到\n查询 · 领取 · Bot 定时打卡 · CSV 记录\n\n当前连接状态：\n请先保存工作、正常退出原应用，再点连接。\n使用 tips：\n首次连接前先正常退出原应用，再从这里由 AI Bot 打开。TRAE 需要 IDE 窗口；断开连接会保留原应用。\n先绑定会话再续聊，新会话使用已登记项目。TRAE 须先在连接的 IDE 窗口打开该项目，沿用原模型和规则。\n改名、删除、停止须确认；原生工具审批在原应用处理。结果不明时不会重发。\n在此 Bot 聊天里说“每天帮我签到并保留 CSV”。奖励和资格以当期活动为准，没有活动就不领取。\n协议已对照 v3.4.25 / 3.4.33；真实账号与原窗口效果仍待验收。",
+      "url": "http://127.0.0.1:14641/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/preview.html?lang=zh&issue=restart",
+      "errors": []
+    },
+    {
+      "language": "zh",
+      "width": 430,
+      "issue": "protocol",
+      "screenshot": "zh-430-protocol.png",
+      "text": "v3.4.33 的应用接口尚不兼容，需要更新 AI Bot 连接适配。",
+      "tone": "attention",
+      "scrollWidth": 430,
+      "body": "TRAE CN\n连接\n能做什么？\n\n会话管理\n查看 · 新建 · 续聊 · 停止 · 改名 · 删除\n\n每日签到\n查询 · 领取 · Bot 定时打卡 · CSV 记录\n\n当前连接状态：\nv3.4.33 的应用接口尚不兼容，需要更新 AI Bot 连接适配。\n使用 tips：\n首次连接前先正常退出原应用，再从这里由 AI Bot 打开。TRAE 需要 IDE 窗口；断开连接会保留原应用。\n先绑定会话再续聊，新会话使用已登记项目。TRAE 须先在连接的 IDE 窗口打开该项目，沿用原模型和规则。\n改名、删除、停止须确认；原生工具审批在原应用处理。结果不明时不会重发。\n在此 Bot 聊天里说“每天帮我签到并保留 CSV”。奖励和资格以当期活动为准，没有活动就不领取。\n协议已对照 v3.4.25 / 3.4.33；真实账号与原窗口效果仍待验收。",
+      "url": "http://127.0.0.1:14641/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/preview.html?lang=zh&issue=protocol",
+      "errors": []
+    },
+    {
+      "language": "zh",
+      "width": 430,
+      "issue": "restart",
+      "screenshot": "zh-430-restart.png",
+      "text": "请先保存工作、正常退出原应用，再点连接。",
+      "tone": "attention",
+      "scrollWidth": 430,
+      "body": "TRAE CN\n连接\n能做什么？\n\n会话管理\n查看 · 新建 · 续聊 · 停止 · 改名 · 删除\n\n每日签到\n查询 · 领取 · Bot 定时打卡 · CSV 记录\n\n当前连接状态：\n请先保存工作、正常退出原应用，再点连接。\n使用 tips：\n首次连接前先正常退出原应用，再从这里由 AI Bot 打开。TRAE 需要 IDE 窗口；断开连接会保留原应用。\n先绑定会话再续聊，新会话使用已登记项目。TRAE 须先在连接的 IDE 窗口打开该项目，沿用原模型和规则。\n改名、删除、停止须确认；原生工具审批在原应用处理。结果不明时不会重发。\n在此 Bot 聊天里说“每天帮我签到并保留 CSV”。奖励和资格以当期活动为准，没有活动就不领取。\n协议已对照 v3.4.25 / 3.4.33；真实账号与原窗口效果仍待验收。",
+      "url": "http://127.0.0.1:14641/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/preview.html?lang=zh&issue=restart",
+      "errors": []
+    }
+  ],
+  "realProviderRequests": 0,
+  "liveAppUsed": false
+}

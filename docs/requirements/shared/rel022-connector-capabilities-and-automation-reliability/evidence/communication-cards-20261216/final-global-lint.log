@@ -1,0 +1,8 @@
+
+> ai-bot@0.2.4-rc.4 lint C:\Myself\vibe_coding\ai_bot
+> oxlint --deny-warnings . --ignore-pattern "docs/**/evidence/**"
+
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-compact-20261215/verify.mjs:4:10: warning eslint(no-unused-vars): Identifier 'existsSync' is imported but never used. help: Consider removing this import.
+docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-20261215/verify.mjs:4:10: warning eslint(no-unused-vars): Identifier 'existsSync' is imported but never used. help: Consider removing this import.
+ ELIFECYCLE  Command failed with exit code 1.
+

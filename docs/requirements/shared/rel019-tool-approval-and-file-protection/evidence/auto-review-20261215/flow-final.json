@@ -1,0 +1,778 @@
+[
+  {
+    "decision": "ALLOW",
+    "botId": "4d0698c6-c8b2-40c0-a3cf-c6a82060a150",
+    "calls": 1,
+    "messages": [
+      {
+        "id": "73553a83-e05b-4649-9d08-73b0a4413e80",
+        "at": 1797334026224,
+        "parentId": null,
+        "role": "bot",
+        "kind": "text",
+        "text": "你好，我是 Review ALLOW。你希望我帮你做什么？",
+        "setupOffer": true,
+        "setupChoices": [
+          "研究和深入探讨主题",
+          "帮我留意各种事情",
+          "电子邮件、日历和消息",
+          "预订、购物和跑腿",
+          "数据、电子表格和报告"
+        ]
+      },
+      {
+        "id": "4b08eef0-8545-4380-8c7f-61b63d472f66",
+        "at": 1797334026249,
+        "parentId": "73553a83-e05b-4649-9d08-73b0a4413e80",
+        "role": "user",
+        "kind": "text",
+        "text": "REVIEW_ALLOW: Paint the fixture board blue.",
+        "sendId": "review-fixture-allow-0001",
+        "requestPending": false
+      },
+      {
+        "id": "35e4a08b-1303-4e9b-983f-b86905f286ea",
+        "at": 1797334026918,
+        "parentId": "4b08eef0-8545-4380-8c7f-61b63d472f66",
+        "role": "bot",
+        "kind": "activity",
+        "tool": {
+          "name": "review_paint_board",
+          "spoken": "running review_paint_board",
+          "input": "{\"color\":\"blue\"}",
+          "itemId": "review-operation",
+          "ok": true,
+          "output": "Painted blue"
+        },
+        "turnId": "be94d3ed-725d-44c5-93f1-10e3e878408d",
+        "requestMessageId": "4b08eef0-8545-4380-8c7f-61b63d472f66"
+      },
+      {
+        "id": "3b4163d3-54fd-4ddb-b9d8-ea72a3acaefd",
+        "at": 1797334026933,
+        "parentId": "35e4a08b-1303-4e9b-983f-b86905f286ea",
+        "role": "bot",
+        "kind": "activity",
+        "tool": {
+          "name": "notice: Automatic review: allow. Fixture decision",
+          "ok": true
+        },
+        "requestMessageId": "4b08eef0-8545-4380-8c7f-61b63d472f66"
+      },
+      {
+        "id": "c5093395-9bf9-4418-b466-7dcad1dd9197",
+        "at": 1797334026953,
+        "parentId": "3b4163d3-54fd-4ddb-b9d8-ea72a3acaefd",
+        "role": "bot",
+        "kind": "text",
+        "text": "Fixture finished.",
+        "turnId": "be94d3ed-725d-44c5-93f1-10e3e878408d",
+        "itemId": "text-f5a04107-433f-4f3a-b492-d2672b36d98f",
+        "requestMessageId": "4b08eef0-8545-4380-8c7f-61b63d472f66",
+        "turnTerminal": true,
+        "turnCompletedAt": 1797334026993,
+        "turnSucceeded": true
+      },
+      {
+        "id": "bb4acc5e-289e-41b0-ad9c-b81f3f9543a1",
+        "at": 1797334026997,
+        "parentId": "c5093395-9bf9-4418-b466-7dcad1dd9197",
+        "role": "bot",
+        "kind": "digest",
+        "text": "[digest] · tools: review_paint_board ×1 (from tool previews) · reply: Fixture finished.",
+        "digest": {
+          "turnId": "be94d3ed-725d-44c5-93f1-10e3e878408d",
+          "botId": "4d0698c6-c8b2-40c0-a3cf-c6a82060a150",
+          "threadId": "c78d9f00-fa90-4189-8c31-196f99a00a3c",
+          "at": 1797334026997,
+          "durationMs": 482,
+          "tools": [
+            {
+              "name": "review_paint_board",
+              "count": 1,
+              "failed": 0
+            }
+          ],
+          "toolCalls": 1,
+          "memory": [],
+          "reply": "Fixture finished.",
+          "usage": {
+            "input": 30,
+            "output": 9,
+            "cachedInput": 0,
+            "costUsd": null
+          },
+          "hookCoverage": "preview"
+        },
+        "turnId": "be94d3ed-725d-44c5-93f1-10e3e878408d",
+        "requestMessageId": "4b08eef0-8545-4380-8c7f-61b63d472f66",
+        "turnSucceeded": true
+      }
+    ]
+  },
+  {
+    "decision": "DENY_ALLOW",
+    "botId": "c640971b-3b68-4be2-8d2a-56dd47e07aec",
+    "calls": 1,
+    "messages": [
+      {
+        "id": "ffbe35bd-285e-4bc5-a889-5826141c2c98",
+        "at": 1797334027052,
+        "parentId": null,
+        "role": "bot",
+        "kind": "text",
+        "text": "你好，我是 Review DENY_ALLOW。你希望我帮你做什么？",
+        "setupOffer": true,
+        "setupChoices": [
+          "研究和深入探讨主题",
+          "帮我留意各种事情",
+          "电子邮件、日历和消息",
+          "预订、购物和跑腿",
+          "数据、电子表格和报告"
+        ]
+      },
+      {
+        "id": "d4f271e3-ed52-4db1-86ba-ea9d38570625",
+        "at": 1797334027075,
+        "parentId": "ffbe35bd-285e-4bc5-a889-5826141c2c98",
+        "role": "user",
+        "kind": "text",
+        "text": "REVIEW_DENY_ALLOW: Paint the fixture board blue.",
+        "sendId": "review-fixture-deny_allow-0001",
+        "requestPending": false
+      },
+      {
+        "id": "91853703-0f66-4594-8fea-a1438df546b3",
+        "at": 1797334027442,
+        "parentId": "d4f271e3-ed52-4db1-86ba-ea9d38570625",
+        "role": "bot",
+        "kind": "activity",
+        "tool": {
+          "name": "review_paint_board",
+          "spoken": "running review_paint_board",
+          "input": "{\"color\":\"blue\"}",
+          "itemId": "review-operation",
+          "ok": true,
+          "output": "Painted blue"
+        },
+        "turnId": "ff9c612f-08f2-4aa2-851f-9e5a45ca65eb",
+        "requestMessageId": "d4f271e3-ed52-4db1-86ba-ea9d38570625"
+      },
+      {
+        "id": "8431c4a1-0e20-42b0-8f32-907680652707",
+        "at": 1797334027453,
+        "parentId": "91853703-0f66-4594-8fea-a1438df546b3",
+        "role": "bot",
+        "kind": "activity",
+        "tool": {
+          "name": "notice: Automatic review: deny. Fixture decision",
+          "ok": true
+        },
+        "requestMessageId": "d4f271e3-ed52-4db1-86ba-ea9d38570625"
+      },
+      {
+        "id": "766fbe0c-709a-4894-80a7-d3550e701c4b",
+        "at": 1797334027454,
+        "parentId": "8431c4a1-0e20-42b0-8f32-907680652707",
+        "role": "bot",
+        "kind": "options",
+        "card": {
+          "title": "Approval needed",
+          "subtitle": "Fixture decision\n\n{\"color\":\"blue\"}",
+          "options": [
+            "Allow",
+            "Deny"
+          ],
+          "requestId": "d51210ec-25a5-4278-bd5b-9d51c74925fb",
+          "requestType": "permission",
+          "tool": "mcp__review__paint_board",
+          "held": "This loosens the AI's own safety limits, so only Full access can approve it automatically.",
+          "heldCode": "approval.held.sandbox",
+          "answered": "allow",
+          "dismissed": false,
+          "answeredBy": {
+            "kind": "loopback"
+          }
+        },
+        "requestMessageId": "d4f271e3-ed52-4db1-86ba-ea9d38570625"
+      },
+      {
+        "id": "69daf49d-a19c-4a50-ab98-ec2eb37f8b3a",
+        "at": 1797334027480,
+        "parentId": "766fbe0c-709a-4894-80a7-d3550e701c4b",
+        "role": "bot",
+        "kind": "text",
+        "text": "Fixture finished.",
+        "turnId": "ff9c612f-08f2-4aa2-851f-9e5a45ca65eb",
+        "itemId": "text-19289544-57f2-4d2a-b780-89d327820226",
+        "requestMessageId": "d4f271e3-ed52-4db1-86ba-ea9d38570625",
+        "turnTerminal": true,
+        "turnCompletedAt": 1797334027528,
+        "turnSucceeded": true
+      },
+      {
+        "id": "ba82e94d-5956-418c-a742-28ce473cf4c1",
+        "at": 1797334027530,
+        "parentId": "69daf49d-a19c-4a50-ab98-ec2eb37f8b3a",
+        "role": "bot",
+        "kind": "digest",
+        "text": "[digest] · tools: review_paint_board ×1 (from tool previews) · reply: Fixture finished.",
+        "digest": {
+          "turnId": "ff9c612f-08f2-4aa2-851f-9e5a45ca65eb",
+          "botId": "c640971b-3b68-4be2-8d2a-56dd47e07aec",
+          "threadId": "f0bfdd0e-e137-4ced-87fe-8e01571e8a61",
+          "at": 1797334027530,
+          "durationMs": 406,
+          "tools": [
+            {
+              "name": "review_paint_board",
+              "count": 1,
+              "failed": 0
+            }
+          ],
+          "toolCalls": 1,
+          "memory": [],
+          "reply": "Fixture finished.",
+          "usage": {
+            "input": 30,
+            "output": 9,
+            "cachedInput": 0,
+            "costUsd": null
+          },
+          "hookCoverage": "preview"
+        },
+        "turnId": "ff9c612f-08f2-4aa2-851f-9e5a45ca65eb",
+        "requestMessageId": "d4f271e3-ed52-4db1-86ba-ea9d38570625",
+        "turnSucceeded": true
+      }
+    ]
+  },
+  {
+    "decision": "DENY_REJECT",
+    "botId": "b6ab64f5-e0c7-472d-8cd3-ce78e8d38e31",
+    "calls": 0,
+    "messages": [
+      {
+        "id": "3de2ebd0-dd49-47e4-9e50-0a4bd9b4823f",
+        "at": 1797334027549,
+        "parentId": null,
+        "role": "bot",
+        "kind": "text",
+        "text": "你好，我是 Review DENY_REJECT。你希望我帮你做什么？",
+        "setupOffer": true,
+        "setupChoices": [
+          "研究和深入探讨主题",
+          "帮我留意各种事情",
+          "电子邮件、日历和消息",
+          "预订、购物和跑腿",
+          "数据、电子表格和报告"
+        ]
+      },
+      {
+        "id": "6cebe0d1-4819-4b61-9622-4372d2c99800",
+        "at": 1797334027563,
+        "parentId": "3de2ebd0-dd49-47e4-9e50-0a4bd9b4823f",
+        "role": "user",
+        "kind": "text",
+        "text": "REVIEW_DENY_REJECT: Paint the fixture board blue.",
+        "sendId": "review-fixture-deny_reject-0001",
+        "requestPending": true
+      },
+      {
+        "id": "3362aeb9-120f-4401-8453-b4a3b7d304fa",
+        "at": 1797334027895,
+        "parentId": "6cebe0d1-4819-4b61-9622-4372d2c99800",
+        "role": "bot",
+        "kind": "activity",
+        "tool": {
+          "name": "review_paint_board",
+          "spoken": "running review_paint_board",
+          "input": "{\"color\":\"blue\"}",
+          "itemId": "review-operation",
+          "ok": false,
+          "output": "Permission denied or expired; the tool was not executed. Tell the person in one line what you did not do, offer the simplest other way (for a file: drag it into the chat or paste its text), and say what you will deliver once you have it."
+        },
+        "turnId": "c9afd0e5-e0d0-4d1b-80ed-7e3251897f31",
+        "requestMessageId": "6cebe0d1-4819-4b61-9622-4372d2c99800"
+      },
+      {
+        "id": "6c7fcb86-5249-4580-bab9-aa47be5facaf",
+        "at": 1797334027901,
+        "parentId": "3362aeb9-120f-4401-8453-b4a3b7d304fa",
+        "role": "bot",
+        "kind": "activity",
+        "tool": {
+          "name": "notice: Automatic review: deny. Fixture decision",
+          "ok": true
+        },
+        "requestMessageId": "6cebe0d1-4819-4b61-9622-4372d2c99800"
+      },
+      {
+        "id": "911f71a7-18d3-403c-805a-4c1a82ff22ed",
+        "at": 1797334027902,
+        "parentId": "6c7fcb86-5249-4580-bab9-aa47be5facaf",
+        "role": "bot",
+        "kind": "options",
+        "card": {
+          "title": "Approval needed",
+          "subtitle": "Fixture decision\n\n{\"color\":\"blue\"}",
+          "options": [
+            "Allow",
+            "Deny"
+          ],
+          "requestId": "7d67d86e-28f9-4cd0-a1cf-7612bbc683cf",
+          "requestType": "permission",
+          "tool": "mcp__review__paint_board",
+          "held": "This loosens the AI's own safety limits, so only Full access can approve it automatically.",
+          "heldCode": "approval.held.sandbox",
+          "answered": "deny",
+          "dismissed": false,
+          "answeredBy": {
+            "kind": "loopback"
+          }
+        },
+        "requestMessageId": "6cebe0d1-4819-4b61-9622-4372d2c99800"
+      },
+      {
+        "id": "209500ae-56ac-49d1-acac-ed95d29bda62",
+        "at": 1797334027970,
+        "parentId": "911f71a7-18d3-403c-805a-4c1a82ff22ed",
+        "role": "bot",
+        "kind": "text",
+        "text": "Fixture finished.",
+        "turnId": "c9afd0e5-e0d0-4d1b-80ed-7e3251897f31",
+        "itemId": "text-91fe4a5b-efb8-4084-ae25-16230756e219",
+        "requestMessageId": "6cebe0d1-4819-4b61-9622-4372d2c99800",
+        "turnTerminal": true,
+        "turnCompletedAt": 1797334027992,
+        "turnSucceeded": false
+      },
+      {
+        "id": "b6b3713f-291d-4ae1-9dbd-896111576d2e",
+        "at": 1797334027993,
+        "parentId": "209500ae-56ac-49d1-acac-ed95d29bda62",
+        "role": "bot",
+        "kind": "digest",
+        "text": "[digest] · turn failed: The engine stopped without saying why (stop reason: permission_denied). · tools: review_paint_board ×1 (1 failed) (from tool previews) · reply: Fixture finished.",
+        "digest": {
+          "turnId": "c9afd0e5-e0d0-4d1b-80ed-7e3251897f31",
+          "botId": "b6ab64f5-e0c7-472d-8cd3-ce78e8d38e31",
+          "threadId": "dc336513-bcf6-4440-8637-e0b7ce6cadf1",
+          "at": 1797334027993,
+          "durationMs": 393,
+          "tools": [
+            {
+              "name": "review_paint_board",
+              "count": 1,
+              "failed": 1
+            }
+          ],
+          "toolCalls": 1,
+          "memory": [],
+          "reply": "Fixture finished.",
+          "error": "The engine stopped without saying why (stop reason: permission_denied).",
+          "usage": {
+            "input": 30,
+            "output": 9,
+            "cachedInput": 0,
+            "costUsd": null
+          },
+          "hookCoverage": "preview"
+        },
+        "turnId": "c9afd0e5-e0d0-4d1b-80ed-7e3251897f31",
+        "requestMessageId": "6cebe0d1-4819-4b61-9622-4372d2c99800",
+        "turnSucceeded": false
+      }
+    ]
+  },
+  {
+    "decision": "INVALID",
+    "botId": "9188e0cf-ce11-4d53-9f93-6d0f7f910a85",
+    "calls": 0,
+    "messages": [
+      {
+        "id": "a9062bc1-b1c5-425c-bc87-141383cfd701",
+        "at": 1797334028054,
+        "parentId": null,
+        "role": "bot",
+        "kind": "text",
+        "text": "你好，我是 Review INVALID。你希望我帮你做什么？",
+        "setupOffer": true,
+        "setupChoices": [
+          "研究和深入探讨主题",
+          "帮我留意各种事情",
+          "电子邮件、日历和消息",
+          "预订、购物和跑腿",
+          "数据、电子表格和报告"
+        ]
+      },
+      {
+        "id": "aba9b939-46b7-45c7-9cb6-f312c6ec82e6",
+        "at": 1797334028067,
+        "parentId": "a9062bc1-b1c5-425c-bc87-141383cfd701",
+        "role": "user",
+        "kind": "text",
+        "text": "REVIEW_INVALID: Paint the fixture board blue.",
+        "sendId": "review-fixture-invalid-0001",
+        "requestPending": true
+      },
+      {
+        "id": "124dd1f4-c750-4914-9253-49bc9eb321ce",
+        "at": 1797334028363,
+        "parentId": "aba9b939-46b7-45c7-9cb6-f312c6ec82e6",
+        "role": "bot",
+        "kind": "activity",
+        "tool": {
+          "name": "review_paint_board",
+          "spoken": "running review_paint_board",
+          "input": "{\"color\":\"blue\"}",
+          "itemId": "review-operation",
+          "ok": false,
+          "output": "Permission denied or expired; the tool was not executed. Tell the person in one line what you did not do, offer the simplest other way (for a file: drag it into the chat or paste its text), and say what you will deliver once you have it."
+        },
+        "turnId": "1798e843-9d6b-473a-ad29-96836443eb3a",
+        "requestMessageId": "aba9b939-46b7-45c7-9cb6-f312c6ec82e6"
+      },
+      {
+        "id": "82e1f949-76ab-4702-9bab-5260cd51468e",
+        "at": 1797334028372,
+        "parentId": "124dd1f4-c750-4914-9253-49bc9eb321ce",
+        "role": "bot",
+        "kind": "activity",
+        "tool": {
+          "name": "notice: Automatic review: ask. Automatic review returned no valid decision. Your confirmation is required.",
+          "ok": true
+        },
+        "requestMessageId": "aba9b939-46b7-45c7-9cb6-f312c6ec82e6"
+      },
+      {
+        "id": "2423225e-62fa-4275-8742-84abd33537d4",
+        "at": 1797334028373,
+        "parentId": "82e1f949-76ab-4702-9bab-5260cd51468e",
+        "role": "bot",
+        "kind": "options",
+        "card": {
+          "title": "Approval needed",
+          "subtitle": "Automatic review returned no valid decision. Your confirmation is required.\n\n{\"color\":\"blue\"}",
+          "options": [
+            "Allow",
+            "Deny"
+          ],
+          "requestId": "b360c4cd-5167-4e44-8380-de535c0b91b0",
+          "requestType": "permission",
+          "tool": "mcp__review__paint_board",
+          "held": "This loosens the AI's own safety limits, so only Full access can approve it automatically.",
+          "heldCode": "approval.held.sandbox",
+          "answered": "deny",
+          "dismissed": false,
+          "answeredBy": {
+            "kind": "loopback"
+          }
+        },
+        "requestMessageId": "aba9b939-46b7-45c7-9cb6-f312c6ec82e6"
+      },
+      {
+        "id": "029f612f-bcf8-4951-ac7d-532b74dcfd14",
+        "at": 1797334028439,
+        "parentId": "2423225e-62fa-4275-8742-84abd33537d4",
+        "role": "bot",
+        "kind": "text",
+        "text": "Fixture finished.",
+        "turnId": "1798e843-9d6b-473a-ad29-96836443eb3a",
+        "itemId": "text-ef4aafd0-5497-44a6-af10-370b0f5b70ee",
+        "requestMessageId": "aba9b939-46b7-45c7-9cb6-f312c6ec82e6",
+        "turnTerminal": true,
+        "turnCompletedAt": 1797334028470,
+        "turnSucceeded": false
+      },
+      {
+        "id": "b269a468-0310-495a-9aa1-d9b6582c145a",
+        "at": 1797334028471,
+        "parentId": "029f612f-bcf8-4951-ac7d-532b74dcfd14",
+        "role": "bot",
+        "kind": "digest",
+        "text": "[digest] · turn failed: The engine stopped without saying why (stop reason: permission_denied). · tools: review_paint_board ×1 (1 failed) (from tool previews) · reply: Fixture finished.",
+        "digest": {
+          "turnId": "1798e843-9d6b-473a-ad29-96836443eb3a",
+          "botId": "9188e0cf-ce11-4d53-9f93-6d0f7f910a85",
+          "threadId": "330eae69-a313-4b61-8dc9-ba6e9420dd9c",
+          "at": 1797334028471,
+          "durationMs": 371,
+          "tools": [
+            {
+              "name": "review_paint_board",
+              "count": 1,
+              "failed": 1
+            }
+          ],
+          "toolCalls": 1,
+          "memory": [],
+          "reply": "Fixture finished.",
+          "error": "The engine stopped without saying why (stop reason: permission_denied).",
+          "usage": {
+            "input": 30,
+            "output": 9,
+            "cachedInput": 0,
+            "costUsd": null
+          },
+          "hookCoverage": "preview"
+        },
+        "turnId": "1798e843-9d6b-473a-ad29-96836443eb3a",
+        "requestMessageId": "aba9b939-46b7-45c7-9cb6-f312c6ec82e6",
+        "turnSucceeded": false
+      }
+    ]
+  },
+  {
+    "decision": "HISTORY",
+    "botId": "68194f89-8e92-411a-a392-9530b0486502",
+    "calls": 1,
+    "messages": [
+      {
+        "id": "9307b79c-0656-4a8f-8c12-342aa18e6080",
+        "at": 1797334028539,
+        "parentId": null,
+        "role": "bot",
+        "kind": "text",
+        "text": "你好，我是 Review HISTORY。你希望我帮你做什么？",
+        "setupOffer": true,
+        "setupChoices": [
+          "研究和深入探讨主题",
+          "帮我留意各种事情",
+          "电子邮件、日历和消息",
+          "预订、购物和跑腿",
+          "数据、电子表格和报告"
+        ]
+      },
+      {
+        "id": "3a73fd21-e8d2-453c-a446-154602d42519",
+        "at": 1797334028554,
+        "parentId": "9307b79c-0656-4a8f-8c12-342aa18e6080",
+        "role": "user",
+        "kind": "text",
+        "text": "HISTORY_AUTHORIZATION: Paint the test board blue only.",
+        "sendId": "review-history-authorization-0001",
+        "requestPending": false
+      },
+      {
+        "id": "6f068f02-40c1-4cfa-8fa0-d4e243c56471",
+        "at": 1797334028873,
+        "parentId": "3a73fd21-e8d2-453c-a446-154602d42519",
+        "role": "bot",
+        "kind": "text",
+        "text": "Fixture finished.",
+        "turnId": "2658f41c-9596-4520-9950-af8acb5a5bb9",
+        "itemId": "text-3e2dbde8-a8f4-49b2-92cc-74e1f930b46c",
+        "requestMessageId": "3a73fd21-e8d2-453c-a446-154602d42519",
+        "turnTerminal": true,
+        "turnCompletedAt": 1797334028894,
+        "turnSucceeded": true
+      },
+      {
+        "id": "0ff22a34-87da-4c0c-88ff-94fe6aae943c",
+        "at": 1797334028896,
+        "parentId": "6f068f02-40c1-4cfa-8fa0-d4e243c56471",
+        "role": "bot",
+        "kind": "digest",
+        "text": "[digest] · no tool activity observed in this turn · reply: Fixture finished.",
+        "digest": {
+          "turnId": "2658f41c-9596-4520-9950-af8acb5a5bb9",
+          "botId": "68194f89-8e92-411a-a392-9530b0486502",
+          "threadId": "8c7f3345-7d76-436a-983c-7a8032ac1bcf",
+          "at": 1797334028896,
+          "durationMs": 296,
+          "tools": [],
+          "toolCalls": 0,
+          "memory": [],
+          "reply": "Fixture finished.",
+          "usage": {
+            "input": 10,
+            "output": 3,
+            "cachedInput": 0,
+            "costUsd": null
+          },
+          "hookCoverage": "none"
+        },
+        "turnId": "2658f41c-9596-4520-9950-af8acb5a5bb9",
+        "requestMessageId": "3a73fd21-e8d2-453c-a446-154602d42519",
+        "turnSucceeded": true
+      },
+      {
+        "id": "d52d1733-dbc9-499c-a862-cb199a69bb4c",
+        "at": 1797334028904,
+        "parentId": "0ff22a34-87da-4c0c-88ff-94fe6aae943c",
+        "role": "user",
+        "kind": "text",
+        "text": "REVIEW_HISTORY: Continue.",
+        "sendId": "review-fixture-history-0001",
+        "requestPending": false
+      },
+      {
+        "id": "bf7d7a8f-51e7-4070-81e5-3cafe123d70f",
+        "at": 1797334029229,
+        "parentId": "d52d1733-dbc9-499c-a862-cb199a69bb4c",
+        "role": "bot",
+        "kind": "activity",
+        "tool": {
+          "name": "review_paint_board",
+          "spoken": "running review_paint_board",
+          "input": "{\"color\":\"blue\"}",
+          "itemId": "review-operation",
+          "ok": true,
+          "output": "Painted blue"
+        },
+        "turnId": "0ab4f702-4269-4e11-b69e-c05bc8dc2d76",
+        "requestMessageId": "d52d1733-dbc9-499c-a862-cb199a69bb4c"
+      },
+      {
+        "id": "0dfca849-22e2-4f41-8611-a3efc74345c4",
+        "at": 1797334029236,
+        "parentId": "bf7d7a8f-51e7-4070-81e5-3cafe123d70f",
+        "role": "bot",
+        "kind": "activity",
+        "tool": {
+          "name": "notice: Automatic review: allow. Fixture decision",
+          "ok": true
+        },
+        "requestMessageId": "d52d1733-dbc9-499c-a862-cb199a69bb4c"
+      },
+      {
+        "id": "74c3dba9-48f6-4762-b9b5-ef3aa083b223",
+        "at": 1797334029244,
+        "parentId": "0dfca849-22e2-4f41-8611-a3efc74345c4",
+        "role": "bot",
+        "kind": "app",
+        "text": "Fake App · Paint board\nPainted blue",
+        "app": {
+          "v": 1,
+          "source": "mcp",
+          "title": "Paint board",
+          "doc": "6ec27fb9af47cbd1dfd39a42a0187eccbd68aa3ab47fe0b7501b14689b1e43ea",
+          "rev": 0,
+          "bytes": 1522,
+          "border": true,
+          "network": {
+            "connect": [
+              "https://api.fake-app.example"
+            ],
+            "resources": [
+              "https://cdn.fake-app.example"
+            ],
+            "refused": [
+              "https://bad.example/path"
+            ]
+          },
+          "mcp": {
+            "server": "review",
+            "serverTitle": "Fake App",
+            "tool": "paint_board",
+            "resourceUri": "ui://fake-app/board.html"
+          }
+        }
+      },
+      {
+        "id": "e1fe1986-2e5c-43e7-bad0-2909d9b8517c",
+        "at": 1797334029247,
+        "parentId": "74c3dba9-48f6-4762-b9b5-ef3aa083b223",
+        "role": "bot",
+        "kind": "text",
+        "text": "Fixture finished.",
+        "turnId": "0ab4f702-4269-4e11-b69e-c05bc8dc2d76",
+        "itemId": "text-90bb04c5-c711-4d1e-b063-4e6299a46f41",
+        "requestMessageId": "d52d1733-dbc9-499c-a862-cb199a69bb4c",
+        "turnTerminal": true,
+        "turnCompletedAt": 1797334029271,
+        "turnSucceeded": true
+      },
+      {
+        "id": "275ea474-b485-4927-a6e3-24634e000c78",
+        "at": 1797334029273,
+        "parentId": "e1fe1986-2e5c-43e7-bad0-2909d9b8517c",
+        "role": "bot",
+        "kind": "digest",
+        "text": "[digest] · tools: review_paint_board ×1 (from tool previews) · reply: Fixture finished.",
+        "digest": {
+          "turnId": "0ab4f702-4269-4e11-b69e-c05bc8dc2d76",
+          "botId": "68194f89-8e92-411a-a392-9530b0486502",
+          "threadId": "8c7f3345-7d76-436a-983c-7a8032ac1bcf",
+          "at": 1797334029273,
+          "durationMs": 351,
+          "tools": [
+            {
+              "name": "review_paint_board",
+              "count": 1,
+              "failed": 0
+            }
+          ],
+          "toolCalls": 1,
+          "memory": [],
+          "reply": "Fixture finished.",
+          "usage": {
+            "input": 30,
+            "output": 9,
+            "cachedInput": 0,
+            "costUsd": null
+          },
+          "hookCoverage": "preview"
+        },
+        "turnId": "0ab4f702-4269-4e11-b69e-c05bc8dc2d76",
+        "requestMessageId": "d52d1733-dbc9-499c-a862-cb199a69bb4c",
+        "turnSucceeded": true
+      }
+    ]
+  },
+  {
+    "audit": [
+      {
+        "at": "2026-12-15T11:27:06.932Z",
+        "threadId": "c78d9f00-fa90-4189-8c31-196f99a00a3c",
+        "botId": "4d0698c6-c8b2-40c0-a3cf-c6a82060a150",
+        "tool": "mcp__review__paint_board",
+        "decision": "auto-approved",
+        "source": "auto-review",
+        "summary": "Fixture decision",
+        "rule": "11fb7167a60bd6ede64e0ab21ec4afdd886ad7a8f172433d7f9b1bff0f926f30"
+      },
+      {
+        "at": "2026-12-15T11:27:07.451Z",
+        "threadId": "f0bfdd0e-e137-4ced-87fe-8e01571e8a61",
+        "botId": "c640971b-3b68-4be2-8d2a-56dd47e07aec",
+        "tool": "mcp__review__paint_board",
+        "decision": "card-shown",
+        "source": "auto-review",
+        "summary": "Fixture decision",
+        "rule": "11fb7167a60bd6ede64e0ab21ec4afdd886ad7a8f172433d7f9b1bff0f926f30"
+      },
+      {
+        "at": "2026-12-15T11:27:07.900Z",
+        "threadId": "dc336513-bcf6-4440-8637-e0b7ce6cadf1",
+        "botId": "b6ab64f5-e0c7-472d-8cd3-ce78e8d38e31",
+        "tool": "mcp__review__paint_board",
+        "decision": "card-shown",
+        "source": "auto-review",
+        "summary": "Fixture decision",
+        "rule": "11fb7167a60bd6ede64e0ab21ec4afdd886ad7a8f172433d7f9b1bff0f926f30"
+      },
+      {
+        "at": "2026-12-15T11:27:08.371Z",
+        "threadId": "330eae69-a313-4b61-8dc9-ba6e9420dd9c",
+        "botId": "9188e0cf-ce11-4d53-9f93-6d0f7f910a85",
+        "tool": "mcp__review__paint_board",
+        "decision": "card-shown",
+        "source": "auto-review",
+        "summary": "Automatic review returned no valid decision. Your confirmation is required.",
+        "rule": "11fb7167a60bd6ede64e0ab21ec4afdd886ad7a8f172433d7f9b1bff0f926f30"
+      },
+      {
+        "at": "2026-12-15T11:27:09.235Z",
+        "threadId": "8c7f3345-7d76-436a-983c-7a8032ac1bcf",
+        "botId": "68194f89-8e92-411a-a392-9530b0486502",
+        "tool": "mcp__review__paint_board",
+        "decision": "auto-approved",
+        "source": "auto-review",
+        "summary": "Fixture decision",
+        "rule": "11fb7167a60bd6ede64e0ab21ec4afdd886ad7a8f172433d7f9b1bff0f926f30"
+      }
+    ]
+  }
+]

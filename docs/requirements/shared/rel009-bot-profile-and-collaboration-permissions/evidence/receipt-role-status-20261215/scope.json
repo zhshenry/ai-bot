@@ -1,0 +1,24 @@
+{
+  "files": [
+    {
+      "file": "src/components/OperationReceiptCard.tsx",
+      "sha256": "b329d2fb44426d364bfc2ba506b7211da1b713d641573b3ab87e04403b71bfcc"
+    },
+    {
+      "file": "src/components/OperationReceiptCard.dom.test.ts",
+      "sha256": "d26508f0f1e7ab0c86a07697b4d27edc43d5ff3670b18e683bbdfd64fb9047cc"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "45d6eae44232ba713c861af124f0855f8141237fdca8747a22de2dbf1be8122b"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "a10510b8f253eb70e1b3c77dd3f6d9b81293affb2410987bcb959b417ca712d4"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "3bc2e07b3c5d8d6a9a7fb3affa6fa7a6b5f490b5079d51239acff0b694a8ec23"
+    }
+  ]
+}

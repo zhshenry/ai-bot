@@ -1,0 +1,10 @@
+[
+  {
+    "url": "http://127.0.0.1:5174/__receipt-executor.html",
+    "closed": true
+  },
+  {
+    "url": "http://127.0.0.1:20027/health",
+    "closed": true
+  }
+]

@@ -1,0 +1,96 @@
+{
+  "recordedAt": "2026-12-15T14:27:40.682Z",
+  "requirement": "REL009",
+  "implementationVerified": true,
+  "readyForHandoff": false,
+  "installedAppChanged": false,
+  "published": false,
+  "targetedTests": {
+    "passed": 31,
+    "failed": 0
+  },
+  "browser": {
+    "cases": 4,
+    "errors": [],
+    "console": [],
+    "kind": "API-blocked frontend fixture; undo intercepted"
+  },
+  "handoff": {
+    "path": "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/evidence/receipt-role-status-20261215/handoff/receipt.json",
+    "status": "failed",
+    "scopedFileCount": 26,
+    "allFilesMatch": true,
+    "fileDrift": [],
+    "allLogsMatch": true,
+    "logDrift": [],
+    "performed": [
+      {
+        "argv": [
+          "pnpm",
+          "typecheck"
+        ],
+        "status": "passed",
+        "log": "check-1.log"
+      },
+      {
+        "argv": [
+          "pnpm",
+          "i18n:check"
+        ],
+        "status": "passed",
+        "log": "check-2.log"
+      },
+      {
+        "argv": [
+          "pnpm",
+          "exec",
+          "tsc",
+          "-p",
+          ".aibot-scratch/verify-tools/receipt-role-status-20261215/tsconfig-preview.json"
+        ],
+        "status": "passed",
+        "log": "check-3.log"
+      },
+      {
+        "argv": [
+          "pnpm",
+          "exec",
+          "oxlint",
+          "--deny-warnings",
+          "src/components/OperationReceiptCard.tsx",
+          "src/components/OperationReceiptCard.dom.test.ts",
+          "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/prototype/receipt-role-status-20261215/serve.mjs"
+        ],
+        "status": "passed",
+        "log": "check-4.log"
+      },
+      {
+        "argv": [
+          "pnpm",
+          "exec",
+          "vitest",
+          "run",
+          "scripts/testing/file-size-ratchet.test.ts",
+          "src/lib/copy-text.guard.test.ts"
+        ],
+        "status": "failed",
+        "log": "check-5.log"
+      }
+    ]
+  },
+  "blockers": [
+    "Three existing public guard failures: AttachmentPreview.tsx size, two LibraryTab.tsx clipboard checks."
+  ],
+  "remaining": [
+    "Default mandatory checks after the failed guard remain unrun, not waived.",
+    "Frontend verification does not replace the earlier full-service startup failure or real undo-transaction acceptance.",
+    "Full Windows, actual installation and release not requested."
+  ],
+  "cleanup": {
+    "recordedAt": "2026-12-15T14:26:30.6379662Z",
+    "pid": 8356,
+    "stopped": true,
+    "userDataAccess": false,
+    "backendStarted": false
+  }
+}

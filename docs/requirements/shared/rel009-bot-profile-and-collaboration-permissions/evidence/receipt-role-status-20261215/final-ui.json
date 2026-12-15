@@ -1,0 +1,72 @@
+{
+  "startedAt": "2026-12-15T14:23:17.204Z",
+  "info": {
+    "url": "http://127.0.0.1:5174/__receipt-role-status.html",
+    "pid": 8356,
+    "kind": "frontend-fixture",
+    "backend": null,
+    "apiBlocked": true,
+    "userDataAccess": false
+  },
+  "cases": [
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 1440,
+      "height": 900,
+      "other": false,
+      "grouped": false,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\receipt-role-status\\final-zh-daylight-1440-self.png",
+      "selfFooterRemoved": true,
+      "jobLabelHidden": true,
+      "sameNameDifferentIdRetained": false,
+      "detailsAndEscapeRetained": true,
+      "simulatedUndoRequestUnchanged": true
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 390,
+      "height": 844,
+      "other": false,
+      "grouped": false,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\receipt-role-status\\final-en-midnight-390-self.png",
+      "selfFooterRemoved": true,
+      "jobLabelHidden": true,
+      "sameNameDifferentIdRetained": false,
+      "detailsAndEscapeRetained": true,
+      "simulatedUndoRequestUnchanged": true
+    },
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 800,
+      "height": 600,
+      "other": true,
+      "grouped": false,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\receipt-role-status\\final-zh-daylight-800-other.png",
+      "selfFooterRemoved": false,
+      "jobLabelHidden": true,
+      "sameNameDifferentIdRetained": true,
+      "detailsAndEscapeRetained": true,
+      "simulatedUndoRequestUnchanged": true
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 1000,
+      "height": 700,
+      "other": false,
+      "grouped": true,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\receipt-role-status\\final-en-midnight-1000-grouped-self.png",
+      "selfFooterRemoved": true,
+      "jobLabelHidden": true,
+      "sameNameDifferentIdRetained": false,
+      "detailsAndEscapeRetained": true,
+      "simulatedUndoRequestUnchanged": true
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "passed": true
+}

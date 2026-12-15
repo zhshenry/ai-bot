@@ -1,0 +1,158 @@
+{
+  "status": "passed",
+  "standardHandoffPassed": false,
+  "reason": "Provider saturation 9074/HTTP 429 must be temporary busy, not device or login rejection; a busy claim still cannot be replayed.",
+  "startedAt": "2026-12-15T15:09:39.772Z",
+  "before": [
+    {
+      "file": "server/desktop-apps/peer-checkin-http.ts",
+      "object": "cfa74996bb48dc8d7312a3d8eac4823ca9de3891",
+      "sha256": "39893f9fc822e9cae1c3a553392f08e565993a79027e7ad0f2ec0ad481d54d04"
+    },
+    {
+      "file": "server/desktop-apps/peer-checkin-http.test.ts",
+      "object": "83bd6ed80ccc17edbf15d4ad7c6caae891abe454",
+      "sha256": "5198da654b90dd8fadb721df29ca50daa83c2f9f775bbb076a088090b28a2678"
+    },
+    {
+      "file": "server/desktop-apps/peer-checkin.test.ts",
+      "object": "d2daf632981c67e791c4ba7d2a1c6861a36f54a2",
+      "sha256": "4b91c5b6df394909e1dce29aadba0752796674851d33319faf768cf8c959c515"
+    },
+    {
+      "file": "server/testing/fake-peer-checkin.ts",
+      "object": "40f795820e171d0035a4865460ec117fd29c25a0",
+      "sha256": "128d25a10b08b4cdd40801a95c691bcf8fd39d38d2fa0107755d7a49c54043a0"
+    },
+    {
+      "file": "src/locales/en.json",
+      "object": "bd78d25ebd8aff53a0abf2475b5e6a29c8a69c8c",
+      "sha256": "a2340f2439d4ccc213334ddced38890f15121fc733788a6e381c8c9c249af622"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "object": "7bedabc381a1da2d0dd197b515b7a0668d7cee56",
+      "sha256": "2e743a05aecfe37224219fc00369d4bf36034765b0012495a838814d0c9744c4"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "object": "9f835de41051f99a24c10d31af541c2f715703be",
+      "sha256": "b14940d190da1377a45e4286d2b4e412d176402363d6ca64a92fdd4ee3127ab2"
+    }
+  ],
+  "checks": [
+    {
+      "name": "typecheck",
+      "argv": [
+        "pnpm",
+        "typecheck"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-15T15:09:40.130Z",
+      "log": "typecheck.log",
+      "finishedAt": "2026-12-15T15:09:49.890Z",
+      "sha256": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313"
+    },
+    {
+      "name": "affected-checkin",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/desktop-apps/peer-checkin-http.test.ts",
+        "server/desktop-apps/peer-checkin.test.ts",
+        "server/desktop-apps/peer-checkin-device.test.ts",
+        "server/desktop-apps/peer-connection.test.ts",
+        "server/peer-checkin.e2e.test.ts",
+        "src/components/DesktopPeerCard.dom.test.ts"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-15T15:09:49.894Z",
+      "log": "affected-checkin.log",
+      "finishedAt": "2026-12-15T15:10:52.677Z",
+      "sha256": "58908f891c1307050a85c7a81a32de4787df96f4cfde5aacf8a45324dcb44992"
+    },
+    {
+      "name": "packaged-server",
+      "argv": [
+        "pnpm",
+        "test:packaged-server"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-15T15:10:52.680Z",
+      "log": "packaged-server.log",
+      "finishedAt": "2026-12-15T15:11:25.569Z",
+      "sha256": "7fb7ffb798a48a0212326cbab73984a422ad46c78b826ba7035e084da72ab0b2"
+    },
+    {
+      "name": "locale",
+      "argv": [
+        "pnpm",
+        "i18n:check"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-15T15:11:25.572Z",
+      "log": "locale.log",
+      "finishedAt": "2026-12-15T15:11:26.485Z",
+      "sha256": "708c984d7074eca2f6edfd076f52635eef8060ef7da0f8ed550a0789c053f88f"
+    },
+    {
+      "name": "lint",
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "server/desktop-apps/peer-checkin-http.ts",
+        "server/desktop-apps/peer-checkin-http.test.ts",
+        "server/desktop-apps/peer-checkin.test.ts",
+        "server/testing/fake-peer-checkin.ts"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-15T15:11:26.488Z",
+      "log": "lint.log",
+      "finishedAt": "2026-12-15T15:11:27.239Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "after": [
+    {
+      "file": "server/desktop-apps/peer-checkin-http.ts",
+      "object": "cfa74996bb48dc8d7312a3d8eac4823ca9de3891",
+      "sha256": "39893f9fc822e9cae1c3a553392f08e565993a79027e7ad0f2ec0ad481d54d04"
+    },
+    {
+      "file": "server/desktop-apps/peer-checkin-http.test.ts",
+      "object": "83bd6ed80ccc17edbf15d4ad7c6caae891abe454",
+      "sha256": "5198da654b90dd8fadb721df29ca50daa83c2f9f775bbb076a088090b28a2678"
+    },
+    {
+      "file": "server/desktop-apps/peer-checkin.test.ts",
+      "object": "d2daf632981c67e791c4ba7d2a1c6861a36f54a2",
+      "sha256": "4b91c5b6df394909e1dce29aadba0752796674851d33319faf768cf8c959c515"
+    },
+    {
+      "file": "server/testing/fake-peer-checkin.ts",
+      "object": "40f795820e171d0035a4865460ec117fd29c25a0",
+      "sha256": "128d25a10b08b4cdd40801a95c691bcf8fd39d38d2fa0107755d7a49c54043a0"
+    },
+    {
+      "file": "src/locales/en.json",
+      "object": "bd78d25ebd8aff53a0abf2475b5e6a29c8a69c8c",
+      "sha256": "a2340f2439d4ccc213334ddced38890f15121fc733788a6e381c8c9c249af622"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "object": "7bedabc381a1da2d0dd197b515b7a0668d7cee56",
+      "sha256": "2e743a05aecfe37224219fc00369d4bf36034765b0012495a838814d0c9744c4"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "object": "9f835de41051f99a24c10d31af541c2f715703be",
+      "sha256": "b14940d190da1377a45e4286d2b4e412d176402363d6ca64a92fdd4ee3127ab2"
+    }
+  ],
+  "unchanged": true,
+  "finishedAt": "2026-12-15T15:11:27.619Z"
+}

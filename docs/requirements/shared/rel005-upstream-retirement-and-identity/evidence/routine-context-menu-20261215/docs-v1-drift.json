@@ -1,0 +1,13 @@
+{
+  "at": "2026-12-15T05:28:04.927Z",
+  "receiptStatus": "passed",
+  "drift": [
+    {
+      "file": "docs/requirements/README.md",
+      "before": "6729b0d5fb536e93a3d816226a4c80207234225c5c447c88ea36e83c5901e2e0",
+      "current": "810d1894cb57b788ed69e1ec55edb68be87db5389176282f52c7f120b20f773b"
+    }
+  ],
+  "ready": false,
+  "reason": "Shared requirements register changed after the original documentation handoff; original report retained."
+}

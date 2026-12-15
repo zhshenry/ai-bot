@@ -13,7 +13,8 @@ export async function startFakeOfficeCli() {
     if (path === "/v1/health") return reply({ service: "agent-bridge", userId: owner, env: native.env });
     if (path === "/v1/agents/fixture-agent/chat") {
       const body = JSON.parse(Buffer.concat(chunks).toString()); native.calls.push({ method: req.method!, path, body });
-      return reply({ agent_id: "fixture-agent", trace_id: body.trace_id });
+      if (body.requestContext?.trigger !== "interactive" || body.requestContext?.channel !== "dm") { res.statusCode = 400; return reply({ error: "requestContext is required" }); }
+      return reply({ ok: true, agent_id: "fixture-agent", session_id: "ses_fixture", trace_id: body.trace_id });
     }
     if (path.startsWith("/v1/opencode/db/sessions/")) { if (!native.holdMessages) reply(native.messages); return; }
     if (path === "/doc") return reply({ paths: { "/session": { get: {}, post: {} }, "/session/status": { get: {} }, "/session/{sessionID}/message": { get: {} }, "/session/{sessionID}/prompt_async": { post: {} }, "/session/{sessionID}/abort": { post: {} }, ...(native.events ? { "/event": { get: {} } } : {}) } });

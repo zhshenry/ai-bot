@@ -6,6 +6,7 @@ import type { ChosenPreset } from "./bot-presets";
 import { t } from "@/lib/i18n";
 import { randomUuid } from "./random-uuid";
 import { serverFetch } from "./relay-server";
+import { DEFAULT_OUTBOUND_POLICY } from "../../shared/outbound";
 
 export const EMPTY_BOT_DEFAULTS: NewBotDefaults = { profile: {}, memory: {}, skills: [], routines: [] };
 
@@ -36,6 +37,8 @@ export class BotCreationDraft {
       id: this.id, threadId: this.id, name: "", title: "", description: "", soul: "",
       color: "green", notifications: true, unread: false, messages: [],
       modelSelection: { instanceId: "", model: "" }, ...profile,
+      approvalMode: profile.approvalMode ?? "ask",
+      outbound: { ...DEFAULT_OUTBOUND_POLICY },
       computer: computer ?? undefined, cwd: cwd ?? undefined,
       toolScope: toolScope ?? undefined, connectorScopes: connectorScopes ?? undefined,
     };

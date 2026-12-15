@@ -1,0 +1,211 @@
+{
+  "room": {
+    "id": "3abb34a4-be5b-46c0-9f29-4548f8540c4c",
+    "threadId": "c7376312-3935-47c0-9844-4708c9add41f",
+    "name": "Launch room",
+    "memberIds": [
+      "8263292c-4281-4160-989c-b780a2a5d325",
+      "f0a09b2b-5287-42b8-96e4-eed63cc8a820"
+    ],
+    "defaultResponder": {
+      "kind": "member",
+      "botId": "8263292c-4281-4160-989c-b780a2a5d325"
+    },
+    "bulletin": "",
+    "unread": false,
+    "createdAt": 1797358107256,
+    "busyBotId": null,
+    "tasks": [
+      {
+        "threadId": "c7376312-3935-47c0-9844-4708c9add41f",
+        "title": "New task",
+        "createdAt": 1797358107256,
+        "updatedAt": 1797358107256,
+        "working": false,
+        "busyBotId": null
+      }
+    ],
+    "setupCompletedAt": 1797358107256,
+    "setupSkippedAt": null,
+    "description": null,
+    "turnTimeoutMinutes": null,
+    "usage": null,
+    "memberContext": null,
+    "working": false,
+    "queue": [],
+    "chiefAbsent": {
+      "botId": "fd51d29e-3120-4c82-ab88-125ea304b0cf",
+      "name": "Fixture Starter"
+    },
+    "messages": []
+  },
+  "rows": [
+    {
+      "id": "6a3e0e66-aae0-4108-ba25-c3f086f85206",
+      "at": 1797358108774,
+      "parentId": "540f9445-cc92-4dbb-a6cc-104589002685",
+      "role": "bot",
+      "kind": "app",
+      "text": "[App] Coffee counter\nSend \"3 cups\" to the bot Not clicked yet",
+      "app": {
+        "v": 1,
+        "source": "html",
+        "title": "Coffee counter",
+        "doc": "f52fd881aaaaa6e2075e04d7389234dbee3a4c6977a22bb1e0d40bd59cc700db",
+        "rev": 0,
+        "bytes": 1180,
+        "height": 180,
+        "border": true,
+        "network": {
+          "connect": [
+            "https://cdnjs.cloudflare.com",
+            "https://cdn.jsdelivr.net",
+            "https://unpkg.com"
+          ],
+          "resources": [
+            "https://cdnjs.cloudflare.com",
+            "https://cdn.jsdelivr.net",
+            "https://unpkg.com",
+            "https://fonts.googleapis.com",
+            "https://fonts.gstatic.com"
+          ]
+        }
+      },
+      "from": {
+        "botId": "8263292c-4281-4160-989c-b780a2a5d325",
+        "name": "Pepper",
+        "color": "coral"
+      }
+    },
+    {
+      "id": "cbf4d723-096a-4dbb-9d9a-a1d6b2269358",
+      "at": 1797358109580,
+      "parentId": "96dee3b1-a2b4-420a-9a41-327a9627ecc6",
+      "role": "bot",
+      "kind": "app",
+      "text": "Fake App · Show board\nBoard with 4 cards",
+      "app": {
+        "v": 1,
+        "source": "mcp",
+        "title": "Show board",
+        "doc": "f1a8241e00aa64365709e027fb3b96878d2f5f8fef1e71764c5caad8ee277974",
+        "rev": 0,
+        "bytes": 1522,
+        "border": true,
+        "network": {
+          "connect": [
+            "https://api.fake-app.example"
+          ],
+          "resources": [
+            "https://cdn.fake-app.example"
+          ],
+          "refused": [
+            "https://bad.example/path"
+          ]
+        },
+        "mcp": {
+          "server": "board",
+          "serverTitle": "Fake App",
+          "tool": "show_board",
+          "resourceUri": "ui://fake-app/board.html"
+        }
+      },
+      "from": {
+        "botId": "f0a09b2b-5287-42b8-96e4-eed63cc8a820",
+        "name": "Basil",
+        "color": "yellow"
+      }
+    }
+  ],
+  "pageDoc": {
+    "v": 1,
+    "messageId": "6a3e0e66-aae0-4108-ba25-c3f086f85206",
+    "rev": 0,
+    "srcdoc": "<!DOCTYPE html><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net…",
+    "csp": "default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; style-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://fonts.googleapis.com; font-src data: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com https://fonts.gstatic.com; img-src data: blob: https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; media-src data: blob:; connect-src https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://unpkg.com; worker-src blob:; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; manifest-src 'none'",
+    "network": {
+      "connect": [
+        "https://cdnjs.cloudflare.com",
+        "https://cdn.jsdelivr.net",
+        "https://unpkg.com"
+      ],
+      "resources": [
+        "https://cdnjs.cloudflare.com",
+        "https://cdn.jsdelivr.net",
+        "https://unpkg.com",
+        "https://fonts.googleapis.com",
+        "https://fonts.gstatic.com"
+      ]
+    },
+    "can": {
+      "serverTools": false,
+      "serverResources": false,
+      "message": false,
+      "openLinks": true,
+      "modelContext": false
+    },
+    "room": true
+  },
+  "requests": [
+    [
+      "/api/diagnostics/storage",
+      "GET"
+    ],
+    [
+      "/api/health",
+      "GET"
+    ]
+  ],
+  "console": {
+    "ok": true,
+    "lifecycle": {
+      "effectiveLaunch": {
+        "browserLaunched": true,
+        "engine": "chrome",
+        "launchHash": 10696992953727210000
+      },
+      "launched": false,
+      "relaunchedBrowser": false,
+      "restartedBackground": false,
+      "restoreStatus": "not_configured",
+      "reused": true,
+      "saveStatus": "not_attempted"
+    },
+    "messages": [
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connecting..."
+          }
+        ],
+        "text": "[vite] connecting...",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "[vite] connected."
+          }
+        ],
+        "text": "[vite] connected.",
+        "type": "debug"
+      },
+      {
+        "args": [
+          {
+            "type": "string",
+            "value": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools"
+          },
+          {
+            "type": "string",
+            "value": "font-weight:bold"
+          }
+        ],
+        "text": "%cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold",
+        "type": "info"
+      }
+    ]
+  }
+}

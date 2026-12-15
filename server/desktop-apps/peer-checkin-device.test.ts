@@ -1,0 +1,52 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
+import { spawn, type ChildProcess } from "node:child_process";
+import { once } from "node:events";
+import { afterEach, expect, test, vi } from "vitest";
+import { peerCheckinDevice, qoderCheckinDevice } from "./peer-checkin-device.ts";
+
+const directories: string[] = [];
+const children: ChildProcess[] = [];
+afterEach(async () => { for (const child of children.splice(0)) if (child.exitCode === null && child.signalCode === null) { const done = once(child, "close"); child.kill(); await done; } for (const directory of directories.splice(0)) { if (!directory.startsWith(join(tmpdir(), "aibot-peer-device-"))) throw new Error("Wrong fixture root"); await rm(directory, { recursive: true, force: true }); } });
+function fixture() {
+  const profile = mkdtempSync(join(tmpdir(), "aibot-peer-device-")); directories.push(profile);
+  const app = join(profile, "installation"), source = { id: "trae-cn-desktop" as const, executable: join(app, "Trae CN.exe"), version: "3.4.33" };
+  mkdirSync(join(app, "resources", "app"), { recursive: true }); writeFileSync(join(app, "resources", "app", "product.json"), JSON.stringify({ appVersion: "3.4.33", tronBuildVersion: "2.3.116726" }));
+  writeFileSync(join(profile, "machineid"), "fixture-machine-1234567890");
+  const latest = join(profile, "logs", "20261215T120000"); mkdirSync(latest, { recursive: true });
+  return { profile, source, latest };
+}
+
+test("TRAE reuses the initialized registered ID and current product metadata without opening its app", () => {
+  const f = fixture(); writeFileSync(join(f.latest, "main.log"), "[ICDRS] (init) initialization done, did: 12345678901234, elapsed: 1\n");
+  expect(peerCheckinDevice(f.source, f.profile)).toEqual({ machineId: "fixture-machine-1234567890", registeredId: "12345678901234", pluginVersion: "2.3.116726" });
+});
+
+test.each(["missing", "old", "after-budget"])("TRAE never substitutes a missing registered ID with a machine ID or an older log: %s", mode => {
+  const f = fixture();
+  if (mode === "old") { const old = join(f.profile, "logs", "20261214T120000"); mkdirSync(old); writeFileSync(join(old, "main.log"), "[ICDRS] (init) initialization done, did: 12345678901234\n"); }
+  writeFileSync(join(f.latest, "main.log"), mode === "after-budget" ? `${" ".repeat(256 * 1024)}[ICDRS] (init) initialization done, did: 12345678901234\n` : "No device initialization marker\n");
+  expect(() => peerCheckinDevice(f.source, f.profile)).toThrow("blocked");
+});
+
+test("Qoder reads only its own product machine identity and does not manufacture a replacement", () => {
+  const f = fixture(), source = { ...f.source, id: "qoder-cn-desktop" as const, version: "0.6.9" };
+  expect(() => peerCheckinDevice(source, f.profile)).toThrow("blocked");
+  writeFileSync(join(f.profile, "auth.machine-id"), "577475ba-2339-435b-a8da-0575d7ee1444\n");
+  expect(peerCheckinDevice(source, f.profile)).toEqual({ machineId: "577475ba-2339-435b-a8da-0575d7ee1444" });
+});
+
+test("Qoder consumes the device component's first frame without waiting for the IDE or component exit", async () => {
+  const f = fixture(), script = join(f.profile, "device.mjs"), source = { ...f.source, id: "qoder-cn-desktop" as const, version: "0.6.9" };
+  writeFileSync(script, 'process.stdin.on("data", raw => { if (JSON.parse(String(raw)).account !== "fixture-owner") process.exit(1); process.stdout.write(JSON.stringify({machineToken:"fixture-token",machineType:"PC",machineCode:"fixture-code"})+"\\n"); }); setInterval(()=>{},1000);');
+  const start = vi.fn((_file, args, options) => { expect(args).toEqual(["0", "--account-stdin"]); const child = spawn(process.execPath, [script], { ...options, cwd: f.profile }); children.push(child); return child; });
+  expect(await qoderCheckinDevice(source, "fixture-owner", AbortSignal.timeout(3000), start as unknown as typeof spawn)).toEqual({ machineToken: "fixture-token", machineType: "PC", machineCode: "fixture-code" });
+  expect(children[0].exitCode).toBeNull(); expect(start).toHaveBeenCalledOnce();
+});
+
+test("cancelled device preparation never starts a process", async () => {
+  const f = fixture(), signal = AbortSignal.abort(), start = vi.fn();
+  await expect(qoderCheckinDevice(f.source, "fixture-owner", signal, start as typeof spawn)).rejects.toThrow(); expect(start).not.toHaveBeenCalled();
+});

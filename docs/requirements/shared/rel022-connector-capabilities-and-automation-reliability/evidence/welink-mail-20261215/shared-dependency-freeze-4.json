@@ -1,0 +1,18 @@
+[
+  {
+    "file": "shared/welink-cli.mjs",
+    "sha256": "900b36d0a606a5a63263ff542da46056927b1a9a92d8969d803b8a08267c533e"
+  },
+  {
+    "file": "shared/welink-cli.d.mts",
+    "sha256": "99acb4e7a05a53af226d06c9eb2aada9066d1b89e2cb6263e621dbe52bf44ad2"
+  },
+  {
+    "file": "shared/welink-cli-install.mjs",
+    "sha256": "63d2361d12f3f59b39bb11edc3f62f0e52627c4b057a5b7dadad3af0b0afb1ae"
+  },
+  {
+    "file": "shared/welink-cli-install.d.mts",
+    "sha256": "1933adb0b34cebbc159dda8f7f2191934c75d65d5a6231b7a865fa4cb0b38da7"
+  }
+]

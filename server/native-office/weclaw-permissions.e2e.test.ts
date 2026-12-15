@@ -6,6 +6,7 @@ import { launchVerificationServer, runControlAiBot } from "../../scripts/control
 import { localFixtureClient } from "../testing/local-api.ts";
 import { startFakeOfficeCli } from "../testing/fake-office-cli.ts";
 import { createHistoryDatabase } from "../testing/weclaw-history.ts";
+import { createWeclawMappingTable } from "../testing/weclaw-desktop.ts";
 
 test("the real Pi and MCP keep saved history behind Bot permissions and require confirmation for Full and routine writes", async () => {
   const office = await startFakeOfficeCli();
@@ -18,8 +19,8 @@ test("the real Pi and MCP keep saved history behind Bot permissions and require 
     expect(connection.connected).toBe(true);
     const mappingRoot = join(fixture.info.dataDir, ".local/share/weclaw"); mkdirSync(mappingRoot, { recursive: true });
     const mapping = new DatabaseSync(join(mappingRoot, "session-pro.db"));
-    mapping.exec("CREATE TABLE AgentSession (agent_id TEXT, session_id TEXT, directory TEXT)");
-    mapping.prepare("INSERT INTO AgentSession VALUES (?, ?, ?)").run("fixture-agent", "ses_fixture", "C:/fixture"); mapping.close();
+    createWeclawMappingTable(mapping);
+    mapping.prepare("INSERT INTO AgentSession (agent_id, session_id, directory, groupId) VALUES (?, ?, ?, ?)").run("fixture-agent", "ses_fixture", "C:/fixture", "default"); mapping.close();
     const folder = join(fixture.info.dataDir, ".local/share/weclaw/pro"); mkdirSync(folder, { recursive: true });
     const file = join(folder, "opencode.db"); createHistoryDatabase(file);
     const database = new DatabaseSync(file);
@@ -39,6 +40,7 @@ test("the real Pi and MCP keep saved history behind Bot permissions and require 
       { promptIncludes: "SCOPED_FIXTURE", plan: plan([step("weclaw_session_read", read, true)]) },
       { promptIncludes: "FULL_WRITE_FIXTURE", plan: plan([step("weclaw_session_send", { sessionId: "ses_fixture", text: "One confirmed owned task" })]) },
       { promptIncludes: "ROUTINE_WRITE_FIXTURE", plan: plan([step("weclaw_session_send", { sessionId: "ses_fixture", text: "Do not send without approval" })]) },
+      { promptIncludes: "ROUTINE_TRIGGER_FIXTURE", plan: plan([{ ...step("weclaw_session_send", { sessionId: "ses_fixture", text: "Do not fabricate interactive context" }), expectError: true }]) },
     ] } }));
     const run = (text: string) => runControlAiBot(["run", "--url", fixture.info.url, "--bot", bot.id, "--text", text, "--wait", "turn", "--timeout", "60s"]);
     await run("HISTORY_FIXTURE: List the online sessions, then read the saved history of ses_fixture.");
@@ -78,7 +80,19 @@ test("the real Pi and MCP keep saved history behind Bot permissions and require 
     await request("POST", `/api/threads/${waiting.threadId}/respond`, { requestId: scheduled.requestId, behavior: "deny" });
     await expect.poll(async () => ["completed", "failed", "succeeded"].includes((await routineRun())?.status), { timeout: 20_000 }).toBe(true);
     expect(posts()).toHaveLength(1);
-    Object.assign(report, { passed: true, savedRead: true, revokedDenied: true, individualScopeDenied: true, fullConfirmedOnce: true, routineDeniedWithoutDispatch: true, nativeCalls: office.native.calls, turns: evidence() });
+    await request("PATCH", `/api/routines/${routine.id}`, { prompt: "ROUTINE_TRIGGER_FIXTURE: Confirmation must not turn an automatic trigger into interactive." });
+    const { run: automatic } = await request("POST", `/api/routines/${routine.id}/run`, {}, 201);
+    const automaticRun = async () => (await request("GET", "/api/routines")).runs.find((row: any) => row.id === automatic.id);
+    await expect.poll(async () => (await automaticRun())?.status, { timeout: 20_000 }).toBe("waiting");
+    const automaticThread = (await automaticRun()).threadId;
+    const automaticCard = await permission(automaticThread);
+    await request("POST", `/api/threads/${automaticThread}/respond`, { requestId: automaticCard.requestId, behavior: "allow" });
+    await expect.poll(async () => (await automaticRun())?.status, { timeout: 20_000 }).toBe("failed");
+    const automaticTurn = evidence().at(-1);
+    expect(automaticTurn.evidence[0].event.ok).toBe(false);
+    expect(automaticTurn.evidence[0].event.output).toContain("trigger-unsupported");
+    expect(posts()).toHaveLength(1);
+    Object.assign(report, { passed: true, savedRead: true, revokedDenied: true, individualScopeDenied: true, fullConfirmedOnce: true, routineDeniedWithoutDispatch: true, routineConfirmationCannotForgeInteractive: true, nativeCalls: office.native.calls, turns: evidence() });
   } finally {
     for (const name of ["room-plan.json.evidence.jsonl", "fake-pi-requests.jsonl"]) if (existsSync(join(fixture.info.dataDir, name))) writeFileSync(join(output, name), readFileSync(join(fixture.info.dataDir, name)));
     writeFileSync(join(output, "server.log"), readFileSync(fixture.info.logPath)); writeFileSync(join(output, "result.json"), JSON.stringify(report, null, 2));

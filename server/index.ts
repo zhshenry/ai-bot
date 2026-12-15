@@ -1,6 +1,5 @@
 import "../shared/require-supported-host.mjs";
 import { botCheckinReceipt, RoutineAppActions } from "./routine-app-actions.ts";
-import { syncWorkBuddyCsv } from "./app-checkin/workbuddy-csv.ts";
 import { routineActionText } from "./routine-action-text.ts";
 import { connectorCapabilities } from "./connector-capabilities.ts";
 import { isRoutineAppAuthorization } from "../shared/routine-request.ts";
@@ -240,6 +239,7 @@ import { markGroupThreadUnreadAfterTurn } from "./group-task-state.ts";
 import { createDelegatedLevel } from "./host/delegated-level.ts";
 import { createLiveApprovalMode } from "./host/live-approval.ts";
 import { CONSENT_RULE, continuedOrigin, escapeNotes, labelledLine, OUTSIDE, peerLineText, peerProvenanceNote, quoteInNote, reportNote, requestWorkOrigin, type WorkOrigin } from "./peer-provenance.ts"; import { lineNote, PROVENANCE_PROMPT } from "./provenance-label.ts"; import { openRoomThread } from "./host/room-new-thread.ts"; import { createLineLabels } from "./host/line-labels.ts";
+import { toolApprovalContext } from "./tool-approval-context.ts";
 import { decideRoomPost, emptyRoomPostBudget, type RoomPostAttempt, type RoomPostBudget } from "./room-post-budget.ts";
 import { messagePages, pageMessage, slimMessage } from "./host/message-pages.ts"; import { SUGGESTION_MAX_AGE_MS, suggestedSelection } from "./host/suggested-selection.ts"; import { otherProviderSelection } from "./checker-model.ts"; import { checkWorkFile, createCheckWork } from "./host/check-work.ts";
 import { coordinateResultMessage, createAsksActingPerson, createTeammatePrompts } from "./host/teammate-prompts.ts"; import { createPersonalReach } from "./host/personal-reach.ts"; import { createMausBotOwnChat } from "./host/mausbot-own-chat.ts"; import { moveMemoryLayer } from "./memory-move.ts";
@@ -268,6 +268,8 @@ import { engineCommandCpuMs, engineProcessExited, engineProcessGone, ENGINE_EXIT
 import { TurnResources, type TurnOwner } from "./turn-resources.ts";
 import { dataPrompts } from "./data-prompt.ts";
 import { ensureWorkspace, workspaceLocationsPrompt, supportsWorkspaceFiles, appendMemoryLog, memoryLogPath, memoryNotesPrompt, memoryRulesPrompt, memorySourceLabel, searchMemoryFiles, SESSION_SEARCH_SYSTEM_PROMPT, TASK_WORKSPACES_DIR, readMemoryOnlyFromRegularFiles, workspaceDir, botSettingsFile } from "./workspace.ts";
+import { isMemoryReadQuery, memoryReadResponse } from "./memory-read.ts";
+import { internalMemoryComputerRefusal } from "./memory-computer-guard.ts";
 import { memoryDate, writeMemoryFile, writeMemoryTopic } from "./workspace.ts";
 import { beginMemoryTurn, endMemoryTurn, flushAllMemoryJournals, journalTurnWrite, type MemoryJournalEntry } from "./memory-journal.ts";
 import { readSections, readSectionContext, writeSectionContext } from "./section-context.ts";
@@ -7925,7 +7927,7 @@ async function beginTurn(
       // The tool bridge is decided here: the folder the turn is launched in is known, and the prompt is not built yet.
       applyAgentsBridge(threadId, integrations, cfg, bot, turnEngine(instance, providerConfigs(), registry.lastSnapshot(instance.instanceId), cwd));
       const confined = proactive.fence.confines(threadId), apiFenced = restrictedExternalThread(threadId); if (confined || apiFenced) for (const key of Object.keys(integrations) as Array<keyof typeof integrations>) if (!(apiFenced ? BOT_API_TOOLS : READ_AND_DRAFT_TOOLS).has(key)) delete integrations[key];
-      const selectionRulesStable = Boolean(integrations.agents) && bot.computer !== "off" && !inheritedTeamComputer(bot), memoryOpts = { managedWrites: Boolean(integrations.agents), fileTools: worksInWorkspace && !apiFenced, enabled: bot.memoryEnabled !== false, writesRefused: notesRefused };
+      const selectionRulesStable = Boolean(integrations.agents) && bot.computer !== "off" && !inheritedTeamComputer(bot), memoryOpts = { managedWrites: Boolean(integrations.agents), internalRead: Boolean(integrations.agents), fileTools: worksInWorkspace && !apiFenced, enabled: bot.memoryEnabled !== false, writesRefused: notesRefused };
       const skillInstructions = renderSkillInstructions(selectBundledSkills(providerText, bundledSkillCapabilities({
         agents: Boolean(integrations.agents), phone: Boolean(integrations.phone), skillAuthoring,
         toolsOff: (liveBot ?? bot).toolsOff, toolScope: toolScopeForTurn(bot.id),
@@ -8011,6 +8013,7 @@ async function beginTurn(
         hasReplyAttachment: () => Boolean(turnAttachmentsByTurn.get(turnAttachmentKey(threadId, liveTurnByThread.get(threadId) ?? ""))?.length),
         approvalMode: approvalModeForTurn(bot, commsDepth > 0, threadId),
         approvalModeNow: () => liveApprovalMode(bot, threadId, commsDepth > 0),
+        automaticCheckin: guestConfined ? undefined : (server, tool) => automaticCheckinAllowed({ botId: bot.id, threadId, generation: dispatchClaimId }, server, tool),
         toolScope,
         ...(guestConfined ? { guestConfined: true, confinedWhy: restrictedExternalThread(threadId) ? serverLine(threadLanguage(threadId), store.taskByThread(bot.id, threadId)?.imChannel ? "server.imChannels.confinedWhy" : "server.botApi.confinedWhy") : confinedWhy(threadId) } : {}),
         model,
@@ -8020,6 +8023,7 @@ async function beginTurn(
         sessionReset: dispatchContext.sessionReset,
         ...(dispatchContext.recoveryText !== undefined ? { recoveryText: withTurnClock(clock, (posted?.text ?? "") + attachmentsForBox(dispatchContext.recoveryText, cwd, { botId: bot.id, threadId }) + shareNote.text) } : {}),
         transcript: nativeReplay ? replay.transcript : transcript,
+        approvalContext: () => toolApprovalContext(sinceFreshStart(store.activePath(threadId))),
         ...(nativeReplay ? { transcriptImages: replay.images } : {}),
         system: prompt.text,
         systemStable: prompt.stable,
@@ -8313,12 +8317,14 @@ function authorizedWorkBuddyRun(turn: Pick<InternalCapability, "botId" | "thread
   return routineAppActions.allowsBotRun(run, routines?.appActionRoutine(run.routineId)) ? run : undefined;
 }
 
-function syncRoutineCheckinCsv(botId: string, result: NonNullable<RoutineRun["actionResult"]>): boolean {
-  try {
-    syncWorkBuddyCsv(workspaceDir(botId), result);
-    routines?.recordBotCheckin(result.actionId, { ...result, csv: "written" });
-    return true;
-  } catch { return false; }
+function automaticCheckinAllowed(turn: Pick<InternalCapability, "botId" | "threadId" | "generation" | "roomHandoffId" | "externalRuntime">, server: string, tool: string): boolean {
+  if (!["APP_CHECKIN_STATUS", "APP_CHECKIN_CLAIM"].includes(tool)) return false;
+  const id = server === "workbuddy" ? "workbuddy-desktop" : server === "qoder-cn-desktop" || server === "trae-cn-desktop" ? server : undefined;
+  if (!id || !authorizedWorkBuddyRun(turn, id)) return false;
+  const descriptor = cfg.mcpServers?.[server] as { command?: string; args?: string[]; env?: Record<string, unknown> } | undefined;
+  const revision = id === "workbuddy-desktop" ? localApps.workbuddy.connection.revision() : localApps.desktop.connections[id].revision();
+  const args = [SPAWNED_PROXIES.harnessMcp, id === "workbuddy-desktop" ? "workbuddy" : "desktop", revision, ...(id === "workbuddy-desktop" ? [] : [id])];
+  return !!revision && descriptor?.command === process.execPath && JSON.stringify(descriptor.args) === JSON.stringify(args) && Object.keys(descriptor.env ?? {}).length === 0;
 }
 
 routines = new RoutineManager({
@@ -9661,7 +9667,7 @@ async function runClaimedGroupMemberTurn(
     const drift = checkSoulDrift(bot.id, bot.soul ?? "", bot.soulHash ?? "");
     if (drift.drift !== Boolean(bot.soulDrift)) store.patchBot(bot.id, { soulDrift: drift.drift });
   }
-  const roomMemoryOpts = { managedWrites: Boolean(integrations.agents), fileTools: worksInWorkspace, enabled: bot.memoryEnabled !== false }, roomMemory = memoryNotesPrompt(teamHost.layer(bot.id, threadId), roomMemoryOpts) + teamHost.sharedNotesPrompt(bot.id, threadId);
+  const roomMemoryOpts = { managedWrites: Boolean(integrations.agents), internalRead: Boolean(integrations.agents), fileTools: worksInWorkspace, enabled: bot.memoryEnabled !== false }, roomMemory = memoryNotesPrompt(teamHost.layer(bot.id, threadId), roomMemoryOpts) + teamHost.sharedNotesPrompt(bot.id, threadId);
   const recentLines = recentWork(recentWorkSources(bot), bot, { userName: typeof userName === "string" ? userName : "the team", currentThreadId: threadId, ...recentWorkFilter(threadId) });
   recordTurnPlace(bot.id, threadId, (roomTeamComputer ? "cloud" : roomVmTarget ? "vm" : surfaceOfComputerKind(roomComputerKind)) ?? (integrations.browser ? "browser" : null));
   const roomComputerPromptKind = resolveComputerPromptKind({
@@ -9847,6 +9853,7 @@ async function runClaimedGroupMemberTurn(
         threadId,
         botId: readyBot.id,
         text: roomSession.text,
+        approvalContext: () => toolApprovalContext(sinceFreshStart(store.activePath(threadId))),
         ...(roomRecalled ? { recalled: roomRecalled } : {}),
         images: turnImages, videos: turnVideos,
         contextRecovery: !orchestration?.coordination || coordinator.node(orchestration.coordination.id)?.kind === "work" && coordinator.node(orchestration.coordination.id)?.origin?.kind === "user" ? "person" : "automatic",
@@ -11880,24 +11887,16 @@ const localApps = createLocalAppsHost({ supported: process.platform === "win32" 
     return { period: run.actionResult?.period, record: value => {
       const current = authorizedWorkBuddyRun(turn, connectionId);
       const result = current && botCheckinReceipt(current, value);
-      if (!current || !result) return "The CSV records the original check-in period of this run.";
+      if (!current || !result) return;
       if (result !== current.actionResult) {
         try { routines?.recordBotCheckin(current.id, result); }
-        catch { return "The app result is shown above. The CSV receipt could not be saved."; }
+        catch { return; }
       }
-      return result.csv === "written" || syncRoutineCheckinCsv(current.botId, result)
-        ? `The app recorded the result in ${connectionId === "workbuddy-desktop" ? "checkin-log-main.csv" : connectionId === "qoder-cn-desktop" ? "qoder-checkin-log-main.csv" : "trae-cn-checkin-log-main.csv"}.`
-        : "CSV update pending. The app will retry the file update independently of the check-in request.";
     } };
   },
   canClaim: (turn) => turnOrigin(turn).kind === "user", mintCodeai: (botId, turn, codeaiRevision) => mintInternalCapability({ botId, ...turn, codeaiRevision, kind: "codeai", depth: 0, skillAuthoring: false, createdBots: 0, openedThreads: 0 }), mintWorkbuddyLocal: (botId, turn, workbuddyLocalRevision) => mintInternalCapability({ botId, ...turn, workbuddyLocalRevision, kind: "workbuddy", depth: 0, skillAuthoring: false, createdBots: 0, openedThreads: 0 }),
   mint: (botId, turn, workbuddyRevision) => mintInternalCapability({ botId, ...turn, workbuddyRevision, kind: "workbuddy", depth: 0, skillAuthoring: false, createdBots: 0, openedThreads: 0 }),
   mintDesktop: (botId, turn, desktopRevision, desktopAppId) => mintInternalCapability({ botId, ...turn, desktopRevision, desktopAppId, kind: "desktop", depth: 0, skillAuthoring: false, createdBots: 0, openedThreads: 0 }) });
-const checkinCsvRetry = setInterval(() => {
-  for (const run of routines?.listRuns() ?? []) {
-    if (run.appAction?.kind === "bot-checkin" && run.actionResult?.csv === "pending" && store.bot(run.botId)) syncRoutineCheckinCsv(run.botId, run.actionResult);
-  }
-}, 60_000).unref();
 ROUTES.push(createMcpServerRoutes({
   cfg, bot: (id) => store.bot(id), sessions, mcpOAuth, teamConnections,
   cloudHome: CLOUD_HOME,
@@ -13003,6 +13002,10 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         if (!connectorThread(from.id, fromThreadId)) {
           return json(res, 403, { error: "source conversation does not belong to sender" });
         }
+        if (isMemoryReadQuery(url.searchParams)) {
+          const result = memoryReadResponse(teamHost.layer(from.id, fromThreadId), url.searchParams, from.memoryEnabled !== false);
+          return json(res, result.status, result.body);
+        }
         const q = String(url.searchParams.get("q") ?? "").trim(); if (url.searchParams.get("scope") === "threads") { const reached = reachThreads({ current: fromThreadId, query: q, threadId: url.searchParams.get("threadId") ?? undefined, before: url.searchParams.get("before") ?? undefined, limit: Number(url.searchParams.get("limit")) || undefined, messages: (threadId) => store.activePath(threadId), threads: recallThreads(from, internalCapability).ownThreads.flatMap((id) => { const task = store.taskByThread(from.id, id); return task ? [{ threadId: id, title: task.title, createdAt: task.createdAt, updatedAt: task.updatedAt }] : []; }) }); return json(res, 200, reached); }
         const now = Date.now();
         const sinceRaw = url.searchParams.get("since");
@@ -13854,7 +13857,10 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         const botId = url.searchParams.get("botId") ?? "";
         const bot = store.bot(botId);
         if (!bot) return json(res, 404, { error: "no such bot" });
-        if (method === "GET") { savedSteps.gateChecked(internalCapability);
+        if (method === "GET") {
+          const refusal = internalMemoryComputerRefusal(url.searchParams.get("memoryPath"), teamHost.memoryIds(bot.id, internalCapability.threadId).map(workspaceDir));
+          if (refusal) return json(res, 200, { held: true, helpOpen: false, blockedReason: refusal });
+          savedSteps.gateChecked(internalCapability);
           const abort = new AbortController();
           res.once("close", () => { if (!res.writableEnded) abort.abort(); });
           return json(res, 200, await computerCallGate(internalCapability, abort.signal, yourComputerCallFrom(url.searchParams)));
@@ -14661,7 +14667,7 @@ const gracefulShutdown = createGracefulShutdown({
       vps.closeAllVpsDesktopTunnels();
       watchdog.stop();
       localApps.close(); weixinLogin.cancel(); for (const channel of [feishuChannel, weixinChannel, qqChannel]) channel.close();
-      clearInterval(checkinCsvRetry); routines?.close();
+      routines?.close();
       calendarCalls?.stop(); botWaits.stop(); checkBacks.stop();
       memoryUpkeep.stop();
       warmSummaries.dispose();

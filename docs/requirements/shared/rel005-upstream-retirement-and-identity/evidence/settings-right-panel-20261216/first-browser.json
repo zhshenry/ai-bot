@@ -1,0 +1,9 @@
+{
+  "cases": [
+    {
+      "status": "failed",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-panel-tab=\"details\"]')\u001b[22m\n\n    at C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\settings-right-panel-20261216\\verify.mjs:33:60"
+    }
+  ],
+  "realAccountAccess": false
+}

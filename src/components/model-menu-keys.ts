@@ -103,7 +103,7 @@ export function modelMenuKey(event: ReactKeyboardEvent<HTMLElement>, { query, ty
   }
   if (continuing) handled();
   typed.current = typeaheadText(typed.current, event.key, event.timeStamp);
-  const match = typeaheadMatch(rows.map((row) => row.textContent ?? ""), index, typed.current.text);
+  const match = typeaheadMatch(rows.map((row) => row.querySelector("[data-simple-model-text]")?.textContent ?? row.textContent ?? ""), index, typed.current.text);
   if (match !== null) goTo(rows[match]);
 }
 

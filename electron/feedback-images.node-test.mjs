@@ -75,9 +75,10 @@ test("clipboard BMP is normalized to PNG while malformed offsets and selected BM
   assert.throws(() => service.prepare("Malformed BMP", "test", [{ name: "image.bmp", source: "paste", data: bmp }]), /feedback.imageBitmap/);
   assert.equal(service.list().length, 1);
 });
-test("untrusted windows cannot save or read image attachments through IPC", async () => {
+test("untrusted windows cannot save or read image attachments through IPC", async t => {
   const handlers = new Map();
-  installFeedback({ ipcMain: { handle: (name, action) => handlers.set(name, action) }, allowed: () => false });
+  const directory = fixture(t);
+  installFeedback({ app: { getPath: () => directory, getAppPath: () => directory }, ipcMain: { handle: (name, action) => handlers.set(name, action) }, allowed: () => false });
   for (const channel of ["prepare", "images"]) {
     await assert.rejects(handlers.get("feedback:" + channel)({ sender: {} }, "untrusted"), /local window/);
   }

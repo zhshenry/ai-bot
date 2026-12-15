@@ -1,0 +1,18 @@
+{
+  "startedAt": "2026-12-15T13:29:20.678Z",
+  "info": {
+    "url": "http://127.0.0.1:5173/__pasted-text-composer.html",
+    "backend": "http://127.0.0.1:21806",
+    "botId": "a9cb279a-27da-48fb-a0b1-c7d950a06490",
+    "pid": 35648,
+    "backendPid": 46728,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-UqWAA2"
+  },
+  "cases": [],
+  "errors": [],
+  "console": [],
+  "browser": "159.0.8154.59",
+  "passed": false,
+  "failure": "TypeError: created.ok is not a function",
+  "stack": "TypeError: created.ok is not a function\n    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/pasted-text-composer-20261215/check-ui.mjs:35:20\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)"
+}

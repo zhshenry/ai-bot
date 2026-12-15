@@ -1,0 +1,177 @@
+{
+  "requirement": "REL005",
+  "recordedAt": "2026-12-15T17:37:08.599Z",
+  "implementation": "locally-fixed",
+  "functionalVerification": "passed",
+  "readyForIntegration": false,
+  "browserCases": 5,
+  "relatedTests": 272,
+  "typecheck": "passed",
+  "previewTypecheck": "passed",
+  "scopedLint": "passed",
+  "handoff": {
+    "file": "handoff/receipt.json",
+    "status": "failed",
+    "files": 24,
+    "performedChecks": 1,
+    "requiredChecks": 7
+  },
+  "files": [
+    {
+      "file": "src/state/store.tsx",
+      "object": "6df53452a7dd4f446469bdd92766ba91e3b5de49",
+      "sha256": "8985b59cbc678549103c4f1b5e68905bd943fbd76d35728584749667c229b23d",
+      "actualSha256": "8985b59cbc678549103c4f1b5e68905bd943fbd76d35728584749667c229b23d"
+    },
+    {
+      "file": "src/state/bot-computer-panels.test.ts",
+      "object": "1e38d125e1174534f03a3bbdd9b296efbab80ba9",
+      "sha256": "b91aa95708f5fbb6315fc284d20cd7e6b9700bee80d15724caf11df76fd96531",
+      "actualSha256": "b91aa95708f5fbb6315fc284d20cd7e6b9700bee80d15724caf11df76fd96531"
+    },
+    {
+      "file": "UX-CONTRACT.md",
+      "object": "c79f2c6771f378a2941ebeb2ea369940cf7b1c8f",
+      "sha256": "297fc5039a6c031c9caaabc3345dc8436ee74ee9945aea4b1e5a480d91948ca4",
+      "actualSha256": "297fc5039a6c031c9caaabc3345dc8436ee74ee9945aea4b1e5a480d91948ca4"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "c49f7fa62d0c2305fd951bb4cb0359afa7af70fb",
+      "sha256": "2ced1edd670f3d916bc5da312e62be2521b5088621e10258aedd938a78b7771c",
+      "actualSha256": "2ced1edd670f3d916bc5da312e62be2521b5088621e10258aedd938a78b7771c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "object": "23fae4df9341711670ad8439d6c2dfa5aef4f896",
+      "sha256": "f06d08d0410f6f0d98e28589f67d905296d581b8d830ddb413b16ec7d96fb27b",
+      "actualSha256": "f06d08d0410f6f0d98e28589f67d905296d581b8d830ddb413b16ec7d96fb27b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+      "object": "13f4786a56aead9ef6a439003a29e6db2405f1c1",
+      "sha256": "4020c9469cd5d9e0e0942347e2f41b61ebabf4e1b167338c559e59c2d5bbd474",
+      "actualSha256": "4020c9469cd5d9e0e0942347e2f41b61ebabf4e1b167338c559e59c2d5bbd474"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-settings-right-panel-20261216.md",
+      "object": "0d069e85fe1fc5bebb076b765cd051ec5af88e09",
+      "sha256": "e865f184656eb26f90805e5ba84b96155ee9f7b7de17ec4b58a2c75c5b941afc",
+      "actualSha256": "e865f184656eb26f90805e5ba84b96155ee9f7b7de17ec4b58a2c75c5b941afc"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/settings-right-panel-20261216/preview.tsx",
+      "object": "389583a8fc062000f9b5fd16e1eaaa8d3cc35202",
+      "sha256": "6c5b8971e7fd43cd6865eefa7f1bf8e4626c18f29aa50c10e3f3ea78aa7ab0a5",
+      "actualSha256": "6c5b8971e7fd43cd6865eefa7f1bf8e4626c18f29aa50c10e3f3ea78aa7ab0a5"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/settings-right-panel-20261216/serve.mjs",
+      "object": "224bdf8766253110fd7f4ae1690826d1d7ec0a16",
+      "sha256": "73075a08481edccf40f43330578b033cf2152538455959ed2ae11ef2e4901ba9",
+      "actualSha256": "73075a08481edccf40f43330578b033cf2152538455959ed2ae11ef2e4901ba9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/settings-right-panel-20261216/browser.json",
+      "object": "2e47be9124b94586beb5fa40166ce05bba07617b",
+      "sha256": "dd0df98d5b478232d082d34d0a387979fd7ae04d9329731ec27ed2bb5653089e",
+      "actualSha256": "dd0df98d5b478232d082d34d0a387979fd7ae04d9329731ec27ed2bb5653089e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/settings-right-panel-20261216/first-browser.json",
+      "object": "ba91f3467436c6301c2d25e136e27975b087042c",
+      "sha256": "5ff72ffcb6f9d7631c70493a6595c3d87b598f47e9303281c015faddbe1a5199",
+      "actualSha256": "5ff72ffcb6f9d7631c70493a6595c3d87b598f47e9303281c015faddbe1a5199"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/settings-right-panel-20261216/probe.json",
+      "object": "133012a8a6f842f5f4a71216185ed5b433ea9d61",
+      "sha256": "5e130424d49b29719f325db6a8a379b9869bf9c3898c2f99c86b126613a7303d",
+      "actualSha256": "5e130424d49b29719f325db6a8a379b9869bf9c3898c2f99c86b126613a7303d"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/settings-right-panel-20261216/second-browser.json",
+      "object": "6fef2320484c427956e771e1337fbc7ee8d01132",
+      "sha256": "92cd92049432d8581a09d9fbc59ace46b28d1ca4c7be1bd191074aec9dd732c4",
+      "actualSha256": "92cd92049432d8581a09d9fbc59ace46b28d1ca4c7be1bd191074aec9dd732c4"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/settings-right-panel-20261216/third-closed-1440-closed.png",
+      "object": "77ee041b33f52d3604a45ca659f6e5e284852211",
+      "sha256": "6857ff3d71a55230c04ac9bbb06576310672729c7a2ec6035193283adce062fc",
+      "actualSha256": "6857ff3d71a55230c04ac9bbb06576310672729c7a2ec6035193283adce062fc"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/settings-right-panel-20261216/third-closed-1440-open.png",
+      "object": "e3dc2dc1d98b494b6e4d5722f1dd0123d0bd96d7",
+      "sha256": "8ca149d78ede6e3e2ec2c206fde80faf326887a0e023c02f5c27b315879fcb0b",
+      "actualSha256": "8ca149d78ede6e3e2ec2c206fde80faf326887a0e023c02f5c27b315879fcb0b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/settings-right-panel-20261216/third-library-1440-closed.png",
+      "object": "b6005df4b761d85eed16ecfef29884091c83c68b",
+      "sha256": "c6d9be2925c9947142c8d1cb6f18dc51d6be06df351dd47c31d5e6430694be17",
+      "actualSha256": "c6d9be2925c9947142c8d1cb6f18dc51d6be06df351dd47c31d5e6430694be17"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/settings-right-panel-20261216/third-library-1440-open.png",
+      "object": "ae38569ca3fdf65764e50c79ceb07e36e8e87ad4",
+      "sha256": "03f3487a9988b158e11a5b778db672bdc7c455e9677a59f763995fac70bbd2bd",
+      "actualSha256": "03f3487a9988b158e11a5b778db672bdc7c455e9677a59f763995fac70bbd2bd"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/settings-right-panel-20261216/third-library-en-1024-closed.png",
+      "object": "6f1fc5e3e440348b07bc11a138470e33f2c22d04",
+      "sha256": "a4f0556754502198d4c8674a7fc699a15760b1b51fc4d9f125e24f4ac4db68b5",
+      "actualSha256": "a4f0556754502198d4c8674a7fc699a15760b1b51fc4d9f125e24f4ac4db68b5"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/settings-right-panel-20261216/third-library-en-1024-open.png",
+      "object": "9b19c7ab764912475de80bbfee66e23fdf2810d8",
+      "sha256": "be4cc05ee83d15d93ea2b1cc5e1314b90659a69eebf1e5a35ee3184905a62072",
+      "actualSha256": "be4cc05ee83d15d93ea2b1cc5e1314b90659a69eebf1e5a35ee3184905a62072"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/settings-right-panel-20261216/third-overview-1440-closed.png",
+      "object": "97638e6ffb9fa5b691dc9db60b5308cf6be317b6",
+      "sha256": "a3656518f1ed48ce76a093155fe4ae2c0a5dba95c6880a29822d69af1ea7b060",
+      "actualSha256": "a3656518f1ed48ce76a093155fe4ae2c0a5dba95c6880a29822d69af1ea7b060"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/settings-right-panel-20261216/third-overview-1440-open.png",
+      "object": "0c920488af6c1fb952fe114ff37c8da3c7ec6c4e",
+      "sha256": "24fa49cf7cdc01375bb9cd9b6fce62f7b47aa6f0aff5cd56d6333dd6a4355160",
+      "actualSha256": "24fa49cf7cdc01375bb9cd9b6fce62f7b47aa6f0aff5cd56d6333dd6a4355160"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/settings-right-panel-20261216/third-overview-2048-closed.png",
+      "object": "89f4a0e9a1b7aae42f56d25217c3f6f92749c883",
+      "sha256": "dc3139f8de04bf60f67d7c0ddffd2602c94267cbb77e8bfc7cca0bba740664da",
+      "actualSha256": "dc3139f8de04bf60f67d7c0ddffd2602c94267cbb77e8bfc7cca0bba740664da"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/settings-right-panel-20261216/third-overview-2048-open.png",
+      "object": "4adcaf9c9d243c9543e0ff7b3ae7da1b0367ce7b",
+      "sha256": "937f9a8da5df9047c9533c4c433af9f1cd28f1fdfc217e683358422d646bd74b",
+      "actualSha256": "937f9a8da5df9047c9533c4c433af9f1cd28f1fdfc217e683358422d646bd74b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/settings-right-panel-20261216/verification-summary.json",
+      "object": "9d9453297f1d648fb6e604ea3ba7c255c81d8b15",
+      "sha256": "09105809b033b2fd2dd2cbb7a4fbae6a7936924f9f2c7731041e9270b9801e61",
+      "actualSha256": "09105809b033b2fd2dd2cbb7a4fbae6a7936924f9f2c7731041e9270b9801e61"
+    }
+  ],
+  "logs": [
+    {
+      "file": "docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\settings-right-panel-20261216\\handoff\\check-1.log",
+      "expectedSha256": "42d39de7632f32234b0365d2d24c41a741352f49cb5e95861aee28364f4ac759",
+      "actualSha256": "42d39de7632f32234b0365d2d24c41a741352f49cb5e95861aee28364f4ac759"
+    }
+  ],
+  "drift": [],
+  "logDrift": [],
+  "realDataAccess": false,
+  "installed": false,
+  "published": false
+}

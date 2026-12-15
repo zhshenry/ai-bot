@@ -1,5 +1,17 @@
 # REL019 验收
 
+## 新建 Bot 默认请求批准（2026-12-15）
+
+新 Bot 未显式选择权限时保存为 ask，创建草稿显示同一权限；普通创建、首次初始化及团队创建使用相同默认值。既有 Bot、旧记录缺少权限字段的兼容回退及显式保存的默认权限不变。
+
+定向验证：`pnpm exec vitest run server/store.test.ts server/approval-mode.test.ts server/new-bot-defaults.test.ts src/lib/bot-creation-draft.test.ts src/lib/new-bot.test.ts server/new-bot-defaults.e2e.test.ts`，6 文件、224 项通过、1 项跳过。新增回归先在旧实现复现 4 项失败，再验证修改后通过。真实 HTTP 用例通过 `launchVerificationServer` 创建独立临时数据和服务，覆盖无默认值创建、显式 full 默认值、跳过保存模板及已有 Bot 权限保持。
+
+范围 Lint 使用 `pnpm exec oxlint --deny-warnings` 检查本次 9 份源码及测试文件，通过。开发交接按 schema 3 明确安排冻结候选的 Windows 完整八片：本次执行必跑守卫、受影响的关键契约、新增／修改测试及 Node 检查，将未修改的自动发现消费者交给准确候选的完整矩阵；消费回执时仍须重新认证该候选的完整 Windows run／attempt。实际状态、检查命令、文件哈希和日志见[代码与需求正文交接](../../../../.aibot-scratch/verify-evidence/rel019-new-bot-ask-20261215-checked/receipt.json)；共享总表因其他任务持续写入而[单独交接](../../../../.aibot-scratch/verify-evidence/rel019-new-bot-ask-20261215-register/receipt.json)，就绪须同时核对两份回执和最终指纹。
+
+[第二次交接](../../../../.aibot-scratch/verify-evidence/rel019-new-bot-ask-20261215-final/receipt.json)的关键回归为 1,221 项通过、1 项平台跳过、2 项失败：数据导出和模拟推送夹具仍依赖旧的 Full 默认值，在新的 Ask 下正确等待审批。已将这两处夹具的所需权限显式设为 full，单独复测 2 项通过、14 项因筛选未运行；保持产品新建默认 Ask。
+
+[首次交接](../../../../.aibot-scratch/verify-evidence/rel019-new-bot-ask-20261215-first/receipt.json)中的 CI 契约、源码守卫及 file-guard 准备通过；共享需求总表在运行期间被其他任务修改，文件指纹失效后主动终止其关联测试，原日志保留，不作为就绪凭证。完整 Windows 候选、构建安装和发布不在本次验证范围内。原发行结果及下方历史验收保持原记录。
+
 2026-12-07 发行复核：本轮改动已随 [v0.2.3-rc.3](../rel002-release-and-issue-workflow/release-v0.2.3-rc.3-20261206.md#最终发行结果) 在 main 发布。准确候选完整 Windows 门禁、草稿与公开原件下载、真实 NSIS，以及 RC2／v0.2.2 内置 updater 自动重启与原便利贴 ID 保留通过。 本发布聊天追加发行授权；随包 file-guard 的写入、旧内容删除拒绝和有效删除实际通过。原生 CLI 按用户决定沿用原系统与项目，文件工具保护不代表所有原生 CLI 或外部 MCP 写入均进入 Pi 备份。
 
 2026-12-06：审批、文件保护及界面专项验证通过。用户后续明确不需要新增 Windows 进程隔离，已恢复 CLI 原系统、原项目与原生历史执行，移除 AppContainer 及项目／配置副本；历史隔离失败保留记录，不再是交付阻塞，也不再要求用户复测。完整 Windows 候选门禁和安装验收尚未进行。所有变更验证使用独立临时目录、回环模型、MCP 夹具和服务，不对用户正在运行的应用或资料执行变更。

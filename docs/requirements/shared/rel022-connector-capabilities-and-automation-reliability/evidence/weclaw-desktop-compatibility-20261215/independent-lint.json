@@ -1,0 +1,9 @@
+{
+  "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/working-folder-dialog-20261215/serve.mjs",
+  "sha256": "3fc185706330c3c9a5cc7fe9b1f2ce2ce54d01163f7813a856bfd672bb0203e5",
+  "scopeContainsFile": false,
+  "error": "eslint(no-unsafe-finally) at line 21",
+  "originalLog": "handoff-core-attempt-1/check-2.log",
+  "impact": "REL005 standalone UI prototype server, not imported by the WeClaw connector or its bundle",
+  "action": "Preserve owner changes; retain global failure and run scoped lint with all mandatory handoff tests unchanged"
+}

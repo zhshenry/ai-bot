@@ -1,0 +1,9 @@
+{
+  "file": "src/components/bot-panel/LibraryTab.tsx",
+  "baseline": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "guard": "src/lib/copy-text.guard.test.ts",
+  "pattern": "navigator\\s*\\??\\.\\s*clipboard\\s*\\??\\.\\s*writeText",
+  "baselineMatch": false,
+  "currentMatch": true,
+  "note": "The earlier independent-source-guards.json literal counter does not match optional chaining; this record uses the actual guard expression. Its line counts include a final empty split entry."
+}

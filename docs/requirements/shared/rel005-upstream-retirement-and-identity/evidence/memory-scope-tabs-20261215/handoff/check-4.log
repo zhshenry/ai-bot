@@ -1,0 +1,147 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ scripts/testing/file-size-ratchet.test.ts (1 test | 1 failed) 637ms
+     × no listed file grows, and no new file over 1,000 lines goes unlisted 635ms
+ ❯ src/lib/copy-text.guard.test.ts (2 tests | 2 failed) 15ms
+     × go through copyText, never navigator.clipboard.writeText directly 9ms
+     × scans the real sources: the helper itself is the one direct write it finds 4ms
+
+ Test Files  2 failed (2)
+      Tests  3 failed (3)
+   Start at  17:49:28
+   Duration  2.58s (transform 803ms, setup 1.36s, import 211ms, tests 652ms, environment 0ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/testing/file-size-ratchet.test.ts > source files stay a readable size > no listed file grows, and no new file over 1,000 lines goes unlisted
+AssertionError: See server/host/README.md: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "src/components/AttachmentPreview.tsx grew to 1038 lines (listed at 1025): move code out, do not add here",
++ ]
+
+ ❯ scripts/testing/file-size-ratchet.test.ts:74:51
+     72|       }
+     73|     }
+     74|     expect(problems, "See server/host/README.md").toEqual([]);
+       |                                                   ^
+     75|   });
+     76| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/lib/copy-text.guard.test.ts > clipboard writes > go through copyText, never navigator.clipboard.writeText directly
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "components/bot-panel/LibraryTab.tsx",
++ ]
+
+ ❯ src/lib/copy-text.guard.test.ts:24:20
+     22|   it("go through copyText, never navigator.clipboard.writeText directl…
+     23|     const direct = files.filter((file) => file.name !== HELPER && DIRE…
+     24|     expect(direct).toEqual([]);
+       |                    ^
+     25|   });
+     26|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/lib/copy-text.guard.test.ts > clipboard writes > scans the real sources: the helper itself is the one direct write it finds
+AssertionError: expected [ …(2) ] to deeply equal [ 'lib/copy-text.ts' ]
+
+- Expected
++ Received
+
+  [
++   "components/bot-panel/LibraryTab.tsx",
+    "lib/copy-text.ts",
+  ]
+
+ ❯ src/lib/copy-text.guard.test.ts:29:91
+     27|   it("scans the real sources: the helper itself is the one direct writ…
+     28|     expect(files.length).toBeGreaterThan(100);
+     29|     expect(files.filter((file) => DIRECT_WRITE.test(file.text)).map((f…
+       |                                                                                           ^
+     30|     for (const sample of ["navigator.clipboard.writeText(x)", "navigat…
+     31|       expect(DIRECT_WRITE.test(sample), sample).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+Command failed: C:\Program Files\nodejs\node.exe C:\Myself\vibe_coding\ai_bot\scripts\release\preflight-vitest.mjs run C:\Myself\vibe_coding\ai_bot\docs\requirements\shared\rel005-upstream-retirement-and-identity\evidence\memory-scope-tabs-20261215\handoff\check-4.log.input.json
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/testing/file-size-ratchet.test.ts > source files stay a readable size > no listed file grows, and no new file over 1,000 lines goes unlisted
+AssertionError: See server/host/README.md: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "src/components/AttachmentPreview.tsx grew to 1038 lines (listed at 1025): move code out, do not add here",
++ ]
+
+ ❯ scripts/testing/file-size-ratchet.test.ts:74:51
+     72|       }
+     73|     }
+     74|     expect(problems, "See server/host/README.md").toEqual([]);
+       |                                                   ^
+     75|   });
+     76| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  src/lib/copy-text.guard.test.ts > clipboard writes > go through copyText, never navigator.clipboard.writeText directly
+AssertionError: expected [ Array(1) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "components/bot-panel/LibraryTab.tsx",
++ ]
+
+ ❯ src/lib/copy-text.guard.test.ts:24:20
+     22|   it("go through copyText, never navigator.clipboard.writeText directl…
+     23|     const direct = files.filter((file) => file.name !== HELPER && DIRE…
+     24|     expect(direct).toEqual([]);
+       |                    ^
+     25|   });
+     26|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  src/lib/copy-text.guard.test.ts > clipboard writes > scans the real sources: the helper itself is the one direct write it finds
+AssertionError: expected [ …(2) ] to deeply equal [ 'lib/copy-text.ts' ]
+
+- Expected
++ Received
+
+  [
++   "components/bot-panel/LibraryTab.tsx",
+    "lib/copy-text.ts",
+  ]
+
+ ❯ src/lib/copy-text.guard.test.ts:29:91
+     27|   it("scans the real sources: the helper itself is the one direct writ…
+     28|     expect(files.length).toBeGreaterThan(100);
+     29|     expect(files.filter((file) => DIRECT_WRITE.test(file.text)).map((f…
+       |                                                                                           ^
+     30|     for (const sample of ["navigator.clipboard.writeText(x)", "navigat…
+     31|       expect(DIRECT_WRITE.test(sample), sample).toBe(true);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+

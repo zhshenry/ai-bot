@@ -1,0 +1,461 @@
+{
+  "status": "passed",
+  "scope": "Current vendor JavaScript executed with synthetic identities, injected platform metadata and an owned loopback HTTP service. No real login, claim, credential store, or Desktop process.",
+  "versions": {
+    "qoder": "0.6.9",
+    "trae": "3.4.33"
+  },
+  "profile": {
+    "productId": "qoder-cn",
+    "clientId": "732aef47-9cf2-46a2-95fe-4cebb5d0d1fa",
+    "bizVariant": "qoder",
+    "redirect": null
+  },
+  "nativeSources": [
+    {
+      "name": "fUi",
+      "source": "Qoder CN 0.6.9",
+      "offset": 1597181,
+      "sha256": "4dd1f773a86bf959eb9aebde4f2947309a739fd2f89735a3e52418aa638d4599"
+    },
+    {
+      "name": "mUi",
+      "source": "Qoder CN 0.6.9",
+      "offset": 1597247,
+      "sha256": "25908159455534456e000be2c26e39ae99d4fadc9689e4c7c08d83eefa42cbbf"
+    },
+    {
+      "name": "vUi",
+      "source": "Qoder CN 0.6.9",
+      "offset": 1597556,
+      "sha256": "437890a18ecc0587048b053cf483b52d816bbfe71f71a5ed0087b71e009069dd"
+    },
+    {
+      "name": "dh",
+      "source": "Qoder CN 0.6.9",
+      "offset": 1586033,
+      "sha256": "9d1c30d19017b6f4ce706176e02596fd5d666c84c90943c6bd8182224f7737aa"
+    },
+    {
+      "name": "a_",
+      "source": "Qoder CN 0.6.9",
+      "offset": 1586122,
+      "sha256": "c53ee0f44b39faa3f01610691cb1315b4529e1f4d6fb94f35949a1e22220c390"
+    },
+    {
+      "name": "oUi",
+      "source": "Qoder CN 0.6.9",
+      "offset": 1586646,
+      "sha256": "7ede47641dcb75f5d753641fadb6c65f588abfd8a8b5ae0ac2fd5b7985f93367"
+    },
+    {
+      "name": "Lqt",
+      "source": "Qoder CN 0.6.9",
+      "offset": 1605501,
+      "sha256": "8d5b5349f658450f379f4e38dee47f91afcb45694d4c6a7fa13f25556a740b19"
+    },
+    {
+      "name": "SUi",
+      "source": "Qoder CN 0.6.9",
+      "offset": 1600730,
+      "sha256": "9675ded19d8502c49167ae2ee7b63fc7abc6ac78415111e9bef6a79918db09f4"
+    },
+    {
+      "name": "Tk",
+      "source": "Qoder CN 0.6.9",
+      "offset": 1603401,
+      "sha256": "bc9bc42116764e97f0ad2643026abb22bd85c310665219af885c0b4e2cc4e553"
+    },
+    {
+      "name": "PUi",
+      "source": "Qoder CN 0.6.9",
+      "offset": 1603823,
+      "sha256": "95a832577b07dda2a29b53732b3cfef000c5e25f071cb0e17da91a9dc072d54d"
+    },
+    {
+      "name": "xje",
+      "source": "TRAE CN 3.4.33",
+      "offset": 1635834,
+      "sha256": "fc4ad1b59c8d33e9ce3545ff93c384eb37406db155f2780a361a10fc5598cb69"
+    },
+    {
+      "name": "Mje",
+      "source": "TRAE CN 3.4.33",
+      "offset": 1635993,
+      "sha256": "93a01bd18f284b5dfff47e1417b5ee201aa7f6d1278ef10668417ceadbb30385"
+    },
+    {
+      "name": "Oje",
+      "source": "TRAE CN 3.4.33",
+      "offset": 1636221,
+      "sha256": "95864298514f3a24688a0ce2588926d9bf4194945de4dbbeae11acecefb136e6"
+    },
+    {
+      "name": "exchangeTokenByAuthCode",
+      "source": "TRAE CN 3.4.33",
+      "offset": 1640468,
+      "sha256": "fc16854398e79033323bee7b565f891640eeaf233ae1f372ff9394e6ed0b7edd"
+    },
+    {
+      "name": "exchangeTokenByRefreshToken",
+      "source": "TRAE CN 3.4.33",
+      "offset": 1639921,
+      "sha256": "6dda8f1e619a07b589adc5b9fda68184c4a8933d2f26bf0d908946273af196dd"
+    },
+    {
+      "name": "_requestCheckinCredits",
+      "source": "TRAE CN 3.4.33",
+      "offset": 2354753,
+      "sha256": "05363f228f8bd6bc27979e7017f7b20b63f9710ac387d4577dde2388fe4de739"
+    }
+  ],
+  "files": [
+    {
+      "path": "C:\\Users\\henry\\AppData\\Local\\Programs\\Qoder CN\\.qoder-versions\\0.6.9\\resources\\app.asar",
+      "sha256": "f28069dc7111fa3979cc142ae2431e7bd7d85adfb84062102b523d853030bb18"
+    },
+    {
+      "path": "C:\\Users\\henry\\AppData\\Local\\Programs\\Trae CN\\resources\\app\\out\\main.js",
+      "sha256": "9299d3c9b3410bbbc0d37b430645b921871f30cc2c920133255a973ee6803652"
+    }
+  ],
+  "nativeDeviceMetadata": {
+    "qoder": "Separate runtime-info component; its real account/device acceptance was not run.",
+    "trae": "Registered AHA/device identity must be initialized and bound; a synthetic device was injected here."
+  },
+  "checks": [
+    {
+      "name": "Qoder current product builds native PKCE browser login without the old QoderWork redirect",
+      "passed": true
+    },
+    {
+      "name": "Qoder native device poll returns independently owned fixture credentials",
+      "passed": true
+    },
+    {
+      "name": "Qoder native refresh rotates access and refresh tokens without a Desktop process",
+      "passed": true
+    },
+    {
+      "name": "Qoder native API transport refreshes one unauthorized read and preserves account context",
+      "passed": true
+    },
+    {
+      "name": "Qoder native API transport submits one fixture claim and reads back its outcome",
+      "passed": true
+    },
+    {
+      "name": "Qoder native API transport never retries an unauthorized write",
+      "passed": true
+    },
+    {
+      "name": "Qoder unknown writes are resolved by reading, never replayed",
+      "passed": true
+    },
+    {
+      "name": "Qoder native API transport rejects another origin",
+      "passed": true
+    },
+    {
+      "name": "TRAE native PKCE, P-256 key generation and renewal signature work without Electron",
+      "passed": true
+    },
+    {
+      "name": "TRAE native auth-code exchange builds the current HTTP request independently",
+      "passed": true
+    },
+    {
+      "name": "TRAE native refresh sends a device proof verified by the owned service",
+      "passed": true
+    },
+    {
+      "name": "TRAE native status and claim use IDE req_source and read back the fixture result",
+      "passed": true
+    },
+    {
+      "name": "TRAE native requests reject a changed account before any submission",
+      "passed": true
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/v1/deviceToken/poll",
+      "headers": [
+        "host",
+        "connection",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "user-agent",
+        "accept-encoding"
+      ],
+      "bodyFields": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/deviceToken/refresh",
+      "headers": [
+        "host",
+        "connection",
+        "accept",
+        "content-type",
+        "accept-language",
+        "sec-fetch-mode",
+        "user-agent",
+        "accept-encoding",
+        "content-length"
+      ],
+      "bodyFields": [
+        "refresh_token"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sash/api/v1/me/campaigns",
+      "headers": [
+        "host",
+        "connection",
+        "accept",
+        "authorization",
+        "cosy-clienttype",
+        "user-agent",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding"
+      ],
+      "bodyFields": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/deviceToken/refresh",
+      "headers": [
+        "host",
+        "connection",
+        "accept",
+        "content-type",
+        "accept-language",
+        "sec-fetch-mode",
+        "user-agent",
+        "accept-encoding",
+        "content-length"
+      ],
+      "bodyFields": [
+        "refresh_token"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/sash/api/v1/me/campaigns",
+      "headers": [
+        "host",
+        "connection",
+        "accept",
+        "authorization",
+        "cosy-clienttype",
+        "user-agent",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding"
+      ],
+      "bodyFields": []
+    },
+    {
+      "method": "POST",
+      "path": "/sash/api/v1/me/campaigns/fixture-daily/claim",
+      "headers": [
+        "host",
+        "connection",
+        "accept",
+        "authorization",
+        "cosy-clienttype",
+        "user-agent",
+        "content-type",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "bodyFields": []
+    },
+    {
+      "method": "GET",
+      "path": "/sash/api/v1/me/campaigns",
+      "headers": [
+        "host",
+        "connection",
+        "accept",
+        "authorization",
+        "cosy-clienttype",
+        "user-agent",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding"
+      ],
+      "bodyFields": []
+    },
+    {
+      "method": "POST",
+      "path": "/sash/api/v1/me/campaigns/fixture-daily/claim",
+      "headers": [
+        "host",
+        "connection",
+        "accept",
+        "authorization",
+        "cosy-clienttype",
+        "user-agent",
+        "content-type",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "bodyFields": []
+    },
+    {
+      "method": "POST",
+      "path": "/sash/api/v1/me/campaigns/fixture-daily/claim",
+      "headers": [
+        "host",
+        "connection",
+        "accept",
+        "authorization",
+        "cosy-clienttype",
+        "user-agent",
+        "content-type",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding",
+        "content-length"
+      ],
+      "bodyFields": []
+    },
+    {
+      "method": "GET",
+      "path": "/sash/api/v1/me/campaigns",
+      "headers": [
+        "host",
+        "connection",
+        "accept",
+        "authorization",
+        "cosy-clienttype",
+        "user-agent",
+        "accept-language",
+        "sec-fetch-mode",
+        "accept-encoding"
+      ],
+      "bodyFields": []
+    },
+    {
+      "method": "POST",
+      "path": "/trae/api/v3/oauth/ExchangeToken",
+      "headers": [
+        "host",
+        "connection",
+        "authorization",
+        "content-type",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "user-agent",
+        "accept-encoding",
+        "content-length"
+      ],
+      "bodyFields": [
+        "ClientID",
+        "AuthCode",
+        "CodeVerifier",
+        "DeviceInfo",
+        "IDEVersion"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/trae/api/v3/oauth/ExchangeToken",
+      "headers": [
+        "host",
+        "connection",
+        "authorization",
+        "content-type",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "user-agent",
+        "accept-encoding",
+        "content-length"
+      ],
+      "bodyFields": [
+        "ClientID",
+        "ClientSecret",
+        "RefreshToken",
+        "DeviceInfo",
+        "DeviceProof",
+        "IDEVersion"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/trae/api/v2/ug/checkin_credits/status",
+      "headers": [
+        "host",
+        "connection",
+        "authorization",
+        "x-device-id",
+        "content-type",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "user-agent",
+        "accept-encoding",
+        "content-length"
+      ],
+      "bodyFields": [
+        "req_source"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/trae/api/v2/ug/checkin_credits/claim",
+      "headers": [
+        "host",
+        "connection",
+        "authorization",
+        "x-device-id",
+        "content-type",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "user-agent",
+        "accept-encoding",
+        "content-length"
+      ],
+      "bodyFields": [
+        "req_source"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/trae/api/v2/ug/checkin_credits/status",
+      "headers": [
+        "host",
+        "connection",
+        "authorization",
+        "x-device-id",
+        "content-type",
+        "accept",
+        "accept-language",
+        "sec-fetch-mode",
+        "user-agent",
+        "accept-encoding",
+        "content-length"
+      ],
+      "bodyFields": [
+        "req_source"
+      ]
+    }
+  ],
+  "realProviderRequests": 0,
+  "realCredentialsRead": false,
+  "desktopProcessesStarted": 0,
+  "liveAccountVerified": false
+}

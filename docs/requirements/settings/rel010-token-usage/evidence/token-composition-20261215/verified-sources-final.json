@@ -1,0 +1,55 @@
+{
+  "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "sources": [
+    {
+      "file": "src/components/settings/pages/TokenUsagePage.tsx",
+      "sha256": "e70374a15d52dddd19ff1a836c6931639527adec4120128a7b3c13bd8c2bf4ab",
+      "object": "a95566fa2cd9cf909d85ba8c78375d5787455904"
+    },
+    {
+      "file": "src/components/settings/pages/TokenUsagePage.css",
+      "sha256": "c744d65ef94b5eea607d4716a25a2460a9001c5d6e3c07f5ae542b20d912bfb5",
+      "object": "3093542fc40d593308769add9135555e27a69eab"
+    },
+    {
+      "file": "src/components/settings/pages/TokenUsageBreakdown.tsx",
+      "sha256": "79ee9eb0c1dfcd4834161ff44e40072a7f2140212a7176f68b2763eeaef5d707",
+      "object": "ba9b867695001095f421164d881384e8fb08b13b"
+    },
+    {
+      "file": "src/components/settings/pages/TokenUsagePage.test.ts",
+      "sha256": "992eacfd75f8e07c1470c9e4b7deab78857ed53af1b1869123088475c08b7197",
+      "object": "3bc363d007bcfb053cf81a6ddb9a23080399296f"
+    },
+    {
+      "file": "src/components/settings/pages/token-usage-view.ts",
+      "sha256": "c8c4225ee4789c0e9655efae7276629e81d9cf5f03c1599c07c9c5f03ee92246",
+      "object": "8db33ae42c30509a327633b10e594c18da18cc52"
+    },
+    {
+      "file": "src/components/settings/pages/token-usage-view.test.ts",
+      "sha256": "916bb951423690ff00f7b67f3a097682cde636e5f941368c1c9b9006801d569a",
+      "object": "50147a055bc74fb8386ed5e8cc7b66f3abe1d01d"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "c35e975e997df60ba258da6042f8616055d01bb283b76a973fa09719dbd74532",
+      "object": "b3589c9c81ec737be8664d39ca75cca352cbd866"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "4c56f4c81d19c9f05af897026d5db5c31890934988b28abda23bdda827cd88f9",
+      "object": "8aad2bcf11c4018a786e2daf1e826f06e781b15e"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "73ff2d7d848d169f7a1ae75e8a283a2a3166f583a49596004184f11feeec179c",
+      "object": "dba03135e33a0105850d99ed4e3d88359d90c8a9"
+    }
+  ],
+  "handoff": "handoff-source-3/receipt.json",
+  "handoffStatus": "failed",
+  "sameAsHandoff": true,
+  "selectedImageSha256": "c74215b9386010373f50e124fed65f397a029cff7ae208e249d487d66bc61363",
+  "recordedAt": "2026-12-15T11:35:15.044Z"
+}

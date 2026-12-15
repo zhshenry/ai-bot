@@ -1,14 +1,16 @@
 
 
-import { AppWindow, ChevronDown, FileText, Globe } from "lucide-react";
+import { AppWindow, ChevronDown, ExternalLink, FileText, Globe, Link, MessageSquareText } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
 
 import { t } from "@/lib/i18n";
+import { copyText } from "@/lib/copy-text";
 import { usePageOpener } from "@/lib/page-open";
 import { useShowThreads } from "@/lib/thread-preferences";
 import { SIDEBAR_INLINE, useMediaQuery } from "@/lib/use-media-query";
 import { openBotThread, type Bot } from "@/state/store";
 import { AttachedFileChip } from "../AttachmentPreview";
+import { useRowMenu, type RowMenuItem } from "../use-row-menu";
 import type { PanelPageId } from "./page-registry";
 import { Card, CardLabel, NavRow } from "./rows";
 import { useStoreDispatch } from "@/state/store-select";
@@ -30,6 +32,11 @@ function ShowAll({ group, onClick }: { group: string; onClick: () => void }) {
   );
 }
 
+function MenuRow({ label, items, children }: { label: string; items: readonly RowMenuItem[]; children: ReactNode }) {
+  const menu = useRowMenu(label, items);
+  return <div {...menu.trigger}>{children}{menu.node}</div>;
+}
+
 export function LibraryTab({ bot }: { bot: Bot; onOpen: (page: PanelPageId) => void }) {
   const dispatch = useStoreDispatch();
   const openPage = usePageOpener();
@@ -47,6 +54,7 @@ export function LibraryTab({ bot }: { bot: Bot; onOpen: (page: PanelPageId) => v
     dispatch({ type: "focusMessage", threadId, messageId });
     if (phone) dispatch({ type: "toggleSettings", open: false });
   };
+  const locate = (threadId: string, messageId: string): RowMenuItem => ({ id: "locate", label: t("execution.locate"), icon: MessageSquareText, onSelect: () => showInChat(threadId, messageId) });
 
   if (pages.length + apps.length + shared.length + unshared.length === 0) {
     return (
@@ -62,8 +70,14 @@ export function LibraryTab({ bot }: { bot: Bot; onOpen: (page: PanelPageId) => v
       {pages.length > 0 && (
         <Card label={t("botPanel.library.pages")} anchor="pages">
           {shown("pages", pages).map((page) => (
-            <NavRow key={page.url} data-panel-row="page" icon={Globe} title={<span className="block truncate">{page.title}</span>}
-              hint={<span className="block truncate">{threadLabel(bot, page.threadId, showThreads) ?? page.url}</span>} onClick={() => openPage(page.url)} />
+            <MenuRow key={page.url} label={page.title} items={[
+              { id: "open", label: t("chat.preview.openPage"), icon: ExternalLink, onSelect: () => openPage(page.url) },
+              { id: "copy", label: t("chat.page.copyLink"), icon: Link, onSelect: () => void copyText(page.url) },
+              locate(page.threadId, page.messageId),
+            ]}>
+              <NavRow data-panel-row="page" icon={Globe} title={<span className="block truncate">{page.title}</span>}
+                hint={<span className="block truncate">{threadLabel(bot, page.threadId, showThreads) ?? page.url}</span>} onClick={() => openPage(page.url)} />
+            </MenuRow>
           ))}
         </Card>
       )}
@@ -84,7 +98,7 @@ export function LibraryTab({ bot }: { bot: Bot; onOpen: (page: PanelPageId) => v
           <ul className="flex flex-col gap-1.5">
             {shown("files", shared).map((item) => (
               <li key={`${item.threadId}:${item.messageId}:${item.file.path}`} className="min-w-0">
-                <AttachedFileChip file={item.file} message={{ threadId: item.threadId, messageId: item.messageId }} linked={item.file.linked} note={threadLabel(bot, item.threadId, showThreads)} className="w-full max-w-none" />
+                <AttachedFileChip file={item.file} message={{ threadId: item.threadId, messageId: item.messageId }} linked={item.file.linked} note={threadLabel(bot, item.threadId, showThreads)} className="w-full max-w-none" menuItems={[locate(item.threadId, item.messageId)]} />
               </li>
             ))}
             {(open.has("files") ? unshared : unshared.slice(0, Math.max(0, LIBRARY_SHOWN - shared.length))).map((path) => (

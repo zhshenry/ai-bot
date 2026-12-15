@@ -1,6 +1,14 @@
+import type { WelinkCliInstallState } from './welink-cli-install.mjs';
+
 export type FeedbackProduct = 'onosan_workbench' | 'cmo_workbench' | 'echobuddy' | 'ai_bot';
 export type FeedbackMode = 'auto' | 'online' | 'intranet';
 export type FeedbackChannel = 'online' | 'welink' | 'unavailable';
+export type FeedbackLoginState = {
+  phase: 'unknown' | 'checking' | 'required' | 'requesting' | 'waiting' | 'scanned' | 'verifying' | 'ready' | 'error' | 'external' | 'cancelled';
+  message: string;
+  qr?: string;
+  url?: string;
+};
 export type FeedbackDelivery = {
   mode: FeedbackMode;
   channel: FeedbackChannel;
@@ -9,6 +17,10 @@ export type FeedbackDelivery = {
   checkedAt?: string;
   receiver: string;
   cliAvailable: boolean;
+  cliPath?: string;
+  cliSelectedPath?: string;
+  cliInstall?: WelinkCliInstallState;
+  login?: FeedbackLoginState;
 };
 export type FeedbackEvent = { time?: string; stage?: string; status?: string; errorCode?: string; messageId?: string; operationId?: string; toolCallId?: string; tool?: string; selectedItemIds?: string[]; targetId?: string; itemId?: string };
 export type FeedbackImageType = 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif';
@@ -39,6 +51,15 @@ export interface FeedbackBridge {
   list(): Promise<FeedbackRecord[]>;
   delivery(force?: boolean): Promise<FeedbackDelivery>;
   setMode(mode: FeedbackMode): Promise<FeedbackDelivery>;
+  chooseCli(): Promise<FeedbackDelivery>;
+  resetCli(): Promise<FeedbackDelivery>;
+  installCli(): Promise<FeedbackDelivery>;
+  checkLogin(): Promise<FeedbackLoginState>;
+  login(restart?: boolean): Promise<FeedbackLoginState>;
+  cancelLogin(): Promise<FeedbackLoginState>;
+  openLoginUrl(): Promise<void>;
+  openLoginTerminal(): Promise<FeedbackLoginState>;
+  onLoginState(callback: (state: FeedbackLoginState) => void): () => void;
   send(id: string, channel: FeedbackChannel): Promise<FeedbackRecord>;
   refresh(id: string): Promise<FeedbackRecord>;
   export(id: string): Promise<boolean>;

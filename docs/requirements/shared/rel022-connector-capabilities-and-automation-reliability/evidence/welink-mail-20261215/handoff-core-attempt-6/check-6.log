@@ -1,0 +1,38 @@
+packaged native original-session extensions loaded and private control answered ✓
+packaged Desktop app discovery failed its read-only contract: {
+  ok: false,
+  error: 'AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n' +
+    '+ actual - expected\n' +
+    '\n' +
+    '  {\n' +
+    '+   checkin: {\n' +
+    "+     auth: 'unavailable',\n" +
+    '+     configured: false,\n' +
+    '+     connected: false,\n' +
+    '+     supported: true\n' +
+    '+   },\n' +
+    '    configured: false,\n' +
+    '    connected: false,\n' +
+    "    state: 'disconnected',\n" +
+    '    supported: true\n' +
+    '  }\n'
+}
+Command failed: C:\Program Files\nodejs\node.exe scripts/smoke-packaged-server.mjs
+packaged Desktop app discovery failed its read-only contract: {
+  ok: false,
+  error: 'AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:\n' +
+    '+ actual - expected\n' +
+    '\n' +
+    '  {\n' +
+    '+   checkin: {\n' +
+    "+     auth: 'unavailable',\n" +
+    '+     configured: false,\n' +
+    '+     connected: false,\n' +
+    '+     supported: true\n' +
+    '+   },\n' +
+    '    configured: false,\n' +
+    '    connected: false,\n' +
+    "    state: 'disconnected',\n" +
+    '    supported: true\n' +
+    '  }\n'
+}

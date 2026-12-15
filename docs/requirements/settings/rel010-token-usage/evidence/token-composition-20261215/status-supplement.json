@@ -1,0 +1,73 @@
+{
+  "recordedAt": "2026-12-15T11:43:22.599Z",
+  "scope": "失败后的最终状态补记，不是通过的开发回执",
+  "sourceHandoff": "failed",
+  "documentHandoff": "failed",
+  "sourceMatchesHandoff": true,
+  "sourceFiles": [
+    {
+      "file": "src/components/settings/pages/TokenUsagePage.tsx",
+      "sha256": "e70374a15d52dddd19ff1a836c6931639527adec4120128a7b3c13bd8c2bf4ab",
+      "handoffSha256": "e70374a15d52dddd19ff1a836c6931639527adec4120128a7b3c13bd8c2bf4ab"
+    },
+    {
+      "file": "src/components/settings/pages/TokenUsagePage.css",
+      "sha256": "c744d65ef94b5eea607d4716a25a2460a9001c5d6e3c07f5ae542b20d912bfb5",
+      "handoffSha256": "c744d65ef94b5eea607d4716a25a2460a9001c5d6e3c07f5ae542b20d912bfb5"
+    },
+    {
+      "file": "src/components/settings/pages/TokenUsageBreakdown.tsx",
+      "sha256": "79ee9eb0c1dfcd4834161ff44e40072a7f2140212a7176f68b2763eeaef5d707",
+      "handoffSha256": "79ee9eb0c1dfcd4834161ff44e40072a7f2140212a7176f68b2763eeaef5d707"
+    },
+    {
+      "file": "src/components/settings/pages/TokenUsagePage.test.ts",
+      "sha256": "992eacfd75f8e07c1470c9e4b7deab78857ed53af1b1869123088475c08b7197",
+      "handoffSha256": "992eacfd75f8e07c1470c9e4b7deab78857ed53af1b1869123088475c08b7197"
+    },
+    {
+      "file": "src/components/settings/pages/token-usage-view.ts",
+      "sha256": "c8c4225ee4789c0e9655efae7276629e81d9cf5f03c1599c07c9c5f03ee92246",
+      "handoffSha256": "c8c4225ee4789c0e9655efae7276629e81d9cf5f03c1599c07c9c5f03ee92246"
+    },
+    {
+      "file": "src/components/settings/pages/token-usage-view.test.ts",
+      "sha256": "916bb951423690ff00f7b67f3a097682cde636e5f941368c1c9b9006801d569a",
+      "handoffSha256": "916bb951423690ff00f7b67f3a097682cde636e5f941368c1c9b9006801d569a"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "c35e975e997df60ba258da6042f8616055d01bb283b76a973fa09719dbd74532",
+      "handoffSha256": "c35e975e997df60ba258da6042f8616055d01bb283b76a973fa09719dbd74532"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "4c56f4c81d19c9f05af897026d5db5c31890934988b28abda23bdda827cd88f9",
+      "handoffSha256": "4c56f4c81d19c9f05af897026d5db5c31890934988b28abda23bdda827cd88f9"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "73ff2d7d848d169f7a1ae75e8a283a2a3166f583a49596004184f11feeec179c",
+      "handoffSha256": "73ff2d7d848d169f7a1ae75e8a283a2a3166f583a49596004184f11feeec179c"
+    }
+  ],
+  "supplementFiles": [
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "1eaa3e5461e859ee283241f1a5f1f7bc36171e371d1bd37e97b72ab0873da321"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/proposal.md",
+      "sha256": "50653a4045f165e7de44c5ac41d3ed2699f59d17933c3401245496c23964845c"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/qa-composition-20261215.md",
+      "sha256": "1b525913c2592388aa5ceb1d0dd8dededf0fc7291b851d41779729e52ac7c644"
+    }
+  ],
+  "remaining": [
+    "独立服务端类型及公共源码守卫修复后，在整合稳定的代码上继续标准交接",
+    "完整Windows候选、安装和发行未执行"
+  ],
+  "preview": "http://127.0.0.1:5173/__token-usage.html"
+}

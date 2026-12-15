@@ -34,8 +34,7 @@ const KINDS: Array<{ kind: Kind; titleKey: LocaleKey; hintKey: LocaleKey }> = [
   { kind: "term", titleKey: "teamMemory.kind.terms", hintKey: "teamMemory.kind.termsHint" },
 ];
 
-export function AccountMemoryDialog({ onClose }: { onClose: () => void }) {
-  const dialogRef = useRef<HTMLDivElement>(null);
+export function AccountMemoryPanel() {
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [loadedIds, setLoadedIds] = useState<string[]>([]);
   const [unsaved, setUnsaved] = useState<Record<string, { name: string; text: string }>>({});
@@ -66,30 +65,6 @@ export function AccountMemoryDialog({ onClose }: { onClose: () => void }) {
     void load();
     return () => { generation.current += 1; };
   }, [load]);
-
-  useEffect(() => {
-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    dialogRef.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        if (imeComposing(event)) return;
-        event.preventDefault();
-        onClose();
-      }
-      if (event.key === "Tab") {
-        const controls = dialogRef.current?.querySelectorAll<HTMLElement>("button:enabled, input:enabled, select:enabled");
-        if (!controls?.length) return;
-        const first = controls[0], last = controls[controls.length - 1];
-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      previousFocus?.focus();
-    };
-  }, [onClose]);
 
   const run = async (id: string | null, request: () => Promise<{ entries: Entry[]; loadedIds?: string[] }>) => {
     if (busy.current) return false;
@@ -135,42 +110,7 @@ export function AccountMemoryDialog({ onClose }: { onClose: () => void }) {
 
   const proposed = (entries ?? []).filter((entry) => entry.status === "proposed");
 
-  return <Layer modal>
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 sm:p-6"
-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
-    >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="team-memory-title"
-        tabIndex={-1}
-        className="animate-pop-in flex max-h-[min(720px,calc(100dvh-2rem))] w-full max-w-[720px] flex-col overflow-hidden rounded-2xl border border-hairline/50 bg-panel shadow-2xl shadow-black/50 outline-none"
-      >
-        <header className="flex items-start justify-between gap-4 border-b border-hairline/40 px-6 pb-4 pt-6 sm:px-8 sm:pt-7">
-          <div>
-            <div className="flex items-center gap-2">
-              <Brain size={19} className="text-accent" />
-              <h2 id="team-memory-title" className="text-[20px] font-semibold tracking-[-0.01em] text-ink">
-                {t("teamMemory.title")}
-              </h2>
-              <span className="text-[13px] text-ink-secondary">{t("memoryPage.allBots")}</span>
-            </div>
-            <p className="mt-1.5 max-w-[560px] text-[13px] leading-relaxed text-ink-secondary">
-              {t("teamMemory.description")}
-            </p>
-          </div>
-          <button
-            onClick={onClose}
-            aria-label={t("teamMemory.close")}
-            className="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-raised hover:text-ink"
-          >
-            <X size={19} />
-          </button>
-        </header>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 sm:px-8">
+  return <div data-account-memory="">
           {entries === null && !error && (
             <div className="flex min-h-[200px] items-center justify-center text-ink-secondary">
               <Loader2 size={20} className="animate-spin" aria-label={t("teamMemory.loading")} />
@@ -320,6 +260,71 @@ export function AccountMemoryDialog({ onClose }: { onClose: () => void }) {
               <Plus size={13} /> {t("teamMemory.addEntry")}
             </button>
           )}
+  </div>;
+}
+
+export function AccountMemoryDialog({ onClose }: { onClose: () => void }) {
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    dialogRef.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (imeComposing(event)) return;
+        event.preventDefault();
+        onClose();
+      }
+      if (event.key === "Tab") {
+        const controls = dialogRef.current?.querySelectorAll<HTMLElement>("button:enabled, input:enabled, select:enabled");
+        if (!controls?.length) return;
+        const first = controls[0], last = controls[controls.length - 1];
+        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      previousFocus?.focus();
+    };
+  }, [onClose]);
+
+  return <Layer modal>
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 sm:p-6"
+      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="team-memory-title"
+        tabIndex={-1}
+        className="animate-pop-in flex max-h-[min(720px,calc(100dvh-2rem))] w-full max-w-[720px] flex-col overflow-hidden rounded-2xl border border-hairline/50 bg-panel shadow-2xl shadow-black/50 outline-none"
+      >
+        <header className="flex items-start justify-between gap-4 border-b border-hairline/40 px-6 pb-4 pt-6 sm:px-8 sm:pt-7">
+          <div>
+            <div className="flex items-center gap-2">
+              <Brain size={19} className="text-accent" />
+              <h2 id="team-memory-title" className="text-[20px] font-semibold tracking-[-0.01em] text-ink">
+                {t("teamMemory.title")}
+              </h2>
+              <span className="text-[13px] text-ink-secondary">{t("memoryPage.allBots")}</span>
+            </div>
+            <p className="mt-1.5 max-w-[560px] text-[13px] leading-relaxed text-ink-secondary">
+              {t("teamMemory.description")}
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            aria-label={t("teamMemory.close")}
+            className="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-raised hover:text-ink"
+          >
+            <X size={19} />
+          </button>
+        </header>
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 sm:px-8">
+          <AccountMemoryPanel />
         </div>
       </div>
     </div>

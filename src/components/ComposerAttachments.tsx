@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ClipboardPaste, File as FileIcon, Image as ImageIcon, LoaderCircle, MessageSquareText, X } from "lucide-react";
+import { File as FileIcon, FileText, Image as ImageIcon, LoaderCircle, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import {
   attachmentImageUrl,
@@ -142,30 +142,12 @@ export function ComposerAttachments({
                 onRemove={() => onRemove(a.id)}
               />
             ) : a.kind === "paste" ? (
-              <Chip
+              <PastedTextAttachment
                 key={a.id}
-                label="PASTED"
-                title={a.text.slice(0, 4000)}
+                attachment={a}
                 onRemove={() => onRemove(a.id)}
-              >
-                <div className="relative h-[76px] overflow-hidden">
-                  <pre className="whitespace-pre-wrap break-words font-mono text-[11px] leading-[1.45] text-ink-secondary">
-                    {a.text.slice(0, 400)}
-                  </pre>
-                  <div className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-b from-transparent to-raised" />
-                </div>
-                <div className="mt-1 text-[11px] text-ink-tertiary">{pasteSummaryText(a)}</div>
-                <button
-                  type="button"
-                  onClick={() => onDisplayInChatBox(a)}
-                  className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-accent/25 bg-accent/5 px-2 py-1.5 text-[11px] font-medium text-accent-text transition-colors hover:border-accent/50 hover:bg-accent/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/60"
-                  aria-label={t("composer.chip.displayLabel")}
-                  title={t("composer.chip.display")}
-                >
-                  <MessageSquareText size={12} aria-hidden="true" />
-                  <span>{t("composer.chip.display")}</span>
-                </button>
-              </Chip>
+                onDisplayInChatBox={onDisplayInChatBox}
+              />
             ) : a.kind === "image" ? (
               <Chip key={a.id} label="IMAGE" title={a.name} onRemove={() => onRemove(a.id)}>
                 <button
@@ -216,7 +198,31 @@ export function ComposerAttachments({
   );
 }
 
-const CHIP_LABEL = { PASTED: "composer.chip.pasted", IMAGE: "composer.chip.image", FILE: "composer.chip.file" } as const;
+export function PastedTextAttachment({ attachment, onRemove, onDisplayInChatBox }: {
+  attachment: PasteAttachment;
+  onRemove: () => void;
+  onDisplayInChatBox: (attachment: PasteAttachment) => void;
+}) {
+  return (
+    <div data-pasted-text-attachment title={attachment.text.slice(0, 4000)} className="grid min-h-[68px] w-[472px] min-w-0 max-w-full grid-cols-[20px_minmax(0,1fr)_28px] items-center gap-x-2.5 gap-y-1 rounded-xl bg-ink/[0.04] px-3 py-2.5 @min-[420px]/composer:grid-cols-[20px_minmax(0,1fr)_auto_28px]">
+      <FileText size={20} className="col-start-1 row-start-1 text-ink-secondary" aria-hidden="true" />
+      <div className="min-w-0">
+        <div className="truncate text-[16px] font-medium leading-6 text-ink">{attachment.text.slice(0, 400).replace(/\s+/g, " ").trim()}</div>
+        <div className="mt-0.5 truncate text-[14px] leading-5 text-ink-tertiary">{t("composer.chip.pasted")} · {pasteSummaryText(attachment)}</div>
+      </div>
+      <button type="button" onClick={() => onDisplayInChatBox(attachment)} aria-label={t("composer.chip.displayLabel")}
+        className="col-span-2 col-start-2 row-start-2 min-h-8 justify-self-start whitespace-nowrap rounded-md px-1 text-[14px] text-accent-text transition-colors hover:bg-ink/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/60 @min-[420px]/composer:col-span-1 @min-[420px]/composer:col-start-3 @min-[420px]/composer:row-start-1">
+        {t("composer.chip.display")}
+      </button>
+      <button type="button" onClick={onRemove} aria-label={t("composer.chip.removePasted")}
+        className="col-start-3 row-start-1 flex size-7 items-center justify-center rounded-md text-ink-tertiary transition-colors hover:bg-ink/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus/60 @min-[420px]/composer:col-start-4">
+        <X size={14} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+const CHIP_LABEL = { IMAGE: "composer.chip.image", FILE: "composer.chip.file" } as const;
 
 function Chip({
   children,
@@ -225,11 +231,11 @@ function Chip({
   onRemove,
 }: {
   children: React.ReactNode;
-  label: "PASTED" | "FILE" | "IMAGE";
+  label: "FILE" | "IMAGE";
   title: string;
   onRemove: () => void;
 }) {
-  const Icon = label === "PASTED" ? ClipboardPaste : label === "IMAGE" ? ImageIcon : FileIcon;
+  const Icon = label === "IMAGE" ? ImageIcon : FileIcon;
   return (
     <div
       title={title}
@@ -248,7 +254,7 @@ function Chip({
       {/* Not `hidden`: that would take the only way to remove a chip out of the keyboard's reach. */}
       <button
         onClick={onRemove}
-        aria-label={t(label === "PASTED" ? "composer.chip.removePasted" : "composer.chip.removeFile")}
+        aria-label={t("composer.chip.removeFile")}
         className="absolute -right-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full border border-hairline/60 bg-panel text-ink-secondary opacity-0 transition-opacity hover:text-ink focus-visible:opacity-100 group-hover:opacity-100 touch:opacity-100"
       >
         <X size={11} />

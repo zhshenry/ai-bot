@@ -1,0 +1,7 @@
+docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/routine-context-menu-20261215/preview.tsx(20,119): error TS2345: Argument of type '(current: Routine[]) => { appAction?: RoutineAppAction | undefined; id: string; name: string; prompt: string; target: RoutineTarget; botId: string; ... 31 more ...; updatedAt: number; }[]' is not assignable to parameter of type 'SetStateAction<Routine[]>'.
+  Type '(current: Routine[]) => { appAction?: RoutineAppAction | undefined; id: string; name: string; prompt: string; target: RoutineTarget; botId: string; ... 31 more ...; updatedAt: number; }[]' is not assignable to type '(prevState: Routine[]) => Routine[]'.
+    Type '{ appAction?: RoutineAppAction | undefined; id: string; name: string; prompt: string; target: RoutineTarget; botId: string; groupId?: string | null | undefined; ... 30 more ...; updatedAt: number; }[]' is not assignable to type 'Routine[]'.
+      Type '{ appAction?: RoutineAppAction; id: string; name: string; prompt: string; target: RoutineTarget; botId: string; groupId?: string | null | undefined; runOn: RoutineRunOn; enabled: boolean; ... 28 more ...; updatedAt: number; }' is not assignable to type 'Routine'.
+        Types of property 'groupId' are incompatible.
+          Type 'string | null | undefined' is not assignable to type 'string | undefined'.
+            Type 'null' is not assignable to type 'string | undefined'.

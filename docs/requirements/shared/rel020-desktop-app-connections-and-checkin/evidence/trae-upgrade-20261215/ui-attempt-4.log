@@ -1,0 +1,520 @@
+Port 5173 is in use, trying another one...
+Port 5174 is in use, trying another one...
+(!) Failed to run dependency scan. Skipping dependency pre-bundling. Error:   Failed to scan for dependencies from entries:
+  C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/preview.html
+
+  X [ERROR] The server is being restarted or closed. Request is outdated [plugin vite:dep-scan]
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1502:27:
+      1502 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28810:32)
+    at EnvironmentPluginContainer.resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28942:65)
+    at resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31752:38)
+    at resolve$4 (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31757:22)
+    at file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31882:28
+    at requestCallbacks.on-resolve (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1502:28)
+    at handleRequest (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:911:17)
+    at handleIncomingPacket (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:936:7)
+    at Socket.readFromStdout (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+    at Readable.push (node:internal/streams/readable:394:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1426:20:
+      1426 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31879:12)
+    at handlePlugins (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1426:21)
+    at buildOrContextImpl (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1139:5)
+    at Object.buildOrContext (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:963:5)
+    at C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:27)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2171:58)
+    at prepareEsbuildScanner (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31706:23)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/components/AppBotAccess.tsx:7:32:
+      7 │ import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
+        ╵                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+X [ERROR] The server is being restarted or closed. Request is outdated [plugin vite:dep-scan]
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1502:27:
+      1502 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28810:32)
+    at EnvironmentPluginContainer.resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28942:65)
+    at resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31752:38)
+    at resolve$4 (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31757:22)
+    at file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31910:28
+    at requestCallbacks.on-resolve (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1502:28)
+    at handleRequest (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:911:17)
+    at handleIncomingPacket (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:936:7)
+    at Socket.readFromStdout (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+    at Readable.push (node:internal/streams/readable:394:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1426:20:
+      1426 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31909:12)
+    at handlePlugins (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1426:21)
+    at buildOrContextImpl (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1139:5)
+    at Object.buildOrContext (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:963:5)
+    at C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:27)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2171:58)
+    at prepareEsbuildScanner (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31706:23)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/state/api.ts:8:32:
+      8 │ import { serverErrorText } from "../lib/server-error";
+        ╵                                 ~~~~~~~~~~~~~~~~~~~~~
+
+
+X [ERROR] The server is being restarted or closed. Request is outdated [plugin vite:dep-scan]
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1502:27:
+      1502 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28810:32)
+    at EnvironmentPluginContainer.resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28942:65)
+    at resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31752:38)
+    at resolve$4 (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31757:22)
+    at file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31882:28
+    at requestCallbacks.on-resolve (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1502:28)
+    at handleRequest (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:911:17)
+    at handleIncomingPacket (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:936:7)
+    at Socket.readFromStdout (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+    at Readable.push (node:internal/streams/readable:394:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1426:20:
+      1426 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31879:12)
+    at handlePlugins (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1426:21)
+    at buildOrContextImpl (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1139:5)
+    at Object.buildOrContext (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:963:5)
+    at C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:27)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2171:58)
+    at prepareEsbuildScanner (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31706:23)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/components/AppBotAccess.tsx:9:50:
+      9 │ ... { useStoreActions, useStoreSelector } from "@/state/store-select";
+        ╵                                                ~~~~~~~~~~~~~~~~~~~~~~
+
+
+X [ERROR] The server is being restarted or closed. Request is outdated [plugin vite:dep-scan]
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1502:27:
+      1502 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28810:32)
+    at EnvironmentPluginContainer.resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28942:65)
+    at resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31752:38)
+    at resolve$4 (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31757:22)
+    at file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31910:28
+    at requestCallbacks.on-resolve (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1502:28)
+    at handleRequest (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:911:17)
+    at handleIncomingPacket (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:936:7)
+    at Socket.readFromStdout (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+    at Readable.push (node:internal/streams/readable:394:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1426:20:
+      1426 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31909:12)
+    at handlePlugins (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1426:21)
+    at buildOrContextImpl (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1139:5)
+    at Object.buildOrContext (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:963:5)
+    at C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:27)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2171:58)
+    at prepareEsbuildScanner (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31706:23)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/state/api.ts:9:28:
+      9 │ import { serverFetch } from "../lib/relay-server";
+        ╵                             ~~~~~~~~~~~~~~~~~~~~~
+
+
+X [ERROR] The server is being restarted or closed. Request is outdated [plugin vite:dep-scan]
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1502:27:
+      1502 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28810:32)
+    at EnvironmentPluginContainer.resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28942:65)
+    at resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31752:38)
+    at resolve$4 (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31757:22)
+    at file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31910:28
+    at requestCallbacks.on-resolve (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1502:28)
+    at handleRequest (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:911:17)
+    at handleIncomingPacket (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:936:7)
+    at Socket.readFromStdout (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+    at Readable.push (node:internal/streams/readable:394:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1426:20:
+      1426 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31909:12)
+    at handlePlugins (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1426:21)
+    at buildOrContextImpl (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1139:5)
+    at Object.buildOrContext (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:963:5)
+    at C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:27)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2171:58)
+    at prepareEsbuildScanner (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31706:23)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/components/AppBotAccess.tsx:10:27:
+      10 │ import { EMAIL_SLUG } from "../../shared/email";
+         ╵                            ~~~~~~~~~~~~~~~~~~~~
+
+
+X [ERROR] The server is being restarted or closed. Request is outdated [plugin vite:dep-scan]
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1502:27:
+      1502 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28810:32)
+    at EnvironmentPluginContainer.resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28942:65)
+    at resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31752:38)
+    at resolve$4 (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31757:22)
+    at file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31910:28
+    at requestCallbacks.on-resolve (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1502:28)
+    at handleRequest (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:911:17)
+    at handleIncomingPacket (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:936:7)
+    at Socket.readFromStdout (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+    at Readable.push (node:internal/streams/readable:394:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1426:20:
+      1426 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31909:12)
+    at handlePlugins (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1426:21)
+    at buildOrContextImpl (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1139:5)
+    at Object.buildOrContext (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:963:5)
+    at C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:27)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2171:58)
+    at prepareEsbuildScanner (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31706:23)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/components/AppBotAccess.tsx:11:26:
+      11 │ import { BotAvatar } from "./Avatar";
+         ╵                           ~~~~~~~~~~
+
+
+X [ERROR] The server is being restarted or closed. Request is outdated [plugin vite:dep-scan]
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1502:27:
+      1502 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28810:32)
+    at EnvironmentPluginContainer.resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28942:65)
+    at resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31752:38)
+    at resolve$4 (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31757:22)
+    at file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31910:28
+    at requestCallbacks.on-resolve (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1502:28)
+    at handleRequest (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:911:17)
+    at handleIncomingPacket (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:936:7)
+    at Socket.readFromStdout (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+    at Readable.push (node:internal/streams/readable:394:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1426:20:
+      1426 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31909:12)
+    at handlePlugins (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1426:21)
+    at buildOrContextImpl (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1139:5)
+    at Object.buildOrContext (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:963:5)
+    at C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:27)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2171:58)
+    at prepareEsbuildScanner (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31706:23)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/components/AppBotAccess.tsx:12:28:
+      12 │ import { botsForApps } from "./AppGrantPrompt";
+         ╵                             ~~~~~~~~~~~~~~~~~~
+
+
+X [ERROR] The server is being restarted or closed. Request is outdated [plugin vite:dep-scan]
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1502:27:
+      1502 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28810:32)
+    at EnvironmentPluginContainer.resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28942:65)
+    at resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31752:38)
+    at resolve$4 (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31757:22)
+    at file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31910:28
+    at requestCallbacks.on-resolve (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1502:28)
+    at handleRequest (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:911:17)
+    at handleIncomingPacket (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:936:7)
+    at Socket.readFromStdout (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+    at Readable.push (node:internal/streams/readable:394:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1426:20:
+      1426 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31909:12)
+    at handlePlugins (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1426:21)
+    at buildOrContextImpl (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1139:5)
+    at Object.buildOrContext (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:963:5)
+    at C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:27)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2171:58)
+    at prepareEsbuildScanner (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31706:23)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/components/AppBotAccess.tsx:13:26:
+      13 │ import { BotSwitch } from "./bot-panel/rows";
+         ╵                           ~~~~~~~~~~~~~~~~~~
+
+
+X [ERROR] The server is being restarted or closed. Request is outdated [plugin vite:dep-scan]
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1502:27:
+      1502 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28810:32)
+    at EnvironmentPluginContainer.resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28942:65)
+    at resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31752:38)
+    at resolve$4 (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31757:22)
+    at file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31910:28
+    at requestCallbacks.on-resolve (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1502:28)
+    at handleRequest (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:911:17)
+    at handleIncomingPacket (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:936:7)
+    at Socket.readFromStdout (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+    at Readable.push (node:internal/streams/readable:394:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1426:20:
+      1426 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31909:12)
+    at handlePlugins (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1426:21)
+    at buildOrContextImpl (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1139:5)
+    at Object.buildOrContext (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:963:5)
+    at C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:27)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2171:58)
+    at prepareEsbuildScanner (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31706:23)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/lib/session-ended.ts:2:33:
+      2 │ import { readSessionState } from "./session";
+        ╵                                  ~~~~~~~~~~~
+
+
+X [ERROR] The server is being restarted or closed. Request is outdated [plugin vite:dep-scan]
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1502:27:
+      1502 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28810:32)
+    at EnvironmentPluginContainer.resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28942:65)
+    at resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31752:38)
+    at resolve$4 (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31757:22)
+    at file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31910:28
+    at requestCallbacks.on-resolve (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1502:28)
+    at handleRequest (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:911:17)
+    at handleIncomingPacket (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:936:7)
+    at Socket.readFromStdout (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+    at Readable.push (node:internal/streams/readable:394:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1426:20:
+      1426 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31909:12)
+    at handlePlugins (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1426:21)
+    at buildOrContextImpl (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1139:5)
+    at Object.buildOrContext (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:963:5)
+    at C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:27)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2171:58)
+    at prepareEsbuildScanner (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31706:23)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/lib/bot-limit.ts:2:65:
+      2 │ ..., BOT_PAUSED_CODE, botsTowardLimit } from "../../shared/bot-limit";
+        ╵                                              ~~~~~~~~~~~~~~~~~~~~~~~~
+
+
+X [ERROR] The server is being restarted or closed. Request is outdated [plugin vite:dep-scan]
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1502:27:
+      1502 │         let result = await callback({
+           ╵                            ^
+
+    at throwClosedServerError (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28810:32)
+    at EnvironmentPluginContainer.resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:28942:65)
+    at resolveId (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31752:38)
+    at resolve$4 (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31757:22)
+    at file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31910:28
+    at requestCallbacks.on-resolve (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1502:28)
+    at handleRequest (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:911:17)
+    at handleIncomingPacket (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:936:7)
+    at Socket.readFromStdout (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+    at Readable.push (node:internal/streams/readable:394:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+
+  This error came from the "onResolve" callback registered here:
+
+    node_modules/.pnpm/esbuild@0.28.2/node_modules/esbuild/lib/main.js:1426:20:
+      1426 │       let promise = setup({
+           ╵                     ^
+
+    at setup (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31909:12)
+    at handlePlugins (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1426:21)
+    at buildOrContextImpl (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1139:5)
+    at Object.buildOrContext (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:963:5)
+    at C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:68
+    at new Promise (<anonymous>)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2329:27)
+    at Object.context (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:2171:58)
+    at prepareEsbuildScanner (file:///C:/Myself/vibe_coding/ai_bot/node_modules/.pnpm/vite@7.3.8_@types+node@26.2_29c570c774050de81d9868a090f67015/node_modules/vite/dist/node/chunks/config.js:31706:23)
+
+  The plugin "vite:dep-scan" was triggered by this import
+
+    src/lib/session-ended.ts:3:36:
+      3 │ import { forgetSharedSession } from "./session-reuse";
+        ╵                                     ~~~~~~~~~~~~~~~~~
+
+
+    at failureErrorWithLog (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1752:15)
+    at C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1211:25
+    at runOnEndCallbacks (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1592:45)
+    at buildResponseToResult (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1209:7)
+    at C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1221:9
+    at new Promise (<anonymous>)
+    at requestCallbacks.on-end (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:1220:54)
+    at handleRequest (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:911:17)
+    at handleIncomingPacket (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:936:7)
+    at Socket.readFromStdout (C:\Myself\vibe_coding\ai_bot\node_modules\.pnpm\esbuild@0.28.2\node_modules\esbuild\lib\main.js:864:7)
+    at Socket.emit (node:events:509:28)
+    at addChunk (node:internal/streams/readable:563:12)
+    at readableAddChunkPushByteMode (node:internal/streams/readable:514:3)
+    at Readable.push (node:internal/streams/readable:394:5)
+    at Pipe.onStreamRead (node:internal/stream_base_commons:189:23)
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: UI did not reach the en/1280/protocol fixture state: {"text":"","width":1280,"scrollWidth":1280,"body":"","url":"http://127.0.0.1:5175/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/preview.html?lang=en&issue=protocol"}
+    at file:///C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/ui.mjs:61:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.16.0

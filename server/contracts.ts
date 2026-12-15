@@ -123,6 +123,9 @@ export type InstanceConfigMap = Record<InstanceId, InstanceConfig>;
 /** `allowed-once` grants only the asked-about action; `unavailable` is the fail-closed default: no answerer, no action. */
 export type RequestOutcome = "allowed-once" | "rejected" | "answered" | "unavailable";
 
+/** Complete client-authored instructions; source and message identity are assigned by the host, never by the model. */
+export interface ApprovalInstruction { source: "user-instruction"; messageId: string; text: string }
+
 // Sessions start implicitly on the first turn; resumeCursor carries the provider-native continuation (e.g. a Claude session id).
 export interface SendTurnInput {
   threadId: ThreadId;
@@ -140,6 +143,8 @@ export interface SendTurnInput {
   /** The conversation's level right now, which the person may change while the turn runs. A driver that gates its own
    * tool calls reads it before each one; a native engine keeps `approvalMode` until its next turn. */
   approvalModeNow?: () => ApprovalMode;
+  /** Rechecks this run's host-signed grant for the exact built-in check-in server and tool; it grants no file access. */
+  automaticCheckin?: (server: string, tool: string) => boolean;
   /** Fresh owner selection, independent of execution approval and resume state. */
   toolScope?: ToolScope;
   /** A guest turn: no shell or command execution, no reads outside its folder. Sent only to drivers whose guestTurns is "confined". */
@@ -173,6 +178,8 @@ export interface SendTurnInput {
   recoveryText?: string;
   /** Prior turns for transcript-replay providers (API-backed drivers). */
   transcript?: Array<{ role: "user" | "assistant"; text: string }>;
+  /** Reads this thread's active human instructions, including accepted steering. Replay text cannot grant approval. */
+  approvalContext?: () => readonly ApprovalInstruction[];
   /** Admitted images referenced by transcript, used only when rebuilding native context. Excludes images in this turn. */
   transcriptImages?: TurnImageInput[];
   /** Bot persona (name/title/description) as a system prompt. */

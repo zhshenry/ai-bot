@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "version": "3.4.33",
+  "registryModules": 3238,
+  "files": [
+    {
+      "name": "index.mjs",
+      "modules": 3048,
+      "sha256": "8cb3e9b215d7e5eaff53c0eab0db629426239d5db024eb1444dd584b32fa3813"
+    },
+    {
+      "name": "code-editor.mjs",
+      "modules": 130,
+      "sha256": "555346d72c4abf2acc6907ceaaa958042bafc6b1564f62d16cb22cc9741a8f48"
+    },
+    {
+      "name": "marketplace.mjs",
+      "modules": 58,
+      "sha256": "b46429bf257ee231f302dae8cfe741b7a162121784ae9d9e199b84b0e3948322"
+    },
+    {
+      "name": "lottie.mjs",
+      "modules": 2,
+      "sha256": "81021e07633282e268d6cb864274002498aa9d456a7157ceaa0e4c6269c3b303"
+    }
+  ],
+  "core": [
+    736
+  ],
+  "stores": [
+    45132
+  ],
+  "realProviderRequests": 0
+}

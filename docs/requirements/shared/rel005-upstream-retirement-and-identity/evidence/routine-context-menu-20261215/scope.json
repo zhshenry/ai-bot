@@ -1,0 +1,16 @@
+{
+  "at": "2026-12-15T05:11:38.150Z",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    {
+      "file": "src/components/bot-panel/OverviewRoutines.tsx",
+      "sha256": "a3b5e147f7686778fb5a43873e26f6ffa98a46148a2dce1100686109622db56e"
+    },
+    {
+      "file": "src/components/bot-panel/OverviewRoutines.dom.test.ts",
+      "sha256": "e4b1a89445d17136e864615705ac3126064bc669a61a1bc83433428eba90615a"
+    }
+  ],
+  "sourceFiles": 2,
+  "scope": "Only the Overview routine context menu and its DOM test; other working changes preserved"
+}

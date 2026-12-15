@@ -1,0 +1,34 @@
+[
+  {
+    "path": "src/components/BotInstructionsDialog.tsx",
+    "sha256": "70a2878d674c879024720d290a19074f821d3f4396d133de45cb1d2b3e2a6f7e"
+  },
+  {
+    "path": "src/components/TeamMemoryDialog.tsx",
+    "sha256": "b9f5f2fc170e70894d572dd760fad57d7d0f8db8f320952dc2e92a704162f52e"
+  },
+  {
+    "path": "src/components/bot-panel/pages.tsx",
+    "sha256": "5785712444f984a51ff6b583c03906950023e2c3d86d09598d7cf07ed55a358a"
+  },
+  {
+    "path": "src/components/bot-panel/PanelShell.tsx",
+    "sha256": "20f5e468f25ba4c375a5d5b808e08b881dfb9d3e6f0b382482ab1eba0dc9e787"
+  },
+  {
+    "path": "src/components/bot-panel/MemoryPage.dom.test.ts",
+    "sha256": "70f003b409a94b0a116012aba6e66c86066b0a311ba638949fce9173bae6430d"
+  },
+  {
+    "path": "src/locales/en.json",
+    "sha256": "b7c5a56502769d6a76768cd8160f2f902f4d5fcd601cc2a7930ce76624072f8b"
+  },
+  {
+    "path": "src/locales/zh.json",
+    "sha256": "95f8a8c7c8f68fe6a6dbb4fd09952f54e67a7aed69141049af8897e15d58ea88"
+  },
+  {
+    "path": "src/locales/source-hashes.json",
+    "sha256": "3c251878be44680efc02536080e738616a1ecfd6baf074461580bee92d81ede4"
+  }
+]

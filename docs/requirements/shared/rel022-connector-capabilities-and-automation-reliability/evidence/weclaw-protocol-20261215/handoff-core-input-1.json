@@ -1,0 +1,229 @@
+{
+  "requirement": "REL022",
+  "scope": "WeClaw Desktop protocol: required trusted requestContext, compound slot targeting, exact accepted/queued receipts, project-safe creation and identity-gated Chat registration; prior discovery fixes included",
+  "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    "server/native-office-mcp.ts",
+    "server/native-office/errors.ts",
+    "server/native-office/errors.test.ts",
+    "server/native-office/errors.e2e.test.ts",
+    "server/native-office/weclaw-gateway-process.ts",
+    "server/native-office/weclaw-gateway.ts",
+    "server/native-office/weclaw-gateway.test.ts",
+    "server/native-office/weclaw-desktop.ts",
+    "server/native-office/weclaw-desktop.test.ts",
+    "server/native-office/weclaw-runtime.ts",
+    "server/native-office/weclaw-runtime.test.ts",
+    "server/native-office/weclaw-sessions.ts",
+    "server/native-office/weclaw-sessions.test.ts",
+    "server/native-office/weclaw-permissions.e2e.test.ts",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/prototype/verify-weclaw-desktop-compat-20261215.mjs",
+    "server/native-office/weclaw-chats.ts",
+    "server/native-office/weclaw-chats.test.ts",
+    "server/testing/weclaw-desktop.ts",
+    "server/testing/fake-office-cli.ts",
+    "server/drivers/chat-mcp-tools.ts",
+    "server/drivers/chat-mcp-tools.test.ts",
+    "server/drivers/pi-agent.ts",
+    "server/drivers/openai-chat.ts"
+  ],
+  "checks": [
+    [
+      "pnpm",
+      "build:file-guard"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "src/components/feedback/FeedbackDialog.dom.test.ts",
+      "src/components/ApprovalModeSelector.dom.test.ts",
+      "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+      "src/components/bot-settings/PermissionsSection.test.ts",
+      "src/components/PendingApproval.command-allowlist.test.ts",
+      "src/components/inbox/InboxPanel.dom.test.ts",
+      "server/file-revisions.test.ts",
+      "server/host-file-recovery.test.ts",
+      "server/host-files.e2e.test.ts",
+      "server/testing/file-fixture.test.ts",
+      "server/context-budget.e2e.test.ts",
+      "server/imported-skills.test.ts",
+      "server/skills.test.ts",
+      "server/drivers/agents-call-cards.test.ts",
+      "server/drivers/agents-proxy.test.ts",
+      "server/drivers/agents-catalog-wire.test.ts",
+      "server/drivers/agents-bridge-wire.test.ts",
+      "server/drivers/agents-claude-defer.test.ts",
+      "server/routine-cron.e2e.test.ts",
+      "server/room-roots.e2e.test.ts",
+      "server/mcp-directory.test.ts",
+      "server/drivers/chat-mcp-tools.test.ts",
+      "server/drivers/pi-agent.test.ts",
+      "server/drivers/openai-chat-tools.test.ts",
+      "server/data-discovery.e2e.test.ts",
+      "server/codex-conversations.test.ts",
+      "server/pi-session-occupancy.test.ts",
+      "server/native-office/errors.test.ts",
+      "server/native-office/errors.e2e.test.ts",
+      "server/native-office/weclaw-gateway.test.ts",
+      "server/native-office/weclaw-desktop.test.ts",
+      "server/native-office/weclaw-runtime.test.ts",
+      "server/native-office/weclaw-sessions.test.ts",
+      "server/native-office/weclaw-permissions.e2e.test.ts",
+      "server/native-office/weclaw-chats.test.ts"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "server/direct-coordination.e2e.test.ts",
+      "server/comms.test.ts",
+      "--testNamePattern",
+      "step cap|follow-up sent"
+    ],
+    [
+      "node",
+      "--test",
+      "electron/feedback.node-test.mjs",
+      "electron/feedback-images.node-test.mjs",
+      "scripts/feedback-receiver/server.test.mjs",
+      "scripts/feedback-receiver/images.node-test.mjs"
+    ],
+    [
+      "node",
+      "--test",
+      "scripts/release/release.node-test.mjs",
+      "scripts/release/release-progress.node-test.mjs",
+      "scripts/release/actions-artifact.node-test.mjs",
+      "scripts/release/close-release.node-test.mjs",
+      "scripts/release/readiness.node-test.mjs",
+      "scripts/release/run-release.node-test.mjs",
+      "scripts/release/evidence.node-test.mjs"
+    ],
+    [
+      "pnpm",
+      "typecheck"
+    ],
+    [
+      "pnpm",
+      "lint"
+    ],
+    [
+      "pnpm",
+      "build:server"
+    ],
+    [
+      "node",
+      "--experimental-strip-types",
+      "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/prototype/verify-weclaw-desktop-compat-20261215.mjs",
+      "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/bundled-handoff-1.json"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "server/native-office/weclaw-events.test.ts",
+      "server/native-office/weclaw-history.test.ts",
+      "server/native-office/weclaw-agent.test.ts"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "scripts/ci-scope.test.ts",
+      "scripts/ci-workflow.test.ts",
+      "scripts/release-ci.test.ts",
+      "scripts/release/windows-regression.test.ts",
+      "scripts/testing/verification-docs.test.ts",
+      "scripts/release/preflight.test.ts",
+      "scripts/release/preflight-vitest.test.ts"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "src/locales/",
+      "scripts/testing/file-size-ratchet.test.ts",
+      "scripts/testing/index-route-ratchet.test.ts",
+      "scripts/testing/store-read-ratchet.test.ts",
+      "scripts/testing/tighten-ratchets.test.ts",
+      "scripts/testing/comment-history.test.ts",
+      "scripts/testing/lazy-server-modules.test.ts",
+      "scripts/testing/duration-sequencer.test.ts",
+      "scripts/testing/host-e2e.test.ts",
+      "scripts/testing/ci-retry-list.test.ts",
+      "src/components/settings/settings-places.test.ts",
+      "src/lib/copy-text.guard.test.ts",
+      "src/components/Select.guard.test.ts",
+      "src/components/touch-actions.test.ts",
+      "server/turn-prompt-budget.test.ts",
+      "src/lib/random-uuid.test.ts",
+      "server/testing/http-listen.test.ts"
+    ]
+  ],
+  "windowsMatrix": {
+    "include": [
+      {
+        "os": "windows-2022",
+        "shard": 1,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 2,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 3,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 4,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 5,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 6,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 7,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 8,
+        "shards": 8,
+        "files": ""
+      }
+    ]
+  },
+  "remaining": [
+    "Native whoami UUID to Chat.Uuid identity is unverified; production Chat title/visibility reading stays closed until the intranet follow-up.",
+    "Only the reported interactive trigger is implemented; background trigger semantics and stable trace-to-message association remain unverified.",
+    "The remote read-only report is not a local vendor original or real-account POST acceptance. Actual vendor writes, schema upgrades, exact-candidate full Windows matrix, installer, upgrade and release are separate.",
+    "Unmodified dependency consumers are deferred only to an authenticated exact-candidate complete eight-shard Windows matrix. All changed tests and mandatory contracts remain in this handoff.",
+    "Independent shared UI source guards failed in the previous handoff. This handoff will run them without relaxing or changing other authors' UI files."
+  ],
+  "blockers": []
+}

@@ -1,0 +1,17 @@
+{
+  "requirement": "REL020",
+  "scope": "WorkBuddy and Qoder upgrade compatibility requirement entry, task checklist, register and actual acceptance. Product source and native/UI evidence are covered separately by the passed 59-file core receipt.",
+  "files": [
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/wb-qoder-upgrade-compatibility-20261215.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/metadata-checklist.json"
+  ],
+  "checks": [],
+  "remaining": [
+    "Complete Windows matrix, real controlled vendor account and original window behavior, actual installer/upgrade and release remain separate; this document handoff does not rerun product source.",
+    "Earlier interrupted and path-conflict handoffs are preserved as original evidence. No independent Qoder/TRAE check-in production adapter was added."
+  ],
+  "blockers": []
+}

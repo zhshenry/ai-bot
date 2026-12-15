@@ -74,6 +74,11 @@ describe("a routine's date and time", () => {
 describe("a run's status", () => {
   const run = (patch: Partial<RoutineRun>) => ({ id: "r", routineId: "x", routineName: "Brief", botId: "b", status: "failed", manual: false, scheduledFor: 0, createdAt: 0, ...patch }) as RoutineRun;
 
+  it("keeps an old CSV marker from changing the verified check-in status", () => {
+    const actionResult = { actionId: "r", connectionId: "workbuddy-desktop" as const, status: "succeeded" as const, claimedThisRun: true };
+    expect(routineRunLabel(run({ status: "completed", actionResult: { ...actionResult, csv: "pending" } }))).toBe(routineRunLabel(run({ status: "completed", actionResult })));
+  });
+
   it("reads partly done, in the waiting colour, when only a step failed after the reply came back", () => {
     expect(routineRunLabel(run({ partial: true }))).toBe("Partly done");
     expect(routineRunTone(run({ partial: true }))).toBe("text-warning");

@@ -1,0 +1,21 @@
+{
+  "requirement": "REL005",
+  "scope": "概览工作文件夹及旧链接使用原文件编辑器弹窗，保留概览、保存与权限语义，并修复共享弹窗遮罩关闭的焦点返回",
+  "files": [
+    "src/components/bot-panel/PanelShell.tsx",
+    "src/components/bot-panel/pages.tsx",
+    "src/components/bot-panel/page-registry.ts",
+    "src/components/bot-panel/PanelShell.dom.test.ts",
+    "src/components/bot-panel/page-registry.test.ts",
+    "src/components/bot-panel/panel-link.test.ts",
+    "src/components/BotInstructionsDialog.tsx",
+    "src/components/BotInstructionsDialog.dom.test.ts"
+  ],
+  "checks": [
+    ["pnpm", "typecheck"],
+    ["pnpm", "exec", "oxlint", "--deny-warnings", "src/components/bot-panel/PanelShell.tsx", "src/components/bot-panel/pages.tsx", "src/components/bot-panel/page-registry.ts", "src/components/bot-panel/PanelShell.dom.test.ts", "src/components/bot-panel/page-registry.test.ts", "src/components/bot-panel/panel-link.test.ts", "src/components/BotInstructionsDialog.tsx", "src/components/BotInstructionsDialog.dom.test.ts"],
+    ["pnpm", "exec", "vitest", "run", "src/components/DesktopAppCard.dom.test.ts"]
+  ],
+  "remaining": ["此前已知失败的关联消费者 DesktopAppCard.dom.test.ts 前置诊断；若仍失败则本回执失败并保留全部未执行必需检查，不计作就绪，不更改标准关联选择。", "准确候选完整Windows、真实安装及发行另验，本次未请求。"],
+  "blockers": []
+}

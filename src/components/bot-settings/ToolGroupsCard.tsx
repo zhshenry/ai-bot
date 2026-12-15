@@ -4,6 +4,7 @@ import { type Bot } from "@/state/store";
 import { TOOL_GROUP_TOKENS, TOOL_GROUPS, type ToolGroup } from "../../../shared/tool-groups";
 import { Switch } from "../SettingsPrimitives";
 import { sameFields, useStoreSelector } from "@/state/store-select";
+import { HelpTip } from "./HelpTip";
 
 const GROUP_WORDS: Record<ToolGroup, [LocaleKey, LocaleKey]> = {
   meetings: ["botAccess.toolGroups.meetings", "botAccess.toolGroups.meetingsHint"],
@@ -26,8 +27,10 @@ export function ToolGroupsCard({ bot, patch }: { bot: Bot; patch: (patch: { tool
   const toggle = (group: ToolGroup) => patch({ toolsOff: off.includes(group) ? off.filter((one) => one !== group) : [...off, group] });
   return (
     <div className="rounded-xl bg-card p-4" data-testid="access-tool-groups">
-      <div className="text-[15px] font-medium text-ink">{t("botAccess.toolGroups.title")}</div>
-      <p className="mt-0.5 text-[13px] text-ink-secondary">{t("botAccess.toolGroups.description")}</p>
+      <div className="flex items-center gap-1">
+        <div className="text-[15px] font-medium text-ink">{t("botAccess.toolGroups.title")}</div>
+        <HelpTip text={t("botAccess.toolGroups.description")} />
+      </div>
       <div className="mt-3 flex flex-col gap-3">
         {groups.map((group) => {
           const [label, hint] = GROUP_WORDS[group];
@@ -44,7 +47,6 @@ export function ToolGroupsCard({ bot, patch }: { bot: Bot; patch: (patch: { tool
           );
         })}
       </div>
-      <p className="mt-3 text-[12px] text-ink-tertiary">{t("botAccess.toolGroups.elsewhere")}</p>
     </div>
   );
 }

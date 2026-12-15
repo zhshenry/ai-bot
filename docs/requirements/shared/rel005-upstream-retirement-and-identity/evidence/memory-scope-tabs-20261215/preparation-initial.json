@@ -1,0 +1,5 @@
+{
+  "at": "2026-12-15T17:48:11.7890131+08:00",
+  "stage": "evidence-preparation",
+  "reason": "Owned fixture directory remained after terminal interruption; initial sandbox Temp check refused the real helper Temp path. No handoff checks had started."
+}

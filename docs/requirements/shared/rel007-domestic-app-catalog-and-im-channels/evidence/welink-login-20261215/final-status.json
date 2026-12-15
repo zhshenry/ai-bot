@@ -1,0 +1,161 @@
+{
+  "at": "2026-12-15T15:27:55.161Z",
+  "implementationComplete": true,
+  "handoffReady": false,
+  "releaseReady": false,
+  "scope": "AI Bot feedback one-click WeLink sign-in matching EchoBuddy",
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "sourceFiles": [
+    {
+      "file": "electron/feedback-ipc.mjs",
+      "sha256": "ae9b3a48d79d0a8a21e51679a0f72f1b9f13853e574f3b0ee7476545bfc869f1"
+    },
+    {
+      "file": "electron/feedback-welink.mjs",
+      "sha256": "f12e19226fddec04fee3f772bf89a5b3a3f59e7e2a7667a7634888e651ee5da3"
+    },
+    {
+      "file": "electron/preload.cjs",
+      "sha256": "e152f58062c504637aa0f1472c99d5e32909af735a550c573a1b1650c672ff3b"
+    },
+    {
+      "file": "electron/feedback-welink-login.mjs",
+      "sha256": "e4ad60fd43b5aac50e499ded11412615a134ef78bc091848c596ebd01195cb04"
+    },
+    {
+      "file": "electron/feedback-welink-qr.mjs",
+      "sha256": "fa21fd45d3dc71a5cfce4a7b973d7e6d6177c71b764bfaa1297244ffc5eb0041"
+    },
+    {
+      "file": "electron/feedback-welink-login.node-test.mjs",
+      "sha256": "5e32fd4d023875a86d6e5f59b323900397f2d62ca8264951d839e1431f55c8eb"
+    },
+    {
+      "file": "electron/feedback-welink-login-ipc.node-test.mjs",
+      "sha256": "3cd7450e35dd374843b1a8de8390352f291ee20ca12b7d203a24fa25b80d82ba"
+    },
+    {
+      "file": "shared/feedback.d.mts",
+      "sha256": "5dfc9914a3f66372a7ba79634067c37850d51088ac9625cb2cf181848beae807"
+    },
+    {
+      "file": "src/components/feedback/FeedbackDialog.tsx",
+      "sha256": "16ddd11d14cf75d008c9779db17dfdf4784a03dbe4cabc56615be64666f48709"
+    },
+    {
+      "file": "src/components/feedback/FeedbackDialog.dom.test.ts",
+      "sha256": "9c74ada74cadf37367424f59b95eda489666f6e94785f686e49d32978fdb2beb"
+    },
+    {
+      "file": "src/components/feedback/feedback.css",
+      "sha256": "ad7e751ff743b9174ea83414bf29eeaa6a4352bcc4284871a2dc56b91f8bf7cb"
+    },
+    {
+      "file": "src/components/feedback/WelinkLoginPanel.tsx",
+      "sha256": "ceef073542252e33e8283f68977af9fdbd3104fbffe3d687701acf9748192678"
+    },
+    {
+      "file": "src/components/feedback/use-welink-login.ts",
+      "sha256": "c2e8e13b6cac53087b6388397c5747e1b8ee4c8524736a09a2929d21bdd1b5a2"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "e200d4be70c7642e8d32356948a385f900b5f3ac08ce98256cd40e3fd5c92e27"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "2f85c6e680b32b35552995b999fec767cd012f67d1362d97331b8ac4d009eb84"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "00f4d32fa680c718bd89a236d6e99db608338ceba7ad6326f8956d22f1577db4"
+    },
+    {
+      "file": "third_party/ai-hub-huawei/README.md",
+      "sha256": "8ec28d1f547c30bf0c237e7b4d2566e07e4e5ed2e1659ef0b81c768d652034ae"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-20261215/renderer.tsx",
+      "sha256": "9b51b62f6cac7bbd896d96a084bb7fcbb61154bb6aff6b7611f0f3cf03011837"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-20261215/main.mjs",
+      "sha256": "f6c5f9f48bd3032278953e6dfadfceef142767db72ce0be69eb2ecaa19ac5bb3"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-20261215/verify.mjs",
+      "sha256": "d1bb514d9c3ce553136af0024301fb7fdb172e7f9c6780de4d3e884c86f1e416"
+    }
+  ],
+  "documentation": [
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "5c116235da288b5e1a0a635ecc1e42a87fc0c89e8255734d83a5f8f44e43f020"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md",
+      "sha256": "75095c499ff5c1d36128f07ee4255e1a37ae215787f46286691da235725c584b"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/tasks.md",
+      "sha256": "1ed66556008b582246ce08201219f6cd75361cf8b19a9de5b87282d085abaccc"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/welink-login-20261215.md",
+      "sha256": "1f5f19a0cacee72ebf75f13e0fa7649cee0e6a12d2032105bcafadd09b5f45d9"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/proposal.md",
+      "sha256": "5a59226145b6af09d66dbd06ef48300b254de9f146c9ab2dfb9fb277a673cf77"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/tasks.md",
+      "sha256": "81e9a16b00eaffd0bdca79d9c87dcbb1816f2ce92cacf519931e548aa2683446"
+    }
+  ],
+  "checks": {
+    "node": 60,
+    "domLocalesSelection": {
+      "files": 17,
+      "passed": 86
+    },
+    "ci": 259,
+    "electron": {
+      "passed": true,
+      "flows": 9,
+      "layouts": 4,
+      "realWindowsFixture": true
+    },
+    "typecheck": true,
+    "scopedLint": true,
+    "uiBuild": true,
+    "packagingGraph": true,
+    "sourceDrift": []
+  },
+  "handoff": {
+    "path": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-login-20261215/handoff-source/receipt.json",
+    "status": "failed",
+    "sha256": "e40b6140fa799c260c9b6ba0766721d89878c949e5f2ba930ce15e67e06484cf",
+    "unrelatedFailures": [
+      "LibraryTab.tsx direct clipboard writes: 2",
+      "AttachmentPreview.tsx line cap: 1"
+    ],
+    "relatedTestsDiscovered": 1106,
+    "relatedSuiteCompleted": false
+  },
+  "screenshots": [
+    "01-qr-780.png",
+    "02-ready-780.png",
+    "03-ready-390.png",
+    "04-qr-390.png"
+  ],
+  "remaining": [
+    "修复公共 UI 守卫后重新交接",
+    "真实内网、手机扫码、WeLink 账号及投递",
+    "完整 Windows、实际安装／升级和发布未请求"
+  ]
+}

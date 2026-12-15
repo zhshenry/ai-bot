@@ -58,6 +58,17 @@ it("shows a failed submission on the original card and permits a subsequent inde
   expect(dispatch.mock.calls[1]![0]).toMatchObject({ requestId: "grant", behavior: "deny" });
 });
 
+it("keeps cancel turn beside the decisions without an empty details section", () => {
+  showPending(toolApproval("grant", { answered: undefined, yourComputer: { files: true } }));
+  const footer = host.querySelector("[data-tool-approval-actions]");
+  expect(footer?.contains(button("Cancel turn"))).toBe(true);
+  expect(footer?.contains(button("Deny"))).toBe(true);
+  expect(footer?.contains(button("Allow once"))).toBe(true);
+  expect(host.querySelector("button[aria-expanded]")).toBeNull();
+  click(button("Cancel turn"));
+  expect(dispatch).toHaveBeenCalledExactlyOnceWith({ type: "interrupt", botId: "bot-1", threadId: "thread-1" });
+});
+
 it("keeps independent statuses and original parameters hidden until two deliberate disclosures", () => {
   render([toolApproval("grant", { yourComputer: {} }), toolApproval("first"), toolApproval("second"), toolApproval("state", { tool: "get_window_state", answered: "deny", subtitle: '{"window_id":35263968}' })]);
   expect(host.textContent).toContain("Allowed computer use for this request");

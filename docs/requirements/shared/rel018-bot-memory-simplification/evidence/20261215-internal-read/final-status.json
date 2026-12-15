@@ -1,0 +1,156 @@
+{
+  "status": "blocked",
+  "implementationVerified": true,
+  "files": [
+    {
+      "file": "server/memory-read.ts",
+      "object": "1b11e83c79faaa79f8549bea0f5db7f135e352f3",
+      "sha256": "b0b292807477dd05bec33dfe8b95023b08ca9a4525d5237117d9af86e79da0ca"
+    },
+    {
+      "file": "server/memory-read.test.ts",
+      "object": "44099b8348c207c3d85db472eb04b0e04e3420f4",
+      "sha256": "ec5345db05a09484497e9949751666a78738d4e4bad4c78dfe31a1b63e458ae2"
+    },
+    {
+      "file": "server/memory-computer-guard.ts",
+      "object": "29dc519a4ddaa710cbe65bbfcca292618d5041b3",
+      "sha256": "ac3ac9ae8c4e1bbd59246f5dd6154a0a42556db57f391521b5a1b894b670917f"
+    },
+    {
+      "file": "server/memory-computer-guard.test.ts",
+      "object": "de4b8a31725229f6e245d4bef50e1e86d3de7ac8",
+      "sha256": "231e73528997f8f1437f9d5dbfc995d3756a4201291e0913f0507c4865f60ba4"
+    },
+    {
+      "file": "server/memory-internal-prompt.test.ts",
+      "object": "bf031a4bdf0efbdc734ae63cc3917df806b222ca",
+      "sha256": "8cecf531a24116adaca5fd450c67d42074564762939996069bed08d50a18bf35"
+    },
+    {
+      "file": "server/memory-internal-read.e2e.test.ts",
+      "object": "5110d665f6cca77cf28809c9787bc5c9590a37f2",
+      "sha256": "4b05427ae57fa1e03dd3a2b3cd63740683262b4e8db59827d2de5840b47a6012"
+    },
+    {
+      "file": "server/drivers/agents-memory-read.test.ts",
+      "object": "7c5b3307801f1e197fbfb100f112fa7d6a30fab4",
+      "sha256": "09d6c539b0bc58dcb18ca5c1ab29fa036595e1d5fd62bff4e0a44b581d8eaf1c"
+    },
+    {
+      "file": "server/workspace.ts",
+      "object": "0eb97e47de4b5d9d5dc3b8859d2c3a64fc772dd2",
+      "sha256": "7504312ba0e167ad0501bcf3d7b29429aceba7b22b6b3a6b83c4bf432553826a"
+    },
+    {
+      "file": "server/workspace.test.ts",
+      "object": "c07b0d0ee089dc1ec1416fbfea955898c57acea1",
+      "sha256": "b5770fe256df796426e38c0d1ed02819f499e0f8c85453d894a46bb02837d529"
+    },
+    {
+      "file": "server/drivers/agents-blank-arguments.ts",
+      "object": "aa31dc0c59a6e05ed66c6b10629504669c619b97",
+      "sha256": "11eeb906cd500e59cf9c06c28ccc4f7bc62e21c705788a4c9728a9cc6cfa7919"
+    },
+    {
+      "file": "server/drivers/agents-call.ts",
+      "object": "8f2c1523c0028c1f2b4fa951f44793cb6dbaf769",
+      "sha256": "8abcd172a920694709c3a1676a8a055fed45c0cab3494762b2c8d556c22de8b3"
+    },
+    {
+      "file": "server/drivers/agents-catalog.ts",
+      "object": "b52a838c232c8aa662a97d72f04d975c9c2a68ed",
+      "sha256": "0e2d1ea7c9a4aea39252511dc599c1ef9b9a10c1b90c48b6dafc6911b5257ac1"
+    },
+    {
+      "file": "server/drivers/agents-catalog-goldens/full.tools-list.json",
+      "object": "7ba98ff40c7926e9a5218a4d03a42597605c905c",
+      "sha256": "ba8dd0e5d757b1df0b4fe9af81d44e56e52a713f925f37c88b0d07cd5b14a3b8"
+    },
+    {
+      "file": "server/drivers/agents-catalog-goldens/profiles.json",
+      "object": "1d9249d75380da432ee88eb1fe6b6d679072332e",
+      "sha256": "091f467eb1f3de481dfa944103894d892f77610a13653f3d0e3e991d42e2fb01"
+    },
+    {
+      "file": "server/local-computer-guidance.ts",
+      "object": "de0ce41bf75da7594c5bebb41a1548d1a164834a",
+      "sha256": "5d0ddeb084e345d15fece66aa4eeb61ada5188ec1451d6472678d8f5ef9a3ed2"
+    },
+    {
+      "file": "server/local-computer-guidance.test.ts",
+      "object": "3e73cacff1921290a1c9b1226b01f64cb24ee7c8",
+      "sha256": "9203e72cea847fd3fa202c59db08a7d1b7e0c856f4566e15d176dec9a50f92c4"
+    },
+    {
+      "file": "server/index.ts",
+      "object": "d785cbd3464432a142d8251ac8578a9944f815cb",
+      "sha256": "99b0963e656ca33f59a757d5e4b276397bb701da43cc77e39891029b221790f7"
+    },
+    {
+      "file": "server/memory-entries.test.ts",
+      "object": "74093fda9827fac65b6760d8500d8c1db0a02596",
+      "sha256": "f542162f35ab10855dc609beadcbec6a724309aa314deaae60bad0331d42729c"
+    },
+    {
+      "file": "server/memory-room-capture.e2e.test.ts",
+      "object": "c198321906947c95b37eaea0ceabc294daf219e6",
+      "sha256": "69c3b82e121c76a7c985bb2a340f147eeec383513f9b93fb3041f318baeb5267"
+    },
+    {
+      "file": "server/drivers/agents-proxy.test.ts",
+      "object": "1763c8b803f3a3a19e51e94e7a2d5f443d8cd293",
+      "sha256": "2180a548f6188e85ba24cd2b5404d9f83f6b865c61367566aff0809d60db0d9b"
+    },
+    {
+      "file": "electron/feedback-images.node-test.mjs",
+      "object": "7ad7dd9eee25cfd568de3cc8b6e41facb38ac110",
+      "sha256": "b8c547e10a51896b48b9aa42c3e86ead7adf09871bc16965fe59be0f38fa9b0f"
+    },
+    {
+      "file": "server/desktop-apps/peer-checkin-api.ts",
+      "object": "5e81b7ba195cc0092b10fa83a8b17147b0f84a16",
+      "sha256": "23e29dc00e36310acf659917daef8663591baad44b66704929f3c515c6aa5838"
+    },
+    {
+      "file": "server/desktop-apps/peer-checkin-connection.ts",
+      "object": "20c2c967e3d32442b1f8e7b346b1aafd28c6d283",
+      "sha256": "1531b3c01cfdbfc7dca64c529856d3df59075c3af6f77f14f1c64f13f9e55951"
+    },
+    {
+      "file": "scripts/smoke-packaged-server.mjs",
+      "object": "b0e9719ab9a642c6202fb67ccb62fa830d5340d7",
+      "sha256": "ad5d4161432f8cbfcd4511abc43a32f47a84108c9bf6ec1e37bf0d4e6260d3ed"
+    }
+  ],
+  "filesUnchangedSinceClosing": true,
+  "changedSinceCore": [
+    "server/index.ts",
+    "server/drivers/agents-proxy.test.ts",
+    "electron/feedback-images.node-test.mjs",
+    "scripts/smoke-packaged-server.mjs"
+  ],
+  "standardHandoff": {
+    "status": "not-ready",
+    "latestAttempt": "handoff-v2/receipt.json",
+    "currentFullScopePassed": false
+  },
+  "evidence": [
+    "handoff-v2/check-3.log",
+    "remaining-checks/result.json",
+    "final-tools.json",
+    "startup-package/result.json",
+    "startup-file-guard/result.json",
+    "closing-checks/result.json"
+  ],
+  "blockers": [
+    "公共界面源码守卫：AttachmentPreview.tsx 1038 行超过 1025 行限制；本项未修改该文件，不调高阈值。",
+    "公共剪贴板守卫两项：LibraryTab.tsx 直接写剪贴板；本项未修改该文件，不增加忽略规则。"
+  ],
+  "remaining": [
+    "未修改的关联消费者后移到准确整合候选的完整 Windows 八片；矩阵计划不是实际认证，需对应真实 run/attempt/镜像/候选身份。",
+    "本机专项以 Windows junction 验证链接逃逸；既有 memory-store 文件符号链接用例在先前本机出现 EPERM，原用例保留并由完整 Windows 复验，不作为本项本机通过。",
+    "未验证厂商线上模型/CLI、真实用户角色冲突、实际安装和升级；没有修改角色、用户记忆或安装版，也没有提交/推送/发布。",
+    "共享需求总表、REL018说明及其他并行功能不在24文件独立身份覆盖中，需在最终整合候选一起验收。"
+  ]
+}

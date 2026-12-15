@@ -21,7 +21,7 @@ export function botCheckinReceipt(run: RoutineRun, value: WorkBuddyCheckin): Rou
   const status = value.status === "claimed" ? value.claimedThisRequest ? "succeeded" : "already-completed" : value.status === "pending" ? "unknown" : "not-executed";
   const reason = value.status === "unavailable" ? "activity-unavailable" : undefined;
   if (previous?.status === status && previous.reward === value.reward && previous.reason === reason) return previous;
-  return { actionId: run.id, connectionId: run.appAction?.connectionId ?? "workbuddy-desktop", status, period: value.period, reward: value.reward, claimedThisRun: value.claimedThisRequest, reason, csv: "pending" };
+  return { actionId: run.id, connectionId: run.appAction?.connectionId ?? "workbuddy-desktop", status, period: value.period, reward: value.reward, claimedThisRun: value.claimedThisRequest, reason };
 }
 
 export class RoutineAppActions {

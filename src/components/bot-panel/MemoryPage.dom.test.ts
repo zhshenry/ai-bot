@@ -80,7 +80,7 @@ it("shows this Bot's memory, as plain text that saves itself", async () => {
   expect(field("thread")).toBeNull();
   expect(field("bot")?.value).toBe("- Prefers short replies.\n");
   expect(host.querySelector('[data-memory-scope="bot"] h3')?.textContent).toBe("Common notes");
-  expect(host.textContent).toContain("All Bots");
+  expect(host.textContent).not.toContain("All Bots");
   await type("bot", "- Prefers short replies.\n- Works from Pune.\n");
   expect(puts).toEqual([]);
   await autosave();
@@ -96,13 +96,13 @@ it("shows current topic details without loading archive or old conversation note
   expect(field("thread")).toBeNull();
   expect(field("memory/archive.md")).toBeNull();
   expect(field("memory/project.md")?.value).toBe("Project owner: Ada");
-  const privateMemory = host.querySelector('section[aria-labelledby="memory-private-heading"]');
-  expect(privateMemory?.querySelector("#memory-private-heading")?.textContent).toBe("Only this Bot");
+  const privateMemory = host.querySelector('section[aria-label="Only this Bot"]');
+  expect(privateMemory?.querySelector("h2")).toBeNull();
   expect(privateMemory?.contains(field("bot"))).toBe(true);
   expect(privateMemory?.contains(field("memory/project.md"))).toBe(true);
   expect(privateMemory?.textContent).not.toContain("All Bots");
   expect(vi.mocked(fetch).mock.calls.some(([url]) => new URL(String(url), "http://x").searchParams.get("path") === "memory/archive.md")).toBe(false);
-  expect(host.textContent).toContain("Only this Bot");
+  expect(host.textContent).not.toContain("Only this Bot");
   expect(host.textContent).not.toContain("This thread");
   await type("memory/project.md", "Project owner: Ada; deadline Friday");
   await autosave();
@@ -136,5 +136,5 @@ it("keeps the one review a lent computer needs: someone else's change to memory,
   await act(async () => looked.click());
   await settle();
   expect(review).toBeNull();
-  expect(host.textContent).toContain("All Bots");
+  expect(host.textContent).not.toContain("All Bots");
 });

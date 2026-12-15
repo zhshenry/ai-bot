@@ -1,0 +1,374 @@
+{
+  "requirement": "REL022",
+  "recordedAt": "2026-12-15T17:12:40.327Z",
+  "implementation": "locally-implemented",
+  "scopedFunctionalVerification": "passed",
+  "readyForIntegration": false,
+  "handoff": {
+    "file": "docs\\requirements\\shared\\rel022-connector-capabilities-and-automation-reliability\\evidence\\communication-cards-20261216\\handoff-final\\receipt.json",
+    "status": "failed",
+    "scopedFiles": 56,
+    "requiredChecks": 6,
+    "performedChecks": 1
+  },
+  "files": [
+    {
+      "file": "src/components/CommunicationCard.tsx",
+      "object": "5842cd3708a9f06c2091639ff0fed19507225e4b",
+      "sha256": "e9c2b12a56e861945e274a8a7c834a6cc68f4b7cd9da6932bc151fa4e235266a",
+      "actualSha256": "e9c2b12a56e861945e274a8a7c834a6cc68f4b7cd9da6932bc151fa4e235266a"
+    },
+    {
+      "file": "src/components/WeLinkCommunication.tsx",
+      "object": "87f85ac2574344b5e7ad518c61669352510e89ab",
+      "sha256": "2df97e4878aeee31bdd09ade4a1bf4867a824fa517ef0a072bb792fec42eb0f3",
+      "actualSha256": "2df97e4878aeee31bdd09ade4a1bf4867a824fa517ef0a072bb792fec42eb0f3"
+    },
+    {
+      "file": "src/components/WeLinkCommunication.dom.test.ts",
+      "object": "f6b9ee07d8a7111be960887e08dddd0ef094283e",
+      "sha256": "02ea8e871bf63a39222fc41e9228a239255f7a71a4bfced3852de2088e379112",
+      "actualSha256": "02ea8e871bf63a39222fc41e9228a239255f7a71a4bfced3852de2088e379112"
+    },
+    {
+      "file": "src/lib/communication-card-data.ts",
+      "object": "e35f831b7f884b7fadf70e3c7bc88547db86e496",
+      "sha256": "f8d0add512299100c140b8fdfbaafe8f80fedb8a2b7e57c95aec09a0ad67e00d",
+      "actualSha256": "f8d0add512299100c140b8fdfbaafe8f80fedb8a2b7e57c95aec09a0ad67e00d"
+    },
+    {
+      "file": "src/lib/communication-card-data.test.ts",
+      "object": "37debd0138b1d907a294acf14abd16e843d478fb",
+      "sha256": "c634c8e1d7d38e1b4853ec9053735ef7a2e39afaf01991c33f4b34ebd95fa405",
+      "actualSha256": "c634c8e1d7d38e1b4853ec9053735ef7a2e39afaf01991c33f4b34ebd95fa405"
+    },
+    {
+      "file": "src/testing/communication-cards.ts",
+      "object": "33ded18e5891a599dd163daebe8ff8e6b9e37202",
+      "sha256": "d12e0420474effc5523630b401676eec8ad2a2d9126c3bdf5743d86deff8d80c",
+      "actualSha256": "d12e0420474effc5523630b401676eec8ad2a2d9126c3bdf5743d86deff8d80c"
+    },
+    {
+      "file": "src/components/PendingApproval.tsx",
+      "object": "6d8e5d575b289e179a3a655e904f13161b6d4029",
+      "sha256": "00f57a37835383801d427f4a5f095736b26c5d41f64e57c73cb9f921e2f23f71",
+      "actualSha256": "00f57a37835383801d427f4a5f095736b26c5d41f64e57c73cb9f921e2f23f71"
+    },
+    {
+      "file": "src/components/OptionsCardRow.tsx",
+      "object": "573a8f92a56ea795b3180cfe2780f57befebcebc",
+      "sha256": "5306f13b2f0b17541362f895f2a4fc5a1884e26ccb169f34ad5281246d3b33f6",
+      "actualSha256": "5306f13b2f0b17541362f895f2a4fc5a1884e26ccb169f34ad5281246d3b33f6"
+    },
+    {
+      "file": "src/components/ChatRows.tsx",
+      "object": "5d2aa8c0acf257a645bebd8cd6d1975788eaf75c",
+      "sha256": "f36865a4b7a9ba80436fec9aece2c09c854e1d6ee3e5d7a8acc56fe17ee58ddb",
+      "actualSha256": "f36865a4b7a9ba80436fec9aece2c09c854e1d6ee3e5d7a8acc56fe17ee58ddb"
+    },
+    {
+      "file": "src/components/ChatView.tsx",
+      "object": "eda7ef3733730b4c149aa92be7b6b69376a59756",
+      "sha256": "ef6f9720d5abcca60b69ce08d9e36f07257d236eede17d1161e7a4153b1b7135",
+      "actualSha256": "ef6f9720d5abcca60b69ce08d9e36f07257d236eede17d1161e7a4153b1b7135"
+    },
+    {
+      "file": "src/components/ToolActivity.tsx",
+      "object": "ec51b929c8881facbcd0eb3ad076baab4894239f",
+      "sha256": "8d2a0e162f50d4a1c82aa2d66c3dce6a0b8ff97db7008e56bd8e02d657d7159f",
+      "actualSha256": "8d2a0e162f50d4a1c82aa2d66c3dce6a0b8ff97db7008e56bd8e02d657d7159f"
+    },
+    {
+      "file": "src/lib/activity-runs.ts",
+      "object": "535ff135a8961d9bdd18d88bb825def8ffc0387d",
+      "sha256": "f170f82cef62c6e83df486d59565069323b32a86658cd082384301ba0ce40d88",
+      "actualSha256": "f170f82cef62c6e83df486d59565069323b32a86658cd082384301ba0ce40d88"
+    },
+    {
+      "file": "src/lib/room-activity.ts",
+      "object": "1c46872d16ea53876202764be4358be2dfcffb9f",
+      "sha256": "1db070f5782e64b2d05d4f3079453d2b7c00ff8c111045d7691bdad5a105fbc4",
+      "actualSha256": "1db070f5782e64b2d05d4f3079453d2b7c00ff8c111045d7691bdad5a105fbc4"
+    },
+    {
+      "file": "shared/native-office.ts",
+      "object": "ff6ccdf7de45c98031db1efc102877b51d498334",
+      "sha256": "c109c695049416505850c482389d518cd91b36584604f105c526a07f2e4719a2",
+      "actualSha256": "c109c695049416505850c482389d518cd91b36584604f105c526a07f2e4719a2"
+    },
+    {
+      "file": "server/native-office/connections.ts",
+      "object": "d3374b6080fc19ec0929e9bbe96c98bf7a45ea47",
+      "sha256": "05515e47e9265ea7f9b5fff72eb1c92716553fc6a40b642132c1b2249df3491c",
+      "actualSha256": "05515e47e9265ea7f9b5fff72eb1c92716553fc6a40b642132c1b2249df3491c"
+    },
+    {
+      "file": "server/native-office/connections.test.ts",
+      "object": "df41ae9b8ebcb52b3296235e443514a935e258a8",
+      "sha256": "6a5c959a7fdaef10f28f246324b56e80fa5746003ace585cb07d84bb7bcc7364",
+      "actualSha256": "6a5c959a7fdaef10f28f246324b56e80fa5746003ace585cb07d84bb7bcc7364"
+    },
+    {
+      "file": "server/routes/native-office.ts",
+      "object": "63c53b38343029c0e4b88e56d81ae2f3cbce8209",
+      "sha256": "30959abc93cb6a18babae950e4cab38f06dc94b0272dc4f6ae66181f6943e3ea",
+      "actualSha256": "30959abc93cb6a18babae950e4cab38f06dc94b0272dc4f6ae66181f6943e3ea"
+    },
+    {
+      "file": "src/locales/en.json",
+      "object": "a0a92b7e33d7e0d6c66479f8c9c52d91adda82fa",
+      "sha256": "200e55d7159f06f64278b40e1e4f840b558e8a369eb815286a119348aa9d4354",
+      "actualSha256": "200e55d7159f06f64278b40e1e4f840b558e8a369eb815286a119348aa9d4354"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "object": "a44d2846f6e270ef42f4f68a4bf17af3a63b46f5",
+      "sha256": "c7c8155c49899f7d83ddd75ef6c01d0f066dd3b6eacc69027baf3427ac380eed",
+      "actualSha256": "c7c8155c49899f7d83ddd75ef6c01d0f066dd3b6eacc69027baf3427ac380eed"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "object": "c722e44cfa3d4e53ec5e05b8a04266d608752de6",
+      "sha256": "10468e5a20770af277f645daaf62c5492a12cf1fb4ae409d51a37fe167a27817",
+      "actualSha256": "10468e5a20770af277f645daaf62c5492a12cf1fb4ae409d51a37fe167a27817"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/prototype/communication-cards-20261216/preview.tsx",
+      "object": "6c2cdfd75d7d501209c1fdfc1b0a3c86b244a6d6",
+      "sha256": "83e6af5542d058a9f8a15af7e5524a30ed9ea50d0015807dbd9dadb711ca7a5f",
+      "actualSha256": "83e6af5542d058a9f8a15af7e5524a30ed9ea50d0015807dbd9dadb711ca7a5f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/prototype/communication-cards-20261216/serve.mjs",
+      "object": "05cc787598a45ae311db87d1e2295d9928390769",
+      "sha256": "2038edae9ea6b3d888aca12bf9586f63deb277cd6dd1cb4d26c7dc52b998c85e",
+      "actualSha256": "2038edae9ea6b3d888aca12bf9586f63deb277cd6dd1cb4d26c7dc52b998c85e"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/communication-cards-20261216.md",
+      "object": "cc3a0dd65482921aea25323dd7b220f04ee9b1a2",
+      "sha256": "55059504acb9c0cd4c75425184def6261a95d8659ea262f3d71585e4c5d25e8a",
+      "actualSha256": "55059504acb9c0cd4c75425184def6261a95d8659ea262f3d71585e4c5d25e8a"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/welink-mail-evidence-request-20261216.md",
+      "object": "6516fd82d8414ce78764f4c67b6d572d07be10eb",
+      "sha256": "7b83f611bd85f1e60aed9fb93aa81288ff18c1e4a6c831454efd74d58a1873fe",
+      "actualSha256": "7b83f611bd85f1e60aed9fb93aa81288ff18c1e4a6c831454efd74d58a1873fe"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+      "object": "43d5bad8f626ea65987485cb6ccd808593c3d23e",
+      "sha256": "f07ae445894f283678729a2ba1205193bd914c3623f90c42b45dda6c2a7701aa",
+      "actualSha256": "f07ae445894f283678729a2ba1205193bd914c3623f90c42b45dda6c2a7701aa"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
+      "object": "21718458ee0200daaebd97185dd01501f8b9e86e",
+      "sha256": "cc934963a215d1318cd280ebce26c04ff52f1a6bd3e63d94c49aede5e51b193f",
+      "actualSha256": "cc934963a215d1318cd280ebce26c04ff52f1a6bd3e63d94c49aede5e51b193f"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "a9b5bf5ce54192c46b94b2de52a09a3c06526967",
+      "sha256": "2c1cd977ea26dae6d38d0e2e8c5cd00ec0bdc0314d9d265c99f4e483e1b59d8f",
+      "actualSha256": "2c1cd977ea26dae6d38d0e2e8c5cd00ec0bdc0314d9d265c99f4e483e1b59d8f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/design/communication-cards-20261216/reference.png",
+      "object": "a1af5ae573921ab1c6b941d1a2f25cc40d492ddb",
+      "sha256": "a5c4cd6d98efeb0aa909947ed269fded9c8fc36d406f99cc1b43609d10dd9030",
+      "actualSha256": "a5c4cd6d98efeb0aa909947ed269fded9c8fc36d406f99cc1b43609d10dd9030"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/design/communication-cards-20261216/design-qa.md",
+      "object": "596c5f5a52acf828acb05fb8ac58e08685e6a647",
+      "sha256": "39b5a0086ac7feac39c6ce65320318188697d235185922c45fb0dcf735cc01de",
+      "actualSha256": "39b5a0086ac7feac39c6ce65320318188697d235185922c45fb0dcf735cc01de"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "actualSha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/affected-tests.json",
+      "object": "85928693015cee47bcc0f4848e7b8c112f79b551",
+      "sha256": "06e09ec7708bb9f7861d88a090a9566b3c86efdda2c2576537793165a0e18fb3",
+      "actualSha256": "06e09ec7708bb9f7861d88a090a9566b3c86efdda2c2576537793165a0e18fb3"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final/en-midnight-1024.png",
+      "object": "c43b8e7666e96d6fcd301051f235a66d171bc946",
+      "sha256": "27e3117291e54e55123fd34155719e0b0566c179d8992d952d298095b8a1c732",
+      "actualSha256": "27e3117291e54e55123fd34155719e0b0566c179d8992d952d298095b8a1c732"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final/en-recipients-320.png",
+      "object": "fa0faa76a1311a1c24d290f02ffdf8e209433901",
+      "sha256": "759616012ae879ef7c0649cb87df38516378b8476f58bb091767a4d6e6dc4dec",
+      "actualSha256": "759616012ae879ef7c0649cb87df38516378b8476f58bb091767a4d6e6dc4dec"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final/zh-clipped-1024.png",
+      "object": "debfbf4e403cc443c1bad7921d1982a9179df312",
+      "sha256": "3504472b5e235c3c5a7b64ddd0249c06646d98b0505e0fe547956745b8f5d1e7",
+      "actualSha256": "3504472b5e235c3c5a7b64ddd0249c06646d98b0505e0fe547956745b8f5d1e7"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final/zh-daylight-1448.png",
+      "object": "f85b3d11c2e4fc5544139b1da92ee011bb3c5fef",
+      "sha256": "33406a0223928c4f57ebd2d4e3102ba51f26c28950186c7c826088747d0cf413",
+      "actualSha256": "33406a0223928c4f57ebd2d4e3102ba51f26c28950186c7c826088747d0cf413"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final/zh-error-1024.png",
+      "object": "1b0f7b784b9c19f30f12aed05a75f5da2c378489",
+      "sha256": "0009d387c576246f1b0c6239b483cccfbd4ee90ab1b7506fbefa0df8437d2185",
+      "actualSha256": "0009d387c576246f1b0c6239b483cccfbd4ee90ab1b7506fbefa0df8437d2185"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final/zh-long-390.png",
+      "object": "90836f87a5d4e34ee7baa6c2a0b2033bf472b516",
+      "sha256": "3cbc696e5289fedfbffdc20c5349becbc0a3467521b13b3823d135d0d0bfd1a6",
+      "actualSha256": "3cbc696e5289fedfbffdc20c5349becbc0a3467521b13b3823d135d0d0bfd1a6"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final/zh-native-names-1024.png",
+      "object": "1b0f7b784b9c19f30f12aed05a75f5da2c378489",
+      "sha256": "0009d387c576246f1b0c6239b483cccfbd4ee90ab1b7506fbefa0df8437d2185",
+      "actualSha256": "0009d387c576246f1b0c6239b483cccfbd4ee90ab1b7506fbefa0df8437d2185"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final/zh-verified-1448.png",
+      "object": "68cadf8586ec4fa31d5735893684c9cc091b3d76",
+      "sha256": "32b0f8e4aa33b642059edb4c620b9dc793a1e07f196cf4596d28379d476d053f",
+      "actualSha256": "32b0f8e4aa33b642059edb4c620b9dc793a1e07f196cf4596d28379d476d053f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final.json",
+      "object": "2f2c3878a0b1a9e61e66ca213475c4cffc9c06e9",
+      "sha256": "4d88eefd83a9862793ad9945183457146f39055acd39f9b0d29987ec7c344495",
+      "actualSha256": "4d88eefd83a9862793ad9945183457146f39055acd39f9b0d29987ec7c344495"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/check-1.log",
+      "object": "f05fbcb07227f825434a91667becb80de825859e",
+      "sha256": "082e9667b4474f405cd2dee56a1c9c11c428650bcb290ae8fcdcbeba20cf0122",
+      "actualSha256": "082e9667b4474f405cd2dee56a1c9c11c428650bcb290ae8fcdcbeba20cf0122"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/check-1.log.input.json",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "actualSha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/check-2.log",
+      "object": "56a064a3730393c9c1af76a2e913d20cedaae9d0",
+      "sha256": "2643b95476dbe008d1b9e84f36a92d7981ca90c1677564ec42003fc6de81b140",
+      "actualSha256": "2643b95476dbe008d1b9e84f36a92d7981ca90c1677564ec42003fc6de81b140"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/check-2.log.input.json",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "actualSha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/comparison-round-1.png",
+      "object": "7e8b7e62b11e7ba4fdfbaa50c01779539f012b15",
+      "sha256": "06b5fa5c9a2fb746ce5d76d8ad624ec11934827489e9e4bc244f9fcaa59726ee",
+      "actualSha256": "06b5fa5c9a2fb746ce5d76d8ad624ec11934827489e9e4bc244f9fcaa59726ee"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/comparison-round-2.png",
+      "object": "6fc0e79f7057b100d31b4fd8aac5cae8fb09e521",
+      "sha256": "811fdd03145973791d9c1207df176727b36a9007a8392647b1740548486f0f55",
+      "actualSha256": "811fdd03145973791d9c1207df176727b36a9007a8392647b1740548486f0f55"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/comparison-round-3.png",
+      "object": "8cc5f16f9fc01c1ee55e24d074e1d4c198514e83",
+      "sha256": "c396c00f86323d3d30c85cc928627c964171200fc3b004b5687a83ce49442c76",
+      "actualSha256": "c396c00f86323d3d30c85cc928627c964171200fc3b004b5687a83ce49442c76"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/discovery.json",
+      "object": "9ad9e87fbe97697ec2b413dd2ccb484d15be40b8",
+      "sha256": "cdb39e94b20798d0f4e1b145d1a8b774f949b5fc82ee251ebc4218a307035794",
+      "actualSha256": "cdb39e94b20798d0f4e1b145d1a8b774f949b5fc82ee251ebc4218a307035794"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/final-checks.json",
+      "object": "df4d0951387c27f72b5af7d85fd650a91ba27531",
+      "sha256": "0e3d9ce6aa994b29e42a4b1e395bc60a505f81b4f3b0d4eafee137bfb7743a1c",
+      "actualSha256": "0e3d9ce6aa994b29e42a4b1e395bc60a505f81b4f3b0d4eafee137bfb7743a1c"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/final-global-lint.log",
+      "object": "91b1ab7d0428a6b60cdd82a158d283070e488408",
+      "sha256": "5a49c2e5352a6d569c16a58f1c051e36c672a0995c7cec899660c94090b95b04",
+      "actualSha256": "5a49c2e5352a6d569c16a58f1c051e36c672a0995c7cec899660c94090b95b04"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/final-i18n.log",
+      "object": "fb62f7f346a795f4c0d50fe8121da72daf0a87d7",
+      "sha256": "4e420392f5d3c2ede0e8a865214b0da50c7f8e97d8d39f3a3c18efb99eb5a48a",
+      "actualSha256": "4e420392f5d3c2ede0e8a865214b0da50c7f8e97d8d39f3a3c18efb99eb5a48a"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/final-preview-typecheck.log",
+      "object": "8b137891791fe96927ad78e64b0aad7bded08bdc",
+      "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+      "actualSha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/final-typecheck.log",
+      "object": "3920f6d048bb703fdfa90e5cc49e2a861d403cf9",
+      "sha256": "8633464a259a4180063669a723be2d6cee20ff512f3c52b8dce88fe39264ae85",
+      "actualSha256": "8633464a259a4180063669a723be2d6cee20ff512f3c52b8dce88fe39264ae85"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/handoff-core-attempt-1",
+      "object": "0dcff3a13de043060430486c3dcfb9bff5a3274c",
+      "sha256": "d239e0abb23c01e627f78f5f6107429226c21df94e3876597678e17ee2e67ec5",
+      "actualSha256": "d239e0abb23c01e627f78f5f6107429226c21df94e3876597678e17ee2e67ec5"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/ui-build.json",
+      "object": "43567cf56f5d1fb50d85fcf6c3fce32bfbc7ef4d",
+      "sha256": "40d75926d065bac14edf3971c462307fa7acc163bed668efa61195ea59a3bb20",
+      "actualSha256": "40d75926d065bac14edf3971c462307fa7acc163bed668efa61195ea59a3bb20"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/verification-summary.json",
+      "object": "b1873a728afbbcd4f18d15d1065ca9c83b995418",
+      "sha256": "50551cbfbc4e1b58ea37f9fca86f297c4185097269d2eebb4fa5577cd8e0935e",
+      "actualSha256": "50551cbfbc4e1b58ea37f9fca86f297c4185097269d2eebb4fa5577cd8e0935e"
+    }
+  ],
+  "logs": [
+    {
+      "file": "docs\\requirements\\shared\\rel022-connector-capabilities-and-automation-reliability\\evidence\\communication-cards-20261216\\handoff-final\\check-1.log",
+      "expectedSha256": "f0a3b989a29ea7c9fbbff9e381b9289c008400e222e9dc0b5c8ca4f8f51fc04f",
+      "actualSha256": "f0a3b989a29ea7c9fbbff9e381b9289c008400e222e9dc0b5c8ca4f8f51fc04f"
+    }
+  ],
+  "drift": [],
+  "logDrift": [],
+  "blockers": [
+    "AttachmentPreview.tsx existing size ratchet failure",
+    "LibraryTab.tsx existing two direct clipboard guard failures",
+    "REL007 two existing unused imports block global lint"
+  ],
+  "installed": false,
+  "published": false,
+  "realAccountAccess": false,
+  "browserReport": "docs\\requirements\\shared\\rel022-connector-capabilities-and-automation-reliability\\evidence\\communication-cards-20261216\\browser-final.json",
+  "visualResult": "passed",
+  "visualCases": 8,
+  "intranetRequest": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/welink-mail-evidence-request-20261216.md",
+  "preview": "http://127.0.0.1:5175/__communication-cards.html?lang=zh"
+}

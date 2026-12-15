@@ -1,0 +1,32 @@
+{
+  "cases": [
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 1440,
+      "height": 900,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\memory-header\\scope-label-removal\\zh-daylight-1440x900.png",
+      "firstHeading": "常用内容",
+      "accessibleScope": true,
+      "visibleScopeHeading": false,
+      "sharedEntry": true,
+      "focusReturn": true
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 390,
+      "height": 844,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\memory-header\\scope-label-removal\\en-midnight-390x844.png",
+      "firstHeading": "Common notes",
+      "accessibleScope": true,
+      "visibleScopeHeading": false,
+      "sharedEntry": true,
+      "focusReturn": true
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "version": "159.0.8154.59",
+  "passed": true
+}

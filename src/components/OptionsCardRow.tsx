@@ -13,6 +13,8 @@ import { OperationReceiptCard } from "./OperationReceiptCard";
 import { ToolApprovalCard } from "./ToolApprovalCard";
 import { isToolApproval, toolApprovalPurpose } from "@/lib/tool-approvals";
 import { pendingApprovals, PendingApprovalActions, type Pending } from "./PendingApproval";
+import { communicationDraft } from "@/lib/communication-card-data";
+import { WeLinkDraftCard } from "./WeLinkCommunication";
 
 function InlineToolApproval({ pending, bot, threadId, purpose }: { pending: Pending; bot?: Asker; threadId: string; purpose?: string }) {
   const dispatch = useStoreDispatch();
@@ -22,6 +24,8 @@ function InlineToolApproval({ pending, bot, threadId, purpose }: { pending: Pend
     if (groupId) dispatch({ type: "interruptGroup", groupId, threadId });
     else if (owner) dispatch({ type: "interrupt", botId: owner.id, threadId });
   };
+  const draft = communicationDraft(pending.message);
+  if (draft) return <WeLinkDraftCard key={pending.requestId} message={pending.message} draft={draft} pending={pending} threadId={threadId} bot={owner} onCancelTurn={cancel} />;
   return <ToolApprovalCard messages={[pending.message]} bot={bot} purpose={purpose}
     actions={<PendingApprovalActions key={pending.requestId} part="primary" pending={pending} threadId={threadId} bot={owner} onCancelTurn={cancel} />}
     more={<PendingApprovalActions part="more" pending={pending} threadId={threadId} bot={owner} onCancelTurn={cancel} />} />;
@@ -54,6 +58,8 @@ export function optionsCardRow({ message: m, transcript, botId, botName, botColo
   if (approvals === null) return null;
   if (isToolApproval(m)) {
     const pending = pendingApprovals([m])[0];
+    const draft = communicationDraft(m);
+    if (draft && (!pending || m.inbox)) return <MessageBoundary fallbackText={m.card?.title ?? ""}><WeLinkDraftCard message={m} draft={draft} threadId={threadId} /></MessageBoundary>;
     return <MessageBoundary fallbackText={m.card?.title ?? ""}>{pending && !m.inbox
       ? <InlineToolApproval key={pending.requestId} pending={pending} bot={asker} threadId={threadId} purpose={toolApprovalPurpose(m, transcript)} />
       : <ToolApprovalCard messages={approvals ?? [m]} bot={asker} name={botName} />}</MessageBoundary>;

@@ -1,0 +1,69 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ src/locales/vocabulary.test.ts (6 tests) 4313ms
+     ✓ hard-coded strings in src, server, electron and shared use the same words  4270ms
+ ✓ scripts/testing/ci-retry-list.test.ts (11 tests) 4115ms
+     ✓ retries a listed test in CI, records it, and leaves other tests alone  844ms
+     ✓ stops retrying a file's listed tests once one of them fails every attempt  716ms
+     ✓ reads its own list in a happy-dom test file, where the global URL is the DOM's  1201ms
+     ✓ runs every test without retries when the list cannot be read  655ms
+     ✓ never retries outside CI  684ms
+ ✓ src/locales/server-lines.test.ts (8 tests) 1911ms
+     ✓ the retained Chinese server lines have English fallbacks, and the server uses each English line  1698ms
+ ✓ scripts/testing/comment-history.test.ts (1 test) 2172ms
+     ✓ name no pull request or issue of this repo  2171ms
+ ✓ scripts/testing/duration-sequencer.test.ts (15 tests) 918ms
+     ✓ runs every test file in exactly one shard for one to eight shards  446ms
+     ✓ never puts two of the slowest files in one shard while a shard is free  391ms
+ ✓ src/components/touch-actions.test.ts (6 tests) 899ms
+ ✓ scripts/testing/file-size-ratchet.test.ts (1 test) 581ms
+     ✓ no listed file grows, and no new file over 1,000 lines goes unlisted  579ms
+ ✓ scripts/testing/lazy-server-modules.test.ts (1 test) 293ms
+ ✓ src/locales/sent-keys.test.ts (2 tests) 248ms
+stdout | scripts/testing/store-read-ratchet.test.ts > whole-store reads > no file calls useStore() more often than written here
+Fewer useStore() calls than written in scripts/testing/store-read-ratchet.test.ts; lower these numbers (or run node scripts/tighten-ratchets.mjs):
+src/components/ActivityPanel.tsx: 1 → 0
+src/components/CallView.tsx: 4 → 3
+src/components/ChatEmptyState.tsx: 1 → 0
+src/components/ComputerFilesPane.tsx: 1 → 0
+src/components/EngineSetup.tsx: 5 → 4
+src/components/HelperIntro.tsx: 1 → 0
+src/components/LocalComputerSection.tsx: 1 → 0
+src/components/RoutineScheduleNote.tsx: 1 → 0
+src/components/SidebarConnectApps.tsx: 2 → 1
+src/components/SidebarFooter.tsx: 3 → 2
+src/components/SidebarTeamMenu.tsx: 2 → 1
+src/components/WindowFrameBar.tsx: 1 → 0
+src/components/announcements/AnnouncementsPage.tsx: 2 → 1
+src/components/app/PageTools.tsx: 1 → 0
+src/components/bot-panel/use-memory-doc.ts: 1 → 0
+
+ ✓ scripts/testing/store-read-ratchet.test.ts (1 test) 279ms
+ ✓ src/locales/data-keys.test.ts (1 test) 262ms
+ ✓ src/lib/random-uuid.test.ts (3 tests) 253ms
+ ✓ scripts/testing/host-e2e.test.ts (5 tests) 194ms
+ ✓ server/testing/http-listen.test.ts (5 tests) 37ms
+ ✓ src/locales/settings-words.test.ts (2 tests) 30ms
+ ✓ src/locales/words.test.ts (3 tests) 23ms
+ ✓ src/locales/everyday-words.test.ts (6 tests | 3 todo) 26ms
+ ✓ src/locales/native-keys.test.ts (3 tests) 14ms
+ ✓ src/lib/copy-text.guard.test.ts (2 tests) 14ms
+ ✓ src/locales/welcome-words.test.ts (2 tests) 10ms
+ ✓ src/locales/mcp-sign-in-path.test.ts (1 test) 18ms
+ ✓ src/locales/trial-days.test.ts (3 tests) 12ms
+ ✓ src/locales/departments.test.ts (2 tests) 10ms
+ ✓ server/turn-prompt-budget.test.ts (1 test) 12ms
+ ✓ src/components/Select.guard.test.ts (2 tests) 7ms
+ ✓ src/locales/command-words.test.ts (2 tests) 5ms
+ ✓ scripts/testing/index-route-ratchet.test.ts (1 test) 5ms
+ ✓ src/components/settings/settings-places.test.ts (3 tests) 5ms
+ ✓ scripts/testing/tighten-ratchets.test.ts (3 tests) 5ms
+ ✓ src/locales/screen-words.test.ts (1 test) 5ms
+ ✓ src/locales/vm-confirm.test.ts (1 test) 2ms
+
+ Test Files  31 passed (31)
+      Tests  101 passed | 3 todo (104)
+   Start at  12:59:25
+   Duration  37.88s (transform 1.78s, setup 10.66s, import 5.01s, tests 16.68s, environment 2ms)
+

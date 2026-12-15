@@ -1,0 +1,16 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "server/native-office/welink-mail-data.test.ts",
+    "server/native-office/welink-mail-store.test.ts",
+    "server/native-office/welink-mail.test.ts",
+    "server/native-office/welink-mail-host.test.ts",
+    "server/native-office/welink-mail-attachments.test.ts",
+    "server/native-office/welink-mail-backup.test.ts",
+    "server/native-office/welink-mail.e2e.test.ts",
+    "server/native-office/office-process.test.ts",
+    "--reporter=default",
+    "--reporter=json",
+    "--outputFile.json=docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/current-source-mail-6.json"
+  ]
+}

@@ -131,7 +131,7 @@ describe("remembering exact command approvals", () => {
     expect(pendingApprovals([routine])).toEqual([]);
   });
 
-  it("keeps the decisions visible and Cancel turn behind the disclosure", () => {
+  it("keeps Cancel turn beside the decisions and leaves only records in the disclosure", () => {
     const pending = pendingApprovals([message()])[0]!;
     const slot = (part: "primary" | "more") =>
       createElement(PendingApprovalActions, { pending, bot, threadId: "thread-1", onCancelTurn: vi.fn(), part });
@@ -142,9 +142,10 @@ describe("remembering exact command approvals", () => {
     expect(html).toContain(">Allow once</button>");
     expect(html).toContain('aria-label="Always allow this command"');
     expect(html).toContain(">Always allow</button>");
-    expect(html).not.toContain("Cancel turn");
+    expect(host.querySelector("[data-tool-approval-actions]")?.textContent).toContain("Cancel turn");
     click(host.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!);
-    expect(host.querySelector('[role="region"]')?.textContent).toContain("Cancel turn");
+    expect(host.querySelector('[role="region"]')?.textContent).not.toContain("Cancel turn");
+    expect(host.querySelector('[role="region"] [data-tool-approval-record]')).not.toBeNull();
   });
 
   it("keeps the answers flat and finger-sized: a quiet extra, a neutral Deny and the one primary, a ring only for keyboard focus", () => {

@@ -120,3 +120,24 @@ test("keeps login and renewal diagnostics collapsed without treating an unconfir
   expect(record?.textContent).toContain(t("nativeOffice.lastReady")); expect(record?.textContent).toContain(t("nativeOffice.nextRetry"));
   expect(record?.textContent).toContain(t("nativeOffice.recovery.unchanged")); expect(record?.textContent).not.toContain(t("nativeOffice.recovery.renewed"));
 });
+
+test("native file selection saves only the tool preference; cancel and reset never connect", async () => {
+  const selected = "D:/Custom/UniAssistant/welink-cli.exe", picker = vi.fn(async (): Promise<string | null> => selected);
+  Object.defineProperty(window, "ogb", { configurable: true, value: { pickWelinkCli: picker } });
+  let status: NativeOfficeStatus = { ...bound, connected: false, configured: false, cliPath: "E:/automatic/welink-cli.exe", cliInstall: { phase: "idle" } };
+  fixture.api.mockImplementation(async (path: string, init: RequestInit = {}) => {
+    if (path === "/api/mcp/servers") return { servers: [] };
+    if (init.method === "POST") { const body = JSON.parse(String(init.body)); status = { ...status, cliPath: body.executable || "E:/automatic/welink-cli.exe", cliSelectedPath: body.executable }; }
+    return status;
+  });
+  const click = (key: Parameters<typeof t>[0]) => act(async () => { [...host.querySelectorAll<HTMLButtonElement>("button")].find(button => button.textContent === t(key))!.click(); });
+  try {
+    await act(async () => root.render(createElement(NativeOfficeCard, props({ page: true }))));
+    await click("welinkCli.choose"); expect(host.textContent).toContain(selected);
+    expect(fixture.api).toHaveBeenCalledWith("/api/native-office/welink/cli", expect.objectContaining({ method: "POST", body: JSON.stringify({ executable: selected }) }));
+    const before = fixture.api.mock.calls.length; picker.mockResolvedValueOnce(null);
+    await click("welinkCli.reselect"); expect(fixture.api.mock.calls.length).toBe(before);
+    await click("welinkCli.reset"); expect(host.textContent).toContain("E:/automatic/welink-cli.exe");
+    expect(fixture.api.mock.calls.some(([path]) => /connect|login/.test(path))).toBe(false);
+  } finally { Reflect.deleteProperty(window, "ogb"); }
+});

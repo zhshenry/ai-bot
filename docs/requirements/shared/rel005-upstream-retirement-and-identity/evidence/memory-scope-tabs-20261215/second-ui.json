@@ -1,0 +1,11 @@
+{
+  "cases": [],
+  "errors": [],
+  "console": [],
+  "browser": "Previously authorized independent Chrome, fresh contexts and isolated fixture",
+  "version": "159.0.8154.59",
+  "passed": false,
+  "failure": "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[aria-modal=\"true\"]').getByRole('tabpanel', { name: '所有 Bot', exact: true }).locator('li').filter({ has: locator('[aria-modal=\"true\"]').getByRole('tabpanel', { name: '所有 Bot', exact: true }).getByRole('textbox', { name: 'Color standard 详情', exact: true }) }).getByRole('button', { name: '置顶 Color standard', exact: true }) to be visible\u001b[22m\n",
+  "stack": "locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[aria-modal=\"true\"]').getByRole('tabpanel', { name: '所有 Bot', exact: true }).locator('li').filter({ has: locator('[aria-modal=\"true\"]').getByRole('tabpanel', { name: '所有 Bot', exact: true }).getByRole('textbox', { name: 'Color standard 详情', exact: true }) }).getByRole('button', { name: '置顶 Color standard', exact: true }) to be visible\u001b[22m\n\n    at C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\memory-scope-tabs-20261215\\check-ui.mjs:61:15",
+  "body": "记忆标题区隔离验证\n编辑头像\nWB打卡鸡\nWorkBuddy 打卡看守\n概览\n资料库\n电脑\n例行任务\n尚无调度。\n机器人设置\n角色设定\n模型\nVerification Pi fixture-model\n权限\n请求批准\n偏好\n回复风格\n默认\n通知\n更多\n执行记录\n更多设置\n谁可以查看\n谁可以查看\n所有能登录的人\n能力与上下文\n记忆\n技能\n无\n工作文件夹\n私有\n记忆\nWB打卡鸡\n本 Bot\n所有 Bot\n\n本账号所有 Bot 都可以使用。这里只保存你明确要求共享的内容；更改保留来源并可撤销，各 Bot 自己的记忆独立保存。\n\n17 条已采纳的记忆中有 17 条会自动加载，其余仍可搜索。可将重要事实置顶，优先加载。\n\n决策\nColor standard\nyou · 2026/12/15 · 已加载\n历史版本\n术语\nShared note 1\nyou · 2026/12/15 · 已加载\nShared note 2\nyou · 2026/12/15 · 已加载\nShared note 3\nyou · 2026/12/15 · 已加载\nShared note 4\nyou · 2026/12/15 · 已加载\nShared note 5\nyou · 2026/12/15 · 已加载\nShared note 6\nyou · 2026/12/15 · 已加载\nShared note 7\nyou · 2026/12/15 · 已加载\nShared note 8\nyou · 2026/12/15 · 已加载\nShared note 9\nyou · 2026/12/15 · 已加载\nShared note 10\nyou · 2026/12/15 · 已加载\nShared note 11\nyou · 2026/12/15 · 已加载\nShared note 12\nyou · 2026/12/15 · 已加载\nShared note 13\nyou · 2026/12/15 · 已加载\nShared note 14\nyou · 2026/12/15 · 已加载\nShared note 15\nyou · 2026/12/15 · 已加载\nShared note 16\nyou · 2026/12/15 · 已加载\n添加条目\n完成"
+}

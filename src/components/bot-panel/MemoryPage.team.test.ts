@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { BotEditorStore, initialState, type Bot } from "@/state/store";
+import { t } from "@/lib/i18n";
 
 const fixture = vi.hoisted(() => ({ team: true }));
 vi.mock("@/state/store", async (importOriginal) => {
@@ -69,6 +70,7 @@ it("on a Team Cloud shows the person's own notes, topics included, as text they 
     await settle();
     expect(field("memory/food.md")?.value).toBe("- Ada's favourite fruit is durian\n");
     expect(host.textContent).toContain("food");
+    expect(host.textContent).not.toContain(t("memoryPage.description"));
     expect(host.textContent).not.toContain("Couldn't read the memory file");
     expect(calls.every(([, path]) => path.includes("/memory/mine") || path.includes("/memory/team")), "never the bot's own notes file").toBe(true);
     await act(() => {

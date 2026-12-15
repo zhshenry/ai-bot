@@ -1,0 +1,56 @@
+{
+  "requirement": "REL007",
+  "scope": "同步 EchoBuddy 的 WeLink CLI 自定义安装发现、路径偏好、回退及 AIHUB 内网来源安装，覆盖应用与反馈两个入口",
+  "files": [
+    "electron/feedback-ipc.mjs",
+    "electron/feedback-welink.mjs",
+    "electron/preload.cjs",
+    "electron/welink-cli.node-test.mjs",
+    "electron/welink-cli-install.node-test.mjs",
+    "electron/welink-cli-ipc.node-test.mjs",
+    "electron-builder.yml",
+    "shared/welink-cli.mjs",
+    "shared/welink-cli.d.mts",
+    "shared/welink-cli-install.mjs",
+    "shared/welink-cli-install.d.mts",
+    "shared/feedback.d.mts",
+    "shared/native-office.ts",
+    "server/native-office/cli.ts",
+    "server/native-office/connections.ts",
+    "server/routes/native-office.ts",
+    "server/native-office/welink-cli-selection.test.ts",
+    "src/components/WelinkCliControls.tsx",
+    "src/components/NativeOfficeCard.tsx",
+    "src/components/NativeOfficeCard.dom.test.ts",
+    "src/components/feedback/FeedbackDialog.tsx",
+    "src/components/feedback/FeedbackDialog.dom.test.ts",
+    "src/types/ogb.d.ts",
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json",
+    "scripts/release/preflight.mjs",
+    "scripts/release/preflight.test.ts",
+    "third_party/ai-hub-huawei/LICENSE",
+    "third_party/ai-hub-huawei/README.md",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-cli-20261215/renderer.tsx",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-cli-20261215/main.mjs",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-cli-20261215/verify.mjs"
+  ],
+  "checks": [
+    [
+      "node",
+      "--test",
+      "electron/welink-cli.node-test.mjs",
+      "electron/welink-cli-install.node-test.mjs",
+      "electron/welink-cli-ipc.node-test.mjs"
+    ]
+  ],
+  "remaining": [
+    "真实公司内网软件源下载、真实账号登录与投递未验",
+    "完整 Windows 候选、安装／升级和发布未请求",
+    "当前共享目录 AttachmentPreview.tsx 1038 行，原公共守卫上限 1025；不属于本项修改"
+  ],
+  "blockers": [
+    "公共文件大小守卫当前因独立 AttachmentPreview.tsx 改动失败，不能将本范围标为就绪发行"
+  ]
+}

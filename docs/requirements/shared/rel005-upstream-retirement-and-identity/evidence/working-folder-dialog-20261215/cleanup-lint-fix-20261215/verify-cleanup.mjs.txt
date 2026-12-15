@@ -1,0 +1,26 @@
+import assert from 'node:assert/strict';
+import {mkdtempSync,readFileSync,writeFileSync,realpathSync,rmSync,existsSync,rmdirSync,unlinkSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import {tmpdir} from 'node:os';
+const output='.aibot-scratch/verify-evidence/working-folder-cleanup-20261215';
+const source=process.argv[2]??'docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/working-folder-dialog-20261215/serve.mjs';
+const name=process.argv[3]??'after';
+const text=readFileSync(source,'utf8'),start=text.indexOf('}finally{');assert(start>=0);
+const AsyncFunction=Object.getPrototypeOf(async function(){}).constructor;
+const run=new AsyncFunction('preview','fixture','owned','realpathSync','resolve','tmpdir','rmSync','process','console','primary',`try{if(primary)throw primary;}${text.slice(start+1)}`);
+const cases=[];
+for(const mode of ['owned','unexpected','primary-error']){
+  const owned=mkdtempSync(join(tmpdir(),'aibot-working-folder-dialog-cleanup-'));
+  const protectedDir=mkdtempSync(join(tmpdir(),'aibot-protected-cleanup-'));
+  writeFileSync(join(protectedDir,'keep.txt'),'keep');
+  const calls=[],errors=[],status={},primary=mode==='primary-error'?new Error('original operation failed'):undefined;
+  let thrown;
+  try{await run({close:async()=>calls.push('preview')},{close:async()=>calls.push('fixture')},owned,mode==='owned'?realpathSync:()=>protectedDir,resolve,tmpdir,(path,options)=>{calls.push('remove');assert.equal(path.toLowerCase(),realpathSync(owned).toLowerCase());rmSync(path,options);},status,{error:message=>errors.push(message)},primary);}catch(error){thrown=error;}
+  const removed=!existsSync(owned),protectedKept=readFileSync(join(protectedDir,'keep.txt'),'utf8')==='keep';
+  const passed=protectedKept&&calls[0]==='preview'&&calls[1]==='fixture'&&(mode==='owned'?removed&&!thrown&&status.exitCode===undefined:!removed&&status.exitCode===1&&errors.length===1&&(primary?thrown===primary:!thrown));
+  cases.push({mode,passed,calls,ownedRemoved:removed,protectedKept,exitCode:status.exitCode??0,thrown:thrown?.message,primaryPreserved:primary?thrown===primary:undefined});
+  if(existsSync(owned))rmdirSync(owned);
+  unlinkSync(join(protectedDir,'keep.txt'));rmdirSync(protectedDir);
+}
+const report={at:new Date().toISOString(),source,passed:cases.every(x=>x.passed),cases};
+writeFileSync(join(output,name+'.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify(report));if(!report.passed)process.exitCode=1;

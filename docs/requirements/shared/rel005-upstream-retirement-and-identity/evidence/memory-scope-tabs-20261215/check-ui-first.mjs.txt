@@ -1,0 +1,95 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const require = createRequire("C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1214-906-0_26.1214.906.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json");
+const { chromium } = require("playwright");
+const output = ".aibot-scratch/verify-evidence/memory-scope-tabs-20261215";
+const info = JSON.parse(readFileSync(join(output, "preview.json"), "utf8"));
+const prefix = process.argv[2] ?? "first";
+const pictures = "C:/Users/henry/.codex/visualizations/2026/12/08/01a255de-6ddf-7401-bf47-ea6eb26574a3/memory-scope-tabs";
+mkdirSync(pictures, { recursive: true });
+const report = { cases: [], errors: [], console: [], browser: "Previously authorized independent Chrome, fresh contexts and isolated fixture" };
+const api = async (path, method = "GET", body) => {
+  const response = await fetch(info.backend + path, { method, headers: { "content-type": "application/json", origin: info.backend }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  const result = await response.json(); assert(response.ok, JSON.stringify(result)); return result;
+};
+let browser, page;
+try {
+  browser = await chromium.launch({ headless: true, executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe" });
+  report.version = browser.version();
+  for (const [lang, skin, width, height] of [["zh", "daylight", 1440, 900], ["en", "midnight", 1440, 900], ["zh", "daylight", 390, 844], ["en", "midnight", 900, 600]]) {
+    const pack = JSON.parse(readFileSync(`src/locales/${lang}.json`, "utf8"));
+    const text = (key, values = {}) => pack[key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
+    const current = await api(`/api/bots/${info.botId}/memory/file?path=MEMORY.md`);
+    await api(`/api/bots/${info.botId}/memory/file`, "PUT", { path: "MEMORY.md", text: info.privateText, expectedHash: current.hash });
+    const color = (await api("/api/account-memory")).entries.find((entry) => entry.name === "Color standard");
+    await api(`/api/account-memory/${color.id}`, "PATCH", { detail: "Blue", expectedRevision: color.revision });
+    const context = await browser.newContext({ viewport: { width, height }, timezoneId: "Asia/Shanghai" }); page = await context.newPage();
+    let sharedReads = 0;
+    page.on("request", (request) => { if (request.method() === "GET" && request.url().endsWith("/api/account-memory")) sharedReads++; });
+    page.on("pageerror", (error) => report.errors.push(String(error)));
+    page.on("console", (message) => { if (["warning", "error"].includes(message.type())) report.console.push(message.text()); });
+    await page.goto(info.url + `?lang=${lang}&skin=${skin}`, { waitUntil: "domcontentloaded" });
+    const entry = page.locator('[data-panel-page="memory"]'); await entry.waitFor(); await entry.scrollIntoViewIfNeeded(); await entry.click();
+    const dialog = page.locator('[aria-modal="true"]');
+    const localTab = dialog.getByRole("tab", { name: text("memoryPage.thisBot"), exact: true });
+    const allTab = dialog.getByRole("tab", { name: text("memoryPage.allBots"), exact: true });
+    const privatePane = dialog.getByRole("tabpanel", { name: text("memoryPage.thisBot"), exact: true });
+    const sharedPane = dialog.getByRole("tabpanel", { name: text("memoryPage.allBots"), exact: true });
+    const privateField = privatePane.getByRole("textbox", { name: text("memoryPage.common"), exact: true });
+    await privateField.waitFor(); assert.equal(await localTab.getAttribute("aria-selected"), "true"); assert.equal(sharedReads, 0);
+    await page.evaluate(() => document.fonts.ready);
+    const frame = await dialog.boundingBox();
+    const privatePicture = join(pictures, `${prefix}-${lang}-${skin}-${width}-bot.png`); await dialog.screenshot({ path: privatePicture });
+    const marker = `Private edit ${lang}-${width}`;
+    await privateField.fill(info.privateText + "\n" + marker);
+    const privateScroll = await privatePane.evaluate((node) => { node.scrollTop = 170; return node.scrollTop; });
+    const privateSave = page.waitForResponse((response) => response.request().method() === "PUT" && response.url().includes(`/bots/${info.botId}/memory/file`));
+    await allTab.click(); assert.equal((await privateSave).status(), 200);
+    await sharedPane.locator("[data-account-memory] input").first().waitFor();
+    assert.equal(await page.locator('[aria-modal="true"]').count(), 1); assert.deepEqual(await dialog.boundingBox(), frame); assert.equal(sharedReads, 1);
+    assert(!(await api("/api/account-memory")).entries.some((entry) => entry.detail.includes(marker)));
+    const colorField = sharedPane.getByRole("textbox", { name: text("teamMemory.entryDetailLabel", { name: "Color standard" }), exact: true });
+    const saved = page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith(`/api/account-memory/${color.id}`));
+    await colorField.fill(`Green ${lang}-${width}`); await colorField.press("Enter"); assert.equal((await saved).status(), 200);
+    const colorRow = sharedPane.locator("li").filter({ has: colorField });
+    const pin = colorRow.getByRole("button", { name: text("teamMemory.pin", { name: "Color standard" }), exact: true });
+    await pin.waitFor();
+    await Promise.all([page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith(`/api/account-memory/${color.id}`)), pin.click()]);
+    await colorRow.locator("summary").click();
+    await Promise.all([page.waitForResponse((response) => response.request().method() === "PATCH" && response.url().endsWith(`/api/account-memory/${color.id}`)), colorRow.getByRole("button", { name: text("teamMemory.restore"), exact: true }).first().click()]);
+    await colorField.waitFor();
+    await sharedPane.evaluate((node) => { node.scrollTop = 0; });
+    const sharedPicture = join(pictures, `${prefix}-${lang}-${skin}-${width}-all.png`); await dialog.screenshot({ path: sharedPicture });
+    await sharedPane.getByRole("button", { name: text("teamMemory.addEntry"), exact: true }).click();
+    const name = sharedPane.getByRole("textbox", { name: text("teamMemory.nameLabel"), exact: true });
+    const detail = sharedPane.getByRole("textbox", { name: text("teamMemory.detailLabel"), exact: true });
+    const sharedName = `UI shared draft ${lang}-${width}`;
+    await name.fill(sharedName); await detail.fill("Explicitly shared UI test note");
+    const sharedScroll = await sharedPane.evaluate((node) => node.scrollTop), readsBefore = sharedReads;
+    await localTab.click(); assert((await privateField.inputValue()).endsWith(marker)); assert.equal(await privatePane.evaluate((node) => node.scrollTop), privateScroll);
+    await allTab.click(); assert.equal(await name.inputValue(), sharedName); assert.equal(await sharedPane.evaluate((node) => node.scrollTop), sharedScroll); assert.equal(sharedReads, readsBefore);
+    const picker = sharedPane.getByRole("combobox"); await picker.click();
+    await page.waitForFunction(() => document.querySelector('[data-account-memory] select').matches(":open"));
+    await page.keyboard.press("Escape"); await page.waitForFunction(() => !document.querySelector('[data-account-memory] select').matches(":open")); assert(await dialog.isVisible());
+    await Promise.all([page.waitForResponse((response) => response.request().method() === "POST" && response.url().endsWith("/api/account-memory")), sharedPane.getByRole("button", { name: text("teamMemory.add"), exact: true }).click()]);
+    const added = (await api("/api/account-memory")).entries.find((entry) => entry.name === sharedName); assert(added);
+    const remove = sharedPane.getByRole("button", { name: text("teamMemory.remove", { name: sharedName }), exact: true });
+    await Promise.all([page.waitForResponse((response) => response.request().method() === "DELETE" && response.url().includes(`/api/account-memory/${added.id}`)), remove.click()]);
+    assert((await api(`/api/bots/${info.botId}/memory/file?path=MEMORY.md`)).text.endsWith(marker));
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    for (const method of ["escape", "button", "outside"]) {
+      if (method === "escape") await page.keyboard.press("Escape");
+      if (method === "button") await dialog.getByRole("button", { name: text("common.close"), exact: true }).click();
+      if (method === "outside") await page.mouse.click(2, 2);
+      await dialog.waitFor({ state: "detached" }); assert(await entry.evaluate((node) => node === document.activeElement));
+      if (method !== "outside") { await entry.click(); await privateField.waitFor(); assert.equal(await localTab.getAttribute("aria-selected"), "true"); }
+    }
+    report.cases.push({ lang, skin, width, height, frame, lazyLoad: true, sameWindow: true, privateSave: true, sharedEditPinHistory: true, bothDraftsAndScroll: true, nativePickerEscape: true, sharedAddDelete: true, isolation: true, focusReturn: true, screenshots: [privatePicture, sharedPicture] });
+    await context.close();
+  }
+  assert.deepEqual(report.errors, []); assert.deepEqual(report.console, []); report.passed = true;
+} catch (error) { report.passed = false; report.failure = String(error); report.stack = error.stack; report.body = await page?.locator("body").innerText().catch(() => null); process.exitCode = 1; }
+finally { await browser?.close(); writeFileSync(join(output, prefix + "-ui.json"), JSON.stringify(report, null, 2) + "\n", { flag: "wx" }); console.log(JSON.stringify({ passed: report.passed, cases: report.cases.length, errors: report.errors, console: report.console, failure: report.failure })); }

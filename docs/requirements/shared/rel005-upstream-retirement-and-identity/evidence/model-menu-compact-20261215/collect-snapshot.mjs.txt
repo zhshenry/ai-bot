@@ -1,0 +1,44 @@
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { cpSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const root = 'C:/Myself/vibe_coding/ai_bot';
+const evidence = 'docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215';
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const manifestBytes = readFileSync(join(root, evidence, 'snapshot-manifest.json'));
+const manifest = JSON.parse(manifestBytes);
+const target = manifest.target;
+const source = join(target, evidence, 'handoff-source-snapshot');
+const receiptBytes = readFileSync(join(source, 'receipt.json'));
+const report = JSON.parse(receiptBytes);
+assert.equal(report.status, 'failed');
+assert.equal(report.schema, 2);
+assert.equal(report.head, manifest.head);
+assert.equal(report.checks.length, 6);
+const drift = [];
+for (const item of manifest.files) {
+  for (const location of [target, join(root, '.aibot-scratch/verify-evidence/model-menu-compact-20261215/frozen-overlay')]) {
+    const file = join(location, item.file);
+    if (item.deleted) assert(!existsSync(file), file);
+    else assert.equal(hash(readFileSync(file)), item.sha256, file);
+  }
+  const current = join(root, item.file);
+  if (item.deleted ? existsSync(current) : !existsSync(current) || hash(readFileSync(current)) !== item.sha256) drift.push(item.file);
+}
+for (const item of manifest.scoped) assert.equal(hash(readFileSync(join(root, item.file))), item.sha256, item.file);
+for (const item of report.files) assert.equal(hash(readFileSync(join(root, item.file))), item.sha256, item.file);
+for (const check of report.checks) { assert(['passed', 'failed'].includes(check.status)); assert.equal(hash(readFileSync(join(source, check.log))), check.sha256, check.log); }
+const archive = join(root, evidence, 'working-snapshot-overlay.tar');
+const archiveFiles = execFileSync('tar', ['-tf', archive], {encoding:'utf8'}).split(/\r?\n/).filter(x=>x&&!x.endsWith('/')).map(x=>x.replace(/^\.\//, '')).sort();
+assert.deepEqual(archiveFiles, manifest.files.filter(x=>!x.deleted).map(x=>x.file).sort());
+const destination = join(root, evidence, 'handoff-source-snapshot');
+assert(!existsSync(destination));
+cpSync(source, destination, { recursive: true, errorOnExist: true, force: false });
+const text = readFileSync(join(source, 'check-6.log'), 'utf8').replace(/\x1b\[[0-9;]*m/g, '');
+const summary = text.split('\n').filter(x=>/^\s*(Test Files|Tests|Duration)\s/.test(x));
+const data = { at: new Date().toISOString(), integrityPassed: true, sourceStatus: report.status, head: report.head, snapshot: target, manifestSha256: hash(manifestBytes), archiveSha256: hash(readFileSync(archive)), overlayFiles: manifest.files.length, scoped: manifest.scoped, checks: report.checks.length, related: report.selection.relatedTests.length, summary, receiptSha256: hash(receiptBytes), rootDriftOutsideScope: drift, boundary: 'Six declared source/test files match the fixed verification snapshot. The failed standard source receipt remains failed; other authors features or later integration are not certified.' };
+writeFileSync(join(root, evidence, 'snapshot-verification.json'), JSON.stringify(data, null, 2)+'\n', {flag:'wx'});
+for (const name of ['prepare-snapshot.mjs', 'collect-snapshot.mjs', 'cleanup-snapshot.mjs', 'verify-final.mjs', 'handoff-source.json']) cpSync(join(root, '.aibot-scratch/verify-tools/model-menu-compact-20261215', name), join(root, evidence, name+'.txt'), {errorOnExist:true,force:false});
+console.log(JSON.stringify({integrityPassed:true,sourceStatus:report.status,checks:data.checks,related:data.related,summary,rootDriftOutsideScope:drift}));

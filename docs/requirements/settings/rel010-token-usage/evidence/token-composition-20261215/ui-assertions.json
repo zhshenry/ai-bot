@@ -1,0 +1,23 @@
+{
+  "passed": true,
+  "layouts": 8,
+  "captures": 18,
+  "numericGeometry": true,
+  "transitions": [
+    "allBots",
+    "mergedModels",
+    "allTime",
+    "historical",
+    "exact",
+    "escape",
+    "keyboardExact",
+    "phoneBottom",
+    "partial",
+    "connections",
+    "tinyShare",
+    "empty",
+    "error",
+    "retry"
+  ],
+  "console": []
+}

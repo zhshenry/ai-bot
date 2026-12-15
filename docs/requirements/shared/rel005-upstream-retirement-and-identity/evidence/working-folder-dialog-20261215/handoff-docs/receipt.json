@@ -1,0 +1,391 @@
+{
+  "schema": 2,
+  "requirement": "REL005",
+  "scope": "工作文件夹弹窗的设计/交互约定、需求、隔离原型及实际证据；源码回执独立认证，失败和未执行检查不计作就绪",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    {
+      "file": "DESIGN.md",
+      "object": "3a2a17a048917814e757b47d9c34974026efc98c",
+      "sha256": "84ee661d1f6d68ec39f6541049747a0b18a179e2ec56945fa95aea32fccead81"
+    },
+    {
+      "file": "UX-CONTRACT.md",
+      "object": "2532eac5f4901d26b636c14d864caf882c957f7f",
+      "sha256": "dd94cb4201bbfa4a94a6a346293c6c1fca4587ab1b9b7379c4e872d1de9e6ef2"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "f598bd6d5103b70fa9990bed2a2de06a34ff5d14",
+      "sha256": "517642476aa40d724c3eb5a706bbb51e9f7aec2e30a6affcde61e6bdbd829d38"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "object": "b220c9ecef06cf8645352edb7dbf196d02025500",
+      "sha256": "acc89a8faaa5fce0341f43a501d0de7cff65cb36e1769fdeaaba4ce365b0c71b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+      "object": "f77e1331e6014725149c58e601b9cdae1db6d020",
+      "sha256": "1d2db154e3a25bf0fbb7a5eca0926def3599ec330b803f7885cff80ab8ba9a1a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-working-folder-dialog-20261215.md",
+      "object": "8e3c7efef4acf753d2bcbc6601f3e45406b0dca1",
+      "sha256": "7616382d22c91db07de8479490e8aa746a5b529977725cb2d7ed218bd7f94be1"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/working-folder-dialog-20261215/preview.tsx",
+      "object": "ff107411e6480145d2c856baf468c71a85e6bf8e",
+      "sha256": "318e3158d84cc8fe32654e202954ae99d76ae6f3a73b74730ac5922e5ce6c068"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/working-folder-dialog-20261215/README.md",
+      "object": "484ecfb40832ec25b3a83f3bf0c346424b76ecc4",
+      "sha256": "bf9372c9c9dd4d70450442d3abdb96647d86c3ff38d8371be4ac57dc481b1ff2"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/working-folder-dialog-20261215/serve.mjs",
+      "object": "894914ea7e7d7fe9a8fabe3a75cb58532fe7794f",
+      "sha256": "3fc185706330c3c9a5cc7fe9b1f2ce2ce54d01163f7813a856bfd672bb0203e5"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/after-backdrop.json",
+      "object": "edbff671aae1dcf8d52326cab03f3cece2562bf1",
+      "sha256": "324e43e98f823a52fb33cf81299e0f6b6de53e56ecf5bf5c621d5269f06f1dba"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/after.json",
+      "object": "e0e6c1a3f1cc60efb376bbe348534dcb569519f6",
+      "sha256": "d351bd3395173d0d2415ed37e545bb6fe6a6dbbb24f54ea127576cb08e0d84b0"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/before-backdrop.json",
+      "object": "c3f1fad2b0a7e0e6670f4968e7c2fc2e3cca99da",
+      "sha256": "40560369e4e68b8498965b5a309de79e1c5ecf783b3e2602b7373fde819686e6"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/before.json",
+      "object": "1f1529fd0c55cceec3931f5b3c55bfb7631838e8",
+      "sha256": "9185d2f8109cc4da763b83bc0814d30d1a363b5d6c865b461645ce4b2cbe8073"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/BotInstructionsDialog-before.tsx.txt",
+      "object": "cbeb5fa875c86fcc892949e8140e30fbaa0b3faf",
+      "sha256": "4c5a47a2209a9761ee89d5854a5a5232e925d7256ec1cdda0d69e27ff09c7d79"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/capture.mjs.txt",
+      "object": "03a9e13fc7290b9bd68feed6ec5da10f8dcadd44",
+      "sha256": "f63e04b232b300f265f389fe9ec35189e77cd23ec55b071438ea7237d502602a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/check-ui.mjs.txt",
+      "object": "678b339f8b5f5c62aab171a3b934aeeb2d48b680",
+      "sha256": "3f34f55cf0dfdb122c5606d919f25ac90845457152bacdb762094072c469c0f7"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/cleanup.json",
+      "object": "adcc8dc96dcb335471ac721415b2186e0868e096",
+      "sha256": "1f40224ecca578d97529fe1dab7443decb9e3dcd2bb622adb84a4a073ebe6087"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/DESIGN-before.md.txt",
+      "object": "ba2f2c322accb37835ad402b96ad53c2d9eb71ef",
+      "sha256": "06288c8d38905b5a4f3e3e01964a7ae644005df117dc84bc823cc65da5af1842"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/dialog-zh-daylight.png",
+      "object": "91a6082e3ab90f0d6f8328aaf0e47b5196e8e00d",
+      "sha256": "758167ed128504bce23d205c27cb3150184fe5538a8e0ad5172d3cf26d8adb99"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/fifth-ui.json",
+      "object": "590669adf487c42db29db104c02b18be7ba1a780",
+      "sha256": "facb543cfa03725fd51d9aed2dc240a66585c91b97e825801ba0cb48e760ea36"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/first-ui.json",
+      "object": "0955dca1e3c08fcd02628afbe7dafd85b19b2be0",
+      "sha256": "7f54b5c7c1738ddb9a8ee8f71ad90eb6c6b379fe09ef9a34aa812f639ba31f0d"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/fourth-ui.json",
+      "object": "2a72d2bbb9f34972473d707855a38306e5d72898",
+      "sha256": "e89491c92da284f11fef4226dd8b44ca3addc12e83468ebe51f8a3d82e4be7d6"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/independent-blocker.json",
+      "object": "42c04b704b3f8076d2462c56fa562a02c4cbefbd",
+      "sha256": "93a38636cb39e00a2d47fed9fd59a3db686d8ddbff421a4fbdbd293a20629313"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/page-registry-before.ts.txt",
+      "object": "315c3c04f398c1d93c954bc9b24f55a357ba27bd",
+      "sha256": "db084a60a00f73d3e7a259adf112522edf0663e102af44997e76d58893bb6071"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/pages-before.tsx.txt",
+      "object": "5315f49be35e4badb61df1bd186c0682ded97b99",
+      "sha256": "4cbb8999506c8c5a0702c5cf551ce00731e5ecc2fb458ba0842b1b06d48a988f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/PanelShell-before.tsx.txt",
+      "object": "e71ffe4cf563009b1228b720a6b1b08aea0ae055",
+      "sha256": "ecfd06bcacc05537ceef17696e1e2f08d756c75f3558e1bc1317f29955723e53"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/prepare-docs.mjs.txt",
+      "object": "c791bb0ca9b7e4731e832dc0ccd797cb52fb169f",
+      "sha256": "9246abfdbaa9097ae65c4d89aa6fa939f93071826f91444cc4c5018935767be0"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/preview-before-origin.json",
+      "object": "806fd7bfde6917a803648cc61467bc8ac92392b0",
+      "sha256": "e6188b85559ffc2a45b577f6d0d51f366e94919dec8ea6d959055f5697af6a87"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/preview.json",
+      "object": "b125a2aced597b3b090d010112e13328e0d8c46a",
+      "sha256": "07a334695acd748ab53905acac1fbafee374e4d7e6cebd0729da6c312a170225"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/prototype-typecheck.log",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/scope.json",
+      "object": "e0c8c3ab0dd1d894ddeb1dfb8a80b50408cf0792",
+      "sha256": "8e09a802806538f2d97e7d9a22911288b6416e16d3976ee74088e594ef7194d9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/second-ui.json",
+      "object": "e784b4b7bea05f9a5ba097aa9db47d7920843bc0",
+      "sha256": "c22a8b2353b3bd2e591e6625e29e49ec0947073e4f990b297a273f833182f395"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/seventh-en-midnight-1440-manual.png",
+      "object": "50c7eed89aceb9af9bb180e6d42549ed9fd13102",
+      "sha256": "20f50df34bab5665b3eb131bca3b1b415f97a059f64e3277d9e83ed57a76fea2"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/seventh-en-midnight-390-manual.png",
+      "object": "f1c64d4ffe4c0455916e47324cba2c16b4315f99",
+      "sha256": "f64c376bb814abd3e430d2c109e2472c90f7f37225e7324f0307c60cf46246ea"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/seventh-ui.json",
+      "object": "941bead6efb7875432f5d85744d47b0703d4337c",
+      "sha256": "0f2e179f61e94481298681c48cbb7b2e0c46e348378d214a69fb6ff9480fbfd5"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/seventh-zh-daylight-1440-manual.png",
+      "object": "32a4b73cdaa77d56308204c753d14a67f9fd5ff5",
+      "sha256": "da3022dbdb257bee295e64613f36f10d39eca4ae80da4006deb1f4973b4e55b3"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/seventh-zh-daylight-1440-native.png",
+      "object": "a619c292e2e0bf08c25e25b2b6e95a34982e6c99",
+      "sha256": "1b78e622a212e7a84be6cbde9eab96487597d212bfc17613fb437ee8e44ca785"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/seventh-zh-daylight-390-busy.png",
+      "object": "9a3b617847877239e53ca459c9bca20ad6376a80",
+      "sha256": "0e6920beec3b9760863f879aac30bff40ced15e5322a609582edd991de1b37c8"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/seventh-zh-daylight-390-manual.png",
+      "object": "992537967fcca13abbc6a02c9e909c17d5a225a8",
+      "sha256": "5109b627d9f33c418f30a4e17236fc5de9297fbfcc79db8294335c65bacf46e1"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/sixth-ui.json",
+      "object": "4f92a6303b043d1328a35bb2135149a5454bb91c",
+      "sha256": "fd746a473ff24ef7f3263acfef91cb0bb297148f79961f516237ac1c5a68fa6b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/third-ui.json",
+      "object": "3804bf1c26674e080148d77bbed4f21202b244c7",
+      "sha256": "a67fbb8d06cddf78ff9366693764f0947863fb9b4895feb71cf6b12e04cbf5ab"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/transport-health.json",
+      "object": "9274e7236cbbc251f0745f855a01a9c234b4c172",
+      "sha256": "7bb673ac37878464eb28e62bd976f2bc3062dc58b7cc469b917f0781eef8f76d"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/tsconfig-preview.json.txt",
+      "object": "38f9d00a3646db0cde8f7ecba8c76812c1ce5d28",
+      "sha256": "a094a96f0a14c7908db8c1e89679853dedd219bd63627f9df4e2a4282ee7805e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/UX-CONTRACT-before.md.txt",
+      "object": "8a46a6193b784954aeeecb8da794e7506284cf95",
+      "sha256": "49c552d0e289d081cdc65376fc6cff4b215e14d802f12bfb6b32bf0740932a31"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/verify-final.mjs.txt",
+      "object": "34fde938ab6dc72165f79d83a086948fa8d84b1c",
+      "sha256": "f83e951d0b5212dec7af9503a09abc2e8eed0aeb3024d6b893f92206eba57f37"
+    }
+  ],
+  "remaining": [
+    "源码回执前置桌面消费者仍失败，完整关联及其余必需门禁未执行。",
+    "完整候选Windows、真实安装及发行另验。"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-15T06:04:48.528Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "node",
+        "--check",
+        "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/working-folder-dialog-20261215/serve.mjs"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T06:04:48.585Z",
+      "finishedAt": "2026-12-15T06:04:48.641Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T06:04:48.644Z",
+      "finishedAt": "2026-12-15T06:05:31.833Z",
+      "sha256": "9f7908e200684d3f91438e0ee09609cde3a7e1976396baa33830cf66a9615490"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T06:05:31.835Z",
+      "finishedAt": "2026-12-15T06:06:13.572Z",
+      "sha256": "6139edd3236bbf401d2b42d6a8f0cb26c424bbc068df020860ae2374511ba7af"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T06:06:13.575Z",
+      "finishedAt": "2026-12-15T06:06:39.303Z",
+      "sha256": "6a1368b4183f4f0658b1d737532e05e0a53519b1cf52c7f94a6e4baff8466fcb"
+    }
+  ],
+  "selection": {
+    "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+    "platform": "win32",
+    "relatedTests": []
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-15T06:06:41.757Z"
+}

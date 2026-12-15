@@ -1,0 +1,377 @@
+{
+  "startedAt": "2026-12-15T13:32:16.287Z",
+  "info": {
+    "url": "http://127.0.0.1:5173/__pasted-text-composer.html",
+    "backend": "http://127.0.0.1:21806",
+    "botId": "a9cb279a-27da-48fb-a0b1-c7d950a06490",
+    "pid": 35648,
+    "backendPid": 46728,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-UqWAA2"
+  },
+  "cases": [
+    {
+      "botId": "1dc01976-267b-4f1b-a04b-c9812ca15819",
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 1200,
+      "height": 480,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fourth-zh-daylight-1200.png",
+      "multipleScreenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fourth-zh-daylight-1200-multiple.png",
+      "geometry": {
+        "card": {
+          "x": 62,
+          "y": 174,
+          "width": 472,
+          "height": 68,
+          "right": 534,
+          "bottom": 242
+        },
+        "shell": {
+          "x": 48,
+          "y": 160,
+          "width": 1104,
+          "height": 160,
+          "right": 1152,
+          "bottom": 320
+        },
+        "row": {
+          "x": 62,
+          "y": 266,
+          "width": 1076,
+          "height": 40,
+          "right": 1138,
+          "bottom": 306
+        },
+        "summary": {
+          "x": 104,
+          "y": 189,
+          "width": 288.84375,
+          "height": 38,
+          "right": 392.84375,
+          "bottom": 227
+        },
+        "inside": true,
+        "border": "0px",
+        "rowBorder": "0px",
+        "background": "oklab(0.226448 0.0000102967 0.00000452995 / 0.04)",
+        "buttons": [
+          {
+            "x": 402.84375,
+            "y": 192,
+            "width": 81.15625,
+            "height": 32,
+            "right": 484,
+            "bottom": 224
+          },
+          {
+            "x": 494,
+            "y": 194,
+            "width": 28,
+            "height": 28,
+            "right": 522,
+            "bottom": 222
+          }
+        ],
+        "overflow": false
+      },
+      "fullTextExpanded": true,
+      "focusAtEnd": true,
+      "twoPastesWrapped": true,
+      "removeIndependent": true,
+      "fixtureSendBodyComplete": true,
+      "sendStatus": 202
+    },
+    {
+      "botId": "077fb72a-7674-4c8a-acc1-3df37bdf2379",
+      "lang": "en",
+      "skin": "midnight",
+      "width": 1200,
+      "height": 480,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fourth-en-midnight-1200.png",
+      "multipleScreenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fourth-en-midnight-1200-multiple.png",
+      "geometry": {
+        "card": {
+          "x": 62,
+          "y": 174,
+          "width": 472,
+          "height": 68,
+          "right": 534,
+          "bottom": 242
+        },
+        "shell": {
+          "x": 48,
+          "y": 160,
+          "width": 1104,
+          "height": 160,
+          "right": 1152,
+          "bottom": 320
+        },
+        "row": {
+          "x": 62,
+          "y": 266,
+          "width": 1076,
+          "height": 40,
+          "right": 1138,
+          "bottom": 306
+        },
+        "summary": {
+          "x": 104,
+          "y": 189,
+          "width": 262.390625,
+          "height": 38,
+          "right": 366.390625,
+          "bottom": 227
+        },
+        "inside": true,
+        "border": "0px",
+        "rowBorder": "0px",
+        "background": "oklab(0.970145 0.0000441968 0.0000194311 / 0.04)",
+        "buttons": [
+          {
+            "x": 376.390625,
+            "y": 192,
+            "width": 107.609375,
+            "height": 32,
+            "right": 484,
+            "bottom": 224
+          },
+          {
+            "x": 494,
+            "y": 194,
+            "width": 28,
+            "height": 28,
+            "right": 522,
+            "bottom": 222
+          }
+        ],
+        "overflow": false
+      },
+      "fullTextExpanded": true,
+      "focusAtEnd": true,
+      "twoPastesWrapped": true,
+      "removeIndependent": true,
+      "fixtureSendBodyComplete": true,
+      "sendStatus": 202
+    },
+    {
+      "botId": "d3ac4ff3-e6d5-4a5c-bc8a-90a77b47d260",
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 390,
+      "height": 844,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fourth-zh-daylight-390.png",
+      "multipleScreenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fourth-zh-daylight-390-multiple.png",
+      "geometry": {
+        "card": {
+          "x": 80,
+          "y": 343,
+          "width": 282,
+          "height": 94,
+          "right": 362,
+          "bottom": 437
+        },
+        "shell": {
+          "x": 16,
+          "y": 337,
+          "width": 358,
+          "height": 174,
+          "right": 374,
+          "bottom": 511
+        },
+        "row": {
+          "x": 80,
+          "y": 449,
+          "width": 282,
+          "height": 56,
+          "right": 362,
+          "bottom": 505
+        },
+        "summary": {
+          "x": 122,
+          "y": 353,
+          "width": 190,
+          "height": 38,
+          "right": 312,
+          "bottom": 391
+        },
+        "inside": true,
+        "border": "0px",
+        "rowBorder": "0px",
+        "background": "oklab(0.226448 0.0000102967 0.00000452995 / 0.04)",
+        "buttons": [
+          {
+            "x": 122,
+            "y": 395,
+            "width": 81.15625,
+            "height": 32,
+            "right": 203.15625,
+            "bottom": 427
+          },
+          {
+            "x": 322,
+            "y": 358,
+            "width": 28,
+            "height": 28,
+            "right": 350,
+            "bottom": 386
+          }
+        ],
+        "overflow": false
+      },
+      "fullTextExpanded": true,
+      "focusAtEnd": true,
+      "twoPastesWrapped": true,
+      "removeIndependent": true,
+      "fixtureSendBodyComplete": true,
+      "sendStatus": 202
+    },
+    {
+      "botId": "7d163475-e64f-4b88-9c82-e69407479f13",
+      "lang": "en",
+      "skin": "midnight",
+      "width": 390,
+      "height": 844,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fourth-en-midnight-390.png",
+      "multipleScreenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fourth-en-midnight-390-multiple.png",
+      "geometry": {
+        "card": {
+          "x": 80,
+          "y": 353,
+          "width": 282,
+          "height": 94,
+          "right": 362,
+          "bottom": 447
+        },
+        "shell": {
+          "x": 16,
+          "y": 347,
+          "width": 358,
+          "height": 154,
+          "right": 374,
+          "bottom": 501
+        },
+        "row": {
+          "x": 80,
+          "y": 459,
+          "width": 282,
+          "height": 36,
+          "right": 362,
+          "bottom": 495
+        },
+        "summary": {
+          "x": 122,
+          "y": 363,
+          "width": 190,
+          "height": 38,
+          "right": 312,
+          "bottom": 401
+        },
+        "inside": true,
+        "border": "0px",
+        "rowBorder": "0px",
+        "background": "oklab(0.970145 0.0000441968 0.0000194311 / 0.04)",
+        "buttons": [
+          {
+            "x": 122,
+            "y": 405,
+            "width": 107.609375,
+            "height": 32,
+            "right": 229.609375,
+            "bottom": 437
+          },
+          {
+            "x": 322,
+            "y": 368,
+            "width": 28,
+            "height": 28,
+            "right": 350,
+            "bottom": 396
+          }
+        ],
+        "overflow": false
+      },
+      "fullTextExpanded": true,
+      "focusAtEnd": true,
+      "twoPastesWrapped": true,
+      "removeIndependent": true,
+      "fixtureSendBodyComplete": true,
+      "sendStatus": 202
+    },
+    {
+      "botId": "68f920ac-924a-4c73-bb51-b92a3c3c66a8",
+      "lang": "en",
+      "skin": "daylight",
+      "width": 320,
+      "height": 640,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fourth-en-daylight-320.png",
+      "multipleScreenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fourth-en-daylight-320-multiple.png",
+      "geometry": {
+        "card": {
+          "x": 80,
+          "y": 229,
+          "width": 212,
+          "height": 94,
+          "right": 292,
+          "bottom": 323
+        },
+        "shell": {
+          "x": 16,
+          "y": 223,
+          "width": 288,
+          "height": 198,
+          "right": 304,
+          "bottom": 421
+        },
+        "row": {
+          "x": 80,
+          "y": 335,
+          "width": 212,
+          "height": 80,
+          "right": 292,
+          "bottom": 415
+        },
+        "summary": {
+          "x": 122,
+          "y": 239,
+          "width": 120,
+          "height": 38,
+          "right": 242,
+          "bottom": 277
+        },
+        "inside": true,
+        "border": "0px",
+        "rowBorder": "0px",
+        "background": "oklab(0.226448 0.0000102967 0.00000452995 / 0.04)",
+        "buttons": [
+          {
+            "x": 122,
+            "y": 281,
+            "width": 107.609375,
+            "height": 32,
+            "right": 229.609375,
+            "bottom": 313
+          },
+          {
+            "x": 252,
+            "y": 244,
+            "width": 28,
+            "height": 28,
+            "right": 280,
+            "bottom": 272
+          }
+        ],
+        "overflow": false
+      },
+      "fullTextExpanded": true,
+      "focusAtEnd": true,
+      "twoPastesWrapped": true,
+      "removeIndependent": true,
+      "fixtureSendBodyComplete": true,
+      "sendStatus": 202
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "browser": "159.0.8154.59",
+  "passed": true
+}

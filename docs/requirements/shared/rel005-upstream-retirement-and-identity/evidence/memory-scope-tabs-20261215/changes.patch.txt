@@ -1,0 +1,321 @@
+diff --git "a/.aibot-scratch\\verify-evidence\\memory-scope-tabs-20261215\\before\\BotInstructionsDialog.tsx" b/src/components/BotInstructionsDialog.tsx
+index bfd1396d5..b32a752ed 100644
+--- "a/.aibot-scratch\\verify-evidence\\memory-scope-tabs-20261215\\before\\BotInstructionsDialog.tsx"
++++ b/src/components/BotInstructionsDialog.tsx
+@@ -6,8 +6,10 @@ import { BotAvatar } from "./Avatar";
+ import { normalizeState } from "@/lib/mascot";
+ import type { Bot } from "@/state/store";
+ import { t } from "@/lib/i18n";
++import { cn } from "@/lib/cn";
++import { imeComposing } from "@/lib/send-key";
+ 
+-export function BotInstructionsDialog({ bot, onClose, inline = false, title, description, children }: { bot: Bot; onClose: () => void; inline?: boolean; title?: string; description?: string; children?: ReactNode }) {
++export function BotInstructionsDialog({ bot, onClose, inline = false, title, description, headerContent, className, children }: { bot: Bot; onClose: () => void; inline?: boolean; title?: string; description?: string; headerContent?: ReactNode; className?: string; children?: ReactNode }) {
+   const dialogRef = useRef<HTMLDivElement>(null);
+   const onCloseRef = useRef(onClose);
+   onCloseRef.current = onClose;
+@@ -20,8 +22,9 @@ export function BotInstructionsDialog({ bot, onClose, inline = false, title, des
+     (field ?? dialogRef.current)?.focus();
+ 
+     const onKeyDown = (event: KeyboardEvent) => {
+-      if (event.defaultPrevented || event.isComposing) return;
+-      if (event.key === "Escape" && dialogRef.current?.querySelector('[aria-haspopup][aria-expanded="true"]')) return;
++      if (event.defaultPrevented || imeComposing(event)) return;
++      const nativeSelect = event.target instanceof Element ? event.target.closest("select") : null;
++      if (event.key === "Escape" && (nativeSelect?.matches(":open") || dialogRef.current?.querySelector('[aria-haspopup][aria-expanded="true"]'))) return;
+       const owner = event.target instanceof Element ? event.target.closest('[role="dialog"], [role="alertdialog"], [role="menu"]') : null;
+       if (owner && owner !== dialogRef.current && !dialogRef.current?.contains(owner)) return;
+       if (event.key === "Escape") {
+@@ -33,7 +36,7 @@ export function BotInstructionsDialog({ bot, onClose, inline = false, title, des
+       if (event.key !== "Tab") return;
+       const focusable = [...(dialogRef.current?.querySelectorAll<HTMLElement>(
+         'button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
+-      ) ?? [])];
++      ) ?? [])].filter((element) => !element.closest("[hidden], [inert]"));
+       if (focusable.length === 0) {
+         event.preventDefault();
+         dialogRef.current?.focus();
+@@ -73,7 +76,7 @@ export function BotInstructionsDialog({ bot, onClose, inline = false, title, des
+         aria-labelledby={title ? undefined : "bot-instructions-title"}
+         aria-label={title}
+         tabIndex={-1}
+-        className="animate-pop-in flex max-h-[min(760px,calc(100dvh-2rem))] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-hairline/50 bg-panel shadow-2xl shadow-black/50 outline-none"
++        className={cn("animate-pop-in flex max-h-[min(760px,calc(100dvh-2rem))] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-hairline/50 bg-panel shadow-2xl shadow-black/50 outline-none", className)}
+       >
+         <header className="border-b border-hairline/40 px-6 pb-4 pt-5 sm:px-8">
+           <div className="flex items-center justify-between gap-4">
+@@ -103,6 +106,7 @@ export function BotInstructionsDialog({ bot, onClose, inline = false, title, des
+               {bot.name}
+             </h2>
+           </div>
++          {headerContent && <div className="mt-4">{headerContent}</div>}
+           {description && <p className="mt-3 text-[13px] leading-5 text-ink-secondary">{description}</p>}
+         </header>
+ 
+diff --git "a/.aibot-scratch\\verify-evidence\\memory-scope-tabs-20261215\\before\\TeamMemoryDialog.tsx" b/src/components/TeamMemoryDialog.tsx
+index aa47dfc78..29b970dbe 100644
+--- "a/.aibot-scratch\\verify-evidence\\memory-scope-tabs-20261215\\before\\TeamMemoryDialog.tsx"
++++ b/src/components/TeamMemoryDialog.tsx
+@@ -34,8 +34,7 @@ const KINDS: Array<{ kind: Kind; titleKey: LocaleKey; hintKey: LocaleKey }> = [
+   { kind: "term", titleKey: "teamMemory.kind.terms", hintKey: "teamMemory.kind.termsHint" },
+ ];
+ 
+-export function AccountMemoryDialog({ onClose }: { onClose: () => void }) {
+-  const dialogRef = useRef<HTMLDivElement>(null);
++export function AccountMemoryPanel() {
+   const [entries, setEntries] = useState<Entry[] | null>(null);
+   const [loadedIds, setLoadedIds] = useState<string[]>([]);
+   const [unsaved, setUnsaved] = useState<Record<string, { name: string; text: string }>>({});
+@@ -67,30 +66,6 @@ export function AccountMemoryDialog({ onClose }: { onClose: () => void }) {
+     return () => { generation.current += 1; };
+   }, [load]);
+ 
+-  useEffect(() => {
+-    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+-    dialogRef.current?.focus();
+-    const onKey = (event: KeyboardEvent) => {
+-      if (event.key === "Escape") {
+-        if (imeComposing(event)) return;
+-        event.preventDefault();
+-        onClose();
+-      }
+-      if (event.key === "Tab") {
+-        const controls = dialogRef.current?.querySelectorAll<HTMLElement>("button:enabled, input:enabled, select:enabled");
+-        if (!controls?.length) return;
+-        const first = controls[0], last = controls[controls.length - 1];
+-        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+-        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+-      }
+-    };
+-    window.addEventListener("keydown", onKey);
+-    return () => {
+-      window.removeEventListener("keydown", onKey);
+-      previousFocus?.focus();
+-    };
+-  }, [onClose]);
+-
+   const run = async (id: string | null, request: () => Promise<{ entries: Entry[]; loadedIds?: string[] }>) => {
+     if (busy.current) return false;
+     busy.current = true;
+@@ -135,42 +110,7 @@ export function AccountMemoryDialog({ onClose }: { onClose: () => void }) {
+ 
+   const proposed = (entries ?? []).filter((entry) => entry.status === "proposed");
+ 
+-  return <Layer modal>
+-    <div
+-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 sm:p-6"
+-      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+-    >
+-      <div
+-        ref={dialogRef}
+-        role="dialog"
+-        aria-modal="true"
+-        aria-labelledby="team-memory-title"
+-        tabIndex={-1}
+-        className="animate-pop-in flex max-h-[min(720px,calc(100dvh-2rem))] w-full max-w-[720px] flex-col overflow-hidden rounded-2xl border border-hairline/50 bg-panel shadow-2xl shadow-black/50 outline-none"
+-      >
+-        <header className="flex items-start justify-between gap-4 border-b border-hairline/40 px-6 pb-4 pt-6 sm:px-8 sm:pt-7">
+-          <div>
+-            <div className="flex items-center gap-2">
+-              <Brain size={19} className="text-accent" />
+-              <h2 id="team-memory-title" className="text-[20px] font-semibold tracking-[-0.01em] text-ink">
+-                {t("teamMemory.title")}
+-              </h2>
+-              <span className="text-[13px] text-ink-secondary">{t("memoryPage.allBots")}</span>
+-            </div>
+-            <p className="mt-1.5 max-w-[560px] text-[13px] leading-relaxed text-ink-secondary">
+-              {t("teamMemory.description")}
+-            </p>
+-          </div>
+-          <button
+-            onClick={onClose}
+-            aria-label={t("teamMemory.close")}
+-            className="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-raised hover:text-ink"
+-          >
+-            <X size={19} />
+-          </button>
+-        </header>
+-
+-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 sm:px-8">
++  return <div data-account-memory="">
+           {entries === null && !error && (
+             <div className="flex min-h-[200px] items-center justify-center text-ink-secondary">
+               <Loader2 size={20} className="animate-spin" aria-label={t("teamMemory.loading")} />
+@@ -320,6 +260,71 @@ export function AccountMemoryDialog({ onClose }: { onClose: () => void }) {
+               <Plus size={13} /> {t("teamMemory.addEntry")}
+             </button>
+           )}
++  </div>;
++}
++
++export function AccountMemoryDialog({ onClose }: { onClose: () => void }) {
++  const dialogRef = useRef<HTMLDivElement>(null);
++  useEffect(() => {
++    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
++    dialogRef.current?.focus();
++    const onKey = (event: KeyboardEvent) => {
++      if (event.key === "Escape") {
++        if (imeComposing(event)) return;
++        event.preventDefault();
++        onClose();
++      }
++      if (event.key === "Tab") {
++        const controls = dialogRef.current?.querySelectorAll<HTMLElement>("button:enabled, input:enabled, select:enabled");
++        if (!controls?.length) return;
++        const first = controls[0], last = controls[controls.length - 1];
++        if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
++        else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
++      }
++    };
++    window.addEventListener("keydown", onKey);
++    return () => {
++      window.removeEventListener("keydown", onKey);
++      previousFocus?.focus();
++    };
++  }, [onClose]);
++
++  return <Layer modal>
++    <div
++      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 sm:p-6"
++      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
++    >
++      <div
++        ref={dialogRef}
++        role="dialog"
++        aria-modal="true"
++        aria-labelledby="team-memory-title"
++        tabIndex={-1}
++        className="animate-pop-in flex max-h-[min(720px,calc(100dvh-2rem))] w-full max-w-[720px] flex-col overflow-hidden rounded-2xl border border-hairline/50 bg-panel shadow-2xl shadow-black/50 outline-none"
++      >
++        <header className="flex items-start justify-between gap-4 border-b border-hairline/40 px-6 pb-4 pt-6 sm:px-8 sm:pt-7">
++          <div>
++            <div className="flex items-center gap-2">
++              <Brain size={19} className="text-accent" />
++              <h2 id="team-memory-title" className="text-[20px] font-semibold tracking-[-0.01em] text-ink">
++                {t("teamMemory.title")}
++              </h2>
++              <span className="text-[13px] text-ink-secondary">{t("memoryPage.allBots")}</span>
++            </div>
++            <p className="mt-1.5 max-w-[560px] text-[13px] leading-relaxed text-ink-secondary">
++              {t("teamMemory.description")}
++            </p>
++          </div>
++          <button
++            onClick={onClose}
++            aria-label={t("teamMemory.close")}
++            className="flex size-9 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-raised hover:text-ink"
++          >
++            <X size={19} />
++          </button>
++        </header>
++        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 sm:px-8">
++          <AccountMemoryPanel />
+         </div>
+       </div>
+     </div>
+diff --git "a/.aibot-scratch\\verify-evidence\\memory-scope-tabs-20261215\\before\\MemoryPage.dom.test.ts" b/src/components/bot-panel/MemoryPage.dom.test.ts
+index e84f34de9..6b0c64989 100644
+--- "a/.aibot-scratch\\verify-evidence\\memory-scope-tabs-20261215\\before\\MemoryPage.dom.test.ts"
++++ b/src/components/bot-panel/MemoryPage.dom.test.ts
+@@ -80,7 +80,7 @@ it("shows this Bot's memory, as plain text that saves itself", async () => {
+   expect(field("thread")).toBeNull();
+   expect(field("bot")?.value).toBe("- Prefers short replies.\n");
+   expect(host.querySelector('[data-memory-scope="bot"] h3')?.textContent).toBe("Common notes");
+-  expect(host.textContent).toContain("All Bots");
++  expect(host.textContent).not.toContain("All Bots");
+   await type("bot", "- Prefers short replies.\n- Works from Pune.\n");
+   expect(puts).toEqual([]);
+   await autosave();
+@@ -136,5 +136,5 @@ it("keeps the one review a lent computer needs: someone else's change to memory,
+   await act(async () => looked.click());
+   await settle();
+   expect(review).toBeNull();
+-  expect(host.textContent).toContain("All Bots");
++  expect(host.textContent).not.toContain("All Bots");
+ });
+diff --git "a/.aibot-scratch\\verify-evidence\\memory-scope-tabs-20261215\\before\\PanelShell.tsx" b/src/components/bot-panel/PanelShell.tsx
+index 637f88d75..48dd1a957 100644
+--- "a/.aibot-scratch\\verify-evidence\\memory-scope-tabs-20261215\\before\\PanelShell.tsx"
++++ b/src/components/bot-panel/PanelShell.tsx
+@@ -9,6 +9,7 @@ import type { AppState, Bot, BotSettingsSection } from "@/state/store";
+ import { ChatShareMenu } from "@/components/ChatMoreMenu";
+ import { useCaptionChrome } from "../DesktopCapabilities";
+ import { BotInstructionsDialog } from "../BotInstructionsDialog";
++import { MemoryDialog } from "./MemoryDialog";
+ import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
+ import { AvatarEditorCard } from "./AvatarEditorCard";
+ import { ComputerTab } from "./ComputerTab";
+@@ -188,7 +189,7 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
+             {tab === "computer" && <ComputerTab bot={bot} />}
+           </div>
+         )}
+-        {page && <BotInstructionsDialog key={page} bot={bot} title={t(PAGES[page].title, { name: bot.name })} description={page === "memory" ? t("memoryPage.description") : undefined} onClose={back}>
++        {page === "memory" ? <MemoryDialog key={bot.id} bot={bot} derived={derived} onClose={back} /> : page && <BotInstructionsDialog key={page} bot={bot} title={t(PAGES[page].title, { name: bot.name })} onClose={back}>
+             <div data-panel-page-view={page} className={pageSurfaceCls}>
+               {PAGES[page].intro && <p className="text-[13px] text-ink-secondary">{t(PAGES[page].intro, { name: bot.name })}</p>}
+               <PageBody
+diff --git "a/.aibot-scratch\\verify-evidence\\memory-scope-tabs-20261215\\before\\pages.tsx" b/src/components/bot-panel/pages.tsx
+index cd643e7c7..3de884ab6 100644
+--- "a/.aibot-scratch\\verify-evidence\\memory-scope-tabs-20261215\\before\\pages.tsx"
++++ b/src/components/bot-panel/pages.tsx
+@@ -22,7 +22,6 @@ import { SettingsPage } from "./SettingsPage";
+ import { ApprovalSettings, ModelSettings, ReplySettings } from "./OverviewEditors";
+ import { MoreBotSettings } from "./MoreBotSettings";
+ import { MemoryText } from "./MemoryText";
+-import { AccountMemoryDialog } from "../TeamMemoryDialog";
+ import { LendingReviewNotice } from "../bot-settings/MemorySection";
+ import { useTeamMemoryEntries } from "../conversation-share/conversation-share";
+ import type { PanelPageId } from "./page-registry";
+@@ -80,7 +79,6 @@ export function RoutinesPage({ bot, derived }: PageContext) {
+ 
+ export function MemoryPage({ bot }: PageContext) {
+   const memory = useMemoryDoc(bot, true);
+-  const [sharedOpen, setSharedOpen] = useState(false);
+   const memoryOn = bot.memoryEnabled !== false;
+   const teamSaved = useTeamMemoryEntries(bot.id, memory.mine && memoryOn && !bot.defaultBot?.person, memory.docs);
+   if (!memoryOn) return <Card><NoteRow>{t("botPanel.library.memoryOff", { name: bot.name })}</NoteRow></Card>;
+@@ -99,8 +97,6 @@ export function MemoryPage({ bot }: PageContext) {
+             save={(text, hash) => saveMemoryDoc(bot.id, doc.path, text, hash, memory.mine)} />
+         ))}
+       </section>
+-      {!memory.mine && <Card><LinkRow onClick={() => setSharedOpen(true)}>{t("memoryPage.allBots")}</LinkRow></Card>}
+-      {sharedOpen && <AccountMemoryDialog onClose={() => setSharedOpen(false)} />}
+       {teamSaved.entries.length > 0 && (
+         <Card>
+           {teamSaved.entries.map((entry) => (
+diff --git "a/.aibot-scratch\\verify-evidence\\memory-scope-tabs-20261215\\before\\en.json" b/src/locales/en.json
+index e4fe9e8d9..f23d7301d 100644
+--- "a/.aibot-scratch\\verify-evidence\\memory-scope-tabs-20261215\\before\\en.json"
++++ b/src/locales/en.json
+@@ -12400,6 +12400,7 @@
+   "teamMemory.manage": "Manage",
+   "settings.page.beta": "BETA",
+   "memoryPage.onlyBot": "Only this Bot",
++  "memoryPage.thisBot": "This Bot",
+   "memoryPage.common": "Common notes",
+   "memoryPage.allBots": "All Bots",
+   "memoryPage.description": "Work preferences, project details and important matters stay with this Bot by default. Ask explicitly to share something with all Bots.",
+diff --git "a/.aibot-scratch\\verify-evidence\\memory-scope-tabs-20261215\\before\\zh.json" b/src/locales/zh.json
+index 480061f02..05bf588c7 100644
+--- "a/.aibot-scratch\\verify-evidence\\memory-scope-tabs-20261215\\before\\zh.json"
++++ b/src/locales/zh.json
+@@ -12400,6 +12400,7 @@
+   "teamMemory.manage": "管理",
+   "settings.page.beta": "BETA",
+   "memoryPage.onlyBot": "仅这个 Bot",
++  "memoryPage.thisBot": "本 Bot",
+   "memoryPage.common": "常用内容",
+   "memoryPage.allBots": "所有 Bot",
+   "memoryPage.description": "工作偏好、项目资料和重要事项默认仅这个 Bot 使用。需要共享时，请明确告诉 Bot 让所有 Bot 使用。",
+diff --git "a/.aibot-scratch\\verify-evidence\\memory-scope-tabs-20261215\\before\\source-hashes.json" b/src/locales/source-hashes.json
+index 89ea77555..904edd6a2 100644
+--- "a/.aibot-scratch\\verify-evidence\\memory-scope-tabs-20261215\\before\\source-hashes.json"
++++ b/src/locales/source-hashes.json
+@@ -12325,6 +12325,7 @@
+       "teamMemory.manage": "5a23444828db654a0eaef5f81aabe79432871f43f73ea888279b3ee212f98a7b",
+       "settings.page.beta": "639181fd63cbad6e274ecd205b79f5c3e7c11971cac617ee8bddcac6e79b20e7",
+       "memoryPage.onlyBot": "64dae6cc20a3f636929b775f9d75a5edb1a03322d63c8b6c0fb87baed61d39b6",
++      "memoryPage.thisBot": "a999f5dcf285e0ef76975a5829b87444e099d4f0a1757625c97df4aee67dae71",
+       "memoryPage.allBots": "0c9b4aa8547a1e477ae4e57fce5dce6dc4dbfd666a669ea738b2f146f53355de",
+       "memoryPage.description": "4c03df9ec4ce61abf5457b41d2b9826867831a4978fce6b18102c59a28cadbeb",
+       "approval.tool.listWindows": "1ba51c35e73041f587163a66b9e3cf2324f7faf32bc23058a738700133ad3408",

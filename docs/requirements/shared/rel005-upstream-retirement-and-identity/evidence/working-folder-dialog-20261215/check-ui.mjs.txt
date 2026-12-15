@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdirSync,readFileSync,writeFileSync,existsSync} from 'node:fs';
+import {join} from 'node:path';
+const require=createRequire('C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1214-906-0_26.1214.906.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json');
+const {chromium}=require('playwright');
+const output=join(process.cwd(),'.aibot-scratch/verify-evidence/working-folder-dialog-20261215'),info=JSON.parse(readFileSync(join(output,'preview.json'),'utf8'));
+const pictures='C:/Users/henry/.codex/visualizations/2026/12/08/01a255de-6ddf-7401-bf47-ea6eb26574a3/working-folder-dialog';mkdirSync(pictures,{recursive:true});
+const prefix=process.argv[2]??'first',report={browser:'Browser plugin not available; previously authorized independent Chrome, fresh contexts and isolated server',cases:[],errors:[],console:[],expectedNetwork:[],screenshots:[]};
+const request=async(path,method='GET',body)=>{const response=await fetch(info.backend+path,{method,headers:{'content-type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});const result=await response.json();assert(response.ok,JSON.stringify(result));return result;};
+const readBot=async()=> (await request('/api/bots')).bots.find(b=>b.id===info.botId);
+let browser,page;
+try{
+  browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});report.version=browser.version();
+  for(const [lang,skin,width,height,mode] of [['zh','daylight',1440,900,'manual'],['en','midnight',1440,900,'manual'],['zh','daylight',390,844,'manual'],['en','midnight',390,844,'manual'],['zh','daylight',1440,900,'native'],['zh','daylight',390,844,'busy']]){
+    await request('/api/bots/'+info.botId,'PATCH',{cwd:info.paths.initial,applyToMainThread:true});
+    const context=await browser.newContext({viewport:{width,height},deviceScaleFactor:width>1000?2:1,timezoneId:'Asia/Shanghai'});page=await context.newPage();
+    const mutations=[],folderReads=[];let expectingPathError=false;
+    if(mode==='native')await context.addInitScript(next=>{let count=0;window.ogb={pickFolder:async()=>{window.__folderPickCount=++count;return count===1?null:next;}};},info.paths.next);
+    page.on('pageerror',error=>report.errors.push(String(error)));page.on('console',message=>{if(['error','warning'].includes(message.type())){const item={type:message.type(),text:message.text(),location:message.location()};if(expectingPathError&&item.text.includes('400')&&item.location.url.includes('/api/bots/'+info.botId))report.expectedNetwork.push(item);else report.console.push(item);}});
+    page.on('request',r=>{if(r.url().includes('/folder-access'))folderReads.push(r.url());if(r.method()==='PATCH'&&r.url().endsWith('/api/bots/'+info.botId))mutations.push(r.postDataJSON());});
+    await page.goto(info.url+`?lang=${lang}&skin=${skin}${mode==='busy'?'&busy=1':''}`,{waitUntil:'domcontentloaded'});assert.equal(await page.title(),'工作文件夹弹窗隔离验证');assert(page.url().includes('/__working-folder-dialog.html'));
+    const panel=page.locator('#bot-panel'),entry=panel.locator('[data-panel-page="folder"]'),dialog=page.locator('[role="dialog"][aria-modal="true"]');
+    await entry.waitFor();await entry.scrollIntoViewIfNeeded();await page.evaluate(()=>document.fonts.ready);assert.equal(await page.locator('vite-error-overlay').count(),0);
+    const readState=async()=>JSON.parse(await page.locator('[data-working-folder-state]').textContent());await page.waitForFunction(()=>{const text=document.querySelector('[data-working-folder-state]')?.textContent;return text&&JSON.parse(text).settingsOpen;});const beforeState=await readState();
+    const scroll=panel.locator('[data-panel-scroll]'),beforeScroll=await scroll.evaluate(n=>n.scrollTop);
+    const open=async()=>{await entry.click();await dialog.waitFor();await dialog.evaluate(n=>Promise.all(n.getAnimations().map(a=>a.finished.catch(()=>{}))));};
+    const close=async()=>{await page.keyboard.press('Escape');await dialog.waitFor({state:'detached'});assert(await entry.evaluate(n=>n===document.activeElement));assert.equal(await scroll.evaluate(n=>n.scrollTop),beforeScroll);assert.deepEqual(await readState(),beforeState);};
+    await open();const frame=await dialog.boundingBox();assert(frame.x>=0&&frame.y>=0&&frame.x+frame.width<=width&&frame.y+frame.height<=height);assert.equal(await panel.count(),1);assert.equal((await readState()).computerOpen,false);assert.equal(folderReads.length,0);
+    const folder=dialog.locator('[data-testid="working-folder"]'),change=folder.getByRole('button',{name:lang==='zh'?'更改文件夹':'Change',exact:true});await change.waitFor();
+    assert(await folder.innerText().then(text=>text.includes('original-project-with-a-long-name-for-wrapping')));assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    const picture=join(pictures,`${prefix}-${lang}-${skin}-${width}-${mode}.png`);await page.screenshot({path:picture});report.screenshots.push(picture);
+    if(mode==='busy'){assert(await change.isDisabled());assert.equal(mutations.length,0);await close();report.cases.push({lang,skin,width,height,mode,frame,guard:true,focusReturn:true});await context.close();continue;}
+    if(mode==='native'){
+      await change.click();await page.waitForFunction(()=>window.__folderPickCount===1);await change.waitFor({state:'visible'});await page.waitForFunction(()=>!document.querySelector('[data-testid="working-folder"] button').disabled);assert.equal(mutations.length,0);assert.equal((await readBot()).cwd,info.paths.initial);
+      await change.click();await page.waitForFunction(next=>document.querySelector('[data-testid="working-folder"]').textContent.includes(next),info.paths.next);assert.equal((await readBot()).cwd,info.paths.next);assert.equal(await folder.locator('input').count(),0);await close();report.cases.push({lang,skin,width,height,mode,frame,nativeCancel:true,nativePick:true,focusReturn:true});await context.close();continue;
+    }
+    await change.click();const input=folder.getByRole('textbox');await input.fill(info.paths.next);await folder.getByRole('button',{name:lang==='zh'?'取消':'Cancel',exact:true}).click();await input.waitFor({state:'detached'});assert.equal(mutations.length,0);assert.equal((await readBot()).cwd,info.paths.initial);
+    await change.click();await input.fill(info.paths.missing);expectingPathError=true;await folder.getByRole('button',{name:lang==='zh'?'保存':'Save',exact:true}).click();await folder.getByRole('alert').waitFor();assert.equal(await input.inputValue(),info.paths.missing);assert.equal((await readBot()).cwd,info.paths.initial);expectingPathError=false;
+    await input.fill(info.paths.next);await folder.getByRole('button',{name:lang==='zh'?'保存':'Save',exact:true}).click();await input.waitFor({state:'detached'});await page.waitForFunction(next=>document.querySelector('[data-testid="working-folder"]').textContent.includes(next),info.paths.next);
+    const saved=await readBot();assert.equal(saved.cwd,info.paths.next);assert.equal(saved.tasks.find(t=>t.threadId===info.threadId).cwd,info.paths.next);assert(await change.evaluate(n=>n===document.activeElement));assert(existsSync(join(info.paths.initial,'keep.txt')));
+    const permissions=page.waitForResponse(r=>r.url().endsWith('/api/bots/'+info.botId+'/folder-access')&&r.request().method()==='GET');await dialog.locator('summary').click();assert.equal((await permissions).status(),200);await dialog.getByRole('status').waitFor({state:'hidden'});assert(folderReads.length>0);await close();
+    await open();assert(await folder.innerText().then(text=>text.includes('changed-project')));await dialog.getByRole('button',{name:lang==='zh'?'使用私有文件夹':'Use private folder',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('[data-testid="working-folder"]').textContent.includes('changed-project'));assert(mutations.some(x=>x.cwd===null&&x.applyToMainThread===true));assert(existsSync(join(info.paths.initial,'keep.txt')));
+    await dialog.getByRole('button',{name:lang==='zh'?'关闭':'Close',exact:true}).click();await dialog.waitFor({state:'detached'});assert(await entry.evaluate(n=>n===document.activeElement));await open();await page.mouse.click(4,4);await dialog.waitFor({state:'detached'});assert(await entry.evaluate(n=>n===document.activeElement));
+    report.cases.push({lang,skin,width,height,mode,frame,manualCancel:true,invalidPath:true,realSave:true,mainThreadSync:true,lazyPermissions:true,privateFolder:true,focusReturn:true,scrollPreserved:true,closeButton:true,outside:true});await context.close();
+  }
+  assert.deepEqual(report.errors,[]);assert.deepEqual(report.console,[]);report.passed=true;
+}catch(error){report.passed=false;report.failure=String(error);report.stack=error.stack;report.focus=await page?.evaluate(()=>({active:document.activeElement?.outerHTML,entry:document.querySelector('[data-panel-page="folder"]')?.outerHTML})).catch(()=>null);report.url=page?.url();report.body=await page?.locator('body').innerText().catch(()=>null);process.exitCode=1;}
+finally{await browser?.close();writeFileSync(join(output,prefix+'-ui.json'),JSON.stringify(report,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify({passed:report.passed,cases:report.cases.length,errors:report.errors,console:report.console,expectedNetwork:report.expectedNetwork.length,failure:report.failure}));}

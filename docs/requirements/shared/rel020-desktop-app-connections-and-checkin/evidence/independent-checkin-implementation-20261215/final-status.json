@@ -1,0 +1,400 @@
+{
+  "requirement": "REL020",
+  "at": "2026-12-15T15:12:51.546Z",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "branch": "dev",
+  "implementation": "complete",
+  "standardHandoffPassed": false,
+  "checks": {
+    "core": "failed",
+    "metadata": "failed",
+    "remaining": "passed",
+    "finalDelta": "passed",
+    "relatedTests": {
+      "files": 37,
+      "passed": 1145
+    },
+    "finalDeltaTests": {
+      "files": 6,
+      "passed": 68,
+      "overlapsEarlier": true
+    },
+    "renderedUiCases": 24
+  },
+  "files": [
+    {
+      "file": "server/contracts.ts",
+      "object": "355b6ede578e7ba5fce43f3ffc32306ec2fc7a02",
+      "sha256": "47e27b3798e262628924fd1b8c8b89e53536da103983072fb0af6aed84b8d406"
+    },
+    {
+      "file": "server/index.ts",
+      "object": "d785cbd3464432a142d8251ac8578a9944f815cb",
+      "sha256": "99b0963e656ca33f59a757d5e4b276397bb701da43cc77e39891029b221790f7"
+    },
+    {
+      "file": "server/routine-app-actions.ts",
+      "object": "4b651a75fa004c5c21582a112dbbb073820d7d8d",
+      "sha256": "7fc2defb810e70c553af242bdf36fa17e404115e177c0a09ed6260925b4e35d7"
+    },
+    {
+      "file": "server/routine-run-definition.ts",
+      "object": "fa69fe936aea2c776e278d8ea7c8f3167d056671",
+      "sha256": "84ca449f423a856cdf15ed31ffa078c997c31dc2f8b481d0b7c19e707f068efb"
+    },
+    {
+      "file": "server/routine-app-actions.e2e.test.ts",
+      "object": "74da80ddeabb1984bc6bb962fced72b02903ef0f",
+      "sha256": "cce4c3bcaa1e741ac902c9049bbad57bef58e17ef9ed5bea18aef8530572d961"
+    },
+    {
+      "file": "server/desktop-apps/workbuddy-host.ts",
+      "object": "e2ad1167350f59c393c3143918ed69e4efd05c9e",
+      "sha256": "f9ffadb50150125707eddc4830d8cbdda79e8720dc239d3d2714c96844b03626"
+    },
+    {
+      "file": "server/desktop-apps/peer-host.ts",
+      "object": "acc89ae225625066f175779c42752dec00f3870b",
+      "sha256": "7fb3e3c4307f514a2f00cdf7d91b948c76e96428f5abf790d77e0df64685bdf9"
+    },
+    {
+      "file": "server/desktop-apps/peer-connection.ts",
+      "object": "50a55a600e4c97f5edfb78882b03e771c5fb611c",
+      "sha256": "316d6586dacc2f212be6114629dfa4d6003aa6976cf59583f63dc977abb11bad"
+    },
+    {
+      "file": "server/desktop-apps/peer-connection.test.ts",
+      "object": "67d586beddd0c887c2adb870c47ec9943fdc62d4",
+      "sha256": "cfabcf5f7923d47f1a3bed9a6d5b2d81fbfe8896248ea668c0accb2724df0eff"
+    },
+    {
+      "file": "server/desktop-apps/peer-checkin-api.ts",
+      "object": "5e81b7ba195cc0092b10fa83a8b17147b0f84a16",
+      "sha256": "23e29dc00e36310acf659917daef8663591baad44b66704929f3c515c6aa5838"
+    },
+    {
+      "file": "server/desktop-apps/peer-checkin-auth.ts",
+      "object": "3bdf8a8d6508decfa85319e1751fab070583fa58",
+      "sha256": "d878cae9873da3d337b6593a3d847aeeeb6f395541d7773a267ea6fe085ab9d7"
+    },
+    {
+      "file": "server/desktop-apps/peer-checkin-connection.ts",
+      "object": "20c2c967e3d32442b1f8e7b346b1aafd28c6d283",
+      "sha256": "1531b3c01cfdbfc7dca64c529856d3df59075c3af6f77f14f1c64f13f9e55951"
+    },
+    {
+      "file": "server/desktop-apps/peer-checkin-device.ts",
+      "object": "c22247c75e222f6efdafebabf3ed586dfd9ba269",
+      "sha256": "5a0d791e558fa703eef0d1e435c65642aaf4c504937ce1faee96f3cfa83fd4f4"
+    },
+    {
+      "file": "server/desktop-apps/peer-checkin-http.ts",
+      "object": "cfa74996bb48dc8d7312a3d8eac4823ca9de3891",
+      "sha256": "39893f9fc822e9cae1c3a553392f08e565993a79027e7ad0f2ec0ad481d54d04"
+    },
+    {
+      "file": "server/desktop-apps/peer-checkin.test.ts",
+      "object": "d2daf632981c67e791c4ba7d2a1c6861a36f54a2",
+      "sha256": "4b91c5b6df394909e1dce29aadba0752796674851d33319faf768cf8c959c515"
+    },
+    {
+      "file": "server/desktop-apps/peer-checkin-device.test.ts",
+      "object": "c02caf72159391077838ee715b3c518e918af8b1",
+      "sha256": "b8ccbf96aadce8ffabeae46d66e1647e2f8c23fc39ccbbfa845763a4f52bfc95"
+    },
+    {
+      "file": "server/desktop-apps/peer-checkin-http.test.ts",
+      "object": "83bd6ed80ccc17edbf15d4ad7c6caae891abe454",
+      "sha256": "5198da654b90dd8fadb721df29ca50daa83c2f9f775bbb076a088090b28a2678"
+    },
+    {
+      "file": "server/testing/fake-peer-checkin.ts",
+      "object": "40f795820e171d0035a4865460ec117fd29c25a0",
+      "sha256": "128d25a10b08b4cdd40801a95c691bcf8fd39d38d2fa0107755d7a49c54043a0"
+    },
+    {
+      "file": "server/peer-checkin.e2e.test.ts",
+      "object": "9ba250118636694b0919ecda58ffb7a79b5bb244",
+      "sha256": "d70c4e147d9895133bfa1119e83266fc90e41f55d716a9387be825f0ca40b11f"
+    },
+    {
+      "file": "server/host/local-apps.ts",
+      "object": "48a895383273685cdfb4f48a856cd59f968a819e",
+      "sha256": "07c3c6892fa4ab0daaf246033019662bfb24a1c5f16cc3bcc3a6745d64ea34b4"
+    },
+    {
+      "file": "server/drivers/chat-mcp-options.ts",
+      "object": "5d436b823a4f3f688f44bf925937451f87e4bbe2",
+      "sha256": "550950dcfcce37672fb2ab6b9842faade10346dd6331c3a53c5ed47d9aa1c07b"
+    },
+    {
+      "file": "server/drivers/chat-mcp-tools.ts",
+      "object": "18a428ac9fee2db997c8352fb3e8ca22a83eabdc",
+      "sha256": "b8d12261e6b1a8452b2b7ee08333f27884fd87d93e6bfe76a43689d43842dac6"
+    },
+    {
+      "file": "server/drivers/chat-mcp-tools.test.ts",
+      "object": "5a45d2282eb8d113239ac877ff4f10c8626a1e37",
+      "sha256": "1a01a7857db3b7e8e91e2f97b1f739cdd31b86c762d1fb29b9f8a7221d51d03d"
+    },
+    {
+      "file": "server/drivers/pi-agent.ts",
+      "object": "c2e630562c65d7f3a2ca014357a89715e41d7cb9",
+      "sha256": "1a105c5a0fb453a523f131d6b9f88a5658dc62276e32333c7cde2864c40c828c"
+    },
+    {
+      "file": "server/drivers/openai-chat.ts",
+      "object": "d9fa4fc9aada84f3d202063dc8e15d84f1c8c561",
+      "sha256": "feaf16b5f37cb86d735faccb047b1ba23cba90aa86863bd35f204aafb268d286"
+    },
+    {
+      "file": "shared/desktop-peer.ts",
+      "object": "e18c8e6abac2d01971efb0f43ceb36d8874e0c2a",
+      "sha256": "0155b40eb40de55b3db1502e3554ab900a1b18635f38d317cf8499430a8579bc"
+    },
+    {
+      "file": "shared/workbuddy.ts",
+      "object": "1572e5363fa6f7bff3a89bd70d5f9f3a36a68906",
+      "sha256": "b501d77b93365033f9f44381b9ad79fd02fbbf254305d46e726e0c50f4ff1c6f"
+    },
+    {
+      "file": "shared/routine-app-action.ts",
+      "object": "8b90a3dcca3d90e196aae2e5ba8c9dd9a9750513",
+      "sha256": "868bc7827d02468692ff30a40ee88367da69addf4544d63a5b5845d14ad62678"
+    },
+    {
+      "file": "src/components/DesktopPeerCard.tsx",
+      "object": "3d74075d61d872bdcabc5287bc5990164ca181bd",
+      "sha256": "c7b38dafc66e3fcb2d22b222501fb14c6104eaa13b64c6136a5bebc09ecb4c51"
+    },
+    {
+      "file": "src/components/DesktopPeerCard.dom.test.ts",
+      "object": "c214599d7c794fb9cae5aebd743fce464e800492",
+      "sha256": "03703435a59b5c5811341530da43c727cc0067830a415f83db6ed25fb10d515a"
+    },
+    {
+      "file": "src/lib/routine-display.ts",
+      "object": "1f8a8d33648d5ce6037ebd0a56a77a6240581ded",
+      "sha256": "ecd9b145eaead133d2577184bad4d8050b469d8044d6af8693a9463beacc7fea"
+    },
+    {
+      "file": "src/lib/routine-display.test.ts",
+      "object": "8c5b4b4b1dcbadeddff789ba2b8baa7a3a5c2ea6",
+      "sha256": "cceeccc485a195c1d197bef6cfb473061902d0cb5c2ea6a255886e2e45d40ea9"
+    },
+    {
+      "file": "scripts/control-ai-bot.ts",
+      "object": "0a1cc21a9f623da99fdae366d274a714ce3deff1",
+      "sha256": "8b8241ace2bf4ab7d1f3a1e820197a13851368edf26fd704462540313a0ebdd5"
+    },
+    {
+      "file": "scripts/control-ai-bot.test.ts",
+      "object": "ceecb58aaf931718e386e3b22516b79d8e7bd96d",
+      "sha256": "c58b8eced1b2578efc23d688dc03ff8f5b052b6d76d0a32499d3081c60aa7c8c"
+    },
+    {
+      "file": "server/app-checkin/workbuddy-csv.ts",
+      "object": null,
+      "sha256": null
+    },
+    {
+      "file": "server/app-checkin/workbuddy-csv.test.ts",
+      "object": null,
+      "sha256": null
+    },
+    {
+      "file": "DESIGN.md",
+      "object": "d87578f180297708f57e8882ca18c63d8772047e",
+      "sha256": "8e7d4f62f34b2dc66350a39b3dbc4f9da4a05d4477d018426c63f646ba1cebde"
+    },
+    {
+      "file": "UX-CONTRACT.md",
+      "object": "a5579260d9b8245075d8ec66d7ee37e9335e38c0",
+      "sha256": "a98ee6adbe8e1db70828370f9f3af5ad2e8be58075500045450dd7a37971e13e"
+    },
+    {
+      "file": "src/locales/en.json",
+      "object": "bd78d25ebd8aff53a0abf2475b5e6a29c8a69c8c",
+      "sha256": "a2340f2439d4ccc213334ddced38890f15121fc733788a6e381c8c9c249af622"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "object": "7bedabc381a1da2d0dd197b515b7a0668d7cee56",
+      "sha256": "2e743a05aecfe37224219fc00369d4bf36034765b0012495a838814d0c9744c4"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "object": "9f835de41051f99a24c10d31af541c2f715703be",
+      "sha256": "b14940d190da1377a45e4286d2b4e412d176402363d6ca64a92fdd4ee3127ab2"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "5ec5f8440b2eb6c5d3ebf8458f466c0fb6931318",
+      "sha256": "22276085071803fa324373f59734d51bd794f6819f46f81bb5e3f6cd5644c044"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+      "object": "922b55462b55e9b2ce855424c46c6775d206f957",
+      "sha256": "03a0b906796995b7b244b44a06df19958184d078ca8dd3cd1532952b537c935f"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+      "object": "913a0d5d15c291e78291564c32d7d7c45389fde4",
+      "sha256": "68cf13279ea58aad0676eede1548afee475ed8969391d2a46a636a76c883bff4"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/independent-checkin-analysis-20261215.md",
+      "object": "15815362bd2cafe6f0bb1ed8343672dcf6dfe415",
+      "sha256": "9149cc7affdcc9da54416d545055923a74e04997cfd98e7389d37f765f50ed3c"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/independent-checkin-implementation-20261215.md",
+      "object": "671663b045fb27ea9039dcfebcf8728b8c11e078",
+      "sha256": "69c01f00f4d6c12724f3cb30584042a268d4ebd3a25194557d714d7a5b0b7e06"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md",
+      "object": "f6b4d4bb51920bafbd411e9e4426ab59e59b27a2",
+      "sha256": "bc4fc33983dbabff9aa147e6b3196f5ee739b586a8c8cc93c7adab556d4fe0c3"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-implementation-20261215/preview.html",
+      "object": "bbfb822bbbdd3dd25853579f46af6fecb9c032cb",
+      "sha256": "4f71bcfb795aa4be007c7579247ad7f8447a8e1d30ab481f68490a6029d3caf1"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-implementation-20261215/ui.mjs",
+      "object": "329fb891eb8b9d17ed8248bffc8c527139939f70",
+      "sha256": "67ba8dbce0ebae70521b55b829819eb2efbc2b4f3a7e63c5ccb6ba68bb53e78d"
+    }
+  ],
+  "coreChangesAfterOriginalReceipt": [
+    "server/desktop-apps/peer-checkin-http.ts",
+    "server/desktop-apps/peer-checkin.test.ts",
+    "server/desktop-apps/peer-checkin-http.test.ts",
+    "server/testing/fake-peer-checkin.ts"
+  ],
+  "metadataChangesAfterOriginalReceipt": [
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md"
+  ],
+  "logs": [
+    {
+      "file": "handoff-core/check-1.log",
+      "sha256": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313",
+      "status": "passed"
+    },
+    {
+      "file": "handoff-core/check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "passed"
+    },
+    {
+      "file": "handoff-core/check-3.log",
+      "sha256": "0254b3f724ce7af6d7678e65192e013f7b5b8f09a28af355d43cf78fdf6e9934",
+      "status": "passed"
+    },
+    {
+      "file": "handoff-core/check-4.log",
+      "sha256": "5a279f639f7ab462dcd95c9855b25cd36375cf8477e3eaafd8f57fac4f36a927",
+      "status": "passed"
+    },
+    {
+      "file": "handoff-core/check-5.log",
+      "sha256": "5850dbe3f5681cfef905d609426b1eb155e103d3657491dd4eb7600f64e1c07d",
+      "status": "failed"
+    },
+    {
+      "file": "handoff-metadata/check-1.log",
+      "sha256": "708c984d7074eca2f6edfd076f52635eef8060ef7da0f8ed550a0789c053f88f",
+      "status": "passed"
+    },
+    {
+      "file": "handoff-metadata/check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "passed"
+    },
+    {
+      "file": "handoff-metadata/check-3.log",
+      "sha256": "b3b97910eeafd4aca5fdf30e9de58ba90270a1ecadd2f24a937be9c6a9769e16",
+      "status": "passed"
+    },
+    {
+      "file": "handoff-metadata/check-4.log",
+      "sha256": "0d048a416698a58e4942b494b77004d11e897649d751f0407055d573d62e0913",
+      "status": "failed"
+    },
+    {
+      "file": "remaining-checks-attempt-2/file-guard.log",
+      "sha256": "d7dd4ee0c6365a9720e28597b0b8216de0891cdafcb6833b5e0e9c0f4a7d1f81",
+      "status": "passed"
+    },
+    {
+      "file": "remaining-checks-attempt-2/affected-contracts.log",
+      "sha256": "aaf4ec28f26a269f37e994a211de6f859a9d69145ebe67b11a88aa019e09b040",
+      "status": "passed"
+    },
+    {
+      "file": "remaining-checks-attempt-2/delegated-budget.log",
+      "sha256": "e3d07581ed8b1e82965437fa0dfe0a38e34e6480f9a04e70ae6f530128bd5d36",
+      "status": "passed"
+    },
+    {
+      "file": "remaining-checks-attempt-2/feedback-contracts.log",
+      "sha256": "922b36df6c8cb25550261c41f628f0736f51f96f2a881f11978a6ca695326914",
+      "status": "passed"
+    },
+    {
+      "file": "remaining-checks-attempt-2/release-tools.log",
+      "sha256": "45a14c955755fa81b343631ee91c3711c8a2950b812a83cef357d3d29dea9a7a",
+      "status": "passed"
+    },
+    {
+      "file": "final-delta/typecheck.log",
+      "sha256": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313",
+      "status": "passed"
+    },
+    {
+      "file": "final-delta/affected-checkin.log",
+      "sha256": "58908f891c1307050a85c7a81a32de4787df96f4cfde5aacf8a45324dcb44992",
+      "status": "passed"
+    },
+    {
+      "file": "final-delta/packaged-server.log",
+      "sha256": "7fb7ffb798a48a0212326cbab73984a422ad46c78b826ba7035e084da72ab0b2",
+      "status": "passed"
+    },
+    {
+      "file": "final-delta/locale.log",
+      "sha256": "708c984d7074eca2f6edfd076f52635eef8060ef7da0f8ed550a0789c053f88f",
+      "status": "passed"
+    },
+    {
+      "file": "final-delta/lint.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "status": "passed"
+    }
+  ],
+  "bundle": {
+    "file": ".aibot-scratch/build/server/index.js",
+    "sha256": "2fc6c3b5a9da9c6d3f82b04f71453e20efa8b70cec9b87ddca2c2d301b9a8e65",
+    "independentQoder": true,
+    "independentTrae": true,
+    "builtinCsvWriter": false,
+    "builtinCsvRetry": false,
+    "installedAcceptance": false
+  },
+  "blockers": [
+    "Three unrelated source-guard assertions: AttachmentPreview line ratchet; two LibraryTab clipboard helper assertions. Original failures retained; no guard weakened."
+  ],
+  "remaining": [
+    "Controlled real provider authorization, registered device acceptance and check-in across token expiry with Desktop closed.",
+    "External native CLI vendor approval behavior.",
+    "The exact frozen candidate full Windows eight-shard matrix and actual installer/upgrades."
+  ],
+  "released": false,
+  "liveUserDataMutated": false
+}

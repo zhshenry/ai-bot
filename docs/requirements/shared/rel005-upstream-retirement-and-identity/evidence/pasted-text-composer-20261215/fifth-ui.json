@@ -1,0 +1,377 @@
+{
+  "startedAt": "2026-12-15T13:35:29.576Z",
+  "info": {
+    "url": "http://127.0.0.1:5173/__pasted-text-composer.html",
+    "backend": "http://127.0.0.1:21806",
+    "botId": "a9cb279a-27da-48fb-a0b1-c7d950a06490",
+    "pid": 35648,
+    "backendPid": 46728,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-UqWAA2"
+  },
+  "cases": [
+    {
+      "botId": "b25b97ef-9f44-437a-9b13-cd52b64796ee",
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 1200,
+      "height": 480,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fifth-zh-daylight-1200.png",
+      "multipleScreenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fifth-zh-daylight-1200-multiple.png",
+      "geometry": {
+        "card": {
+          "x": 62,
+          "y": 174,
+          "width": 472,
+          "height": 68,
+          "right": 534,
+          "bottom": 242
+        },
+        "shell": {
+          "x": 48,
+          "y": 160,
+          "width": 1104,
+          "height": 160,
+          "right": 1152,
+          "bottom": 320
+        },
+        "row": {
+          "x": 62,
+          "y": 266,
+          "width": 1076,
+          "height": 40,
+          "right": 1138,
+          "bottom": 306
+        },
+        "summary": {
+          "x": 104,
+          "y": 185,
+          "width": 276.84375,
+          "height": 46,
+          "right": 380.84375,
+          "bottom": 231
+        },
+        "inside": true,
+        "border": "0px",
+        "rowBorder": "0px",
+        "background": "oklab(0.226448 0.0000102967 0.00000452995 / 0.04)",
+        "buttons": [
+          {
+            "x": 390.84375,
+            "y": 192,
+            "width": 93.15625,
+            "height": 32,
+            "right": 484,
+            "bottom": 224
+          },
+          {
+            "x": 494,
+            "y": 194,
+            "width": 28,
+            "height": 28,
+            "right": 522,
+            "bottom": 222
+          }
+        ],
+        "overflow": false
+      },
+      "fullTextExpanded": true,
+      "focusAtEnd": true,
+      "twoPastesWrapped": true,
+      "removeIndependent": true,
+      "fixtureSendBodyComplete": true,
+      "sendStatus": 202
+    },
+    {
+      "botId": "abe45506-1cad-4988-a0aa-0f4bfbbbf5c2",
+      "lang": "en",
+      "skin": "midnight",
+      "width": 1200,
+      "height": 480,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fifth-en-midnight-1200.png",
+      "multipleScreenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fifth-en-midnight-1200-multiple.png",
+      "geometry": {
+        "card": {
+          "x": 62,
+          "y": 174,
+          "width": 472,
+          "height": 68,
+          "right": 534,
+          "bottom": 242
+        },
+        "shell": {
+          "x": 48,
+          "y": 160,
+          "width": 1104,
+          "height": 160,
+          "right": 1152,
+          "bottom": 320
+        },
+        "row": {
+          "x": 62,
+          "y": 266,
+          "width": 1076,
+          "height": 40,
+          "right": 1138,
+          "bottom": 306
+        },
+        "summary": {
+          "x": 104,
+          "y": 185,
+          "width": 246.328125,
+          "height": 46,
+          "right": 350.328125,
+          "bottom": 231
+        },
+        "inside": true,
+        "border": "0px",
+        "rowBorder": "0px",
+        "background": "oklab(0.970145 0.0000441968 0.0000194311 / 0.04)",
+        "buttons": [
+          {
+            "x": 360.328125,
+            "y": 192,
+            "width": 123.671875,
+            "height": 32,
+            "right": 484,
+            "bottom": 224
+          },
+          {
+            "x": 494,
+            "y": 194,
+            "width": 28,
+            "height": 28,
+            "right": 522,
+            "bottom": 222
+          }
+        ],
+        "overflow": false
+      },
+      "fullTextExpanded": true,
+      "focusAtEnd": true,
+      "twoPastesWrapped": true,
+      "removeIndependent": true,
+      "fixtureSendBodyComplete": true,
+      "sendStatus": 202
+    },
+    {
+      "botId": "83f56f2e-b363-43a6-a80f-9b4f0003232f",
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 390,
+      "height": 844,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fifth-zh-daylight-390.png",
+      "multipleScreenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fifth-zh-daylight-390-multiple.png",
+      "geometry": {
+        "card": {
+          "x": 80,
+          "y": 339,
+          "width": 282,
+          "height": 102,
+          "right": 362,
+          "bottom": 441
+        },
+        "shell": {
+          "x": 16,
+          "y": 333,
+          "width": 358,
+          "height": 182,
+          "right": 374,
+          "bottom": 515
+        },
+        "row": {
+          "x": 80,
+          "y": 453,
+          "width": 282,
+          "height": 56,
+          "right": 362,
+          "bottom": 509
+        },
+        "summary": {
+          "x": 122,
+          "y": 349,
+          "width": 190,
+          "height": 46,
+          "right": 312,
+          "bottom": 395
+        },
+        "inside": true,
+        "border": "0px",
+        "rowBorder": "0px",
+        "background": "oklab(0.226448 0.0000102967 0.00000452995 / 0.04)",
+        "buttons": [
+          {
+            "x": 122,
+            "y": 399,
+            "width": 93.15625,
+            "height": 32,
+            "right": 215.15625,
+            "bottom": 431
+          },
+          {
+            "x": 322,
+            "y": 358,
+            "width": 28,
+            "height": 28,
+            "right": 350,
+            "bottom": 386
+          }
+        ],
+        "overflow": false
+      },
+      "fullTextExpanded": true,
+      "focusAtEnd": true,
+      "twoPastesWrapped": true,
+      "removeIndependent": true,
+      "fixtureSendBodyComplete": true,
+      "sendStatus": 202
+    },
+    {
+      "botId": "de9851f8-5b97-47ff-bc74-023eb1cff685",
+      "lang": "en",
+      "skin": "midnight",
+      "width": 390,
+      "height": 844,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fifth-en-midnight-390.png",
+      "multipleScreenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fifth-en-midnight-390-multiple.png",
+      "geometry": {
+        "card": {
+          "x": 80,
+          "y": 349,
+          "width": 282,
+          "height": 102,
+          "right": 362,
+          "bottom": 451
+        },
+        "shell": {
+          "x": 16,
+          "y": 343,
+          "width": 358,
+          "height": 162,
+          "right": 374,
+          "bottom": 505
+        },
+        "row": {
+          "x": 80,
+          "y": 463,
+          "width": 282,
+          "height": 36,
+          "right": 362,
+          "bottom": 499
+        },
+        "summary": {
+          "x": 122,
+          "y": 359,
+          "width": 190,
+          "height": 46,
+          "right": 312,
+          "bottom": 405
+        },
+        "inside": true,
+        "border": "0px",
+        "rowBorder": "0px",
+        "background": "oklab(0.970145 0.0000441968 0.0000194311 / 0.04)",
+        "buttons": [
+          {
+            "x": 122,
+            "y": 409,
+            "width": 123.671875,
+            "height": 32,
+            "right": 245.671875,
+            "bottom": 441
+          },
+          {
+            "x": 322,
+            "y": 368,
+            "width": 28,
+            "height": 28,
+            "right": 350,
+            "bottom": 396
+          }
+        ],
+        "overflow": false
+      },
+      "fullTextExpanded": true,
+      "focusAtEnd": true,
+      "twoPastesWrapped": true,
+      "removeIndependent": true,
+      "fixtureSendBodyComplete": true,
+      "sendStatus": 202
+    },
+    {
+      "botId": "de8d6f1e-2aef-4de8-8f8a-5b8e976ef439",
+      "lang": "en",
+      "skin": "daylight",
+      "width": 320,
+      "height": 640,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fifth-en-daylight-320.png",
+      "multipleScreenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\fifth-en-daylight-320-multiple.png",
+      "geometry": {
+        "card": {
+          "x": 80,
+          "y": 225,
+          "width": 212,
+          "height": 102,
+          "right": 292,
+          "bottom": 327
+        },
+        "shell": {
+          "x": 16,
+          "y": 219,
+          "width": 288,
+          "height": 206,
+          "right": 304,
+          "bottom": 425
+        },
+        "row": {
+          "x": 80,
+          "y": 339,
+          "width": 212,
+          "height": 80,
+          "right": 292,
+          "bottom": 419
+        },
+        "summary": {
+          "x": 122,
+          "y": 235,
+          "width": 120,
+          "height": 46,
+          "right": 242,
+          "bottom": 281
+        },
+        "inside": true,
+        "border": "0px",
+        "rowBorder": "0px",
+        "background": "oklab(0.226448 0.0000102967 0.00000452995 / 0.04)",
+        "buttons": [
+          {
+            "x": 122,
+            "y": 285,
+            "width": 123.671875,
+            "height": 32,
+            "right": 245.671875,
+            "bottom": 317
+          },
+          {
+            "x": 252,
+            "y": 244,
+            "width": 28,
+            "height": 28,
+            "right": 280,
+            "bottom": 272
+          }
+        ],
+        "overflow": false
+      },
+      "fullTextExpanded": true,
+      "focusAtEnd": true,
+      "twoPastesWrapped": true,
+      "removeIndependent": true,
+      "fixtureSendBodyComplete": true,
+      "sendStatus": 202
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "browser": "159.0.8154.59",
+  "passed": true
+}

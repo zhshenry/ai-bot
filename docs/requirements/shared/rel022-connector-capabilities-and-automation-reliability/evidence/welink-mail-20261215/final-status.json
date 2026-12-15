@@ -1,0 +1,48 @@
+{
+  "production": {
+    "manualReads": "only compatible reported build; unknown output rejected",
+    "backgroundReads": false,
+    "attachmentDownload": false,
+    "send": false
+  },
+  "releaseNodeCorrected": {
+    "log": "release-node-env-corrected.log",
+    "passed": 70,
+    "failed": 0
+  },
+  "metadataStatus": "failed",
+  "supplemental": "supplemental-checks/result.json",
+  "remaining": [
+    "Vendor mailbox identity, output contract, read side effects, send/retry/receipt and attachment behavior",
+    "Shared memory catalog/schema/budget checks; feedback IPC fixture; existing UI guards",
+    "Exact integrated Windows candidate, installer, upgrade and release"
+  ],
+  "implementation": "source-complete-isolated-validation",
+  "metadataChanges": [
+    "docs/requirements/README.md"
+  ],
+  "coreHandoff": "handoff-core-attempt-4/receipt.json",
+  "metadataFiles": 98,
+  "sourceChangedSinceCoordinatedCheck": [
+    "server/host/local-apps.ts"
+  ],
+  "releaseReady": false,
+  "recordedAt": "2026-12-15T13:59:38.7016266Z",
+  "globalAffected": {
+    "passed": 1085,
+    "files": 38,
+    "failed": 37
+  },
+  "mailChecksPassed": 53,
+  "sourceFiles": 34,
+  "storage": {
+    "mailCache": "bounded in-memory cache with expiring references",
+    "attemptLedger": "durable JSON in the existing data directory",
+    "attachments": "existing managed conversation files",
+    "mailboxArchive": false,
+    "conversation": "selected excerpts and tool activity follow existing conversation/result retention"
+  },
+  "sharedDependencies": 4,
+  "coreStatus": "failed",
+  "metadataHandoff": "handoff-metadata-attempt-1/receipt.json"
+}

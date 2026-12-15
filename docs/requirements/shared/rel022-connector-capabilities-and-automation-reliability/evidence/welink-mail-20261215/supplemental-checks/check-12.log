@@ -1,0 +1,26 @@
+✔ one click downloads the scoped internal package, verifies it, and installs only the executable (26.6847ms)
+✔ a bad checksum stops before writing or running any downloaded executable (2.3099ms)
+✔ foreign, insecure or incomplete package metadata cannot select a download (7.9367ms)
+✔ package identity, version and Windows executable must match before extraction (9.4518ms)
+✔ an invalid tar header or truncated entry is rejected even when the archive checksum matches (2.9381ms)
+✔ a failed executable check preserves an existing tool and cleans up only its new staging folder (5.1177ms)
+✔ network, login and proxy failures provide a retry action without exposing response bodies (8.9612ms)
+✔ advertised and streamed size limits stop oversized downloads (9.7972ms)
+✔ an HTML network-confirmation page is not treated as package metadata (1.3763ms)
+✔ custom installation roots locate a bundled CLI without knowing its drive or parent directories (5.028ms)
+✔ existing resource, PATH and default WeClaw installations remain available and folders are not executables (5.6213ms)
+✔ a legacy default installation does not suppress discovery of custom installations (6.3159ms)
+✔ manual selection persists, takes priority and can be reset to automatic discovery (8.198ms)
+✔ a removed manual CLI falls back to a discovered installation and bad selections do not replace it (7.3434ms)
+✔ system discovery is deduplicated, cached and retried explicitly or after expiry (1.0325ms)
+✔ unavailable discovery and corrupt preferences do not prevent manual selection (5.3516ms)
+✔ Windows discovery reads registry and process paths with a fixed noninteractive command and parses UTF-8 JSON (1.0908ms)
+✔ Windows query extracts custom install locations, icon paths, App Paths and running executables (1113.1286ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1233.1363

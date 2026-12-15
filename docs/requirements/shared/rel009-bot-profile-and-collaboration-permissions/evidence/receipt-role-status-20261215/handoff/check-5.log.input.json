@@ -1,0 +1,7 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "scripts/testing/file-size-ratchet.test.ts",
+    "src/lib/copy-text.guard.test.ts"
+  ]
+}

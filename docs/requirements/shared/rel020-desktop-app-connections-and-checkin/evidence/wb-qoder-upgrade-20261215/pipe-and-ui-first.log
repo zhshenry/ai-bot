@@ -1,0 +1,75 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ server/desktop-apps/peer-bridge.test.ts (9 tests | 2 failed) 12285ms
+   × 'qoder-cn-desktop' '0.6.9' undefined executes its serialized native bridge over a real isolated Electron pipe 5472ms
+   × 'qoder-cn-desktop' '0.6.10' 'login' executes its serialized native bridge over a real isolated Electron pipe 672ms
+ ❯ server/desktop-apps/peer-connection.test.ts (17 tests | 1 failed) 1178ms
+   × an $s upgrade invalidates the old runtime and reconnects the same account without losing its binding 72ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/desktop-apps/peer-bridge.test.ts > 'qoder-cn-desktop' '0.6.9' undefined executes its serialized native bridge over a real isolated Electron pipe
+Error: Native desktop connection: protocol
+ ❯ evaluate server/desktop-apps/peer-bridge.ts:51:25
+     49|     if (value.exceptionDetails) {
+     50|       const reason = /AIBOT_PEER_(protocol|login|account|changed)\b/.e…
+     51|       if (reason) throw new PeerBridgeError(reason as "protocol" | "lo…
+       |                         ^
+     52|       throw new Error("Native desktop operation failed. Read the origi…
+     53|     }
+ ❯ request server/desktop-apps/peer-bridge.ts:71:20
+ ❯ connectPeerBridge server/desktop-apps/peer-bridge.ts:98:24
+ ❯ server/desktop-apps/peer-bridge.test.ts:61:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  server/desktop-apps/peer-bridge.test.ts > 'qoder-cn-desktop' '0.6.10' 'login' executes its serialized native bridge over a real isolated Electron pipe
+AssertionError: expected Error: Native desktop connection: protocol { problem: '…' } to match object { problem: 'login' }
+
+- Expected
++ Received
+
+- {
+-   "problem": "login",
++ PeerBridgeError {
++   "problem": "protocol",
+  }
+
+ ❯ server/desktop-apps/peer-bridge.test.ts:60:40
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  server/desktop-apps/peer-connection.test.ts > an $s upgrade invalidates the old runtime and reconnects the same account without losing its binding
+AssertionError: expected { supported: true, …(6) } to match object { state: 'unavailable', …(4) }
+(2 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+    "configured": true,
+    "connected": false,
+    "problem": "changed",
+    "state": "unavailable",
+-   "version": "3.4.33",
++   "version": "0.6.10",
+  }
+
+ ❯ server/desktop-apps/peer-connection.test.ts:68:26
+     66| test.each(["qoder-cn-desktop", "trae-cn-desktop"] as const)("an $s upg…
+     67|   const f = await fixture(id), revision = f.use.revision(); f.version(…
+     68|   expect(f.use.status()).toMatchObject({ state: "unavailable", connect…
+       |                          ^
+     69|   expect(f.use.revision()).toBeUndefined();
+     70|   f.use.start(randomUUID()); await vi.waitFor(() => expect(f.use.statu…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  2 failed | 2 passed (4)
+      Tests  3 failed | 39 passed (42)
+   Start at  14:34:54
+   Duration  23.49s (transform 2.55s, setup 2.82s, import 1.15s, tests 18.47s, environment 404ms)
+

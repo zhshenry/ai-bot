@@ -112,6 +112,40 @@ afterEach(() => {
 });
 
 describe("the Simple composer in a bot chat", () => {
+  it("keeps pasted text in the input shell and expands it without losing text or other attachments", () => {
+    const text = Array.from({ length: 13 }, (_, index) => `Line ${index + 1}: preserve the full pasted content.`).join("\n");
+    restoreComposerDraft(`bot:${bot.id}:${bot.threadId}`, { text: "Please read", attachments: [
+      { kind: "paste", id: "paste", text, lines: 13, size: text.length },
+      { kind: "file", id: "file", name: "report.txt", path: "/fixture/report.txt", size: 40 },
+    ] });
+    render({ bot });
+    const shell = container.querySelector('[data-tour="composer"]')!;
+    const card = container.querySelector("[data-pasted-text-attachment]");
+    expect(shell.contains(card)).toBe(true);
+    expect(card?.textContent).toContain("13 lines");
+    expect(shell.textContent).not.toContain("report.txt");
+    click(card!.querySelector('button[aria-label="Expand pasted text into input"]'));
+    expect(container.querySelector("[data-pasted-text-attachment]")).toBeNull();
+    expect(container.querySelector("textarea")?.value).toBe(`Please read\n\n${text}`);
+    expect(container.textContent).toContain("report.txt");
+  });
+
+  it("removes one pasted attachment and sends the other's full body once", () => {
+    const text = `${"Keep this full body. ".repeat(80)}END_OF_PASTED_BODY`;
+    restoreComposerDraft(`bot:${bot.id}:${bot.threadId}`, { text: "Read the remaining text", attachments: [
+      { kind: "paste", id: "remove", text: "Remove this body", lines: 1, size: 16 },
+      { kind: "paste", id: "keep", text, lines: 1, size: text.length },
+    ] });
+    render({ bot });
+    click(container.querySelector('[data-pasted-text-attachment] button[aria-label="Remove pasted text"]'));
+    expect(container.querySelectorAll("[data-pasted-text-attachment]")).toHaveLength(1);
+    click(sendButton());
+    const action = fixture.dispatch.mock.calls.map(([value]) => value).find((value) => value.type === "send");
+    expect(action.text).toContain(text);
+    expect(action.text).not.toContain("Remove this body");
+    expect(action.text.split("END_OF_PASTED_BODY")).toHaveLength(2);
+  });
+
   it.each(IMAGE_INPUT_STATES.flatMap((support) => [{ support, group: false }, { support, group: true }]))("uses the selected Pi model's $support image declaration for an image draft (room: $group)", ({ support, group }) => {
     fixture.instances = [{ instanceId: ENGINE, driverKind: PI_AGENT_DRIVER, displayName: "Pi", snapshot: { state: "available" },
       capabilities: { images: true }, models: { default: "other", options: [{ id: "chosen", label: "Chosen" }, { id: "other", label: "Other" }] },

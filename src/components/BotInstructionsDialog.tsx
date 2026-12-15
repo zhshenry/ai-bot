@@ -6,8 +6,10 @@ import { BotAvatar } from "./Avatar";
 import { normalizeState } from "@/lib/mascot";
 import type { Bot } from "@/state/store";
 import { t } from "@/lib/i18n";
+import { cn } from "@/lib/cn";
+import { imeComposing } from "@/lib/send-key";
 
-export function BotInstructionsDialog({ bot, onClose, inline = false, title, children }: { bot: Bot; onClose: () => void; inline?: boolean; title?: string; children?: ReactNode }) {
+export function BotInstructionsDialog({ bot, onClose, inline = false, title, description, headerContent, className, children }: { bot: Bot; onClose: () => void; inline?: boolean; title?: string; description?: string; headerContent?: ReactNode; className?: string; children?: ReactNode }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -20,8 +22,9 @@ export function BotInstructionsDialog({ bot, onClose, inline = false, title, chi
     (field ?? dialogRef.current)?.focus();
 
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.isComposing) return;
-      if (event.key === "Escape" && dialogRef.current?.querySelector('[aria-haspopup][aria-expanded="true"]')) return;
+      if (event.defaultPrevented || imeComposing(event)) return;
+      const nativeSelect = event.target instanceof Element ? event.target.closest("select") : null;
+      if (event.key === "Escape" && (nativeSelect?.matches(":open") || dialogRef.current?.querySelector('[aria-haspopup][aria-expanded="true"]'))) return;
       const owner = event.target instanceof Element ? event.target.closest('[role="dialog"], [role="alertdialog"], [role="menu"]') : null;
       if (owner && owner !== dialogRef.current && !dialogRef.current?.contains(owner)) return;
       if (event.key === "Escape") {
@@ -33,7 +36,7 @@ export function BotInstructionsDialog({ bot, onClose, inline = false, title, chi
       if (event.key !== "Tab") return;
       const focusable = [...(dialogRef.current?.querySelectorAll<HTMLElement>(
         'button:not([disabled]), textarea:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])',
-      ) ?? [])];
+      ) ?? [])].filter((element) => !element.closest("[hidden], [inert]"));
       if (focusable.length === 0) {
         event.preventDefault();
         dialogRef.current?.focus();
@@ -60,7 +63,11 @@ export function BotInstructionsDialog({ bot, onClose, inline = false, title, chi
   const content = (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px] sm:p-6"
-      onMouseDown={(event) => event.target === event.currentTarget && close()}
+      onMouseDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        event.preventDefault();
+        close();
+      }}
     >
       <div
         ref={dialogRef}
@@ -69,7 +76,7 @@ export function BotInstructionsDialog({ bot, onClose, inline = false, title, chi
         aria-labelledby={title ? undefined : "bot-instructions-title"}
         aria-label={title}
         tabIndex={-1}
-        className="animate-pop-in flex max-h-[min(760px,calc(100dvh-2rem))] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-hairline/50 bg-panel shadow-2xl shadow-black/50 outline-none"
+        className={cn("animate-pop-in flex max-h-[min(760px,calc(100dvh-2rem))] w-full max-w-[760px] flex-col overflow-hidden rounded-2xl border border-hairline/50 bg-panel shadow-2xl shadow-black/50 outline-none", className)}
       >
         <header className="border-b border-hairline/40 px-6 pb-4 pt-5 sm:px-8">
           <div className="flex items-center justify-between gap-4">
@@ -99,6 +106,8 @@ export function BotInstructionsDialog({ bot, onClose, inline = false, title, chi
               {bot.name}
             </h2>
           </div>
+          {headerContent && <div className="mt-4">{headerContent}</div>}
+          {description && <p className="mt-3 text-[13px] leading-5 text-ink-secondary">{description}</p>}
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 sm:px-8 sm:py-6">

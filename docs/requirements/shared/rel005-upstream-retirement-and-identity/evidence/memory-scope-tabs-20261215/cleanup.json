@@ -1,0 +1,19 @@
+{
+  "at": "2026-12-15T09:48:25.986Z",
+  "endpoints": [
+    {
+      "url": "http://127.0.0.1:5173/__memory-scope-tabs.html",
+      "closed": true
+    },
+    {
+      "url": "http://127.0.0.1:20205/health",
+      "closed": true
+    }
+  ],
+  "fixtureDirectoryRemoved": true,
+  "browserClosed": true,
+  "ownedProcessIds": [
+    45812,
+    48852
+  ]
+}

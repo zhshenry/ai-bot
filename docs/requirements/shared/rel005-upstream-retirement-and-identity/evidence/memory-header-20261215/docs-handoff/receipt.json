@@ -1,0 +1,272 @@
+{
+  "schema": 2,
+  "requirement": "REL005",
+  "scope": "记忆说明标题区的需求、预览与实际隔离证据；源码失败回执独立保留，完整交接未就绪",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    {
+      "file": "docs/requirements/README.md",
+      "object": "9c0a994a09eab24e517e95927172fc2b841cface",
+      "sha256": "798cd58c1910a53ce2cfbff8a3c284793ac284f8640ccda8fe4358889deac22c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "object": "bd22fa5cc305f3c7a5f7b4a1181fbab038341810",
+      "sha256": "5fac21a4a4b9a86d6fb6f779c4fbdea6390c060aa3c9be40b0ad0fff6b774b53"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+      "object": "1692e42c4bffe4bd66eadd2d46507d39daadacf2",
+      "sha256": "c98549d4c810da554636fa0245452cf4b26df1099efe9b540c6529e33fed959c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-memory-header-20261215.md",
+      "object": "6842a627f44e89fde52d15b587bb3b8e9a290deb",
+      "sha256": "48eb2116dbbedbd0923963ad4aabff671fb091f1c5ca29d988b5aca5392c35f4"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/memory-header-20261215/README.md",
+      "object": "517c24e5041c17fc00ef12a322e28c20ec8bf89d",
+      "sha256": "d5af84b44e43dfc5e22cbad39986b7ec59b5689fd618bb47ae65b32f01dff48e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/memory-header-20261215/preview.tsx",
+      "object": "fa55cc0e669abeef4c00767fc81cb44badbb2a20",
+      "sha256": "1798f16e4ec16daf629d39ae439898ca89b89b956124f61b350ebd7f93555dbe"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/memory-header-20261215/serve.mjs",
+      "object": "bba4a2648e57eab1b797ca51530786926a6cdab2",
+      "sha256": "f6ebc98aed8eaa6175dbac17a83a6a7ec755b7bfee3304c36d87be91320b09fa"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/after.json",
+      "object": "b83f441796750d7baac6c2ccfd6ce9551be1541f",
+      "sha256": "6fb3d3a0dfe1fe6693023a6548d4eec38baf08718b15884cbb62be750719a20b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/before-scope.json",
+      "object": "6100df4d74554521aba2387bed4fc004fb529d94",
+      "sha256": "67f95a7b55da4be483463b5c652d5efb6dbfd016186220b0d1b49bce19ad01e2"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/before.json",
+      "object": "d80cef58ba7089fce25b8e04466f4488c994f6c3",
+      "sha256": "7f7997068a4042a780cc68d3543534ca3813cea1d66c86a96e1deff2a2a0f639"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/BotInstructionsDialog.tsx.before.txt",
+      "object": "79ee5f072d249cb0d290992e60886062355530a0",
+      "sha256": "7c2138e58a902260f492e5d1e85ee2638b99354278573f936fdb1b71a5cf62f3"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/changes.patch.txt",
+      "object": "97ac401c9c479fc47655066f1c3aef6c15226e7c",
+      "sha256": "56e2a195db5be4beaedfd7dfbdd0eba9bf27212acff5f7238319f140421c2990"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/check-ui.mjs.txt",
+      "object": "58a365fb3d5e3e177938dac710faafec2291e060",
+      "sha256": "23c866265882d5bc5b5a6b7d9ef9b5a05c999c0f8f01f31be1a68d9e4f613d0c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/cleanup.json",
+      "object": "317b5fbc2db0c13125f378e3968e8fcc8df6d636",
+      "sha256": "ff97e152dc5d598594fdff7616f54cf13e67dd0b72f980b75e16fcc41dbd66dc"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/en-midnight-1440x900.png",
+      "object": "5e208d36bb49b033ee07c5937a5a1c8b0c226b4b",
+      "sha256": "02b6821a537fe310187a1afeaf6ff153b540f97f5f0487c0ee41889ffa1ac9f8"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/en-midnight-900x600.png",
+      "object": "dae9a7c8dc082aaa9eb6f4267820060794f6e709",
+      "sha256": "f89d70d0b60acd418584b33bd87a78f2c0ca3223f497bf1c2b104154e87d54ec"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/handoff-source.json.txt",
+      "object": "028fa1822fc100d39ba93cfec28c55eec4f02733",
+      "sha256": "0dea83b7a66dfd26e3a15380edcc919538a13b8f8b7420ab83988509a33b0ac6"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/independent-blockers.json",
+      "object": "fbc4c67bb22a33b58b7a463c084ec9460cfb5398",
+      "sha256": "0268ccad23f488ed8e827c00a6657815cc5aa231119c4672dc695605e36b8c48"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/MemoryPage.team.test.ts.before.txt",
+      "object": "9312bf3958a2615df8ce69e4c667129ad281e3b4",
+      "sha256": "01ee0692853e0f151ddfcf24ced9f8c02cae5e27e6323aa250348cbb6f079947"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/pages.tsx.before.txt",
+      "object": "55c348745a123eeddcdc7c592a76d1b6d7ee6516",
+      "sha256": "44d935a31e9f98c50a8f43270f0040b18a2968ed6bfac6bbefdab07d48df4283"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/PanelShell.dom.test.ts.before.txt",
+      "object": "71d5ba642c96dc3f4ccd67481ae261fc7ab498d5",
+      "sha256": "6cd3bf83f80930ac6a5501762bea5bf19af61c99b5117f4984128367e6599453"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/PanelShell.tsx.before.txt",
+      "object": "afdd0d239d5ed1ff5adc9f5974ca8e6da48d6c46",
+      "sha256": "4c51ce75f485824d6e538810b7777855634289efb46dedf663f040ac231e69b4"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/scope.json",
+      "object": "a765424bcc8a2e0650e8eeab3d3b1fa64a411b29",
+      "sha256": "92c11766a372b36a52c3c37250cf43ce146d15640b5a6f558ee6d7e35fd1a21f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/tsconfig-preview.json.txt",
+      "object": "5d4e28c1b1d2222171807d579573e15ba1ea965f",
+      "sha256": "87783922d54888df7c8452cb60a277c4bdf052efaf97f14ab219ecc76d68dcfd"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/ui.json",
+      "object": "2533c23a25e3bfc9fcb9d057c0b4b82dad1e819b",
+      "sha256": "3ada588fb02986dd5123dbb23616ebe42a6b0327c526db7b116d702df34d1ddf"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/zh-daylight-1440x900.png",
+      "object": "cf0c04237fb570a19d20d63e6fce6cbd7ebf113c",
+      "sha256": "0211a94955afa7cff2e9c873379faf4c8ae501c3e95494d32b833594856ed80e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/zh-daylight-390x844.png",
+      "object": "2fc1615ee94c4903f7ab96c45f30ba033e430a64",
+      "sha256": "31e8b966a430644077c80a6bfcc0be64d1d108fe61427f2888bfd9f5e50b302a"
+    }
+  ],
+  "remaining": [
+    "标准源码交接因另外两处 UI 守卫失败而未就绪，后续必需检查未执行。",
+    "完整候选 Windows、安装及发行未请求、未执行。"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-15T09:15:24.515Z",
+  "status": "failed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T09:15:24.570Z",
+      "finishedAt": "2026-12-15T09:16:06.119Z",
+      "sha256": "92744461f4e6d74f39ad36031704d23da79f97fa02f24ef230bc588d4b70fe35"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "failed",
+      "startedAt": "2026-12-15T09:16:06.122Z",
+      "finishedAt": "2026-12-15T09:16:41.979Z",
+      "sha256": "06cfb5262b2871b4f75649adaea1fd238cbab1ab89fb1beb3ce6e6cf198649c1"
+    }
+  ],
+  "selection": {
+    "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+    "platform": "win32",
+    "relatedTests": []
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:\\Myself\\vibe_coding\\ai_bot\\scripts\\release\\preflight-vitest.mjs run C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\memory-header-20261215\\docs-handoff\\check-2.log.input.json\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  scripts/testing/file-size-ratchet.test.ts > source files stay a readable size > no listed file grows, and no new file over 1,000 lines goes unlisted\nAssertionError: See server/host/README.md: expected [ Array(1) ] to deeply equal []\n\n- Expected\n+ Received\n\n- []\n+ [\n+   \"src/components/AttachmentPreview.tsx grew to 1038 lines (listed at 1025): move code out, do not add here\",\n+ ]\n\n ❯ scripts/testing/file-size-ratchet.test.ts:74:51\n     72|       }\n     73|     }\n     74|     expect(problems, \"See server/host/README.md\").toEqual([]);\n       |                                                   ^\n     75|   });\n     76| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯\n\n FAIL  src/lib/copy-text.guard.test.ts > clipboard writes > go through copyText, never navigator.clipboard.writeText directly\nAssertionError: expected [ Array(1) ] to deeply equal []\n\n- Expected\n+ Received\n\n- []\n+ [\n+   \"components/bot-panel/LibraryTab.tsx\",\n+ ]\n\n ❯ src/lib/copy-text.guard.test.ts:24:20\n     22|   it(\"go through copyText, never navigator.clipboard.writeText directl…\n     23|     const direct = files.filter((file) => file.name !== HELPER && DIRE…\n     24|     expect(direct).toEqual([]);\n       |                    ^\n     25|   });\n     26|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  src/lib/copy-text.guard.test.ts > clipboard writes > scans the real sources: the helper itself is the one direct write it finds\nAssertionError: expected [ …(2) ] to deeply equal [ 'lib/copy-text.ts' ]\n\n- Expected\n+ Received\n\n  [\n+   \"components/bot-panel/LibraryTab.tsx\",\n    \"lib/copy-text.ts\",\n  ]\n\n ❯ src/lib/copy-text.guard.test.ts:29:91\n     27|   it(\"scans the real sources: the helper itself is the one direct writ…\n     28|     expect(files.length).toBeGreaterThan(100);\n     29|     expect(files.filter((file) => DIRECT_WRITE.test(file.text)).map((f…\n       |                                                                                           ^\n     30|     for (const sample of [\"navigator.clipboard.writeText(x)\", \"navigat…\n     31|       expect(DIRECT_WRITE.test(sample), sample).toBe(true);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯\n\n",
+  "finishedAt": "2026-12-15T09:16:41.981Z"
+}

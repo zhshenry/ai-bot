@@ -1,0 +1,78 @@
+{
+  "requirement": "REL022",
+  "recordedAt": "2026-12-15T17:08:17.617Z",
+  "implementation": "locally-implemented",
+  "readyForIntegration": false,
+  "installed": false,
+  "released": false,
+  "realAccountAccess": false,
+  "checks": {
+    "relatedRegression": {
+      "files": 12,
+      "tests": 119,
+      "status": "passed",
+      "retained": "tool result summary"
+    },
+    "finalCommunicationTests": {
+      "files": 2,
+      "tests": 20,
+      "additionalCasesSinceRelatedRegression": 4,
+      "status": "passed",
+      "retained": "tool result summary"
+    },
+    "browser": {
+      "cases": 8,
+      "status": "passed",
+      "report": "browser-final.json"
+    },
+    "design": {
+      "status": "passed",
+      "report": "../../design/communication-cards-20261216/design-qa.md"
+    },
+    "coreHandoff": {
+      "status": "failed",
+      "report": "handoff-core-attempt-1",
+      "fileCount": 22,
+      "currentHashesMatch": true,
+      "ciTests": 259,
+      "sourceGuards": {
+        "passed": 98,
+        "failed": 3,
+        "todo": 3
+      }
+    }
+  },
+  "blockers": [
+    {
+      "file": "src/components/AttachmentPreview.tsx",
+      "sha256": "af7f207adfcc2be8a6ac21bccf83ea5f67ff55c260741d3373d9956e8f283429",
+      "reason": "1038 lines, existing cap 1025"
+    },
+    {
+      "file": "src/components/bot-panel/LibraryTab.tsx",
+      "sha256": "17d850ed6e9388f3c4834c24111eea6d8b468673753a4464fa61b9ddf8db3afe",
+      "reason": "two direct clipboard guard failures"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-compact-20261215/verify.mjs",
+      "reason": "existing unused existsSync import"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-20261215/verify.mjs",
+      "reason": "existing unused existsSync import"
+    }
+  ],
+  "preview": {
+    "url": "http://127.0.0.1:5175/__communication-cards.html",
+    "pid": 46088,
+    "kind": "frontend-fixture",
+    "backend": null,
+    "realAccountAccess": false
+  },
+  "remaining": [
+    "Complete standard integration handoff after independent shared-workspace guards and lint are resolved",
+    "Native intranet protocol evidence and dedicated test mailbox checks",
+    "Production capability binding and actual sends/downloads",
+    "Full Windows candidate, installation and release"
+  ]
+}

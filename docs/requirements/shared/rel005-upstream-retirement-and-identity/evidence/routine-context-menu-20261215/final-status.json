@@ -1,0 +1,56 @@
+{
+  "at": "2026-12-15T05:31:05.621Z",
+  "ready": false,
+  "developmentReady": false,
+  "featureVerified": true,
+  "releaseReady": false,
+  "scope": "Bot概览例行任务右键菜单",
+  "receipts": [
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/routine-context-menu-20261215/handoff-source/receipt.json",
+      "sha256": "317f348f4a8c19304ab8952f0a7f91bb1528fbd461d28a256f28ef00877a6fe4",
+      "status": "failed",
+      "files": 2,
+      "checks": 6,
+      "related": 184,
+      "notRun": [
+        "delegated-budget",
+        "feedback-contracts",
+        "release-tools"
+      ],
+      "failures": [
+        " FAIL  src/components/DesktopAppCard.dom.test.ts > refreshes lost connection state without relaunching or mutating the native app"
+      ]
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/routine-context-menu-20261215/handoff-docs-v2/receipt.json",
+      "sha256": "673e615bf15f64d651c39b895bec825a2443bcfdbc568a3629e7ec5047f92dd6",
+      "status": "passed",
+      "files": 36,
+      "checks": 4,
+      "related": 0,
+      "notRun": [],
+      "failures": []
+    }
+  ],
+  "targeted": {
+    "files": 3,
+    "passed": 32
+  },
+  "ui": {
+    "environments": 6,
+    "browser": "159.0.8154.59",
+    "report": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/routine-context-menu-20261215/third-ui.json"
+  },
+  "blockers": [
+    {
+      "scope": "标准源码交接",
+      "reason": "独立桌面状态文案断言失败，测试/组件/翻译与本任务前的失败快照一致",
+      "proof": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/routine-context-menu-20261215/independent-blocker.json"
+    }
+  ],
+  "remaining": [
+    "标准源码回执存在失败，未执行的必需检查保留，不计作交接就绪。",
+    "准确候选完整Windows、真实安装及发行未请求、未执行。"
+  ]
+}

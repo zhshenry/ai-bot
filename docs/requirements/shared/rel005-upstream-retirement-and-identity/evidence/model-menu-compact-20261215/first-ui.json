@@ -1,0 +1,10 @@
+{
+  "browser": "Browser plugin not available; existing independent Chrome with fresh contexts and no personal profile",
+  "cases": [],
+  "errors": [],
+  "console": [],
+  "screenshots": [],
+  "version": "159.0.8154.59",
+  "passed": false,
+  "failure": "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:5174/__model-menu-compact.html?lang=zh&skin=daylight\", waiting until \"load\"\u001b[22m\n"
+}

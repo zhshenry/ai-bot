@@ -1,0 +1,29 @@
+{
+  "implementation": "source-and-isolated-fixtures",
+  "checkedHandoff": "failed",
+  "checksPassed": 11,
+  "checksFailed": 1,
+  "sourceFiles": 23,
+  "sourceFilesUnchanged": 23,
+  "targetedTests": 1145,
+  "delegatedBudgetPassed": 4,
+  "delegatedBudgetSkipped": 69,
+  "feedbackNodeTests": 41,
+  "releaseNodeTests": 70,
+  "historySseAgentTests": 43,
+  "ciContractTests": 257,
+  "bundledMcpChecks": 10,
+  "typecheck": true,
+  "fullLint": true,
+  "serverBuild": true,
+  "sharedGuardFailures": [
+    "AttachmentPreview.tsx grows beyond the existing 1025-line threshold",
+    "LibraryTab.tsx bypasses copyText (two clipboard assertions)"
+  ],
+  "realVendorPosts": 0,
+  "productionUuidVerified": false,
+  "backgroundTriggerVerified": false,
+  "exactTraceToMessageVerified": false,
+  "fullWindowsRun": false,
+  "released": false
+}

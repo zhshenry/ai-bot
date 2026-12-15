@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-15T05:15:40.229Z",
+  "command": [
+    "pnpm",
+    "exec",
+    "tsc",
+    "-p",
+    ".aibot-scratch/verify-tools/routine-context-menu-20261215/tsconfig-preview.json",
+    "--pretty",
+    "false"
+  ],
+  "exitCode": 0,
+  "log": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/routine-context-menu-20261215/prototype-typecheck-v2.log",
+  "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

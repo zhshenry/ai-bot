@@ -9,7 +9,7 @@ function jsonRecord(value: unknown): value is Json {
  * elsewhere a blank can be the value itself, such as a cleared room bulletin or a bot's private folder. */
 const BLANK_MEANS_LEFT_OUT: Readonly<Record<string, readonly string[]>> = {
   coordinate_bots: ["group_id", "reason", "thread", "title", "reply", "done_when", "answers", "files"],
-  session_search: ["thread_id", "message_id", "query", "since", "until", "scope"],
+  session_search: ["thread_id", "message_id", "query", "since", "until", "scope", "bot_id", "limit", "memory_file", "memory_offset", "memory_revision", "memory_view"],
   show_html: ["html", "jsx", "path"],
   // A blank text, or a blank old_text where the action needs one, is a mistake the schema names, not "not given".
   memory_update: ["until", "scope"],
@@ -60,7 +60,7 @@ export function dropBlankArguments(name: string, input: Json): Json {
   const selectionKey = Object.hasOwn(MODEL_CHOICE_ARGUMENT, name) ? MODEL_CHOICE_ARGUMENT[name] : undefined;
   if (selectionKey && input[selectionKey] !== undefined) return { ...input, [selectionKey]: withoutBlankModelChoice(input[selectionKey]) };
   const keys = Object.hasOwn(BLANK_MEANS_LEFT_OUT, name) ? BLANK_MEANS_LEFT_OUT[name] : undefined;
-  const given = keys ? withoutBlank(input, keys, blankText) : input;
+  const given = keys ? withoutBlank(input, keys, name === "session_search" ? blankOrNull : blankText) : input;
   // append and prefer never use old_text, so a blank or null one there is only "not given".
   return name === "memory_update" && input.action === "append" ? withoutBlank(given, ["old_text"]) : given;
 }

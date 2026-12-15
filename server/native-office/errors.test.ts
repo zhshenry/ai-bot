@@ -3,6 +3,7 @@ import { OfficeCommandError, officeRunner } from "./cli.ts";
 import { z } from "zod";
 import { officeFailure, OfficeOperationError } from "./errors.ts";
 import { callWelink } from "./tools.ts";
+import { WeclawFailure, WECLAW_REASONS } from "./weclaw-gateway.ts";
 
 const signal = () => new AbortController().signal;
 const read = { service: "im", subcommand: "query-history-message", args: ["--user-account", "peer"] };
@@ -10,6 +11,16 @@ const write = { service: "im", subcommand: "send-to-user", args: ["--receiver", 
 const status = "UID: owner\nUser Token: valid";
 
 describe("safe office diagnostics", () => {
+  it.each(WECLAW_REASONS)("preserves the safe %s reason and preflight outcome", reason => {
+    const result = officeFailure(new WeclawFailure("PRIVATE_SECRET", { reason, stage: "mapping_check", preflight: true }), "WECLAW_SESSION_SEND", 18);
+    expect(result).toMatchObject({ reason, outcome: "not_started", retryable: false, stage: "mapping_check", requestId: 18 });
+    expect(result.message).toContain("No office write was started");
+    expect(JSON.stringify(result)).not.toContain("PRIVATE_SECRET");
+  });
+
+  it("preserves gateway HTTP metadata without turning a post-dispatch error into not_started", () => {
+    expect(officeFailure(new WeclawFailure("PRIVATE_SECRET", { httpStatus: 503, availability: true, stage: "receipt" }), "WECLAW_SESSION_SEND")).toMatchObject({ httpStatus: 503, outcome: "unknown", stage: "receipt", retryable: false });
+  });
   it.each([
     [new OfficeCommandError("Bearer PRIVATE_SECRET", { timedOut: true }), "timeout"],
     [new OfficeCommandError("PRIVATE_SECRET", { cancelled: true }), "cancelled"],

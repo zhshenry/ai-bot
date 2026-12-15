@@ -1,0 +1,23 @@
+{
+  "requirement": "REL010",
+  "scope": "按已选构成稿实现 Bot 选择、统一周期、缓存与未缓存输入及输出构成、模型占比和全部 Bot 同连接聚合，保留历史与缺失边界",
+  "files": [
+    "src/components/settings/pages/TokenUsagePage.tsx",
+    "src/components/settings/pages/TokenUsagePage.css",
+    "src/components/settings/pages/TokenUsageBreakdown.tsx",
+    "src/components/settings/pages/TokenUsagePage.test.ts",
+    "src/components/settings/pages/token-usage-view.ts",
+    "src/components/settings/pages/token-usage-view.test.ts",
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json"
+  ],
+  "checks": [
+    ["node", "node_modules/typescript/bin/tsc", "-b"],
+    ["pnpm", "exec", "oxlint", "--deny-warnings", "src/components/settings/pages/TokenUsagePage.tsx", "src/components/settings/pages/TokenUsageBreakdown.tsx", "src/components/settings/pages/TokenUsagePage.test.ts", "src/components/settings/pages/token-usage-view.ts", "src/components/settings/pages/token-usage-view.test.ts"],
+    ["node", "scripts/generate-locale.mjs", "--check"],
+    ["pnpm", "run", "typecheck"]
+  ],
+  "remaining": ["完整 Windows 候选门禁、安装版与公开发行未执行；本次不包含提交、推送或发版"],
+  "blockers": []
+}

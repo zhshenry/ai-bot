@@ -42,3 +42,29 @@ it("lets a child picker own Escape even while its trigger keeps focus", async ()
     await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals();
   }
 });
+
+it("prevents backdrop mousedown from undoing focus restoration", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true); setLocale("en");
+  function Editor() {
+    const [open, setOpen] = useState(false);
+    return createElement("div", null,
+      createElement("button", { "data-folder-entry": true, onClick: () => setOpen(true) }, "Working folder"),
+      open && createElement(BotInstructionsDialog, { bot: { id: "watch", name: "Watch" } as Bot, title: "Working folder", onClose: () => setOpen(false) }));
+  }
+  const host = document.createElement("div"); document.body.append(host);
+  const root = createRoot(host);
+  try {
+    await act(async () => root.render(createElement(Editor)));
+    const entry = host.querySelector<HTMLButtonElement>("[data-folder-entry]")!;
+    entry.focus();
+    await act(async () => entry.click());
+    const backdrop = document.querySelector('[role="dialog"]')!.parentElement!;
+    const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+    await act(async () => backdrop.dispatchEvent(down));
+    expect(down.defaultPrevented).toBe(true);
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
+    expect(document.activeElement).toBe(entry);
+  } finally {
+    await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals();
+  }
+});

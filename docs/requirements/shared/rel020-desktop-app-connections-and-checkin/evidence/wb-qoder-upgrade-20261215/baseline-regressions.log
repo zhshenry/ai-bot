@@ -1,0 +1,212 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ server/desktop-apps/workbuddy-local.test.ts (15 tests | 1 failed) 415ms
+   × a trusted installation upgrade preserves the same account's history revision and Bot grants 27ms
+ ❯ server/desktop-apps/peer-renderer.test.ts (26 tests | 6 failed) 38ms
+   × Qoder 0.6.10 verifies native metadata and read-only methods instead of a version whitelist 3ms
+   × Qoder 0.7.0 verifies native metadata and read-only methods instead of a version whitelist 1ms
+   × Qoder rejects a missing getPlatformInfo before invoking a native method 4ms
+   × Qoder rejects a missing getAuthState before invoking a native method 1ms
+   × Qoder rejects a missing applicationInvoke before invoking a native method 1ms
+   × Qoder distinguishes sign-out, account drift and a stale native version 1ms
+ ❯ server/desktop-apps/workbuddy-renderer.test.ts (18 tests | 6 failed) 27ms
+   × rejects another account, project, session, unknown operation and malformed version 6ms
+   × WorkBuddy 5.12.3 accepts the verified named bridge without a version whitelist 1ms
+   × WorkBuddy 5.13.2 accepts the verified named bridge without a version whitelist 1ms
+   × WorkBuddy rejects a missing __wbInvoke before native calls 1ms
+   × WorkBuddy rejects a missing __wbEventBridge before native calls 2ms
+   × WorkBuddy distinguishes sign-out from a different signed-in account 1ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 13 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/desktop-apps/peer-renderer.test.ts > Qoder 0.6.10 verifies native metadata and read-only methods instead of a version whitelist
+ FAIL  server/desktop-apps/peer-renderer.test.ts > Qoder 0.7.0 verifies native metadata and read-only methods instead of a version whitelist
+Error: Qoder native protocol or account changed.
+ ❯ fail evalmachine.<anonymous>:4:11
+ ❯ qoderRenderer evalmachine.<anonymous>:6:83
+ ❯ Object.call server/desktop-apps/peer-renderer.test.ts:31:223
+
+ ❯ server/desktop-apps/peer-renderer.test.ts:35:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/13]⎯
+
+ FAIL  server/desktop-apps/peer-renderer.test.ts > Qoder rejects a missing getPlatformInfo before invoking a native method
+AssertionError: expected [Function] to throw error including 'AIBOT_PEER_protocol' but got 'api.getPlatformInfo is not a function'
+
+Expected: "AIBOT_PEER_protocol"
+Received: "api.getPlatformInfo is not a function"
+
+ ❯ server/desktop-apps/peer-renderer.test.ts:41:31
+     39| test.each(["getPlatformInfo", "getAuthState", "applicationInvoke"])("Q…
+     40|   const f = qoder(); (f.page.qoderDesktop as any)[field] = {};
+     41|   await expect(f.call("probe")).rejects.toThrow("AIBOT_PEER_protocol");
+       |                               ^
+     42|   expect(f.native).not.toHaveBeenCalled();
+     43| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/13]⎯
+
+ FAIL  server/desktop-apps/peer-renderer.test.ts > Qoder rejects a missing getAuthState before invoking a native method
+AssertionError: expected [Function] to throw error including 'AIBOT_PEER_protocol' but got 'api.getAuthState is not a function'
+
+Expected: "AIBOT_PEER_protocol"
+Received: "api.getAuthState is not a function"
+
+ ❯ server/desktop-apps/peer-renderer.test.ts:41:31
+     39| test.each(["getPlatformInfo", "getAuthState", "applicationInvoke"])("Q…
+     40|   const f = qoder(); (f.page.qoderDesktop as any)[field] = {};
+     41|   await expect(f.call("probe")).rejects.toThrow("AIBOT_PEER_protocol");
+       |                               ^
+     42|   expect(f.native).not.toHaveBeenCalled();
+     43| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/13]⎯
+
+ FAIL  server/desktop-apps/peer-renderer.test.ts > Qoder rejects a missing applicationInvoke before invoking a native method
+AssertionError: expected [Function] to throw error including 'AIBOT_PEER_protocol' but got 'api.applicationInvoke is not a functi…'
+
+Expected: "AIBOT_PEER_protocol"
+Received: "api.applicationInvoke is not a function"
+
+ ❯ server/desktop-apps/peer-renderer.test.ts:41:31
+     39| test.each(["getPlatformInfo", "getAuthState", "applicationInvoke"])("Q…
+     40|   const f = qoder(); (f.page.qoderDesktop as any)[field] = {};
+     41|   await expect(f.call("probe")).rejects.toThrow("AIBOT_PEER_protocol");
+       |                               ^
+     42|   expect(f.native).not.toHaveBeenCalled();
+     43| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/13]⎯
+
+ FAIL  server/desktop-apps/peer-renderer.test.ts > Qoder distinguishes sign-out, account drift and a stale native version
+AssertionError: expected [Function] to throw error including 'AIBOT_PEER_login' but got 'Qoder native protocol or account chan…'
+
+Expected: "AIBOT_PEER_login"
+Received: "Qoder native protocol or account changed."
+
+ ❯ server/desktop-apps/peer-renderer.test.ts:46:31
+     44| test("Qoder distinguishes sign-out, account drift and a stale native v…
+     45|   const f = qoder(); f.account("");
+     46|   await expect(f.call("probe")).rejects.toThrow("AIBOT_PEER_login");
+       |                               ^
+     47|   f.account("other"); await expect(f.call("probe")).rejects.toThrow("A…
+     48|   f.account("owner"); f.page.qoderDesktop.getPlatformInfo = async () =…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/13]⎯
+
+ FAIL  server/desktop-apps/workbuddy-local.test.ts > a trusted installation upgrade preserves the same account's history revision and Bot grants
+AssertionError: expected { supported: true, …(3) } to match object { connected: true, …(1) }
+(3 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "account": "local-account",
+-   "connected": true,
++   "connected": false,
+  }
+
+ ❯ server/desktop-apps/workbuddy-local.test.ts:69:27
+     67|   const saved = readFileSync(join(f.dir, "aibot", "workbuddy-desktop.j…
+     68|   f.native.source.installation = join(f.dir, "updated-installation", "…
+     69|   expect(f.host.status()).toMatchObject({ connected: true, account: "l…
+       |                           ^
+     70|   expect(f.host.revision()).toBe(revision); expect(f.servers["workbudd…
+     71|   expect((await f.value("DESKTOP_SESSION_LIST")).total).toBe(2);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/13]⎯
+
+ FAIL  server/desktop-apps/workbuddy-renderer.test.ts > rejects another account, project, session, unknown operation and malformed version
+AssertionError: expected [Function] to throw error including 'AIBOT_WORKBUDDY_version' but got 'Unsupported WorkBuddy desktop bridge.'
+
+Expected: "AIBOT_WORKBUDDY_version"
+Received: "Unsupported WorkBuddy desktop bridge."
+
+ ❯ server/desktop-apps/workbuddy-renderer.test.ts:56:31
+     54|   f.account("someone-else"); await expect(f.call("inspect")).rejects.t…
+     55|   f.account("fixture-user"); f.page.workbuddyDesktop.appVersion = "unk…
+     56|   await expect(f.call("probe")).rejects.toThrow("AIBOT_WORKBUDDY_versi…
+       |                               ^
+     57| });
+     58|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/13]⎯
+
+ FAIL  server/desktop-apps/workbuddy-renderer.test.ts > WorkBuddy 5.12.3 accepts the verified named bridge without a version whitelist
+ FAIL  server/desktop-apps/workbuddy-renderer.test.ts > WorkBuddy 5.13.2 accepts the verified named bridge without a version whitelist
+Error: Unsupported WorkBuddy desktop bridge.
+ ❯ evalmachine.<anonymous>:4:82
+ ❯ Object.call server/desktop-apps/workbuddy-renderer.test.ts:24:50
+     22|   const invoke = runInNewContext(`(${WORKBUDDY_RENDERER})`, page);
+     23|   const args = { sessionId: session.sessionId, project: session.cwd, j…
+     24|   const call = (operation: string, more = {}) => invoke({ operation, a…
+       |                                                  ^
+     25|   return { page, session, native, listeners, call, account: (value: st…
+     26|     emit: (event: Record<string, unknown>) => { for (const listener of…
+ ❯ server/desktop-apps/workbuddy-renderer.test.ts:61:18
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/13]⎯
+
+ FAIL  server/desktop-apps/workbuddy-renderer.test.ts > WorkBuddy rejects a missing __wbInvoke before native calls
+AssertionError: expected [Function] to throw error including 'AIBOT_WORKBUDDY_protocol' but got 'Unsupported WorkBuddy desktop bridge.'
+
+Expected: "AIBOT_WORKBUDDY_protocol"
+Received: "Unsupported WorkBuddy desktop bridge."
+
+ ❯ server/desktop-apps/workbuddy-renderer.test.ts:68:31
+     66| test.each(["__wbInvoke", "__wbEventBridge"])("WorkBuddy rejects a miss…
+     67|   const f = fixture(); f.page[field] = {};
+     68|   await expect(f.call("probe")).rejects.toThrow("AIBOT_WORKBUDDY_proto…
+       |                               ^
+     69|   expect(f.native).not.toHaveBeenCalled();
+     70| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/13]⎯
+
+ FAIL  server/desktop-apps/workbuddy-renderer.test.ts > WorkBuddy rejects a missing __wbEventBridge before native calls
+AssertionError: promise resolved "Object{ account: 'fixture-user', …(1) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "account": "fixture-user",
++   "version": "5.13.1",
+  }
+
+ ❯ server/desktop-apps/workbuddy-renderer.test.ts:68:31
+     66| test.each(["__wbInvoke", "__wbEventBridge"])("WorkBuddy rejects a miss…
+     67|   const f = fixture(); f.page[field] = {};
+     68|   await expect(f.call("probe")).rejects.toThrow("AIBOT_WORKBUDDY_proto…
+       |                               ^
+     69|   expect(f.native).not.toHaveBeenCalled();
+     70| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/13]⎯
+
+ FAIL  server/desktop-apps/workbuddy-renderer.test.ts > WorkBuddy distinguishes sign-out from a different signed-in account
+AssertionError: expected [Function] to throw error including 'AIBOT_WORKBUDDY_login' but got 'WorkBuddy account changed or signed o…'
+
+Expected: "AIBOT_WORKBUDDY_login"
+Received: "WorkBuddy account changed or signed out."
+
+ ❯ server/desktop-apps/workbuddy-renderer.test.ts:74:31
+     72| test("WorkBuddy distinguishes sign-out from a different signed-in acco…
+     73|   const f = fixture(); f.account("");
+     74|   await expect(f.call("probe")).rejects.toThrow("AIBOT_WORKBUDDY_login…
+       |                               ^
+     75|   f.account("other"); await expect(f.call("probe")).rejects.toThrow("A…
+     76| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/13]⎯
+
+
+ Test Files  3 failed (3)
+      Tests  13 failed | 46 passed (59)
+   Start at  14:30:35
+   Duration  3.53s (transform 1.51s, setup 1.64s, import 871ms, tests 480ms, environment 0ms)
+

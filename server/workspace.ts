@@ -580,14 +580,14 @@ export const REMEMBER_AND_FORGET =
   " When the person asks you to remember something, save it now with memory_update append, one fact per call, as a plain statement about them, then confirm in one short line of their words." +
   " For a correction, use memory_update supersede on that old entry instead of append, carrying into the new text whatever in the old entry still holds (pass its until date again if it still applies). Match old fact text, without its shown record-date prefix." +
   " When the person asks you to forget something, call memory_update with action forget and a few words that name it, once per thing: it leaves your notes, topic notes and About me and is not learned again; confirm in one plain line." +
-  " Work preferences, project facts and matters stay private to this Bot across its work. Use propose_team_memory only when the person explicitly asks to share with all Bots, never from a lasting preference alone. Read topic files for details when needed.";
+  " Work preferences, project facts and matters stay private to this Bot across its work. Use propose_team_memory only when the person explicitly asks to share with all Bots, never from a lasting preference alone. Use session_search scope=memory for topic details when needed.";
 
 /** In the volatile half beside the stable memory rules, which it overrides for the turn. */
 const NOTES_IN_RESULT =
   " Notes cannot be saved from this conversation: on this Cloud only a conversation that only its owner writes in may change memory, and another bot or person wrote here." +
   " Whatever your memory instructions say, do not call memory_update or memory_log or edit memory files this turn. Put any fact worth keeping in your reply; for work another bot handed you, in your result to that bot.";
 
-type MemoryPromptOptions = { managedWrites?: boolean; fileTools?: boolean; enabled?: boolean; writesRefused?: boolean };
+type MemoryPromptOptions = { managedWrites?: boolean; fileTools?: boolean; internalRead?: boolean; enabled?: boolean; writesRefused?: boolean };
 
 const memoryReadOnly = (opts: MemoryPromptOptions): boolean => opts.fileTools === false && !opts.managedWrites;
 
@@ -613,10 +613,10 @@ export function memoryNotesPrompt(botId: string, opts: MemoryPromptOptions = {})
   if (opts.enabled === false) return "";
   const memory = loadMemory(botId);
   const notes = memory ? memoryContextText(memory.text) : "";
-  const index = topicIndexBlock(botId, opts.fileTools !== false);
+  const index = topicIndexBlock(botId, opts.internalRead ?? opts.managedWrites === true);
   if (opts.writesRefused || memoryReadOnly(opts)) {
     const lead = opts.writesRefused ? NOTES_IN_RESULT : " Your saved memory is supplied as context; this turn has no memory editing tools.";
-    if (!memory) return opts.writesRefused ? `${lead}${index}` : "";
+    if (!memory) return opts.writesRefused ? `${lead}${index}` : index;
     return `${lead}\n\nYour memory (MEMORY.md):\n${notes}${memory.truncated ? " [Only the initial memory excerpt is visible.]" : ""}${index}`;
   }
   if (!memory) return index;
@@ -634,13 +634,12 @@ export function memorySystemPrompt(botId: string, opts: MemoryPromptOptions = {}
   return (opts.writesRefused ? "" : memoryRulesPrompt(botId, opts)) + memoryNotesPrompt(botId, opts);
 }
 
-function topicIndexBlock(botId: string, fileTools: boolean): string {
+function topicIndexBlock(botId: string, internalRead: boolean): string {
   const index = memoryTopicIndex(botId);
   if (!index) return "";
-  // Every turn reaches this, including one whose prompt names no other memory path, and a turn runs in a task folder.
-  const how = fileTools
-    ? `paths are relative to ${JSON.stringify(workspaceDir(botId))}, not your working folder; when a request touches one of these topics, read that file with your file tools before you answer`
-    : "when a request touches one of these topics, look it up with session_search before you answer";
+  const how = internalRead
+    ? "use supplied context when sufficient. When more detail is needed, use session_search scope=memory with memory_file from this directory; continue with its next_offset and revision. Do not use computer_read_file, shell or screen tools to read these notes or request computer access for them"
+    : "Internal memory reading is unavailable this turn; use supplied context and explain missing details, do not request computer access to read these notes";
   return `\n\nYour topic notes (not loaded; ${how}):\n${index}`;
 }
 

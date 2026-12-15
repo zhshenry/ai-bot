@@ -1,0 +1,305 @@
+{
+  "schema": 2,
+  "requirement": "REL005",
+  "scope": "资料库来源标签精简的需求记录、隔离原型及实际浏览器和组件证据；三份源码独立交接",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    {
+      "file": "docs/requirements/README.md",
+      "object": "36d215ed2fe988b8ef5985b2c6e28b7981eb9772",
+      "sha256": "915c02904e29e1177e22ca4aaec4613bfcff5d16f1ff410ce26468ec86da9a0e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "object": "7ed6d104ac4e0f5f2dc8f8ca0c534b5173eb2e9d",
+      "sha256": "726ae4d933570c4aceac7eea47677d0125872f6fd18a967b15a7730c130005e5"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+      "object": "ca0ba03fa711cf7dd50de1accbba3d7a09940cde",
+      "sha256": "8d9de0c6512fe4262c4031eadda7a701c6384458670273f391a6a0c866661d16"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-library-main-label-20261215.md",
+      "object": "c0eaa5731e41709f8d4d4ef7d6542d0cd438c59f",
+      "sha256": "0816205bfecab3e3771281b2c717e26f6a31cd5ec73fe77f05a78ae8e1d6e54c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/library-main-label-20261215/preview.tsx",
+      "object": "8ec718f74524719f4e95e4af7c06c0cd9da67d16",
+      "sha256": "62530a5c9b067d7ccd16b30a80d2bb4c555a42d5d3b229755ceb8b7af371fbd6"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/library-main-label-20261215/README.md",
+      "object": "d5747716b177784583931340ba9fe0e9f3c05473",
+      "sha256": "b22522673ac8683db614cd62ac5aba78fa38a3e65e4a8608f65dc5b6ac1fea83"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/library-main-label-20261215/serve.mjs",
+      "object": "ffd86fec3ebd67c51a597781637e26aa616abe04",
+      "sha256": "5c1c04968f7cdddf85fecad6d077ee8019271bc4b6e80e4d2de38c93866d9fd9"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/after.json",
+      "object": "5b515014d215e41df169188b7d2bbeb3671bea85",
+      "sha256": "59481248a1d7f691a752ee54a0270b65bd4a2faaf2b1d3e3ca415a2debaab88b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/before.json",
+      "object": "7318f439b972f31785242d93255a1bd9414513a6",
+      "sha256": "380036a02fbc94f1970ea12cea9bec298e5b2674e2ddadadbc1ed30230bf2236"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/check-ui.mjs.txt",
+      "object": "9705105bccc85b9c0b29e5b48ec560082ae6c634",
+      "sha256": "d10f230ad26c2d9feb0650917250de1d664db3711848fb3ef99d0c7773957b80"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/doc-drift.json",
+      "object": "ac16edb7ea1d309280f0f43eb4a07d40328435a2",
+      "sha256": "35e7b6d5396901ea3f1785c5dd5684de6dd95b91e8adc06ae5754810ae8dbbdd"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-en-midnight-1440-files.png",
+      "object": "552214a6e7e44427105f62993656d1a9204a37dd",
+      "sha256": "6c3ca36e597b1f38da6877ee5acbdad4f6f80b606473c6a691e1e2678ae4e944"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-en-midnight-1440-table.png",
+      "object": "c2aa37f425cd9baa7020e07d57b6a07c367e3d00",
+      "sha256": "c884c29284731dcbe667ef51b4956e449f797be44bc966e5b67011d5308be17b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-en-midnight-390-files.png",
+      "object": "acbe0cd69b1c6a9b667e1551f748b0af0161d58a",
+      "sha256": "65f580c333227e7a6a1c38e1b12182466be4e5f21bd12114c1f7180e442a29c5"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-en-midnight-390-table.png",
+      "object": "8696d303f1098e416cc19b2231fe8408610207de",
+      "sha256": "b33bab14b5be5c65b4df81ef1dbcf2423f0d4758302a44efadbced7033ccbe6c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-ui.json",
+      "object": "0bfc4b048cc99e98bd02a6af7cbccc2c9f913dc3",
+      "sha256": "8714598b1dff657afe284561bca4c6a1e43d8a895def215ba6f959c0549cb586"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-zh-daylight-1440-files.png",
+      "object": "30d65c12aac81437d37ec303d688f36c00153e1a",
+      "sha256": "bbf47fd66c31cdff18f21af67f447847cfb8cdba8ef6eb6faa29bad761d3a31a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-zh-daylight-1440-table.png",
+      "object": "65bcb7dca01f491c482231c0d6426cab1e025e95",
+      "sha256": "1abd641cbe89f1f9efb6ab13966448167b34f15740071056ec9e65ebc711bae4"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-zh-daylight-390-files.png",
+      "object": "560147c42251ccd06dcf099975d260580c44e53e",
+      "sha256": "7c528a41a284110dafb511fff976480478cf511bd5f9f9b6b9d1ad6d29974278"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-zh-daylight-390-table.png",
+      "object": "3ca5c83f2038d15544b269944c8dd5dd70a1855c",
+      "sha256": "858e616c942f3a38df41b9bfdaad48b9b615fcc6500b738a58776568612dec8e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs/check-1.log",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs/check-2.log",
+      "object": "ba0fadc4e89c6b5518150645f8cc3990810ec4b7",
+      "sha256": "fe0e8d8ab7b2169ea6a9befb89d10c453cbfb2442e70ef6412587e1c2a12447c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs/check-2.log.input.json",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs/check-3.log",
+      "object": "d0ccfce0900a71e8335dbb612bb3dccb9e833b77",
+      "sha256": "15ffa30a22688502080b477a56b0926ac5cbf013849df8df45b7a6b10b6c1163"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs/check-3.log.input.json",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs/check-4.log",
+      "object": "7632d102319991d0e3978d43f9909d06705c2036",
+      "sha256": "aecea57e670595b523163d3dddc4130baf4401ac1c56120b27d113c4163609a8"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs/receipt.json",
+      "object": "ae6d71bd805c4eeaddde64f37d386f785a59b321",
+      "sha256": "d9641d0d1b3c751da2078df0ad38a7a94ae0f5e59e84e167d44b1e584b32a3cb"
+    }
+  ],
+  "remaining": [
+    "本地开发交接；完整候选 Windows、真实安装及发行另验。"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-15T02:51:26.441Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "node",
+        "--check",
+        "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/library-main-label-20261215/serve.mjs"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T02:51:26.500Z",
+      "finishedAt": "2026-12-15T02:51:26.558Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T02:51:26.560Z",
+      "finishedAt": "2026-12-15T02:52:09.395Z",
+      "sha256": "3f671b447bdffdae7fc349c4adbbafde26205a29a8004baa4cd315d3ba5c51a0"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T02:52:09.397Z",
+      "finishedAt": "2026-12-15T02:52:52.527Z",
+      "sha256": "0da26b914a2ca38a4766b97be5e840d3a7010836f7b536a2eb597f1e9595306a"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T02:52:52.530Z",
+      "finishedAt": "2026-12-15T02:53:15.261Z",
+      "sha256": "bde106272138793b49232740f5d3fb79bf4933fdaf09c755688d2dada579f177"
+    }
+  ],
+  "selection": {
+    "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+    "platform": "win32",
+    "relatedTests": []
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-15T02:53:16.665Z"
+}

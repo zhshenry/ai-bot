@@ -1,0 +1,196 @@
+{
+  "schema": 2,
+  "requirement": "REL020",
+  "scope": "Requirement proposal, tasks and register plus read-only current native registry audits; core 43-file/12-check handoff passed separately",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    {
+      "file": "docs/requirements/README.md",
+      "object": "983233e031af903cb212455199da1b711d64c176",
+      "sha256": "6729b0d5fb536e93a3d816226a4c80207234225c5c447c88ea36e83c5901e2e0"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+      "object": "21d9f010171a4b997f9fa9acd3a293746f555dea",
+      "sha256": "0e50904e6ee3eeac0efb361ab056d69d7686ee75849c1ad2f4954ebdf4b35e9d"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+      "object": "01bf1c79ce064ef3f297148a647bc003b53c1fd3",
+      "sha256": "27de4fac99e94452831b33cab2fb3aad36235bd39f99cb252861459de4ab6601"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/factory-discovery-audit.json",
+      "object": "4187ad28a4a3eb5e709d2cafcd7ccaf449d8087c",
+      "sha256": "4e3da7e207a3b80da0824383b20fec06bb106ee9bf5db0e2b48bd6dcc2c182f8"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/merged-registry-audit.json",
+      "object": "b3f09976cdf8e652ed21b0ee412523bfd53d197c",
+      "sha256": "9157057627dd8cd9cc188c2d655dc1fe67115a85427aa6f155a8ef6f75ad8251"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/metadata-checklist.json",
+      "object": "9e274ff6483f775b28499150db212eab2284d9cb",
+      "sha256": "21b063a4d2ab13203d515be543ca54aae6e0797ebd5a098ea53b98ab5ae16b80"
+    }
+  ],
+  "remaining": [
+    "Core behavior and packaging are covered by handoff-core/receipt.json; its unchanged discovered consumers still require the next exact release candidate full eight-shard Windows matrix.",
+    "Real controlled vendor account, native-window behavior, installer and release remain unverified for this increment.",
+    "Independent TRAE/Qoder check-in auth, device bootstrap and Desktop-closed provider execution remain pending; Bot and CSV contracts are retained."
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-15T05:14:08.270Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "i18n:check"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T05:14:08.327Z",
+      "finishedAt": "2026-12-15T05:14:08.708Z",
+      "sha256": "904e78fe7099f3687e2d3f4c6312561ecd35971ceff1446a45ded4a4ea3164a2"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T05:14:08.711Z",
+      "finishedAt": "2026-12-15T05:14:50.323Z",
+      "sha256": "d0904b2550f0162e15cb6b8b2f76acb1cde343959a8f63f6e6c311fe16907a73"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T05:14:50.326Z",
+      "finishedAt": "2026-12-15T05:15:26.867Z",
+      "sha256": "f0df02435dc5c0261e2a1bda445ec9b8f08f3719b3c87c0a38e754977330cf33"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T05:15:26.871Z",
+      "finishedAt": "2026-12-15T05:15:49.973Z",
+      "sha256": "aaf7fc359da1c891e4e4796c94feeb308278b90885f3e034ba936900c57f2fbe"
+    }
+  ],
+  "selection": {
+    "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+    "platform": "win32",
+    "relatedTests": []
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-15T05:15:50.469Z"
+}

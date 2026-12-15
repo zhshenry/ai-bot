@@ -200,7 +200,8 @@ if (listening) {
     for (const id of ["qoder-cn-desktop", "trae-cn-desktop"]) {
       const response = await fetch(`http://127.0.0.1:${port}/api/desktop-peers/${id}`, { signal: AbortSignal.timeout(5000) });
       assert.equal(response.status, 200); assert.equal(response.headers.get("cache-control"), "no-store");
-      assert.deepEqual(await response.json(), { supported: process.platform === "win32", configured: false, connected: false, state: "disconnected" });
+      assert.deepEqual(await response.json(), { supported: process.platform === "win32", configured: false, connected: false, desktopConfigured: false, state: "disconnected",
+        ...(process.platform === "win32" ? { checkin: { supported: true, configured: false, connected: false, auth: "unavailable" } } : {}) });
     }
     const workbuddyLocal = await fetch(`http://127.0.0.1:${port}/api/workbuddy/desktop`, { signal: AbortSignal.timeout(5_000) });
     assert.equal(workbuddyLocal.status, 200); assert.equal(workbuddyLocal.headers.get("cache-control"), "no-store");

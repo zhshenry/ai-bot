@@ -42,9 +42,9 @@ describe("attachment notices", () => {
   });
 
   it("size a pasted block with the person's number format", () => {
-    expect(pasteSummaryText({ lines: 2, size: 1536 })).toBe("2 lines, 1.5 KB");
+    expect(pasteSummaryText({ lines: 2, size: 1536 })).toBe("2 lines · 1.5 KB");
     expect(sizeText(512)).toBe("512 B");
     setLocale("zh");
-    expect(pasteSummaryText({ lines: 1200, size: 1536 })).toBe("1,200 行，1.5 KB");
+    expect(pasteSummaryText({ lines: 1200, size: 1536 })).toBe("1,200 行 · 1.5 KB");
   });
 });

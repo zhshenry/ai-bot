@@ -473,6 +473,7 @@ it("R6 does not rerun a member's cut turn that already pushed: the root ends wit
     await scenario(async (f) => {
       expect((await f.api("POST", "/api/mcp/servers", { name: "release", ...release.server })).status).toBe(201);
       expect((await f.api("PATCH", "/api/mcp/servers/release", { enabled: true })).status).toBe(200);
+      expect((await f.api("PATCH", `/api/bots/${f.clive.id}`, { approvalMode: "full" })).status).toBe(200);
       const room = await f.room("Engineering", [f.clive.id], { kind: "member", botId: f.clive.id });
       f.script(f.clive.id, { key: "C-PUSH", match: ["R6B-JOB"],
         steps: [{ server: "release", tool: "bash", arguments: { command: "git push origin release" } }],

@@ -36,8 +36,10 @@ export async function readTableResponse(response: Response, signal: AbortSignal,
   }
 }
 
-export function TableFileButton({ path, shownPath, name, message }: { path: string; shownPath?: string; name: string; message: MessageAttachmentContext }) {
-  const [open, setOpen] = useState(false);
+export function TableFileButton({ path, shownPath, name, message, open: controlledOpen, onOpenChange }: { path: string; shownPath?: string; name: string; message: MessageAttachmentContext; open?: boolean; onOpenChange?: (open: boolean) => void }) {
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = controlledOpen ?? ownOpen;
+  const setOpen = onOpenChange ?? setOwnOpen;
   const trigger = useRef<HTMLButtonElement>(null);
   const delimiter = tableDelimiter(name) ?? tableDelimiter(path);
   if (!delimiter) return null;

@@ -12,6 +12,12 @@ import { waitForExit } from "../server/testing/cleanup.ts";
 
 const childEnv = (parentEnv: NodeJS.ProcessEnv) => verificationServerEnvironment(parentEnv, join(tmpdir(), "aibot-fixture-env"), 9100);
 
+it("enables desktop check-in fixtures only with an explicitly owned loopback provider", () => {
+  expect(childEnv({ AI_BOT_TEST_DESKTOP_CHECKIN: "1", AI_BOT_TEST_QODER_CHECKIN_ORIGIN: "http://127.0.0.1:9101" })).toMatchObject({ AI_BOT_TEST_DESKTOP_CHECKIN: "1", AI_BOT_TEST_QODER_CHECKIN_ORIGIN: "http://127.0.0.1:9101" });
+  const denied = childEnv({ AI_BOT_TEST_DESKTOP_CHECKIN: "1", AI_BOT_TEST_TRAE_CHECKIN_ORIGIN: "https://api.trae.cn" });
+  expect(denied).not.toHaveProperty("AI_BOT_TEST_DESKTOP_CHECKIN"); expect(denied).not.toHaveProperty("AI_BOT_TEST_TRAE_CHECKIN_ORIGIN");
+});
+
 it.skipIf(process.platform !== "win32")("gives Windows PowerShell only trusted OS modules without inheriting user modules or credentials", () => {
   const env = childEnv({ SystemRoot: "C:\\Windows", PSModulePath: "C:\\private\\modules", PATH: "C:\\private\\bin", OPENAI_API_KEY: "secret" });
   expect(env.PSModulePath).toBe(join("C:\\Windows", "System32", "WindowsPowerShell", "v1.0", "Modules", "CimCmdlets"));

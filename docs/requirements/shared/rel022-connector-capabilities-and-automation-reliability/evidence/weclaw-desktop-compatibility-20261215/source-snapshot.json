@@ -1,0 +1,62 @@
+[
+  {
+    "file": "server/native-office-mcp.ts",
+    "sha256": "107b077e161edf702db1381e617808baf37d0a4b62ce9a7c2a47b44318e70cb6"
+  },
+  {
+    "file": "server/native-office/errors.ts",
+    "sha256": "086009f5224037f6fbfce97ceb6d14334c4a75248b502c00ad5a0d3394171342"
+  },
+  {
+    "file": "server/native-office/errors.test.ts",
+    "sha256": "b78a885c81eb4c20713b8413a7d5c4750857be7b819fa00e22ed32deb57b57bf"
+  },
+  {
+    "file": "server/native-office/errors.e2e.test.ts",
+    "sha256": "a7355237a07d049806c5243428a2ec1c055115c0098ff97a059a01cc9e8943d8"
+  },
+  {
+    "file": "server/native-office/weclaw-gateway-process.ts",
+    "sha256": "bca65414d05139cf7996bed2d62199f7fe10ebb13e82037f9231017c9b16304f"
+  },
+  {
+    "file": "server/native-office/weclaw-gateway.ts",
+    "sha256": "02a1ba2b5a15ae714de87dd9969da3849f1791d637864a80db024fcb76e04714"
+  },
+  {
+    "file": "server/native-office/weclaw-gateway.test.ts",
+    "sha256": "40e7e7b6a2ee646b5cd5da4913094d7d4f279db6da12680a63a2a8e5c2eec096"
+  },
+  {
+    "file": "server/native-office/weclaw-desktop.ts",
+    "sha256": "965bc2d2f61113a655f557ecb4100639deaf5751f128563a8f69dfa8988ac559"
+  },
+  {
+    "file": "server/native-office/weclaw-desktop.test.ts",
+    "sha256": "3dfe8572a21034ccef5d65c2c0657ee66e903b4eba84820a86b5beff9e40932f"
+  },
+  {
+    "file": "server/native-office/weclaw-runtime.ts",
+    "sha256": "84fa945f5f69a00072a3ba1412331108275fdff5ad3fa41a7e4c30640017706f"
+  },
+  {
+    "file": "server/native-office/weclaw-runtime.test.ts",
+    "sha256": "9f502fdc3fecca8b000f3da47cf14b89c88e4e8e12cfd98fe5450fc5b909bccc"
+  },
+  {
+    "file": "server/native-office/weclaw-sessions.ts",
+    "sha256": "28778affa5ca9013aee78ac3f5102e6175639e648ceedb4a65b3608364cf5613"
+  },
+  {
+    "file": "server/native-office/weclaw-sessions.test.ts",
+    "sha256": "407bd0d73a962dcfa3228a48451db22e17062cf916124d0fbf4729675c944a4c"
+  },
+  {
+    "file": "server/native-office/weclaw-permissions.e2e.test.ts",
+    "sha256": "130cd4d05ee5b68fb6f694f799b93dea819e435df40c7c303cce5d30df51f118"
+  },
+  {
+    "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/prototype/verify-weclaw-desktop-compat-20261215.mjs",
+    "sha256": "abe02f52df8762cdbf5415dbbfd889adbe803ec2ea978b5e70f68aadb4cbdc6c"
+  }
+]

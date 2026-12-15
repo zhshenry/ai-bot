@@ -10,7 +10,7 @@ import { WorkBuddyConnection } from "./workbuddy-connection.ts";
 type Bot = { id: string; mcpServers?: string[]; toolScope?: unknown };
 type Turn = { threadId: string; generation: string };
 type Capability = Pick<InternalCapability, "botId" | "threadId" | "generation" | "roomHandoffId" | "externalRuntime" | "workbuddyRevision">;
-type BotCheckin = { period?: string; record(value: WorkBuddyCheckin): string };
+type BotCheckin = { period?: string; record(value: WorkBuddyCheckin): void };
 const statusArgs = z.object({}).strict();
 const claimArgs = z.object({ expectedPeriod: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict();
 const errorResult = (error: unknown) => ({ isError: true, content: [{ type: "text", text: JSON.stringify({ problem: error instanceof WorkBuddyError ? error.problem : "protocol", instruction: error instanceof WorkBuddyError && error.problem === "blocked" ? "Ask the person in the Bot's own chat to schedule WorkBuddy check-in. The app binds that request to the connected account. This turn can query status." : "Check the WorkBuddy connection, account and the status period from this run. An uncertain check-in must not be resubmitted." }) }] });
@@ -54,8 +54,8 @@ export function createWorkBuddyHost(deps: { connection: WorkBuddyConnection; bot
         }
         assert();
         const grant = botCheckin();
-        const logging = grant ? grant.record(value) : "Managed check-in ledger. CSV export creates a new file on name conflict; it does not append.";
-        return { content: [{ type: "text", text: JSON.stringify({ ...value, capabilities: { query: "available", claim: !allowed(deps.bot(capability.botId), "APP_CHECKIN_CLAIM") ? "bot-denied" : direct() || grant ? "available" : "requires-confirmed-automatic-action", originIsDirectUser: direct() }, logging }) }] };
+        grant?.record(value);
+        return { content: [{ type: "text", text: JSON.stringify({ ...value, capabilities: { query: "available", claim: !allowed(deps.bot(capability.botId), "APP_CHECKIN_CLAIM") ? "bot-denied" : direct() || grant ? "available" : "requires-confirmed-automatic-action", originIsDirectUser: direct() } }) }] };
       } catch (error) { return errorResult(error); }
     },
   };

@@ -12,14 +12,14 @@ const READS: Record<string, readonly string[]> = {
 };
 const WRITES: Record<string, readonly string[]> = {
   im: ["send-to-user", "send-to-group", "create-group", "add-group-member"], meeting: ["create", "update", "cancel"],
-  mail: ["send", "reply", "reply-all", "forward", "move", "delete", "mark", "attachment"], calendar: ["create"],
+  mail: ["send", "attachment"], calendar: ["create"],
   onebox: ["file-upload", "file-download", "file-copy", "file-move", "file-rename", "file-remove", "folder-new", "folder-rename", "folder-remove"],
 };
 const command = z.object({ service: z.string().max(30), subcommand: z.string().max(60), args: z.array(z.string().max(20_000)).max(100).default([]) }).strict();
 const readFlags: Record<string, readonly string[]> = {
   "im/query-recent-conversation": ["--count"], "im/query-history-message": ["--user-account", "--group-id", "--query-count", "--message-id", "--query-direction"], "im/query-group-member": ["--group-id"],
   "meeting/list": [], "meeting/query-list": ["--meeting-start-time", "--meeting-end-time", "--type", "--meeting-sort", "--page", "--size"], "meeting/info": ["--meeting-id"], "meeting/fuzzy-search": ["--result-type", "--limit", "--offset", "--search-type", "--search-content", "--with-full-content"],
-  "mail/folders": ["--format"], "mail/list": ["--format", "--folder-id", "--max", "--offset", "--is-read", "--from", "--subject", "--start", "--end", "--query"], "mail/get": ["--format", "--item-id", "--body-type"],
+  "mail/folders": [], "mail/list": ["--folder-id", "--max", "--is-read", "--has-attachments", "--from", "--subject", "--start", "--end", "--query"], "mail/get": ["--item-id", "--body-type"],
   "calendar/list": ["--tz", "--timezone", "--start", "--end", "--max"], "calendar/get": ["--tz", "--timezone", "--item-id", "--body-type"],
   "onebox/user-info": [], "onebox/folder-list": ["--space-id", "--folder-id", "--offset", "--limit"], "onebox/file-info": ["--space-id", "--file-id"], "onebox/node-search": ["--space-id", "--query", "--keyword", "--offset", "--limit"], "onebox/file-share-link-get": ["--space-id", "--file-id"],
   "search/person": ["--text", "--page-size"], "search/group": ["--text", "--type"], "contact/detail": [], "contact/favorite_list": ["--pageIndex", "--pageSize"],
@@ -32,7 +32,7 @@ export const WELINK_TOOLS = [
 ];
 export function welinkHelp() {
   return { readCommands: READS, readOptions: readFlags, writeCommands: WRITES,
-    notes: ["Use real w3account from search person for messaging and attendees. A numeric employee number is not necessarily a message account.", "Mail uses item-id; a meeting uses meeting-id, not the video meeting number. List resources before selecting an ID.", "Calendar dates use YYYY-MM-DD; end is exclusive. Meeting query-list/create times use millisecond timestamps.", "args is an argv array. Pass text as one element, without replacing its quotes. The adapter orders --tz/--timezone/--format before the subcommand.", "Local file paths refer to this Windows host. Use an absolute path explicitly selected for the operation. Writes and file operations require confirmation.", "Only use returned data for facts. Check receipt outcomes; never repeat an unknown send, booking or file operation automatically."],
+    notes: ["Use real w3account from search person for messaging and attendees. A numeric employee number is not necessarily a message account.", "Use WELINK_MAIL_STATUS and the structured WELINK_MAIL_* tools for email. Legacy mail commands use the same host, permissions, reading budget and durable submission records. This reported mail build has no --format. Reply, forwarding, move, mark and delete remain unverified.", "Calendar dates use YYYY-MM-DD; end is exclusive. Meeting query-list/create times use millisecond timestamps.", "args is an argv array. Pass text as one element, without replacing its quotes. The adapter orders --tz/--timezone before the subcommand.", "Local file paths refer to this Windows host. Mail attachments use returned refs and a managed destination. Other file operations require confirmation and an explicitly selected path.", "Only use returned data for facts. Check receipt outcomes; never repeat an unknown send, booking or file operation automatically."],
     examples: [
       { service: "search", subcommand: "person", args: ["--text", "name"] },
       { service: "mail", subcommand: "get", args: ["--item-id", "<ItemId>"] },
@@ -65,6 +65,7 @@ export async function callWelink(runner: Pick<ReturnType<typeof officeRunner>, "
   const input = command.parse(value), reads = name === "WELINK_READ", list = reads ? READS : WRITES;
   if (!["WELINK_READ", "WELINK_WRITE"].includes(name) || !list[input.service]?.includes(input.subcommand) || input.args.some(arg => blockedFlag.test(arg) || arg.includes("\0") || arg.startsWith("@"))) throw new Error("Office command is not permitted");
   if (reads && input.args.some(arg => arg.startsWith("-") && !readFlags[input.service + "/" + input.subcommand]?.includes(arg.split("=")[0]!))) throw new Error("Office read option is not permitted");
+  if (input.service === "mail") throw new Error("Office mail is not permitted outside its conversation-scoped host");
   const checkAccount = () => checkWelinkAccount(runner, account, signal, maintenance);
   await checkAccount().catch(error => { if (error && typeof error === "object") Object.assign(error, { preflight: true }); throw error; });
   const global: string[] = [], local: string[] = [];

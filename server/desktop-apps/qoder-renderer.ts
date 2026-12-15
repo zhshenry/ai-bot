@@ -1,11 +1,17 @@
 // Qoder CN 0.6.9 exposes these application methods on its native main renderer.
 async function qoderRenderer(input: { operation: string; args: Record<string, any>; key: string; version: string; account?: string }) {
   const root = globalThis as any, api = root.qoderDesktop, { args, operation } = input;
-  const fail = () => { throw new Error("Qoder native protocol or account changed."); };
-  if (input.version !== "0.6.9" || !api?.applicationInvoke || !api?.getAuthState) fail();
+  const fail = (problem = "protocol") => { throw new Error("AIBOT_PEER_" + problem); };
+  if (!api) throw new Error("Qoder's native bridge is still starting.");
+  if (!["applicationInvoke", "getAuthState", "getPlatformInfo"].every(name => typeof api?.[name] === "function")) fail();
   const platform = await api.getPlatformInfo(), auth = await api.getAuthState();
-  const account = auth?.status === "signed-in" ? auth.user?.id : undefined;
-  if (platform?.application?.version !== input.version || typeof account !== "string" || !account || input.account && account !== input.account) fail();
+  if (typeof platform?.application?.version !== "string") fail();
+  if (platform.application.version !== input.version) fail("changed");
+  if (["signed-out", "signing-in", "expired", "auth-error"].includes(auth?.status)) fail("login");
+  if (auth?.status !== "signed-in") fail();
+  const account = auth.user?.id;
+  if (typeof account !== "string" || !account.trim()) fail();
+  if (input.account && account !== input.account) fail("account");
   const state = root[input.key] ??= { connectionId: crypto.randomUUID(), jobs: new Map() };
   const call = async (method: string, value: Record<string, unknown>) => {
     const result = await api.applicationInvoke({ connectionId: state.connectionId, requestId: crypto.randomUUID(), method, input: value });
@@ -13,7 +19,7 @@ async function qoderRenderer(input: { operation: string; args: Record<string, an
     return result.value;
   };
   const description = await call("system.describe", {}), authority = description?.endpointId;
-  if (typeof description?.productId !== "string" || typeof authority !== "string") fail();
+  if (typeof description?.productId !== "string" || !description.productId || typeof authority !== "string" || !authority) fail();
   const ref = (id: string) => { const value = JSON.parse(id); if (value.authorityEndpointId !== authority || typeof value.sessionId !== "string") fail(); return value; };
   const normalize = (row: any) => {
     if (row?.session?.authorityEndpointId !== authority || !row.session.sessionId) fail();

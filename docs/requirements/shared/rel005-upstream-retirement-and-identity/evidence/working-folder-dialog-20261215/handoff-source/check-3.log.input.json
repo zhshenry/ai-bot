@@ -1,0 +1,6 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "src/components/DesktopAppCard.dom.test.ts"
+  ]
+}

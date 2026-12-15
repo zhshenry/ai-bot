@@ -7,19 +7,22 @@ import { isDesktopPeerServer, type DesktopPeerId, type DesktopPeerStatus } from 
 import type { RoutineAppAction } from "../../shared/routine-app-action.ts";
 import type { WorkBuddyCheckin } from "../../shared/workbuddy.ts";
 import { writeFileAtomic } from "../atomic.ts";
-import { CheckinLedger } from "../app-checkin/ledger.ts";
+import type { VaultStore } from "../vault-store.ts";
 import type { McpConfig } from "../host/mcp-config.ts";
 import { mcpServerServes } from "../mcp-registry.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts";
 import { discoverDesktopApp } from "./discovery.ts";
 import { connectPeerBridge } from "./peer-bridge.ts";
+import { PeerBridgeError } from "./peer-protocol.ts";
 import type { PeerBridge, PeerIdentity, PeerOperation, PeerSource } from "./peer-protocol.ts";
+import { PeerCheckinApi } from "./peer-checkin-api.ts";
+import { PeerCheckinConnection } from "./peer-checkin-connection.ts";
+import { WorkBuddyError } from "./workbuddy-api.ts";
 
-const bindingSchema = z.object({ revision: z.string().uuid(), host: z.string(), account: z.string().min(1), source: z.object({ id: z.enum(["qoder-cn-desktop", "trae-cn-desktop"]), executable: z.string(), version: z.string() }).strict() }).strict();
+const bindingSchema = z.object({ revision: z.string().uuid(), host: z.string(), account: z.string().min(1), source: z.object({ id: z.enum(["qoder-cn-desktop", "trae-cn-desktop"]), executable: z.string(), version: z.string() }).strict().optional() }).strict();
 export function createPeerConnection(deps: { id: DesktopPeerId; supported: boolean; dataDir: string; server(): unknown; config: Pick<McpConfig, "add" | "replace" | "remove">;
-  discover?: () => PeerSource; connect?: typeof connectPeerBridge }) {
+  discover?: () => PeerSource; connect?: typeof connectPeerBridge; vault?: Pick<VaultStore, "credential" | "saveCredential" | "forgetCredentials">; checkinApi?: PeerCheckinApi }) {
   const file = join(deps.dataDir, `${deps.id}.json`), host = createHash("sha256").update(`${process.platform}:${hostname()}`).digest("hex");
-  const ledger = new CheckinLedger(join(deps.dataDir, `${deps.id}-checkin.json`), deps.id);
   let bridge: PeerBridge | undefined, closed = false, pending: { id: string; abort: AbortController } | undefined, problem: DesktopPeerStatus["problem"];
   const cancelled = new Set<string>();
   const binding = () => existsSync(file) ? bindingSchema.parse(JSON.parse(readFileSync(file, "utf8"))) : undefined;
@@ -29,18 +32,41 @@ export function createPeerConnection(deps: { id: DesktopPeerId; supported: boole
     if (!installation?.version) throw new Error("No supported desktop installation.");
     return { id: deps.id, executable: installation.executable, version: installation.version };
   };
-  const current = () => {
+  const registered = () => {
     const saved = binding(), server = deps.server() as { args?: string[]; enabled?: boolean; runsOn?: unknown } | undefined;
-    if (closed || !deps.supported || !saved || saved.host !== host || saved.source.id !== deps.id || !isDesktopPeerServer(server, deps.id) || server?.enabled !== true || server.runsOn !== undefined || server.args?.[2] !== saved.revision || JSON.stringify(source()) !== JSON.stringify(saved.source)) throw new Error("Desktop binding changed.");
+    if (closed || !deps.supported || !saved || saved.host !== host || !isDesktopPeerServer(server, deps.id) || server?.enabled !== true || server.runsOn !== undefined || server.args?.[2] !== saved.revision) throw new Error("Desktop binding changed.");
     return saved;
   };
-  const revision = () => { try { return current().revision; } catch { return; } };
+  const current = () => {
+    const saved = registered();
+    if (!saved.source || saved.source.id !== deps.id || JSON.stringify(source()) !== JSON.stringify(saved.source)) throw new Error("Desktop binding changed.");
+    return { ...saved, source: saved.source };
+  };
+  const signin = deps.supported && deps.vault ? new PeerCheckinConnection({ id: deps.id, dataDir: deps.dataDir, vault: deps.vault, api: deps.checkinApi ?? new PeerCheckinApi(deps.id, source),
+    assert: account => { if (registered().account !== account) throw new WorkBuddyError("account"); },
+    register: account => {
+      if (closed || !deps.supported) throw new Error("Connection unavailable.");
+      const previous = binding(), server = deps.server() as { bot?: string } | undefined;
+      if (previous && previous.account !== account) throw new WorkBuddyError("account");
+      if (server && !isDesktopPeerServer(server, deps.id)) throw new Error("A different server uses this name.");
+      const saved = { revision: previous?.revision ?? randomUUID(), host, account, ...(previous?.source ? { source: previous.source } : {}) };
+      const old = existsSync(file) ? readFileSync(file) : undefined;
+      mkdirSync(deps.dataDir, { recursive: true }); writeFileAtomic(file, JSON.stringify(saved));
+      try {
+        const spec = { command: process.execPath, args: [SPAWNED_PROXIES.harnessMcp, "desktop", saved.revision, deps.id], env: {}, enabled: true, ...(server?.bot ? { bot: server.bot } : {}) };
+        if (!("body" in (server ? deps.config.replace(deps.id, spec) : deps.config.add(deps.id, spec)))) throw new Error("Connection configuration was not saved.");
+      } catch (error) { if (old) writeFileAtomic(file, old); else unlinkSync(file); throw error; }
+    } }) : undefined;
+  const revision = () => { try { return (signin?.configured() ? registered() : current()).revision; } catch { return; } };
   const status = (): DesktopPeerStatus => {
     let saved; try { saved = binding(); } catch { return { supported: deps.supported, configured: true, connected: false, state: "unavailable", problem: "changed" }; }
-    const base = { supported: deps.supported, configured: !!saved, connected: false, account: saved?.account, version: saved?.source.version };
+    let detected: PeerSource | undefined; try { detected = source(); } catch {}
+    const base = { supported: deps.supported, configured: !!saved, desktopConfigured: !!saved?.source, connected: false, account: saved?.account, version: detected?.version ?? saved?.source?.version, ...(signin ? { checkin: signin.current() } : {}) };
     if (pending) return { ...base, state: "connecting", requestId: pending.id };
     try { current(); if (bridge?.alive) return { ...base, connected: true, state: "ready" }; } catch {}
-    return { ...base, state: saved ? "unavailable" : "disconnected", ...(saved || problem ? { problem: problem ?? "offline" } : {}) };
+    if (!saved?.source && !problem) return { ...base, state: "disconnected" };
+    const changed = saved?.source && detected && JSON.stringify(saved.source) !== JSON.stringify(detected);
+    return { ...base, state: saved ? "unavailable" : "disconnected", ...(saved || problem ? { problem: problem ?? (changed ? "changed" : "offline") } : {}) };
   };
   const start = (id: string) => {
     if (closed || !deps.supported || cancelled.has(id)) throw new Error("Desktop connection request cancelled.");
@@ -66,7 +92,7 @@ export function createPeerConnection(deps: { id: DesktopPeerId; supported: boole
           if (!("body" in result)) throw new Error("Desktop configuration was not saved.");
         } catch (error) { if (old) writeFileAtomic(file, old); else unlinkSync(file); throw error; }
         bridge?.dispose(); bridge = candidate; candidate = undefined;
-      } catch { candidate?.dispose(); problem ??= "protocol"; }
+      } catch (error) { candidate?.dispose(); if (!abort.signal.aborted && pending?.id === id && !closed) problem ??= error instanceof PeerBridgeError ? error.problem : "protocol"; }
       finally { if (pending?.id === id) pending = undefined; }
     })();
     return status();
@@ -76,8 +102,11 @@ export function createPeerConnection(deps: { id: DesktopPeerId; supported: boole
     if (id && pending?.id !== id) return status();
     pending?.abort.abort(); pending = undefined; bridge?.dispose(); bridge = undefined; problem = undefined;
     if (!id) {
-      if (deps.server() && (!isDesktopPeerServer(deps.server(), deps.id) || !("body" in deps.config.remove(deps.id)))) throw new Error("Desktop configuration changed.");
-      if (existsSync(file)) unlinkSync(file);
+      if (signin?.configured()) { const saved = registered(); writeFileAtomic(file, JSON.stringify({ revision: saved.revision, host: saved.host, account: saved.account })); }
+      else {
+        if (deps.server() && (!isDesktopPeerServer(deps.server(), deps.id) || !("body" in deps.config.remove(deps.id)))) throw new Error("Desktop configuration changed.");
+        if (existsSync(file)) unlinkSync(file);
+      }
     }
     return status();
   };
@@ -86,45 +115,31 @@ export function createPeerConnection(deps: { id: DesktopPeerId; supported: boole
     const assert = () => { check(); if (!selected?.alive || selected !== bridge || current().revision !== saved.revision) throw new Error("Reconnect the original Desktop account in Apps."); };
     assert();
     return { ...saved, identity: `${saved.host}:${saved.account}`, assert, request: async <T = any>(operation: PeerOperation, args: Record<string, unknown>, callSignal = signal): Promise<T> => {
-      assert(); const identity = await selected!.request<PeerIdentity>("probe", {}, callSignal);
-      if (identity.account !== saved.account || identity.version !== saved.source.version) throw new Error("Native account changed.");
+      const probe = async () => {
+        try {
+          const identity = await selected!.request<PeerIdentity>("probe", {}, callSignal);
+          if (identity.account !== saved.account) throw new PeerBridgeError("account");
+          if (identity.version !== saved.source.version) throw new PeerBridgeError("changed");
+          return identity;
+        } catch (error) { if (error instanceof PeerBridgeError && selected === bridge && !callSignal.aborted) { problem = error.problem; selected!.disconnect(); } throw error; }
+      };
+      assert(); const identity = await probe();
       assert(); callSignal.throwIfAborted();
       const result = operation === "probe" ? identity as T : await selected!.request<T>(operation, args, callSignal, assert);
-      const after = await selected!.request<PeerIdentity>("probe", {}, callSignal); assert();
-      if (after.account !== saved.account || after.version !== saved.source.version) throw new Error("Native account changed.");
+      await probe(); assert();
       return result;
     } };
   };
   const checkin = async (period: string | undefined, signal: AbortSignal, check: () => void): Promise<WorkBuddyCheckin> => {
-    const use = access(signal, check);
-    const read = async () => {
-      const value = await use.request<any>("checkin-status", {});
-      if (deps.id === "trae-cn-desktop") {
-        if (value.account !== use.account || !/^\d{4}-\d{2}-\d{2}$/.test(value.period) || typeof value.data?.enable !== "boolean" || typeof value.data.checked_in !== "boolean") throw new Error("Unsupported native check-in status.");
-        return { result: { account: use.account, period: value.period, status: value.data.checked_in ? "claimed" : value.data.enable ? "ready" : "unavailable", reward: typeof value.data.credits === "number" && value.data.credits >= 0 ? value.data.credits : null, claimedThisRequest: false } as WorkBuddyCheckin };
-      }
-      const time = Date.parse(value.date), day = Number.isFinite(time) && new Date(time + 8 * 3600000 - 10 * 3600000).toISOString().slice(0, 10);
-      if (!day || Math.abs(Date.now() - time) > 5 * 60000 || !Array.isArray(value.campaigns)) throw new Error("Qoder daily period is unverified.");
-      const daily = value.campaigns.filter((item: any) => /daily|check.?in|每日|每天|签到/i.test(`${item.campaignKey} ${item.title}`) && ["CLAIM_BENEFIT", "", undefined].includes(item.actionType) && item.benefit?.kind === "CREDITS");
-      if (daily.length > 1) throw new Error("Choose the exact daily activity.");
-      const item = daily[0], reward = item?.benefit?.amount;
-      if (item && (typeof item.campaignId !== "string" || !/^[\w-]{1,160}$/.test(item.campaignId))) throw new Error("Qoder daily activity ID is unverified.");
-      return { campaignId: item?.campaignId, result: { account: use.account, period: day, status: item?.claimStatus === "CLAIMABLE" ? "ready" : ["CLAIMED", "GRANTED"].includes(item?.claimStatus) ? "claimed" : ["PENDING", "PROCESSING", "CLAIMING"].includes(item?.claimStatus) ? "pending" : "unavailable", reward: typeof reward === "number" && reward >= 0 ? reward : null, claimedThisRequest: false } as WorkBuddyCheckin };
-    };
-    return ledger.run(use.account, signal, async () => {
-      const initial = await read(); use.assert();
-      if (period === undefined) return ledger.inspect(initial.result);
-      if (period !== initial.result.period) throw new Error("The daily period changed. Read status again.");
-      return ledger.claim(initial.result, signal, use.assert, async () => {
-        const receipt = await use.request<any>("checkin-claim", { campaignId: initial.campaignId, expectedPeriod: period });
-        return { confirmed: receipt.confirmed === true && (!receipt.period || receipt.period === period), reward: typeof receipt.data?.reward === "number" ? receipt.data.reward : typeof receipt.data?.credits === "number" ? receipt.data.credits : initial.result.reward };
-      }, async () => (await read()).result);
-    });
+    if (!signin) throw new Error("Connect independent check-in in Apps first.");
+    return signin.checkin(period, signal, check);
   };
-  return { id: deps.id, status, start, disconnect, revision, access, checkin,
+  return { id: deps.id, status, start, disconnect, revision, access, checkin, signin,
+    disconnectSignin: () => { signin?.disconnect(); if (!binding()?.source) { if (deps.server() && (!isDesktopPeerServer(deps.server(), deps.id) || !("body" in deps.config.remove(deps.id)))) throw new Error("Connection configuration changed."); if (existsSync(file)) unlinkSync(file); } return signin?.current(); },
+    available: (tool: string) => tool.startsWith("APP_CHECKIN_") ? signin?.configured() === true : status().connected,
     serves: (botId: string) => !!deps.server() && mcpServerServes(deps.server() as { bot?: string }, botId),
-    actionTarget: (): RoutineAppAction => { const saved = current(); return { kind: "bot-checkin", connectionId: deps.id, accountRef: createHash("sha256").update(saved.account).digest("hex"), accountName: saved.account.slice(0, 128), connectionRevision: saved.revision, hostRef: saved.host }; },
-    close: () => { closed = true; pending?.abort.abort(); bridge?.dispose(); },
+    actionTarget: (): RoutineAppAction => { const saved = registered(); if (!signin?.account()) throw new Error("Connect independent check-in in Apps first."); return { kind: "bot-checkin", connectionId: deps.id, accountRef: createHash("sha256").update(saved.account).digest("hex"), accountName: saved.account.slice(0, 128), connectionRevision: saved.revision, hostRef: saved.host }; },
+    close: () => { closed = true; pending?.abort.abort(); bridge?.dispose(); signin?.close(); },
   };
 }
 export type PeerConnection = ReturnType<typeof createPeerConnection>;

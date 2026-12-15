@@ -111,7 +111,7 @@ export function normalizeOutboundPolicy(value: unknown): OutboundPolicy | null {
   return policy === "ask" || policy === "allow" ? { policy } : null;
 }
 
-/** What a bot without a stored policy does: ask, every time. */
+/** The stored sending rule new bots start with. */
 export const DEFAULT_OUTBOUND_POLICY: OutboundPolicy = { policy: "ask" };
 
 /** The rule a bot's sends follow: its own, or without one, sending freely at Full access and asking otherwise. */

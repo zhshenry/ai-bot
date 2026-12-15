@@ -1,0 +1,30 @@
+{
+  "at": "2026-12-15T05:28:04.930Z",
+  "test": "src/components/DesktopAppCard.dom.test.ts",
+  "failure": "refreshes lost connection state without relaunching or mutating the native app",
+  "beforeTaskEvidence": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/independent-failure.json",
+  "beforeTaskEvidenceSha256": "71fcf11c6a0f85d40ea9e19b7a1e6fd6ab6b67c1d6870f237ec6fcb34666abf9",
+  "files": [
+    {
+      "file": "src/components/DesktopAppCard.dom.test.ts",
+      "sha256": "4ff0ee360aa03d084e8d7d64627e31183e568551648764d063952e16cc4de490",
+      "matchesBeforeTask": true
+    },
+    {
+      "file": "src/components/DesktopPeerCard.tsx",
+      "sha256": "93b28352734fcfc05a33c8503fa65ee514057a19412d8703a105c718350e1283",
+      "matchesBeforeTask": true
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "746b2fa5b71b65e02a7e31f998d2b726ec71f6a38d9ac5a130103a60099f4a23",
+      "matchesBeforeTask": true
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "ffc853b6173a0a2554ad7d15cd7ff14834aec18e261cecb71a69c3b4cf92cc60",
+      "matchesBeforeTask": true
+    }
+  ],
+  "conclusion": "Same desktop status assertion failed before this task; its test, component and both locale catalogs remain byte-identical. The Overview task context menu does not alter this branch."
+}

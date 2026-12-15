@@ -1,0 +1,16 @@
+{
+  "files": [
+    {
+      "file": "src/components/ToolApprovalCard.tsx",
+      "sha256": "932ebbc2dd05110f9fb7bae1e290256c7d0ea4543d7622fbcdd304ba1087dafd"
+    },
+    {
+      "file": "src/components/ToolApprovalCard.dom.test.ts",
+      "sha256": "8fd9f45496ba1ed0e49d142b588fbc6af8e67da7d5dda5af4e611b70784c1103"
+    },
+    {
+      "file": "src/components/PendingApproval.command-allowlist.test.ts",
+      "sha256": "98a93ae1248f04f95f1a49c252d350ecaf611f559a82725aaf65a4e7034bb22a"
+    }
+  ]
+}

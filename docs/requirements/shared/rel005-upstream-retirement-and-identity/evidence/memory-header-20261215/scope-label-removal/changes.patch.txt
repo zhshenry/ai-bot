@@ -1,0 +1,35 @@
+diff --git "a/.aibot-scratch\\verify-evidence\\memory-header-20261215\\scope-label-removal\\pages-before.tsx.txt" b/src/components/bot-panel/pages.tsx
+index 70e69f11d..cd643e7c7 100644
+--- "a/.aibot-scratch\\verify-evidence\\memory-header-20261215\\scope-label-removal\\pages-before.tsx.txt"
++++ b/src/components/bot-panel/pages.tsx
+@@ -91,8 +91,7 @@ export function MemoryPage({ bot }: PageContext) {
+   return (
+     <div key={bot.id} data-panel-memory="" className="flex flex-col gap-4 px-1 pt-2">
+       {!memory.mine && <MemoryReviewNotice bot={bot} />}
+-      <section aria-labelledby="memory-private-heading" className="flex flex-col gap-4">
+-        <h2 id="memory-private-heading" className="px-3.5 text-[13px] font-medium leading-normal text-ink-secondary">{t("memoryPage.onlyBot")}</h2>
++      <section aria-label={t("memoryPage.onlyBot")} className="flex flex-col gap-4">
+         <MemoryText attr="bot" label={t("memoryPage.common")} doc={index} placeholder={t("memoryPage.empty")}
+           save={(text, hash) => saveMemoryDoc(bot.id, MEMORY_INDEX, text, hash, memory.mine)} />
+         {topics.map((doc) => (
+diff --git "a/.aibot-scratch\\verify-evidence\\memory-header-20261215\\scope-label-removal\\MemoryPage-before.dom.test.ts.txt" b/src/components/bot-panel/MemoryPage.dom.test.ts
+index 90dcef9de..e84f34de9 100644
+--- "a/.aibot-scratch\\verify-evidence\\memory-header-20261215\\scope-label-removal\\MemoryPage-before.dom.test.ts.txt"
++++ b/src/components/bot-panel/MemoryPage.dom.test.ts
+@@ -96,13 +96,13 @@ it("shows current topic details without loading archive or old conversation note
+   expect(field("thread")).toBeNull();
+   expect(field("memory/archive.md")).toBeNull();
+   expect(field("memory/project.md")?.value).toBe("Project owner: Ada");
+-  const privateMemory = host.querySelector('section[aria-labelledby="memory-private-heading"]');
+-  expect(privateMemory?.querySelector("#memory-private-heading")?.textContent).toBe("Only this Bot");
++  const privateMemory = host.querySelector('section[aria-label="Only this Bot"]');
++  expect(privateMemory?.querySelector("h2")).toBeNull();
+   expect(privateMemory?.contains(field("bot"))).toBe(true);
+   expect(privateMemory?.contains(field("memory/project.md"))).toBe(true);
+   expect(privateMemory?.textContent).not.toContain("All Bots");
+   expect(vi.mocked(fetch).mock.calls.some(([url]) => new URL(String(url), "http://x").searchParams.get("path") === "memory/archive.md")).toBe(false);
+-  expect(host.textContent).toContain("Only this Bot");
++  expect(host.textContent).not.toContain("Only this Bot");
+   expect(host.textContent).not.toContain("This thread");
+   await type("memory/project.md", "Project owner: Ada; deadline Friday");
+   await autosave();

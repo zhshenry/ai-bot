@@ -1,0 +1,18 @@
+{
+  "requirement": "REL005",
+  "scope": "模型简洁菜单从324px收窄至288px，恢复每行现有连接图标并保持首字母键盘定位、选中与设置入口",
+  "files": [
+    "src/components/ModelPicker.tsx",
+    "src/components/SimpleModelMenu.tsx",
+    "src/components/model-menu-keys.ts",
+    "src/components/ModelPicker.simple.test.ts",
+    "src/components/ModelPicker.primary.dom.test.ts",
+    "src/components/ModelPicker.dom.test.ts"
+  ],
+  "checks": [
+    ["pnpm", "typecheck"],
+    ["pnpm", "exec", "oxlint", "--deny-warnings", "src/components/ModelPicker.tsx", "src/components/SimpleModelMenu.tsx", "src/components/model-menu-keys.ts", "src/components/ModelPicker.simple.test.ts", "src/components/ModelPicker.primary.dom.test.ts", "src/components/ModelPicker.dom.test.ts"]
+  ],
+  "remaining": ["本地开发交接；准确候选完整 Windows、真实安装与发行另验。", "ModelPicker已有并行renderTrigger修改保留，本项不替代该作者的其他设置流程验收。"],
+  "blockers": []
+}

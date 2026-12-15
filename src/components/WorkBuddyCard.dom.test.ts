@@ -23,6 +23,17 @@ test.each(["en", "zh"] as const)("shows an account connection rather than instal
   expect(host.textContent).toContain(t("workbuddy.description")); expect(host.textContent).toContain(t("workbuddy.local.read")); expect(host.textContent).not.toContain(t("desktopApps.discoveryOnly"));
   expect(host.querySelector("img")?.getAttribute("src")).toBe("/app-logos/workbuddy.png"); expect(fixture.api.mock.calls.every(([, init]) => (init.method ?? "GET") === "GET")).toBe(true);
 });
+test.each(["en", "zh"] as const)("shows distinct WorkBuddy control failure reasons in %s while preserving history and check-in", async locale => {
+  setLocale(locale);
+  for (const problem of ["version", "protocol", "login", "account", "restart", "changed", "offline"] as const) {
+    fixture.api.mockImplementation(async (path: string) => path === "/api/workbuddy/desktop" ? { supported: true, configured: true, connected: true, account: "fixture-user", control: { connected: false, problem } } : path === "/api/mcp/servers" ? { servers: [] } : { ...empty, connected: true, account: { id: "checkin-account" } });
+    await act(async () => root.render(createElement(DesktopAppCard, { id: "workbuddy-desktop", key: problem })));
+    expect(host.querySelector("[data-workbuddy-control-status]")?.textContent).toBe(t(`workbuddy.control.problem.${problem}`));
+    expect(host.querySelector("[data-workbuddy-control-status]")?.getAttribute("role")).toBe("alert");
+    expect(host.textContent).toContain(t("workbuddy.local.connected")); expect(host.textContent).toContain("checkin-account");
+  }
+  expect(fixture.api.mock.calls.every(([, init]) => (init.method ?? "GET") === "GET")).toBe(true);
+});
 test("the compact card reports verified connection state without granting access", async () => {
   const connected = vi.fn(), open = vi.fn(); fixture.api.mockResolvedValue({ ...empty, configured: true, connected: true, auth: "ready" });
   await act(async () => root.render(createElement(DesktopAppCard, { id: "workbuddy-desktop", onOpen: open, onConnection: connected })));

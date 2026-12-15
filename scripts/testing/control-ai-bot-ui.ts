@@ -474,6 +474,7 @@ export async function launchUi(
     const { bots } = await api("GET", "/api/bots") as { bots: Array<{ id: string; defaultBot?: object }> };
     for (const bot of bots.filter((bot) => bot.defaultBot)) await api("PATCH", `/api/bots/${bot.id}`, { welcomed: true });
     const created = await runControlAiBot(["new-bot", "--name", SEEDED_BOT, "--url", fixture.info.url]) as { bot: { id: string } };
+    await api("PATCH", `/api/bots/${created.bot.id}`, { approvalMode: "full" });
     checkpoint();
     // stdout carries the handle and nothing else; Vite's port and dependency
     // notes would otherwise land there first.

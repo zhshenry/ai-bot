@@ -1,0 +1,18 @@
+{
+  "sentMessages": 1,
+  "freezeMinutesApprox": 12,
+  "userAuthorized": true,
+  "targetThread": "01a279d9-c446-7a11-9bcd-083fce72f4f0",
+  "targetTitle": "问题反馈",
+  "observedReply": "已保存，可冻结",
+  "observedAt": "2026-12-15T13:41:15.0572255Z",
+  "paths": [
+    "server/native-office/cli.ts",
+    "server/native-office/connections.ts",
+    "shared/native-office.ts",
+    "shared/welink-cli.mjs",
+    "shared/welink-cli.d.mts",
+    "shared/welink-cli-install.mjs",
+    "shared/welink-cli-install.d.mts"
+  ]
+}

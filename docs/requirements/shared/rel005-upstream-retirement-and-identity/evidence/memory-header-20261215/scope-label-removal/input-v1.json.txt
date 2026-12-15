@@ -1,0 +1,55 @@
+{
+  "requirement": "REL005 / REL018",
+  "scope": "移除记忆正文重复的仅这个 Bot 可见标题，保留无障碍范围、常用内容、主题编辑及共享入口；同步设计、任务与隔离证据",
+  "files": [
+    "src/components/bot-panel/pages.tsx",
+    "src/components/bot-panel/MemoryPage.dom.test.ts",
+    "DESIGN.md",
+    "UX-CONTRACT.md",
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-memory-header-20261215.md",
+    "docs/requirements/shared/rel018-bot-memory-simplification/proposal.md",
+    "docs/requirements/shared/rel018-bot-memory-simplification/tasks.md",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/scope-label-removal/after.json",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/scope-label-removal/changes.patch.txt",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/scope-label-removal/check-ui.mjs.txt",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/scope-label-removal/cleanup.json",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/scope-label-removal/en-midnight-390x844.png",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/scope-label-removal/MemoryPage-before.dom.test.ts.txt",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/scope-label-removal/pages-before.tsx.txt",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/scope-label-removal/ui-before.mjs.txt",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/scope-label-removal/ui-v2.json",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/scope-label-removal/ui.json",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/scope-label-removal/zh-daylight-1440x900.png"
+  ],
+  "checks": [
+    [
+      "pnpm",
+      "typecheck"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "oxlint",
+      "--deny-warnings",
+      "src/components/bot-panel/pages.tsx",
+      "src/components/bot-panel/MemoryPage.dom.test.ts"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "scripts/testing/file-size-ratchet.test.ts",
+      "src/lib/copy-text.guard.test.ts"
+    ]
+  ],
+  "remaining": [
+    "前置复核现有另外两处 UI 文件三项公共守卫；若仍失败则保留全部未执行必需检查，回执不计作就绪，不修改默认选择。",
+    "此前标题区与本次增量的旧回执、失败和原始证据均保留。",
+    "完整候选 Windows、安装与发行未请求、未执行。"
+  ],
+  "blockers": []
+}

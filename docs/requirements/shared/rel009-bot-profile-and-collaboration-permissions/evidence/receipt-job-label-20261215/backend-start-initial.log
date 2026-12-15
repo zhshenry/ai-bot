@@ -1,0 +1,25 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+file:///C:/Myself/vibe_coding/ai_bot/server/desktop-apps/peer-checkin-api.ts:18
+  private readonly now: () => number;
+  constructor(private readonly id: DesktopPeerId, private readonly source: () => PeerSource, deps: { request?: PeerCheckinRequest; device?: (source: PeerSource) => PeerCheckinDevice; native?: typeof qoderCheckinDevice; now?: () => number } = {}) {
+                               ^^^^^^^^^^^^^^^^^
+    this.request = deps.request ?? peerCheckinRequest(id); this.device = deps.device ?? peerCheckinDevice; this.native = deps.native ?? qoderCheckinDevice; this.now = deps.now ?? Date.now;
+
+SyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]: TypeScript parameter property is not supported in strip-only mode
+    at parseTypeScript (node:internal/modules/typescript:68:40)
+    at processTypeScriptCode (node:internal/modules/typescript:146:42)
+    at stripTypeScriptModuleTypes (node:internal/modules/typescript:209:22)
+    at ModuleLoader.<anonymous> (node:internal/modules/esm/translators:645:29)
+    at #translate (node:internal/modules/esm/loader:435:20)
+    at afterLoad (node:internal/modules/esm/loader:491:29)
+    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:496:12)
+    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:549:36)
+    at afterResolve (node:internal/modules/esm/loader:597:52)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:603:12) {
+  code: 'ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX'
+}
+
+Node.js v24.16.0

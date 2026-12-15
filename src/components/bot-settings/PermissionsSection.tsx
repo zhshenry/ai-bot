@@ -12,7 +12,8 @@ import { effectiveOutboundPolicy, type OutboundPolicy } from "../../../shared/ou
 import { ApprovalModeSelector } from "../ApprovalModeSelector";
 import { CommandAllowlistDialog } from "../CommandAllowlistDialog";
 import { LocalComputerAutoWarning } from "../LocalComputerAutoWarning";
-import { Switch } from "../SettingsPrimitives";
+import { Segmented, Switch } from "../SettingsPrimitives";
+import { HelpTip } from "./HelpTip";
 import { ManagedTeamsSettings } from "./ManagedTeamsSettings";
 import { ProposalStatus } from "./ProposalStatus";
 import type { useBotSettingsDerived } from "./useBotSettingsDerived";
@@ -166,35 +167,22 @@ function OutboundControl({ bot, fullAccess, onChange }: { bot: Bot; fullAccess: 
   const policy = effectiveOutboundPolicy(bot.outbound, fullAccess);
 
   return (
-    <div className="rounded-xl bg-card p-4">
-      <div className="text-[15px] font-medium text-ink">{t("permissions.outbound.title")}</div>
-      <div className="mt-0.5 text-[13px] text-ink-secondary">
-        {t("permissions.outbound.help")}
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-card p-4">
+      <div className="flex min-w-0 items-center gap-1">
+        <div className="text-[15px] font-medium text-ink">{t("permissions.outbound.title")}</div>
+        <HelpTip text={t("permissions.outbound.help")} />
       </div>
-      <div className="mt-3 flex gap-1 rounded-lg bg-inset p-0.5">
-        {(
-          [
-            ["ask", t("permissions.outbound.ask"), t("permissions.outbound.askHint")],
-            ["allow", t("permissions.outbound.allow"), t("permissions.outbound.allowHint")],
-          ] as const
-        ).map(([value, label, hint]) => (
-          <button
-            key={value}
-            title={hint}
-            type="button"
-            aria-pressed={policy.policy === value}
-            onClick={() => {
-              if (value !== bot.outbound?.policy) onChange({ policy: value });
-            }}
-            className={cn(
-              "flex-1 rounded-md px-2.5 py-1.5 text-[13px] font-medium",
-              policy.policy === value ? "bg-raised text-ink" : "text-ink-secondary hover:text-ink",
-            )}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      <Segmented
+        label={t("permissions.outbound.title")}
+        value={policy.policy}
+        options={[
+          { value: "ask", label: t("permissions.outbound.ask"), title: t("permissions.outbound.askHint") },
+          { value: "allow", label: t("permissions.outbound.allow"), title: t("permissions.outbound.allowHint") },
+        ]}
+        onChange={(value) => {
+          if (value !== bot.outbound?.policy) onChange({ policy: value });
+        }}
+      />
     </div>
   );
 }

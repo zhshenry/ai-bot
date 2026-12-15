@@ -5,7 +5,7 @@ export type ResultsThreadAllocation = { botId: string; threadId: string };
 
 export function routineBotInstructions(run: Pick<RoutineRun, "appAction">, prompt: string): string {
   if (run.appAction?.kind !== "bot-checkin") return prompt;
-  return `${prompt}\n\nFor this WorkBuddy routine, query APP_CHECKIN_STATUS first. If it returns ready, call APP_CHECKIN_CLAIM with that period and report the verified result. The app records connector results in checkin-log-main.csv, so leave that file to the app. If the result is pending, check status without submitting again.`;
+  return `${prompt}\n\nFor this app check-in routine, query APP_CHECKIN_STATUS first. If it returns ready, call APP_CHECKIN_CLAIM with that period and report the verified result. If the result is pending, check status without submitting again.`;
 }
 
 export function resolveRoutineResultsThread(

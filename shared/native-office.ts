@@ -1,5 +1,9 @@
+import type { WelinkCliInstallState } from "./welink-cli-install.mjs";
+
 export const NATIVE_OFFICE_APPS = ["welink", "weclaw"] as const;
 export type NativeOfficeApp = typeof NATIVE_OFFICE_APPS[number];
+/** Current host-verified mail availability; login does not verify a mailbox or enable sending. */
+export interface WelinkMailAvailability { account?: string; mailbox: string | null; send: boolean }
 /** Platform login health is separate from the saved application binding; no credentials are returned. */
 export interface NativeOfficeAuth {
   state: "checking" | "ready" | "renewing" | "needs-login" | "client-closed" | "account-changed" | "unavailable";
@@ -16,6 +20,9 @@ export interface NativeOfficeStatus {
   available: boolean;
   supported: boolean;
   executable: string;
+  cliPath?: string;
+  cliSelectedPath?: string;
+  cliInstall?: WelinkCliInstallState;
   connected: boolean;
   configured?: boolean;
   auth?: NativeOfficeAuth;
@@ -28,4 +35,4 @@ export function nativeOfficeApp(server: { command?: unknown; args?: unknown }): 
   const args = server.args;
   return NATIVE_OFFICE_APPS.find(id => args[1] === id);
 }
-export const isNativeOfficeWrite = (tool: string): boolean => ["WELINK_WRITE", "WECLAW_AGENT_TASK", "WECLAW_SESSION_CREATE", "WECLAW_SESSION_SEND", "WECLAW_SESSION_STOP"].includes(tool.split("__").at(-1) || "");
+export const isNativeOfficeWrite = (tool: string): boolean => ["WELINK_WRITE", "WELINK_MAIL_SEND_MESSAGE", "WELINK_MAIL_SAVE_ATTACHMENT", "WECLAW_AGENT_TASK", "WECLAW_SESSION_CREATE", "WECLAW_SESSION_SEND", "WECLAW_SESSION_STOP"].includes(tool.split("__").at(-1) || "");

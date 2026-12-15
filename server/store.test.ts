@@ -26,6 +26,7 @@ import { SECTION_CONTEXTS_FILE, readSectionContext, writeSectionContext } from "
 import { TeamComputers } from "./team-computers.ts";
 import { allowsTool } from "../shared/tool-scope.ts";
 import { approvalModeFor } from "../shared/approval-mode.ts";
+import { effectiveOutboundPolicy } from "../shared/outbound.ts";
 import { readRegistry, writeRegistry } from "./testing/registry.ts";
 
 const selection = (): ModelSelection => ({ instanceId: "claude", model: "claude-sonnet-5" });
@@ -33,6 +34,52 @@ const selection = (): ModelSelection => ({ instanceId: "claude", model: "claude-
 describe("Store", () => {
   beforeEach(() => {
     rmSync(DATA_DIR, { recursive: true, force: true });
+  });
+
+  it("starts new bots and their conversations at Ask, including after restart", () => {
+    const store = new Store(selection);
+    const bot = store.createBot();
+    expect(bot.approvalMode).toBe("ask");
+    expect(bot.outbound).toEqual({ policy: "ask" });
+    expect(approvalModeFor(store.projectBotForTask(bot.id, bot.threadId)!)).toBe("ask");
+    const reloaded = new Store(selection);
+    expect(reloaded.bot(bot.id)?.approvalMode).toBe("ask");
+    expect(reloaded.bot(bot.id)?.outbound).toEqual({ policy: "ask" });
+    expect(approvalModeFor(reloaded.projectBotForTask(bot.id, bot.threadId)!)).toBe("ask");
+  });
+
+  it("keeps a new bot's sending rule at Ask after switching to Full without changing legacy rules", () => {
+    const store = new Store(selection);
+    const bot = store.createBot();
+    store.patchBot(bot.id, { approvalMode: "full" });
+    const reloaded = new Store(selection).bot(bot.id)!;
+    expect(reloaded.outbound).toEqual({ policy: "ask" });
+    expect(effectiveOutboundPolicy(reloaded.outbound, true)).toEqual({ policy: "ask" });
+    const saved = readRegistry(DATA_DIR).bots;
+    delete saved.find(candidate => candidate.id === bot.id).outbound;
+    writeRegistry(DATA_DIR, { bots: saved });
+    const legacy = new Store(selection).bot(bot.id)!;
+    expect(legacy.outbound).toBeUndefined();
+    expect(effectiveOutboundPolicy(legacy.outbound, true)).toEqual({ policy: "allow" });
+  });
+
+  it("keeps saved bots' explicit and legacy permission levels when creating an Ask bot", () => {
+    const store = new Store(selection);
+    const legacy = store.createBot();
+    const full = store.createBot();
+    store.patchBot(full.id, { approvalMode: "full" });
+    const saved = readRegistry(DATA_DIR).bots;
+    delete saved.find(bot => bot.id === legacy.id).approvalMode;
+    writeRegistry(DATA_DIR, { bots: saved });
+    const reloaded = new Store(selection);
+    const fresh = reloaded.createBot();
+    expect(fresh.approvalMode).toBe("ask");
+    for (const previous of [legacy, full]) {
+      expect(approvalModeFor(reloaded.bot(previous.id)!)).toBe("full");
+      expect(approvalModeFor(reloaded.projectBotForTask(previous.id, previous.threadId)!)).toBe("full");
+    }
+    expect(new Store(selection).bot(legacy.id)?.approvalMode).toBeUndefined();
+    expect(new Store(selection).bot(full.id)?.approvalMode).toBe("full");
   });
 
   it("retains tool selection across restarts and distinguishes clearing from no tools", () => {
@@ -1350,19 +1397,25 @@ describe("Store", () => {
   it("starts a bot a team setup creates at the saved New bot level, and at the default without one", () => {
     const store = new Store(selection);
     const chief = store.createBot({ name: "Chief", section: "Ops" });
-    store.patchBot(chief.id, { chiefOfStaff: true });
+    store.patchBot(chief.id, { chiefOfStaff: true, outbound: { policy: "allow" } });
     const setup = (requestId: string, botId: string, approval?: "ask" | "auto" | "full") => store.applyTeamSetup({ version: 1, requestId, botId: chief.id,
       threadId: chief.threadId, reason: "Requested", createdAt: 1, requesterRevision: "fixture", newTeams: [], operations: [
         { action: "create", botId, threadId: `${botId}-thread`, fields: { name: botId, section: "Ops", modelSelection: selection() } },
       ] }, approval);
     setup("setup-auto", "templated", "auto");
+    setup("setup-full", "explicit-full", "full");
     setup("setup-plain", "plain");
     const reloaded = new Store(selection);
     expect(approvalModeFor(reloaded.bot("templated")!)).toBe("auto");
     expect(reloaded.bot("templated")?.autoApprove).toBe(true);
     expect(approvalModeFor(reloaded.projectBotForTask("templated", "templated-thread")!)).toBe("auto");
-    expect(reloaded.bot("plain")?.approvalMode).toBeUndefined();
+    expect(reloaded.bot("plain")?.approvalMode).toBe("ask");
+    expect(approvalModeFor(reloaded.projectBotForTask("plain", "plain-thread")!)).toBe("ask");
     expect(reloaded.bot("plain")?.autoApprove).toBe(false);
+    expect(reloaded.bot("explicit-full")?.approvalMode).toBe("full");
+    for (const id of ["templated", "explicit-full", "plain"]) {
+      expect(reloaded.bot(id)?.outbound).toEqual({ policy: "ask" });
+    }
   });
 
   it("gives a new department to a Chief in charge of every department once the write that made it is saved", async () => {

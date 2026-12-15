@@ -1,0 +1,30 @@
+[
+  {
+    "Path": "C:\\Myself\\vibe_coding\\ai_bot\\src\\components\\Composer.tsx",
+    "Hash": "09521B116BE44473576E4180A649187580221B62756B74D2DCF4A10AEF8E1518"
+  },
+  {
+    "Path": "C:\\Myself\\vibe_coding\\ai_bot\\src\\components\\ComposerAttachments.tsx",
+    "Hash": "D819B4DD73EE3CA544AD68EDEEBD3EB958CDEC45C20C674F4910D365A9700F35"
+  },
+  {
+    "Path": "C:\\Myself\\vibe_coding\\ai_bot\\src\\components\\Composer.simple.test.ts",
+    "Hash": "C82AB3A734888DD2784A7A2EE406215CF943C3CADF2EED92505205D7A5F080ED"
+  },
+  {
+    "Path": "C:\\Myself\\vibe_coding\\ai_bot\\src\\components\\Composer.phone.test.ts",
+    "Hash": "8D8CF20996208A9CEB139CBA1B0EF35FBFAF91B4DFE0FB6BDF5B1A2D445B0952"
+  },
+  {
+    "Path": "C:\\Myself\\vibe_coding\\ai_bot\\src\\locales\\en.json",
+    "Hash": "C35E975E997DF60BA258DA6042F8616055D01BB283B76A973FA09719DBD74532"
+  },
+  {
+    "Path": "C:\\Myself\\vibe_coding\\ai_bot\\src\\locales\\zh.json",
+    "Hash": "4C56F4C81D19C9F05AF897026D5DB5C31890934988B28ABDA23BDDA827CD88F9"
+  },
+  {
+    "Path": "C:\\Myself\\vibe_coding\\ai_bot\\src\\locales\\source-hashes.json",
+    "Hash": "73FF2D7D848D169F7A1AE75E8A283A2A3166F583A49596004184F11FEEEC179C"
+  }
+]

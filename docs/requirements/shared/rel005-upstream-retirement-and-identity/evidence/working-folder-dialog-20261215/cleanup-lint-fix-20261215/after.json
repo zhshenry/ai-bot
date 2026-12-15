@@ -1,0 +1,43 @@
+{
+  "at": "2026-12-15T08:38:40.146Z",
+  "source": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/working-folder-dialog-20261215/serve.mjs",
+  "passed": true,
+  "cases": [
+    {
+      "mode": "owned",
+      "passed": true,
+      "calls": [
+        "preview",
+        "fixture",
+        "remove"
+      ],
+      "ownedRemoved": true,
+      "protectedKept": true,
+      "exitCode": 0
+    },
+    {
+      "mode": "unexpected",
+      "passed": true,
+      "calls": [
+        "preview",
+        "fixture"
+      ],
+      "ownedRemoved": false,
+      "protectedKept": true,
+      "exitCode": 1
+    },
+    {
+      "mode": "primary-error",
+      "passed": true,
+      "calls": [
+        "preview",
+        "fixture"
+      ],
+      "ownedRemoved": false,
+      "protectedKept": true,
+      "exitCode": 1,
+      "thrown": "original operation failed",
+      "primaryPreserved": true
+    }
+  ]
+}

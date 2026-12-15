@@ -1,0 +1,74 @@
+{
+  "source": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\mail-restore-probe-source-lSwoHr",
+  "target": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\mail-restore-probe-target-VczVwI",
+  "staged": {
+    "id": "11b8ba7d-373b-4d22-8630-05bf0fba20a9",
+    "summary": {
+      "format": "aibot.workspace-backup",
+      "version": 1,
+      "id": "39d17091-2cad-45f3-86ee-22799ba56291",
+      "createdAt": "2026-12-15T14:11:11.623Z",
+      "appVersion": "unknown",
+      "files": 2,
+      "directories": 5,
+      "bytes": 563,
+      "bots": 0,
+      "groups": 0,
+      "threads": 0,
+      "messages": 0,
+      "exclusions": [
+        "Device pairing, server identity, live leases and runtime files (existing destination identities are preserved).",
+        "Saved credentials, provider and MCP connections, managed provider login homes and browser login profiles are not transferred. Destination connections are preserved; reconnect on a new device.",
+        "Downloaded tools and caches (they can be installed again), and recorded browser step screenshots (export them from a conversation to keep them).",
+        "Installed dependency folders (node_modules) and symbolic links inside conversation work folders; reinstall or recreate them in the project.",
+        "External project folders, CLI login homes, browser session homes, OS keychains, companion devices and other servers.",
+        "VM/container disk layers and remote cloud data; durable files inside this workspace are included.",
+        "Waits bots set up: they end within a week, so ask the bot again after restoring."
+      ],
+      "warnings": [
+        "Stop external editors and managed desktops before exporting; files written outside this server cannot be frozen by the backup gate.",
+        "Conversation text and user files are not redacted and may contain secrets you pasted. Keep the encrypted backup private.",
+        "Restoring pauses routines, webhooks and calendar calls, ends every wait, and does not resume pending delegations, queued chat messages or queued runs. Definitions and historical receipts are retained; review before enabling them again."
+      ]
+    }
+  },
+  "before": [
+    ".backups"
+  ],
+  "passed": true,
+  "result": {
+    "restored": true,
+    "id": "11b8ba7d-373b-4d22-8630-05bf0fba20a9",
+    "safetyCopyPath": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\mail-restore-probe-target-VczVwI\\.backups\\safety-11b8ba7d-373b-4d22-8630-05bf0fba20a9",
+    "summary": {
+      "format": "aibot.workspace-backup",
+      "version": 1,
+      "id": "39d17091-2cad-45f3-86ee-22799ba56291",
+      "createdAt": "2026-12-15T14:11:11.623Z",
+      "appVersion": "unknown",
+      "files": 2,
+      "directories": 5,
+      "bytes": 563,
+      "bots": 0,
+      "groups": 0,
+      "threads": 0,
+      "messages": 0,
+      "exclusions": [
+        "Device pairing, server identity, live leases and runtime files (existing destination identities are preserved).",
+        "Saved credentials, provider and MCP connections, managed provider login homes and browser login profiles are not transferred. Destination connections are preserved; reconnect on a new device.",
+        "Downloaded tools and caches (they can be installed again), and recorded browser step screenshots (export them from a conversation to keep them).",
+        "Installed dependency folders (node_modules) and symbolic links inside conversation work folders; reinstall or recreate them in the project.",
+        "External project folders, CLI login homes, browser session homes, OS keychains, companion devices and other servers.",
+        "VM/container disk layers and remote cloud data; durable files inside this workspace are included.",
+        "Waits bots set up: they end within a week, so ask the bot again after restoring."
+      ],
+      "warnings": [
+        "Stop external editors and managed desktops before exporting; files written outside this server cannot be frozen by the backup gate.",
+        "Conversation text and user files are not redacted and may contain secrets you pasted. Keep the encrypted backup private.",
+        "Restoring pauses routines, webhooks and calendar calls, ends every wait, and does not resume pending delegations, queued chat messages or queued runs. Definitions and historical receipts are retained; review before enabling them again."
+      ]
+    },
+    "clientState": {},
+    "pathsRewritten": true
+  }
+}

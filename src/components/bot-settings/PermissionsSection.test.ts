@@ -165,7 +165,7 @@ describe("Sending on your behalf", () => {
 
   it("asks every time by default, and one click sends without asking", () => {
     render(base);
-    expect(option("Ask every time")?.getAttribute("aria-pressed")).toBe("true");
+    expect(option("Ask every time")?.getAttribute("aria-checked")).toBe("true");
     flushSync(() => option("Send without asking")!.click());
     expect(dispatch).toHaveBeenCalledExactlyOnceWith({ type: "updateBot", botId: "pepper", patch: { outbound: { policy: "allow" } } });
   });
@@ -180,12 +180,23 @@ describe("Sending on your behalf", () => {
     const fetched = vi.fn(() => new Promise(() => {}));
     vi.stubGlobal("fetch", fetched);
     render({ ...base, outbound: { policy: "allow", dailyCap: 25 } as Bot["outbound"] });
-    expect(option("Send without asking")?.getAttribute("aria-pressed")).toBe("true");
+    expect(option("Send without asking")?.getAttribute("aria-checked")).toBe("true");
     expect(host.querySelector("input")).toBeNull();
     expect(host.textContent).not.toContain("used today");
     expect(host.textContent).not.toContain("25");
     expect(fetched).not.toHaveBeenCalled();
     flushSync(() => option("Ask every time")!.click());
     expect(dispatch).toHaveBeenCalledExactlyOnceWith({ type: "updateBot", botId: "pepper", patch: { outbound: { policy: "ask" } } });
+  });
+
+  it("uses the shared settings radio group and keeps an explicit Ask selected at Full", () => {
+    render({ ...base, approvalMode: "full", outbound: { policy: "ask" } });
+    const group = host.querySelector('[data-settings-segmented][role="radiogroup"]');
+    expect(group?.getAttribute("aria-label")).toBe("Sending on your behalf");
+    expect(option("Ask every time")?.getAttribute("role")).toBe("radio");
+    expect(option("Ask every time")?.getAttribute("aria-checked")).toBe("true");
+    expect(option("Ask every time")?.title).toBe(t("permissions.outbound.askHint"));
+    flushSync(() => option("Ask every time")!.click());
+    expect(dispatch).not.toHaveBeenCalled();
   });
 });

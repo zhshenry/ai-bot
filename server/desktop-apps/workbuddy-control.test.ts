@@ -1,8 +1,9 @@
 import { beforeEach, expect, test, vi } from "vitest";
 import { createWorkBuddyControl, type WorkBuddyBoundSource } from "./workbuddy-control.ts";
 import { workbuddyControlQuery } from "./workbuddy-control-query.ts";
+import { WorkBuddyBridgeError } from "./workbuddy-bridge.ts";
 const mock = vi.hoisted(() => ({ connect: vi.fn() }));
-vi.mock("./workbuddy-bridge.ts", () => ({ connectWorkBuddyBridge: mock.connect }));
+vi.mock("./workbuddy-bridge.ts", async importOriginal => ({ ...await importOriginal<typeof import("./workbuddy-bridge.ts")>(), connectWorkBuddyBridge: mock.connect }));
 beforeEach(() => { mock.connect.mockReset(); });
 function bridge() {
   let active = true;
@@ -38,6 +39,38 @@ test("a closed Desktop process is started afresh on explicit reconnect", async (
   old.closed = true; old.disconnect(); expect(f.manager.state()).toMatchObject({ connected: false, problem: "offline" });
   f.manager.start("restart"); await vi.waitFor(() => expect(f.manager.state().connected).toBe(true));
   expect(mock.connect).toHaveBeenCalledTimes(2); expect(old.reconnect).not.toHaveBeenCalled(); expect(old.dispose).toHaveBeenCalledOnce(); f.manager.close();
+});
+test("a same-account upgrade invalidates the old bridge and explicitly starts the new installation", async () => {
+  const f = fixture(), old = bridge(), latest = bridge(); mock.connect.mockResolvedValueOnce(old).mockResolvedValueOnce(latest);
+  f.manager.start("first"); await vi.waitFor(() => expect(f.manager.state().connected).toBe(true));
+  const before = f.manager.access(new AbortController().signal, () => {});
+  f.change({ source: { ...before.source, installation: "upgraded-installation" } });
+  expect(f.manager.state()).toMatchObject({ connected: false, problem: "changed" });
+  expect(() => before.assert()).toThrow("again");
+  f.manager.start("upgrade"); await vi.waitFor(() => expect(f.manager.state().connected).toBe(true));
+  expect(mock.connect).toHaveBeenLastCalledWith(expect.objectContaining({ installation: "upgraded-installation" }), "fixture-user", expect.any(AbortSignal), undefined);
+  expect(old.reconnect).not.toHaveBeenCalled(); expect(old.dispose).toHaveBeenCalledOnce();
+  expect(f.manager.access(new AbortController().signal, () => {})).toMatchObject({ revision: "initial", identity: "owned", account: "fixture-user" });
+  f.manager.close();
+});
+test("explicit same-account reauthorization reuses the owned bridge while replacing its old revision", async () => {
+  const f = fixture(), client = bridge(); mock.connect.mockResolvedValue(client);
+  f.manager.start("first"); await vi.waitFor(() => expect(f.manager.state().connected).toBe(true));
+  f.change({ revision: "reauthorized" }); expect(f.manager.state()).toMatchObject({ connected: false, problem: "changed" });
+  f.manager.start("again"); await vi.waitFor(() => expect(f.manager.state().connected).toBe(true));
+  expect(mock.connect).toHaveBeenCalledOnce(); expect(client.reconnect).toHaveBeenCalledOnce();
+  expect(f.manager.access(new AbortController().signal, () => {})).toMatchObject({ revision: "reauthorized", account: "fixture-user" }); f.manager.close();
+});
+test.each(["version", "protocol", "login", "account", "restart"] as const)("WorkBuddy retains the %s failure reason", async problem => {
+  const f = fixture(); mock.connect.mockRejectedValue(new WorkBuddyBridgeError(problem));
+  f.manager.start("first"); await vi.waitFor(() => expect(f.manager.state()).toMatchObject({ connected: false, problem })); f.manager.close();
+});
+test("a native runtime identity failure disconnects control and retains its exact reason", async () => {
+  const f = fixture(), client = bridge(); mock.connect.mockResolvedValue(client);
+  f.manager.start("first"); await vi.waitFor(() => expect(f.manager.state().connected).toBe(true));
+  client.request.mockRejectedValue(new WorkBuddyBridgeError("account"));
+  await expect(f.manager.access(new AbortController().signal, () => {}).request("inspect", {})).rejects.toMatchObject({ problem: "account" });
+  expect(f.manager.state()).toMatchObject({ connected: false, problem: "account" }); f.manager.close();
 });
 test("source changes during startup and close prevent late authorization", async () => {
   const f = fixture(), client = bridge(); let finish!: (value: typeof client) => void;

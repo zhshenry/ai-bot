@@ -1,0 +1,15 @@
+{
+  "url": "http://127.0.0.1:5173/__working-folder-dialog.html",
+  "backend": "http://127.0.0.1:20229",
+  "fixtureLog": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797313201007-12892.log",
+  "pid": 12892,
+  "backendPid": 47780,
+  "botId": "aa48798b-6227-4d17-8a73-afe46980b9fb",
+  "chatId": "6f7fa161-894a-4c5a-8491-26448a5c0c68",
+  "threadId": "d6eb1fc0-3991-49ad-bfa7-cc055740f2e6",
+  "paths": {
+    "initial": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-working-folder-dialog-zp1TBB\\original-project-with-a-long-name-for-wrapping",
+    "next": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-working-folder-dialog-zp1TBB\\changed-project",
+    "missing": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-working-folder-dialog-zp1TBB\\does-not-exist"
+  }
+}

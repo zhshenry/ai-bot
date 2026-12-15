@@ -1,0 +1,19 @@
+import { createRequire } from "node:module";
+import { readFileSync, writeFileSync } from "node:fs";
+const require = createRequire("C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1214-906-0_26.1214.906.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json");
+const { chromium } = require("playwright");
+const info = JSON.parse(readFileSync(".aibot-scratch/verify-evidence/memory-scope-tabs-20261215/preview.json"));
+const browser = await chromium.launch({ headless: true, executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe" });
+try {
+  const page = await browser.newPage();
+  await page.addInitScript(() => { window.__nativeTrace = []; window.addEventListener("keydown", (event) => { if (event.key === "Escape") window.__nativeTrace.push({ key: event.key, target: event.target.tagName, path: event.composedPath().slice(0, 4).map((node) => node.tagName), selectOpen: document.querySelector("select")?.matches(":open"), parentSelect: event.target.closest?.("select")?.tagName }); }, true); });
+  await page.goto(info.url + "?lang=en");
+  await page.locator('[data-panel-page="memory"]').click();
+  await page.getByRole("tab", { name: "All Bots", exact: true }).click();
+  await page.getByRole("button", { name: "Add an entry", exact: true }).click();
+  await page.getByRole("combobox").click();
+  await page.waitForFunction(() => document.querySelector("select").matches(":open"));
+  await page.keyboard.press("Escape");
+  const result = await page.evaluate(() => ({ events: window.__nativeTrace, dialogCount: document.querySelectorAll('[aria-modal="true"]').length }));
+  writeFileSync(`.aibot-scratch/verify-evidence/memory-scope-tabs-20261215/native-picker-${process.argv[2] ?? "before"}.json`, JSON.stringify(result, null, 2) + "\n", { flag: "wx" }); console.log(JSON.stringify(result));
+} finally { await browser.close(); }

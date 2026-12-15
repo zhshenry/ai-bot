@@ -1,0 +1,102 @@
+{
+  "cases": [
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 1440,
+      "height": 900,
+      "frame": {
+        "x": 340,
+        "y": 70,
+        "width": 760,
+        "height": 760
+      },
+      "description": {
+        "x": 373,
+        "y": 193,
+        "width": 694,
+        "height": 20
+      },
+      "scrolled": 436,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\memory-header\\zh-daylight-1440x900.png",
+      "fixedHeader": true,
+      "noDuplicate": true,
+      "focusReturn": true
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 1440,
+      "height": 900,
+      "frame": {
+        "x": 340,
+        "y": 70,
+        "width": 760,
+        "height": 760
+      },
+      "description": {
+        "x": 373,
+        "y": 193,
+        "width": 694,
+        "height": 40
+      },
+      "scrolled": 456,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\memory-header\\en-midnight-1440x900.png",
+      "fixedHeader": true,
+      "noDuplicate": true,
+      "focusReturn": true
+    },
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 390,
+      "height": 844,
+      "frame": {
+        "x": 16,
+        "y": 42,
+        "width": 358,
+        "height": 760
+      },
+      "description": {
+        "x": 41,
+        "y": 165,
+        "width": 308,
+        "height": 40
+      },
+      "scrolled": 1218,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\memory-header\\zh-daylight-390x844.png",
+      "fixedHeader": true,
+      "noDuplicate": true,
+      "focusReturn": true
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 900,
+      "height": 600,
+      "frame": {
+        "x": 70,
+        "y": 16,
+        "width": 760,
+        "height": 568
+      },
+      "description": {
+        "x": 103,
+        "y": 139,
+        "width": 694,
+        "height": 40
+      },
+      "scrolled": 648,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\memory-header\\en-midnight-900x600.png",
+      "fixedHeader": true,
+      "noDuplicate": true,
+      "focusReturn": true
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "mutations": [],
+  "browser": "Previously authorized independent Chrome; isolated fixture and fresh contexts",
+  "version": "159.0.8154.59",
+  "passed": true
+}

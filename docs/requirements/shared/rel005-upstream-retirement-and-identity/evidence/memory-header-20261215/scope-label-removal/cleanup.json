@@ -1,0 +1,18 @@
+{
+  "at": "2026-12-15T09:22:40.037Z",
+  "endpoints": [
+    {
+      "url": "http://127.0.0.1:5173/__memory-header.html",
+      "closed": true
+    },
+    {
+      "url": "http://127.0.0.1:22004/health",
+      "closed": true
+    }
+  ],
+  "ownPidsObservedStopped": [
+    45820,
+    41072
+  ],
+  "browserClosed": true
+}

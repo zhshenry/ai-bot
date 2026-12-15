@@ -3,12 +3,13 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setLocale, t } from "@/lib/i18n";
-import type { FeedbackBridge, FeedbackDelivery, FeedbackImageContent, FeedbackImageUpload, FeedbackRecord } from "../../../shared/feedback.mjs";
+import type { FeedbackBridge, FeedbackDelivery, FeedbackImageContent, FeedbackImageUpload, FeedbackLoginState, FeedbackRecord } from "../../../shared/feedback.mjs";
 import { FeedbackDialog } from "./FeedbackDialog";
 
 const png = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 0]);
 let root: Root, host: HTMLDivElement, bridge: FeedbackBridge;
 let files: FeedbackImageContent[], saved: FeedbackRecord | undefined, sequence: number;
+let loginListener: ((state: FeedbackLoginState) => void) | undefined;
 const closed = vi.fn(), send = vi.fn(), images = vi.fn();
 const online: FeedbackDelivery = { mode: "auto", channel: "online", company: false, online: true, receiver: "fixture", cliAvailable: false };
 const button = (label: string) => [...document.querySelectorAll<HTMLButtonElement>("button")].find(item => item.textContent?.trim() === label || item.getAttribute("aria-label") === label)!;
@@ -30,6 +31,11 @@ beforeEach(() => {
   vi.stubGlobal("URL", class extends URL { static createObjectURL = vi.fn(() => "blob:fixture"); static revokeObjectURL = vi.fn(); });
   setLocale("en"); closed.mockReset(); send.mockReset(); images.mockReset(); files = []; saved = undefined; sequence = 0;
   bridge = {
+    checkLogin: vi.fn(async (): Promise<FeedbackLoginState> => ({ phase: "ready", message: "fixture ready" })),
+    login: vi.fn(async (): Promise<FeedbackLoginState> => ({ phase: "waiting", message: "fixture waiting" })),
+    cancelLogin: vi.fn(async (): Promise<FeedbackLoginState> => ({ phase: "cancelled", message: "fixture cancelled" })),
+    openLoginUrl: vi.fn(async () => {}), openLoginTerminal: vi.fn(async (): Promise<FeedbackLoginState> => ({ phase: "external", message: "fixture external" })),
+    onLoginState: vi.fn(callback => { loginListener = callback; return () => { loginListener = undefined; }; }),
     prepare: vi.fn(async (description: string, _page: string, uploads: FeedbackImageUpload[] = []) => {
       files = uploads.map((image, index) => ({ name: `${index + 1}.png`, label: image.name, type: "image/png", bytes: image.data.length, data: image.data }));
       saved = { payload: { feedbackId: `00000000-0000-4000-8000-${String(++sequence).padStart(12, "0")}`, product: "ai_bot", appVersion: "test", description: description.trim(), diagnostics: { platform: "win32", arch: "x64", osVersion: "test", electronVersion: "test", nodeVersion: "test", page: "settings/app", events: [] } }, createdAt: "2026-12-09T00:00:00Z", status: "local", ...(files.length ? { attachments: files.map(({ data: _data, ...metadata }) => metadata) } : {}) };
@@ -37,6 +43,7 @@ beforeEach(() => {
     }),
     list: vi.fn(async () => saved ? [saved] : []),
     images: images.mockImplementation(async () => files),
+    chooseCli: vi.fn(async () => online), resetCli: vi.fn(async () => online), installCli: vi.fn(async () => online),
     delivery: vi.fn(async () => online), setMode: vi.fn(async mode => ({ ...online, mode })),
     send: send.mockImplementation(async () => ({ ...saved!, status: "submitted", images: { count: files.length, status: "submitted", expiresAt: "2027-01-08T00:00:00Z" } })),
     refresh: vi.fn(async () => saved!), export: vi.fn(async () => true), copy: vi.fn(async () => {}), copyWelink: vi.fn(async () => ({ record: saved!, opened: false })),
@@ -45,6 +52,81 @@ beforeEach(() => {
   host = document.createElement("div"); document.body.append(host); root = createRoot(host);
 });
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); Reflect.deleteProperty(window, "ogb"); vi.unstubAllGlobals(); });
+
+it("keeps summary sending closed through QR and phone scan until an independent login check succeeds", async () => {
+  vi.mocked(bridge.delivery).mockResolvedValue({ ...online, channel: "welink", cliAvailable: true, cliPath: "D:/fixture/welink-cli.exe" });
+  vi.mocked(bridge.checkLogin).mockResolvedValue({ phase: "required", message: "fixture required" });
+  vi.mocked(bridge.login).mockResolvedValue({ phase: "waiting", message: "fixture waiting", qr: "data:image/svg+xml;base64,PHN2Zy8+", url: "https://example.test/sign-in" });
+  await render(); await type("Login fixture"); await click(t("feedback.preview"));
+  expect(button(t("feedback.sendSummary")).disabled).toBe(true); expect(bridge.login).not.toHaveBeenCalled();
+  await click(t("welinkLogin.start"));
+  expect(document.querySelector<HTMLImageElement>(".feedback-login-qr")?.src).toContain("data:image/svg+xml;base64,");
+  expect(document.querySelector(".feedback-login-options")).toBeNull();
+  expect(document.querySelectorAll(".feedback-login-controls > button")).toHaveLength(2);
+  expect(document.querySelector<HTMLDetailsElement>(".feedback-tool-details")?.open).toBe(false);
+  expect(document.querySelector<HTMLDetailsElement>(".feedback-handoff")?.open).toBe(false);
+  expect(button(t("feedback.sendSummary")).disabled).toBe(true); expect(button(t("welinkCli.choose")).disabled).toBe(true);
+  await act(async () => loginListener!({ phase: "scanned", message: "Scan successful" }));
+  expect(button(t("feedback.sendSummary")).disabled).toBe(true); expect(document.querySelector(".feedback-login-qr")).toBeNull();
+  vi.mocked(bridge.checkLogin).mockResolvedValue({ phase: "ready", message: "fixture ready" });
+  await click(t("welinkLogin.check")); expect(button(t("feedback.sendSummary")).disabled).toBe(false);
+  expect(send).not.toHaveBeenCalled();
+});
+
+it("regenerates, cancels and cleans up QR login without sending or losing the frozen feedback", async () => {
+  vi.mocked(bridge.delivery).mockResolvedValue({ ...online, channel: "welink", cliAvailable: true, cliPath: "D:/fixture/welink-cli.exe" });
+  vi.mocked(bridge.checkLogin).mockResolvedValue({ phase: "required", message: "fixture required" });
+  await render(); await type("Keep the feedback"); await click(t("feedback.preview"));
+  await click(t("welinkLogin.start")); await click(t("welinkLogin.more")); await click(t("welinkLogin.restart"));
+  expect(bridge.login).toHaveBeenLastCalledWith(true);
+  expect(document.querySelector(".feedback-login-options")).toBeNull();
+  await click(t("welinkLogin.more")); await click(t("welinkLogin.cancel")); expect(bridge.cancelLogin).toHaveBeenCalledTimes(1);
+  expect(document.querySelector(".feedback-problem p")?.textContent).toBe("Keep the feedback");
+  await click(t("welinkLogin.start")); await act(async () => root.render(createElement("div")));
+  expect(bridge.cancelLogin).toHaveBeenCalledTimes(2); expect(send).not.toHaveBeenCalled();
+});
+
+it("closes summary sending and offers login again when the send-time check expires", async () => {
+  vi.mocked(bridge.delivery).mockResolvedValue({ ...online, channel: "welink", cliAvailable: true, cliPath: "D:/fixture/welink-cli.exe" });
+  await render(); await type("Expired login fixture"); await click(t("feedback.preview"));
+  expect(button(t("feedback.sendSummary")).disabled).toBe(false);
+  send.mockImplementation(async () => {
+    loginListener!({ phase: "required", message: "fixture expired" });
+    return { ...saved!, handoff: { state: "saved", receiver: "fixture", packagePath: "fixture.json", error: "fixture expired" } };
+  });
+  await click(t("feedback.sendSummary"));
+  expect(button(t("feedback.sendSummary")).disabled).toBe(true); expect(button(t("welinkLogin.start"))).toBeDefined();
+  expect(send).toHaveBeenCalledTimes(1);
+});
+
+it("shows selected and fallback CLI paths and preserves the feedback while choosing or resetting", async () => {
+  let state: FeedbackDelivery = { ...online, channel: "welink", cliAvailable: false, cliInstall: { phase: "idle" } };
+  vi.mocked(bridge.delivery).mockImplementation(async () => state);
+  vi.mocked(bridge.chooseCli).mockImplementation(async () => state = { ...state, cliAvailable: true, cliPath: "D:/Portable/welink-cli.exe", cliSelectedPath: "D:/Portable/welink-cli.exe" });
+  vi.mocked(bridge.resetCli).mockImplementation(async () => state = { ...state, cliPath: "E:/Automatic/welink-cli.exe", cliSelectedPath: undefined });
+  await render(); await type("Keep this draft");
+  await click(t("welinkCli.choose")); expect(document.body.textContent).toContain("D:/Portable/welink-cli.exe");
+  state = { ...state, cliPath: "E:/Automatic/welink-cli.exe" };
+  await click(t("feedback.recheck")); expect(document.body.textContent).toContain(t("welinkCli.fallback"));
+  await click(t("welinkCli.reset")); expect(document.body.textContent).not.toContain(t("welinkCli.fallback"));
+  expect(document.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("Keep this draft");
+  expect(bridge.prepare).not.toHaveBeenCalled(); expect(send).not.toHaveBeenCalled();
+});
+
+it("installs only on click, polls installation, then enables summary sending after explicit preview", async () => {
+  let state: FeedbackDelivery = { ...online, channel: "welink", cliAvailable: false, cliInstall: { phase: "idle" } };
+  vi.mocked(bridge.delivery).mockImplementation(async () => state);
+  vi.mocked(bridge.installCli).mockImplementation(async () => state = { ...state, cliInstall: { phase: "checking" } });
+  await render(); await type("Installation fixture"); await click(t("feedback.preview"));
+  expect(button(t("feedback.sendSummary")).disabled).toBe(true);
+  expect(bridge.installCli).not.toHaveBeenCalled(); await click(t("welinkCli.install"));
+  expect(document.body.textContent).toContain(t("welinkCli.phase.checking"));
+  expect(button(t("welinkCli.install")).disabled).toBe(true);
+  state = { ...state, cliAvailable: true, cliPath: "C:/managed/welink-cli.exe", cliInstall: { phase: "done" } };
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 1100)); });
+  expect(document.body.textContent).toContain("C:/managed/welink-cli.exe");
+  expect(button(t("feedback.sendSummary")).disabled).toBe(false); expect(send).not.toHaveBeenCalled();
+});
 
 it.each(["en", "zh"] as const)("freezes images and the unchanged description before explicit send in %s", async locale => {
   setLocale(locale); await render(); await type("Original problem\nSecond line"); await add();

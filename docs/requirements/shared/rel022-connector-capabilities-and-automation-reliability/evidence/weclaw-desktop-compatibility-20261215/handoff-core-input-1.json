@@ -1,0 +1,110 @@
+{
+  "requirement": "REL022",
+  "scope": "WeClaw confirmed Desktop-host discovery, compound Agent/group mapping, safe target receipts and MCP error diagnostics; vendor protocol qualification is explicitly excluded",
+  "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    "server/native-office-mcp.ts",
+    "server/native-office/errors.ts",
+    "server/native-office/errors.test.ts",
+    "server/native-office/errors.e2e.test.ts",
+    "server/native-office/weclaw-gateway-process.ts",
+    "server/native-office/weclaw-gateway.ts",
+    "server/native-office/weclaw-gateway.test.ts",
+    "server/native-office/weclaw-desktop.ts",
+    "server/native-office/weclaw-desktop.test.ts",
+    "server/native-office/weclaw-runtime.ts",
+    "server/native-office/weclaw-runtime.test.ts",
+    "server/native-office/weclaw-sessions.ts",
+    "server/native-office/weclaw-sessions.test.ts",
+    "server/native-office/weclaw-permissions.e2e.test.ts",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/prototype/verify-weclaw-desktop-compat-20261215.mjs"
+  ],
+  "checks": [
+    [
+      "pnpm",
+      "typecheck"
+    ],
+    [
+      "pnpm",
+      "lint"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "server/native-office/weclaw-events.test.ts",
+      "server/native-office/weclaw-history.test.ts",
+      "server/native-office/weclaw-agent.test.ts",
+      "--maxWorkers=1"
+    ],
+    [
+      "pnpm",
+      "build:server"
+    ],
+    [
+      "node",
+      "--experimental-strip-types",
+      "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/prototype/verify-weclaw-desktop-compat-20261215.mjs",
+      "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/bundled-final-1.json"
+    ]
+  ],
+  "windowsMatrix": {
+    "include": [
+      {
+        "os": "windows-2022",
+        "shard": 1,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 2,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 3,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 4,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 5,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 6,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 7,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 8,
+        "shards": 8,
+        "files": ""
+      }
+    ]
+  },
+  "remaining": [
+    "Current vendor create/send routing and response evidence is unavailable on this machine; explicit multi-group sending stays unsupported pending intranet read-only investigation.",
+    "Desktop Chat registry/renamed titles and real vendor SQLite schema and task receipts require separate protocol adaptation and qualification.",
+    "Unmodified dependency consumers are deferred only to an authenticated full Windows eight-shard exact candidate matrix; no matrix, installer, upgrade or release is performed here."
+  ],
+  "blockers": []
+}

@@ -1,0 +1,19 @@
+{
+  "at": "2026-12-15T04:54:07.311Z",
+  "test": "src/components/DesktopAppCard.dom.test.ts",
+  "baselineHead": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "sameEnvironment": true,
+  "onlyThreeMenuChangesReverted": true,
+  "otherAuthorChangesPreserved": true,
+  "current": {
+    "passed": 8,
+    "failed": 1
+  },
+  "withoutMenuChange": {
+    "passed": 8,
+    "failed": 1
+  },
+  "sameFailure": true,
+  "sourceRestored": true,
+  "failure": "refreshes lost connection state without relaunching or mutating the native app"
+}

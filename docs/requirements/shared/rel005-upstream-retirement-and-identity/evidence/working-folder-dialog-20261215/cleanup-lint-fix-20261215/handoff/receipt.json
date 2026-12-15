@@ -1,0 +1,234 @@
+{
+  "schema": 2,
+  "requirement": "REL005",
+  "scope": "仅工作文件夹隔离原型的finally清理修复及归属/验证记录；保留并行附件与资料库菜单修改",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/working-folder-dialog-20261215/serve.mjs",
+      "object": "044f01659fad4444589ff23cbee768bc9fb76ed5",
+      "sha256": "04b4f0b787b410b537257208d57d30a09b1e4306960e37a02db51db9aaa338c5"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-working-folder-dialog-20261215.md",
+      "object": "e19380334a3cf85835c166bedaec48f5825f5d53",
+      "sha256": "cc54391359afdf73608f2bc83e9aa6b0f47c23985fd7948ecef283f9effbf09a"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "object": "1607e83fafedc36de1e668ae403730a9a4b4390a",
+      "sha256": "10c54a9a2c279f15b6d95975e533272fb279aaa05532913073df37c3f07a2be7"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+      "object": "d36cb8c52736a76f187222f666c6db93caf14678",
+      "sha256": "4b160c79089c075d20a2cb1593ca68770624a0f204771f5ddb1fe4cd0800ce55"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "ea9554d33bd541d971908465f8035c37da32ae62",
+      "sha256": "6b2b250bfe01f7b809e93c48bf8a08d4680bbed3e501def0f4eab6557d1735bd"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/cleanup-lint-fix-20261215/after.json",
+      "object": "7361c3a876be44165255f3b5567a308b1f81a2a4",
+      "sha256": "ca991a1d702362ff02b732e4d3ce6fa88667a40f3c55c60f3e2bebf25fce1141"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/cleanup-lint-fix-20261215/before.json",
+      "object": "4880f4c8271a923a03c70d0577677336a05337f9",
+      "sha256": "37152218c5e6bc2892fb3b9ddc548a5d187520e2fbf42ed13b3d9136981ccd31"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/cleanup-lint-fix-20261215/ownership.json",
+      "object": "8e514490fc83b5e3b9a562971ba64f179ee2c362",
+      "sha256": "4ad405cf15133bdd8a59dd7ee56c470075cf71d55f16d597a149a54a25d6a309"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/cleanup-lint-fix-20261215/result.md",
+      "object": "e93866d47d11941ffd8fc15e4623922325e69537",
+      "sha256": "088b739ab4f996b726e4bc59663e817b66d867f484337e1b8c90c6502de75c1b"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/cleanup-lint-fix-20261215/serve-before.mjs.txt",
+      "object": "894914ea7e7d7fe9a8fabe3a75cb58532fe7794f",
+      "sha256": "3fc185706330c3c9a5cc7fe9b1f2ce2ce54d01163f7813a856bfd672bb0203e5"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/cleanup-lint-fix-20261215/unrelated-guards.json",
+      "object": "892340d154b115ed25a08b58c8f15e1a3f9fbbc1",
+      "sha256": "275e8880549c8e58f0caae2693e6a139f3bc7cf25be08b1edf823e43d280e9f2"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/cleanup-lint-fix-20261215/verify-cleanup.mjs.txt",
+      "object": "048021245e0a460349b329fd4bb349ee21a384a5",
+      "sha256": "9cabc376859ef50fcc897e221cbd47b47a01360db99e2c86233d7a6aebb6e3b2"
+    }
+  ],
+  "remaining": [
+    "AttachmentPreview 1038行超过1025行基线及LibraryTab直接剪贴板的两个失败属于当前非本聊天增量，未改动；若守卫阻断则不作为就绪。",
+    "未重跑界面、WeClaw功能测试、完整矩阵或发行。"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-15T08:42:02.080Z",
+  "status": "failed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/working-folder-dialog-20261215/serve.mjs"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T08:42:02.135Z",
+      "finishedAt": "2026-12-15T08:42:02.511Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "node",
+        "--check",
+        "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/working-folder-dialog-20261215/serve.mjs"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T08:42:02.516Z",
+      "finishedAt": "2026-12-15T08:42:02.582Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "lint"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T08:42:02.584Z",
+      "finishedAt": "2026-12-15T08:42:03.423Z",
+      "sha256": "5597d5c844b25724ec9d96a079084b56dcc293e27c822bd708b35545ad8e21ca"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T08:42:03.425Z",
+      "finishedAt": "2026-12-15T08:42:45.878Z",
+      "sha256": "f856a75a43e728af791cc60c7e2d2c615ae2efab87f4bbe680961d39600c3a92"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-5.log",
+      "status": "failed",
+      "startedAt": "2026-12-15T08:42:45.881Z",
+      "finishedAt": "2026-12-15T08:43:31.036Z",
+      "sha256": "cc651c51c870ba4cb36ebbf09c3027f4007763e29e63333ad9aca8c3c994541c"
+    }
+  ],
+  "selection": {
+    "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+    "platform": "win32",
+    "relatedTests": []
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:\\Myself\\vibe_coding\\ai_bot\\scripts\\release\\preflight-vitest.mjs run C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel005-upstream-retirement-and-identity\\evidence\\working-folder-dialog-20261215\\cleanup-lint-fix-20261215\\handoff\\check-5.log.input.json\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  scripts/testing/file-size-ratchet.test.ts > source files stay a readable size > no listed file grows, and no new file over 1,000 lines goes unlisted\nAssertionError: See server/host/README.md: expected [ Array(1) ] to deeply equal []\n\n- Expected\n+ Received\n\n- []\n+ [\n+   \"src/components/AttachmentPreview.tsx grew to 1038 lines (listed at 1025): move code out, do not add here\",\n+ ]\n\n ❯ scripts/testing/file-size-ratchet.test.ts:74:51\n     72|       }\n     73|     }\n     74|     expect(problems, \"See server/host/README.md\").toEqual([]);\n       |                                                   ^\n     75|   });\n     76| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯\n\n FAIL  src/lib/copy-text.guard.test.ts > clipboard writes > go through copyText, never navigator.clipboard.writeText directly\nAssertionError: expected [ Array(1) ] to deeply equal []\n\n- Expected\n+ Received\n\n- []\n+ [\n+   \"components/bot-panel/LibraryTab.tsx\",\n+ ]\n\n ❯ src/lib/copy-text.guard.test.ts:24:20\n     22|   it(\"go through copyText, never navigator.clipboard.writeText directl…\n     23|     const direct = files.filter((file) => file.name !== HELPER && DIRE…\n     24|     expect(direct).toEqual([]);\n       |                    ^\n     25|   });\n     26|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  src/lib/copy-text.guard.test.ts > clipboard writes > scans the real sources: the helper itself is the one direct write it finds\nAssertionError: expected [ …(2) ] to deeply equal [ 'lib/copy-text.ts' ]\n\n- Expected\n+ Received\n\n  [\n+   \"components/bot-panel/LibraryTab.tsx\",\n    \"lib/copy-text.ts\",\n  ]\n\n ❯ src/lib/copy-text.guard.test.ts:29:91\n     27|   it(\"scans the real sources: the helper itself is the one direct writ…\n     28|     expect(files.length).toBeGreaterThan(100);\n     29|     expect(files.filter((file) => DIRECT_WRITE.test(file.text)).map((f…\n       |                                                                                           ^\n     30|     for (const sample of [\"navigator.clipboard.writeText(x)\", \"navigat…\n     31|       expect(DIRECT_WRITE.test(sample), sample).toBe(true);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯\n\n",
+  "finishedAt": "2026-12-15T08:43:31.039Z"
+}

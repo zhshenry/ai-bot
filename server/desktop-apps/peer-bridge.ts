@@ -10,6 +10,7 @@ import { launchWorkBuddyPipe } from "./workbuddy-bridge.ts";
 import { QODER_RENDERER } from "./qoder-renderer.ts";
 import { TRAE_RENDERER, TRAE_OPEN_IDE } from "./trae-renderer.ts";
 import { queryQoderCampaign } from "./qoder-campaign.ts";
+import { PeerBridgeError } from "./peer-protocol.ts";
 import type { PeerBridge, PeerIdentity, PeerOperation, PeerSource } from "./peer-protocol.ts";
 
 export type PeerLaunch = (source: PeerSource) => { child: ChildProcess; pageUrl: string };
@@ -22,7 +23,7 @@ function launch(source: PeerSource) {
 
 export async function connectPeerBridge(source: PeerSource, signal: AbortSignal, start: PeerLaunch = launch): Promise<{ bridge: PeerBridge; identity: PeerIdentity }> {
   signal.throwIfAborted();
-  if (source.version !== (source.id === "qoder-cn-desktop" ? "0.6.9" : "3.4.25")) throw new Error("Unsupported native desktop version.");
+  if (!/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(source.version)) throw new PeerBridgeError("version");
   const { child, pageUrl } = start(source), input = child.stdio[3] as Writable, output = child.stdio[4] as Readable;
   if (!input || !output) throw new Error("The app's private desktop pipe is unavailable.");
   const cdp = new CdpConnection(pipeTransport(input, output), { defaultTimeoutMs: 15000 });
@@ -42,10 +43,14 @@ export async function connectPeerBridge(source: PeerSource, signal: AbortSignal,
     } catch { return false; }
   };
   const evaluate = async <T>(operation: PeerOperation, args: Record<string, unknown>): Promise<T> => {
-    const value = await page!.send<{ result: { value?: T }; exceptionDetails?: unknown }>("Runtime.evaluate", {
+    const value = await page!.send<{ result: { value?: T }; exceptionDetails?: { exception?: { description?: string } } }>("Runtime.evaluate", {
       expression: `(${renderer})(${JSON.stringify({ operation, args, key, version: source.version, account: identity?.account })})`, returnByValue: true, awaitPromise: true,
     }, { pageWorld: true });
-    if (value.exceptionDetails) throw new Error("Native desktop operation failed. Read the original state before any retry.");
+    if (value.exceptionDetails) {
+      const reason = /AIBOT_PEER_(protocol|login|account|changed)\b/.exec(value.exceptionDetails.exception?.description ?? "")?.[1];
+      if (reason) throw new PeerBridgeError(reason as "protocol" | "login" | "account" | "changed");
+      throw new Error("Native desktop operation failed. Read the original state before any retry.");
+    }
     return value.result.value as T;
   };
   const assert = async (signal: AbortSignal) => {
@@ -73,11 +78,11 @@ export async function connectPeerBridge(source: PeerSource, signal: AbortSignal,
     let openedIde = false;
     while (!page) {
       signal.throwIfAborted();
-      if (exited || cdp.closed || Date.now() >= deadline) throw new Error("Close the app normally, then reconnect. TRAE requires its IDE window.");
+      if (exited || cdp.closed || Date.now() >= deadline) throw new PeerBridgeError("restart");
       const targets = await cdp.root.send<{ targetInfos: Array<{ targetId: string; type: string; url: string }> }>("Target.getTargets");
       const target = targets.targetInfos.find(value => value.type === "page" && samePage(value.url));
       if (!target) {
-        const agentPage = source.id === "trae-cn-desktop" && source.version === "3.4.25" && !openedIde && targets.targetInfos.find(value => value.type === "page" && samePage(value.url, pathToFileURL(join(dirname(source.executable), "resources/app/out/vs/code/electron-browser/solo/solo-lite.html")).href));
+        const agentPage = source.id === "trae-cn-desktop" && !openedIde && targets.targetInfos.find(value => value.type === "page" && samePage(value.url, pathToFileURL(join(dirname(source.executable), "resources/app/out/vs/code/electron-browser/solo/solo-lite.html")).href));
         if (agentPage) {
           openedIde = true;
           const { sessionId } = await cdp.root.send<{ sessionId: string }>("Target.attachToTarget", { targetId: agentPage.targetId, flatten: true });
@@ -91,7 +96,7 @@ export async function connectPeerBridge(source: PeerSource, signal: AbortSignal,
     }
     for (;;) {
       try { identity = await request<PeerIdentity>("probe", {}, signal); break; }
-      catch (error) { signal.throwIfAborted(); if (Date.now() >= deadline || exited || cdp.closed) throw error; await delay(100, undefined, { signal }); }
+      catch (error) { signal.throwIfAborted(); if (error instanceof PeerBridgeError || Date.now() >= deadline || exited || cdp.closed) throw error; await delay(100, undefined, { signal }); }
     }
     if (!identity?.account || identity.version !== source.version) throw new Error("Native account or version was not verified.");
     const bridge: PeerBridge = { get alive() { return active && !exited && !cdp.closed; }, get closed() { return exited || cdp.closed; }, request,
@@ -100,5 +105,5 @@ export async function connectPeerBridge(source: PeerSource, signal: AbortSignal,
       dispose: () => { active = false; unref(); if (page && !cdp.closed) void evaluate("release", {}).catch(() => {}).finally(() => cdp.close()); else cdp.close(); },
     };
     return { bridge, identity };
-  } catch (error) { active = false; cdp.close(); unref(); throw error; }
+  } catch (error) { active = false; const restart = !page && (exited || cdp.closed); cdp.close(); unref(); throw restart ? new PeerBridgeError("restart") : error; }
 }

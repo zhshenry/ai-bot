@@ -1,0 +1,32 @@
+{
+  "at": "2026-12-15T06:02:50.168Z",
+  "beforeTask": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/routine-context-menu-20261215/independent-blocker.json",
+  "beforeTaskSha256": "2c958c9f367b567d0f065ceaf76072e1f880f121a26de841c5ee722641d4c976",
+  "failure": "refreshes lost connection state without relaunching or mutating the native app",
+  "files": [
+    {
+      "file": "src/components/DesktopAppCard.dom.test.ts",
+      "baseline": "4ff0ee360aa03d084e8d7d64627e31183e568551648764d063952e16cc4de490",
+      "current": "4ff0ee360aa03d084e8d7d64627e31183e568551648764d063952e16cc4de490",
+      "matchesBaseline": true
+    },
+    {
+      "file": "src/components/DesktopPeerCard.tsx",
+      "baseline": "93b28352734fcfc05a33c8503fa65ee514057a19412d8703a105c718350e1283",
+      "current": "93b28352734fcfc05a33c8503fa65ee514057a19412d8703a105c718350e1283",
+      "matchesBaseline": true
+    },
+    {
+      "file": "src/locales/en.json",
+      "baseline": "746b2fa5b71b65e02a7e31f998d2b726ec71f6a38d9ac5a130103a60099f4a23",
+      "current": "746b2fa5b71b65e02a7e31f998d2b726ec71f6a38d9ac5a130103a60099f4a23",
+      "matchesBaseline": true
+    },
+    {
+      "file": "src/locales/zh.json",
+      "baseline": "ffc853b6173a0a2554ad7d15cd7ff14834aec18e261cecb71a69c3b4cf92cc60",
+      "current": "ffc853b6173a0a2554ad7d15cd7ff14834aec18e261cecb71a69c3b4cf92cc60",
+      "matchesBaseline": true
+    }
+  ]
+}

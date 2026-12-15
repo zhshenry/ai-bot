@@ -1,0 +1,27 @@
+{
+  "browser": "Browser plugin not available; previously authorized independent Chrome, fresh contexts and isolated server",
+  "cases": [],
+  "errors": [],
+  "console": [],
+  "expectedNetwork": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "location": {
+        "url": "http://127.0.0.1:5173/api/bots/e7dfc3a2-d1fb-4f46-ad90-8f3ac946a158",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    }
+  ],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\working-folder-dialog\\third-zh-daylight-1440-manual.png"
+  ],
+  "version": "159.0.8154.59",
+  "passed": false,
+  "failure": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(await entry.evaluate(n=>n===document.activeElement))\n",
+  "url": "http://127.0.0.1:5173/__working-folder-dialog.html?lang=zh&skin=daylight",
+  "body": "工作文件夹弹窗隔离验证\n打开概览\n编辑头像\nWB打卡鸡\nWorkBuddy 打卡看守\n概览\n资料库\n电脑\n例行任务\n尚无调度。\n机器人设置\n角色设定\n模型\nVerification Pi fixture-model\n权限\n请求批准\n偏好\n回复风格\n默认\n通知\n更多\n执行记录\n更多设置\n谁可以查看\n谁可以查看\n所有能登录的人\n能力与上下文\n记忆\n还没有\n技能\n无\n工作文件夹\nC:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-UH6i8D\\task-workspaces\\e7dfc3a2-d1fb-4f46-ad90-8f3ac946a158\\8233d09b-1be7-4e96-a294-16cebd88fdbc\n{\"selectedId\":\"e7dfc3a2-d1fb-4f46-ad90-8f3ac946a158\",\"settingsOpen\":true,\"computerOpen\":false}"
+}

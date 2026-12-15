@@ -1,0 +1,50 @@
+.md-table-plan { --font-sans: "Geist Variable", "Microsoft YaHei UI", "Microsoft YaHei", "Segoe UI", system-ui, sans-serif; min-height: 100dvh; padding: 26px 36px 22px; background: var(--color-app); color: var(--color-ink); font-family: var(--font-sans); }
+.md-table-plan .chat-md { font-family: inherit; }
+.md-table-plan .design-label { display: flex; justify-content: space-between; gap: 16px; max-width: 1160px; margin: 0 auto 18px; font-size: 13px; color: var(--color-ink-secondary); }
+.md-table-plan .chat-frame { display: flex; flex-direction: column; width: 100%; max-width: 1160px; min-height: 760px; margin: auto; border: 1px solid var(--color-hairline); border-radius: 26px; background: var(--color-app); }
+.md-table-plan .chat-header { display: flex; align-items: center; justify-content: center; position: relative; height: 80px; padding: 18px 28px; }
+.md-table-plan .chat-header > svg { position: absolute; right: 28px; color: var(--color-ink-secondary); }
+.md-table-plan .bot-chip { display: flex; align-items: center; gap: 9px; padding: 7px 14px 7px 7px; border: .5px solid var(--color-hairline); border-radius: 99px; background: var(--color-composer); font-size: 15px; font-weight: 600; }
+.md-table-plan .thread { display: flex; flex: 1; flex-direction: column; gap: 28px; width: 100%; max-width: 928px; padding: 24px 34px 36px; margin: auto; }
+.md-table-plan .user-message { align-self: flex-end; max-width: 90%; padding: 11px 18px; border-radius: 22px; background: #176be8; color: white; font-size: 15px; line-height: 22px; }
+.md-table-plan .reply-sequence { display: flex; flex-direction: column; align-items: flex-start; gap: 14px; width: 100%; min-width: 0; }
+.md-table-plan .prose-bubble { max-width: min(100%, 650px); padding: 11px 16px; border-radius: 18px; background: var(--color-card); box-shadow: inset 0 0 0 .5px color-mix(in srgb,var(--color-ink) 7%,transparent); font-size: 15px; line-height: 22px; }
+.md-table-plan .standalone-table { position: relative; width: 100%; min-width: 0; border: .5px solid color-mix(in srgb,var(--color-ink) 15%,transparent); border-radius: 24px; background: var(--color-composer); box-shadow: 0 4px 14px color-mix(in srgb,var(--color-ink) 2%,transparent); }
+.md-table-plan .table-tools-space { display: flex; justify-content: flex-end; height: 35px; padding: 8px 10px 0; }
+.md-table-plan .split-copy { position: relative; display: flex; align-items: center; height: 30px; z-index: 5; border: .5px solid var(--color-hairline); border-radius: 9px; background: var(--color-composer); color: var(--color-ink-secondary); opacity: 0; pointer-events: none; box-shadow: 0 2px 6px color-mix(in srgb,var(--color-ink) 6%,transparent); transition: opacity 120ms; }
+.md-table-plan .standalone-table:hover .split-copy, .md-table-plan .split-copy:focus-within, .md-table-plan .split-copy[data-open] { opacity: 1; pointer-events: auto; }
+.md-table-plan .split-copy > button { display: grid; place-items: center; width: 32px; height: 29px; border-radius: 8px; cursor: pointer; }
+.md-table-plan .split-copy > button + button { width: 27px; border-left: .5px solid var(--color-hairline); border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.md-table-plan button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.md-table-plan .split-copy button:hover { background: color-mix(in srgb,var(--color-ink) 5%,transparent); }
+.md-table-plan .copy-menu { position: absolute; top: 37px; right: 0; width: 236px; padding: 7px; border: .5px solid var(--color-hairline); border-radius: 17px; background: var(--color-composer); color: var(--color-ink); box-shadow: var(--shadow-float); }
+.md-table-plan .copy-menu button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 40px; padding: 8px 10px; border-radius: 10px; text-align: start; font-size: 14px; line-height: 22px; cursor: pointer; }
+.md-table-plan .copy-menu svg { flex-shrink: 0; color: var(--color-ink-secondary); }
+.md-table-plan .copy-menu .menu-check { margin-inline-start: auto; color: var(--color-ink); }
+.md-table-plan .copy-menu [role=separator] { height: .5px; margin: 5px 7px; background: var(--color-hairline); }
+.md-table-plan .table-scroll { max-width: 100%; overflow-x: auto; border-radius: 0 0 24px 24px; }
+.md-table-plan table { width: 100%; min-width: 480px; table-layout: fixed; border-collapse: collapse; font-size: 15px; line-height: 22px; }
+.md-table-plan th { padding: 10px 22px 16px; font-weight: 600; text-align: left; }
+.md-table-plan td { height: 54px; padding: 13px 22px; border-top: .5px solid color-mix(in srgb,var(--color-ink) 8%,transparent); vertical-align: top; overflow-wrap: anywhere; }
+.md-table-plan th:first-child { width: 35%; }
+.md-table-plan th:nth-child(2) { width: 21%; }
+.md-table-plan th:nth-child(3) { width: 25%; }
+.md-table-plan .numeric { text-align: right; font-variant-numeric: tabular-nums; }
+.md-table-plan .copy-notice { position: absolute; top: 13px; right: 86px; max-width: calc(100% - 106px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12px; color: var(--color-ink-secondary); }
+.md-table-plan .composer-area { padding: 0 34px 26px; }
+.md-table-plan .composer-preview { display: flex; align-items: center; gap: 14px; max-width: 860px; min-height: 58px; margin: auto; padding: 9px 12px 9px 16px; border: .5px solid var(--color-hairline); border-radius: 32px; background: var(--color-composer); color: var(--color-ink-secondary); }
+.md-table-plan .composer-preview > span:first-of-type { flex: 1; font-size: 15px; }
+.md-table-plan .send-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--color-ink); color: var(--color-composer); }
+.md-table-plan .design-caption { margin: 16px auto 0; text-align: center; font-size: 13px; color: var(--color-ink-secondary); }
+@media (hover:none) { .md-table-plan .split-copy { opacity: 1; pointer-events: auto; } }
+@media (max-width:600px) {
+  .md-table-plan { padding: 16px 10px; }
+  .md-table-plan .design-label { font-size: 11px; gap: 8px; }
+  .md-table-plan .chat-frame { min-height: 720px; border-radius: 22px; }
+  .md-table-plan .chat-header { height: 64px; }
+  .md-table-plan .thread { padding: 18px 14px 28px; gap: 24px; }
+  .md-table-plan .standalone-table { border-radius: 20px; }
+  .md-table-plan .composer-area { padding: 0 12px 18px; }
+  .md-table-plan .composer-preview { gap: 10px; }
+  .md-table-plan .copy-menu { width: min(236px,calc(100vw - 62px)); }
+}

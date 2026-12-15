@@ -189,7 +189,8 @@ export function verificationServerEnvironment(parentEnv: NodeJS.ProcessEnv, data
   // Enables POST /api/testing/internal-capability for a bot's tool routes; the route refuses without it.
   if (parentEnv.AI_BOT_TEST_INTERNAL_CAPABILITY_KEY) childEnv.AI_BOT_TEST_INTERNAL_CAPABILITY_KEY = parentEnv.AI_BOT_TEST_INTERNAL_CAPABILITY_KEY;
   if (parentEnv.AI_BOT_TEST_FEISHU_ORIGIN && /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(parentEnv.AI_BOT_TEST_FEISHU_ORIGIN)) childEnv.AI_BOT_TEST_FEISHU_ORIGIN = parentEnv.AI_BOT_TEST_FEISHU_ORIGIN;
-  for (const key of ["AI_BOT_TEST_WEIXIN_ORIGIN", "AI_BOT_TEST_QQ_ORIGIN", "AI_BOT_TEST_OFFICE_ORIGIN", "AI_BOT_TEST_GMAIL_ORIGIN", "AI_BOT_TEST_GITHUB_ORIGIN", "AI_BOT_TEST_WORKBUDDY_ORIGIN", "AI_BOT_TEST_CODEAI_ORIGIN"] as const) if (parentEnv[key] && /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(parentEnv[key])) childEnv[key] = parentEnv[key];
+  for (const key of ["AI_BOT_TEST_WEIXIN_ORIGIN", "AI_BOT_TEST_QQ_ORIGIN", "AI_BOT_TEST_OFFICE_ORIGIN", "AI_BOT_TEST_GMAIL_ORIGIN", "AI_BOT_TEST_GITHUB_ORIGIN", "AI_BOT_TEST_WORKBUDDY_ORIGIN", "AI_BOT_TEST_CODEAI_ORIGIN", "AI_BOT_TEST_QODER_CHECKIN_ORIGIN", "AI_BOT_TEST_TRAE_CHECKIN_ORIGIN"] as const) if (parentEnv[key] && /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(parentEnv[key])) childEnv[key] = parentEnv[key];
+  if (parentEnv.AI_BOT_TEST_DESKTOP_CHECKIN === "1" && (childEnv.AI_BOT_TEST_QODER_CHECKIN_ORIGIN || childEnv.AI_BOT_TEST_TRAE_CHECKIN_ORIGIN)) childEnv.AI_BOT_TEST_DESKTOP_CHECKIN = "1";
   if (parentEnv.AI_BOT_TEST_WORKBUDDY_LOCAL === "1") childEnv.AI_BOT_TEST_WORKBUDDY_LOCAL = "1";
   // One log line per browser call and preview frame.
   if (parentEnv.AI_BOT_BROWSER_TIMING === "1") childEnv.AI_BOT_BROWSER_TIMING = "1";

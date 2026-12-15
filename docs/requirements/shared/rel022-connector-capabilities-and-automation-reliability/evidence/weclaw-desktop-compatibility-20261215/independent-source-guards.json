@@ -1,0 +1,24 @@
+{
+  "baseline": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "observedAt": "2026-12-15T08:42:09.001Z",
+  "files": [
+    {
+      "file": "src/components/AttachmentPreview.tsx",
+      "currentSha256": "af7f207adfcc2be8a6ac21bccf83ea5f67ff55c260741d3373d9956e8f283429",
+      "baselineLines": 1026,
+      "currentLines": 1039,
+      "currentDirectClipboard": 0,
+      "baselineDirectClipboard": 0
+    },
+    {
+      "file": "src/components/bot-panel/LibraryTab.tsx",
+      "currentSha256": "17d850ed6e9388f3c4834c24111eea6d8b468673753a4464fa61b9ddf8db3afe",
+      "baselineLines": 104,
+      "currentLines": 117,
+      "currentDirectClipboard": 0,
+      "baselineDirectClipboard": 0
+    }
+  ],
+  "originalLog": "handoff-core-attempt-2/check-7.log",
+  "modifiedByThisRepair": false
+}

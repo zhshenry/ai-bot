@@ -1,0 +1,40 @@
+{
+  "at": "2026-12-15T05:58:13.442Z",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    {
+      "file": "src/components/bot-panel/PanelShell.tsx",
+      "sha256": "5813220ec42ecd4754f30a54f133e0178ad0a9b0ea5a31ad264d3a93e345141a"
+    },
+    {
+      "file": "src/components/bot-panel/pages.tsx",
+      "sha256": "44d935a31e9f98c50a8f43270f0040b18a2968ed6bfac6bbefdab07d48df4283"
+    },
+    {
+      "file": "src/components/bot-panel/page-registry.ts",
+      "sha256": "f7e04e6b3f35ff0e290e0eb76eaa1fbe69a195141b3f7b8e1527e81b151342df"
+    },
+    {
+      "file": "src/components/bot-panel/PanelShell.dom.test.ts",
+      "sha256": "5f6849804ad62b70214d27f7cd851e25fbf5ae819cefd5d19b11a0aad05662e5"
+    },
+    {
+      "file": "src/components/bot-panel/page-registry.test.ts",
+      "sha256": "98e28a85738bf119323845ebb551de83d74c9a41957284277372093dd00c7eed"
+    },
+    {
+      "file": "src/components/bot-panel/panel-link.test.ts",
+      "sha256": "45734524a3ddff8c8e023a41b9c371fc361f6921fc300eb5cfee825cfcf5933b"
+    },
+    {
+      "file": "src/components/BotInstructionsDialog.tsx",
+      "sha256": "7c2138e58a902260f492e5d1e85ee2638b99354278573f936fdb1b71a5cf62f3"
+    },
+    {
+      "file": "src/components/BotInstructionsDialog.dom.test.ts",
+      "sha256": "862cae1129855b97e8c06b6a9a82fb90c6f2685de71a66f30c209f7401c68be4"
+    }
+  ],
+  "sourceFiles": 8,
+  "scope": "概览工作文件夹及旧链接使用原文件编辑器弹窗，保留概览、保存与权限语义，并修复共享弹窗遮罩关闭的焦点返回"
+}

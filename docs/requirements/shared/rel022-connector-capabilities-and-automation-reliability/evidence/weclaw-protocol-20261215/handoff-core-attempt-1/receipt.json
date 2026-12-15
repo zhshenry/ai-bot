@@ -1,0 +1,655 @@
+{
+  "schema": 3,
+  "requirement": "REL022",
+  "scope": "WeClaw Desktop protocol: required trusted requestContext, compound slot targeting, exact accepted/queued receipts, project-safe creation and identity-gated Chat registration; prior discovery fixes included",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    {
+      "file": "server/native-office-mcp.ts",
+      "object": "55758c16b5432ec094c8a59edc4912a5644adb24",
+      "sha256": "7cd1feb859268270b3f335f861ff36a8fff479300dac9a06dce7adf8aa3b6e30"
+    },
+    {
+      "file": "server/native-office/errors.ts",
+      "object": "3266a3d277f7f062382c671e73914442cdcfd862",
+      "sha256": "3bc2c77caf57438a44df44a8aa716acda730ba02503cc78db4943c9377e877f6"
+    },
+    {
+      "file": "server/native-office/errors.test.ts",
+      "object": "8a398d4d965b1493679ed6424dba0bc35546739a",
+      "sha256": "b78a885c81eb4c20713b8413a7d5c4750857be7b819fa00e22ed32deb57b57bf"
+    },
+    {
+      "file": "server/native-office/errors.e2e.test.ts",
+      "object": "5e9d0fb983b9cce0d873331a1cec05053c8e2f23",
+      "sha256": "a7355237a07d049806c5243428a2ec1c055115c0098ff97a059a01cc9e8943d8"
+    },
+    {
+      "file": "server/native-office/weclaw-gateway-process.ts",
+      "object": "d8c129ea36ffd9bb82ba6ad2b1458882cf9579c7",
+      "sha256": "bca65414d05139cf7996bed2d62199f7fe10ebb13e82037f9231017c9b16304f"
+    },
+    {
+      "file": "server/native-office/weclaw-gateway.ts",
+      "object": "c2c94077bb3e048ac85d042b538a3b743eacbf1f",
+      "sha256": "e099ae63206a85076b53dc82be5d0694e1640f46023c19a799c877c35453a265"
+    },
+    {
+      "file": "server/native-office/weclaw-gateway.test.ts",
+      "object": "f46353eabcdfd0df739c41666bf7c77deeebc11a",
+      "sha256": "40e7e7b6a2ee646b5cd5da4913094d7d4f279db6da12680a63a2a8e5c2eec096"
+    },
+    {
+      "file": "server/native-office/weclaw-desktop.ts",
+      "object": "12841d2cf59afd9b82554a1cdd76eba120d8d348",
+      "sha256": "ed4b007e2d78244932631c04d91e61437e8e65db70536858a73a223994a0e11d"
+    },
+    {
+      "file": "server/native-office/weclaw-desktop.test.ts",
+      "object": "b6c218a5cf260187fa77c8891f736e1a35ae8b75",
+      "sha256": "50ec17550fdf5f1373cf4b1140521204077d22b7ebf4539b865b3c74b043bd8f"
+    },
+    {
+      "file": "server/native-office/weclaw-runtime.ts",
+      "object": "3682dbe58bfb5dabce910f3e319daf0acd018f37",
+      "sha256": "84fa945f5f69a00072a3ba1412331108275fdff5ad3fa41a7e4c30640017706f"
+    },
+    {
+      "file": "server/native-office/weclaw-runtime.test.ts",
+      "object": "667b9e2e5bd668162a01148ff614cf2173a42484",
+      "sha256": "9f502fdc3fecca8b000f3da47cf14b89c88e4e8e12cfd98fe5450fc5b909bccc"
+    },
+    {
+      "file": "server/native-office/weclaw-sessions.ts",
+      "object": "a5940657390b8781793318fba9da2fec05fef956",
+      "sha256": "21d63ef481d4fb8c1bcaef1733b3a580287cae2b9be0ad83b24dc9c4228c9c85"
+    },
+    {
+      "file": "server/native-office/weclaw-sessions.test.ts",
+      "object": "80ea539e8cc67f6b6042dc485a0986c7f1e998c8",
+      "sha256": "522045b6c63f08c00fcfda4f9085b9cbab8711ffcbb5f37b851e7b923826b642"
+    },
+    {
+      "file": "server/native-office/weclaw-permissions.e2e.test.ts",
+      "object": "a1b811052b0d1a03bc320a409d84a768d15da864",
+      "sha256": "134df26c3625141b12404d6e5ab383920407c4f541fcff6e979795852e43b14f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/prototype/verify-weclaw-desktop-compat-20261215.mjs",
+      "object": "b0ae700b0f463fef04732801a5a82819ae505e63",
+      "sha256": "c9ad71ff3d8075bace5605ddf56da74e17440f16b7f43a633d0644eec61b0de4"
+    },
+    {
+      "file": "server/native-office/weclaw-chats.ts",
+      "object": "06d3130bb608baf15619a1432f417ae367a913f3",
+      "sha256": "2d0cc3760e305684542884e6af9774dde2ecf5dd9ae1208f619f50f8662e61c7"
+    },
+    {
+      "file": "server/native-office/weclaw-chats.test.ts",
+      "object": "3ef8ed4b8130ffb1b984f74f2727bb3738f68fc2",
+      "sha256": "289b98d689a38c337f1f387b3c3d2384d4029956ba497a5ab2fe9726de3d733b"
+    },
+    {
+      "file": "server/testing/weclaw-desktop.ts",
+      "object": "5defaad70cc31b3650a997a1133ceb63894b61db",
+      "sha256": "44e4cd5ae21a3c406e2b1f950acf947b5d6c935223dcb636a65242124302826c"
+    },
+    {
+      "file": "server/testing/fake-office-cli.ts",
+      "object": "cce7ac3703acf7d3b862857d65af8aa009b2e7a9",
+      "sha256": "a248002262bbb1f6eefc2139ecd80214d1b00ebd35ed4c9a886010f7a26bdc12"
+    },
+    {
+      "file": "server/drivers/chat-mcp-tools.ts",
+      "object": "473b2680b995eea544d4754c0daecb75b6e54d9c",
+      "sha256": "753d2649560d655b832c4fbc23a0622cc54f7766c57b0d226299ad956b0af784"
+    },
+    {
+      "file": "server/drivers/chat-mcp-tools.test.ts",
+      "object": "ec256b7cb8dbf30fe33a8f342e1a3605130243cf",
+      "sha256": "d9f1c197277d225d2287dd8db5108c10a03e13853a480867a7e3f4d1e894fa9e"
+    },
+    {
+      "file": "server/drivers/pi-agent.ts",
+      "object": "53902497f0597110780fbcc91b2224c5767451fd",
+      "sha256": "3aa7fef2265d04b85019ff4ada516deb1ddf5152a9e7a06d074d069ecf23eddb"
+    },
+    {
+      "file": "server/drivers/openai-chat.ts",
+      "object": "d145aaf84385848e2c47c8b0ef5f57a08eb09298",
+      "sha256": "7c4236f8c6971a059bc364aa546298b9341d186e9526c995848beeb3d2936300"
+    }
+  ],
+  "remaining": [
+    "Native whoami UUID to Chat.Uuid identity is unverified; production Chat title/visibility reading stays closed until the intranet follow-up.",
+    "Only the reported interactive trigger is implemented; background trigger semantics and stable trace-to-message association remain unverified.",
+    "The remote read-only report is not a local vendor original or real-account POST acceptance. Actual vendor writes, schema upgrades, exact-candidate full Windows matrix, installer, upgrade and release are separate.",
+    "Unmodified dependency consumers are deferred only to an authenticated exact-candidate complete eight-shard Windows matrix. All changed tests and mandatory contracts remain in this handoff.",
+    "Independent shared UI source guards failed in the previous handoff. This handoff will run them without relaxing or changing other authors' UI files."
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-15T10:00:20.135Z",
+  "status": "failed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T10:01:05.440Z",
+      "finishedAt": "2026-12-15T10:01:06.054Z",
+      "sha256": "d7dd4ee0c6365a9720e28597b0b8216de0891cdafcb6833b5e0e9c0f4a7d1f81"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/feedback/FeedbackDialog.dom.test.ts",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/codex-conversations.test.ts",
+        "server/pi-session-occupancy.test.ts",
+        "server/native-office/errors.test.ts",
+        "server/native-office/errors.e2e.test.ts",
+        "server/native-office/weclaw-gateway.test.ts",
+        "server/native-office/weclaw-desktop.test.ts",
+        "server/native-office/weclaw-runtime.test.ts",
+        "server/native-office/weclaw-sessions.test.ts",
+        "server/native-office/weclaw-permissions.e2e.test.ts",
+        "server/native-office/weclaw-chats.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T10:01:06.081Z",
+      "finishedAt": "2026-12-15T10:09:03.098Z",
+      "sha256": "62d8f7d2407a514eae14dd810231c42e80dea3257b300b69a69341d0d40fbf23"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T10:09:03.102Z",
+      "finishedAt": "2026-12-15T10:09:42.828Z",
+      "sha256": "417beff8bc6f3032a77f87a1bfd59052e3b63ebdeb5836de0f9d8c20f42779d8"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs",
+        "scripts/feedback-receiver/images.node-test.mjs"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T10:09:42.830Z",
+      "finishedAt": "2026-12-15T10:09:43.678Z",
+      "sha256": "7aa5a1ad2d64ad2c3870048f90ec1c52544e40a95e0ac3192fd8d7e071c78276"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-5.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T10:09:43.681Z",
+      "finishedAt": "2026-12-15T10:10:08.262Z",
+      "sha256": "721a4e7f0d6a35eaebde14cc654d01bc2bbafd4869a50673b15f034fe285e498"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "typecheck"
+      ],
+      "log": "check-6.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T10:10:08.265Z",
+      "finishedAt": "2026-12-15T10:10:16.016Z",
+      "sha256": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "lint"
+      ],
+      "log": "check-7.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T10:10:16.018Z",
+      "finishedAt": "2026-12-15T10:10:16.844Z",
+      "sha256": "5597d5c844b25724ec9d96a079084b56dcc293e27c822bd708b35545ad8e21ca"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "build:server"
+      ],
+      "log": "check-8.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T10:10:16.846Z",
+      "finishedAt": "2026-12-15T10:10:23.477Z",
+      "sha256": "9cd4b5335890062872d7a899983017d325956b41aa1b33e26b26d4822f0bdaab"
+    },
+    {
+      "argv": [
+        "node",
+        "--experimental-strip-types",
+        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/prototype/verify-weclaw-desktop-compat-20261215.mjs",
+        "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/bundled-handoff-1.json"
+      ],
+      "log": "check-9.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T10:10:23.480Z",
+      "finishedAt": "2026-12-15T10:10:25.989Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/native-office/weclaw-events.test.ts",
+        "server/native-office/weclaw-history.test.ts",
+        "server/native-office/weclaw-agent.test.ts"
+      ],
+      "log": "check-10.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T10:10:25.991Z",
+      "finishedAt": "2026-12-15T10:10:32.704Z",
+      "sha256": "65e7dc01be910ff98a0733fa5ae05c30b1336d38fe13c51fc1626942b6784c87"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-11.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T10:10:32.706Z",
+      "finishedAt": "2026-12-15T10:11:15.419Z",
+      "sha256": "f5f2012b9c3f7c07af29e630a10f61f493b96e632a4201146f27760336a142a6"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-12.log",
+      "status": "failed",
+      "startedAt": "2026-12-15T10:11:15.422Z",
+      "finishedAt": "2026-12-15T10:11:51.331Z",
+      "sha256": "38899daca327b004e8eb65f27db41442958b04a40fef104c07ca2b7cb754b2cc"
+    }
+  ],
+  "selection": {
+    "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+    "platform": "win32",
+    "relatedTests": [
+      "server/agents-bridge-gates.test.ts",
+      "server/agents-bridge-switch.test.ts",
+      "server/agents-turn.test.ts",
+      "server/approval-mode.test.ts",
+      "server/bot-api-host.test.ts",
+      "server/chat-replay-kinds.test.ts",
+      "server/cli-lifecycle.test.ts",
+      "server/cli-pair.test.ts",
+      "server/cli-printed-commands.test.ts",
+      "server/cli-setup.test.ts",
+      "server/cli.test.ts",
+      "server/computer-engine-removal.test.ts",
+      "server/context-budget-rules.test.ts",
+      "server/continuous-memory.test.ts",
+      "server/data-dir-entry-points.test.ts",
+      "server/engine-updates.test.ts",
+      "server/host-files.e2e.test.ts",
+      "server/host-files.test.ts",
+      "server/hosted-models.test.ts",
+      "server/image-engines.test.ts",
+      "server/local-models-once.test.ts",
+      "server/mcp-app-mounts.test.ts",
+      "server/native-cli-drivers.test.ts",
+      "server/native-cli-protocol.test.ts",
+      "server/restart.test.ts",
+      "server/retired-engine.test.ts",
+      "server/routines.test.ts",
+      "server/spend-alert-write-failure.test.ts",
+      "server/spend.test.ts",
+      "server/usage-caps.test.ts",
+      "scripts/testing/modelgo-links.test.ts",
+      "server/app-settings/cards.test.ts",
+      "server/app-settings/host.test.ts",
+      "server/drivers/agents-bridge-chat.test.ts",
+      "server/drivers/capability-fields.test.ts",
+      "server/drivers/cerebras.test.ts",
+      "server/drivers/chat-host-computer.test.ts",
+      "server/drivers/chat-mcp-browser-args.test.ts",
+      "server/drivers/chat-mcp-elicitation.test.ts",
+      "server/drivers/chat-mcp-tools.test.ts",
+      "server/drivers/chat-size-limit.test.ts",
+      "server/drivers/compat-reasoning.test.ts",
+      "server/drivers/greenference.test.ts",
+      "server/drivers/grok.test.ts",
+      "server/drivers/groq.test.ts",
+      "server/drivers/meta.test.ts",
+      "server/drivers/minimax.test.ts",
+      "server/drivers/mistral.test.ts",
+      "server/drivers/modelgo.test.ts",
+      "server/drivers/ollama-context.test.ts",
+      "server/drivers/ollama.test.ts",
+      "server/drivers/openai-chat-cached-input.test.ts",
+      "server/drivers/openai-chat-local-model.test.ts",
+      "server/drivers/openai-chat-safety-floor.test.ts",
+      "server/drivers/openai-chat-stream-retry.test.ts",
+      "server/drivers/openai-chat-tools.test.ts",
+      "server/drivers/openai-chat.test.ts",
+      "server/drivers/openai-compat-idle.test.ts",
+      "server/drivers/openai-compat-preparation.test.ts",
+      "server/drivers/openai-compat-reasoning.test.ts",
+      "server/drivers/openai-compat-reply-wait.test.ts",
+      "server/drivers/openai-compat.test.ts",
+      "server/drivers/openai-context-window.test.ts",
+      "server/drivers/openai-responses.test.ts",
+      "server/drivers/openrouter-free.test.ts",
+      "server/drivers/pi-agent.test.ts",
+      "server/drivers/tool-scope-coverage.test.ts",
+      "server/harness/registry.test.ts",
+      "server/host/engine-hints.test.ts",
+      "server/host/usage-cap-gate.test.ts",
+      "server/native-office/connections.test.ts",
+      "server/native-office/errors.e2e.test.ts",
+      "server/native-office/errors.test.ts",
+      "server/native-office/weclaw-agent.e2e.test.ts",
+      "server/native-office/weclaw-chats.test.ts",
+      "server/native-office/weclaw-desktop.test.ts",
+      "server/native-office/weclaw-events.test.ts",
+      "server/native-office/weclaw-gateway.test.ts",
+      "server/native-office/weclaw-history.test.ts",
+      "server/native-office/weclaw-permissions.e2e.test.ts",
+      "server/native-office/weclaw-runtime.test.ts",
+      "server/native-office/weclaw-sessions.test.ts",
+      "server/native-office/welink-messages.test.ts",
+      "server/native-office/welink-recovery.e2e.test.ts",
+      "server/routes/bot-usage.test.ts",
+      "server/routes/instances.test.ts",
+      "server/routes/openai-compat-endpoints.test.ts",
+      "server/routes/thread-read.test.ts",
+      "server/saved-steps/computer-client.test.ts",
+      "server/saved-steps/journal.test.ts",
+      "server/saved-steps/saved-steps.test.ts",
+      "server/runtime/capabilities.test.ts",
+      "server/themes/tool.test.ts",
+      "server/testing/fake-cua-driver.test.ts",
+      "server/drivers/acp/cline.test.ts",
+      "server/drivers/acp/command-code.test.ts",
+      "server/drivers/acp/copilot.test.ts",
+      "server/drivers/acp/devin.test.ts",
+      "server/drivers/acp/kiro.test.ts",
+      "server/drivers/acp/mistral-vibe.test.ts",
+      "server/drivers/acp/omp.test.ts"
+    ],
+    "windowsMatrix": {
+      "include": [
+        {
+          "os": "windows-2022",
+          "shard": 1,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 2,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 3,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 4,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 5,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 6,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 7,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 8,
+          "shards": 8,
+          "files": ""
+        }
+      ]
+    }
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "file-guard",
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ]
+    },
+    {
+      "name": "affected-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/feedback/FeedbackDialog.dom.test.ts",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/codex-conversations.test.ts",
+        "server/pi-session-occupancy.test.ts",
+        "server/native-office/errors.test.ts",
+        "server/native-office/errors.e2e.test.ts",
+        "server/native-office/weclaw-gateway.test.ts",
+        "server/native-office/weclaw-desktop.test.ts",
+        "server/native-office/weclaw-runtime.test.ts",
+        "server/native-office/weclaw-sessions.test.ts",
+        "server/native-office/weclaw-permissions.e2e.test.ts",
+        "server/native-office/weclaw-chats.test.ts"
+      ]
+    },
+    {
+      "name": "delegated-budget",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ]
+    },
+    {
+      "name": "feedback-contracts",
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs",
+        "scripts/feedback-receiver/images.node-test.mjs"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:\\Myself\\vibe_coding\\ai_bot\\scripts\\release\\preflight-vitest.mjs run C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel022-connector-capabilities-and-automation-reliability\\evidence\\weclaw-protocol-20261215\\handoff-core-attempt-1\\check-12.log.input.json\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  scripts/testing/file-size-ratchet.test.ts > source files stay a readable size > no listed file grows, and no new file over 1,000 lines goes unlisted\nAssertionError: See server/host/README.md: expected [ Array(1) ] to deeply equal []\n\n- Expected\n+ Received\n\n- []\n+ [\n+   \"src/components/AttachmentPreview.tsx grew to 1038 lines (listed at 1025): move code out, do not add here\",\n+ ]\n\n ❯ scripts/testing/file-size-ratchet.test.ts:74:51\n     72|       }\n     73|     }\n     74|     expect(problems, \"See server/host/README.md\").toEqual([]);\n       |                                                   ^\n     75|   });\n     76| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯\n\n FAIL  src/lib/copy-text.guard.test.ts > clipboard writes > go through copyText, never navigator.clipboard.writeText directly\nAssertionError: expected [ Array(1) ] to deeply equal []\n\n- Expected\n+ Received\n\n- []\n+ [\n+   \"components/bot-panel/LibraryTab.tsx\",\n+ ]\n\n ❯ src/lib/copy-text.guard.test.ts:24:20\n     22|   it(\"go through copyText, never navigator.clipboard.writeText directl…\n     23|     const direct = files.filter((file) => file.name !== HELPER && DIRE…\n     24|     expect(direct).toEqual([]);\n       |                    ^\n     25|   });\n     26|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  src/lib/copy-text.guard.test.ts > clipboard writes > scans the real sources: the helper itself is the one direct write it finds\nAssertionError: expected [ …(2) ] to deeply equal [ 'lib/copy-text.ts' ]\n\n- Expected\n+ Received\n\n  [\n+   \"components/bot-panel/LibraryTab.tsx\",\n    \"lib/copy-text.ts\",\n  ]\n\n ❯ src/lib/copy-text.guard.test.ts:29:91\n     27|   it(\"scans the real sources: the helper itself is the one direct writ…\n     28|     expect(files.length).toBeGreaterThan(100);\n     29|     expect(files.filter((file) => DIRECT_WRITE.test(file.text)).map((f…\n       |                                                                                           ^\n     30|     for (const sample of [\"navigator.clipboard.writeText(x)\", \"navigat…\n     31|       expect(DIRECT_WRITE.test(sample), sample).toBe(true);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯\n\n",
+  "finishedAt": "2026-12-15T10:11:51.333Z"
+}

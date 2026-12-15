@@ -1,0 +1,162 @@
+{
+  "browser": "Browser plugin not available; previously authorized independent Chrome, fresh contexts and isolated server",
+  "cases": [
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 1440,
+      "height": 900,
+      "mode": "manual",
+      "frame": {
+        "x": 340,
+        "y": 195.5,
+        "width": 760,
+        "height": 509
+      },
+      "manualCancel": true,
+      "invalidPath": true,
+      "realSave": true,
+      "mainThreadSync": true,
+      "lazyPermissions": true,
+      "privateFolder": true,
+      "focusReturn": true,
+      "scrollPreserved": true,
+      "closeButton": true,
+      "outside": true
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 1440,
+      "height": 900,
+      "mode": "manual",
+      "frame": {
+        "x": 340,
+        "y": 185.5,
+        "width": 760,
+        "height": 529
+      },
+      "manualCancel": true,
+      "invalidPath": true,
+      "realSave": true,
+      "mainThreadSync": true,
+      "lazyPermissions": true,
+      "privateFolder": true,
+      "focusReturn": true,
+      "scrollPreserved": true,
+      "closeButton": true,
+      "outside": true
+    },
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 390,
+      "height": 844,
+      "mode": "manual",
+      "frame": {
+        "x": 16,
+        "y": 143.5,
+        "width": 358,
+        "height": 557
+      },
+      "manualCancel": true,
+      "invalidPath": true,
+      "realSave": true,
+      "mainThreadSync": true,
+      "lazyPermissions": true,
+      "privateFolder": true,
+      "focusReturn": true,
+      "scrollPreserved": true,
+      "closeButton": true,
+      "outside": true
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 390,
+      "height": 844,
+      "mode": "manual",
+      "frame": {
+        "x": 16,
+        "y": 133.5,
+        "width": 358,
+        "height": 577
+      },
+      "manualCancel": true,
+      "invalidPath": true,
+      "realSave": true,
+      "mainThreadSync": true,
+      "lazyPermissions": true,
+      "privateFolder": true,
+      "focusReturn": true,
+      "scrollPreserved": true,
+      "closeButton": true,
+      "outside": true
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "expectedNetwork": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "location": {
+        "url": "http://127.0.0.1:5173/api/bots/e7dfc3a2-d1fb-4f46-ad90-8f3ac946a158",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "location": {
+        "url": "http://127.0.0.1:5173/api/bots/e7dfc3a2-d1fb-4f46-ad90-8f3ac946a158",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "location": {
+        "url": "http://127.0.0.1:5173/api/bots/e7dfc3a2-d1fb-4f46-ad90-8f3ac946a158",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "location": {
+        "url": "http://127.0.0.1:5173/api/bots/e7dfc3a2-d1fb-4f46-ad90-8f3ac946a158",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    }
+  ],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\working-folder-dialog\\sixth-zh-daylight-1440-manual.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\working-folder-dialog\\sixth-en-midnight-1440-manual.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\working-folder-dialog\\sixth-zh-daylight-390-manual.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\working-folder-dialog\\sixth-en-midnight-390-manual.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\working-folder-dialog\\sixth-zh-daylight-1440-native.png"
+  ],
+  "version": "159.0.8154.59",
+  "passed": false,
+  "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n143 !== 243\n",
+  "stack": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n143 !== 243\n\n    at close (file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/working-folder-dialog-20261215/check-ui.mjs:28:171)\n    at async file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/working-folder-dialog-20261215/check-ui.mjs:36:268",
+  "focus": {
+    "active": "<button type=\"button\" data-panel-page=\"folder\" class=\"flex min-h-[46px] items-center gap-2.5 px-3.5 py-[11px] focus-visible:-outline-offset-2 w-full text-left enabled:hover:bg-ink/[0.03] disabled:cursor-default disabled:opacity-45\"><span class=\"flex size-4 shrink-0 items-center justify-center text-ink-secondary\" aria-hidden=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-folder\" aria-hidden=\"true\"><path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"></path></svg></span><div class=\"min-w-[45%] flex-1\"><div class=\"text-[14px] font-medium text-ink\">工作文件夹</div></div><span class=\"inline-flex min-w-0 max-w-[45%] items-center gap-1 text-[13px] text-ink-secondary\"><span class=\"truncate\">C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-working-folder-dialog-VghkX8\\changed-project</span></span><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-right shrink-0 text-ink-tertiary\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"></path></svg></button>",
+    "entry": "<button type=\"button\" data-panel-page=\"folder\" class=\"flex min-h-[46px] items-center gap-2.5 px-3.5 py-[11px] focus-visible:-outline-offset-2 w-full text-left enabled:hover:bg-ink/[0.03] disabled:cursor-default disabled:opacity-45\"><span class=\"flex size-4 shrink-0 items-center justify-center text-ink-secondary\" aria-hidden=\"true\"><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-folder\" aria-hidden=\"true\"><path d=\"M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z\"></path></svg></span><div class=\"min-w-[45%] flex-1\"><div class=\"text-[14px] font-medium text-ink\">工作文件夹</div></div><span class=\"inline-flex min-w-0 max-w-[45%] items-center gap-1 text-[13px] text-ink-secondary\"><span class=\"truncate\">C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-working-folder-dialog-VghkX8\\changed-project</span></span><svg xmlns=\"http://www.w3.org/2000/svg\" width=\"15\" height=\"15\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" class=\"lucide lucide-chevron-right shrink-0 text-ink-tertiary\" aria-hidden=\"true\"><path d=\"m9 18 6-6-6-6\"></path></svg></button>"
+  },
+  "url": "http://127.0.0.1:5173/__working-folder-dialog.html?lang=zh&skin=daylight",
+  "body": "工作文件夹弹窗隔离验证\n打开概览\n编辑头像\nWB打卡鸡\nWorkBuddy 打卡看守\n概览\n资料库\n电脑\n例行任务\n尚无调度。\n机器人设置\n角色设定\n模型\nVerification Pi fixture-model\n权限\n请求批准\n偏好\n回复风格\n默认\n通知\n更多\n执行记录\n更多设置\n能力与上下文\n记忆\n还没有\n技能\n无\n工作文件夹\nC:\\Users\\henry\\AppData\\Local\\Temp\\aibot-working-folder-dialog-VghkX8\\changed-project\n{\"selectedId\":\"e7dfc3a2-d1fb-4f46-ad90-8f3ac946a158\",\"settingsOpen\":true,\"computerOpen\":false}"
+}

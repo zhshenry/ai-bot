@@ -87,6 +87,18 @@ afterEach(() => {
 });
 
 describe("the phone composer", () => {
+  it("places pasted text inside the field pill while keeping the phone's plus outside", () => {
+    restoreComposerDraft(`bot:${bot.id}:${bot.threadId}`, { text: "", attachments: [
+      { kind: "paste", id: "paste", text: "Read this pasted text", lines: 1, size: 21 },
+    ] });
+    render({ bot });
+    const card = container.querySelector("[data-pasted-text-attachment]")!;
+    expect(card.parentElement?.parentElement?.contains(container.querySelector("textarea"))).toBe(true);
+    expect(card.parentElement?.parentElement?.contains(plus())).toBe(false);
+    click(card.querySelector('button[aria-label="Remove pasted text"]'));
+    expect(container.querySelector("[data-pasted-text-attachment]")).toBeNull();
+  });
+
   it("shows a round + beside the pill, with an inverse voice button", () => {
     render({ bot });
     expect(plus()).not.toBeNull();

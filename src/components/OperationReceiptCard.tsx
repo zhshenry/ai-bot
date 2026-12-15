@@ -26,7 +26,7 @@ function Target({ target, bots }: { target: ReceiptTarget; bots: readonly Bot[] 
   return <div data-receipt-target={target.id} className="flex min-w-0 items-center gap-3">
     <BotAvatar bot={bot} state="happy" size={32} animated={false} motion="none" motionKey={0} label="" />
     <div className="min-w-0"><p className="truncate text-[15px] font-semibold leading-5 text-ink" title={bot.name}>{bot.name}</p>
-      {title && <p className="mt-0.5 truncate text-[13px] leading-5 text-ink-secondary" title={title}>{title}</p>}
+      {target.action === "created" && title && <p className="mt-0.5 truncate text-[13px] leading-5 text-ink-secondary" title={title}>{title}</p>}
     </div>
   </div>;
 }
@@ -57,7 +57,7 @@ function ReceiptEntry({ receipt, bots, threadId, name, undone, onUndone, standal
   const sending = useRef(false), trigger = useRef<HTMLButtonElement>(null), id = useId();
   const fields = receipt.targets.flatMap((target) => target.fields);
   const field = fields.length === 1 ? fields[0] : undefined;
-  const difference = field && typeof field.before === "string" && typeof field.after === "string" ? changedText(field.before, field.after) : undefined;
+  const difference = field && field.key !== "soul" && typeof field.before === "string" && typeof field.after === "string" ? changedText(field.before, field.after) : undefined;
   const briefChange = difference && difference.before[1].length + difference.after[1].length < 100 && (difference.before[1] || difference.after[1]);
   const undo = async () => {
     if (!threadId || sending.current || undone || !receipt.canUndo) return;
@@ -86,7 +86,7 @@ function ReceiptEntry({ receipt, bots, threadId, name, undone, onUndone, standal
     </> : <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
       <div className="min-w-0 flex-1 basis-40 text-[14px] leading-5">
         <p className="text-[13px] text-ink-secondary">{fields.map(label).join(activeLocale() === "zh" ? "、" : ", ")}</p>
-        {field && (field.key === "name" && field.before !== undefined || briefChange)
+        {field?.key === "soul" ? <p className="mt-1">{t("receipt.roleUpdated")}</p> : field && (field.key === "name" && field.before !== undefined || briefChange)
           ? <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 break-all"><span>{value(field.key === "name" ? field.before : difference!.before[1])}</span><ArrowRight size={14} aria-hidden="true" className="shrink-0 text-ink-tertiary" /><span>{value(field.key === "name" ? field.after : difference!.after[1])}</span></p>
           : <p className="mt-1 line-clamp-2 whitespace-pre-wrap break-words">{fields.length === 1 && fields[0].key !== "soul" ? value(fields[0].after) : t("receipt.fieldsUpdated")}</p>}
       </div>{controls}
@@ -129,6 +129,6 @@ export function OperationReceiptCard({ messages, bots: provided, threadId, name 
       {receipts.map((receipt, index) => <ReceiptEntry key={receipt.requestId} receipt={receipt} bots={bots} threadId={threadId} name={name} undone={undone(receipt)} standalone={!common} anchor={index === 0}
         onUndone={() => setUndoneIds((previous) => new Set([...previous, receipt.requestId]))} />)}
     </div>
-    {common && <div className="border-t border-hairline/60 pt-3"><Executor receipt={receipts[0]} bots={bots} name={name} /></div>}
+    {common && receipts.some((receipt) => receipt.botId !== receipt.targets[0].id) && <div className="border-t border-hairline/60 pt-3"><Executor receipt={receipts[0]} bots={bots} name={name} /></div>}
   </section>;
 }

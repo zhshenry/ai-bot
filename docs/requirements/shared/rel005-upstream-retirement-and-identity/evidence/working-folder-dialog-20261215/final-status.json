@@ -1,0 +1,57 @@
+{
+  "at": "2026-12-15T06:07:26.267Z",
+  "ready": false,
+  "developmentReady": false,
+  "featureVerified": true,
+  "releaseReady": false,
+  "scope": "概览工作文件夹弹窗",
+  "receipts": [
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/handoff-source/receipt.json",
+      "sha256": "4786cd48dafcb66f3f913790e5efdba9e28280bbdd835754eb7f2ec90cbd0cd3",
+      "status": "failed",
+      "files": 8,
+      "checks": 3,
+      "related": 234,
+      "notRun": [
+        "ci-contracts",
+        "source-guards",
+        "file-guard",
+        "affected-contracts",
+        "delegated-budget",
+        "feedback-contracts",
+        "release-tools"
+      ]
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/handoff-docs/receipt.json",
+      "sha256": "d7a9834673d2e39f6baa07eeae08adf622b4873e1d74e9681aa304873db91d50",
+      "status": "passed",
+      "files": 45,
+      "checks": 4,
+      "related": 0,
+      "notRun": []
+    }
+  ],
+  "targeted": {
+    "files": 7,
+    "passed": 111
+  },
+  "ui": {
+    "environments": 6,
+    "browser": "159.0.8154.59",
+    "expectedInvalidPath400": 4,
+    "report": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/seventh-ui.json"
+  },
+  "blockers": [
+    {
+      "test": "src/components/DesktopAppCard.dom.test.ts",
+      "reason": "前置已知关联消费者仍失败；完整关联及其余必需门禁未执行",
+      "proof": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/independent-blocker.json"
+    }
+  ],
+  "remaining": [
+    "标准源码交接保持failed，不将未执行门禁计作通过。",
+    "准确候选完整Windows、真实安装及发行未请求、未执行。"
+  ]
+}

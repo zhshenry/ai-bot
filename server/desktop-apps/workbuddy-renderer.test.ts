@@ -46,14 +46,37 @@ test("calls the native create, load, rename and delete channels with their origi
   expect(f.native).toHaveBeenCalledWith("session:delete", undefined, "native-chat");
 });
 
-test("rejects another account, project, session, unknown operation and unsupported version", async () => {
+test("rejects another account, project, session, unknown operation and malformed version", async () => {
   const f = fixture();
   await expect(f.call("inspect", { sessionId: "other" })).rejects.toThrow("identity");
   await expect(f.call("inspect", { project: "C:\\other" })).rejects.toThrow("identity");
   await expect(f.call("arbitrary-channel")).rejects.toThrow("Unsupported");
   f.account("someone-else"); await expect(f.call("inspect")).rejects.toThrow("account");
-  f.account("fixture-user"); f.page.workbuddyDesktop.appVersion = "99.0.0";
-  await expect(f.call("probe")).rejects.toThrow("Unsupported");
+  f.account("fixture-user"); f.page.workbuddyDesktop.appVersion = "unknown";
+  await expect(f.call("probe")).rejects.toThrow("AIBOT_WORKBUDDY_version");
+});
+
+test.each(["5.12.2", "5.12.3", "5.13.1", "5.13.2"])("WorkBuddy %s accepts the verified named bridge without a version whitelist", async version => {
+  const f = fixture(); f.page.workbuddyDesktop.appVersion = version;
+  expect(await f.call("probe")).toEqual({ account: "fixture-user", version });
+  expect(await f.call("inspect")).toMatchObject({ sessionId: "native-chat", model: "original" });
+  expect(f.native.mock.calls.every(([channel]) => ["auth:getAccount", "session:get"].includes(channel))).toBe(true);
+});
+
+test.each(["__wbInvoke", "__wbEventBridge"])("WorkBuddy rejects a missing %s before native calls", async field => {
+  const f = fixture(); f.page[field] = {};
+  await expect(f.call("probe")).rejects.toThrow("AIBOT_WORKBUDDY_protocol");
+  expect(f.native).not.toHaveBeenCalled();
+});
+
+test("WorkBuddy distinguishes sign-out from a different signed-in account", async () => {
+  const f = fixture(); f.account("");
+  await expect(f.call("probe")).rejects.toThrow("AIBOT_WORKBUDDY_login");
+  f.account("other"); await expect(f.call("probe")).rejects.toThrow("AIBOT_WORKBUDDY_account");
+});
+test("WorkBuddy rejects an unrecognized account response as a protocol change", async () => {
+  const f = fixture(); f.native.mockResolvedValue({ userId: "fixture-user" } as any);
+  await expect(f.call("probe")).rejects.toThrow("AIBOT_WORKBUDDY_protocol");
 });
 
 test("does not send into a busy foreground chat", async () => {

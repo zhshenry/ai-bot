@@ -1,0 +1,15 @@
+{
+  "browser": "Browser plugin not available; previously authorized independent Chrome, fresh contexts and isolated server",
+  "cases": [],
+  "errors": [
+    "SyntaxError: Unexpected end of JSON input"
+  ],
+  "console": [],
+  "expectedNetwork": [],
+  "screenshots": [],
+  "version": "159.0.8154.59",
+  "passed": false,
+  "failure": "Error: page.waitForFunction: SyntaxError: Unexpected end of JSON input\n    at JSON.parse (<anonymous>)\n    at eval (eval at predicate (eval at evaluate (:311:30)), <anonymous>:1:10)\n    at predicate (eval at evaluate (:311:30), <anonymous>:7:27)\n    at next (eval at evaluate (:311:30), <anonymous>:29:33)\n    at eval (eval at evaluate (:311:30), <anonymous>:42:13)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)",
+  "url": "http://127.0.0.1:5173/__working-folder-dialog.html?lang=zh&skin=daylight",
+  "body": "工作文件夹弹窗隔离验证\n打开概览\n编辑头像\nWB打卡鸡\nWorkBuddy 打卡看守\n概览\n资料库\n电脑\n例行任务\n尚无调度。\n机器人设置\n角色设定\n模型\nVerification Pi fixture-model\n权限\n请求批准\n偏好\n回复风格\n默认\n通知\n更多\n执行记录\n更多设置\n谁可以查看\n谁可以查看\n所有能登录的人\n能力与上下文\n记忆\n还没有\n技能\n无\n工作文件夹\nC:\\Users\\henry\\AppData\\Local\\Temp\\aibot-working-folder-dialog-zp1TBB\\original-project-with-a-long-name-for-wrapping\n{\"selectedId\":\"aa48798b-6227-4d17-8a73-afe46980b9fb\",\"settingsOpen\":true,\"computerOpen\":false}"
+}

@@ -1,0 +1,109 @@
+{
+  "cases": [
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 1440,
+      "height": 900,
+      "frame": {
+        "x": 340,
+        "y": 70,
+        "width": 760,
+        "height": 760
+      },
+      "lazyLoad": true,
+      "sameWindow": true,
+      "privateSave": true,
+      "sharedEditPinHistory": true,
+      "bothDraftsAndScroll": true,
+      "nativePickerEscape": true,
+      "sharedAddDelete": true,
+      "isolation": true,
+      "focusReturn": true,
+      "screenshots": [
+        "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\memory-scope-tabs\\fourth-zh-daylight-1440-bot.png",
+        "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\memory-scope-tabs\\fourth-zh-daylight-1440-all.png"
+      ]
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 1440,
+      "height": 900,
+      "frame": {
+        "x": 340,
+        "y": 70,
+        "width": 760,
+        "height": 760
+      },
+      "lazyLoad": true,
+      "sameWindow": true,
+      "privateSave": true,
+      "sharedEditPinHistory": true,
+      "bothDraftsAndScroll": true,
+      "nativePickerEscape": true,
+      "sharedAddDelete": true,
+      "isolation": true,
+      "focusReturn": true,
+      "screenshots": [
+        "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\memory-scope-tabs\\fourth-en-midnight-1440-bot.png",
+        "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\memory-scope-tabs\\fourth-en-midnight-1440-all.png"
+      ]
+    },
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 390,
+      "height": 844,
+      "frame": {
+        "x": 16,
+        "y": 42,
+        "width": 358,
+        "height": 760
+      },
+      "lazyLoad": true,
+      "sameWindow": true,
+      "privateSave": true,
+      "sharedEditPinHistory": true,
+      "bothDraftsAndScroll": true,
+      "nativePickerEscape": true,
+      "sharedAddDelete": true,
+      "isolation": true,
+      "focusReturn": true,
+      "screenshots": [
+        "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\memory-scope-tabs\\fourth-zh-daylight-390-bot.png",
+        "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\memory-scope-tabs\\fourth-zh-daylight-390-all.png"
+      ]
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 900,
+      "height": 600,
+      "frame": {
+        "x": 70,
+        "y": 16,
+        "width": 760,
+        "height": 568
+      },
+      "lazyLoad": true,
+      "sameWindow": true,
+      "privateSave": true,
+      "sharedEditPinHistory": true,
+      "bothDraftsAndScroll": true,
+      "nativePickerEscape": true,
+      "sharedAddDelete": true,
+      "isolation": true,
+      "focusReturn": true,
+      "screenshots": [
+        "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\memory-scope-tabs\\fourth-en-midnight-900-bot.png",
+        "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\memory-scope-tabs\\fourth-en-midnight-900-all.png"
+      ]
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "browser": "Previously authorized independent Chrome, fresh contexts and isolated fixture",
+  "version": "159.0.8154.59",
+  "passed": true
+}

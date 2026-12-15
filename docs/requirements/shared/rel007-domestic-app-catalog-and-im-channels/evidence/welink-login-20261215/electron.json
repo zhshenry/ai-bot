@@ -1,0 +1,33 @@
+{
+  "checks": [
+    "QR image through real child/preload/IPC; sending disabled",
+    "regeneration replaces the owned login child",
+    "phone-scanned output does not authorize sending",
+    "separate real auth status confirms login and hides QR",
+    "expired status reopens sign-in and closes summary sending",
+    "browser fallback and cancellation preserve disabled send",
+    "terminal fallback is explicit and later rechecked",
+    "only auth login/status executed; no IM send",
+    "closing the actual dialog exits its exact Windows login child"
+  ],
+  "screenshots": [
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\welink-login-20261215\\electron-1797348184208\\01-qr-780.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\welink-login-20261215\\electron-1797348184208\\02-ready-780.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\welink-login-20261215\\electron-1797348184208\\03-ready-390.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\welink-login-20261215\\electron-1797348184208\\04-qr-390.png"
+  ],
+  "boundaries": [
+    "Formal FeedbackDialog, real preload/IPC and real Windows test program; QR is synthetic and not a WeLink account",
+    "No production network, browser or terminal opened, no feedback sent"
+  ],
+  "calls": [
+    "36416|auth status",
+    "37728|auth login",
+    "39864|auth login",
+    "33308|auth status",
+    "39736|auth status",
+    "45656|auth login",
+    "38216|auth status"
+  ],
+  "passed": true
+}

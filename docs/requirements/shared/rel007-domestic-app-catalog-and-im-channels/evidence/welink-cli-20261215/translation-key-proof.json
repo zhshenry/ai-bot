@@ -1,0 +1,97 @@
+{
+  "at": "2026-12-15T13:59:44.064Z",
+  "passed": true,
+  "keys": [
+    {
+      "key": "welinkCli.selected",
+      "enHash": "6fe5a5624d043b47bc7e65d87ca0656af12f7e388298a2f22a84f1b6d3ec5acd",
+      "zhHash": "bb3de037940c8820a9dfcb0b846193d9b818d3e48330f2669089ed5d5f5875c0"
+    },
+    {
+      "key": "welinkCli.automatic",
+      "enHash": "eac4a37806bd547f0af9e2b9859eecf3979c6320b3e5ad780629416b121820b9",
+      "zhHash": "19c78bc19acf9a3acf91fcc667d2e99855c3db38e42bc2f3258ece280cb188a3"
+    },
+    {
+      "key": "welinkCli.missing",
+      "enHash": "471d175376b25619ccf095a5b390f85e52deaa69643aadffe6f8e53caaedf540",
+      "zhHash": "ad522b705c39d22c0180fff9115ecc1e45e01c832b35cb9ddcdfa9bc313024da"
+    },
+    {
+      "key": "welinkCli.fallback",
+      "enHash": "2f3d183f02f6c972c21ebdc3f7be868040c8ec55c86c9196821e9279a1343926",
+      "zhHash": "d6715326a0f56854d252b5d918ac4409f38fc6c748e8da72a5e6361712f70f26"
+    },
+    {
+      "key": "welinkCli.invalidSaved",
+      "enHash": "b76ab24510a40bd26755759d906ae3ff6e9d2109e44eb91fc2f1d75feb9520aa",
+      "zhHash": "1d598a44677d6d552a21445e4cd8150d0b6ffb5dff41efe8d105d481e7dd7f70"
+    },
+    {
+      "key": "welinkCli.choose",
+      "enHash": "ce6f222fde41adc717d99def5d2c71a73bb508680871103649d827ccd137d898",
+      "zhHash": "a8b9f03e626a97c60e35c5bba3eec4bb9d4b250cbd75c7ae2017b832b079d967"
+    },
+    {
+      "key": "welinkCli.reselect",
+      "enHash": "b2f1b8155ac8cd3b80181b88aa680f04a6e2e29f64483e7d23451f5bdf11ee39",
+      "zhHash": "d328c7aa0470f109e8295ed5aeff6d9481d0705b01647aa07578a5c6172f9839"
+    },
+    {
+      "key": "welinkCli.reset",
+      "enHash": "b9eb885f1c57162015ccc2c41690973307687cabbab06a66cc5dfbb5327333f3",
+      "zhHash": "d9dd5418f67cdf2912ccfcdf6b737cacf0daa60ba6ab37f7a784592de1a93e9b"
+    },
+    {
+      "key": "welinkCli.invalid",
+      "enHash": "c3ad4b6eff02a8777488ffb7e7b15fe5d62509916a5aab9d523e069034403ef6",
+      "zhHash": "7a393a2a901ebc70e6368ce7b7ab1ac8556943b198505e5b2bf8c8167063d0ee"
+    },
+    {
+      "key": "welinkCli.install",
+      "enHash": "d7ca5fdd3b0579f66f87971793792d68eab44d6cd6e9b8f50375d0724a2d6876",
+      "zhHash": "c5a01527da364abfd2413d5033fd75fb34057c3c2282fcead71f144b0db4fa63"
+    },
+    {
+      "key": "welinkCli.retryInstall",
+      "enHash": "c427806807419ac63b6e3946fdc7c53e3c56880576a107f6a0863a664e253130",
+      "zhHash": "a688483901146f46af6f96cfe35df476be38f697e6687e184bfc7086ec2b8b25"
+    },
+    {
+      "key": "welinkCli.phase.checking",
+      "enHash": "08179171744b80369c48b7c5c53846ee243cd121c28ec4a5edc469a3b381b4a8",
+      "zhHash": "424597a945ad396a5dcb30980b3eb12d85ba570fb64cc3f5888c00059c3008b8"
+    },
+    {
+      "key": "welinkCli.phase.downloading",
+      "enHash": "c9cf05c29d5b87194c362cf40adb13412949a493ef4822d7f35fdd3cfb24f33c",
+      "zhHash": "2f184d9874f04f116dea6a6d39bd664d1385396cd3da0f201e44472f917784e3"
+    },
+    {
+      "key": "welinkCli.phase.verifying",
+      "enHash": "bf3f2df4b3431769e995af55adefeaf6058e00fc9e1d9ac2be3b50905fc0c924",
+      "zhHash": "46593048a41629ef98b23639a9024810fad5a32b4f9774e7304cb4241a2f23c3"
+    },
+    {
+      "key": "welinkCli.phase.done",
+      "enHash": "45cf0a20b9359d98ae57c3c24973ce17b0850c8b083779fe254a9ec62f3496c6",
+      "zhHash": "47665604c2e28d421a8394f3d693841f58b7ccc1d6310e59d5a6de98d3e4d754"
+    },
+    {
+      "key": "welinkCli.phase.error",
+      "enHash": "f49be83d8034376b6d03f4383b737ce11abd5eb5508689c8f95bf4450acfb0ef",
+      "zhHash": "b641a52d65958f8c0975575d4b6b13cc23977a2b025f8cf18b724d1e2f1bd460"
+    },
+    {
+      "key": "welinkCli.bound",
+      "enHash": "8114faeb18da520536115a0a3a11fcb5f48505f2338382d25aec8f7067a485ce",
+      "zhHash": "0d00f5c1202edef0e28d1b313b377b1e31ca42836c8f0cb45f9cfd59324ccd61"
+    },
+    {
+      "key": "welinkCli.details",
+      "enHash": "7ee3b59cbad939853d9cebb2a53a1eaab76b7fc62d033192cdc6b28c221a956d",
+      "zhHash": "a87601edf2a25a0570e4829cd83367efbc886488c400208e73fda32c5090f32a"
+    }
+  ],
+  "basis": "Final isolated Electron bundle and recorded English hashes; all 18 WeLink CLI labels unchanged despite other shared locale edits"
+}

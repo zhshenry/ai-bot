@@ -1,0 +1,6 @@
+{
+  "status": "interrupted",
+  "reason": "Review found that WorkBuddy same-account explicit reauthorization should reuse the owned bridge; only a changed installation must launch a new bridge. Preserve this attempt and regenerate exact-scope handoff.",
+  "stoppedPid": 45964,
+  "time": "2026-12-15T14:47:57.2944671+08:00"
+}

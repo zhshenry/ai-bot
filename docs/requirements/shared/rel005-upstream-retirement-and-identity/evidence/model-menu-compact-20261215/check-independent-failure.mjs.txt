@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync, cpSync } from 'node:fs';
+import { join } from 'node:path';
+
+const root='C:/Myself/vibe_coding/ai_bot', target='C:/Users/henry/.codex/worktrees/model-menu-compact-20261215/ai_bot';
+const evidence=join(root,'docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215');
+const test='src/components/DesktopAppCard.dom.test.ts';
+function run(name) {
+  const result=spawnSync(process.execPath,[join(target,'node_modules/vitest/vitest.mjs'),'run',test,'--reporter=json','--outputFile='+join(evidence,name+'.json')],{cwd:target,encoding:'utf8',windowsHide:true,env:{...process.env,AI_BOT_VITEST_WORKERS:'1',AI_BOT_VITEST_E2E:'all'},maxBuffer:8*1024*1024});
+  writeFileSync(join(evidence,name+'.log'),(result.stdout??'')+(result.stderr??''),{flag:'wx'});
+  assert.equal(result.status,1);
+  const report=JSON.parse(readFileSync(join(evidence,name+'.json'),'utf8'));
+  assert.equal(report.numFailedTests,1);
+  const failures=report.testResults.flatMap(x=>x.assertionResults).filter(x=>x.status==='failed');
+  assert.equal(failures.length,1);
+  assert(failures[0].fullName.includes('refreshes lost connection state without relaunching or mutating the native app'));
+  return {passed:report.numPassedTests,failed:report.numFailedTests,signature:{name:failures[0].fullName,messages:failures[0].failureMessages}};
+}
+const changes=[
+  ['src/components/ModelPicker.tsx','export const SIMPLE_POPOVER_WIDTH = 288;','export const SIMPLE_POPOVER_WIDTH = 324;'],
+  ['src/components/SimpleModelMenu.tsx','<Gutter><InstanceProviderMark instance={instance} size={14} subtle /></Gutter>','<Gutter />'],
+  ['src/components/model-menu-keys.ts','row.querySelector("[data-simple-model-text]")?.textContent ?? row.textContent ?? ""','row.textContent ?? ""'],
+];
+const originals=new Map(changes.map(([file])=>[file,readFileSync(join(target,file))]));
+const current=run('independent-with-menu');
+let previous;
+try {
+  for(const [file,from,to] of changes){const text=originals.get(file).toString('utf8');assert.equal(text.split(from).length,2,file);writeFileSync(join(target,file),text.replace(from,to));}
+  previous=run('independent-without-menu');
+} finally { for(const [file,bytes] of originals)writeFileSync(join(target,file),bytes); }
+for(const [file,bytes] of originals)assert.deepEqual(readFileSync(join(target,file)),bytes,file);
+assert.deepEqual(current.signature,previous.signature);
+const proof={at:new Date().toISOString(),test,baselineHead:'756b8012d56d4375508a8374ce08f3d0dfa7ccfc',sameEnvironment:true,onlyThreeMenuChangesReverted:true,otherAuthorChangesPreserved:true,current:{passed:current.passed,failed:current.failed},withoutMenuChange:{passed:previous.passed,failed:previous.failed},sameFailure:true,sourceRestored:true,failure:current.signature.name};
+writeFileSync(join(evidence,'independent-failure.json'),JSON.stringify(proof,null,2)+'\n',{flag:'wx'});
+cpSync(import.meta.filename,join(evidence,'check-independent-failure.mjs.txt'),{force:false,errorOnExist:true});
+console.log(JSON.stringify(proof));

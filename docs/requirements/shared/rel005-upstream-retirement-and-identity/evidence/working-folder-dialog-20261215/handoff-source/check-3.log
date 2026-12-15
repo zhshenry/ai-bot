@@ -1,0 +1,58 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ src/components/DesktopAppCard.dom.test.ts (9 tests | 1 failed) 64ms
+   ✓ opens 'TRAE CN' details from read-only connection state without connecting 17ms
+   ✓ opens 'Qoder CN' details from read-only connection state without connecting 2ms
+   ✓ shows capabilities and disconnected state separately in en 6ms
+   ✓ shows capabilities and disconnected state separately in zh 11ms
+   ✓ uses one color for checking and connecting, and another when this host cannot connect 6ms
+   × refreshes lost connection state without relaunching or mutating the native app 10ms
+   ✓ reports connection-state read failure without claiming the app is missing 3ms
+   ✓ does not render an old result when another app's request completes first 4ms
+   ✓ aborts a pending connection-state read when details close 3ms
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 8 passed (9)
+   Start at  13:59:12
+   Duration  3.76s (transform 2.25s, setup 1.46s, import 1.49s, tests 64ms, environment 509ms)
+
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/DesktopAppCard.dom.test.ts > refreshes lost connection state without relaunching or mutating the native app
+AssertionError: expected 'TRAE CNConnectWhat can it do?ChatsVie…' to contain 'Reconnect the same account. Check the…'
+
+Expected: "Reconnect the same account. Check the app version and selected project."
+Received: "TRAE CNConnectWhat can it do?ChatsView · Create · Continue · Stop · Rename · DeleteDaily creditsQuery · Claim · Scheduled Bot check-in · CSV logCurrent connection status:The connection closed. Connect again.Usage tips:First close the app normally, then connect here to open it through AI Bot. TRAE needs an IDE window. Disconnecting leaves the app open.Bind a chat before continuing. New chats use registered projects. In TRAE, open that project in the connected IDE window first; original model and rules apply.Rename, delete and stop need confirmation. Native tool approvals stay in the original app. Unknown results are not retried.Say “Check me in daily and keep a CSV log” in this Bot’s chat. Rewards and eligibility come from the current activity; no activity means no claim.Protocol checked against v3.4.25 / 3.4.33; real account and native-window acceptance is still pending."
+
+ ❯ src/components/DesktopAppCard.dom.test.ts:65:74
+     63|   fixture.api.mockResolvedValue({ ...disconnected, state: "unavailable…
+     64|   await act(async () => root.render(createElement(DesktopAppCard, { id…
+     65|   expect(fixture.api).toHaveBeenCalledTimes(2); expect(host.textConten…
+       |                                                                          ^
+     66|   expect(host.querySelector("[data-connection-tone]")?.getAttribute("d…
+     67|   expect(fixture.api.mock.calls.every(([, init]) => (init.method ?? "G…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+Command failed: C:\Program Files\nodejs\node.exe C:\Myself\vibe_coding\ai_bot\scripts\release\preflight-vitest.mjs run C:\Myself\vibe_coding\ai_bot\docs\requirements\shared\rel005-upstream-retirement-and-identity\evidence\working-folder-dialog-20261215\handoff-source\check-3.log.input.json
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/components/DesktopAppCard.dom.test.ts > refreshes lost connection state without relaunching or mutating the native app
+AssertionError: expected 'TRAE CNConnectWhat can it do?ChatsVie…' to contain 'Reconnect the same account. Check the…'
+
+Expected: "Reconnect the same account. Check the app version and selected project."
+Received: "TRAE CNConnectWhat can it do?ChatsView · Create · Continue · Stop · Rename · DeleteDaily creditsQuery · Claim · Scheduled Bot check-in · CSV logCurrent connection status:The connection closed. Connect again.Usage tips:First close the app normally, then connect here to open it through AI Bot. TRAE needs an IDE window. Disconnecting leaves the app open.Bind a chat before continuing. New chats use registered projects. In TRAE, open that project in the connected IDE window first; original model and rules apply.Rename, delete and stop need confirmation. Native tool approvals stay in the original app. Unknown results are not retried.Say “Check me in daily and keep a CSV log” in this Bot’s chat. Rewards and eligibility come from the current activity; no activity means no claim.Protocol checked against v3.4.25 / 3.4.33; real account and native-window acceptance is still pending."
+
+ ❯ src/components/DesktopAppCard.dom.test.ts:65:74
+     63|   fixture.api.mockResolvedValue({ ...disconnected, state: "unavailable…
+     64|   await act(async () => root.render(createElement(DesktopAppCard, { id…
+     65|   expect(fixture.api).toHaveBeenCalledTimes(2); expect(host.textConten…
+       |                                                                          ^
+     66|   expect(host.querySelector("[data-connection-tone]")?.getAttribute("d…
+     67|   expect(fixture.api.mock.calls.every(([, init]) => (init.method ?? "G…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

@@ -1,0 +1,94 @@
+{
+  "source": ".aibot-scratch/verify-evidence/rel019-outbound-segmented-20261215/browser-results.jsonl",
+  "browser": "Project agent-browser with isolated Chrome profile",
+  "viewport": [
+    807,
+    726,
+    1
+  ],
+  "final": {
+    "approvalMode": "full",
+    "group": {
+      "height": 28,
+      "width": 661,
+      "x": 73,
+      "y": 371
+    },
+    "options": [
+      {
+        "background": "rgb(255, 255, 255)",
+        "checked": "true",
+        "client": 329,
+        "font": "500 13px / 20px \"Geist Variable\", \"Segoe UI\", system-ui, sans-serif",
+        "label": "每次都询问",
+        "scroll": 329,
+        "shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(28, 28, 28, 0.12) 0px 0px 0px 0.5px inset"
+      },
+      {
+        "background": "rgba(0, 0, 0, 0)",
+        "checked": "false",
+        "client": 329,
+        "font": "415 13px / 20px \"Geist Variable\", \"Segoe UI\", system-ui, sans-serif",
+        "label": "无需询问，直接发送",
+        "scroll": 329,
+        "shadow": "none"
+      }
+    ],
+    "outbound": {
+      "policy": "ask"
+    }
+  },
+  "savedChanges": [
+    {
+      "saved": {
+        "policy": "allow"
+      },
+      "selected": [
+        "无需询问，直接发送"
+      ]
+    },
+    {
+      "saved": {
+        "policy": "ask"
+      },
+      "selected": [
+        "每次都询问"
+      ]
+    },
+    {
+      "focused": "无需询问，直接发送",
+      "keyboard": "Space",
+      "outline": "solid",
+      "saved": {
+        "policy": "allow"
+      }
+    },
+    {
+      "focused": "每次都询问",
+      "keyboard": "Shift+Tab then Enter",
+      "saved": {
+        "policy": "ask"
+      }
+    }
+  ],
+  "narrow": {
+    "height": 44,
+    "options": [
+      {
+        "client": 129,
+        "height": 40,
+        "label": "每次都询问",
+        "scroll": 129
+      },
+      {
+        "client": 129,
+        "height": 40,
+        "label": "无需询问，直接发送",
+        "scroll": 129
+      }
+    ],
+    "overflow": false,
+    "width": 375
+  },
+  "consoleIssues": []
+}

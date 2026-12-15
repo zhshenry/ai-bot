@@ -1,0 +1,133 @@
+{
+  "at": "2026-12-15T15:43:12.042Z",
+  "implementationComplete": true,
+  "handoffReady": false,
+  "releaseReady": false,
+  "scope": "精简 WeLink 反馈界面：扫码只保留检查和更多，完整工具路径与手动转交默认折叠，原登录与发送规则保持",
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "sourceFiles": [
+    {
+      "file": "src/components/feedback/FeedbackDialog.tsx",
+      "sha256": "71b374492d41934fec3e1b9e4e82a5e021a5650dcc3f733e686f3187ea7e8cc7",
+      "currentSha256": "71b374492d41934fec3e1b9e4e82a5e021a5650dcc3f733e686f3187ea7e8cc7",
+      "unchanged": true
+    },
+    {
+      "file": "src/components/feedback/FeedbackDialog.dom.test.ts",
+      "sha256": "0f76e86567ac75ce73557139b8ac68d445fe70983271f76edd6426183657ee9d",
+      "currentSha256": "0f76e86567ac75ce73557139b8ac68d445fe70983271f76edd6426183657ee9d",
+      "unchanged": true
+    },
+    {
+      "file": "src/components/feedback/feedback.css",
+      "sha256": "dce1257bbb0990f46ba6c79c5e187ee1cad1e284fb8761d592fe56a452091996",
+      "currentSha256": "dce1257bbb0990f46ba6c79c5e187ee1cad1e284fb8761d592fe56a452091996",
+      "unchanged": true
+    },
+    {
+      "file": "src/components/feedback/WelinkLoginPanel.tsx",
+      "sha256": "4249bab2e817e09679b554a96084b139d40d2ffde16550dca12117c0511f1bd5",
+      "currentSha256": "4249bab2e817e09679b554a96084b139d40d2ffde16550dca12117c0511f1bd5",
+      "unchanged": true
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "a62c8a12294ee88d898b4026f7b2ef686896ac2e33d1e1a19e24ed675a329a2f",
+      "currentSha256": "a62c8a12294ee88d898b4026f7b2ef686896ac2e33d1e1a19e24ed675a329a2f",
+      "unchanged": true
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "d8b4cef7d04dff372f05197f51f81fdabe9670f4d67ba9054c40e9cd853fbccf",
+      "currentSha256": "d8b4cef7d04dff372f05197f51f81fdabe9670f4d67ba9054c40e9cd853fbccf",
+      "unchanged": true
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "e5ab84ee7019823be89b13467a00f712bac2d8c3c4b76971772cadf7267b7d39",
+      "currentSha256": "e5ab84ee7019823be89b13467a00f712bac2d8c3c4b76971772cadf7267b7d39",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-compact-20261215/renderer.tsx",
+      "sha256": "9b51b62f6cac7bbd896d96a084bb7fcbb61154bb6aff6b7611f0f3cf03011837",
+      "currentSha256": "9b51b62f6cac7bbd896d96a084bb7fcbb61154bb6aff6b7611f0f3cf03011837",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-compact-20261215/main.mjs",
+      "sha256": "f6c5f9f48bd3032278953e6dfadfceef142767db72ce0be69eb2ecaa19ac5bb3",
+      "currentSha256": "f6c5f9f48bd3032278953e6dfadfceef142767db72ce0be69eb2ecaa19ac5bb3",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-compact-20261215/verify.mjs",
+      "sha256": "9ffcb83a938119656706ea1c374428065a5fc5f283f2ff482d239f817c29ea5e",
+      "currentSha256": "9ffcb83a938119656706ea1c374428065a5fc5f283f2ff482d239f817c29ea5e",
+      "unchanged": true
+    }
+  ],
+  "documents": [
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "2cb6afd3bd1c0f99f3f8e1bb111f4090c4dca92a19d291b351062b0e9c82885b"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md",
+      "sha256": "91b0321996fca1a467a5c69d23e5b1bcd2c3ecd8b7b99b4aeee79be27bd9d35d"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/tasks.md",
+      "sha256": "8cc93e5435503557868f111915e81d39768ad00ea099fbaa8fbb87a9d3249d25"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/welink-login-compact-20261215.md",
+      "sha256": "f7651f3c3d89692c16c5aff5c9d02d5c2cddd0118c39ea726e34e9764e6b2808"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/proposal.md",
+      "sha256": "5e4c2f1654cf34781fe897d9ec5739ac2ddadcc057b54b34e1ae937a91a3c469"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/tasks.md",
+      "sha256": "2808b464ef95ba0712df77b720fc3c90af4cfd85419631d47d75387a4fea02fd"
+    }
+  ],
+  "results": {
+    "domAndLocales": {
+      "passed": 56,
+      "failed": 0
+    },
+    "uiTypes": "passed",
+    "scopedLint": "passed",
+    "electron": {
+      "passed": 10,
+      "screenshots": 4,
+      "syntheticQr": true,
+      "realAccount": false,
+      "feedbackSent": false
+    },
+    "handoff": {
+      "status": "failed",
+      "ciContracts": 259,
+      "sourceGuards": {
+        "passed": 98,
+        "failed": 3,
+        "todo": 3
+      },
+      "stoppedAfterGuards": true
+    }
+  },
+  "blockers": [
+    "LibraryTab.tsx direct clipboard writes: two shared guards",
+    "AttachmentPreview.tsx 1038 lines exceeds 1025-line baseline"
+  ],
+  "remaining": [
+    "真实公司网络、手机扫码、WeLink 账号及投递另验",
+    "完整 Windows、安装与发布未请求"
+  ]
+}

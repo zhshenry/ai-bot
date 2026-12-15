@@ -1,0 +1,30 @@
+✔ one click downloads the scoped internal package, verifies it, and installs only the executable (30.097ms)
+✔ a bad checksum stops before writing or running any downloaded executable (2.561ms)
+✔ foreign, insecure or incomplete package metadata cannot select a download (8.3377ms)
+✔ package identity, version and Windows executable must match before extraction (11.8226ms)
+✔ an invalid tar header or truncated entry is rejected even when the archive checksum matches (3.5245ms)
+✔ a failed executable check preserves an existing tool and cleans up only its new staging folder (7.1324ms)
+✔ network, login and proxy failures provide a retry action without exposing response bodies (12.0408ms)
+✔ advertised and streamed size limits stop oversized downloads (8.3897ms)
+✔ an HTML network-confirmation page is not treated as package metadata (2.7113ms)
+✔ trusted native selection saves, cancels, rejects wrong files and resets without invoking the CLI (13.5564ms)
+✔ every picker and installer IPC refuses untrusted windows before opening or writing (4.0478ms)
+✔ installation starts only on the explicit IPC and reports progress without checking login (4.5366ms)
+✔ desktop packages carry the shared discovery, installer and upstream license (2.1322ms)
+✔ custom installation roots locate a bundled CLI without knowing its drive or parent directories (8.1485ms)
+✔ existing resource, PATH and default WeClaw installations remain available and folders are not executables (9.1698ms)
+✔ a legacy default installation does not suppress discovery of custom installations (9.7577ms)
+✔ manual selection persists, takes priority and can be reset to automatic discovery (8.0044ms)
+✔ a removed manual CLI falls back to a discovered installation and bad selections do not replace it (8.5236ms)
+✔ system discovery is deduplicated, cached and retried explicitly or after expiry (1.4532ms)
+✔ unavailable discovery and corrupt preferences do not prevent manual selection (5.594ms)
+✔ Windows discovery reads registry and process paths with a fixed noninteractive command and parses UTF-8 JSON (0.733ms)
+✔ Windows query extracts custom install locations, icon paths, App Paths and running executables (1337.9171ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 22
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1479.1049

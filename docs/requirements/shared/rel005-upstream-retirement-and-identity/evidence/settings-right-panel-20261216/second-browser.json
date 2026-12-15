@@ -1,0 +1,9 @@
+{
+  "cases": [
+    {
+      "status": "failed",
+      "error": "locator.click: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-panel-tab=\"settings\"]')\u001b[22m\n\u001b[2m    - locator resolved to <button role=\"tab\" tabindex=\"0\" type=\"button\" aria-selected=\"true\" data-panel-tab=\"settings\" id=\"bot-panel-tab-settings\" aria-controls=\"bot-panel-content\" class=\"h-[26px] min-w-0 shrink truncate rounded-full px-2 text-[13px] leading-[18px] transition-colors bg-ink/[0.1] font-medium text-ink\">概览</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    - waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m  - element was detached from the DOM, retrying\u001b[22m\n\n    at C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\settings-right-panel-20261216\\verify.mjs:33:60"
+    }
+  ],
+  "realAccountAccess": false
+}

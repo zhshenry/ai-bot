@@ -3,12 +3,22 @@ import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join, relative } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { setTimeout as delay } from "node:timers/promises";
 import { z } from "zod";
-import { readLoopbackJson, WeclawFailure, type GatewayDecision } from "./weclaw-gateway.ts";
+import { readLoopbackResponse, WeclawFailure, type GatewayDecision } from "./weclaw-gateway.ts";
+import { officeFailure } from "./errors.ts";
+import { desktopChatMetadata, type ChatRegistry } from "./weclaw-chats.ts";
 
 const agentId = z.string().regex(/^[a-zA-Z0-9._-]{1,128}$/).refine(value => value !== "." && value !== "..");
-const link = z.object({ agentId, sessionId: z.string().regex(/^ses_[a-zA-Z0-9]{1,160}$/), directory: z.string().min(1).max(4096) });
+const link = z.object({ agentId, groupId: z.string().max(512).optional(), sessionId: z.string().regex(/^ses_[a-zA-Z0-9]{1,160}$/), directory: z.string().max(4096) });
 export type WeclawAgentLink = z.infer<typeof link>;
+
+export function selectWeclawAgentLink(links: WeclawAgentLink[], input: { agentId?: string; sessionId?: string }): WeclawAgentLink {
+  const matches = links.filter(row => (!input.agentId || row.agentId === input.agentId) && (!input.sessionId || row.sessionId === input.sessionId));
+  const reason = matches.length > 1 ? "mapping-ambiguous" : input.agentId && input.sessionId ? "target-mismatch" : "mapping-missing";
+  if ((!input.agentId && !input.sessionId) || matches.length !== 1) throw new WeclawFailure("Choose one exact registered Desktop session; the selected mapping is missing, conflicting or ambiguous.", { reason, preflight: true, stage: "mapping_check" });
+  return matches[0]!;
+}
 
 export function readWeclawAgentLinks(env: string | undefined): WeclawAgentLink[] {
   if (env !== "pro") throw new WeclawFailure("Desktop AgentSession mapping is not verified for this environment.", { reason: "status-unsupported", preflight: true });
@@ -25,10 +35,11 @@ export function readWeclawAgentLinks(env: string | undefined): WeclawAgentLink[]
     database.exec("PRAGMA busy_timeout = 1000; BEGIN");
     const columns = database.prepare("PRAGMA table_info(AgentSession)").all().map(row => row.name);
     if (!["agent_id", "session_id", "directory"].every(name => columns.includes(name))) throw new WeclawFailure("Desktop AgentSession schema is unsupported.", { reason: "unsupported-schema", preflight: true });
-    const rows = database.prepare("SELECT agent_id, session_id, directory FROM AgentSession ORDER BY agent_id LIMIT 100001").all();
+    const grouped = columns.includes("groupId");
+    const rows = database.prepare(`SELECT agent_id, session_id, directory${grouped ? ', "groupId" AS group_id' : ""} FROM AgentSession ORDER BY agent_id${grouped ? ', "groupId"' : ""} LIMIT 100001`).all();
     if (rows.length > 100000) throw new WeclawFailure("Desktop AgentSession mapping is too large.", { preflight: true });
-    const links = z.array(link).parse(rows.map(row => ({ agentId: row.agent_id, sessionId: row.session_id, directory: row.directory })));
-    if (new Set(links.map(row => row.agentId)).size !== links.length) throw new WeclawFailure("Desktop AgentSession mappings are ambiguous.", { reason: "unsupported-schema", preflight: true });
+    const links = z.array(link).parse(rows.map(row => ({ agentId: row.agent_id, sessionId: row.session_id, directory: row.directory, ...(grouped ? { groupId: z.string().parse(row.group_id) } : {}) })));
+    if (new Set(links.map(row => JSON.stringify([row.agentId, row.groupId]))).size !== links.length || new Set(links.map(row => row.sessionId)).size !== links.length) throw new WeclawFailure("Desktop AgentSession keys or session ownership are ambiguous.", { reason: "unsupported-schema", preflight: true, stage: "mapping_check" });
     return links;
   } catch (error) {
     if (error instanceof WeclawFailure) throw error;
@@ -38,48 +49,86 @@ export function readWeclawAgentLinks(env: string | undefined): WeclawAgentLink[]
 }
 
 export function desktopGateway(gateway: GatewayDecision): string {
-  if (gateway.state !== "verified" || !gateway.origin || !gateway.identity || !gateway.env) throw new WeclawFailure("A verified Desktop gateway is required; no bare engine write was started.", { reason: gateway.reason ?? "gateway-unverified", preflight: true });
+  if (gateway.state !== "verified" || !gateway.origin || !gateway.identity || !gateway.env) throw new WeclawFailure("A verified Desktop gateway is required; no bare engine write was started.", { reason: gateway.reason ?? "gateway-unverified", preflight: true, stage: "gateway_check" });
   return gateway.origin;
 }
 
-type DesktopContext = { gateway: GatewayDecision; signal: AbortSignal; assert: () => Promise<void>; links: () => WeclawAgentLink[] };
+type DesktopContext = { gateway: GatewayDecision; signal: AbortSignal; assert: () => Promise<void>; links: () => WeclawAgentLink[]; interactive?: boolean; chats?: () => ChatRegistry };
 
-function receiptAgent(value: unknown): string | undefined {
-  const parsed = z.object({ agent_id: agentId }).safeParse(value);
-  return parsed.success ? parsed.data.agent_id : undefined;
+function receiptFailure(error: unknown, tool: string) {
+  return officeFailure(new WeclawFailure("Desktop receipt is unverified.", { stage: "receipt", ...(error instanceof WeclawFailure ? { reason: error.reason, httpStatus: error.httpStatus, availability: error.availability } : {}) }), tool);
+}
+
+async function registration(context: DesktopContext, created: string) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    await context.assert();
+    const registry = context.chats?.() ?? { state: "unverified", reason: "chat-identity-unverified" } as const;
+    await context.assert();
+    if (registry.state !== "verified") return { desktopVisibility: "unverified", registrationReason: registry.reason };
+    const chat = registry.chats.find(row => row.agentId === created);
+    if (chat) return desktopChatMetadata(created, registry);
+    if (attempt < 2) await delay(100, undefined, { signal: context.signal });
+  }
+  return { desktopVisibility: "pending", registrationReason: "renderer-registration-pending" };
+}
+
+const sameProject = (left: string, right: string) => left.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase() === right.replace(/\\/g, "/").replace(/\/+$/, "").toLowerCase();
+
+function defaultMapping(context: DesktopContext, created: string): WeclawAgentLink | undefined {
+  try { return { ...selectWeclawAgentLink(context.links().filter(row => row.groupId === "default"), { agentId: created }) }; }
+  catch (error) { if (error instanceof WeclawFailure && ["account-mismatch", "source-changed"].includes(error.reason ?? "")) throw error; return undefined; }
 }
 
 export async function createDesktopChat(context: DesktopContext, input: { title: string; directory?: string }): Promise<unknown> {
   const origin = desktopGateway(context.gateway);
-  if (input.directory !== undefined) throw new WeclawFailure("This Desktop creation contract only verifies name. Omit directory to use the app's native context; an explicit project cannot be silently ignored.", { reason: "status-unsupported", preflight: true });
+  if (input.directory !== undefined && (!isAbsolute(input.directory) && !/^[a-z]:[/\\]/i.test(input.directory) || /[\0\r\n]/.test(input.directory))) throw new WeclawFailure("Choose an explicit absolute project directory.", { reason: "target-mismatch", preflight: true });
   await context.assert();
+  let created: string | undefined;
   try {
-    const response = await readLoopbackJson(origin, "/v1/agents", context.signal, { method: "POST", body: { name: input.title } });
+    const response = await readLoopbackResponse(origin, "/v1/agents", context.signal, { method: "POST", body: { name: input.title, ...(input.directory === undefined ? {} : { directory: input.directory }) } });
     await context.assert();
-    const created = receiptAgent(response);
-    if (!created) throw new WeclawFailure("Desktop creation receipt is unverified.");
-    let mapped: WeclawAgentLink | undefined;
-    try { mapped = context.links().find(row => row.agentId === created); } catch {}
+    if (response.status !== 201) throw new WeclawFailure("Desktop creation status is unverified.");
+    const receipt = z.object({ agent_id: agentId, project_dir: z.string().min(1).max(4096) }).parse(response.body);
+    created = receipt.agent_id;
+    if (input.directory !== undefined && !sameProject(input.directory, receipt.project_dir)) throw new WeclawFailure("Desktop selected another project.", { reason: "target-mismatch" });
+    let mapped = defaultMapping(context, created);
+    if (mapped && !sameProject(mapped.directory, receipt.project_dir)) throw new WeclawFailure("Desktop default session project changed.", { reason: "source-changed" });
+    const visible = await registration(context, created);
     await context.assert();
-    return { status: "created", agentId: created, ...(mapped ? { sessionId: mapped.sessionId, directory: mapped.directory } : {}), registration: "gateway-acknowledged", desktopVisibility: "unverified", message: "Desktop acknowledged creation. Its visible Chat registry has not been read; no task was sent. Use the returned Agent ID, not an execution ID, to select this chat." };
-  } catch {
-    return { status: "unknown", completion: "unverified", message: "Creation may have reached Desktop. Inspect the native chat list before retrying; never create a replacement automatically." };
+    const current = defaultMapping(context, created);
+    if (mapped && (!current || current.sessionId !== mapped.sessionId || current.directory !== mapped.directory)) throw new WeclawFailure("Created Desktop mapping changed during registration.", { reason: "source-changed" });
+    mapped = current;
+    if (mapped && !sameProject(mapped.directory, receipt.project_dir)) throw new WeclawFailure("Created Desktop project does not match its default mapping.", { reason: "source-changed" });
+    return { status: "created", agentId: created, directory: receipt.project_dir, ...(mapped ? { sessionId: mapped.sessionId, groupId: "default", sessionBinding: "mapping-verified" } : { sessionBinding: "unverified" }), registration: "gateway-acknowledged", ...visible, message: "The gateway created this Agent. Desktop visibility is a separate asynchronous Chat registration result; pending or unverified registration must not create a replacement. No task was sent; native model and trust defaults were preserved." };
+  } catch (error) {
+    return { status: "unknown", ...(created ? { agentId: created } : {}), completion: "unverified", error: receiptFailure(error, "WECLAW_SESSION_CREATE"), message: "Creation may have reached Desktop. Inspect the native chat list before retrying; never create a replacement automatically." };
   }
 }
 
-export async function sendDesktopChat(context: DesktopContext, target: WeclawAgentLink, text: string): Promise<unknown> {
+export async function sendDesktopChat(context: DesktopContext, selected: WeclawAgentLink, text: string): Promise<unknown> {
+  const target = { ...selected };
   const origin = desktopGateway(context.gateway);
+  if (!context.interactive) throw new WeclawFailure("Native background request context is not verified.", { reason: "trigger-unsupported", preflight: true });
+  if (!target.groupId || !target.groupId.trim() || !target.directory) throw new WeclawFailure("The native group slot is unverified.", { reason: "group-routing-unsupported", preflight: true });
   await context.assert();
-  const current = context.links().filter(row => row.agentId === target.agentId);
-  if (current.length !== 1 || current[0]!.sessionId !== target.sessionId || current[0]!.directory !== target.directory) throw new WeclawFailure("The selected Desktop mapping changed before submission.", { reason: "source-changed", preflight: true });
+  const assertMapping = () => {
+    const all = context.links();
+    const current = selectWeclawAgentLink(all, { agentId: target.agentId, sessionId: target.sessionId });
+    if (current.groupId !== target.groupId || current.directory !== target.directory) throw new WeclawFailure("The selected Desktop mapping changed before submission.", { reason: "source-changed", preflight: true, stage: "mapping_check" });
+  };
+  assertMapping();
   const traceId = randomBytes(16).toString("hex");
   try {
-    const response = await readLoopbackJson(origin, `/v1/agents/${encodeURIComponent(target.agentId)}/chat`, context.signal, { method: "POST", body: { text, mode: "task", trace_id: traceId } });
+    const requestContext = target.groupId === "default" ? { trigger: "interactive", channel: "dm" } : { trigger: "interactive", channel: "group", groupId: target.groupId };
+    const response = await readLoopbackResponse(origin, `/v1/agents/${encodeURIComponent(target.agentId)}/chat`, context.signal, { method: "POST", body: { text, mode: "task", trace_id: traceId, requestContext } });
     await context.assert();
-    const receipt = z.object({ agent_id: agentId, trace_id: z.literal(traceId) }).parse(response);
+    assertMapping();
+    const receipt = z.object({ ok: z.literal(true), agent_id: agentId, trace_id: z.literal(traceId), status: z.string().optional(), session_id: z.string().regex(/^ses_[a-zA-Z0-9]{1,160}$/).optional() }).parse(response.body);
     if (receipt.agent_id !== target.agentId) throw new WeclawFailure("Desktop accepted another Agent.");
-    return { status: "accepted", agentId: target.agentId, sessionId: target.sessionId, traceId, completion: "unverified", correlation: "trace-receipt", message: "Desktop accepted the task. A trace receipt is not an OpenCode message ID or a completed result. Read history to obtain exact message IDs; never infer completion from session idle alone." };
-  } catch {
-    return { status: "unknown", agentId: target.agentId, sessionId: target.sessionId, traceId, completion: "unverified", message: "The task may have reached Desktop. Inspect the original task using this dispatch trace; never resend automatically." };
+    if (response.status === 202 && receipt.status === "queued" && receipt.session_id === undefined) return { status: "queued", agentId: target.agentId, groupId: target.groupId, requestedSessionId: target.sessionId, traceId, targetVerification: "pending", completion: "unverified", message: "Desktop queued this dispatch; no execution session or message was acknowledged yet. Do not resend. Inspect exact native messages before reporting any task result." };
+    if (response.status !== 200 || receipt.status !== undefined || receipt.session_id !== target.sessionId) throw new WeclawFailure("Desktop task receipt does not confirm the selected session.", { reason: "target-mismatch" });
+    return { status: "accepted", agentId: target.agentId, groupId: target.groupId, sessionId: receipt.session_id, requestedSessionId: target.sessionId, traceId, targetVerification: "server-session-receipt", completion: "unverified", correlation: "agent-session-trace-receipt", message: "Desktop acknowledged this Agent, native group and execution session. The receipt contains no exact message ID and does not prove message persistence or task completion. Do not infer this task's result from session idle or an unrelated reply." };
+  } catch (error) {
+    return { status: "unknown", agentId: target.agentId, requestedSessionId: target.sessionId, traceId, targetVerification: "unverified", completion: "unverified", error: receiptFailure(error, "WECLAW_SESSION_SEND"), message: "The task may have reached Desktop. Inspect the original task using this dispatch trace; never resend automatically." };
   }
 }

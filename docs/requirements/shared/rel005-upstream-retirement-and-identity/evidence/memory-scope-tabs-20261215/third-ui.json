@@ -1,0 +1,13 @@
+{
+  "cases": [],
+  "errors": [
+    "TypeError: Cannot read properties of null (reading 'matches')"
+  ],
+  "console": [],
+  "browser": "Previously authorized independent Chrome, fresh contexts and isolated fixture",
+  "version": "159.0.8154.59",
+  "passed": false,
+  "failure": "Error: page.waitForFunction: TypeError: Cannot read properties of null (reading 'matches')\n    at eval (eval at predicate (eval at evaluate (:311:30)), <anonymous>:1:62)\n    at predicate (eval at evaluate (:311:30), <anonymous>:7:27)\n    at next (eval at evaluate (:311:30), <anonymous>:29:33)\n    at eval (eval at evaluate (:311:30), <anonymous>:42:13)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)",
+  "stack": "page.waitForFunction: TypeError: Cannot read properties of null (reading 'matches')\n    at eval (eval at predicate (eval at evaluate (:311:30)), <anonymous>:1:62)\n    at predicate (eval at evaluate (:311:30), <anonymous>:7:27)\n    at next (eval at evaluate (:311:30), <anonymous>:29:33)\n    at eval (eval at evaluate (:311:30), <anonymous>:42:13)\n    at UtilityScript.evaluate (<anonymous>:313:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)\n    at C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\memory-scope-tabs-20261215\\check-ui.mjs:78:53",
+  "body": "记忆标题区隔离验证\n编辑头像\nWB打卡鸡\nWorkBuddy 打卡看守\n概览\n资料库\n电脑\n例行任务\n尚无调度。\n机器人设置\n角色设定\n模型\nVerification Pi fixture-model\n权限\n请求批准\n偏好\n回复风格\n默认\n通知\n更多\n执行记录\n更多设置\n谁可以查看\n谁可以查看\n所有能登录的人\n能力与上下文\n记忆\n技能\n无\n工作文件夹\n私有"
+}

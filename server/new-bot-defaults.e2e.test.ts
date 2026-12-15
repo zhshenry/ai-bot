@@ -13,6 +13,10 @@ it("applies independent creation templates through the real isolated HTTP routes
     return data;
   };
   try {
+    const defaulted = (await api("POST", "/api/bots", {}, 201)).bot;
+    expect(defaulted.approvalMode).toBe("ask");
+    expect(defaulted.outbound).toEqual({ policy: "ask" });
+    expect((await api("GET", `/api/bots/${defaulted.id}`)).bot.approvalMode).toBe("ask");
     const original = (await api("GET", "/api/bots")).bots;
     const skill = { name: "fixture-skill", description: "Synthetic", source: "fixture", enabled: false,
       warnings: [], text: "---\nname: fixture-skill\ndescription: Synthetic\n---\nFixture instructions." };
@@ -78,7 +82,17 @@ it("applies independent creation templates through the real isolated HTTP routes
     expect((await api("POST", "/api/bots", { name: "Voice notes on" }, 201)).bot.voiceNotes).toBe(true);
     await api("PATCH", "/api/config", { newBotDefaults: { profile: { voiceNotes: "off" } } }, 400);
     await api("PATCH", "/api/config", { newBotDefaults: { profile: { approvalMode: "full" } } });
-    expect((await api("POST", "/api/bots", {}, 201)).bot.approvalMode).toBe("full");
+    const full = (await api("POST", "/api/bots", {}, 201)).bot;
+    expect(full.approvalMode).toBe("full");
+    expect(full.outbound).toEqual({ policy: "ask" });
+    await api("PATCH", `/api/bots/${full.id}`, { approvalMode: "ask" });
+    await api("PATCH", `/api/bots/${full.id}`, { approvalMode: "full" });
+    expect((await api("GET", `/api/bots/${full.id}`)).bot.outbound).toEqual({ policy: "ask" });
+    await api("PATCH", `/api/bots/${full.id}`, { outbound: { policy: "allow" } });
+    await api("PATCH", `/api/bots/${full.id}`, { approvalMode: "ask" });
+    expect((await api("GET", `/api/bots/${full.id}`)).bot.outbound).toEqual({ policy: "allow" });
+    expect((await api("POST", "/api/bots", { useDefaults: false }, 201)).bot.approvalMode).toBe("ask");
+    expect((await api("GET", `/api/bots/${defaulted.id}`)).bot.approvalMode).toBe("ask");
     await api("PATCH", "/api/config", { newBotDefaults: { profile: { approvalMode: "custom" } } });
     const count = (await api("GET", "/api/bots")).bots.length;
     await api("POST", "/api/bots", {}, 403);

@@ -1,0 +1,4 @@
+{
+  "error": "DriverError: Runtime.enable is never sent: it lets pages detect the automation.",
+  "diagnostics": []
+}

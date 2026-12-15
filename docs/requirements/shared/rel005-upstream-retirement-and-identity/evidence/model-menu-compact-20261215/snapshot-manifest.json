@@ -1,0 +1,916 @@
+{
+  "at": "2026-12-15T04:33:29.185Z",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "root": "C:/Myself/vibe_coding/ai_bot",
+  "target": "C:/Users/henry/.codex/worktrees/model-menu-compact-20261215/ai_bot",
+  "branch": "dev",
+  "files": [
+    {
+      "file": "DESIGN.md",
+      "sha256": "06288c8d38905b5a4f3e3e01964a7ae644005df117dc84bc823cc65da5af1842",
+      "size": 97531
+    },
+    {
+      "file": "UX-CONTRACT.md",
+      "sha256": "49c552d0e289d081cdc65376fc6cff4b215e14d802f12bfb6b32bf0740932a31",
+      "size": 99907
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "5d3739a6c5d8c9d276a20cf0345222f0203bb139f030edb75c2043142ccf4c4a",
+      "size": 66860
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/after.json",
+      "sha256": "59481248a1d7f691a752ee54a0270b65bd4a2faaf2b1d3e3ca415a2debaab88b",
+      "size": 3268
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/background-failure-cause.json",
+      "sha256": "0b30ace5a1583b8535475f743f1b498e8f1490bdde487d3b86b60fc1f5ca44a1",
+      "size": 1662
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/background-failures-targeted.json",
+      "sha256": "4c6a19da28aa26f527852f2f993d038b0cb69a5127d177313868b9c3068a651c",
+      "size": 7348
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/background-fixed.json",
+      "sha256": "ad473f964f1c7514a7409b57a1de8eed3af51174d341d6c4370845b99aaa185a",
+      "size": 5829
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/before.json",
+      "sha256": "380036a02fbc94f1970ea12cea9bec298e5b2674e2ddadadbc1ed30230bf2236",
+      "size": 4842
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/check-ui.mjs.txt",
+      "sha256": "d10f230ad26c2d9feb0650917250de1d664db3711848fb3ef99d0c7773957b80",
+      "size": 4702
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/doc-drift.json",
+      "sha256": "35e7b6d5396901ea3f1785c5dd5684de6dd95b91e8adc06ae5754810ae8dbbdd",
+      "size": 1067
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/final-status.json",
+      "sha256": "007f7163864b6f35d0455365238e33eaa21273270f785f01376675e960cbc93b",
+      "size": 1193
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-en-midnight-1440-files.png",
+      "sha256": "6c3ca36e597b1f38da6877ee5acbdad4f6f80b606473c6a691e1e2678ae4e944",
+      "size": 30687
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-en-midnight-1440-table.png",
+      "sha256": "c884c29284731dcbe667ef51b4956e449f797be44bc966e5b67011d5308be17b",
+      "size": 28410
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-en-midnight-390-files.png",
+      "sha256": "65f580c333227e7a6a1c38e1b12182466be4e5f21bd12114c1f7180e442a29c5",
+      "size": 26835
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-en-midnight-390-table.png",
+      "sha256": "b33bab14b5be5c65b4df81ef1dbcf2423f0d4758302a44efadbced7033ccbe6c",
+      "size": 24192
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-ui.json",
+      "sha256": "8714598b1dff657afe284561bca4c6a1e43d8a895def215ba6f959c0549cb586",
+      "size": 4292
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-zh-daylight-1440-files.png",
+      "sha256": "bbf47fd66c31cdff18f21af67f447847cfb8cdba8ef6eb6faa29bad761d3a31a",
+      "size": 30238
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-zh-daylight-1440-table.png",
+      "sha256": "1abd641cbe89f1f9efb6ab13966448167b34f15740071056ec9e65ebc711bae4",
+      "size": 29916
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-zh-daylight-390-files.png",
+      "sha256": "7c528a41a284110dafb511fff976480478cf511bd5f9f9b6b9d1ad6d29974278",
+      "size": 25495
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-zh-daylight-390-table.png",
+      "sha256": "858e616c942f3a38df41b9bfdaad48b9b615fcc6500b738a58776568612dec8e",
+      "size": 22929
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v2/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "size": 8
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v2/check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v2/check-2.log",
+      "sha256": "3f671b447bdffdae7fc349c4adbbafde26205a29a8004baa4cd315d3ba5c51a0",
+      "size": 16499
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v2/check-2.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "size": 353
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v2/check-3.log",
+      "sha256": "0da26b914a2ca38a4766b97be5e840d3a7010836f7b536a2eb597f1e9595306a",
+      "size": 4062
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v2/check-3.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "size": 814
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v2/check-4.log",
+      "sha256": "bde106272138793b49232740f5d3fb79bf4933fdaf09c755688d2dada579f177",
+      "size": 9660
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v2/receipt.json",
+      "sha256": "e3de6f2021be95bea5bd5aca8c54adaa2bd8869e13f86d1899ab3f3ffa380ac8",
+      "size": 13673
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v3/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "size": 8
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v3/check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v3/check-2.log",
+      "sha256": "0452dca7a71eae8a7158e4c5a9dd09be5a06e8162bc1cf1d2fdd7e98d140f3fd",
+      "size": 16496
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v3/check-2.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "size": 353
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v3/check-3.log",
+      "sha256": "1aa76c1a678933741f03a5bbad673d14dc50c8435467f81ea4928d261fe022e2",
+      "size": 4503
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v3/check-3.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "size": 814
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v3/check-4.log",
+      "sha256": "1a6fd57dabaa04f429316be1d9ce143b405b4c8f1405765e311433f0bf93bb82",
+      "size": 9661
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v3/receipt.json",
+      "sha256": "4363d95ff9bcf2f59d03d76041ba61ffbd7183db3a576ba8b937ee01a71fe248",
+      "size": 26252
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "size": 8
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs/check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs/check-2.log",
+      "sha256": "fe0e8d8ab7b2169ea6a9befb89d10c453cbfb2442e70ef6412587e1c2a12447c",
+      "size": 16176
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs/check-2.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "size": 353
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs/check-3.log",
+      "sha256": "15ffa30a22688502080b477a56b0926ac5cbf013849df8df45b7a6b10b6c1163",
+      "size": 4061
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs/check-3.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "size": 814
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs/check-4.log",
+      "sha256": "aecea57e670595b523163d3dddc4130baf4401ac1c56120b27d113c4163609a8",
+      "size": 9659
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs/receipt.json",
+      "sha256": "d9641d0d1b3c751da2078df0ad38a7a94ae0f5e59e84e167d44b1e584b32a3cb",
+      "size": 11036
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "size": 8
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/affected-tests.json",
+      "sha256": "ffc7c97a50962022af98f1ef8037a8d7579253b4ef041b02f1546c634f12cc06",
+      "size": 13733
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/check-1.log",
+      "sha256": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313",
+      "size": 101
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/check-3.log",
+      "sha256": "bab75bcf2c4d3164ddbb2680c39f6ef886c07c44e2a43e71321b79b7fcb48f0e",
+      "size": 16392
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/check-3.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "size": 353
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/check-4.log",
+      "sha256": "f7bdc0f1bc70e1fcf3d09aac5a032476896b92401e85aee388a519b671f8a793",
+      "size": 4504
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/check-4.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "size": 814
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/check-5.log",
+      "sha256": "d7dd4ee0c6365a9720e28597b0b8216de0891cdafcb6833b5e0e9c0f4a7d1f81",
+      "size": 205
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/check-6.log",
+      "sha256": "4e085ff59251c02b96b85987062e9a9952241bf48facdf3078c0c713d3e64699",
+      "size": 410548
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/check-6.log.input.json",
+      "sha256": "82cc1ced2f90eeb213edf1a25e0778ef95574be3d0fee25e5f6a3179927bc564",
+      "size": 10519
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/check-7.log",
+      "sha256": "99e4ab12b8b682a32182f4c3c933b2afaebf5b22816795b260227206e8b1dea8",
+      "size": 842
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/check-7.log.input.json",
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267",
+      "size": 194
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/check-8.log",
+      "sha256": "6b4c117df30b2740e7e82ddcd5d96b310889eedc434b6ecf9dc06108527dd26a",
+      "size": 4207
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/check-9.log",
+      "sha256": "de352a61f0cff7d9bbc0faa99e425cd6c65795a3d44fa11e671a7bd165a34985",
+      "size": 9662
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/discovery.json",
+      "sha256": "bbffecf63f36b1722cea56376d3537c933d421baa0226b5f3edc770c50901938",
+      "size": 436
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/receipt.json",
+      "sha256": "b7010b84d4ddb72d665c423fc580ccc2aa2f371423d327a44acb4cfb050807cf",
+      "size": 41314
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "size": 8
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source/affected-tests.json",
+      "sha256": "b56d04a1f4678830348d2736a662708615445cc25c62e9e854d630e9fe766b12",
+      "size": 13733
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source/check-1.log",
+      "sha256": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313",
+      "size": 101
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source/check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source/check-3.log",
+      "sha256": "e5f979bfcbe83ed7715dd0c2a3effb22acaef68bcbf578ed8eceaeb2da7554cc",
+      "size": 16389
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source/check-3.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "size": 353
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source/check-4.log",
+      "sha256": "48faa7757e777b47c400a89c6e887b237b9cc830537bd42bfa65b361cf5e993c",
+      "size": 4188
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source/check-4.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "size": 814
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source/check-5.log",
+      "sha256": "d7dd4ee0c6365a9720e28597b0b8216de0891cdafcb6833b5e0e9c0f4a7d1f81",
+      "size": 205
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source/check-6.log",
+      "sha256": "cfb1dfbb6cfe384c30ca789ac2c0a37b5498161528252eeef2e87f083854dfde",
+      "size": 762476
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source/check-6.log.input.json",
+      "sha256": "2484fd7f9ddb15b0d6a9639cc1ee3e19e4ced683a4b1787a5685e6b1e5b6f14a",
+      "size": 10519
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source/discovery.json",
+      "sha256": "bbe31c7fc5dd89dc6168aad47e47a71c72dc63a0cd17fe1c70559a81ffa8c753",
+      "size": 433
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source/receipt.json",
+      "sha256": "a38a9e399731a52dad0f3cfa605db243afd0351702bd03e858b05d97988c9446",
+      "size": 393007
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/after-keyboard.json",
+      "sha256": "7333684382ca01b72802477eedca67fc568225d65e5671a2ce6d4e08c7783258",
+      "size": 52340
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/after.json",
+      "sha256": "3a975ee472d3c041754b1223642905a5f60f5b0777c35198a5b1c78c74f90640",
+      "size": 53382
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/before.json",
+      "sha256": "575f75438bf711e3e13678ec4822bd0d4956169c205a32837cf5f7760135d0d5",
+      "size": 32803
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/check-ui.mjs.txt",
+      "sha256": "88d5e81b07a33dd94bec960c7b790aa2344bfe794487d79021629ee22b78f1f0",
+      "size": 5495
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/first-ui.json",
+      "sha256": "0d7ca38682863b7c765dfb8e0ed768547d4ec63e78100080a862f3cde7b15585",
+      "size": 455
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/handoff-source/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "size": 8
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/handoff-source/affected-tests.json",
+      "sha256": "dd9865df33f7e5dfee6ecd4b0572296832a6ec8d235965aefd70538df64720b8",
+      "size": 14545
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/handoff-source/check-1.log",
+      "sha256": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313",
+      "size": 101
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/handoff-source/check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/handoff-source/check-3.log",
+      "sha256": "6fa4690a7c777ca96806cc4f831c62d179ca3e7591ded22bf2bebb509fa6e93f",
+      "size": 16267
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/handoff-source/check-3.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "size": 353
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/handoff-source/check-4.log",
+      "sha256": "4902081664e5bd0db7993a074edd43f0407bc9a2a57ed3ee15b6bac83c73af78",
+      "size": 4063
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/handoff-source/check-4.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "size": 814
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/handoff-source/check-5.log",
+      "sha256": "d7dd4ee0c6365a9720e28597b0b8216de0891cdafcb6833b5e0e9c0f4a7d1f81",
+      "size": 205
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/handoff-source/check-6.log",
+      "sha256": "9bf57f7a253427a11f18fe24e65267eba42785e12db3344c83180800b0cb1289",
+      "size": 911894
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/handoff-source/check-6.log.input.json",
+      "sha256": "a57ef1f3d35fa71af55b7c479d72349346208663010caaee89dd3a6b29bdd870",
+      "size": 11067
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/handoff-source/discovery.json",
+      "sha256": "bf9d4b293c962d2532c493ec3d37246945f3813dc3fde357f9de32dea6d4bdb2",
+      "size": 530
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/handoff-source/receipt.json",
+      "sha256": "5d5e2533a2ff0586977bda8dc497e51be413b22a1e25a44f542f630c369ca73b",
+      "size": 472411
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/scope-proof.json",
+      "sha256": "3adb09ac76b9fdb89c692de460295843ec583f408b184b37419278d2cfb6e4ad",
+      "size": 316
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/second-ui.json",
+      "sha256": "0db4bc7bc7025548562186c8a6a9138137fa32ffce03510780762a173f3eb8aa",
+      "size": 642
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/third-en-midnight-1440.png",
+      "sha256": "f8b4c703610981c5d89e59efb876c4a343f4ab12aac905138ddcf1cd5234d12d",
+      "size": 26086
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/third-en-midnight-390.png",
+      "sha256": "a28cb8f8a8eb5b8a5c00a0f544e025a98eb3cb969b2505c4c3bb30f336e7c19c",
+      "size": 21117
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/third-ui.json",
+      "sha256": "371858d29ccec6d6808454e49086a496830a61755a35ff72000756ccb2698c7b",
+      "size": 3025
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/third-zh-daylight-1440.png",
+      "sha256": "a31ebec8ae9fb283859c650961140ca4aa17adf472df97bf7bc0227de2573c03",
+      "size": 24036
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/third-zh-daylight-390-preset-long.png",
+      "sha256": "0abbd89c798d4fdce2b2347bf42b713c083a8b859752b40c94d11df567e997a7",
+      "size": 21880
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/third-zh-daylight-390.png",
+      "sha256": "90f0fddd27e76bd94f51982bb18c95b4872490542037730bc50197ae0d627dd4",
+      "size": 17390
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "sha256": "b80f94ba3b0c0fd23f8141db1fdafa3e5970005dff267ee3f2b491a12558171c",
+      "size": 117875
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/library-main-label-20261215/README.md",
+      "sha256": "b22522673ac8683db614cd62ac5aba78fa38a3e65e4a8608f65dc5b6ac1fea83",
+      "size": 704
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/library-main-label-20261215/preview.tsx",
+      "sha256": "62530a5c9b067d7ccd16b30a80d2bb4c555a42d5d3b229755ceb8b7af371fbd6",
+      "size": 1994
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/library-main-label-20261215/serve.mjs",
+      "sha256": "5c1c04968f7cdddf85fecad6d077ee8019271bc4b6e80e4d2de38c93866d9fd9",
+      "size": 2254
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/model-menu-compact-20261215/README.md",
+      "sha256": "a13e9675165c65b79d96a88ed375658062b85a3b31cb53d8d3ff59d1d4be8de9",
+      "size": 835
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/model-menu-compact-20261215/preview.tsx",
+      "sha256": "93034a4fa23a203c72fcda9555df15fb96414b15adc9a7437bb1fb6e9ccc350f",
+      "size": 3194
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/model-menu-compact-20261215/serve.mjs",
+      "sha256": "57e69b59f588e2a8e7c2a67753d11fea1f2b4507a37ee851f0428cc79de764f3",
+      "size": 1231
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-library-main-label-20261215.md",
+      "sha256": "4e56c441bb891d5ce46e05472958fdfceffb10f8cce4f446a4772aa9b35e61c4",
+      "size": 6365
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-model-menu-compact-20261215.md",
+      "sha256": "499f9218c2442ea0454b16019ca98ee7afcda4342ebffe5f600f0aa301e3eb11",
+      "size": 5296
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+      "sha256": "c2746da39098a3f984f88909a562a2efb79005c715a274cc2c362c9878ea6469",
+      "size": 37869
+    },
+    {
+      "file": "docs/requirements/shared/rel019-tool-approval-and-file-protection/proposal.md",
+      "sha256": "013a243d5e2f11370497f161de71bb58a45353bbb2eb290c6e012c7d72265d0b",
+      "size": 7446
+    },
+    {
+      "file": "docs/requirements/shared/rel019-tool-approval-and-file-protection/qa.md",
+      "sha256": "f4895b96df8682b31f6b08eb98b6ae52e30c1c9ca54bd6a37541c752fc5f60bd",
+      "size": 11617
+    },
+    {
+      "file": "docs/requirements/shared/rel019-tool-approval-and-file-protection/tasks.md",
+      "sha256": "815571d1f54a40ac2ae6881da2e40576b52d7a5cfeec41f8cca22a17f2b1d616",
+      "size": 1755
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/checklist.json",
+      "sha256": "49f3bf3cf4871678290d409f17994fab86709b3f3df857b8aa9b3acc6495cebc",
+      "size": 2504
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/handoff/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "size": 8
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/handoff/check-1.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/handoff/check-2.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "size": 0
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/handoff/check-3.log",
+      "sha256": "83071a2c1d223b7f0d056c58c0b6254f34773993603a0bb5df797baf464f584f",
+      "size": 11691
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/handoff/check-4.log",
+      "sha256": "9fa345a7111c6b3b96241551cd09ec459271e601d6ddf1e99427fdfb29391b1c",
+      "size": 16500
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/handoff/check-4.log.input.json",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "size": 353
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/handoff/check-5.log",
+      "sha256": "b9623467b76f3a0f2886ce6b3213398c7b7b6c363988e9ff52df5e92dc55b6d2",
+      "size": 4505
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/handoff/check-5.log.input.json",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "size": 814
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/handoff/check-6.log",
+      "sha256": "3e259b2b1b038cc6b15fdba3a58be41ee7a9e9627d2bde877e8f4aa19a13379e",
+      "size": 9657
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/handoff/receipt.json",
+      "sha256": "5e710ffe9681230fd1e7511655dceb5ea6a02e85ab339f18b5eb81d336aa3289",
+      "size": 9634
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/initial-context-failure.log",
+      "sha256": "012fdbe7f2ab5ea73f8b99d7e5f19b1acf21a732583d904cd6c9e03119cb9398",
+      "size": 1098
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/initial-version-guard.log",
+      "sha256": "4b0d32d7631fe0a6a7fec9a2f81ecbe9ba529bcd6c432c86dc25e01e0331cd2b",
+      "size": 717
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/native-proof-first.log",
+      "sha256": "acc9c492acffb5666a8869faf36ee581321cbafa06b23596649c67d277c27e27",
+      "size": 12152
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/native-proof.log",
+      "sha256": "53ccb29ee1ca64fca40ab2da6997cf312eb32abed83e0090d2e212d6b6547793",
+      "size": 1888
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-2/failure.json",
+      "sha256": "b912e7d602a79def365353ac6fd7220634f7721f390a759b08bf7d46a0f46219",
+      "size": 118
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-3/failure.json",
+      "sha256": "dd6b0e4671c490638f45ab9d8805501c1f32e427076fd9c7483e463438986007",
+      "size": 604
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/independent-checkin-analysis-20261215.md",
+      "sha256": "ddd7a162ebabd591a812d0806d14a697fee8a68737e527c2236062e2f16e936e",
+      "size": 8750
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+      "sha256": "6e16f0d9f25255cdcadc3d39cb99f2e6cbd12f190ae458cd6e787d7d5ace4276",
+      "size": 22261
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-20261215/verify.mjs",
+      "sha256": "3da7c72e75b7e49864241a8baff828e5cdf6186e84e94f44bd3d4a5468dbc515",
+      "size": 18191
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/preview.html",
+      "sha256": "1732859b009e5996376d8e9ddd0d7d3292ac32d34dc637f0dbf5bb7db69e55b3",
+      "size": 902
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/ui.mjs",
+      "sha256": "0f886b3c83921cd32f275d49e5e6e4dd9bd5145205cbc78f84e5c0c1a2fd5087",
+      "size": 6588
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/verify.mjs",
+      "sha256": "bd6ab3ac83ee674a665816c1ce36b701bc6b433a0e97063db384d2fb785cea8f",
+      "size": 10478
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+      "sha256": "cc37cfb34b7025a96a6de91e430a23f94ff2d82ae7be983de0e840309d831be1",
+      "size": 18800
+    },
+    {
+      "file": "server/approval-mode.test.ts",
+      "sha256": "bdbf03fc97a29df6f04ee77ed299ea8d5cd670702f7f2942b1933ce5ba57594c",
+      "size": 9485
+    },
+    {
+      "file": "server/data-discovery.e2e.test.ts",
+      "sha256": "5b109c7872996a46ab01fb2eed5ece1ee5bc047533578018376b0326c763170c",
+      "size": 6333
+    },
+    {
+      "file": "server/desktop-apps/peer-bridge.test.ts",
+      "sha256": "220e1eb1459f1b326f547c023f71b2e14dc3b1be1f1bb270969522eeedd36082",
+      "size": 9252
+    },
+    {
+      "file": "server/desktop-apps/peer-bridge.ts",
+      "sha256": "8692f4fcc7eb1b4208a9040c16442a0acb3fa9c385a99e9036a121b400cf029e",
+      "size": 8016
+    },
+    {
+      "file": "server/desktop-apps/peer-connection.test.ts",
+      "sha256": "0dafd3c771a826d965681df059a31df0de4bc4c5bb17b9d38fed746ced4fad53",
+      "size": 16788
+    },
+    {
+      "file": "server/desktop-apps/peer-connection.ts",
+      "sha256": "1514dceaa1b3cf9c794670abb3014ab4a3ab16bc0c067be1704dbe410340cfce",
+      "size": 11559
+    },
+    {
+      "file": "server/desktop-apps/peer-protocol.ts",
+      "sha256": "a7ad021ba10fa47aefdb5ebf531fe2f037c732229266b3ddcdc81b331da7a273",
+      "size": 1208
+    },
+    {
+      "file": "server/desktop-apps/peer-renderer.test.ts",
+      "sha256": "ec06a4a20f8910e6e3cbbb1478644f108b048f1456ac3baa519e5ff6c9c8bb4d",
+      "size": 16524
+    },
+    {
+      "file": "server/desktop-apps/trae-renderer.ts",
+      "sha256": "110463a7886d54b0def30ad594c03f3ffce821655bdc889b1cd6fcb50ccc4917",
+      "size": 12920
+    },
+    {
+      "file": "server/new-bot-defaults.e2e.test.ts",
+      "sha256": "21a852e1512b3877556aafd415af1ae75e8d9c7e59a358b451f3ac64cb283993",
+      "size": 6940
+    },
+    {
+      "file": "server/room-roots.e2e.test.ts",
+      "sha256": "111fbd60f98820d38834d44e75fad2a3652f19ba1ca04a2276208c1a5c341e36",
+      "size": 51792
+    },
+    {
+      "file": "server/store.test.ts",
+      "sha256": "a593479787a04108dd3dab4a91cf92bc78d8faf242197b67ab20d30765e6e96a",
+      "size": 160828
+    },
+    {
+      "file": "server/store.ts",
+      "sha256": "dd38eb6028f2a2e63815c872a0cd7949805aed7576ba065a3eb98c8e2e719e5d",
+      "size": 119302
+    },
+    {
+      "file": "shared/approval-mode.ts",
+      "sha256": "a6676148a4310154b8dd5529aa42ae3baa5182eec4cdf098d9cc5dd5113b00c5",
+      "size": 5398
+    },
+    {
+      "file": "shared/desktop-peer.ts",
+      "sha256": "f0f3e8dcaa418da995f83a0f7852141c3886325489aa80a2e0511505f221cd20",
+      "size": 3467
+    },
+    {
+      "file": "src/components/ApprovalModeSelector.tsx",
+      "sha256": "8c37aad51dd0861b0e233f31d0a0c3fda27425b26b073d4e1e9dc4ae8487bbc8",
+      "size": 10110
+    },
+    {
+      "file": "src/components/DesktopAppCard.dom.test.ts",
+      "sha256": "4ff0ee360aa03d084e8d7d64627e31183e568551648764d063952e16cc4de490",
+      "size": 6658
+    },
+    {
+      "file": "src/components/DesktopPeerCard.dom.test.ts",
+      "sha256": "5a3b864c1182aba3ea281f2a3fc1cab6f86140088369f05ba135cd0f70fe7d0d",
+      "size": 5230
+    },
+    {
+      "file": "src/components/DesktopPeerCard.tsx",
+      "sha256": "93b28352734fcfc05a33c8503fa65ee514057a19412d8703a105c718350e1283",
+      "size": 7799
+    },
+    {
+      "file": "src/components/ModelPicker.dom.test.ts",
+      "sha256": "f59ad138834dfd27e515e0cafcbbecd0bc4f1ba8106901d955e265df8fb2ef74",
+      "size": 29601
+    },
+    {
+      "file": "src/components/ModelPicker.primary.dom.test.ts",
+      "sha256": "40eb1bfa328e06a115b0dd697905074f585bb50c6d3ff90057e633347f712078",
+      "size": 6386
+    },
+    {
+      "file": "src/components/ModelPicker.simple.test.ts",
+      "sha256": "969e76988f4ee64e0dd0df3e4b4d4e067fd164d7625b7840a7ee33399694157b",
+      "size": 63453
+    },
+    {
+      "file": "src/components/ModelPicker.tsx",
+      "sha256": "8f7ffa44c3f8adac8a2554bf1a58122ad209ed3cffd0494783ee53b8b6093f9f",
+      "size": 52674
+    },
+    {
+      "file": "src/components/SimpleModelMenu.tsx",
+      "sha256": "3fc93422df5ee36144fb5681f229ff5214e8c7bec9aa6588dc0d2d5a63676f34",
+      "size": 20455
+    },
+    {
+      "file": "src/components/bot-panel/LibraryTab.dom.test.ts",
+      "sha256": "ee517bab3dfef9cacfe144bdb6b747e1c7ecb3dbe0aa40775bb1a8159b1d3f8c",
+      "size": 7657
+    },
+    {
+      "file": "src/components/bot-panel/OverviewEditors.tsx",
+      "sha256": "4b3da184482b2a2741ded1f22ce4778c091c9f65e690590d62be933bd43be967",
+      "size": 3782
+    },
+    {
+      "file": "src/components/bot-panel/ReplyStyleMenu.tsx",
+      "sha256": "5a84712b0b804fd9ebb64527a217604fc575d87ec1f89a5905167841db8cbc0e",
+      "size": 4965
+    },
+    {
+      "file": "src/components/bot-panel/SettingsPage.menus.dom.test.ts",
+      "sha256": "351729180499353f771952be1aa803022cc8f5eabf595d19361f1440df2a18d6",
+      "size": 4243
+    },
+    {
+      "file": "src/components/bot-panel/SettingsPage.tsx",
+      "sha256": "ac3ae1dbb0d8ef225c3c386d0e2af06f4d13ed759d5d7a66371d62aaca7364fe",
+      "size": 7334
+    },
+    {
+      "file": "src/components/bot-panel/library-items.test.ts",
+      "sha256": "a554d550bf3f663ef7fa67fbd9ebd1f5a3e5f9b5b2aee1cf54a38f7e1d2c86bf",
+      "size": 3852
+    },
+    {
+      "file": "src/components/bot-panel/library-items.ts",
+      "sha256": "0b21edcffa1d720e760b1c656909f9f6c320ae80ef2a289e0aca663bdf45e43f",
+      "size": 4990
+    },
+    {
+      "file": "src/components/bot-panel/rows.tsx",
+      "sha256": "bf24651360cd3cdb8ea356b384ecaccbe77ca37e318f38313aa88f92e6e2dd31",
+      "size": 12683
+    },
+    {
+      "file": "src/components/model-menu-keys.ts",
+      "sha256": "d894bb1eda3bd35b7221023b151ec38fce429a71b6e6520fa6f43c99ed0a0ef0",
+      "size": 5887
+    },
+    {
+      "file": "src/lib/bot-creation-draft.test.ts",
+      "sha256": "1fa20e171f337e8cd83ba0a4be8ea9ef8aac11d28261880558554a58fce589b3",
+      "size": 4537
+    },
+    {
+      "file": "src/lib/bot-creation-draft.ts",
+      "sha256": "4f052d576c4d490ea48ade6f7689edf39866889ee844aa4f08c8c5d1a384f8ba",
+      "size": 8577
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "746b2fa5b71b65e02a7e31f998d2b726ec71f6a38d9ac5a130103a60099f4a23",
+      "size": 890827
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "a46535d03fb09f15a8f0fae4aeb84e5821de915156ed86e60fcc6967f2e7c450",
+      "size": 1285043
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "ffc853b6173a0a2554ad7d15cd7ff14834aec18e261cecb71a69c3b4cf92cc60",
+      "size": 911251
+    }
+  ],
+  "scoped": [
+    {
+      "file": "src/components/ModelPicker.tsx",
+      "sha256": "8f7ffa44c3f8adac8a2554bf1a58122ad209ed3cffd0494783ee53b8b6093f9f"
+    },
+    {
+      "file": "src/components/SimpleModelMenu.tsx",
+      "sha256": "3fc93422df5ee36144fb5681f229ff5214e8c7bec9aa6588dc0d2d5a63676f34"
+    },
+    {
+      "file": "src/components/model-menu-keys.ts",
+      "sha256": "d894bb1eda3bd35b7221023b151ec38fce429a71b6e6520fa6f43c99ed0a0ef0"
+    },
+    {
+      "file": "src/components/ModelPicker.simple.test.ts",
+      "sha256": "969e76988f4ee64e0dd0df3e4b4d4e067fd164d7625b7840a7ee33399694157b"
+    },
+    {
+      "file": "src/components/ModelPicker.primary.dom.test.ts",
+      "sha256": "40eb1bfa328e06a115b0dd697905074f585bb50c6d3ff90057e633347f712078"
+    },
+    {
+      "file": "src/components/ModelPicker.dom.test.ts",
+      "sha256": "f59ad138834dfd27e515e0cafcbbecd0bc4f1ba8106901d955e265df8fb2ef74"
+    }
+  ],
+  "nodeModules": {
+    "sharedJunction": "C:\\Users\\henry\\.codex\\worktrees\\model-menu-compact-20261215\\ai_bot\\node_modules",
+    "source": "C:\\Myself\\vibe_coding\\ai_bot\\node_modules",
+    "packageSha256": "a28126d97bcaf567da5bed69443b7f3bcd9a7a8c38c8b66e554686b6bb2c10e0"
+  },
+  "rootStatus": " M DESIGN.md\u0000 M UX-CONTRACT.md\u0000 M docs/requirements/README.md\u0000 M docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md\u0000 M docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md\u0000 M docs/requirements/shared/rel019-tool-approval-and-file-protection/proposal.md\u0000 M docs/requirements/shared/rel019-tool-approval-and-file-protection/qa.md\u0000 M docs/requirements/shared/rel019-tool-approval-and-file-protection/tasks.md\u0000 M docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md\u0000 M docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md\u0000 M server/approval-mode.test.ts\u0000 M server/data-discovery.e2e.test.ts\u0000 M server/desktop-apps/peer-bridge.test.ts\u0000 M server/desktop-apps/peer-bridge.ts\u0000 M server/desktop-apps/peer-connection.test.ts\u0000 M server/desktop-apps/peer-connection.ts\u0000 M server/desktop-apps/peer-protocol.ts\u0000 M server/desktop-apps/peer-renderer.test.ts\u0000 M server/desktop-apps/trae-renderer.ts\u0000 M server/new-bot-defaults.e2e.test.ts\u0000 M server/room-roots.e2e.test.ts\u0000 M server/store.test.ts\u0000 M server/store.ts\u0000 M shared/approval-mode.ts\u0000 M shared/desktop-peer.ts\u0000 M src/components/ApprovalModeSelector.tsx\u0000 M src/components/DesktopAppCard.dom.test.ts\u0000 M src/components/DesktopPeerCard.dom.test.ts\u0000 M src/components/DesktopPeerCard.tsx\u0000 M src/components/ModelPicker.dom.test.ts\u0000 M src/components/ModelPicker.primary.dom.test.ts\u0000 M src/components/ModelPicker.simple.test.ts\u0000 M src/components/ModelPicker.tsx\u0000 M src/components/SimpleModelMenu.tsx\u0000 M src/components/bot-panel/LibraryTab.dom.test.ts\u0000 M src/components/bot-panel/OverviewEditors.tsx\u0000 M src/components/bot-panel/SettingsPage.tsx\u0000 M src/components/bot-panel/library-items.test.ts\u0000 M src/components/bot-panel/library-items.ts\u0000 M src/components/bot-panel/rows.tsx\u0000 M src/components/model-menu-keys.ts\u0000 M src/lib/bot-creation-draft.test.ts\u0000 M src/lib/bot-creation-draft.ts\u0000 M src/locales/en.json\u0000 M src/locales/source-hashes.json\u0000 M src/locales/zh.json\u0000?? docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/\u0000?? docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215/\u0000?? docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/library-main-label-20261215/\u0000?? docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/model-menu-compact-20261215/\u0000?? docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-library-main-label-20261215.md\u0000?? docs/requirements/shared/rel005-upstream-retirement-and-identity/qa-model-menu-compact-20261215.md\u0000?? docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/\u0000?? docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/\u0000?? docs/requirements/shared/rel020-desktop-app-connections-and-checkin/independent-checkin-analysis-20261215.md\u0000?? docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/\u0000?? src/components/bot-panel/ReplyStyleMenu.tsx\u0000?? src/components/bot-panel/SettingsPage.menus.dom.test.ts\u0000"
+}

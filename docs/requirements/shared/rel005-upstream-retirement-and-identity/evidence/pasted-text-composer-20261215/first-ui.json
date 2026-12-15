@@ -1,0 +1,83 @@
+{
+  "startedAt": "2026-12-15T13:27:56.002Z",
+  "info": {
+    "url": "http://127.0.0.1:5173/__pasted-text-composer.html",
+    "backend": "http://127.0.0.1:21806",
+    "botId": "a9cb279a-27da-48fb-a0b1-c7d950a06490",
+    "pid": 35648,
+    "backendPid": 46728,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-UqWAA2"
+  },
+  "cases": [
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 1200,
+      "height": 480,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\first-zh-daylight-1200.png",
+      "multipleScreenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\pasted-text-composer\\first-zh-daylight-1200-multiple.png",
+      "geometry": {
+        "card": {
+          "x": 62,
+          "y": 174,
+          "width": 472,
+          "height": 68,
+          "right": 534,
+          "bottom": 242
+        },
+        "shell": {
+          "x": 48,
+          "y": 160,
+          "width": 1104,
+          "height": 160,
+          "right": 1152,
+          "bottom": 320
+        },
+        "row": {
+          "x": 62,
+          "y": 266,
+          "width": 1076,
+          "height": 40,
+          "right": 1138,
+          "bottom": 306
+        },
+        "inside": true,
+        "border": "0px",
+        "rowBorder": "0px",
+        "background": "oklab(0.226448 0.0000102967 0.00000452995 / 0.04)",
+        "buttons": [
+          {
+            "x": 402.84375,
+            "y": 192,
+            "width": 81.15625,
+            "height": 32,
+            "right": 484,
+            "bottom": 224
+          },
+          {
+            "x": 494,
+            "y": 194,
+            "width": 28,
+            "height": 28,
+            "right": 522,
+            "bottom": 222
+          }
+        ],
+        "overflow": false
+      },
+      "fullTextExpanded": true,
+      "focusAtEnd": true,
+      "twoPastesWrapped": true,
+      "removeIndependent": true,
+      "fixtureSendBodyComplete": true,
+      "sendStatus": 202
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "browser": "159.0.8154.59",
+  "passed": false,
+  "failure": "TimeoutError: locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('textarea')\u001b[22m\n\u001b[2m    - locator resolved to <textarea rows=\"1\" disabled dir=\"auto\" aria-label=\"Message CODEX监管员\" placeholder=\"Answer the approval above to continue\" class=\"block max-h-[9rem] w-full resize-none overflow-y-auto bg-transparent placeholder:text-ink-tertiary focus:outline-none min-h-7 px-0.5 py-1 text-[14px] leading-5\"></textarea>\u001b[22m\n\u001b[2m    - fill(\"Verify pasted payload\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying fill action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying fill action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    15 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying fill action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m  - element was detached from the DOM, retrying\u001b[22m\n\u001b[2m    - locator resolved to <textarea rows=\"1\" disabled dir=\"auto\" aria-label=\"Message CODEX监管员\" placeholder=\"Answer the approval above to continue\" class=\"block max-h-[9rem] w-full resize-none overflow-y-auto bg-transparent placeholder:text-ink-tertiary focus:outline-none min-h-7 px-0.5 py-1 text-[14px] leading-5\"></textarea>\u001b[22m\n\u001b[2m    - fill(\"Verify pasted payload\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying fill action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying fill action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    11 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying fill action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n",
+  "stack": "locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('textarea')\u001b[22m\n\u001b[2m    - locator resolved to <textarea rows=\"1\" disabled dir=\"auto\" aria-label=\"Message CODEX监管员\" placeholder=\"Answer the approval above to continue\" class=\"block max-h-[9rem] w-full resize-none overflow-y-auto bg-transparent placeholder:text-ink-tertiary focus:outline-none min-h-7 px-0.5 py-1 text-[14px] leading-5\"></textarea>\u001b[22m\n\u001b[2m    - fill(\"Verify pasted payload\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying fill action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying fill action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    15 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying fill action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\u001b[2m  - element was detached from the DOM, retrying\u001b[22m\n\u001b[2m    - locator resolved to <textarea rows=\"1\" disabled dir=\"auto\" aria-label=\"Message CODEX监管员\" placeholder=\"Answer the approval above to continue\" class=\"block max-h-[9rem] w-full resize-none overflow-y-auto bg-transparent placeholder:text-ink-tertiary focus:outline-none min-h-7 px-0.5 py-1 text-[14px] leading-5\"></textarea>\u001b[22m\n\u001b[2m    - fill(\"Verify pasted payload\")\u001b[22m\n\u001b[2m  - attempting fill action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying fill action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying fill action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    11 × waiting for element to be visible, enabled and editable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying fill action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\pasted-text-composer-20261215\\check-ui.mjs:60:17",
+  "body": "\n"
+}

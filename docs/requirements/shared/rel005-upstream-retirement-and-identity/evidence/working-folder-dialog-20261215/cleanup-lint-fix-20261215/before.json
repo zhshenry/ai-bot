@@ -1,0 +1,44 @@
+{
+  "at": "2026-12-15T08:38:40.093Z",
+  "source": ".aibot-scratch/verify-evidence/working-folder-cleanup-20261215/serve-before.mjs.txt",
+  "passed": false,
+  "cases": [
+    {
+      "mode": "owned",
+      "passed": true,
+      "calls": [
+        "preview",
+        "fixture",
+        "remove"
+      ],
+      "ownedRemoved": true,
+      "protectedKept": true,
+      "exitCode": 0
+    },
+    {
+      "mode": "unexpected",
+      "passed": false,
+      "calls": [
+        "preview",
+        "fixture"
+      ],
+      "ownedRemoved": false,
+      "protectedKept": true,
+      "exitCode": 0,
+      "thrown": "Unexpected owned fixture directory"
+    },
+    {
+      "mode": "primary-error",
+      "passed": false,
+      "calls": [
+        "preview",
+        "fixture"
+      ],
+      "ownedRemoved": false,
+      "protectedKept": true,
+      "exitCode": 0,
+      "thrown": "Unexpected owned fixture directory",
+      "primaryPreserved": false
+    }
+  ]
+}

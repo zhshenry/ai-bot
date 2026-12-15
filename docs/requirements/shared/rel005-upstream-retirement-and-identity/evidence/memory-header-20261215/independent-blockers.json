@@ -1,0 +1,18 @@
+{
+  "priorRecord": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/cleanup-lint-fix-20261215/final-status.json",
+  "files": [
+    {
+      "file": "src/components/AttachmentPreview.tsx",
+      "previousSha256": "af7f207adfcc2be8a6ac21bccf83ea5f67ff55c260741d3373d9956e8f283429",
+      "currentSha256": "af7f207adfcc2be8a6ac21bccf83ea5f67ff55c260741d3373d9956e8f283429",
+      "unchanged": true
+    },
+    {
+      "file": "src/components/bot-panel/LibraryTab.tsx",
+      "previousSha256": "17d850ed6e9388f3c4834c24111eea6d8b468673753a4464fa61b9ddf8db3afe",
+      "currentSha256": "17d850ed6e9388f3c4834c24111eea6d8b468673753a4464fa61b9ddf8db3afe",
+      "unchanged": true
+    }
+  ],
+  "changedByThisTask": false
+}

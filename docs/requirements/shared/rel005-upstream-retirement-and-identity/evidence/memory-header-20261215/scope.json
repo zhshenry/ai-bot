@@ -1,0 +1,29 @@
+{
+  "files": [
+    {
+      "file": "src/components/BotInstructionsDialog.tsx",
+      "object": "bfd1396d50e8ba0f39274dc6ceaa26085fe81511",
+      "sha256": "70a2878d674c879024720d290a19074f821d3f4396d133de45cb1d2b3e2a6f7e"
+    },
+    {
+      "file": "src/components/bot-panel/PanelShell.tsx",
+      "object": "637f88d758a45c78f2d2742ff06ed7f8e8700a75",
+      "sha256": "20f5e468f25ba4c375a5d5b808e08b881dfb9d3e6f0b382482ab1eba0dc9e787"
+    },
+    {
+      "file": "src/components/bot-panel/pages.tsx",
+      "object": "70e69f11d32afb5227003968be14d7cb790eaf4a",
+      "sha256": "92e170ed5fc8f6073d5ee65ffd5741e7bf9f99d81b15e09b787e2f08b6bed78a"
+    },
+    {
+      "file": "src/components/bot-panel/PanelShell.dom.test.ts",
+      "object": "2ba7987a7971be294eb69731ca638bb3f67163e6",
+      "sha256": "1eccf9e35e6a4b08ba7f85bf4c2784b1f85175eb5858648a3b4380abd3e113a1"
+    },
+    {
+      "file": "src/components/bot-panel/MemoryPage.team.test.ts",
+      "object": "afe2d351dfcfa01db7adcc4745628d4f2f69c620",
+      "sha256": "2aa344a0fc2f1680b3b35ba49f52219d8578649f15bbabf5f13b2edb2a88e705"
+    }
+  ]
+}

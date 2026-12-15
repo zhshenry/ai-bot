@@ -120,7 +120,7 @@ describe("input to a page on the default browser engine", () => {
     // A self-hosted server's bots reach this machine's own pages only where an admin allows it.
     expect((await api("PATCH", "/api/config", { features: { browser: true }, browserEngine: { egress: { allow: ["127.0.0.1"] } } })).status).toBe(200);
     bot = (await api("POST", "/api/bots", { name: "Visitor" })).body.bot;
-    expect((await api("PATCH", `/api/bots/${bot.id}`, { computer: "browser", browserProfile: "guest" })).status).toBe(200);
+    expect((await api("PATCH", `/api/bots/${bot.id}`, { computer: "browser", browserProfile: "guest", approvalMode: "full" })).status).toBe(200);
   }, 600_000);
 
   afterAll(async () => {

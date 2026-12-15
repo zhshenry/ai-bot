@@ -1,5 +1,57 @@
 # REL022 验收与本轮审查记录
 
+## WeLink 邮件工具与存储（2026-12-15）
+
+[邮件专项](welink-mail-20261215.md)对应用户同意的工具、连接器和必要存储，不新增工作台或任务专属授权。七项专用工具与旧 mail 入口共用主服务权限、来源、续期、预算及记录。生产只按已报告制品作有条件人工读取；未知 JSON／表格／stderr 失败，不包装为空邮箱。邮箱、只读、发送和下载的厂商契约尚未完成，生产后台读取和写入保持关闭，见[内网核查](welink-mail-intranet-check-20261215.md)。
+
+隔离覆盖包括退出码零业务错误、正文分段与刷新、游标／版本／跨 Bot 拒绝、单次与累计预算、真正凭据恢复后的单次读取重试、写入前持久化、并发／重启／升级防重复、途中撤权、附件短写／类型／硬链接／目录逃逸、加密备份恢复及未知操作保留。真实 Pi 和 MCP 验证原确认卡包含最终 To／CC／BCC，Full 不跳过，拒绝零提交，同回合重复仅提交一次，撤销应用或专用工具后旧入口不能绕过，定时回合也不能借确认变成人工回合。所有收件人、文件、CLI、模型和 HTTP 均为项目隔离夹具。
+
+打包检查先暴露验证脚本使用 `.mjs` 与实际 `.js` 入口不符，脚本已按真实打包名称修正，产品入口识别没有放宽。初轮夹具漏启用、UID 不符合既有解析契约、定时读取先等待原确认的预期失配以及全部失败原件保留在[尝试目录](evidence/welink-mail-20261215/attempts/)，不以重跑覆盖。
+
+最后复核发现新主服务绕过了原 MCP 路径的单次限额，已在原预算器补上 8,000 字符限制，按完整条目减少预览并保留游标；头部／附件元数据过大时保留正文段并说明省略数量。同一问题涉及的真实 Pi 分页预期已按实际可见范围调整。第一轮标准交接中的 `chat-mcp-tools.ts` 自有行数超限，已提取公共挂载类型并保持原类型导出，未增加白名单；附带三项公共 UI 守卫失败的原回执保留。第二轮因新增测试缺类型标注提前失败，修正后类型／Lint 及 30 项限额与实际 Pi 检查通过。
+
+第三轮 34 文件[准确交接](evidence/welink-mail-20261215/handoff-core-attempt-3/receipt.json)中，类型、Lint、服务构建、独立 MCP 包、脱离仓库的完整服务启动、257 项 CI 契约和文件保护准备通过。38 文件回归为 1,119 通过／1 失败：`room-roots` 的 R8 夹具启动恰逢另一聊天保存 WeLink 扫描／安装功能，`connections.ts` 已导入 `officeRoots`，`cli.ts` 当时尚未导出，发生模块启动错误。其后导出已存在，但 `cli.ts`、`connections.ts`、`shared/native-office.ts` 三份文件相对冻结范围变化，不能将回执标就绪。[原始摘要与变化指纹](evidence/welink-mail-20261215/completion-attempt-3.json)保留这一边界，不称为 1,120 项通过，也不当作准确候选的证明。
+
+其中本批 8 文件 53 项邮件检查与[真实 Pi 权限证明](evidence/welink-mail-20261215/pi-permission-proof-attempt-3.json)全部通过。并行保存后又以当时源码单独重跑这 53 项，[结果仍通过](evidence/welink-mail-20261215/post-parallel-mail-1.json)；这只证明专项功能，不能代替冻结范围交接。此前附加办公兼容 105 项、委派预算命名场景 4 项（69 项未选择）、反馈 Node 41 项及发布 Node 70 项属于第一轮通过记录，不移作最新整合证明。待共享文件写入结束并协调后，使用新目录重新冻结；未知厂商项、完整 Windows、安装与发行继续另验。
+
+用户明确允许向「问题反馈」协调后，对方保存并短暂冻结七份共同文件。[第四轮准确交接](evidence/welink-mail-20261215/handoff-core-attempt-4/receipt.json)及[完成摘要](evidence/welink-mail-20261215/completion-attempt-4.json)确认 34 份范围文件、四份新增依赖指纹保持不变；类型／Lint、构建、独立 MCP、无 node_modules 的完整服务启动、257 项 CI 契约及邮件专项 53 项通过。原 `officeRoots` 启动窗口问题未重现。
+
+本轮整体交接仍失败：38 文件共用集合为 1,085 通过／37 失败，集中在三份 agents 目录／代理测试。当前目录新增 `memory_file`、`memory_offset`、`memory_revision`、`memory_view` 及描述，而固定快照、2% 大小基线和旧 schema 断言尚未对应；这些源文件不在邮件声明范围。[独立范围核对](evidence/welink-mail-20261215/independent-catalog-proof.json)保留准确名称和位置，未更新其基线或跳过断言。不能称为完整共用回归通过。
+
+为完成未执行的检查，另存[补充结果](evidence/welink-mail-20261215/supplemental-checks/result.json)，明确不是通过的交接：CLI 发现／安装 Node 18 项、CLI 选择 2 项、办公兼容 105 项和委派预算命名场景 4 项通过；69 项未选中的场景仍标 skipped。反馈 Node 为 40 通过／1 失败，新反馈 CLI 初始化在旧无 `app` 夹具中调用 `getPath`，位于本批未修改的反馈 IPC。发布 Node 首次因补充脚本缺 `npm_execpath` 为 69 通过／1 环境失败；恢复 pnpm 入口后[同一 70 项通过](evidence/welink-mail-20261215/release-node-env-corrected.log)，原环境失败未覆盖。
+
+公共守卫仍为 98 通过／3 失败／3 todo：附件预览 1,038 行超过原 1,025 上限，资料库直接剪贴板调用触发两项断言。本批 `chat-mcp-tools.ts` 自有超限已修复，第四轮不再列入问题。以上目录、反馈与 UI 阻塞均保留，准确整合交接仍需在对应工作完成后收口；未执行完整 Windows、安装、升级或发行，真实厂商邮箱未知项继续保持关闭。
+
+### 最新源码与重启恢复复验
+
+第四轮之后，其他作者的 Desktop 改动进入主服务；一次[实际邮件对话复验](evidence/welink-mail-20261215/current-host-mail-e2e.json)先因 Node strip-only 不支持构造函数参数属性而启动失败。对应作者已修正两份模块的语法，邮件测试也补齐启动失败时关闭本轮办公夹具；没有改动 Desktop 业务规则。
+
+[第五轮](evidence/welink-mail-20261215/handoff-core-attempt-5/receipt.json)为 52 通过／1 失败，失败是同一测试进程内恢复备份时 Windows 对 `box-uploads` 重命名返回 EPERM；[单项复现](evidence/welink-mail-20261215/backup-rename-recheck-1.json)保留。原备份主契约单项通过，独立最小和完整邮件结构探针也通过，不能据此认定 Windows 占用根因已解决。
+
+产品恢复在重启后执行，专项现改为提交恢复请求后在全新 Node 进程调用实际恢复函数，再核对原记录、受管附件、缓存排除和未知发送不重放。[新进程单项](evidence/welink-mail-20261215/backup-fresh-process-recheck-1.json)和[第六轮 53 项](evidence/welink-mail-20261215/current-source-mail-6.json)通过；未改恢复算法、增加 sleep／重试或放宽断言。两份探针原件为 [最小结构](evidence/welink-mail-20261215/backup-probe-minimal.json)和[完整邮件结构](evidence/welink-mail-20261215/backup-probe-full.json)，只包含隔离数据。
+
+[第六轮准确交接](evidence/welink-mail-20261215/handoff-core-attempt-6/receipt.json)及[摘要](evidence/welink-mail-20261215/completion-attempt-6.json)确认 34 文件和六份依赖指纹稳定。邮件 53 项、类型、Lint、服务构建与独立邮件 MCP 包通过；完整服务包当轮因新增 Desktop `checkin` 字段与旧深比较预期不符而失败，后续必测未执行。对应作者同步预期后的[独立补验](evidence/welink-mail-20261215/supplemental-final/result.json)中，完整服务启动和 259 项 CI 契约通过；源码守卫仍为 98 通过／3 失败／3 todo，具体仍是附件预览 1,038／1,025 行和资料库两项剪贴板断言。
+
+因此保留失败交接，不能将补验拼成通过回执；第四轮记忆目录及反馈失败属于各自历史轮次，准确整合集合仍待统一候选验证。未执行完整 Windows、安装、升级或发行；厂商邮箱身份、读取副作用、发送／附件契约继续按内网清单补证。
+
+## WeClaw 原生协议续接（2026-12-15）
+
+[协议专项](weclaw-protocol-20261215.md)记录内网报告来源、目标分组、200／202 回执、201 创建、目录／登记快照和可信触发来源。最终 35 文件 1,145 项关联测试、43 项历史／SSE／Agent、4 项委派命名场景、41 项反馈 Node、70 项发布 Node、257 项 CI 契约通过；69 项未选命名场景为 skipped。完整类型、全局 Lint、服务构建及独立 MCP 十项通过。23 文件前后指纹全部稳定。
+
+[本轮核心交接](evidence/weclaw-protocol-20261215/handoff-core-attempt-1/receipt.json)前十一项通过，最后公共守卫有三项失败：`AttachmentPreview.tsx` 超出既有行数限额，`LibraryTab.tsx` 绕过复制助手导致两项断言失败；两处均不在本轮修改范围，未修改或放宽守卫，标准交接不标通过。[完成摘要](evidence/weclaw-protocol-20261215/completion.json)及[实际权限证明](evidence/weclaw-protocol-20261215/pi-permission-proof.json)保留真实结果。初轮映射快照失败已补修；新增异步权限夹具的等待／预期失败原件保留，不以重跑覆盖。
+
+Chat 解析使用报告的完整 nullable 结构，隔离验证支持当前 UUID 标题与异步登记；生产 UUID 未核实，因此无身份零探测。真实后台 trigger 与 trace→messageId 未核实，仍明确 unsupported／unverified。没有真实 POST、厂商数据库写入或发版；请转发[UUID 只读核查](weclaw-uuid-check-20261215.md)。
+
+## WeClaw Desktop 兼容修复（2026-12-15）
+
+[专项范围与边界](weclaw-desktop-compatibility-20261215.md)覆盖真实层级／宿主发现、复合映射、精确选择、组路由限制、发送快照和安全错误。93 项初步定向检查、完整类型及服务构建通过；独立 bundle 检查随后发现未确认写入被错误归为 operation_failed，该问题已补修并增加真实 MCP 断言，最终复验见下文。所有账号、库和服务为隔离夹具；不以 Node 测试进程替代厂商实机。初轮网络限制、可变目标和打包失败均保留原件。
+
+最终源码复验：24 文件 1,038 项相关契约通过，另有 43 项历史／SSE／Agent、4 项委派预算命名场景、257 项 CI 契约及 70 项 Node 发布工具检查通过；命名场景未选中的 69 项明确保留为 skipped，不计已验证。类型、范围 Lint、服务构建和[实际独立 bundle 五项](evidence/weclaw-desktop-compatibility-20261215/bundled-final-3.json)通过。新工具没有增加；原 Bot 权限、Full／例行确认及零误发均保留。
+
+[第三次核心交接](evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/receipt.json)执行完所有检查，9 项通过，最后公共守卫失败：`AttachmentPreview.tsx` 超过既有行数限额，`LibraryTab.tsx` 直接复制导致两项断言失败；与本轮 15 个文件无重合，源码指纹无变化。原 UI 聊天已修复其自有验证脚本，当前全局 Lint 已重验通过；另外两处不是该聊天所有，均未在本轮修改。保存[独立失败证据](evidence/weclaw-desktop-compatibility-20261215/independent-source-guards.json)及[实际复制守卫比对](evidence/weclaw-desktop-compatibility-20261215/independent-clipboard-proof.json)。不将标准交接标通过，也不以范围检查替代公共守卫。
+
+真实厂商版本、创建／分组发送契约、Chat 标题／注册、厂商历史 schema、准确候选 Windows、安装／升级与发行继续待验。开发机未发送真实任务或改动用户数据。请转发[内网核查全文](weclaw-intranet-check-20261215.md)补证。
+
 2026-12-15 发行补记：明确用户消息中的 WorkBuddy 定时签到安排、生效回执和原 CSV 补写已发布；完整候选、安装和双来源升级通过。真实账号下一次定时运行、厂商 P0 与个人数据写入仍独立待验。 [v0.2.4-rc.4 发行与认证证据](../rel002-release-and-issue-workflow/release-v0.2.4-rc.4-20261215.md#rc-发行结果)。下文带日期的开发状态和原始边界保留。
 
 2026-12-14 员工助手 Desktop 增量仍在开发。依据用户提供的路由线索，隔离验证已覆盖原生网关新建／指定 Agent 续聊、Agent/session 编号分离、未知写入不重发、映射只读 WAL 与旧工具兼容；当前 72 项回归通过，服务端类型和范围 Lint 通过。实际 Pi／MCP 的 Bot 撤权、单工具拒绝、Full 确认后一次发送及定时拒绝零发送另有隔离检查通过。最初红例和旧夹具失配原件一并保留在[进度记录](evidence/weclaw-desktop-20261214/progress.json)。开发机无可核验 Desktop，真实新建响应、Chat 可见列表／标题、厂商 schema、打包及准确范围交接未完成；待另一台电脑按[只读清单](weclaw-desktop-evidence-request-20261214.md)补证。WeLink 文件摘要保持不变，本增量未发布。

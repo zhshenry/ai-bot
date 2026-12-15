@@ -1,0 +1,463 @@
+{
+  "cases": [
+    {
+      "name": "zh-daylight-1448",
+      "width": 1448,
+      "height": 1086,
+      "query": "lang=zh",
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\communication-cards\\round-3\\zh-daylight-1448.png",
+      "cardBoxes": [
+        {
+          "width": 560,
+          "scrollWidth": 560,
+          "clientWidth": 560
+        },
+        {
+          "width": 560,
+          "scrollWidth": 560,
+          "clientWidth": 560
+        },
+        {
+          "width": 560,
+          "scrollWidth": 560,
+          "clientWidth": 560
+        },
+        {
+          "width": 560,
+          "scrollWidth": 560,
+          "clientWidth": 560
+        }
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/auth/session"
+        },
+        {
+          "method": "GET",
+          "path": "/api/native-office/welink/mail-availability"
+        },
+        {
+          "method": "GET",
+          "path": "/api/native-office/welink/mail-availability"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "actions": [
+        {
+          "type": "decideRequest",
+          "requestId": "request-message",
+          "behavior": "allow",
+          "threadId": "fixture-thread"
+        }
+      ],
+      "result": "passed",
+      "retainedScreenshot": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final/zh-daylight-1448.png",
+      "screenshotSha256": "33406a0223928c4f57ebd2d4e3102ba51f26c28950186c7c826088747d0cf413"
+    },
+    {
+      "name": "en-midnight-1024",
+      "width": 1024,
+      "height": 900,
+      "query": "lang=en&skin=midnight&recipients=1",
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\communication-cards\\round-3\\en-midnight-1024.png",
+      "cardBoxes": [
+        {
+          "width": 472,
+          "scrollWidth": 472,
+          "clientWidth": 472
+        },
+        {
+          "width": 472,
+          "scrollWidth": 472,
+          "clientWidth": 472
+        },
+        {
+          "width": 472,
+          "scrollWidth": 472,
+          "clientWidth": 472
+        },
+        {
+          "width": 472,
+          "scrollWidth": 472,
+          "clientWidth": 472
+        }
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/auth/session"
+        },
+        {
+          "method": "GET",
+          "path": "/api/native-office/welink/mail-availability"
+        },
+        {
+          "method": "GET",
+          "path": "/api/native-office/welink/mail-availability"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "actions": [
+        {
+          "type": "decideRequest",
+          "requestId": "request-message",
+          "behavior": "allow",
+          "threadId": "fixture-thread"
+        }
+      ],
+      "result": "passed",
+      "retainedScreenshot": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final/en-midnight-1024.png",
+      "screenshotSha256": "27e3117291e54e55123fd34155719e0b0566c179d8992d952d298095b8a1c732"
+    },
+    {
+      "name": "zh-long-390",
+      "width": 390,
+      "height": 844,
+      "query": "lang=zh&long=1&recipients=1",
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\communication-cards\\round-3\\zh-long-390.png",
+      "cardBoxes": [
+        {
+          "width": 350,
+          "scrollWidth": 350,
+          "clientWidth": 350
+        },
+        {
+          "width": 350,
+          "scrollWidth": 350,
+          "clientWidth": 350
+        },
+        {
+          "width": 350,
+          "scrollWidth": 350,
+          "clientWidth": 350
+        },
+        {
+          "width": 350,
+          "scrollWidth": 350,
+          "clientWidth": 350
+        }
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/auth/session"
+        },
+        {
+          "method": "GET",
+          "path": "/api/native-office/welink/mail-availability"
+        },
+        {
+          "method": "GET",
+          "path": "/api/native-office/welink/mail-availability"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "actions": [
+        {
+          "type": "decideRequest",
+          "requestId": "request-message",
+          "behavior": "allow",
+          "threadId": "fixture-thread"
+        }
+      ],
+      "result": "passed",
+      "retainedScreenshot": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final/zh-long-390.png",
+      "screenshotSha256": "3cbc696e5289fedfbffdc20c5349becbc0a3467521b13b3823d135d0d0bfd1a6"
+    },
+    {
+      "name": "en-recipients-320",
+      "width": 320,
+      "height": 740,
+      "query": "lang=en&recipients=1",
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\communication-cards\\round-3\\en-recipients-320.png",
+      "cardBoxes": [
+        {
+          "width": 280,
+          "scrollWidth": 280,
+          "clientWidth": 280
+        },
+        {
+          "width": 280,
+          "scrollWidth": 280,
+          "clientWidth": 280
+        },
+        {
+          "width": 280,
+          "scrollWidth": 280,
+          "clientWidth": 280
+        },
+        {
+          "width": 280,
+          "scrollWidth": 280,
+          "clientWidth": 280
+        }
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/auth/session"
+        },
+        {
+          "method": "GET",
+          "path": "/api/native-office/welink/mail-availability"
+        },
+        {
+          "method": "GET",
+          "path": "/api/native-office/welink/mail-availability"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "actions": [
+        {
+          "type": "decideRequest",
+          "requestId": "request-message",
+          "behavior": "allow",
+          "threadId": "fixture-thread"
+        }
+      ],
+      "result": "passed",
+      "retainedScreenshot": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final/en-recipients-320.png",
+      "screenshotSha256": "759616012ae879ef7c0649cb87df38516378b8476f58bb091767a4d6e6dc4dec"
+    },
+    {
+      "name": "zh-verified-1448",
+      "width": 1448,
+      "height": 1086,
+      "query": "lang=zh&verified=1",
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\communication-cards\\round-3\\zh-verified-1448.png",
+      "cardBoxes": [
+        {
+          "width": 560,
+          "scrollWidth": 560,
+          "clientWidth": 560
+        },
+        {
+          "width": 560,
+          "scrollWidth": 560,
+          "clientWidth": 560
+        },
+        {
+          "width": 560,
+          "scrollWidth": 560,
+          "clientWidth": 560
+        },
+        {
+          "width": 560,
+          "scrollWidth": 560,
+          "clientWidth": 560
+        }
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/auth/session"
+        },
+        {
+          "method": "GET",
+          "path": "/api/native-office/welink/mail-availability"
+        },
+        {
+          "method": "GET",
+          "path": "/api/native-office/welink/mail-availability"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "actions": [
+        {
+          "type": "decideRequest",
+          "requestId": "request-message",
+          "behavior": "allow",
+          "threadId": "fixture-thread"
+        },
+        {
+          "type": "decideRequest",
+          "requestId": "request-mail",
+          "behavior": "allow",
+          "threadId": "fixture-thread"
+        }
+      ],
+      "result": "passed",
+      "retainedScreenshot": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final/zh-verified-1448.png",
+      "screenshotSha256": "32b0f8e4aa33b642059edb4c620b9dc793a1e07f196cf4596d28379d476d053f"
+    },
+    {
+      "name": "zh-error-1024",
+      "width": 1024,
+      "height": 900,
+      "query": "lang=zh&error=1",
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\communication-cards\\round-3\\zh-error-1024.png",
+      "cardBoxes": [
+        {
+          "width": 472,
+          "scrollWidth": 472,
+          "clientWidth": 472
+        },
+        {
+          "width": 472,
+          "scrollWidth": 472,
+          "clientWidth": 472
+        },
+        {
+          "width": 472,
+          "scrollWidth": 472,
+          "clientWidth": 472
+        },
+        {
+          "width": 472,
+          "scrollWidth": 472,
+          "clientWidth": 472
+        }
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/auth/session"
+        },
+        {
+          "method": "GET",
+          "path": "/api/native-office/welink/mail-availability"
+        },
+        {
+          "method": "GET",
+          "path": "/api/native-office/welink/mail-availability"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "actions": [
+        {
+          "type": "decideRequest",
+          "requestId": "request-message",
+          "behavior": "allow",
+          "threadId": "fixture-thread"
+        }
+      ],
+      "result": "passed",
+      "retainedScreenshot": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final/zh-error-1024.png",
+      "screenshotSha256": "0009d387c576246f1b0c6239b483cccfbd4ee90ab1b7506fbefa0df8437d2185"
+    },
+    {
+      "name": "zh-clipped-1024",
+      "width": 1024,
+      "height": 900,
+      "query": "lang=zh&clipped=1",
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\communication-cards\\round-3\\zh-clipped-1024.png",
+      "cardBoxes": [
+        {
+          "width": 472,
+          "scrollWidth": 472,
+          "clientWidth": 472
+        },
+        {
+          "width": 472,
+          "scrollWidth": 472,
+          "clientWidth": 472
+        },
+        {
+          "width": 472,
+          "scrollWidth": 472,
+          "clientWidth": 472
+        },
+        {
+          "width": 472,
+          "scrollWidth": 472,
+          "clientWidth": 472
+        }
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/auth/session"
+        },
+        {
+          "method": "GET",
+          "path": "/api/native-office/welink/mail-availability"
+        },
+        {
+          "method": "GET",
+          "path": "/api/native-office/welink/mail-availability"
+        },
+        {
+          "method": "GET",
+          "path": "/api/threads/fixture-thread/messages/received-mail/tool"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "actions": [
+        {
+          "type": "decideRequest",
+          "requestId": "request-message",
+          "behavior": "allow",
+          "threadId": "fixture-thread"
+        }
+      ],
+      "result": "passed",
+      "retainedScreenshot": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final/zh-clipped-1024.png",
+      "screenshotSha256": "3504472b5e235c3c5a7b64ddd0249c06646d98b0505e0fe547956745b8f5d1e7"
+    },
+    {
+      "name": "zh-native-names-1024",
+      "width": 1024,
+      "height": 900,
+      "query": "lang=zh&directory=1",
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\communication-cards\\round-3\\zh-native-names-1024.png",
+      "cardBoxes": [
+        {
+          "width": 472,
+          "scrollWidth": 472,
+          "clientWidth": 472
+        },
+        {
+          "width": 472,
+          "scrollWidth": 472,
+          "clientWidth": 472
+        },
+        {
+          "width": 472,
+          "scrollWidth": 472,
+          "clientWidth": 472
+        },
+        {
+          "width": 472,
+          "scrollWidth": 472,
+          "clientWidth": 472
+        }
+      ],
+      "requests": [
+        {
+          "method": "GET",
+          "path": "/api/auth/session"
+        },
+        {
+          "method": "GET",
+          "path": "/api/native-office/welink/mail-availability"
+        },
+        {
+          "method": "GET",
+          "path": "/api/native-office/welink/mail-availability"
+        }
+      ],
+      "errors": [],
+      "external": [],
+      "actions": [
+        {
+          "type": "decideRequest",
+          "requestId": "request-message",
+          "behavior": "allow",
+          "threadId": "fixture-thread"
+        }
+      ],
+      "result": "passed",
+      "retainedScreenshot": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216/browser-final/zh-native-names-1024.png",
+      "screenshotSha256": "0009d387c576246f1b0c6239b483cccfbd4ee90ab1b7506fbefa0df8437d2185"
+    }
+  ],
+  "realAccountAccess": false
+}

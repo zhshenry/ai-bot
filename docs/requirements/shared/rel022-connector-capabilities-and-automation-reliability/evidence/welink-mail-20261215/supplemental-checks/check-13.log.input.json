@@ -1,0 +1,6 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "server/native-office/welink-cli-selection.test.ts"
+  ]
+}

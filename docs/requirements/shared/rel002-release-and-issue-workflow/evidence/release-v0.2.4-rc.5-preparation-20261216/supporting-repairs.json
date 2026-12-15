@@ -1,0 +1,60 @@
+{
+  "reason": "Preserve existing attachment size and clipboard contracts; remove unused prototype imports. Verification bots that execute scripted tool calls explicitly use full access inside the disposable fixture; newly created product bots retain the ask default and the UI test asserts it before the fixture grant.",
+  "files": [
+    {
+      "file": "src/components/AttachmentPreview.tsx",
+      "originalSha256": "af7f207adfcc2be8a6ac21bccf83ea5f67ff55c260741d3373d9956e8f283429",
+      "verifiedSha256": "90f15d361ed17cbb93ed380a47d4325148ab155a76b9a59a01d46199ca027999"
+    },
+    {
+      "file": "src/components/bot-panel/LibraryTab.tsx",
+      "originalSha256": "17d850ed6e9388f3c4834c24111eea6d8b468673753a4464fa61b9ddf8db3afe",
+      "verifiedSha256": "e879b13a297e50f008b8007e6d63f2f4a4c6d3b65afc3fd966041d71007a6607"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-20261215/verify.mjs",
+      "originalSha256": "d1bb514d9c3ce553136af0024301fb7fdb172e7f9c6780de4d3e884c86f1e416",
+      "verifiedSha256": "4bf9ce0f1211b1ef8e6543ca0ba731c4b33a314f63847d662694d7b444e35583"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-compact-20261215/verify.mjs",
+      "originalSha256": "9ffcb83a938119656706ea1c374428065a5fc5f283f2ff482d239f817c29ea5e",
+      "verifiedSha256": "0098ee0df17d36250b96bd7e151ba1fca3c33106d5d035aa62274bdbef87afc7"
+    },
+    {
+      "file": "src/components/AttachmentSaveStatus.tsx",
+      "originalSha256": null,
+      "verifiedSha256": "31f6be852522b22eed1f89b9c0505cafc3baa2ae69a84d8c722134a78df8f1d6"
+    },
+    {
+      "file": "scripts/testing/control-ai-bot-ui.ts",
+      "originalSha256": null,
+      "verifiedSha256": "f5623a8ad48ec79b0bcfd1b5bab44eedcd3ff10c53968a9b2b9928cc6ec9da0e"
+    },
+    {
+      "file": "scripts/testing/bot-tools-ui.e2e.test.ts",
+      "originalSha256": null,
+      "verifiedSha256": "f74fb826f29b2f4f43cd9a9fca7b39ccda470dfd5a3fa07749f72bc975f482f9"
+    },
+    {
+      "file": "scripts/testing/browser-input.e2e.test.ts",
+      "originalSha256": null,
+      "verifiedSha256": "86282fe33c76cd32393d3598c2c800288a1a3c97932968cee7f3c0432fd3e419"
+    },
+    {
+      "file": "scripts/testing/control-ai-bot-ui.e2e.test.ts",
+      "originalSha256": null,
+      "verifiedSha256": "7afdb09d38fe8e20ed26c1db212edf27584195aa70650696be6c245da9b131bb"
+    },
+    {
+      "file": "scripts/testing/room-pages-ui.e2e.test.ts",
+      "originalSha256": null,
+      "verifiedSha256": "576239955521f2bbe8d9eb5b02f3f6f642cf2f9f820cfd536a310dcacd093421"
+    },
+    {
+      "file": "scripts/testing/thinking-timer-ui.e2e.test.ts",
+      "originalSha256": null,
+      "verifiedSha256": "a98b8b60de8988b7869da9589eb09a0fc94bbcb9e721fb140a635eec639854ca"
+    }
+  ]
+}

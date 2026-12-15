@@ -1,0 +1,13 @@
+{
+  "error": "AssertionError [ERR_ASSERTION]: [{\"source\":\"network\",\"level\":\"error\",\"text\":\"Failed to load resource: the server responded with a status of 404 (Not Found)\",\"timestamp\":1797309192779.86,\"url\":\"http://127.0.0.1:5175/favicon.ico\",\"networkRequestId\":\"41552.2\"}]",
+  "diagnostics": [
+    {
+      "source": "network",
+      "level": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "timestamp": 1797309192779.86,
+      "url": "http://127.0.0.1:5175/favicon.ico",
+      "networkRequestId": "41552.2"
+    }
+  ]
+}

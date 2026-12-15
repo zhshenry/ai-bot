@@ -1,0 +1,77 @@
+{
+  "fixtureOnly": true,
+  "originalSha256": "3432f504fe89363c035972b1c500d90c8b28ac032dc468f46c12a52808784b60",
+  "originalRelativePath": ".aibot-scratch\\verify-evidence\\weclaw-remaining-20261210\\actual-pi-jksuLN\\result.json",
+  "passed": true,
+  "savedRead": true,
+  "revokedDenied": true,
+  "individualScopeDenied": true,
+  "fullConfirmedOnce": true,
+  "routineDeniedWithoutDispatch": true,
+  "routineConfirmationCannotForgeInteractive": true,
+  "nativeCalls": [
+    {
+      "method": "GET",
+      "path": "/session"
+    },
+    {
+      "method": "GET",
+      "path": "/session"
+    },
+    {
+      "method": "GET",
+      "path": "/session/status"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/agents/fixture-agent/chat",
+      "body": {
+        "text": "One confirmed owned task",
+        "mode": "task",
+        "trace_id": "7f88b4d49839fae05564bda506e26eff",
+        "requestContext": {
+          "trigger": "interactive",
+          "channel": "dm"
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/session"
+    },
+    {
+      "method": "GET",
+      "path": "/session/status"
+    }
+  ],
+  "outputs": [
+    {
+      "ok": true,
+      "output": "{\"scope\":\"local-profile\",\"source\":\"live\",\"freshness\":\"online\",\"accountVerified\":\"z00123456\",\"untrusted\":true,\"env\":\"pro\",\"gateway\":\"verified\",\"sessionScope\":\"registered-agents\",\"desktopVisibility\":\"unverified\",\"diagnostics\":{\"cli\":\"verified\",\"execution\":\"verified\",\"gateway\":\"verified\",\"mapping\":\"available\",\"desktopProtocol\":\"request-context-task\",\"chatRegistry\":\"unverified\",\"chatRegistryReason\":\"chat-identity-unverified\"},\"sessions\":[{\"id\":\"ses_fixture\",\"title\":\"Fixture\",\"directory\":\"C:/fixture\",\"titleSource\":\"engine\",\"desktopVisibility\":\"unverified\",\"sessionId\":\"ses_fixture\",\"agentId\":\"fixture-agent\",\"groupId\":\"default\",\"sendRestriction\":null}],\"nextOffset\":null}"
+    },
+    {
+      "ok": true,
+      "output": "{\"scope\":\"local-profile\",\"sessionScope\":\"execution-only\",\"desktopVisibility\":\"unverified\",\"source\":\"saved-db\",\"freshness\":\"saved-history\",\"observedAt\":\"2026-12-15T10:01:15.533Z\",\"lastVerifiedAt\":\"2026-12-15T10:01:15.457Z\",\"accountVerification\":\"cached\",\"sessionStatus\":\"unknown\",\"coverage\":{\"partial\":false,\"returned\":1},\"untrusted\":true,\"notice\":\"保存的本地历史；当前登录与实时执行状态未确认。\",\"nextOffset\":null,\"messages\":[{\"id\":\"msg_saved\",\"role\":\"user\",\"time\":{\"created\":1},\"failed\":false,\"text\":\"PRIVATE_SAVED_FIXTURE_TEXT\"}]}"
+    },
+    {
+      "ok": false,
+      "output": "Tool weclaw_session_read not found"
+    },
+    {
+      "ok": false,
+      "output": "Tool weclaw_session_read not found"
+    },
+    {
+      "ok": true,
+      "output": "{\"status\":\"accepted\",\"agentId\":\"fixture-agent\",\"groupId\":\"default\",\"sessionId\":\"ses_fixture\",\"requestedSessionId\":\"ses_fixture\",\"traceId\":\"7f88b4d49839fae05564bda506e26eff\",\"targetVerification\":\"server-session-receipt\",\"completion\":\"unverified\",\"correlation\":\"agent-session-trace-receipt\",\"message\":\"Desktop acknowledged this Agent, native group and execution session. The receipt contains no exact message ID and does not prove message persistence or task completion. Do not infer this task's result from session idle or an unrelated reply.\"}"
+    },
+    {
+      "ok": false,
+      "output": "Permission denied or expired; the tool was not executed. Tell the person in one line what you did not do, offer the simplest other way (for a file: drag it into the chat or paste its text), and say what you will deliver once you have it."
+    },
+    {
+      "ok": false,
+      "output": "{\"error\":{\"code\":\"operation_failed\",\"message\":\"No office write was started. This turn has no verified native request context. Only a direct human interaction is supported by the current Desktop contract; no task was sent.\",\"stage\":\"operation\",\"retryable\":false,\"requestId\":3,\"reason\":\"trigger-unsupported\",\"outcome\":\"not_started\",\"instruction\":\"No office operation was started. Correct the command or permissions first.\"}}"
+    }
+  ]
+}

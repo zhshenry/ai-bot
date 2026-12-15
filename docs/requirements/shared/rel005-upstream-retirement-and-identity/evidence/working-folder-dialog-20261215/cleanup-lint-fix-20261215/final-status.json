@@ -1,0 +1,38 @@
+{
+  "at": "2026-12-15T08:44:40.901Z",
+  "ready": false,
+  "developmentReady": false,
+  "scopedFixVerified": true,
+  "releaseReady": false,
+  "changedSource": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/working-folder-dialog-20261215/serve.mjs",
+  "sourceSha256": "04b4f0b787b410b537257208d57d30a09b1e4306960e37a02db51db9aaa338c5",
+  "receipt": {
+    "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/cleanup-lint-fix-20261215/handoff/receipt.json",
+    "sha256": "9c59b649ae83eca1b801e7e4b75f8cdb6f3c7a3e64f19b08a5a1a964434d89c1",
+    "status": "failed",
+    "files": 12,
+    "checks": 5,
+    "notRun": [
+      "release-tools"
+    ]
+  },
+  "metadataDrift": [],
+  "scopedChecks": {
+    "syntax": true,
+    "scopedLint": true,
+    "fullPnpmLint": true,
+    "cleanupCases": 3
+  },
+  "independentGuards": {
+    "failed": 3,
+    "files": [
+      "src/components/AttachmentPreview.tsx",
+      "src/components/bot-panel/LibraryTab.tsx"
+    ],
+    "changedSinceOwnershipRead": []
+  },
+  "remaining": [
+    "并行附件预览大小与资料库剪贴板守卫仍失败，未覆盖其源码或放宽守卫。",
+    "未重跑UI、WeClaw功能测试或完整矩阵；未发布。"
+  ]
+}

@@ -7,13 +7,19 @@ export function nativeOfficeRoutes(connections: NativeOfficeConnections): RouteH
   return async ({ path, method, auth, req, res, json, readBody }) => {
     if (!path.startsWith("/api/native-office/")) return PASS;
     if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner or an administrator can manage office connections" });
-    const match = /^\/api\/native-office\/(welink|weclaw)(?:\/(connect|login|check))?$/.exec(path); if (!match) return PASS;
+    if (path === "/api/native-office/welink/mail-availability" && method === "GET") { res.setHeader("Cache-Control", "no-store"); return json(res, 200, connections.mailAvailability()); }
+    const match = /^\/api\/native-office\/(welink|weclaw)(?:\/(connect|login|check|cli|install))?$/.exec(path); if (!match) return PASS;
     const id = match[1] as "welink" | "weclaw";
     res.setHeader("Cache-Control", "no-store");
     try {
-      if (method === "GET" && !match[2]) { void connections.check(id).catch(() => {}); return json(res, 200, connections.status(id)); }
+      if (method === "GET" && !match[2]) { await connections.discoverCli(id); void connections.check(id).catch(() => {}); return json(res, 200, connections.status(id)); }
       if (!connections.status(id).supported) return json(res, 409, { error: "Office connections require a personal Windows host" });
       if (method === "POST" && match[2] === "check") return json(res, 200, await connections.check(id, true));
+      if (method === "POST" && match[2] === "install" && id === "welink") return json(res, 200, connections.installCli());
+      if (method === "POST" && match[2] === "cli" && id === "welink") {
+        const body = z.object({ executable: z.string().trim().min(1).max(2048).optional() }).strict().parse(await readBody(req));
+        return json(res, 200, await connections.selectCli(body.executable));
+      }
       if (method === "POST" && match[2] === "login" && id === "welink") return json(res, 200, connections.authorize());
       if (method === "POST" && match[2] === "connect") {
         const body = z.object({ executable: z.string().trim().max(2048).optional() }).strict().parse(await readBody(req));

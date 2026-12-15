@@ -1,0 +1,8 @@
+
+> ai-bot@0.2.4-rc.4 typecheck C:\Myself\vibe_coding\ai_bot
+> tsc -b && tsc -p tsconfig.server.json
+
+server/native-office/welink-mail-host.test.ts(29,146): error TS2322: Type 'Promise<{ status: number; body: {}; }>' is not assignable to type 'McpConfigResult'.
+server/native-office/welink-mail-host.test.ts(29,195): error TS2322: Type 'Promise<{ status: number; body: {}; }>' is not assignable to type 'McpConfigResult'.
+ ELIFECYCLE  Command failed with exit code 1.
+Command failed: C:\Program Files\nodejs\node.exe C:\Users\henry\AppData\Local\node\corepack\v1\pnpm\10.33.0\bin\pnpm.cjs run typecheck

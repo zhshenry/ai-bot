@@ -1,0 +1,104 @@
+[
+  {
+    "file": "server/contracts.ts",
+    "recordedSha256": "0ebea6af26c3ba4ced3acd3df7bbe68694468552e03204e5cba3b964a6a9d8c9",
+    "currentSha256": "0ebea6af26c3ba4ced3acd3df7bbe68694468552e03204e5cba3b964a6a9d8c9",
+    "unchanged": true
+  },
+  {
+    "file": "server/index.ts",
+    "recordedSha256": "a6094f887d071b32e6b2dad80f85d10897df4721f4504cc0898306d233542f4f",
+    "currentSha256": "a6094f887d071b32e6b2dad80f85d10897df4721f4504cc0898306d233542f4f",
+    "unchanged": true
+  },
+  {
+    "file": "server/tool-approval-context.ts",
+    "recordedSha256": "016f88ab5790c16d30b7da0248edd258a6807acd7d5c1b18e02dbe473a409c16",
+    "currentSha256": "016f88ab5790c16d30b7da0248edd258a6807acd7d5c1b18e02dbe473a409c16",
+    "unchanged": true
+  },
+  {
+    "file": "server/tool-approval-context.test.ts",
+    "recordedSha256": "f2f54bd787c11ca56ff55f9bad95d5a8e1fceba24c87d7c1bcfa9b30f8718df1",
+    "currentSha256": "f2f54bd787c11ca56ff55f9bad95d5a8e1fceba24c87d7c1bcfa9b30f8718df1",
+    "unchanged": true
+  },
+  {
+    "file": "server/drivers/pi-agent.ts",
+    "recordedSha256": "faa3f8340bf0ee8287e4d4871511a766db766fb9bc0a011061b5ae2796e391a7",
+    "currentSha256": "faa3f8340bf0ee8287e4d4871511a766db766fb9bc0a011061b5ae2796e391a7",
+    "unchanged": true
+  },
+  {
+    "file": "server/drivers/pi-agent.test.ts",
+    "recordedSha256": "9661aafeee90ffb248f6df5755bff4f87616804c5865563c3a50fff2cc49a1e9",
+    "currentSha256": "9661aafeee90ffb248f6df5755bff4f87616804c5865563c3a50fff2cc49a1e9",
+    "unchanged": true
+  },
+  {
+    "file": "server/drivers/pi-tool-review.ts",
+    "recordedSha256": "25966c49c0a71dcdf6ede31ed9ba5852145e44e5dda4ae126bc4ca3f411a7c30",
+    "currentSha256": "25966c49c0a71dcdf6ede31ed9ba5852145e44e5dda4ae126bc4ca3f411a7c30",
+    "unchanged": true
+  },
+  {
+    "file": "server/drivers/pi-tool-review.test.ts",
+    "recordedSha256": "62acf8c78cc88df65ce17f9a38182bcd824b83a454eb278a6b0e64f95476c88d",
+    "currentSha256": "62acf8c78cc88df65ce17f9a38182bcd824b83a454eb278a6b0e64f95476c88d",
+    "unchanged": true
+  },
+  {
+    "file": "server/drivers/chat-mcp-tools.ts",
+    "recordedSha256": "8353e550683d3d81acc158f1bc2f855da490b763ccd6784554ab351df1b5fd74",
+    "currentSha256": "8353e550683d3d81acc158f1bc2f855da490b763ccd6784554ab351df1b5fd74",
+    "unchanged": true
+  },
+  {
+    "file": "server/drivers/chat-mcp-tools.test.ts",
+    "recordedSha256": "510d8da5ed6ee9770225cf2b0b7b856a3420b49dfedf631023081ae7e02a0bed",
+    "currentSha256": "510d8da5ed6ee9770225cf2b0b7b856a3420b49dfedf631023081ae7e02a0bed",
+    "unchanged": true
+  },
+  {
+    "file": "server/pi-tool-review.e2e.test.ts",
+    "recordedSha256": "255d473bb4480b07951f4ef318cce2d44f63eca134034b5455346af7d098c0f4",
+    "currentSha256": "255d473bb4480b07951f4ef318cce2d44f63eca134034b5455346af7d098c0f4",
+    "unchanged": true
+  },
+  {
+    "file": "docs/requirements/README.md",
+    "recordedSha256": "8607253dcf601ce3660bb0cf29006f624e141fb6989ef322b345e68506b1443f",
+    "currentSha256": "df34ebee2dc7dba05b340a83f8824b83bd1810bf74594c308f4b2121f0e70687",
+    "unchanged": false
+  },
+  {
+    "file": "docs/requirements/shared/rel019-tool-approval-and-file-protection/proposal.md",
+    "recordedSha256": "6d9e7307d8fd636cd94909fd402e27e8ced912756913790a00d1447122820e88",
+    "currentSha256": "6d9e7307d8fd636cd94909fd402e27e8ced912756913790a00d1447122820e88",
+    "unchanged": true
+  },
+  {
+    "file": "docs/requirements/shared/rel019-tool-approval-and-file-protection/tasks.md",
+    "recordedSha256": "6ad8430a3aa2e34de7ab17bc41c1f6967454833f4c5e7c51f46492a4c0d51458",
+    "currentSha256": "6ad8430a3aa2e34de7ab17bc41c1f6967454833f4c5e7c51f46492a4c0d51458",
+    "unchanged": true
+  },
+  {
+    "file": "docs/requirements/shared/rel019-tool-approval-and-file-protection/qa-auto-review-20261215.md",
+    "recordedSha256": "48deb2a008f05a1aab52f507cd19bffafcd6307ef1d783233a99ef4390685b02",
+    "currentSha256": "48deb2a008f05a1aab52f507cd19bffafcd6307ef1d783233a99ef4390685b02",
+    "unchanged": true
+  },
+  {
+    "file": "docs/requirements/shared/rel019-tool-approval-and-file-protection/evidence/auto-review-20261215/flow-initial.json",
+    "recordedSha256": "154424ad9c5952ba1cb7cbf00ab35e02395bbdbcc25292ced34b067f0d26b075",
+    "currentSha256": "154424ad9c5952ba1cb7cbf00ab35e02395bbdbcc25292ced34b067f0d26b075",
+    "unchanged": true
+  },
+  {
+    "file": "docs/requirements/shared/rel019-tool-approval-and-file-protection/evidence/auto-review-20261215/flow-final.json",
+    "recordedSha256": "ebd11b5216bfe806794fdb63e7bbf5b30ae4a4fdefebde2aacec50c337475e2c",
+    "currentSha256": "ebd11b5216bfe806794fdb63e7bbf5b30ae4a4fdefebde2aacec50c337475e2c",
+    "unchanged": true
+  }
+]

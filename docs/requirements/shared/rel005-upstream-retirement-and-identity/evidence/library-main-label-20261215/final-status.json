@@ -1,0 +1,37 @@
+{
+  "at": "2026-12-15T03:26:58.291Z",
+  "ready": true,
+  "developmentReady": true,
+  "releaseReady": false,
+  "scope": "资料库移除主聊天来源标签",
+  "receipts": [
+    {
+      "scope": "source",
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/receipt.json",
+      "sha256": "b7010b84d4ddb72d665c423fc580ccc2aa2f371423d327a44acb4cfb050807cf",
+      "files": 3,
+      "checks": 9,
+      "related": 183
+    },
+    {
+      "scope": "docs",
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-docs-v3/receipt.json",
+      "sha256": "4363d95ff9bcf2f59d03d76041ba61ffbd7183db3a576ba8b937ee01a71fe248",
+      "files": 69,
+      "checks": 4,
+      "related": 0
+    }
+  ],
+  "targeted": {
+    "files": 2,
+    "passed": 7
+  },
+  "ui": {
+    "environments": 4,
+    "browser": "159.0.8154.59",
+    "report": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/first-ui.json"
+  },
+  "remaining": [
+    "准确候选完整 Windows、真实安装和发行未请求、未执行。"
+  ]
+}

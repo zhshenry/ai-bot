@@ -330,15 +330,16 @@ export const SETTINGS_INPUT = `h-[var(--settings-input-height,32px)] w-full min-
 export const SETTINGS_INLINE_INPUT = `h-[var(--settings-control-height,28px)] w-20 rounded-lg ${FIELD_EDGE} bg-app px-2 text-right text-[13px] leading-5 tabular-nums text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-focus disabled:opacity-40`;
 
 /** A pill track using its Settings surface's control height; the chosen part uses the card colour and edge. */
-export function Segmented<T extends string>({ value, options, onChange, label, disabled = false }: {
-  value: T; options: Array<{ value: T; label: string }>; onChange: (value: T) => void; label: string; disabled?: boolean;
+export function Segmented<T extends string>({ value, options, onChange, label, disabled = false, fullWidth = false }: {
+  value: T; options: Array<{ value: T; label: string; title?: string }>; onChange: (value: T) => void; label: string; disabled?: boolean; fullWidth?: boolean;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} data-settings-segmented="" className={cn("inline-flex h-[var(--settings-control-height,28px)] items-center rounded-full bg-ink/[0.05] p-0.5", disabled && "opacity-40")}>
+    <div role="radiogroup" aria-label={label} aria-disabled={disabled || undefined} data-settings-segmented="" className={cn(fullWidth ? "flex w-full min-h-[var(--settings-control-height,28px)] items-stretch" : "inline-flex h-[var(--settings-control-height,28px)] items-center", "rounded-full bg-ink/[0.05] p-0.5", disabled && "opacity-40")}>
       {options.map((option) => (
-        <button key={option.value} type="button" role="radio" aria-checked={value === option.value} disabled={disabled} onClick={() => onChange(option.value)}
-          className={cn("h-[var(--settings-option-height,24px)] cursor-pointer rounded-full disabled:cursor-default px-3 text-[13px] leading-5 transition-colors focus-visible:outline-2 focus-visible:outline-focus",
-            value === option.value ? "bg-menu font-medium text-ink shadow-[inset_0_0_0_0.5px_var(--settings-edge)]" : "text-ink-secondary hover:text-ink")}>
+        <button key={option.value} type="button" role="radio" aria-checked={value === option.value} title={option.title} disabled={disabled} onClick={() => onChange(option.value)}
+          className={cn("cursor-pointer rounded-full disabled:cursor-default px-3 text-[13px] leading-5 transition-colors focus-visible:outline-2 focus-visible:outline-focus",
+            fullWidth ? "min-h-[var(--settings-option-height,24px)] min-w-0 flex-1" : "h-[var(--settings-option-height,24px)]",
+            value === option.value ? "bg-menu font-medium text-ink shadow-[inset_0_0_0_0.5px_var(--settings-edge,var(--color-edge))]" : "text-ink-secondary hover:text-ink")}>
           {option.label}
         </button>
       ))}

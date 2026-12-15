@@ -1,0 +1,16 @@
+{
+  "ok": true,
+  "fixtureOnly": true,
+  "checks": [
+    "standalone bundled MCP reads compound Agent/group mappings",
+    "non-default sending uses the selected native group and server session receipt",
+    "HTTP 202 queue receipt stays separate from execution-session acceptance",
+    "wrong-session receipts are unknown and never replayed",
+    "packaged write retains per-call confirmation",
+    "unknown background trigger is not presented as interactive",
+    "HTTP 201 creates a default mapping while Desktop UUID registration stays unverified",
+    "default-slot sending uses dm without replacing native model or trust",
+    "gateway diagnostics survive the bundled MCP wire without generic-only failure",
+    "all denied requests leave the dispatch count unchanged"
+  ]
+}

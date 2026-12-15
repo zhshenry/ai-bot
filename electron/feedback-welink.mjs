@@ -1,17 +1,6 @@
 import { execFile } from "node:child_process";
-import { existsSync } from "node:fs";
-import { delimiter, join } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 import { feedbackMessageParts } from "../shared/feedback.mjs";
-function resolveFeedbackCli(roots, env = process.env) {
-  const executable = process.platform === "win32" ? "welink-cli.exe" : "welink-cli";
-  const paths = [
-    ...roots.map((root) => join(root, "welink", executable)),
-    String.raw`C:\Program Files\WeClaw Desktop\resources\bundled\opencode\welink-cli.exe`,
-    ...(env.PATH ?? env.Path ?? "").split(delimiter).filter(Boolean).map((root) => join(root.replace(/^"|"$/g, ""), executable))
-  ];
-  return paths.find((path) => existsSync(path));
-}
 const run = (exe, args, timeout) => new Promise((resolve) => {
   execFile(exe, args, { windowsHide: true, timeout, maxBuffer: 256 * 1024 }, (error, stdout, stderr) => resolve({ code: error?.code ?? (error ? null : 0), stdout: String(stdout), stderr: String(stderr) }));
 });
@@ -25,16 +14,24 @@ class FeedbackWelink {
   available() {
     return !!this.executable();
   }
-  async check() {
-    const exe = this.executable();
-    if (!exe) return "\u672A\u627E\u5230 WeLink \u547D\u4EE4\u884C\u5DE5\u5177\u3002\u53EF\u590D\u5236\u6458\u8981\u5E76\u6253\u5F00 WeLink\uFF0C\u5C06\u53CD\u9988\u5305\u4EA4\u7ED9\u7EF4\u62A4\u4EBA\u3002";
+  async auth(exe = this.executable()) {
+    if (!exe) return { state: "missing", message: "\u672A\u627E\u5230 WeLink \u547D\u4EE4\u884C\u5DE5\u5177\u3002\u53EF\u590D\u5236\u6458\u8981\u5E76\u6253\u5F00 WeLink\uFF0C\u5C06\u53CD\u9988\u5305\u4EA4\u7ED9\u7EF4\u62A4\u4EBA\u3002" };
     try {
       const result = await this.runner(exe, ["auth", "status"], 1e4);
-      const raw = stripVTControlCharacters(result.stdout);
-      if (result.code === 0 && !/cannot connect to WeLink PC/i.test(raw) && (/^[ \t]*User Token:[ \t]*valid\b/im.test(raw) || /^[ \t]*Refresh Token:[ \t]*valid\b/im.test(raw) || /^[ \t]*Status:[ \t]*authenticated\b/im.test(raw))) return;
+      const raw = stripVTControlCharacters(result.stdout + "\n" + result.stderr);
+      if (/cannot connect to WeLink PC|WeLink PC (?:not running|verification timeout)|WebSocket Connect Timeout/i.test(raw))
+        return { state: "desktop", message: "\u8BF7\u5148\u6253\u5F00\u5E76\u767B\u5F55\u672C\u673A WeLink \u684C\u9762\u7AEF\uFF0C\u518D\u91CD\u65B0\u68C0\u6D4B\u6216\u626B\u7801\u3002" };
+      const token = raw.match(/^[ \t]*User Token:[ \t]*([^\r\n]*)/im)?.[1];
+      const refresh = /^[ \t]*Refresh Token:[ \t]*valid\b/im.test(raw);
+      if (result.code === 0 && !/^[ \t]*Status:[ \t]*not authenticated\b/im.test(raw) && (token !== void 0 ? /^valid\b/i.test(token) || /^expired\b/i.test(token) && refresh : refresh || /^[ \t]*Status:[ \t]*authenticated\b/im.test(raw)))
+        return { state: "ready", message: refresh && !/^valid\b/i.test(token ?? "") ? "\u5DF2\u6709\u53EF\u7EED\u671F\u7684 WeLink \u767B\u5F55\uFF0C\u53D1\u9001\u65F6\u7531\u547D\u4EE4\u884C\u81EA\u52A8\u7EED\u671F\u3002" : "WeLink \u547D\u4EE4\u884C\u5DF2\u767B\u5F55\u3002" };
     } catch {
     }
-    return "WeLink \u547D\u4EE4\u884C\u5C1A\u672A\u767B\u5F55\u6216\u5BA2\u6237\u7AEF\u4E0D\u53EF\u7528\u3002\u8BF7\u5148\u767B\u5F55\uFF0C\u6216\u590D\u5236\u6458\u8981\u540E\u624B\u52A8\u53D1\u9001\u3002";
+    return { state: "required", message: "WeLink \u547D\u4EE4\u884C\u5C1A\u672A\u767B\u5F55\u6216\u767B\u5F55\u72B6\u6001\u672A\u786E\u8BA4\u3002\u53EF\u626B\u7801\u767B\u5F55\uFF0C\u6216\u590D\u5236\u6458\u8981\u540E\u624B\u52A8\u53D1\u9001\u3002" };
+  }
+  async check() {
+    const status = await this.auth();
+    return status.state === "ready" ? void 0 : status.message;
   }
   async send(receiver, summary) {
     const exe = this.executable();
@@ -70,6 +67,5 @@ class FeedbackWelink {
   }
 }
 export {
-  FeedbackWelink,
-  resolveFeedbackCli
+  FeedbackWelink
 };

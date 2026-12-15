@@ -1,0 +1,32 @@
+{
+  "requirement": "REL007",
+  "scope": "同步 EchoBuddy 一键扫码登录到 AI Bot 反馈入口，图片二维码、重生成／取消、独立状态复核、浏览器与命令行后备及发送前失效恢复",
+  "files": [
+    "electron/feedback-ipc.mjs",
+    "electron/feedback-welink.mjs",
+    "electron/preload.cjs",
+    "electron/feedback-welink-login.mjs",
+    "electron/feedback-welink-qr.mjs",
+    "electron/feedback-welink-login.node-test.mjs",
+    "electron/feedback-welink-login-ipc.node-test.mjs",
+    "shared/feedback.d.mts",
+    "src/components/feedback/FeedbackDialog.tsx",
+    "src/components/feedback/FeedbackDialog.dom.test.ts",
+    "src/components/feedback/feedback.css",
+    "src/components/feedback/WelinkLoginPanel.tsx",
+    "src/components/feedback/use-welink-login.ts",
+    "src/locales/en.json",
+    "src/locales/zh.json",
+    "src/locales/source-hashes.json",
+    "third_party/ai-hub-huawei/README.md",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-20261215/renderer.tsx",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-20261215/main.mjs",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-20261215/verify.mjs"
+  ],
+  "checks": [],
+  "remaining": [
+    "真实公司网络、手机扫码、WeLink 账号与投递另验",
+    "完整 Windows、安装和发布未请求"
+  ],
+  "blockers": []
+}

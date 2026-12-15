@@ -1,0 +1,131 @@
+{
+  "kind": "supplemental-checks-not-a-handoff",
+  "parentHandoffStatus": "failed",
+  "startedAt": "2026-12-15T13:49:55.836Z",
+  "checks": [
+    {
+      "argv": [
+        "node",
+        "--test",
+        "electron/welink-cli.node-test.mjs",
+        "electron/welink-cli-install.node-test.mjs"
+      ],
+      "log": "check-12.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T13:49:55.837Z",
+      "finishedAt": "2026-12-15T13:49:57.142Z"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/native-office/welink-cli-selection.test.ts"
+      ],
+      "log": "check-13.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T13:49:57.143Z",
+      "finishedAt": "2026-12-15T13:49:59.710Z"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/native-office/welink-auth.test.ts",
+        "server/native-office/welink-messages.test.ts",
+        "server/native-office/welink-messages.e2e.test.ts",
+        "server/native-office/weclaw-agent.test.ts",
+        "server/native-office/weclaw-history.test.ts",
+        "server/native-office/weclaw-events.test.ts",
+        "server/drivers/welink-read-budget.test.ts"
+      ],
+      "log": "check-14.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T13:49:59.711Z",
+      "finishedAt": "2026-12-15T13:50:22.628Z"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "log": "check-9.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T13:50:22.629Z",
+      "finishedAt": "2026-12-15T13:51:06.426Z"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs",
+        "scripts/feedback-receiver/images.node-test.mjs"
+      ],
+      "log": "check-10.log",
+      "status": "failed",
+      "startedAt": "2026-12-15T13:51:06.426Z",
+      "error": "Command failed: C:\\Program Files\\nodejs\\node.exe --test electron/feedback.node-test.mjs electron/feedback-images.node-test.mjs scripts/feedback-receiver/server.test.mjs scripts/feedback-receiver/images.node-test.mjs",
+      "finishedAt": "2026-12-15T13:51:07.112Z"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-11.log",
+      "status": "failed",
+      "startedAt": "2026-12-15T13:51:07.113Z",
+      "error": "Command failed: C:\\Program Files\\nodejs\\node.exe --test scripts/release/release.node-test.mjs scripts/release/release-progress.node-test.mjs scripts/release/actions-artifact.node-test.mjs scripts/release/close-release.node-test.mjs scripts/release/readiness.node-test.mjs scripts/release/run-release.node-test.mjs scripts/release/evidence.node-test.mjs",
+      "finishedAt": "2026-12-15T13:51:32.536Z"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-15.log",
+      "status": "failed",
+      "startedAt": "2026-12-15T13:51:32.536Z",
+      "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:\\Myself\\vibe_coding\\ai_bot\\scripts\\release\\preflight-vitest.mjs run C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel022-connector-capabilities-and-automation-reliability\\evidence\\welink-mail-20261215\\supplemental-checks\\check-15.log.input.json",
+      "finishedAt": "2026-12-15T13:52:12.335Z"
+    }
+  ],
+  "finishedAt": "2026-12-15T13:52:12.336Z"
+}

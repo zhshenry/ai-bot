@@ -193,29 +193,39 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
       const capFailure = "Stopped after 200 tool calls without a final answer. The steps so far already ran, so ask only for what's left.";
       const performed: HandoffInput["messages"] = [], started = new Map<string, { name: string; arguments: string }>();
       const denials: string[] = [], usage = { input: 0, output: 0, cachedInput: 0 };
-      const rejectedReviews = new Set<string>();
+      const rejectedCalls = new Set<string>();
+      let registered: AgentTool[] = [];
       const authorize = async (shown: Parameters<typeof piToolDecision>[1]): Promise<boolean> => {
+        const identity = toolReviewIdentity(shown.permissionTool ?? shown.title, shown.input);
+        if (rejectedCalls.has(identity)) return false;
         const mode = turn.guestConfined ? "ask" : turn.approvalModeNow?.() ?? turn.approvalMode;
         const decision = piToolDecision(mode, shown);
         if (decision === "allow") return true;
         const summary = safe(JSON.stringify(shown.input));
+        let askSummary = summary;
         const explicit = shown.alwaysConfirm === true || shown.kind === "host-desktop"
           || shown.kind === "host-file" && (["trash_files", "restore_file_revision"].includes(shown.operation ?? "") || shown.operation === "write_file" && shown.input.overwrite === true);
         if (decision === "review") {
-          const identity = toolReviewIdentity(shown.permissionTool ?? shown.title, shown.input);
-          if (rejectedReviews.has(identity)) return false;
+          const authorization = turn.approvalContext?.(), authorizationIdentity = JSON.stringify(authorization);
+          const definition = shown.definition ?? registered.find(tool => tool.name === shown.title);
           const review = await reviewPiTool({ model, streamFn, key: key ?? "", request: safe(turn.text), tool: shown.permissionTool ?? shown.title,
+            authorization: authorization?.map(instruction => ({ ...instruction, text: safe(instruction.text) })), cwd: turn.cwd,
+            definition: definition ? JSON.parse(safe(JSON.stringify({ name: definition.name, description: definition.description, parameters: definition.parameters }))) : undefined,
             input: JSON.parse(summary) as Record<string, unknown>, signal: abort.signal,
             onUsage: (count) => { usage.input += count.input;usage.output += count.output;usage.cachedInput += count.cachedInput;compaction.recordUsage("review", { model: model.id, ...count }); } });
+          const canApprove = review.decision === "allow" && (turn.approvalModeNow?.() ?? turn.approvalMode) === "auto"
+            && JSON.stringify(turn.approvalContext?.()) === authorizationIdentity;
           appendDecision(DATA_DIR, { threadId: turn.threadId, botId: turn.botId,
-            tool: shown.permissionTool ?? shown.title, decision: review.decision === "allow" ? "auto-approved" : review.decision === "deny" ? "auto-denied" : "card-shown",
+            tool: shown.permissionTool ?? shown.title, decision: canApprove ? "auto-approved" : "card-shown",
             source: "auto-review", summary: safe(review.reason), rule: identity });
           emit({ ...base(), type: "runtime.notice", message: safe(`Automatic review: ${review.decision}. ${review.reason}`) });
           abort.signal.throwIfAborted();
-          if (review.decision === "deny") { rejectedReviews.add(identity);return false; }
-          if (review.decision === "allow" && (turn.approvalModeNow?.() ?? turn.approvalMode) === "auto") return true;
+          if (canApprove) return true;
+          askSummary = safe(`${review.decision === "allow" ? "Permissions or instructions changed during automatic review. Your confirmation is required." : review.reason}\n\n${summary}`);
         }
-        return approval.ask(shown.permissionTool ?? shown.title, summary, undefined, undefined, explicit);
+        const allowed = await approval.ask(shown.permissionTool ?? shown.title, askSummary, undefined, undefined, explicit || decision === "review");
+        if (!allowed) rejectedCalls.add(identity);
+        return allowed;
       };
       const retainImages = chatImageBudget();
       const session = sessionFor(turn), directory = join(DATA_DIR, "pi-agent-sessions"), file = join(directory, `${session}.json`);
@@ -237,7 +247,8 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
       };
       try {
         tools = await mountChatTools(withHostFileTools(turn.integrations), abort.signal, true, parsed.scope, turn.mcpCallTimeoutMs, undefined, turn.cwd, safe, undefined, {
-          readingHeadroom: () => running.agent ? piReadingHeadroom(running.agent.state, contextBudgetFor(config, model.id), config.maxTokens) : 0,
+          automaticCheckin: turn.guestConfined ? undefined : turn.automaticCheckin,
+          readingHeadroom: () => running.agent ? piReadingHeadroom(running.agent.state, contextBudgetFor(config, model.id), config.maxTokens) : 0, nativeOfficeInteractive: turn.contextRecovery === "person", ...(turn.botId ? { nativeOfficeOwner: { botId: turn.botId, threadId: turn.threadId, turnId, interactive: turn.contextRecovery === "person" } } : {}),
           elicit: async (form, signal) => {
             const prompt = gmailApprovalPrompt(form);
             if (!prompt || signal.aborted) return { action: "decline" };
@@ -251,7 +262,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
           },
         });
         for (const message of await tools.join() ?? []) emit({ ...base(), type: "runtime.notice", message: safe(message) });
-        const registered: AgentTool[] = tools.definitions.map(({ function: definition }) => ({
+        registered = tools.definitions.map(({ function: definition }) => ({
           name: definition.name, label: definition.name, description: definition.description, parameters: definition.parameters, replay: "never",
           execute: async (_id, params) => {
             const args = params as Record<string, unknown>;

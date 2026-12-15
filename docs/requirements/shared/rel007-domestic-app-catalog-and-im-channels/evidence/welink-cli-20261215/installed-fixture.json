@@ -1,0 +1,24 @@
+{
+  "passed": true,
+  "version": "1.0.20",
+  "states": [
+    "checking",
+    "downloading",
+    "verifying",
+    "done"
+  ],
+  "requests": [
+    "https://cmc.centralrepo.rnd.huawei.com/artifactory/api/npm/product_npm/@welink%2fwelink-cli",
+    "https://cmc.centralrepo.rnd.huawei.com/artifactory/api/npm/product_npm/@welink/welink-cli/-/fixture.tgz"
+  ],
+  "executableSha256": "4ba0682d79b1abbef3ec4791408662453635cda8e1e246a2a5731019f9c87475",
+  "checks": [
+    "real Windows fixture exe compiled",
+    "default installer executes only --version",
+    "full download/hash/extraction/publish",
+    "managed automatic detection survives locator reconstruction"
+  ],
+  "boundaries": [
+    "Registry response and Windows executable are synthetic; no production download or WeLink account operation"
+  ]
+}

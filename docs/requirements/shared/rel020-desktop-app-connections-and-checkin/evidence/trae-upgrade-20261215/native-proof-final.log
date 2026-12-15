@@ -1,0 +1,47 @@
+{
+  "status": "passed",
+  "version": "3.4.33",
+  "nativeFile": "C:\\Users\\henry\\AppData\\Local\\Programs\\Trae CN\\resources\\app\\node_modules\\@byted-icube\\ai-modules-chat\\dist\\index.mjs",
+  "nativeFileSha256": "8cb3e9b215d7e5eaff53c0eab0db629426239d5db024eb1444dd584b32fa3813",
+  "nativeModuleCount": 3048,
+  "selectedNamespaces": {
+    "core": "736",
+    "stores": "45132"
+  },
+  "nativeFactoryHashes": [
+    {
+      "id": "40650",
+      "sha256": "f45f17e078a54c4c9d40084abddccc0c70b8fb96d0c3fe28fdc762a7491e7d4f",
+      "executed": true
+    },
+    {
+      "id": "72024",
+      "sha256": "2a83326c3e361714593871cdf25b253d96b69cf3d8708e4fa4bf7a7541bb07fe",
+      "executed": true
+    },
+    {
+      "id": "736",
+      "sha256": "e210c2ca63ba0e34dedd8a6d0f71eb7edaf084115e9dd317a8d5e8a5f6c6300c",
+      "executed": false
+    },
+    {
+      "id": "45132",
+      "sha256": "8875304ff4df115702d8fe40f778a11d2ebaa72f9ccd4ac03dca6908ce8c86a2",
+      "executed": false
+    }
+  ],
+  "checks": [
+    "The current native IDE command exports and sandbox product configuration are present",
+    "Uninitialized current vendor services are not treated as a connected account",
+    "The current native export getters and initialized service/store proxies connect without legacy numeric IDs",
+    "Reads preserve native IDs, pagination and account redaction through the current vendor proxies",
+    "Synthetic create, continue, exact stop, rename and delete use the current native service bindings",
+    "Account drift prevents further native work",
+    "The frozen pre-fix renderer reproduces the 3.4.33 rejection"
+  ],
+  "syntheticWrites": 5,
+  "scope": "Current vendor export expressions and initialization proxies executed with synthetic services. Full vendor initialization, provider accounts and actual Desktop behavior were not executed.",
+  "realCredentialsRead": false,
+  "realProviderRequests": 0,
+  "desktopProcessesStarted": 0
+}

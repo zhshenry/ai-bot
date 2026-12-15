@@ -1,0 +1,751 @@
+{
+  "coreHandoff": "failed",
+  "metadataHandoff": "failed",
+  "sourceCount": 23,
+  "sourceUnchanged": 23,
+  "metadataCount": 100,
+  "metadataUnchanged": 100,
+  "source": [
+    {
+      "file": "server/native-office-mcp.ts",
+      "before": "7cd1feb859268270b3f335f861ff36a8fff479300dac9a06dce7adf8aa3b6e30",
+      "after": "7cd1feb859268270b3f335f861ff36a8fff479300dac9a06dce7adf8aa3b6e30",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/errors.ts",
+      "before": "3bc2c77caf57438a44df44a8aa716acda730ba02503cc78db4943c9377e877f6",
+      "after": "3bc2c77caf57438a44df44a8aa716acda730ba02503cc78db4943c9377e877f6",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/errors.test.ts",
+      "before": "b78a885c81eb4c20713b8413a7d5c4750857be7b819fa00e22ed32deb57b57bf",
+      "after": "b78a885c81eb4c20713b8413a7d5c4750857be7b819fa00e22ed32deb57b57bf",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/errors.e2e.test.ts",
+      "before": "a7355237a07d049806c5243428a2ec1c055115c0098ff97a059a01cc9e8943d8",
+      "after": "a7355237a07d049806c5243428a2ec1c055115c0098ff97a059a01cc9e8943d8",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/weclaw-gateway-process.ts",
+      "before": "bca65414d05139cf7996bed2d62199f7fe10ebb13e82037f9231017c9b16304f",
+      "after": "bca65414d05139cf7996bed2d62199f7fe10ebb13e82037f9231017c9b16304f",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/weclaw-gateway.ts",
+      "before": "e099ae63206a85076b53dc82be5d0694e1640f46023c19a799c877c35453a265",
+      "after": "e099ae63206a85076b53dc82be5d0694e1640f46023c19a799c877c35453a265",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/weclaw-gateway.test.ts",
+      "before": "40e7e7b6a2ee646b5cd5da4913094d7d4f279db6da12680a63a2a8e5c2eec096",
+      "after": "40e7e7b6a2ee646b5cd5da4913094d7d4f279db6da12680a63a2a8e5c2eec096",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/weclaw-desktop.ts",
+      "before": "ed4b007e2d78244932631c04d91e61437e8e65db70536858a73a223994a0e11d",
+      "after": "ed4b007e2d78244932631c04d91e61437e8e65db70536858a73a223994a0e11d",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/weclaw-desktop.test.ts",
+      "before": "50ec17550fdf5f1373cf4b1140521204077d22b7ebf4539b865b3c74b043bd8f",
+      "after": "50ec17550fdf5f1373cf4b1140521204077d22b7ebf4539b865b3c74b043bd8f",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/weclaw-runtime.ts",
+      "before": "84fa945f5f69a00072a3ba1412331108275fdff5ad3fa41a7e4c30640017706f",
+      "after": "84fa945f5f69a00072a3ba1412331108275fdff5ad3fa41a7e4c30640017706f",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/weclaw-runtime.test.ts",
+      "before": "9f502fdc3fecca8b000f3da47cf14b89c88e4e8e12cfd98fe5450fc5b909bccc",
+      "after": "9f502fdc3fecca8b000f3da47cf14b89c88e4e8e12cfd98fe5450fc5b909bccc",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/weclaw-sessions.ts",
+      "before": "21d63ef481d4fb8c1bcaef1733b3a580287cae2b9be0ad83b24dc9c4228c9c85",
+      "after": "21d63ef481d4fb8c1bcaef1733b3a580287cae2b9be0ad83b24dc9c4228c9c85",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/weclaw-sessions.test.ts",
+      "before": "522045b6c63f08c00fcfda4f9085b9cbab8711ffcbb5f37b851e7b923826b642",
+      "after": "522045b6c63f08c00fcfda4f9085b9cbab8711ffcbb5f37b851e7b923826b642",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/weclaw-permissions.e2e.test.ts",
+      "before": "134df26c3625141b12404d6e5ab383920407c4f541fcff6e979795852e43b14f",
+      "after": "134df26c3625141b12404d6e5ab383920407c4f541fcff6e979795852e43b14f",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/prototype/verify-weclaw-desktop-compat-20261215.mjs",
+      "before": "c9ad71ff3d8075bace5605ddf56da74e17440f16b7f43a633d0644eec61b0de4",
+      "after": "c9ad71ff3d8075bace5605ddf56da74e17440f16b7f43a633d0644eec61b0de4",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/weclaw-chats.ts",
+      "before": "2d0cc3760e305684542884e6af9774dde2ecf5dd9ae1208f619f50f8662e61c7",
+      "after": "2d0cc3760e305684542884e6af9774dde2ecf5dd9ae1208f619f50f8662e61c7",
+      "unchanged": true
+    },
+    {
+      "file": "server/native-office/weclaw-chats.test.ts",
+      "before": "289b98d689a38c337f1f387b3c3d2384d4029956ba497a5ab2fe9726de3d733b",
+      "after": "289b98d689a38c337f1f387b3c3d2384d4029956ba497a5ab2fe9726de3d733b",
+      "unchanged": true
+    },
+    {
+      "file": "server/testing/weclaw-desktop.ts",
+      "before": "44e4cd5ae21a3c406e2b1f950acf947b5d6c935223dcb636a65242124302826c",
+      "after": "44e4cd5ae21a3c406e2b1f950acf947b5d6c935223dcb636a65242124302826c",
+      "unchanged": true
+    },
+    {
+      "file": "server/testing/fake-office-cli.ts",
+      "before": "a248002262bbb1f6eefc2139ecd80214d1b00ebd35ed4c9a886010f7a26bdc12",
+      "after": "a248002262bbb1f6eefc2139ecd80214d1b00ebd35ed4c9a886010f7a26bdc12",
+      "unchanged": true
+    },
+    {
+      "file": "server/drivers/chat-mcp-tools.ts",
+      "before": "753d2649560d655b832c4fbc23a0622cc54f7766c57b0d226299ad956b0af784",
+      "after": "753d2649560d655b832c4fbc23a0622cc54f7766c57b0d226299ad956b0af784",
+      "unchanged": true
+    },
+    {
+      "file": "server/drivers/chat-mcp-tools.test.ts",
+      "before": "d9f1c197277d225d2287dd8db5108c10a03e13853a480867a7e3f4d1e894fa9e",
+      "after": "d9f1c197277d225d2287dd8db5108c10a03e13853a480867a7e3f4d1e894fa9e",
+      "unchanged": true
+    },
+    {
+      "file": "server/drivers/pi-agent.ts",
+      "before": "3aa7fef2265d04b85019ff4ada516deb1ddf5152a9e7a06d074d069ecf23eddb",
+      "after": "3aa7fef2265d04b85019ff4ada516deb1ddf5152a9e7a06d074d069ecf23eddb",
+      "unchanged": true
+    },
+    {
+      "file": "server/drivers/openai-chat.ts",
+      "before": "7c4236f8c6971a059bc364aa546298b9341d186e9526c995848beeb3d2936300",
+      "after": "7c4236f8c6971a059bc364aa546298b9341d186e9526c995848beeb3d2936300",
+      "unchanged": true
+    }
+  ],
+  "metadata": [
+    {
+      "file": "docs/requirements/README.md",
+      "before": "a55c268dca96614251623a99fcc209f3a324ecfea7293c8e111ebefe95b9b436",
+      "after": "a55c268dca96614251623a99fcc209f3a324ecfea7293c8e111ebefe95b9b436",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+      "before": "5ff8266c48b3c5338275bc7f9c8ea4f0da791681cd5441d564f344851c6aadbd",
+      "after": "5ff8266c48b3c5338275bc7f9c8ea4f0da791681cd5441d564f344851c6aadbd",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
+      "before": "0ba7dc133bd2ba33b55a797a6bd3726693484382d2c974b6d29ab10671dff887",
+      "after": "0ba7dc133bd2ba33b55a797a6bd3726693484382d2c974b6d29ab10671dff887",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md",
+      "before": "60be9b5a4e78dfa0179fb7edea293057f58553d8093750e1b8619822ebb1c66f",
+      "after": "60be9b5a4e78dfa0179fb7edea293057f58553d8093750e1b8619822ebb1c66f",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/weclaw-desktop-compatibility-20261215.md",
+      "before": "252703806b4c63f9adce5eae616737130266db5c29527f5a6816575f54ecdfe4",
+      "after": "252703806b4c63f9adce5eae616737130266db5c29527f5a6816575f54ecdfe4",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/weclaw-intranet-check-20261215.md",
+      "before": "b99ea0152ef13bb8fe24897015e49a9e808851295a93021332f3618dc7915d9d",
+      "after": "b99ea0152ef13bb8fe24897015e49a9e808851295a93021332f3618dc7915d9d",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/attempts/bundled-1.json",
+      "before": "46bad3ce655d018caf6a11a533e81420c6f9e5d9214e92be5a9c6fb94afa87d7",
+      "after": "46bad3ce655d018caf6a11a533e81420c6f9e5d9214e92be5a9c6fb94afa87d7",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/attempts/focused-2.json",
+      "before": "3a90b9b6f4d809b9f3e416b88b09896cf3b103bb75b62b6567adc8788162c5b8",
+      "after": "3a90b9b6f4d809b9f3e416b88b09896cf3b103bb75b62b6567adc8788162c5b8",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/attempts/focused-3.json",
+      "before": "d04028b684f684529fe28a27d92a36a3336562350f7165f0f66e2329450de0fd",
+      "after": "d04028b684f684529fe28a27d92a36a3336562350f7165f0f66e2329450de0fd",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/attempts/focused-4.json",
+      "before": "2d8d940de83e8a7196b216055f046ed83278b250ff279ecc2c11a748762b449e",
+      "after": "2d8d940de83e8a7196b216055f046ed83278b250ff279ecc2c11a748762b449e",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/bundled-final-2.json",
+      "before": "2fa2466a52314d7628d80eb084e9f1dd31870d2992678fd7839207a1a8e89573",
+      "after": "2fa2466a52314d7628d80eb084e9f1dd31870d2992678fd7839207a1a8e89573",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/bundled-final-3.json",
+      "before": "2fa2466a52314d7628d80eb084e9f1dd31870d2992678fd7839207a1a8e89573",
+      "after": "2fa2466a52314d7628d80eb084e9f1dd31870d2992678fd7839207a1a8e89573",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/completion.json",
+      "before": "643090cbaf7feee17f6d7a3487f5d018c0da2dd8c56b3be1ee0ec870ab9ca1e6",
+      "after": "643090cbaf7feee17f6d7a3487f5d018c0da2dd8c56b3be1ee0ec870ab9ca1e6",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/global-lint-final.json",
+      "before": "f783d6a0c4d72bc6fdddbb45550e8782f8948d4cb2f68a158afda701fc1ec923",
+      "after": "f783d6a0c4d72bc6fdddbb45550e8782f8948d4cb2f68a158afda701fc1ec923",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-1/.gitattributes",
+      "before": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "after": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-1/affected-tests.json",
+      "before": "587be9593b1ca15c702881985a8cfd20d2af1726f6cf15aa87f1ee447be92d7c",
+      "after": "587be9593b1ca15c702881985a8cfd20d2af1726f6cf15aa87f1ee447be92d7c",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-1/check-1.log",
+      "before": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313",
+      "after": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-1/check-2.log",
+      "before": "e2c0d8a2f518e0a5ff499b114823eb3094b18d2402851370114757131f467b69",
+      "after": "e2c0d8a2f518e0a5ff499b114823eb3094b18d2402851370114757131f467b69",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-1/discovery.json",
+      "before": "eee0280831617c4bffa4bd290141eac5a0aec1b4ad11befd479787eb3f325563",
+      "after": "eee0280831617c4bffa4bd290141eac5a0aec1b4ad11befd479787eb3f325563",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-1/receipt.json",
+      "before": "78b0284e8161f6145bba845b86a523ecb7d3844600d25a4567f3a54b71d63a7c",
+      "after": "78b0284e8161f6145bba845b86a523ecb7d3844600d25a4567f3a54b71d63a7c",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-2/.gitattributes",
+      "before": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "after": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-2/affected-tests.json",
+      "before": "587be9593b1ca15c702881985a8cfd20d2af1726f6cf15aa87f1ee447be92d7c",
+      "after": "587be9593b1ca15c702881985a8cfd20d2af1726f6cf15aa87f1ee447be92d7c",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-2/check-1.log",
+      "before": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313",
+      "after": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-2/check-2.log",
+      "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-2/check-3.log",
+      "before": "a68c3397bbf801e02a012e2a9ed4be7bb9f39e87fb00c3ed004a066d037c132d",
+      "after": "a68c3397bbf801e02a012e2a9ed4be7bb9f39e87fb00c3ed004a066d037c132d",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-2/check-3.log.input.json",
+      "before": "088b69e6740ef61d3943e339bbd1a40c7ee814be42bf18ad88dde35a04d3875c",
+      "after": "088b69e6740ef61d3943e339bbd1a40c7ee814be42bf18ad88dde35a04d3875c",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-2/check-4.log",
+      "before": "97d03a402ab05ef8a78f32e95564e1b0c027d9ada1bc6863b66a84adb6c7290f",
+      "after": "97d03a402ab05ef8a78f32e95564e1b0c027d9ada1bc6863b66a84adb6c7290f",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-2/check-5.log",
+      "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-2/check-6.log",
+      "before": "665c0f6d638261f1ce481a958265bd38ed52f2ef918e71c6f4ad385314f84642",
+      "after": "665c0f6d638261f1ce481a958265bd38ed52f2ef918e71c6f4ad385314f84642",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-2/check-6.log.input.json",
+      "before": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "after": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-2/check-7.log",
+      "before": "a35ff6a9537a0741efa1a4ce87ce538c7f4488dc021130d533259bfb42eeb1a0",
+      "after": "a35ff6a9537a0741efa1a4ce87ce538c7f4488dc021130d533259bfb42eeb1a0",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-2/check-7.log.input.json",
+      "before": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "after": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-2/discovery.json",
+      "before": "da4eabdd1b3d6cf27a101fcd7632f2e921668bcf095b3ac9afb218f9f94219fa",
+      "after": "da4eabdd1b3d6cf27a101fcd7632f2e921668bcf095b3ac9afb218f9f94219fa",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-2/receipt.json",
+      "before": "7d2b9ca36bae4d52dab4ff5df7d010e6615f234308b6ab7109d3d38f2cb51500",
+      "after": "7d2b9ca36bae4d52dab4ff5df7d010e6615f234308b6ab7109d3d38f2cb51500",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/.gitattributes",
+      "before": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "after": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/affected-tests.json",
+      "before": "587be9593b1ca15c702881985a8cfd20d2af1726f6cf15aa87f1ee447be92d7c",
+      "after": "587be9593b1ca15c702881985a8cfd20d2af1726f6cf15aa87f1ee447be92d7c",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/check-1.log",
+      "before": "7074b358de6e937207078df9dd976726a7b066cd1499c79492e3810170a67b9b",
+      "after": "7074b358de6e937207078df9dd976726a7b066cd1499c79492e3810170a67b9b",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/check-1.log.input.json",
+      "before": "2646df5c50eec6f6205583ba309fdc0902167f41fb56ee945942603343302b3b",
+      "after": "2646df5c50eec6f6205583ba309fdc0902167f41fb56ee945942603343302b3b",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/check-10.log",
+      "before": "e96f1d5d6914e9c88b1073c035bfacfea758af4deab7c141c4e3cf5ef68f824e",
+      "after": "e96f1d5d6914e9c88b1073c035bfacfea758af4deab7c141c4e3cf5ef68f824e",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/check-10.log.input.json",
+      "before": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "after": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/check-2.log",
+      "before": "c847fa626ee15914684af860f6c3dccfc2cbe47ff1cd49d2e267f23a0edeb99d",
+      "after": "c847fa626ee15914684af860f6c3dccfc2cbe47ff1cd49d2e267f23a0edeb99d",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/check-2.log.input.json",
+      "before": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267",
+      "after": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/check-3.log",
+      "before": "9f66734b71996ebbb2d551e03258d27e2aa13c9510f1e7142c75b7e0e549e7d0",
+      "after": "9f66734b71996ebbb2d551e03258d27e2aa13c9510f1e7142c75b7e0e549e7d0",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/check-4.log",
+      "before": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313",
+      "after": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/check-5.log",
+      "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/check-6.log",
+      "before": "592328052acbb166b62e31d3b40b5e485ee6db4e792c21d0f703367aae4ca663",
+      "after": "592328052acbb166b62e31d3b40b5e485ee6db4e792c21d0f703367aae4ca663",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/check-6.log.input.json",
+      "before": "088b69e6740ef61d3943e339bbd1a40c7ee814be42bf18ad88dde35a04d3875c",
+      "after": "088b69e6740ef61d3943e339bbd1a40c7ee814be42bf18ad88dde35a04d3875c",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/check-7.log",
+      "before": "8cf0d2a0e4ff44c9e50573b213aec720dde304aab8b4daedca40a1efb91e9021",
+      "after": "8cf0d2a0e4ff44c9e50573b213aec720dde304aab8b4daedca40a1efb91e9021",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/check-8.log",
+      "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/check-9.log",
+      "before": "287588a85fa1d88409a851771d1eee2a50f3d523c681b41dedce241ab440b54a",
+      "after": "287588a85fa1d88409a851771d1eee2a50f3d523c681b41dedce241ab440b54a",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/check-9.log.input.json",
+      "before": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "after": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/discovery.json",
+      "before": "2d4dcf4c5ad4b1b95b0366214b9eab1956ddb246dfe0a37ed01e08bfeab9bd2c",
+      "after": "2d4dcf4c5ad4b1b95b0366214b9eab1956ddb246dfe0a37ed01e08bfeab9bd2c",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-attempt-3/receipt.json",
+      "before": "f32795648e99515014d940dc5888cfbae21f60f66563286eeca941a75ff25ce2",
+      "after": "f32795648e99515014d940dc5888cfbae21f60f66563286eeca941a75ff25ce2",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-input-1.json",
+      "before": "83b13afcf2dcec374f8281d5a00b10dadb0881bf1394eb179931eab8091db297",
+      "after": "83b13afcf2dcec374f8281d5a00b10dadb0881bf1394eb179931eab8091db297",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-input-2.json",
+      "before": "cd4059f2fe68e7e0eaf95a3219b7c3a13987a07a42450d2e8853f221e610ebfa",
+      "after": "cd4059f2fe68e7e0eaf95a3219b7c3a13987a07a42450d2e8853f221e610ebfa",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-core-input-3.json",
+      "before": "0ccc6ec13d506dd9e1073dee08c45ee0ff9887c35ee7c6d9f41321bcfb5f70a5",
+      "after": "0ccc6ec13d506dd9e1073dee08c45ee0ff9887c35ee7c6d9f41321bcfb5f70a5",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/independent-clipboard-proof.json",
+      "before": "ce74038c7be51d28651a3daf0f4edbb738d959a5f24703f192f633b26132cfa2",
+      "after": "ce74038c7be51d28651a3daf0f4edbb738d959a5f24703f192f633b26132cfa2",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/independent-lint.json",
+      "before": "77cd7e0eb670815d35c1e9b003d71e7e2bc6682fc6b990948f1d09d8f076db91",
+      "after": "77cd7e0eb670815d35c1e9b003d71e7e2bc6682fc6b990948f1d09d8f076db91",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/independent-source-guards.json",
+      "before": "7e9b816565a1ae88abaee06db80061d4bfe736cee4a1304bf10ca74e71b86093",
+      "after": "7e9b816565a1ae88abaee06db80061d4bfe736cee4a1304bf10ca74e71b86093",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/protocol-boundary.json",
+      "before": "e2af030cb611cf336a30b8b640aecf2f44383dc6a680419cbf971eea2a407d10",
+      "after": "e2af030cb611cf336a30b8b640aecf2f44383dc6a680419cbf971eea2a407d10",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/source-snapshot.json",
+      "before": "1ba893ea926f3738b83974ca44cbada3ec7b6f8860f984a6a7fed66d667c4ae9",
+      "after": "1ba893ea926f3738b83974ca44cbada3ec7b6f8860f984a6a7fed66d667c4ae9",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/handoff-metadata-input-1.json",
+      "before": "b3e2bc467268ece22efa1e43195d5a49efa9d9a8dd1422275780fabde024509e",
+      "after": "b3e2bc467268ece22efa1e43195d5a49efa9d9a8dd1422275780fabde024509e",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/weclaw-protocol-20261215.md",
+      "before": "bbef12005388048fbd978ab004dab37f8d2c6a6a4ce2fbbcaf24ff1f31442889",
+      "after": "bbef12005388048fbd978ab004dab37f8d2c6a6a4ce2fbbcaf24ff1f31442889",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/weclaw-uuid-check-20261215.md",
+      "before": "28a5de2d86b46c98856c68d2f5c0d1aae334d7ff2d5441f4d6a3fbb7405f7e5c",
+      "after": "28a5de2d86b46c98856c68d2f5c0d1aae334d7ff2d5441f4d6a3fbb7405f7e5c",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/.gitattributes",
+      "before": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "after": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/attempts/bundled-1.json",
+      "before": "2db9cb2d3a286445fe5dd1a61e8116dad0b7a95d8860b2c9e79fd538b58eca7d",
+      "after": "2db9cb2d3a286445fe5dd1a61e8116dad0b7a95d8860b2c9e79fd538b58eca7d",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/attempts/focused-1.json",
+      "before": "6b43ea2f397ca3e0e1081cb358609f1735555009b5ad3f05c3b0084ed7a5878c",
+      "after": "6b43ea2f397ca3e0e1081cb358609f1735555009b5ad3f05c3b0084ed7a5878c",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/attempts/focused-2.json",
+      "before": "e4b7d073c452ff1e09f5a6a8a1afd15added9217a6cf04f045eac2e1efbcc43b",
+      "after": "e4b7d073c452ff1e09f5a6a8a1afd15added9217a6cf04f045eac2e1efbcc43b",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/attempts/focused-3.json",
+      "before": "ea1de64afc20897dd4a59afd02b7e0017085bf507812b8f10c52aca066c555b5",
+      "after": "ea1de64afc20897dd4a59afd02b7e0017085bf507812b8f10c52aca066c555b5",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/attempts/permissions-4.json",
+      "before": "e0f810bdd5bf7fbe67a9c1517adf08b452ae9cf7552f9075480c13c72d303aee",
+      "after": "e0f810bdd5bf7fbe67a9c1517adf08b452ae9cf7552f9075480c13c72d303aee",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/bundled-handoff-1.json",
+      "before": "2db9cb2d3a286445fe5dd1a61e8116dad0b7a95d8860b2c9e79fd538b58eca7d",
+      "after": "2db9cb2d3a286445fe5dd1a61e8116dad0b7a95d8860b2c9e79fd538b58eca7d",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/completion.json",
+      "before": "cf7ca8b0d070e03b7d443bda909e0d1199ff4fd487210a535f5f190ba0163468",
+      "after": "cf7ca8b0d070e03b7d443bda909e0d1199ff4fd487210a535f5f190ba0163468",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/.gitattributes",
+      "before": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "after": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/affected-tests.json",
+      "before": "db2b93e34bf42a383cd62c38ac204ddae0ecfe91179c4a2e0da06dc97b53287f",
+      "after": "db2b93e34bf42a383cd62c38ac204ddae0ecfe91179c4a2e0da06dc97b53287f",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-1.log",
+      "before": "d7dd4ee0c6365a9720e28597b0b8216de0891cdafcb6833b5e0e9c0f4a7d1f81",
+      "after": "d7dd4ee0c6365a9720e28597b0b8216de0891cdafcb6833b5e0e9c0f4a7d1f81",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-10.log",
+      "before": "65e7dc01be910ff98a0733fa5ae05c30b1336d38fe13c51fc1626942b6784c87",
+      "after": "65e7dc01be910ff98a0733fa5ae05c30b1336d38fe13c51fc1626942b6784c87",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-10.log.input.json",
+      "before": "dc82fdfa93cf55e84525f9609d7519a327a16b701e5a5f8aadcf075349ad95dd",
+      "after": "dc82fdfa93cf55e84525f9609d7519a327a16b701e5a5f8aadcf075349ad95dd",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-11.log",
+      "before": "f5f2012b9c3f7c07af29e630a10f61f493b96e632a4201146f27760336a142a6",
+      "after": "f5f2012b9c3f7c07af29e630a10f61f493b96e632a4201146f27760336a142a6",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-11.log.input.json",
+      "before": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "after": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-12.log",
+      "before": "38899daca327b004e8eb65f27db41442958b04a40fef104c07ca2b7cb754b2cc",
+      "after": "38899daca327b004e8eb65f27db41442958b04a40fef104c07ca2b7cb754b2cc",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-12.log.input.json",
+      "before": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "after": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-2.log",
+      "before": "62d8f7d2407a514eae14dd810231c42e80dea3257b300b69a69341d0d40fbf23",
+      "after": "62d8f7d2407a514eae14dd810231c42e80dea3257b300b69a69341d0d40fbf23",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-2.log.input.json",
+      "before": "db09cb731e3787958e86e3cbef3362a212de3e44237d4125c5c34bd7f055018b",
+      "after": "db09cb731e3787958e86e3cbef3362a212de3e44237d4125c5c34bd7f055018b",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-3.log",
+      "before": "417beff8bc6f3032a77f87a1bfd59052e3b63ebdeb5836de0f9d8c20f42779d8",
+      "after": "417beff8bc6f3032a77f87a1bfd59052e3b63ebdeb5836de0f9d8c20f42779d8",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-3.log.input.json",
+      "before": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267",
+      "after": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-4.log",
+      "before": "7aa5a1ad2d64ad2c3870048f90ec1c52544e40a95e0ac3192fd8d7e071c78276",
+      "after": "7aa5a1ad2d64ad2c3870048f90ec1c52544e40a95e0ac3192fd8d7e071c78276",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-5.log",
+      "before": "721a4e7f0d6a35eaebde14cc654d01bc2bbafd4869a50673b15f034fe285e498",
+      "after": "721a4e7f0d6a35eaebde14cc654d01bc2bbafd4869a50673b15f034fe285e498",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-6.log",
+      "before": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313",
+      "after": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-7.log",
+      "before": "5597d5c844b25724ec9d96a079084b56dcc293e27c822bd708b35545ad8e21ca",
+      "after": "5597d5c844b25724ec9d96a079084b56dcc293e27c822bd708b35545ad8e21ca",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-8.log",
+      "before": "9cd4b5335890062872d7a899983017d325956b41aa1b33e26b26d4822f0bdaab",
+      "after": "9cd4b5335890062872d7a899983017d325956b41aa1b33e26b26d4822f0bdaab",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/check-9.log",
+      "before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/discovery.json",
+      "before": "470825952262f6b2d9003c1eb73f82738c08718ea53416c9a320ebc6e236bc34",
+      "after": "470825952262f6b2d9003c1eb73f82738c08718ea53416c9a320ebc6e236bc34",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-attempt-1/receipt.json",
+      "before": "dc5dd3782d40228ffc1df4d41aa70c102b3dc4a0d87c30cfb783b5254b20ddf5",
+      "after": "dc5dd3782d40228ffc1df4d41aa70c102b3dc4a0d87c30cfb783b5254b20ddf5",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-core-input-1.json",
+      "before": "50439eb47554a777ed2398dbe1bcc5b3e91354ea276d11644be0bc057544b0fe",
+      "after": "50439eb47554a777ed2398dbe1bcc5b3e91354ea276d11644be0bc057544b0fe",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/pi-permission-proof.json",
+      "before": "d6a47bd29228325b9d745e58ff1b490a9620dcb048ffba14aed613e35fc427ec",
+      "after": "d6a47bd29228325b9d745e58ff1b490a9620dcb048ffba14aed613e35fc427ec",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/protocol-provenance.json",
+      "before": "4e0b528f7ad6757425a1c81f80df5463e97bfc8eea198a331e8559f490878976",
+      "after": "4e0b528f7ad6757425a1c81f80df5463e97bfc8eea198a331e8559f490878976",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/README.md",
+      "before": "2c65ddc4c52d2e01c74817e948fe602642072d15576df905ca4e19c1668b7094",
+      "after": "2c65ddc4c52d2e01c74817e948fe602642072d15576df905ca4e19c1668b7094",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/source-after.json",
+      "before": "103af334f3b4a512d9e295ea3fea431cfdee12379ec669a0158319f187f93b14",
+      "after": "103af334f3b4a512d9e295ea3fea431cfdee12379ec669a0158319f187f93b14",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/source-before.json",
+      "before": "9cef856a7c8756b996c19559d7f490e4c6abb153072fd88c22d679c1dbf966f8",
+      "after": "9cef856a7c8756b996c19559d7f490e4c6abb153072fd88c22d679c1dbf966f8",
+      "unchanged": true
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215/handoff-metadata-input-1.json",
+      "before": "e3068c448093583013dd93bd56b66f67a5f24c01dab4852bc4df8ffbc8f9a5c5",
+      "after": "e3068c448093583013dd93bd56b66f67a5f24c01dab4852bc4df8ffbc8f9a5c5",
+      "unchanged": true
+    }
+  ],
+  "remaining": "Shared UI guards are failed; source/isolated validation is complete. No vendor account mutation or release."
+}

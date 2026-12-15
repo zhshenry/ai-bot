@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+const require = createRequire("C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1214-906-0_26.1214.906.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json");
+const { chromium } = require("playwright");
+const output = ".aibot-scratch/verify-evidence/approval-action-footer-20261215";
+const info = JSON.parse(readFileSync(join(output, "preview.json"), "utf8"));
+const pictures = "C:/Users/henry/.codex/visualizations/2026/12/08/01a255de-6ddf-7401-bf47-ea6eb26574a3/approval-action-footer";
+mkdirSync(pictures, { recursive: true });
+const tag = process.argv[2] ?? "first", report = { cases: [], errors: [], console: [], verification: "Actual UI with isolated dispatch callbacks; no real permission decision" };
+let browser, page;
+try {
+  browser = await chromium.launch({ headless: true, executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe" }); report.version = browser.version();
+  for (const [lang, skin, width, height] of [["zh", "daylight", 1440, 900], ["en", "midnight", 1440, 900], ["zh", "daylight", 390, 844], ["en", "midnight", 390, 844]]) {
+    const pack = JSON.parse(readFileSync(`src/locales/${lang}.json`)), text = (key, values = {}) => pack[key].replace(/\{(\w+)\}/g, (_, name) => values[name]);
+    const context = await browser.newContext({ viewport: { width, height }, timezoneId: "Asia/Shanghai" }); page = await context.newPage();
+    page.on("pageerror", (error) => report.errors.push(String(error))); page.on("console", (message) => { if (["warning", "error"].includes(message.type())) report.console.push(message.text()); });
+    const url = info.url + `?lang=${lang}&skin=${skin}`;
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+    const card = page.locator("[data-tool-approval]"), footer = card.locator("[data-tool-approval-actions]");
+    const cancel = footer.getByRole("button", { name: text("approval.action.cancelTurn"), exact: true });
+    const deny = footer.getByRole("button", { name: text("approval.action.deny"), exact: true });
+    const allow = footer.getByRole("button", { name: text("approval.action.allowOnce"), exact: true });
+    await cancel.waitFor(); await page.evaluate(() => document.fonts.ready);
+    assert.equal(await card.locator("button[aria-expanded]").count(), 0);
+    const a = await cancel.boundingBox(), b = await deny.boundingBox(), c = await allow.boundingBox();
+    assert(a.x + a.width <= b.x && b.x + b.width <= c.x); assert(Math.abs(a.y - c.y) < 8);
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    const picture = join(pictures, `${tag}-${lang}-${skin}-${width}.png`); await card.screenshot({ path: picture });
+    await cancel.click(); await page.waitForFunction(() => document.querySelector("[data-tool-approval]")?.getAttribute("data-tool-approval") === "cancelled");
+    let actions = JSON.parse(await page.locator("[data-fixture-actions]").textContent()); assert.equal(actions.length, 1); assert.deepEqual(actions[0], { type: "interrupt", botId: "fixture-bot", threadId: "fixture-thread" });
+    for (const [behavior, key] of [["deny", "approval.action.deny"], ["allow", "approval.action.allowOnce"]]) {
+      await page.goto(url, { waitUntil: "domcontentloaded" }); await card.getByRole("button", { name: text(key), exact: true }).click();
+      await page.waitForFunction((state) => document.querySelector("[data-tool-approval]")?.getAttribute("data-tool-approval") === state, behavior === "allow" ? "allowed" : "denied");
+      actions = JSON.parse(await page.locator("[data-fixture-actions]").textContent()); assert.equal(actions.length, 1); assert.equal(actions[0].type, "decideRequest"); assert.equal(actions[0].behavior, behavior); assert.equal(actions[0].requestId, "fixture-grant");
+      assert.equal(await card.locator("[data-tool-approval-actions]").count(), 0);
+    }
+    await page.goto(url + "&records=1", { waitUntil: "domcontentloaded" });
+    const details = card.getByRole("button", { name: text("toolApproval.records", { count: 1 }), exact: true });
+    await details.click(); const record = card.locator("[data-tool-approval-record]"); await record.waitFor();
+    assert(!(await card.getByRole("region").innerText()).includes(text("approval.action.cancelTurn")));
+    await record.getByRole("button").click(); assert((await record.locator("pre").innerText()).includes("Fixture"));
+    await page.keyboard.press("Escape"); await page.keyboard.press("Escape"); assert(await details.evaluate((node) => node === document.activeElement));
+    report.cases.push({ lang, skin, width, height, screenshot: picture, buttons: { cancel: a, deny: b, allow: c }, cancellationSeparateFromDecision: true, emptyDetailsRemoved: true, realRecordsRetained: true, simulatedAllowDenyCancel: true });
+    await context.close();
+  }
+  assert.deepEqual(report.errors, []); assert.deepEqual(report.console, []); report.passed = true;
+} catch (error) { report.passed = false; report.failure = String(error); report.stack = error.stack; report.body = await page?.locator("body").innerText().catch(() => null); process.exitCode = 1; }
+finally { await browser?.close(); writeFileSync(join(output, tag + "-ui.json"), JSON.stringify(report, null, 2) + "\n", { flag: "wx" }); console.log(JSON.stringify({ passed: report.passed, cases: report.cases.length, errors: report.errors, console: report.console, failure: report.failure })); }

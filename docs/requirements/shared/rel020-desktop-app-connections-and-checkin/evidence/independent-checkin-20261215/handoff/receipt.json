@@ -1,0 +1,239 @@
+{
+  "schema": 2,
+  "requirement": "REL020",
+  "scope": "TRAE CN 3.4.33 / Qoder CN 0.6.9 independent check-in feasibility research, current native JavaScript loopback prototype and documentation; no production connector changes or real account operations",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/independent-checkin-analysis-20261215.md",
+      "object": "f992f53f65d22bd498a4f92da5189ab36b18b6ce",
+      "sha256": "ddd7a162ebabd591a812d0806d14a697fee8a68737e527c2236062e2f16e936e"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-20261215/verify.mjs",
+      "object": "287b894d47a8c992463508fc568bb3141c821788",
+      "sha256": "3da7c72e75b7e49864241a8baff828e5cdf6186e84e94f44bd3d4a5468dbc515"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/initial-version-guard.log",
+      "object": "66098ec2c79d82e4f15caa902c4fc4ad2f7d6746",
+      "sha256": "4b0d32d7631fe0a6a7fec9a2f81ecbe9ba529bcd6c432c86dc25e01e0331cd2b"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/initial-context-failure.log",
+      "object": "2f77480f49202e040fa663f07c82a1d5be1a24a7",
+      "sha256": "012fdbe7f2ab5ea73f8b99d7e5f19b1acf21a732583d904cd6c9e03119cb9398"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/native-proof-first.log",
+      "object": "28be14993e6503130eb26cf144cd47a1825b0ced",
+      "sha256": "acc9c492acffb5666a8869faf36ee581321cbafa06b23596649c67d277c27e27"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/checklist.json",
+      "object": "d42de48ea995cfbfd6e8bff95b62f6c7e41933fd",
+      "sha256": "49f3bf3cf4871678290d409f17994fab86709b3f3df857b8aa9b3acc6495cebc"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+      "object": "9db4376acd92278d3b3b10065d3cfe2aa9092749",
+      "sha256": "6e16f0d9f25255cdcadc3d39cb99f2e6cbd12f190ae458cd6e787d7d5ace4276"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+      "object": "23851dfc004b99a384332d496a6a0f0ae32cd4ac",
+      "sha256": "cc37cfb34b7025a96a6de91e430a23f94ff2d82ae7be983de0e840309d831be1"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "d5ed4fe8262d6017613d82d6443228b9972727d4",
+      "sha256": "f33f60e2dcc4a0abd3c4436b9113a69d418ed855d26c4b4d3b3b0d14cb9529c3"
+    }
+  ],
+  "remaining": [
+    "Production independent auth/API adapters, credential storage and separate check-in availability are not implemented in this research scope.",
+    "Real provider login, current native device bootstrap and entitlement acceptance have not been run.",
+    "Desktop-closed cross-token-expiry status/claim/readback needs a controlled provider test account; loopback native-code proof is not live provider acceptance.",
+    "Current TRAE Desktop bridge supports 3.4.25, while the inspected installation is 3.4.33; this research does not expand production version support.",
+    "Production Bot permission, schedule authorization, CSV, package and exact release Windows/install checks remain separate. No release is authorized by this research."
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-15T02:58:42.337Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "node",
+        "--check",
+        "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-20261215/verify.mjs"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T02:58:42.410Z",
+      "finishedAt": "2026-12-15T02:58:42.475Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-20261215/verify.mjs"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T02:58:42.477Z",
+      "finishedAt": "2026-12-15T02:58:42.887Z",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "node",
+        "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-20261215/verify.mjs"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T02:58:42.890Z",
+      "finishedAt": "2026-12-15T02:58:43.435Z",
+      "sha256": "83071a2c1d223b7f0d056c58c0b6254f34773993603a0bb5df797baf464f584f"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T02:58:43.438Z",
+      "finishedAt": "2026-12-15T02:59:29.794Z",
+      "sha256": "9fa345a7111c6b3b96241551cd09ec459271e601d6ddf1e99427fdfb29391b1c"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-5.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T02:59:29.796Z",
+      "finishedAt": "2026-12-15T03:00:19.597Z",
+      "sha256": "b9623467b76f3a0f2886ce6b3213398c7b7b6c363988e9ff52df5e92dc55b6d2"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-6.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T03:00:19.599Z",
+      "finishedAt": "2026-12-15T03:00:40.990Z",
+      "sha256": "3e259b2b1b038cc6b15fdba3a58be41ee7a9e9627d2bde877e8f4aa19a13379e"
+    }
+  ],
+  "selection": {
+    "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+    "platform": "win32",
+    "relatedTests": []
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-15T03:00:41.379Z"
+}

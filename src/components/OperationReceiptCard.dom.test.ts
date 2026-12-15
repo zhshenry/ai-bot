@@ -18,10 +18,85 @@ beforeEach(() => {
   root = createRoot(host);
 });
 afterEach(() => { flushSync(() => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
-const render = (messages: Message[]) => flushSync(() => root.render(createElement(OperationReceiptCard, { messages, threadId: "main", name: "母鸡BOT" })));
+const render = (messages: Message[], name = "母鸡BOT") => flushSync(() => root.render(createElement(OperationReceiptCard, { messages, threadId: "main", name })));
 const entry = (id: string) => host.querySelector<HTMLElement>(`[data-receipt-entry="${id}"]`)!;
 const button = (element: Element, text: string) => [...element.querySelectorAll<HTMLButtonElement>("button")].find((one) => one.textContent?.includes(text))!;
 const click = (element: HTMLElement) => flushSync(() => element.click());
+
+it.each([
+  { locale: "en" as const, status: "Role instructions updated", size: 1 },
+  { locale: "en" as const, status: "Role instructions updated", size: 80 },
+  { locale: "zh" as const, status: "角色设定已更新", size: 1 },
+  { locale: "zh" as const, status: "角色设定已更新", size: 80 },
+])("names a $locale role-only update ($size) and keeps the original values in Details", ({ locale, status, size }) => {
+  setLocale(locale);
+  const before = "ORIGINAL_ROLE ".repeat(size), after = "UPDATED_ROLE ".repeat(size);
+  const message = profileReceipt("role", { soul: after });
+  message.card!.profileRequest!.before.soul = before;
+  render([message]);
+  expect(entry("role").textContent).toContain(status);
+  expect(entry("role").textContent).not.toContain(before.trim());
+  expect(entry("role").textContent).not.toContain(after.trim());
+  click(button(entry("role"), locale === "zh" ? "详情" : "Details"));
+  const details = entry("role").querySelector("[role=region]")!;
+  expect(details.textContent).toContain(before);
+  expect(details.textContent).toContain(after);
+});
+
+it("keeps a changed job in details without repeating it in the profile identity", () => {
+  const message = profileReceipt("role", { soul: "Updated role", title: "New job" });
+  message.card!.profileRequest!.before.title = "Codex 任务看守";
+  message.card!.profileRequest!.botId = "target";
+  render([message]);
+  expect(host.querySelector("[data-receipt-target]")?.textContent).toBe("咕咕");
+  click(button(entry("role"), "Details"));
+  const details = entry("role").querySelector("[role=region]")!;
+  expect(details.textContent).toContain("Codex 任务看守");
+  expect(details.textContent).toContain("New job");
+  expect(message.card!.profileRequest!.before.title).toBe("Codex 任务看守");
+});
+
+it("still introduces a created Bot with its saved job", () => {
+  const message = profileReceipt("created");
+  message.card!.profileRequest = undefined;
+  message.card!.tool = "create_bot";
+  message.card!.teamSetupRequest = { version: 1, requestId: "created", botId: "actor", threadId: "main", reason: "asked", createdAt: 1, requesterRevision: "r", newTeams: [],
+    operations: [{ action: "create", botId: "new", fields: { name: "New Bot", title: "Researcher" } }],
+    result: { state: "applied", newTeams: [], bots: [{ id: "new", name: "New Bot", action: "created" }] } };
+  render([message]);
+  expect(host.querySelector("[data-receipt-target]")?.textContent).toBe("New BotResearcher");
+  expect(host.querySelector("[data-receipt-executor]")).not.toBeNull();
+});
+
+it("omits the duplicate executor row and divider for self-updates while preserving details and undo", async () => {
+  const role = profileReceipt("role", { soul: "Updated role" });
+  role.card!.profileRequest!.botId = "target";
+  render([role]);
+  expect(host.querySelector("[data-receipt-executor]")).toBeNull();
+  expect(host.querySelector("[data-operation-receipt]")!.lastElementChild).toBe(entry("role").parentElement);
+  click(button(entry("role"), "Details"));
+  expect(entry("role").querySelector("[role=region]")?.textContent).toContain("Updated role");
+  click(button(entry("role"), "Undo"));
+  await vi.waitFor(() => expect(entry("role").dataset.undone).toBe("true"));
+  expect(requests).toHaveBeenCalledOnce();
+  expect(host.querySelector("[data-receipt-executor]")).toBeNull();
+});
+
+it("keeps the executor when a different Bot with the same display name changes the profile", () => {
+  render([profileReceipt("rename")], "CODEX监管员");
+  expect(host.querySelector("[data-receipt-target]")?.textContent).toContain("CODEX监管员");
+  expect(host.querySelector("[data-receipt-executor]")?.textContent).toContain("CODEX监管员");
+});
+
+it("omits the shared executor footer for grouped self-updates", () => {
+  const receipts = [profileReceipt("first", { soul: "First role" }), profileReceipt("second", { soul: "Second role" })];
+  for (const receipt of receipts) receipt.card!.profileRequest!.botId = "target";
+  render(receipts);
+  expect(host.querySelectorAll("[data-receipt-entry]")).toHaveLength(2);
+  expect(host.querySelector("[data-receipt-executor]")).toBeNull();
+  expect(button(entry("first"), "Undo")).toBeDefined();
+  expect(button(entry("second"), "Undo")).toBeDefined();
+});
 
 it("keeps independent Undo requests and updates the partial result after the second operation is undone", async () => {
   const rename = profileReceipt("rename"), role = profileReceipt("role", { soul: "我是CODEX监管员，负责查看 Codex 状态。" });

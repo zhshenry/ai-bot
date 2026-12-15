@@ -1,0 +1,179 @@
+{
+  "requirement": "REL022",
+  "scope": "WeClaw confirmed Desktop-host discovery, compound Agent/group mapping, safe target receipts and MCP error diagnostics; vendor protocol qualification is explicitly excluded",
+  "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    "server/native-office-mcp.ts",
+    "server/native-office/errors.ts",
+    "server/native-office/errors.test.ts",
+    "server/native-office/errors.e2e.test.ts",
+    "server/native-office/weclaw-gateway-process.ts",
+    "server/native-office/weclaw-gateway.ts",
+    "server/native-office/weclaw-gateway.test.ts",
+    "server/native-office/weclaw-desktop.ts",
+    "server/native-office/weclaw-desktop.test.ts",
+    "server/native-office/weclaw-runtime.ts",
+    "server/native-office/weclaw-runtime.test.ts",
+    "server/native-office/weclaw-sessions.ts",
+    "server/native-office/weclaw-sessions.test.ts",
+    "server/native-office/weclaw-permissions.e2e.test.ts",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/prototype/verify-weclaw-desktop-compat-20261215.mjs"
+  ],
+  "checks": [
+    [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "server/context-budget.e2e.test.ts",
+      "server/imported-skills.test.ts",
+      "server/skills.test.ts",
+      "server/drivers/agents-call-cards.test.ts",
+      "server/drivers/agents-proxy.test.ts",
+      "server/drivers/agents-catalog-wire.test.ts",
+      "server/drivers/agents-bridge-wire.test.ts",
+      "server/drivers/agents-claude-defer.test.ts",
+      "server/routine-cron.e2e.test.ts",
+      "server/room-roots.e2e.test.ts",
+      "server/mcp-directory.test.ts",
+      "server/drivers/chat-mcp-tools.test.ts",
+      "server/drivers/pi-agent.test.ts",
+      "server/drivers/openai-chat-tools.test.ts",
+      "server/data-discovery.e2e.test.ts",
+      "server/codex-conversations.test.ts",
+      "server/pi-session-occupancy.test.ts",
+      "server/native-office/errors.test.ts",
+      "server/native-office/errors.e2e.test.ts",
+      "server/native-office/weclaw-gateway.test.ts",
+      "server/native-office/weclaw-desktop.test.ts",
+      "server/native-office/weclaw-runtime.test.ts",
+      "server/native-office/weclaw-sessions.test.ts",
+      "server/native-office/weclaw-permissions.e2e.test.ts"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "server/direct-coordination.e2e.test.ts",
+      "server/comms.test.ts",
+      "--testNamePattern",
+      "step cap|follow-up sent"
+    ],
+    [
+      "node",
+      "--test",
+      "scripts/release/release.node-test.mjs",
+      "scripts/release/release-progress.node-test.mjs",
+      "scripts/release/actions-artifact.node-test.mjs",
+      "scripts/release/close-release.node-test.mjs",
+      "scripts/release/readiness.node-test.mjs",
+      "scripts/release/run-release.node-test.mjs",
+      "scripts/release/evidence.node-test.mjs"
+    ],
+    [
+      "pnpm",
+      "typecheck"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "oxlint",
+      "--deny-warnings",
+      "server/native-office-mcp.ts",
+      "server/native-office/errors.ts",
+      "server/native-office/errors.test.ts",
+      "server/native-office/errors.e2e.test.ts",
+      "server/native-office/weclaw-gateway-process.ts",
+      "server/native-office/weclaw-gateway.ts",
+      "server/native-office/weclaw-gateway.test.ts",
+      "server/native-office/weclaw-desktop.ts",
+      "server/native-office/weclaw-desktop.test.ts",
+      "server/native-office/weclaw-runtime.ts",
+      "server/native-office/weclaw-runtime.test.ts",
+      "server/native-office/weclaw-sessions.ts",
+      "server/native-office/weclaw-sessions.test.ts",
+      "server/native-office/weclaw-permissions.e2e.test.ts",
+      "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/prototype/verify-weclaw-desktop-compat-20261215.mjs"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "vitest",
+      "run",
+      "server/native-office/weclaw-events.test.ts",
+      "server/native-office/weclaw-history.test.ts",
+      "server/native-office/weclaw-agent.test.ts",
+      "--maxWorkers=1"
+    ],
+    [
+      "pnpm",
+      "build:server"
+    ],
+    [
+      "node",
+      "--experimental-strip-types",
+      "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/prototype/verify-weclaw-desktop-compat-20261215.mjs",
+      "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215/bundled-final-3.json"
+    ]
+  ],
+  "windowsMatrix": {
+    "include": [
+      {
+        "os": "windows-2022",
+        "shard": 1,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 2,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 3,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 4,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 5,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 6,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 7,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 8,
+        "shards": 8,
+        "files": ""
+      }
+    ]
+  },
+  "remaining": [
+    "Current vendor create/send routing and response evidence is unavailable on this machine; explicit multi-group sending stays unsupported pending intranet read-only investigation.",
+    "Desktop Chat registry/renamed titles and real vendor SQLite schema and task receipts require separate protocol adaptation and qualification.",
+    "Unmodified dependency consumers are deferred only to an authenticated full Windows eight-shard exact candidate matrix; no matrix, installer, upgrade or release is performed here.",
+    "Earlier global lint and source guards failed in independent UI work; original logs retained and prior authorized UI coordination requested. All mandatory guards remain required in this handoff; release-wide exact-candidate checks remain separate."
+  ],
+  "blockers": []
+}

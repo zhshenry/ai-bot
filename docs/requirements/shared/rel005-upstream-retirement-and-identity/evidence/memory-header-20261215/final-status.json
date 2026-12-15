@@ -1,0 +1,136 @@
+{
+  "at": "2026-12-15T09:16:55.646Z",
+  "ready": false,
+  "developmentReady": false,
+  "featureVerified": true,
+  "releaseReady": false,
+  "scope": "记忆说明移至固定标题区",
+  "receipts": [
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/source-handoff/receipt.json",
+      "sha256": "9aa823ecfa526e8e73c4e56fc61fda1dc7044999e2b6b1b6623a31213e918e95",
+      "status": "failed",
+      "files": 5,
+      "checks": [
+        {
+          "argv": [
+            "pnpm",
+            "typecheck"
+          ],
+          "status": "passed"
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "oxlint",
+            "--deny-warnings",
+            "src/components/BotInstructionsDialog.tsx",
+            "src/components/bot-panel/PanelShell.tsx",
+            "src/components/bot-panel/pages.tsx",
+            "src/components/bot-panel/PanelShell.dom.test.ts",
+            "src/components/bot-panel/MemoryPage.team.test.ts"
+          ],
+          "status": "passed"
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "vitest",
+            "run",
+            "scripts/testing/file-size-ratchet.test.ts",
+            "src/lib/copy-text.guard.test.ts"
+          ],
+          "status": "failed"
+        }
+      ],
+      "relatedConsumers": 186,
+      "unrun": [
+        "ci-contracts",
+        "source-guards",
+        "file-guard",
+        "affected-contracts",
+        "delegated-budget",
+        "feedback-contracts",
+        "release-tools"
+      ]
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/docs-handoff/receipt.json",
+      "sha256": "df08ad8ff82ea33e6b838eb6b420cd9c52e1b64f5cf4e3c51344e5b0ad705e41",
+      "status": "failed",
+      "files": 27,
+      "checks": [
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "vitest",
+            "run",
+            "scripts/ci-scope.test.ts",
+            "scripts/ci-workflow.test.ts",
+            "scripts/release-ci.test.ts",
+            "scripts/release/windows-regression.test.ts",
+            "scripts/testing/verification-docs.test.ts",
+            "scripts/release/preflight.test.ts",
+            "scripts/release/preflight-vitest.test.ts"
+          ],
+          "status": "passed"
+        },
+        {
+          "argv": [
+            "pnpm",
+            "exec",
+            "vitest",
+            "run",
+            "src/locales/",
+            "scripts/testing/file-size-ratchet.test.ts",
+            "scripts/testing/index-route-ratchet.test.ts",
+            "scripts/testing/store-read-ratchet.test.ts",
+            "scripts/testing/tighten-ratchets.test.ts",
+            "scripts/testing/comment-history.test.ts",
+            "scripts/testing/lazy-server-modules.test.ts",
+            "scripts/testing/duration-sequencer.test.ts",
+            "scripts/testing/host-e2e.test.ts",
+            "scripts/testing/ci-retry-list.test.ts",
+            "src/components/settings/settings-places.test.ts",
+            "src/lib/copy-text.guard.test.ts",
+            "src/components/Select.guard.test.ts",
+            "src/components/touch-actions.test.ts",
+            "server/turn-prompt-budget.test.ts",
+            "src/lib/random-uuid.test.ts",
+            "server/testing/http-listen.test.ts"
+          ],
+          "status": "failed"
+        }
+      ],
+      "relatedConsumers": 0,
+      "unrun": [
+        "release-tools"
+      ]
+    }
+  ],
+  "targeted": {
+    "files": 4,
+    "passed": 37
+  },
+  "ui": {
+    "cases": 4,
+    "browser": "159.0.8154.59",
+    "report": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215/ui.json"
+  },
+  "checks": {
+    "fullTypecheck": "passed",
+    "scopedLint": "passed",
+    "previewTypecheck": "passed",
+    "previewSyntax": "passed",
+    "diffCheck": "passed"
+  },
+  "scopedFingerprintsMatch": true,
+  "independentBlockersUnchanged": true,
+  "remaining": [
+    "另外两处 UI 文件的三项公共守卫仍失败；标准源码交接和文档交接保持 failed，未执行检查不计作通过。",
+    "准确候选完整 Windows、真实安装与发行未请求、未执行。"
+  ]
+}

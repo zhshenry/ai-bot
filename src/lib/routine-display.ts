@@ -24,7 +24,7 @@ export function routineRunLabel(run: RoutineRun): string {
   if (run.actionResult && !["queued", "running", "waiting"].includes(run.status)) {
     const keys = { succeeded: "server.appActions.succeeded", "already-completed": "server.appActions.alreadyCompleted", "not-executed": "server.appActions.notExecuted", blocked: "server.appActions.blocked", unknown: "server.appActions.unknown", failed: "server.appActions.failed" } as const;
     const label = t(keys[run.actionResult.status]);
-    return run.actionResult.csv === "pending" ? `${label} · ${t("routines.appAction.csvPending")}` : label;
+    return label;
   }
   if (run.goalStatus) return t(`routines.goal.${run.goalStatus}`);
   const status = t(partlyDone(run) ? "routines.status.partial" : `routines.status.${run.status}`);

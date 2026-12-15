@@ -2,7 +2,7 @@
 
 import { engineDisplayName } from "@/lib/engine-rail";
 import { modelLabel, modelProvider } from "@/lib/model-label";
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent as ReactKeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, KeyRound, Loader2, RefreshCw, X } from "lucide-react";
 import { currentTaskBot, type Bot, type InstanceInfo, type ModelSelection } from "@/state/store"; import { sameFields, useStoreActions, useStoreDispatch, useStoreSelector } from "@/state/store-select";
@@ -198,7 +198,7 @@ export function ModelVariantRow({ bot, threadId, updateBotDefault, className, la
 
 const POPOVER_WIDTH = 420;
 const POPOVER_HEIGHT = 600;
-export const SIMPLE_POPOVER_WIDTH = 324;
+export const SIMPLE_POPOVER_WIDTH = 288;
 const MENU_ITSELF = ":scope";
 
 export function ModelPicker({
@@ -207,6 +207,7 @@ export function ModelPicker({
   className,
   contained = false,
   label,
+  renderTrigger,
   size = "md", quiet = false, folded = false,
 }: {
   bot: Bot;
@@ -214,6 +215,7 @@ export function ModelPicker({
   className?: string;
   contained?: boolean;
   label?: ReactNode;
+  renderTrigger?: (props: ComponentProps<"button"> & { modelText: string; open: boolean }) => ReactNode;
   size?: "sm" | "md"; quiet?: boolean; /** The header's pill folds to its mark while a side panel narrows the chat. */ folded?: boolean;
 }) {
   const { dispatch: storeDispatch, refreshInstances, refreshModels: refreshInstanceModels } = useStoreActions(), state = useStoreSelector((s) => ({ instances: s.instances, modelVariantSessions: s.modelVariantSessions, profile: s.bots.find((candidate) => candidate.id === shown.id) }), sameFields);
@@ -608,7 +610,11 @@ export function ModelPicker({
     title: `${summary}${followLine}${attentionLine}${busyLine}`,
   };
 
-  const trigger = <SimpleModelTrigger {...triggerProps} active={active} selection={selection} attention={attention} contained={contained} size={size} folded={folded} summary={summary} />;
+  const modelText = modelName(active, selection.model);
+  const opened = open && !locked;
+  const trigger = renderTrigger
+    ? renderTrigger({ ...triggerProps, modelText, open: opened })
+    : <SimpleModelTrigger {...triggerProps} active={active} selection={selection} attention={attention} contained={contained} size={size} folded={folded} summary={summary} />;
 
   const simpleMenu = modelListView ? simpleModelMenu({
     modelList: true,
@@ -935,8 +941,8 @@ export function ModelPicker({
   );
 
   return (
-    <div ref={rootRef} className={cn(contained ? "w-full" : "relative", className)}>
-      {contained ? (
+    <div ref={rootRef} className={cn(contained || renderTrigger ? "w-full" : "relative", className)}>
+      {contained && !renderTrigger ? (
         <div className="flex items-center justify-between gap-4">
           {label}
           {trigger}

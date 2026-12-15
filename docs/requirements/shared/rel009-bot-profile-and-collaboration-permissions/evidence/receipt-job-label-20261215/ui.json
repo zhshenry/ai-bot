@@ -1,0 +1,17 @@
+{
+  "startedAt": "2026-12-15T14:05:49.413Z",
+  "info": {
+    "url": "http://127.0.0.1:5174/__receipt-job-label.html",
+    "pid": 46828,
+    "kind": "frontend-fixture",
+    "backend": null,
+    "userDataAccess": false
+  },
+  "cases": [],
+  "errors": [],
+  "console": [],
+  "passed": false,
+  "failure": "TimeoutError: page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:5174/__receipt-job-label.html?lang=zh&skin=daylight\", waiting until \"domcontentloaded\"\u001b[22m\n",
+  "stack": "page.goto: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - navigating to \"http://127.0.0.1:5174/__receipt-job-label.html?lang=zh&skin=daylight\", waiting until \"domcontentloaded\"\u001b[22m\n\n    at C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-tools\\receipt-job-label-20261215\\check-ui.mjs:25:16",
+  "body": ""
+}

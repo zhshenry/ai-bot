@@ -17,12 +17,16 @@ import { createWorkBuddyCoding } from "../desktop-apps/workbuddy-coding.ts";
 import { createPeerConnection } from "../desktop-apps/peer-connection.ts";
 import { createPeerHost } from "../desktop-apps/peer-host.ts";
 import { createPeerCoding } from "../desktop-apps/peer-coding.ts";
+import { PeerCheckinApi } from "../desktop-apps/peer-checkin-api.ts";
+import { peerCheckinRequest } from "../desktop-apps/peer-checkin-http.ts";
 import { isDesktopPeer, type DesktopPeerId } from "../../shared/desktop-peer.ts";
 import type { NativeCliApps } from "../native-cli-apps.ts";
 import { join } from "node:path";
 import { spawn } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { appendFileSync } from "node:fs";
+import { allowsTool, canUseMcpServer } from "../../shared/tool-scope.ts";
+import { welinkMailTool } from "../../shared/welink-mail.ts";
 
 function localAppMcpKind(path: string): "workbuddy" | "codeai" | "desktop" | undefined {
   return path === "/api/internal/workbuddy/mcp" ? "workbuddy" : path === "/api/internal/codeai/mcp" ? "codeai" : path === "/api/internal/desktop/mcp" ? "desktop" : undefined;
@@ -37,7 +41,10 @@ export function createLocalAppsHost(deps: {
   mintWorkbuddyLocal: Parameters<typeof createWorkBuddyLocal>[0]["mint"];
   mintDesktop?: Parameters<typeof createPeerHost>[0]["mint"];
 }) {
-  const office = new NativeOfficeConnections({ supported: deps.supported, servers: () => deps.cfg().mcpServers ?? {}, config: deps.config });
+  const office = new NativeOfficeConnections({ supported: deps.supported, dataDir: deps.dataDir, servers: () => deps.cfg().mcpServers ?? {}, config: deps.config, mailAllowed: (owner, name, args) => {
+    const bot = deps.bot(owner.botId), canonical = welinkMailTool(name, args);
+    return Boolean(bot && (!bot.mcpServers || bot.mcpServers.includes("welink")) && canUseMcpServer(bot.toolScope, "welink") && allowsTool(bot.toolScope, { kind: "mcp", server: "welink", name }, args) && canonical && allowsTool(bot.toolScope, { kind: "mcp", server: "welink", name: canonical }, args));
+  } });
   const fixture = process.env.AI_BOT_TEST_WORKBUDDY_ORIGIN;
   const origin = fixture && /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(fixture) ? fixture : WORKBUDDY_ORIGIN;
   const connection = new WorkBuddyConnection({ supported: deps.supported, dataDir: deps.dataDir, vault: deps.vault, server: () => deps.cfg().mcpServers?.workbuddy, config: deps.config,
@@ -58,9 +65,16 @@ export function createLocalAppsHost(deps: {
   const codeai = createCodeAIHost({ connection: codeaiConnection, bot: deps.bot, mint: deps.mintCodeai, origin: deps.origin });
   const codeaiCoding = createCodeAICoding({ connection: codeaiConnection, dataDir: deps.dataDir, bot: deps.bot });
   const workbuddyCoding = createWorkBuddyCoding({ local: workbuddyLocal, dataDir: deps.dataDir, bot: deps.bot });
+  const peerConnection = (id: DesktopPeerId) => {
+    const candidate = process.env[id === "qoder-cn-desktop" ? "AI_BOT_TEST_QODER_CHECKIN_ORIGIN" : "AI_BOT_TEST_TRAE_CHECKIN_ORIGIN"];
+    const fixture = process.env.AI_BOT_TEST_DESKTOP_CHECKIN === "1" && candidate && /^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(candidate) ? candidate : undefined;
+    const source = () => ({ id, executable: join(deps.dataDir, "desktop-checkin-fixture", "app.exe"), version: id === "qoder-cn-desktop" ? "0.6.9" : "3.4.33" });
+    return createPeerConnection({ id, supported: deps.supported, dataDir: deps.dataDir, server: () => deps.cfg().mcpServers?.[id], config: deps.config, vault: deps.vault,
+      ...(fixture ? { discover: source, connect: async () => { throw new Error("The check-in fixture has no Desktop bridge."); }, checkinApi: new PeerCheckinApi(id, source, { request: peerCheckinRequest(id, fixture), device: () => ({ machineId: "577475ba-2339-435b-a8da-0575d7ee1444", ...(id === "trae-cn-desktop" ? { registeredId: "12345678901234" } : {}) }), native: async () => ({ machineToken: "fixture-machine-token", machineType: "PC", machineCode: "fixture-machine-code" }) }) } : {}) });
+  };
   const desktop = createPeerHost({ connections: {
-    "qoder-cn-desktop": createPeerConnection({ id: "qoder-cn-desktop", supported: deps.supported, dataDir: deps.dataDir, server: () => deps.cfg().mcpServers?.["qoder-cn-desktop"], config: deps.config }),
-    "trae-cn-desktop": createPeerConnection({ id: "trae-cn-desktop", supported: deps.supported, dataDir: deps.dataDir, server: () => deps.cfg().mcpServers?.["trae-cn-desktop"], config: deps.config }),
+    "qoder-cn-desktop": peerConnection("qoder-cn-desktop"),
+    "trae-cn-desktop": peerConnection("trae-cn-desktop"),
   }, bot: deps.bot, origin: deps.origin, mint: deps.mintDesktop ?? (() => { throw new Error("Native desktop token issuer unavailable."); }), canClaim: deps.canClaim, botCheckin: deps.botCheckin });
   const peerCoding = createPeerCoding({ host: desktop, dataDir: deps.dataDir, bot: deps.bot });
   const desktopCoding = (id: string) => isDesktopPeer(id) ? peerCoding : id === "workbuddy-desktop" ? workbuddyCoding : codeaiCoding;

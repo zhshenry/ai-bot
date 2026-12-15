@@ -1,0 +1,75 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/memory-order.e2e.test.ts (4 tests) 22232ms
+   ✓ starts the person's own line ahead of a hand-off that was already waiting for memory, and the hand-off right after  6957ms
+   ✓ on Starter, hand-offs to busy bots start at once: one thread per bot holds only what a person or a routine starts  4819ms
+   ✓ on Starter, a routine for a bot the plan paused runs: it waits for one of the two places at once and never fails  5175ms
+   ✓ a typed stop ends a turn waiting for memory at once and never starts it, and a stop for an idle bot starts nothing  5278ms
+ ✓ server/memory-layer.e2e.test.ts (1 test) 21522ms
+   ✓ recalls, captures, suggests, forgets and tidies a bot's memory  21521ms
+ ✓ server/memory-room-capture.e2e.test.ts (2 tests) 10879ms
+   ✓ captures a member bot's Pi work in the room's memory journal using its selected model  5100ms
+   ✓ captures a member bot's Codex application work in the room's memory journal using its selected model  5777ms
+ ✓ server/local-computer-proxy.test.ts (10 tests) 10188ms
+     ✓ node: keeps discovery lease-free, refuses contention and outages, and drains the final gated frame  2918ms
+     ✓ electron: keeps discovery lease-free, refuses contention and outages, and drains the final gated frame  3279ms
+     ✓ journals each tools/call before the engine sees its reply, and forwards anyway when the journal is slow  1743ms
+     ✓ fits the driver's tools to the engine's provider profile when the turn carries one  452ms
+     ✓ rejects malformed environment and missing authority without printing connection secrets  694ms
+ ✓ server/desktop-apps/peer-bridge.test.ts (10 tests) 9769ms
+   ✓ 'qoder-cn-desktop' '0.6.9' undefined executes its serialized native bridge over a real isolated Electron pipe  1695ms
+   ✓ 'qoder-cn-desktop' '0.6.10' undefined executes its serialized native bridge over a real isolated Electron pipe  1476ms
+   ✓ 'qoder-cn-desktop' '0.6.10' 'login' executes its serialized native bridge over a real isolated Electron pipe  888ms
+   ✓ 'qoder-cn-desktop' '0.6.10' 'protocol' executes its serialized native bridge over a real isolated Electron pipe  791ms
+   ✓ 'qoder-cn-desktop' '0.6.10' 'changed' executes its serialized native bridge over a real isolated Electron pipe  858ms
+   ✓ 'trae-cn-desktop' '3.4.25' undefined executes its serialized native bridge over a real isolated Electron pipe  1177ms
+   ✓ 'trae-cn-desktop' '3.4.33' undefined executes its serialized native bridge over a real isolated Electron pipe  1230ms
+   ✓ 'trae-cn-desktop' '3.4.33' 'login' executes its serialized native bridge over a real isolated Electron pipe  825ms
+   ✓ 'trae-cn-desktop' '3.4.33' 'protocol' executes its serialized native bridge over a real isolated Electron pipe  825ms
+ ✓ server/thread-search-short-terms.e2e.test.ts (1 test) 5182ms
+   ✓ filters thread titles and conversation text by short identifying terms through the real search route  5181ms
+ ✓ server/thread-memory.e2e.test.ts (1 test) 6712ms
+   ✓ retires conversation notes while keeping private memory, explicit sharing and historical recall  6711ms
+ ✓ server/memory-internal-read.e2e.test.ts (3 tests) 5810ms
+   ✓ reads exact own memory through authenticated APIs and direct/bridged native MCP, preserving boundaries  603ms
+   ✓ the real Pi SDK pages a long topic and recovers a misrouted computer read without a computer grant  949ms
+   ✓ corrects before the computer gate and still asks for genuine file actions, honoring denial and approval  1164ms
+ ✓ server/memory-room-prompt.e2e.test.ts (1 test) 5289ms
+   ✓ gives a room turn the memory_update guidance, not the file-tools one  5288ms
+ ✓ server/memory-routes.test.ts (10 tests) 4807ms
+     ✓ journals a topic written during a turn as the bot's, tied to the chat  647ms
+     ✓ disables memory prompts and automatic logs for a bot without deleting existing files  450ms
+ ✓ server/memory-context.e2e.test.ts (1 test) 4791ms
+   ✓ sends compact memory through the real Pi SDK while the memory API retains the original source  4790ms
+ ✓ server/desktop-apps/peer-connection.test.ts (19 tests) 2090ms
+ ✓ server/workspace.test.ts (45 tests | 1 skipped) 1464ms
+     ✓ keeps every note when many threads write at once: none lost, none duplicated  511ms
+ ✓ server/memory-upkeep.test.ts (55 tests) 1311ms
+ ✓ server/memory-upkeep-writes.test.ts (5 tests) 1315ms
+     ✓ writes memory-upkeep.json once for a tick that tidies every bot  304ms
+     ✓ saves a capture's report while the tick it overlapped is still running  309ms
+ ✓ server/desktop-apps/peer-checkin.test.ts (19 tests) 1193ms
+ ✓ server/memory-upkeep-lifecycle.test.ts (16 tests) 714ms
+ ✓ server/recall.test.ts (20 tests) 371ms
+ ✓ server/drivers/agents-call.test.ts (67 tests) 284ms
+ ✓ server/continuous-memory.test.ts (13 tests) 170ms
+ ✓ server/memory-context.test.ts (5 tests) 116ms
+ ✓ server/memory-append-forgotten.test.ts (6 tests) 126ms
+ ✓ server/memory-read.test.ts (12 tests) 89ms
+ ✓ server/memory-internal-prompt.test.ts (5 tests) 84ms
+ ✓ server/memory-entries.test.ts (20 tests) 76ms
+ ✓ server/memory-forget-details.test.ts (3 tests) 68ms
+ ✓ server/your-computer-consent.test.ts (5 tests) 7ms
+ ✓ server/memory-forget.test.ts (5 tests) 8ms
+ ✓ server/local-computer-guidance.test.ts (9 tests) 7ms
+ ✓ server/drivers/agents-memory-read.test.ts (6 tests) 7ms
+ ✓ server/conversation-history.test.ts (3 tests) 5ms
+ ✓ server/memory-context-text.test.ts (9 tests) 5ms
+ ✓ server/memory-computer-guard.test.ts (12 tests) 5ms
+
+ Test Files  33 passed (33)
+      Tests  402 passed | 1 skipped (403)
+   Start at  22:31:36
+   Duration  143.34s (transform 3.88s, setup 11.09s, import 9.61s, tests 116.70s, environment 2ms)
+

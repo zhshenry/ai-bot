@@ -1,0 +1,186 @@
+{
+  "browser": "Browser plugin not available; previously authorized independent Chrome, fresh contexts and isolated server",
+  "cases": [
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 1440,
+      "height": 900,
+      "mode": "manual",
+      "frame": {
+        "x": 340,
+        "y": 195.5,
+        "width": 760,
+        "height": 509
+      },
+      "manualCancel": true,
+      "invalidPath": true,
+      "realSave": true,
+      "mainThreadSync": true,
+      "lazyPermissions": true,
+      "privateFolder": true,
+      "focusReturn": true,
+      "scrollPreserved": true,
+      "closeButton": true,
+      "outside": true
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 1440,
+      "height": 900,
+      "mode": "manual",
+      "frame": {
+        "x": 340,
+        "y": 185.5,
+        "width": 760,
+        "height": 529
+      },
+      "manualCancel": true,
+      "invalidPath": true,
+      "realSave": true,
+      "mainThreadSync": true,
+      "lazyPermissions": true,
+      "privateFolder": true,
+      "focusReturn": true,
+      "scrollPreserved": true,
+      "closeButton": true,
+      "outside": true
+    },
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 390,
+      "height": 844,
+      "mode": "manual",
+      "frame": {
+        "x": 16,
+        "y": 143.5,
+        "width": 358,
+        "height": 557
+      },
+      "manualCancel": true,
+      "invalidPath": true,
+      "realSave": true,
+      "mainThreadSync": true,
+      "lazyPermissions": true,
+      "privateFolder": true,
+      "focusReturn": true,
+      "scrollPreserved": true,
+      "closeButton": true,
+      "outside": true
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 390,
+      "height": 844,
+      "mode": "manual",
+      "frame": {
+        "x": 16,
+        "y": 133.5,
+        "width": 358,
+        "height": 577
+      },
+      "manualCancel": true,
+      "invalidPath": true,
+      "realSave": true,
+      "mainThreadSync": true,
+      "lazyPermissions": true,
+      "privateFolder": true,
+      "focusReturn": true,
+      "scrollPreserved": true,
+      "closeButton": true,
+      "outside": true
+    },
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 1440,
+      "height": 900,
+      "mode": "native",
+      "frame": {
+        "x": 340,
+        "y": 195.5,
+        "width": 760,
+        "height": 509
+      },
+      "nativeCancel": true,
+      "nativePick": true,
+      "focusReturn": true
+    },
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 390,
+      "height": 844,
+      "mode": "busy",
+      "frame": {
+        "x": 16,
+        "y": 130.5,
+        "width": 358,
+        "height": 583
+      },
+      "guard": true,
+      "focusReturn": true
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "expectedNetwork": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "location": {
+        "url": "http://127.0.0.1:5173/api/bots/e7dfc3a2-d1fb-4f46-ad90-8f3ac946a158",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "location": {
+        "url": "http://127.0.0.1:5173/api/bots/e7dfc3a2-d1fb-4f46-ad90-8f3ac946a158",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "location": {
+        "url": "http://127.0.0.1:5173/api/bots/e7dfc3a2-d1fb-4f46-ad90-8f3ac946a158",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    },
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "location": {
+        "url": "http://127.0.0.1:5173/api/bots/e7dfc3a2-d1fb-4f46-ad90-8f3ac946a158",
+        "line": 0,
+        "column": 0,
+        "lineNumber": 0,
+        "columnNumber": 0
+      }
+    }
+  ],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\working-folder-dialog\\seventh-zh-daylight-1440-manual.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\working-folder-dialog\\seventh-en-midnight-1440-manual.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\working-folder-dialog\\seventh-zh-daylight-390-manual.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\working-folder-dialog\\seventh-en-midnight-390-manual.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\working-folder-dialog\\seventh-zh-daylight-1440-native.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\working-folder-dialog\\seventh-zh-daylight-390-busy.png"
+  ],
+  "version": "159.0.8154.59",
+  "passed": true
+}

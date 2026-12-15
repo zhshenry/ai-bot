@@ -1,0 +1,20 @@
+{
+  "command": "pnpm exec vite build --outDir .aibot-scratch/build/communication-cards-20261216/ui",
+  "exitCode": 0,
+  "modules": 6032,
+  "seconds": 34.27,
+  "output": ".aibot-scratch/build/communication-cards-20261216/ui",
+  "indexSha256": "0e130ffc63fb972f1a572a00044a7277908dc74553edc21986b65265d51472a1",
+  "communicationChunks": [
+    {
+      "file": ".aibot-scratch\\build\\communication-cards-20261216\\ui\\assets\\FilePreviewPanel-igzQvucA.js",
+      "sha256": "352f6069c2bd0142ebd31073829d98c23c6c84ba64af21632d4d1887394c3cf9",
+      "bytes": 1820406
+    }
+  ],
+  "warnings": [
+    "CSS highlight pseudo-element minifier warnings",
+    "vendor PURE annotation placement",
+    "existing large chunks"
+  ]
+}

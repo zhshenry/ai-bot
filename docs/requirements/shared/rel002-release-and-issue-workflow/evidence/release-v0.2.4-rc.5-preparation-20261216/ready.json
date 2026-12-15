@@ -1,0 +1,25 @@
+{
+  "tag": "v0.2.4-rc.5",
+  "status": "writers-completed",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "releaseBase": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "releaseStartedAt": "2026-12-15T17:38:53.426Z",
+  "threads": [
+    {
+      "id": "01a255de-6ddf-7401-bf47-ea6eb26574a3",
+      "turnId": "01a27ab1-b072-7c73-add6-36adb8214007",
+      "status": "completed",
+      "threadStatus": "idle",
+      "completedAt": "2026-12-15T17:37:31.000Z"
+    }
+  ],
+  "otherWriters": [
+    {
+      "id": "01a27a87-a5be-7d52-a99c-abdd094866ee",
+      "turnId": "01a27a91-fc1a-7422-9c4d-31fc0b4256d3",
+      "status": "completed",
+      "threadStatus": "idle",
+      "completedAt": "2026-12-15T16:56:36.000Z"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+import {readdirSync,writeFileSync} from 'node:fs';
+const base='docs/requirements/shared/rel005-upstream-retirement-and-identity',evidence=base+'/evidence/working-folder-dialog-20261215';
+const files=['DESIGN.md','UX-CONTRACT.md','docs/requirements/README.md',base+'/proposal.md',base+'/tasks.md',base+'/qa-working-folder-dialog-20261215.md'];
+function add(folder){for(const entry of readdirSync(folder,{withFileTypes:true})){if(entry.name.startsWith('handoff-')||entry.name==='final-status.json')continue;const path=folder+'/'+entry.name;if(entry.isDirectory())add(path);else files.push(path);}}
+add(base+'/prototype/working-folder-dialog-20261215');add(evidence);
+const name=process.argv[2]??'handoff-docs';
+const input={requirement:'REL005',scope:'工作文件夹弹窗的设计/交互约定、需求、隔离原型及实际证据；源码回执独立认证，失败和未执行检查不计作就绪',files,checks:[['node','--check',base+'/prototype/working-folder-dialog-20261215/serve.mjs']],remaining:['源码回执前置桌面消费者仍失败，完整关联及其余必需门禁未执行。','完整候选Windows、真实安装及发行另验。'],blockers:[]};
+writeFileSync('.aibot-scratch/verify-tools/working-folder-dialog-20261215/'+name+'.json',JSON.stringify(input,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify({files:files.length,name}));

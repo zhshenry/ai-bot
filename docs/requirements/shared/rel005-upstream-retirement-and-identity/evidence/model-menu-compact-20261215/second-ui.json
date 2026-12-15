@@ -1,0 +1,12 @@
+{
+  "browser": "Browser plugin not available; existing independent Chrome with fresh contexts and no personal profile",
+  "cases": [],
+  "errors": [],
+  "console": [],
+  "screenshots": [],
+  "version": "159.0.8154.59",
+  "passed": false,
+  "failure": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 282.04638671875\n- 288\n",
+  "url": "http://127.0.0.1:5174/__model-menu-compact.html?lang=zh&skin=daylight",
+  "body": "P\ndeepseek-flash\n\n模型菜单隔离验证\n\ndeepseek/deepseek-flash\nP\ndeepseek-flash\n支持图片\nDeepseek\nP\nglm-5.3-flash\n支持图片\nGLM\n管理 AI 账户"
+}

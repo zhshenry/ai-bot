@@ -16,6 +16,23 @@ const messages: Record<OfficeFailureCode, string> = {
   operation_failed: "The office operation failed. Check the app and operation result.",
 };
 
+const weclawMessages: Record<string, string> = {
+  "gateway-unverified": "Employee Assistant Desktop gateway could not be verified. Keep read-only access; open the app or check its trusted process and listener.",
+  "account-mismatch": "Employee Assistant CLI and Desktop account or environment do not match. Reconnect the intended account.",
+  "source-changed": "Employee Assistant process or session mapping changed. Refresh the session list before another confirmed action.",
+  "mapping-ambiguous": "This Agent belongs to multiple Desktop groups. Select the intended chat by title, project and time from the list; reuse its session ID internally.",
+  "mapping-missing": "The selected chat has no current Desktop Agent/session mapping. Refresh the session list.",
+  "target-mismatch": "The selected Desktop Agent and execution session do not match. Refresh the intended chat selection.",
+  "group-routing-unsupported": "The native Agent/group slot is missing or unverified. Refresh the registered session mapping before sending; history remains readable.",
+  "chat-identity-unverified": "Desktop Chat UUID has not been verified for this account. Execution history remains separate; Desktop titles and visible registration are unverified.",
+  "trigger-unsupported": "This turn has no verified native request context. Only a direct human interaction is supported by the current Desktop contract; no task was sent.",
+  "unsupported-schema": "This Employee Assistant data format is unsupported. Verify the installed version and database schema.",
+  "database-busy": "Employee Assistant's mapping database is busy. No database changes were made.",
+  "status-unsupported": "This Employee Assistant version does not expose the required verified operation.",
+  "offline-source-unverified": "Saved Employee Assistant history could not be verified for this account and installation.",
+  "message-not-observed": "No exact native message has been observed for this task. A session or dispatch trace does not prove completion.",
+};
+
 export class OfficeOperationError extends Error {
   readonly code: OfficeFailureCode;
   readonly stage: "account_check" | "operation";
@@ -38,16 +55,18 @@ export function officeFailure(error: unknown, tool: string, requestId?: string |
   else if (detail?.status === 403 || /not permitted/.test(diagnostic)) code = "permission_denied";
   else if (named === "ZodError" || (typeof error === "object" && error !== null && "code" in error && error.code === "invalid_arguments")) code = "invalid_arguments";
   else if (detail?.status === 401 || /not.authenticated|unauthenticated|token[^\n]*(?:expired|invalid)|未登录|登录失效/i.test(diagnostic)) code = "authentication_required";
-  const failure = typeof error === "object" && error !== null ? error as { availability?: boolean; preflight?: boolean; reason?: unknown } : {};
+  const failure = typeof error === "object" && error !== null ? error as { availability?: boolean; preflight?: boolean; reason?: unknown; stage?: unknown; httpStatus?: unknown } : {};
   if (failure.availability === true && code === "operation_failed") code = named === "TimeoutError" || detail?.timedOut || /timed out/i.test(diagnostic) ? "timeout" : "connection_failed";
   const write = isNativeOfficeWrite(tool);
-  const stage = error instanceof OfficeOperationError ? error.stage : detail?.stage ?? (named === "ZodError" || !command && code === "permission_denied" || code === "invalid_arguments" ? "validation" : code === "account_changed" ? "account_check" : "operation");
+  const weclawStage = typeof failure.stage === "string" && ["gateway_check", "mapping_check", "dispatch", "receipt"].includes(failure.stage) ? failure.stage : undefined;
+  const stage = error instanceof OfficeOperationError ? error.stage : detail?.stage ?? weclawStage ?? (named === "ZodError" || !command && code === "permission_denied" || code === "invalid_arguments" ? "validation" : code === "account_changed" ? "account_check" : "operation");
   const preflight = failure.preflight === true || stage === "validation";
-  const reason = typeof failure.reason === "string" && ["gateway-unverified", "account-mismatch", "source-changed", "status-unsupported", "message-not-observed", "offline-source-unverified", "unsupported-schema", "database-busy"].includes(failure.reason) ? failure.reason : undefined;
-  return { code, message: messages[code], stage,
+  const reason = typeof failure.reason === "string" && Object.hasOwn(weclawMessages, failure.reason) ? failure.reason : undefined;
+  const httpStatus = detail?.status ?? (Number.isInteger(failure.httpStatus) && Number(failure.httpStatus) >= 100 && Number(failure.httpStatus) <= 599 ? Number(failure.httpStatus) : undefined);
+  return { code, message: `${write && preflight && reason ? "No office write was started. " : ""}${reason ? weclawMessages[reason] : messages[code]}`, stage,
     retryable: !write && (code === "rate_limited" || code === "connection_failed"),
     ...(detail?.exitCode !== undefined ? { exitCode: detail.exitCode } : {}),
-    ...(detail?.status !== undefined ? { httpStatus: detail.status } : {}),
+    ...(httpStatus !== undefined ? { httpStatus } : {}),
     ...(requestId !== undefined ? { requestId } : {}),
     ...(reason ? { reason } : {}),
     ...(write ? { outcome: preflight ? "not_started" : "unknown", instruction: preflight ? "No office operation was started. Correct the command or permissions first." : "Check the original operation in the app before repeating a write. Never automatically retry it." } : {}),

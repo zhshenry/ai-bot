@@ -1,0 +1,163 @@
+{
+  "requirement": "REL020",
+  "scope": "WorkBuddy and Qoder CN Desktop upgrade compatibility: named native interface checks, exact metadata and account validation, bootstrap waiting, typed connection failures, same-account installation reconnect with existing grants, original check-in and CSV contracts preserved. No independent Qoder check-in adapter or release.",
+  "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/.gitattributes",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/affected-tests.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/baseline-regressions.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/check-1.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/core-checklist-attempt-1.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/core-checklist.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/discovery.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/handoff-core",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/handoff-core-interrupted.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/native-preload-first.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/packaged-first.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/pipe-and-ui-first.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/pipe-and-ui-second.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/reconnect-followup.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/targeted-final.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/typecheck-first.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui-first.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/qoder-cn-desktop-en-1280-protocol.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/qoder-cn-desktop-en-1280-restart.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/qoder-cn-desktop-en-430-protocol.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/qoder-cn-desktop-en-430-restart.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/qoder-cn-desktop-zh-1280-protocol.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/qoder-cn-desktop-zh-1280-restart.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/qoder-cn-desktop-zh-430-protocol.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/qoder-cn-desktop-zh-430-restart.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/result.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/workbuddy-desktop-en-1280-protocol.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/workbuddy-desktop-en-1280-restart.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/workbuddy-desktop-en-430-protocol.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/workbuddy-desktop-en-430-restart.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/workbuddy-desktop-zh-1280-protocol.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/workbuddy-desktop-zh-1280-restart.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/workbuddy-desktop-zh-430-protocol.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215/ui/workbuddy-desktop-zh-430-restart.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/wb-qoder-upgrade-20261215/preview.html",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/wb-qoder-upgrade-20261215/ui.mjs",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/wb-qoder-upgrade-20261215/verify.mjs",
+    "server/desktop-apps/peer-bridge.test.ts",
+    "server/desktop-apps/peer-bridge.ts",
+    "server/desktop-apps/peer-connection.test.ts",
+    "server/desktop-apps/peer-connection.ts",
+    "server/desktop-apps/peer-renderer.test.ts",
+    "server/desktop-apps/qoder-renderer.ts",
+    "server/desktop-apps/workbuddy-bridge.test.ts",
+    "server/desktop-apps/workbuddy-bridge.ts",
+    "server/desktop-apps/workbuddy-control.test.ts",
+    "server/desktop-apps/workbuddy-control.ts",
+    "server/desktop-apps/workbuddy-local.test.ts",
+    "server/desktop-apps/workbuddy-local.ts",
+    "server/desktop-apps/workbuddy-renderer.test.ts",
+    "server/desktop-apps/workbuddy-renderer.ts",
+    "shared/workbuddy-local.ts",
+    "src/components/WorkBuddyCard.dom.test.ts",
+    "src/components/WorkBuddyCard.tsx",
+    "src/locales/en.json",
+    "src/locales/source-hashes.json",
+    "src/locales/zh.json"
+  ],
+  "checks": [
+    [
+      "pnpm",
+      "typecheck"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "oxlint",
+      "--deny-warnings",
+      "server/desktop-apps/peer-bridge.ts",
+      "server/desktop-apps/peer-bridge.test.ts",
+      "server/desktop-apps/qoder-renderer.ts",
+      "server/desktop-apps/peer-renderer.test.ts",
+      "server/desktop-apps/peer-connection.test.ts",
+      "server/desktop-apps/workbuddy-renderer.ts",
+      "server/desktop-apps/workbuddy-renderer.test.ts",
+      "server/desktop-apps/workbuddy-bridge.ts",
+      "server/desktop-apps/workbuddy-bridge.test.ts",
+      "server/desktop-apps/workbuddy-control.ts",
+      "server/desktop-apps/workbuddy-control.test.ts",
+      "server/desktop-apps/workbuddy-local.ts",
+      "server/desktop-apps/workbuddy-local.test.ts",
+      "shared/workbuddy-local.ts",
+      "src/components/WorkBuddyCard.tsx",
+      "src/components/WorkBuddyCard.dom.test.ts",
+      "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/wb-qoder-upgrade-20261215/ui.mjs",
+      "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/wb-qoder-upgrade-20261215/verify.mjs",
+      "server/desktop-apps/peer-connection.ts"
+    ],
+    [
+      "node",
+      "--experimental-strip-types",
+      "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/wb-qoder-upgrade-20261215/verify.mjs"
+    ],
+    [
+      "pnpm",
+      "test:packaged-server"
+    ]
+  ],
+  "windowsMatrix": {
+    "include": [
+      {
+        "os": "windows-2022",
+        "shard": 1,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 2,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 3,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 4,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 5,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 6,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 7,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 8,
+        "shards": 8,
+        "files": ""
+      }
+    ]
+  },
+  "remaining": [
+    "Unchanged discovered consumers are assigned to the next exact candidate complete Windows eight-shard matrix. The development handoff does not certify that matrix.",
+    "Real controlled vendor accounts, original Desktop UI writes, installed acceptance and upgrades remain unverified. No user sessions, credentials, check-ins, schedules or CSV were mutated.",
+    "Qoder and TRAE independent check-in authorization, device setup and Desktop-closed refresh/claim production adapters remain pending.",
+    "No release, installer update or Git push. Requirement proposal/tasks/register are handed off separately."
+  ],
+  "blockers": []
+}

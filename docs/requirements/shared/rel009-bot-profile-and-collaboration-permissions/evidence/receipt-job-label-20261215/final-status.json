@@ -1,0 +1,92 @@
+{
+  "recordedAt": "2026-12-15T14:18:27.420Z",
+  "requirement": "REL009",
+  "implementationVerified": true,
+  "readyForHandoff": false,
+  "installedAppChanged": false,
+  "published": false,
+  "targetedTests": {
+    "passed": 27,
+    "failed": 0
+  },
+  "browser": {
+    "cases": 4,
+    "errors": [],
+    "console": [],
+    "kind": "API-blocked frontend fixture; undo intercepted in browser"
+  },
+  "handoff": {
+    "path": "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/evidence/receipt-job-label-20261215/handoff/receipt.json",
+    "status": "failed",
+    "scopedFileCount": 26,
+    "allFilesMatch": true,
+    "fileDrift": [],
+    "allLogsMatch": true,
+    "logDrift": [],
+    "performed": [
+      {
+        "argv": [
+          "pnpm",
+          "typecheck"
+        ],
+        "status": "passed",
+        "log": "check-1.log"
+      },
+      {
+        "argv": [
+          "pnpm",
+          "exec",
+          "tsc",
+          "-p",
+          ".aibot-scratch/verify-tools/receipt-job-label-20261215/tsconfig-preview.json"
+        ],
+        "status": "passed",
+        "log": "check-2.log"
+      },
+      {
+        "argv": [
+          "pnpm",
+          "exec",
+          "oxlint",
+          "--deny-warnings",
+          "src/components/OperationReceiptCard.tsx",
+          "src/components/OperationReceiptCard.dom.test.ts",
+          "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/prototype/receipt-job-label-20261215/serve.mjs"
+        ],
+        "status": "passed",
+        "log": "check-3.log"
+      },
+      {
+        "argv": [
+          "pnpm",
+          "exec",
+          "vitest",
+          "run",
+          "scripts/testing/file-size-ratchet.test.ts",
+          "src/lib/copy-text.guard.test.ts"
+        ],
+        "status": "failed",
+        "log": "check-4.log"
+      }
+    ]
+  },
+  "blockers": [
+    "Three existing public guards: AttachmentPreview.tsx size, and two LibraryTab.tsx clipboard guards.",
+    "Original full service fixture launch failed on a TypeScript parameter property; frontend success does not replace server acceptance."
+  ],
+  "remaining": [
+    "Default mandatory checks after the failed public guard remain unrun, not waived.",
+    "Full Windows, actual installation, service undo transactions and release not requested."
+  ],
+  "cleanup": {
+    "taskCache": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\tsbuild\\receipt-job-vite",
+    "pids": [
+      46828,
+      40888,
+      49784
+    ],
+    "cacheRemoved": true,
+    "recordedAt": "2026-12-15T14:17:44.1804460Z",
+    "pidsStopped": true
+  }
+}

@@ -1,0 +1,537 @@
+{
+  "schema": 2,
+  "requirement": "REL010",
+  "scope": "用量构成选定设计、实际UI与源码检查、失败交接原件及剩余工作归档；仅证明声明文档和证据",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    {
+      "file": "DESIGN.md",
+      "object": "73ab71f4bbd937055acfadecac650fb3c6e21b21",
+      "sha256": "5465a992783fde7cd748f06123a5f97f3f78237f66e2c1a590a5a309290580c0"
+    },
+    {
+      "file": "UX-CONTRACT.md",
+      "object": "037750ef2c429d7cacc096a5bd9accae009b239b",
+      "sha256": "ca6d1749ebf96396b3bab4dd96b278618e661b944e028d56c39c149039d5125e"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "6d1e12c996f9059e283414451faaeabfb188bfd8",
+      "sha256": "d5e8a38871c170b86a8d29534520999886c8f6ea8c45240c300404c1195f6c0a"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/proposal.md",
+      "object": "993d3f4e5775231ddc6195e2e45fbd34d87f71c2",
+      "sha256": "7d398d1bac452f9666e93779ef40f1f78386d783380e1166ebea353e2cf9c97e"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/qa-composition-20261215.md",
+      "object": "8fe154e3f544fa13242c0f4d37b743950cabb443",
+      "sha256": "be47de42386fc546e5c2e5d35f76b2d6006e0d7c43c40599239227f01cb2d8fc"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/design/token-composition-20261215/README.md",
+      "object": "e05a0bc08b6da62bc3e3035f404a4f1c65545c3b",
+      "sha256": "ec728c61df362cece48faf16155fe2893d37325d2f15758aae64ba6a205a221e"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/design/token-composition-20261215/selected.png",
+      "object": "b9b9c6a889a5e64890da8eb51391b672062a9835",
+      "sha256": "c74215b9386010373f50e124fed65f397a029cff7ae208e249d487d66bc61363"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/.gitattributes",
+      "object": "625449502ba4b4d7c229c6ccee42e3ec41cc780c",
+      "sha256": "8b9c3028d6467ff3be7c793141927841d70f47f52d0590677438f488ca154992"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/api.json",
+      "object": "39a177bf29ce37a8f0f16aaad33492cb85f0a037",
+      "sha256": "51d613200918c8fe646852266895f41e1b1a385dc2cdc3f0ce436e7dc74ebff0"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/comparison-focus-native.png",
+      "object": "304a5b471cb82772ca1d041ebce09b6f6791354d",
+      "sha256": "9a41de7552c4a8a4d3772846e079a5237a457fa6b3fcd9afc31cd5fb5b5daddd"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/comparison-focus.png",
+      "object": "4150661c9a3c1420507c999996bcd38d9e863e3e",
+      "sha256": "db75a9a5f2e04be2ac642f42fd54ac90a1f6bafda67775295ceaeee8d47bd7df"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/comparison-full.png",
+      "object": "3bd00451b607dd4fe5621479c457b2d772538bbb",
+      "sha256": "01be96a7b3aae7adedaf217954b7e523163b4cc240d115cf318958d8a3b7c221"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/connections-final-raw.jpg",
+      "object": "c7f7a4679d3b0f24c53c753e4699b39fc4157883",
+      "sha256": "799f0bbabc0536c7f6f4eab58f74807c86eab493c0f2d7ef6ad2d0c6208ffa40"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/connections-final.jpg",
+      "object": "51cec6636e5b79619ea0c399a085f1bf10fed2d1",
+      "sha256": "0f4b01d8b0739de0cd2db1970ab643d402edc1b3ef8be0470ee0853c22c40b3a"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/connections-raw.jpg",
+      "object": "643c9b0e8c51296d2ce96e05bc2effbd21378bd9",
+      "sha256": "9bbe94bc26959c8007e9c76ea523ff545c48161b35b8b4de50500661df327853"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/connections.jpg",
+      "object": "0d49fecee422038dd53dcb6c29532bd410587d39",
+      "sha256": "94fc2916372fe0b5069918cac083a3ae9be64a9a0a3836041d416d4169874bd2"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/design-qa.md",
+      "object": "0a24b4e15dd0a43037dfe3c04f76f42946449946",
+      "sha256": "97fd7244676299deb449ad894f31ca5ca849b72f2ca4bea2fd00fb1f92e8a49e"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/empty-raw.jpg",
+      "object": "6a39ba14c99d1ad643f1aab6da54b2b1a50fd52a",
+      "sha256": "689e9d4417ea4cf70b459b395e24109844aad9fc7026dda8359e71c70481806d"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/empty.jpg",
+      "object": "cf03c1d3468e5942d2bcdb7ff80497bf9773ae25",
+      "sha256": "76d7a9a60ddd37a766c77f440cdd5aa589c8a0093f85bb82d38df152dd414c78"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/en-daylight-desktop-raw.jpg",
+      "object": "b1d2ff603a4d7e6cbab4c8986e4d5071d3f8e806",
+      "sha256": "875462b375d95ee85d8338ecd6e974c3b58985036fa31feb6dd23fe55a4b3082"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/en-daylight-desktop.jpg",
+      "object": "fb13ea4cc32c9b2b410978c000cda9c0059f017d",
+      "sha256": "89c9dc5e4ba488fa9145cc0f8dfdbce32761169ad91bb18ef55a20c610d0c919"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/en-daylight-phone-raw.jpg",
+      "object": "1f586452fe94f65fd2820fe7d0f209b391bd3c58",
+      "sha256": "922c67a31f63925fcc06b90525cf84c2bdfe8884f6be0d778f19fade975c96e0"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/en-daylight-phone.jpg",
+      "object": "4dea8de3e0d6da2f046cafb922d8f803263b4ce5",
+      "sha256": "e4f3662873870a6dbc83549269cc19ba0fc1cb563037e15a8a1d07852a7dc4b1"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/en-midnight-desktop-raw.jpg",
+      "object": "f3c6b0832a6cc8527f8ba7b8ee3e8bdf2ffc3a17",
+      "sha256": "e31271d7ea5d3ea7471cc0eb1e507071b9edcc892f52381fc0109859a97103fe"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/en-midnight-desktop.jpg",
+      "object": "5d1ce2e415c5505233dddb6a9ca8e6270718e628",
+      "sha256": "eb2b5dea10eca20c7c105c552720ded9d7e057f05c6c0390103727e95d03f385"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/en-midnight-phone-raw.jpg",
+      "object": "bdbcd6d051fbcc10bd03ac989f9fdbcedbebad9e",
+      "sha256": "59f78e8b3b93f23e03cb5a3da0905a9fdcd764f61373cea649051ff595886dea"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/en-midnight-phone.jpg",
+      "object": "621197577780e105111c0ab7e2061935f56264b5",
+      "sha256": "c13b367797b14ab29516c8fdaa93c3e31af7fb5cbf759d307876292fc3ec0b98"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/error-final-raw.jpg",
+      "object": "26909b885685deba962c2e4af581523c36e23d93",
+      "sha256": "03b9be185ff9c40d2790712aeca700072dde8ae875340696c892aa0f4d3d2d0e"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/error-final.jpg",
+      "object": "9d1681443bb69c0996f8eb1174af52e89ee2573f",
+      "sha256": "bf067caa2006d9c174577485b7d0b83ee123686137d00b968ee92adb905d9954"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/error-raw.jpg",
+      "object": "4c5f5cc256abaa332d37a7b1fc8e0c73f59b008e",
+      "sha256": "db9c49b6b996971213e937400e4e3202de16672d8829a5217fb42597a955c7c6"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/error.jpg",
+      "object": "9b57fc139bbecf8bb03312eb2b93133901f1a044",
+      "sha256": "525c8f984065e9ee12357f3150708129d751ef0a55b1e5a19096c8a4d9c144eb"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/frontend-build-final.log",
+      "object": "e07f5dca113ebb115ac75a430e984228c527f05f",
+      "sha256": "c5885a33b8375bdce95610ed0c354a1736ceb84b131c6e0a9df781b6a239e999"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/handoff-source-1/discovery.json",
+      "object": "c55b8936faeb9c36f0410a1b8ff3b3d142c16456",
+      "sha256": "02d65e954a4847d779388c583dcb672ed8877e65b87dccc5ed261a0fc8b6f7bb"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/handoff-source-1/receipt.json",
+      "object": "0d9b92188e4c3618e3422271f9beec6909acc0aa",
+      "sha256": "40c711586d15072d38f2641a0282ac8ef3b4840487f773cd0ed10ea8efe8fc18"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/handoff-source-2/affected-tests.json",
+      "object": "b1790b1e21d47f4ad8d84812e7ce3b63997b618e",
+      "sha256": "238d553eb91490bcb042ee89e604d9772f465e2726d3b5966ecf4539f44056b6"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/handoff-source-2/check-1.log",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/handoff-source-2/check-2.log",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/handoff-source-2/check-3.log",
+      "object": "55d4e46ac4753ed9822ae1f4367c797a6c43cd50",
+      "sha256": "0c75cbebebff4506488cd94cc12e1498861f42c37e33974934d89277d86ab46b"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/handoff-source-2/check-4.log",
+      "object": "5328cf6ea8e9b9fec288efe39d06860fe845bea7",
+      "sha256": "09ab77da8cddf1298e2dfbbc80bbff2e8ab7362a53845e42d427ece9f104d26d"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/handoff-source-2/discovery.json",
+      "object": "cd2f9cd064b4bc73dc1ff5710768f946c5c44d61",
+      "sha256": "a5deb6cf1927c327ec490ac64702814c29ba195789ebabf8273a229452b8c22c"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/handoff-source-2/receipt.json",
+      "object": "f6ef4bb5269d5f27e671a2eecf8a19c397eec42f",
+      "sha256": "4c02f30473d607e28ca3146c8ba83ab401f07bb5b1a7cb11bd67299c13b8b000"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/handoff-source-3/affected-tests.json",
+      "object": "012fb464b1f08c44c93f0c27430b206dd60e88c4",
+      "sha256": "429518377716f276a83fedf0cfe7bfccf80fecce1131bb998993626ebc35fc80"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/handoff-source-3/check-1.log",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/handoff-source-3/check-2.log",
+      "object": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/handoff-source-3/check-3.log",
+      "object": "55d4e46ac4753ed9822ae1f4367c797a6c43cd50",
+      "sha256": "0c75cbebebff4506488cd94cc12e1498861f42c37e33974934d89277d86ab46b"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/handoff-source-3/check-4.log",
+      "object": "b3a4a8385c050af454f82124696df365d2856b47",
+      "sha256": "826bb34a287d0c32c5b4ad39167710b28bb8750947295ec52e4941626915a019"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/handoff-source-3/discovery.json",
+      "object": "1b3043a5585936d06b7829cba6ad3cc9b69a39a7",
+      "sha256": "e51b79e555a1f6ff69638ad951a798439170bd39f5eb731073a7db6fdce5d2a3"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/handoff-source-3/receipt.json",
+      "object": "e267e2ce6194719e425c5e36528d75334bf12b79",
+      "sha256": "afe610dd5d894504c4ef6c42b1287518d481ae4fe4960f4025a27f34fc67d256"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/normalized-captures.json",
+      "object": "d0f989fec642292eea6dfe6b3f9693c4e7385fdd",
+      "sha256": "7a5a4c0ce2d4c2310d7105df475a5eb30a81a4be625009c1059b0e2307b3861d"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/partial-raw.jpg",
+      "object": "06c2f1bfac07419a7afb07c2d92eaaa94f1fd8c3",
+      "sha256": "a76aea9ba59f85a0a1de54dd40fe82063d774971f58fe2bb7d1f1133ca4af3f0"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/partial.jpg",
+      "object": "ecec659bdde09091162b000fef873cc0707a2116",
+      "sha256": "3028c81b91389c42da4ebde831448bae5657c55c7fe35adab4d7607ac8613d9d"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/source-normalized.png",
+      "object": "b4387e8c6dd98b225584486c4a88815e3331c09e",
+      "sha256": "2c26f140f7329b3472295a6a160eb558240aefb5ef7876ccb7c100ac0be7c0a6"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/source.checklist.json",
+      "object": "b290f463edff646aed798cd82fc1646dbd8f7faf",
+      "sha256": "24848caf48d07410bf7d3f0dba46704e2264929a3bc9fd43278f17fb51757de2"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/targeted-tests-final.json",
+      "object": "8bd378a140e5b38fb61521524890263b71fb3181",
+      "sha256": "0f8b34148877da3e9344e17930c37ac8168fa124a89b4cef64a0429bbaafd8d3"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/targeted-tests.json",
+      "object": "59a82e752c99c338c73f0da7915771aa691a7f5b",
+      "sha256": "12419f62eaf1d5233a538f20876d20926e34afc9486426b94ccc0aa24523a339"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/typecheck-final.log",
+      "object": "3fe92a24ae1b56ae42eebd4682c64d1969d3a3d7",
+      "sha256": "db3e662cfa6a1e78b2c281744d1f51c2d49465e7151eb0870af57e021730acb9"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/ui-assertions.json",
+      "object": "16439b06b23efcf71b008489fa79b23138a9b02f",
+      "sha256": "7e95829c11b597aca66b51e7167aea69852abbfd48d68df07ef0d73dff3ef835"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/ui-result.json",
+      "object": "98e5f96e14d25efa4fdf38d2a8bea187cc1cf50f",
+      "sha256": "e1339bee2caad8ab5182efdc4a77dfa2283b7f4a11e93157d2387f17218243dd"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/verified-sources-final.json",
+      "object": "e21ad0b6649cc22e2d699838ab592978499eb354",
+      "sha256": "1608a321ea9442fc12d4dea3d569555b1f179605d8478f4b3b5c502569797964"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/verified-sources.json",
+      "object": "3440b7c2a8ed8d475a82b477fc17f1b9c5ed9031",
+      "sha256": "6eded7742e1c3dae1d5ded3edc1de1746146fbb4720e070a26b157f1bb6d548b"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-daylight-desktop-raw.jpg",
+      "object": "35b171edea067a588deec288a17d741ccd6dbd4a",
+      "sha256": "bb33f6ed7dac6df01011b39238909ba7975aebaa774e0bfc26f5bf60dbd3b0a7"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-daylight-desktop.jpg",
+      "object": "08fd5f3b164f00c0dbfaa743d361808ff563e1dc",
+      "sha256": "1dab75c2d2f8a25baf81f421c618c7b2f0b66e67dbebba13d46627135f53a60d"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-daylight-final-raw.jpg",
+      "object": "468470bd4a46bead20009f386d1238ef7ff57d1b",
+      "sha256": "955afec012554628f1eb2c471a58afd945bf80c0ca7a9bfb61e1bb5253567f69"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-daylight-final.jpg",
+      "object": "9c8f370866c19d0bb22242418ce5d369d357e403",
+      "sha256": "5d1cd7f7ab8aebb7816cdb3af8fc1708c05ac0cb32412d69f2e4cc31765c3565"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-daylight-native-cua.jpg",
+      "object": "128fc67db8b724dddf936f7521bcea7b62fffe76",
+      "sha256": "ab368c0d7e8f55a59d645e0c345aab44ffe61c75f0d14d696b3530d340da2c15"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-daylight-native-raw.jpg",
+      "object": "2c6f8f75ae16c2b745850dfb4d66208dece1646d",
+      "sha256": "af77d0ceda4da971b96cbe2a453f10c75ac9e6a1ff36b2bf54df94a343d98147"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-daylight-native.jpg",
+      "object": "69e750fe0ca784107e3fd4c9945afa781ed24418",
+      "sha256": "242c0ede3b7bbccb20fa541545cfa98be32f8480f437c71de2dcca569ccf0e06"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-daylight-phone-raw.jpg",
+      "object": "833f4760cbcc3e7429003c1b61cc7e7fdb9f5a67",
+      "sha256": "1c73de0be865cd0f21eac8ebebaab966c2bc6638cdfe899473de79fbdc855ab5"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-daylight-phone.jpg",
+      "object": "e848cab2c8ac8fd7f11a27047bbe99e1705a30c1",
+      "sha256": "5a7d36ce377563e412260af0f553cc62aba0cc4e69dff1a3689a79958d66385b"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-midnight-desktop-raw.jpg",
+      "object": "78f0c6241914897d0ed40df35df861349c406e48",
+      "sha256": "7542306476e5843a1a0a2aee8c7d1edd90efb495377b49fe89c88078e0037741"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-midnight-desktop.jpg",
+      "object": "e15fbefa99c0182fdbb005a44a957204d5945fd2",
+      "sha256": "ddba83ffe1802f57efc800c4370b1f2378e49235ce7f580e0e16d8d6a856ac94"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-midnight-phone-raw.jpg",
+      "object": "d5cfdfcf03b0c1b432c46a1b3cfc80aa53796b56",
+      "sha256": "b8841cc36551b3d6d5e2eccdd1eada80799b5a1dc2f685bfc93c0b5419f5823d"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-midnight-phone.jpg",
+      "object": "f0b031b56c4ed36c10da2f006f7794d3692c6987",
+      "sha256": "00337f5b0a3cb965d96a6e3ade672c296df6400a48677cd80fff97b19cbe1a3b"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-phone-bottom-raw.jpg",
+      "object": "9726e64b7a2f2e7f9cfa9baad6b2b351603184bb",
+      "sha256": "0988a2bbb16c40df1776899c363b26a548386c7a674d4a5179f0ee55c9bde92d"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-phone-bottom.jpg",
+      "object": "adab9f0734c69308878a4538b65e2daebd71df95",
+      "sha256": "9bdf8760afa3e93f72c251f4b0e390240d16bdd42d09407629e80149f23f9e00"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-phone-final-raw.jpg",
+      "object": "0f9256f10e07f57a60bbbc15524bf6123b6d97d7",
+      "sha256": "04ce089abdb5e2eaee7df7afb236b298a918b1e0c1baa80ca8db93047dd229b3"
+    },
+    {
+      "file": "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215/zh-phone-final.jpg",
+      "object": "289cca6d701a72757cca6433bd87152e5dcf8f60",
+      "sha256": "2cc49f0c54d05fc1b17ec03371475c7f003f1e47d974c02093d96cf92147c295"
+    },
+    {
+      "file": ".aibot-scratch/verify-tools/token-composition-doc-check-20261215.mjs",
+      "object": "254a979a67119786eeb3443597f2eddf0adf5660",
+      "sha256": "712a5b559b0b3e9dcc9848708b44981f7d384204f0fc2e21608010af040b5127"
+    }
+  ],
+  "remaining": [
+    "源码标准交接第三次仍因独立WeLink服务端测试类型错误失败，后续自动关联／必需检查、Windows完整候选及安装发行待验"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-15T11:37:44.203Z",
+  "status": "failed",
+  "checks": [
+    {
+      "argv": [
+        "node",
+        ".aibot-scratch/verify-tools/token-composition-doc-check-20261215.mjs"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T11:37:44.260Z",
+      "finishedAt": "2026-12-15T11:37:44.326Z",
+      "sha256": "0d70f18d6caa6dffd3a6a5667cc79923ca60e26c4c2c1389ccb46296924eacdc"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T11:37:44.330Z",
+      "finishedAt": "2026-12-15T11:38:27.669Z",
+      "sha256": "fc5bc550edb0b9ea85052620ab5e86936eb078ecb2c8b2f97a57d36367915316"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-3.log",
+      "status": "failed",
+      "startedAt": "2026-12-15T11:38:27.671Z",
+      "finishedAt": "2026-12-15T11:39:06.307Z",
+      "sha256": "c0b1b75d96556ea80c458265ef6f66b897a47283063dc0f35845ad195f4e1367"
+    }
+  ],
+  "selection": {
+    "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+    "platform": "win32",
+    "relatedTests": []
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:\\Myself\\vibe_coding\\ai_bot\\scripts\\release\\preflight-vitest.mjs run C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\token-composition-20261215\\handoff-docs-2\\check-3.log.input.json\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  src/lib/copy-text.guard.test.ts > clipboard writes > go through copyText, never navigator.clipboard.writeText directly\nAssertionError: expected [ Array(1) ] to deeply equal []\n\n- Expected\n+ Received\n\n- []\n+ [\n+   \"components/bot-panel/LibraryTab.tsx\",\n+ ]\n\n ❯ src/lib/copy-text.guard.test.ts:24:20\n     22|   it(\"go through copyText, never navigator.clipboard.writeText directl…\n     23|     const direct = files.filter((file) => file.name !== HELPER && DIRE…\n     24|     expect(direct).toEqual([]);\n       |                    ^\n     25|   });\n     26|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯\n\n FAIL  src/lib/copy-text.guard.test.ts > clipboard writes > scans the real sources: the helper itself is the one direct write it finds\nAssertionError: expected [ …(2) ] to deeply equal [ 'lib/copy-text.ts' ]\n\n- Expected\n+ Received\n\n  [\n+   \"components/bot-panel/LibraryTab.tsx\",\n    \"lib/copy-text.ts\",\n  ]\n\n ❯ src/lib/copy-text.guard.test.ts:29:91\n     27|   it(\"scans the real sources: the helper itself is the one direct writ…\n     28|     expect(files.length).toBeGreaterThan(100);\n     29|     expect(files.filter((file) => DIRECT_WRITE.test(file.text)).map((f…\n       |                                                                                           ^\n     30|     for (const sample of [\"navigator.clipboard.writeText(x)\", \"navigat…\n     31|       expect(DIRECT_WRITE.test(sample), sample).toBe(true);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  scripts/testing/file-size-ratchet.test.ts > source files stay a readable size > no listed file grows, and no new file over 1,000 lines goes unlisted\nAssertionError: See server/host/README.md: expected [ …(2) ] to deeply equal []\n\n- Expected\n+ Received\n\n- []\n+ [\n+   \"server/drivers/chat-mcp-tools.ts is 1004 lines: a new file over 1000 lines needs a line here and a reason in the PR\",\n+   \"src/components/AttachmentPreview.tsx grew to 1038 lines (listed at 1025): move code out, do not add here\",\n+ ]\n\n ❯ scripts/testing/file-size-ratchet.test.ts:74:51\n     72|       }\n     73|     }\n     74|     expect(problems, \"See server/host/README.md\").toEqual([]);\n       |                                                   ^\n     75|   });\n     76| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯\n\n",
+  "finishedAt": "2026-12-15T11:39:06.309Z"
+}

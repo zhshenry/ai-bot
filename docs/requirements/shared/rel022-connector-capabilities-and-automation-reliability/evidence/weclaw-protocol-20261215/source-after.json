@@ -1,0 +1,140 @@
+[
+  {
+    "file": "server/native-office-mcp.ts",
+    "before": "7cd1feb859268270b3f335f861ff36a8fff479300dac9a06dce7adf8aa3b6e30",
+    "after": "7cd1feb859268270b3f335f861ff36a8fff479300dac9a06dce7adf8aa3b6e30",
+    "unchanged": true
+  },
+  {
+    "file": "server/native-office/errors.ts",
+    "before": "3bc2c77caf57438a44df44a8aa716acda730ba02503cc78db4943c9377e877f6",
+    "after": "3bc2c77caf57438a44df44a8aa716acda730ba02503cc78db4943c9377e877f6",
+    "unchanged": true
+  },
+  {
+    "file": "server/native-office/errors.test.ts",
+    "before": "b78a885c81eb4c20713b8413a7d5c4750857be7b819fa00e22ed32deb57b57bf",
+    "after": "b78a885c81eb4c20713b8413a7d5c4750857be7b819fa00e22ed32deb57b57bf",
+    "unchanged": true
+  },
+  {
+    "file": "server/native-office/errors.e2e.test.ts",
+    "before": "a7355237a07d049806c5243428a2ec1c055115c0098ff97a059a01cc9e8943d8",
+    "after": "a7355237a07d049806c5243428a2ec1c055115c0098ff97a059a01cc9e8943d8",
+    "unchanged": true
+  },
+  {
+    "file": "server/native-office/weclaw-gateway-process.ts",
+    "before": "bca65414d05139cf7996bed2d62199f7fe10ebb13e82037f9231017c9b16304f",
+    "after": "bca65414d05139cf7996bed2d62199f7fe10ebb13e82037f9231017c9b16304f",
+    "unchanged": true
+  },
+  {
+    "file": "server/native-office/weclaw-gateway.ts",
+    "before": "e099ae63206a85076b53dc82be5d0694e1640f46023c19a799c877c35453a265",
+    "after": "e099ae63206a85076b53dc82be5d0694e1640f46023c19a799c877c35453a265",
+    "unchanged": true
+  },
+  {
+    "file": "server/native-office/weclaw-gateway.test.ts",
+    "before": "40e7e7b6a2ee646b5cd5da4913094d7d4f279db6da12680a63a2a8e5c2eec096",
+    "after": "40e7e7b6a2ee646b5cd5da4913094d7d4f279db6da12680a63a2a8e5c2eec096",
+    "unchanged": true
+  },
+  {
+    "file": "server/native-office/weclaw-desktop.ts",
+    "before": "ed4b007e2d78244932631c04d91e61437e8e65db70536858a73a223994a0e11d",
+    "after": "ed4b007e2d78244932631c04d91e61437e8e65db70536858a73a223994a0e11d",
+    "unchanged": true
+  },
+  {
+    "file": "server/native-office/weclaw-desktop.test.ts",
+    "before": "50ec17550fdf5f1373cf4b1140521204077d22b7ebf4539b865b3c74b043bd8f",
+    "after": "50ec17550fdf5f1373cf4b1140521204077d22b7ebf4539b865b3c74b043bd8f",
+    "unchanged": true
+  },
+  {
+    "file": "server/native-office/weclaw-runtime.ts",
+    "before": "84fa945f5f69a00072a3ba1412331108275fdff5ad3fa41a7e4c30640017706f",
+    "after": "84fa945f5f69a00072a3ba1412331108275fdff5ad3fa41a7e4c30640017706f",
+    "unchanged": true
+  },
+  {
+    "file": "server/native-office/weclaw-runtime.test.ts",
+    "before": "9f502fdc3fecca8b000f3da47cf14b89c88e4e8e12cfd98fe5450fc5b909bccc",
+    "after": "9f502fdc3fecca8b000f3da47cf14b89c88e4e8e12cfd98fe5450fc5b909bccc",
+    "unchanged": true
+  },
+  {
+    "file": "server/native-office/weclaw-sessions.ts",
+    "before": "21d63ef481d4fb8c1bcaef1733b3a580287cae2b9be0ad83b24dc9c4228c9c85",
+    "after": "21d63ef481d4fb8c1bcaef1733b3a580287cae2b9be0ad83b24dc9c4228c9c85",
+    "unchanged": true
+  },
+  {
+    "file": "server/native-office/weclaw-sessions.test.ts",
+    "before": "522045b6c63f08c00fcfda4f9085b9cbab8711ffcbb5f37b851e7b923826b642",
+    "after": "522045b6c63f08c00fcfda4f9085b9cbab8711ffcbb5f37b851e7b923826b642",
+    "unchanged": true
+  },
+  {
+    "file": "server/native-office/weclaw-permissions.e2e.test.ts",
+    "before": "134df26c3625141b12404d6e5ab383920407c4f541fcff6e979795852e43b14f",
+    "after": "134df26c3625141b12404d6e5ab383920407c4f541fcff6e979795852e43b14f",
+    "unchanged": true
+  },
+  {
+    "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/prototype/verify-weclaw-desktop-compat-20261215.mjs",
+    "before": "c9ad71ff3d8075bace5605ddf56da74e17440f16b7f43a633d0644eec61b0de4",
+    "after": "c9ad71ff3d8075bace5605ddf56da74e17440f16b7f43a633d0644eec61b0de4",
+    "unchanged": true
+  },
+  {
+    "file": "server/native-office/weclaw-chats.ts",
+    "before": "2d0cc3760e305684542884e6af9774dde2ecf5dd9ae1208f619f50f8662e61c7",
+    "after": "2d0cc3760e305684542884e6af9774dde2ecf5dd9ae1208f619f50f8662e61c7",
+    "unchanged": true
+  },
+  {
+    "file": "server/native-office/weclaw-chats.test.ts",
+    "before": "289b98d689a38c337f1f387b3c3d2384d4029956ba497a5ab2fe9726de3d733b",
+    "after": "289b98d689a38c337f1f387b3c3d2384d4029956ba497a5ab2fe9726de3d733b",
+    "unchanged": true
+  },
+  {
+    "file": "server/testing/weclaw-desktop.ts",
+    "before": "44e4cd5ae21a3c406e2b1f950acf947b5d6c935223dcb636a65242124302826c",
+    "after": "44e4cd5ae21a3c406e2b1f950acf947b5d6c935223dcb636a65242124302826c",
+    "unchanged": true
+  },
+  {
+    "file": "server/testing/fake-office-cli.ts",
+    "before": "a248002262bbb1f6eefc2139ecd80214d1b00ebd35ed4c9a886010f7a26bdc12",
+    "after": "a248002262bbb1f6eefc2139ecd80214d1b00ebd35ed4c9a886010f7a26bdc12",
+    "unchanged": true
+  },
+  {
+    "file": "server/drivers/chat-mcp-tools.ts",
+    "before": "753d2649560d655b832c4fbc23a0622cc54f7766c57b0d226299ad956b0af784",
+    "after": "753d2649560d655b832c4fbc23a0622cc54f7766c57b0d226299ad956b0af784",
+    "unchanged": true
+  },
+  {
+    "file": "server/drivers/chat-mcp-tools.test.ts",
+    "before": "d9f1c197277d225d2287dd8db5108c10a03e13853a480867a7e3f4d1e894fa9e",
+    "after": "d9f1c197277d225d2287dd8db5108c10a03e13853a480867a7e3f4d1e894fa9e",
+    "unchanged": true
+  },
+  {
+    "file": "server/drivers/pi-agent.ts",
+    "before": "3aa7fef2265d04b85019ff4ada516deb1ddf5152a9e7a06d074d069ecf23eddb",
+    "after": "3aa7fef2265d04b85019ff4ada516deb1ddf5152a9e7a06d074d069ecf23eddb",
+    "unchanged": true
+  },
+  {
+    "file": "server/drivers/openai-chat.ts",
+    "before": "7c4236f8c6971a059bc364aa546298b9341d186e9526c995848beeb3d2936300",
+    "after": "7c4236f8c6971a059bc364aa546298b9341d186e9526c995848beeb3d2936300",
+    "unchanged": true
+  }
+]

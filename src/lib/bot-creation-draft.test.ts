@@ -3,6 +3,15 @@ import { BotCreationDraft, EMPTY_BOT_DEFAULTS } from "./bot-creation-draft";
 import { api } from "@/state/store";
 
 describe("isolated creation draft", () => {
+  it("starts with Ask unless the saved defaults select a permission level", () => {
+    expect(new BotCreationDraft(EMPTY_BOT_DEFAULTS, vi.fn()).bot.approvalMode).toBe("ask");
+    for (const approvalMode of ["ask", "auto", "full", "custom"] as const) {
+      const draft = new BotCreationDraft({ ...EMPTY_BOT_DEFAULTS, profile: { approvalMode } }, vi.fn());
+      expect(draft.bot.approvalMode).toBe(approvalMode);
+      expect(draft.bot.outbound).toEqual({ policy: "ask" });
+    }
+  });
+
   it("clears a selection without exposing a malformed null bot status", async () => {
     const draft = new BotCreationDraft({ ...EMPTY_BOT_DEFAULTS, profile: { toolScope: { allow: [] } } }, vi.fn());
     expect(draft.bot).toHaveProperty("toolScope", { allow: [] });

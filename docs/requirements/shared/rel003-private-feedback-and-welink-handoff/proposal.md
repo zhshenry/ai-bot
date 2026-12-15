@@ -6,7 +6,13 @@
 
 范围：AI Bot 客户端反馈、共享接收端、私有 GitHub Issue 与内网人工转交。原始迁移范围见[2026-11-28 需求记录](../../../archive/migrations/2026-11-28-onosan-capabilities.md#rel003)。
 
+2026-12-15：反馈的 WeLink CLI 自动发现、选择与安装同步 EchoBuddy 今日实现，共用 REL007 的定位／安装模块。实际范围和验收见 [专项记录](../rel007-domestic-app-catalog-and-im-channels/welink-cli-20261215.md)；选择或安装不会提交反馈或登录账号，真实内网和收信另验，未发布。
+
 ## 业务目标与范围
+
+2026-12-15 界面精简：扫码区只保留检查与更多，完整工具路径、手动转交改为按需展开；[宽窄窗及原登录流程复验](../rel007-domestic-app-catalog-and-im-channels/welink-login-compact-20261215.md)已完成，登录及明确发送规则保持。
+
+2026-12-15 追加：[一键扫码登录](../rel007-domestic-app-catalog-and-im-channels/welink-login-20261215.md)已接入正式反馈入口，图片二维码、独立复核、重生成／取消、后备登录及发送前失效恢复已隔离验证并截图。登录不自动提交反馈，真实公司网络和账号另验，交接状态以专项为准。
 
 用户先保存并预览脱敏反馈，再明确发送；通过同一 UUID 跟踪服务器接收、反馈建单与修复版本。产品标识为 ai_bot，反馈不得混入其他产品的队列或调度范围。
 

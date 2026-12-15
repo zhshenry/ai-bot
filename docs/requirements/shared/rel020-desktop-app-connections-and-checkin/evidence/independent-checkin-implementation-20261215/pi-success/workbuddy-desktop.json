@@ -1,0 +1,17 @@
+{
+  "passed": true,
+  "directConversation": true,
+  "omittedActionParameter": true,
+  "noGrantCard": true,
+  "routineIdPreserved": true,
+  "claims": 1,
+  "personalCsvUnchanged": true,
+  "actionResult": {
+    "actionId": "4993aff2-d1cb-47d5-84f0-17c8d5542bff",
+    "connectionId": "workbuddy-desktop",
+    "status": "succeeded",
+    "period": "2026-12-13",
+    "reward": 100,
+    "claimedThisRun": true
+  }
+}

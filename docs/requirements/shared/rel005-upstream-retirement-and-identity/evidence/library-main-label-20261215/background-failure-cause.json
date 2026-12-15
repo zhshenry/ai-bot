@@ -1,0 +1,36 @@
+{
+  "at": "2026-12-15T03:05:24.981Z",
+  "originalReceipt": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source/receipt.json",
+  "originalStatus": "failed",
+  "originalReceiptSha256": "a38a9e399731a52dad0f3cfa605db243afd0351702bd03e858b05d97988c9446",
+  "ownSourceFilesUnchanged": true,
+  "cause": "Parallel new-bot default approval changed to ask. Data and R6 fixtures inherited that default instead of granting their scripted tool run explicitly.",
+  "ownerFixtureUpdates": "Observed two existing server tests saved with explicit full approval. This chat did not modify those server files or production approval policy.",
+  "targetedFixed": {
+    "passed": 2,
+    "failed": 0,
+    "report": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/background-fixed.json"
+  },
+  "dependencies": [
+    {
+      "file": "server/store.ts",
+      "sha256": "dd38eb6028f2a2e63815c872a0cd7949805aed7576ba065a3eb98c8e2e719e5d",
+      "modifiedAt": "2026-12-15T02:42:03.034Z"
+    },
+    {
+      "file": "shared/approval-mode.ts",
+      "sha256": "a6676148a4310154b8dd5529aa42ae3baa5182eec4cdf098d9cc5dd5113b00c5",
+      "modifiedAt": "2026-12-15T02:42:03.366Z"
+    },
+    {
+      "file": "server/data-discovery.e2e.test.ts",
+      "sha256": "5b109c7872996a46ab01fb2eed5ece1ee5bc047533578018376b0326c763170c",
+      "modifiedAt": "2026-12-15T03:02:24.841Z"
+    },
+    {
+      "file": "server/room-roots.e2e.test.ts",
+      "sha256": "111fbd60f98820d38834d44e75fad2a3652f19ba1ca04a2276208c1a5c341e36",
+      "modifiedAt": "2026-12-15T03:02:25.028Z"
+    }
+  ]
+}

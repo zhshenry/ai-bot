@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, BotSettingsSection } from "@/state/store";
+import { t } from "@/lib/i18n";
 
 const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), openComputer: vi.fn(), settingsOpen: false, bots: [] as Bot[], team: null as null | { admin: boolean; me: { email: string } } }));
 vi.mock("@/state/store", async (importOriginal) => {
@@ -39,6 +40,7 @@ vi.mock("./DetailsTab", () => ({
 vi.mock("./LibraryTab", () => ({ LibraryTab: stub("library") }));
 vi.mock("./ComputerTab", () => ({ ComputerTab: stub("computer"), useOpenComputer: () => fixture.openComputer }));
 vi.mock("./pages", () => ({
+  MemoryPage: () => createElement("div", { "data-stub-page": "memory" }),
   PageBody: ({ page, editingInstructions }: { page: string; editingInstructions?: boolean }) =>
     createElement("div", { "data-stub-page": page, "data-editing-instructions": editingInstructions === true ? "true" : undefined },
       createElement("section", { "data-panel-card": "approval" })),
@@ -110,13 +112,24 @@ afterEach(() => {
 });
 
 describe("named links into the bot panel", () => {
-  it("opens Files for the selected bot directly from Overview", () => {
+  it("opens the working-folder editor above Overview without opening the computer", () => {
     render(null);
-    click(host.querySelector('[data-panel-page="folder"]'));
-    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "select", id: bot.id });
-    expect(fixture.openComputer).toHaveBeenCalledWith("files");
-    expect(onClose).toHaveBeenCalledOnce();
+    const trigger = host.querySelector<HTMLButtonElement>('[data-panel-page="folder"]')!;
+    const scroll = host.querySelector<HTMLElement>("[data-panel-scroll]")!;
+    scroll.scrollTop = 160;
+    trigger.focus();
+    click(trigger);
+    expect([tab(), page()]).toEqual(["settings", "folder"]);
+    expect(document.querySelector('[aria-modal="true"]')).not.toBeNull();
+    expect(host.querySelector('[data-stub-page="settings"]')).not.toBeNull();
+    expect(fixture.dispatch).not.toHaveBeenCalled();
+    expect(fixture.openComputer).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    press(document.querySelector('[data-panel-page-view="folder"]'), "Escape");
     expect(page()).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    expect(scroll.scrollTop).toBe(160);
+    expect(dialogCloses).not.toHaveBeenCalled();
   });
   it("opens on the page a link names, and moves there when a link arrives while it is open", async () => {
     openBotSettings(fixture.dispatch, "access", { page: "memory" });
@@ -126,8 +139,9 @@ describe("named links into the bot panel", () => {
 
     flushSync(() => openBotSettings(fixture.dispatch, "access", { page: "folder" }));
     await settle();
-    expect(fixture.openComputer).toHaveBeenCalledWith("files");
-    expect(onClose).toHaveBeenCalled();
+    expect([tab(), page()]).toEqual(["settings", "folder"]);
+    expect(fixture.openComputer).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
 
     flushSync(() => openBotSettings(fixture.dispatch, "access", { page: "mcp" }));
     await settle();
@@ -197,7 +211,8 @@ describe("the panel's tabs", () => {
     expect(tab()).toBe("settings");
     expect(host.querySelector('[data-stub-page="settings"]')).not.toBeNull();
     expect(host.querySelector('[data-panel-gear], [data-panel-back]')).toBeNull();
-    const strip = host.querySelector('[role="tablist"]')!.className.split(" ");
+    const strip = host.querySelector('[role="tablist"]')!.parentElement!.className.split(" ");
+    expect(host.querySelector("[data-panel-avatar]")!.closest(".sticky")).toBe(host.querySelector('[role="tablist"]')!.parentElement);
     expect(strip).toEqual(expect.arrayContaining(["sticky", "top-0", "bg-(--side-panel-surface)", "after:from-(--side-panel-surface)"]));
     expect(host.querySelector('[role="tab"]')!.parentElement!.className.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "bg-ink/[0.05]"]));
     expect(host.querySelector('[role="tab"]')!.className.split(" ")).toEqual(expect.arrayContaining(["h-[26px]", "text-[13px]", "bg-ink/[0.1]", "font-medium"]));
@@ -223,6 +238,9 @@ describe("the panel's tabs", () => {
     await settle();
     click(host.querySelector(`[data-panel-page="${id}"]`));
     expect(page()).toBe(id);
+    const dialog = document.querySelector('[aria-modal="true"]')!;
+    expect(dialog.querySelector("header")?.textContent.includes(t("memoryPage.description"))).toBe(id === "memory");
+    expect(document.querySelector("[data-panel-page-view]")?.textContent).not.toContain(t("memoryPage.description"));
     expect(tab()).toBe("settings");
     expect(host.querySelector("[data-panel-avatar]")).not.toBeNull();
     expect(host.querySelector("[data-panel-name-row]")).not.toBeNull();

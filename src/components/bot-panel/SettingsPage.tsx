@@ -1,27 +1,30 @@
 
 
 import { useState } from "react";
-import { Bell, ChevronRight, ExternalLink, Eye, FileText, ListChecks, MessageSquareText, Settings, ShieldCheck, Slack, Sparkles } from "lucide-react";
+import { Bell, ChevronRight, ExternalLink, Eye, FileText, ListChecks, Settings, ShieldCheck, Slack, Sparkles } from "lucide-react";
 
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
-import { requestNotificationPermission } from "@/lib/notify";
-import { currentTaskBot, type Bot } from "@/state/store";
 import { simpleApprovalName } from "@/lib/approval-mode-options";
-import { modelLabel } from "@/lib/model-label";
+import { requestNotificationPermission } from "@/lib/notify";
 import { newChatBot } from "@/state/new-chat";
+import { currentTaskBot, type Bot } from "@/state/store";
+import { sameFields, useStoreActions, useStoreSelector } from "@/state/store-select";
 import { approvalModeFor } from "../../../shared/approval-mode";
+import { ApprovalModeSelector } from "../ApprovalModeSelector";
 import { BotInstructionsDialog } from "../BotInstructionsDialog";
+import { ModelPicker } from "../ModelPicker";
 import { SoulField } from "../SoulField";
+import { useBotApproval } from "../bot-approval";
 import { PackageProvenance } from "../bot-settings/PackageProvenance";
-import { REPLY_STYLE_LABELS } from "../bot-settings/ReplyStyleField";
 import { useChoosesVisibility, visibilityLabel } from "../bot-settings/VisibilitySection";
 import { useSlackManagementUrl } from "../bot-settings/useSlackManagement";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
+import { AlwaysAllowRows } from "./OverviewEditors";
 import { OverviewRoutines } from "./OverviewRoutines";
+import { ReplyStyleMenu } from "./ReplyStyleMenu";
 import type { PanelPageId } from "./page-registry";
-import { Card, NavRow, RowIcon, rowCls, RowText, SwitchRow } from "./rows";
-import { sameFields, useStoreActions, useStoreSelector } from "@/state/store-select";
+import { Card, MenuRow, NavRow, RowIcon, rowCls, RowText, SwitchRow } from "./rows";
 
 type Derived = ReturnType<typeof useBotSettingsDerived>;
 
@@ -39,9 +42,10 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
   const { patch } = derived;
   const state = useStoreSelector(s => ({ instances: s.instances, newChat: s.newChat }), sameFields);
   const thread = currentTaskBot(newChatBot(bot, state.newChat));
-  const engine = state.instances.find(instance => instance.instanceId === thread.modelSelection.instanceId);
+  const approval = useBotApproval(bot);
   const approvalBot = currentTaskBot(bot, bot.mainThreadId ?? bot.threadId);
   const approvalEngine = state.instances.find(instance => instance.instanceId === approvalBot.modelSelection.instanceId);
+  const alwaysAllow = bot.alwaysAllow ?? [];
   const name = bot.name;
 
   const toggleNotifications = () => {
@@ -74,9 +78,32 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
           <RowText title={t("botSettings.simple.instructions")} />
           <ChevronRight size={15} className="shrink-0 text-ink-tertiary" aria-hidden="true" />
         </button>
-        <NavRow data-panel-page="model" icon={Sparkles} title={t("model.simple.model")} value={modelLabel(engine, thread.modelSelection.model)} onClick={() => onOpen?.("model")} />
-        <NavRow data-panel-row="approval" data-panel-page="approvals" icon={ShieldCheck} title={t("botSettings.simple.permissions")} value={simpleApprovalName(approvalModeFor(approvalBot), approvalEngine?.driverKind)} onClick={() => onOpen?.("approvals")} />
+        <ModelPicker
+          key={thread.threadId}
+          bot={thread}
+          threadId={thread.threadId}
+          renderTrigger={({ modelText, open, ...button }) => (
+            <MenuRow {...button} data-panel-row="model" icon={Sparkles} label={t("model.simple.model")} value={modelText} aria-expanded={open} />
+          )}
+        />
+        {approval.choice ? (
+          <ApprovalModeSelector
+            {...approval.choice}
+            menuDirection="down"
+            renderTrigger={({ currentLabel, open, ...button }) => (
+              <MenuRow {...button} data-panel-row="approval" icon={ShieldCheck} label={t("botSettings.simple.permissions")} value={currentLabel} aria-expanded={open} />
+            )}
+          />
+        ) : (
+          <div data-panel-row="approval" className={rowCls}>
+            <RowIcon icon={ShieldCheck} />
+            <RowText title={t("botSettings.simple.permissions")} />
+            <span className="min-w-0 max-w-[45%] truncate text-[13px] text-ink-secondary">{simpleApprovalName(approvalModeFor(approvalBot), approvalEngine?.driverKind)}</span>
+          </div>
+        )}
+        <AlwaysAllowRows entries={alwaysAllow} onRemove={(entry) => patch({ alwaysAllow: alwaysAllow.filter((key) => key !== entry) })} />
       </Card>
+      {approval.dialogs}
       {instructionsOpen && (
         <BotInstructionsDialog bot={bot} onClose={closeInstructions}>
           <SoulField
@@ -92,7 +119,7 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
       )}
 
       <Card label={t("botPanel.overview.preferences")} anchor="replies">
-        <NavRow data-panel-row="reply-style" data-panel-page="reply" icon={MessageSquareText} title={t("botSettings.replyStyle.title")} value={t(REPLY_STYLE_LABELS[bot.replyStyle ?? "default"][0])} onClick={() => onOpen?.("reply")} />
+        <ReplyStyleMenu value={bot.replyStyle ?? "default"} onChange={(replyStyle) => patch({ replyStyle })} />
         <SwitchRow
           data-panel-row="notifications"
           icon={Bell}

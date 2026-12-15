@@ -5,6 +5,7 @@ import { activityText } from "@/lib/activity-text";
 import { failedTurnCause } from "../../shared/failed-turn";
 import { isStoppedTurnName } from "../../shared/client-cancel";
 import { localDay } from "@/lib/transcript-derivations";
+import { isCommunicationActivity } from "./communication-card-data";
 
 export type ActivityTranscriptItem =
   | { kind: "message"; message: Message }
@@ -34,7 +35,7 @@ export function isStatusActivity(message: Message): boolean {
 export function isToolStep(message: Message): message is Message & { tool: NonNullable<Message["tool"]> } {
   const tool = message.tool;
   if (message.kind !== "activity" || !tool) return false;
-  if (message.comm || message.threadRef || message.relay || message.checkBack || message.dataResult || isStatusActivity(message)) return false;
+  if (message.comm || message.threadRef || message.relay || message.checkBack || message.dataResult || isStatusActivity(message) || isCommunicationActivity(message)) return false;
   return failedTurnCause(tool.name) === null;
 }
 

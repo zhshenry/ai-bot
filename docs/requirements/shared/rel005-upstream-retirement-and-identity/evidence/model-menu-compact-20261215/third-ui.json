@@ -1,0 +1,116 @@
+{
+  "browser": "Browser plugin not available; existing independent Chrome with fresh contexts and no personal profile",
+  "cases": [
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 1440,
+      "height": 900,
+      "preset": false,
+      "long": false,
+      "frame": {
+        "x": 1136,
+        "y": 59.5,
+        "width": 288,
+        "height": 150.5
+      },
+      "marks": 2,
+      "typeahead": true,
+      "keyboardPick": true,
+      "pointerPick": true,
+      "focusReturn": true,
+      "manageAccounts": true
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 1440,
+      "height": 900,
+      "preset": false,
+      "long": false,
+      "frame": {
+        "x": 1136,
+        "y": 59.5,
+        "width": 288,
+        "height": 150.5
+      },
+      "marks": 2,
+      "typeahead": true,
+      "keyboardPick": true,
+      "pointerPick": true,
+      "focusReturn": true,
+      "manageAccounts": true
+    },
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 390,
+      "height": 844,
+      "preset": false,
+      "long": false,
+      "frame": {
+        "x": 86,
+        "y": 59.5,
+        "width": 288,
+        "height": 150.5
+      },
+      "marks": 2,
+      "typeahead": true,
+      "keyboardPick": true,
+      "pointerPick": true,
+      "focusReturn": true,
+      "manageAccounts": true
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 390,
+      "height": 844,
+      "preset": false,
+      "long": false,
+      "frame": {
+        "x": 86,
+        "y": 59.5,
+        "width": 288,
+        "height": 150.5
+      },
+      "marks": 2,
+      "typeahead": true,
+      "keyboardPick": true,
+      "pointerPick": true,
+      "focusReturn": true,
+      "manageAccounts": true
+    },
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 390,
+      "height": 844,
+      "preset": true,
+      "long": true,
+      "frame": {
+        "x": 86,
+        "y": 59.5,
+        "width": 288,
+        "height": 194.5
+      },
+      "marks": 3,
+      "typeahead": true,
+      "keyboardPick": true,
+      "pointerPick": true,
+      "focusReturn": true,
+      "manageAccounts": true
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\model-menu-compact\\third-zh-daylight-1440.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\model-menu-compact\\third-en-midnight-1440.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\model-menu-compact\\third-zh-daylight-390.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\model-menu-compact\\third-en-midnight-390.png",
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\model-menu-compact\\third-zh-daylight-390-preset-long.png"
+  ],
+  "version": "159.0.8154.59",
+  "passed": true
+}

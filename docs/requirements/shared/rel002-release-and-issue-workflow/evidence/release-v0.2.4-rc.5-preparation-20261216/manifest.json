@@ -1,0 +1,450 @@
+{
+  "tag": "v0.2.4-rc.5",
+  "before": [
+    {
+      "file": "package.json",
+      "sha256": "677b6e4b52a65ba0272727dc200ac53647d484c3838bab0ab80e5b9d1ce7da8e"
+    },
+    {
+      "file": "CHANGELOG.md",
+      "sha256": "7b01d39df733a83a9c955384718c4b192efde4ca25542d1e910cb2a7e5a997ae"
+    },
+    {
+      "file": "server/data-format-released.json",
+      "sha256": "bea3fbde6a9697a8e41c68f54fcdd7bd8b76d15ac91644cbc48d6e03979865b5"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/proposal.md",
+      "sha256": "8fb626ea78f933af0dad3c9f2021838c2d4b7f5d231bdfb79272d5abb5f07eda"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "2ced1edd670f3d916bc5da312e62be2521b5088621e10258aedd938a78b7771c"
+    }
+  ],
+  "previousFormat": {
+    "version": "0.2.4-rc.4",
+    "writes": 2,
+    "reads": 2
+  },
+  "format": {
+    "version": "0.2.4-rc.5",
+    "writes": 2,
+    "reads": 2
+  },
+  "retained": [
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/request.json",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/request.json",
+      "size": 513,
+      "sha256": "b4aa21526165a4aefb904f71f8d7d87d9d72be0ae801ed85e5ab8f81f0fffcf3"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/turn.json",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/turn.json",
+      "size": 120,
+      "sha256": "8c613b3f85b5d6edb241fa3c72f9271f5153e88078b2e47ed40ba61c8edcd508"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/ready.json",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/ready.json",
+      "size": 724,
+      "sha256": "c5d894ec56e80528a6b55544d3a837e4b33c4681bfa513180620de1f90e5dfaf"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/completed-ui-chat.json",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/completed-ui-chat.json",
+      "size": 977,
+      "sha256": "310dbf27aa7d3d7b7b81ff2c90a3e13280a37ad8049fd06ed5e032b4b04bec84"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/completed-other-writers.json",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/completed-other-writers.json",
+      "size": 2147,
+      "sha256": "5b31943681c36bf15bad72e869d882a8070953672bca0f29e1d9231230c0b448"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/early-guards-red.json",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/early-guards-red.json",
+      "size": 5608,
+      "sha256": "35c5aa3661f01f0d91fd4ca7ba139358d2bf80dd7aefa51b6ec8ace58368fd36"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/early-guards-red.log",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/early-guards-red.log",
+      "size": 135,
+      "sha256": "a0f4597217700474785fff5ddf9fc7aec91a1b94e1427f89d71aa52f680b2f75"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/early-lint-red.log",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/early-lint-red.log",
+      "size": 665,
+      "sha256": "f8a70a86607f093036e1c70adb8f1323f466d7837cd251297802f44ffe59d8be"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/early-red-status.json",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/early-red-status.json",
+      "size": 91,
+      "sha256": "4ee963d677d009055cc10af02e819c9139552c3bb93b96bfb263d70333b8af2e"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/early-unit-guards.json",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/early-unit-guards.json",
+      "size": 22910,
+      "sha256": "66c8b3748198aeab9da961414cd6cb552bcb396c144b5333a7dcf955613dce92"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/early-unit-guards.log",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/early-unit-guards.log",
+      "size": 135,
+      "sha256": "0bedefbb463b1b867af1fa7bb9fd0e0703f9fb885f7c959650669650409cc951"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/early-global-lint.log",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/early-global-lint.log",
+      "size": 122,
+      "sha256": "5597d5c844b25724ec9d96a079084b56dcc293e27c822bd708b35545ad8e21ca"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/early-typecheck.log",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/early-typecheck.log",
+      "size": 101,
+      "sha256": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/old-format-compat.json",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/old-format-compat.json",
+      "size": 8242,
+      "sha256": "e265c1940311c33dc3c3c1cb9a545b1eed5ea4341f7abd28e2dcb06f815a73ff"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/old-format-compat.log",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/old-format-compat.log",
+      "size": 135,
+      "sha256": "9483e1d390edca7655b965b49f336de4eb5b6831cf1afab09fdb80fd3d07df06"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/early-renderer.json",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/early-renderer.json",
+      "size": 12949,
+      "sha256": "879c8c9a6e3a23a855a4b73aa490cb098fcb87b9579a7c2b28a2ddad5778c9a1"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/early-renderer.log",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/early-renderer.log",
+      "size": 1075,
+      "sha256": "eb265c65569df283411c4b0dcfba250fdddaeb4d5789a7cd3ff5fa671658622b"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/pre-freeze-checks.json",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/pre-freeze-checks.json",
+      "size": 6276,
+      "sha256": "5a8ba0cecd8192553026b0cc82e8aedd5c290d1016a23f8662a2002479d5dfa5"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/early-renderer-rerun.json",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/early-renderer-rerun.json",
+      "size": 6035,
+      "sha256": "4aa1558e5e9c2c0ce8b6d4a765f896d87d2ed200b65664cc4e45e7933523a7e1"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/early-renderer-rerun.log",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/early-renderer-rerun.log",
+      "size": 139,
+      "sha256": "9d3ba910a7f1cf6432b3617f57a6140ffbf94cfe30517a3f1b0364b0df282f49"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/fixture-fix-lint.log",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/fixture-fix-lint.log",
+      "size": 126,
+      "sha256": "8e5270cc9a26ca6fbc3fbbfd736ed179e4aff92ee68fc22a44796d33b37bc37f"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/fixture-fix-typecheck.log",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/fixture-fix-typecheck.log",
+      "size": 105,
+      "sha256": "db3e662cfa6a1e78b2c281744d1f51c2d49465e7151eb0870af57e021730acb9"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/verification-fixture-check.json",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/verification-fixture-check.json",
+      "size": 1699,
+      "sha256": "37409675ac68cbdefe35ad4f7971a469751c98269a620463f31cf23626c2a0ce"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/verification-fixture-check.log",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/verification-fixture-check.log",
+      "size": 145,
+      "sha256": "36f8842843de59f5d1df43b6afbfef8334379e80322f58c40f0379ecc8e36618"
+    },
+    {
+      "source": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/pre-freeze-acceptance.json",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/pre-freeze-acceptance.json",
+      "size": 7005,
+      "sha256": "c1cd4902a0853beda0db2349e5db19f5629d714fa99797d76e7f5662743fb830"
+    },
+    {
+      "source": ".aibot-scratch/archive/v024rc5-input-20261216/manifest.json",
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216/source-input-manifest.json",
+      "size": 571706,
+      "sha256": "15904adc6fa6693a8374596f5c1c16d12fe050cdab2101852545c109a48181bf"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\inline-page-height\\flowing.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\inline-page-height\\flowing.png",
+      "size": 58141,
+      "sha256": "f62737a14dd87ac859c3d322e8db6cfc8788a9bbc956d3698001c873a2c7e04e"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\inline-page-height\\heights.json",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\inline-page-height\\heights.json",
+      "size": 227,
+      "sha256": "e01288e5d51acaa71e551ccb0407f042e1dc680150fd57c6e272c1ac9b98ada5"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\inline-page-height\\map-layer-400.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\inline-page-height\\map-layer-400.png",
+      "size": 57993,
+      "sha256": "9565b56290791f493eee6d816539830d54b835adbb7a74da06e24af0e2b00b35"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\inline-page-height\\map-layer.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\inline-page-height\\map-layer.png",
+      "size": 64359,
+      "sha256": "136ec8b7884233e408e7ec8deee6e147d4f64b98d2e668e5e6066b109ca2eb83"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\inline-page-height\\map-percent.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\inline-page-height\\map-percent.png",
+      "size": 65772,
+      "sha256": "54cc4481b1275df9cbbe7d3f93728736afb0bad2197c1274c656cd79a609a8e2"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\last-ui-state.json",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\last-ui-state.json",
+      "size": 13723,
+      "sha256": "7aa78d78e9d8b4b316aeaa4ea2a2d668ad419d91a83b2afa4aab7032f3fb79b8"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\mobile-code-blocks\\desktop-1100.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\mobile-code-blocks\\desktop-1100.png",
+      "size": 97500,
+      "sha256": "ddf7b77df62bcdd230a4d06296993e182975fcacb270c79841e9decc6c6311ce"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\mobile-code-blocks\\receipt.json",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\mobile-code-blocks\\receipt.json",
+      "size": 23096,
+      "sha256": "19d1db0dce41d2faa20e8bb277bbf904a704d2483ef0d3469ea542b3236797af"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\mobile-code-blocks\\touch-320.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\mobile-code-blocks\\touch-320.png",
+      "size": 39209,
+      "sha256": "2ac973765c1fab79207a55a015649d8d26cbc550d6dcadc1a107f39a760d99fb"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\mobile-code-blocks\\touch-390.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\mobile-code-blocks\\touch-390.png",
+      "size": 59976,
+      "sha256": "9cc8ef5453d330d8fba1b775477120b5ca0063cede78b1eb94304f10ea5a9835"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\mobile-code-blocks\\touch-844.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\mobile-code-blocks\\touch-844.png",
+      "size": 54583,
+      "sha256": "2e604d9444d1ea97cbbee2176657083cfd424d2bfd2b17d807511ecbbf88636e"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\mobile-code-blocks\\wrapped-1.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\mobile-code-blocks\\wrapped-1.png",
+      "size": 55056,
+      "sha256": "67e087f6890f4faa7b0ed2ada54e98e4172611595d2925593cc7df8bc377655f"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\mobile-code-blocks\\wrapped-2.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\mobile-code-blocks\\wrapped-2.png",
+      "size": 55305,
+      "sha256": "fda6bf129631f865cb8f4446eec5ae452a913008ee98beb0dae689cd886002e9"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\model-picker.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\model-picker.png",
+      "size": 71431,
+      "sha256": "7dfc718ee49c16013cb1fa4a0a836be474ccafb442b98fdd19c2c06ca123c837"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\pi-connection-saved.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\pi-connection-saved.png",
+      "size": 76439,
+      "sha256": "a68ded3051571e356bcaca9f02d54e4dcd2b8ce837c624803e7e72c08dd7e4b3"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\search-result.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\search-result.png",
+      "size": 66791,
+      "sha256": "61d5a77808795f236576a91c5d83a60e752043b307d5ed156c9ef36c1e8f03fd"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-images\\thinking-timer-group.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-images\\thinking-timer-group.png",
+      "size": 95944,
+      "sha256": "0cebc604b873a935a9a054d14dba58d70c727bf9f7699f822c4b205e8d5cf304"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-rerun-images\\chat-ui.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-rerun-images\\chat-ui.png",
+      "size": 59617,
+      "sha256": "980622fe4083d2be425e08150b07a47a08a6783cca87cab828d5c8e87a5440af"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-rerun-images\\execution-records.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-rerun-images\\execution-records.png",
+      "size": 76355,
+      "sha256": "57a4636738e77cbea3eea9383cb4c94fd0806ff59ece736962a05ea24a756c66"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-rerun-images\\model-picker.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-rerun-images\\model-picker.png",
+      "size": 71396,
+      "sha256": "bcea4d0d53039c489c9dbe9fd302a9212cf83bf1f772dad21a1d7d397dfcadbd"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-rerun-images\\pi-connection-saved.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-rerun-images\\pi-connection-saved.png",
+      "size": 76278,
+      "sha256": "3b03286fc99a6d3813a9c3d315e3b6aae1a203dd1fc288a46b435d1e566dd45a"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-rerun-images\\room-pages-clicked-app.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-rerun-images\\room-pages-clicked-app.png",
+      "size": 91196,
+      "sha256": "593b4bc5e354ec1ad260bc1213223af192ec8215b69833a40d9928338ffef8ac"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-rerun-images\\room-pages-clicked-send.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-rerun-images\\room-pages-clicked-send.png",
+      "size": 17933,
+      "sha256": "45c2497d1d2ec7b4f5d4aa125e26f98137d57f2e502eee50f0eda26ed8e8ba66"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-rerun-images\\room-pages-shown.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-rerun-images\\room-pages-shown.png",
+      "size": 91276,
+      "sha256": "f9b34995f9780e35e465e0cb1f21405c325fcc1840767b3df527ec5459c49606"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-rerun-images\\room-pages.json",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-rerun-images\\room-pages.json",
+      "size": 6286,
+      "sha256": "b70f6f75b2a3c7aa040e88076b23cea61cecb68c2ed60d5c422ac6d03b177f06"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-rerun-images\\search-result.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-rerun-images\\search-result.png",
+      "size": 58773,
+      "sha256": "c8c9c8954b826f3e77400569fc882e1038fc5b00bf15fcaaf78e324cba397c45"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-rerun-images\\thinking-timer-anchored.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-rerun-images\\thinking-timer-anchored.png",
+      "size": 62913,
+      "sha256": "d858709bbb7ea05cc9a5293e10384a922c130f44bfe3bef11a56c2c0eb9a6946"
+    },
+    {
+      "source": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\early-renderer-rerun-images\\thinking-timer-group.png",
+      "file": "docs\\requirements\\shared\\rel002-release-and-issue-workflow\\evidence\\release-v0.2.4-rc.5-preparation-20261216\\early-renderer-rerun-images\\thinking-timer-group.png",
+      "size": 50066,
+      "sha256": "f3a3b4144169eeb935c440329f2320686f8aedc9c32ab34acbea76b45ff77cb1"
+    }
+  ],
+  "supportingRepairs": [
+    {
+      "file": "src/components/AttachmentPreview.tsx",
+      "originalSha256": "af7f207adfcc2be8a6ac21bccf83ea5f67ff55c260741d3373d9956e8f283429",
+      "verifiedSha256": "90f15d361ed17cbb93ed380a47d4325148ab155a76b9a59a01d46199ca027999"
+    },
+    {
+      "file": "src/components/bot-panel/LibraryTab.tsx",
+      "originalSha256": "17d850ed6e9388f3c4834c24111eea6d8b468673753a4464fa61b9ddf8db3afe",
+      "verifiedSha256": "e879b13a297e50f008b8007e6d63f2f4a4c6d3b65afc3fd966041d71007a6607"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-20261215/verify.mjs",
+      "originalSha256": "d1bb514d9c3ce553136af0024301fb7fdb172e7f9c6780de4d3e884c86f1e416",
+      "verifiedSha256": "4bf9ce0f1211b1ef8e6543ca0ba731c4b33a314f63847d662694d7b444e35583"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-compact-20261215/verify.mjs",
+      "originalSha256": "9ffcb83a938119656706ea1c374428065a5fc5f283f2ff482d239f817c29ea5e",
+      "verifiedSha256": "0098ee0df17d36250b96bd7e151ba1fca3c33106d5d035aa62274bdbef87afc7"
+    },
+    {
+      "file": "src/components/AttachmentSaveStatus.tsx",
+      "originalSha256": null,
+      "verifiedSha256": "31f6be852522b22eed1f89b9c0505cafc3baa2ae69a84d8c722134a78df8f1d6"
+    },
+    {
+      "file": "scripts/testing/control-ai-bot-ui.ts",
+      "originalSha256": null,
+      "verifiedSha256": "f5623a8ad48ec79b0bcfd1b5bab44eedcd3ff10c53968a9b2b9928cc6ec9da0e"
+    },
+    {
+      "file": "scripts/testing/bot-tools-ui.e2e.test.ts",
+      "originalSha256": null,
+      "verifiedSha256": "f74fb826f29b2f4f43cd9a9fca7b39ccda470dfd5a3fa07749f72bc975f482f9"
+    },
+    {
+      "file": "scripts/testing/browser-input.e2e.test.ts",
+      "originalSha256": null,
+      "verifiedSha256": "86282fe33c76cd32393d3598c2c800288a1a3c97932968cee7f3c0432fd3e419"
+    },
+    {
+      "file": "scripts/testing/control-ai-bot-ui.e2e.test.ts",
+      "originalSha256": null,
+      "verifiedSha256": "7afdb09d38fe8e20ed26c1db212edf27584195aa70650696be6c245da9b131bb"
+    },
+    {
+      "file": "scripts/testing/room-pages-ui.e2e.test.ts",
+      "originalSha256": null,
+      "verifiedSha256": "576239955521f2bbe8d9eb5b02f3f6f642cf2f9f820cfd536a310dcacd093421"
+    },
+    {
+      "file": "scripts/testing/thinking-timer-ui.e2e.test.ts",
+      "originalSha256": null,
+      "verifiedSha256": "a98b8b60de8988b7869da9589eb09a0fc94bbcb9e721fb140a635eec639854ca"
+    }
+  ],
+  "protectedNewEvidenceDirs": [
+    "docs/requirements/settings/rel010-token-usage/evidence/token-composition-20261215",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preparation-20261216",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/approval-action-footer-20261215",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-header-20261215",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/memory-scope-tabs-20261215",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/model-menu-compact-20261215",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/pasted-text-composer-20261215",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/reply-style-one-line-20261215",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/routine-context-menu-20261215",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/settings-right-panel-20261216",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-cli-20261215",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-login-20261215",
+    "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-login-compact-20261215",
+    "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/evidence/receipt-executor-20261215",
+    "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/evidence/receipt-job-label-20261215",
+    "docs/requirements/shared/rel009-bot-profile-and-collaboration-permissions/evidence/receipt-role-status-20261215",
+    "docs/requirements/shared/rel018-bot-memory-simplification/evidence/20261215-internal-read",
+    "docs/requirements/shared/rel019-tool-approval-and-file-protection/evidence/auto-review-20261215",
+    "docs/requirements/shared/rel019-tool-approval-and-file-protection/evidence/outbound-segmented-20261215",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-implementation-20261215",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/wb-qoder-upgrade-20261215",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/communication-cards-20261216",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-desktop-compatibility-20261215",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/weclaw-protocol-20261215",
+    "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215"
+  ]
+}

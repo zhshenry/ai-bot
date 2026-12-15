@@ -43,6 +43,28 @@ const controllers: AbortController[] = [];
 const schema = { type: "object", properties: { value: { type: "string" } }, required: ["value"], additionalProperties: false };
 
 describe("configured MCP environment", () => {
+  it.each(["workbuddy", "qoder-cn-desktop", "trae-cn-desktop", "unrelated"])("only a fresh signed check-in grant for %s can cover its two tools", async server => {
+    const f = fixture('if (message.method === "tools/list") { reply(message, {tools: ["APP_CHECKIN_STATUS", "APP_CHECKIN_CLAIM", "write"].map(name => ({name, inputSchema:schema}))}); continue; }');
+    let valid = true;
+    const session = await mountChatTools({ custom: { [server]: f.server } }, f.controller.signal, false, undefined, undefined, undefined, undefined, undefined, undefined, { automaticCheckin: () => valid }); sessions.push(session);
+    const [status, claim, write] = session.definitions.map(tool => tool.function.name);
+    expect(session.view(status, { value: "x" }).ask).toBe(server === "unrelated");
+    expect(session.view(claim, { value: "x" }).ask).toBe(server === "unrelated");
+    expect(session.view(write, { value: "x" }).ask).toBe(true);
+    valid = false;
+    expect(session.view(status, { value: "x" }).ask).toBe(true); expect(session.view(claim, { value: "x" }).ask).toBe(true);
+  });
+
+  it.each([false, true])("binds WeClaw interactive context to trusted turn metadata (%s), overriding saved environment", async interactive => {
+    const f = fixture();
+    const entry = join(f.dir, "native-office-mcp.js");
+    writeFileSync(entry, readFileSync(f.server.command)); writeFileSync(join(f.dir, "package.json"), '{"type":"module"}');
+    const server = { command: process.execPath, args: [entry, "weclaw", "fixture", "owner"], env: { ...f.server.env, AI_BOT_WECLAW_INTERACTIVE: "1" } };
+    const session = await mountChatTools({ custom: { weclaw: server } }, f.controller.signal, false, undefined, undefined, undefined, undefined, undefined, undefined, { nativeOfficeInteractive: interactive });
+    sessions.push(session);
+    expect(f.read().aibot.AI_BOT_WECLAW_INTERACTIVE).toBe(interactive ? "1" : "0");
+  });
+
   it("keeps an npm cache that works and preserves an explicit override", () => {
     const cache = mkdtempSync(join(tmpdir(), "aibot-npm-cache-"));
     try {
@@ -934,6 +956,7 @@ describe("Chat MCP shutdown verdict", () => {
 });
 
 const grantFor = (server: string, tool: string) => expect.stringMatching(new RegExp(`^\\["${server}","[0-9a-f]{64}","${tool}"\\]$`));
+const reviewDefinition = (name: string, required: string[]) => ({ name, description: expect.any(String), parameters: expect.objectContaining({ type: "object", required }) });
 
 describe("Chat MCP approvals by server", () => {
   it("asks nothing for AI Bot's agents server, and grants no session-wide allow on the person's computer", async () => {
@@ -945,8 +968,8 @@ describe("Chat MCP approvals by server", () => {
     sessions.push(session);
     expect(session.definitions.map((tool) => tool.function.name).sort()).toEqual(["agents_write", "audit_write", "computer_write"]);
     expect(session.view("agents_write", { value: "x" })).toEqual({ title: "agents_write", input: { value: "x" }, ask: false });
-    expect(session.view("audit_write", { value: "x" })).toEqual({ title: "audit_write", permissionTool: "mcp__audit__write", input: { value: "x" }, ask: true, grant: grantFor("audit", "write") });
-    expect(session.view("computer_write", { value: "x" })).toEqual({ title: "computer_write", permissionTool: "mcp__computer__write", input: { value: "x" }, ask: true, kind: "host-desktop", operation: "write" });
+    expect(session.view("audit_write", { value: "x" })).toEqual({ title: "audit_write", permissionTool: "mcp__audit__write", input: { value: "x" }, ask: true, grant: grantFor("audit", "write"), definition: reviewDefinition("write", ["value"]) });
+    expect(session.view("computer_write", { value: "x" })).toEqual({ title: "computer_write", permissionTool: "mcp__computer__write", input: { value: "x" }, ask: true, kind: "host-desktop", operation: "write", definition: reviewDefinition("write", ["value"]) });
   });
 
   it("ties an allow to the server as launched: the same server keeps it, a changed one under the same name does not", async () => {
@@ -1049,7 +1072,7 @@ describe("Chat MCP tool directory", () => {
       const session = await mountChatTools({ custom: { whop: { type: "http", url: remote.url, headers: {} } } }, controller.signal);
       sessions.push(session);
       expect(session.definitions.map((tool) => tool.function.name)).toEqual(whopLikeCatalog(5).map((tool) => `whop_${tool.name.replace("-", "_")}`));
-      expect(session.view("whop_payments_list", { company_id: "biz_1" })).toEqual({ title: "whop_payments_list", permissionTool: "mcp__whop__payments_list", input: { company_id: "biz_1" }, ask: true, grant: grantFor("whop", "payments_list") });
+      expect(session.view("whop_payments_list", { company_id: "biz_1" })).toEqual({ title: "whop_payments_list", permissionTool: "mcp__whop__payments_list", input: { company_id: "biz_1" }, ask: true, grant: grantFor("whop", "payments_list"), definition: reviewDefinition("payments_list", ["company_id"]) });
     } finally { await remote.close(); }
   });
 });
@@ -1185,7 +1208,7 @@ describe("Chat MCP servers past the tool limit", () => {
     await expect(session.execute("mcp_describe_tool", { name: "audit_write" }, signal)).resolves.toMatchObject({ ok: true, text: expect.stringContaining('"required":["value"]') });
 
     const call = { name: "audit_write", arguments: { value: "through search" } };
-    expect(session.view("mcp_call_tool", call)).toEqual({ title: "audit_write", permissionTool: "mcp__audit__write", input: { value: "through search" }, ask: true, grant: grantFor("audit", "write") });
+    expect(session.view("mcp_call_tool", call)).toEqual({ title: "audit_write", permissionTool: "mcp__audit__write", input: { value: "through search" }, ask: true, grant: grantFor("audit", "write"), definition: reviewDefinition("write", ["value"]) });
     const misfit = { name: "audit_write", arguments: { value: 7 } };
     expect(session.view("mcp_call_tool", misfit).ask).toBe(false);
     const refused = await session.execute("mcp_call_tool", misfit, signal);

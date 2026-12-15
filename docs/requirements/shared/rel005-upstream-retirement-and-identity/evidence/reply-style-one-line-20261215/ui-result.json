@@ -1,0 +1,52 @@
+{
+  "desktop": {
+    "items": [
+      {
+        "ellipsis": "ellipsis",
+        "height": 16,
+        "lineHeight": "16px",
+        "selected": "true",
+        "style": "default",
+        "text": "完整答复，排版方式由机器人自行决定",
+        "title": "完整答复，排版方式由机器人自行决定",
+        "whiteSpace": "nowrap"
+      },
+      {
+        "ellipsis": "ellipsis",
+        "height": 16,
+        "lineHeight": "16px",
+        "selected": "false",
+        "style": "conversational",
+        "text": "简短、平实的回复，分成几条小消息发送，常会附上一个简短的追问。简单的消息会由同一个 AI 最快的模型回复",
+        "title": "简短、平实的回复，分成几条小消息发送，常会附上一个简短的追问。简单的消息会由同一个 AI 最快的模型回复",
+        "whiteSpace": "nowrap"
+      }
+    ],
+    "menuWidth": 277,
+    "width": 807
+  },
+  "narrow": {
+    "items": [
+      {
+        "height": 16,
+        "lineHeight": "16px",
+        "style": "default",
+        "titleMatches": true
+      },
+      {
+        "height": 16,
+        "lineHeight": "16px",
+        "style": "conversational",
+        "titleMatches": true
+      }
+    ],
+    "menuWidth": 377,
+    "overflow": false,
+    "width": 420
+  },
+  "escape": {
+    "focus": "reply-style",
+    "menuClosed": true
+  },
+  "raw": ".aibot-scratch/verify-evidence/reply-style-one-line-20261215/browser-results.jsonl"
+}

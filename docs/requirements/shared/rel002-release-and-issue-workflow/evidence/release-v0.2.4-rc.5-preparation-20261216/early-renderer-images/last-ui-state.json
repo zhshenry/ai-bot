@@ -1,0 +1,176 @@
+{
+  "ok": true,
+  "lifecycle": {
+    "effectiveLaunch": {
+      "browserLaunched": true,
+      "engine": "chrome",
+      "launchHash": 10696992953727210000
+    },
+    "launched": false,
+    "relaunchedBrowser": false,
+    "restartedBackground": false,
+    "restoreStatus": "not_configured",
+    "reused": true,
+    "saveStatus": "not_attempted"
+  },
+  "origin": "http://127.0.0.1:5177/__threads.html",
+  "refs": {
+    "e1": {
+      "name": "",
+      "role": "generic"
+    },
+    "e10": {
+      "name": "Inbox, 1 waiting",
+      "role": "button"
+    },
+    "e11": {
+      "name": "Connect apps",
+      "role": "button"
+    },
+    "e12": {
+      "name": "Rename Fixture Starter",
+      "role": "button"
+    },
+    "e13": {
+      "name": "Pepper Rename Pepper Waiting for you… Model: fixture-model (Verification Pi)",
+      "role": "button"
+    },
+    "e14": {
+      "name": "Actions for Pepper",
+      "role": "button"
+    },
+    "e15": {
+      "name": "You",
+      "role": "button"
+    },
+    "e16": {
+      "name": "Open Pepper's profile",
+      "role": "button"
+    },
+    "e17": {
+      "name": "Bot's screen, In use now",
+      "role": "button"
+    },
+    "e18": {
+      "name": "Pick a starting point",
+      "role": "region"
+    },
+    "e19": {
+      "name": "Search bots and messages",
+      "role": "button"
+    },
+    "e20": {
+      "name": "New or share",
+      "role": "button"
+    },
+    "e21": {
+      "name": "Rename Pepper",
+      "role": "button"
+    },
+    "e22": {
+      "name": "P Verification Pi fixture-model",
+      "role": "button"
+    },
+    "e23": {
+      "name": "Message actions",
+      "role": "button"
+    },
+    "e24": {
+      "name": "Pick a starting point",
+      "role": "heading"
+    },
+    "e26": {
+      "name": "Research and digging into topics A",
+      "role": "button"
+    },
+    "e27": {
+      "name": "Keeping an eye on things for me B",
+      "role": "button"
+    },
+    "e28": {
+      "name": "Email, calendar and messages C",
+      "role": "button"
+    },
+    "e29": {
+      "name": "Bookings, shopping and errands D",
+      "role": "button"
+    },
+    "e3": {
+      "name": "Bots and navigation",
+      "role": "complementary"
+    },
+    "e30": {
+      "name": "Data, spreadsheets and reports E",
+      "role": "button"
+    },
+    "e31": {
+      "name": "Something else F",
+      "role": "button"
+    },
+    "e32": {
+      "name": "Context",
+      "role": "button"
+    },
+    "e33": {
+      "name": "Add",
+      "role": "button"
+    },
+    "e34": {
+      "name": "Message Pepper",
+      "role": "textbox"
+    },
+    "e41": {
+      "name": "Add reaction",
+      "role": "button"
+    },
+    "e42": {
+      "name": "Message actions",
+      "role": "button"
+    },
+    "e43": {
+      "name": "Run cli · Running · Tool details",
+      "role": "button"
+    },
+    "e44": {
+      "name": "Approval details to review",
+      "role": "generic"
+    },
+    "e45": {
+      "name": "Cancel turn",
+      "role": "button"
+    },
+    "e46": {
+      "name": "Details",
+      "role": "button"
+    },
+    "e47": {
+      "name": "Deny",
+      "role": "button"
+    },
+    "e48": {
+      "name": "Allow once",
+      "role": "button"
+    },
+    "e49": {
+      "name": "Stop this turn",
+      "role": "button"
+    },
+    "e50": {
+      "name": "Live call with Pepper",
+      "role": "button"
+    },
+    "e8": {
+      "name": "Resize sidebar",
+      "role": "separator"
+    },
+    "e9": {
+      "name": "Fixture Starter · Chief of Staff",
+      "role": "button"
+    }
+  },
+  "removedRefs": [
+    "@e25",
+    "@e35"
+  ],
+  "snapshot": "- generic [ref=e1] clickable [onclick]\n  - generic\n    - complementary \"Bots and navigation\" [ref=e3] clickable [onclick]\n      - generic\n        - generic\n          - generic\n            - generic\n              - button \"Search bots and messages\" [ref=e19]\n              - button \"New or share\" [ref=e20]\n          - button \"Fixture Starter · Chief of Staff\" [ref=e9]\n            - image \"Fixture Starter\"\n            - button \"Rename Fixture Starter\" [ref=e12]\n              - StaticText \"Fixture Starter\"\n          - status\n        - separator \"Resize sidebar\" [ref=e8] focusable [tabindex]: 280\n        - group\n          - button \"Pepper Rename Pepper Waiting for you… Model: fixture-model (Verification Pi)\" [ref=e13]\n            - image \"Pepper\"\n            - button \"Rename Pepper\" [ref=e21]\n              - StaticText \"Pepper\"\n            - StaticText \"Waiting for you…\"\n            - image \"Model: fixture-model (Verification Pi)\"\n              - StaticText \"P\"\n          - button \"Actions for Pepper\" [ref=e14]\n        - paragraph\n        - generic\n          - button \"Inbox, 1 waiting\" [ref=e10]\n            - StaticText \"Inbox\"\n          - button \"You\" [expanded=false, ref=e15]\n            - StaticText \"You\"\n          - button \"Connect apps\" [ref=e11]\n    - main\n      - generic\n        - button \"Open Pepper's profile\" [expanded=false, ref=e16]\n          - image \"Pepper\"\n          - StaticText \"Pepper\"\n        - status\n          - StaticText \"Working…\"\n        - button \"P Verification Pi fixture-model\" [expanded=false, disabled, ref=e22]\n          - StaticText \"P\"\n          - StaticText \"Verification Pi fixture-model\"\n        - button \"Bot's screen, In use now\" [ref=e17]\n        - log \"Conversation with Pepper\"\n          - generic\n            - StaticText \"Today 1:49 AM\"\n          - paragraph\n            - StaticText \"Hi, I'm Pepper. What would you like me to do?\"\n          - generic\n            - button \"Add reaction\" [expanded=false, ref=e41]\n            - button \"Message actions\" [expanded=false, ref=e23] hint=\"icon:lucide-ellipsis\"\n          - StaticText \"1:49 AM\"\n          - region \"Pick a starting point\" [ref=e18]\n            - heading \"Pick a starting point\" [level=3, ref=e24]\n            - button \"Research and digging into topics A\" [disabled, ref=e26]\n              - StaticText \"Research and digging into topics\"\n              - StaticText \"A\"\n            - button \"Keeping an eye on things for me B\" [disabled, ref=e27]\n              - StaticText \"Keeping an eye on things for me\"\n              - StaticText \"B\"\n            - button \"Email, calendar and messages C\" [disabled, ref=e28]\n              - StaticText \"Email, calendar and messages\"\n              - StaticText \"C\"\n            - button \"Bookings, shopping and errands D\" [disabled, ref=e29]\n              - StaticText \"Bookings, shopping and errands\"\n              - StaticText \"D\"\n            - button \"Data, spreadsheets and reports E\" [disabled, ref=e30]\n              - StaticText \"Data, spreadsheets and reports\"\n              - StaticText \"E\"\n            - button \"Something else F\" [disabled, ref=e31]\n              - StaticText \"Something else\"\n              - StaticText \"F\"\n          - button \"Message actions\" [expanded=false, ref=e42]\n          - StaticText \"hello\"\n          - StaticText \"1:50 AM\"\n          - group\n            - button \"Run cli · Running · Tool details\" [expanded=false, ref=e43]\n              - StaticText \"Run cli\"\n          - group \"Approval needed · run cli\"\n            - StaticText \"Approval needed · run cli\"\n            - paragraph\n              - StaticText \"Pepper\"\n            - paragraph\n              - StaticText \"Purpose\"\n            - paragraph\n              - StaticText \"hello\"\n            - generic \"Approval details to review\" [ref=e44] focusable [tabindex]\n              - StaticText \"{\\\"application\\\":\\\"claude\\\",\\\"task\\\":\\\"Context from AI Bot updated since this conversation started; it replaces any earlier copy:\\\\n\\\\nIf find_tool and use_tool are listed, find unlisted AI Bot tools by name/task, read their schemas, then use_tool with the exact name and arguments under the same permissions. Call listed tools directly.\\\\n\\\\nFile locations for this bot (absolute paths): {\\\\\\\"currentWorkingFolder\\\\\\\":\\\\\\\"C:\\\\\\\\\\\\\\\\Users\\\\\\\\\\\\\\\\henry\\\\\\\\\\\\\\\\AppData\\\\\\\\\\\\\\\\Local\\\\\\\\\\\\\\\\Temp\\\\\\\\\\\\\\\\aibot-verify-data-voYjXY\\\\\\\\\\\\\\\\task-workspaces\\\\\\\\\\\\\\\\87d9cf67-1ef5-4e30-8bcd-de1336e64514\\\\\\\\\\\\\\\\cc7ce76c-7ec5-4e70-b50b-a7013cd00292\\\\\\\",\\\\\\\"sharedBotFolder\\\\\\\":\\\\\\\"C:\\\\\\\\\\\\\\\\Users\\\\\\\\\\\\\\\\henry\\\\\\\\\\\\\\\\AppData\\\\\\\\\\\\\\\\Local\\\\\\\\\\\\\\\\Temp\\\\\\\\\\\\\\\\aibot-verify-data-voYjXY\\\\\\\\\\\\\\\\workspaces\\\\\\\\\\\\\\\\87d9cf67-1ef5-4e30-8bcd-de1336e64514\\\\\\\",\\\\\\\"otherThreadFiles\\\\\\\":\\\\\\\"C:\\\\\\\\\\\\\\\\Users\\\\\\\\\\\\\\\\henry\\\\\\\\\\\\\\\\AppData\\\\\\\\\\\\\\\\Local\\\\\\\\\\\\\\\\Temp\\\\\\\\\\\\\\\\aibot-verify-data-voYjXY\\\\\\\\\\\\\\\\task-workspaces\\\\\\\\\\\\\\\\87d9cf67-1ef5-4e30-8bcd-de1336e64514\\\\\\\"}. Different conversations can have different working folders. For an existing file, use the exact path from the conversation; if missing here, check this bot's listed folders before saying it is gone or recreating it. Follow an explicitly requested destination. Otherwise put new task output in the current working folder and report its absolute path so another thread or room can use it. Do not move old files, edit another active thread's work, or read another bot's private folders without authorization. These paths do not grant additional access. Chat links and inline images open only files in currentWorkingFolder and sharedBotFolder. When you save a file or picture for the person somewhere else, also attach it with attach_file in the same turn so it opens from chat. For many files, attach the few that matter most, such as a preview. Everything you do on screen happens in the built-in browser tab; there is no desktop computer this turn, but your own shell and file tools still work for ordinary code and file tasks, if you have them. If you need the user to sign in, tell them it is in the Browser tab of the Screen panel. Before your first action on a screen or page in a task, say in one short sentence where you are working, using that same name. For browser and computer tasks, use AI Bot's mounted browser/computer tools first: inspect the target, perform the action, and verify its result before claiming success. Discover deferred tools by their server/name when needed. Do not substitute the provider's own desktop, a shell-launched browser, or another automation path for the selected AI Bot surface. Ordinary code and file tasks may still use their normal tools. Announcing an action is not performing it. A request naming another place does not move these tools: this computer is the user's host, Local VM is an isolated desktop, the cloud computer is remote, and the built-in browser is a separate browser. If the requested place differs from the mounted one, inspect connected choices with select_computer and select the requested available place; on a pending result end this turn so AI Bot can reconnect the correct tools and continue the original request; never act on a different computer or describe a host window as a VM. This turn you may choose where to work with select_computer, by your rules for choosing a computer. When a connected app can do the task, use it before any browser or screen. If that app is refused or fails, say so in one plain line with what fixes it (connecting it, or who can), and ask before doing the task on a screen instead. For online research, use the selected AI Bot browser when a search service is unavailable. A failed tool proves only that this attempt failed, not that every browser is unavailable. Inspect the current page after navigation; report a sign-in page, redirect or error as such. A completed model turn is not proof that the user's task succeeded. A file or folder on the person's own computer (a path such as C:\\\\\\\\Users\\\\\\\\…, their Desktop, Documents, Downloads or OneDrive, or \\\\\\\"my PC\\\\\\\") is on this computer, and it is never one of the shared computers. This bot does not work on this computer this turn. To use files on this computer, switch it to This computer: say so in one line, call select_computer with surface \\\\\\\"local\\\\\\\", then end your turn; the request continues on this computer by itself, and the person allows it with one tap unless they gave you Full access. If select_computer refuses, ask the person to open Bot's screen in this chat and choose This computer under “Where Pepper works”. When the person asks you to keep using this computer, also keep it there: app_settings set, id \\\\\\\"bots.settings\\\\\\\", value {\\\\\\\"botId\\\\\\\":\\\\\\\"87d9cf67-1ef5-4e30-8bcd-de1336e64514\\\\\\\",\\\\\\\"computer\\\\\\\":\\\\\\\"local\\\\\\\"}; it applies at once with Undo. No other setting or menu does this, so never name one. Team availability: every teammate is available.\\\\n\\\\nCurrent time when this message was sent: Wednesday, 2026-12-16 01:50 Asia/Shanghai (China time, UTC+08:00).\\\\n\\\\nhello\\\"}\"\n            - button \"Cancel turn\" [ref=e45]\n            - group\n              - button \"Deny\" [ref=e47]\n              - button \"Allow once\" [ref=e48]\n            - button \"Details\" [expanded=false, ref=e46]\n              - StaticText \"Details\"\n          - image \"Pepper\"\n        - status\n          - StaticText \"Pepper needs your approval\"\n        - button \"Add\" [expanded=false, ref=e33]\n        - textbox \"Message Pepper\" [disabled, ref=e34]\n        - button \"Stop this turn\" [ref=e49]\n        - button \"Context\" [expanded=false, ref=e32]\n        - button \"Live call with Pepper\" [ref=e50]"
+}

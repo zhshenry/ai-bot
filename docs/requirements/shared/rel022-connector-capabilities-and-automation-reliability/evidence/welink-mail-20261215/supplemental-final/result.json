@@ -1,0 +1,71 @@
+{
+  "kind": "supplemental-not-a-handoff",
+  "parentStatus": "failed",
+  "startedAt": "2026-12-15T14:15:56.048Z",
+  "smokeScriptSha256": "dc383842292208f007089b3417fb75f13cf6b66135db68fa192dd92c87a48ed6",
+  "checks": [
+    {
+      "name": "packaged-service-after-parallel-expectation-change",
+      "argv": [
+        "node",
+        "scripts/smoke-packaged-server.mjs"
+      ],
+      "status": "passed",
+      "log": "packaged-service-after-parallel-expectation-change.log",
+      "startedAt": "2026-12-15T14:15:56.050Z",
+      "finishedAt": "2026-12-15T14:16:19.842Z"
+    },
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "status": "passed",
+      "log": "ci-contracts.log",
+      "startedAt": "2026-12-15T14:16:19.842Z",
+      "finishedAt": "2026-12-15T14:17:06.133Z"
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "status": "failed",
+      "log": "source-guards.log",
+      "startedAt": "2026-12-15T14:17:06.133Z",
+      "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:\\Myself\\vibe_coding\\ai_bot\\scripts\\release\\preflight-vitest.mjs run C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel022-connector-capabilities-and-automation-reliability\\evidence\\welink-mail-20261215\\supplemental-final\\source-guards.log.input.json",
+      "finishedAt": "2026-12-15T14:17:46.928Z"
+    }
+  ],
+  "finishedAt": "2026-12-15T14:17:46.928Z"
+}

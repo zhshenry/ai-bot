@@ -1,0 +1,7 @@
+{
+  "ok": false,
+  "fixtureOnly": true,
+  "checks": [
+    "standalone bundle advertises seven tools and rejects hostless mail"
+  ]
+}

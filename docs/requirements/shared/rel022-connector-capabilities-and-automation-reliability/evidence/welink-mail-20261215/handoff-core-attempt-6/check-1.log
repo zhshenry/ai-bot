@@ -1,0 +1,23 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/native-office/welink-mail.e2e.test.ts (1 test) 9213ms
+   ✓ real Pi conversation reads mail by reference, confirms Full writes, records attempts and honors revocation  9211ms
+ ✓ server/native-office/welink-mail-host.test.ts (3 tests) 3228ms
+   ✓ the real MCP advertises mail but its owner-bound host executes it and still asks in Full  713ms
+   ✓ denying a mail domain tool also excludes the legacy generic alias  1234ms
+   ✓ a client without trusted runtime ownership cannot borrow saved environment authority  1279ms
+ ✓ server/native-office/welink-mail-backup.test.ts (1 test) 1415ms
+   ✓ encrypted backup restores unresolved mail records and managed files without carrying partial downloads  1413ms
+ ✓ server/native-office/welink-mail.test.ts (21 tests) 205ms
+ ✓ server/native-office/office-process.test.ts (2 tests) 258ms
+ ✓ server/native-office/welink-mail-store.test.ts (3 tests) 33ms
+ ✓ server/native-office/welink-mail-attachments.test.ts (6 tests) 34ms
+ ✓ server/native-office/welink-mail-data.test.ts (16 tests) 11ms
+
+ Test Files  8 passed (8)
+      Tests  53 passed (53)
+   Start at  22:13:21
+   Duration  22.70s (transform 2.99s, setup 3.59s, import 3.19s, tests 14.40s, environment 0ms)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/current-source-mail-6.json

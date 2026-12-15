@@ -1,0 +1,4 @@
+{
+  "error": "AssertionError [ERR_ASSERTION]: UI did not reach the en/1280/protocol fixture state: {\"text\":\"\",\"width\":1280,\"scrollWidth\":1280,\"body\":\"\",\"url\":\"http://127.0.0.1:5173/docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/preview.html?lang=en&issue=protocol\",\"errors\":[]}",
+  "diagnostics": []
+}

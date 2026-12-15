@@ -39,6 +39,13 @@ it("runs changed feedback node tests once when the mandatory feedback contract a
   for (const file of files) expect(commands.filter(arg => arg === file)).toHaveLength(1);
 });
 
+it.each(["shared/welink-cli.mjs", "shared/welink-cli-install.mjs"])("keeps feedback and office consumers selected for %s", file => {
+  expect(selectedContracts([file])).toEqual(["feedback", "budget"]);
+  const steps = preflightSteps([file]);
+  expect(steps.find(step => step.name === "feedback-contracts")).toBeDefined();
+  expect(steps.find(step => step.name === "affected-contracts")!.args).toContain("server/native-office/connections.test.ts");
+});
+
 it("retains staged changes even when the working file has been reverted", () => {
   const git = (args: string[]) => args[0] === "rev-parse" ? "a".repeat(40) : args.includes("--cached") ? "server/new-route.ts\0" : "";
   expect(preflightChanges(git, "base", false).changedFiles).toEqual(["server/new-route.ts"]);

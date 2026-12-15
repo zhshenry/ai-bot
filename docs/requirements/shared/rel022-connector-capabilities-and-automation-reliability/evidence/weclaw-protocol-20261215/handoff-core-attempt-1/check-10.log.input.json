@@ -1,0 +1,8 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "server/native-office/weclaw-events.test.ts",
+    "server/native-office/weclaw-history.test.ts",
+    "server/native-office/weclaw-agent.test.ts"
+  ]
+}

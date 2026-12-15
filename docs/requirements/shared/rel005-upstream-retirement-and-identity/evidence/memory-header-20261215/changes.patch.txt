@@ -1,0 +1,88 @@
+diff --git "a/.aibot-scratch\\verify-evidence\\memory-header-20261215\\before\\BotInstructionsDialog.tsx" b/src/components/BotInstructionsDialog.tsx
+index 79ee5f072..bfd1396d5 100644
+--- "a/.aibot-scratch\\verify-evidence\\memory-header-20261215\\before\\BotInstructionsDialog.tsx"
++++ b/src/components/BotInstructionsDialog.tsx
+@@ -7,7 +7,7 @@ import { normalizeState } from "@/lib/mascot";
+ import type { Bot } from "@/state/store";
+ import { t } from "@/lib/i18n";
+ 
+-export function BotInstructionsDialog({ bot, onClose, inline = false, title, children }: { bot: Bot; onClose: () => void; inline?: boolean; title?: string; children?: ReactNode }) {
++export function BotInstructionsDialog({ bot, onClose, inline = false, title, description, children }: { bot: Bot; onClose: () => void; inline?: boolean; title?: string; description?: string; children?: ReactNode }) {
+   const dialogRef = useRef<HTMLDivElement>(null);
+   const onCloseRef = useRef(onClose);
+   onCloseRef.current = onClose;
+@@ -103,6 +103,7 @@ export function BotInstructionsDialog({ bot, onClose, inline = false, title, chi
+               {bot.name}
+             </h2>
+           </div>
++          {description && <p className="mt-3 text-[13px] leading-5 text-ink-secondary">{description}</p>}
+         </header>
+ 
+         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 sm:px-8 sm:py-6">
+diff --git "a/.aibot-scratch\\verify-evidence\\memory-header-20261215\\before\\PanelShell.tsx" b/src/components/bot-panel/PanelShell.tsx
+index afdd0d239..637f88d75 100644
+--- "a/.aibot-scratch\\verify-evidence\\memory-header-20261215\\before\\PanelShell.tsx"
++++ b/src/components/bot-panel/PanelShell.tsx
+@@ -188,7 +188,7 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
+             {tab === "computer" && <ComputerTab bot={bot} />}
+           </div>
+         )}
+-        {page && <BotInstructionsDialog key={page} bot={bot} title={t(PAGES[page].title, { name: bot.name })} onClose={back}>
++        {page && <BotInstructionsDialog key={page} bot={bot} title={t(PAGES[page].title, { name: bot.name })} description={page === "memory" ? t("memoryPage.description") : undefined} onClose={back}>
+             <div data-panel-page-view={page} className={pageSurfaceCls}>
+               {PAGES[page].intro && <p className="text-[13px] text-ink-secondary">{t(PAGES[page].intro, { name: bot.name })}</p>}
+               <PageBody
+diff --git "a/.aibot-scratch\\verify-evidence\\memory-header-20261215\\before\\pages.tsx" b/src/components/bot-panel/pages.tsx
+index 55c348745..70e69f11d 100644
+--- "a/.aibot-scratch\\verify-evidence\\memory-header-20261215\\before\\pages.tsx"
++++ b/src/components/bot-panel/pages.tsx
+@@ -91,7 +91,6 @@ export function MemoryPage({ bot }: PageContext) {
+   return (
+     <div key={bot.id} data-panel-memory="" className="flex flex-col gap-4 px-1 pt-2">
+       {!memory.mine && <MemoryReviewNotice bot={bot} />}
+-      <p className="px-3.5 text-[13px] leading-normal text-ink-secondary">{t("memoryPage.description")}</p>
+       <section aria-labelledby="memory-private-heading" className="flex flex-col gap-4">
+         <h2 id="memory-private-heading" className="px-3.5 text-[13px] font-medium leading-normal text-ink-secondary">{t("memoryPage.onlyBot")}</h2>
+         <MemoryText attr="bot" label={t("memoryPage.common")} doc={index} placeholder={t("memoryPage.empty")}
+diff --git "a/.aibot-scratch\\verify-evidence\\memory-header-20261215\\before\\PanelShell.dom.test.ts" b/src/components/bot-panel/PanelShell.dom.test.ts
+index 71d5ba642..2ba7987a7 100644
+--- "a/.aibot-scratch\\verify-evidence\\memory-header-20261215\\before\\PanelShell.dom.test.ts"
++++ b/src/components/bot-panel/PanelShell.dom.test.ts
+@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
+ import { createRoot, type Root } from "react-dom/client";
+ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ import type { Bot, BotSettingsSection } from "@/state/store";
++import { t } from "@/lib/i18n";
+ 
+ const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), openComputer: vi.fn(), settingsOpen: false, bots: [] as Bot[], team: null as null | { admin: boolean; me: { email: string } } }));
+ vi.mock("@/state/store", async (importOriginal) => {
+@@ -236,6 +237,9 @@ describe("the panel's tabs", () => {
+     await settle();
+     click(host.querySelector(`[data-panel-page="${id}"]`));
+     expect(page()).toBe(id);
++    const dialog = document.querySelector('[aria-modal="true"]')!;
++    expect(dialog.querySelector("header")?.textContent.includes(t("memoryPage.description"))).toBe(id === "memory");
++    expect(document.querySelector("[data-panel-page-view]")?.textContent).not.toContain(t("memoryPage.description"));
+     expect(tab()).toBe("settings");
+     expect(host.querySelector("[data-panel-avatar]")).not.toBeNull();
+     expect(host.querySelector("[data-panel-name-row]")).not.toBeNull();
+diff --git "a/.aibot-scratch\\verify-evidence\\memory-header-20261215\\before\\MemoryPage.team.test.ts" b/src/components/bot-panel/MemoryPage.team.test.ts
+index 9312bf395..afe2d351d 100644
+--- "a/.aibot-scratch\\verify-evidence\\memory-header-20261215\\before\\MemoryPage.team.test.ts"
++++ b/src/components/bot-panel/MemoryPage.team.test.ts
+@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
+ import { afterEach, beforeEach, expect, it, vi } from "vitest";
+ 
+ import { BotEditorStore, initialState, type Bot } from "@/state/store";
++import { t } from "@/lib/i18n";
+ 
+ const fixture = vi.hoisted(() => ({ team: true }));
+ vi.mock("@/state/store", async (importOriginal) => {
+@@ -69,6 +70,7 @@ it("on a Team Cloud shows the person's own notes, topics included, as text they
+     await settle();
+     expect(field("memory/food.md")?.value).toBe("- Ada's favourite fruit is durian\n");
+     expect(host.textContent).toContain("food");
++    expect(host.textContent).not.toContain(t("memoryPage.description"));
+     expect(host.textContent).not.toContain("Couldn't read the memory file");
+     expect(calls.every(([, path]) => path.includes("/memory/mine") || path.includes("/memory/team")), "never the bot's own notes file").toBe(true);
+     await act(() => {

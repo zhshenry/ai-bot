@@ -1,0 +1,22 @@
+[
+  {
+    "path": "src/components/BotInstructionsDialog.tsx",
+    "sha256": "7c2138e58a902260f492e5d1e85ee2638b99354278573f936fdb1b71a5cf62f3"
+  },
+  {
+    "path": "src/components/bot-panel/PanelShell.tsx",
+    "sha256": "4c51ce75f485824d6e538810b7777855634289efb46dedf663f040ac231e69b4"
+  },
+  {
+    "path": "src/components/bot-panel/pages.tsx",
+    "sha256": "44d935a31e9f98c50a8f43270f0040b18a2968ed6bfac6bbefdab07d48df4283"
+  },
+  {
+    "path": "src/components/bot-panel/PanelShell.dom.test.ts",
+    "sha256": "6cd3bf83f80930ac6a5501762bea5bf19af61c99b5117f4984128367e6599453"
+  },
+  {
+    "path": "src/components/bot-panel/MemoryPage.team.test.ts",
+    "sha256": "01ee0692853e0f151ddfcf24ced9f8c02cae5e27e6323aa250348cbb6f079947"
+  }
+]

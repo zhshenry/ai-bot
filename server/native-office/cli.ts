@@ -7,6 +7,7 @@ import { loopbackOrigin } from "../im-channels/transport.ts";
 import { parseWelinkAuth } from "./welink-auth-status.ts";
 
 export const officeFixture = () => loopbackOrigin(process.env.AI_BOT_TEST_OFFICE_ORIGIN);
+export const officeRoots = () => [join(dirname(process.execPath), "resources"), join(dirname(process.execPath), "..", "resources"), join(dirname(process.cwd()), "cmo_workbench", "vendor")];
 export function officeEnvironment(source: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
   const names = new Set(["PATH", "PATHEXT", "COMSPEC", "SYSTEMROOT", "WINDIR", "SYSTEMDRIVE", "HOME", "USERPROFILE", "HOMEDRIVE", "HOMEPATH", "APPDATA", "LOCALAPPDATA", "PROGRAMDATA", "PROGRAMFILES", "PROGRAMFILES(X86)", "TEMP", "TMP", "USERNAME", "USERDOMAIN", "COMPUTERNAME", "LANG", "LC_ALL", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "ALL_PROXY", "SSL_CERT_FILE", "SSL_CERT_DIR", "CURL_CA_BUNDLE"]);
   return Object.fromEntries(Object.entries(source).filter(([key]) => names.has(key.toUpperCase())));
@@ -18,7 +19,7 @@ export function officeExecutable(id: NativeOfficeApp, specified?: string): strin
     if (!isAbsolute(specified) || basename(specified).toLowerCase() !== name || !existsSync(specified)) throw new Error("Invalid office executable");
     return resolve(specified);
   }
-  const roots = [join(dirname(process.execPath), "resources"), join(dirname(process.execPath), "..", "resources"), join(dirname(process.cwd()), "cmo_workbench", "vendor")];
+  const roots = officeRoots();
   const paths = [...roots.map(root => join(root, id, name)), join(process.env.ProgramFiles || "C:/Program Files", "WeClaw Desktop/resources/bundled/opencode", name), join(process.env["ProgramFiles(x86)"] || "C:/Program Files (x86)", "UniAssistant/resources/bundled/opencode", name), ...(process.env.PATH || "").split(delimiter).filter(Boolean).map(root => join(root.replace(/^"|"$/g, ""), name))];
   return paths.find(file => existsSync(file)) || "";
 }
@@ -34,6 +35,9 @@ export class OfficeCommandError extends Error {
     super("Office command failed; check connection and operation result."); this.diagnostic = diagnostic; this.details = details;
   }
 }
+export interface OfficeProcessResult {
+  stdout: string; stderr: string; exitCode: number | null; started: boolean; timedOut: boolean; cancelled: boolean; truncated: boolean;
+}
 export function officeRunner(id: NativeOfficeApp, executable: string, fixtureOrigin?: string) {
   const fixture = loopbackOrigin(fixtureOrigin) ?? officeFixture();
   const invokeFixture = async (args: string[], signal: AbortSignal, data?: (text: string) => void) => {
@@ -44,6 +48,20 @@ export function officeRunner(id: NativeOfficeApp, executable: string, fixtureOri
     return text;
   };
   return {
+    async runResult(args: string[], timeoutMs = 30_000, signal?: AbortSignal): Promise<OfficeProcessResult> {
+      const deadline = AbortSignal.timeout(timeoutMs), combined = signal ? AbortSignal.any([deadline, signal]) : deadline;
+      if (fixture) {
+        const response = await fetch(fixture + "/" + id, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ args, capture: true }), signal: combined });
+        const raw = await response.text();
+        if (Buffer.byteLength(raw) > 8 * 1024 * 1024) throw new OfficeCommandError("Office output too large");
+        if (response.headers.get("x-aibot-office-process") === "1") return JSON.parse(raw) as OfficeProcessResult;
+        return { stdout: raw, stderr: "", exitCode: response.ok ? 0 : response.status, started: true, timedOut: false, cancelled: false, truncated: false };
+      }
+      return new Promise(resolveResult => execFile(executable, args, { env: officeEnvironment(), windowsHide: true, timeout: timeoutMs, maxBuffer: 8 * 1024 * 1024, signal: combined }, (error, stdout, stderr) => resolveResult({
+        stdout: stripVTControlCharacters(stdout), stderr: stripVTControlCharacters(stderr), exitCode: error ? typeof error.code === "number" ? error.code : null : 0,
+        started: !error || !["ENOENT", "EACCES", "UNKNOWN"].includes(String(error.code)), timedOut: deadline.aborted, cancelled: signal?.aborted === true, truncated: error?.code === "ERR_CHILD_PROCESS_STDIO_MAXBUFFER",
+      })));
+    },
     run(args: string[], timeoutMs = 30_000, signal?: AbortSignal): Promise<string> {
       const deadline = AbortSignal.timeout(timeoutMs), combined = signal ? AbortSignal.any([deadline, signal]) : deadline;
       if (fixture) return invokeFixture(args, combined);

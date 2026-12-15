@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/native-office/weclaw-history.test.ts (7 tests) 2429ms
+   ✓ replaced files, escaped paths, locks, and unknown schemas are refused  1940ms
+ ✓ server/native-office/weclaw-events.test.ts (7 tests) 630ms
+ ✓ server/native-office/weclaw-agent.test.ts (29 tests) 18ms
+
+ Test Files  3 passed (3)
+      Tests  43 passed (43)
+   Start at  18:10:26
+   Duration  6.07s (transform 1.24s, setup 2.20s, import 201ms, tests 3.08s, environment 0ms)
+

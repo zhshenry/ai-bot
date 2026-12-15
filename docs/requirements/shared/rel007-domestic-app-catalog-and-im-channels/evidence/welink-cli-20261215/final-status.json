@@ -1,0 +1,350 @@
+{
+  "at": "2026-12-15T14:00:27.909Z",
+  "branch": "dev",
+  "implementationComplete": true,
+  "targetedVerificationPassed": true,
+  "handoffReady": false,
+  "releaseReady": false,
+  "handoffSourceFiles": [
+    {
+      "file": "electron/feedback-ipc.mjs",
+      "sha256": "cca6ca3e3d26240bbf32df417113d8b33ccf0845431ae4c757dc5177ea0316ba"
+    },
+    {
+      "file": "electron/feedback-welink.mjs",
+      "sha256": "8217204d6a61c23e24589a41549ad42016cb582bf092b2985c89a83a4ed411c9"
+    },
+    {
+      "file": "electron/preload.cjs",
+      "sha256": "815f91302764ef4498a779fce50d4c3b62cbadf0be1f898acbf17e54b453199f"
+    },
+    {
+      "file": "electron/welink-cli.node-test.mjs",
+      "sha256": "71bfeda45ac8003dcd05be8e081f38d2b975d3e790dbbc857f6a726295bd7fec"
+    },
+    {
+      "file": "electron/welink-cli-install.node-test.mjs",
+      "sha256": "207a7c5e91875cc4b0e14763f41b59181ae430ba6df364b990cbe33213dd6dd9"
+    },
+    {
+      "file": "electron/welink-cli-ipc.node-test.mjs",
+      "sha256": "3e8e6944a93539a542dbabced3d7caaeaa90d7bd9107b3caf055a7a821d049aa"
+    },
+    {
+      "file": "electron-builder.yml",
+      "sha256": "e77b53c32877dc591192b061466407b3789e4cc77e93fb3b801fff87bc39ebf4"
+    },
+    {
+      "file": "shared/welink-cli.mjs",
+      "sha256": "900b36d0a606a5a63263ff542da46056927b1a9a92d8969d803b8a08267c533e"
+    },
+    {
+      "file": "shared/welink-cli.d.mts",
+      "sha256": "99acb4e7a05a53af226d06c9eb2aada9066d1b89e2cb6263e621dbe52bf44ad2"
+    },
+    {
+      "file": "shared/welink-cli-install.mjs",
+      "sha256": "63d2361d12f3f59b39bb11edc3f62f0e52627c4b057a5b7dadad3af0b0afb1ae"
+    },
+    {
+      "file": "shared/welink-cli-install.d.mts",
+      "sha256": "1933adb0b34cebbc159dda8f7f2191934c75d65d5a6231b7a865fa4cb0b38da7"
+    },
+    {
+      "file": "shared/feedback.d.mts",
+      "sha256": "1a43cb6a696475c328a3518caeac5e9ea6a56023ea8b962bf938bd19923b1a3b"
+    },
+    {
+      "file": "shared/native-office.ts",
+      "sha256": "d9f3d4359cd5ed3e8fb25c1a7d40abe6af910ee7ae10012d85342182893dc1d6"
+    },
+    {
+      "file": "server/native-office/cli.ts",
+      "sha256": "30a35c5e8b950b3c005f81774a6ec938439b5932304628331af0d2ae03694391"
+    },
+    {
+      "file": "server/native-office/connections.ts",
+      "sha256": "09d796cabd60439ba22c8912321ff7e2d6320607db8b036f53817f2a8874b5ec"
+    },
+    {
+      "file": "server/routes/native-office.ts",
+      "sha256": "8df3195f9d06835f8a3286d6ed3b851b52796da04277bad94bbb6402f6d82e90"
+    },
+    {
+      "file": "server/native-office/welink-cli-selection.test.ts",
+      "sha256": "1c118c8dff299613539663036ddf4fe45d7e8750041e31ca98c53ee21d7b5699"
+    },
+    {
+      "file": "src/components/WelinkCliControls.tsx",
+      "sha256": "1e56fbedafe548457a38d0b9fc7b062378e0fcf20b16e2cc4cf595ecad436a47"
+    },
+    {
+      "file": "src/components/NativeOfficeCard.tsx",
+      "sha256": "d47de626ac7b9ddfe5a5e938d49811da7dd06134c0cff034a2e0c34c13fdf4f3"
+    },
+    {
+      "file": "src/components/NativeOfficeCard.dom.test.ts",
+      "sha256": "6fa95469136141853fa47923058ffa8f6917f88392f6935933f825d7b0693b10"
+    },
+    {
+      "file": "src/components/feedback/FeedbackDialog.tsx",
+      "sha256": "c9057c9436181dc0ce92e43aabb1dce8ecee016ec5f36a8aad9e1b06e69bea31"
+    },
+    {
+      "file": "src/components/feedback/FeedbackDialog.dom.test.ts",
+      "sha256": "5b60cf934aeea174361cf2919248f156ee48e54659b79c8b027e42636377699b"
+    },
+    {
+      "file": "src/types/ogb.d.ts",
+      "sha256": "1d5fee54fecb7544c64ddf9f1d607b03a24df1800f01dcd4c0cb0a9a02274fe0"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "0a7e9a462d15037b9e1e7f826533fc399f49b9c62e8536ba1128184bbb198aea"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "7ad92ba38c7b39cf33ac10c5838b669939c59ec481969503ea603bc56f8c93b3"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "556915b457a9b56f67ebd489dba7b568256134d336514de229754f4758f91615"
+    },
+    {
+      "file": "scripts/release/preflight.mjs",
+      "sha256": "ee5c1ee7d648cb23356256b06a6d9e16c83046b1cc6004cabc178f65bcb05162"
+    },
+    {
+      "file": "scripts/release/preflight.test.ts",
+      "sha256": "bdd36f9f9737afabcd99021e099982e5059fa72d59a362fa89280bc0ad720c32"
+    },
+    {
+      "file": "third_party/ai-hub-huawei/LICENSE",
+      "sha256": "a68e97bf12a3b3b964eddb4019f7c2164427d72f2df3094eca9c2d72a2275531"
+    },
+    {
+      "file": "third_party/ai-hub-huawei/README.md",
+      "sha256": "0575ed8ac6c424db3e82a1e0d1b8a893521aa7cb21cb7c4fd56132188a7a3490"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-cli-20261215/renderer.tsx",
+      "sha256": "5beb9f21dfd0b8d1057b8d14cb7f637de5a0cf2835148d190ef123f49819952e"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-cli-20261215/main.mjs",
+      "sha256": "e4ba29f0d440960fea0dba7804f47967204025b7b4dca887b90bd500bb609440"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-cli-20261215/verify.mjs",
+      "sha256": "859ee96be1f1b29ac2edbe4d76f3bf1f347d5217158a47b29e2335dec728003b"
+    }
+  ],
+  "currentSourceFiles": [
+    {
+      "file": "electron/feedback-ipc.mjs",
+      "sha256": "cca6ca3e3d26240bbf32df417113d8b33ccf0845431ae4c757dc5177ea0316ba"
+    },
+    {
+      "file": "electron/feedback-welink.mjs",
+      "sha256": "8217204d6a61c23e24589a41549ad42016cb582bf092b2985c89a83a4ed411c9"
+    },
+    {
+      "file": "electron/preload.cjs",
+      "sha256": "815f91302764ef4498a779fce50d4c3b62cbadf0be1f898acbf17e54b453199f"
+    },
+    {
+      "file": "electron/welink-cli.node-test.mjs",
+      "sha256": "71bfeda45ac8003dcd05be8e081f38d2b975d3e790dbbc857f6a726295bd7fec"
+    },
+    {
+      "file": "electron/welink-cli-install.node-test.mjs",
+      "sha256": "207a7c5e91875cc4b0e14763f41b59181ae430ba6df364b990cbe33213dd6dd9"
+    },
+    {
+      "file": "electron/welink-cli-ipc.node-test.mjs",
+      "sha256": "3e8e6944a93539a542dbabced3d7caaeaa90d7bd9107b3caf055a7a821d049aa"
+    },
+    {
+      "file": "electron-builder.yml",
+      "sha256": "e77b53c32877dc591192b061466407b3789e4cc77e93fb3b801fff87bc39ebf4"
+    },
+    {
+      "file": "shared/welink-cli.mjs",
+      "sha256": "900b36d0a606a5a63263ff542da46056927b1a9a92d8969d803b8a08267c533e"
+    },
+    {
+      "file": "shared/welink-cli.d.mts",
+      "sha256": "99acb4e7a05a53af226d06c9eb2aada9066d1b89e2cb6263e621dbe52bf44ad2"
+    },
+    {
+      "file": "shared/welink-cli-install.mjs",
+      "sha256": "63d2361d12f3f59b39bb11edc3f62f0e52627c4b057a5b7dadad3af0b0afb1ae"
+    },
+    {
+      "file": "shared/welink-cli-install.d.mts",
+      "sha256": "1933adb0b34cebbc159dda8f7f2191934c75d65d5a6231b7a865fa4cb0b38da7"
+    },
+    {
+      "file": "shared/feedback.d.mts",
+      "sha256": "1a43cb6a696475c328a3518caeac5e9ea6a56023ea8b962bf938bd19923b1a3b"
+    },
+    {
+      "file": "shared/native-office.ts",
+      "sha256": "d9f3d4359cd5ed3e8fb25c1a7d40abe6af910ee7ae10012d85342182893dc1d6"
+    },
+    {
+      "file": "server/native-office/cli.ts",
+      "sha256": "30a35c5e8b950b3c005f81774a6ec938439b5932304628331af0d2ae03694391"
+    },
+    {
+      "file": "server/native-office/connections.ts",
+      "sha256": "09d796cabd60439ba22c8912321ff7e2d6320607db8b036f53817f2a8874b5ec"
+    },
+    {
+      "file": "server/routes/native-office.ts",
+      "sha256": "8df3195f9d06835f8a3286d6ed3b851b52796da04277bad94bbb6402f6d82e90"
+    },
+    {
+      "file": "server/native-office/welink-cli-selection.test.ts",
+      "sha256": "1c118c8dff299613539663036ddf4fe45d7e8750041e31ca98c53ee21d7b5699"
+    },
+    {
+      "file": "src/components/WelinkCliControls.tsx",
+      "sha256": "1e56fbedafe548457a38d0b9fc7b062378e0fcf20b16e2cc4cf595ecad436a47"
+    },
+    {
+      "file": "src/components/NativeOfficeCard.tsx",
+      "sha256": "d47de626ac7b9ddfe5a5e938d49811da7dd06134c0cff034a2e0c34c13fdf4f3"
+    },
+    {
+      "file": "src/components/NativeOfficeCard.dom.test.ts",
+      "sha256": "6fa95469136141853fa47923058ffa8f6917f88392f6935933f825d7b0693b10"
+    },
+    {
+      "file": "src/components/feedback/FeedbackDialog.tsx",
+      "sha256": "c9057c9436181dc0ce92e43aabb1dce8ecee016ec5f36a8aad9e1b06e69bea31"
+    },
+    {
+      "file": "src/components/feedback/FeedbackDialog.dom.test.ts",
+      "sha256": "5b60cf934aeea174361cf2919248f156ee48e54659b79c8b027e42636377699b"
+    },
+    {
+      "file": "src/types/ogb.d.ts",
+      "sha256": "1d5fee54fecb7544c64ddf9f1d607b03a24df1800f01dcd4c0cb0a9a02274fe0"
+    },
+    {
+      "file": "src/locales/en.json",
+      "sha256": "031000b4f332e7b0f90603a56796f544bdfd03c4da3ea4276d5e12543b271f42"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "sha256": "bd7cdd842871a34ce6ef878480a617f57c40ca2a20e9cb7315ddaf11c9d339c1"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "sha256": "556915b457a9b56f67ebd489dba7b568256134d336514de229754f4758f91615"
+    },
+    {
+      "file": "scripts/release/preflight.mjs",
+      "sha256": "ee5c1ee7d648cb23356256b06a6d9e16c83046b1cc6004cabc178f65bcb05162"
+    },
+    {
+      "file": "scripts/release/preflight.test.ts",
+      "sha256": "bdd36f9f9737afabcd99021e099982e5059fa72d59a362fa89280bc0ad720c32"
+    },
+    {
+      "file": "third_party/ai-hub-huawei/LICENSE",
+      "sha256": "a68e97bf12a3b3b964eddb4019f7c2164427d72f2df3094eca9c2d72a2275531"
+    },
+    {
+      "file": "third_party/ai-hub-huawei/README.md",
+      "sha256": "0575ed8ac6c424db3e82a1e0d1b8a893521aa7cb21cb7c4fd56132188a7a3490"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-cli-20261215/renderer.tsx",
+      "sha256": "5beb9f21dfd0b8d1057b8d14cb7f637de5a0cf2835148d190ef123f49819952e"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-cli-20261215/main.mjs",
+      "sha256": "e4ba29f0d440960fea0dba7804f47967204025b7b4dca887b90bd500bb609440"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-cli-20261215/verify.mjs",
+      "sha256": "859ee96be1f1b29ac2edbe4d76f3bf1f347d5217158a47b29e2335dec728003b"
+    }
+  ],
+  "laterSharedFileDrift": [
+    "src/locales/en.json",
+    "src/locales/zh.json"
+  ],
+  "welinkTranslations": {
+    "path": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-cli-20261215/translation-key-proof.json",
+    "keys": 18,
+    "unchanged": true
+  },
+  "documentation": [
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "2b0a5f55f44395fba94520bbd1c14f70f94875f65bb6cd9e8773ac8908b2a16f"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md",
+      "sha256": "851e3428f7a650d4b560acb05a17b7c77681c0e592ddf12855a4612e4cec9e84"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/tasks.md",
+      "sha256": "ddaedece6b95a3146c3cd51fc6cff74515273c505ed24f02c15e24e5edeb70ea"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/welink-cli-20261215.md",
+      "sha256": "aa4b8016a6f111a66c3c0a19671e1cfaae01ae93bc60d514a0d6471beff44484"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/proposal.md",
+      "sha256": "2150d2853a72596adfd9a7a9db37fb3206d0f222eabaef7bcc22d67331759f11"
+    },
+    {
+      "file": "docs/requirements/shared/rel003-private-feedback-and-welink-handoff/tasks.md",
+      "sha256": "63ac681e1763ed6198c52ca120a7bd54dcba9d757891c9d757de3b1dad5cb4d6"
+    }
+  ],
+  "checks": {
+    "targeted": {
+      "files": 6,
+      "passed": 74
+    },
+    "node": {
+      "passed": 22
+    },
+    "handoffCI": {
+      "passed": 259
+    },
+    "electron": {
+      "layouts": 8,
+      "passed": true
+    },
+    "realWindowsFixtureExe": true,
+    "packagedServer": {
+      "passed": 10
+    },
+    "typecheck": true,
+    "scopedLint": true,
+    "uiBuild": true
+  },
+  "handoff": {
+    "path": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/welink-cli-20261215/handoff-source/receipt.json",
+    "status": "failed",
+    "sha256": "a5776f285b27e32c6fd032c80480bb6901ae0476b2efbcf52b3cc0c77386cb0c",
+    "failures": [
+      "LibraryTab.tsx direct clipboard writes: 2 guards",
+      "AttachmentPreview.tsx 1038 lines exceeds 1025: 1 guard"
+    ],
+    "relatedFilesDiscovered": 2113,
+    "relatedSuiteCompleted": false
+  },
+  "remaining": [
+    "真实公司软件源下载、WeLink 登录与投递",
+    "准确候选完整 Windows、安装／升级及发布",
+    "公共 UI 守卫修复并整合共享语言变更后重新执行标准交接"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "cases": [],
+  "errors": [],
+  "console": [],
+  "version": "159.0.8154.59",
+  "passed": false,
+  "failure": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(!(await dialog.innerText()).includes(lang === \"zh\" ? \"仅这个 Bot\" : \"Only this Bot\"))\n",
+  "stack": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(!(await dialog.innerText()).includes(lang === \"zh\" ? \"仅这个 Bot\" : \"Only this Bot\"))\n\n    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/memory-header-20261215/scope-label-removal-ui.mjs:32:5"
+}

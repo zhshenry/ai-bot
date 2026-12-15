@@ -1,0 +1,655 @@
+{
+  "schema": 2,
+  "requirement": "REL022",
+  "scope": "WeLink mail implementation, verification boundaries, original failed attempts and intranet checklist",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    {
+      "file": "docs/requirements/README.md",
+      "object": "2d53757a038db1f8400ef7eb26c397eb4b508d77",
+      "sha256": "e35753f453f15d30082f760247582f14b5f0bda3972af6b3ceb6b426f55aa4f0"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/attempts/bundle-1.json",
+      "object": "27cc1f7b79430cdcae1ea1da16d55b8ad8e94645",
+      "sha256": "fb04ce6fe75653069257b2b7492683596bc9863f7bbee84eb577201b6724f722"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/attempts/bundle-2.json",
+      "object": "8230df7281f41b35ac262240f2129dbd60105c66",
+      "sha256": "e706c189947768ae1d1bec7f4362a1185a22cc1191cd0af66caed74c4e5f6865"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/attempts/final-edges-1.json",
+      "object": "7bc7c5d7e60cb15f121e0d8cc48082d150a6849e",
+      "sha256": "7125a5228a2ff8072d7eff1d3c58bf3d8b4b3a1b9fc0c0017e4359a36beffb60"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/attempts/focused-1.json",
+      "object": "7e6a3a332c42ede6c9aab69dfe8e2297e4f8c834",
+      "sha256": "9bbd367b8ac331dc01bef2b2c0d1d9892241d3a9f388d24a27c6fb23a7573dd7"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/attempts/host-2.json",
+      "object": "ccdde548f9fe738f7f12bf27374edd213dd9c17b",
+      "sha256": "f560507dca2e7be9aa2bab705e684258388e348aec4ff9a018d75f71d41e50cf"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/attempts/integration-1.json",
+      "object": "dfb3e375ea09219af2433d4b3da852c2110c306c",
+      "sha256": "786ce5ec22dcb8bab6206b747705eb1b79c0937e5698c561f0deb82c0074f1b1"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/attempts/journey-1.json",
+      "object": "a770596385ed6bcf8d84fe8ed644d1ed9d6d362a",
+      "sha256": "ca69a6054fa017e4ffa48886d0ff3db7003ca9cd736157c06c50a5a4defcc4ed"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/attempts/journey-2.json",
+      "object": "64501e6f3439245b6ccc92b3ba225f0a4ec091db",
+      "sha256": "4a2271610a4d3c4241a7fc6a857f0a9b43e61322c533b0870f31a2bc754de7b0"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/attempts/mail-suite-1.json",
+      "object": "44ddeea437a64ebb870a478be3b719ac8e9729ce",
+      "sha256": "b55ba24dee08617bb2663bbee6c916ccc36e40be2dca1b596a707c379b7835b8"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/attempts/recovery-edges-1.json",
+      "object": "e68edd87e8440f9bd9e6bc551693ca8a7fb9d343",
+      "sha256": "f542038f7a5c7816de37c110ff9d84441e36501c9fcfeb5f02fae4b561379f6a"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/attempts/single-limit-1.json",
+      "object": "0e1fb18453197c73e22a01f8668103b43c80392f",
+      "sha256": "1b8174bdd1720b099005ef541da8daacad82449bdc7a043a3b925d29c2c3e092"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/attempts/single-limit-2.json",
+      "object": "69aea57aa0c87029150d08e9ecb0dcdeb511e8ac",
+      "sha256": "10778e0ff392a1f3cb714247c0b5ad9a0202a24c6b558c371b3a2d8f3fb409d5"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/bundled-handoff-1.json",
+      "object": "8230df7281f41b35ac262240f2129dbd60105c66",
+      "sha256": "e706c189947768ae1d1bec7f4362a1185a22cc1191cd0af66caed74c4e5f6865"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/bundled-handoff-3.json",
+      "object": "b3a22a1e3e15dbdf734c344f629f1e7156d29f71",
+      "sha256": "20a3661159dbbda1f3f39fd2e6efd683fb4c0cf6527a65ca120a813fcaab0a1f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/bundled-handoff-4.json",
+      "object": "b3a22a1e3e15dbdf734c344f629f1e7156d29f71",
+      "sha256": "20a3661159dbbda1f3f39fd2e6efd683fb4c0cf6527a65ca120a813fcaab0a1f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/completion-attempt-3.json",
+      "object": "943ac8a996a7307b62e74f59d66bce7b1373a8d1",
+      "sha256": "317b52ae53d5152911802a538002ad4f822d8d6436fcc4268e06a9f1d2394c5f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/completion-attempt-4.json",
+      "object": "3298d6f045d84a71286482b7549f990d546f041a",
+      "sha256": "5d579d26f07c848064b9bd03e0d1477ee3f44ce7ac1c36f06072fa2ee2172e88"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/coordination.json",
+      "object": "eae6a72bc369b70f1b5cae7935e1e1c462abb65b",
+      "sha256": "89ba7c64e6fd1328414f3e18a901c2ccd31faa6e2f23b530c1919cbdcd296578"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/affected-tests.json",
+      "object": "e377a855b5c71cc75fa02cfc2fb9312429cddb02",
+      "sha256": "c924aa05b626a024c402a734d52b1025e8293964433db80f7d26cc0ad68da258"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-1.log",
+      "object": "55d1f7ed359813a9aeb09b831f27c1638ddc7d56",
+      "sha256": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-10.log",
+      "object": "65bc20f19a3af7afb5fc49d86ebd0c3ee924e638",
+      "sha256": "27f5400225bd290d19973e41364e002824216c67dc532c047dc54322cbc68fa5"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-11.log",
+      "object": "5cfb46cb29c908e928304192cde389cdbcbe0818",
+      "sha256": "81520cd40f83115e7346ac48150c5b8a3614cb2a895de27f77cfb0283b0d9833"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-11.log.input.json",
+      "object": "408aa4c9e83ab2b5b0b48686a67439563caa4fc2",
+      "sha256": "b0f85b1c98e3c071d704047a674bee44cec00de90be4b00848774e149b915101"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-12.log",
+      "object": "9bc284642d22d4a4cd000548a00670c838ee2cb6",
+      "sha256": "42af5fb4c20c991ac4078cc96f2ce08976efc7e987f3ac795089c927e3cdef37"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-12.log.input.json",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-2.log",
+      "object": "f3e829e8564f38200bf72b285a461b44ab726d53",
+      "sha256": "5597d5c844b25724ec9d96a079084b56dcc293e27c822bd708b35545ad8e21ca"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-3.log",
+      "object": "5994064fd0d33c3e24fc3c93d7dc017f5850caef",
+      "sha256": "629496b4984d4e411a837feca7a02de320abf934ce61e3ec6e45c54d61afa620"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-4.log",
+      "object": "ce7677fc9a12fa81a9a89851679f7c9a269b86fc",
+      "sha256": "15e350846c48c2bcc5dbb43c74130c8d4de547c481dae203f12f7499eb1c39b3"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-5.log",
+      "object": "9c350340b87fb74de52e26c53805a3c1079e817b",
+      "sha256": "a728e156dd3bcf6bcd3de2bb5206f1aaecf3051c6ee4bf5354a6d237f4cea49f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-5.log.input.json",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-6.log",
+      "object": "b4bd673f1cae16b915d38e13c258af803988c3cd",
+      "sha256": "d7dd4ee0c6365a9720e28597b0b8216de0891cdafcb6833b5e0e9c0f4a7d1f81"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-7.log",
+      "object": "afdd5d2be7731cc12270104e8157e58017cf2997",
+      "sha256": "be5a880a74a0689038117cc44387a484c6ad9ea389b03359ee031c6aad01588b"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-7.log.input.json",
+      "object": "b1c1cd34d76de53e87116e398263bd74b71d1545",
+      "sha256": "04f9412ccae31e46cd2c6a4ca040bcdec07fbd23b5b87c8dd18df31d812546e7"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-8.log",
+      "object": "b595ebdcb9a96fa363584e6f736d6a1aaa64b18f",
+      "sha256": "c78d9cf3a81dde416f8d82880b77b17d2e648266eb9ed3ceb2093c59872ba658"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-8.log.input.json",
+      "object": "8b3d048aeef6176e64d9f1a1254acc32088a8442",
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/check-9.log",
+      "object": "82e604f5551d9b1cb74d7eaef8e0d8c6cd71b4be",
+      "sha256": "dc280096dda9e94c69fb77d4d8726efac6db201948d3966a925189b4c3288a2c"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/discovery.json",
+      "object": "dd9adb2807d6fc7519f1bdc6d9e216748f28fcae",
+      "sha256": "66218338735dcebc93b473c88c548ba60822d2917e08650f03d6c20950136ba6"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-1/receipt.json",
+      "object": "251deebf1ac131cf44a17316c269f79c68805eae",
+      "sha256": "a9ca24d187de073e793826fbc5d35a4f689fa082115b2d46fc10666ab982f57d"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-2/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-2/affected-tests.json",
+      "object": "1a0907418e60c7e318a285b034e761191f186900",
+      "sha256": "ee3e0d55337dba712297cc6c4db7743aa129688b6a3ff9ff60345abb5bf2fb5e"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-2/check-1.log",
+      "object": "c0c343fa70a375356cb3f996a8fd522f083a60e3",
+      "sha256": "0cef00ce2d5f890dd4f2e754f4359b2819417f19427d0f9497b294d37ca093c9"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-2/discovery.json",
+      "object": "2d97540f5606496715eb8617b41882d9710c36b1",
+      "sha256": "39c7b383f2d71ef0f0af5725d096a38dc00269152a4b236bdfabc31e91fef195"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-2/receipt.json",
+      "object": "fa7819444550712440f637de7d0f02c9ffd4f86b",
+      "sha256": "579bf06219b6b60680929114310e6ceb5303f8f06dc5e8676f95c32d091853a6"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-3/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-3/affected-tests.json",
+      "object": "2c9a51b4a48db54f83050123febedcc63298fec3",
+      "sha256": "b267437005b647d4d6afbcbee0e5e515e010db312138dc7d27b21d96294103e4"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-3/check-1.log",
+      "object": "55d1f7ed359813a9aeb09b831f27c1638ddc7d56",
+      "sha256": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-3/check-2.log",
+      "object": "f3e829e8564f38200bf72b285a461b44ab726d53",
+      "sha256": "5597d5c844b25724ec9d96a079084b56dcc293e27c822bd708b35545ad8e21ca"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-3/check-3.log",
+      "object": "834e15001d5eaf40ad075e7708b2217272582e89",
+      "sha256": "265b81325109273154b9ec7375383ac05cf6ae74ba199f7ecf21f4a3b962b903"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-3/check-4.log",
+      "object": "d712cce84754fe1d33f052ff4223b724efa02151",
+      "sha256": "a1553e581091b802555bfada605af1d742f961151d7ea5a327d59613dd0fade8"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-3/check-5.log",
+      "object": "e8c7094c6ba43a1ccc56dad3cd32e86925473ccc",
+      "sha256": "2eed5d103f5937d29e53d284cb00a6079d0799f18f1b1a1b368656124a913ec4"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-3/check-6.log",
+      "object": "8356db45c5b0d7ab4be5a509be0d03a702c17949",
+      "sha256": "833336035b88ff8437b21e475929bd2e227220caf96b5cb8fe548cb4848a01c1"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-3/check-6.log.input.json",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-3/check-7.log",
+      "object": "b4bd673f1cae16b915d38e13c258af803988c3cd",
+      "sha256": "d7dd4ee0c6365a9720e28597b0b8216de0891cdafcb6833b5e0e9c0f4a7d1f81"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-3/check-8.log",
+      "object": "a5b05cb45f5c2149adbbb8118009f485198bd3fc",
+      "sha256": "f26631c7512e58625f6a74dd2021cea757e0776063de7f2861b91b0f04a6f329"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-3/check-8.log.input.json",
+      "object": "b1c1cd34d76de53e87116e398263bd74b71d1545",
+      "sha256": "04f9412ccae31e46cd2c6a4ca040bcdec07fbd23b5b87c8dd18df31d812546e7"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-3/discovery.json",
+      "object": "c2902bfadc9a5c93dd335cc6a6490489706d18f9",
+      "sha256": "05f241b2145d76598df161a0b0358ea91162c058e690379a0abd27acee1dab23"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-3/receipt.json",
+      "object": "6fd4ff7d8f6527ae440d35db142c4c59d1d00d0e",
+      "sha256": "868b23f0e4d734b4028f37832eec20ac159114841e0f62a2a653a8e2fb5d521a"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-4/.gitattributes",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-4/affected-tests.json",
+      "object": "3df4e70dd7819e62e9b3ece7fc72ac2710551d64",
+      "sha256": "4674ef9cafa7525c2ae40f3f188f9a7923d668b7569621a95b4143c01c21261b"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-4/check-1.log",
+      "object": "55d1f7ed359813a9aeb09b831f27c1638ddc7d56",
+      "sha256": "c4109cb8db16092b134395d43cbfd23b30295be7fba002c4cffb28a2b6809313"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-4/check-2.log",
+      "object": "f3e829e8564f38200bf72b285a461b44ab726d53",
+      "sha256": "5597d5c844b25724ec9d96a079084b56dcc293e27c822bd708b35545ad8e21ca"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-4/check-3.log",
+      "object": "f29c465da604f27360f4a971fae39d3819efd94f",
+      "sha256": "e23ccd58ab67db3edd61b334359be7a33dedea1774feaddfa7b7153ba0a72fc5"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-4/check-4.log",
+      "object": "d712cce84754fe1d33f052ff4223b724efa02151",
+      "sha256": "a1553e581091b802555bfada605af1d742f961151d7ea5a327d59613dd0fade8"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-4/check-5.log",
+      "object": "a750fe784c5eff3ac36e0a8c94c8bedd3385d2e8",
+      "sha256": "8ec662f1430d74561d3178691a619dea29d551609f87d4dd4618bdba062e7a2e"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-4/check-6.log",
+      "object": "43384507ed6ed66531b78635c9c928c8fde05dbe",
+      "sha256": "af7d23d79bf08793f75d45c2cb94aa51c7a519495d0798fc734f4867d5309734"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-4/check-6.log.input.json",
+      "object": "5dd6ac33d074eacffef24fad65386ce97ef42938",
+      "sha256": "8ad42bff779d830c97d096cd409a4074269c4ae4216f0f22fc36d7316625c87f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-4/check-7.log",
+      "object": "b4bd673f1cae16b915d38e13c258af803988c3cd",
+      "sha256": "d7dd4ee0c6365a9720e28597b0b8216de0891cdafcb6833b5e0e9c0f4a7d1f81"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-4/check-8.log",
+      "object": "a856e83459830e4b7783a8caf978e50ef1696a21",
+      "sha256": "3464759ca3c2d5aa4b4d18c83775307032ea366abd2792acdda8e107ae1f3907"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-4/check-8.log.input.json",
+      "object": "b1c1cd34d76de53e87116e398263bd74b71d1545",
+      "sha256": "04f9412ccae31e46cd2c6a4ca040bcdec07fbd23b5b87c8dd18df31d812546e7"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-4/discovery.json",
+      "object": "6669ca3ff68c20a9db9fa8b8bf5a308a53c35823",
+      "sha256": "af866139289f9436c119e61ba8a97a4aae07fa53e23028eacb81924d68dd4792"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/handoff-core-attempt-4/receipt.json",
+      "object": "c31ed525d3ff297c1eeeac2e3ddf1de662e7f318",
+      "sha256": "ce6367eee8c156ae3db8c4d0b8f74dfe97785f630fb2002a020b8d2ed9e4c337"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/independent-catalog-proof.json",
+      "object": "02f448ea88c6c07fdbd2beff896de3f4d2c47e55",
+      "sha256": "0cf2728e2e913669ad4ed44eb25b3fdb6b3d2cd96a1ba378f9434ce56c70105f"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/packaged-server-initial.log",
+      "object": "1a0fd66b96e16d6e6c409f0a6d393c414bce09e8",
+      "sha256": "d3e1099bf185b8b84c7842476f5f1ff57a780c2604a1de16e3ef5cbae76a47b8"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/pi-permission-proof-attempt-3.json",
+      "object": "56ae9ccb9381352b2905e5cc940fca43a6fb7c5c",
+      "sha256": "6576054c12aa9d7f59b7791ad48637548ac71662f93d4a41ca1619bbeefcce23"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/pi-permission-proof-attempt-4.json",
+      "object": "717f1488ef70cf821d455ebba4fa658c6d3a1107",
+      "sha256": "1990daac7c8767403b847a3c9062ef30b9a3c0a9ae3ccefc028e5e069816c22c"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/post-parallel-mail-1.json",
+      "object": "6972f85d63c8d008b4a6dbff24e3a173636aa66f",
+      "sha256": "f6f6792d826d413310d03bde76ac956d0066d710f73e6627f431e117d0ae64a4"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/release-node-env-corrected.log",
+      "object": "abfbfbc93d4cc441a4003f71765180807ad95340",
+      "sha256": "a94c7c49b50ecbe86de0df3e159d9fe8c5d0991aea6edc1182c42a5595e2f986"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/shared-dependency-freeze-4.json",
+      "object": "a05089f84c2bf2215f2709c219faacb9c9306a8f",
+      "sha256": "ae12609c716f7f428abeb137bb18d7958297070f1e0acfef78ebb89b70a009c1"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/supplemental-checks/check-10.log",
+      "object": "3a657510973ff4399495ae607772dc7e3d3d3a9e",
+      "sha256": "a2910245c71c29be5cdaf7175cb2974896d36d257fdbc5ee2ae1753d97153cb4"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/supplemental-checks/check-11.log",
+      "object": "c2bc4d655da715ef012e2de42ceff5827de214b7",
+      "sha256": "6cb6f7022fe42f5b1d367dcdf8adee26e09b20f9a8555d70ccb023a51408fd3d"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/supplemental-checks/check-12.log",
+      "object": "df68b4497a52f314cb90fd1a1226404d700d7181",
+      "sha256": "5e44ce78593b852205c0ae61194e421d65a9c0bfc8fac852d26473a4a621f66e"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/supplemental-checks/check-13.log",
+      "object": "5134eda48d73e2e2419cda410eb1d6900d277570",
+      "sha256": "61a0f4ba2e8f8d9a120544b5f7e7f4a2223696cf772f54f3bfeef35e22566a2b"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/supplemental-checks/check-13.log.input.json",
+      "object": "2cbb7eeacffa46ae8d4b87ad5327f3d42e602dc1",
+      "sha256": "7e49baff79ddb55f53d4dedab8cac8563c1c8ca37438a9ad30f6215246e7bb7a"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/supplemental-checks/check-14.log",
+      "object": "15a0f621f8ce7c37f0d9e11c6f6c7f894c9a3dfa",
+      "sha256": "f57dcbb1a5f698ce34705d30abccff31e4f4ced12a9086c208a58474e80ba786"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/supplemental-checks/check-14.log.input.json",
+      "object": "408aa4c9e83ab2b5b0b48686a67439563caa4fc2",
+      "sha256": "b0f85b1c98e3c071d704047a674bee44cec00de90be4b00848774e149b915101"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/supplemental-checks/check-15.log",
+      "object": "3c5a9a57c24830975950fbfc46b86d041ec2e6d8",
+      "sha256": "99d757e1f34835462d59d4a4eb9de8884bb5adc6ecd0d241e8b15a4ff832ecc0"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/supplemental-checks/check-15.log.input.json",
+      "object": "19717afd67eed9feacca3b97f8cb48e5b4f2430a",
+      "sha256": "1b1721c22354c51dde016b3f77580c6b6792ccc9b34926b1079d1f3f167c5db0"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/supplemental-checks/check-9.log",
+      "object": "1b47ce93f0bdff50e2afc3a36080a87a15e455ca",
+      "sha256": "4334701fd93dbf1155020a2accb6ef1d52fd66686f817f4baeeb591d29144c72"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/supplemental-checks/check-9.log.input.json",
+      "object": "8b3d048aeef6176e64d9f1a1254acc32088a8442",
+      "sha256": "1836341f44074cd76fa7a2a809290ab98855fa12f7801a121ee2eada1a401267"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/evidence/welink-mail-20261215/supplemental-checks/result.json",
+      "object": "33a441681aaed64cb269fe6ef81820e15c4879eb",
+      "sha256": "1eb40c46e4c1b214140711428eb419ae1d941cb2977b067ca8944c07e2dc63bb"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/proposal.md",
+      "object": "5b407b02a3cefa5f49144962aa991ce5a89e819a",
+      "sha256": "1ceb8e46379145aee97438f0240adf53cf61591acdd9b880887b9bf3a4166f79"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/qa.md",
+      "object": "42ab8aaf46958288139852140f7cb3086fa336e7",
+      "sha256": "8d3df2dd92bb43a7a1cb9d5e6db86154f0a7c3c3cbe4c9dd7b7b19fe12fe5d0d"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/tasks.md",
+      "object": "034b961b6345063bb573ca3fa76ba2dd8122c799",
+      "sha256": "774817f658ab5c6fadddf21a23827d36e96d54cac994789939cd684b7912f394"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/welink-mail-20261215.md",
+      "object": "b1bbd3358b4ac04f467d94807156e313b1091c16",
+      "sha256": "0bad80c76fc22a7090e303cb6f86679cc7548a10a697b9e5b4ed11555283f482"
+    },
+    {
+      "file": "docs/requirements/shared/rel022-connector-capabilities-and-automation-reliability/welink-mail-intranet-check-20261215.md",
+      "object": "74ff802614b30b2ba5edd9471a8ef617931e9681",
+      "sha256": "57c997623a2bfb89351a2cf6119a2b1a49d0193895b682520682a1092e4a32cd"
+    }
+  ],
+  "remaining": [
+    "Production vendor verification, exact candidate Windows and release remain separate; source handoff status is recorded without promoting failed guards"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-15T13:56:30.902Z",
+  "status": "failed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "lint"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T13:56:30.966Z",
+      "finishedAt": "2026-12-15T13:56:31.865Z",
+      "sha256": "5597d5c844b25724ec9d96a079084b56dcc293e27c822bd708b35545ad8e21ca"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T13:56:31.870Z",
+      "finishedAt": "2026-12-15T13:57:18.720Z",
+      "sha256": "b90cfe3db789e3cc766ce02a8e8dff58af9f7794a819bd4112f3a1f317e65755"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-15T13:57:18.723Z",
+      "finishedAt": "2026-12-15T13:57:46.942Z",
+      "sha256": "1c117da7521761d628ba9a917715f33522b97489742479a118ab7c8446d21375"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-4.log",
+      "status": "failed",
+      "startedAt": "2026-12-15T13:57:46.945Z",
+      "finishedAt": "2026-12-15T13:58:29.700Z",
+      "sha256": "2f2fdac2b7f3d674e042931d54c1d0da6724e9d1443d4c3c72b085f86b0603f6"
+    }
+  ],
+  "selection": {
+    "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+    "platform": "win32",
+    "relatedTests": []
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:\\Myself\\vibe_coding\\ai_bot\\scripts\\release\\preflight-vitest.mjs run C:\\Myself\\vibe_coding\\ai_bot\\docs\\requirements\\shared\\rel022-connector-capabilities-and-automation-reliability\\evidence\\welink-mail-20261215\\handoff-metadata-attempt-1\\check-4.log.input.json\n\n⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯\n\n FAIL  scripts/testing/file-size-ratchet.test.ts > source files stay a readable size > no listed file grows, and no new file over 1,000 lines goes unlisted\nAssertionError: See server/host/README.md: expected [ Array(1) ] to deeply equal []\n\n- Expected\n+ Received\n\n- []\n+ [\n+   \"src/components/AttachmentPreview.tsx grew to 1038 lines (listed at 1025): move code out, do not add here\",\n+ ]\n\n ❯ scripts/testing/file-size-ratchet.test.ts:74:51\n     72|       }\n     73|     }\n     74|     expect(problems, \"See server/host/README.md\").toEqual([]);\n       |                                                   ^\n     75|   });\n     76| });\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯\n\n FAIL  src/lib/copy-text.guard.test.ts > clipboard writes > go through copyText, never navigator.clipboard.writeText directly\nAssertionError: expected [ Array(1) ] to deeply equal []\n\n- Expected\n+ Received\n\n- []\n+ [\n+   \"components/bot-panel/LibraryTab.tsx\",\n+ ]\n\n ❯ src/lib/copy-text.guard.test.ts:24:20\n     22|   it(\"go through copyText, never navigator.clipboard.writeText directl…\n     23|     const direct = files.filter((file) => file.name !== HELPER && DIRE…\n     24|     expect(direct).toEqual([]);\n       |                    ^\n     25|   });\n     26|\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯\n\n FAIL  src/lib/copy-text.guard.test.ts > clipboard writes > scans the real sources: the helper itself is the one direct write it finds\nAssertionError: expected [ …(2) ] to deeply equal [ 'lib/copy-text.ts' ]\n\n- Expected\n+ Received\n\n  [\n+   \"components/bot-panel/LibraryTab.tsx\",\n    \"lib/copy-text.ts\",\n  ]\n\n ❯ src/lib/copy-text.guard.test.ts:29:91\n     27|   it(\"scans the real sources: the helper itself is the one direct writ…\n     28|     expect(files.length).toBeGreaterThan(100);\n     29|     expect(files.filter((file) => DIRECT_WRITE.test(file.text)).map((f…\n       |                                                                                           ^\n     30|     for (const sample of [\"navigator.clipboard.writeText(x)\", \"navigat…\n     31|       expect(DIRECT_WRITE.test(sample), sample).toBe(true);\n\n⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯\n\n",
+  "finishedAt": "2026-12-15T13:58:29.703Z"
+}

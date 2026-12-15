@@ -4,11 +4,14 @@ export type WorkBuddyBridgeOperation = "probe" | "inspect" | "create" | "load" |
 export const WORKBUDDY_RENDERER = String.raw`async function ({ operation, args, account, key }) {
   const wb = globalThis.__wbInvoke;
   const version = globalThis.workbuddyDesktop?.appVersion;
-  if (typeof wb !== "function" || !["5.12.2", "5.13.1"].includes(version)) throw Error("Unsupported WorkBuddy desktop bridge.");
+  if (typeof version !== "string" || !/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(version)) throw Error("AIBOT_WORKBUDDY_version");
+  if (typeof wb !== "function" || typeof globalThis.__wbEventBridge !== "function") throw Error("AIBOT_WORKBUDDY_protocol");
   const identity = async () => {
     const value = await wb("auth:getAccount", undefined);
     const uid = value?.account?.uid ?? value?.uid;
-    if (typeof uid !== "string" || !uid || account && uid !== account) throw Error("WorkBuddy account changed or signed out.");
+    if (value == null || value.account === null || uid === "") throw Error("AIBOT_WORKBUDDY_login");
+    if (typeof uid !== "string" || !uid.trim()) throw Error("AIBOT_WORKBUDDY_protocol");
+    if (account && uid !== account) throw Error("AIBOT_WORKBUDDY_account");
     return { account: uid, version };
   };
   await identity();

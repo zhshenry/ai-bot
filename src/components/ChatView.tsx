@@ -104,6 +104,7 @@ import { groupTranscript, isStatusActivity, turnDurations, workedLabel } from "@
 import { StatusActivityRow } from "@/components/StatusActivityRow";
 import { CancelledTurnRow } from "./CancelledTurnRow";
 import { ActivityRun } from "./ActivityRun";
+import { isCommunicationActivity } from "@/lib/communication-card-data";
 import { TurnNarrationRun } from "./TurnNarrationRun";
 import { BubbleEditor } from "./BubbleEditor";
 import { ReplyBlocks } from "./ReplyBlocks";
@@ -671,7 +672,7 @@ const MessagesList = memo(function MessagesList({
                   />
                 );
               }
-              if (!showToolCalls && !m.comm && !m.threadRef && !m.relay && !m.checkBack && !m.dataResult) return null;
+              if (!showToolCalls && !m.comm && !m.threadRef && !m.relay && !m.checkBack && !m.dataResult && !isCommunicationActivity(m)) return null;
               return <ActivityChip message={m} place={place} />;
             }
             case "digest":

@@ -1,18 +1,43 @@
-// TRAE CN 3.4.25's loaded chat module exports its initialized native services.
+// TRAE CN 3.4.25 and 3.4.33 expose initialized services through named bundle exports.
 async function traeRenderer(input: { operation: string; args: Record<string, any>; key: string; version: string; account?: string }) {
   const root = globalThis as any, ipc = root.vscode?.ipcRenderer, { operation, args } = input;
-  const fail = () => { throw new Error("TRAE native protocol or account changed."); };
-  if (input.version !== "3.4.25" || !ipc?.invoke) fail();
+  const fail = (reason = "protocol"): never => { throw new Error(`AIBOT_PEER_${reason}`); };
+  if (!/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(input.version)) fail();
+  const version = root.vscode?.context?.configuration?.()?.product?.appVersion ?? root._VSCODE_PRODUCT_JSON?.appVersion;
+  if (!version || !ipc?.invoke) throw new Error("TRAE native services are still initializing.");
+  if (version !== input.version || typeof ipc.invoke !== "function") fail();
   const url = new URL(root.location.href), path = decodeURIComponent(url.pathname), at = path.indexOf("/resources/app/");
   if (at < 0) fail();
   const nativeUrl = new URL(url.href); nativeUrl.pathname = path.slice(0, at) + "/resources/app/node_modules/@byted-icube/ai-modules-chat/dist/index.mjs";
   const load = new Function("url", "return import(url)");
   const module = await load(nativeUrl.href), require = module.__webpack_require__;
   if (typeof require !== "function") fail();
-  const core = require(86523).chatSessionService, stores = require(66204), user = stores.userStore.currentUser.get();
-  const account = user?.userId, version = root._VSCODE_PRODUCT_JSON?.appVersion;
-  if (!account || typeof account !== "string" || version && version !== input.version || input.account && account !== input.account || !core?.chatApi) fail();
   const state = root[input.key] ??= { jobs: new Map() };
+  if (!state.services) {
+    let coreModule: any, stores: any;
+    if (require.m && typeof require.m === "object") {
+      const entries = Object.entries(require.m);
+      if (entries.length > 50000) fail();
+      const exporting = (source: string, name: string) => new RegExp(`(?:[,{])\\s*["']?${name}["']?\\s*:\\s*(?:\\(\\s*\\)\\s*=>|function\\b)`).test(source);
+      const candidates = entries.filter((entry): entry is [string, (...args: any[]) => unknown] => typeof entry[1] === "function").map(([id, factory]) => ({ id, source: Function.prototype.toString.call(factory) }));
+      const cores = candidates.filter(entry => exporting(entry.source, "chatSessionService"));
+      const domains = candidates.filter(entry => ["userStore", "sessionStore", "streamStore", "streamDomainService"].every(name => exporting(entry.source, name)));
+      if (cores.length !== 1 || domains.length !== 1) fail();
+      coreModule = require(cores[0].id); stores = require(domains[0].id);
+    } else if (input.version === "3.4.25") {
+      coreModule = require(86523); stores = require(66204);
+    } else fail();
+    state.services = { core: coreModule?.chatSessionService, stores };
+  }
+  const { core, stores } = state.services;
+  if (!stores || typeof stores.userStore?.currentUser?.get !== "function") fail();
+  const account = stores.userStore.currentUser.get()?.userId;
+  if (!account || typeof account !== "string") fail("login");
+  if (input.account && account !== input.account) fail("account");
+  if (!core || !stores || !["listSessions", "getSession", "getMessages", "stopSession"].every(name => typeof core.chatApi?.[name] === "function")
+    || !["refreshSession", "createSession", "readModelSelection", "sendMessage", "renameSession", "deleteSession"].every(name => typeof core[name] === "function")
+    || typeof core.projectApi?.listProjects !== "function" || typeof stores.userStore?.currentUser?.get !== "function"
+    || typeof stores.sessionStore?.sessionById?.get !== "function" || typeof stores.streamStore?.contextBySessionId?.get !== "function" || typeof stores.streamDomainService?.createUserMessage !== "function") fail();
   const assertProject = () => {
     const workspace = root.vscode.context?.configuration()?.workspace, folder = workspace?.uri ?? workspace?.folderUri;
     const normalize = (path: string) => path.replace(/^\/(?=[a-z]:)/i, "").replaceAll("\\", "/").replace(/\/$/, "").toLowerCase();
@@ -107,7 +132,7 @@ async function traeRenderer(input: { operation: string; args: Record<string, any
 }
 export const TRAE_RENDERER = traeRenderer.toString();
 
-// TRAE CN 3.4.25's Agent window opens its native IDE through this registered command.
+// TRAE CN 3.4.25 and 3.4.33 open their native IDE through this registered command.
 async function openTraeIde() {
   const root = globalThis as any, url = new URL(root.location.href), path = decodeURIComponent(url.pathname), index = path.indexOf("/resources/app/");
   if (index < 0) throw new Error("Unverified native app page.");

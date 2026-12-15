@@ -1,0 +1,7 @@
+import {readFileSync,readdirSync,writeFileSync} from 'node:fs';
+const base='docs/requirements/shared/rel005-upstream-retirement-and-identity',evidence=base+'/evidence/routine-context-menu-20261215';
+const files=['docs/requirements/README.md',base+'/proposal.md',base+'/tasks.md',base+'/qa-routine-context-menu-20261215.md'];
+function add(folder){for(const entry of readdirSync(folder,{withFileTypes:true})){if(entry.name.startsWith('handoff-')||entry.name==='final-status.json')continue;const path=folder+'/'+entry.name;if(entry.isDirectory())add(path);else files.push(path);}}
+add(base+'/prototype/routine-context-menu-20261215');add(evidence);
+const input={requirement:'REL005',scope:'例行任务右键菜单需求记录、隔离预览及UI证据；标准源码回执独立认证，不将运行中或失败的源码检查计作就绪',files,checks:[['node','--check',base+'/prototype/routine-context-menu-20261215/serve.mjs']],remaining:['源码回执与最终指纹以本项final-status.json为准，本份只交接列明文档、预览及证据。','准确候选完整Windows、真实安装及发行另验。'],blockers:[]};
+const name=process.argv[2]??'handoff-docs';writeFileSync('.aibot-scratch/verify-tools/routine-context-menu-20261215/'+name+'.json',JSON.stringify(input,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify({files:files.length,name}));

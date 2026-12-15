@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "version": "3.4.33",
+  "modules": 3048,
+  "core": [
+    736
+  ],
+  "stores": [
+    45132
+  ],
+  "realProviderRequests": 0
+}

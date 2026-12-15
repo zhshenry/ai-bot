@@ -1,0 +1,18 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/desktop-apps/peer-checkin-http.test.ts (7 tests) 38ms
+ ✓ server/peer-checkin.e2e.test.ts (2 tests) 48912ms
+   ✓ actual Pi uses qoder-cn-desktop's signed routine over independent HTTP without Desktop or CSV  24971ms
+   ✓ actual Pi uses trae-cn-desktop's signed routine over independent HTTP without Desktop or CSV  23939ms
+ ✓ server/desktop-apps/peer-checkin.test.ts (22 tests) 2665ms
+   ✓ an empty successful Qoder poll remains waiting instead of failing the browser login  1535ms
+ ✓ server/desktop-apps/peer-connection.test.ts (19 tests) 2045ms
+ ✓ server/desktop-apps/peer-checkin-device.test.ts (7 tests) 110ms
+ ✓ src/components/DesktopPeerCard.dom.test.ts (11 tests) 99ms
+
+ Test Files  6 passed (6)
+      Tests  68 passed (68)
+   Start at  23:09:50
+   Duration  62.07s (transform 3.63s, setup 3.68s, import 2.97s, tests 53.87s, environment 499ms)
+

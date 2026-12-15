@@ -112,8 +112,8 @@ it("names no conversation while the bot has only one, and shows what is loaded w
   expect(rows("page").map((row) => row.textContent)).toEqual(["Page m1https://aaaaaaaaaaaaaaaaaaaa.mausbot.page/"]);
   expect(rows("app").map((row) => row.textContent)).toEqual(["App m2"]);
   vi.stubGlobal("fetch", vi.fn(async () => new Response("{}", { status: 500 })));
-  await render(makeBot({ id: "other" }));
-  expect(rows("app").map((row) => row.textContent)).toEqual(["App m2Launch plan"]);
+  await render(makeBot({ id: "other", mainThreadId: "t1" }));
+  expect(rows("app").map((row) => row.textContent)).toEqual(["App m2"]);
 });
 
 it("shows the newest few of a long group, then Show all opens the rest in place", async () => {
@@ -127,4 +127,27 @@ it("shows the newest few of a long group, then Show all opens the rest in place"
   expect(rows("app")).toHaveLength(30);
   expect(host.querySelector('[data-library-more="apps"]')).toBeNull();
   expect(host.querySelector('[data-library-more="pages"]')).toBeNull();
+});
+
+const rightClick = (target: Element) => act(async () => { target.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 20, clientY: 20 })); });
+const menuItems = () => [...document.querySelectorAll<HTMLButtonElement>('[role="menu"] [role="menuitem"]')];
+
+it("right-clicking a page offers open, copy link and locate message; locate jumps to where it was made", async () => {
+  await render(makeBot());
+  await rightClick(rows("page")[0]!);
+  expect(menuItems().map((item) => item.textContent)).toEqual(["Open page", "Copy link", "Locate message"]);
+  await act(async () => menuItems()[0]!.click());
+  expect(fixture.opened).toEqual(["https://bbbbbbbbbbbbbbbbbbbb.mausbot.page/"]);
+  await rightClick(rows("page")[0]!);
+  await act(async () => menuItems()[2]!.click());
+  expect(fixture.dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "scout", threadId: "t2" });
+  expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "focusMessage", threadId: "t2", messageId: "p2" });
+});
+
+it("right-clicking a file offers download and locate message", async () => {
+  await render(makeBot());
+  await rightClick(host.querySelector('[data-panel-card="files"] li')!.firstElementChild!);
+  expect(menuItems().map((item) => item.textContent)).toEqual(expect.arrayContaining(["Download", "Locate message"]));
+  await act(async () => menuItems().find((item) => item.textContent === "Locate message")!.click());
+  expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "focusMessage", threadId: "t3", messageId: "f3" });
 });

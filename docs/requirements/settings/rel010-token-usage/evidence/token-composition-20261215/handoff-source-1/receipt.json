@@ -1,0 +1,60 @@
+{
+  "schema": 2,
+  "requirement": "REL010",
+  "scope": "按已选构成稿实现 Bot 选择、统一周期、缓存与未缓存输入及输出构成、模型占比和全部 Bot 同连接聚合，保留历史与缺失边界",
+  "head": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    {
+      "file": "src/components/settings/pages/TokenUsagePage.tsx",
+      "object": "6db960e4c110b6810019fc973e7fe7f457c7776e",
+      "sha256": "1c8df0c18f5274a5aa99d69ae82c5c31a5da37df8379ec330ad05a95d15c27ea"
+    },
+    {
+      "file": "src/components/settings/pages/TokenUsagePage.css",
+      "object": "3093542fc40d593308769add9135555e27a69eab",
+      "sha256": "c744d65ef94b5eea607d4716a25a2460a9001c5d6e3c07f5ae542b20d912bfb5"
+    },
+    {
+      "file": "src/components/settings/pages/TokenUsageBreakdown.tsx",
+      "object": "81e237a7643b531a179a39748d644f3d18d55fc4",
+      "sha256": "72d1f43e6f3df823a486770e8a377ab615369eea1d4244bd52aa4ec8fadb790a"
+    },
+    {
+      "file": "src/components/settings/pages/TokenUsagePage.test.ts",
+      "object": "adbf144346193a1fcd743501c9d7ac4b6b3507a2",
+      "sha256": "c34034917f37501c28d95122cd2df9f236268b737600299acb75afd11095e7dd"
+    },
+    {
+      "file": "src/components/settings/pages/token-usage-view.ts",
+      "object": "b0e6885c58f9943051c8cf6da81dae9fbfffa379",
+      "sha256": "60803990e72278b161c256aa2c0ad3f513f8aba36d98ad87ffcf32aceee7aa1d"
+    },
+    {
+      "file": "src/components/settings/pages/token-usage-view.test.ts",
+      "object": "a62c6721e862bb38feb90124a2e12b987851ad79",
+      "sha256": "1903fd979fa1a341123e506e0fc43233deb54150362df0e98632efc3e2d85a9d"
+    },
+    {
+      "file": "src/locales/en.json",
+      "object": "b3589c9c81ec737be8664d39ca75cca352cbd866",
+      "sha256": "c35e975e997df60ba258da6042f8616055d01bb283b76a973fa09719dbd74532"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "object": "8aad2bcf11c4018a786e2daf1e826f06e781b15e",
+      "sha256": "4c56f4c81d19c9f05af897026d5db5c31890934988b28abda23bdda827cd88f9"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "object": "dba03135e33a0105850d99ed4e3d88359d90c8a9",
+      "sha256": "73ff2d7d848d169f7a1ae75e8a283a2a3166f583a49596004184f11feeec179c"
+    }
+  ],
+  "remaining": [
+    "完整 Windows 候选门禁、安装版与公开发行未执行；本次不包含提交、推送或发版"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-15T11:09:56.700Z",
+  "status": "running",
+  "checks": []
+}

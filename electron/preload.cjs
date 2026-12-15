@@ -128,6 +128,15 @@ const bridge = {
     list: () => invokeWithPlainError("feedback:list"),
     delivery: force => invokeWithPlainError("feedback:delivery", force),
     setMode: mode => invokeWithPlainError("feedback:mode", mode),
+    chooseCli: () => invokeWithPlainError("feedback:choose-cli"),
+    resetCli: () => invokeWithPlainError("feedback:reset-cli"),
+    installCli: () => invokeWithPlainError("feedback:install-cli"),
+    checkLogin: () => invokeWithPlainError("feedback:check-login"),
+    login: restart => invokeWithPlainError("feedback:login", restart),
+    cancelLogin: () => invokeWithPlainError("feedback:cancel-login"),
+    openLoginUrl: () => invokeWithPlainError("feedback:login-url"),
+    openLoginTerminal: () => invokeWithPlainError("feedback:login-terminal"),
+    onLoginState: callback => { const listener = (_event, value) => callback(value); ipcRenderer.on("feedback:login-state", listener); return () => ipcRenderer.removeListener("feedback:login-state", listener); },
     send: (id, channel) => invokeWithPlainError("feedback:send", id, channel),
     refresh: id => invokeWithPlainError("feedback:refresh", id),
     export: id => invokeWithPlainError("feedback:export", id),
@@ -135,6 +144,7 @@ const bridge = {
     copyWelink: id => invokeWithPlainError("feedback:copy-welink", id),
   },
   platform: process.platform,
+  pickWelinkCli: () => invokeWithPlainError("feedback:pick-cli"),
   /** This app's version, and whether this page is this app's own (served by this computer, not a server from the Server menu). */
   app: { version: appVersion, ownPage: isLocalPage },
   // Safe on a cloud page: the person chooses in a native menu, or a circle of the rail main listed (only for this app's

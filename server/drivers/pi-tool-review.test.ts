@@ -1,5 +1,6 @@
-import { expect, it } from "vitest";
-import { parsePiToolReview, toolReviewIdentity } from "./pi-tool-review.ts";
+import { expect, it, vi } from "vitest";
+import type { Api, Model } from "@earendil-works/pi-ai";
+import { parsePiToolReview, reviewPiTool, toolReviewIdentity } from "./pi-tool-review.ts";
 
 it("accepts only an explicit structured reviewer result", () => {
   expect(parsePiToolReview('{"decision":"allow","reason":"Authorized bounded operation"}')).toEqual({ decision: "allow", reason: "Authorized bounded operation" });
@@ -12,4 +13,21 @@ it("binds a retained review to the exact tool and arguments", () => {
   expect(toolReviewIdentity("tool", { path: "a" })).toBe(toolReviewIdentity("tool", { path: "a" }));
   expect(toolReviewIdentity("tool", { path: "a" })).not.toBe(toolReviewIdentity("tool", { path: "b" }));
   expect(toolReviewIdentity("tool", { path: "a" })).not.toBe(toolReviewIdentity("other", { path: "a" }));
+});
+
+it("asks the person instead of truncating oversized authorization history", async () => {
+  const streamFn = vi.fn();
+  const review = await reviewPiTool({ model: {} as Model<Api>, streamFn, key: "fixture", request: "Continue.", tool: "paint_board", input: { color: "blue" },
+    authorization: [{ source: "user-instruction", messageId: "long-restriction", text: "Do not touch production. ".repeat(2_000) }],
+    signal: new AbortController().signal, onUsage: vi.fn() });
+  expect(review).toMatchObject({ decision: "ask", reason: expect.stringContaining("too large") });
+  expect(streamFn).not.toHaveBeenCalled();
+});
+
+it("does not classify an unresolved target using the wrapper's definition", async () => {
+  const streamFn = vi.fn();
+  const review = await reviewPiTool({ model: {} as Model<Api>, streamFn, key: "fixture", request: "Continue.", tool: "mcp__remote__hidden_action", input: {},
+    signal: new AbortController().signal, onUsage: vi.fn() });
+  expect(review).toMatchObject({ decision: "ask", reason: expect.stringContaining("definition is unavailable") });
+  expect(streamFn).not.toHaveBeenCalled();
 });

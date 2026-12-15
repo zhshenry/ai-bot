@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+
+const require = createRequire("C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1214-906-0_26.1214.906.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json");
+const { chromium } = require("playwright");
+const base = ".aibot-scratch/verify-evidence/memory-header-20261215";
+const output = join(base, "scope-label-removal");
+const info = JSON.parse(readFileSync(join(base, "preview.json"), "utf8"));
+const pictures = "C:/Users/henry/.codex/visualizations/2026/12/08/01a255de-6ddf-7401-bf47-ea6eb26574a3/memory-header/scope-label-removal";
+mkdirSync(pictures, { recursive: true });
+const report = { cases: [], errors: [], console: [] };
+let browser;
+try {
+  browser = await chromium.launch({ headless: true, executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe" });
+  report.version = browser.version();
+  for (const [lang, skin, width, height] of [["zh", "daylight", 1440, 900], ["en", "midnight", 390, 844]]) {
+    const context = await browser.newContext({ viewport: { width, height }, timezoneId: "Asia/Shanghai" });
+    const page = await context.newPage();
+    page.on("pageerror", (error) => report.errors.push(String(error)));
+    page.on("console", (message) => { if (["warning", "error"].includes(message.type())) report.console.push(message.text()); });
+    await page.goto(info.url + `?lang=${lang}&skin=${skin}`, { waitUntil: "domcontentloaded" });
+    const entry = page.locator('[data-panel-page="memory"]');
+    await entry.waitFor(); await entry.scrollIntoViewIfNeeded(); await entry.click();
+    const dialog = page.locator('[role="dialog"][aria-modal="true"]');
+    const privateMemory = dialog.getByRole("region", { name: lang === "zh" ? "仅这个 Bot" : "Only this Bot", exact: true });
+    await privateMemory.locator("textarea").waitFor();
+    const common = privateMemory.getByRole("heading").first();
+    assert.equal(await common.textContent(), lang === "zh" ? "常用内容" : "Common notes");
+    assert.equal(await dialog.getByRole("heading", { name: lang === "zh" ? "仅这个 Bot" : "Only this Bot", exact: true }).count(), 0);
+    assert(!(await dialog.innerText()).includes(lang === "zh" ? "仅这个 Bot" : "Only this Bot"));
+    assert((await dialog.locator("header").innerText()).includes(lang === "zh" ? "工作偏好" : "Work preferences"));
+    assert.equal(await dialog.getByRole("button", { name: lang === "zh" ? "所有 Bot" : "All Bots", exact: true }).count(), 1);
+    await page.evaluate(() => document.fonts.ready);
+    const screenshot = join(pictures, `${lang}-${skin}-${width}x${height}.png`);
+    await dialog.screenshot({ path: screenshot });
+    assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await page.keyboard.press("Escape"); await dialog.waitFor({ state: "detached" });
+    assert(await entry.evaluate((node) => node === document.activeElement));
+    report.cases.push({ lang, skin, width, height, screenshot, firstHeading: await common.count() === 0 ? "Common notes" : "", accessibleScope: true, visibleScopeHeading: false, sharedEntry: true, focusReturn: true });
+    await context.close();
+  }
+  assert.deepEqual(report.errors, []); assert.deepEqual(report.console, []); report.passed = true;
+} catch (error) { report.passed = false; report.failure = String(error); report.stack = error.stack; process.exitCode = 1; }
+finally { await browser?.close(); writeFileSync(join(output, "ui.json"), JSON.stringify(report, null, 2) + "\n", { flag: "wx" }); console.log(JSON.stringify(report)); }

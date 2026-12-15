@@ -1,0 +1,19 @@
+{
+  "requirement": "REL020",
+  "scope": "Requirement proposal, tasks and register plus read-only current native registry audits; core 43-file/12-check handoff passed separately",
+  "files": [
+    "docs/requirements/README.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/factory-discovery-audit.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/merged-registry-audit.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/metadata-checklist.json"
+  ],
+  "checks": [["pnpm", "i18n:check"]],
+  "remaining": [
+    "Core behavior and packaging are covered by handoff-core/receipt.json; its unchanged discovered consumers still require the next exact release candidate full eight-shard Windows matrix.",
+    "Real controlled vendor account, native-window behavior, installer and release remain unverified for this increment.",
+    "Independent TRAE/Qoder check-in auth, device bootstrap and Desktop-closed provider execution remain pending; Bot and CSV contracts are retained."
+  ],
+  "blockers": []
+}

@@ -1,0 +1,12 @@
+{
+  "files": [
+    {
+      "file": "src/components/OperationReceiptCard.tsx",
+      "sha256": "d4a47b6f9fb4035e0cb05c26ba156e34d2e3415bffd804d57be83d3fa6822085"
+    },
+    {
+      "file": "src/components/OperationReceiptCard.dom.test.ts",
+      "sha256": "e27cccb88d707cd16ee77a9d04d955b4626089f7bb06669f56abae804a790f22"
+    }
+  ]
+}

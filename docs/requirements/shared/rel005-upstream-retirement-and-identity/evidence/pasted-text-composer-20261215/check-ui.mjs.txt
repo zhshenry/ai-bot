@@ -1,0 +1,82 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+const require = createRequire("C:/Program Files/WindowsApps/OpenAI.CodexPrimaryRuntime.v26-1214-906-0_26.1214.906.0_x64__3k8sg7r9htsxt/dependencies/node/node_modules/playwright/package.json");
+const { chromium } = require("playwright");
+const output = ".aibot-scratch/verify-evidence/pasted-text-composer-20261215";
+const info = JSON.parse(readFileSync(join(output, "preview.json"), "utf8"));
+const pictures = "C:/Users/henry/.codex/visualizations/2026/12/08/01a255de-6ddf-7401-bf47-ea6eb26574a3/pasted-text-composer";
+mkdirSync(pictures, { recursive: true });
+const tag = process.argv[2] ?? "first";
+const report = { startedAt: new Date().toISOString(), info, cases: [], errors: [], console: [] };
+let browser, page;
+async function paste(text) {
+  await page.locator("textarea").evaluate((input, value) => {
+    input.focus();
+    const data = new DataTransfer(); data.setData("text/plain", value);
+    input.dispatchEvent(new ClipboardEvent("paste", { clipboardData: data, bubbles: true, cancelable: true }));
+  }, text);
+}
+async function geometry() {
+  return page.evaluate(() => {
+    const card = document.querySelector("[data-pasted-text-attachment]");
+    const shell = document.querySelector('[data-look="composer"]');
+    const row = document.querySelector("[data-composer-row]");
+    const rect = (element) => { const r = element.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height, right: r.right, bottom: r.bottom }; };
+    return { card: rect(card), shell: rect(shell), row: rect(row), summary: rect(card.querySelector("div")), inside: shell.contains(card), border: getComputedStyle(card).borderTopWidth, rowBorder: getComputedStyle(row).borderTopWidth, background: getComputedStyle(card).backgroundColor, buttons: [...card.querySelectorAll("button")].map(rect), overflow: document.documentElement.scrollWidth > innerWidth };
+  });
+}
+try {
+  browser = await chromium.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true });
+  report.browser = browser.version();
+  for (const [lang, skin, width, height] of [["zh", "daylight", 1200, 480], ["en", "midnight", 1200, 480], ["zh", "daylight", 390, 844], ["en", "midnight", 390, 844], ["en", "daylight", 320, 640]]) {
+    const created = await fetch(info.backend + "/api/bots", { method: "POST", headers: { "content-type": "application/json", origin: info.backend }, body: JSON.stringify({ name: "CODEX监管员", color: "red" }) });
+    assert(created.ok); const { bot } = await created.json();
+    const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 1, timezoneId: "Asia/Shanghai", locale: lang === "zh" ? "zh-CN" : "en-US" });
+    page = await context.newPage();
+    page.on("pageerror", (error) => report.errors.push(String(error)));
+    page.on("console", (message) => { if (["warning", "error"].includes(message.type())) report.console.push(message.text()); });
+    const url = info.url + `?lang=${lang}&skin=${skin}&bot=${bot.id}`;
+    await page.goto(url, { waitUntil: "domcontentloaded" });
+    const cards = page.locator("[data-pasted-text-attachment]"), input = page.locator("textarea");
+    await cards.first().waitFor(); await page.evaluate(() => document.fonts.ready);
+    await input.evaluate((element) => element.blur());
+    const box = await geometry();
+    assert(box.inside && !box.overflow); assert.equal(box.border, "0px"); assert.equal(box.rowBorder, "0px");
+    assert(box.card.x >= box.shell.x && box.card.right <= box.shell.right + 1);
+    assert(box.summary.width >= 70);
+    assert(box.buttons.every((button) => button.x >= box.card.x && button.right <= box.card.right + 1));
+    assert(box.card.bottom < box.row.y);
+    const picture = join(pictures, `${tag}-${lang}-${skin}-${width}.png`);
+    await page.screenshot({ path: picture });
+    const sample = await cards.first().getAttribute("title");
+    await input.fill("Please check this draft");
+    await cards.first().getByRole("button", { name: lang === "zh" ? "展开粘贴的全文到输入框" : "Expand pasted text into input", exact: true }).click();
+    assert.equal(await cards.count(), 0);
+    assert.equal(await input.inputValue(), `Please check this draft\n\n${sample}`);
+    assert(await input.evaluate((node) => node === document.activeElement && node.selectionStart === node.value.length));
+    await page.goto(url + "&mode=empty", { waitUntil: "domcontentloaded" });
+    await input.waitFor();
+    const first = Array.from({ length: 13 }, (_, n) => `REMOVE_${n} fixture text`).join("\n");
+    const second = Array.from({ length: 13 }, (_, n) => `KEEP_${n} ${"actual paste payload ".repeat(10)}`).join("\n") + "\nEND_OF_SECOND_BODY";
+    await input.fill("Verify pasted payload"); await paste(first); await paste(second);
+    assert.equal(await cards.count(), 2);
+    assert.equal(await input.inputValue(), "Verify pasted payload");
+    const multi = join(pictures, `${tag}-${lang}-${skin}-${width}-multiple.png`);
+    await page.screenshot({ path: multi });
+    assert(!(await geometry()).overflow);
+    await cards.first().getByRole("button", { name: lang === "zh" ? "移除粘贴的文字" : "Remove pasted text", exact: true }).click();
+    assert.equal(await cards.count(), 1);
+    const sent = page.waitForRequest((request) => request.method() === "POST" && request.url().includes(`/api/bots/${bot.id}/messages`));
+    await page.locator("[data-composer-actions] button").filter({ has: page.locator("svg.lucide-arrow-up") }).click();
+    const request = await sent, body = request.postDataJSON();
+    assert(body.text.includes(second)); assert(!body.text.includes("REMOVE_")); assert.equal(body.text.split("END_OF_SECOND_BODY").length, 2);
+    await page.waitForFunction(() => document.querySelectorAll("[data-pasted-text-attachment]").length === 0);
+    const response = await request.response(); assert(response?.ok());
+    report.cases.push({ botId: bot.id, lang, skin, width, height, screenshot: picture, multipleScreenshot: multi, geometry: box, fullTextExpanded: true, focusAtEnd: true, twoPastesWrapped: true, removeIndependent: true, fixtureSendBodyComplete: true, sendStatus: response.status() });
+    await context.close();
+  }
+  assert.deepEqual(report.errors, []); assert.deepEqual(report.console, []); report.passed = true;
+} catch (error) { report.passed = false; report.failure = String(error); report.stack = error.stack; report.body = await page?.locator("body").innerText().catch(() => null); process.exitCode = 1; }
+finally { await browser?.close(); writeFileSync(join(output, tag + "-ui.json"), JSON.stringify(report, null, 2) + "\n", { flag: "wx" }); console.log(JSON.stringify({ passed: report.passed, cases: report.cases.length, errors: report.errors, console: report.console, failure: report.failure })); }

@@ -1,0 +1,15 @@
+{
+  "at": "2026-12-15T05:54:45.601Z",
+  "checks": [
+    {
+      "url": "http://127.0.0.1:5173/__working-folder-dialog.html",
+      "status": 200,
+      "bytes": 614
+    },
+    {
+      "url": "http://127.0.0.1:19667/api/bots",
+      "status": 200,
+      "bytes": 4660
+    }
+  ]
+}

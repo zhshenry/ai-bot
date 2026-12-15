@@ -1,0 +1,28 @@
+{
+  "requirement": "REL020",
+  "scope": "TRAE CN 3.4.33 / Qoder CN 0.6.9 independent check-in feasibility research, current native JavaScript loopback prototype and documentation; no production connector changes or real account operations",
+  "files": [
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/independent-checkin-analysis-20261215.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-20261215/verify.mjs",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/initial-version-guard.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/initial-context-failure.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/native-proof-first.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/checklist.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+    "docs/requirements/README.md"
+  ],
+  "checks": [
+    ["node", "--check", "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-20261215/verify.mjs"],
+    ["pnpm", "exec", "oxlint", "--deny-warnings", "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-20261215/verify.mjs"],
+    ["node", "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-20261215/verify.mjs"]
+  ],
+  "remaining": [
+    "Production independent auth/API adapters, credential storage and separate check-in availability are not implemented in this research scope.",
+    "Real provider login, current native device bootstrap and entitlement acceptance have not been run.",
+    "Desktop-closed cross-token-expiry status/claim/readback needs a controlled provider test account; loopback native-code proof is not live provider acceptance.",
+    "Current TRAE Desktop bridge supports 3.4.25, while the inspected installation is 3.4.33; this research does not expand production version support.",
+    "Production Bot permission, schedule authorization, CSV, package and exact release Windows/install checks remain separate. No release is authorized by this research."
+  ],
+  "blockers": []
+}

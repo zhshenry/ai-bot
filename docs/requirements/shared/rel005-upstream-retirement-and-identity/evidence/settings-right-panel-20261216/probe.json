@@ -1,0 +1,33 @@
+{
+  "errors": [
+    "TypeError: Cannot read properties of undefined (reading 'split')\n    at memoryNotes (http://127.0.0.1:5176/src/components/bot-panel/memory-notes.ts:4:15)\n    at http://127.0.0.1:5176/src/components/bot-panel/memory-notes.ts:25:21\n    at Array.flatMap (<anonymous>)\n    at panelMemoryNotes (http://127.0.0.1:5176/src/components/bot-panel/memory-notes.ts:24:15)\n    at DetailsTab (http://127.0.0.1:5176/src/components/bot-panel/DetailsTab.tsx:88:35)\n    at Object.react_stack_bottom_frame (http://127.0.0.1:5176/@fs/C:/Users/henry/AppData/Local/Temp/aibot-preview-vite-3aKrCA/node_modules/.vite/deps/react-dom_client.js?v=e9e38aa7:18509:20)\n    at renderWithHooks (http://127.0.0.1:5176/@fs/C:/Users/henry/AppData/Local/Temp/aibot-preview-vite-3aKrCA/node_modules/.vite/deps/react-dom_client.js?v=e9e38aa7:5654:24)\n    at updateFunctionComponent (http://127.0.0.1:5176/@fs/C:/Users/henry/AppData/Local/Temp/aibot-preview-vite-3aKrCA/node_modules/.vite/deps/react-dom_client.js?v=e9e38aa7:7475:21)\n    at beginWork (http://127.0.0.1:5176/@fs/C:/Users/henry/AppData/Local/Temp/aibot-preview-vite-3aKrCA/node_modules/.vite/deps/react-dom_client.js?v=e9e38aa7:8525:20)\n    at runWithFiberInDEV (http://127.0.0.1:5176/@fs/C:/Users/henry/AppData/Local/Temp/aibot-preview-vite-3aKrCA/node_modules/.vite/deps/react-dom_client.js?v=e9e38aa7:997:72)"
+  ],
+  "responses": [
+    {
+      "path": "/api/auth/session",
+      "status": 200,
+      "body": "{\"kind\":\"loopback\"}"
+    },
+    {
+      "path": "/api/bots/settings-panel-fixture/slack-management",
+      "status": 200,
+      "body": "{\"items\":[],\"skills\":[],\"routines\":[],\"servers\":[],\"bots\":[],\"tasks\":[],\"peers\":[],\"volumes\":[],\"locations\":[]}"
+    },
+    {
+      "path": "/api/bots/settings-panel-fixture/skills",
+      "status": 200,
+      "body": "{\"items\":[],\"skills\":[],\"routines\":[],\"servers\":[],\"bots\":[],\"tasks\":[],\"peers\":[],\"volumes\":[],\"locations\":[]}"
+    },
+    {
+      "path": "/api/bots/settings-panel-fixture/memory/file",
+      "status": 200,
+      "body": "{\"items\":[],\"skills\":[],\"routines\":[],\"servers\":[],\"bots\":[],\"tasks\":[],\"peers\":[],\"volumes\":[],\"locations\":[]}"
+    },
+    {
+      "path": "/api/window-prefs",
+      "status": 200,
+      "body": "{}"
+    }
+  ],
+  "text": ""
+}

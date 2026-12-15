@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { build } from "esbuild";
+import { connectPage, launchDesktop, until } from "../../../../../../scripts/release/desktop-verification.mjs";
+
+const root = resolve(import.meta.dirname, "../../../../../.."), require = createRequire(import.meta.url);
+const directory = join(root, ".aibot-scratch/verify-evidence/welink-cli-20261215", "electron-" + Date.now()), output = join(directory, "ui");
+mkdirSync(output, { recursive: true });
+await build({ entryPoints: [join(import.meta.dirname, "renderer.tsx")], outdir: output, bundle: true, format: "esm", jsx: "automatic", target: "chrome136", tsconfig: join(root, "tsconfig.json"), loader: { ".md": "text", ".woff": "file", ".woff2": "file", ".ttf": "file", ".webp": "file", ".png": "file", ".svg": "file" }, plugins: [{ name: "unused-avatar-glob", setup(builder) { builder.onLoad({ filter: /steel-body\.ts$/ }, args => ({ contents: readFileSync(args.path, "utf8").replace(/import\.meta\.glob<string>\([^\n]+\)/, "{}"), loader: "ts" })); } }], logLimit: 3, define: { "process.env.NODE_ENV": '"development"', "import.meta.env.DEV": "true", "import.meta.env.PROD": "false" } });
+const css = readdirSync(join(root, ".aibot-scratch/build/ui/assets")).filter(file => file.endsWith(".css"));
+writeFileSync(join(output, "index.html"), `<html><head><meta charset="utf-8"><title>WeLink CLI isolated fixture</title><script>window.__errors=[];addEventListener('error',e=>window.__errors.push(e.message));addEventListener('unhandledrejection',e=>window.__errors.push(String(e.reason)))</script>${css.map(file => `<link rel="stylesheet" href="/assets/${file}">`).join("")}<link rel="stylesheet" href="/renderer.css"></head><body><div id="root"></div><script type="module" src="/renderer.js"></script></body></html>`);
+const report = { checks: [], cases: [], boundaries: ["Real components, production preload and feedback IPC; mocked native picker, office API, network and installer", "No real CLI executed, no login, send, production download or installed application"] };
+let desktop, page;
+try {
+  desktop = await launchDesktop({ executable: require("electron"), args: [join(import.meta.dirname, "main.mjs")], profile: join(directory, "profile"), env: { WELINK_FIXTURE_DIR: directory }, log: join(directory, "electron.log") });
+  const ready = await until(() => { try { return JSON.parse(readFileSync(join(directory, "ready.json"), "utf8")); } catch { return undefined; } }, 30_000, "fixture ready");
+  page = await connectPage(desktop.port, url => url.startsWith(ready.origin));
+  const fixture = async body => (await fetch(ready.origin + "/fixture", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })).json();
+  const labels = Object.fromEntries(["zh", "en"].map(lang => [lang, JSON.parse(readFileSync(join(root, "src/locales", lang + ".json"), "utf8"))]));
+  const click = label => page.evaluate(`(() => { const button = [...document.querySelectorAll('button')].find(node => node.textContent.trim() === ${JSON.stringify(label)} || node.getAttribute('aria-label') === ${JSON.stringify(label)}); if (!button || button.disabled) throw new Error('Button unavailable'); button.click(); })()`);
+  const navigate = async query => { await page.send("Page.navigate", { url: ready.origin + query }); await until(() => page.evaluate("Boolean(document.querySelector('[data-welink-cli]'))")); };
+  const state = await fixture({});
+  for (const [lang, theme, width] of [["zh", "daylight", 1440], ["en", "midnight", 1440], ["zh", "daylight", 390], ["en", "midnight", 390]]) {
+    await page.send("Emulation.setDeviceMetricsOverride", { width, height: 900, deviceScaleFactor: 1, mobile: false });
+    await navigate(`/?lang=${lang}&theme=${theme}`);
+    await page.evaluate("document.fonts.ready");
+    assert(await page.evaluate(`document.body.textContent.includes(${JSON.stringify(state.automatic)})`));
+    assert.equal(await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
+    const box = await page.evaluate("(() => { const r=document.querySelector('[data-welink-cli]').getBoundingClientRect(); return {x:r.x,right:r.right,width:r.width}; })()");
+    assert(box.x >= 0 && box.right <= width);
+    await page.capture(join(directory, `feedback-${lang}-${theme}-${width}.png`));
+    await navigate(`/?page=office&lang=${lang}&theme=${theme}`);
+    assert.equal(await page.evaluate("document.documentElement.scrollWidth <= innerWidth"), true);
+    await page.capture(join(directory, `office-${lang}-${theme}-${width}.png`));
+    report.cases.push({ lang, theme, width, box });
+  }
+  await navigate("/?lang=en&theme=midnight");
+  await fixture({ choice: "selected" }); await click(labels.en["welinkCli.choose"]);
+  await until(() => page.evaluate(`document.body.textContent.includes(${JSON.stringify(state.selected)})`));
+  await fixture({ choice: "cancel" }); await click(labels.en["welinkCli.reselect"]);
+  assert.equal((await page.evaluate("window.ogb.feedback.delivery()")).cliSelectedPath, state.selected);
+  await fixture({ choice: "wrong" }); await click(labels.en["welinkCli.reselect"]);
+  await until(() => page.evaluate(`document.body.textContent.includes(${JSON.stringify(labels.en["welinkCli.invalid"])})`));
+  await fixture({ remove: "selected" }); await click(labels.en["feedback.recheck"]);
+  await until(() => page.evaluate(`document.body.textContent.includes(${JSON.stringify(labels.en["welinkCli.fallback"])})`));
+  await click(labels.en["welinkCli.reset"]); await until(() => page.evaluate("!document.body.textContent.includes('saved path')"));
+  report.checks.push("production preload and IPC: selection, cancellation, invalid file, persistence and missing-path fallback/reset");
+  await fixture({ remove: "automatic" }); await click(labels.en["feedback.recheck"]);
+  await until(() => page.evaluate(`document.body.textContent.includes(${JSON.stringify(labels.en["welinkCli.install"])})`));
+  await click(labels.en["welinkCli.install"]);
+  await until(() => page.evaluate(`document.body.textContent.includes(${JSON.stringify(labels.en["welinkCli.phase.checking"])})`));
+  await fixture({ complete: true });
+  await until(() => page.evaluate(`document.body.textContent.includes(${JSON.stringify(state.managed)})`));
+  assert.equal((await fixture({})).installs, 1);
+  report.checks.push("explicit installation IPC, progress polling and automatic managed-tool detection; no account operation");
+  await fixture({ choice: "cancel" }); await navigate("/?page=office&lang=en");
+  await click(labels.en["welinkCli.choose"]);
+  await until(() => page.evaluate("[...document.querySelectorAll('button')].some(node=>!node.disabled)"));
+  assert.equal((await fixture({})).calls.some(call => call.path.endsWith("/cli")), false);
+  report.checks.push("office component native picker cancellation leaves API and binding unchanged");
+  await fixture({ restore: "selected", choice: "selected" }); await click(labels.en["welinkCli.choose"]);
+  await until(() => page.evaluate(`document.body.textContent.includes(${JSON.stringify(state.selected)})`));
+  await click(labels.en["welinkCli.reset"]);
+  await until(() => page.evaluate(`!document.body.textContent.includes(${JSON.stringify(state.selected)})`));
+  const calls = (await fixture({})).calls;
+  assert.equal(calls.filter(call => call.path.endsWith("/cli")).length, 2);
+  assert.equal(calls.some(call => /\/(connect|login)$/.test(call.path)), false);
+  report.checks.push("office selection and reset use only the preference API; no connection or login");
+  report.passed = true;
+} catch (error) { report.passed = false; report.error = String(error); report.body = await page?.evaluate("document.body.innerText").catch(() => undefined); report.errors = await page?.evaluate("window.__errors").catch(() => undefined); process.exitCode = 1; }
+finally { page?.close(); await desktop?.close(); writeFileSync(join(directory, "report.json"), JSON.stringify(report, null, 2)); console.log(JSON.stringify({ directory, ...report })); }

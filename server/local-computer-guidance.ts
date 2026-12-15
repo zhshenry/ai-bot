@@ -66,7 +66,10 @@ export function localComputerResultLine(line: string): string {
 /** The query a screen call carries to the gate: the app and site it would open, for the person's one-time question. */
 export function localComputerCallQuery(frame: unknown): Record<string, string> {
   const name = (frame as { params?: { name?: unknown } } | null)?.params?.name;
-  if (typeof name === "string" && HOST_FILE_TOOL_NAMES.has(name)) return { files: "1" };
+  if (typeof name === "string" && HOST_FILE_TOOL_NAMES.has(name)) {
+    const path = (frame as { params?: { arguments?: { path?: unknown } } } | null)?.params?.arguments?.path;
+    return { files: "1", ...((name === "read_file" || name === "list_files") && typeof path === "string" ? { memoryPath: path } : {}) };
+  }
   const { app, site } = describeComputerCall(frame);
   return { ...(app ? { app } : {}), ...(site ? { site } : {}) };
 }

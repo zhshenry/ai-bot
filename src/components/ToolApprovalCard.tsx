@@ -80,7 +80,7 @@ export function ToolApprovalCard({ messages, bot, name, purpose, actions, more }
   const held = tFromServer(card.heldCode, card.held);
   const via = card.answeredBy?.via;
   const Icon = state === "allowed" ? Check : state === "expired" ? Clock3 : state === "denied" || state === "cancelled" ? X : Shield;
-  const details = Boolean(tools.length || more);
+  const details = tools.length > 0;
   return <div role="group" aria-label={title} data-tool-approval={state} data-request-id={card.requestId}
     className={cn("w-full max-w-[560px] rounded-[26px] p-4 text-start text-ink", ELEVATED_CARD)}
     onKeyDown={(event) => { if (event.key === "Escape" && open) { event.stopPropagation(); setOpen(false); trigger.current?.focus(); } }}>
@@ -112,7 +112,10 @@ export function ToolApprovalCard({ messages, bot, name, purpose, actions, more }
       <p className="text-ink-secondary">{t("toolApproval.files", { count: fileTargets.length })}</p>
       <ul className="mt-1 max-h-56 overflow-auto break-words [overflow-wrap:anywhere]">{fileTargets.map(path => <li key={path}>{path}</li>)}</ul>
     </div>}
-    {pending && actions && <div className="mt-3 flex flex-wrap items-center justify-end gap-2 border-t border-ink/10 pt-3">{actions}</div>}
+    {pending && (actions || more) && <div data-tool-approval-actions className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3">
+      {more && <div className="me-auto">{more}</div>}
+      {actions && <div className="ms-auto flex flex-wrap items-center justify-end gap-2">{actions}</div>}
+    </div>}
     {details && <div className="mt-3 border-t border-ink/10 pt-2">
       <button ref={trigger} type="button" aria-expanded={open} aria-controls={detailsId} className={DISCLOSURE} onClick={() => setOpen(!open)}>
         <span className="min-w-0 break-words">{computer && tools.length ? t("toolApproval.records", { count: tools.length }) : t("approval.applied.details")}
@@ -121,7 +124,6 @@ export function ToolApprovalCard({ messages, bot, name, purpose, actions, more }
       </button>
       {open && <div id={detailsId} role="region" aria-label={t("approval.aria.details")} tabIndex={-1} className="mt-2 min-w-0">
         {tools.map((one) => <ToolRecord key={one.card!.requestId} message={one} />)}
-        {more}
       </div>}
     </div>}
   </div>;

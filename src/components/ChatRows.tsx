@@ -12,6 +12,8 @@ import { HandoffChip } from "./HandoffReply";
 import { TeammateChip } from "./TeammateChip";
 import { ThreadChip } from "./ThreadChip";
 import { ToolActivity } from "./ToolActivity";
+import { isCommunicationActivity } from "@/lib/communication-card-data";
+import { WeLinkReceivedCards } from "./WeLinkCommunication";
 
 export interface ChatRows {
   botId: string; threadId: string; botName: string; botColor: Bot["color"]; voiceId?: string;
@@ -45,6 +47,7 @@ export const ActivityChip = memo(function ActivityChip({ message, place = "auto"
   if (message.threadRef) return <ThreadChip message={message} threadId={threadId} />; if (message.relay) return <TeammateChip message={message} />; if (message.checkBack) return <CheckBackLine line={message.checkBack} />;
   const comm = message.comm;
   if (comm) return <RoomHandoffChip message={message} comm={comm} bots={bots} dispatch={dispatch} threadId={threadId} />;
+  if (isCommunicationActivity(message)) return <WeLinkReceivedCards message={message} threadId={threadId} />;
   return <ToolActivity tool={tool} live={liveTools.has(message.id)} place={toolPlace(tool.name, place)} source={{ threadId, messageId: message.id }} />;
 });
 

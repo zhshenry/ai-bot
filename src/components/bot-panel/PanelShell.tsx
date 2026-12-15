@@ -9,9 +9,10 @@ import type { AppState, Bot, BotSettingsSection } from "@/state/store";
 import { ChatShareMenu } from "@/components/ChatMoreMenu";
 import { useCaptionChrome } from "../DesktopCapabilities";
 import { BotInstructionsDialog } from "../BotInstructionsDialog";
+import { MemoryDialog } from "./MemoryDialog";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
 import { AvatarEditorCard } from "./AvatarEditorCard";
-import { ComputerTab, useOpenComputer } from "./ComputerTab";
+import { ComputerTab } from "./ComputerTab";
 import { DetailsTab } from "./DetailsTab";
 import { LibraryTab } from "./LibraryTab";
 import { PANEL_TABS, PAGES, TAB_LABEL, type PanelTab, type PanelTarget, type PanelPageId } from "./page-registry";
@@ -36,12 +37,6 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
   const { dragProps } = useCaptionChrome();
   const layout = use(BotComputerLayoutContext);
   const dispatch = useStoreDispatch();
-  const openComputer = useOpenComputer(bot);
-  const openFiles = () => {
-    dispatch({ type: "select", id: bot.id });
-    onClose();
-    openComputer("files");
-  };
   const link = usePanelLink();
   const [tab, setTab] = useState<PanelTab>(() => initialTarget(linkedSection, link, execution).tab);
   const [stack, setStack] = useState<PanelPageId[]>(() => {
@@ -69,6 +64,7 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
     setStack((current) => [...current, next]);
     setEditorOpen(false);
   };
+  const openFiles = () => openPage("folder");
   const closeEditor = () => {
     setEditorOpen(false);
     // The card held focus: hand it back to the avatar that opened it, before the card goes, not to the page body.
@@ -80,10 +76,6 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
 
   // A new link re-runs this even when it names the section already linked, so a repeated link lands there again.
   useEffect(() => {
-    if (linkedSection && link?.section === linkedSection && link.page === "folder") {
-      openFiles();
-      return;
-    }
     if (execution || linkedSection) go(initialTarget(linkedSection, link, execution));
   }, [linkedSection, link, execution, executionTarget]);
 
@@ -125,8 +117,8 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
 
       <div ref={bodyRef} data-panel-scroll="" className="@container relative min-h-0 flex-1 overflow-y-auto px-4 pb-7 [scrollbar-gutter:stable]">
         {(
-          <>
-            <div className="relative mt-3.5" ref={editorRef}>
+          <div className="sticky top-0 z-[1] -mx-4 bg-(--side-panel-surface) px-4 pt-3.5 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-(--side-panel-surface) after:to-transparent">
+            <div className="relative" ref={editorRef}>
               <PanelHero
                 bot={bot}
                 activeState={derived.activeState}
@@ -152,7 +144,7 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
                 openTab(PANEL_TABS[next]!);
                 event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
               }}
-              className="sticky top-0 z-[1] -mx-4 mt-[15px] flex justify-center bg-(--side-panel-surface) px-4 pb-2.5 pt-1 after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-3 after:bg-linear-to-b after:from-(--side-panel-surface) after:to-transparent"
+              className="mt-[15px] flex justify-center pb-2.5 pt-1"
             >
               <div className="flex min-w-0 gap-0.5 rounded-full bg-ink/[0.05] p-[3px]">
               {PANEL_TABS.map((id) => (
@@ -176,7 +168,7 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
               ))}
               </div>
             </div>
-          </>
+          </div>
         )}
         {(
           <div id="bot-panel-content" role="tabpanel" aria-labelledby={"bot-panel-tab-" + tab}>
@@ -197,7 +189,7 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
             {tab === "computer" && <ComputerTab bot={bot} />}
           </div>
         )}
-        {page && <BotInstructionsDialog key={page} bot={bot} title={t(PAGES[page].title, { name: bot.name })} onClose={back}>
+        {page === "memory" ? <MemoryDialog key={bot.id} bot={bot} derived={derived} onClose={back} /> : page && <BotInstructionsDialog key={page} bot={bot} title={t(PAGES[page].title, { name: bot.name })} onClose={back}>
             <div data-panel-page-view={page} className={pageSurfaceCls}>
               {PAGES[page].intro && <p className="text-[13px] text-ink-secondary">{t(PAGES[page].intro, { name: bot.name })}</p>}
               <PageBody

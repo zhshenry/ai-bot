@@ -19,7 +19,7 @@ export type PageId =
   | "overview" | "prompt" | "history" | "reply" | "more";
 
 /** The pages Simple mode draws; a link to any other page lands where its section does. */
-export const PANEL_PAGES = ["settings", "model", "approvals", "reply", "more", "routines", "visibility", "memory", "skills", "execution", "browser", "where"] as const satisfies readonly PageId[];
+export const PANEL_PAGES = ["settings", "model", "approvals", "reply", "more", "routines", "visibility", "memory", "skills", "folder", "execution", "browser", "where"] as const satisfies readonly PageId[];
 export type PanelPageId = (typeof PANEL_PAGES)[number];
 
 export function isPanelPage(page: PageId): page is PanelPageId {
@@ -47,7 +47,7 @@ export const PAGES: Record<PageId, PageMeta> = {
   execution: { title: "execution.title", home: "settings" },
   skills: { title: "botSettings.simple.skills", home: "settings", intro: "botSettings.simple.skillsHint" },
   browser: { title: "settings.sites.title", home: "computer" },
-  folder: { title: "computer.files.folder", home: "computer" },
+  folder: { title: "computer.files.folder", home: "settings" },
   android: { title: "botPanel.page.android", home: "computer" },
   voice: { title: "botPanel.page.voice", home: "settings" },
   blurb: { title: "botPanel.page.blurb", home: "settings" },

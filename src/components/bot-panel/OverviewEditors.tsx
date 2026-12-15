@@ -26,6 +26,17 @@ export function ModelSettings({ bot }: PageContext) {
   </Card>;
 }
 
+export function AlwaysAllowRows({ entries, onRemove }: { entries: readonly string[]; onRemove: (entry: string) => void }) {
+  if (entries.length === 0) return null;
+  return <div data-panel-row="always-allow" className="space-y-2 p-3.5">
+    <span className="text-[13px] text-ink-secondary">{t("botAccess.always.title")}</span>
+    {entries.map(entry => <div key={entry} className="flex min-w-0 items-center gap-2">
+      <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-ink">{entry}</span>
+      <TrashButton data-panel-action={`always-allow:${entry}`} label={t("botAccess.always.remove", { entry })} onClick={() => onRemove(entry)} />
+    </div>)}
+  </div>;
+}
+
 export function ApprovalSettings({ bot, derived }: PageContext) {
   const approval = useBotApproval(bot);
   const alwaysAllow = bot.alwaysAllow ?? [];
@@ -35,13 +46,7 @@ export function ApprovalSettings({ bot, derived }: PageContext) {
         {approval.choice && <ApprovalModeSelector {...approval.choice} wide menuDirection="down" />}
         {bot.busy && <p role="status" className="mt-2 text-[12px] text-ink-secondary">{t("approvalMode.whileWorking")}</p>}
       </div>
-      {alwaysAllow.length > 0 && <div data-panel-row="always-allow" className="space-y-2 p-3.5">
-        <span className="text-[13px] text-ink-secondary">{t("botAccess.always.title")}</span>
-        {alwaysAllow.map(entry => <div key={entry} className="flex min-w-0 items-center gap-2">
-          <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-ink">{entry}</span>
-          <TrashButton data-panel-action={`always-allow:${entry}`} label={t("botAccess.always.remove", { entry })} onClick={() => derived.patch({ alwaysAllow: alwaysAllow.filter(key => key !== entry) })} />
-        </div>)}
-      </div>}
+      <AlwaysAllowRows entries={alwaysAllow} onRemove={(entry) => derived.patch({ alwaysAllow: alwaysAllow.filter(key => key !== entry) })} />
     </Card>
     {approval.dialogs}
   </>;

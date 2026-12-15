@@ -36,8 +36,8 @@ export function createWorkBuddyLocal(deps: {
     const saved = binding(), server = deps.server() as { bot?: string; enabled?: boolean; args?: string[]; runsOn?: unknown } | undefined;
     if (closed || !deps.supported || !saved || saved.host !== host || !isWorkBuddyServer(server) || server?.enabled !== true || server.runsOn !== undefined || server.args?.length !== 3 || server.args?.[2] !== saved.revision) throw new WorkBuddyHistoryError("changed");
     const source = (deps.source ?? workBuddyHistorySource)();
-    if (source.profile !== saved.source.profile || source.authFile !== saved.source.authFile || source.installation !== saved.source.installation || workBuddyHistoryIdentity(source).identity !== saved.identity) throw new WorkBuddyHistoryError("changed");
-    return saved;
+    if (source.profile !== saved.source.profile || source.authFile !== saved.source.authFile || workBuddyHistoryIdentity({ ...source, installation: saved.source.installation }).identity !== saved.identity) throw new WorkBuddyHistoryError("changed");
+    return { ...saved, source };
   };
   const revision = () => { try { return binding()?.revision; } catch { return; } };
   const control = createWorkBuddyControl({ current: verify, launch: deps.launchControl });

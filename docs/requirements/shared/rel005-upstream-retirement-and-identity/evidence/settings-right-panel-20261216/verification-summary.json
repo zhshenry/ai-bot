@@ -1,0 +1,26 @@
+{
+  "implementation": "locally-fixed",
+  "onlyFourExpectedRemovals": true,
+  "reproduction": {
+    "beforeFixFailedCases": 5,
+    "newTestFileCases": 9
+  },
+  "tests": {
+    "files": 5,
+    "passed": 272,
+    "command": "pnpm exec vitest run src/state/bot-computer-panels.test.ts src/state/store.test.ts src/state/computer-drawer.test.ts src/state/bot-creation.test.ts src/components/settings/SettingsWindow.test.ts --maxWorkers=1",
+    "evidence": "tool stdout summary"
+  },
+  "typecheck": "passed",
+  "previewTypecheck": "passed",
+  "scopedLint": "passed",
+  "browserCases": 5,
+  "realDataAccess": false,
+  "installed": false,
+  "released": false,
+  "standardHandoff": "pending",
+  "remaining": [
+    "Full standard integration checks",
+    "Installed application and release"
+  ]
+}

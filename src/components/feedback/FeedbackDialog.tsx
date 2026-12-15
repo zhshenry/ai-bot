@@ -6,6 +6,9 @@ import { Select } from "../Select";
 import { SettingsDialog } from "../settings/SettingsDialog";
 import { feedbackImageBytes, feedbackImageLimit, feedbackImageProblem, feedbackImageType } from "../../../shared/feedback-images.mjs";
 import type { FeedbackDelivery, FeedbackImageContent, FeedbackImageUpload, FeedbackMode, FeedbackRecord } from "../../../shared/feedback.mjs";
+import { WelinkCliControls } from "../WelinkCliControls";
+import { WelinkLoginPanel } from "./WelinkLoginPanel";
+import { useWelinkLogin } from "./use-welink-login";
 import "./feedback.css";
 
 type ImageDraft = FeedbackImageUpload & { key: string; url: string };
@@ -48,10 +51,16 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
   const [records, setRecords] = useState<FeedbackRecord[]>([]), [record, setRecord] = useState<FeedbackRecord>();
   const [savedImages, setSavedImages] = useState<Thumbnail[]>([]), [imageError, setImageError] = useState("");
   const [delivery, setDelivery] = useState<FeedbackDelivery>(), [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const welinkLogin = useWelinkLogin(bridge, delivery?.cliPath, delivery?.channel === "welink");
   const [notice, setNotice] = useState(""), [viewer, setViewer] = useState<Thumbnail>(), [closing, setClosing] = useState(false);
   const picker = useRef<HTMLInputElement>(null), input = useRef<HTMLTextAreaElement>(null), body = useRef<HTMLDivElement>(null), continueButton = useRef<HTMLButtonElement>(null);
   const gate = useRef(false), alive = useRef(true), draftRef = useRef(drafts), urls = useRef(new Set<string>());
   const previousImage = useRef<string | undefined>(undefined);
+  const deliveryVersion = useRef(0);
+  const readDelivery = async (action: () => Promise<FeedbackDelivery>) => {
+    const generation = ++deliveryVersion.current, next = await action();
+    if (alive.current && generation === deliveryVersion.current) setDelivery(next);
+  };
   const recordId = record?.payload.feedbackId, recordImageCount = record?.attachments?.length ?? 0;
   const confirming = page === "preview" && record?.status === "local" && (!record.handoff || record.handoff.state === "saved");
   const editable = page === "draft";
@@ -66,7 +75,7 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
     catch (cause) {
       if (alive.current) {
         const message = cause instanceof Error ? cause.message : "";
-        const keys = ["feedback.imageInvalid", "feedback.imageSize", "feedback.imageBitmap", "feedback.networkChanged"] as const;
+        const keys = ["feedback.imageInvalid", "feedback.imageSize", "feedback.imageBitmap", "feedback.networkChanged", "welinkCli.invalid", "welinkLogin.busy", "welinkLogin.noUrl"] as const;
         const key = keys.find(value => message.includes(value));
         setError(t(key ?? "feedback.failed"));
       }
@@ -81,9 +90,16 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
     if (!bridge) return;
     let active = true;
     void bridge.list().then(value => { if (active) setRecords(value); }, () => { if (active) setError(t("feedback.failed")); });
-    void bridge.delivery().then(value => { if (active) setDelivery(value); }, () => { if (active) setError(t("feedback.failed")); });
+    const generation = ++deliveryVersion.current;
+    void bridge.delivery().then(value => { if (active && generation === deliveryVersion.current) setDelivery(value); }, () => { if (active && generation === deliveryVersion.current) setError(t("feedback.failed")); });
     return () => { active = false; };
   }, [bridge]);
+  const installPhase = delivery?.cliInstall?.phase;
+  useEffect(() => {
+    if (!bridge || !installPhase || !["checking", "downloading", "verifying"].includes(installPhase)) return;
+    const timer = setInterval(() => { void readDelivery(() => bridge.delivery()).catch(() => {}); }, 1000);
+    return () => clearInterval(timer);
+  }, [bridge, installPhase]);
   useEffect(() => {
     setSavedImages([]); setImageError("");
     if (!bridge || !recordId || !recordImageCount) return;
@@ -169,7 +185,7 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
   const viewImage = (image: Thumbnail) => { previousImage.current = image.name; setViewer(image); };
   const missingImages = !editable && recordImageCount > 0 && savedImages.length !== recordImageCount;
   const canSupplement = !!record?.attachments?.length && record.status === "submitted" && (!record.images || record.images.status === "failed");
-  const sendDisabled = busy || missingImages || !delivery || delivery.channel === "unavailable";
+  const sendDisabled = busy || missingImages || !delivery || delivery.channel === "unavailable" || delivery.channel === "welink" && (!delivery.cliAvailable || welinkLogin.state.phase !== "ready");
   const imageStatus = record?.images?.status;
   const title = viewer ? t("feedback.imagePreview") : closing ? t("feedback.keepDraftTitle") : page === "history" ? t("feedback.history") : confirming ? t("feedback.confirm") : t("sidebar.menu.feedback");
 
@@ -198,8 +214,10 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
             {(imageError || missingImages) && <p role="alert" className="feedback-error">{imageError || t("feedback.imageLoad")}</p>}
             <input ref={picker} type="file" hidden multiple accept="image/png,image/jpeg,image/webp,image/gif" onChange={event => { const files = [...event.target.files ?? []]; event.target.value = ""; if (files.length) addFiles(files, "file"); }} />
           </section>}
-          {(editable || confirming) && <div className="feedback-meta"><div className="feedback-route"><label htmlFor="feedback-route">{t("feedback.route")}</label><Select size="sm" id="feedback-route" value={delivery?.mode ?? "auto"} disabled={busy || !delivery} onChange={event => void run(async () => setDelivery(await bridge.setMode(event.target.value as FeedbackMode)))}><option value="auto">{t("feedback.auto")}</option><option value="online">{t("feedback.online")}</option><option value="intranet">{t("feedback.intranet")}</option></Select><span className="feedback-channel" role="status"><span data-online={delivery?.channel !== "unavailable" && !!delivery || undefined} />{t(!delivery ? "feedback.detecting" : delivery.channel === "online" ? "feedback.statusOnline" : delivery.channel === "welink" ? "feedback.statusIntranet" : "feedback.statusOffline")}</span><button type="button" className="ui-icon-button" disabled={busy} title={t("feedback.recheck")} aria-label={t("feedback.recheck")} onClick={() => void run(async () => setDelivery(await bridge.delivery(true)))}><RefreshCw size={14} /></button></div>
-            {delivery?.channel === "welink" && <div className="feedback-handoff"><p className="feedback-hint">{t(count ? "feedback.handoffImages" : "feedback.handoffText")}</p><button type="button" className="ui-button" disabled={busy || !record} onClick={() => void run(async () => { if (!record) return; const result = await bridge.copyWelink(record.payload.feedbackId); update(result.record); setNotice(t(result.opened ? "feedback.manualOpened" : "feedback.manualCopied")); })}><Clipboard size={13} />{t("feedback.manual")}</button></div>}
+          {(editable || confirming) && <div className="feedback-meta"><div className="feedback-route"><label htmlFor="feedback-route">{t("feedback.route")}</label><Select size="sm" id="feedback-route" value={delivery?.mode ?? "auto"} disabled={busy || !delivery} onChange={event => void run(async () => readDelivery(() => bridge.setMode(event.target.value as FeedbackMode)))}><option value="auto">{t("feedback.auto")}</option><option value="online">{t("feedback.online")}</option><option value="intranet">{t("feedback.intranet")}</option></Select><span className="feedback-channel" role="status"><span data-online={delivery?.channel !== "unavailable" && !!delivery || undefined} />{t(!delivery ? "feedback.detecting" : delivery.channel === "online" ? "feedback.statusOnline" : delivery.channel === "welink" ? "feedback.statusIntranet" : "feedback.statusOffline")}</span><button type="button" className="ui-icon-button" disabled={busy} title={t("feedback.recheck")} aria-label={t("feedback.recheck")} onClick={() => void run(async () => readDelivery(() => bridge.delivery(true)))}><RefreshCw size={14} /></button></div>
+            {delivery?.channel === "welink" && <details className="feedback-tool-details" open={!delivery.cliAvailable || delivery.cliSelectedPath !== undefined && delivery.cliSelectedPath !== delivery.cliPath || delivery.cliInstall?.phase === "error" || undefined}><summary tabIndex={0}>{t("welinkCli.toolDetails")}</summary><WelinkCliControls path={delivery.cliPath} selectedPath={delivery.cliSelectedPath} busy={busy || welinkLogin.active} choose={() => void run(() => readDelivery(() => bridge.chooseCli()))} reset={() => void run(() => readDelivery(() => bridge.resetCli()))} install={() => void run(() => readDelivery(() => bridge.installCli()))} installation={delivery.cliInstall} /></details>}
+            {delivery?.channel === "welink" && delivery.cliAvailable && <WelinkLoginPanel state={welinkLogin.state} busy={busy} installing={["checking", "downloading", "verifying"].includes(delivery.cliInstall?.phase ?? "")} login={restart => void run(() => welinkLogin.action(() => bridge.login(restart)))} check={() => void run(() => welinkLogin.action(() => bridge.checkLogin()))} cancel={() => void welinkLogin.action(() => bridge.cancelLogin()).catch(() => setError(t("feedback.failed")))} browser={() => void run(() => bridge.openLoginUrl())} terminal={() => void run(() => welinkLogin.action(() => bridge.openLoginTerminal()))} />}
+            {delivery?.channel === "welink" && <details className="feedback-handoff"><summary tabIndex={0}>{t("feedback.manualOptions")}</summary><p className="feedback-hint">{t(count ? "feedback.handoffImages" : "feedback.handoffText")}</p><button type="button" className="ui-button" disabled={busy || !record} onClick={() => void run(async () => { if (!record) return; const result = await bridge.copyWelink(record.payload.feedbackId); update(result.record); setNotice(t(result.opened ? "feedback.manualOpened" : "feedback.manualCopied")); })}><Clipboard size={13} />{t("feedback.manual")}</button></details>}
           </div>}
           {!editable && record && <>{record.attachments?.length && !confirming ? <div className="feedback-delivery"><span>{t("feedback.images")}</span><span role="status">{t(imageStatus === "submitted" ? "feedback.imagesUploaded" : imageStatus === "pending" ? "feedback.imagesForwarding" : imageStatus === "failed" ? "feedback.imagesFailed" : imageStatus === "expired" ? "feedback.imagesExpired" : "feedback.imagesUnknown")}</span>{record.images && <p className="feedback-hint">{t("feedback.imagesUntil", { date: new Date(record.images.expiresAt).toLocaleDateString(document.documentElement.lang) })}</p>}</div> : null}
             <details className="feedback-details"><summary><ChevronRight size={13} />{t("feedback.details")}</summary><p className="feedback-id">{record.payload.feedbackId}</p><pre>{JSON.stringify(record.payload, null, 2)}</pre><div className="feedback-detail-actions"><button type="button" className="ui-button" disabled={busy} onClick={() => void run(async () => { await bridge.copy(record.payload.feedbackId); setNotice(t("feedback.copied")); })}><Clipboard size={13} />{t("feedback.copy")}</button><button type="button" className="ui-button" disabled={busy} onClick={() => void run(async () => { if (await bridge.export(record.payload.feedbackId)) setNotice(t("feedback.exported")); })}><Download size={13} />{t("feedback.export")}</button></div>{record.handoff && <p className="feedback-hint">{record.handoff.packagePath}</p>}</details>

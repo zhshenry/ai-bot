@@ -1,0 +1,1219 @@
+[
+  {
+    "name": "zh-daylight-desktop",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/zh-daylight-desktop-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [
+      {
+        "bottom": 771.7234039306641,
+        "height": 72.73786926269531,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 698.9855346679688,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 698.9855346679688
+      },
+      {
+        "bottom": 843.7149887084961,
+        "height": 71.9916000366211,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 771.723388671875,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 771.723388671875
+      }
+    ],
+    "modelTracks": [
+      {
+        "fill": 131.786376953125,
+        "track": 185.55270385742188
+      },
+      {
+        "fill": 53.754661560058594,
+        "track": 185.55270385742188
+      }
+    ],
+    "page": {
+      "bottom": 908.4537658691406,
+      "height": 683.7802734375,
+      "left": 512.884765625,
+      "right": 1132.4743041992188,
+      "top": 224.67349243164065,
+      "width": 619.5895385742188,
+      "x": 512.884765625,
+      "y": 224.67349243164065
+    },
+    "parts": [
+      {
+        "color": "color(srgb 0.33098 0.566902 0.946588)",
+        "key": "cachedInput",
+        "width": 521.140380859375
+      },
+      {
+        "color": "color(srgb 0.209333 0.754902 0.695922)",
+        "key": "uncachedInput",
+        "width": 89.45895385742188
+      },
+      {
+        "color": "color(srgb 0.902353 0.70698 0.367843)",
+        "key": "output",
+        "width": 8.966883659362793
+      }
+    ],
+    "viewport": {
+      "height": 1024,
+      "width": 1440
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/zh-daylight-desktop.jpg",
+    "rawPixels": {
+      "width": 2150,
+      "height": 1528
+    }
+  },
+  {
+    "name": "zh-daylight-phone",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/zh-daylight-phone-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [
+      {
+        "bottom": 802.262092590332,
+        "height": 116.73273468017578,
+        "left": 16.744401931762695,
+        "right": 357.8824634552002,
+        "top": 685.5293579101562,
+        "width": 341.1380615234375,
+        "x": 16.744401931762695,
+        "y": 685.5293579101562
+      },
+      {
+        "bottom": 890.251823425293,
+        "height": 87.98973846435547,
+        "left": 16.744401931762695,
+        "right": 357.8824634552002,
+        "top": 802.2620849609375,
+        "width": 341.1380615234375,
+        "x": 16.744401931762695,
+        "y": 802.2620849609375
+      }
+    ],
+    "modelTracks": [
+      {
+        "fill": 242.2924346923828,
+        "track": 341.1380615234375
+      },
+      {
+        "fill": 98.83395385742188,
+        "track": 341.1380615234375
+      }
+    ],
+    "page": {
+      "bottom": 970.9887542724608,
+      "height": 882.2527465820312,
+      "left": 16.744401931762695,
+      "right": 357.8824634552002,
+      "top": 88.73600769042969,
+      "width": 341.1380615234375,
+      "x": 16.744401931762695,
+      "y": 88.73600769042969
+    },
+    "parts": [
+      {
+        "color": "color(srgb 0.33098 0.566902 0.946588)",
+        "key": "cachedInput",
+        "width": 286.9286193847656
+      },
+      {
+        "color": "color(srgb 0.209333 0.754902 0.695922)",
+        "key": "uncachedInput",
+        "width": 49.25373077392578
+      },
+      {
+        "color": "color(srgb 0.902353 0.70698 0.367843)",
+        "key": "output",
+        "width": 4.932369232177734
+      }
+    ],
+    "viewport": {
+      "height": 843,
+      "width": 389
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/zh-daylight-phone.jpg",
+    "rawPixels": {
+      "width": 581,
+      "height": 1259
+    }
+  },
+  {
+    "name": "zh-phone-bottom",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/zh-phone-bottom-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [
+      {
+        "bottom": 626.142707824707,
+        "height": 116.73273468017578,
+        "left": 16.744401931762695,
+        "right": 357.8824634552002,
+        "top": 509.4099731445313,
+        "width": 341.1380615234375,
+        "x": 16.744401931762695,
+        "y": 509.4099731445313
+      },
+      {
+        "bottom": 714.132438659668,
+        "height": 87.98973846435547,
+        "left": 16.744401931762695,
+        "right": 357.8824634552002,
+        "top": 626.1427001953125,
+        "width": 341.1380615234375,
+        "x": 16.744401931762695,
+        "y": 626.1427001953125
+      }
+    ],
+    "modelTracks": [
+      {
+        "fill": 242.2924346923828,
+        "track": 341.1380615234375
+      },
+      {
+        "fill": 98.83395385742188,
+        "track": 341.1380615234375
+      }
+    ],
+    "page": {
+      "bottom": 794.8693542480469,
+      "height": 882.2527465820312,
+      "left": 16.744401931762695,
+      "right": 357.8824634552002,
+      "top": -87.38339233398438,
+      "width": 341.1380615234375,
+      "x": 16.744401931762695,
+      "y": -87.38339233398438
+    },
+    "parts": [
+      {
+        "color": "color(srgb 0.33098 0.566902 0.946588)",
+        "key": "cachedInput",
+        "width": 286.9286193847656
+      },
+      {
+        "color": "color(srgb 0.209333 0.754902 0.695922)",
+        "key": "uncachedInput",
+        "width": 49.25373077392578
+      },
+      {
+        "color": "color(srgb 0.902353 0.70698 0.367843)",
+        "key": "output",
+        "width": 4.932369232177734
+      }
+    ],
+    "viewport": {
+      "height": 843,
+      "width": 389
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/zh-phone-bottom.jpg",
+    "rawPixels": {
+      "width": 581,
+      "height": 1259
+    }
+  },
+  {
+    "name": "en-daylight-phone",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/en-daylight-phone-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [
+      {
+        "bottom": 802.262092590332,
+        "height": 116.73273468017578,
+        "left": 16.744401931762695,
+        "right": 357.8824634552002,
+        "top": 685.5293579101562,
+        "width": 341.1380615234375,
+        "x": 16.744401931762695,
+        "y": 685.5293579101562
+      },
+      {
+        "bottom": 918.2485580444336,
+        "height": 115.9864730834961,
+        "left": 16.744401931762695,
+        "right": 357.8824634552002,
+        "top": 802.2620849609375,
+        "width": 341.1380615234375,
+        "x": 16.744401931762695,
+        "y": 802.2620849609375
+      }
+    ],
+    "modelTracks": [
+      {
+        "fill": 242.2924346923828,
+        "track": 341.1380615234375
+      },
+      {
+        "fill": 98.83395385742188,
+        "track": 341.1380615234375
+      }
+    ],
+    "page": {
+      "bottom": 998.9855194091796,
+      "height": 910.24951171875,
+      "left": 16.744401931762695,
+      "right": 357.8824634552002,
+      "top": 88.73600769042969,
+      "width": 341.1380615234375,
+      "x": 16.744401931762695,
+      "y": 88.73600769042969
+    },
+    "parts": [
+      {
+        "color": "color(srgb 0.33098 0.566902 0.946588)",
+        "key": "cachedInput",
+        "width": 286.9286193847656
+      },
+      {
+        "color": "color(srgb 0.209333 0.754902 0.695922)",
+        "key": "uncachedInput",
+        "width": 49.25373077392578
+      },
+      {
+        "color": "color(srgb 0.902353 0.70698 0.367843)",
+        "key": "output",
+        "width": 4.932369232177734
+      }
+    ],
+    "viewport": {
+      "height": 843,
+      "width": 389
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/en-daylight-phone.jpg",
+    "rawPixels": {
+      "width": 581,
+      "height": 1259
+    }
+  },
+  {
+    "name": "en-daylight-desktop",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/en-daylight-desktop-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [
+      {
+        "bottom": 799.7201385498047,
+        "height": 100.73460388183594,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 698.9855346679688,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 698.9855346679688
+      },
+      {
+        "bottom": 871.7116928100586,
+        "height": 71.9916000366211,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 799.7200927734375,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 799.7200927734375
+      }
+    ],
+    "modelTracks": [
+      {
+        "fill": 131.786376953125,
+        "track": 185.55270385742188
+      },
+      {
+        "fill": 53.754661560058594,
+        "track": 185.55270385742188
+      }
+    ],
+    "page": {
+      "bottom": 936.4505310058594,
+      "height": 711.7770385742188,
+      "left": 512.884765625,
+      "right": 1132.4743041992188,
+      "top": 224.67349243164065,
+      "width": 619.5895385742188,
+      "x": 512.884765625,
+      "y": 224.67349243164065
+    },
+    "parts": [
+      {
+        "color": "color(srgb 0.33098 0.566902 0.946588)",
+        "key": "cachedInput",
+        "width": 521.140380859375
+      },
+      {
+        "color": "color(srgb 0.209333 0.754902 0.695922)",
+        "key": "uncachedInput",
+        "width": 89.45895385742188
+      },
+      {
+        "color": "color(srgb 0.902353 0.70698 0.367843)",
+        "key": "output",
+        "width": 8.966883659362793
+      }
+    ],
+    "viewport": {
+      "height": 1024,
+      "width": 1440
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/en-daylight-desktop.jpg",
+    "rawPixels": {
+      "width": 2150,
+      "height": 1528
+    }
+  },
+  {
+    "name": "en-midnight-desktop",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/en-midnight-desktop-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [
+      {
+        "bottom": 799.7201385498047,
+        "height": 100.73460388183594,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 698.9855346679688,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 698.9855346679688
+      },
+      {
+        "bottom": 871.7116928100586,
+        "height": 71.9916000366211,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 799.7200927734375,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 799.7200927734375
+      }
+    ],
+    "modelTracks": [
+      {
+        "fill": 131.786376953125,
+        "track": 185.55270385742188
+      },
+      {
+        "fill": 53.754661560058594,
+        "track": 185.55270385742188
+      }
+    ],
+    "page": {
+      "bottom": 936.4505310058594,
+      "height": 711.7770385742188,
+      "left": 512.884765625,
+      "right": 1132.4743041992188,
+      "top": 224.67349243164065,
+      "width": 619.5895385742188,
+      "x": 512.884765625,
+      "y": 224.67349243164065
+    },
+    "parts": [
+      {
+        "color": "color(srgb 0.382039 0.617961 0.997647)",
+        "key": "cachedInput",
+        "width": 521.140380859375
+      },
+      {
+        "color": "color(srgb 0.260392 0.805961 0.74698)",
+        "key": "uncachedInput",
+        "width": 89.45895385742188
+      },
+      {
+        "color": "color(srgb 0.953412 0.758039 0.418902)",
+        "key": "output",
+        "width": 8.966883659362793
+      }
+    ],
+    "viewport": {
+      "height": 1024,
+      "width": 1440
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/en-midnight-desktop.jpg",
+    "rawPixels": {
+      "width": 2150,
+      "height": 1528
+    }
+  },
+  {
+    "name": "en-midnight-phone",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/en-midnight-phone-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [
+      {
+        "bottom": 802.262092590332,
+        "height": 116.73273468017578,
+        "left": 16.744401931762695,
+        "right": 357.8824634552002,
+        "top": 685.5293579101562,
+        "width": 341.1380615234375,
+        "x": 16.744401931762695,
+        "y": 685.5293579101562
+      },
+      {
+        "bottom": 918.2485580444336,
+        "height": 115.9864730834961,
+        "left": 16.744401931762695,
+        "right": 357.8824634552002,
+        "top": 802.2620849609375,
+        "width": 341.1380615234375,
+        "x": 16.744401931762695,
+        "y": 802.2620849609375
+      }
+    ],
+    "modelTracks": [
+      {
+        "fill": 242.2924346923828,
+        "track": 341.1380615234375
+      },
+      {
+        "fill": 98.83395385742188,
+        "track": 341.1380615234375
+      }
+    ],
+    "page": {
+      "bottom": 998.9855194091796,
+      "height": 910.24951171875,
+      "left": 16.744401931762695,
+      "right": 357.8824634552002,
+      "top": 88.73600769042969,
+      "width": 341.1380615234375,
+      "x": 16.744401931762695,
+      "y": 88.73600769042969
+    },
+    "parts": [
+      {
+        "color": "color(srgb 0.382039 0.617961 0.997647)",
+        "key": "cachedInput",
+        "width": 286.9286193847656
+      },
+      {
+        "color": "color(srgb 0.260392 0.805961 0.74698)",
+        "key": "uncachedInput",
+        "width": 49.25373077392578
+      },
+      {
+        "color": "color(srgb 0.953412 0.758039 0.418902)",
+        "key": "output",
+        "width": 4.932369232177734
+      }
+    ],
+    "viewport": {
+      "height": 843,
+      "width": 389
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/en-midnight-phone.jpg",
+    "rawPixels": {
+      "width": 581,
+      "height": 1259
+    }
+  },
+  {
+    "name": "zh-midnight-phone",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/zh-midnight-phone-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [
+      {
+        "bottom": 802.262092590332,
+        "height": 116.73273468017578,
+        "left": 16.744401931762695,
+        "right": 357.8824634552002,
+        "top": 685.5293579101562,
+        "width": 341.1380615234375,
+        "x": 16.744401931762695,
+        "y": 685.5293579101562
+      },
+      {
+        "bottom": 890.251823425293,
+        "height": 87.98973846435547,
+        "left": 16.744401931762695,
+        "right": 357.8824634552002,
+        "top": 802.2620849609375,
+        "width": 341.1380615234375,
+        "x": 16.744401931762695,
+        "y": 802.2620849609375
+      }
+    ],
+    "modelTracks": [
+      {
+        "fill": 242.2924346923828,
+        "track": 341.1380615234375
+      },
+      {
+        "fill": 98.83395385742188,
+        "track": 341.1380615234375
+      }
+    ],
+    "page": {
+      "bottom": 970.9887542724608,
+      "height": 882.2527465820312,
+      "left": 16.744401931762695,
+      "right": 357.8824634552002,
+      "top": 88.73600769042969,
+      "width": 341.1380615234375,
+      "x": 16.744401931762695,
+      "y": 88.73600769042969
+    },
+    "parts": [
+      {
+        "color": "color(srgb 0.382039 0.617961 0.997647)",
+        "key": "cachedInput",
+        "width": 286.9286193847656
+      },
+      {
+        "color": "color(srgb 0.260392 0.805961 0.74698)",
+        "key": "uncachedInput",
+        "width": 49.25373077392578
+      },
+      {
+        "color": "color(srgb 0.953412 0.758039 0.418902)",
+        "key": "output",
+        "width": 4.932369232177734
+      }
+    ],
+    "viewport": {
+      "height": 843,
+      "width": 389
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/zh-midnight-phone.jpg",
+    "rawPixels": {
+      "width": 581,
+      "height": 1259
+    }
+  },
+  {
+    "name": "zh-midnight-desktop",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/zh-midnight-desktop-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [
+      {
+        "bottom": 771.7234039306641,
+        "height": 72.73786926269531,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 698.9855346679688,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 698.9855346679688
+      },
+      {
+        "bottom": 843.7149887084961,
+        "height": 71.9916000366211,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 771.723388671875,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 771.723388671875
+      }
+    ],
+    "modelTracks": [
+      {
+        "fill": 131.786376953125,
+        "track": 185.55270385742188
+      },
+      {
+        "fill": 53.754661560058594,
+        "track": 185.55270385742188
+      }
+    ],
+    "page": {
+      "bottom": 908.4537658691406,
+      "height": 683.7802734375,
+      "left": 512.884765625,
+      "right": 1132.4743041992188,
+      "top": 224.67349243164065,
+      "width": 619.5895385742188,
+      "x": 512.884765625,
+      "y": 224.67349243164065
+    },
+    "parts": [
+      {
+        "color": "color(srgb 0.382039 0.617961 0.997647)",
+        "key": "cachedInput",
+        "width": 521.140380859375
+      },
+      {
+        "color": "color(srgb 0.260392 0.805961 0.74698)",
+        "key": "uncachedInput",
+        "width": 89.45895385742188
+      },
+      {
+        "color": "color(srgb 0.953412 0.758039 0.418902)",
+        "key": "output",
+        "width": 8.966883659362793
+      }
+    ],
+    "viewport": {
+      "height": 1024,
+      "width": 1440
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/zh-midnight-desktop.jpg",
+    "rawPixels": {
+      "width": 2150,
+      "height": 1528
+    }
+  },
+  {
+    "name": "partial",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/partial-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [
+      {
+        "bottom": 786.2173004150391,
+        "height": 72.73786926269531,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 713.4794311523438,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 713.4794311523438
+      },
+      {
+        "bottom": 858.9552154541016,
+        "height": 72.73786926269531,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 786.2173461914062,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 786.2173461914062
+      },
+      {
+        "bottom": 922.9477348327636,
+        "height": 63.99253463745117,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 858.9552001953125,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 858.9552001953125
+      }
+    ],
+    "modelTracks": [
+      {
+        "track": 198.7639923095703
+      },
+      {
+        "track": 198.7639923095703
+      },
+      {
+        "track": 212.18516540527344
+      }
+    ],
+    "page": {
+      "bottom": 987.686553955078,
+      "height": 763.0130615234375,
+      "left": 512.884765625,
+      "right": 1132.4743041992188,
+      "top": 224.67349243164065,
+      "width": 619.5895385742188,
+      "x": 512.884765625,
+      "y": 224.67349243164065
+    },
+    "parts": [],
+    "viewport": {
+      "height": 1024,
+      "width": 1440
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/partial.jpg",
+    "rawPixels": {
+      "width": 2150,
+      "height": 1528
+    }
+  },
+  {
+    "name": "connections",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/connections-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [
+      {
+        "bottom": 787.7215423583984,
+        "height": 88.73600769042969,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 698.9855346679688,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 698.9855346679688
+      },
+      {
+        "bottom": 860.4593658447266,
+        "height": 72.73786926269531,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 787.7214965820312,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 787.7214965820312
+      },
+      {
+        "bottom": 948.4491500854492,
+        "height": 87.98973846435547,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 860.4594116210938,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 860.4594116210938
+      }
+    ],
+    "modelTracks": [
+      {
+        "fill": 131.7513885498047,
+        "track": 185.55270385742188
+      },
+      {
+        "fill": 53.73134231567383,
+        "track": 185.55270385742188
+      },
+      {
+        "fill": 0.04664178937673569,
+        "track": 189.77377319335935
+      }
+    ],
+    "page": {
+      "bottom": 1013.1878967285156,
+      "height": 788.514404296875,
+      "left": 512.884765625,
+      "right": 1132.4743041992188,
+      "top": 224.67349243164065,
+      "width": 619.5895385742188,
+      "x": 512.884765625,
+      "y": 224.67349243164065
+    },
+    "parts": [
+      {
+        "color": "color(srgb 0.382039 0.617961 0.997647)",
+        "key": "cachedInput",
+        "width": 520.98876953125
+      },
+      {
+        "color": "color(srgb 0.260392 0.805961 0.74698)",
+        "key": "uncachedInput",
+        "width": 89.61053466796875
+      },
+      {
+        "color": "color(srgb 0.953412 0.758039 0.418902)",
+        "key": "output",
+        "width": 8.966883659362793
+      }
+    ],
+    "viewport": {
+      "height": 1024,
+      "width": 1440
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/connections.jpg",
+    "rawPixels": {
+      "width": 2150,
+      "height": 1528
+    }
+  },
+  {
+    "name": "connections-final",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/connections-final-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [
+      {
+        "bottom": 787.7215423583984,
+        "height": 88.73600769042969,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 698.9855346679688,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 698.9855346679688
+      },
+      {
+        "bottom": 860.4593658447266,
+        "height": 72.73786926269531,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 787.7214965820312,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 787.7214965820312
+      },
+      {
+        "bottom": 948.4491500854492,
+        "height": 87.98973846435547,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 860.4594116210938,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 860.4594116210938
+      }
+    ],
+    "modelTracks": [
+      {
+        "fill": 131.7513885498047,
+        "track": 185.55270385742188
+      },
+      {
+        "fill": 53.73134231567383,
+        "track": 185.55270385742188
+      },
+      {
+        "fill": 0.04664178937673569,
+        "track": 182.3810577392578
+      }
+    ],
+    "page": {
+      "bottom": 1013.1878967285156,
+      "height": 788.514404296875,
+      "left": 512.884765625,
+      "right": 1132.4743041992188,
+      "top": 224.67349243164065,
+      "width": 619.5895385742188,
+      "x": 512.884765625,
+      "y": 224.67349243164065
+    },
+    "parts": [
+      {
+        "color": "color(srgb 0.382039 0.617961 0.997647)",
+        "key": "cachedInput",
+        "width": 520.98876953125
+      },
+      {
+        "color": "color(srgb 0.260392 0.805961 0.74698)",
+        "key": "uncachedInput",
+        "width": 89.61053466796875
+      },
+      {
+        "color": "color(srgb 0.953412 0.758039 0.418902)",
+        "key": "output",
+        "width": 8.966883659362793
+      }
+    ],
+    "viewport": {
+      "height": 1024,
+      "width": 1440
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/connections-final.jpg",
+    "rawPixels": {
+      "width": 2150,
+      "height": 1528
+    }
+  },
+  {
+    "name": "empty",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/empty-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [],
+    "modelTracks": [],
+    "page": {
+      "bottom": 753.3348693847656,
+      "height": 528.661376953125,
+      "left": 512.884765625,
+      "right": 1132.4743041992188,
+      "top": 224.67349243164065,
+      "width": 619.5895385742188,
+      "x": 512.884765625,
+      "y": 224.67349243164065
+    },
+    "parts": [],
+    "viewport": {
+      "height": 1024,
+      "width": 1440
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/empty.jpg",
+    "rawPixels": {
+      "width": 2150,
+      "height": 1528
+    }
+  },
+  {
+    "name": "error",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/error-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [],
+    "modelTracks": [],
+    "page": {
+      "bottom": 460.1329040527344,
+      "height": 235.45941162109375,
+      "left": 512.884765625,
+      "right": 1132.4743041992188,
+      "top": 224.67349243164065,
+      "width": 619.5895385742188,
+      "x": 512.884765625,
+      "y": 224.67349243164065
+    },
+    "parts": [],
+    "viewport": {
+      "height": 1024,
+      "width": 1440
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/error.jpg",
+    "rawPixels": {
+      "width": 2150,
+      "height": 1528
+    }
+  },
+  {
+    "name": "error-final",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/error-final-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [],
+    "modelTracks": [],
+    "page": {
+      "bottom": 460.1329040527344,
+      "height": 235.45941162109375,
+      "left": 512.884765625,
+      "right": 1132.4743041992188,
+      "top": 224.67349243164065,
+      "width": 619.5895385742188,
+      "x": 512.884765625,
+      "y": 224.67349243164065
+    },
+    "parts": [],
+    "viewport": {
+      "height": 1024,
+      "width": 1440
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/error-final.jpg",
+    "rawPixels": {
+      "width": 2150,
+      "height": 1528
+    }
+  },
+  {
+    "name": "zh-daylight-final",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/zh-daylight-final-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [
+      {
+        "bottom": 771.7234039306641,
+        "height": 72.73786926269531,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 698.9855346679688,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 698.9855346679688
+      },
+      {
+        "bottom": 843.7149887084961,
+        "height": 71.9916000366211,
+        "left": 512.884765625,
+        "right": 1132.4743041992188,
+        "top": 771.723388671875,
+        "width": 619.5895385742188,
+        "x": 512.884765625,
+        "y": 771.723388671875
+      }
+    ],
+    "modelTracks": [
+      {
+        "fill": 131.786376953125,
+        "track": 185.55270385742188
+      },
+      {
+        "fill": 53.754661560058594,
+        "track": 185.55270385742188
+      }
+    ],
+    "page": {
+      "bottom": 908.4537658691406,
+      "height": 683.7802734375,
+      "left": 512.884765625,
+      "right": 1132.4743041992188,
+      "top": 224.67349243164065,
+      "width": 619.5895385742188,
+      "x": 512.884765625,
+      "y": 224.67349243164065
+    },
+    "parts": [
+      {
+        "color": "color(srgb 0.33098 0.566902 0.946588)",
+        "key": "cachedInput",
+        "width": 521.140380859375
+      },
+      {
+        "color": "color(srgb 0.209333 0.754902 0.695922)",
+        "key": "uncachedInput",
+        "width": 89.45895385742188
+      },
+      {
+        "color": "color(srgb 0.902353 0.70698 0.367843)",
+        "key": "output",
+        "width": 8.966883659362793
+      }
+    ],
+    "viewport": {
+      "height": 1024,
+      "width": 1440
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/zh-daylight-final.jpg",
+    "rawPixels": {
+      "width": 2150,
+      "height": 1528
+    }
+  },
+  {
+    "name": "zh-phone-final",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/zh-phone-final-raw.jpg",
+    "dpr": 0.6700000166893005,
+    "horizontalOverflow": false,
+    "modelBoxes": [
+      {
+        "bottom": 802.262092590332,
+        "height": 116.73273468017578,
+        "left": 16.744401931762695,
+        "right": 357.8824634552002,
+        "top": 685.5293579101562,
+        "width": 341.1380615234375,
+        "x": 16.744401931762695,
+        "y": 685.5293579101562
+      },
+      {
+        "bottom": 890.251823425293,
+        "height": 87.98973846435547,
+        "left": 16.744401931762695,
+        "right": 357.8824634552002,
+        "top": 802.2620849609375,
+        "width": 341.1380615234375,
+        "x": 16.744401931762695,
+        "y": 802.2620849609375
+      }
+    ],
+    "modelTracks": [
+      {
+        "fill": 242.2924346923828,
+        "track": 341.1380615234375
+      },
+      {
+        "fill": 98.83395385742188,
+        "track": 341.1380615234375
+      }
+    ],
+    "page": {
+      "bottom": 970.9887542724608,
+      "height": 882.2527465820312,
+      "left": 16.744401931762695,
+      "right": 357.8824634552002,
+      "top": 88.73600769042969,
+      "width": 341.1380615234375,
+      "x": 16.744401931762695,
+      "y": 88.73600769042969
+    },
+    "parts": [
+      {
+        "color": "color(srgb 0.33098 0.566902 0.946588)",
+        "key": "cachedInput",
+        "width": 286.9286193847656
+      },
+      {
+        "color": "color(srgb 0.209333 0.754902 0.695922)",
+        "key": "uncachedInput",
+        "width": 49.25373077392578
+      },
+      {
+        "color": "color(srgb 0.902353 0.70698 0.367843)",
+        "key": "output",
+        "width": 4.932369232177734
+      }
+    ],
+    "viewport": {
+      "height": 843,
+      "width": 389
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/zh-phone-final.jpg",
+    "rawPixels": {
+      "width": 581,
+      "height": 1259
+    }
+  },
+  {
+    "name": "zh-daylight-native",
+    "path": "C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/token-composition-20261215/zh-daylight-native-raw.jpg",
+    "dpr": 1.340000033378601,
+    "horizontalOverflow": false,
+    "modelBoxes": [
+      {
+        "bottom": 797.8427886962891,
+        "height": 72.73786926269531,
+        "left": 284.5265808105469,
+        "right": 904.1161193847656,
+        "top": 725.1049194335938,
+        "width": 619.5895385742188,
+        "x": 284.5265808105469,
+        "y": 725.1049194335938
+      },
+      {
+        "bottom": 869.8343734741211,
+        "height": 71.9916000366211,
+        "left": 284.5265808105469,
+        "right": 904.1161193847656,
+        "top": 797.8427734375,
+        "width": 619.5895385742188,
+        "x": 284.5265808105469,
+        "y": 797.8427734375
+      }
+    ],
+    "modelTracks": [
+      {
+        "fill": 131.786376953125,
+        "track": 185.55270385742188
+      },
+      {
+        "fill": 53.754661560058594,
+        "track": 185.55270385742188
+      }
+    ],
+    "page": {
+      "bottom": 934.5731811523438,
+      "height": 683.7802734375,
+      "left": 284.5265808105469,
+      "right": 904.1161193847656,
+      "top": 250.79290771484375,
+      "width": 619.5895385742188,
+      "x": 284.5265808105469,
+      "y": 250.79290771484375
+    },
+    "parts": [
+      {
+        "color": "color(srgb 0.33098 0.566902 0.946588)",
+        "key": "cachedInput",
+        "width": 521.140380859375
+      },
+      {
+        "color": "color(srgb 0.209333 0.754902 0.695922)",
+        "key": "uncachedInput",
+        "width": 89.45895385742188
+      },
+      {
+        "color": "color(srgb 0.902353 0.70698 0.367843)",
+        "key": "output",
+        "width": 8.966883659362793
+      }
+    ],
+    "viewport": {
+      "height": 1076,
+      "width": 983
+    },
+    "normalized": ".aibot-scratch/verify-evidence/token-composition-20261215/zh-daylight-native.jpg",
+    "rawPixels": {
+      "width": 983,
+      "height": 1076
+    }
+  }
+]

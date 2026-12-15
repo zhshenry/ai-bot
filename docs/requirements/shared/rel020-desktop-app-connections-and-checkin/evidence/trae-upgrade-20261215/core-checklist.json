@@ -1,0 +1,148 @@
+{
+  "requirement": "REL020",
+  "scope": "TRAE Desktop upgrade compatibility, named native service discovery, sandbox product version, bounded account/API checks, connection failure states and same-account reconnect; earlier independent check-in feasibility artifacts retained; no independent production sign-in adapter or release",
+  "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "files": [
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/checklist.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/initial-context-failure.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/initial-version-guard.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/independent-checkin-20261215/native-proof-first.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/.gitattributes",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/core-checklist.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/native-proof-final.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/native-proof.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-2/failure.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-3/failure.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-4.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-4/failure.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-5.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-5/failure.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-6.log",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-6/en-1280-protocol.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-6/en-1280-restart.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-6/en-430-protocol.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-6/en-430-restart.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-6/result.json",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-6/zh-1280-protocol.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-6/zh-1280-restart.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-6/zh-430-protocol.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/ui-attempt-6/zh-430-restart.png",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/independent-checkin-analysis-20261215.md",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/independent-checkin-20261215/verify.mjs",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/preview.html",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/ui.mjs",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/verify.mjs",
+    "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/trae-upgrade-compatibility-20261215.md",
+    "server/desktop-apps/peer-bridge.test.ts",
+    "server/desktop-apps/peer-bridge.ts",
+    "server/desktop-apps/peer-connection.test.ts",
+    "server/desktop-apps/peer-connection.ts",
+    "server/desktop-apps/peer-protocol.ts",
+    "server/desktop-apps/peer-renderer.test.ts",
+    "server/desktop-apps/trae-renderer.ts",
+    "shared/desktop-peer.ts",
+    "src/components/DesktopPeerCard.dom.test.ts",
+    "src/components/DesktopPeerCard.tsx",
+    "src/locales/en.json",
+    "src/locales/source-hashes.json",
+    "src/locales/zh.json"
+  ],
+  "checks": [
+    [
+      "pnpm",
+      "typecheck"
+    ],
+    [
+      "pnpm",
+      "exec",
+      "oxlint",
+      "--deny-warnings",
+      "server/desktop-apps/trae-renderer.ts",
+      "server/desktop-apps/peer-bridge.ts",
+      "server/desktop-apps/peer-connection.ts",
+      "server/desktop-apps/peer-protocol.ts",
+      "server/desktop-apps/peer-renderer.test.ts",
+      "server/desktop-apps/peer-bridge.test.ts",
+      "server/desktop-apps/peer-connection.test.ts",
+      "shared/desktop-peer.ts",
+      "src/components/DesktopPeerCard.tsx",
+      "src/components/DesktopPeerCard.dom.test.ts",
+      "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/ui.mjs",
+      "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/verify.mjs"
+    ],
+    [
+      "node",
+      "--experimental-strip-types",
+      "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/verify.mjs"
+    ],
+    [
+      "pnpm",
+      "test:packaged-server"
+    ],
+    [
+      "node",
+      "--experimental-strip-types",
+      "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/prototype/trae-upgrade-20261215/ui.mjs",
+      "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/evidence/trae-upgrade-20261215/handoff-core/ui"
+    ]
+  ],
+  "windowsMatrix": {
+    "include": [
+      {
+        "os": "windows-2022",
+        "shard": 1,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 2,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 3,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 4,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 5,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 6,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 7,
+        "shards": 8,
+        "files": ""
+      },
+      {
+        "os": "windows-2022",
+        "shard": 8,
+        "shards": 8,
+        "files": ""
+      }
+    ]
+  },
+  "remaining": [
+    "Unchanged discovered consumers are assigned to the next exact release candidate complete eight-shard Windows matrix; that matrix has not been run for this development snapshot.",
+    "Real controlled vendor account, original TRAE windows and actual native writes remain unverified. No user app, credentials, conversations or check-in activity were mutated.",
+    "TRAE/Qoder independent check-in auth, device bootstrap, Desktop-closed refresh/claim/readback and production integration are still pending.",
+    "No installer update, commit/push or release in this scope. Shared proposal/tasks/register are handed off separately."
+  ],
+  "blockers": []
+}

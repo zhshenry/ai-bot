@@ -1,0 +1,74 @@
+{
+  "passed": true,
+  "unchangedScopeFiles": 49,
+  "links": [
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/independent-checkin-implementation-20261215.md",
+      "target": "proposal.md"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/independent-checkin-implementation-20261215.md",
+      "target": "independent-checkin-analysis-20261215.md"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/independent-checkin-implementation-20261215.md",
+      "target": "qa-independent-checkin-20261215.md"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/independent-checkin-implementation-20261215.md",
+      "target": "evidence/independent-checkin-implementation-20261215/handoff-core/receipt.json"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md",
+      "target": "proposal.md"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md",
+      "target": "independent-checkin-implementation-20261215.md"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md",
+      "target": "evidence/independent-checkin-implementation-20261215/handoff-core/receipt.json"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md",
+      "target": "evidence/independent-checkin-implementation-20261215/package-contents.json"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md",
+      "target": "evidence/independent-checkin-implementation-20261215/ui-final/result.json"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md",
+      "target": "evidence/independent-checkin-implementation-20261215/pi-success/workbuddy-desktop.json"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md",
+      "target": "evidence/independent-checkin-implementation-20261215/pi-success/qoder-cn-desktop.json"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md",
+      "target": "evidence/independent-checkin-implementation-20261215/pi-success/trae-cn-desktop.json"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md",
+      "target": "evidence/independent-checkin-implementation-20261215/remaining-checks-attempt-2/result.json"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md",
+      "target": "evidence/independent-checkin-implementation-20261215/busy-red.log"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md",
+      "target": "evidence/independent-checkin-implementation-20261215/final-delta/result.json"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md",
+      "target": "evidence/independent-checkin-implementation-20261215/handoff-metadata/receipt.json"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md",
+      "target": "evidence/independent-checkin-implementation-20261215/final-status.json"
+    }
+  ]
+}

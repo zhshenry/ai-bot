@@ -71,6 +71,7 @@ it.each([true, false, null])("directly lists models with owner authority=%s whil
   const rows = [...menu()!.querySelectorAll<HTMLButtonElement>("[data-simple-provider] [data-menu-row]")];
   expect(rows.map(row => row.querySelector("[data-simple-model-text] .truncate .truncate")?.textContent)).toEqual(Array.from({ length: 8 }, (_, n) => `Model ${n}`));
   expect(rows.map(row => row.querySelector("[data-model-image-input]")?.textContent)).toEqual(Array(8).fill(t("piAgent.imageInput.supported")));
+  expect(rows.map(row => Boolean(row.firstElementChild?.querySelector("[data-provider-mark]")))).toEqual(Array(8).fill(true));
   expect(rows.map(row => row.querySelector("[data-simple-route]")?.textContent)).toEqual(Array(8).fill("My API connection"));
   expect(rows.filter(row => row.getAttribute("aria-pressed") === "true")).toEqual([rows[3]]);
   expect(document.activeElement).toBe(rows[3]);

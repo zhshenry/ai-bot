@@ -1,4 +1,9 @@
-import type { DesktopPeerId } from "../../shared/desktop-peer.ts";
+import type { DesktopPeerId, DesktopPeerStatus } from "../../shared/desktop-peer.ts";
+
+export class PeerBridgeError extends Error {
+  readonly problem: NonNullable<DesktopPeerStatus["problem"]>;
+  constructor(problem: NonNullable<DesktopPeerStatus["problem"]>) { super(`Native desktop connection: ${problem}`); this.problem = problem; }
+}
 
 export type PeerOperation = "probe" | "list" | "read" | "inspect" | "create" | "start" | "poll" | "answer" | "cancel" | "rename" | "delete" | "release" | "campaign" | "checkin-status" | "checkin-claim";
 export interface PeerSource { id: DesktopPeerId; executable: string; version: string }

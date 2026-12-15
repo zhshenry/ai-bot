@@ -7,7 +7,8 @@ import { createPeerConnection } from "./peer-connection.ts";
 import { createPeerHost } from "./peer-host.ts";
 import { createPeerCoding } from "./peer-coding.ts";
 import type { PeerBridge } from "./peer-protocol.ts";
-import { syncWorkBuddyCsv } from "../app-checkin/workbuddy-csv.ts";
+import { PeerBridgeError } from "./peer-protocol.ts";
+import { startFakePeerCheckin, authorizeFakePeer } from "../testing/fake-peer-checkin.ts";
 import { workbuddyRoutineRequest } from "../routine-workbuddy-request.ts";
 import { harnessMcpTokenEnv } from "../harness-mcp-token.ts";
 import { RoutineAppActions } from "../routine-app-actions.ts";
@@ -18,16 +19,12 @@ const owned: Array<() => Promise<void>> = [];
 afterEach(async () => { for (const close of owned.splice(0)) await close(); });
 async function fixture(id: "qoder-cn-desktop" | "trae-cn-desktop" = "trae-cn-desktop") {
   const dataDir = mkdtempSync(join(tmpdir(), "aibot-desktop-peer-")), project = join(dataDir, "project"); mkdirSync(project);
-  let server: any, account = "owner", claimed = false, failAfterPost = false, pendingRead = false, title = "Original", nativeTurn: string | undefined, replied = false;
-  const version = id === "qoder-cn-desktop" ? "0.6.9" : "3.4.25", identity = () => ({ account, version });
+  let server: any, account = "owner", title = "Original", nativeTurn: string | undefined, replied = false;
+  let version = id === "qoder-cn-desktop" ? "0.6.9" : "3.4.25";
+  const provider = await startFakePeerCheckin(id);
+  const identity = () => ({ account, version });
   const request = vi.fn(async (operation: string, args: any) => {
     if (operation === "probe") return identity();
-    if (operation === "checkin-claim") { claimed = !failAfterPost; if (failAfterPost) throw new Error("socket closed after POST"); return { confirmed: true, period: args.expectedPeriod, data: { credits: 50 } }; }
-    if (operation === "checkin-status") {
-      if (pendingRead) throw new Error("read offline");
-      if (id === "qoder-cn-desktop") return { date: new Date().toUTCString(), campaigns: [{ campaignId: "daily", campaignKey: "daily_credits", actionType: "CLAIM_BENEFIT", claimStatus: claimed ? "CLAIMED" : "CLAIMABLE", benefit: { kind: "CREDITS", amount: 100 } }] };
-      return { account, period: "2026-12-14", data: { enable: true, checked_in: claimed, credits: 50 } };
-    }
     const row = { id: "native", title, project, model: "original", status: nativeTurn ? "running" : "ready", turnId: nativeTurn, account };
     if (operation === "list") return { threads: [row], nextCursor: "next" };
     if (operation === "inspect") return row;
@@ -41,28 +38,62 @@ async function fixture(id: "qoder-cn-desktop" | "trae-cn-desktop" = "trae-cn-des
     if (operation === "create") return { sessionId: "native" };
     throw new Error(operation);
   });
-  let alive = true;
-  const bridge: PeerBridge = { get alive() { return alive; }, get closed() { return !alive; }, request: request as any, disconnect: () => { alive = false; }, reconnect: async () => { alive = true; }, dispose: () => { alive = false; } };
-  const use = createPeerConnection({ id, supported: true, dataDir, server: () => server, config: { add: (_name: string, value: unknown) => { server = value; return { status: 201, body: {} }; }, replace: (_name: string, value: unknown) => { server = value; return { status: 200, body: {} }; }, remove: () => { server = undefined; return { status: 200, body: {} }; } } as any, discover: () => ({ id, executable: "C:\\fixture\\app.exe", version }), connect: async () => ({ identity: identity(), bridge }) });
-  owned.push(async () => { use.close(); if (!dataDir.startsWith(join(tmpdir(), "aibot-desktop-peer-"))) throw new Error("Wrong fixture root"); await rm(dataDir, { recursive: true, force: true }); });
+  const makeBridge = (): PeerBridge => { let alive = true; return { get alive() { return alive; }, get closed() { return !alive; }, request: request as any, disconnect: () => { alive = false; }, reconnect: async () => { alive = true; }, dispose: () => { alive = false; } }; };
+  let bridge = makeBridge();
+  const source = () => ({ id, executable: "C:\\fixture\\app.exe", version });
+  const use = createPeerConnection({ id, supported: true, dataDir, server: () => server, vault: new VaultStore({ dataDir }), checkinApi: provider.api(source), config: { add: (_name: string, value: unknown) => { server = value; return { status: 201, body: {} }; }, replace: (_name: string, value: unknown) => { server = value; return { status: 200, body: {} }; }, remove: () => { server = undefined; return { status: 200, body: {} }; } } as any, discover: source, connect: async () => { bridge = makeBridge(); return { identity: identity(), bridge }; } });
+  owned.push(async () => { use.close(); await provider.close(); if (!dataDir.startsWith(join(tmpdir(), "aibot-desktop-peer-"))) throw new Error("Wrong fixture root"); await rm(dataDir, { recursive: true, force: true }); });
   use.start(randomUUID()); await vi.waitFor(() => expect(use.status().connected).toBe(true));
+  await authorizeFakePeer(use.signin!, randomUUID());
   let bot: any = { id: "bot" }, direct = true, grant: any;
   const mint = vi.fn((_bot, _turn, _revision, app) => `token-${app}`);
   const host = createPeerHost({ connections: { [id]: use } as any, origin: "http://127.0.0.1:1", bot: () => bot, mint, canClaim: () => direct, botCheckin: () => grant });
   const capability = { botId: "bot", threadId: "thread", generation: "generation", desktopAppId: id, desktopRevision: use.revision() };
   const call = (name: string, args = {}) => host.handle({ method: "tools/call", params: { name, arguments: args } }, capability, () => {}, AbortSignal.timeout(3000));
-  return { use, bridge, host, call, dataDir, project, capability, request, mint, server: () => server, account: (value: string) => { account = value; }, deny: () => { bot = { id: "bot", mcpServers: [] }; }, direct: (value: boolean) => { direct = value; }, grant: (value: any) => { grant = value; }, unknownPost: () => { failAfterPost = true; }, offlineRead: () => { pendingRead = true; }, replied: () => replied };
+  return { use, provider, get bridge() { return bridge; }, host, call, dataDir, project, capability, request, mint, server: () => server, account: (value: string) => { account = value; provider.state.account = value; }, version: (value: string) => { version = value; }, deny: () => { bot = { id: "bot", mcpServers: [] }; }, direct: (value: boolean) => { direct = value; }, grant: (value: any) => { grant = value; }, unknownPost: () => { provider.state.mode = "lost"; }, offlineRead: () => { provider.state.readOffline = true; }, replied: () => replied };
 }
+test.each(["version", "protocol", "login", "restart"] as const)("failed connections retain the detected version and %s reason without saving access", async problem => {
+  const dataDir = mkdtempSync(join(tmpdir(), "aibot-desktop-peer-")), add = vi.fn();
+  const use = createPeerConnection({ id: "trae-cn-desktop", supported: true, dataDir, server: () => undefined, config: { add, replace: vi.fn(), remove: vi.fn() } as any,
+    discover: () => ({ id: "trae-cn-desktop", executable: "C:\\fixture\\Trae CN.exe", version: "3.4.33" }), connect: async () => { throw new PeerBridgeError(problem); } });
+  owned.push(async () => { use.close(); if (!dataDir.startsWith(join(tmpdir(), "aibot-desktop-peer-"))) throw new Error("Wrong fixture root"); await rm(dataDir, { recursive: true, force: true }); });
+  use.start(randomUUID()); await vi.waitFor(() => expect(use.status()).toMatchObject({ state: "disconnected", connected: false, configured: false, version: "3.4.33", problem }));
+  expect(add).not.toHaveBeenCalled(); expect(use.revision()).toBeUndefined();
+});
+test.each(["qoder-cn-desktop", "trae-cn-desktop"] as const)("an %s upgrade invalidates the old runtime and reconnects the same account without losing its binding", async id => {
+  const f = await fixture(id), revision = f.use.revision(), version = id === "qoder-cn-desktop" ? "0.6.10" : "3.4.33"; f.version(version);
+  expect(f.use.status()).toMatchObject({ state: "unavailable", connected: false, configured: true, version, problem: "changed" });
+  expect(f.use.revision()).toBe(revision); expect(f.use.available("DESKTOP_SESSION_LIST")).toBe(false);
+  f.use.start(randomUUID()); await vi.waitFor(() => expect(f.use.status()).toMatchObject({ state: "ready", connected: true, version }));
+  expect(f.use.revision()).toBe(revision); expect(JSON.parse(readFileSync(join(f.dataDir, `${id}.json`), "utf8")).source.version).toBe(version);
+});
+test("a cancelled connection cannot replace a newer attempt's status with its late error", async () => {
+  const dataDir = mkdtempSync(join(tmpdir(), "aibot-desktop-peer-")), rejects: Array<(reason: unknown) => void> = [];
+  const use = createPeerConnection({ id: "trae-cn-desktop", supported: true, dataDir, server: () => undefined, config: { add: vi.fn(), replace: vi.fn(), remove: vi.fn() } as any,
+    discover: () => ({ id: "trae-cn-desktop", executable: "C:\\fixture\\Trae CN.exe", version: "3.4.33" }), connect: () => new Promise((_resolve, reject) => rejects.push(reject)) });
+  owned.push(async () => { use.close(); if (!dataDir.startsWith(join(tmpdir(), "aibot-desktop-peer-"))) throw new Error("Wrong fixture root"); await rm(dataDir, { recursive: true, force: true }); });
+  const first = randomUUID(), second = randomUUID(); use.start(first); use.disconnect(first); use.start(second);
+  rejects[0](new PeerBridgeError("restart")); await Promise.resolve();
+  expect(use.status()).toMatchObject({ state: "connecting", requestId: second }); expect(use.status().problem).toBeUndefined();
+  rejects[1](new PeerBridgeError("login")); await vi.waitFor(() => expect(use.status()).toMatchObject({ state: "disconnected", problem: "login" }));
+});
+test.each(["qoder-cn-desktop", "trae-cn-desktop"] as const)("%s surfaces runtime probe failure without deleting account bindings", async id => {
+  const f = await fixture(id), revision = f.use.revision();
+  f.request.mockRejectedValueOnce(new PeerBridgeError("login"));
+  await expect(f.use.access(AbortSignal.timeout(3000), () => {}).request("list", {})).rejects.toMatchObject({ problem: "login" });
+  expect(f.use.status()).toMatchObject({ configured: true, connected: false, state: "unavailable", problem: "login", account: "owner" });
+  expect(f.use.revision()).toBe(revision);
+});
 test.each(["qoder-cn-desktop", "trae-cn-desktop"] as const)("%s uses durable claim/readback; duplicates never submit twice", async id => {
   const f = await fixture(id), signal = AbortSignal.timeout(5000), initial = await f.use.checkin(undefined, signal, () => {});
   expect(initial.status).toBe("ready");
   const [a, b] = await Promise.all([f.use.checkin(initial.period, signal, () => {}), f.use.checkin(initial.period, signal, () => {})]);
-  expect(a).toMatchObject({ status: "claimed", claimedThisRequest: true }); expect(b).toMatchObject({ status: "claimed", claimedThisRequest: false }); expect(f.request.mock.calls.filter(([op]) => op === "checkin-claim")).toHaveLength(1);
+  expect(a).toMatchObject({ status: "claimed", claimedThisRequest: true }); expect(b).toMatchObject({ status: "claimed", claimedThisRequest: false }); expect(f.provider.state.claims).toBe(1); expect(f.request.mock.calls.some(([op]) => op.startsWith("checkin"))).toBe(false);
 });
 test("unknown claim result remains pending and is not automatically repeated", async () => {
   const f = await fixture(); f.unknownPost(); const signal = AbortSignal.timeout(5000);
   expect(await f.use.checkin("2026-12-14", signal, () => {})).toMatchObject({ status: "pending", claimedThisRequest: false }); await f.use.checkin("2026-12-14", signal, () => {});
-  expect(f.request.mock.calls.filter(([op]) => op === "checkin-claim")).toHaveLength(1);
+  expect(f.provider.state.claims).toBe(1);
 });
 test("account drift and revocation prevent native reads and writes", async () => {
   const f = await fixture(); f.account("foreign"); await expect(f.use.checkin(undefined, AbortSignal.timeout(1000), () => {})).rejects.toThrow("account"); expect(f.request.mock.calls.some(([op]) => op === "checkin-status")).toBe(false);
@@ -103,10 +134,12 @@ test("natural language binds only the requested app and leaves other schedules i
   }
   expect(workbuddyRoutineRequest(proposal, "bot", "每天帮我 Qoder 和 TRAE 签到，保留 CSV", [old])).toMatchObject({ directGrant: true, proposal: { action: "create", routine: { appAction: { connectionId: "qoder-cn-desktop" } } } });
 });
-test("three app CSVs retain independent same-day receipts and original WorkBuddy rows", async () => {
+test("check-in leaves personal CSVs unchanged and does not create app-specific files", async () => {
   const f = await fixture(); writeFileSync(join(f.project, "checkin-log-main.csv"), "date,status,auto_claimed,reward,note\n2026-12-13,claimed,1,100,original\n");
-  for (const connectionId of ["qoder-cn-desktop", "trae-cn-desktop"] as const) syncWorkBuddyCsv(f.project, { actionId: "run", connectionId, status: "succeeded", period: "2026-12-14", reward: connectionId === "qoder-cn-desktop" ? 100 : 50, claimedThisRun: true });
-  expect(readFileSync(join(f.project, "checkin-log-main.csv"), "utf8")).toContain("original"); expect(readFileSync(join(f.project, "qoder-checkin-log-main.csv"), "utf8")).toContain(",100,"); expect(readFileSync(join(f.project, "trae-cn-checkin-log-main.csv"), "utf8")).toContain(",50,");
+  const before = readFileSync(join(f.project, "checkin-log-main.csv"), "utf8");
+  await f.use.checkin("2026-12-14", AbortSignal.timeout(3000), () => {});
+  expect(readFileSync(join(f.project, "checkin-log-main.csv"), "utf8")).toBe(before);
+  expect((await import("node:fs")).readdirSync(f.project)).toEqual(["checkin-log-main.csv"]);
 });
 test("a signed scheduled grant cannot be reused by another app with the same account", async () => {
   const f = await fixture(), target = f.use.actionTarget();

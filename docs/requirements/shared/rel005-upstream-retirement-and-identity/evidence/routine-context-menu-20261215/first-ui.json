@@ -1,0 +1,14 @@
+{
+  "browser": "Browser plugin not available; previously authorized independent Chrome; fresh contexts, no personal profile",
+  "cases": [],
+  "errors": [],
+  "console": [],
+  "screenshots": [
+    "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\routine-context-menu\\first-zh-daylight-1440.png"
+  ],
+  "version": "159.0.8154.59",
+  "passed": false,
+  "failure": "AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:\n\n  assert(edge.x>=8&&edge.x+edge.width<=width-8&&edge.y>=8&&edge.y+edge.height<=height-8)\n",
+  "url": "http://127.0.0.1:5173/__routine-context-menu.html?lang=zh&skin=daylight",
+  "body": "WB打卡鸡\n\nWorkBuddy 打卡看守\n\n例行任务\n每天 10:00 WorkBuddy 签到并记录结果\n每天 10:00\n电脑\n[{\"type\":\"updateRoutine\",\"routineId\":\"daily\",\"patch\":{\"enabled\":false}},{\"type\":\"updateRoutine\",\"routineId\":\"daily\",\"patch\":{\"enabled\":true}}]\n暂停\n编辑\n删除"
+}

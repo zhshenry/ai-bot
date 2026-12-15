@@ -42,7 +42,7 @@ describe("approval modes", () => {
     expect(supportsApprovalMode(undefined, "edits")).toBe(false);
   });
 
-  it("runs Full access, the default level, on every engine", () => {
+  it("runs Full access on every engine", () => {
     for (const { driverKind } of BUILT_IN_DRIVERS) expect(supportsApprovalMode(driverKind, "full"), driverKind).toBe(true);
   });
 
@@ -82,10 +82,9 @@ describe("approval modes", () => {
     expect(approvalModeFor({ autoApprove: true })).toBe("auto");
   });
 
-  it("starts a bot or conversation nobody has set a level on at Full access", () => {
+  it("preserves the legacy Full fallback for saved records without an explicit level", () => {
     expect(DEFAULT_APPROVAL_MODE).toBe("full");
     expect(approvalModeFor({})).toBe("full");
-    // Every bot made over HTTP stores the legacy bit off beside no level.
     expect(approvalModeFor({ autoApprove: false })).toBe("full");
     expect(approvalModeFor({ approvalMode: "ask", autoApprove: false })).toBe("ask");
   });

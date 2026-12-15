@@ -1,0 +1,15 @@
+{
+  "reportedVendor": {
+    "desktop": "7.11.100-1130.1",
+    "opencode": "1.3.14",
+    "env": "pro",
+    "appAsarSha256": "38B708D1FE6E76874CA2B65F224DEBEDF8B5B7D7CDE463ACC0C1ECAB176F4F16"
+  },
+  "remoteReadOnlyReportSha256": "FA53F04D6FE38991888B31C4DD848C5903D02FCD7D911F79633F1D7BC25C447F",
+  "locallyInspectedVendorOriginal": false,
+  "realAccountPosts": 0,
+  "productionChatUuidSourceVerified": false,
+  "backgroundTriggerVerified": false,
+  "exactTraceToMessageVerified": false,
+  "sourceScopeFileCount": 23
+}

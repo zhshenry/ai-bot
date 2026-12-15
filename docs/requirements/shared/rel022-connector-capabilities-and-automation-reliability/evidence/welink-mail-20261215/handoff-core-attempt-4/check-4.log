@@ -1,0 +1,1 @@
+{"ok":true,"fixtureOnly":true,"checks":["standalone bundle advertises seven tools and rejects hostless mail","owner-bound host handles actual bundled MCP previews, single-result limit and body references","one persisted attempt and explicit confirmation contract; no delivery claim"]}

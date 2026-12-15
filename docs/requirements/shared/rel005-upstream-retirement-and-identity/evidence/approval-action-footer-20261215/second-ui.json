@@ -1,0 +1,133 @@
+{
+  "cases": [
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 1440,
+      "height": 900,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\approval-action-footer\\second-zh-daylight-1440.png",
+      "buttons": {
+        "cancel": {
+          "x": 456,
+          "y": 546.5,
+          "width": 88.78125,
+          "height": 36
+        },
+        "deny": {
+          "x": 826.828125,
+          "y": 546.5,
+          "width": 60.390625,
+          "height": 36
+        },
+        "allow": {
+          "x": 895.21875,
+          "y": 546.5,
+          "width": 88.78125,
+          "height": 36
+        }
+      },
+      "cancellationSeparateFromDecision": true,
+      "emptyDetailsRemoved": true,
+      "realRecordsRetained": true,
+      "simulatedAllowDenyCancel": true
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 1440,
+      "height": 900,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\approval-action-footer\\second-en-midnight-1440.png",
+      "buttons": {
+        "cancel": {
+          "x": 456,
+          "y": 546.5,
+          "width": 110.25,
+          "height": 36
+        },
+        "deny": {
+          "x": 803.96875,
+          "y": 546.5,
+          "width": 66.234375,
+          "height": 36
+        },
+        "allow": {
+          "x": 878.203125,
+          "y": 546.5,
+          "width": 105.796875,
+          "height": 36
+        }
+      },
+      "cancellationSeparateFromDecision": true,
+      "emptyDetailsRemoved": true,
+      "realRecordsRetained": true,
+      "simulatedAllowDenyCancel": true
+    },
+    {
+      "lang": "zh",
+      "skin": "daylight",
+      "width": 390,
+      "height": 844,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\approval-action-footer\\second-zh-daylight-390.png",
+      "buttons": {
+        "cancel": {
+          "x": 32,
+          "y": 297,
+          "width": 88.78125,
+          "height": 36
+        },
+        "deny": {
+          "x": 200.828125,
+          "y": 297,
+          "width": 60.390625,
+          "height": 36
+        },
+        "allow": {
+          "x": 269.21875,
+          "y": 297,
+          "width": 88.78125,
+          "height": 36
+        }
+      },
+      "cancellationSeparateFromDecision": true,
+      "emptyDetailsRemoved": true,
+      "realRecordsRetained": true,
+      "simulatedAllowDenyCancel": true
+    },
+    {
+      "lang": "en",
+      "skin": "midnight",
+      "width": 390,
+      "height": 844,
+      "screenshot": "C:\\Users\\henry\\.codex\\visualizations\\2026\\12\\08\\01a255de-6ddf-7401-bf47-ea6eb26574a3\\approval-action-footer\\second-en-midnight-390.png",
+      "buttons": {
+        "cancel": {
+          "x": 32,
+          "y": 341,
+          "width": 110.25,
+          "height": 36
+        },
+        "deny": {
+          "x": 177.96875,
+          "y": 341,
+          "width": 66.234375,
+          "height": 36
+        },
+        "allow": {
+          "x": 252.203125,
+          "y": 341,
+          "width": 105.796875,
+          "height": 36
+        }
+      },
+      "cancellationSeparateFromDecision": true,
+      "emptyDetailsRemoved": true,
+      "realRecordsRetained": true,
+      "simulatedAllowDenyCancel": true
+    }
+  ],
+  "errors": [],
+  "console": [],
+  "verification": "Actual UI with isolated dispatch callbacks; no real permission decision",
+  "version": "159.0.8154.59",
+  "passed": true
+}

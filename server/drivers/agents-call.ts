@@ -774,6 +774,18 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
     });
     return confirmationResult(r, `the account-shared memory entry for ${entryName}`, "entry");
   }
+  if (name === "session_search" && ["memory_file", "memory_offset", "memory_revision", "memory_view"].some(key => args[key] !== undefined)) {
+    if (args.scope !== "memory" || typeof args.memory_file !== "string" || !args.memory_file.trim() ||
+        ["query", "since", "until", "limit", "bot_id", "thread_id", "message_id"].some(key => args[key] !== undefined)) {
+      return { text: "Read internal memory with scope=memory and memory_file from your topic directory, without search, bot or conversation fields.", isError: true };
+    }
+    const query = new URLSearchParams({ fromBotId: BOT_ID, fromThreadId: THREAD_ID, scope: "memory", memoryFile: args.memory_file });
+    if (args.memory_offset !== undefined) query.set("memoryOffset", String(args.memory_offset));
+    if (args.memory_revision !== undefined) query.set("memoryRevision", String(args.memory_revision));
+    if (args.memory_view !== undefined) query.set("memoryView", String(args.memory_view));
+    const result = await api(`/api/internal/session-search?${query.toString()}`);
+    return { text: JSON.stringify(result), ...(result.error ? { isError: true } : {}) };
+  }
   if (member === "session_search") {
     const q = String(args.query ?? "").trim();
     const since = typeof args.since === "string" ? args.since.trim() : "";

@@ -29,13 +29,29 @@ async function fixture() {
   cleanup.push(async () => { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); });
   return { calls, origin, switch(value: string) { account = value; }, loggedIn(value: boolean) { loggedIn = value; }, receipt(value: string) { receipt = value; }, auth(value: string, code = 200) { authRaw = value; authStatus = code; }, renewal(value: () => void) { renewal = value; }, probeStatus(value: number) { probeStatus = value; }, confirm() { loggedIn = true; loginResponse!.end("Login successful\n"); }, hasLogin: () => Boolean(loginResponse) };
 }
-function host() {
+function host(mailSource?: ConstructorParameters<typeof NativeOfficeConnections>[0]["mailSource"]) {
   const servers: Record<string, any> = {};
   const config = { add(name: string, spec: any) { servers[name] = spec; return { status: 201, body: {} }; }, remove(name: string) { delete servers[name]; return { status: 200, body: {} }; } };
-  const connection = new NativeOfficeConnections({ supported: true, servers: () => servers, config }); cleanup.push(() => connection.close()); return { servers, connection };
+  const connection = new NativeOfficeConnections({ supported: true, servers: () => servers, config, mailSource }); cleanup.push(() => connection.close()); return { servers, connection };
 }
 
 describe("native office connections", () => {
+  test("mail availability stays closed without evidence and does not invoke mail commands", async () => {
+    const f = await fixture(), { connection } = host();
+    expect(connection.mailAvailability()).toEqual({ mailbox: null, send: false });
+    await connection.connect("welink");
+    expect(connection.mailAvailability()).toMatchObject({ account: "z00123456", mailbox: null, send: false });
+    expect(f.calls.some(call => call.args[0] === "mail")).toBe(false);
+  });
+  test("mail confirmation availability follows verified source and disappears on disconnect", async () => {
+    const f = await fixture();
+    const { connection } = host(binding => ({ key: "fixture", account: binding.account, build: "isolated-fixture", cliVersion: null, compatible: true,
+      verification: { mailbox: "sender@example.com", readOnly: true, send: true, download: false, allowedRecipientDomains: ["example.com"] } }));
+    await connection.connect("welink");
+    expect(connection.mailAvailability()).toMatchObject({ mailbox: "sender@example.com", send: true });
+    await connection.disconnect("welink"); expect(connection.mailAvailability()).toEqual({ mailbox: null, send: false });
+    expect(f.calls.some(call => call.args[0] === "mail")).toBe(false);
+  });
   test("first connection refreshes an expired token before saving, without opening QR login", async () => {
     const f = await fixture(), { connection, servers } = host();
     f.auth("UID: z00123456\nUser Token: EXPIRED\nHint: Token will auto-refresh on next command.");
@@ -79,7 +95,7 @@ describe("native office connections", () => {
     await expect(callWelink(runner, "z00123456", "WELINK_READ", { service: "mail", subcommand: "send", args: [] }, signal)).rejects.toThrow("not permitted");
     await expect(callWelink(runner, "z00123456", "WELINK_READ", { service: "mail", subcommand: "list", args: ["--output", "outside.txt"] }, signal)).rejects.toThrow("not permitted");
     await expect(callWelink(runner, "z00123456", "WELINK_WRITE", { service: "im", subcommand: "send-to-user", args: ["--env=other"] }, signal)).rejects.toThrow("not permitted");
-    expect(f.calls).toHaveLength(0); f.switch("z00987654"); await expect(callWelink(runner, "z00123456", "WELINK_READ", { service: "mail", subcommand: "list" }, signal)).rejects.toThrow("account changed"); expect(f.calls.every(call => call.args[0] === "auth")).toBe(true);
+    expect(f.calls).toHaveLength(0); f.switch("z00987654"); await expect(callWelink(runner, "z00123456", "WELINK_READ", { service: "calendar", subcommand: "list" }, signal)).rejects.toThrow("account changed"); expect(f.calls.every(call => call.args[0] === "auth")).toBe(true);
   });
   test("uses CLI global option order, returns bounded reads, and never retries an uncertain write", async () => {
     const f = await fixture(), runner = officeRunner("welink", "fixture"), signal = new AbortController().signal;
@@ -110,7 +126,7 @@ describe("native office connections", () => {
   });
   test("service callers cannot read, connect, cancel login or disconnect", async () => {
     const { connection } = host(), route = nativeOfficeRoutes(connection);
-    for (const [method, path] of [["GET", "/api/native-office/welink"], ["POST", "/api/native-office/welink/connect"], ["POST", "/api/native-office/welink/check"], ["POST", "/api/native-office/welink/login"], ["DELETE", "/api/native-office/welink/login"], ["DELETE", "/api/native-office/weclaw"]]) {
+    for (const [method, path] of [["GET", "/api/native-office/welink"], ["GET", "/api/native-office/welink/mail-availability"], ["POST", "/api/native-office/welink/connect"], ["POST", "/api/native-office/welink/check"], ["POST", "/api/native-office/welink/login"], ["DELETE", "/api/native-office/welink/login"], ["DELETE", "/api/native-office/weclaw"]]) {
       let status = 0; const ctx = { path, method, auth: { kind: "service", scopes: [] }, json: (_: unknown, code: number) => { status = code; }, res: {}, readBody: () => { throw new Error("must not read"); } };
       expect(await route(ctx as never)).not.toBe(PASS); expect(status).toBe(403);
     }

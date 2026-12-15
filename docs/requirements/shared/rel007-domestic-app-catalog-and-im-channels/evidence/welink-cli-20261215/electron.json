@@ -1,0 +1,55 @@
+{
+  "checks": [
+    "production preload and IPC: selection, cancellation, invalid file, persistence and missing-path fallback/reset",
+    "explicit installation IPC, progress polling and automatic managed-tool detection; no account operation",
+    "office component native picker cancellation leaves API and binding unchanged",
+    "office selection and reset use only the preference API; no connection or login"
+  ],
+  "cases": [
+    {
+      "lang": "zh",
+      "theme": "daylight",
+      "width": 1440,
+      "box": {
+        "x": 465,
+        "right": 975,
+        "width": 510
+      }
+    },
+    {
+      "lang": "en",
+      "theme": "midnight",
+      "width": 1440,
+      "box": {
+        "x": 465,
+        "right": 975,
+        "width": 510
+      }
+    },
+    {
+      "lang": "zh",
+      "theme": "daylight",
+      "width": 390,
+      "box": {
+        "x": 37,
+        "right": 353,
+        "width": 316
+      }
+    },
+    {
+      "lang": "en",
+      "theme": "midnight",
+      "width": 390,
+      "box": {
+        "x": 37,
+        "right": 353,
+        "width": 316
+      }
+    }
+  ],
+  "boundaries": [
+    "Real components, production preload and feedback IPC; mocked native picker, office API, network and installer",
+    "No real CLI executed, no login, send, production download or installed application"
+  ],
+  "passed": true
+}

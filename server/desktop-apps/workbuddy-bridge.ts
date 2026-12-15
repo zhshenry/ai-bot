@@ -8,7 +8,13 @@ import { CdpConnection, type CdpSession } from "../browser/cdp/connection.ts";
 import { pipeTransport } from "../browser/cdp/transport.ts";
 import { WORKBUDDY_RENDERER, type WorkBuddyBridgeOperation } from "./workbuddy-renderer.ts";
 import type { WorkBuddyHistorySource } from "./workbuddy-history.ts";
+import type { WorkBuddyLocalStatus } from "../../shared/workbuddy-local.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts";
+
+export class WorkBuddyBridgeError extends Error {
+  readonly problem: NonNullable<NonNullable<WorkBuddyLocalStatus["control"]>["problem"]>;
+  constructor(problem: WorkBuddyBridgeError["problem"]) { super(`WorkBuddy desktop connection: ${problem}`); this.problem = problem; }
+}
 
 export interface WorkBuddyBridge {
   readonly alive: boolean;
@@ -55,11 +61,15 @@ export async function connectWorkBuddyBridge(source: WorkBuddyHistorySource, acc
       if (jobArgs) throw new Error("WorkBuddy already has a tracked task. Wait for it to finish before dispatching another.");
       jobArgs = { sessionId: args.sessionId, project: args.project, jobId: args.jobId };
     }
-    const value = await page.send<{ result: { value?: T }; exceptionDetails?: unknown }>("Runtime.evaluate", {
+    const value = await page.send<{ result: { value?: T }; exceptionDetails?: { exception?: { description?: string } } }>("Runtime.evaluate", {
       expression: `(${WORKBUDDY_RENDERER})(${JSON.stringify({ operation, args, account, key })})`, awaitPromise: true, returnByValue: true,
     }, { pageWorld: true });
     callSignal.throwIfAborted();
-    if (value.exceptionDetails) throw new Error("WorkBuddy native operation failed. Read its current state before retrying.");
+    if (value.exceptionDetails) {
+      const reason = /AIBOT_WORKBUDDY_(version|protocol|login|account)\b/.exec(value.exceptionDetails.exception?.description ?? "")?.[1];
+      if (reason) throw new WorkBuddyBridgeError(reason as WorkBuddyBridgeError["problem"]);
+      throw new Error("WorkBuddy native operation failed. Read its current state before retrying.");
+    }
     if (operation === "release") jobArgs = undefined;
     return value.result.value as T;
   };
@@ -68,8 +78,7 @@ export async function connectWorkBuddyBridge(source: WorkBuddyHistorySource, acc
     const deadline = Date.now() + 40_000;
     while (!page) {
       signal.throwIfAborted();
-      if (exited || connection.closed) throw new Error("WorkBuddy could not start its private bridge. Close the existing WorkBuddy window normally, then connect again.");
-      if (Date.now() >= deadline) throw new Error("WorkBuddy bridge startup timed out. Close WorkBuddy normally before reconnecting.");
+      if (exited || connection.closed || Date.now() >= deadline) throw new WorkBuddyBridgeError("restart");
       const targets = await connection.root.send<{ targetInfos: Array<{ targetId: string; type: string; url: string }> }>("Target.getTargets");
       const target = targets.targetInfos.find(target => target.type === "page" && samePage(target.url));
       if (!target) { await delay(100, undefined, { signal }); continue; }
@@ -80,7 +89,7 @@ export async function connectWorkBuddyBridge(source: WorkBuddyHistorySource, acc
       signal.throwIfAborted();
       const ready = await page.send<{ result: { value?: boolean } }>("Runtime.evaluate", { expression: "typeof globalThis.__wbInvoke === 'function' && typeof globalThis.workbuddyDesktop?.appVersion === 'string'", returnByValue: true }, { pageWorld: true });
       if (ready.result.value) break;
-      if (exited || Date.now() >= deadline) throw new Error("WorkBuddy main-page bridge is unavailable.");
+      if (exited || Date.now() >= deadline) throw new WorkBuddyBridgeError("protocol");
       await delay(100, undefined, { signal });
     }
     await request("probe", {}, signal);
@@ -91,5 +100,5 @@ export async function connectWorkBuddyBridge(source: WorkBuddyHistorySource, acc
         if (page && !connection.closed) void page.send("Runtime.evaluate", { expression: `globalThis[${JSON.stringify(key)}]?.unsubscribe?.(); delete globalThis[${JSON.stringify(key)}]`, returnByValue: true }, { pageWorld: true }).catch(() => {}).finally(() => connection.close());
         else connection.close();
       } };
-  } catch (error) { active = false; connection.close(); unref(); throw error; }
+  } catch (error) { active = false; const restart = !page && (exited || connection.closed); connection.close(); unref(); throw restart ? new WorkBuddyBridgeError("restart") : error; }
 }

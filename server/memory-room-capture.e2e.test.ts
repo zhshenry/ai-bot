@@ -32,7 +32,16 @@ it.each(["Pi", "Codex application"])("captures a member bot's %s work in the roo
     expect(config.features.roomMemoryCapture).toBe(true);
     const { group } = await api("POST", "/api/groups", { name: "Garden room", memberIds: [lead.id, helper.id], setup: { bulletin: "", defaultResponder: { kind: "member", botId: lead.id } } });
     await api("POST", `/api/groups/${group.id}/messages`, { text: "Lead, the garden launch moved to Friday." });
-    await runControlAiBot(["wait", "--bot", lead.id, "--timeout", "30", "--url", url]);
+    const wait = () => runControlAiBot(["wait", "--channel", group.id, "--timeout", "30", "--url", url]);
+    let finished = await wait() as { status: string };
+    if (finished.status === "needs-user") {
+      const { messages } = await api("GET", `/api/threads/${group.threadId}/messages?limit=100`);
+      const card = messages.find((message: any) => message.card?.tool === "run_cli" && !message.card.answered)?.card;
+      expect(card?.subtitle).toContain("Read the garden launch notes.");
+      await api("POST", `/api/threads/${group.threadId}/respond`, { requestId: card.requestId, behavior: "allow" });
+      finished = await wait() as { status: string };
+    }
+    expect(finished, JSON.stringify(await api("GET", `/api/threads/${group.threadId}/messages?limit=100`))).toMatchObject({ status: "settled" });
     await expect.poll(async () => (await api("GET", `/api/bots/${lead.id}/memory/file?path=MEMORY.md`)).text, { timeout: 30_000 })
       .toMatch(/- \d{4}-\d{2}-\d{2} · from room "Garden room" \(noticed\) · The garden launch moved to Friday/);
     expect(capture).toHaveLength(1);

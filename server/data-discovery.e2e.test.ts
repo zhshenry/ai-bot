@@ -14,7 +14,7 @@ it("runs a complete Data workflow through the actual Pi SDK with discoverable pa
   const { request } = localFixtureClient(fixture.info.url);
   const rows = (name: string): any[] => readFileSync(join(fixture.info.dataDir, name), "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line));
   try {
-    const { bot } = await request("POST", "/api/bots", { name: "Data workflow auditor" }, 201);
+    const { bot } = await request("POST", "/api/bots", { name: "Data workflow auditor", settings: { approvalMode: "full" } }, 201);
     const folder = join(fixture.info.dataDir, "workspaces", bot.id);
     mkdirSync(folder, { recursive: true });
     const source = join(folder, "sales.csv"), exported = join(folder, "sales-summary.csv");

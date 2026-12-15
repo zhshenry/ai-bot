@@ -1,0 +1,81 @@
+{
+  "status": "passed",
+  "results": [
+    {
+      "app": "workbuddy",
+      "version": "5.12.2",
+      "preloadSha256": "c4c3b5a8f5f0b87a50329b38cb5d82e5fabcdc72338c37d01003da73f86a19d7",
+      "checks": [
+        "native-preload-probe",
+        "read-only-operation",
+        "missing-interface",
+        "sign-out"
+      ],
+      "nativeCalls": [
+        "auth:getAccount",
+        "auth:getAccount",
+        "auth:getAccount",
+        "session:get",
+        "auth:getAccount",
+        "auth:getAccount"
+      ]
+    },
+    {
+      "app": "workbuddy",
+      "version": "5.12.3",
+      "preloadSha256": "c4c3b5a8f5f0b87a50329b38cb5d82e5fabcdc72338c37d01003da73f86a19d7",
+      "checks": [
+        "native-preload-probe",
+        "read-only-operation",
+        "missing-interface",
+        "sign-out"
+      ],
+      "nativeCalls": [
+        "auth:getAccount",
+        "auth:getAccount",
+        "auth:getAccount",
+        "session:get",
+        "auth:getAccount",
+        "auth:getAccount"
+      ]
+    },
+    {
+      "app": "workbuddy",
+      "version": "5.13.1",
+      "preloadSha256": "336893935ca199ddaf434acbedc392ac8e8b7ac844cf2cfc476d6f30136d4e20",
+      "checks": [
+        "native-preload-probe",
+        "read-only-operation",
+        "missing-interface",
+        "sign-out"
+      ],
+      "nativeCalls": [
+        "auth:getAccount",
+        "auth:getAccount",
+        "auth:getAccount",
+        "session:get",
+        "auth:getAccount",
+        "auth:getAccount"
+      ]
+    },
+    {
+      "app": "qoder",
+      "version": "0.6.9",
+      "preloadSha256": "84cf9c39185d68b958f275d27cd47fffbb1a67eff7b8c3bee0f643bd5029a6af",
+      "checks": [
+        "native-preload-probe",
+        "read-only-operation",
+        "missing-interface",
+        "sign-out"
+      ],
+      "nativeCalls": [
+        "system.describe",
+        "system.describe",
+        "chatSessions.list"
+      ]
+    }
+  ],
+  "providerRequests": 0,
+  "realAccountUsed": false,
+  "nativePreloadFilesChanged": false
+}

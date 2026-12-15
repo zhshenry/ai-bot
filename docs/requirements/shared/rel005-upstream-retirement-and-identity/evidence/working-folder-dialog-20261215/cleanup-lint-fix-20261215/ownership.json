@@ -1,0 +1,50 @@
+{
+  "at": "2026-12-15T08:41:17.245Z",
+  "priorReceipts": [
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/library-main-label-20261215/handoff-source-v2/receipt.json",
+      "files": [
+        "src/components/bot-panel/library-items.ts",
+        "src/components/bot-panel/library-items.test.ts",
+        "src/components/bot-panel/LibraryTab.dom.test.ts"
+      ]
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/routine-context-menu-20261215/handoff-source/receipt.json",
+      "files": [
+        "src/components/bot-panel/OverviewRoutines.tsx",
+        "src/components/bot-panel/OverviewRoutines.dom.test.ts"
+      ]
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/handoff-source/receipt.json",
+      "files": [
+        "src/components/bot-panel/PanelShell.tsx",
+        "src/components/bot-panel/pages.tsx",
+        "src/components/bot-panel/page-registry.ts",
+        "src/components/bot-panel/PanelShell.dom.test.ts",
+        "src/components/bot-panel/page-registry.test.ts",
+        "src/components/bot-panel/panel-link.test.ts",
+        "src/components/BotInstructionsDialog.tsx",
+        "src/components/BotInstructionsDialog.dom.test.ts"
+      ]
+    }
+  ],
+  "notOwned": [
+    {
+      "file": "src/components/AttachmentPreview.tsx",
+      "sha256": "af7f207adfcc2be8a6ac21bccf83ea5f67ff55c260741d3373d9956e8f283429",
+      "inPriorScopes": false,
+      "lines": 1038,
+      "limit": 1025
+    },
+    {
+      "file": "src/components/bot-panel/LibraryTab.tsx",
+      "sha256": "17d850ed6e9388f3c4834c24111eea6d8b468673753a4464fa61b9ddf8db3afe",
+      "inPriorScopes": false,
+      "lines": 116,
+      "directClipboard": true
+    }
+  ],
+  "changedSource": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/working-folder-dialog-20261215/serve.mjs"
+}
