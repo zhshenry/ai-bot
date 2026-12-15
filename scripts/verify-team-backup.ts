@@ -93,11 +93,15 @@ export async function verifyTeamBackup(report: (event: unknown) => void = () => 
       assert.deepEqual(await command("messages", "--bot", bot.id, "--limit", "10"), transcript);
       report({ command: "import template", format: example.format, section, existingBotsKept: existing.bots.length, existingRoomsKept: existing.groups.length });
     }
+    assert.equal(fromManifest.bots[0].approvalMode, "ask");
+    await request(`/api/bots/${fromManifest.bots[0].id}`, { method: "PATCH", body: JSON.stringify({ approvalMode: "full" }) }, url);
     await command("send", "--bot", fromManifest.bots[0].id, "--text", "Confirm the imported template is ready. Reply once.");
     assert.equal((await command("wait", "--bot", fromManifest.bots[0].id, "--timeout", "30") as { status: string }).status, "settled");
     assert.ok(JSON.stringify(await command("messages", "--bot", fromManifest.bots[0].id, "--limit", "10")).includes("Fixture task completed."));
     // The copied history is usable for a fresh turn without resuming the
     // original provider session or altering the original bot's transcript.
+    assert.equal(added.approvalMode, "ask");
+    await request(`/api/bots/${added.id}`, { method: "PATCH", body: JSON.stringify({ approvalMode: "full" }) }, url);
     await command("send", "--bot", added.id, "--text", "Continue the imported conversation. Reply once.");
     const resumed = await command("wait", "--bot", added.id, "--timeout", "30") as { status: string };
     assert.equal(resumed.status, "settled");

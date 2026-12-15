@@ -149,7 +149,7 @@ beforeAll(async () => {
   const program = cuaCatalog.server.args[0];
   writeFileSync(program, `Object.assign(process.env, ${JSON.stringify(cuaCatalog.server.env)});\n${readFileSync(program, "utf8")}`);
   piFixture = await startPiFixture({ dataDir: data, harnessOrigin: base, scripted: true, defaultPlan: { gateFile: finishFile, reply: "Fixture task completed." } });
-  writeFileSync(join(data, "config.json"), JSON.stringify({ language: "en", defaultModelSelection: { instanceId: "claude", model: "fixture-model" }, instances: { claude: {
+  writeFileSync(join(data, "config.json"), JSON.stringify({ newBotDefaults: { profile: { approvalMode: "full" } }, language: "en", defaultModelSelection: { instanceId: "claude", model: "fixture-model" }, instances: { claude: {
     driver: "pi-agent", config: { url: piFixture.url, key: "fixture-only", protocol: "openai-completions", models: ["fixture-model"] },
   } } }));
   startServer = async (computerWaitMaxMs) => {

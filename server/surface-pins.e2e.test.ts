@@ -116,7 +116,7 @@ describe("surface pin provenance against the real server", () => {
     });
     const file = join(data, "config.json");
     const config = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
-    writeFileSync(file, JSON.stringify({ ...config, language: "en",
+    writeFileSync(file, JSON.stringify({ ...config, language: "en", newBotDefaults: { profile: { approvalMode: "full" } },
       defaultModelSelection: { instanceId: "fixture", model: "fixture-model" },
       instances: { fixture: {
         driver: "pi-agent",

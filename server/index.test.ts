@@ -1314,6 +1314,7 @@ describe("harness HTTP API", () => {
         "pi-main": { driver: "pi-agent", displayName: "Fixture Pi", config: { url: isolatedPi.url, key: "fixture-key", protocol: "openai-completions", models: ["fixture-main"] } },
         claude: { driver: "claudeAgent", displayName: "Fixture Claude", cliConnected: true, config: { cli: FAKE_CLAUDE_CLI } },
       },
+      newBotDefaults: { profile: { approvalMode: "full" } },
     }));
 
     let activeServer: { child: ChildProcess; stderr: () => string } | undefined;
@@ -3732,6 +3733,7 @@ describe("harness HTTP API", () => {
       instances: {
         claude: { driver: "pi-agent", displayName: "Fixture Pi", config: { url: isolatedPi.url, key: "fixture-pi-key", protocol: "openai-completions", models: ["claude-sonnet-5"] } },
       },
+      newBotDefaults: { profile: { approvalMode: "full" } },
     }));
     let isolatedStderr = "";
     const isolatedChild = spawn(process.execPath, ["--import", pathToFileURL(join(SERVER_DIR, "testing/pi-turn-trace.mjs")).href, join(SERVER_DIR, "index.ts")], {
@@ -3947,6 +3949,7 @@ describe("harness HTTP API", () => {
       defaultPlan: { steps: [{ server: "computer", tool: "screenshot", arguments: {} }], gateFile: join(isolatedHome, "release-pi") } });
     writeFileSync(join(isolatedData, "config.json"), JSON.stringify({
       features: { browser: false, smartSetupChoices: false },
+      newBotDefaults: { profile: { approvalMode: "full" } },
       instances: Object.fromEntries(["holder", "lead", "worker"].map(id => [id, {
         driver: "pi-agent", displayName: "Fixture Pi " + id,
         config: { url: isolatedPi.url, key: "fixture-pi-key", protocol: "openai-completions", models: ["claude-sonnet-5"] },
@@ -7342,7 +7345,7 @@ describe("harness HTTP API", () => {
       return approvalMode;
     };
     type WireBot = { approvalMode?: string; tasks: Array<{ threadId: string; approvalMode?: string }> };
-    const bot = (await api("POST", "/api/bots", { modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).body.bot;
+    const bot = (await api("POST", "/api/bots", { modelSelection: { instanceId: "claude", model: "claude-sonnet-5" }, settings: { approvalMode: "full" } })).body.bot;
     const opened: string[] = [];
     const levels = (saved: WireBot) => [bot.threadId, ...opened].map((threadId) =>
       saved.tasks.find((task) => task.threadId === threadId)?.approvalMode ?? saved.approvalMode);
@@ -7380,7 +7383,7 @@ describe("harness HTTP API", () => {
   }, 60_000);
 
   it("asks for the local-computer warning when a team-wide Auto reaches a thread not on Auto yet", async () => {
-    const bot = (await api("POST", "/api/bots")).body.bot;
+    const bot = (await api("POST", "/api/bots", { settings: { approvalMode: "full" } })).body.bot;
     try {
       const opened = await completedExecutionTask(bot.id, "Completed execution");
       expect(opened.approvalMode).toBe("full");
@@ -13128,9 +13131,11 @@ describe("bot memory API", () => {
       expect(fresh.status).toBe(200);
       expect(fresh.body.who.name).toBe("Kiwi");
       expect(fresh.body.wont).toEqual([
+        "Command approvals use Ask mode; saved permissions and provider rules still apply.",
         "Has no connected apps.",
         "Can't use a computer.",
         "Won't act on a schedule.",
+        "Profile proposal cards require your approval.",
       ]);
       expect(fresh.body.recent).toEqual([]);
 

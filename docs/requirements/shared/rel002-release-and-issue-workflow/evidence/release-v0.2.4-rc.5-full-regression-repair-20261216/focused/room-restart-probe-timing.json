@@ -1,0 +1,275 @@
+{
+  "startedAt": "2026-12-15T20:26:10.262Z",
+  "source": "owned isolated fixture",
+  "http": [
+    {
+      "at": "2026-12-15T20:26:20.936Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:21.145Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:21.362Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:21.580Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:21.786Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:21.994Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:22.198Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:22.416Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:22.637Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:22.853Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:23.069Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:23.275Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:23.491Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:23.708Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:23.910Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:24.128Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:24.346Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:24.562Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:24.764Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:24.980Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:25.201Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:25.418Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:25.634Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:25.850Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:26.052Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:26.256Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:26.460Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:26.676Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:26.893Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:27.095Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:27.312Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:27.516Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:27.735Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:27.953Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:28.168Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:28.390Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:28.601Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:28.804Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:29.022Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:29.239Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:29.456Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:29.672Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:29.891Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:30.107Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:30.324Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:30.529Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:30.746Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:30.950Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:31.168Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:31.371Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:31.596Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:31.801Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:26:32.093Z",
+      "status": 200,
+      "body": "{\"app\":\"ai-bot\",\"version\":\"0.2.4-rc.5\",\"pid\":36476,\"static\":false,\"capabilities\":{\"guardedMessages\":1,\"guardedRequests\":1,\"guardedFullAccess\":1,\"guardedOnBehalfOf\":1},\"box\":\"off\",\"doctor\":{\"at\":\"2026-12-15T20:26:19.922Z\",\"version\":\"0.2.4-rc.5\",\"checked\":9,\"fixed\":[],\"problems\":[],\"thisStart\":false}}"
+    }
+  ],
+  "fixture": {
+    "url": "http://127.0.0.1:19836",
+    "pid": 3976,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-rnVliI",
+    "logPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797366370276-45252.log"
+  },
+  "input": {
+    "version": 1,
+    "routines": [],
+    "runs": [
+      {
+        "id": "interrupted-room-run",
+        "routineId": "interrupted-routine",
+        "routineName": "Room report",
+        "botId": "33dbe3e9-66d1-4fe1-8cc5-e19d8dd0d0ff",
+        "target": "bot",
+        "runOn": "maus",
+        "sourceThreadId": "eeb3e72a-f3f9-48d0-b257-5581c3a00d33",
+        "status": "running",
+        "prompt": "Report once",
+        "createdAt": 1797366380924,
+        "scheduledFor": 1797366380924
+      }
+    ]
+  },
+  "restartedPid": 36476,
+  "healthy": true,
+  "runs": {
+    "routines": [],
+    "runs": [
+      {
+        "id": "interrupted-room-run",
+        "routineId": "interrupted-routine",
+        "routineName": "Room report",
+        "botId": "33dbe3e9-66d1-4fe1-8cc5-e19d8dd0d0ff",
+        "target": "bot",
+        "runOn": "maus",
+        "sourceThreadId": "eeb3e72a-f3f9-48d0-b257-5581c3a00d33",
+        "status": "queued",
+        "prompt": "Report once",
+        "createdAt": 1797366380924,
+        "scheduledFor": 1797366380924,
+        "attachments": [],
+        "retried": "restarted",
+        "retryAt": 1797366406673,
+        "attentionCode": "routines.server.retryAfterRestart",
+        "attention": "Starting again shortly after AI Bot restarted while it ran"
+      }
+    ],
+    "runLimits": {
+      "runMinutes": 180,
+      "goalMinutes": 720
+    }
+  },
+  "log": "[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:19837\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nlocal requests: AI_BOT_DEV_TRUST_LOCAL_BROWSER=1: browsers on this machine act as the owner (development only)\nbrand: default\nai-bot server on http://127.0.0.1:19836\nDebugger listening on ws://127.0.0.1:12062/51033351-136a-494a-9c68-1c20be665393\r\nFor help, see: https://nodejs.org/learn/getting-started/debugging\r\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:19837\nRC5_STARTUP 1797366391738 L9065\nRC5_STARTUP 1797366391739 L9070\nRC5_STARTUP 1797366391739 L9072\nRC5_STARTUP 1797366391739 L9073\nRC5_STARTUP 1797366391740 L9098\nRC5_STARTUP 1797366391740 L9126\nRC5_STARTUP 1797366391740 L9128\nRC5_STARTUP 1797366391740 L9129\nRC5_STARTUP 1797366391740 L9131\nRC5_STARTUP 1797366391740 L9134\nRC5_STARTUP 1797366391742 L10506\nRC5_STARTUP 1797366391742 L10830\nRC5_STARTUP 1797366391742 L11011\nRC5_STARTUP 1797366391743 L11012\nRC5_STARTUP 1797366391745 L11029\nRC5_STARTUP 1797366391745 L11047\nRC5_STARTUP 1797366391745 L11105\nRC5_STARTUP 1797366391745 L11106\nRC5_STARTUP 1797366391745 L11338\nRC5_STARTUP 1797366391746 L11502\nRC5_STARTUP 1797366391746 L11503\nRC5_STARTUP 1797366391746 L11504\nRC5_STARTUP 1797366391746 L11513\nRC5_STARTUP 1797366391746 L11545\nRC5_STARTUP 1797366391747 L11546\nRC5_STARTUP 1797366391748 L11547\nRC5_STARTUP 1797366391749 L11552\nRC5_STARTUP 1797366391750 L11565\nRC5_STARTUP 1797366391750 L11568\nRC5_STARTUP 1797366391750 L11584\nRC5_STARTUP 1797366391751 L11585\nRC5_STARTUP 1797366391752 L11586\nRC5_STARTUP 1797366391753 L11587\nRC5_STARTUP 1797366391753 L11588\nRC5_STARTUP 1797366391753 L11591\nRC5_STARTUP 1797366391754 L11592\nRC5_STARTUP 1797366391754 L11595\nRC5_STARTUP 1797366391754 L11596\nRC5_STARTUP 1797366391755 L11597\nRC5_STARTUP 1797366391756 L11598\nRC5_STARTUP 1797366391757 L11601\nRC5_STARTUP 1797366391759 L11617\nRC5_STARTUP 1797366391760 L11618\nRC5_STARTUP 1797366391761 L11619\nRC5_STARTUP 1797366391761 L11620\nRC5_STARTUP 1797366391762 L11626\nRC5_STARTUP 1797366391762 L11627\nRC5_STARTUP 1797366391764 L11640\nRC5_STARTUP 1797366391766 L11650\nRC5_STARTUP 1797366391766 L11657\nRC5_STARTUP 1797366391767 L11658\nRC5_STARTUP 1797366391768 L11666\nRC5_STARTUP 1797366391768 L11670\nRC5_STARTUP 1797366391768 L11671\nRC5_STARTUP 1797366391769 L11673\nRC5_STARTUP 1797366391769 L11675\nRC5_STARTUP 1797366391769 L11676\nRC5_STARTUP 1797366391770 L11707\nRC5_STARTUP 1797366391776 L11709\nRC5_STARTUP 1797366391778 L11711\nRC5_STARTUP 1797366391778 L11720\nRC5_STARTUP 1797366391779 L11730\nRC5_STARTUP 1797366391780 L11770\nRC5_STARTUP 1797366391782 L11805\nRC5_STARTUP 1797366391783 L11818\nRC5_STARTUP 1797366391785 L11820\nRC5_STARTUP 1797366391786 L11825\nRC5_STARTUP 1797366391789 L11826\nRC5_STARTUP 1797366391789 L11827\nRC5_STARTUP 1797366391790 L11828\nRC5_STARTUP 1797366391790 L11829\nRC5_STARTUP 1797366391790 L11839\nRC5_STARTUP 1797366391790 L11846\nRC5_STARTUP 1797366391790 L11852\nRC5_STARTUP 1797366391791 L11860\nRC5_STARTUP 1797366391792 L11876\nRC5_STARTUP 1797366391803 L11883\nRC5_STARTUP 1797366391810 L11900\nRC5_STARTUP 1797366391810 L11905\nRC5_STARTUP 1797366391811 L11907\nRC5_STARTUP 1797366391812 L11921\nRC5_STARTUP 1797366391814 L11929\nRC5_STARTUP 1797366391814 L11930\nRC5_STARTUP 1797366391814 L11950\nRC5_STARTUP 1797366391815 L11972\nRC5_STARTUP 1797366391818 L11973\nRC5_STARTUP 1797366391818 L12027\nRC5_STARTUP 1797366391818 L12034\nRC5_STARTUP 1797366391819 L12054\nRC5_STARTUP 1797366391819 L12055\nRC5_STARTUP 1797366391819 L14517\nRC5_STARTUP 1797366391819 L14520\nRC5_STARTUP 1797366391820 L14523\nAI Bot local edition\nRC5_STARTUP 1797366391820 L14524\nlocal requests: owner trust (self-hosted default)\nlocal requests: AI_BOT_DEV_TRUST_LOCAL_BROWSER=1: browsers on this machine act as the owner (development only)\nbrand: default\nai-bot server on http://127.0.0.1:19836\n",
+  "finishedAt": "2026-12-15T20:26:32.153Z"
+}

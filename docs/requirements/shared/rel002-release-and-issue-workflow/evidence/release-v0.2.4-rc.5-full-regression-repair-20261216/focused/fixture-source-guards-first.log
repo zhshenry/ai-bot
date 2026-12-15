@@ -1,0 +1,16 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ scripts/testing/comment-history.test.ts (1 test) 7013ms
+     ✓ name no pull request or issue of this repo  7009ms
+ ✓ scripts/testing/file-size-ratchet.test.ts (1 test) 2669ms
+     ✓ no listed file grows, and no new file over 1,000 lines goes unlisted  2665ms
+ ✓ scripts/testing/host-e2e.test.ts (5 tests) 470ms
+     ✓ include every e2e file with a test that Linux skips  363ms
+
+ Test Files  3 passed (3)
+      Tests  7 passed (7)
+   Start at  04:06:15
+   Duration  16.51s (transform 2.17s, setup 4.01s, import 989ms, tests 10.15s, environment 1ms)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/fixture-source-guards-first.json

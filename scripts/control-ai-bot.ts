@@ -344,6 +344,7 @@ export async function launchVerificationServer(
     ...(imageGen ? { imageGen } : {}),
     // A setup card's answers would be one more engine call at every new bot, taking replies a test scripts for its turns.
     features: { smartSetupChoices: false },
+    newBotDefaults: { profile: { approvalMode: "full" } },
     defaultModelSelection: { instanceId: "pi-agent", model: models[0] },
     instances: {
       "pi-agent": { driver: "pi-agent", displayName: "Verification Pi", config: { url: piFixture.url, key: "fixture-pi-key", protocol: "openai-completions", models } },
@@ -471,6 +472,12 @@ export async function launchVerificationServer(
       signal: signal ? AbortSignal.any([signal, renameTimeout]) : renameTimeout,
     });
     if (!rename.ok) throw new Error(`verification starter rename failed (${rename.status}); see ${logPath}`);
+    const permissions = await fetch(`${url}/api/bots/${seeded[0].id}`, {
+      method: "PATCH", headers: { ...headers, "content-type": "application/json" },
+      body: JSON.stringify({ approvalMode: "full" }),
+      signal: signal ? AbortSignal.any([signal, renameTimeout]) : renameTimeout,
+    });
+    if (!permissions.ok) throw new Error(`verification starter permission setup failed (${permissions.status}); see ${logPath}`);
   } catch (error) {
     await stopVerificationServer(child);
     await piFixture.close();

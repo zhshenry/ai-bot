@@ -729,7 +729,9 @@ describe("ApprovalCard for a change that applied on its own", () => {
     expect(profile).toContain("Updated 2 profile fields");
     expect(profile).toContain("job");
     expect(profile).toContain("role instructions");
-    expect(profile).toContain("Done by Scout");
+    expect(profile).toContain("Scout");
+    expect(profile).not.toContain("Done by Scout");
+    expect(profile).not.toContain("data-receipt-executor");
     expect(profile).toContain("Undo</button>");
     const model = render(applied({
       tool: "update_model",

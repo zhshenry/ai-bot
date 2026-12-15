@@ -1,11 +1,12 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
 import { handleToolCall, request } from "../scripts/mcp-server.ts";
 import { waitForExit } from "./testing/cleanup.ts";
+import { hostTimeout } from "./testing/host-timeout.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 
 it("boots, starts an interrupted routine once more, and reports it back to its source room", async () => {
@@ -23,28 +24,17 @@ it("boots, starts an interrupted routine once more, and reports it back to its s
       botId: bot.id, target: "bot", runOn: "maus", sourceThreadId: channel.activeTaskId,
       status: "running", prompt: "Report once", createdAt: Date.now(), scheduledFor: Date.now(),
     }] }));
-    const env: NodeJS.ProcessEnv = {};
-    for (const key of ["SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "LANG", "LC_ALL", "TZ"]) {
-      if (process.env[key]) env[key] = process.env[key];
-    }
-    Object.assign(env, {
-      HOME: dataDir, USERPROFILE: dataDir, AI_BOT_DATA_DIR: dataDir,
-      APPDATA: join(dataDir, "AppData", "Roaming"), LOCALAPPDATA: join(dataDir, "AppData", "Local"),
-      XDG_CONFIG_HOME: join(dataDir, ".config"), XDG_CACHE_HOME: join(dataDir, ".cache"),
-      XDG_DATA_HOME: join(dataDir, ".local", "share"), HERMES_HOME: join(dataDir, ".hermes"),
-      TEMP: join(dataDir, "tmp"), TMP: join(dataDir, "tmp"), TMPDIR: join(dataDir, "tmp"),
-      AI_BOT_PORT: new URL(url).port, AI_BOT_WEBHOOK_PORT: String(Number(new URL(url).port) + 1),
-      PATH: dirname(process.execPath), FAKE_CLAUDE_MODE: "happy",
-    });
+    const env = verificationServerEnvironment(process.env, dataDir, Number(new URL(url).port));
     const log = openSync(logPath, "a", 0o600);
-    restarted = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
+    restarted = spawn(process.execPath, verificationServerArgs(env), {
       cwd: fileURLToPath(new URL("..", import.meta.url)), env, stdio: ["ignore", log, log],
     });
     closeSync(log);
     await expect.poll(async () => {
       if (restarted?.exitCode !== null) throw new Error(readFileSync(logPath, "utf8"));
-      return fetch(url + "/api/health").then(r => r.ok).catch(() => false);
-    }, { timeout: 10_000, interval: 150 }).toBe(true);
+      const health = await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) }).then(r => r.json() as Promise<{ app?: string; pid?: number }>).catch(() => null);
+      return health?.app === "ai-bot" && health.pid === restarted?.pid;
+    }, { timeout: hostTimeout(10_000), interval: 150 }).toBe(true);
     const runs = async () => (await request("/api/routines", {}, url) as any).runs as any[];
     expect((await runs())[0]).toMatchObject({ status: "queued", retried: "restarted" });
     await expect.poll(async () => (await runs())[0]?.status, { timeout: 30_000 }).toBe("completed");
@@ -96,8 +86,9 @@ it("keeps a routine waiting through a restart, reruns its cut teammate once, and
     closeSync(log);
     await expect.poll(async () => {
       if (restarted?.exitCode !== null) throw new Error(readFileSync(logPath, "utf8"));
-      return fetch(url + "/api/health").then(r => r.ok).catch(() => false);
-    }, { timeout: 10_000, interval: 150 }).toBe(true);
+      const health = await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) }).then(r => r.json() as Promise<{ app?: string; pid?: number }>).catch(() => null);
+      return health?.app === "ai-bot" && health.pid === restarted?.pid;
+    }, { timeout: hostTimeout(10_000), interval: 150 }).toBe(true);
     const run = async () => ((await request("/api/routines", {}, url) as any).runs as any[]).find((r) => r.id === "cut-run");
     const nodes = () => readHandoffs(dataDir);
     expect(existsSync(join(dataDir, "room-handoffs.json.migrated"))).toBe(true);

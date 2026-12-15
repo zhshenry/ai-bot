@@ -478,7 +478,7 @@ describe("routine comms e2e on the Pi job runtime", () => {
         soul: "Design and review the user experience.",
         section: "Launch",
         autoApprove: false,
-        approvalMode: "full",
+        approvalMode: "ask",
         modelSelection: defaultSelection,
       });
       expect(operator.chiefOfStaff).toBeFalsy();

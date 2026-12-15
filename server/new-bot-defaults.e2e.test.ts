@@ -13,6 +13,7 @@ it("applies independent creation templates through the real isolated HTTP routes
     return data;
   };
   try {
+    await api("PATCH", "/api/config", { newBotDefaults: { profile: {} } });
     const defaulted = (await api("POST", "/api/bots", {}, 201)).bot;
     expect(defaulted.approvalMode).toBe("ask");
     expect(defaulted.outbound).toEqual({ policy: "ask" });

@@ -3,7 +3,6 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLocale } from "@/lib/i18n";
-import { readComputerPanelView } from "@/lib/computer-panel-view";
 import type { Bot } from "@/state/store";
 
 const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), section: "library" }));
@@ -13,7 +12,7 @@ vi.mock("./bot-settings/useBotSettingsDerived", () => ({ useBotSettingsDerived: 
 vi.mock("./bot-settings/SkillsSection", async original => ({ ...await original<typeof import("./bot-settings/SkillsSection")>(), useManagedSkills: () => ({ skills: [], loading: false }) }));
 vi.mock("./bot-panel/use-memory-doc", () => ({ useMemoryDoc: () => ({ docs: [], thread: null, error: false }) }));
 vi.mock("./bot-panel/use-bot-library", () => ({ useBotLibrary: () => null }));
-vi.mock("./bot-panel/pages", () => ({ PageBody: ({ page, onOpen }: { page: string; onOpen: (page: string) => void }) => createElement("div", { "data-opened-panel-page": page }, page === "settings" && createElement("button", { "data-panel-page": "execution", onClick: () => onOpen("execution") }, "Execution records")), pageSurfaceCls: "" }));
+vi.mock("./bot-panel/pages", () => ({ PageBody: ({ page, onOpen }: { page: string; onOpen: (page: string) => void }) => createElement("div", { "data-opened-panel-page": page }, page === "settings" && createElement("button", { "data-panel-page": "execution", onClick: () => onOpen("execution") }, "Execution records")), MemoryPage: () => createElement("div", { "data-opened-panel-page": "memory" }), pageSurfaceCls: "" }));
 vi.mock("@/state/store", async original => {
   const store = await original<typeof import("@/state/store")>();
   return { ...store, useStore: () => ({ state: { ...store.initialState, botSettingsSection: fixture.section, botSettingsExpandAccordion: true }, dispatch: fixture.dispatch, flushBotPatches: vi.fn() }) };
@@ -57,7 +56,7 @@ describe("Bot panel library and resource navigation", () => {
     expect(host.querySelector('[data-opened-panel-page="settings"]')).not.toBeNull();
     for (const page of ["memory", "skills", "execution"]) {
       click(`button[data-panel-page="${page}"]`);
-      expect(document.querySelector("[data-panel-page-view] [data-opened-panel-page]")?.getAttribute("data-opened-panel-page")).toBe(page);
+      expect(document.querySelector('[aria-modal="true"] [data-opened-panel-page]')?.getAttribute("data-opened-panel-page")).toBe(page);
       click('[aria-modal="true"] button[aria-label="Close"]');
       expect(host.querySelector('[data-panel-tabpanel="settings"]')).not.toBeNull();
     }
@@ -66,11 +65,10 @@ describe("Bot panel library and resource navigation", () => {
     expect(fixture.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "toggleSettings", section: "access" }));
     fixture.dispatch.mockClear();
     click('button[data-panel-page="folder"]');
-    expect(fixture.dispatch.mock.calls.map(([action]) => action)).toEqual([
-      { type: "select", id: bot.id },
-      { type: "toggleSettings", open: false },
-      { type: "toggleComputer", open: true },
-    ]);
-    expect(readComputerPanelView(bot.id)).toBe("files");
+    expect(document.querySelector('[aria-modal="true"] [data-opened-panel-page="folder"]')).not.toBeNull();
+    expect(host.querySelector('[data-panel-tabpanel="settings"]')).not.toBeNull();
+    expect(fixture.dispatch).not.toHaveBeenCalled();
+    click('[aria-modal="true"] button[aria-label="Close"]');
+    expect(host.querySelector('[data-panel-tabpanel="settings"]')).not.toBeNull();
   });
 });

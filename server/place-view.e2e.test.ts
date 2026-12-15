@@ -142,6 +142,7 @@ describe("a cloud computer that can't start, against the real server", () => {
     writeConfig(true);
   });
   const writeConfig = (ownKey: boolean) => writeFileSync(join(data, "config.json"), JSON.stringify({
+    newBotDefaults: { profile: { approvalMode: "full" } },
     ...(ownKey ? { box: { token: "box_place_view_fixture" } } : {}),
     defaultModelSelection: { instanceId: "pi-agent", model: "fixture-model" },
     instances: { "pi-agent": { driver: "pi-agent", config: { url: pi.url, key: "fixture-only", protocol: "openai-completions", models: ["fixture-model"] } } },

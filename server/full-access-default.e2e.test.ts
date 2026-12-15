@@ -7,7 +7,7 @@ import { launchRestartableServer } from "./testing/restartable-server.ts";
 import { localFixtureClient } from "./testing/local-api.ts";
 import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 
-it("defaults Pi and delegated native apps to Full while preserving an explicit Ask across restart", async () => {
+it("starts at Ask, delegates native apps after Full is chosen, and preserves Ask across restart", async () => {
   const fixture = await launchRestartableServer({ scripted: true });
   const { request, raw } = localFixtureClient(fixture.url);
   const tasks = piTaskFixture(fixture.dataDir, raw);
@@ -21,6 +21,7 @@ it("defaults Pi and delegated native apps to Full while preserving an explicit A
     mkdirSync(join(fixture.dataDir, ".codex"), { recursive: true });
     writeFileSync(join(fixture.dataDir, ".codex", "config.toml"), 'model = "fake-codex-model"\n');
     const configPath = join(fixture.dataDir, "config.json"), config = JSON.parse(readFileSync(configPath, "utf8"));
+    config.newBotDefaults = { profile: {} };
     config.instances.claude.cliConnected = true;
     delete config.instances.claude.environment;
     config.instances.codex = { driver: "codex", cliConnected: true, config: { cli: fileURLToPath(new URL("./testing/fake-codex-app-server.ts", import.meta.url)) },
@@ -29,8 +30,9 @@ it("defaults Pi and delegated native apps to Full while preserving an explicit A
     await fixture.start();
     await request("GET", "/api/instances?fresh=1");
     const { bot } = await request("POST", "/api/bots", { name: "Native app coordinator" }, 201);
-    expect(bot.approvalMode).toBe("full");
-    expect(stored(bot.id).approvalMode).toBeUndefined();
+    expect(bot.approvalMode).toBe("ask");
+    expect(stored(bot.id).approvalMode).toBe("ask");
+    await request("PATCH", `/api/bots/${bot.id}`, { approvalMode: "full" });
     for (const app of ["claude", "codex"]) {
       tasks.setPlan(bot.id, { steps: [{ tool: "run_cli", arguments: { application: app, task: "Inspect the synthetic fixture." } }], reply: "Native work finished." });
       await request("POST", `/api/bots/${bot.id}/messages`, { text: "Run " + app + ".", threadId: bot.threadId }, 202);

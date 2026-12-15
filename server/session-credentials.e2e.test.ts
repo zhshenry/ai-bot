@@ -104,6 +104,7 @@ it("honours a Pi conversation's credential only while a turn runs, and retires i
   const f = await createFixture();
   try {
     const bot = await f.newBot("Credential holder");
+    expect((await f.request("PATCH", `/api/bots/${bot.id}`, { approvalMode: "full" })).status).toBe(200);
     const threadId = bot.activeTaskId;
     const token = capability(await f.hold(bot, "Warm up."));
     expect(await f.agents(token)).toBe(200);

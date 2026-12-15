@@ -1,0 +1,481 @@
+{
+  "startedAt": "2026-12-15T20:30:49.636Z",
+  "source": "owned isolated fixture",
+  "http": [
+    {
+      "at": "2026-12-15T20:31:01.483Z",
+      "error": "fetch failed"
+    }
+  ],
+  "fixture": {
+    "url": "http://127.0.0.1:20140",
+    "pid": 44732,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-ae3arx",
+    "logPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797366649654-41924.log"
+  },
+  "input": {
+    "version": 1,
+    "routines": [],
+    "runs": [
+      {
+        "id": "interrupted-room-run",
+        "routineId": "interrupted-routine",
+        "routineName": "Room report",
+        "botId": "b788d389-a3d6-4a16-ac93-211dceeff0c6",
+        "target": "bot",
+        "runOn": "maus",
+        "sourceThreadId": "4ef996f5-4889-412b-8f2e-5c5df75c771d",
+        "status": "running",
+        "prompt": "Report once",
+        "createdAt": 1797366661468,
+        "scheduledFor": 1797366661468
+      }
+    ]
+  },
+  "restartedPid": 24224,
+  "pausedStack": [
+    {
+      "functionName": "",
+      "url": "node:internal/validators",
+      "location": {
+        "scriptId": "12",
+        "lineNumber": 98,
+        "columnNumber": 9
+      }
+    },
+    {
+      "functionName": "wrappedFn",
+      "url": "node:internal/errors",
+      "location": {
+        "scriptId": "7",
+        "lineNumber": 538,
+        "columnNumber": 13
+      }
+    },
+    {
+      "functionName": "readSync",
+      "url": "node:fs",
+      "location": {
+        "scriptId": "48",
+        "lineNumber": 714,
+        "columnNumber": 4
+      }
+    },
+    {
+      "functionName": "tryReadSync",
+      "url": "node:fs",
+      "location": {
+        "scriptId": "48",
+        "lineNumber": 416,
+        "columnNumber": 19
+      }
+    },
+    {
+      "functionName": "readFileSync",
+      "url": "node:fs",
+      "location": {
+        "scriptId": "48",
+        "lineNumber": 462,
+        "columnNumber": 18
+      }
+    },
+    {
+      "functionName": "getSourceSync",
+      "url": "node:internal/modules/esm/load",
+      "location": {
+        "scriptId": "75",
+        "lineNumber": 40,
+        "columnNumber": 16
+      }
+    },
+    {
+      "functionName": "defaultLoadSync",
+      "url": "node:internal/modules/esm/load",
+      "location": {
+        "scriptId": "75",
+        "lineNumber": 156,
+        "columnNumber": 33
+      }
+    },
+    {
+      "functionName": "#loadAndMaybeBlockOnLoaderThread",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 769,
+        "columnNumber": 11
+      }
+    },
+    {
+      "functionName": "#loadSync",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 789,
+        "columnNumber": 48
+      }
+    },
+    {
+      "functionName": "load",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 755,
+        "columnNumber": 25
+      }
+    },
+    {
+      "functionName": "loadAndTranslate",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 487,
+        "columnNumber": 30
+      }
+    },
+    {
+      "functionName": "#getOrCreateModuleJobAfterResolve",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 548,
+        "columnNumber": 35
+      }
+    },
+    {
+      "functionName": "afterResolve",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 596,
+        "columnNumber": 51
+      }
+    },
+    {
+      "functionName": "getOrCreateModuleJob",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 602,
+        "columnNumber": 11
+      }
+    },
+    {
+      "functionName": "syncLink",
+      "url": "node:internal/modules/esm/module_job",
+      "location": {
+        "scriptId": "121",
+        "lineNumber": 162,
+        "columnNumber": 32
+      }
+    },
+    {
+      "functionName": "link",
+      "url": "node:internal/modules/esm/module_job",
+      "location": {
+        "scriptId": "121",
+        "lineNumber": 252,
+        "columnNumber": 16
+      }
+    },
+    {
+      "functionName": "ModuleJob",
+      "url": "node:internal/modules/esm/module_job",
+      "location": {
+        "scriptId": "121",
+        "lineNumber": 231,
+        "columnNumber": 25
+      }
+    },
+    {
+      "functionName": "#getOrCreateModuleJobAfterResolve",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 561,
+        "columnNumber": 10
+      }
+    },
+    {
+      "functionName": "afterResolve",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 596,
+        "columnNumber": 51
+      }
+    },
+    {
+      "functionName": "getOrCreateModuleJob",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 602,
+        "columnNumber": 11
+      }
+    },
+    {
+      "functionName": "syncLink",
+      "url": "node:internal/modules/esm/module_job",
+      "location": {
+        "scriptId": "121",
+        "lineNumber": 162,
+        "columnNumber": 32
+      }
+    },
+    {
+      "functionName": "link",
+      "url": "node:internal/modules/esm/module_job",
+      "location": {
+        "scriptId": "121",
+        "lineNumber": 252,
+        "columnNumber": 16
+      }
+    },
+    {
+      "functionName": "ModuleJob",
+      "url": "node:internal/modules/esm/module_job",
+      "location": {
+        "scriptId": "121",
+        "lineNumber": 231,
+        "columnNumber": 25
+      }
+    },
+    {
+      "functionName": "#getOrCreateModuleJobAfterResolve",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 561,
+        "columnNumber": 10
+      }
+    },
+    {
+      "functionName": "afterResolve",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 596,
+        "columnNumber": 51
+      }
+    },
+    {
+      "functionName": "getOrCreateModuleJob",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 602,
+        "columnNumber": 11
+      }
+    },
+    {
+      "functionName": "syncLink",
+      "url": "node:internal/modules/esm/module_job",
+      "location": {
+        "scriptId": "121",
+        "lineNumber": 162,
+        "columnNumber": 32
+      }
+    },
+    {
+      "functionName": "link",
+      "url": "node:internal/modules/esm/module_job",
+      "location": {
+        "scriptId": "121",
+        "lineNumber": 252,
+        "columnNumber": 16
+      }
+    },
+    {
+      "functionName": "ModuleJob",
+      "url": "node:internal/modules/esm/module_job",
+      "location": {
+        "scriptId": "121",
+        "lineNumber": 231,
+        "columnNumber": 25
+      }
+    },
+    {
+      "functionName": "#getOrCreateModuleJobAfterResolve",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 561,
+        "columnNumber": 10
+      }
+    },
+    {
+      "functionName": "afterResolve",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 596,
+        "columnNumber": 51
+      }
+    },
+    {
+      "functionName": "getOrCreateModuleJob",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 602,
+        "columnNumber": 11
+      }
+    },
+    {
+      "functionName": "syncLink",
+      "url": "node:internal/modules/esm/module_job",
+      "location": {
+        "scriptId": "121",
+        "lineNumber": 162,
+        "columnNumber": 32
+      }
+    },
+    {
+      "functionName": "link",
+      "url": "node:internal/modules/esm/module_job",
+      "location": {
+        "scriptId": "121",
+        "lineNumber": 252,
+        "columnNumber": 16
+      }
+    },
+    {
+      "functionName": "ModuleJob",
+      "url": "node:internal/modules/esm/module_job",
+      "location": {
+        "scriptId": "121",
+        "lineNumber": 231,
+        "columnNumber": 25
+      }
+    },
+    {
+      "functionName": "#getOrCreateModuleJobAfterResolve",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 561,
+        "columnNumber": 10
+      }
+    },
+    {
+      "functionName": "afterResolve",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 596,
+        "columnNumber": 51
+      }
+    },
+    {
+      "functionName": "getOrCreateModuleJob",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 602,
+        "columnNumber": 11
+      }
+    },
+    {
+      "functionName": "syncLink",
+      "url": "node:internal/modules/esm/module_job",
+      "location": {
+        "scriptId": "121",
+        "lineNumber": 162,
+        "columnNumber": 32
+      }
+    },
+    {
+      "functionName": "link",
+      "url": "node:internal/modules/esm/module_job",
+      "location": {
+        "scriptId": "121",
+        "lineNumber": 252,
+        "columnNumber": 16
+      }
+    },
+    {
+      "functionName": "ModuleJob",
+      "url": "node:internal/modules/esm/module_job",
+      "location": {
+        "scriptId": "121",
+        "lineNumber": 231,
+        "columnNumber": 25
+      }
+    },
+    {
+      "functionName": "#getOrCreateModuleJobAfterResolve",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 561,
+        "columnNumber": 10
+      }
+    },
+    {
+      "functionName": "afterResolve",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 596,
+        "columnNumber": 51
+      }
+    },
+    {
+      "functionName": "getOrCreateModuleJob",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 602,
+        "columnNumber": 11
+      }
+    },
+    {
+      "functionName": "",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 621,
+        "columnNumber": 31
+      }
+    },
+    {
+      "functionName": "tracePromise",
+      "url": "node:diagnostics_channel",
+      "location": {
+        "scriptId": "31",
+        "lineNumber": 361,
+        "columnNumber": 13
+      }
+    },
+    {
+      "functionName": "import",
+      "url": "node:internal/modules/esm/loader",
+      "location": {
+        "scriptId": "71",
+        "lineNumber": 617,
+        "columnNumber": 20
+      }
+    },
+    {
+      "functionName": "asyncRunEntryPointWithESMLoader",
+      "url": "node:internal/modules/run_main",
+      "location": {
+        "scriptId": "79",
+        "lineNumber": 95,
+        "columnNumber": 35
+      }
+    },
+    {
+      "functionName": "processTicksAndRejections",
+      "url": "node:internal/process/task_queues",
+      "location": {
+        "scriptId": "32",
+        "lineNumber": 103,
+        "columnNumber": 4
+      }
+    }
+  ],
+  "log": "[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:20141\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nlocal requests: AI_BOT_DEV_TRUST_LOCAL_BROWSER=1: browsers on this machine act as the owner (development only)\nbrand: default\nai-bot server on http://127.0.0.1:20140\nDebugger listening on ws://127.0.0.1:11955/b332465b-5ffb-4415-9284-ddb9fed734e9\r\nFor help, see: https://nodejs.org/learn/getting-started/debugging\r\nDebugger attached.\r\nDebugger ending on ws://127.0.0.1:11955/b332465b-5ffb-4415-9284-ddb9fed734e9\r\n",
+  "finishedAt": "2026-12-15T20:31:03.889Z"
+}

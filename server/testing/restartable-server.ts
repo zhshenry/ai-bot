@@ -38,7 +38,7 @@ export async function launchRestartableServer(options: { scripted?: boolean; mod
   const url = `http://127.0.0.1:${port}`;
   const models = options.models ?? ["fixture-model"];
   const pi = await startPiFixture({ dataDir, harnessOrigin: url, scripted: options.scripted === true, models });
-  writeFileSync(join(dataDir, "config.json"), JSON.stringify({ language: "en", features: { smartSetup: false }, defaultModelSelection: { instanceId: "pi-agent", model: models[0] }, instances: {
+  writeFileSync(join(dataDir, "config.json"), JSON.stringify({ language: "en", features: { smartSetup: false }, newBotDefaults: { profile: { approvalMode: "full" } }, defaultModelSelection: { instanceId: "pi-agent", model: models[0] }, instances: {
     "pi-agent": { driver: "pi-agent", displayName: "Verification Pi", config: { url: pi.url, key: "fixture-pi-key", protocol: "openai-completions", models } }, claude: {
     driver: "claudeAgent", displayName: "Verification fixture", config: { cli: join(ROOT, "server", "testing", "fake-claude-cli.ts") },
     ...(options.scripted ? { environment: { FAKE_CLAUDE_ROOM_PLAN: planPath } } : {}),

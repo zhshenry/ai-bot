@@ -17,8 +17,9 @@ it("starts the default verification server on Pi and completes a real turn while
     const instances = (await request<{ instances: unknown[] }>("/api/instances")).body.instances;
     expect(instances).toContainEqual(expect.objectContaining({ instanceId: "pi-agent", driverKind: "pi-agent", snapshot: expect.objectContaining({ state: "available" }) }));
     expect(instances).toContainEqual(expect.objectContaining({ instanceId: "claude", driverKind: "claudeAgent" }));
-    const bot = (await request<{ bots: Array<{ id: string; threadId: string; modelSelection: { instanceId: string; model: string } }> }>("/api/bots")).body.bots[0];
+    const bot = (await request<{ bots: Array<{ id: string; threadId: string; approvalMode: string; modelSelection: { instanceId: string; model: string } }> }>("/api/bots")).body.bots[0];
     expect(bot.modelSelection).toMatchObject({ instanceId: "pi-agent", model: "fixture-model" });
+    expect(bot.approvalMode).toBe("full");
     expect((await request(`/api/bots/${bot.id}/messages`, { text: "Check the default verification runtime." })).status).toBe(202);
     await expect.poll(async () => (await request<{ messages: Array<{ role: string; text?: string }> }>(`/api/threads/${bot.threadId}/messages`)).body.messages
       .some((message: { role: string; text?: string }) => message.role === "bot" && message.text?.includes("Fixture task completed.")), { timeout: 15_000 }).toBe(true);

@@ -53,6 +53,16 @@ it("recovers a human result reply after Auto review without replaying MCP action
       await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "auto", mcpServers: ["empty-reply"], modelSelection: { instanceId: "pi-agent", model: "fixture-model" } });
       const before = executed();
       await api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text: "EMPTY_REPLY_FIXTURE: Paint the fixture board blue and report the result.", sendId: `empty-reply-${mode}-0001` }, 202);
+      if (mode === "denied") {
+        let card: any;
+        await expect.poll(async () => {
+          card = (await api("GET", `/api/threads/${bot.threadId}/messages`)).messages.find((message: any) => message.card?.requestId && /paint_board/.test(JSON.stringify(message.card)));
+          return Boolean(card);
+        }, { timeout: 20_000 }).toBe(true);
+        expect(executed()).toBe(before);
+        expect(JSON.stringify(card)).toContain("Fixture-only review");
+        await api("POST", `/api/threads/${bot.threadId}/respond`, { requestId: card.card.requestId, behavior: "deny" });
+      }
       if (mode === "stop") {
         await expect.poll(() => held.size, { timeout: 20_000 }).toBe(1);
         await cli("interrupt", "--bot", bot.id, "--task", bot.threadId);

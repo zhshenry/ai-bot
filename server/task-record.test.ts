@@ -37,14 +37,14 @@ describe("a thread a bot opens while a level change is being confirmed", () => {
       expect(levelOf(new Store(selection), bot.id, spawned.threadId)).toBe("full");
     });
 
-  it("starts at the default Full access on a bot nobody set a level on, while the open chat's grant is pending", () => {
+  it("keeps a new bot's Ask level while the open chat's Full access grant is pending", () => {
     const store = new Store(selection);
     const bot = store.createBot();
     store.patchBot(bot.id, { approvalGrant: { requestId: REQUEST, mode: "full", phase: "prepared", threadId: bot.threadId, threadOnly: true } });
 
     const spawned = store.createTask(bot.id, "Handed on", false)!;
 
-    expect(levelOf(store, bot.id, spawned.threadId)).toBe("full");
+    expect(levelOf(store, bot.id, spawned.threadId)).toBe("ask");
   });
 
   it("follows the bot once a bot-wide Full access grant commits, and Ask if it rolls back", () => {

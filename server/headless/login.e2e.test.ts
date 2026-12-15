@@ -36,7 +36,7 @@ describe("ai-bot login, then status, bots, stop and threads against the desktop 
       globalThis.fetch = realFetch;
     }
     for (const [name, section] of [["QA Tester 1", "QA"], ["QA Tester 2", "QA"], ["Support Lead", "Support"]]) {
-      await asApp("POST", "/api/bots", { name, section, useDefaults: false, requireAvailableModel: false, approvalMode: "full" });
+      await asApp("POST", "/api/bots", { name, section, useDefaults: false, requireAvailableModel: false, settings: { approvalMode: "full" } });
     }
   });
   afterAll(async () => {

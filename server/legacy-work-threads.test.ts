@@ -32,7 +32,8 @@ describe("work threads saved at Ask before Full access was the default", () => {
   it("follow their bot once, and only the hand-off's standing work thread does", () => {
     const first = new Store(selection);
     const sender = first.createBot();
-    const bot = first.createBot(); // nobody set its level: it reads the default, Full access
+    const bot = first.createBot();
+    first.patchBot(bot.id, { approvalMode: undefined });
     const work = { botId: sender.id, name: "Sender", threadId: sender.threadId, kind: "work" as const };
     const legacy = saved(first, bot.id, "@Sender · work", OCT_1, "ask", work);
     const personal = saved(first, bot.id, "My own chat", OCT_1, "ask");

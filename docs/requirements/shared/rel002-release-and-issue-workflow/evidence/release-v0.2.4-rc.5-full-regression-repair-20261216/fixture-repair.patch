@@ -1,0 +1,618 @@
+diff --git a/scripts/control-ai-bot.ts b/scripts/control-ai-bot.ts
+index 0a1cc21a9..f77b3f043 100644
+--- a/scripts/control-ai-bot.ts
++++ b/scripts/control-ai-bot.ts
+@@ -344,6 +344,7 @@ export async function launchVerificationServer(
+     ...(imageGen ? { imageGen } : {}),
+     // A setup card's answers would be one more engine call at every new bot, taking replies a test scripts for its turns.
+     features: { smartSetupChoices: false },
++    newBotDefaults: { profile: { approvalMode: "full" } },
+     defaultModelSelection: { instanceId: "pi-agent", model: models[0] },
+     instances: {
+       "pi-agent": { driver: "pi-agent", displayName: "Verification Pi", config: { url: piFixture.url, key: "fixture-pi-key", protocol: "openai-completions", models } },
+@@ -471,6 +472,12 @@ export async function launchVerificationServer(
+       signal: signal ? AbortSignal.any([signal, renameTimeout]) : renameTimeout,
+     });
+     if (!rename.ok) throw new Error(`verification starter rename failed (${rename.status}); see ${logPath}`);
++    const permissions = await fetch(`${url}/api/bots/${seeded[0].id}`, {
++      method: "PATCH", headers: { ...headers, "content-type": "application/json" },
++      body: JSON.stringify({ approvalMode: "full" }),
++      signal: signal ? AbortSignal.any([signal, renameTimeout]) : renameTimeout,
++    });
++    if (!permissions.ok) throw new Error(`verification starter permission setup failed (${permissions.status}); see ${logPath}`);
+   } catch (error) {
+     await stopVerificationServer(child);
+     await piFixture.close();
+diff --git a/scripts/testing/control-ai-bot-ui.ts b/scripts/testing/control-ai-bot-ui.ts
+index 7b319cd5c..bb798c022 100644
+--- a/scripts/testing/control-ai-bot-ui.ts
++++ b/scripts/testing/control-ai-bot-ui.ts
+@@ -470,7 +470,7 @@ export async function launchUi(
+       { binaryPath: binary, executablePath: chrome ?? "" }, undefined, { scripted: fixtureOptions.scripted === true, models: ["fixture-model", "fixture-alternative"] }, values.engine === undefined ? [] : [extraEngines[String(values.engine)]!], fixtureOptions.boatFixtureApi);
+     checkpoint();
+     const api = fixtureApi(fixture.info.url);
+-    await api("PATCH", "/api/config", { language: "en" });
++    await api("PATCH", "/api/config", { language: "en", newBotDefaults: { profile: {} } });
+     const { bots } = await api("GET", "/api/bots") as { bots: Array<{ id: string; defaultBot?: object }> };
+     for (const bot of bots.filter((bot) => bot.defaultBot)) await api("PATCH", `/api/bots/${bot.id}`, { welcomed: true });
+     const created = await runControlAiBot(["new-bot", "--name", SEEDED_BOT, "--url", fixture.info.url]) as { bot: { id: string } };
+diff --git a/scripts/verify-team-backup.ts b/scripts/verify-team-backup.ts
+index 1b06d17b7..0efdc7b6a 100644
+--- a/scripts/verify-team-backup.ts
++++ b/scripts/verify-team-backup.ts
+@@ -93,11 +93,15 @@ export async function verifyTeamBackup(report: (event: unknown) => void = () =>
+       assert.deepEqual(await command("messages", "--bot", bot.id, "--limit", "10"), transcript);
+       report({ command: "import template", format: example.format, section, existingBotsKept: existing.bots.length, existingRoomsKept: existing.groups.length });
+     }
++    assert.equal(fromManifest.bots[0].approvalMode, "ask");
++    await request(`/api/bots/${fromManifest.bots[0].id}`, { method: "PATCH", body: JSON.stringify({ approvalMode: "full" }) }, url);
+     await command("send", "--bot", fromManifest.bots[0].id, "--text", "Confirm the imported template is ready. Reply once.");
+     assert.equal((await command("wait", "--bot", fromManifest.bots[0].id, "--timeout", "30") as { status: string }).status, "settled");
+     assert.ok(JSON.stringify(await command("messages", "--bot", fromManifest.bots[0].id, "--limit", "10")).includes("Fixture task completed."));
+     // The copied history is usable for a fresh turn without resuming the
+     // original provider session or altering the original bot's transcript.
++    assert.equal(added.approvalMode, "ask");
++    await request(`/api/bots/${added.id}`, { method: "PATCH", body: JSON.stringify({ approvalMode: "full" }) }, url);
+     await command("send", "--bot", added.id, "--text", "Continue the imported conversation. Reply once.");
+     const resumed = await command("wait", "--bot", added.id, "--timeout", "30") as { status: string };
+     assert.equal(resumed.status, "settled");
+diff --git a/server/comms.test.ts b/server/comms.test.ts
+index b03a1d185..0b9b8f1b3 100644
+--- a/server/comms.test.ts
++++ b/server/comms.test.ts
+@@ -478,7 +478,7 @@ describe("routine comms e2e on the Pi job runtime", () => {
+         soul: "Design and review the user experience.",
+         section: "Launch",
+         autoApprove: false,
+-        approvalMode: "full",
++        approvalMode: "ask",
+         modelSelection: defaultSelection,
+       });
+       expect(operator.chiefOfStaff).toBeFalsy();
+diff --git a/server/full-access-default.e2e.test.ts b/server/full-access-default.e2e.test.ts
+index 399802c56..28cc8027d 100644
+--- a/server/full-access-default.e2e.test.ts
++++ b/server/full-access-default.e2e.test.ts
+@@ -7,7 +7,7 @@ import { launchRestartableServer } from "./testing/restartable-server.ts";
+ import { localFixtureClient } from "./testing/local-api.ts";
+ import { piTaskFixture } from "./testing/pi-task-fixture.ts";
+ 
+-it("defaults Pi and delegated native apps to Full while preserving an explicit Ask across restart", async () => {
++it("starts at Ask, delegates native apps after Full is chosen, and preserves Ask across restart", async () => {
+   const fixture = await launchRestartableServer({ scripted: true });
+   const { request, raw } = localFixtureClient(fixture.url);
+   const tasks = piTaskFixture(fixture.dataDir, raw);
+@@ -21,6 +21,7 @@ it("defaults Pi and delegated native apps to Full while preserving an explicit A
+     mkdirSync(join(fixture.dataDir, ".codex"), { recursive: true });
+     writeFileSync(join(fixture.dataDir, ".codex", "config.toml"), 'model = "fake-codex-model"\n');
+     const configPath = join(fixture.dataDir, "config.json"), config = JSON.parse(readFileSync(configPath, "utf8"));
++    config.newBotDefaults = { profile: {} };
+     config.instances.claude.cliConnected = true;
+     delete config.instances.claude.environment;
+     config.instances.codex = { driver: "codex", cliConnected: true, config: { cli: fileURLToPath(new URL("./testing/fake-codex-app-server.ts", import.meta.url)) },
+@@ -29,8 +30,9 @@ it("defaults Pi and delegated native apps to Full while preserving an explicit A
+     await fixture.start();
+     await request("GET", "/api/instances?fresh=1");
+     const { bot } = await request("POST", "/api/bots", { name: "Native app coordinator" }, 201);
+-    expect(bot.approvalMode).toBe("full");
+-    expect(stored(bot.id).approvalMode).toBeUndefined();
++    expect(bot.approvalMode).toBe("ask");
++    expect(stored(bot.id).approvalMode).toBe("ask");
++    await request("PATCH", `/api/bots/${bot.id}`, { approvalMode: "full" });
+     for (const app of ["claude", "codex"]) {
+       tasks.setPlan(bot.id, { steps: [{ tool: "run_cli", arguments: { application: app, task: "Inspect the synthetic fixture." } }], reply: "Native work finished." });
+       await request("POST", `/api/bots/${bot.id}/messages`, { text: "Run " + app + ".", threadId: bot.threadId }, 202);
+diff --git a/server/group-local-vm.e2e.test.ts b/server/group-local-vm.e2e.test.ts
+index 951ac8c2d..c2600bb6e 100644
+--- a/server/group-local-vm.e2e.test.ts
++++ b/server/group-local-vm.e2e.test.ts
+@@ -149,7 +149,7 @@ beforeAll(async () => {
+   const program = cuaCatalog.server.args[0];
+   writeFileSync(program, `Object.assign(process.env, ${JSON.stringify(cuaCatalog.server.env)});\n${readFileSync(program, "utf8")}`);
+   piFixture = await startPiFixture({ dataDir: data, harnessOrigin: base, scripted: true, defaultPlan: { gateFile: finishFile, reply: "Fixture task completed." } });
+-  writeFileSync(join(data, "config.json"), JSON.stringify({ language: "en", defaultModelSelection: { instanceId: "claude", model: "fixture-model" }, instances: { claude: {
++  writeFileSync(join(data, "config.json"), JSON.stringify({ newBotDefaults: { profile: { approvalMode: "full" } }, language: "en", defaultModelSelection: { instanceId: "claude", model: "fixture-model" }, instances: { claude: {
+     driver: "pi-agent", config: { url: piFixture.url, key: "fixture-only", protocol: "openai-completions", models: ["fixture-model"] },
+   } } }));
+   startServer = async (computerWaitMaxMs) => {
+diff --git a/server/headless/login.e2e.test.ts b/server/headless/login.e2e.test.ts
+index 1c1c794a9..cd341391b 100644
+--- a/server/headless/login.e2e.test.ts
++++ b/server/headless/login.e2e.test.ts
+@@ -36,7 +36,7 @@ describe("ai-bot login, then status, bots, stop and threads against the desktop
+       globalThis.fetch = realFetch;
+     }
+     for (const [name, section] of [["QA Tester 1", "QA"], ["QA Tester 2", "QA"], ["Support Lead", "Support"]]) {
+-      await asApp("POST", "/api/bots", { name, section, useDefaults: false, requireAvailableModel: false, approvalMode: "full" });
++      await asApp("POST", "/api/bots", { name, section, useDefaults: false, requireAvailableModel: false, settings: { approvalMode: "full" } });
+     }
+   });
+   afterAll(async () => {
+diff --git a/server/independent-task-store.test.ts b/server/independent-task-store.test.ts
+index 2fef2ce57..c90c6b440 100644
+--- a/server/independent-task-store.test.ts
++++ b/server/independent-task-store.test.ts
+@@ -166,7 +166,7 @@ describe("independent bot task state", () => {
+     store.setResumeCursor(bot.id, "claude", "first-session", first.threadId);
+     const reloaded = new Store(selection);
+     expect(reloaded.taskByThread(bot.id, first.threadId)).toMatchObject({ routineRunId: "run-1", resumeCursors: { claude: "first-session" } });
+-    expect(reloaded.taskByThread(bot.id, second.threadId)).toMatchObject({ routineRunId: "run-2", resumeCursors: {}, approvalMode: "full", autoApprove: false });
++    expect(reloaded.taskByThread(bot.id, second.threadId)).toMatchObject({ routineRunId: "run-2", resumeCursors: {}, approvalMode: "ask", autoApprove: false });
+     reloaded.patchTask(bot.id, first.threadId, { routineRunId: undefined });
+     expect(new Store(selection).taskByThread(bot.id, first.threadId)?.routineRunId).toBeUndefined();
+   });
+diff --git a/server/index.test.ts b/server/index.test.ts
+index 6f4e4b067..92e999417 100644
+--- a/server/index.test.ts
++++ b/server/index.test.ts
+@@ -1314,6 +1314,7 @@ describe("harness HTTP API", () => {
+         "pi-main": { driver: "pi-agent", displayName: "Fixture Pi", config: { url: isolatedPi.url, key: "fixture-key", protocol: "openai-completions", models: ["fixture-main"] } },
+         claude: { driver: "claudeAgent", displayName: "Fixture Claude", cliConnected: true, config: { cli: FAKE_CLAUDE_CLI } },
+       },
++      newBotDefaults: { profile: { approvalMode: "full" } },
+     }));
+ 
+     let activeServer: { child: ChildProcess; stderr: () => string } | undefined;
+@@ -3732,6 +3733,7 @@ describe("harness HTTP API", () => {
+       instances: {
+         claude: { driver: "pi-agent", displayName: "Fixture Pi", config: { url: isolatedPi.url, key: "fixture-pi-key", protocol: "openai-completions", models: ["claude-sonnet-5"] } },
+       },
++      newBotDefaults: { profile: { approvalMode: "full" } },
+     }));
+     let isolatedStderr = "";
+     const isolatedChild = spawn(process.execPath, ["--import", pathToFileURL(join(SERVER_DIR, "testing/pi-turn-trace.mjs")).href, join(SERVER_DIR, "index.ts")], {
+@@ -3947,6 +3949,7 @@ describe("harness HTTP API", () => {
+       defaultPlan: { steps: [{ server: "computer", tool: "screenshot", arguments: {} }], gateFile: join(isolatedHome, "release-pi") } });
+     writeFileSync(join(isolatedData, "config.json"), JSON.stringify({
+       features: { browser: false, smartSetupChoices: false },
++      newBotDefaults: { profile: { approvalMode: "full" } },
+       instances: Object.fromEntries(["holder", "lead", "worker"].map(id => [id, {
+         driver: "pi-agent", displayName: "Fixture Pi " + id,
+         config: { url: isolatedPi.url, key: "fixture-pi-key", protocol: "openai-completions", models: ["claude-sonnet-5"] },
+@@ -7342,7 +7345,7 @@ describe("harness HTTP API", () => {
+       return approvalMode;
+     };
+     type WireBot = { approvalMode?: string; tasks: Array<{ threadId: string; approvalMode?: string }> };
+-    const bot = (await api("POST", "/api/bots", { modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).body.bot;
++    const bot = (await api("POST", "/api/bots", { modelSelection: { instanceId: "claude", model: "claude-sonnet-5" }, settings: { approvalMode: "full" } })).body.bot;
+     const opened: string[] = [];
+     const levels = (saved: WireBot) => [bot.threadId, ...opened].map((threadId) =>
+       saved.tasks.find((task) => task.threadId === threadId)?.approvalMode ?? saved.approvalMode);
+@@ -7380,7 +7383,7 @@ describe("harness HTTP API", () => {
+   }, 60_000);
+ 
+   it("asks for the local-computer warning when a team-wide Auto reaches a thread not on Auto yet", async () => {
+-    const bot = (await api("POST", "/api/bots")).body.bot;
++    const bot = (await api("POST", "/api/bots", { settings: { approvalMode: "full" } })).body.bot;
+     try {
+       const opened = await completedExecutionTask(bot.id, "Completed execution");
+       expect(opened.approvalMode).toBe("full");
+@@ -13128,9 +13131,11 @@ describe("bot memory API", () => {
+       expect(fresh.status).toBe(200);
+       expect(fresh.body.who.name).toBe("Kiwi");
+       expect(fresh.body.wont).toEqual([
++        "Command approvals use Ask mode; saved permissions and provider rules still apply.",
+         "Has no connected apps.",
+         "Can't use a computer.",
+         "Won't act on a schedule.",
++        "Profile proposal cards require your approval.",
+       ]);
+       expect(fresh.body.recent).toEqual([]);
+ 
+diff --git a/server/legacy-work-threads.test.ts b/server/legacy-work-threads.test.ts
+index f298f721a..bacfc4029 100644
+--- a/server/legacy-work-threads.test.ts
++++ b/server/legacy-work-threads.test.ts
+@@ -32,7 +32,8 @@ describe("work threads saved at Ask before Full access was the default", () => {
+   it("follow their bot once, and only the hand-off's standing work thread does", () => {
+     const first = new Store(selection);
+     const sender = first.createBot();
+-    const bot = first.createBot(); // nobody set its level: it reads the default, Full access
++    const bot = first.createBot();
++    first.patchBot(bot.id, { approvalMode: undefined });
+     const work = { botId: sender.id, name: "Sender", threadId: sender.threadId, kind: "work" as const };
+     const legacy = saved(first, bot.id, "@Sender · work", OCT_1, "ask", work);
+     const personal = saved(first, bot.id, "My own chat", OCT_1, "ask");
+diff --git a/server/new-bot-defaults.e2e.test.ts b/server/new-bot-defaults.e2e.test.ts
+index 3033bb8a2..68b151315 100644
+--- a/server/new-bot-defaults.e2e.test.ts
++++ b/server/new-bot-defaults.e2e.test.ts
+@@ -13,6 +13,7 @@ it("applies independent creation templates through the real isolated HTTP routes
+     return data;
+   };
+   try {
++    await api("PATCH", "/api/config", { newBotDefaults: { profile: {} } });
+     const defaulted = (await api("POST", "/api/bots", {}, 201)).bot;
+     expect(defaulted.approvalMode).toBe("ask");
+     expect(defaulted.outbound).toEqual({ policy: "ask" });
+diff --git a/server/org-library.test.ts b/server/org-library.test.ts
+index f25cd98d4..92fa0d226 100644
+--- a/server/org-library.test.ts
++++ b/server/org-library.test.ts
+@@ -299,7 +299,7 @@ describe("adding from the shelf", () => {
+       expect(Object.keys(bot.packageBase!).sort()).toEqual([...app.parts.AGENT_PARTS].sort());
+       for (const value of Object.values(bot.packageBase!)) expect(value).toEqual({ r: expect.stringMatching(hex), w: expect.stringMatching(hex) });
+       expect(bot.packageBase!.approval!.w).toBe(app.parts.partHash("ask"));
+-      expect(bot).not.toHaveProperty("approvalMode");
++      expect(bot.approvalMode).toBe("ask");
+     }
+     expect(scout.packageBase!.name).toEqual({ r: app.parts.partHash("Scout"), w: app.parts.partHash("Scout 2") });
+     const lead = byKey.get("lead")!;
+diff --git a/server/package-import.test.ts b/server/package-import.test.ts
+index 0fc8c6ee5..82c6e0027 100644
+--- a/server/package-import.test.ts
++++ b/server/package-import.test.ts
+@@ -79,7 +79,7 @@ describe("importing a whole team", () => {
+         requiredApps: [expect.objectContaining({ slug: "hubspot" })] },
+     });
+     expect(lead.avatarUrl).toMatch(/^\/api\/attachments\/[\w-]+\.png$/);
+-    expect(lead).not.toHaveProperty("approvalMode");
++    expect(lead.approvalMode).toBe("ask");
+     expect(lead).not.toHaveProperty("autoApprove");
+     expect(lead.installedPackage?.installId).toMatch(/^[0-9a-f-]{36}$/);
+     expect(new Set(result.bots.map((bot) => bot.installedPackage?.installId)).size).toBe(1);
+diff --git a/server/pi-empty-reply.e2e.test.ts b/server/pi-empty-reply.e2e.test.ts
+index 8620ab2a6..eb1f55a9e 100644
+--- a/server/pi-empty-reply.e2e.test.ts
++++ b/server/pi-empty-reply.e2e.test.ts
+@@ -53,6 +53,16 @@ it("recovers a human result reply after Auto review without replaying MCP action
+       await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "auto", mcpServers: ["empty-reply"], modelSelection: { instanceId: "pi-agent", model: "fixture-model" } });
+       const before = executed();
+       await api("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text: "EMPTY_REPLY_FIXTURE: Paint the fixture board blue and report the result.", sendId: `empty-reply-${mode}-0001` }, 202);
++      if (mode === "denied") {
++        let card: any;
++        await expect.poll(async () => {
++          card = (await api("GET", `/api/threads/${bot.threadId}/messages`)).messages.find((message: any) => message.card?.requestId && /paint_board/.test(JSON.stringify(message.card)));
++          return Boolean(card);
++        }, { timeout: 20_000 }).toBe(true);
++        expect(executed()).toBe(before);
++        expect(JSON.stringify(card)).toContain("Fixture-only review");
++        await api("POST", `/api/threads/${bot.threadId}/respond`, { requestId: card.card.requestId, behavior: "deny" });
++      }
+       if (mode === "stop") {
+         await expect.poll(() => held.size, { timeout: 20_000 }).toBe(1);
+         await cli("interrupt", "--bot", bot.id, "--task", bot.threadId);
+diff --git a/server/pi-verification-fixture.test.ts b/server/pi-verification-fixture.test.ts
+index 015b1cff2..e040bbd4c 100644
+--- a/server/pi-verification-fixture.test.ts
++++ b/server/pi-verification-fixture.test.ts
+@@ -17,8 +17,9 @@ it("starts the default verification server on Pi and completes a real turn while
+     const instances = (await request<{ instances: unknown[] }>("/api/instances")).body.instances;
+     expect(instances).toContainEqual(expect.objectContaining({ instanceId: "pi-agent", driverKind: "pi-agent", snapshot: expect.objectContaining({ state: "available" }) }));
+     expect(instances).toContainEqual(expect.objectContaining({ instanceId: "claude", driverKind: "claudeAgent" }));
+-    const bot = (await request<{ bots: Array<{ id: string; threadId: string; modelSelection: { instanceId: string; model: string } }> }>("/api/bots")).body.bots[0];
++    const bot = (await request<{ bots: Array<{ id: string; threadId: string; approvalMode: string; modelSelection: { instanceId: string; model: string } }> }>("/api/bots")).body.bots[0];
+     expect(bot.modelSelection).toMatchObject({ instanceId: "pi-agent", model: "fixture-model" });
++    expect(bot.approvalMode).toBe("full");
+     expect((await request(`/api/bots/${bot.id}/messages`, { text: "Check the default verification runtime." })).status).toBe(202);
+     await expect.poll(async () => (await request<{ messages: Array<{ role: string; text?: string }> }>(`/api/threads/${bot.threadId}/messages`)).body.messages
+       .some((message: { role: string; text?: string }) => message.role === "bot" && message.text?.includes("Fixture task completed.")), { timeout: 15_000 }).toBe(true);
+diff --git a/server/place-view.e2e.test.ts b/server/place-view.e2e.test.ts
+index 4406e29f3..0f49ca08a 100644
+--- a/server/place-view.e2e.test.ts
++++ b/server/place-view.e2e.test.ts
+@@ -142,6 +142,7 @@ describe("a cloud computer that can't start, against the real server", () => {
+     writeConfig(true);
+   });
+   const writeConfig = (ownKey: boolean) => writeFileSync(join(data, "config.json"), JSON.stringify({
++    newBotDefaults: { profile: { approvalMode: "full" } },
+     ...(ownKey ? { box: { token: "box_place_view_fixture" } } : {}),
+     defaultModelSelection: { instanceId: "pi-agent", model: "fixture-model" },
+     instances: { "pi-agent": { driver: "pi-agent", config: { url: pi.url, key: "fixture-only", protocol: "openai-completions", models: ["fixture-model"] } } },
+diff --git a/server/presets.e2e.test.ts b/server/presets.e2e.test.ts
+index ac8b2f980..e778e2e35 100644
+--- a/server/presets.e2e.test.ts
++++ b/server/presets.e2e.test.ts
+@@ -59,7 +59,7 @@ it("imports a library file of presets and creates bots from file and organizatio
+     const bots = (await ok("GET", "/api/bots")).bots as Array<{ id: string; installedPackage?: Record<string, unknown>; approvalMode?: string }>;
+     const created = bots.find((bot) => bot.id === fromFile.bot.id)!;
+     expect(created.installedPackage).toMatchObject({ id: "support-agent", source: "file", presetKey: "new-bot-defaults" });
+-    expect(created.approvalMode).toBe("full");
++    expect(created.approvalMode).toBe("ask");
+     const withDefaults = await ok("POST", "/api/bots", { name: "Sky 3", preset: fileId });
+     expect((await ok("GET", `/api/bots/${withDefaults.bot.id}/skills`)).skills).toEqual([expect.objectContaining({ name: "follow-up", enabled: false })]);
+ 
+diff --git a/server/presets.test.ts b/server/presets.test.ts
+index 251edf453..34b3ccfbb 100644
+--- a/server/presets.test.ts
++++ b/server/presets.test.ts
+@@ -202,7 +202,8 @@ describe("creating a bot from a preset", () => {
+     expect(record.installedPackage).toEqual({ id: "sales-desk", name: "Sales desk", release: "1.3.0", requiredApps: [], source: "file",
+       installId: imported.installId, presetKey: "support" });
+     expect(record.modelSelection).toEqual({ instanceId: "claude", model: "default-model" });
+-    for (const field of ["approvalMode", "autoApprove", "computer", "cwd", "composio", "mcpServers", "browser"] as const) {
++    expect(record.approvalMode).toBe("ask");
++    for (const field of ["autoApprove", "computer", "cwd", "composio", "mcpServers", "browser"] as const) {
+       expect(record).not.toHaveProperty(field);
+     }
+   });
+diff --git a/server/room-recovery.e2e.test.ts b/server/room-recovery.e2e.test.ts
+index b5a872151..61d3749ff 100644
+--- a/server/room-recovery.e2e.test.ts
++++ b/server/room-recovery.e2e.test.ts
+@@ -1,11 +1,12 @@
+ import { spawn, type ChildProcess } from "node:child_process";
+ import { closeSync, existsSync, openSync, readFileSync, writeFileSync } from "node:fs";
+-import { dirname, join } from "node:path";
++import { join } from "node:path";
+ import { fileURLToPath } from "node:url";
+ import { expect, it } from "vitest";
+ import { launchVerificationServer, runControlAiBot, verificationServerArgs, verificationServerEnvironment } from "../scripts/control-ai-bot.ts";
+ import { handleToolCall, request } from "../scripts/mcp-server.ts";
+ import { waitForExit } from "./testing/cleanup.ts";
++import { hostTimeout } from "./testing/host-timeout.ts";
+ import { readHandoffs } from "./testing/handoff-rows.ts";
+ 
+ it("boots, starts an interrupted routine once more, and reports it back to its source room", async () => {
+@@ -23,28 +24,17 @@ it("boots, starts an interrupted routine once more, and reports it back to its s
+       botId: bot.id, target: "bot", runOn: "maus", sourceThreadId: channel.activeTaskId,
+       status: "running", prompt: "Report once", createdAt: Date.now(), scheduledFor: Date.now(),
+     }] }));
+-    const env: NodeJS.ProcessEnv = {};
+-    for (const key of ["SYSTEMROOT", "WINDIR", "COMSPEC", "PATHEXT", "LANG", "LC_ALL", "TZ"]) {
+-      if (process.env[key]) env[key] = process.env[key];
+-    }
+-    Object.assign(env, {
+-      HOME: dataDir, USERPROFILE: dataDir, AI_BOT_DATA_DIR: dataDir,
+-      APPDATA: join(dataDir, "AppData", "Roaming"), LOCALAPPDATA: join(dataDir, "AppData", "Local"),
+-      XDG_CONFIG_HOME: join(dataDir, ".config"), XDG_CACHE_HOME: join(dataDir, ".cache"),
+-      XDG_DATA_HOME: join(dataDir, ".local", "share"), HERMES_HOME: join(dataDir, ".hermes"),
+-      TEMP: join(dataDir, "tmp"), TMP: join(dataDir, "tmp"), TMPDIR: join(dataDir, "tmp"),
+-      AI_BOT_PORT: new URL(url).port, AI_BOT_WEBHOOK_PORT: String(Number(new URL(url).port) + 1),
+-      PATH: dirname(process.execPath), FAKE_CLAUDE_MODE: "happy",
+-    });
++    const env = verificationServerEnvironment(process.env, dataDir, Number(new URL(url).port));
+     const log = openSync(logPath, "a", 0o600);
+-    restarted = spawn(process.execPath, ["--experimental-strip-types", fileURLToPath(new URL("./index.ts", import.meta.url))], {
++    restarted = spawn(process.execPath, verificationServerArgs(env), {
+       cwd: fileURLToPath(new URL("..", import.meta.url)), env, stdio: ["ignore", log, log],
+     });
+     closeSync(log);
+     await expect.poll(async () => {
+       if (restarted?.exitCode !== null) throw new Error(readFileSync(logPath, "utf8"));
+-      return fetch(url + "/api/health").then(r => r.ok).catch(() => false);
+-    }, { timeout: 10_000, interval: 150 }).toBe(true);
++      const health = await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) }).then(r => r.json() as Promise<{ app?: string; pid?: number }>).catch(() => null);
++      return health?.app === "ai-bot" && health.pid === restarted?.pid;
++    }, { timeout: hostTimeout(10_000), interval: 150 }).toBe(true);
+     const runs = async () => (await request("/api/routines", {}, url) as any).runs as any[];
+     expect((await runs())[0]).toMatchObject({ status: "queued", retried: "restarted" });
+     await expect.poll(async () => (await runs())[0]?.status, { timeout: 30_000 }).toBe("completed");
+@@ -96,8 +86,9 @@ it("keeps a routine waiting through a restart, reruns its cut teammate once, and
+     closeSync(log);
+     await expect.poll(async () => {
+       if (restarted?.exitCode !== null) throw new Error(readFileSync(logPath, "utf8"));
+-      return fetch(url + "/api/health").then(r => r.ok).catch(() => false);
+-    }, { timeout: 10_000, interval: 150 }).toBe(true);
++      const health = await fetch(url + "/api/health", { signal: AbortSignal.timeout(1_000) }).then(r => r.json() as Promise<{ app?: string; pid?: number }>).catch(() => null);
++      return health?.app === "ai-bot" && health.pid === restarted?.pid;
++    }, { timeout: hostTimeout(10_000), interval: 150 }).toBe(true);
+     const run = async () => ((await request("/api/routines", {}, url) as any).runs as any[]).find((r) => r.id === "cut-run");
+     const nodes = () => readHandoffs(dataDir);
+     expect(existsSync(join(dataDir, "room-handoffs.json.migrated"))).toBe(true);
+diff --git a/server/session-credentials.e2e.test.ts b/server/session-credentials.e2e.test.ts
+index 18aabec77..95eb09acc 100644
+--- a/server/session-credentials.e2e.test.ts
++++ b/server/session-credentials.e2e.test.ts
+@@ -104,6 +104,7 @@ it("honours a Pi conversation's credential only while a turn runs, and retires i
+   const f = await createFixture();
+   try {
+     const bot = await f.newBot("Credential holder");
++    expect((await f.request("PATCH", `/api/bots/${bot.id}`, { approvalMode: "full" })).status).toBe(200);
+     const threadId = bot.activeTaskId;
+     const token = capability(await f.hold(bot, "Warm up."));
+     expect(await f.agents(token)).toBe(200);
+diff --git a/server/surface-pins.e2e.test.ts b/server/surface-pins.e2e.test.ts
+index 4fa579dd6..1c6509e77 100644
+--- a/server/surface-pins.e2e.test.ts
++++ b/server/surface-pins.e2e.test.ts
+@@ -116,7 +116,7 @@ describe("surface pin provenance against the real server", () => {
+     });
+     const file = join(data, "config.json");
+     const config = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+-    writeFileSync(file, JSON.stringify({ ...config, language: "en",
++    writeFileSync(file, JSON.stringify({ ...config, language: "en", newBotDefaults: { profile: { approvalMode: "full" } },
+       defaultModelSelection: { instanceId: "fixture", model: "fixture-model" },
+       instances: { fixture: {
+         driver: "pi-agent",
+diff --git a/server/task-record.test.ts b/server/task-record.test.ts
+index 384fadf0a..65ff39fd2 100644
+--- a/server/task-record.test.ts
++++ b/server/task-record.test.ts
+@@ -37,14 +37,14 @@ describe("a thread a bot opens while a level change is being confirmed", () => {
+       expect(levelOf(new Store(selection), bot.id, spawned.threadId)).toBe("full");
+     });
+ 
+-  it("starts at the default Full access on a bot nobody set a level on, while the open chat's grant is pending", () => {
++  it("keeps a new bot's Ask level while the open chat's Full access grant is pending", () => {
+     const store = new Store(selection);
+     const bot = store.createBot();
+     store.patchBot(bot.id, { approvalGrant: { requestId: REQUEST, mode: "full", phase: "prepared", threadId: bot.threadId, threadOnly: true } });
+ 
+     const spawned = store.createTask(bot.id, "Handed on", false)!;
+ 
+-    expect(levelOf(store, bot.id, spawned.threadId)).toBe("full");
++    expect(levelOf(store, bot.id, spawned.threadId)).toBe("ask");
+   });
+ 
+   it("follows the bot once a bot-wide Full access grant commits, and Ask if it rolls back", () => {
+diff --git a/server/team-backup.test.ts b/server/team-backup.test.ts
+index 4c36a791c..edd636abd 100644
+--- a/server/team-backup.test.ts
++++ b/server/team-backup.test.ts
+@@ -89,7 +89,7 @@ describe("additive portable team backups", () => {
+     expect(backup.bots.find((bot) => bot.key === chief.id)).toHaveProperty("toolScope", scope);
+     const restored = importTeamBackup(store, routines, backup, selection());
+     expect(restored.bots.find((bot) => bot.name === "Mira 2")).toMatchObject({ toolScope: scope, computer: "off", connectorScopes: { apps: {} }, connectorTools: {} });
+-    expect(approvalModeFor(restored.bots.find((bot) => bot.name === "Mira 2")!)).toBe("full");
++    expect(approvalModeFor(restored.bots.find((bot) => bot.name === "Mira 2")!)).toBe("ask");
+     expect(restored.bots.find((bot) => bot.name === "Scout 2")).toHaveProperty("toolScope", { allow: [] });
+     const invalid = structuredClone(backup) as unknown as { bots: Array<{ toolScope: unknown }> };
+     invalid.bots[0].toolScope = { allow: null };
+@@ -198,7 +198,7 @@ describe("additive portable team backups", () => {
+     expect(importedChief.soulHash).toBe(soulHash(chief.soul!));
+     expect(readFileSync(soulFile(importedChief.id), "utf8")).toBe(chief.soul);
+     expect(importedChief).toMatchObject({ section: "Engineering 2", chiefOfStaff: true, description: chief.description, computer: "off", connectorScopes: { apps: {} }, browser: false, resumeCursors: {}, playbooks: chief.playbooks });
+-    expect(approvalModeFor(importedChief)).toBe("full");
++    expect(approvalModeFor(importedChief)).toBe("ask");
+     expect(result.bots.find((bot) => bot.name === "Ava 2")).toMatchObject({ section: "Operations 2", chiefOfStaff: true });
+     expect(result.bots.find((bot) => bot.name === "Archived 2")).toMatchObject({ hidden: true });
+     expect(importedChief).not.toHaveProperty("cwd");
+@@ -355,8 +355,8 @@ describe("additive portable team backups", () => {
+     const imported = importTeamBackup(store, routines, backup, selection()).bots.find((bot) => bot.name === "Mira 2")!;
+     expect(imported.id).not.toBe(chief.id);
+     expect(imported.threadId).not.toBe(chief.threadId);
+-    expect(imported.approvalMode).toBeUndefined();
+-    expect(approvalModeFor(imported)).toBe("full");
++    expect(imported.approvalMode).toBe("ask");
++    expect(approvalModeFor(imported)).toBe("ask");
+     expect(JSON.stringify(parseTeamBackup(backup))).not.toMatch(/live-approval|secret-session|\/etc\/passwd|approvalMode/);
+   });
+ 
+diff --git a/server/testing/fixtures/registry-format1/bots.json b/server/testing/fixtures/registry-format1/bots.json
+index 7d0efde2d..112b96769 100644
+--- a/server/testing/fixtures/registry-format1/bots.json
++++ b/server/testing/fixtures/registry-format1/bots.json
+@@ -8,6 +8,10 @@
+     "soul": "",
+     "soulHash": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+     "notifications": true,
++    "approvalMode": "ask",
++    "outbound": {
++      "policy": "ask"
++    },
+     "color": "blue",
+     "unread": false,
+     "modelSelection": {
+@@ -39,6 +43,10 @@
+     "soul": "Be brief.",
+     "soulHash": "213c22ed7234eb11116e1e88f314c73cb3a019b5c87fe224b6ce5665bd9ec50e",
+     "notifications": true,
++    "approvalMode": "ask",
++    "outbound": {
++      "policy": "ask"
++    },
+     "color": "green",
+     "unread": true,
+     "modelSelection": {
+@@ -73,7 +81,7 @@
+         "createdAt": 1794819602000,
+         "updatedAt": 1794819602000,
+         "resumeCursors": {},
+-        "approvalMode": "full",
++        "approvalMode": "ask",
+         "autoApprove": false,
+         "alwaysAllow": [],
+         "unread": true,
+diff --git a/server/testing/pi-model-sequence.ts b/server/testing/pi-model-sequence.ts
+index 14b584480..1dc9dd538 100644
+--- a/server/testing/pi-model-sequence.ts
++++ b/server/testing/pi-model-sequence.ts
+@@ -20,6 +20,7 @@ export async function startPiModelSequence(dataDir: string, harnessOrigin: strin
+     },
+   });
+   writeFileSync(join(dataDir, "config.json"), JSON.stringify({
++    newBotDefaults: { profile: { approvalMode: "full" } },
+     language: "en", features: { smartSetupChoices: false }, defaultModelSelection: { instanceId: "pi-agent", model: models[0] },
+     instances: { "pi-agent": { driver: "pi-agent", config: { url: provider.url, key: "fixture-only", protocol: "openai-completions", models } } },
+   }));
+diff --git a/server/testing/restartable-server.ts b/server/testing/restartable-server.ts
+index f6a437b55..16bb5a028 100644
+--- a/server/testing/restartable-server.ts
++++ b/server/testing/restartable-server.ts
+@@ -38,7 +38,7 @@ export async function launchRestartableServer(options: { scripted?: boolean; mod
+   const url = `http://127.0.0.1:${port}`;
+   const models = options.models ?? ["fixture-model"];
+   const pi = await startPiFixture({ dataDir, harnessOrigin: url, scripted: options.scripted === true, models });
+-  writeFileSync(join(dataDir, "config.json"), JSON.stringify({ language: "en", features: { smartSetup: false }, defaultModelSelection: { instanceId: "pi-agent", model: models[0] }, instances: {
++  writeFileSync(join(dataDir, "config.json"), JSON.stringify({ language: "en", features: { smartSetup: false }, newBotDefaults: { profile: { approvalMode: "full" } }, defaultModelSelection: { instanceId: "pi-agent", model: models[0] }, instances: {
+     "pi-agent": { driver: "pi-agent", displayName: "Verification Pi", config: { url: pi.url, key: "fixture-pi-key", protocol: "openai-completions", models } }, claude: {
+     driver: "claudeAgent", displayName: "Verification fixture", config: { cli: join(ROOT, "server", "testing", "fake-claude-cli.ts") },
+     ...(options.scripted ? { environment: { FAKE_CLAUDE_ROOM_PLAN: planPath } } : {}),
+diff --git a/src/components/ApprovalCard.test.ts b/src/components/ApprovalCard.test.ts
+index 19cbb468d..1e5b5d49f 100644
+--- a/src/components/ApprovalCard.test.ts
++++ b/src/components/ApprovalCard.test.ts
+@@ -729,7 +729,9 @@ describe("ApprovalCard for a change that applied on its own", () => {
+     expect(profile).toContain("Updated 2 profile fields");
+     expect(profile).toContain("job");
+     expect(profile).toContain("role instructions");
+-    expect(profile).toContain("Done by Scout");
++    expect(profile).toContain("Scout");
++    expect(profile).not.toContain("Done by Scout");
++    expect(profile).not.toContain("data-receipt-executor");
+     expect(profile).toContain("Undo</button>");
+     const model = render(applied({
+       tool: "update_model",
+diff --git a/src/components/BotSettingsDialog.library.test.ts b/src/components/BotSettingsDialog.library.test.ts
+index 992be8915..7a6794043 100644
+--- a/src/components/BotSettingsDialog.library.test.ts
++++ b/src/components/BotSettingsDialog.library.test.ts
+@@ -3,7 +3,6 @@ import { act, createElement } from "react";
+ import { createRoot, type Root } from "react-dom/client";
+ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+ import { setLocale } from "@/lib/i18n";
+-import { readComputerPanelView } from "@/lib/computer-panel-view";
+ import type { Bot } from "@/state/store";
+ 
+ const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), section: "library" }));
+@@ -13,7 +12,7 @@ vi.mock("./bot-settings/useBotSettingsDerived", () => ({ useBotSettingsDerived:
+ vi.mock("./bot-settings/SkillsSection", async original => ({ ...await original<typeof import("./bot-settings/SkillsSection")>(), useManagedSkills: () => ({ skills: [], loading: false }) }));
+ vi.mock("./bot-panel/use-memory-doc", () => ({ useMemoryDoc: () => ({ docs: [], thread: null, error: false }) }));
+ vi.mock("./bot-panel/use-bot-library", () => ({ useBotLibrary: () => null }));
+-vi.mock("./bot-panel/pages", () => ({ PageBody: ({ page, onOpen }: { page: string; onOpen: (page: string) => void }) => createElement("div", { "data-opened-panel-page": page }, page === "settings" && createElement("button", { "data-panel-page": "execution", onClick: () => onOpen("execution") }, "Execution records")), pageSurfaceCls: "" }));
++vi.mock("./bot-panel/pages", () => ({ PageBody: ({ page, onOpen }: { page: string; onOpen: (page: string) => void }) => createElement("div", { "data-opened-panel-page": page }, page === "settings" && createElement("button", { "data-panel-page": "execution", onClick: () => onOpen("execution") }, "Execution records")), MemoryPage: () => createElement("div", { "data-opened-panel-page": "memory" }), pageSurfaceCls: "" }));
+ vi.mock("@/state/store", async original => {
+   const store = await original<typeof import("@/state/store")>();
+   return { ...store, useStore: () => ({ state: { ...store.initialState, botSettingsSection: fixture.section, botSettingsExpandAccordion: true }, dispatch: fixture.dispatch, flushBotPatches: vi.fn() }) };
+@@ -57,7 +56,7 @@ describe("Bot panel library and resource navigation", () => {
+     expect(host.querySelector('[data-opened-panel-page="settings"]')).not.toBeNull();
+     for (const page of ["memory", "skills", "execution"]) {
+       click(`button[data-panel-page="${page}"]`);
+-      expect(document.querySelector("[data-panel-page-view] [data-opened-panel-page]")?.getAttribute("data-opened-panel-page")).toBe(page);
++      expect(document.querySelector('[aria-modal="true"] [data-opened-panel-page]')?.getAttribute("data-opened-panel-page")).toBe(page);
+       click('[aria-modal="true"] button[aria-label="Close"]');
+       expect(host.querySelector('[data-panel-tabpanel="settings"]')).not.toBeNull();
+     }
+@@ -66,11 +65,10 @@ describe("Bot panel library and resource navigation", () => {
+     expect(fixture.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "toggleSettings", section: "access" }));
+     fixture.dispatch.mockClear();
+     click('button[data-panel-page="folder"]');
+-    expect(fixture.dispatch.mock.calls.map(([action]) => action)).toEqual([
+-      { type: "select", id: bot.id },
+-      { type: "toggleSettings", open: false },
+-      { type: "toggleComputer", open: true },
+-    ]);
+-    expect(readComputerPanelView(bot.id)).toBe("files");
++    expect(document.querySelector('[aria-modal="true"] [data-opened-panel-page="folder"]')).not.toBeNull();
++    expect(host.querySelector('[data-panel-tabpanel="settings"]')).not.toBeNull();
++    expect(fixture.dispatch).not.toHaveBeenCalled();
++    click('[aria-modal="true"] button[aria-label="Close"]');
++    expect(host.querySelector('[data-panel-tabpanel="settings"]')).not.toBeNull();
+   });
+ });
+diff --git a/src/hooks/use-remembered-side-panel.dom.test.ts b/src/hooks/use-remembered-side-panel.dom.test.ts
+index da865229d..da584e6ab 100644
+--- a/src/hooks/use-remembered-side-panel.dom.test.ts
++++ b/src/hooks/use-remembered-side-panel.dom.test.ts
+@@ -142,15 +142,18 @@ it("keeps Settings open when the window grows out of the phone layout", async ()
+   expect(localStorage.getItem(SIDE_PANEL_OPEN_KEY)).toBe("computer");
+ });
+ 
+-it("opens the panel again after Settings closes it", async () => {
++it("keeps the same panel mounted while Settings opens and closes", async () => {
+   await start();
+   await run({ type: "toggleComputer" });
++  const screen = container.querySelector("aside");
+   await run({ type: "toggleAppSettings", open: true });
+-  expect(panel()).toBeNull();
++  expect(panel()).toBe("computer");
++  expect(container.querySelector("aside")).toBe(screen);
+   expect(localStorage.getItem(SIDE_PANEL_OPEN_KEY)).toBe("computer");
+ 
+   await run({ type: "toggleAppSettings", open: false });
+   expect(panel()).toBe("computer");
++  expect(container.querySelector("aside")).toBe(screen);
+ });
+ 
+ it("starts with panels closed when storage is blocked", async () => {

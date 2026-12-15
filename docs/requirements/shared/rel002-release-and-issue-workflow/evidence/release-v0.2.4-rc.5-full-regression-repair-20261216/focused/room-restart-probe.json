@@ -1,0 +1,272 @@
+{
+  "startedAt": "2026-12-15T20:23:51.741Z",
+  "source": "owned isolated fixture",
+  "http": [
+    {
+      "at": "2026-12-15T20:24:01.900Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:02.116Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:02.331Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:02.549Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:02.751Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:02.954Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:03.156Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:03.372Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:03.588Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:03.793Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:04.008Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:04.212Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:04.432Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:04.648Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:04.867Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:05.082Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:05.301Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:05.514Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:05.734Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:05.948Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:06.167Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:06.383Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:06.609Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:06.815Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:07.033Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:07.236Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:07.452Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:07.658Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:07.874Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:08.089Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:08.292Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:08.495Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:08.711Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:08.914Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:09.130Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:09.347Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:09.564Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:09.788Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:09.997Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:10.214Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:10.428Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:10.632Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:10.845Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:11.048Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:11.250Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:11.453Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:11.668Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:11.885Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:12.088Z",
+      "error": "fetch failed"
+    },
+    {
+      "at": "2026-12-15T20:24:12.308Z",
+      "error": "fetch failed"
+    }
+  ],
+  "fixture": {
+    "url": "http://127.0.0.1:21247",
+    "pid": 45220,
+    "dataDir": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-fKkaVL",
+    "logPath": "C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797366231752-51784.log"
+  },
+  "input": {
+    "version": 1,
+    "routines": [],
+    "runs": [
+      {
+        "id": "interrupted-room-run",
+        "routineId": "interrupted-routine",
+        "routineName": "Room report",
+        "botId": "0a90c90e-5714-4e6f-bdee-cff4ba42390b",
+        "target": "bot",
+        "runOn": "maus",
+        "sourceThreadId": "895a472c-fc67-4ce8-9124-f429b44b5b26",
+        "status": "running",
+        "prompt": "Report once",
+        "createdAt": 1797366241885,
+        "scheduledFor": 1797366241885
+      }
+    ]
+  },
+  "restartedPid": 50400,
+  "pausedStack": [
+    {
+      "functionName": "tick",
+      "url": "file:///C:/Myself/vibe_coding/ai_bot/server/index.ts",
+      "location": {
+        "scriptId": "1461",
+        "lineNumber": 9075,
+        "columnNumber": 2
+      }
+    },
+    {
+      "functionName": "fire",
+      "url": "file:///C:/Myself/vibe_coding/ai_bot/server/handoff-ticks.ts",
+      "location": {
+        "scriptId": "2105",
+        "lineNumber": 34,
+        "columnNumber": 14
+      }
+    },
+    {
+      "functionName": "listOnTimeout",
+      "url": "node:internal/timers",
+      "location": {
+        "scriptId": "10",
+        "lineNumber": 604,
+        "columnNumber": 16
+      }
+    },
+    {
+      "functionName": "processTimers",
+      "url": "node:internal/timers",
+      "location": {
+        "scriptId": "10",
+        "lineNumber": 540,
+        "columnNumber": 6
+      }
+    }
+  ],
+  "log": "[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:21248\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nlocal requests: AI_BOT_DEV_TRUST_LOCAL_BROWSER=1: browsers on this machine act as the owner (development only)\nbrand: default\nai-bot server on http://127.0.0.1:21247\nDebugger listening on ws://127.0.0.1:3670/ba237c1d-069a-4bb8-ac97-ebd032fa4a42\r\nFor help, see: https://nodejs.org/learn/getting-started/debugging\r\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:21248\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nlocal requests: AI_BOT_DEV_TRUST_LOCAL_BROWSER=1: browsers on this machine act as the owner (development only)\nbrand: default\nai-bot server on http://127.0.0.1:21247\nDebugger attached.\r\nDebugger ending on ws://127.0.0.1:3670/ba237c1d-069a-4bb8-ac97-ebd032fa4a42\r\nFor help, see: https://nodejs.org/learn/getting-started/debugging\r\n",
+  "finishedAt": "2026-12-15T20:24:13.253Z"
+}
