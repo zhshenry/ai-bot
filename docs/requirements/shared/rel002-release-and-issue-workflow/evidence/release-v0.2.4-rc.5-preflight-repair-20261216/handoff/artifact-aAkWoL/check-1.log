@@ -1,0 +1,4 @@
+
+> ai-bot@0.2.4-rc.5 typecheck D:\a\ai-bot\ai-bot
+> tsc -b && tsc -p tsconfig.server.json
+

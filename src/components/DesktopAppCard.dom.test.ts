@@ -8,6 +8,7 @@ import type { DesktopPeerStatus } from "../../shared/desktop-peer";
 
 const fixture = vi.hoisted(() => ({ api: vi.fn() }));
 vi.mock("@/state/api", () => ({ api: fixture.api }));
+vi.mock("./AppBotAccess", () => ({ AppBotAccess: () => null }));
 import { DesktopAppCard } from "./DesktopAppCard";
 
 let host: HTMLDivElement, root: Root;
@@ -62,7 +63,7 @@ it("refreshes lost connection state without relaunching or mutating the native a
   await act(async () => root.render(createElement(DesktopAppCard, { id: "trae-cn-desktop" })));
   fixture.api.mockResolvedValue({ ...disconnected, state: "unavailable", problem: "offline" });
   await act(async () => root.render(createElement(DesktopAppCard, { id: "trae-cn-desktop", refreshKey: 1 })));
-  expect(fixture.api).toHaveBeenCalledTimes(2); expect(host.textContent).toContain(t("desktopPeer.state.unavailable"));
+  expect(fixture.api).toHaveBeenCalledTimes(2); expect(host.textContent).toContain(t("desktopPeer.problem.offline"));
   expect(host.querySelector("[data-connection-tone]")?.getAttribute("data-connection-tone")).toBe("attention");
   expect(fixture.api.mock.calls.every(([, init]) => (init.method ?? "GET") === "GET")).toBe(true);
 });

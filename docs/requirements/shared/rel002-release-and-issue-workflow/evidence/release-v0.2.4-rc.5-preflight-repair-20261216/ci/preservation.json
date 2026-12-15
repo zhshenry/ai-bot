@@ -1,0 +1,31 @@
+{
+  "candidate": "c8a8e9c19bf7003b3bd84e4e9c9ad223b12c0c07",
+  "runId": 49612907913,
+  "attempt": 1,
+  "artifacts": [
+    {
+      "file": "16914139881.zip",
+      "id": 16914139881,
+      "name": "preflight-49612907913-1",
+      "digest": "sha256:441bfde966736b4a9e37ff7f2bf89de87d3d10efb0d681aac424f645df894105",
+      "size": 46876,
+      "directory": ".aibot-scratch\\verify-evidence\\release-v0.2.4-rc.5-20261216\\failed-ci-49612907913-attempt-1\\artifact-UnQuVg"
+    }
+  ],
+  "jobs": [
+    {
+      "file": "job-152786836907.log",
+      "id": 152786836907,
+      "name": "preflight",
+      "conclusion": "cancelled",
+      "sha256": "1abc288f7754f0a94bb8bf5795ef34377de809f6ac3c4892f0fd8436ff1e6a0c"
+    },
+    {
+      "file": "job-152798210605.log",
+      "id": 152798210605,
+      "name": "CI",
+      "conclusion": "failure",
+      "sha256": "ac88e17872b07a46e20628760eb4bbe1ac718b1216a695a4de6806cba3866a4a"
+    }
+  ]
+}
