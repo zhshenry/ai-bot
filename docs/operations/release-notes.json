@@ -8,7 +8,7 @@
     {
       "requirement": "REL002",
       "scope": "RC7 整合交接。REL002 更新说明，REL005 聊天与迁移，REL006、REL020 编程应用，REL007 即时通讯，REL012 定时任务，REL014 协作，REL017 模型图片，REL018 记忆，REL019 浏览器，REL021 回复与超时，REL022 Git 与 WeLink，REL023 CodeHub。 本份覆盖功能和专项回归，共用网络入口、主进程、文案资源及其余改动在代理方案完成后另行核对。 图片传输和模型接口在网络专项独立复验。 整合远端 dev 已合入的文件夹授权结果卡片。",
-      "receiptSha256": "68694667128f987fc5ae3b07835ed51ac9c82a70442175f431a3d8a23d2751f5",
+      "receiptSha256": "f5c178ada7c2998c0e63acf6fe160b45471cca7e34d20582f159141b3a958d34",
       "files": [
         ".github/workflows/package-win.yml",
         "AGENTS.md",
@@ -641,5 +641,5 @@
     "REL003": "仅补记 RC6 反馈网络判断的发布结果和待测条件，无本轮功能变更。"
   },
   "cumulativeSha256": "e74980c8b1157927fa254f1a16308ff5f25b43f71888eaf5063b4176ccd902fb",
-  "reviewed": "57c5db5f9fde71b659d61ac7cde6a1fccbda5a5d8020283c3d011b5994338a83"
+  "reviewed": "1f9ab3f62c414d700705a267741ef6e454ccb72867b731bac806a6a5ade946ec"
 }

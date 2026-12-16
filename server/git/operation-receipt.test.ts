@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, expect, it, vi } from "vitest";
@@ -8,7 +8,7 @@ import { gitEnvironment } from "./working-copy-state.ts";
 import { attachGitReceipt, gitOperationReceipt } from "./operation-receipt.ts";
 import { pageMessage } from "../host/message-pages.ts";
 
-const root = mkdtempSync(join(tmpdir(), "ai-bot-receipt-"));
+const root = realpathSync.native(mkdtempSync(join(tmpdir(), "ai-bot-receipt-")));
 const local = join(root, "a"), peer = join(root, "b"), origin = join(root, "remote.git");
 const github = "https://github.com/example/alpha.git";
 const codehub = "git@codehub-g.huawei.com:team/project/alpha.git";
