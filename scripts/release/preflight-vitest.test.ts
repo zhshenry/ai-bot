@@ -3,10 +3,27 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { packageResolutionUnchanged } from "./preflight-vitest.mjs";
+import { packageResolutionUnchanged, reserveFixturePorts } from "./preflight-vitest.mjs";
 
 const roots: string[] = [];
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, {recursive: true, force: true}); });
+
+it("assigns non-overlapping server and webhook ranges to concurrent handoffs", async () => {
+  const leases: Awaited<ReturnType<typeof reserveFixturePorts>>[] = [];
+  try {
+    for (let i = 0; i < 6; i++) leases.push(await reserveFixturePorts());
+    let previousEnd = 25_699 + 31;
+    const ranges = leases.map(({range}) => range.split("-").map(Number)).sort(([a], [b]) => a - b);
+    for (const [left, right] of ranges) {
+      expect(left).toBeGreaterThan(previousEnd);
+      expect(right).toBeLessThan(32_768);
+      expect(left % 32).toBe(0);
+      expect((right + 1) % 32).toBe(0);
+      expect(right - left).toBeGreaterThanOrEqual(64);
+      previousEnd = right;
+    }
+  } finally { for (const lease of leases) lease.release(); }
+});
 
 it("keeps dependency and module changes global while version and command changes use the dependency graph", () => {
   const before = {version: "1.0.0", scripts: {test: "vitest"}, dependencies: {vitest: "4.1.11"}, type: "module"};

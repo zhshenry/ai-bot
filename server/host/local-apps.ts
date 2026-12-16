@@ -42,7 +42,7 @@ export function createLocalAppsHost(deps: {
   mintDesktop?: Parameters<typeof createPeerHost>[0]["mint"];
 }) {
   const office = new NativeOfficeConnections({ supported: deps.supported, dataDir: deps.dataDir, servers: () => deps.cfg().mcpServers ?? {}, config: deps.config, mailAllowed: (owner, name, args) => {
-    const bot = deps.bot(owner.botId), canonical = welinkMailTool(name, args);
+    const bot = deps.bot(owner.botId), canonical = welinkMailTool(name, args) ?? (name === "WELINK_READ" ? name : undefined);
     return Boolean(bot && (!bot.mcpServers || bot.mcpServers.includes("welink")) && canUseMcpServer(bot.toolScope, "welink") && allowsTool(bot.toolScope, { kind: "mcp", server: "welink", name }, args) && canonical && allowsTool(bot.toolScope, { kind: "mcp", server: "welink", name: canonical }, args));
   } });
   const fixture = process.env.AI_BOT_TEST_WORKBUDDY_ORIGIN;
@@ -85,5 +85,5 @@ export function createLocalAppsHost(deps: {
     control: (query, ...args) => desktopCoding(query.application).control!(query, ...args),
   };
   office.start(); deps.routes.push(nativeOfficeRoutes(office), workBuddyRoutes(connection), codeAIRoutes(codeaiConnection), workbuddyLocal.routes, desktop.routes);
-  return { workbuddy, codeai, desktop, coding, kind: localAppMcpKind, mount<T extends Record<string, unknown>>(servers: T, bot: Parameters<typeof workbuddy.mount>[1], turn: Parameters<typeof workbuddy.mount>[2]): T { return desktop.mount(workbuddyLocal.mount(codeai.mount(workbuddy.mount(servers, bot, turn), bot, turn), bot, turn), bot, turn); }, close: () => { office.close(); connection.close(); codeaiConnection.close(); workbuddyLocal.close(); desktop.close(); } };
+  return { office, workbuddy, codeai, desktop, coding, kind: localAppMcpKind, mount<T extends Record<string, unknown>>(servers: T, bot: Parameters<typeof workbuddy.mount>[1], turn: Parameters<typeof workbuddy.mount>[2]): T { return desktop.mount(workbuddyLocal.mount(codeai.mount(workbuddy.mount(servers, bot, turn), bot, turn), bot, turn), bot, turn); }, close: () => { office.close(); connection.close(); codeaiConnection.close(); workbuddyLocal.close(); desktop.close(); } };
 }

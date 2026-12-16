@@ -1,29 +1,22 @@
 [data-skin^="onosan-"] {
-  --ono-scene-a: #7f9dd39e;
-  --ono-scene-b: #f4cda4a8;
-  --ono-scene-c: #a8d3c485;
-  --ono-scene-d: #c4b5e26b;
-  --ono-ink: #1c2027;
-  --ono-ink-secondary: #454c58;
-  --ono-ink-tertiary: #68707d;
-  --ono-accent: #4a67a3;
+  --ono-ink-secondary: color-mix(in srgb, var(--ono-ink) 81%, var(--ono-paper));
+  --ono-ink-tertiary: color-mix(in srgb, var(--ono-ink) 73%, var(--ono-paper));
   --ono-field: radial-gradient(ellipse at 7% 12%, var(--ono-scene-a), transparent 57%), radial-gradient(ellipse at 87% 18%, var(--ono-scene-b), transparent 53%), radial-gradient(ellipse at 77% 90%, var(--ono-scene-c), transparent 57%), radial-gradient(ellipse at 12% 85%, var(--ono-scene-d), transparent 56%);
   --ono-field-position: center;
-  --ono-surface: linear-gradient(145deg, #ffffffc2, #ffffffa3);
-  --ono-line: #ffffffd9;
-  --ono-blur: blur(18px) saturate(1.15);
-  --ono-shadow: inset 0 1px 0 var(--ono-line), 0 4px 14px #2925210a;
-  --color-panel: var(--color-app);
+  --ono-pane: var(--ono-paper);
+  --ono-veil: color-mix(in srgb, var(--ono-paper) 42%, transparent);
+  --ono-surface: color-mix(in srgb, var(--ono-pane) 53%, transparent);
+  --ono-blur: blur(10px) saturate(1.04);
+  --ono-shadow: inset 0 0 0 1px #ffffff99, 0 1px 2px #49342009, 0 4px 13px #49342010;
   --color-frame: var(--color-app);
   --color-raised: color-mix(in srgb, var(--ono-accent) 13%, white);
   --color-raised-hover: color-mix(in srgb, var(--ono-accent) 20%, white);
-  --color-composer: #ffffffed;
+  --color-composer: var(--ono-paper);
   --color-composer-ring: color-mix(in srgb, var(--ono-ink) 12%, transparent);
-  --color-card: #ffffffe6;
-  --color-menu: #ffffff;
+  --color-card: var(--ono-paper);
+  --color-menu: var(--ono-paper);
   --color-menu-hover: color-mix(in srgb, var(--color-raised) 70%, transparent);
   --color-menu-active: color-mix(in srgb, var(--ono-accent) 14%, white);
-  --color-inset: color-mix(in srgb, var(--color-app) 35%, white);
   --color-control: color-mix(in srgb, var(--color-app) 50%, white);
   --color-hairline: color-mix(in srgb, var(--ono-ink) 18%, transparent);
   --color-edge: color-mix(in srgb, var(--ono-ink) 10%, transparent);
@@ -37,8 +30,8 @@
   --color-focus: var(--ono-accent);
   --color-bubble-user: var(--ono-accent);
   --color-bubble-user-ink: #ffffff;
-  --color-success: #007a44;
-  --color-danger: #cd2834;
+  --color-success: #246351;
+  --color-danger: #ba3239;
   --color-danger-ink: #ffffff;
   --color-success-ink: #ffffff;
   --color-warning: #9c5b00;
@@ -71,82 +64,114 @@
 
 [data-skin="onosan-mist"] {
   --code-color-scheme: light;
-  --color-app: #e8e9ec;
+  --color-app: #eff3fa; --color-panel: #f4f7fc; --color-inset: #edf1f9;
+  --ono-accent: #3f5b96; --ono-ink: #202a3f; --ono-paper: #fcfdff;
+  --ono-base: #e8e9ec;
+  --ono-scene-a: #7f9dd3ac; --ono-scene-b: #f4cda4ae; --ono-scene-c: #a8d3c48a; --ono-scene-d: #c4b5e26b;
 }
 [data-skin="onosan-warm"] {
   --code-color-scheme: light;
-  --color-app: #eee4d7;
-  --ono-scene-a: #eeb080b8; --ono-scene-b: #ffe2bce0; --ono-scene-c: #b7c7a585; --ono-scene-d: #e2a4947a;
-  --ono-ink: #282019; --ono-ink-secondary: #594a3d; --ono-ink-tertiary: #7d6c5d; --ono-accent: #8f5b25;
+  --color-app: #f8efe5; --color-panel: #fcf5ec; --color-inset: #f6eadc;
+  --ono-accent: #93512a; --ono-ink: #34261e; --ono-paper: #fffcf8;
+  --ono-base: #eee4d7;
+  --ono-scene-a: #eeb080b8; --ono-scene-b: #ffe2bce0; --ono-scene-c: #bbc1a985; --ono-scene-d: #e2a4947a;
 }
 [data-skin="onosan-celadon"] {
   --code-color-scheme: light;
-  --color-app: #e6ede8;
-  --ono-scene-a: #8dc4aba8; --ono-scene-b: #f6e1b4a3; --ono-scene-c: #95c5cb8f; --ono-scene-d: #aec49880;
-  --ono-ink: #1e2a26; --ono-ink-secondary: #42564f; --ono-ink-tertiary: #677a72; --ono-accent: #2e7d6b;
+  --color-app: #eaf4ef; --color-panel: #f0f8f4; --color-inset: #e5f1ea;
+  --ono-accent: #246756; --ono-ink: #192f2b; --ono-paper: #fbfffd;
+  --ono-base: #e0eee7;
+  --ono-scene-a: #81bea9b8; --ono-scene-b: #e1e9cfa3; --ono-scene-c: #91c8d598; --ono-scene-d: #aec49880;
 }
 [data-skin="onosan-wisteria"] {
   --code-color-scheme: light;
-  --color-app: #eae8f1;
-  --ono-scene-a: #b5a6de9e; --ono-scene-b: #eee2cd94; --ono-scene-c: #e9becb94; --ono-scene-d: #96a6d685;
-  --ono-ink: #252233; --ono-ink-secondary: #4c4763; --ono-ink-tertiary: #716b88; --ono-accent: #6a5aa8;
+  --color-app: #f2eff9; --color-panel: #f7f4fb; --color-inset: #efeaf6;
+  --ono-accent: #685297; --ono-ink: #2b253b; --ono-paper: #fefcff;
+  --ono-base: #eae8f1;
+  --ono-scene-a: #a595dcb0; --ono-scene-b: #eee2cd94; --ono-scene-c: #d5aecd9c; --ono-scene-d: #96a6d685;
 }
 [data-skin="onosan-rose"] {
   --code-color-scheme: light;
-  --color-app: #f0e9e5;
-  --ono-scene-a: #e0afb79e; --ono-scene-b: #f0d2aca8; --ono-scene-c: #c7aec280; --ono-scene-d: #e9cdbe94;
-  --ono-ink: #2b2226; --ono-ink-secondary: #5a474e; --ono-ink-tertiary: #7e6a71; --ono-accent: #96586a;
+  --color-app: #faefef; --color-panel: #fcf4f3; --color-inset: #f7e9ec;
+  --ono-accent: #944b63; --ono-ink: #39242b; --ono-paper: #fffcfb;
+  --ono-base: #f0e6e5;
+  --ono-scene-a: #dc9ca6ae; --ono-scene-b: #f0d2aca8; --ono-scene-c: #c7aec28c; --ono-scene-d: #e9bdb794;
 }
 [data-skin="onosan-oat"] {
   --code-color-scheme: light;
-  --color-app: #eceae4;
-  --ono-scene-a: #c6bfb0b8; --ono-scene-b: #e9dcc2bd; --ono-scene-c: #acb4967a; --ono-scene-d: #a6b3bf70;
-  --ono-ink: #26261f; --ono-ink-secondary: #504e43; --ono-ink-tertiary: #73705f; --ono-accent: #68755a;
+  --color-app: #f3f2e9; --color-panel: #f8f8f0; --color-inset: #eef0e3;
+  --ono-accent: #586644; --ono-ink: #2c3023; --ono-paper: #fffef9;
+  --ono-base: #eceae4;
+  --ono-scene-a: #c5bba9c2; --ono-scene-b: #efdebcb0; --ono-scene-c: #a3b29091; --ono-scene-d: #acb7b979;
 }
 [data-skin="onosan-windowlight"] {
   --code-color-scheme: light;
-  --color-app: #d9d3c8;
-  --ono-accent: #3c5c97;
-  --ono-field: linear-gradient(#fff3df12, #e7edf122), url("./assets/onosan/windowlight.jpg");
+  --color-app: #f6f4ee; --color-panel: #faf8f3; --color-inset: #f4f1ea;
+  --ono-accent: #315f60; --ono-ink: #262c2a; --ono-paper: #fffefa;
+  --ono-base: #d9d3c8;
+  --ono-pane: #fffcf6;
+  --ono-veil: linear-gradient(90deg, #fbf8efd6, #fbf8efc2);
+  --ono-field: url("./assets/onosan/windowlight.jpg");
   --ono-field-position: 38% 42%;
+  --ono-ink-secondary: #454c48; --ono-ink-tertiary: #606760;
 }
 [data-skin="onosan-spatial"] {
   --code-color-scheme: light;
-  --color-app: #d8d0c4;
-  --ono-accent: #2f66c9;
-  --ono-field: linear-gradient(110deg, #ece8e24d, #fff7eb12), url("./assets/onosan/spatial.jpg");
+  --color-app: #eef1f3; --color-panel: #f4f6f7; --color-inset: #eaf0f5;
+  --ono-accent: #305279; --ono-ink: #202e3d; --ono-paper: #fdfdfc;
+  --ono-base: #d8d0c4;
+  --ono-pane: #fafcff;
+  --ono-veil: linear-gradient(90deg, #f8f9fbd8, #f8f9fbbc);
+  --ono-field: url("./assets/onosan/spatial.jpg");
   --ono-field-position: center 46%;
 }
 
 [data-onosan-material="solid"][data-skin^="onosan-"],
 [data-onosan-material="solid"] [data-skin^="onosan-"] {
-  --ono-surface: #ffffff;
-  --ono-line: var(--color-edge);
+  --ono-surface: var(--color-app);
   --ono-blur: none;
-  --ono-shadow: 0 4px 14px #2925210a;
-  --color-card: #ffffff;
 }
 [data-onosan-material="strong"][data-skin^="onosan-"],
 [data-onosan-material="strong"] [data-skin^="onosan-"] {
-  --ono-surface: linear-gradient(145deg, #ffffffa8, #ffffff80);
-  --ono-line: #ffffffe0;
-  --ono-blur: blur(30px) saturate(1.4);
-  --ono-shadow: inset 0 1px 0 #ffffffe6, inset 0 -1px 0 #1c20270a, 0 2px 5px #29252108, 0 12px 28px #29252110;
+  --ono-surface: color-mix(in srgb, var(--ono-pane) 38%, transparent);
+  --ono-blur: blur(4px) saturate(1.06);
 }
 
 @scope ([data-skin^="onosan-"]:not([data-skin-preview])) to ([data-skin]) {
   [data-look="app"] {
-    background-color: var(--color-app);
+    background-color: var(--ono-base);
     background-image: var(--ono-field);
     background-size: cover;
     background-position: var(--ono-field-position);
   }
-  [data-look="app"] [data-window-card], [data-window-frame-bar], [data-look="sidebar"] { background: transparent; }
+  [data-look="app"] [data-window-card] { background: transparent; }
+  [data-window-frame-bar] { background: var(--ono-veil); }
+  [data-look="sidebar"] {
+    --color-ink-secondary: color-mix(in srgb, var(--ono-ink) 91%, var(--ono-paper));
+    --color-ink-tertiary: var(--ono-ink-secondary);
+    background: var(--color-panel);
+  }
+  @media (min-width: 48rem) {
+    [data-look="sidebar"] { background: var(--ono-veil); }
+  }
+  [data-look="sidebar-bot"][aria-current="page"] {
+    background: color-mix(in srgb, var(--ono-paper) 90%, transparent);
+    box-shadow: inset 0 0 0 1px #fff9, 0 2px 9px #3d332208;
+  }
+  [data-sidebar-account] [data-avatar="initials"] { background: var(--ono-paper); color: var(--ono-ink); }
+
   [data-look="chat"] {
     background: var(--ono-surface);
     -webkit-backdrop-filter: var(--ono-blur);
     backdrop-filter: var(--ono-blur);
-    box-shadow: var(--ono-shadow);
+    box-shadow: inset 0 0 0 1px #ffffffe0, 0 11px 32px #352c2017;
+  }
+  [data-look="chat"] .glass-scroller:has(~ .chat-column-dock) {
+    --glass-bottom: calc(var(--chat-dock-height, 0px) + 8px);
+    clip-path: inset(0 0 var(--glass-bottom));
+  }
+  [data-look="chat"] .glass-scroller:has(~ .chat-column-dock) > .glass-scroller-content {
+    margin-bottom: 8px;
   }
   [data-composer-backdrop] { background: transparent; }
   [data-chathead-pill], [data-model-pill], [data-look="composer"] {
@@ -154,19 +179,19 @@
   }
   .popover-surface { background: var(--color-menu); box-shadow: var(--shadow-float); }
   .glass-surface {
-    background: #fcfcfe;
+    background: var(--color-menu);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     border-color: var(--color-edge);
     box-shadow: var(--shadow-float);
   }
-  .glass-surface.apps-surface { background: #fcfcfe; }
-  .glass-surface .bg-card, .glass-card { background: #ffffff; }
-  .glass-rail { background: color-mix(in srgb, var(--color-app) 30%, white); }
+  .glass-surface.apps-surface { background: var(--color-menu); }
+  .glass-surface .bg-card, .glass-card { background: var(--color-card); }
+  .glass-rail { background: var(--color-panel); }
 }
 
 [data-skin-preview][data-skin^="onosan-"] {
-  background-color: var(--color-app);
+  background-color: var(--ono-base);
   background-image: var(--ono-field);
   background-size: cover;
   background-position: var(--ono-field-position);
@@ -174,13 +199,13 @@
 [data-skin-preview][data-skin^="onosan-"] > :last-child { background: var(--ono-surface); }
 [data-skin-preview][data-skin^="onosan-"] > :not(:last-child) { background: transparent; }
 
-@media (min-resolution: 1.5dppx) {
-  [data-skin^="onosan-"] { --ono-blur: blur(9px) saturate(1.15); }
-  [data-onosan-material="strong"][data-skin^="onosan-"], [data-onosan-material="strong"] [data-skin^="onosan-"] { --ono-blur: blur(15px) saturate(1.4); }
-  [data-onosan-material="solid"][data-skin^="onosan-"], [data-onosan-material="solid"] [data-skin^="onosan-"] { --ono-blur: none; }
-}
 @media (prefers-reduced-transparency: reduce) {
-  [data-skin^="onosan-"]:is([data-onosan-material], [data-skin-preview]) { --ono-surface: #ffffff; --ono-blur: none; }
+  [data-skin^="onosan-"]:is([data-onosan-material], [data-skin-preview]) {
+    --ono-field: none;
+    --ono-base: var(--color-app);
+    --ono-surface: var(--color-app);
+    --ono-blur: none;
+  }
 }
 @media (forced-colors: active) {
   :root[data-skin^="onosan-"] :is([data-look="app"], [data-look="sidebar"], [data-look="chat"], .glass-surface, .glass-surface.apps-surface) {

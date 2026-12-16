@@ -106,10 +106,17 @@ function readEnv(value: unknown): string | undefined {
   return (/^[ \t]*(?:[│|][ \t]*)?(?:env|environment|环境)[ \t]*[:：][ \t]*([^\s,;│|]+)[ \t]*(?:[│|])?[ \t]*\r?$/im.exec(text(value))?.[1] ?? "").trim().toLowerCase() || undefined;
 }
 
-export function weclawIdentity(raw: string): { account: string; env?: string } {
+function nativeUuid(value: unknown): string | undefined {
+  const row = record(value);
+  if (row) return text(row.uuid ?? row.UUID).trim() || nativeUuid(row.data ?? row.user);
+  return /^[ \t]*(?:[│|][ \t]*)?uuid[ \t]*[:：][ \t]*([^\s,;│|]+)[ \t]*(?:[│|])?[ \t]*\r?$/im.exec(text(value))?.[1];
+}
+
+export function weclawIdentity(raw: string): { account: string; env?: string; uuid?: string } {
   const value = payload(raw);
   const env = readEnv(value);
-  return { account: cliAccount(value), ...(env ? { env } : {}) };
+  const uuid = nativeUuid(value);
+  return { account: cliAccount(value), ...(env ? { env } : {}), ...(uuid && /^[^\s\p{C}]{1,128}$/u.test(uuid) ? { uuid } : {}) };
 }
 
 export function sameBoundAccount(bound: string, observed: string): boolean {

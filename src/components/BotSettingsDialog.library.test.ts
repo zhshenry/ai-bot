@@ -50,9 +50,22 @@ describe("Bot panel library and resource navigation", () => {
     for (const page of ["memory", "skills", "folder", "execution"]) expect(host.querySelector(`button[data-panel-page="${page}"]`)).toBeNull();
   });
 
-  it("opens resource dialogs above Overview and keeps Bot settings in place", () => {
+  it("routes the computer shortcuts to the corresponding view without changing the bot", () => {
+    fixture.section = "access";
+    show();
+    for (const view of ["browser", "data", "files"]) {
+      click(`[data-panel-tabpanel="computer"] [data-panel-row="${view}"]`);
+      expect(localStorage.getItem("aibot-computer-panel-view:" + bot.id)).toBe(view);
+      expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "toggleComputer", open: true });
+    }
+  });
+
+  it("lands the old overview link on Activity and keeps resource dialogs over Settings", () => {
     fixture.section = "overview";
     show();
+    expect(host.querySelector('[data-panel-tabpanel="activity"]')).not.toBeNull();
+    click('button[data-panel-tab="settings"]');
+    expect(host.querySelector('[data-panel-card="routines"]')).toBeNull();
     expect(host.querySelector('[data-opened-panel-page="settings"]')).not.toBeNull();
     for (const page of ["memory", "skills", "execution"]) {
       click(`button[data-panel-page="${page}"]`);

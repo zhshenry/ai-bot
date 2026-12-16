@@ -1,6 +1,6 @@
 # 应用任务卡与会话入口
 
-归属 [REL005](../../proposal.md)，关联 [REL006 原会话接入](../../../rel006-native-cli-and-desktop-connections/proposal.md)。2026-12-16。状态：高保真已完成，待用户评审；产品未实施。
+归属 [REL005](../../proposal.md)，关联 [REL006 原会话接入](../../../rel006-native-cli-and-desktop-connections/proposal.md)。2026-12-16 已开始实施，详见[首轮产品验证与限制](../../evidence/application-tasks-20261216/README.md)。下文记录设计目标。
 
 本轮将已讨论的“聊天内任务卡＋概览中的应用会话列表”具体化，用同一套示例数据展示 Coding Agent、WorkBuddy、TRAE 和员工助手。只制作设计原型与截图，不创建外部会话、不发送任务、不操作用户应用。
 

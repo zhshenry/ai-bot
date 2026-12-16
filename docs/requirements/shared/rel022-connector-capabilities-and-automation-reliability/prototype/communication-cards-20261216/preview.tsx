@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BotEditorStore, initialState, type Action, type Bot, type useStore } from "@/state/store";
 import { communicationDraft } from "@/lib/communication-card-data";
 import { loadLocale } from "@/lib/i18n";
-import { communicationRecord, communicationRequest } from "@/testing/communication-cards";
+import { communicationQueries, communicationHistory, communicationRecord, communicationRequest } from "@/testing/communication-cards";
 import { pendingApprovals } from "@/components/PendingApproval";
 import { WeLinkDraftCard, WeLinkReceivedCards } from "@/components/WeLinkCommunication";
 import "@/styles.css";
@@ -38,6 +38,20 @@ function Preview() {
     setDrafts(rows => rows.map(row => row.card?.requestId === action.requestId ? { ...row, card: { ...row.card, answered: action.behavior } } : row));
   };
   const value = { state: { ...initialState, bots: [bot] }, dispatch } as unknown as ReturnType<typeof useStore>;
+  if (parameters.has("thread") || parameters.has("multi") || parameters.has("mailThread")) {
+    const single = parameters.has("thread");
+    const queries = single ? [communicationHistory()] : communicationQueries(parameters.has("mailThread"));
+    const draft = drafts[0];
+    const reply = { ...draft, card: { ...draft.card!, subtitle: JSON.stringify({ service: "im", subcommand: "send-to-user",
+      args: ["--receiver", "li.ming", "--text", "可以，就定明天下午 3 点，302 会议室。麻烦你更新一下会议邀请，谢谢！"] }) } };
+    return <BotEditorStore value={value}><main className="min-h-dvh bg-app font-sans text-ink" style={{ padding: 15 }}>
+      <div style={{ maxWidth: 560, margin: "0 auto", display: "flex", flexDirection: "column", gap: 12 }}>
+        <WeLinkReceivedCards message={queries[0]} queries={queries} threadId="fixture-thread" />
+        {single && <WeLinkDraftCard message={reply} draft={communicationDraft(reply)!} pending={pendingApprovals([reply])[0]}
+          bot={bot} threadId="fixture-thread" onCancelTurn={() => actions.push({ type: "interrupt" })} />}
+      </div>
+    </main></BotEditorStore>;
+  }
   const cells = [
     { label: "发送消息", message: drafts[0], kind: "draft" }, { label: "收到消息", message: received[0], kind: "received" },
     { label: "发送邮件", message: drafts[1], kind: "draft" }, { label: "收到邮件", message: received[1], kind: "received" },

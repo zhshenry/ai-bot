@@ -1,5 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fixtureBotDefaults } from "../../scripts/testing/fixture-profile.ts";
 import { startPiFixture } from "../../scripts/testing/pi-fixture.ts";
 import type { PiPlan } from "../../scripts/testing/pi-fixture-plan.ts";
 
@@ -20,7 +21,7 @@ export async function startPiModelSequence(dataDir: string, harnessOrigin: strin
     },
   });
   writeFileSync(join(dataDir, "config.json"), JSON.stringify({
-    newBotDefaults: { profile: { approvalMode: "full" } },
+    newBotDefaults: fixtureBotDefaults("full"),
     language: "en", features: { smartSetupChoices: false }, defaultModelSelection: { instanceId: "pi-agent", model: models[0] },
     instances: { "pi-agent": { driver: "pi-agent", config: { url: provider.url, key: "fixture-only", protocol: "openai-completions", models } } },
   }));

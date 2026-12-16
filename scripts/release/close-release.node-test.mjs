@@ -5,9 +5,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { ciOutputs, selectPushScope, WINDOWS_OS } from "../ci-scope.mjs";
-import { cancelRedundantCi, waitForDocumentationCi, waitForPreviousCi } from "./close-ci.mjs";
+import { cancelRedundantCi, retryTransient, waitForDocumentationCi, waitForPreviousCi } from "./close-ci.mjs";
 import { EVIDENCE, hashBytes, prepareCloseEvidence } from "./close-evidence.mjs";
-import { gitAt, pendingDocs, submitClose, verifyStagedDocs } from "./close-release.mjs";
+import { closingFiles, gitAt, pendingDocs, submitClose, verifyStagedDocs } from "./close-release.mjs";
 import { openProgress, releaseStage } from "./release-progress.mjs";
 
 const repo = "zhshenry/ai-bot", candidate = "a".repeat(40), tag = "v1.2.3-rc.2";
@@ -100,6 +100,69 @@ test("a single documentation commit waits for both predecessors, preserves evide
   const selected = selectPushScope(result.files), outputs = ciOutputs({ checks: selected.checks }, WINDOWS_OS);
   assert.equal(selected.runtime, false); assert.equal(outputs.jobs.includes("build"), false); assert.equal(JSON.stringify(outputs).includes("shard "), false);
   assert.equal(f.git(["status", "--porcelain"]), "");
+});
+
+test("a scoped close stages 500 literal long paths, keeps concurrent notes and reconciles a lost push response", async t => {
+  const f = fixture(t), directory = `${EVIDENCE}/release-${tag}-20261207`;
+  mkdirSync(join(f.root, directory), { recursive: true });
+  writeFileSync(join(f.root, EVIDENCE, ".gitattributes"), `release-${tag}-20261207/** -text\n`);
+  writeFileSync(join(f.root, directory, "manifest.json"), "{}\n");
+  const files = Array.from({length: 500}, (_, i) => {
+    const file = `report [${i}] 中文.json`, bytes = Buffer.from(`line ${i}\r\nline\n`);
+    writeFileSync(join(f.root, directory, file), bytes);
+    return {file, sha256: hashBytes(bytes)};
+  });
+  const record = {tag, candidate: f.base, releaseId: 9, directory, files};
+  const draft = join(f.root, "docs/parallel.md"), input = "one\r\ntwo\n";
+  writeFileSync(draft, "original"); writeFileSync(join(f.root, "docs/proposal.md"), input);
+  const scope = closingFiles(f.root, record, [{path: "docs/proposal.md", sha256: hashBytes(input)}]);
+  const state = join(f.root, ".aibot-scratch/close.json");
+  let pushes = 0;
+  const options = {...f, scope, record, state, sleep: async () => {}, read: async () => {
+    writeFileSync(draft, "another writer");
+    return {workflow_runs: [ciRun(f.base)]};
+  }, git(args, ...rest) {
+    assert.ok(args.join(" ").length < 1024);
+    const result = f.git(args, ...rest);
+    if (args[0] === "push") { pushes++; throw new Error("TLS handshake timeout"); }
+    return result;
+  }};
+  const closed = await submitClose(options);
+  assert.equal(closed.files.length, 503);
+  assert.equal(readFileSync(draft, "utf8"), "another writer");
+  assert.equal(f.git(["status", "--porcelain"]), "?? docs/parallel.md");
+  assert.equal(f.git(["show", `HEAD:${directory}/${files[499].file}`], true).toString(), "line 499\r\nline\n");
+  assert.equal((await submitClose(options)).commit, closed.commit);
+  assert.equal(pushes, 1);
+  await assert.rejects(submitClose({...options, record: {...record, releaseId: 10}}), /checkpoint/);
+  writeFileSync(join(f.root, "docs/proposal.md"), "changed");
+  await assert.rejects(submitClose(options), /input changed/);
+});
+
+test("staged parallel work is preserved and a stale index is normalized without changing evidence", async t => {
+  const f = fixture(t), file = "docs/proposal.md";
+  writeFileSync(join(f.root, file), "one\r\ntwo\r\n");
+  f.git(["-c", "core.autocrlf=false", "add", file]);
+  writeFileSync(join(f.root, "docs/parallel.md"), "parallel");
+  f.git(["add", "docs/parallel.md"]);
+  const scope = new Map([[file, hashBytes(readFileSync(join(f.root, file)))]]);
+  assert.throws(() => pendingDocs(f.root, f.git, scope), /unrelated staged/);
+  assert.equal(f.git(["show", ":docs/parallel.md"]), "parallel");
+  f.git(["restore", "--staged", "docs/parallel.md"]);
+  await submitClose({...f, scope, record: {tag, candidate: f.base}, read: async () => ({workflow_runs: [ciRun(f.base)]})});
+  assert.equal(f.git(["show", `HEAD:${file}`], true).toString(), "one\ntwo\n");
+});
+
+test("transient reads back off twice, never retry authorization or integrity failures", async () => {
+  const waits = [];
+  let calls = 0;
+  assert.equal(await retryTransient(() => { if (++calls < 3) throw new Error("TLS handshake timeout"); return 42; }, async ms => waits.push(ms)), 42);
+  assert.deepEqual(waits, [1000, 2000]);
+  for (const message of ["HTTP 403", "digest mismatch", "TLS certificate expired", "HTTP 503"]) {
+    let attempts = 0;
+    await assert.rejects(retryTransient(() => { attempts++; throw new Error(message); }, async () => {}));
+    assert.equal(attempts, message === "HTTP 503" ? 3 : 1);
+  }
 });
 
 test("a changed index or working file is blocked before a push and staged source changes cannot hide behind a working revert", t => {

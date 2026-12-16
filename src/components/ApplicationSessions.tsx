@@ -1,0 +1,164 @@
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { BriefcaseBusiness, CheckCircle2, ChevronRight, CircleAlert, CircleDashed, CirclePause, Clock3, LoaderCircle, SquareTerminal, X } from "lucide-react";
+
+import { applicationResult, type TaskStatus } from "../../shared/application-task";
+import { applicationTask, sessionGroups, type ApplicationTask } from "@/lib/application-sessions";
+import { formatTime } from "@/lib/clock-time";
+import { t, intlLocale } from "@/lib/i18n";
+import type { Bot, Message } from "@/state/store";
+import { Card, rowCls } from "./bot-panel/rows";
+import { Select } from "./Select";
+import { CodexMark } from "./ProviderIcons";
+import { useFullOutput } from "./ToolActivity";
+
+const logos: Record<string, string> = {
+  "workbuddy-desktop": "workbuddy.png", "trae-cn-desktop": "trae-cn.png",
+  "codeai-desktop": "codeai.svg", "qoder-cn-desktop": "qoder-cn.png",
+};
+
+function Logo({ app }: { app: string }) {
+  const Icon = app === "weclaw" ? BriefcaseBusiness : app === "codex" || app === "codex-desktop" ? CodexMark : SquareTerminal;
+  return logos[app] ? <img alt="" className="size-7 shrink-0 rounded-md" src={`/app-logos/${logos[app]}`} />
+    : <Icon size={26} className="shrink-0 text-ink" />;
+}
+
+function Status({ status }: { status: TaskStatus }) {
+  const [Icon, tone] = status === "completed" || status === "created" ? [CheckCircle2, "text-success"] as const
+    : status === "failed" ? [CircleAlert, "text-danger"] as const
+    : status === "waiting" ? [CirclePause, "text-warning"] as const
+    : status === "pending" ? [LoaderCircle, "text-accent"] as const
+    : status === "queued" || status === "accepted" ? [Clock3, "text-accent"] as const
+    : [CircleDashed, "text-ink-secondary"] as const;
+  return <span className={`inline-flex shrink-0 items-center gap-1 text-xs font-medium ${tone}`}>
+    <Icon size={14} className={status === "pending" ? "motion-safe:animate-spin" : ""} />{t(`appTask.${status}`)}
+  </span>;
+}
+
+const title = (task: ApplicationTask) => task.task.split("\n", 1)[0];
+const appName = (task: ApplicationTask) => task.label ?? t("appTask.employee");
+const date = (task: ApplicationTask) => new Date(task.message.at).toLocaleString(intlLocale(), { dateStyle: "short", timeStyle: "short" });
+
+function Heading({ task }: { task: ApplicationTask }) {
+  const project = task.project?.split(/[\\/]/).filter(Boolean).at(-1);
+  return <div className="flex min-w-0 flex-1 items-center gap-3">
+    <Logo app={task.app} />
+    <div className="min-w-0">
+      <h3 className="truncate text-[17px] font-semibold leading-6" title={title(task)}>{title(task)}</h3>
+      <div className="truncate text-[13px] text-ink-secondary" title={task.project}>{[appName(task), project].filter(Boolean).join(" · ")}</div>
+    </div>
+  </div>;
+}
+
+function Modal({ header, children, close }: { header: ReactNode; children: ReactNode; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const node = dialog.current!;
+    node.showModal();
+    return () => node.close();
+  }, []);
+  return createPortal(<dialog ref={dialog} aria-label={t("appTask.sessions")} data-native-view-overlay=""
+    className="m-auto h-[min(740px,calc(100dvh-2rem))] w-[min(1050px,calc(100vw-2rem))] max-w-none overflow-hidden rounded-2xl border border-hairline bg-panel p-0 text-ink shadow-2xl backdrop:bg-black/40"
+    onCancel={event => { event.preventDefault(); close(); }} onClick={event => { event.stopPropagation(); if (event.target === dialog.current) close(); }}>
+    <div className="flex h-full flex-col">
+      <header className="flex shrink-0 items-center gap-3 border-b border-hairline px-4 py-4 sm:px-6">
+        {header}
+        <button type="button" className="grid size-9 shrink-0 place-items-center rounded-full text-ink-secondary hover:bg-control" aria-label={t("common.close")} onClick={close}><X size={19} /></button>
+      </header>
+      {children}
+      <footer className="flex shrink-0 justify-end border-t border-hairline px-5 py-3">
+        <button type="button" className="rounded-full bg-control px-5 py-2 text-sm font-medium hover:bg-raised-hover" onClick={close}>{t("common.close")}</button>
+      </footer>
+    </div>
+  </dialog>, document.body);
+}
+
+function Detail({ rounds, initialId, threadId, close }: { rounds: ApplicationTask[]; initialId: string; threadId: string; close: () => void }) {
+  const [id, select] = useState(initialId);
+  const task = rounds.find(item => item.message.id === id) ?? rounds[0];
+  const tool = task.message.tool!;
+  const full = useFullOutput(tool.clipped ? { threadId, messageId: task.message.id } : undefined, tool.output);
+  const output = full.output ?? tool.output;
+  const response = full.state === "done" ? applicationResult(task, { ...tool, clipped: false, output }).response : task.response;
+  const project = task.project ?? rounds.find(item => item.project)?.project;
+  return <Modal header={<Heading task={{ ...task, project }} />} close={close}>
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable] md:flex-row-reverse md:overflow-hidden md:[scrollbar-gutter:auto]">
+      <aside className="shrink-0 border-b border-hairline p-5 md:w-[30%] md:overflow-y-auto md:border-s md:border-b-0 md:p-6">
+        <div className="mb-4 flex items-center justify-between gap-2 font-semibold">{task.key && !task.sessionId ? t("appTask.single") : t("appTask.task")}<Status status={task.status} /></div>
+        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 text-[13px] [overflow-wrap:anywhere] [&>dt]:text-ink-secondary">
+          <dt>{t("appTask.application")}</dt><dd>{appName(task)}</dd>
+          {project && <><dt>{t("appTask.project")}</dt><dd>{project}</dd></>}
+          <dt>{t("appTask.time")}</dt><dd>{date(task)}</dd>
+        </dl>
+        <p className="mt-4 text-[13px] leading-5 text-ink-secondary">{t(`appTask.hint.${task.status}`)}</p>
+      </aside>
+      <div className="flex min-w-0 flex-1 flex-col bg-composer md:overflow-hidden">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-5 pt-5 text-[13px] text-ink-secondary md:px-7">
+          {t("appTask.record")}
+          {rounds.length > 1 && <Select variant="quiet" size="sm" className="max-w-full" aria-label={t("appTask.task")} value={task.message.id} onChange={e => select(e.target.value)}>
+            {rounds.map((item, index) => <option key={item.message.id} value={item.message.id}>{t("appTask.round", { count: index + 1 })} · {date(item)}</option>)}
+          </Select>}
+        </div>
+        <div key={task.message.id} className="space-y-5 p-5 text-[15px] leading-6 [overflow-wrap:anywhere] md:overflow-y-auto md:p-7 md:[scrollbar-gutter:stable]">
+          <div className="ms-auto w-fit max-w-[92%] rounded-2xl bg-ink/[0.055] px-4 py-3">
+            <div className="mb-1 text-xs text-ink-secondary">{t("appTask.request")} · {formatTime(task.message.at)}</div>
+            <p className="whitespace-pre-wrap">{task.task}</p>
+          </div>
+          {response && <div><div className="mb-2 flex items-center gap-2 font-semibold"><Logo app={task.app} />{appName(task)}</div><p className="whitespace-pre-wrap">{response}</p></div>}
+          {full.state === "loading" && <p role="status">{t("botOverview.loading")}</p>}
+          {full.state === "failed" && <p role="alert">{t("appTask.unavailable")}</p>}
+          {output && output !== response && <details className="text-[13px] text-ink-secondary">
+            <summary className="cursor-pointer">{t("appTask.raw")}</summary>
+            <pre className="mt-2 whitespace-pre-wrap">{output}</pre>
+          </details>}
+        </div>
+      </div>
+    </div>
+  </Modal>;
+}
+
+export function ApplicationTaskCard({ message, bot, threadId, live }: { message: Message; bot?: Bot; threadId: string; live: boolean }) {
+  const [open, setOpen] = useState(false);
+  const task = applicationTask(message, live);
+  if (!task) return null;
+  const rounds = open && task.key ? sessionGroups(bot).get(task.key) : undefined;
+  return <article data-application-task={task.app} className="w-full min-w-0 max-w-[540px] rounded-[18px] border border-hairline/70 bg-composer px-4 py-4 text-ink shadow-sm sm:px-5">
+    <div className="flex items-center gap-3"><Heading task={task} /><Status status={task.status} /></div>
+    <p className="my-3 line-clamp-2 text-[14px] leading-[22px] [overflow-wrap:anywhere]">{task.status === "completed" && task.response?.trim() || t(`appTask.hint.${task.status}`)}</p>
+    <div className="flex items-center justify-between border-t border-hairline/70 pt-3">
+      <button type="button" onClick={() => setOpen(true)} className="inline-flex h-9 items-center gap-1 rounded-full bg-ink px-4 text-[13px] font-medium text-app hover:opacity-85">
+        {task.sessionId ? t("appTask.view") : task.key ? t("appTask.viewRequest") : t("appTask.execution")}<ChevronRight size={14} />
+      </button>
+      <time className="text-xs text-ink-secondary" title={date(task)}>{formatTime(message.at)}</time>
+    </div>
+    {open && <Detail threadId={threadId} rounds={rounds ?? [task]} initialId={message.id} close={() => setOpen(false)} />}
+  </article>;
+}
+
+export function ApplicationSessions({ bot }: { bot: Bot }) {
+  const [selection, setSelection] = useState<string>();
+  const groups = useMemo(() => sessionGroups(bot), [bot.messages, bot.activeLeafId]);
+  if (!groups.size) return null;
+  const selected = selection && groups.get(selection);
+  const all = selection === "all";
+  const rows = Array.from(groups.values()).reverse().slice(0, all ? undefined : 3).map(rounds => {
+    const task = rounds.at(-1)!;
+    return <button type="button" key={task.key} className={`${rowCls} min-h-[70px] w-full text-left hover:bg-ink/[0.03]`} onClick={() => setSelection(task.key)}>
+      <Logo app={task.app} />
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium text-ink" title={title(task)}>{title(task)}</span>
+        <span className="mt-1 flex items-center gap-1 text-xs text-ink-secondary"><span className="truncate">{appName(task)}{!task.sessionId && " · " + t("appTask.single")}</span> · <Status status={task.status} /></span>
+      </span>
+      <ChevronRight size={15} className="shrink-0 text-ink-secondary" />
+    </button>;
+  });
+  return <>
+    <Card anchor="application-sessions" label={t("appTask.sessions")} action={groups.size > 3 && <button type="button" onClick={() => setSelection("all")} className="hover:text-ink">{t("botOverview.viewAll")}</button>}>
+      {rows.slice(0, 3)}
+    </Card>
+    {all && <Modal header={<h3 className="flex-1 font-semibold">{t("appTask.recent")}</h3>} close={() => setSelection(undefined)}>
+      <div className="min-h-0 flex-1 divide-y divide-hairline overflow-y-auto px-3">{rows}</div>
+    </Modal>}
+    {selected && <Detail threadId={bot.threadId} rounds={selected} initialId={selected.at(-1)!.message.id} close={() => setSelection(undefined)} />}
+  </>;
+}

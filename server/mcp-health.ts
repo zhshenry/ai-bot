@@ -8,6 +8,7 @@ import { isAbsolute } from "node:path";
 
 import { writeFileAtomic } from "./atomic.ts";
 import type { McpServerSpec, StdioMcpSpec } from "./contracts.ts";
+import { internalProxyEnv } from "./env-path.ts";
 
 /** A server that did not start is tried again after this long; one that started is trusted this long. */
 export const RECHECK_FAILED_MS = 30 * 60_000;
@@ -39,7 +40,8 @@ export function startKey(server: StdioMcpSpec): string {
   const files = [server.command, ...server.args].filter((value) => isAbsolute(value)).map((path) => {
     try { const stat = statSync(path); return [path, stat.size, stat.mtimeMs]; } catch { return [path, null]; }
   });
-  return createHash("sha256").update(JSON.stringify([server.command, server.args, Object.entries(server.env).sort(), files])).digest("hex").slice(0, 32);
+  const env = { ...server.env, ...internalProxyEnv(server) };
+  return createHash("sha256").update(JSON.stringify([server.command, server.args, Object.entries(env).sort(), files])).digest("hex").slice(0, 32);
 }
 
 /** A server's name as a tool's name in a sentence: "blender" is "Blender". */

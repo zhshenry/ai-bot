@@ -105,6 +105,7 @@ import { StatusActivityRow } from "@/components/StatusActivityRow";
 import { CancelledTurnRow } from "./CancelledTurnRow";
 import { ActivityRun } from "./ActivityRun";
 import { isCommunicationActivity } from "@/lib/communication-card-data";
+import { applicationRequest } from "../../shared/application-task";
 import { TurnNarrationRun } from "./TurnNarrationRun";
 import { BubbleEditor } from "./BubbleEditor";
 import { ReplyBlocks } from "./ReplyBlocks";
@@ -590,7 +591,7 @@ const MessagesList = memo(function MessagesList({
   const approvals = useMemo(() => groupToolApprovals(messages, showToolCalls, [drawFrom, unreadDividerId], liveMessages), [messages, showToolCalls, drawFrom, unreadDividerId, liveMessages]);
   // A finished turn keeps the bot's progress lines and folds only its tool steps under "Worked for", in both modes.
   const items = useMemo(() => groupTranscript(messages), [messages, locale]);
-  const drawnFrom = useMemo(() => drawFrom ? Math.max(0, items.findIndex((item) => item.kind === "message" ? item.message.id === drawFrom : item.messages.some((row) => row.id === drawFrom))) : 0, [items, drawFrom]);
+  const drawnFrom = useMemo(() => drawFrom ? Math.max(0, items.findIndex((item) => item.kind === "message" ? item.message.id === drawFrom || item.queries?.some(row => row.id === drawFrom) : item.messages.some((row) => row.id === drawFrom))) : 0, [items, drawFrom]);
   const newestMessageId = messages.at(-1)?.id;
   let newestUserMessageId: string | undefined;
   for (let i = messages.length - 1; i >= 0 && !newestUserMessageId; i--) {
@@ -614,7 +615,7 @@ const MessagesList = memo(function MessagesList({
         const prev = previous && (previous.kind === "message" ? previous.message : previous.messages.at(-1));
         const first = item.kind === "message" ? item.message : item.messages[0];
         const newDay = needsStamp(prev, first, simple);
-        const divider = dividerAbove(item.kind === "message" ? [item.message] : item.messages);
+        const divider = dividerAbove(item.kind === "message" ? item.queries ?? [item.message] : item.messages);
         if (i < drawnFrom) return null;
         if (item.kind === "turn" || item.kind === "run") {
           if (!showToolCalls) return divider && <div key={item.id} className="contents">{divider}</div>;
@@ -672,8 +673,8 @@ const MessagesList = memo(function MessagesList({
                   />
                 );
               }
-              if (!showToolCalls && !m.comm && !m.threadRef && !m.relay && !m.checkBack && !m.dataResult && !isCommunicationActivity(m)) return null;
-              return <ActivityChip message={m} place={place} />;
+              if (!showToolCalls && !m.comm && !m.threadRef && !m.relay && !m.checkBack && !m.dataResult && !isCommunicationActivity(m) && !applicationRequest(m)) return null;
+              return <ActivityChip message={m} queries={item.queries} place={place} />;
             }
             case "digest":
               return showToolCalls ? <DigestChip message={m} /> : null;

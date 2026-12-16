@@ -31,6 +31,9 @@ const decoded = (result: any) => JSON.parse(result.content[0].text);
 test("the actual MCP child exposes employee-assistant content, task and session tools without submitting on discovery", async () => {
   const f = await fixture(), client = await f.client();
   const listed = await client.call("tools/list", {}, new AbortController().signal, 10_000) as { tools: Array<{ name: string }> };
+  expect(listed.tools.find(tool => tool.name === "WECLAW_SESSION_SEND")).toMatchObject({ inputSchema: { properties: { model: {}, modelScope: {} } }, annotations: { readOnlyHint: false } });
+  expect(listed.tools.find(tool => tool.name === "WECLAW_SESSION_STOP")).toMatchObject({ inputSchema: { properties: { queuedTraceId: {} } }, annotations: { readOnlyHint: false } });
+  expect(listed.tools.find(tool => tool.name === "WECLAW_TASK_STATUS")).toMatchObject({ inputSchema: { properties: { models: {}, queue: {} } }, annotations: { readOnlyHint: true } });
   expect(listed.tools.map(tool => tool.name)).toEqual(["WECLAW_MEETING_CONTENT", "WECLAW_TRANSCRIPT", "WECLAW_AGENT_MODELS", "WECLAW_AGENT_TASK",
     "WECLAW_SESSION_LIST", "WECLAW_SESSION_READ", "WECLAW_TASK_STATUS", "WECLAW_SESSION_CREATE", "WECLAW_SESSION_SEND", "WECLAW_SESSION_STOP"]); expect(f.submissions()).toHaveLength(0);
   expect(decoded(await f.invoke(client, "WECLAW_AGENT_MODELS"))).toEqual({ providers: [{ id: "fixture", name: "Fixture", models: ["fixture:tiny"] }] });
@@ -47,6 +50,8 @@ test("a direct native CLI client can read models but cannot submit an unconfirme
   const before = f.office.calls.length;
   expect(await f.invoke(client, "WECLAW_AGENT_TASK", { task: "must not run" })).toMatchObject({ isError: true });
   for (const [name, args] of [["WECLAW_SESSION_CREATE", { directory: "C:/fixture", title: "Unconfirmed" }], ["WECLAW_SESSION_SEND", { sessionId: "ses_fixture", text: "Unconfirmed" }], ["WECLAW_SESSION_STOP", { sessionId: "ses_fixture" }]] as const) expect(await f.invoke(client, name, args)).toMatchObject({ isError: true });
+  expect(await f.invoke(client, "WECLAW_SESSION_SEND", { sessionId: "ses_fixture", modelScope: "remember", model: "fixture:tiny" })).toMatchObject({ isError: true });
+  expect(await f.invoke(client, "WECLAW_SESSION_STOP", { sessionId: "ses_fixture", queuedTraceId: "waiting" })).toMatchObject({ isError: true });
   expect(f.office.native.calls).toHaveLength(0);
   expect(f.office.calls).toHaveLength(before); expect(f.submissions()).toHaveLength(0);
 });

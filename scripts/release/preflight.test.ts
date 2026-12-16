@@ -17,6 +17,27 @@ it("uses all critical contracts when a base cannot be read, including deleted an
   expect(preflightChanges(git, "base", true).changedFiles).toEqual(preflightChanges(git, "base", false).files);
 });
 
+it.each([
+  ["server/env-path.ts", ["server/env-path.test.ts", "server/harness-mcp-proxy.test.ts", "server/peer-checkin.e2e.test.ts"]],
+  ["server/mcp-health.ts", ["server/mcp-health.test.ts", "server/host/mcp-servers-host.test.ts", "server/peer-checkin.e2e.test.ts"]],
+  ["shared/approval-mode.ts", ["server/new-bot-defaults.e2e.test.ts", "server/peer-checkin.e2e.test.ts", "server/native-office/welink-mail.e2e.test.ts",
+    "server/native-office/weclaw-permissions.e2e.test.ts", "server/routine-unattended-approval.e2e.test.ts", "server/drivers/chat-tool-approval.test.ts", "server/host-files.e2e.test.ts"]],
+  ["server/store.ts", ["server/full-access-default.e2e.test.ts", "server/team-backup.test.ts"]],
+  ["server/default-model-selection.ts", ["server/token-usage.test.ts", "server/drivers/chat-mcp-tools.test.ts"]],
+  ["server/host/message-pages.ts", ["server/message-search.e2e.test.ts", "server/team-backup.test.ts"]],
+  ["src/lib/bot-button.ts", ["src/components/bot-buttons.test.ts"]],
+  ["server/native-office/welink-bodies.ts", ["server/native-office/welink-messages.e2e.test.ts", "src/components/WeLinkCommunication.dom.test.ts"]],
+  ["src/components/WeLinkBody.tsx", ["server/native-office/welink-mail-host.test.ts", "src/lib/communication-card-data.test.ts"]],
+  ["server/native-office/connections.ts", ["server/native-office/connections.test.ts", "server/native-office/weclaw-permissions.e2e.test.ts"]],
+] as const)("keeps cross-feature checks for %s even without deferred consumers", (file, checks) => {
+  const steps = preflightSteps([file], undefined, "win32");
+  const selected = steps.find(step => step.name === "affected-contracts")!.args;
+  expect(selected).toEqual(expect.arrayContaining([...checks]));
+  if (selected.includes("server/host-files.e2e.test.ts")) expect(steps.some(step => step.name === "file-guard")).toBe(true);
+  const repeated = preflightSteps([file], undefined, "win32", [file], [checks[0]]).flatMap(step => step.args);
+  expect(repeated.filter(item => item === checks[0])).toHaveLength(1);
+});
+
 it("selects consumers when a permission component changes, not only when its tests change", () => {
   expect(selectedContracts(["src/components/ApprovalModeSelector.tsx"])).toEqual(["permissions"]);
   const files = preflightSteps(["src/components/PendingApproval.tsx"]).find(step => step.name === "affected-contracts")!.args;

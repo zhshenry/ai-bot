@@ -31,7 +31,7 @@ test("the real nullable Chat shape reads current UUID titles and committed WAL w
   f.put("agent-null", identity.uuid, null); f.put("not-an-agent", identity.uuid, "OTHER_CHAT_TYPE", "different-type-id");
   const before = readFileSync(f.file), wal = readFileSync(f.file + "-wal");
   const result = readWeclawChatRegistry("pro", "owner", identity);
-  expect(result).toEqual({ state: "verified", chats: [{ agentId: "agent-null", title: null, projectId: null }, { agentId: "agent-one", title: "Renamed Desktop title", projectId: null }] });
+  expect(result).toEqual({ state: "verified", chats: [{ agentId: "agent-null", title: null, projectId: null }, { agentId: "agent-one", title: "Renamed Desktop title", projectId: null, sharedId: true }] });
   expect(JSON.stringify(result)).not.toMatch(/OTHER_ACCOUNT_TITLE|OTHER_CHAT_TYPE|native-uuid/);
   expect(readFileSync(f.file)).toEqual(before); expect(readFileSync(f.file + "-wal")).toEqual(wal);
 });

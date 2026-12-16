@@ -39,7 +39,7 @@ describe("named links into a bot's settings", () => {
   });
 
   it("lands a link that names a card on that card, on its section's tab, and on no other section", () => {
-    expect(linkTarget("overview", link({ section: "overview", anchor: "conversations" }))).toEqual({ tab: "settings", anchor: "conversations" });
+    expect(linkTarget("overview", link({ section: "overview", anchor: "conversations" }))).toEqual({ tab: "activity", anchor: "conversations" });
     expect(linkTarget("access", link({ section: "access", anchor: "conversations" }))).toEqual({ tab: "computer", anchor: "conversations" });
     expect(linkTarget("usage", link({ section: "overview", anchor: "conversations" }))).toEqual(sectionTarget("usage"));
   });
@@ -51,7 +51,7 @@ describe("named links into a bot's settings", () => {
     }
   });
 
-  it("lands saved settings-page links on the Details tab and preserves their card", () => {
+  it("lands saved settings-page links on the Settings tab and preserves their card", () => {
     expect(linkTarget("overview", link({ section: "overview", page: "settings" }))).toEqual({ tab: "settings" });
     expect(linkTarget("permissions", link({ section: "permissions", page: "settings", anchor: "approval" }))).toEqual({ tab: "settings", anchor: "approval" });
   });

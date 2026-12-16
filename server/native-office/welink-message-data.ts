@@ -2,10 +2,10 @@ import { createHash } from "node:crypto";
 
 export interface WelinkMessage {
   id: string; sender: string; time: number; text: string; version: string;
-  contentType: string; replyTo?: string; mentions?: string[]; atAll?: boolean;
+  contentType: string; quotedText?: string; replyTo?: string; mentions?: string[]; atAll?: boolean;
 }
 const object = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === "object" && !Array.isArray(value);
-const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
+const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 32);
 
 function decode(raw: string): unknown {
   // WeLink message IDs can be 64-bit JSON numbers; quote them before JSON.parse loses precision.
@@ -36,6 +36,52 @@ function identity(value: unknown, label: string): string {
   return text;
 }
 
+function label(...values: unknown[]) {
+  for (const value of values) if (typeof value === "string" && value.trim()) return value.trim().slice(0, 256);
+}
+
+function messageBody(type: string, raw: unknown): { text: string; quotedText?: string; replyTo?: unknown } {
+  const plain = typeof raw === "string" ? raw : "";
+  if (type === "TEXT_MSG" || type === "NOTICE_MSG") return { text: plain || (object(raw) && typeof raw.text === "string" ? raw.text : "") };
+  if (type === "PICTURE_MSG") return { text: "[图片]" };
+  if (type === "IMAGESPAN_MSG") {
+    const caption = plain.replace(/<[^>]*>|\[[^\]]*(?:image|picture|img|resource|https?:)[^\]]*\]|(?:https?|file):\/\/\S+/gi, " ").trim();
+    return { text: caption ? "[图文] " + caption : "[图文消息]" };
+  }
+  let content = raw;
+  if (typeof content === "string" && /^\s*\{/.test(content)) {
+    try { content = JSON.parse(content.replace(/("messageID"\s*:\s*)(\d{15,})/g, '$1"$2"')); } catch {}
+  }
+  if (type === "CARD_MSG") {
+    if (!object(content)) return { text: "[卡片消息]" };
+    const context = content.cardContext;
+    if (object(context) && object(context.replyMsg)) {
+      const pre = object(context.preMsg) ? context.preMsg : {};
+      const current = context.replyMsg.content;
+      const quote = label(pre.content);
+      return { text: typeof current === "string" && current.trim() ? current : "[回复消息]",
+        quotedText: quote && !/^\s*[[{]/.test(quote) ? [label(pre.nameZH, pre.nameEN, pre.sender), quote].filter(Boolean).join("：").slice(0, 160) : undefined,
+        replyTo: pre.messageID };
+    }
+    const card = object(content.cardData) ? content.cardData : {};
+    const title = label(content.title, card.title);
+    const digest = content.digest ?? card.digest;
+    return { text: [title, typeof digest === "string" && digest !== title ? digest : ""].filter(Boolean).join("\n") || "[卡片消息]" };
+  }
+  const body = object(content) ? content.text ?? content.content : content;
+  if (/^(text|notice)$/i.test(type) && typeof body === "string") return { text: body };
+  return { text: "[暂不支持的消息类型]" };
+}
+
+export function parseWelinkPeople(raw: string) {
+  const decoded = decode(raw);
+  const people = object(decoded) && typeof decoded.personAccount === "string" ? [decoded] : rows(decoded, ["contacts", "persons", "users", "personList", "list"]).items;
+  return people.flatMap(row => {
+    const name = label(row.chineseName, row.englishName);
+    return typeof row.personAccount === "string" && name ? [{ account: row.personAccount, name }] : [];
+  });
+}
+
 export function parseWelinkMessages(raw: string): { items: WelinkMessage[]; hasMore?: boolean } {
   const page = rows(decode(raw), ["chatInfo", "messages", "message_list", "msgList", "history", "msgs"]);
   const unique = new Map<string, WelinkMessage>();
@@ -46,16 +92,14 @@ export function parseWelinkMessages(raw: string): { items: WelinkMessage[]; hasM
     const time = value < 1e11 ? value * 1000 : value;
     if (!Number.isSafeInteger(time) || time <= 0) throw new Error("Missing WeLink message timestamp.");
     const sender = identity(row.sender ?? row.sender_account ?? row.senderAccount, "sender");
-    let content = row.content ?? row.msgContent ?? row.text ?? "";
-    if (typeof content === "string" && /^\s*\{/.test(content)) { try { content = JSON.parse(content); } catch {} }
-    const body = object(content) ? content.text ?? content.content ?? content : content;
-    const text = typeof body === "string" ? body : JSON.stringify(body);
     const contentType = String(row.contentType ?? "text").slice(0, 64);
-    const replyTo = row.replyToMsgId ?? row.quoteMsgId ?? (object(content) ? content.replyToMsgId ?? content.quoteMsgId : undefined);
+    const content = row.content ?? row.msgContent ?? row.text ?? "";
+    const { text, quotedText, replyTo: original } = messageBody(contentType, content);
+    const replyTo = row.replyToMsgId ?? row.quoteMsgId ?? original ?? (object(content) ? content.replyToMsgId ?? content.quoteMsgId : undefined);
     const mentions = Array.isArray(row.atAccountList) ? row.atAccountList.map(item => identity(item, "mention")) : undefined;
     if (mentions && mentions.length > 100) throw new Error("WeLink mention list is too large.");
     const atAll = [true, 1, "1", "true"].some(value => value === (row.atAll ?? row.atall ?? row.at_all)) || mentions?.some(item => /^(?:all|@all|@所有人|所有人)$/i.test(item)) || false;
-    const message = { id, sender, time, text, contentType, ...(replyTo ? { replyTo: identity(replyTo, "reply ID") } : {}), ...(mentions ? { mentions } : {}), ...(atAll ? { atAll } : {}), version: hash({ id, sender, time, text, contentType, replyTo, mentions, atAll }) };
+    const message = { id, sender, time, text, contentType, ...(quotedText ? { quotedText } : {}), ...(replyTo ? { replyTo: identity(replyTo, "reply ID") } : {}), ...(mentions ? { mentions } : {}), ...(atAll ? { atAll } : {}), version: hash({ id, sender, time, text, contentType, quotedText, replyTo, mentions, atAll }) };
     const previous = unique.get(id);
     if (previous && previous.version !== message.version) throw new Error("Conflicting WeLink message versions in one page.");
     unique.set(id, message);
@@ -67,6 +111,6 @@ export function parseWelinkConversations(raw: string) {
   return rows(decode(raw), ["conversation_info", "conversations"]).items.map(row => {
     const group = row.recent_conversation_type === "CHAT_TYPE_GROUP_MSG" || row.recent_conversation_type !== "CHAT_TYPE_P2P_MSG" && Boolean(row.group_id) && String(row.group_id) !== "0" && !row.target_account;
     const id = identity(group ? row.group_id : row.target_account, "conversation ID");
-    return { id, group, name: String(row.group_name ?? row.native_name ?? row.staff_name ?? id).slice(0, 256), version: hash(row) };
+    return { id, group, name: (group ? label(row.group_name) : label(row.staff_name, row.native_name)) ?? id, version: hash(row) };
   });
 }

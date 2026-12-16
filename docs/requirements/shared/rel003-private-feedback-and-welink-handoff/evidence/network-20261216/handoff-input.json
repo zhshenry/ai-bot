@@ -1,0 +1,16 @@
+{
+  "requirement": "REL003",
+  "scope": "反馈自动判断并行检测 W3、iData 与公网服务，30 秒缓存，切网更新，保留手动发送与未确认状态",
+  "files": [
+    "electron/network-environment.mjs",
+    "electron/network-environment.d.mts",
+    "electron/network-environment.node-test.mjs",
+    "src/components/feedback/FeedbackDialog.tsx",
+    "src/components/feedback/FeedbackDialog.dom.test.ts"
+  ],
+  "checks": [],
+  "remaining": [
+    "真实公司内网与 VPN 切换、正式候选 Windows 全量、安装及发布另验"
+  ],
+  "blockers": []
+}

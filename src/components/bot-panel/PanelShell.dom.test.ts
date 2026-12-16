@@ -57,7 +57,7 @@ const bot: Bot = {
   modelSelection: { instanceId: "claude", model: "claude-opus-5-5" },
 };
 const onClose = vi.fn();
-const derived = { activeState: "idle", patch: vi.fn() } as never;
+const derived = { activeState: "idle", patch: vi.fn(), botRoutines: [] } as never;
 
 let host: HTMLDivElement;
 let root: Root;
@@ -112,8 +112,8 @@ afterEach(() => {
 });
 
 describe("named links into the bot panel", () => {
-  it("opens the working-folder editor above Overview without opening the computer", () => {
-    render(null);
+  it("opens the working-folder editor above Settings without opening the computer", () => {
+    render("identity");
     const trigger = host.querySelector<HTMLButtonElement>('[data-panel-page="folder"]')!;
     const scroll = host.querySelector<HTMLElement>("[data-panel-scroll]")!;
     scroll.scrollTop = 160;
@@ -184,7 +184,7 @@ describe("named links into the bot panel", () => {
     expect(host.querySelector('[data-stub-page="settings"]')?.getAttribute("data-editing-instructions")).toBeNull();
   });
 
-  it("opens a permissions link in an editor above Overview", async () => {
+  it("opens a permissions link in an editor above Settings", async () => {
     openBotSettings(fixture.dispatch, "permissions");
     render("permissions");
     await settle();
@@ -192,8 +192,8 @@ describe("named links into the bot panel", () => {
     expect(document.querySelector('[aria-modal="true"]')).not.toBeNull();
   });
 
-  it("routes low-frequency editors and usage to Overview", async () => {
-    for (const [section, targetTab, targetPage] of [["usage", "settings", null], ["history", "settings", "more"], ["voice", "settings", "more"], ["visibility", "settings", "visibility"], ["overview", "settings", null]] as const) {
+  it("routes low-frequency editors to Settings and routines to Activity", async () => {
+    for (const [section, targetTab, targetPage] of [["usage", "settings", null], ["history", "settings", "more"], ["voice", "settings", "more"], ["visibility", "settings", "visibility"], ["overview", "activity", null], ["routines", "activity", null]] as const) {
       openBotSettings(fixture.dispatch, section);
       render(section);
       await settle();
@@ -203,13 +203,14 @@ describe("named links into the bot panel", () => {
 });
 
 describe("the panel's tabs", () => {
-  it("are Overview, Library and Computer, opening with settings in place", async () => {
+  it("open on Activity with routines and no configuration rows", async () => {
     render(null);
     await settle();
     expect([...host.querySelectorAll('[role="tab"]')].map((element) => [element.getAttribute("data-panel-tab"), element.textContent]))
-      .toEqual([["settings", "Overview"], ["library", "Library"], ["computer", "Computer"]]);
-    expect(tab()).toBe("settings");
-    expect(host.querySelector('[data-stub-page="settings"]')).not.toBeNull();
+      .toEqual([["activity", "Activity"], ["library", "Library"], ["computer", "Computer"], ["settings", "Settings"]]);
+    expect(tab()).toBe("activity");
+    expect(host.querySelector('[data-panel-tabpanel="activity"] [data-panel-card="routines"]')).not.toBeNull();
+    expect(host.querySelector('[data-stub-page="settings"], [data-stub-details]')).toBeNull();
     expect(host.querySelector('[data-panel-gear], [data-panel-back]')).toBeNull();
     const strip = host.querySelector('[role="tablist"]')!.parentElement!.className.split(" ");
     expect(host.querySelector("[data-panel-avatar]")!.closest(".sticky")).toBe(host.querySelector('[role="tablist"]')!.parentElement);
@@ -223,23 +224,24 @@ describe("the panel's tabs", () => {
     }
   });
 
-  it("moves focus across all three tabs with arrow and boundary keys", async () => {
+  it("moves focus across all four tabs with arrow and boundary keys", async () => {
     render(null);
     await settle();
-    for (const [key, next] of [["ArrowLeft", "computer"], ["Home", "settings"], ["ArrowRight", "library"], ["End", "computer"]] as const) {
+    for (const [key, next] of [["ArrowLeft", "settings"], ["Home", "activity"], ["ArrowRight", "library"], ["ArrowRight", "computer"], ["End", "settings"], ["ArrowRight", "activity"]] as const) {
       press(host.querySelector('[role="tab"][aria-selected="true"]'), key);
       expect(tab()).toBe(next);
       expect(document.activeElement).toBe(host.querySelector(`[data-panel-tab="${next}"]`));
     }
   });
 
-  it.each(["memory", "skills", "execution"])("opens %s above Overview and returns to its context", async (id) => {
-    render(null);
+  it.each(["memory", "skills", "execution"])("opens %s above Settings and returns to its context", async (id) => {
+    render("identity");
     await settle();
     click(host.querySelector(`[data-panel-page="${id}"]`));
     expect(page()).toBe(id);
     const dialog = document.querySelector('[aria-modal="true"]')!;
-    expect(dialog.querySelector("header")?.textContent.includes(t("memoryPage.description"))).toBe(id === "memory");
+    expect(dialog.querySelector("footer")?.textContent.includes(t("memoryPage.description"))).toBe(id === "memory");
+    expect(dialog.querySelector("header")?.textContent.includes(t("memoryPage.description"))).toBe(false);
     expect(document.querySelector("[data-panel-page-view]")?.textContent).not.toContain(t("memoryPage.description"));
     expect(tab()).toBe("settings");
     expect(host.querySelector("[data-panel-avatar]")).not.toBeNull();
@@ -295,10 +297,10 @@ describe("the panel's top", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it("opens settings directly from Overview after visiting any other tab", async () => {
+  it("opens Settings directly after visiting any other tab", async () => {
     render(null);
     await settle();
-    for (const id of ["library", "computer"]) {
+    for (const id of ["activity", "library", "computer"]) {
       click(host.querySelector(`[data-panel-tab="${id}"]`));
       click(host.querySelector('[data-panel-tab="settings"]'));
       expect([tab(), page()]).toEqual(["settings", null]);

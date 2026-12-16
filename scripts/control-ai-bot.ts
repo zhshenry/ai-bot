@@ -1,5 +1,6 @@
 #!/usr/bin/env -S node --experimental-strip-types
 import "../shared/runtime-identity.cjs";
+import { fixtureBotDefaults, fixtureReady } from "./testing/fixture-profile.ts";
 import { startPiFixture } from "./testing/pi-fixture.ts";
 // The ai-bot headless verbs for verifying an isolated fixture. A verb that
 // changes something never runs on a server it merely found.
@@ -344,7 +345,7 @@ export async function launchVerificationServer(
     ...(imageGen ? { imageGen } : {}),
     // A setup card's answers would be one more engine call at every new bot, taking replies a test scripts for its turns.
     features: { smartSetupChoices: false },
-    newBotDefaults: { profile: { approvalMode: "full" } },
+    newBotDefaults: fixtureBotDefaults("full"),
     defaultModelSelection: { instanceId: "pi-agent", model: models[0] },
     instances: {
       "pi-agent": { driver: "pi-agent", displayName: "Verification Pi", config: { url: piFixture.url, key: "fixture-pi-key", protocol: "openai-completions", models } },
@@ -430,12 +431,7 @@ export async function launchVerificationServer(
         throw new Error(`verification server exited before it was ready; see ${logPath}${logTail()}`);
       }
       try {
-        const timeout = AbortSignal.timeout(1_000);
-        const response = await fetch(`${url}/api/health`, {
-          signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
-        });
-        const body = response.ok ? await response.json() as { app?: string } : null;
-        if (body?.app === "ai-bot") break;
+        if (await fixtureReady(url, child.pid, signal)) break;
       } catch {
       }
       if (Date.now() >= deadline) throw new Error(`verification server did not become ready; see ${logPath}${logTail()}`);

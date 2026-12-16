@@ -1,4 +1,5 @@
 import { expect, it } from "vitest";
+import { fixtureBotDefaults } from "../scripts/testing/fixture-profile.ts";
 import { launchVerificationServer } from "../scripts/control-ai-bot.ts";
 
 it("applies independent creation templates through the real isolated HTTP routes", async () => {
@@ -13,7 +14,7 @@ it("applies independent creation templates through the real isolated HTTP routes
     return data;
   };
   try {
-    await api("PATCH", "/api/config", { newBotDefaults: { profile: {} } });
+    await api("PATCH", "/api/config", { newBotDefaults: fixtureBotDefaults("product") });
     const defaulted = (await api("POST", "/api/bots", {}, 201)).bot;
     expect(defaulted.approvalMode).toBe("ask");
     expect(defaulted.outbound).toEqual({ policy: "ask" });

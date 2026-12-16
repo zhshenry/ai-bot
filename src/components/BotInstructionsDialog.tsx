@@ -107,7 +107,6 @@ export function BotInstructionsDialog({ bot, onClose, inline = false, title, des
             </h2>
           </div>
           {headerContent && <div className="mt-4">{headerContent}</div>}
-          {description && <p className="mt-3 text-[13px] leading-5 text-ink-secondary">{description}</p>}
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5 sm:px-8 sm:py-6">
@@ -124,8 +123,8 @@ export function BotInstructionsDialog({ bot, onClose, inline = false, title, des
           ))}
         </div>
 
-        <footer className="flex items-center justify-between gap-4 border-t border-hairline/40 px-6 py-4 text-[12px] text-ink-secondary sm:px-8">
-          <span>{!title && t("botIdentity.dialog.contextHelp")}</span>
+        <footer className="flex items-center justify-between gap-4 border-t border-hairline/40 px-6 py-4 sm:px-8">
+          <span className="min-w-0 text-[13px] leading-5 text-ink-secondary">{description ?? (!title && t("botIdentity.dialog.contextHelp"))}</span>
           <button type="button" onClick={close} className="rounded-lg bg-control px-3.5 py-2 text-[13px] font-medium text-ink hover:bg-raised-hover">
             {t("common.done")}
           </button>

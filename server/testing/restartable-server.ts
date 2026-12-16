@@ -7,6 +7,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { verificationServerArgs, verificationServerEnvironment } from "../../scripts/control-ai-bot.ts";
+import { fixtureBotDefaults, fixtureReady } from "../../scripts/testing/fixture-profile.ts";
 import { startPiFixture } from "../../scripts/testing/pi-fixture.ts";
 import { removeTempDir, waitForExit } from "./cleanup.ts";
 import { freePortBlock } from "./ports.ts";
@@ -28,7 +29,7 @@ export interface RestartableServer {
   close(): Promise<void>;
 }
 
-export async function launchRestartableServer(options: { scripted?: boolean; models?: string[]; dataDirRoot?: string } = {}): Promise<RestartableServer> {
+export async function launchRestartableServer(options: { scripted?: boolean; models?: string[]; dataDirRoot?: string; botMode?: "product" | "ask" | "full" } = {}): Promise<RestartableServer> {
   const port = await freePortBlock([0, 1]);
   // Native browser daemons use UNIX sockets with a limited path length.
   const dataDir = mkdtempSync(join(options.dataDirRoot ?? tmpdir(), "aibot-restartable-"));
@@ -38,7 +39,7 @@ export async function launchRestartableServer(options: { scripted?: boolean; mod
   const url = `http://127.0.0.1:${port}`;
   const models = options.models ?? ["fixture-model"];
   const pi = await startPiFixture({ dataDir, harnessOrigin: url, scripted: options.scripted === true, models });
-  writeFileSync(join(dataDir, "config.json"), JSON.stringify({ language: "en", features: { smartSetup: false }, newBotDefaults: { profile: { approvalMode: "full" } }, defaultModelSelection: { instanceId: "pi-agent", model: models[0] }, instances: {
+  writeFileSync(join(dataDir, "config.json"), JSON.stringify({ language: "en", features: { smartSetup: false }, newBotDefaults: fixtureBotDefaults(options.botMode ?? "full"), defaultModelSelection: { instanceId: "pi-agent", model: models[0] }, instances: {
     "pi-agent": { driver: "pi-agent", displayName: "Verification Pi", config: { url: pi.url, key: "fixture-pi-key", protocol: "openai-completions", models } }, claude: {
     driver: "claudeAgent", displayName: "Verification fixture", config: { cli: join(ROOT, "server", "testing", "fake-claude-cli.ts") },
     ...(options.scripted ? { environment: { FAKE_CLAUDE_ROOM_PLAN: planPath } } : {}),
@@ -56,10 +57,9 @@ export async function launchRestartableServer(options: { scripted?: boolean; mod
     closeSync(log);
     const deadline = Date.now() + 30_000;
     for (;;) {
-      if (child.exitCode !== null) throw new Error(`the server exited before it was ready; see ${logPath}`);
+      if (child.exitCode !== null || child.signalCode !== null) throw new Error(`the server exited before it was ready; see ${logPath}`);
       try {
-        const body = await (await fetch(`${url}/api/health`, { signal: AbortSignal.timeout(1_000) })).json() as { app?: string };
-        if (body.app === "ai-bot") return;
+        if (await fixtureReady(url, child.pid)) return;
       } catch { /* not listening yet */ }
       if (Date.now() > deadline) throw new Error(`the server did not become ready; see ${logPath}`);
       await new Promise((resolve) => setTimeout(resolve, 150));

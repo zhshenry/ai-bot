@@ -1,0 +1,82 @@
+{
+  "at": "2026-12-16T04:21:33.706Z",
+  "head": "df79d15be4a72ac3a9b17a080ccf4f5f83935d12",
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "sources": [
+    {
+      "file": "electron/network-environment.mjs",
+      "sha256": "928003427477b125c6bb0056b478dc8559b8aae26cd1e9915b52f465461f905a",
+      "unchanged": true
+    },
+    {
+      "file": "electron/network-environment.d.mts",
+      "sha256": "a119e6f8a9f680ccf42f23d71e7c20e16ee74e0b9fd8d464c6eb5fd07383510c",
+      "unchanged": true
+    },
+    {
+      "file": "electron/network-environment.node-test.mjs",
+      "sha256": "9067fe47660e32095a60f62df2a003c0ccd9f62780f852fabb6d9648f5fedd26",
+      "unchanged": true
+    },
+    {
+      "file": "src/components/feedback/FeedbackDialog.tsx",
+      "sha256": "6e597add0399bd9a8f4aff06f28149ade47f334f839aea675db75fb0d143c655",
+      "unchanged": true
+    },
+    {
+      "file": "src/components/feedback/FeedbackDialog.dom.test.ts",
+      "sha256": "fac018304e6b2f3cf47423503e865b9590ac0157913be2b1b67df7898b4085f1",
+      "unchanged": true
+    }
+  ],
+  "logs": [
+    {
+      "file": "check-1.log",
+      "ok": true
+    },
+    {
+      "file": "check-2.log",
+      "ok": true
+    },
+    {
+      "file": "check-3.log",
+      "ok": true
+    },
+    {
+      "file": "check-4.log",
+      "ok": true
+    },
+    {
+      "file": "check-5.log",
+      "ok": true
+    },
+    {
+      "file": "check-6.log",
+      "ok": true
+    },
+    {
+      "file": "check-7.log",
+      "ok": true
+    },
+    {
+      "file": "check-8.log",
+      "ok": true
+    }
+  ],
+  "handoff": "passed",
+  "checks": {
+    "network": 7,
+    "feedbackDom": 17,
+    "desktopStates": 5,
+    "types": "passed",
+    "lint": "passed",
+    "liveNetwork": "public"
+  },
+  "remaining": [
+    "真实公司内网与 VPN 切换、正式候选 Windows 全量、安装及发布另验"
+  ]
+}

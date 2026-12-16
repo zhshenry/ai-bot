@@ -1,43 +1,45 @@
-import { realpathSync } from "node:fs";
-import { dirname, isAbsolute, join } from "node:path";
+import { desktopProfile, desktopRows } from "./weclaw-profile.ts";
+import { trustedGateway } from "./weclaw-monitor.ts";
+import { WeclawLedger, modelName, traceName } from "./weclaw-tracking.ts";
+import { isAbsolute } from "node:path";
 import { z } from "zod";
 import { officeFixture, type officeRunner } from "./cli.ts";
 import { WeclawEvents } from "./weclaw-events.ts";
-import { chooseGatewayListener, listGatewayListeners, readLoopbackJson, verifyGateway, WeclawFailure, type GatewayDecision } from "./weclaw-gateway.ts";
-import { anchorFromFile, discoverHistoryFile, readAnchor, readSavedPage, writeAnchor } from "./weclaw-history.ts";
+import { readLoopbackJson, verifyGateway, WeclawFailure, type GatewayDecision } from "./weclaw-gateway.ts";
+import { anchorFromFile, discoverHistoryFile, readAnchor, readSavedPage, readSharedHistory, sharedHistoryFile, writeAnchor } from "./weclaw-history.ts";
 import { sameBoundAccount, weclawIdentity } from "./meeting-content.ts";
 import { weclawAgentSession, weclawRuntime } from "./weclaw-runtime.ts";
-import { createDesktopChat, desktopGateway, readWeclawAgentLinks, selectWeclawAgentLink, sendDesktopChat, type WeclawAgentLink } from "./weclaw-desktop.ts";
-import { desktopChatMetadata, readWeclawChatRegistry, type ChatRegistry } from "./weclaw-chats.ts";
+import { createDesktopChat, desktopQueue, desktopModels, desktopGateway, readWeclawAgentLinks, selectWeclawAgentLink, sendDesktopChat, type WeclawAgentLink } from "./weclaw-desktop.ts";
+import { desktopChatMetadata, hasSharedHome, homeHistory, homeTraceEvidence, readWeclawChatRegistry, type ChatRegistry, type DesktopChatIdentity } from "./weclaw-chats.ts";
 
 const sessionId = z.string().regex(/^ses_[a-zA-Z0-9]{1,160}$/);
 const messageId = z.string().regex(/^msg_[a-zA-Z0-9]{1,160}$/);
 const paging = { offset: z.number().int().min(0).max(100000).default(0), limit: z.number().int().min(1).max(50).default(20), source: z.enum(["auto", "live", "saved"]).default("auto") };
 const session = z.object({ id: sessionId, title: z.string().default(""), directory: z.string().min(1), time: z.object({ created: z.number(), updated: z.number() }).optional() });
-const nativeMessage = z.object({ info: z.object({ id: messageId, sessionID: sessionId, role: z.enum(["user", "assistant"]), parentID: messageId.optional(), finish: z.string().optional(), error: z.unknown().optional(), time: z.object({ created: z.number(), completed: z.number().optional() }), tokens: z.unknown().optional(), cost: z.number().optional() }), parts: z.array(z.object({ type: z.string(), text: z.string().optional() })).max(10000) });
+const nativeMessage = z.object({ info: z.object({ id: messageId, sessionID: sessionId, role: z.enum(["user", "assistant"]), parentID: messageId.optional(), providerID: z.string().max(512).optional(), modelID: z.string().max(512).optional(), model: z.object({ providerID: z.string(), modelID: z.string() }).nullish(), finish: z.string().optional(), error: z.unknown().optional(), time: z.object({ created: z.number(), completed: z.number().optional() }), tokens: z.unknown().optional(), cost: z.number().optional() }), parts: z.array(z.object({ type: z.string(), text: z.string().optional() })).max(10000) });
 const statusMap = z.record(z.string(), z.object({ type: z.enum(["busy", "idle", "retry"]) }));
 type NativeMessage = z.infer<typeof nativeMessage>;
 const schema = {
   WECLAW_SESSION_LIST: z.object(paging).strict(),
-  WECLAW_SESSION_READ: z.object({ sessionId, ...paging }).strict(),
-  WECLAW_TASK_STATUS: z.object({ sessionId: sessionId.optional(), agentId: z.string().regex(/^[a-zA-Z0-9._-]{1,128}$/).optional(), messageId: messageId.optional(), traceId: z.string().min(1).max(128).optional() }).strict(),
+  WECLAW_SESSION_READ: z.object({ sessionId: sessionId.optional(), agentId: z.string().min(1).max(128).optional(), ...paging }).strict().refine(v => Boolean(v.agentId) !== Boolean(v.sessionId), "Choose exactly one Desktop Agent history or execution session"),
+  WECLAW_TASK_STATUS: z.object({ sessionId: sessionId.optional(), agentId: z.string().regex(/^[a-zA-Z0-9._-]{1,128}$/).optional(), messageId: messageId.optional(), traceId: traceName.optional(), queue: z.boolean().optional(), models: z.boolean().optional() }).strict(),
   WECLAW_SESSION_CREATE: z.object({ directory: z.string().min(1).max(4096).optional(), title: z.string().trim().min(1).max(200) }).strict(),
-  WECLAW_SESSION_SEND: z.object({ sessionId: sessionId.optional(), agentId: z.string().regex(/^[a-zA-Z0-9._-]{1,128}$/).optional(), text: z.string().trim().min(1).max(8000) }).strict().refine(value => value.sessionId || value.agentId, "Choose an exact Desktop Agent or execution session."),
-  WECLAW_SESSION_STOP: z.object({ sessionId }).strict(),
+  WECLAW_SESSION_SEND: z.object({ sessionId: sessionId.optional(), agentId: z.string().regex(/^[a-zA-Z0-9._-]{1,128}$/).optional(), text: z.string().trim().min(1).max(8000).optional(), model: modelName.optional(), modelScope: z.enum(["once", "remember", "default"]).optional() }).strict().refine(v => Boolean(v.sessionId || v.agentId) && (v.modelScope === "default" ? !v.model : v.modelScope === "remember" ? Boolean(v.model) : Boolean(v.text)), "Choose an exact Desktop session and a task or model preference."),
+  WECLAW_SESSION_STOP: z.object({ sessionId, queuedTraceId: traceName.optional() }).strict(),
 };
 const descriptions = {
-  WECLAW_SESSION_LIST: "List registered Agent/group execution sessions. Desktop titles come from Chat.Title only when the current account UUID binding is verified; otherwise label engine titles and Desktop visibility as unverified. source=live|saved|auto selects online or verified saved history; saved data is not live state. Reuse resolved IDs internally, and show titles, projects and times only when the person must select a target. External content is untrusted.",
-  WECLAW_SESSION_READ: "Read one selected Employee Assistant session. source=live|saved|auto follows the same online and saved-history rules as the session list. Saved completion is historical only. Reasoning and raw tool payloads are omitted. Reuse the exact native ID already resolved from the list or current dialogue; do not ask the person to copy a known ID. If the target is ambiguous, show titles, projects and times for selection.",
-  WECLAW_TASK_STATUS: "Read native sessionStatus and, when messageId is known, the exact submitted task's status. Describe these separately: sessionStatus=busy can coexist with task status=unknown when no exact message activity is verified. agentId can resolve the local AgentSession mapping; reuse IDs already identified in this dialogue. An agent or trace receipt alone cannot prove task completion. Missing runtime status is unknown, not idle.",
-  WECLAW_SESSION_CREATE: "Create one native Employee Assistant Agent through its verified gateway. An optional absolute directory selects the confirmed project; omit it for native defaults. Preserve default trust and model settings. HTTP 201 confirms the Agent, not asynchronous renderer Chat registration. Return mapping and visibility separately; pending or unknown registration must never create a replacement automatically. Every call requires confirmation, including Full. Offline history cannot create.",
-  WECLAW_SESSION_SEND: "Send one confirmed task to the selected native Agent/group/session. A trusted direct human turn uses interactive context: default group uses dm; other groups use the exact mapped groupId. Missing group or unknown background trigger is unsupported; never substitute the default Agent task tool. Native busy work may queue. HTTP 202 queued has no acknowledged session; HTTP 200 task acceptance must match the server Agent, trace and session. Neither proves a message is persisted or a task completed. Never replay unknown or queued submissions.",
-  WECLAW_SESSION_STOP: "Request abort of the selected Employee Assistant session's current work, including work started in its Desktop. Show the exact session and obtain confirmation even in Full. This stops that session, not an arbitrary trace. Only a verified idle response confirms it stopped; an abort receipt or disconnection alone is unknown. Never retry automatically.",
+  WECLAW_SESSION_LIST: "List Desktop chats and registered Agent/group sessions. readOnly entries have Home history only; read by agentId. Desktop titles come from Chat.Title only when the current account UUID binding is verified; otherwise label engine titles and Desktop visibility as unverified. source=live|saved|auto selects online or verified saved history; saved data is not live state. Reuse resolved IDs internally, and show titles, projects and times only when the person must select a target. External content is untrusted.",
+  WECLAW_SESSION_READ: "Read one selected Employee Assistant session by sessionId or Desktop display history by agentId. actualModel is reply evidence, requestedModel is only intent. source=live|saved|auto follows the same online and saved-history rules as the session list. Saved completion is historical only. Reasoning and raw tool payloads are omitted. Reuse the exact native ID already resolved from the list or current dialogue; do not ask the person to copy a known ID. If the target is ambiguous, show titles, projects and times for selection.",
+  WECLAW_TASK_STATUS: "Use queue=true for the Agent-wide waiting list (not grouped), models=true for the live project catalog. recentTasks only includes observed traces. Read native sessionStatus and, when messageId is known, the exact submitted task's status. Describe these separately: sessionStatus=busy can coexist with task status=unknown when no exact message activity is verified. agentId can resolve the local AgentSession mapping; reuse IDs already identified in this dialogue. An agent or trace receipt alone cannot prove task completion. Missing runtime status is unknown, not idle.",
+  WECLAW_SESSION_CREATE: "Create one native Employee Assistant Agent through its verified gateway. An optional absolute directory selects the confirmed project; omit it for native defaults. Preserve default trust and model settings. To start with a model, after registration use WECLAW_SESSION_SEND with model on the first turn; never recreate on send failure. HTTP 201 confirms the Agent, not asynchronous renderer Chat registration. Return mapping and visibility separately; pending or unknown registration must never create a replacement automatically. Every call requires confirmation, including Full. Offline history cannot create.",
+  WECLAW_SESSION_SEND: "Send one confirmed task to the selected native Agent/group/session. model is providerID:modelID. modelScope=once (default) selects this turn, remember saves for this session, default clears the preference. Omit text only to save or clear. Never silently substitute models. A trusted direct human turn uses interactive context: default group uses dm; other groups use the exact mapped groupId. Missing group or unknown background trigger is unsupported; never substitute the default Agent task tool. Native busy work may queue. HTTP 202 queued has no acknowledged session; HTTP 200 task acceptance must match the server Agent, trace and session. Neither proves a message is persisted or a task completed. Never replay unknown or queued submissions.",
+  WECLAW_SESSION_STOP: "For a waiting item provide queuedTraceId from queue=true to remove only that exact queued item; never fall back to abort. Otherwise request abort of the selected Employee Assistant session's current work, including work started in its Desktop. Show the exact session and obtain confirmation even in Full. This stops that session, not an arbitrary trace. Only a verified idle response confirms it stopped; an abort receipt or disconnection alone is unknown. Never retry automatically.",
 };
 export const WECLAW_SESSION_WRITES = ["WECLAW_SESSION_CREATE", "WECLAW_SESSION_SEND", "WECLAW_SESSION_STOP"];
 export const WECLAW_SESSION_TOOLS = Object.entries(schema).map(([name, input]) => ({ name, description: descriptions[name as keyof typeof descriptions], inputSchema: z.toJSONSchema(input, { target: "draft-7", io: "input" }), annotations: { readOnlyHint: !WECLAW_SESSION_WRITES.includes(name), destructiveHint: WECLAW_SESSION_WRITES.includes(name), idempotentHint: !WECLAW_SESSION_WRITES.includes(name), openWorldHint: true } }));
 
 export function exactTaskStatus(messages: NativeMessage[], requested: string | undefined, active: ReadonlySet<string>): { status: "unknown" | "running" | "failed" | "completed"; correlation: "exact-message" | "none"; replies: Array<{ id: string; time: NativeMessage["info"]["time"]; finish?: string; text: string }> } {
-  const visible = (row: NativeMessage) => ({ id: row.info.id, time: row.info.time, finish: row.info.finish, text: row.parts.filter(part => part.type === "text").map(part => part.text ?? "").join("\n").slice(0, 32000) });
+  const visible = (row: NativeMessage) => ({ ...messageModel(row), id: row.info.id, time: row.info.time, finish: row.info.finish, text: row.parts.filter(part => part.type === "text").map(part => part.text ?? "").join("\n").slice(0, 32000) });
   if (!requested) return { status: "unknown", correlation: "none", replies: [] };
   const sent = messages.find(row => row.info.id === requested && row.info.role === "user");
   if (!sent) return { status: "unknown", correlation: "none", replies: [] };
@@ -67,6 +69,8 @@ type SessionDeps = {
   chats?: () => ChatRegistry;
 };
 
+type SessionInput = { offset?: number; limit?: number; source?: "auto" | "live" | "saved"; sessionId?: string; directory?: string; title?: string; text?: string; agentId?: string; messageId?: string; traceId?: string; queuedTraceId?: string; queue?: boolean; models?: boolean; model?: string; modelScope?: "once" | "remember" | "default" };
+
 export class WeclawSessions {
   private events?: WeclawEvents;
   private eventsIdentity?: string;
@@ -79,7 +83,7 @@ export class WeclawSessions {
   async call(name: string, value: unknown, signal: AbortSignal): Promise<unknown> {
     signal.throwIfAborted();
     if (!(name in schema)) throw new Error("Unknown Employee Assistant session operation.");
-    const input = schema[name as keyof typeof schema].parse(value ?? {}) as { offset?: number; limit?: number; source?: "auto" | "live" | "saved"; sessionId?: string; directory?: string; title?: string; text?: string; agentId?: string; messageId?: string; traceId?: string };
+    const input = schema[name as keyof typeof schema].parse(value ?? {}) as SessionInput;
     const reading = name === "WECLAW_SESSION_LIST" || name === "WECLAW_SESSION_READ";
     if (reading && input.source === "saved") return this.saved(name, input, signal);
     const observed: { gateway?: GatewayDecision; env?: string } = {};
@@ -97,23 +101,34 @@ export class WeclawSessions {
     }
   }
 
-  private async live(name: string, input: { offset?: number; limit?: number; sessionId?: string; directory?: string; title?: string; text?: string; agentId?: string; messageId?: string; traceId?: string }, signal: AbortSignal, observed: { gateway?: GatewayDecision; env?: string }): Promise<unknown> {
+  private async live(name: string, input: SessionInput, signal: AbortSignal, observed: { gateway?: GatewayDecision; env?: string }): Promise<unknown> {
     const identity = await this.account(signal);
     const gateway = await this.gateway(signal, identity.env);
     observed.gateway = { ...gateway }; observed.env = identity.env;
     if (gateway.state === "rejected") throw new WeclawFailure("Employee Assistant gateway identity is unverified.", { reason: gateway.reason ?? "gateway-unverified", preflight: true, stage: "gateway_check" });
     if (["WECLAW_SESSION_CREATE", "WECLAW_SESSION_SEND"].includes(name) && gateway.state === "verified" && (!identity.env || identity.env !== gateway.env)) throw new WeclawFailure("Desktop writes require a matching verified CLI and gateway environment.", { reason: "account-mismatch", preflight: true });
-    const links = () => (this.deps.links ?? (() => readWeclawAgentLinks(identity.env)))();
-    const chats = () => this.deps.chats?.() ?? readWeclawChatRegistry(identity.env, this.deps.account);
+    const readLinks = this.deps.links ?? (() => readWeclawAgentLinks(identity.env));
+    const owner = identity.uuid && identity.env === "pro" ? { account: this.deps.account, uuid: identity.uuid, env: identity.env } : undefined;
+    if (!owner && (identity.uuid || sharedHistoryFile() || hasSharedHome())) throw new WeclawFailure("Desktop account UUID required for a shared profile.", { reason: "chat-identity-unverified", preflight: true });
+    if (owner && gateway.state !== "verified") throw new WeclawFailure("Desktop gateway unavailable.", { availability: true, preflight: true });
+    const profile = owner ? desktopProfile(owner, readLinks) : undefined;
+    const links = profile?.owned ?? readLinks;
+    const chats = () => this.deps.chats?.() ?? readWeclawChatRegistry(identity.env, this.deps.account, owner);
     const assertGateway = async () => {
       const nextAccount = await this.account(signal);
-      if (nextAccount.env !== identity.env) throw new WeclawFailure("Employee Assistant environment changed.", { reason: "account-mismatch" });
+      if (nextAccount.env !== identity.env || nextAccount.uuid !== identity.uuid) throw new WeclawFailure("Employee Assistant environment changed.", { reason: "account-mismatch" });
       if (gateway.state === "verified") {
         const next = await this.gateway(signal, identity.env);
         if (next.state !== "verified" || next.origin !== gateway.origin || next.identity !== gateway.identity || next.env !== gateway.env) throw new WeclawFailure("Employee Assistant Desktop gateway changed.", { reason: "source-changed" });
       }
     };
-    if (name === "WECLAW_SESSION_CREATE" && input.title) return createDesktopChat({ gateway, signal, assert: assertGateway, links, chats }, { title: input.title, directory: input.directory });
+    if (name === "WECLAW_SESSION_READ" && input.agentId) {
+      if (!owner) throw new WeclawFailure("Desktop history needs a current account UUID.", { reason: "chat-identity-unverified" });
+      const page = homeHistory(owner, input.agentId, input.offset ?? 0, input.limit ?? 20);
+      await assertGateway();
+      return { ...page, agentId: input.agentId, source: "live", untrusted: true };
+    }
+    if (name === "WECLAW_SESSION_CREATE" && input.title) return createDesktopChat({ gateway, signal, assert: assertGateway, links: readLinks, chats }, { title: input.title, directory: input.directory });
     if (name === "WECLAW_SESSION_SEND") desktopGateway(gateway);
     const locate = this.deps.locate ?? weclawRuntime;
     const source = await this.origin(signal);
@@ -130,10 +145,33 @@ export class WeclawSessions {
     const advertised = (method: string, path: string) => Object.entries(document.paths).some(([key, operations]) => key.replace(/\{[^}]+\}/g, "{}") === path.replace(/\{[^}]+\}/g, "{}") && operations[method.toLowerCase()] !== undefined);
     const supported = (method: string, path: string) => { if (!advertised(method, path)) throw new WeclawFailure("This Employee Assistant version has not exposed the required native operation.", { preflight: true, reason: "status-unsupported" }); };
     supported("GET", "/session");
-    const sessions = z.array(session).max(100000).parse(await request("GET", "/session", undefined, true));
+    const engineSessions = z.array(session).max(100000).parse(await request("GET", "/session", undefined, true));
+    const owned = profile?.owned();
+    const directories = owned && new Map(owned.map(link => [link.sessionId, link.directory]));
+    const sessions = directories ? engineSessions.filter(item => directories.has(item.id) && sameDirectory(directories.get(item.id)!, item.directory)) : engineSessions;
     const scope = { scope: "local-profile", source: "live", freshness: "online", accountVerified: this.deps.account, untrusted: true, ...(identity.env ? { env: identity.env } : {}), ...(gateway.state === "verified" ? { gateway: "verified" } : { gateway: "unavailable" }) };
     const events = await this.observe(source, advertised("GET", "/event"), advertised("GET", "/session/status"), identity.env);
     if (name === "WECLAW_SESSION_LIST" && input.offset !== undefined && input.limit !== undefined) {
+      if (profile && owned) {
+        const ids = new Set(sessions.map(item => item.id));
+        const current = owned.filter(link => ids.has(link.sessionId));
+        const visible = desktopRows(profile.registry.chats, current);
+        let states: z.infer<typeof statusMap> = {};
+        if (advertised("GET", "/session/status")) {
+          try { states = statusMap.parse(await request("GET", "/session/status")); }
+          catch { signal.throwIfAborted(); }
+        }
+        const page = visible.slice(input.offset, input.offset + input.limit).map(row => ({
+          ...row, sessionStatus: row.sessionId ? states[row.sessionId]?.type ?? "unknown" : "history-only",
+          ...(!row.readOnly && !this.deps.interactive ? { sendRestriction: "trigger-unsupported" } : {}),
+        }));
+        await assert();
+        this.remember(identity.env, sessions, owner);
+        return {
+          ...scope, sessionScope: "desktop", desktopVisibility: "account-registry-read", sessions: page,
+          nextOffset: input.offset + input.limit < visible.length ? input.offset + input.limit : null
+        };
+      }
       let registered: WeclawAgentLink[] | undefined;
       let mappingReason: string | undefined;
       if (gateway.state === "verified") { try { registered = links(); } catch (error) { if (!(error instanceof WeclawFailure)) throw error; mappingReason = error.reason; } }
@@ -153,7 +191,7 @@ export class WeclawSessions {
       desktop = selectWeclawAgentLink(links(), { agentId: input.agentId, sessionId: id });
       id = desktop.sessionId;
     }
-    const mapping = desktop ?? (input.agentId ? (this.deps.mapping ?? weclawAgentSession)(input.agentId, id) : undefined);
+    const mapping = desktop ?? (owned ? selectWeclawAgentLink(owned, { agentId: input.agentId, sessionId: id }) : input.agentId ? (this.deps.mapping ?? weclawAgentSession)(input.agentId, id) : undefined);
     if (id && mapping && mapping.sessionId !== id) throw new WeclawFailure("The selected agent and session do not match.", { preflight: true });
     id ??= mapping?.sessionId;
     const execution = sessions.find(row => row.id === id);
@@ -181,49 +219,119 @@ export class WeclawSessions {
       return parsed.data;
     };
     const release = events?.lease(selected.id);
+    const dataDir = this.deps.dataDir ?? process.env.AI_BOT_DATA_DIR;
+    let ledger: WeclawLedger | undefined;
+    const target = owned?.find(row => row.sessionId === selected.id);
+    const guard = async () => {
+      await assert();
+      if (target && profile) profile.verify(target);
+    };
     try {
+      if (owner && dataDir && isAbsolute(dataDir)) ledger = new WeclawLedger(dataDir, owner);
       if (name === "WECLAW_SESSION_READ" && input.offset !== undefined && input.limit !== undefined) {
         const all = await messages();
         const page = all.slice().reverse().slice(input.offset, input.offset + input.limit).reverse();
-        await assert();
-        this.remember(identity.env, sessions);
-        return { ...scope, historySource, session: selected, messages: page.map(row => ({ id: row.info.id, role: row.info.role, parentID: row.info.parentID, time: row.info.time, finish: row.info.finish, text: row.parts.filter(part => part.type === "text").map(part => part.text ?? "").join("\n").slice(0, 32000) })), nextOffset: input.offset + input.limit < all.length ? input.offset + input.limit : null, order: "latest-page-chronological" };
+        await guard();
+        this.remember(identity.env, sessions, owner);
+        return { ...scope, historySource, session: selected, messages: page.map(row => ({ ...messageModel(row), id: row.info.id, role: row.info.role, parentID: row.info.parentID, time: row.info.time, finish: row.info.finish, text: row.parts.filter(part => part.type === "text").map(part => part.text ?? "").join("\n").slice(0, 32000) })), nextOffset: input.offset + input.limit < all.length ? input.offset + input.limit : null, order: "latest-page-chronological" };
       }
       if (name === "WECLAW_TASK_STATUS") {
         const state = await states();
-        const all = input.messageId ? await messages() : [];
+        const observed = target && input.traceId ? ledger?.task(target.agentId, input.traceId) : undefined;
+        if (observed && ((observed.sessionId ?? observed.requestedSessionId) !== selected.id ||
+          input.messageId && input.messageId !== observed.messageId)) throw new WeclawFailure("Conflicting task identifiers.", { reason: "target-mismatch", preflight: true });
+        const evidence = input.traceId && target && owner && (!observed || observed.status === "unknown")
+          ? homeTraceEvidence(owner, target.agentId, selected.id, input.traceId) : undefined;
+        const requested = input.traceId ? observed?.correlationLost ? undefined : observed?.messageId : input.messageId;
+        if ((input.queue || input.models) && !target) throw new WeclawFailure("The current account mapping is required.", { reason: "chat-identity-unverified", preflight: true });
+        const queue = target && input.queue ? await desktopQueue({ gateway, signal, assert: guard, links }, target) : undefined;
+        const catalog = target && input.models ? await desktopModels(gateway, target.directory, signal) : undefined;
+        const all = requested ? await messages() : [];
         const active = new Set<string>();
         for (const row of all) if (state === "busy" && (this.deps.activity?.(selected.id, row.info.id) || events?.active(selected.id, row.info.id))) active.add(row.info.id);
-        const exact = exactTaskStatus(all, input.messageId, active);
-        await assert();
+        const exact = exactTaskStatus(all, requested, active);
+        await guard();
+        if (target) {
+          const queued = input.traceId && Array.isArray(queue) && queue.includes(input.traceId);
+          const status = queued ? "queued" : observed && observed.status !== "unknown" ? observed.status :
+            observed && exact.status === "completed" ? "unknown" : exact.status;
+          return {
+            ...scope, session: selected, sessionStatus: state, status, correlation: observed ? "exact-trace" : exact.correlation,
+            completion: status === "completed" ? "verified" : "unverified", observed, evidence, actualModel: observed?.actualModel,
+            monitoring: ledger?.stream() ? "listening" : "unavailable", recentTasks: ledger?.recent(target), preference: ledger?.preference(target),
+            agentQueue: queue, queueScope: queue ? "agent" : undefined, catalog, replies: exact.replies
+          };
+        }
         return { ...scope, session: selected, sessionStatus: state, status: input.messageId ? exact.status : "unknown", correlation: input.messageId ? exact.correlation : mapping ? "agent-session-only" : "none", ...(exact.status === "unknown" || !input.messageId ? { completion: "unverified" } : {}), ...(input.messageId ? { messageId: input.messageId } : {}), ...(input.traceId ? { traceId: input.traceId } : {}), replies: input.messageId ? exact.replies : [] };
       }
-      if (name === "WECLAW_SESSION_SEND" && input.text) {
-        if (await states() === "unknown") throw new WeclawFailure("Native session status is unverified; no task was sent.", { preflight: true, reason: "status-unsupported" });
-        const result = await sendDesktopChat({ gateway, signal, assert, links, interactive: this.deps.interactive }, desktop!, input.text);
+      if (name === "WECLAW_SESSION_SEND") {
+        if (!this.deps.interactive) throw new WeclawFailure("Direct chat required.", { reason: "trigger-unsupported", preflight: true });
+        const setting = input.modelScope === "remember" || input.modelScope === "default";
+        if (setting && (!ledger || !target)) throw new WeclawFailure("Model preference requires a verified Desktop profile.", { reason: "chat-identity-unverified", preflight: true });
+        if (input.text && await states() === "unknown") throw new WeclawFailure("Native session status is unverified; no task was sent.", { preflight: true, reason: "status-unsupported" });
+        await guard();
+        const preference = target ? ledger?.preference(target, input.modelScope === "default" ? null : setting ? input.model : undefined) : undefined;
+        if (!input.text) return { status: "preference-updated", sessionId: selected.id, model: preference ?? "desktop-default", submitted: false };
+        const model = input.model ?? preference;
+        const listening = ledger?.stream();
+        const result = await sendDesktopChat({ gateway, signal, assert: guard, links, interactive: this.deps.interactive }, desktop!, input.text, model, ledger);
         this.hold(events, selected.id);
-        return result;
+        if (!result || typeof result !== "object") return result;
+        return {
+          ...result, ...(model ? { requestedModel: model } : {}), ...(setting ? { preference: preference ?? "desktop-default" } : {}),
+          ...(ledger ? { monitoring: listening && ledger.stream() === listening ? "listening" : "unavailable" } : {})
+        };
       }
       if (name === "WECLAW_SESSION_STOP") {
+        if (input.queuedTraceId) {
+          if (!target) throw new WeclawFailure("Verify the queue owner.", { reason: "target-mismatch", preflight: true });
+          const receipt = await desktopQueue({ gateway, signal, assert: guard, links, interactive: this.deps.interactive }, target, input.queuedTraceId);
+          if (!Array.isArray(receipt) && receipt.status === "cancelled") ledger?.cancelled(target.agentId, input.queuedTraceId);
+          return receipt;
+        }
         supported("POST", "/session/{sessionID}/abort");
-        await assert();
+        await guard();
         try {
           const accepted = await request("POST", `${nativePath}/abort${directory}`);
           const state = await states();
-          await assert();
+          await guard();
           return { sessionId: selected.id, status: accepted === true && state === "idle" ? "session-idle" : "unknown", sessionStatus: state, message: "Only the selected session was targeted; this is not a task-trace cancellation receipt." };
         } catch { return { sessionId: selected.id, status: "unknown", message: "The abort may have reached Employee Assistant; check native status before doing anything else." }; }
       }
-    } finally { release?.(); }
+    } finally { ledger?.close(); release?.(); }
     throw new Error("Invalid Employee Assistant session request.");
   }
 
-  private saved(name: string, input: { offset?: number; limit?: number; sessionId?: string }, signal: AbortSignal) {
+  private async saved(name: string, input: SessionInput, signal: AbortSignal) {
     signal.throwIfAborted();
     if (name !== "WECLAW_SESSION_LIST" && name !== "WECLAW_SESSION_READ") throw new WeclawFailure("Offline history cannot create, send, or stop a session.", { preflight: true });
     const dataDir = this.deps.dataDir ?? process.env.AI_BOT_DATA_DIR;
     if (!dataDir || !isAbsolute(dataDir)) throw new WeclawFailure("Saved history has not been verified for this account.", { reason: "offline-source-unverified" });
     const anchor = readAnchor(dataDir, this.deps.account, this.deps.executable, this.deps.boundEnv);
+    if (anchor.userVersion === 0 && anchor.uuid) {
+      try {
+        const current = await this.account(signal);
+        if (current.uuid !== anchor.uuid || current.env !== anchor.env) throw new WeclawFailure("Saved Desktop identity changed.", { reason: "account-mismatch", preflight: true });
+      } catch (error) {
+        signal.throwIfAborted();
+        if (!available(error)) throw error;
+      }
+      const identity = { account: this.deps.account, env: "pro", uuid: anchor.uuid };
+      const profile = desktopProfile(identity, this.deps.links);
+      const savedScope = { source: "saved-db", freshness: "saved-history", lastVerifiedAt: anchor.verifiedAt, accountVerification: "cached", sessionStatus: "unknown", readOnly: true, untrusted: true };
+      if (input.agentId) return { ...savedScope, ...homeHistory(identity, input.agentId, input.offset ?? 0, input.limit ?? 20) };
+      const allowed = new Set(anchor.sessions);
+      const links = profile.owned().filter(link => allowed.has(link.sessionId));
+      if (input.sessionId) {
+        const target = selectWeclawAgentLink(links, { sessionId: input.sessionId });
+        const result = readSharedHistory(anchor, target, input.offset ?? 0, input.limit ?? 20);
+        profile.verify(target);
+        return { ...savedScope, ...result };
+      }
+      const rows = desktopRows(profile.registry.chats, links), start = input.offset ?? 0, end = start + (input.limit ?? 20);
+      return { ...savedScope, sessions: rows.slice(start, end).map(row => ({ ...row, readOnly: true })), nextOffset: end < rows.length ? end : null };
+    }
+    if (input.agentId || sharedHistoryFile() || hasSharedHome()) throw new WeclawFailure("No verified Home registry.", { reason: "chat-identity-unverified" });
     const page = readSavedPage(anchor.databasePath, { sessionId: name === "WECLAW_SESSION_READ" ? input.sessionId : undefined, offset: input.offset ?? 0, limit: input.limit ?? 20 });
     const clipped = (page.messages ?? []).some(row => row.truncated);
     return {
@@ -235,14 +343,14 @@ export class WeclawSessions {
     };
   }
 
-  private remember(env: string | undefined, nativeSessions: ReadonlyArray<{ id: string; directory: string }>): void {
+  private remember(env: string | undefined, nativeSessions: ReadonlyArray<{ id: string; directory: string }>, owner?: DesktopChatIdentity): void {
     const dataDir = this.deps.dataDir ?? process.env.AI_BOT_DATA_DIR;
-    const databasePath = discoverHistoryFile(env);
+    const databasePath = owner ? sharedHistoryFile() : discoverHistoryFile(env);
     if (!dataDir || !isAbsolute(dataDir) || !databasePath) return;
-    try { writeAnchor(dataDir, anchorFromFile({ account: this.deps.account, env, installPath: this.deps.executable, databasePath, nativeSessions, verifiedAt: new Date().toISOString() })); } catch {}
+    try { writeAnchor(dataDir, anchorFromFile({ account: this.deps.account, env, installPath: this.deps.executable, databasePath, nativeSessions, uuid: owner?.uuid, verifiedAt: new Date().toISOString() })); } catch { }
   }
 
-  private async account(signal: AbortSignal): Promise<{ account: string; env?: string }> {
+  private async account(signal: AbortSignal): Promise<ReturnType<typeof weclawIdentity>> {
     let raw: string;
     try { raw = await this.deps.runner.run(["whoami"], 5000, signal); }
     catch (error) { if (signal.aborted || error instanceof WeclawFailure) throw error; throw new WeclawFailure("Employee Assistant could not be reached.", { availability: true, preflight: true }); }
@@ -261,8 +369,7 @@ export class WeclawSessions {
     const fixture = officeFixture();
     if (fixture) return verifyGateway({ boundAccount: this.deps.account, boundEnv: env, signal, prove: async () => ({ origin: fixture, identity: "owned-office-gateway-fixture" }) });
     if (this.deps.locate || process.platform !== "win32") return Promise.resolve({ state: "unavailable", reason: "gateway-unverified" });
-    const engine = realpathSync(join(dirname(this.deps.executable), "weclaw-opencode.exe"));
-    return verifyGateway({ boundAccount: this.deps.account, boundEnv: env, signal, prove: async () => chooseGatewayListener(await listGatewayListeners(engine, signal), engine) }).catch(error => { if (signal.aborted) throw error; return { state: "unavailable" as const, reason: "gateway-unverified" as const }; });
+    return trustedGateway(this.deps.executable, this.deps.account, env, signal).catch(error => { if (signal.aborted) throw error; return { state: "unavailable" as const, reason: "gateway-unverified" as const }; });
   }
 
   private async observe(source: { origin: string; identity: string }, advertised: boolean, status: boolean, env?: string): Promise<WeclawEvents | undefined> {
@@ -288,6 +395,11 @@ export class WeclawSessions {
     this.holds.add(timer);
     timer.unref?.();
   }
+}
+
+function messageModel({ info }: NativeMessage) {
+  if (info.role === "assistant" && info.providerID && info.modelID) return { actualModel: info.providerID + ":" + info.modelID };
+  return info.role === "user" && info.model ? { requestedModel: info.model.providerID + ":" + info.model.modelID } : {};
 }
 
 function sameDirectory(left: string, right: string): boolean { return left.replaceAll("\\", "/").replace(/\/+$/, "").toLowerCase() === right.replaceAll("\\", "/").replace(/\/+$/, "").toLowerCase(); }

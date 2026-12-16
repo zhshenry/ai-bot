@@ -65,6 +65,6 @@ export class WelinkMailCache {
   preview(scope: string, ref: string) {
     const { summary: item, version } = this.get<CachedMessage>(scope, "message", ref);
     const from = typeof item.from === "string" ? item.from.slice(0, 200) : item.from ? { name: item.from.name?.slice(0, 200), address: item.from.address ?? item.from.emailAddress ?? null } : null;
-    return { id: ref, ref, version, bodyVersionVerified: Boolean(item.changeKey), subject: item.subject.slice(0, 200), subjectTruncated: item.subject.length > 200, from, time: item.dateTimeReceived ? Date.parse(item.dateTimeReceived) : null, isRead: item.isRead ?? null, hasAttachments: item.hasAttachments ?? null, preview: (item.bodyPreview ?? "").slice(0, 200) };
+    return { id: ref, ref, version, bodyVersionVerified: Boolean(item.changeKey), subject: item.subject.slice(0, 200), subjectTruncated: item.subject.length > 200, from: item.fromEmail ? { name: typeof from === "string" ? from : from?.name, address: item.fromEmail } : from, to: item.displayTo ? [item.displayTo.slice(0, 200)] : undefined, cc: item.displayCc ? [item.displayCc.slice(0, 200)] : undefined, conversationId: item.conversationId ? mailHash(item.conversationId) : undefined, time: item.dateTimeReceived ? Date.parse(item.dateTimeReceived) : null, isRead: item.isRead ?? null, hasAttachments: item.hasAttachments ?? null, preview: (item.bodyPreview ?? "").slice(0, 200) };
   }
 }

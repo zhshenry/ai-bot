@@ -1,3 +1,4 @@
+import { referencesWelinkBody } from "../native-office/welink-bodies.ts";
 import { userError } from "../user-errors.ts";
 import { threadReadVersion } from "../thread-read-version.ts";
 import { readBotExchange } from "../bot-exchange.ts";
@@ -26,7 +27,7 @@ import {
   listMessageFolder, MESSAGE_FILE_DOWNLOAD_MAX_BYTES, MESSAGE_FILE_MAX_BYTES, messageAttachmentName, messageFileDisposition, messageFileDownloadName, messageFolderEntryName,
   messageImageTargetAt, messageReferencesFile, openMessageFile, openMessageFolderEntry, referencedFileName,
 } from "../message-file.ts";
-import { resolveRequestAuth, type RequestAuth, type ResolveOptions } from "../request-auth.ts";
+import { ownerOrAdmin, resolveRequestAuth, type RequestAuth, type ResolveOptions } from "../request-auth.ts";
 import type { queuedSteerSnapshot } from "../steer-queue.ts";
 import type { BotRecord, GroupRecord, Message, Store } from "../store.ts";
 import { answerAsleep, backgroundWhileAsleep } from "../cloud-power.ts";
@@ -39,6 +40,7 @@ const UPLOADED_NAME = /^[A-Za-z0-9-]+\.[A-Za-z0-9]{1,10}$/;
 export type MessagePage = { messages: Array<Message | Record<string, unknown>>; hasMore?: boolean; activeLeafId: string | null };
 
 export interface ThreadRouteDeps {
+  welinkBody?: import("../native-office/connections.ts").NativeOfficeConnections["readBody"];
   store: Pick<Store,
     | "activeLeaf" | "activePath" | "bot" | "botByThread" | "bots" | "groupByThread" | "groupTaskByThread" | "groups" | "messagesFor"
     | "onChange" | "sections" | "taskByThread" | "tasks">;
@@ -202,6 +204,28 @@ export function createThreadRoutes(deps: ThreadRouteDeps): RouteHandler {
         "cache-control": "private, no-store",
       });
       return res.end(bytes);
+    }
+
+    m = path.match(/^\/api\/threads\/([\w-]+)\/messages\/([\w-]+)\/welink-body$/);
+    if (m && method === "GET") {
+      res.setHeader("Cache-Control", "private, no-store");
+      const [, threadId, id] = m;
+      const unavailable = () => json(res, 404, { error: "WeLink content unavailable. Repeat the original query." });
+      if (!deps.welinkBody || !ownerOrAdmin(auth) || !visible.thread(threadId)) return unavailable();
+      const key = url.searchParams.get("key") ?? "", offset = url.searchParams.get("offset") ?? "0";
+      if (!/^wb_[0-9a-f]{32}$/.test(key) || !/^\d{1,8}$/.test(offset)) return unavailable();
+      const row = readMessage(threadId, id);
+      const botId = row?.from?.botId ?? store.botByThread(threadId)?.id;
+      if (!botId || !visible.bot(botId) || !row?.turnId || row.kind !== "activity" || row.tool?.ok !== true || row.tool.partial || row.tool.clipped || !referencesWelinkBody(row.tool.output, key)) return unavailable();
+      const abort = new AbortController();
+      const closed = () => abort.abort();
+      res.once("close", closed);
+      try {
+        const body = await deps.welinkBody({ botId, threadId, turnId: row.turnId, interactive: true }, key, Number(offset), abort.signal);
+        if (!body || !visibleTo(viewerFor(auth)).thread(threadId) || readMessage(threadId, id)?.tool?.output !== row.tool.output) return unavailable();
+        return json(res, 200, body);
+      } catch { return unavailable(); }
+      finally { res.off("close", closed); }
     }
 
     m = path.match(/^\/api\/threads\/([\w-]+)\/messages\/([\w-]+)\/tool$/);

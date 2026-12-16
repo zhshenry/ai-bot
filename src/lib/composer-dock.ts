@@ -22,15 +22,20 @@ export function useComposerDockPad(ref: RefObject<HTMLElement | null>) {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
+    const frame = el.closest<HTMLElement>("[data-glass-frame]");
     const apply = () => {
       const dock = el.getBoundingClientRect();
+      frame?.style.setProperty("--chat-dock-height", `${Math.ceil(dock.height)}px`);
       setHeight(dock.height);
       setBox(messageBoxHeight(dock, el.querySelector("[data-look=composer]")?.getBoundingClientRect()));
     };
     apply();
     const observer = new ResizeObserver(apply);
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      frame?.style.removeProperty("--chat-dock-height");
+    };
   }, [ref]);
   const measured = height > 0 ? height : FALLBACK_COMPOSER_PX;
   return { pad: transcriptEndPad(measured), height: measured, box: box > 0 ? box : measured };

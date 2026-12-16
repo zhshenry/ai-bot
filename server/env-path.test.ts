@@ -612,6 +612,26 @@ IF EXIST "%NPM_PREFIX_${upper}_CLI_JS%" (
 };
 
 describe("resolveCli", () => {
+  const proxy = join("app resources", "server", "harness-mcp-proxy.js");
+  const revision = "00000000-0000-4000-8000-000000000001";
+  it.each([
+    [proxy, "desktop", revision, "qoder-cn-desktop"],
+    [proxy, "desktop", revision, "trae-cn-desktop"],
+    [proxy, "workbuddy", revision],
+    [proxy, "codeai", revision],
+    ["native-office-mcp.js", "welink"],
+  ])("runs the internal %s %s probe in Node mode (%s %s)", (...args) => {
+    expect(resolveCli(process.execPath, args)).toEqual({ command: process.execPath, args, env: { ELECTRON_RUN_AS_NODE: "1" } });
+  });
+
+  it("does not switch unrelated commands or malformed desktop descriptors into Node mode", () => {
+    const args = [proxy, "desktop", revision, "trae-cn-desktop"];
+    expect(resolveCli("other-app", args).env).toBeUndefined();
+    for (const invalid of [[proxy, "desktop", revision, "other"], [proxy, "desktop", "bad", args[3]], [...args, "extra"], ["other.js", ...args.slice(1)]]) {
+      expect(resolveCli(process.execPath, invalid).env).toBeUndefined();
+    }
+  });
+
   it.skipIf(process.platform === "win32")("is identity off Windows — the kernel already resolves PATH and #!", () => {
     expect(resolveCli("claude", ["-p", "hi"])).toEqual({ command: "claude", args: ["-p", "hi"] });
   });

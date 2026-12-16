@@ -1,0 +1,38 @@
+{
+  "checks": [
+    [
+      "unknown",
+      "网络未确认",
+      "unavailable"
+    ],
+    [
+      "public",
+      "公有网络",
+      "online"
+    ],
+    [
+      "w3",
+      "内网",
+      "welink"
+    ],
+    [
+      "idata",
+      "内网",
+      "welink"
+    ],
+    [
+      "unknown",
+      "网络未确认",
+      "unavailable"
+    ]
+  ],
+  "screenshots": [
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\feedback-network-20261216\\electron-1797393523882\\unknown-0.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\feedback-network-20261216\\electron-1797393523882\\public-1.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\feedback-network-20261216\\electron-1797393523882\\w3-2.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\feedback-network-20261216\\electron-1797393523882\\idata-3.png",
+    "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\feedback-network-20261216\\electron-1797393523882\\unknown-4.png"
+  ],
+  "fixture": "Isolated network adapter, W3, iData and health responses; no submission",
+  "passed": true
+}

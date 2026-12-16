@@ -67,6 +67,8 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; strok
 .win[data-variant="after"] .row.sel { background: #ffffffe6; box-shadow: 0 1px 2px #1c20270d, 0 3px 10px #1c20270a; }
 .row .txt { display: flex; flex-direction: column; min-width: 0; }
 .foot { position: absolute; left: 14px; display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+.win[data-variant="before"] .foot { top: 538px; }
+.win[data-variant="before"] .foot.account { top: 571px; }
 .foot .ic { width: 26px; height: 26px; border-radius: 50%; background: #ffffffd9; display: grid; place-items: center; color: var(--ink2); }
 .foot .ic svg { width: 14px; height: 14px; }
 .foot .ic.g { background: transparent; border: 1.5px solid var(--ink2); width: 24px; height: 24px; font-size: 9px; }
@@ -79,7 +81,7 @@ svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; strok
 .win[data-variant="after"] .pane .fade { height: 58px; background: linear-gradient(to bottom, #ffffff00, #ffffffeb 70%); }
 .pane .topfade { position: absolute; left: 0; right: 0; top: 0; height: 0; pointer-events: none; z-index: 2; }
 .win[data-variant="after"] .pane .topfade { height: 46px; background: linear-gradient(to bottom, #fffffff0, #ffffff00); }
-.win[data-variant="after"] .col { top: -50px; }
+.win[data-variant="after"] .col { top: 42px; }
 .pill { position: absolute; display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 12px 0 7px; border-radius: var(--pill-radius); background: #fffffff2; box-shadow: var(--pane-shadow); font-size: 11.5px; font-weight: 500; z-index: 3; }
 .win[data-variant="before"] .pill { box-shadow: inset 0 1px 0 #ffffffd9, 0 4px 14px #2925210a; }
 .pill .av { width: 18px; height: 18px; }
@@ -125,10 +127,10 @@ code { font-family: "Geist Mono", Consolas, "Cascadia Mono", monospace; font-siz
 /* ================= proposal v2: paper on frosted glass ================= */
 .scroll { position: absolute; inset: 0; overflow: hidden; }
 .win[data-variant="after"] {
-  --ink: #20242b; --ink2: #434a56; --ink3: #6b7280;
+  --ink: #262c2a; --ink2: #343d39; --ink3: #525b55; --accent: #315f60;
   --radius-ctl: 8px; --radius-block: 12px; --radius-card: 16px; --radius-pane: 20px;
-  --pane-bg: linear-gradient(160deg, #ffffff9e, #fffdf88f);
-  --pane-blur: blur(38px) saturate(1.25);
+  --pane-bg: rgb(255 252 246 / 53%);
+  --pane-blur: blur(10px) saturate(1.04);
   --pane-shadow: inset 0 0 0 1px #ffffffb3, inset 0 1px 0 #fff, 0 20px 44px #3c2f1c24, 0 2px 6px #3c2f1c14;
   --pane-top: 38px; --pane-right: 12px; --pane-bottom: 12px; --pane-radius: var(--radius-pane);
   --bubble-bg: #ffffff; --bubble-border: transparent; --bubble-shadow: 0 1px 1px #3c2f1c0a, 0 10px 26px #3c2f1c14; --bubble-radius: var(--radius-card);
@@ -136,22 +138,33 @@ code { font-family: "Geist Mono", Consolas, "Cascadia Mono", monospace; font-siz
   --side-bg: transparent; --side-blur: none; --side-ink2: #424955; --ctl-bg: transparent; --ctl-blur: none;
   --row-radius: var(--radius-block);
   background:
-    linear-gradient(90deg, #fbf8f1b8 0, #fbf8f18a 190px, #fbf8f124 560px, #fbf8f10f 100%),
+    linear-gradient(90deg, #fbf8efd6, #fbf8efc2 192px, #fffbf519 417px, #f2eee61c),
     linear-gradient(#fff3df12, #e7edf122), url("../../../../../../src/assets/onosan/windowlight.jpg") 38% 42% / cover, #d9d3c8;
 }
 .win[data-variant="after"] .fade, .win[data-variant="after"] .topfade { display: none; }
-.win[data-variant="after"] .scroll { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34px, #000 calc(100% - 74px), transparent calc(100% - 18px)); mask-image: linear-gradient(to bottom, transparent 0, #000 34px, #000 calc(100% - 74px), transparent calc(100% - 18px)); }
+.win[data-variant="after"] .scroll { bottom: 62px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; mask-image: linear-gradient(to bottom, transparent, #000 34px); }
+.win[data-variant="after"] .col { padding-bottom: 12px; }
 .win[data-variant="after"] .ctrls { top: 6px; right: 14px; gap: 18px; color: #2d333d; }
 .win[data-variant="after"] .tile { border-radius: var(--radius-card); background: #ffffff8c; border: 1px solid #ffffffb8; box-shadow: 0 8px 22px #3c2f1c1a, 0 1px 2px #3c2f1c10; backdrop-filter: blur(16px); }
 .win[data-variant="after"] .row.sel { background: #ffffffb8; box-shadow: inset 0 0 0 1px #ffffffcc, 0 4px 14px #3c2f1c14; backdrop-filter: blur(14px); }
-.win[data-variant="after"] .row .s { color: #4b525e; }
-.win[data-variant="after"] .group { color: #4b525e; font-weight: 500; letter-spacing: .04em; }
-.win[data-variant="after"] .foot .ic, .win[data-variant="after"] .gridbtn { background: #ffffff99; box-shadow: inset 0 0 0 1px #ffffffb3; }
+.win[data-variant="after"] .side { padding: 103px 9px 0; }
+.win[data-variant="after"] .row { position: static; min-height: 48px; padding: 5px 7px; }
+.win[data-variant="after"] .row .t { font-size: 14px; line-height: 19px; font-weight: 550; }
+.win[data-variant="after"] .row .s { font-size: 13px; line-height: 18px; color: var(--ink2); }
+.win[data-variant="after"] .group { position: static; margin: 10px 7px 3px; color: #323b38; font-size: 13px; font-weight: 550; letter-spacing: .025em; }
+.win[data-variant="after"] .foot { top: auto; bottom: 53px; font-size: 14px; font-weight: 500; }
+.win[data-variant="after"] .account, .win[data-variant="after"] .gridbtn { top: auto; bottom: 9px; }
+.win[data-variant="after"] .foot .ic, .win[data-variant="after"] .gridbtn { width: 36px; height: 36px; background: #fffefa; box-shadow: inset 0 0 0 1px #453c2910; }
+.win[data-variant="after"] .foot .ic.g { color: #303935; border: 0; font-size: 14px; font-weight: 550; }
+.win[data-variant="after"] .gridbtn { left: auto; right: 16px; }
 .win[data-variant="after"] .pill { background: #ffffffd9; box-shadow: inset 0 0 0 1px #ffffffcc, 0 6px 16px #3c2f1c14; backdrop-filter: blur(14px); }
-.win[data-variant="after"] .comp { background: #ffffffe6; border-radius: 18px; height: 34px; bottom: 14px; box-shadow: inset 0 0 0 1px #ffffffd9, 0 10px 28px #3c2f1c1f, 0 1px 3px #3c2f1c14; backdrop-filter: blur(14px); }
-.win[data-variant="after"] .down { bottom: 58px; background: #ffffffeb; border: 0; box-shadow: 0 4px 14px #3c2f1c24; }
+.win[data-variant="after"] .comp { left: 74px; width: 672px; background: #fffefa; border-radius: 20px; height: 40px; bottom: 14px; font-size: 13px; box-shadow: 0 7px 24px #5c4d3614, 0 1px 4px #5c4d360d; }
+.win[data-variant="after"] .comp .go { background: var(--accent); }
+.win[data-variant="after"] .down { left: auto; right: 40px; bottom: 20px; width: 28px; height: 28px; background: #fffefa; color: var(--accent); border: 0; box-shadow: 0 4px 14px #3c2f1c24; cursor: pointer; }
+.win[data-variant="after"] .down[hidden] { display: none; }
 .win[data-variant="after"] .m1 .tbl { border: 1px solid var(--table-line); }
-.win[data-variant="after"] .tr { border-top-color: var(--table-line); }
+.win[data-variant="after"] .tr { height: auto; min-height: 29px; border-top-color: var(--table-line); }
+.win[data-variant="after"] .tr .v { white-space: normal; overflow-wrap: anywhere; padding-block: 5px; padding-right: 10px; }
 .win[data-variant="after"] .tr:first-child { color: var(--ink3); font-size: 10.5px; }
 .win[data-variant="after"] .tr:first-child .k, .win[data-variant="after"] .tr:first-child .v { font-weight: 500; }
 .win[data-variant="after"] .tr .k { font-weight: 500; color: var(--ink2); }
@@ -159,11 +172,13 @@ code { font-family: "Geist Mono", Consolas, "Cascadia Mono", monospace; font-siz
 .win[data-variant="after"] .cblock .tools { background: #ffffffe6; box-shadow: 0 1px 3px #3c2f1c14; border-radius: 8px; }
 .win[data-variant="after"] .bubble { color: #20242b; }
 .win[data-variant="after"] .acts, .win[data-variant="after"] .time { color: #5b6270; }
-.win[data-variant="after"] .note { color: #4b525e; }</style>
+.win[data-variant="after"] .note { color: var(--ink2); font-size: 12px; }
+.win[data-variant="after"] .m2 { font-size: 13.5px; line-height: 1.53; }
+</style>
 </head>
 <body>
 <script>
-  const variant = new URLSearchParams(location.search).get("variant") === "after" ? "after" : "before";
+  const variant = new URLSearchParams(location.search).get("variant") === "before" ? "before" : "after";
   document.write(`<div class="win" data-variant="${variant}">`);
 </script>
   <div class="side">
@@ -180,8 +195,8 @@ code { font-family: "Geist Mono", Consolas, "Cascadia Mono", monospace; font-siz
     <div class="group" style="top:240px">开发团队</div>
     <div class="row" style="top:261px; height:38px"><div class="av red" style="background:radial-gradient(circle at 40% 30%,#ff9a8a,#e5483e 72%)"></div><div class="txt"><span class="t">CODEX监管员</span><span class="s">这四条规则已经保存在我即…</span></div></div>
 
-    <div class="foot" style="top:538px"><div class="ic"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg></div><span>收件箱</span></div>
-    <div class="foot" style="top:571px"><div class="ic g">O</div><span>OnOSaN</span></div>
+    <div class="foot"><div class="ic"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg></div><span>收件箱</span></div>
+    <div class="foot account"><div class="ic g">O</div><span>OnOSaN</span></div>
     <div class="gridbtn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
   </div>
 
@@ -226,12 +241,23 @@ code { font-family: "Geist Mono", Consolas, "Cascadia Mono", monospace; font-siz
     </div></div></div>
 
     <div class="fade"></div>
-    <div class="down"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+    <button type="button" class="down" aria-label="回到底部"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
     <div class="comp"><svg class="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="grow">给 WB打卡鸡 发消息</span><span class="sp"></span><svg class="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12v0M9 8v8M13 5v14M17 9v6M21 12v0"/></svg></span></div>
   </div>
 <script>document.write("</div>");</script>
+<script>
+  if (variant === "after") {
+    const transcript = document.querySelector(".scroll");
+    const jump = document.querySelector(".down");
+    const updateJump = () => { jump.hidden = transcript.scrollHeight - transcript.scrollTop - transcript.clientHeight < 2; };
+    transcript.addEventListener("scroll", updateJump);
+    jump.addEventListener("click", () => { transcript.scrollTop = transcript.scrollHeight; });
+    document.fonts.ready.then(updateJump);
+  }
+</script>
 </body>
 </html>
+
 
 
 

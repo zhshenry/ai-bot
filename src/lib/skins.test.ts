@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { contrastRatio } from "./color-contrast";
 import { SKINS, SKIN_IDS, DEFAULT_SKIN_CHOICE, PRIOR_INSTALL_SKIN, THEME_SKINS, resolveSkin } from "./skins";
 import en from "@/locales/en.json";
 
@@ -20,6 +21,20 @@ const blocks = new Set(
 );
 
 describe("skins", () => {
+  it("keeps My Themes readable on opaque cards, side panels and outgoing bubbles", () => {
+    const accents = new Set<string>();
+    for (const id of SKIN_IDS.filter(id => id.startsWith("onosan-"))) {
+      const values = Object.fromEntries([...skinBody(id).matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/gi)].map(([, key, hex]) => [key, hex]));
+      const accent = values["ono-accent"];
+      accents.add(accent);
+      expect(contrastRatio(accent, values["color-bubble-user-ink"]), id).toBeGreaterThanOrEqual(4.5);
+      for (const background of ["ono-paper", "color-panel", "color-inset"]) {
+        expect(contrastRatio(values["ono-ink"], values[background]), id).toBeGreaterThanOrEqual(7);
+      }
+    }
+    expect(accents.size).toBe(8);
+  });
+
   it("gives every registered skin a stylesheet block", () => {
     for (const id of SKIN_IDS) expect(blocks).toContain(id);
   });

@@ -12,6 +12,7 @@ test("real Pi and native MCP page, read, deduplicate and stop at one-question re
     let raw = ""; for await (const chunk of req) raw += chunk;
     const { args } = JSON.parse(raw) as { args: string[] }; calls.push(args);
     if (args[0] === "auth") return res.end("UID: owner\nUser Token: valid (expires in 1h)\nRefresh Token: valid");
+    if (args[0] === "contact" && args[1] === "detail") return res.end(JSON.stringify([{ personAccount: "peer", chineseName: "小明" }]));
     if (args[1] !== "query-history-message") { res.statusCode = 400; return res.end("Unexpected business operation"); }
     const anchorAt = args.indexOf("--message-id"), anchor = anchorAt < 0 ? 0n : BigInt(args[anchorAt + 1]!);
     const count = Number(args[args.indexOf("--query-count") + 1]);
@@ -51,6 +52,17 @@ test("real Pi and native MCP page, read, deduplicate and stop at one-question re
     expect(turns).toHaveLength(4);
     const repeated = outputs(turns[0]), paged = outputs(turns[1]), capped = outputs(turns[2]);
     expect(repeated[0].items).toHaveLength(20); expect(repeated.slice(1).every((page: { items: unknown[]; unchanged: unknown[] }) => page.items.length === 0 && page.unchanged.length === 20)).toBe(true);
+    const first = repeated[0].items[0];
+    expect(first).toMatchObject({ senderName: "小明", bodyKey: expect.stringMatching(/^wb_[a-f0-9]{32}$/) });
+    const history = await request("GET", `/api/bots/${bot.id}?messages=100`);
+    const row = history.bot.messages.find((m: { tool?: { output?: string } }) => m.tool?.output?.includes(first.bodyKey));
+    expect(row?.turnId).toBeTruthy();
+    const path = `/api/threads/${bot.threadId}/messages/${row.id}/welink-body?key=`;
+    const start = await request("GET", path + first.bodyKey);
+    const end = await request("GET", path + first.bodyKey + "&offset=" + start.nextOffset);
+    expect(start.text + end.text).toBe(records.at(-1)!.content);
+    expect(end.nextOffset).toBeNull();
+    await request("GET", path + paged[0].items[0].bodyKey, undefined, 404);
     const previews = [paged[0], paged[3], paged[4]];
     expect(new Set(previews.flatMap(page => page.items.map((item: { id: string }) => item.id))).size).toBe(45);
     expect(paged[4].coverage).toMatchObject({ mode: "previews", complete: true, read: 45 });
@@ -60,7 +72,8 @@ test("real Pi and native MCP page, read, deduplicate and stop at one-question re
     const invalid = turns[3].evidence[0].event;
     expect(invalid.ok).toBe(false);
     expect(JSON.parse(invalid.output)).toMatchObject({ error: { code: "invalid_reference", coverage: { complete: false }, instruction: expect.stringContaining("Use") } });
-    expect(calls.filter(args => args[0] !== "auth").every(args => args[1] === "query-history-message")).toBe(true);
+    expect(calls.filter(args => args[0] === "contact")).toEqual(Array.from({ length: 3 }, () => ["contact", "detail", "peer"]));
+    expect(calls.filter(args => args[0] !== "auth" && args[0] !== "contact").every(args => args[1] === "query-history-message")).toBe(true);
     Object.assign(report, { passed: true, repeatedReads: repeated.length, uniquePreviews: 45, fullTextVerified: true, readingLimitObserved: true, invalidReferenceGuidance: true, nativeReadCalls: calls.filter(args => args[1] === "query-history-message").length, fixture: fixture.info, turns });
   } finally {
     const sdk = join(fixture.info.dataDir, "room-plan.json.evidence.jsonl");

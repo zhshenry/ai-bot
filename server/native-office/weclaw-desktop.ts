@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { modelFields, modelName, traceName, type WeclawLedger } from "./weclaw-tracking.ts";
 import { realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { isAbsolute, join, relative } from "node:path";
@@ -105,7 +106,7 @@ export async function createDesktopChat(context: DesktopContext, input: { title:
   }
 }
 
-export async function sendDesktopChat(context: DesktopContext, selected: WeclawAgentLink, text: string): Promise<unknown> {
+export async function sendDesktopChat(context: DesktopContext, selected: WeclawAgentLink, text: string, model?: string, ledger?: WeclawLedger) {
   const target = { ...selected };
   const origin = desktopGateway(context.gateway);
   if (!context.interactive) throw new WeclawFailure("Native background request context is not verified.", { reason: "trigger-unsupported", preflight: true });
@@ -118,9 +119,11 @@ export async function sendDesktopChat(context: DesktopContext, selected: WeclawA
   };
   assertMapping();
   const traceId = randomBytes(16).toString("hex");
+  const override = model ? { model: modelFields(model) } : {};
+  ledger?.submit(target, traceId, model);
   try {
     const requestContext = target.groupId === "default" ? { trigger: "interactive", channel: "dm" } : { trigger: "interactive", channel: "group", groupId: target.groupId };
-    const response = await readLoopbackResponse(origin, `/v1/agents/${encodeURIComponent(target.agentId)}/chat`, context.signal, { method: "POST", body: { text, mode: "task", trace_id: traceId, requestContext } });
+    const response = await readLoopbackResponse(origin, `/v1/agents/${encodeURIComponent(target.agentId)}/chat`, context.signal, { method: "POST", body: { text, mode: "task", trace_id: traceId, requestContext, ...override } });
     await context.assert();
     assertMapping();
     const receipt = z.object({ ok: z.literal(true), agent_id: agentId, trace_id: z.literal(traceId), status: z.string().optional(), session_id: z.string().regex(/^ses_[a-zA-Z0-9]{1,160}$/).optional() }).parse(response.body);
@@ -131,4 +134,56 @@ export async function sendDesktopChat(context: DesktopContext, selected: WeclawA
   } catch (error) {
     return { status: "unknown", agentId: target.agentId, requestedSessionId: target.sessionId, traceId, targetVerification: "unverified", completion: "unverified", error: receiptFailure(error, "WECLAW_SESSION_SEND"), message: "The task may have reached Desktop. Inspect the original task using this dispatch trace; never resend automatically." };
   }
+}
+
+export async function desktopQueue(context: DesktopContext, target: WeclawAgentLink, cancel?: string) {
+  const origin = desktopGateway(context.gateway);
+  const path = "/v1/agents/" + encodeURIComponent(target.agentId) + "/chat/queue";
+  const check = async () => {
+    await context.assert();
+    const found = selectWeclawAgentLink(context.links(), target);
+    if (found.groupId !== target.groupId || found.directory !== target.directory) throw new WeclawFailure("Desktop queue changed.", { reason: "source-changed", preflight: true });
+  };
+  await check();
+  const response = await readLoopbackResponse(origin, path, context.signal);
+  const { queue } = z.object({ ok: z.literal(true), agent_id: z.literal(target.agentId), queue: z.array(z.object({ trace_id: traceName })).max(10000) }).parse(response.body);
+  await check();
+  if (!cancel) return queue.map(row => row.trace_id);
+  if (!context.interactive || queue.filter(item => item.trace_id === cancel).length !== 1) throw new WeclawFailure("Choose an exact waiting trace in a direct confirmed chat.", { reason: "target-mismatch", preflight: true });
+  try {
+    const receipt = await readLoopbackResponse(origin, path + "/" + encodeURIComponent(cancel), context.signal, { method: "DELETE" });
+    await check();
+    const removed = z.object({ removed: z.literal(true), ok: z.literal(true).optional(), agent_id: z.literal(target.agentId).optional(), trace_id: z.literal(cancel).optional() }).safeParse(receipt.body);
+    if (removed.success && receipt.status === 200) return { status: "cancelled", traceId: cancel, agentId: target.agentId };
+  } catch { /* A dropped cancellation receipt does not authorize a second DELETE. */ }
+  return { status: "unknown", traceId: cancel, retryable: false };
+}
+
+export async function desktopModels(gateway: GatewayDecision, directory: string, signal: AbortSignal) {
+  const response = await readLoopbackResponse(desktopGateway(gateway), "/v1/config/opencode/global/models?directory=" + encodeURIComponent(directory), signal);
+  const models = new Set<string>();
+  const collect = (input: unknown, provider?: string, depth = 0) => {
+    if (!input || depth > 5 || models.size >= 1000) return;
+    if (typeof input === "string" && provider) {
+      const id = modelName.safeParse(input.includes(":") ? input : provider + ":" + input);
+      if (id.success) models.add(id.data);
+    }
+    if (Array.isArray(input)) { for (const item of input) collect(item, provider, depth + 1); return; }
+    if (typeof input !== "object") return;
+    const row = input as Record<string, unknown>;
+    const p = row.providerID ?? row.providerId ?? provider;
+    const m = row.modelID ?? row.modelId ?? row.id;
+    if (typeof p === "string" && typeof m === "string" && !row.models) {
+      const id = modelName.safeParse(p + ":" + m);
+      if (id.success) models.add(id.data);
+    }
+    if (row.models && typeof row.models === "object") {
+      const source = typeof row.id === "string" ? row.id : typeof p === "string" ? p : undefined;
+      collect(Array.isArray(row.models) ? row.models : Object.values(row.models), source, depth + 1);
+    }
+    collect(row.providers, undefined, depth + 1);
+    collect(row.data, undefined, depth + 1);
+  };
+  collect(response.body);
+  return { models: [...models], source: "project-catalog", verifiedAvailability: false, formatVerified: models.size > 0 };
 }

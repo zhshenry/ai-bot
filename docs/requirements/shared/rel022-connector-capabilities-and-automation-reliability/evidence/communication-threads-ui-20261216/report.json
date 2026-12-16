@@ -1,0 +1,37 @@
+{
+  "errors": [],
+  "rows": [
+    {
+      "name": "thread",
+      "overflow": 0
+    },
+    {
+      "name": "summary",
+      "overflow": 0
+    },
+    {
+      "name": "history",
+      "overflow": 0
+    },
+    {
+      "name": "multi",
+      "overflow": 0
+    },
+    {
+      "name": "expanded",
+      "overflow": 0
+    },
+    {
+      "name": "mail",
+      "overflow": 0
+    },
+    {
+      "name": "narrow",
+      "overflow": 0
+    },
+    {
+      "name": "four",
+      "overflow": 0
+    }
+  ]
+}

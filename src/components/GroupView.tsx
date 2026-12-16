@@ -11,6 +11,8 @@ import { ScreenFrame } from "./ScreenFrame";
 import { RoomHoldsBanner } from "./RoomHoldsBanner";
 import { ThreadChip } from "./ThreadChip";
 import { ToolActivity } from "./ToolActivity";
+import { isCommunicationActivity } from "@/lib/communication-card-data";
+import { WeLinkReceivedCards } from "./WeLinkCommunication";
 import { TurnPresence } from "./TurnPresence";
 import { showToolCallsEnabled } from "@/lib/feature-flags";
 import { CompactionChip, DigestChip } from "./DigestChip";
@@ -195,7 +197,7 @@ export const Transcript = memo(function Transcript({
         const prev = previous && (previous.kind === "run" ? previous.messages.at(-1) : previous.message);
         const first = item.kind === "run" ? item.messages[0] : item.message;
         const newDay = !prev || localDay(prev.at) !== localDay(first.at);
-        const divider = dividerAbove(item.kind === "run" ? item.messages : [item.message]);
+        const divider = dividerAbove(item.kind === "run" ? item.messages : item.queries ?? [item.message]);
         if (item.kind === "run") {
           if (!showToolCalls) return divider && <div key={item.id} className="contents">{divider}</div>;
           const cluster = runShowsSpeaker(items, i, showToolCalls);
@@ -271,7 +273,7 @@ export const Transcript = memo(function Transcript({
             </div>
           ) : m.kind === "activity" && m.tool ? (
             roomActivityVisible(m, showToolCalls) ? (
-              m.dataResult ? <DataResultChip message={m} /> : isStatusActivity(m) ? <StatusActivityRow message={m} /> : <RoomToolChip message={m} roomId={group.id} threadId={group.threadId} live={liveTools.has(m.id)} locale={locale} />
+              m.dataResult ? <DataResultChip message={m} /> : isStatusActivity(m) ? <StatusActivityRow message={m} /> : isCommunicationActivity(m) ? <WeLinkReceivedCards message={m} queries={item.queries} threadId={group.threadId} /> : <RoomToolChip message={m} roomId={group.id} threadId={group.threadId} live={liveTools.has(m.id)} locale={locale} />
             ) : null
           ) : m.kind === "screen" ? (
             <ScreenFrame threadId={group.threadId} message={m} />

@@ -1,0 +1,241 @@
+{
+  "scope": "Bot 侧栏四页签与电脑直达入口",
+  "head": "df79d15be4a72ac3a9b17a080ccf4f5f83935d12",
+  "finishedAt": "2026-12-16T05:05:42.102Z",
+  "localStatus": "passed",
+  "receipt": ".aibot-scratch/verify-evidence/bot-four-tabs-20261216/tabs-handoff-1/receipt.json",
+  "receiptSha256": "4d934a0129a7c3fb766ff769cdf1292449ef4371d6aa7a6395caacb9f24c3521",
+  "files": [
+    {
+      "file": "src/components/BotSettingsDialog.library.test.ts",
+      "object": "a59f16ab4e6e6e13a8c8941afc5344e69b4677e0",
+      "sha256": "ed49292aa8e79430951d740e80c6ee9c7150d807a7b62fc994de5d8ba6129cb3"
+    },
+    {
+      "file": "scripts/testing/org-library-ui.e2e.test.ts",
+      "object": "47e51b462c2db6681070b4067fcb8f705b2ae90e",
+      "sha256": "9b948b87833cb1c8cd29b5e014e2b03bb2742e7595f9a1f1d41bb9e32acaac20"
+    },
+    {
+      "file": "src/components/bot-panel/PanelShell.tsx",
+      "object": "71998638073172670bcbd707e565f078c72933c6",
+      "sha256": "d22059e6ce6164bee976f36d9c76c7533a22076b8d42238a111fdd3223bfeabe"
+    },
+    {
+      "file": "src/components/bot-panel/ComputerTab.tsx",
+      "object": "48f4e1fad8065048c4da04818ea80a4496858830",
+      "sha256": "0be56af7960ca482a3f57d1e7ef6c86e2521a93392f1e0e3228c2047c4196e57"
+    },
+    {
+      "file": "src/components/bot-panel/SettingsPage.tsx",
+      "object": "7b0be05c03c15b5b568d998bc7f5b806afac37cd",
+      "sha256": "0eb4f0083ac5ba39a6f1d67270d6785dd1a4f23f0a8a6c8da0f477ece20e0745"
+    },
+    {
+      "file": "src/components/bot-panel/page-registry.ts",
+      "object": "973997d3a110c15525e75c0b4469a5dd331b6512",
+      "sha256": "1aed8fff7b9f878a31b29055d2bc2ae35c9c7f0f0c93be65290e89631d39e2a2"
+    },
+    {
+      "file": "src/components/bot-panel/page-registry.test.ts",
+      "object": "df28950ba4f58ce97bd237468888d8249adc4f7a",
+      "sha256": "b3b53abd315b875e0188d5027e38d40770a43972f3d48b1b24cfe78f2249c07c"
+    },
+    {
+      "file": "src/components/bot-panel/panel-link.test.ts",
+      "object": "3c3d3421742a6f4921aac30c48f52461277d2303",
+      "sha256": "a1c3e19757aa50301dfb0a404b569537df26d6cc6827ae057df9e963e8b71b0d"
+    },
+    {
+      "file": "src/components/bot-panel/PanelShell.dom.test.ts",
+      "object": "49023f642796b8b1b59220ab94a2576426d6039a",
+      "sha256": "bcc0fe6d680055f6b29f2d0a317992321798c014e6bcf3fb239750b586f87f05"
+    }
+  ],
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "typecheck"
+      ],
+      "status": "passed",
+      "log": "check-1.log",
+      "sha256": "81611c08d5030d0bfc2750ab3c4034b34d9c8cb263773ed5d2465231b44f6cd0"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "i18n:check"
+      ],
+      "status": "passed",
+      "log": "check-2.log",
+      "sha256": "6989f0896e3b87c2a37a18e262b20956902f0ed4205931d6960ca3248556337f"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "src/components/BotSettingsDialog.library.test.ts",
+        "scripts/testing/org-library-ui.e2e.test.ts",
+        "src/components/bot-panel/PanelShell.tsx",
+        "src/components/bot-panel/ComputerTab.tsx",
+        "src/components/bot-panel/SettingsPage.tsx",
+        "src/components/bot-panel/page-registry.ts",
+        "src/components/bot-panel/page-registry.test.ts",
+        "src/components/bot-panel/panel-link.test.ts",
+        "src/components/bot-panel/PanelShell.dom.test.ts"
+      ],
+      "status": "passed",
+      "log": "check-3.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "status": "passed",
+      "log": "check-4.log",
+      "sha256": "30055c27c5adcd910a81123debe4e0df7bbc7e549c7a11064d7e2d86b0fa2a15"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "status": "passed",
+      "log": "check-5.log",
+      "sha256": "0c313b2bf50a05fb933b4fb47fb5f59aab94d2c38529f3bc6eec286bf4827948"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ],
+      "status": "passed",
+      "log": "check-6.log",
+      "sha256": "e0e4644f70d53e99528b4b7e08e80b6dc86b27664a838d1fddfc5e3b3b152e6c"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/feedback/FeedbackDialog.dom.test.ts",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/native-office/connections.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/codex-conversations.test.ts",
+        "server/pi-session-occupancy.test.ts",
+        "src/components/BotSettingsDialog.library.test.ts",
+        "scripts/testing/org-library-ui.e2e.test.ts",
+        "src/components/bot-panel/page-registry.test.ts",
+        "src/components/bot-panel/panel-link.test.ts",
+        "src/components/bot-panel/PanelShell.dom.test.ts"
+      ],
+      "status": "passed",
+      "log": "check-7.log",
+      "sha256": "71b1aa86b543460901938ebbcc8b926f6e6be6e117b02b96201f183e3d42d8d7"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "status": "passed",
+      "log": "check-8.log",
+      "sha256": "43cd16af32ba2b81a65ea81e264087f7d503b210947bd0af114eb729eca25884"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs",
+        "scripts/feedback-receiver/images.node-test.mjs"
+      ],
+      "status": "passed",
+      "log": "check-9.log",
+      "sha256": "67c4bf68dc32e138168c6995f73677cfd4cc8c39c94c94f08590ca80364df234"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "status": "passed",
+      "log": "check-10.log",
+      "sha256": "336f340821eacaa0c2cb8bdade94235f65438e4700b6279d4aa602440a4164dc"
+    }
+  ],
+  "remaining": [
+    "后续发布候选执行并认证完整 Windows 八片及安装验收。"
+  ]
+}

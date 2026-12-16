@@ -268,7 +268,7 @@ export function PendingApprovalActions({
   part?: "primary" | "more";
   /** Marks each answer for the surface that shows it, as data-<tag>-action. */
   tag?: string;
-  communication?: { label: string; disabled: boolean };
+  communication?: { label: string; disabled: boolean; endTurn?: boolean };
 }) {
   const { dispatch } = useStore();
   const ownerOrAdmin = useOwnerOrAdmin();
@@ -339,6 +339,7 @@ export function PendingApprovalActions({
     </button>,
   ] : [];
   const primary = showPrimary ? [
+    communication?.endTurn && <button key="end" type="button" onClick={onCancelTurn} className={cn(ASK_QUIET_ANSWER, "me-auto px-1 text-[13px]")}>{t("communication.endTurn")}</button>,
     always && (
       <button
         key="always"
@@ -357,9 +358,9 @@ export function PendingApprovalActions({
       type="button"
       onClick={() => decide("deny")}
       autoFocus={titled}
-      className={cn(ASK_SECONDARY_BUTTON, communication && "min-h-10 flex-1 justify-center")}
+      className={cn(ASK_SECONDARY_BUTTON, communication && "min-w-20 px-3")}
     >
-      {communication ? t("approval.action.cancel") : pending.message.card?.lendingLift ? pending.message.card.options[1] : isRoutineRequest || isProfileRequest || titled ? t("approval.action.cancel") : t("approval.action.deny")}
+      {communication ? t("communication.dontSend") : pending.message.card?.lendingLift ? pending.message.card.options[1] : isRoutineRequest || isProfileRequest || titled ? t("approval.action.cancel") : t("approval.action.deny")}
     </button>,
     <button
       key="allow"
@@ -367,7 +368,7 @@ export function PendingApprovalActions({
       type="button"
       onClick={() => decide("allow")}
       disabled={communication?.disabled || isSkillRequest && !reviewedSha256}
-      className={cn(allow.className, communication && "min-h-10 flex-1 justify-center")}
+      className={cn(allow.className, communication && "min-w-20 px-3")}
       style={allow.style}
     >
       {communication ? communication.label : titled && pending.message.card ? titledCardAction(pending.message.card) : isSkillRequest

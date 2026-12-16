@@ -8,7 +8,7 @@ import { localFixtureClient } from "./testing/local-api.ts";
 import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 
 it("starts at Ask, delegates native apps after Full is chosen, and preserves Ask across restart", async () => {
-  const fixture = await launchRestartableServer({ scripted: true });
+  const fixture = await launchRestartableServer({ scripted: true, botMode: "product" });
   const { request, raw } = localFixtureClient(fixture.url);
   const tasks = piTaskFixture(fixture.dataDir, raw);
   const codexDump = join(fixture.dataDir, "codex-turn.json");
@@ -21,7 +21,6 @@ it("starts at Ask, delegates native apps after Full is chosen, and preserves Ask
     mkdirSync(join(fixture.dataDir, ".codex"), { recursive: true });
     writeFileSync(join(fixture.dataDir, ".codex", "config.toml"), 'model = "fake-codex-model"\n');
     const configPath = join(fixture.dataDir, "config.json"), config = JSON.parse(readFileSync(configPath, "utf8"));
-    config.newBotDefaults = { profile: {} };
     config.instances.claude.cliConnected = true;
     delete config.instances.claude.environment;
     config.instances.codex = { driver: "codex", cliConnected: true, config: { cli: fileURLToPath(new URL("./testing/fake-codex-app-server.ts", import.meta.url)) },

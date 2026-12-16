@@ -13,6 +13,8 @@ import { TeammateChip } from "./TeammateChip";
 import { ThreadChip } from "./ThreadChip";
 import { ToolActivity } from "./ToolActivity";
 import { isCommunicationActivity } from "@/lib/communication-card-data";
+import { ApplicationTaskCard } from "./ApplicationSessions";
+import { applicationRequest } from "../../shared/application-task";
 import { WeLinkReceivedCards } from "./WeLinkCommunication";
 
 export interface ChatRows {
@@ -40,14 +42,15 @@ export function useChatRows(): ChatRows {
   return rows;
 }
 
-export const ActivityChip = memo(function ActivityChip({ message, place = "auto" }: { message: Message; place?: EffectivePlace }) {
+export const ActivityChip = memo(function ActivityChip({ message, queries, place = "auto" }: { message: Message; queries?: Message[]; place?: EffectivePlace }) {
   const { bots, dispatch, threadId } = useChatRows(), liveTools = use(LiveToolsContext);
   const tool = message.tool;
   if (!tool) return null;
   if (message.threadRef) return <ThreadChip message={message} threadId={threadId} />; if (message.relay) return <TeammateChip message={message} />; if (message.checkBack) return <CheckBackLine line={message.checkBack} />;
   const comm = message.comm;
   if (comm) return <RoomHandoffChip message={message} comm={comm} bots={bots} dispatch={dispatch} threadId={threadId} />;
-  if (isCommunicationActivity(message)) return <WeLinkReceivedCards message={message} threadId={threadId} />;
+  if (isCommunicationActivity(message)) return <WeLinkReceivedCards message={message} queries={queries} threadId={threadId} />;
+  if (applicationRequest(message)) return <ApplicationTaskCard message={message} threadId={threadId} bot={bots.find(bot => bot.threadId === threadId)} live={liveTools.has(message.id)} />;
   return <ToolActivity tool={tool} live={liveTools.has(message.id)} place={toolPlace(tool.name, place)} source={{ threadId, messageId: message.id }} />;
 });
 

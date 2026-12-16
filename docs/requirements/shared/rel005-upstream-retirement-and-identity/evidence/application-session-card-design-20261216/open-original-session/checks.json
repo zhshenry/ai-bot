@@ -1,0 +1,41 @@
+{
+  "scope": "Offline design prototype, mocked navigation only",
+  "scenes": 89,
+  "apps": {
+    "C": 81,
+    "W": 72,
+    "T": 76,
+    "E": 62
+  },
+  "viewports": [
+    1140,
+    390
+  ],
+  "views": 582,
+  "flows": [
+    "keyboard, focus return",
+    "same task from card and overview",
+    "application filter, search, paging",
+    "session search and empty filter",
+    "project choice retains the target",
+    "draft preview preserves sample text",
+    "single turn vs entire session stop",
+    "outputs and inert external link",
+    "expand history and inspect one request",
+    "narrow overview and detail",
+    "open original in header, unavailable, long and narrow",
+    "theme switch, mobile reviewer"
+  ],
+  "issues": [],
+  "sha256": {
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/scenarios/cases.ts": "9c1b95c39418bddfd0aa90a9254ff10bad694477d3fcd98b88382fe50e887700",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/scenarios/review.tsx": "aa428455114a42c7bc787b96f4a9c738a9b9474ae370ac1b89d27f5b57060331",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/scenarios/review.css": "b0510ce356b5477c13ea1b4a655790dc685057abae070db09f66009e3a433ddf",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/scenarios/export.mjs": "84acf4b6f183ba6b0d94f8a2bb718fae896544197e660ece385c0f654a915d9c",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/open-original-session/codex-hidden.png": "22d9be02aaecc9a3124b817f2aacb52d164cfbdbd628b0721827e820c867a996",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/open-original-session/codex-long.png": "16e86cb7891ae2d87dbcd5ca95e6c5126d85e8084c502cd290e2c9bef0e9a48f",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/open-original-session/codex-mobile-long.png": "b01750e10fe15641ee21cd97f591965657ba3114c8cd4db0f81f6ad8df90e692",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/open-original-session/codex-mobile.png": "ce8b8c9cb0c8d9aca79ae9e49ee0985d481fe23e82015ad1cc562498ba6198e4",
+    "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/open-original-session/codex-open.png": "25eca0596f3da93b8ccdf8f3d8b8b5026457dbaeeefe69681115522da82ddd39"
+  }
+}

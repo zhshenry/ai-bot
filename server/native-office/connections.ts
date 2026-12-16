@@ -1,3 +1,7 @@
+import { WelinkBodies, accountKey, segment } from "./welink-bodies.ts";
+import { WelinkMessages, WelinkMessageReadError, isWelinkMessageRead } from "./welink-messages.ts";
+import { callWelink, checkWelinkAccount } from "./tools.ts";
+import { officeFailure } from "./errors.ts";
 import { randomUUID } from "node:crypto";
 import { join } from "node:path";
 import { stripVTControlCharacters } from "node:util";
@@ -6,6 +10,7 @@ import { nativeOfficeApp } from "../../shared/native-office.ts";
 import { parseStoredMcpServer } from "../mcp-registry.ts";
 import type { McpConfig } from "../host/mcp-config.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts";
+import { monitorDesktop } from "./weclaw-monitor.ts";
 import { weclawIdentity } from "./meeting-content.ts";
 import { officeExecutable, officeFixture, officeRoots, officeRunner } from "./cli.ts";
 import { WelinkCli } from "../../shared/welink-cli.mjs";
@@ -23,12 +28,28 @@ export class NativeOfficeConnections {
   private timer?: ReturnType<typeof setInterval>;
   private release?: () => void;
   private closed = false;
+  private watcher?: { key: string; abort: AbortController };
+  private watchDesktop() {
+    const saved = this.saved("weclaw") as { enabled?: boolean; args?: string[]; env?: Record<string, string> } | undefined;
+    const executable = saved?.args?.[2], account = saved?.args?.[3], root = this.deps.dataDir;
+    const key = JSON.stringify([executable, account]);
+    const active = !this.closed && process.platform === "win32" && this.deps.supported && root && !officeFixture() && saved?.enabled && saved.env?.WECLAW_BOUND_ENV === "pro";
+    if (this.watcher && (!active || this.watcher.key !== key)) { this.watcher.abort.abort(); this.watcher = undefined; }
+    if (active && root && executable && account && !this.watcher) {
+      const abort = new AbortController();
+      this.watcher = { key, abort };
+      void monitorDesktop(root, executable, account, abort.signal);
+    }
+  }
   private mail?: WelinkMail;
+  private bodies?: WelinkBodies;
+  private readers = new WeakMap<WelinkMailOwner, WelinkMessages>();
   private readonly cli: WelinkCli;
   private readonly cliInstaller?: WelinkCliInstaller;
   private readonly deps: { supported: boolean; servers(): Record<string, unknown>; config: Pick<McpConfig, "add" | "remove">; dataDir?: string; mailAllowed?: (owner: WelinkMailOwner, tool: string, args: unknown) => boolean; mailSource?: (binding: WelinkBinding) => WelinkMailSource };
   constructor(deps: NativeOfficeConnections["deps"]) {
     this.deps = deps;
+    if (deps.dataDir && deps.supported) this.bodies = new WelinkBodies(deps.dataDir);
     this.cli = new WelinkCli(deps.dataDir ? join(deps.dataDir, "native-office") : undefined, [...(deps.dataDir ? [join(deps.dataDir, "tools")] : []), ...officeRoots()]);
     if (deps.dataDir) this.cliInstaller = new WelinkCliInstaller(join(deps.dataDir, "tools", "welink"));
   }
@@ -42,13 +63,71 @@ export class NativeOfficeConnections {
   }
   private session() {
     const binding = this.binding();
-    if (this.maintained && (!binding || this.maintained.binding.executable !== binding.executable || this.maintained.binding.account !== binding.account)) { this.maintained.auth.close(); this.maintained = undefined; }
+    if (this.maintained && (!binding || this.maintained.binding.executable !== binding.executable || this.maintained.binding.account !== binding.account)) { this.maintained.auth.close(); this.maintained = undefined; this.readers = new WeakMap(); }
     if (!binding || this.closed || !this.deps.supported) return;
     if (!this.maintained) this.maintained = { binding, auth: new WelinkAuth(officeRunner("welink", binding.executable), binding.account, () => {
       const current = this.binding();
       return !this.closed && this.login?.state !== "waiting" && current?.executable === binding.executable && current.account === binding.account;
     }) };
     return this.maintained;
+  }
+  private mailbox() {
+    return this.mail ??= new WelinkMail({ dataDir: this.deps.dataDir!, source: this.deps.mailSource, bodies: this.bodies });
+  }
+  private async messages(session: { binding: WelinkBinding; auth: WelinkAuth }, owner: WelinkMailOwner, args: unknown, signal: AbortSignal) {
+    const { binding, auth } = session;
+    const active = (params: unknown) => this.session() === session && this.login?.state !== "waiting" && this.deps.mailAllowed?.(owner, "WELINK_READ", params);
+    try {
+      if (!active(args)) throw new Error("Office command is not permitted");
+      let reader = this.readers.get(owner);
+      if (!reader) {
+        const runner = officeRunner("welink", binding.executable);
+        reader = new WelinkMessages({
+          account: binding.account, accountKey: accountKey(binding),
+          check: sig => checkWelinkAccount(runner, binding.account, sig, auth),
+          read: (command, sig) => callWelink(runner, binding.account, "WELINK_READ", command, sig, auth),
+          save: (text, capturedAt) => this.bodies?.put(binding, owner, { kind: "im", text, capturedAt }),
+          contacts: async (accounts, sig) => {
+            const params = { service: "contact", subcommand: "detail", args: accounts };
+            if (!active(params)) return "[]";
+            const result = await callWelink(runner, binding.account, "WELINK_READ", params, sig, auth);
+            return active(params) && "output" in result && !result.partial ? result.output ?? "[]" : "[]";
+          },
+        });
+        this.readers.set(owner, reader);
+      }
+      const answer = await reader.call(args, signal);
+      if (!active(args)) throw new Error("Office command is not permitted");
+      return { content: [{ type: "text", text: JSON.stringify(answer) }] };
+    } catch (error) {
+      signal.throwIfAborted();
+      const failure = error instanceof WelinkMessageReadError ? { code: error.code, message: error.message, stage: "reading", retryable: false, coverage: { complete: false, reason: error.code }, instruction: error.message } : officeFailure(error, "WELINK_READ");
+      return { isError: true, content: [{ type: "text", text: JSON.stringify({ error: failure }) }] };
+    }
+  }
+  async readBody(owner: WelinkMailOwner, key: string, offset: number, signal: AbortSignal) {
+    const session = this.session();
+    if (!session || !this.bodies) return;
+    const { binding, auth } = session;
+    const body = this.bodies.get(binding, owner, key);
+    if (!body) return;
+    const allowed = () => this.session() === session && this.login?.state !== "waiting" && (body.kind === "mail"
+      ? this.deps.mailAllowed?.(owner, "WELINK_MAIL_GET_MESSAGE", {})
+      : this.deps.mailAllowed?.(owner, "WELINK_READ", { service: "im", subcommand: "query-history-message" }));
+    const check = async () => {
+      signal.throwIfAborted();
+      if (!allowed()) throw new Error("WeLink card unavailable");
+      await auth.ready(signal);
+      if (!allowed()) throw new Error("WeLink card unavailable");
+    };
+    let text: string;
+    if (body.kind === "im") { await check(); text = body.text; }
+    else {
+      if (body.text === undefined && offset !== 0) return;
+      text = await this.mailbox().cardText(binding, body.locator, signal, check, body.text);
+      if (body.text === undefined && allowed()) this.bodies.put(binding, owner, { ...body, text }, key);
+    }
+    if (allowed() && this.bodies.get(binding, owner, key)) return segment(text, offset, body.capturedAt);
   }
   start() {
     if (this.timer || !this.deps.supported || this.closed) return;
@@ -64,8 +143,8 @@ export class NativeOfficeConnections {
             await session.auth.ready(signal);
             if (this.session() !== session || this.login?.state === "waiting") throw new WelinkMailError("source_changed");
           };
-          await assert(); this.mail ??= new WelinkMail({ dataDir: this.deps.dataDir, source: this.deps.mailSource });
-          const value = await this.mail.call(binding, tool, call.arguments, call.owner, signal, assert, () => this.session()?.auth.recoveries ?? 0);
+          await assert();
+          const value = await this.mailbox().call(binding, tool, call.arguments, call.owner, signal, assert, () => this.session()?.auth.recoveries ?? 0);
           return { content: [{ type: "text", text: JSON.stringify(value) }] };
         } catch (error) { return welinkMailFailure(error, WELINK_MAIL_WRITES.includes(mailTool)); }
       }
@@ -73,18 +152,21 @@ export class NativeOfficeConnections {
       if (!session || session.binding.executable !== binding.executable || session.binding.account !== binding.account) throw new Error("The WeLink connection changed. Reopen the application before continuing.");
       await session.auth.ready(signal);
       if (this.session() !== session || this.login?.state === "waiting") throw new Error("The WeLink connection changed before the operation.");
-      const revision = session.auth.recoveries, result = await invoke();
+      const owner = call?.owner;
+      const run = owner && this.bodies && this.deps.mailAllowed && isWelinkMessageRead(tool, call?.arguments)
+        ? () => this.messages(session, owner, call?.arguments, signal) : invoke;
+      const revision = session.auth.recoveries, result = await run();
       if (tool !== "WELINK_READ" || !result || typeof result !== "object" || !("isError" in result) || result.isError !== true) return result;
       const health = await session.auth.check(true, signal);
       if (health.state !== "ready" || session.auth.recoveries <= revision) return result;
       signal.throwIfAborted();
       if (this.session() !== session) throw new Error("The WeLink connection changed before retrying the read.");
-      return invoke();
+      return run();
     });
-    const tick = () => { void this.check("welink", true).catch(() => {}); };
+    const tick = () => { this.bodies?.prune(); this.watchDesktop(); void this.check("welink", true).catch(() => { }); };
     tick(); this.timer = setInterval(tick, 60_000); this.timer.unref();
   }
-  close() { this.closed = true; clearInterval(this.timer); this.release?.(); this.maintained?.auth.close(); this.mail?.close(); this.cancel(); }
+  close() { this.closed = true; this.watcher?.abort.abort(); clearInterval(this.timer); this.release?.(); this.maintained?.auth.close(); this.mail?.close(); this.bodies?.close(); this.cancel(); }
   async check(id: NativeOfficeApp, force = false) {
     await this.discoverCli(id, force);
     const session = id === "welink" ? this.session() : undefined;
@@ -131,7 +213,7 @@ export class NativeOfficeConnections {
     if (id === "welink") this.cancel();
     if (!this.saved(id)) return;
     const result = await this.deps.config.remove(id); if (!("body" in result)) throw new Error(result.error);
-    if (id === "welink") this.session();
+    if (id === "welink") { this.session(); this.bodies?.clear(); } else this.watchDesktop();
   }
   async connect(id: NativeOfficeApp, specified?: string, signal?: AbortSignal, allowLogin = true): Promise<NativeOfficeStatus> {
     if (!this.deps.supported) throw new Error("Office connections require a personal Windows host");
@@ -177,7 +259,7 @@ export class NativeOfficeConnections {
       const result = await this.deps.config.add(id, parsed.server);
       if (!("body" in result)) throw new Error(result.error);
       if (pendingAuth) { verifying = false; this.maintained?.auth.close(); this.maintained = { binding: { executable, account }, auth: pendingAuth }; pendingAuth = undefined; }
-      if (id === "welink") await this.check(id, true);
+      if (id === "welink") await this.check(id, true); else this.watchDesktop();
       return this.status(id);
     } finally { verifying = false; pendingAuth?.close(); this.busy.delete(id); }
   }

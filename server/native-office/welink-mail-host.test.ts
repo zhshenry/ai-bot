@@ -17,22 +17,51 @@ async function fixture() {
     let raw = ""; for await (const chunk of req) raw += chunk;
     const { args, capture } = JSON.parse(raw);
     if (args[0] === "auth") return res.end(`UID: ${state.owner}\nUser Token: valid (expires in 1h)`);
+    if (args[0] === "im") return res.end(JSON.stringify({ chatInfo: [{ sender: "peer", msgId: "99000000000000099", serverSendTime: Date.now() - 1000, contentType: "TEXT_MSG", content: "hello".repeat(500) }] }));
+    if (args[0] === "contact") return res.end(JSON.stringify([{ personAccount: "peer", chineseName: "测试联系人" }]));
     if (args[0] !== "mail") return res.end("{}");
     state.posts.push(args);
-    const output = args[1] === "send" ? "Mail sent successfully" : JSON.stringify([{ itemId: "native-mail", subject: "Observed mail", isRead: false }]);
+    const output = args[1] === "send" ? "Mail sent successfully" : args[1] === "get"
+      ? JSON.stringify({ itemId: "native-mail", changeKey: "first", body: "mail".repeat(550), bodyType: "Text" })
+      : JSON.stringify([{ itemId: "native-mail", changeKey: "first", conversationId: "native-conversation", subject: "Observed mail", isRead: false }]);
     if (capture) { res.setHeader("x-aibot-office-process", "1"); return res.end(JSON.stringify({ stdout: output, stderr: "", exitCode: 0, started: true, timedOut: false, cancelled: false, truncated: false })); }
     res.end(output);
   });
   await new Promise<void>(done => server.listen(0, "127.0.0.1", done)); cleanups.push(async () => { server.closeAllConnections(); await new Promise<void>(done => server.close(() => done())); });
   const origin = `http://127.0.0.1:${(server.address() as { port: number }).port}`; vi.stubEnv("AI_BOT_TEST_OFFICE_ORIGIN", origin);
   const spec = { command: process.execPath, args: [resolve("server/native-office-mcp.ts"), "welink", "fixture", "owner", origin], env: { USERPROFILE: home, HOME: home, AI_BOT_DATA_DIR: home }, enabled: true };
-  const connection = new NativeOfficeConnections({ supported: true, dataDir: home, servers: () => ({ welink: spec }), config: { add: () => ({ status: 201, body: {} }), remove: () => ({ status: 200, body: {} }) }, mailAllowed: (requester, name, args) => state.allowed && requester.botId === owner.botId && Boolean(welinkMailTool(name, args)), mailSource: () => ({ key: "host-fixture", account: "owner", build: "fixture", cliVersion: "1.0.16", compatible: true, verification: { mailbox: "owner@example.test", readOnly: true, send: true, download: true, allowedRecipientDomains: ["example.test"] } }) });
+  const connection = new NativeOfficeConnections({ supported: true, dataDir: home, servers: () => ({ welink: spec }), config: { add: () => ({ status: 201, body: {} }), remove: () => ({ status: 200, body: {} }) }, mailAllowed: (requester, name, args) => state.allowed && requester.botId === owner.botId && (name === "WELINK_READ" || Boolean(welinkMailTool(name, args))), mailSource: () => ({ key: "host-fixture", account: "owner", build: "fixture", cliVersion: "1.0.16", compatible: true, verification: { mailbox: "owner@example.test", readOnly: true, send: true, download: true, allowedRecipientDomains: ["example.test"] } }) });
   connection.start(); cleanups.push(() => connection.close());
   const session = await mountChatTools({ custom: { welink: spec } }, new AbortController().signal, false, undefined, undefined, undefined, undefined, undefined, undefined, { nativeOfficeOwner: owner }); cleanups.push(() => session.close());
   const name = (raw: string) => session.definitions.find(item => item.function.name.endsWith(`_${raw.toLowerCase()}`))!.function.name;
   const call = async (raw: string, args: Record<string, unknown> = {}) => { const result = await session.execute(name(raw), args, new AbortController().signal); return { ok: result.ok, value: JSON.parse(result.text) }; };
-  return { state, spec, session, call, name };
+  return { state, spec, session, call, name, connection };
 }
+test("card bodies stay out of previews, load on demand and require the original turn, account and current access", async () => {
+  const f = await fixture();
+  const { signal } = new AbortController();
+  const im = await f.call("WELINK_READ", { service: "im", subcommand: "query-history-message", args: ["--user-account", "peer"] });
+  expect(im.value.items[0]).toMatchObject({ senderName: "测试联系人", textLength: 2500, preview: "hello".repeat(24) });
+  const key = im.value.items[0].bodyKey;
+  expect(key).toMatch(/^wb_[a-f0-9]{32}$/);
+  expect(await f.connection.readBody({ ...owner, turnId: "other" }, key, 0, signal)).toBeUndefined();
+  expect(await f.connection.readBody(owner, key, 2000, signal)).toMatchObject({ nextOffset: null, text: "hello".repeat(100) });
+  const mail = await f.call("WELINK_MAIL_LIST_MESSAGES");
+  expect(mail.value.accountKey).toBe(im.value.accountKey);
+  expect(mail.value.items[0].conversationId).toMatch(/^[a-f0-9]{64}$/);
+  expect(JSON.stringify(mail)).not.toContain("native-");
+  expect(f.state.posts.map(args => args[1])).toEqual(["list"]);
+  const ref = mail.value.items[0].bodyKey;
+  expect(await f.connection.readBody(owner, ref, 0, signal)).toMatchObject({ text: "mail".repeat(500), nextOffset: 2000 });
+  expect(await f.connection.readBody(owner, ref, 2000, signal)).toMatchObject({ text: "mail".repeat(50), nextOffset: null });
+  expect(f.state.posts.map(args => args[1])).toEqual(["list", "get"]);
+  f.state.allowed = false;
+  await expect(f.connection.readBody(owner, ref, 0, signal)).rejects.toThrow();
+  f.state.allowed = true;
+  f.state.owner = "other";
+  await expect(f.connection.readBody(owner, key, 0, signal)).rejects.toThrow();
+}, 30_000);
+
 test("the real MCP advertises mail but its owner-bound host executes it and still asks in Full", async () => {
   const f = await fixture();
   expect(await f.call("WELINK_MAIL_LIST_MESSAGES")).toMatchObject({ ok: true, value: { kind: "welink-mail-messages", items: [{ subject: "Observed mail" }] } });

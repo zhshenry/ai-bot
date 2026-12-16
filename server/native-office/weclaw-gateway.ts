@@ -25,11 +25,11 @@ export class WeclawFailure extends Error {
 const loopback = /^http:\/\/(?:127\.0\.0\.1|\[::1\]):[1-9]\d{0,4}$/;
 const healthSchema = z.object({ service: z.string(), userId: z.string(), env: z.string().optional() }).passthrough();
 
-export async function readLoopbackJson(origin: string, path: string, signal: AbortSignal, init: { method?: "GET" | "POST"; body?: unknown; timeoutMs?: number; preflight?: boolean } = {}): Promise<unknown> {
+export async function readLoopbackJson(origin: string, path: string, signal: AbortSignal, init: { method?: "GET" | "POST" | "DELETE"; body?: unknown; timeoutMs?: number; preflight?: boolean } = {}): Promise<unknown> {
   return (await readLoopbackResponse(origin, path, signal, init)).body;
 }
 
-export async function readLoopbackResponse(origin: string, path: string, signal: AbortSignal, init: { method?: "GET" | "POST"; body?: unknown; timeoutMs?: number; preflight?: boolean } = {}): Promise<{ status: number; body: unknown }> {
+export async function readLoopbackResponse(origin: string, path: string, signal: AbortSignal, init: { method?: "GET" | "POST" | "DELETE"; body?: unknown; timeoutMs?: number; preflight?: boolean } = {}): Promise<{ status: number; body: unknown }> {
   if (!loopback.test(origin) || !path.startsWith("/")) throw new WeclawFailure("Invalid local session service.", { reason: "gateway-unverified", preflight: true });
   const timeout = AbortSignal.timeout(init.timeoutMs ?? 10_000);
   const combined = AbortSignal.any([signal, timeout]);

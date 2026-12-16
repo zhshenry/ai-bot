@@ -1,4 +1,5 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -35,6 +36,26 @@ function fixture(options: { startsFor?: (name: string, botId: string) => boolean
 }
 
 describe("checking that command servers start", () => {
+  it("rechecks RC5 desktop failures on startup without dropping other servers' cached checks", async () => {
+    const desktop = (id: string) => ({ command: process.execPath, args: ["harness-mcp-proxy.js", "desktop", "00000000-0000-4000-8000-000000000001", id], env: {} });
+    const servers = { qoder: desktop("qoder-cn-desktop"), trae: desktop("trae-cn-desktop"), notes };
+    const { deps, starts, told } = fixture({ servers });
+    const stat = statSync(process.execPath);
+    const cached = Object.entries(servers).map(([name, server]) => {
+      const files = name === "notes" ? [] : [[process.execPath, stat.size, stat.mtimeMs]];
+      const key = createHash("sha256").update(JSON.stringify([server.command, server.args, Object.entries(server.env).sort(), files])).digest("hex").slice(0, 32);
+      return [name, { key, checks: { "*": { at: deps.now!(), ok: false } }, told: key }];
+    });
+    writeFileSync(deps.file, JSON.stringify(Object.fromEntries(cached)));
+    const health = createMcpHealth(deps);
+    health.checkAll();
+    await health.prepare("paul", Object.keys(servers));
+    await health.settled();
+    expect(starts.sort()).toEqual(["qoder:iris", "trae:iris"]);
+    expect(Object.keys(health.usable("paul", servers))).toEqual(["qoder", "trae"]);
+    expect(told).toEqual([]);
+  });
+
   it("checks a server every bot uses once for all of them, and a bot's own for that bot, once each", async () => {
     const { health, starts } = fixture();
     await health.prepare("paul", ["notes"]);

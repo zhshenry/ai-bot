@@ -178,6 +178,23 @@ test("a deferred handoff needs authenticated full Windows proof for its exact ca
   assert.equal(reads, 1); assert.deepEqual(accepted[0].windowsProof, proof);
 });
 
+test("shared permission changes cannot defer routine and file checks to the full matrix", async t => {
+  const f = await fixture(t);
+  const changed = "shared/approval-mode.ts";
+  mkdirSync(join(f.root, "shared"), {recursive: true});
+  writeFileSync(join(f.root, changed), "export const mode = 'ask';");
+  const checks = preflightSteps([changed]).flatMap(step => step.args).filter(arg => arg.includes(".test."));
+  for (const file of checks) {
+    mkdirSync(join(f.root, file, ".."), {recursive: true});
+    writeFileSync(join(f.root, file), "");
+  }
+  const input = {...f.input, files: [changed], checks: [], windowsMatrix: completeWindowsMatrix};
+  const report = await createHandoff({...f, input, discover: () => ["server/peer-checkin.e2e.test.ts"]});
+  for (const file of ["server/peer-checkin.e2e.test.ts", "server/host-files.e2e.test.ts", "server/native-office/welink-mail.e2e.test.ts"]) {
+    assert.equal(report.checks.filter(check => check.argv.includes(file)).length, 1);
+  }
+});
+
 test("an incomplete Windows plan cannot defer any consumer", async t => {
   const f = await fixture(t);
   await assert.rejects(createHandoff({...f, input: {...f.input, windowsMatrix: {include: completeWindowsMatrix.include.slice(0, 7)}}}), /full Windows/);
@@ -248,6 +265,14 @@ test("source handoff fast-forwards remote dev after green main and protects the 
   const result = await syncDevelopment(options);
   assert.equal(result.candidate, sha); assert.deepEqual(calls, [[11, 10]]);
   assert.equal((await git(f.root, ["ls-remote", "origin", "refs/heads/dev"])).split(/\s/)[0], sha);
+});
+
+test("a pushed closing checkpoint resumes without pushing the older candidate to dev", async () => {
+  const commit = "b".repeat(40), checkpoint = { candidate, commit };
+  const options = {candidate, checkpoint, read: async () => ({head_sha: candidate, status: "completed", conclusion: "success", repository: {full_name: "zhshenry/ai-bot"}}),
+    runGit: async args => {assert.ok(["rev-parse", "ls-remote", "merge-base"].includes(args[0])); return commit;}};
+  assert.equal((await syncDevelopment(options)).resumed, true);
+  await assert.rejects(syncDevelopment({...options, runGit: async args => args.includes("refs/heads/main") ? candidate : commit}), /checkpoint/);
 });
 
 test("verification request matching rejects foreign sources and ambiguous duplicate dispatches", () => {

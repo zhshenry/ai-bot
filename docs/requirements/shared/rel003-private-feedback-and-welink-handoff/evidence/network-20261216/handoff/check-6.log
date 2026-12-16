@@ -1,0 +1,15 @@
+✔ W3 or iData wins even on a dual network, with no network zone or adapter details returned (23.0595ms)
+✔ login pages, proxy errors and malformed company payloads do not prove intranet access (3.8304ms)
+✔ iData prefers the corporate adapter, skips virtual and link-local addresses, and is optional without IPv4 (7.8638ms)
+✔ an unconfirmed public endpoint and transport failures are not called a public network (1.8694ms)
+✔ polls share probes, cache for 30 seconds and recheck on topology changes or explicit refresh (1.1718ms)
+✔ a late company response cannot replace the new public network (0.4151ms)
+✔ a topology change during detection is checked again before returning (0.3939ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 133.6451

@@ -2,6 +2,18 @@ import { setTimeout as delay } from "node:timers/promises";
 import { previousCommitGreen } from "../ci-scope.mjs";
 import { requireCheck } from "./release-assets.mjs";
 
+export async function retryTransient(action, sleep = delay) {
+  for (let attempt = 0; ; attempt++) {
+    try { return await action(); }
+    catch (error) {
+      const message = error.stderr || error.message;
+      if (attempt >= 2 || /HTTP (?:401|403|404)|forbidden|unauthori[sz]ed|certificate/i.test(message) ||
+          !(error.killed || /TLS handshake timeout|ECONNRESET|ETIMEDOUT|connection (?:reset|closed)|timed? out|unexpected EOF|HTTP 50[234]/i.test(message))) throw error;
+      await sleep((attempt + 1) * 1000);
+    }
+  }
+}
+
 export async function waitForPreviousCi({ sha, read, sleep = delay, onWait = console.log }) {
   requireCheck(/^[a-f0-9]{40}$/.test(sha), "Expected an exact predecessor SHA.");
   while (!(await previousCommitGreen(sha, read))) {

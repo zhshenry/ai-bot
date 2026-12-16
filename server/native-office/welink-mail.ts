@@ -1,3 +1,4 @@
+import { accountKey, type MailLocator, type WelinkBodies } from "./welink-bodies.ts";
 import { z } from "zod";
 import { WELINK_MAIL_SCHEMAS, type WelinkMailOwner } from "../../shared/welink-mail.ts";
 import { toolResultPrefix } from "../tool-results.ts";
@@ -11,7 +12,7 @@ import type { WelinkBinding } from "./welink-auth.ts";
 import { saveWelinkAttachment } from "./welink-mail-attachments.ts";
 import { officeFailure } from "./errors.ts";
 
-type Dependencies = { dataDir: string; source?: (binding: WelinkBinding) => WelinkMailSource; process?: (binding: WelinkBinding, args: string[], signal: AbortSignal) => Promise<OfficeProcessResult>; now?: () => number };
+type Dependencies = { bodies?: WelinkBodies; dataDir: string; source?: (binding: WelinkBinding) => WelinkMailSource; process?: (binding: WelinkBinding, args: string[], signal: AbortSignal) => Promise<OfficeProcessResult>; now?: () => number };
 const ownerSchema = z.object({ botId: z.string().min(1).max(200), threadId: z.string().min(1).max(200), turnId: z.string().min(1).max(200), interactive: z.boolean() }).strict();
 const messages: Record<string, string> = {
   host_required: "Email tools require a live AI Bot conversation and its application permissions.",
@@ -46,6 +47,22 @@ export class WelinkMail {
   private readonly deps: Dependencies;
   constructor(deps: Dependencies) { this.deps = deps; this.store = new WelinkMailStore(deps.dataDir); this.cache = new WelinkMailCache(deps.now); }
   close() { this.cache.clear(); }
+  private source(binding: WelinkBinding) {
+    const value = this.deps.source ? this.deps.source(binding) : welinkMailSource(binding, this.deps.dataDir);
+    return { ...value, key: mailHash([value.key, value.account, value.build, value.verification ?? null]) };
+  }
+  async cardText(binding: WelinkBinding, locator: MailLocator, signal: AbortSignal, active: () => Promise<void>, cached?: string) {
+    const check = async () => {
+      await active();
+      const source = this.source(binding);
+      if (!source.compatible || source.key !== locator.source || source.account !== binding.account) throw new WelinkMailError("source_changed");
+    };
+    if (cached !== undefined) { await check(); return cached; }
+    const result = await this.process(binding, ["mail", "get", `--item-id=${locator.itemId}`, "--body-type=Text"], signal, check);
+    const detail = parseMailDetail(mailProcess(result), locator.itemId);
+    if (locator.changeKey && detail.changeKey !== locator.changeKey) throw new WelinkMailError("message_changed");
+    return detail.text;
+  }
   async call(binding: WelinkBinding, tool: string, value: unknown, owner: WelinkMailOwner | undefined, signal: AbortSignal, active: () => Promise<void>, recoveries?: () => number) {
     const previous = this.tail;
     const operation = previous.catch(() => {}).then(() => this.execute(binding, tool, value, owner, signal, active, recoveries));
@@ -54,13 +71,13 @@ export class WelinkMail {
   private async execute(binding: WelinkBinding, tool: string, value: unknown, ownerValue: WelinkMailOwner | undefined, signal: AbortSignal, active: () => Promise<void>, recoveries?: () => number) {
     if (!ownerValue) throw new WelinkMailError("host_required");
     const owner = ownerSchema.parse(ownerValue), input = normalizeWelinkMail(tool, value), args = input.args;
-    const locate = () => { const value = this.deps.source ? this.deps.source(binding) : welinkMailSource(binding, this.deps.dataDir); return { ...value, key: mailHash([value.key, value.account, value.build, value.verification ?? null]) }; };
+    const locate = () => this.source(binding);
     const source = structuredClone(locate()), scope = this.cache.scope(owner, source.key);
     const check = async () => { signal.throwIfAborted(); await active(); if (locate().key !== source.key) { this.cache.clear(); throw new WelinkMailError("source_changed"); } };
     await check(); const capabilities = mailCapabilities(source);
     const ledgerSource = mailHash([binding.account, binding.executable, capabilities.mailbox]);
     this.store.observe({ ...source, key: ledgerSource, revision: source.key, mailbox: capabilities.mailbox, capabilities });
-    const context = { account: binding.account, mailbox: capabilities.mailbox, mailboxVerified: capabilities.mailboxVerified, readSideEffectsVerified: capabilities.readSideEffectsVerified, scope: "connected-cli-profile", untrusted: true };
+    const context = { accountKey: accountKey(binding), account: binding.account, mailbox: capabilities.mailbox, mailboxVerified: capabilities.mailboxVerified, readSideEffectsVerified: capabilities.readSideEffectsVerified, scope: "connected-cli-profile", untrusted: true };
     if (input.name === "WELINK_MAIL_STATUS") return { kind: "welink-mail-status", ...context, cliVersion: source.cliVersion, compatible: source.compatible, capabilities, serviceHealth: "not-probed" };
     if (input.name === "WELINK_MAIL_OPERATION_LIST") return { kind: "welink-mail-operations", ...context, items: this.store.list(owner, ledgerSource, args.limit as number), guarantee: "Local attempt records do not provide server-side deduplication or exact delivery confirmation." };
     if (!source.compatible) throw new WelinkMailError("unsupported_build");
@@ -102,7 +119,11 @@ export class WelinkMail {
       const offset = args.offset as number, limit = args.limit as number;
       return { kind: "welink-mail-folders", ...context, offset, items: folders.slice(offset, offset + limit).map(folder => { const ref = this.cache.put(scope, "folder", folder.folderId); return { id: ref, ref, version: mailHash(folder), name: folder.name.slice(0, 200), total: folder.totalCount ?? null, unread: folder.unreadCount ?? null }; }), nextOffset: offset + limit < folders.length ? offset + limit : null, coverage: { complete: offset === 0 && offset + limit >= folders.length, mode: "observed-folder-list" } };
     }
-    if (input.name === "WELINK_MAIL_LIST_MESSAGES") return this.list(source, scope, args, context, read);
+    const save = (ref: string, capturedAt: number) => {
+      const { summary, detail } = this.cache.get<CachedMessage>(scope, "message", ref);
+      return this.deps.bodies?.put(binding, owner, { kind: "mail", capturedAt, locator: { source: source.key, itemId: summary.itemId, changeKey: summary.changeKey }, text: detail?.text });
+    };
+    if (input.name === "WELINK_MAIL_LIST_MESSAGES") return this.list(source, scope, args, context, read, save);
     if (input.name === "WELINK_MAIL_GET_MESSAGE") {
       const ref = args.ref as string, message = this.cache.get<CachedMessage>(scope, "message", ref);
       if (!message.detail) {
@@ -115,14 +136,15 @@ export class WelinkMail {
       if (offset > message.detail.text.length) throw new WelinkMailError("invalid_arguments");
       const start = /[\uDC00-\uDFFF]/.test(message.detail.text.charAt(offset)) ? Math.max(0, offset - 1) : offset;
       const text = toolResultPrefix(message.detail.text.slice(start), 3000), nextOffset = start + text.length < message.detail.text.length ? start + text.length : null;
-      return { kind: "welink-mail-message", ...context, id: ref, ref, version: message.version, subject: message.detail.subject.slice(0, 1000), subjectTruncated: message.detail.subject.length > 1000, from: message.detail.from ?? null, to: message.detail.to?.slice(0, 20) ?? null, cc: message.detail.cc?.slice(0, 20) ?? null, omittedRecipients: Math.max(0, (message.detail.to?.length ?? 0) - 20) + Math.max(0, (message.detail.cc?.length ?? 0) - 20), text, offset: start, nextOffset, attachments: message.detail.attachments.slice(0, 20).map((item, index) => ({ ref: message.attachmentRefs![index], name: item.name.slice(0, 200), nameTruncated: item.name.length > 200, size: item.size, contentType: item.contentType ?? null, isInline: item.isInline ?? null })), omittedAttachments: Math.max(0, message.detail.attachments.length - 20), coverage: { complete: nextOffset === null && start === 0, mode: "message-text-segment" } };
+      const conversation = message.detail.conversationId ?? message.summary.conversationId;
+      return { kind: "welink-mail-message", ...context, bodyKey: save(ref, this.deps.now?.() ?? Date.now()), conversationId: conversation ? mailHash(conversation) : undefined, dateTimeReceived: message.detail.dateTimeReceived ?? message.summary.dateTimeReceived, id: ref, ref, version: message.version, subject: message.detail.subject.slice(0, 1000), subjectTruncated: message.detail.subject.length > 1000, from: message.detail.fromEmail ? { name: typeof message.detail.from === "string" ? message.detail.from : message.detail.from?.name, address: message.detail.fromEmail } : message.detail.from ?? null, to: message.detail.to?.slice(0, 20) ?? null, cc: message.detail.cc?.slice(0, 20) ?? null, omittedRecipients: Math.max(0, (message.detail.to?.length ?? 0) - 20) + Math.max(0, (message.detail.cc?.length ?? 0) - 20), text, offset: start, nextOffset, attachments: message.detail.attachments.slice(0, 20).map((item, index) => ({ ref: message.attachmentRefs![index], name: item.name.slice(0, 200), nameTruncated: item.name.length > 200, size: item.size, contentType: item.contentType ?? null, isInline: item.isInline ?? null })), omittedAttachments: Math.max(0, message.detail.attachments.length - 20), coverage: { complete: nextOffset === null && start === 0, mode: "message-text-segment" } };
     }
     throw new WelinkMailError("unsupported_operation");
   }
   private async process(binding: WelinkBinding, command: string[], signal: AbortSignal, check: () => Promise<void>) {
     await check(); const result = await (this.deps.process ?? ((target, argv, abort) => officeRunner("welink", target.executable).runResult(argv, 30_000, abort)))(binding, command, signal); await check(); return result;
   }
-  private async list(source: WelinkMailSource, scope: string, args: Record<string, unknown>, context: Record<string, unknown>, read: (command: string[]) => Promise<OfficeProcessResult>) {
+  private async list(source: WelinkMailSource, scope: string, args: Record<string, unknown>, context: Record<string, unknown>, read: (command: string[]) => Promise<OfficeProcessResult>, save: (ref: string, capturedAt: number) => string | undefined) {
     const { cursor, refresh, repeat: _repeat, ...fields } = args;
     const query = WELINK_MAIL_SCHEMAS.WELINK_MAIL_LIST_MESSAGES.omit({ cursor: true, refresh: true, repeat: true }).parse(fields);
     if (cursor && refresh) throw new WelinkMailError("invalid_arguments");
@@ -139,7 +161,7 @@ export class WelinkMail {
       const result = parseMailList(mailProcess(await read(command))); this.cache.addPage(scope, snapshotRef, snapshot, result.messages, result.hasMore);
     }
     const page = snapshot.pages[pageIndex]; if (!page) throw new WelinkMailError("reference_expired");
-    const selected = page.refs.slice(offset), items = selected.map((ref, index) => ({ ...this.cache.preview(scope, ref), cursorAfter: page.cursorAfter[offset + index] }));
+    const selected = page.refs.slice(offset), items = selected.map((ref, index) => ({ ...this.cache.preview(scope, ref), bodyKey: save(ref, snapshot.capturedAt), cursorAfter: page.cursorAfter[offset + index] }));
     return { kind: "welink-mail-messages", ...context, queryId: snapshot.queryId, capturedAt: snapshot.capturedAt, items, startCursor: offset ? page.cursorAfter[offset - 1] : page.startCursor, nextCursor: page.nextCursor, resume: { ...snapshot.query, cursor: page.nextCursor }, coverage: { complete: false, reachedEnd: snapshot.ended && pageIndex === snapshot.pages.length - 1, consistentSnapshot: false, reason: snapshot.reason, observed: snapshot.seen.length, returned: items.length, mode: "previews" }, source: { build: source.cliVersion }, instruction: "This is observed offset paging, not a consistent mailbox snapshot. Read requested messages separately and report uncovered history." };
   }
 }

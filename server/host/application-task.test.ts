@@ -1,0 +1,11 @@
+import { expect, test } from "vitest";
+import { pageMessage, TOOL_OUTPUT_PREVIEW } from "./message-pages.ts";
+
+test("a long session result keeps its verified identity and outcome without duplicating its body", () => {
+  const output = JSON.stringify({ response: "x".repeat(4000), sessionId: "abc", status: "waiting-user" });
+  const row = pageMessage({ id: "item", role: "bot", kind: "activity", at: 123,
+    tool: { name: "run_cli", input: JSON.stringify({ application: "trae-cn-desktop", threadId: "abc", task: "check" }), ok: false, output } });
+  expect(row.tool).toMatchObject({ clipped: true, output: output.slice(0, TOOL_OUTPUT_PREVIEW),
+    applicationReceipt: { sessionId: "abc", status: "waiting" } });
+  expect(JSON.stringify(row)).not.toContain("x".repeat(1500));
+});

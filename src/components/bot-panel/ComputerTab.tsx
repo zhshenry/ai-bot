@@ -2,18 +2,19 @@ import { use, useState } from "react";
 import { BotComputerLayoutContext } from "@/lib/bot-computer-layout";
 import { Monitor } from "lucide-react";
 
-import { writeComputerPanelView, type ComputerPanelView } from "@/lib/computer-panel-view";
+import { computerPanelTabs, writeComputerPanelView, type ComputerPanelView } from "@/lib/computer-panel-view";
 import { focusComputerPanelEntry, rememberComputerPanelOpen } from "@/lib/computer-panel-focus";
 import { t } from "@/lib/i18n";
 import type { Place } from "@/lib/place";
 import { placeHasIssue, worksOnSimpleLabel } from "@/lib/place-view";
 import type { Bot } from "@/state/store";
+import { PANEL_TABS as COMPUTER_TABS } from "../computer-panel-tabs";
 import { useDesktopCapabilities } from "../DesktopCapabilities";
 import { LocalComputerAutoWarning } from "../LocalComputerAutoWarning";
 import { usePlaceViews } from "../PlaceChip";
 import { CloudPreference } from "../bot-settings/AccessSection";
 import type { BotPatch, useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
-import { buttonCls, Card, RadioRow, rowCls, RowText } from "./rows";
+import { buttonCls, Card, NavRow, RadioRow, rowCls, RowText } from "./rows";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 
 type Derived = ReturnType<typeof useBotSettingsDerived>;
@@ -128,6 +129,10 @@ export function ComputerTab({ bot }: { bot: Bot }) {
             {t("computer.open")}
           </button>
         </div>
+        {computerPanelTabs().filter(view => view !== "computer").map(view => {
+          const { Icon, label } = COMPUTER_TABS[view];
+          return <NavRow key={view} data-panel-row={view} icon={Icon} title={t(label)} onClick={() => openComputer(view)} />;
+        })}
       </Card>
     </div>
   );

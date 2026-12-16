@@ -1,0 +1,289 @@
+{
+  "scope": "聊天中的应用任务卡、当前聊天会话分组和只读详情，长回执在预览前保留会话与结果",
+  "head": "df79d15be4a72ac3a9b17a080ccf4f5f83935d12",
+  "finishedAt": "2026-12-16T04:10:05.963Z",
+  "localStatus": "passed",
+  "receipt": ".aibot-scratch/verify-evidence/application-tasks-20261216/handoff-2/receipt.json",
+  "receiptSha256": "8c0fe907ecb8e61685406722481eb51e22301cde2d5cd9bc69ea19305cff9163",
+  "files": [
+    {
+      "file": "server/host/message-pages.ts",
+      "object": "b45f96f6b54923bdb1b272862c588a6af502e4b9",
+      "sha256": "4f546464901d7c0881b8258a57ff600ebc6a6f1d5741175ca8322a36e0e812b7"
+    },
+    {
+      "file": "server/host/application-task.test.ts",
+      "object": "ba74750cdfa9bca0bcf7708a778764a2135009f6",
+      "sha256": "a842b9c56bc3237bfb4aaa0b0e0781496242eb4b4203d0086ef545061fc97b06"
+    },
+    {
+      "file": "shared/application-task.ts",
+      "object": "354afcd96991a40bed69d0431e3d7d3ff0c4ed00",
+      "sha256": "ed603e86adf3556e4efcc2c71755b33e3c81615b2d88d767cb416001bea7b9a8"
+    },
+    {
+      "file": "shared/wire-tool.ts",
+      "object": "92636a0b8126fa6159605148306aec3d33510638",
+      "sha256": "07e1c3c5a24a6800d1d1022a46453f22ac7290876ebd860a4e66cfd4bcaa4f96"
+    },
+    {
+      "file": "src/state/store.tsx",
+      "object": "a62df4073291bab70a726f1bc31b62b35daecb47",
+      "sha256": "1efcdb9f6a49b666d0559c1e3a9f1a5ee828e2b0db13d3b573c7ac9deaf28f63"
+    },
+    {
+      "file": "src/components/ApplicationSessions.tsx",
+      "object": "01fda3c53cfa1ec6bd2f193b1dcc18d5de512710",
+      "sha256": "971bd65e58ae0f0b4e7e3985f767780be43fca17af0a7e46c9be51898ca27644"
+    },
+    {
+      "file": "src/components/ApplicationSessions.dom.test.ts",
+      "object": "cfe67cc77f26ca0a05f758f58ca6b3ec2dd44e71",
+      "sha256": "e93d9a07ba911aa7dd457a556aea448508c9f4ba29aab03e237f8f2066d3b06c"
+    },
+    {
+      "file": "src/components/ChatRows.tsx",
+      "object": "3ed8a5c703cf18224e2fc41f3e03e721f05a983c",
+      "sha256": "cbe956f7f3712649a15b34d9a8675367b59407f306cb743e0762abe4cdd43acf"
+    },
+    {
+      "file": "src/components/ChatView.tsx",
+      "object": "edc3ee014e93a15c250db5c2bea08d17453b60ed",
+      "sha256": "f184a02c184e607ebdd6204249a50403127fba684e6a55ad7c7a2b5a475de318"
+    },
+    {
+      "file": "src/components/bot-panel/SettingsPage.tsx",
+      "object": "8127003042738a4b2f155563062c11e35cf770c4",
+      "sha256": "55ecaa21bb57ade57a726bb13d20c0200e18838b8498b074bc21eba13d2a0fef"
+    },
+    {
+      "file": "src/components/chat-bubble.ts",
+      "object": "c9897da8da3ebdc13221e5ef3b9d161a51617c04",
+      "sha256": "b7cdda177d6830ee8c361db1527683d785ab83ab961dbacb343e86218a4cdfb7"
+    },
+    {
+      "file": "src/lib/activity-runs.ts",
+      "object": "d5db1710dfc3c740595ba7679cc7829fe907fd94",
+      "sha256": "e45ee71caafcc64ed59f69d41f0e1a6694562a08bfeb59ac9b1d7437c8c97ec0"
+    },
+    {
+      "file": "src/lib/application-sessions.ts",
+      "object": "371aa904168aed67c58c440c2068f76f30be3abc",
+      "sha256": "2f26491cb9a2d92655c435322fbbe365aaa1b030722b06ad048695f10d1a8591"
+    },
+    {
+      "file": "src/lib/application-sessions.test.ts",
+      "object": "aeda002fe0a6806342c3df8fc2cad2f8ad54b8a0",
+      "sha256": "fe791d53fed192d9165caef71e8731b13f1e21d13acabe0f799e8aa7055695e3"
+    },
+    {
+      "file": "src/locales/en.json",
+      "object": "a647e03ef5503300b1d53e890b6827a0fd829df4",
+      "sha256": "763b78148fc887f6e76f50654b7cf0219c32490d742a2a0c55ac15d47cb4316b"
+    },
+    {
+      "file": "src/locales/zh.json",
+      "object": "e0e87a42cd4bd19fea7fe7b278ae288e327f63e6",
+      "sha256": "7bc8adbab58628ebf7458ab6792bf3c6b3be7da6ac901b6fe176ad79039ad401"
+    },
+    {
+      "file": "src/locales/source-hashes.json",
+      "object": "c079180bbb7bf77cef7dcc7a9a141a950f800624",
+      "sha256": "7e54fbf568b3bd1cd544585ef282f3294c661ca0035594baf6bf6951f89c473e"
+    }
+  ],
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "typecheck"
+      ],
+      "status": "passed",
+      "log": "check-1.log",
+      "sha256": "81611c08d5030d0bfc2750ab3c4034b34d9c8cb263773ed5d2465231b44f6cd0"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "i18n:check"
+      ],
+      "status": "passed",
+      "log": "check-2.log",
+      "sha256": "6989f0896e3b87c2a37a18e262b20956902f0ed4205931d6960ca3248556337f"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "oxlint",
+        "--deny-warnings",
+        "server/host/message-pages.ts",
+        "server/host/application-task.test.ts",
+        "shared/application-task.ts",
+        "shared/wire-tool.ts",
+        "src/state/store.tsx",
+        "src/components/ApplicationSessions.tsx",
+        "src/components/ApplicationSessions.dom.test.ts",
+        "src/components/ChatRows.tsx",
+        "src/components/ChatView.tsx",
+        "src/components/bot-panel/SettingsPage.tsx",
+        "src/components/chat-bubble.ts",
+        "src/lib/activity-runs.ts",
+        "src/lib/application-sessions.ts",
+        "src/lib/application-sessions.test.ts"
+      ],
+      "status": "passed",
+      "log": "check-3.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "status": "passed",
+      "log": "check-4.log",
+      "sha256": "177136da3f95f3cc85692a80be9c80c5733fe80c4e2294c0ff5b7af02527ce04"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "status": "passed",
+      "log": "check-5.log",
+      "sha256": "943eaf24af1381fe78b6f124e8849bdd57d5f6e1b3301a8353caffa4be773578"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "build:file-guard"
+      ],
+      "status": "passed",
+      "log": "check-6.log",
+      "sha256": "e0e4644f70d53e99528b4b7e08e80b6dc86b27664a838d1fddfc5e3b3b152e6c"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/components/feedback/FeedbackDialog.dom.test.ts",
+        "src/components/ApprovalModeSelector.dom.test.ts",
+        "src/components/bot-panel/SettingsPage.approval.dom.test.ts",
+        "src/components/bot-settings/PermissionsSection.test.ts",
+        "src/components/PendingApproval.command-allowlist.test.ts",
+        "src/components/inbox/InboxPanel.dom.test.ts",
+        "server/file-revisions.test.ts",
+        "server/host-file-recovery.test.ts",
+        "server/host-files.e2e.test.ts",
+        "server/testing/file-fixture.test.ts",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/native-office/connections.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/codex-conversations.test.ts",
+        "server/pi-session-occupancy.test.ts",
+        "server/host/message-pages.test.ts",
+        "server/message-search.e2e.test.ts",
+        "server/team-backup.test.ts",
+        "server/package-import.test.ts",
+        "server/host/application-task.test.ts",
+        "src/components/ApplicationSessions.dom.test.ts",
+        "src/lib/application-sessions.test.ts"
+      ],
+      "status": "passed",
+      "log": "check-7.log",
+      "sha256": "d28aaa6bd22b08bb6628909396f2df9924be3a9e5bec6d8ba8dee8ad31a340e2"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "status": "passed",
+      "log": "check-8.log",
+      "sha256": "1859696a616eedd2ff583de6654c8adf126533c544e696221745d16c8d068651"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "electron/feedback.node-test.mjs",
+        "electron/feedback-images.node-test.mjs",
+        "scripts/feedback-receiver/server.test.mjs",
+        "scripts/feedback-receiver/images.node-test.mjs"
+      ],
+      "status": "passed",
+      "log": "check-9.log",
+      "sha256": "9339c6e029152d48c16b813e99f8063d2cd3e13f3b8187f8fbe5cafbe11c9294"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "status": "passed",
+      "log": "check-10.log",
+      "sha256": "b5397339c6655382c930e9d099602f49cbd346429c4fa4b75c7fd71d0f183a91"
+    }
+  ],
+  "remaining": [
+    "对发布候选运行并认证完整 Windows 八片及安装验收。",
+    "各应用原会话精确跳转、完整历史同步和控制操作待单独验证。"
+  ]
+}

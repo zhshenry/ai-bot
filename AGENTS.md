@@ -63,6 +63,11 @@ targeted verification, complete Windows gates and public release evidence separa
 For scope, blockers and progress, follow the
 [delivery rules](docs/standards/README.md#交付范围与阻塞判断).
 
+When changing shared defaults, permissions or common fixtures, check downstream
+flows in the same change. Update the impact checks in `scripts/release/preflight.mjs`
+for dependencies the import graph cannot see. Resolve failures introduced by
+the change before marking development complete.
+
 Before handing off completed development, record the scoped file hashes,
 actual checks and remaining work with `pnpm release:handoff`; follow the
 [checked handoff rules](docs/operations/release.md#开发交接与自动接续).

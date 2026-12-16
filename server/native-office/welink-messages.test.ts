@@ -7,6 +7,18 @@ const base = { service: "im", subcommand: "query-history-message", args: ["--use
 const epoch = Date.parse("2026-12-09T00:00:00+08:00");
 const signal = () => new AbortController().signal;
 
+test("decodes replies and business cards without forwarding vendor payloads or resource URLs", () => {
+  const chatInfo = [
+    ["CARD_MSG", JSON.stringify({ cardContext: { preMsg: { messageID: "900719925474099301", nameZH: "甲", content: "原话" }, replyMsg: { content: "答复" } }, PcContent: "<internal>" })],
+    ["CARD_MSG", JSON.stringify({ title: "标题", digest: "摘要", extraData: "internal" })],
+    ["NOTICE_MSG", "公告"], ["IMAGESPAN_MSG", "说明 [image=internal]"], ["PICTURE_MSG", "internal"], ["NEW_MSG", "internal"],
+  ].map(([contentType, content], i) => ({ contentType, content, sender: "peer", msgId: String(i + 1), sendTime: 1796745600 }));
+  const { items } = parseWelinkMessages(JSON.stringify({ chatInfo }));
+  expect(items[0]).toMatchObject({ text: "答复", replyTo: "900719925474099301", quotedText: "甲：原话" });
+  expect(items.slice(1).map(i => i.text)).toEqual(["标题\n摘要", "公告", "[图文] 说明", "[图片]", "[暂不支持的消息类型]"]);
+  expect(JSON.stringify(items)).not.toContain("internal");
+});
+
 test("model input schema allows omitted default pagination and text offsets", () => {
   expect(WELINK_MESSAGE_OPTIONS.required ?? []).not.toContain("offset");
   expect(WELINK_MESSAGE_OPTIONS.required ?? []).not.toContain("limit");
@@ -23,9 +35,17 @@ function fixture(count = 45) {
     return { output: JSON.stringify({ resultCode: 0, respData: { chatInfo: items, hasMore: stall || items.length < candidates.length } }), partial: false };
   });
   const check = vi.fn(async () => { if (accountChanged) throw new Error("account changed"); });
-  const reader = new WelinkMessages({ read, check }, () => now);
+  const reader = new WelinkMessages({ read, check, account: "owner" }, () => now);
   return { data, read, check, reader, call: (messages?: Record<string, unknown>, command = base) => reader.call({ ...command, ...(messages ? { messages } : {}) }, signal()), advance: () => { now += 11 * 60_000; }, changeAccount: () => { accountChanged = true; }, stall: () => { stall = true; } };
 }
+
+test("identifies only the exact bound sender in history previews", async () => {
+  const f = fixture(2);
+  f.data[1]!.sender = "owner";
+  const result = await f.call();
+  expect(result.items).toMatchObject([{ sender: "owner", isSelf: true }, { sender: "peer" }]);
+  expect((result.items as unknown[])[1]).not.toHaveProperty("isSelf");
+});
 
 test("keeps complete verified message JSON for structured paging instead of cutting it mid-record", async () => {
   const body = "消息正文".repeat(15000);

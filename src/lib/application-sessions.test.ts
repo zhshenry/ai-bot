@@ -1,0 +1,65 @@
+import { describe, expect, it } from "vitest";
+import type { Bot, Message } from "@/state/store";
+import { quietRow } from "@/components/chat-bubble";
+import { groupTranscript } from "./activity-runs";
+import { applicationTask, sessionGroups } from "./application-sessions";
+
+function row(name: string, args: object, result: unknown, ok = true): Message {
+  return { id: "step", role: "bot", at: 1234, kind: "activity", turnId: "turn",
+    tool: { name, input: JSON.stringify(args), output: JSON.stringify(result), ok } };
+}
+const run = (application: string, result: object, ok = true) =>
+  row("run_cli", { task: "review", application, threadId: "abc" }, result, ok);
+const accepted = { status: "accepted", completion: "unverified", agentId: "agent", traceId: "trace" };
+
+describe("application dispatch records", () => {
+  it("keeps the card out of folded tools and visible in quiet chat", () => {
+    const task = run("codex", { status: "failed", sessionId: "fake" });
+    expect(quietRow(task, false)).toBe(false);
+    const terminal: Message = { id: "last", role: "bot", kind: "text", turnTerminal: true, at: 2345, turnId: "turn" };
+    expect(groupTranscript([task, terminal])[0]).toEqual({ kind: "message", message: task });
+    expect(applicationTask(task)).toMatchObject({ status: "completed", sessionId: "abc", response: task.tool!.output });
+    expect(applicationTask({ ...task, comm: {} as Message["comm"] })).toBeUndefined();
+    expect(applicationTask(run("unknown", {}))).toBeUndefined();
+    expect(applicationTask(row("codex_threads", { task: "read", application: "codex" }, {}))).toBeUndefined();
+  });
+
+  it("groups only confirmed sessions in one app, keeping temporary calls separate", () => {
+    const first = row("run_cli", { task: "create", application: "codex", newConversation: true, projectPath: "C:/test" },
+      { createdConversation: { id: "abc", scope: "native-engine" }, result: "done" });
+    const next = run("codex", {});
+    const other = run("workbuddy-desktop", { sessionId: "abc", status: "completed", response: "ok" });
+    const temp = row("run_cli", { task: "temporary", application: "codex" }, { createdConversation: { id: "abc", scope: "native-engine" } });
+    const groups = sessionGroups({ messages: [first, next, other, temp] } as Bot);
+    expect([...groups.values()].map(group => group.map(item => item.task))).toEqual([["create", "review"], ["review"]]);
+    expect(applicationTask(temp)?.key).toBeUndefined();
+    expect(applicationTask({ ...next, tool: { ...next.tool!, ok: undefined } }, true)?.status).toBe("pending");
+    expect(applicationTask({ ...next, tool: { ...next.tool!, ok: undefined } })?.status).toBe("unknown");
+  });
+
+  it("honors desktop persistence, exact target and approval even when the step did not succeed", () => {
+    const request = { application: "workbuddy-desktop", task: "review", newConversation: true };
+    const result = { sessionId: "abc", status: "completed", response: "done" };
+    const create = (persisted: unknown) => row("run_cli", request, { createdConversation: { scope: "native-desktop", id: "abc", persisted }, result });
+    expect(applicationTask(create(true))).toMatchObject({ sessionId: "abc", status: "completed" });
+    expect(applicationTask(create("unverified"))?.key).toBeUndefined();
+    expect(applicationTask(run("trae-cn-desktop", { ...result, status: "waiting-user" }, false))?.status).toBe("waiting");
+    expect(applicationTask(run("trae-cn-desktop", { ...result, sessionId: "wrong" }))?.key).toBeUndefined();
+    expect(applicationTask(run("workbuddy-desktop", { ...result, status: "idle" }))?.status).toBe("unknown");
+    expect(applicationTask(run("workbuddy-desktop", result, false))?.status).toBe("unknown");
+  });
+
+  it("does not promote employee assistant traces, queued writes or idle sessions to successful tasks", () => {
+    const trace = row("mcp__weclaw__WECLAW_AGENT_TASK", { task: "summary" }, accepted);
+    expect(applicationTask(trace)?.status).toBe("accepted");
+    expect(applicationTask(trace)?.sessionId).toBeUndefined();
+    expect(sessionGroups({ messages: [trace, { ...trace, id: "other" }] } as Bot).size).toBe(2);
+    const send = (fields: object) => row("call_tool", { name: "weclaw_weclaw_session_send", arguments: { text: "send", sessionId: "abc" } },
+      { content: [{ type: "text", text: JSON.stringify({ ...accepted, requestedSessionId: "abc", ...fields }) }] });
+    expect(applicationTask(send({ status: "queued" }))?.status).toBe("queued");
+    expect(applicationTask(send({ sessionId: "abc", targetVerification: "server-session-receipt" }))).toMatchObject({ sessionId: "abc", status: "accepted" });
+    expect(applicationTask(send({ sessionId: "def", targetVerification: "server-session-receipt" }))?.key).toBeUndefined();
+    expect(applicationTask(send({ status: "session-idle" }))?.status).toBe("unknown");
+    expect(applicationTask(row("WECLAW_SESSION_CREATE", { title: "new" }, { status: "created", agentId: "a", registration: "gateway-acknowledged", sessionBinding: "unverified" }))?.key).toBeUndefined();
+  });
+});

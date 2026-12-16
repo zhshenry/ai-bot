@@ -44,6 +44,26 @@ export const CONTRACTS = {
   },
 };
 
+const routinePermissions = ["server/peer-checkin.e2e.test.ts", "server/native-office/welink-mail.e2e.test.ts",
+  "server/native-office/weclaw-permissions.e2e.test.ts", "server/routine-unattended-approval.e2e.test.ts"];
+
+const impactChecks = [
+  { source: /^server\/(?:env-path|mcp-health|mcp-probe|host\/mcp-servers-host|harness-mcp-proxy|harness-mcp-request)\.ts$/,
+    files: ["server/env-path.test.ts", "server/mcp-health.test.ts", "server/host/mcp-servers-host.test.ts", "server/harness-mcp-proxy.test.ts", "server/peer-checkin.e2e.test.ts"] },
+  { source: /^(?:server\/(?:native-office\/(?:welink-|connections\.|tools\.)|host\/local-apps\.|routes\/threads\.)|src\/(?:components\/(?:WeLink|CommunicationCard|ChatRows)|lib\/(?:communication-card-data|activity-runs)))/,
+    files: ["server/native-office/welink-messages.e2e.test.ts", "server/native-office/welink-mail-host.test.ts", "src/lib/communication-card-data.test.ts", "src/components/WeLinkCommunication.dom.test.ts"] },
+  { source: /^(?:shared\/(?:approval|permissions|new-bot-defaults|outbound)|server\/(?:store\.ts|index\.ts|new-bot-defaults|approval-mode|tool-approval|auto-approve|drivers\/pi-tool-review|testing\/(?:restartable-server|pi-model-sequence))|src\/lib\/bot-creation-draft|scripts\/(?:control-ai-bot\.ts|testing\/fixture-profile))/,
+    files: [...routinePermissions, "server/new-bot-defaults.e2e.test.ts", "server/full-access-default.e2e.test.ts", "server/team-backup.test.ts",
+      "server/drivers/chat-tool-approval.test.ts", "server/drivers/pi-tool-review.test.ts", "server/host-files.e2e.test.ts", "scripts/testing/fixture-profile.test.ts"] },
+  { source: /^(?:server\/default-model-selection|shared\/model-request|src\/components\/ModelPicker)/,
+    files: ["server/default-model-selection.test.ts", "server/context-budget.e2e.test.ts", "server/drivers/chat-mcp-tools.test.ts", "server/token-usage.test.ts"] },
+  { source: /^(?:server\/(?:host\/message-pages|message-search|store\.ts)|shared\/(?:message|wire-message))/,
+    files: ["server/host/message-pages.test.ts", "server/message-search.e2e.test.ts", "server/team-backup.test.ts", "server/package-import.test.ts"] },
+  { source: /^src\/lib\/bot-button/, files: ["src/lib/bot-button.test.ts", "src/components/bot-buttons.test.ts"] },
+  { source: /^server\/(?:native-office\/|desktop-apps\/|routes\/native-office|routine-app-actions)/,
+    files: [...routinePermissions, "server/native-office/connections.test.ts", "server/desktop-apps/workbuddy-bridge.test.ts"] },
+];
+
 export function selectedContracts(files) {
   if (files === null) return Object.keys(CONTRACTS);
   if (unclassifiedSources(files).length) return Object.keys(CONTRACTS);
@@ -73,7 +93,8 @@ export function preflightChanges(git, base, all) {
 
 export function preflightSteps(files, base, platform = process.platform, changedFiles = files, relatedTests = []) {
   const groups = selectedContracts(files);
-  const affected = [...new Set([...groups.flatMap(name => CONTRACTS[name].files),
+  const impact = impactChecks.filter(rule => files === null || files.some(file => rule.source.test(file)));
+  const affected = [...new Set([...groups.flatMap(name => CONTRACTS[name].files), ...impact.flatMap(rule => rule.files),
     ...(changedFiles ?? []).filter(file => testFile.test(file) && !file.endsWith(".node-test.mjs")), ...relatedTests])]
     .filter(file => !CI_CONTRACTS.includes(file) && !SOURCE_GUARDS.includes(file));
   const nodeTests = (changedFiles ?? []).filter(file => file.endsWith(".node-test.mjs") && !RELEASE_TOOL_TESTS.includes(file) && !(groups.includes("feedback") && FEEDBACK_TESTS.includes(file)));
@@ -87,7 +108,7 @@ export function preflightSteps(files, base, platform = process.platform, changed
     { name: "lint", command: "pnpm", args: ["lint"] },
     { name: "announcements", command: "node", args: ["scripts/check-announcements.mjs", ...(base ? ["--against", base] : [])] },
     { name: "source-guards", command: "pnpm", args: ["exec", "vitest", "run", ...SOURCE_GUARDS] },
-    ...(groups.includes("files") && platform === "win32" ? [{ name: "file-guard", command: "pnpm", args: ["build:file-guard"] }] : []),
+    ...((groups.includes("files") || affected.includes("server/host-files.e2e.test.ts")) && platform === "win32" ? [{ name: "file-guard", command: "pnpm", args: ["build:file-guard"] }] : []),
     ...(affected.length ? [{ name: "affected-contracts", command: "pnpm", args: ["exec", "vitest", "run", ...affected] }] : []),
     ...(delegatedBudget.length ? [{name: "delegated-budget", command: "pnpm", args: ["exec", "vitest", "run",
       ...delegatedBudget, "--testNamePattern", "step cap|follow-up sent"]}] : []),

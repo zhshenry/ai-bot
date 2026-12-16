@@ -21,7 +21,7 @@ const originalRunner = officeRunner(id as "welink" | "weclaw", executable, fixtu
 const runner = { ...originalRunner, run: async (...args: Parameters<typeof originalRunner.run>) => { const value = await originalRunner.run(...args); if (boundEnv && args[0][0] === "whoami" && weclawIdentity(value).env !== boundEnv) throw new WeclawFailure("Employee Assistant environment changed.", { reason: "account-mismatch" }); return value; } };
 let closing = false;
 const welinkAuth = id === "welink" ? new WelinkAuth(runner, account, () => !closing) : undefined;
-const welinkMessages = new WelinkMessages({ read: (command, signal) => callWelink(runner, account!, "WELINK_READ", command, signal, welinkAuth), check: signal => checkWelinkAccount(runner, account!, signal, welinkAuth) });
+const welinkMessages = new WelinkMessages({ account, read: (command, signal) => callWelink(runner, account!, "WELINK_READ", command, signal, welinkAuth), check: signal => checkWelinkAccount(runner, account!, signal, welinkAuth) });
 const nativeSessions = new WeclawSessions({ runner, executable, account, boundEnv, interactive: process.env.AI_BOT_WECLAW_INTERACTIVE === "1" });
 const client = new WeclawContentClient({ run: runner.run, account: async () => account, task: () => undefined });
 const weclawTools = [

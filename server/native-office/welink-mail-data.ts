@@ -29,7 +29,7 @@ export function mailProcess(result: OfficeProcessResult): unknown {
 }
 const nativeId = z.string().min(1).max(8192).refine(value => !value.startsWith("-") && !/[\r\n\0]/.test(value));
 const sender = z.union([z.string().max(1000), z.object({ name: z.string().max(1000).optional(), address: z.string().max(320).optional(), emailAddress: z.string().max(320).optional() })]);
-const summary = z.object({ itemId: nativeId, subject: z.string().max(4096).default(""), from: sender.optional(), dateTimeReceived: z.string().datetime({ offset: true }).optional(), isRead: z.boolean().optional(), hasAttachments: z.boolean().optional(), bodyPreview: z.string().max(4000).optional(), changeKey: z.string().max(8192).optional() });
+const summary = z.object({ itemId: nativeId, subject: z.string().max(4096).default(""), from: sender.nullish(), fromEmail: z.string().max(320).nullish(), displayTo: z.string().max(8192).nullish(), displayCc: z.string().max(8192).nullish(), conversationId: z.string().max(8192).nullish(), dateTimeReceived: z.string().datetime({ offset: true }).optional(), isRead: z.boolean().optional(), hasAttachments: z.boolean().optional(), bodyPreview: z.string().max(4000).optional(), changeKey: z.string().max(8192).optional() });
 export type MailSummary = z.infer<typeof summary>;
 export function parseMailList(value: unknown): { messages: MailSummary[]; hasMore?: boolean; total?: number } {
   const data = z.union([z.array(summary).max(500), z.object({ items: z.array(summary).max(500), hasMore: z.boolean().optional(), total: z.number().int().nonnegative().optional() })]).safeParse(value);
@@ -38,12 +38,14 @@ export function parseMailList(value: unknown): { messages: MailSummary[]; hasMor
 }
 const attachment = z.object({ attachmentId: nativeId, name: z.string().max(4096), size: z.number().int().nonnegative(), contentType: z.string().max(256).optional(), isInline: z.boolean().optional(), contentId: z.string().max(1024).optional() });
 export function parseMailDetail(value: unknown, expected: string) {
-  const parsed = summary.extend({ body: z.union([z.string(), z.object({ content: z.string(), bodyType: z.string().optional() })]).optional(), textBody: z.string().optional(), attachments: z.array(attachment).max(1000).default([]), to: z.array(sender).max(1000).optional(), cc: z.array(sender).max(1000).optional() }).safeParse(value);
+  const recipients = z.array(sender).max(1000).nullish();
+  const parsed = summary.extend({ bodyType: z.string().optional(), toRecipients: recipients, ccRecipients: recipients, body: z.union([z.string(), z.object({ content: z.string(), bodyType: z.string().optional() })]).optional(), textBody: z.string().optional(), attachments: z.array(attachment).max(1000).default([]), to: recipients, cc: recipients }).safeParse(value);
   if (!parsed.success || parsed.data.itemId !== expected) throw new WelinkMailError("unsupported_output");
   const body = parsed.data.textBody ?? (typeof parsed.data.body === "string" ? parsed.data.body : parsed.data.body?.content);
   if (body === undefined || Buffer.byteLength(body) > 4_000_000) throw new WelinkMailError("unsupported_output");
   if (mailObject(parsed.data.body) && parsed.data.body.bodyType && parsed.data.body.bodyType.toLowerCase() !== "text") throw new WelinkMailError("unsupported_output");
-  return { ...parsed.data, text: body };
+  if (parsed.data.bodyType && parsed.data.bodyType.toLowerCase() !== "text") throw new WelinkMailError("unsupported_output");
+  return { ...parsed.data, to: parsed.data.to ?? parsed.data.toRecipients, cc: parsed.data.cc ?? parsed.data.ccRecipients, text: body };
 }
 export function parseMailFolders(value: unknown) {
   const row = z.object({ folderId: nativeId, name: z.string().max(4096), totalCount: z.number().int().nonnegative().optional(), unreadCount: z.number().int().nonnegative().optional() });

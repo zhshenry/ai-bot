@@ -21,6 +21,11 @@ try {
         }
         if (req.method === "GET" && req.url === "/api/auth/session") return res.end(JSON.stringify({ kind: "loopback" }));
         if (req.method === "GET" && req.url === "/api/threads/fixture-thread/messages/received-mail/tool") return res.end(JSON.stringify({ output: JSON.stringify({ kind: "welink-mail-message", from: "陈晨", subject: "项目评审意见", text: "保存在本次隔离会话中的完整记录。", offset: 0, nextOffset: null }) }));
+        if (req.method === "GET" && ["/api/threads/fixture-thread/messages/team/welink-body?key=team-key&offset=0",
+          "/api/threads/fixture-thread/messages/mail-list/welink-body?key=mail-key&offset=0"].includes(req.url)) {
+          const text = req.url.includes("team-key") ? "本周绩效安排已更新。请在今天下班前提交自评，并填写本周交付成果。" : "会议邀请已更新。明天下午 3 点在 302 会议室见。";
+          return res.end(JSON.stringify({ text, offset: 0, nextOffset: null, textLength: text.length, capturedAt: 1 }));
+        }
         res.statusCode = 403; res.end(JSON.stringify({ error: "frontend fixture only" }));
       } },
       { path: "/favicon.ico", handler: (_req, res) => { res.setHeader("content-type", "image/svg+xml"); res.end(readFileSync("public/app-icon.svg")); } },

@@ -1,11 +1,12 @@
 import type { LocaleKey } from "@/locales";
 import type { BotSettingsSection } from "@/state/store";
 
-export const PANEL_TABS = ["settings", "library", "computer"] as const;
+export const PANEL_TABS = ["activity", "library", "computer", "settings"] as const;
 export type PanelTab = (typeof PANEL_TABS)[number];
 
 export const TAB_LABEL: Record<PanelTab, LocaleKey> = {
-  settings: "botPanel.page.overview",
+  activity: "botPanel.tab.details",
+  settings: "botPanel.section.settings",
   library: "botPanel.tab.library",
   computer: "botPanel.tab.computer",
 };
@@ -41,7 +42,7 @@ export const PAGES: Record<PageId, PageMeta> = {
   approvals: { title: "botSettings.simple.permissions", home: "settings" },
   reply: { title: "botSettings.replyStyle.title", home: "settings" },
   more: { title: "botPanel.moreSettings", home: "settings" },
-  routines: { title: "botSettings.simple.routines", home: "settings" },
+  routines: { title: "botSettings.simple.routines", home: "activity" },
   apps: { title: "botPanel.appsRow", home: "settings", intro: "botPanel.apps.intro" },
   memory: { title: "botPanel.memoryRow", home: "settings" },
   execution: { title: "execution.title", home: "settings" },
@@ -59,7 +60,7 @@ export const PAGES: Record<PageId, PageMeta> = {
   always: { title: "botPanel.page.always", home: "settings" },
   visibility: { title: "botSettings.visibility.title", home: "settings" },
   slack: { title: "botPanel.page.slack", home: "settings" },
-  overview: { title: "botPanel.page.overview", home: "settings" },
+  overview: { title: "botPanel.tab.details", home: "activity" },
   prompt: { title: "botPanel.page.prompt", home: "settings" },
   history: { title: "botPanel.page.history", home: "settings" },
 };
@@ -75,14 +76,14 @@ export interface PanelTarget {
 }
 
 const SECTION_TARGET: Record<BotSettingsSection, PanelTarget> = {
-  overview: { tab: "settings" },
+  overview: { tab: "activity" },
   identity: { tab: "settings" },
   slack: { tab: "settings", page: "more" },
   soul: { tab: "settings", anchor: "instructions", editInstructions: true },
   skills: { tab: "settings", page: "skills" },
   memory: { tab: "settings", page: "memory" },
   library: { tab: "library" },
-  routines: { tab: "settings", anchor: "routines" },
+  routines: { tab: "activity", anchor: "routines" },
   access: { tab: "computer" },
   model: { tab: "settings", page: "model" },
   permissions: { tab: "settings", page: "approvals" },

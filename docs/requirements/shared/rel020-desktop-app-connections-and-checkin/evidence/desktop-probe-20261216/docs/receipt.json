@@ -1,0 +1,173 @@
+{
+  "schema": 2,
+  "requirement": "REL020",
+  "scope": "代理启动模式与双应用检查的任务、验收和需求登记。需求索引包含并行文档工作，记录整文件指纹。",
+  "head": "df79d15be4a72ac3a9b17a080ccf4f5f83935d12",
+  "files": [
+    {
+      "file": "docs/requirements/README.md",
+      "object": "9f35eda02281f5f078ea1bb24da70fdd47c75839",
+      "sha256": "1d69409f458ab209615f66017bf159c412b8f90ec39a6d7a2d8f629f9490b230"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/proposal.md",
+      "object": "fd88cb1b67f201b6c12fbf4d7fe8a4a0efb716d9",
+      "sha256": "5c91c0d2f827b83ec8b7ef3ca3674a21c3ab0e055e5650fcfac9d7b209798e8a"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/tasks.md",
+      "object": "c7171dc3ac084a99d9da07381d55a01808be3da1",
+      "sha256": "db78ead30e740549c0d40bafd86bfa95534bc484d4f90fb5e1b22d87461fa1ef"
+    },
+    {
+      "file": "docs/requirements/shared/rel020-desktop-app-connections-and-checkin/qa.md",
+      "object": "f63bbfc3687f6fefa148652bbc187f8cb556519e",
+      "sha256": "bebf7809b8ffc06aff4e1faf0f33ef30c1dacd4b926c049408fae9d31fa4db92"
+    }
+  ],
+  "remaining": [
+    "完整 Windows、真实厂商账号和发行另验。"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-16T06:31:55.409Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-16T06:31:55.606Z",
+      "finishedAt": "2026-12-16T06:33:05.783Z",
+      "sha256": "03827189783b8d3f0540cf7a23ff498e2e5e621a3b11c2935ed5097b3be8b70e"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-16T06:33:05.787Z",
+      "finishedAt": "2026-12-16T06:33:38.992Z",
+      "sha256": "aa25389bf4c443544aa4c003b5d6042cb2af06402c6f71a3e3bb46e77f4fe981"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-16T06:33:38.997Z",
+      "finishedAt": "2026-12-16T06:34:20.031Z",
+      "sha256": "44da706017e7bde2d1133de32f25fa37784ec6962b73f34b5992484406ca69b8"
+    }
+  ],
+  "selection": {
+    "base": "df79d15be4a72ac3a9b17a080ccf4f5f83935d12",
+    "platform": "win32",
+    "relatedTests": []
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 2
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-16T06:34:20.506Z"
+}

@@ -6,9 +6,10 @@ import { failedTurnCause } from "../../shared/failed-turn";
 import { isStoppedTurnName } from "../../shared/client-cancel";
 import { localDay } from "@/lib/transcript-derivations";
 import { isCommunicationActivity } from "./communication-card-data";
+import { applicationRequest } from "../../shared/application-task";
 
 export type ActivityTranscriptItem =
-  | { kind: "message"; message: Message }
+  | { kind: "message"; message: Message; queries?: Message[] }
   | { kind: "run"; id: string; messages: Message[] };
 
 export type TranscriptItem =
@@ -35,7 +36,7 @@ export function isStatusActivity(message: Message): boolean {
 export function isToolStep(message: Message): message is Message & { tool: NonNullable<Message["tool"]> } {
   const tool = message.tool;
   if (message.kind !== "activity" || !tool) return false;
-  if (message.comm || message.threadRef || message.relay || message.checkBack || message.dataResult || isStatusActivity(message) || isCommunicationActivity(message)) return false;
+  if (message.comm || message.threadRef || message.relay || message.checkBack || message.dataResult || isStatusActivity(message) || applicationRequest(message) || isCommunicationActivity(message)) return false;
   return failedTurnCause(tool.name) === null;
 }
 
@@ -134,6 +135,7 @@ function group(messages: Message[], foldAssistantTurns: boolean): TranscriptItem
   const folds = foldAssistantTurns
     ? toolStepFolds(messages)
     : { byAnchorId: new Map<string, TurnFold>(), hiddenIds: new Set<string>() };
+  const queries = new Map<string, Extract<ActivityTranscriptItem, { kind: "message" }>>();
   let run: Message[] = [];
   const flush = () => {
     if (run.length > 1) items.push({ kind: "run", id: `run:${run[0].id}`, messages: run });
@@ -162,6 +164,19 @@ function group(messages: Message[], foldAssistantTurns: boolean): TranscriptItem
       continue;
     }
     flush();
+    if (message.kind === "options" || message.role === "user" || message.turnTerminal) queries.clear();
+    if (message.turnId && isCommunicationActivity(message)) {
+      const key = JSON.stringify([message.turnId, message.from?.botId, message.role]);
+      const anchor = queries.get(key);
+      if (anchor) {
+        (anchor.queries ??= [anchor.message]).push(message);
+        continue;
+      }
+      const item = { kind: "message", message } as const;
+      queries.set(key, item);
+      items.push(item);
+      continue;
+    }
     items.push({ kind: "message", message });
   }
   flush();

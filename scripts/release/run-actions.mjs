@@ -3,10 +3,11 @@ import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { checkHandoffs } from "./handoff.mjs";
+import { retryTransient } from "./close-ci.mjs";
 import { gitAt, pendingDocs } from "./close-release.mjs";
 import { inspectReleaseFiles } from "./release-assets.mjs";
 import { validateCiProof } from "./release-progress.mjs";
-import { command, git, hash, inside, readJson } from "./runner-io.mjs";
+import { command, git, hash, inside, readJson, writeJson } from "./runner-io.mjs";
 
 const repo = "zhshenry/ai-bot", workflow = ".github/workflows/ai-bot-release-verification.yml";
 const originPattern = /^(?:https:\/\/github\.com\/|git@github\.com:)zhshenry\/ai-bot(?:\.git)?$/;
@@ -18,14 +19,26 @@ export function requestedRun(runs, requestId, candidate) {
   return matches[0]?.id;
 }
 
-export async function syncDevelopment({candidate, ciRun, runGit, read, cancel, sleep = delay}) {
+export async function syncDevelopment({candidate, ciRun, runGit, read, cancel, checkpoint, sleep = delay}) {
   const keep = await read(`/actions/runs/${ciRun}`);
   if (keep.head_sha !== candidate || keep.status !== "completed" || keep.conclusion !== "success" || keep.repository?.full_name !== repo) throw new Error("Synchronize development only after the candidate verification has passed.");
-  const previous = (await runGit(["ls-remote", "origin", "refs/heads/dev"])).split(/\s/)[0];
+  const developmentHead = async () => (await runGit(["ls-remote", "origin", "refs/heads/dev"])).split(/\s/)[0];
+  const previous = await retryTransient(developmentHead, sleep);
   if (!/^[a-f0-9]{40}$/.test(previous)) throw new Error("Remote development branch is missing.");
+  if (checkpoint && previous === checkpoint.commit) {
+    if (checkpoint.candidate !== candidate || previous !== await runGit(["rev-parse", "HEAD"]) ||
+        previous !== (await runGit(["ls-remote", "origin", "refs/heads/main"])).split(/\s/)[0]) throw new Error("Closing checkpoint differs from development or production.");
+    await runGit(["merge-base", "--is-ancestor", candidate, previous]);
+    return { previous, candidate, cancelled: [], resumed: true };
+  }
   if (previous !== candidate) {
     await runGit(["merge-base", "--is-ancestor", previous, candidate]);
-    await runGit(["push", "origin", `${candidate}:refs/heads/dev`]);
+    await retryTransient(async () => {
+      const current = await developmentHead();
+      if (current === candidate) return;
+      if (current !== previous) throw new Error("Remote development changed before synchronization.");
+      await runGit(["push", "origin", `${candidate}:refs/heads/dev`]);
+    }, sleep);
   }
   const cancelled = [];
   if (keep.path === ".github/workflows/ci.yml") for (let attempt = 0; attempt < 6; attempt++) {
@@ -38,7 +51,7 @@ export async function syncDevelopment({candidate, ciRun, runGit, read, cancel, s
     if (previous === candidate) break;
     await sleep(1_000);
   }
-  const current = (await runGit(["ls-remote", "origin", "refs/heads/dev"])).split(/\s/)[0];
+  const current = await retryTransient(developmentHead, sleep);
   if (current !== candidate) throw new Error("Remote development changed while synchronizing.");
   return {previous, candidate, cancelled};
 }
@@ -104,21 +117,26 @@ export function releaseDriver({root, plan, planRoot}) {
   const version = plan.tag.slice(1), devRoot = resolve(plan.closing.root);
   const progressFile = join(root, ".aibot-scratch/verify-evidence/release-progress", plan.tag, "progress.json");
   const logRoot = join(devRoot, ".aibot-scratch/verify-evidence/release-progress", plan.tag, "logs");
-  const read = async endpoint => JSON.parse(await command(root, ["gh", "api", `repos/${repo}${endpoint}`]));
+  const read = endpoint => retryTransient(async () => JSON.parse(await command(root, ["gh", "api", `repos/${repo}${endpoint}`])));
   const run = (args, name, cwd = root) => command(cwd, ["pnpm", ...args], join(logRoot, name + ".log"),
     args[0] === "release:preflight" ? {AI_BOT_VITEST_WORKERS: "1"} : undefined);
   const progress = () => readJson(progressFile);
   const handoffs = () => checkHandoffs({root, candidate: plan.candidate, base: plan.base, receipts: plan.handoffs.map(file => resolve(planRoot, file)), verifyWindows: proof});
   const sourceUnchanged = async cwd => {
     await git(cwd, ["merge-base", "--is-ancestor", plan.candidate, "HEAD"]);
-    if ((await git(cwd, ["diff", "--name-only", plan.candidate, "HEAD"])).split(/\r?\n/).filter(Boolean).some(file => !file.startsWith("docs/"))) throw new Error("Development advanced with source changes; preserve them and reconcile closing.");
+    if ((await git(cwd, ["diff", "--name-only", "--no-renames", "-z", plan.candidate, "HEAD"])).split("\0").filter(Boolean).some(file => !file.startsWith("docs/"))) throw new Error("Development advanced with source changes; preserve them and reconcile closing.");
   };
   const closingScope = async () => {
     if (await git(devRoot, ["branch", "--show-current"]) !== "dev" || !originPattern.test(await git(devRoot, ["remote", "get-url", "origin"]))) throw new Error("Close on the product development checkout.");
     await sourceUnchanged(devRoot);
     const declared = new Set(plan.closing.documents.map(document => document.path));
     const evidence = `docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-${plan.tag}-`;
-    for (const {file} of pendingDocs(devRoot, gitAt(devRoot))) if (!declared.has(file) && !file.startsWith(evidence) && file !== "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/.gitattributes") throw new Error(`Unreviewed pending document is preserved: ${file}`);
+    const local = gitAt(devRoot);
+    const staged = local(["diff", "--cached", "--name-only", "--no-renames", "-z"]).split("\0").filter(Boolean);
+    for (const {file} of pendingDocs(devRoot, local)) {
+      if (declared.has(file) || file.startsWith(evidence) || file === "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/.gitattributes") continue;
+      if (staged.includes(file) || file.endsWith(".gitattributes")) throw new Error(`Unreviewed pending document is preserved: ${file}`);
+    }
   };
   const assets = () => inspectReleaseFiles(join(root, "release"), version);
   const release = async () => {
@@ -220,13 +238,21 @@ export function releaseDriver({root, plan, planRoot}) {
     },
     async close(state) {
       await closingScope(); await release();
-      const sourceSync = await syncDevelopment({candidate: plan.candidate, ciRun: plan.ciRun,
+      const stateFile = join(dirname(logRoot), "close.json");
+      const checkpoint = existsSync(stateFile) ? readJson(stateFile) : undefined;
+      if (checkpoint && (checkpoint.tag !== plan.tag || checkpoint.candidate !== plan.candidate || checkpoint.releaseId !== progress().releaseId))
+        throw new Error("Closing checkpoint belongs to another release.");
+      const sourceSync = await syncDevelopment({candidate: plan.candidate, ciRun: plan.ciRun, checkpoint,
         runGit: args => git(devRoot, args), read,
         cancel: (id, keep) => run(["release:close", "--cancel-run", String(id), "--keep-run", String(keep)], `cancel-ci-${id}`, devRoot)});
-      renderDocuments({plan, planRoot, variables: variables(state), apply: true});
+      const documents = renderDocuments({plan, planRoot, variables: variables(state), apply: !checkpoint});
+      const reviewed = join(dirname(logRoot), "reviewed-documents.json");
+      const files = documents.map(({bytes}, index) => ({path: plan.closing.documents[index].path, sha256: hash(bytes)}));
+      writeJson(reviewed, files);
+      const digest = hash(JSON.stringify(files, null, 2) + "\n");
       copyOriginals(root, ".aibot-scratch/verify-evidence/release-actions/cache", devRoot);
-      await run(["release:close", "--tag", plan.tag, "--progress", progressFile, ...plan.fromVersions.flatMap(from => ["--from-version", from]), "--submit"], "close", devRoot);
-      return {...readJson(join(devRoot, ".aibot-scratch/verify-evidence/release-progress", plan.tag, "close.json")), sourceSync};
+      await run(["release:close", "--tag", plan.tag, "--progress", progressFile, "--documents", reviewed, "--documents-sha256", digest, ...plan.fromVersions.flatMap(from => ["--from-version", from]), "--submit"], "close", devRoot);
+      return {...readJson(stateFile), sourceSync};
     },
     async authorizeCleanup() {
       if (process.env.AI_BOT_RELEASE_APPROVED_SHA !== plan.candidate || !originPattern.test(await git(devRoot, ["remote", "get-url", "origin"])) ||

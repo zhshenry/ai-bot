@@ -135,7 +135,7 @@ describe("the organization library in the real renderer", () => {
     await expect.poll(async () => {
       const settings = await ui("eval", "--js", "Boolean(document.querySelector('[data-panel-tab=settings][aria-selected=true]'))");
       if (settings.result === true) return true;
-      await click("Overview");
+      await ui("eval", "--js", "document.querySelector('[data-panel-tab=settings]')?.click(); true");
       return false;
     }, { timeout: 10_000 }).toBe(true);
     await expect.poll(snapshot, { timeout: 10_000 }).toContain("From Sales desk 1.3.0 · Acme Partners");

@@ -12,6 +12,8 @@ import { BotInstructionsDialog } from "../BotInstructionsDialog";
 import { MemoryDialog } from "./MemoryDialog";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
 import { AvatarEditorCard } from "./AvatarEditorCard";
+import { ApplicationSessions } from "../ApplicationSessions";
+import { OverviewRoutines } from "./OverviewRoutines";
 import { ComputerTab } from "./ComputerTab";
 import { DetailsTab } from "./DetailsTab";
 import { LibraryTab } from "./LibraryTab";
@@ -23,7 +25,7 @@ import { roundButtonCls } from "./rows";
 
 function initialTarget(section: BotSettingsSection | null, link: PanelLink | null, execution: boolean): PanelTarget {
   if (execution) return { tab: "settings", page: "execution" };
-  return section ? linkTarget(section, link) : { tab: "settings" };
+  return section ? linkTarget(section, link) : { tab: "activity" };
 }
 
 export function BotPanel({ bot, derived, linkedSection, execution = false, executionTarget, onClose }: {
@@ -159,7 +161,7 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
                   data-panel-tab={id}
                   onClick={() => openTab(id)}
                   className={cn(
-                    "h-[26px] min-w-0 shrink truncate rounded-full px-2 text-[13px] leading-[18px] transition-colors",
+                    "h-[26px] min-w-0 shrink truncate rounded-full px-2 text-[13px] @max-[280px]:px-1.5 @max-[260px]:text-[12px] leading-[18px] transition-colors",
                     tab === id ? "bg-ink/[0.1] font-medium text-ink" : "text-ink-secondary hover:text-ink",
                   )}
                 >
@@ -172,6 +174,12 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
         )}
         {(
           <div id="bot-panel-content" role="tabpanel" aria-labelledby={"bot-panel-tab-" + tab}>
+            {tab === "activity" && (
+              <div data-panel-tabpanel="activity" className="flex flex-col gap-1 [&>section:first-of-type>[data-panel-group-label]]:mt-0">
+                <OverviewRoutines bot={bot} routines={derived.botRoutines} />
+                <ApplicationSessions key={bot.threadId} bot={bot} />
+              </div>
+            )}
             {tab === "settings" && (
               <div data-panel-tabpanel="settings" className={pageSurfaceCls}>
                 <PageBody

@@ -1,0 +1,179 @@
+✔ a transport interruption retries after authentication and only verified ZIP bytes enter the cache (520.195ms)
+✔ changed attempts, sources, digests and permission failures never fall back to cached reports (216.1992ms)
+✔ transient failures stop after three attempts and reauthenticate before each download (18.4368ms)
+✔ a rerun during an interrupted transfer stops recovery before downloading another attempt (13.1745ms)
+✔ owned download processes are stopped on first-byte and stalled-read deadlines, without leaking signed URLs (836.1517ms)
+✔ ZIP paths, case collisions and symlinks are refused before writing evidence (30.4613ms)
+✔ an existing parent junction cannot redirect cache writes outside the workspace (4.0421ms)
+✔ evidence export preserves mixed newlines with an automatic directory rule, and refuses changed originals (110.8174ms)
+✔ closing rejects incomplete upgrade paths, changed published tags, asset identities and attempts (27.8795ms)
+✔ closing timings separate authenticated evidence reads and retained-byte validation, preserving failures (175.3211ms)
+✔ a published asset's changing download count does not invalidate immutable closing evidence (79.4438ms)
+✔ a single documentation commit waits for both predecessors, preserves evidence and atomically updates both branches (4893.3224ms)
+✔ a scoped close stages 500 literal long paths, keeps concurrent notes and reconciles a lost push response (11805.4047ms)
+✔ staged parallel work is preserved and a stale index is normalized without changing evidence (6690.0167ms)
+✔ transient reads back off twice, never retry authorization or integrity failures (0.3736ms)
+✔ a changed index or working file is blocked before a push and staged source changes cannot hide behind a working revert (2120.1048ms)
+✔ unproven predecessors stop the handoff instead of weakening CI or silently pushing (1973.3629ms)
+✔ cancellation protects another commit and only removes a duplicate already covered by successful CI (0.4382ms)
+✔ closing CI waits for publication then authenticates the actual documentation job without build or eight shards (0.3159ms)
+✔ bounded real evidence files are accepted while release assets are refused (12.3202ms)
+✔ a real filesystem link cannot leak files through the artifact directory (6.294ms)
+ℹ Local Windows file-symlink permission unavailable; real internal directory junction rejection verified. CI still requires the file symlink.
+✔ a real parent junction or symlink is rejected before enumerating its target (5.3788ms)
+✔ actual checks create a receipt that survives Git CRLF normalization and preserves scope boundaries (3283.5003ms)
+✔ a passing command cannot approve files edited during its run, and failed checks retain their logs (1693.4307ms)
+✔ an already completed redundant check does not invalidate current required coverage (1822.5212ms)
+✔ retained handoff logs keep their original bytes after a fresh Git checkout with CRLF conversion (1769.864ms)
+✔ uncovered source, changed dependency manifests and stale files block candidate handoff (2176.672ms)
+✔ blockers, shell strings and path escapes never become ready receipts (1455.3685ms)
+✔ passing declared checks cannot bypass an automatically selected old consumer (1095.1988ms)
+✔ missing required checks and old unscoped receipts cannot approve a candidate (1669.571ms)
+✔ failed dependency discovery cannot be replaced by a passing unrelated test (817.9875ms)
+✔ a complete Windows plan defers unchanged consumers but keeps changed tests and mandatory checks (1814.0911ms)
+✔ a deferred handoff needs authenticated full Windows proof for its exact candidate (4227.18ms)
+✔ shared permission changes cannot defer routine and file checks to the full matrix (1692.584ms)
+✔ an incomplete Windows plan cannot defer any consumer (701.0349ms)
+Waiting for workflow 10: in_progress
+Waiting for workflow 10: in_progress
+✔ automatic checks do not need a manually chosen test, and a missing mandatory guard blocks before checks (1499.02ms)
+✔ workflow acceptance waits for actual completion and refuses foreign or failed runs (0.4967ms)
+✔ independent metadata reads start together and a failure waits for every read to settle (0.5677ms)
+✔ release preflight uses one worker in its child even when the parent enables parallel diagnostics (1078.6358ms)
+✔ source handoff fast-forwards remote dev after green main and protects the authoritative run (2963.7506ms)
+✔ a pushed closing checkpoint resumes without pushing the older candidate to dev (0.3103ms)
+✔ verification request matching rejects foreign sources and ambiguous duplicate dispatches (0.2437ms)
+✔ reviewed closing documents are rendered together without overwriting another writer (22.6331ms)
+✔ archives preserve exact bytes and refuse existing different originals (13.3108ms)
+✔ atomic state replacement preserves old bytes during a temporary Windows lock and refuses permanent denial (251.1631ms)
+✔ dependency discovery finds an unchanged consumer of a changed source using the installed Vitest (3497.8749ms)
+✔ scoped discovery excludes another writer's dirty source and still selects the unchanged consumer (1621.6894ms)
+✔ bundling identical updater content preserves tracked CRLF bytes and modification time (422.1961ms)
+Transient upload failure for AI-Bot-1.2.3-rc.1-setup.exe; refreshing remote state before retry: TLS handshake timeout
+Transient upload failure for AI-Bot-1.2.3-rc.1-setup.exe; refreshing remote state before retry: TLS disconnect after acceptance
+✔ release progress resumes with its failures intact and rejects candidate or byte drift (22.7697ms)
+✔ an upload accepted before a TLS disconnect is discovered without uploading those bytes again (0.9052ms)
+✔ hash mismatches, public releases and authorization failures are not transport retries (1.0633ms)
+✔ upload timings retain the failed transfer and distinguish remote checks, backoff and accepted-byte recovery (15.8089ms)
+✔ CI proof retains each actual Windows image while requiring the same Node and architecture (0.5941ms)
+✔ CI proof requires all eight actual shards from one candidate, attempt, Node and architecture (0.4745ms)
+✔ authenticated installation evidence rejects cached bytes, wrong source, channels and skipped steps (7.9056ms)
+✔ upgrade evidence must prove restart into the public accepted bundle (0.5738ms)
+✔ the collector fetches reports from authenticated current-attempt artifacts, and allows an explicitly bound verifier fix (16.1713ms)
+✔ installer-only releases check all four original assets (34.2855ms)
+✔ RC installers verify their own versioned GitHub metadata (14.1143ms)
+✔ update metadata cannot name another version or installer even when checksums were recomputed (11.3405ms)
+✔ wrong release tags and unexpected ZIP assets are rejected before any download (10.4824ms)
+RELEASE_DOWNLOAD_OK AI-Bot-1.2.3-setup.exe sha256=15244366c52c4aa0cdcfac9520b508b233a185a616b4bb289ef0b43e54663453
+RELEASE_DOWNLOAD_OK AI-Bot-1.2.3-setup.exe.blockmap sha256=09bc5d492c0a86ac994b1553c3519ef8717b512962c622db47482120ebe0797b
+RELEASE_DOWNLOAD_OK latest.yml sha256=059f871c5abaf17e1a99e8dd287eedbc9de41f2d6078358b1947010775b8d618
+RELEASE_DOWNLOAD_OK SHA256SUMS.txt sha256=6f359c321fd2c5b721148165293b8b8ce837608faca938cf543f0c4381f01a57
+✔ four-asset public downloads verify the accepted bytes and update metadata (41.3918ms)
+✔ publisher refuses an implicit stage before touching GitHub (177.6523ms)
+✔ the publisher CLI defaults to RC and rejects an unrequested formal publication (952.7461ms)
+✔ preparing an installer-only release generates three checksums without a ZIP (182.7051ms)
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE draft
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE handoffs
+RELEASE preflight
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+RELEASE publish
+RELEASE public
+RELEASE close
+RELEASE cleanup
+RELEASE cleanup
+✔ the complete release orders gates and runs all three public verifications concurrently (9.4149ms)
+✔ receipt failure resumes the same assets and same workflow IDs without another build or dispatch (7.4887ms)
+✔ an uncertain POST reconciles its saved request identity and is never sent twice (8.2767ms)
+✔ unknown dispatch outcome without a visible run remains blocked without redispatching (1.0592ms)
+✔ parallel dispatch failure settles every other state write before the release can resume (1.936ms)
+✔ a failed CI cannot tag or build, and an interrupted build is not rebuilt automatically (1.881ms)
+✔ candidate or plan drift is rejected on resume, and completed state performs no new mutation (4.8654ms)
+✔ cleanup interruption resumes after the release checkout is gone without reopening earlier stages (3.7556ms)
+✔ workflow request identity is carried by the actual verification workflow without increasing permissions (20.4617ms)
+✔ the CLI plan is read-only and execution still needs an exact authorized production candidate (565.2332ms)
+ℹ tests 75
+ℹ suites 0
+ℹ pass 75
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35738.3399

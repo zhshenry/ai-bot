@@ -174,6 +174,20 @@ it("keeps the frozen UUID when returning to preview without changing content", a
   await click(t("feedback.back")); await type("Changed description"); await click(t("feedback.preview"));
   expect(saved!.payload.feedbackId).not.toBe(id); expect(bridge.prepare).toHaveBeenCalledTimes(2);
 });
+it("rechecks automatic delivery after a network event without sending or losing the preview", async () => {
+  await render(); await type("Network fixture"); await click(t("feedback.preview"));
+  expect(document.querySelector(".feedback-channel")?.textContent).toBe(t("devicesPage.environment.public"));
+  vi.mocked(bridge.delivery).mockResolvedValue({ ...online, channel: "unavailable", online: false });
+  await act(async () => { window.dispatchEvent(new Event("offline")); });
+  expect(bridge.delivery).toHaveBeenLastCalledWith(true);
+  expect(document.querySelector(".feedback-channel")?.textContent).toBe(t("devicesPage.environment.unknown"));
+  expect(button(t("feedback.keepDraft"))).toBeDefined();
+  vi.mocked(bridge.delivery).mockResolvedValue({ ...online, channel: "welink", company: true });
+  await act(async () => { window.dispatchEvent(new Event("online")); });
+  expect(document.querySelector(".feedback-channel")?.textContent).toBe(t("feedback.statusIntranet"));
+  expect(document.querySelector(".feedback-id")?.textContent).toBe(saved!.payload.feedbackId);
+  expect(send).not.toHaveBeenCalled();
+});
 it("refuses a changed delivery route and retains the reviewed record", async () => {
   await render(); await type("Route fixture"); await click(t("feedback.preview"));
   vi.mocked(bridge.delivery).mockResolvedValue({ ...online, channel: "welink", company: true });

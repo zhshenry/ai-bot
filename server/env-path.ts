@@ -1,6 +1,7 @@
 import { nativeOfficeApp } from "../shared/native-office.ts";
 import { isWorkBuddyServer } from "../shared/workbuddy.ts";
 import { isCodeAIServer } from "../shared/codeai.ts";
+import { isDesktopPeerServer } from "../shared/desktop-peer.ts";
 
 // so every agent CLI spawn goes through augmentedPath().
 import { spawn } from "node:child_process";
@@ -469,8 +470,16 @@ function resolveWord(cli: string, args: string[], env?: NodeJS.ProcessEnv): Reso
   return viaNode ? { command: viaNode.command, args: [...viaNode.args, ...args] } : { command: file, args };
 }
 
+export function internalProxyEnv(server: { command: string; args: string[] }) {
+  if (server.command !== process.execPath) return;
+  if (nativeOfficeApp(server) || isWorkBuddyServer(server) || isCodeAIServer(server) || isDesktopPeerServer(server)) {
+    return { ELECTRON_RUN_AS_NODE: "1" };
+  }
+}
+
 export function resolveCliSpawn(cli: string, args: string[], env?: NodeJS.ProcessEnv): ResolvedSpawn {
-  if (cli === process.execPath && (nativeOfficeApp({ command: cli, args }) || isWorkBuddyServer({ command: cli, args }) || isCodeAIServer({ command: cli, args }))) return { command: cli, args, env: { ELECTRON_RUN_AS_NODE: "1" } };
+  const proxyEnv = internalProxyEnv({ command: cli, args });
+  if (proxyEnv) return { command: cli, args, env: proxyEnv };
   // An existing file wins over the tokenizer: candidate paths with spaces arrive unquoted.
   const trimmed = cli.trim();
   if (trimmed.includes(" ") && existsSync(trimmed)) return resolveWord(trimmed, args, env);

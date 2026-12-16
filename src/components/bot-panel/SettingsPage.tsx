@@ -21,7 +21,6 @@ import { useChoosesVisibility, visibilityLabel } from "../bot-settings/Visibilit
 import { useSlackManagementUrl } from "../bot-settings/useSlackManagement";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
 import { AlwaysAllowRows } from "./OverviewEditors";
-import { OverviewRoutines } from "./OverviewRoutines";
 import { ReplyStyleMenu } from "./ReplyStyleMenu";
 import type { PanelPageId } from "./page-registry";
 import { Card, MenuRow, NavRow, RowIcon, rowCls, RowText, SwitchRow } from "./rows";
@@ -64,7 +63,6 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
   return (
     <div data-panel-settings className="flex flex-col gap-1 [&>section:first-of-type>[data-panel-group-label]]:mt-0">
       <PackageProvenance bot={bot} />
-      <OverviewRoutines bot={bot} routines={derived.botRoutines} />
       <Card label={t("botPanel.overview.settings")} anchor="configuration">
         <button
           type="button"

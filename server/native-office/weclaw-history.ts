@@ -15,7 +15,7 @@ const COLUMNS = {
   part: ["id", "message_id", "type", "text"],
 } as const;
 const USER_VERSION = 1;
-const anchorSchema = z.object({ version: z.literal(1), account: z.string().min(1).max(128), env: z.string().regex(/^[a-z0-9._-]{1,32}$/).optional(), sid: z.string().min(1).max(128), installPath: z.string().min(1).max(4096), profilePath: z.string().min(1).max(4096), databasePath: z.string().min(1).max(4096), dev: z.string(), ino: z.string(), birthtimeMs: z.number().nonnegative(), userVersion: z.literal(USER_VERSION), verifiedAt: z.string().datetime() }).strict();
+const anchorSchema = z.object({ version: z.literal(1), account: z.string().min(1).max(128), env: z.string().regex(/^[a-z0-9._-]{1,32}$/).optional(), sid: z.string().min(1).max(128), installPath: z.string().min(1).max(4096), profilePath: z.string().min(1).max(4096), databasePath: z.string().min(1).max(4096), dev: z.string(), ino: z.string(), birthtimeMs: z.number().nonnegative(), userVersion: z.union([z.literal(USER_VERSION), z.literal(0)]), uuid: z.string().min(1).max(128).optional(), sessions: z.array(z.string()).max(100000).optional(), verifiedAt: z.string().datetime() }).strict();
 
 export interface HistoryAnchor {
   version: 1;
@@ -29,6 +29,8 @@ export interface HistoryAnchor {
   ino: string;
   birthtimeMs: number;
   userVersion: number;
+  uuid?: string;
+  sessions?: string[];
   verifiedAt: string;
 }
 
@@ -86,7 +88,8 @@ export function readAnchor(dataDir: string, account: string, installPath?: strin
   catch { throw new WeclawFailure("Saved history has not been verified for this account.", { reason: "offline-source-unverified" }); }
   if (parsed.account.trim().toLowerCase() !== account.trim().toLowerCase() || parsed.sid !== osIdentity() || parsed.env !== environment || installPath && parsed.installPath !== installIdentity(installPath)) throw new WeclawFailure("Saved history has not been verified for this OS identity and binding.", { reason: "offline-source-unverified" });
   const profile = trustedRoot(), root = contained(profile, parsed.profilePath);
-  const expected = parsed.env ? contained(profile, join(profile, parsed.env)) : profile;
+  if (parsed.userVersion === 0 && (!parsed.uuid || !parsed.sessions || parsed.env !== "pro")) throw new WeclawFailure("Missing saved identity.", { reason: "offline-source-unverified" });
+  const expected = parsed.userVersion === 0 ? contained(profile, join(profile, "opencode")) : parsed.env ? contained(profile, join(profile, parsed.env)) : profile;
   if (root.toLowerCase() !== expected.toLowerCase()) throw new WeclawFailure("Saved history environment is unverified.", { reason: "offline-source-unverified" });
   const database = contained(root, parsed.databasePath);
   const identity = fileIdentity(database);
@@ -188,16 +191,17 @@ export function discoverHistoryFile(envName: string | undefined, source: NodeJS.
   } catch { return undefined; }
 }
 
-export function anchorFromFile(input: { account: string; env?: string; installPath: string; databasePath: string; verifiedAt: string; nativeSessions?: ReadonlyArray<{ id: string; directory: string }> }): HistoryAnchor {
+export function anchorFromFile(input: { account: string; env?: string; installPath: string; databasePath: string; verifiedAt: string; uuid?: string; nativeSessions?: ReadonlyArray<{ id: string; directory: string }> }): HistoryAnchor {
   const root = trustedRoot();
   const databasePath = contained(root, input.databasePath);
   const profilePath = realpathSync(dirname(databasePath));
   const identity = fileIdentity(databasePath);
   if (input.nativeSessions) {
-    if (!input.nativeSessions.length) throw new WeclawFailure("Saved history cannot yet be linked to the online profile.", { reason: "offline-source-unverified" });
+    if (!input.nativeSessions.length && !input.uuid) throw new WeclawFailure("Saved history cannot yet be linked to the online profile.", { reason: "offline-source-unverified" });
     const database = openRead(databasePath);
     try {
-      database.exec("BEGIN"); assertSchema(database);
+      database.exec("BEGIN");
+      if (input.uuid) checkSharedSchema(database); else assertSchema(database);
       for (const session of input.nativeSessions.slice(0, 50)) {
         const row = database.prepare("SELECT directory FROM session WHERE id = ? LIMIT 1").get(session.id);
         if (typeof row?.directory !== "string" || row.directory.replaceAll("\\", "/").toLowerCase() !== session.directory.replaceAll("\\", "/").toLowerCase()) throw new WeclawFailure("Saved history does not match the verified online profile.", { reason: "offline-source-unverified" });
@@ -205,5 +209,67 @@ export function anchorFromFile(input: { account: string; env?: string; installPa
     } finally { database.close(); }
   }
   if (identity.ino === "0") throw new WeclawFailure("Saved history could not be tied to one database.", { reason: "offline-source-unverified" });
-  return { version: 1, account: input.account.trim().toLowerCase(), ...(input.env ? { env: input.env } : {}), sid: osIdentity(), installPath: installIdentity(input.installPath), profilePath, databasePath, ...identity, userVersion: USER_VERSION, verifiedAt: input.verifiedAt };
+  return { version: 1, account: input.account.trim().toLowerCase(), ...(input.env ? { env: input.env } : {}), sid: osIdentity(), installPath: installIdentity(input.installPath), profilePath, databasePath, ...identity, ...(input.uuid ? { userVersion: 0, uuid: input.uuid, sessions: input.nativeSessions?.map(row => row.id) } : { userVersion: USER_VERSION }), verifiedAt: input.verifiedAt };
+}
+
+export function sharedHistoryFile() {
+  const file = join(historyRoot(), "opencode", "opencode.db");
+  return existsSync(file) ? contained(trustedRoot(), file) : undefined;
+}
+
+function checkSharedSchema(database: DatabaseSync) {
+  const required = {
+    session: ["id", "directory", "title", "time_created", "time_updated", "model", "time_archived"],
+    message: ["id", "session_id", "data", "time_created", "time_updated"],
+    part: ["id", "message_id", "session_id", "time_created", "time_updated", "data"],
+  };
+  if (database.prepare("PRAGMA user_version").get()?.user_version !== 0) throw new WeclawFailure("Unexpected history version.", { reason: "unsupported-schema" });
+  for (const table of ["session", "message", "part"] as const) {
+    const actual = columnNames(database, table);
+    if (required[table].some(key => !actual.includes(key))) throw new WeclawFailure("Unknown Desktop history columns.", { reason: "unsupported-schema" });
+  }
+}
+
+const messageData = z.object({
+  role: z.enum(["user", "assistant"]), parentID: z.string().optional(), finish: z.string().nullish(),
+  error: z.unknown().optional(), time: z.object({ created: z.number(), completed: z.number().nullish() }),
+  providerID: z.string().max(512).optional(), modelID: z.string().max(512).optional(),
+  model: z.object({ providerID: z.string().max(512), modelID: z.string().max(512) }).optional(),
+});
+const savedText = z.object({ type: z.literal("text"), text: z.string() });
+
+export function readSharedHistory(anchor: HistoryAnchor, link: { sessionId: string; directory: string }, offset: number, limit: number) {
+  if (!anchor.uuid || !anchor.sessions?.includes(link.sessionId) || anchor.databasePath !== sharedHistoryFile()) throw new WeclawFailure("Session not verified for this account.", { reason: "offline-source-unverified" });
+  const db = openRead(anchor.databasePath);
+  try {
+    db.exec("BEGIN");
+    checkSharedSchema(db);
+    const row = db.prepare("SELECT directory FROM session WHERE id=?").get(link.sessionId);
+    if (row?.directory !== link.directory) throw new WeclawFailure("Saved directory changed.", { reason: "source-changed" });
+    const rows = db.prepare("SELECT id, CASE WHEN length(data)<=1048576 THEN data END AS data FROM message WHERE session_id=? ORDER BY time_created DESC,id DESC LIMIT ? OFFSET ?").all(link.sessionId, limit + 1, offset);
+    const parts = db.prepare("SELECT CASE WHEN length(data)<=1048576 THEN data END AS data FROM part WHERE session_id=? AND message_id=? ORDER BY time_created,id LIMIT 1001");
+    let omitted = 0;
+    const messages = rows.slice(0, limit).reverse().flatMap(item => {
+      let data;
+      try { data = messageData.parse(JSON.parse(String(item.data))); }
+      catch { omitted++; return []; }
+      let text = "", count = 0, truncated = false;
+      for (const part of parts.iterate(link.sessionId, item.id!)) {
+        if (++count > 1000 || text.length >= 32000) { truncated = true; break; }
+        try {
+          if (!part.data) throw new Error("Oversize part");
+          const value = savedText.safeParse(JSON.parse(String(part.data)));
+          if (value.success) text += (text ? "\n" : "") + value.data.text;
+        } catch { omitted++; }
+      }
+      return [{
+        id: item.id, role: data.role, time: data.time, parentID: data.parentID, finish: data.finish, failed: Boolean(data.error),
+        ...(data.role === "assistant" && data.providerID && data.modelID ? { actualModel: data.providerID + ":" + data.modelID } : {}),
+        ...(data.role === "user" && data.model ? { requestedModel: data.model.providerID + ":" + data.model.modelID } : {}),
+        text: text.slice(0, 32000), truncated: truncated || text.length > 32000
+      }];
+    });
+    return { messages, omitted, nextOffset: rows.length > limit ? offset + limit : null, order: "latest-page-chronological", historySource: "saved-engine" };
+  } catch (error) { return busy(error); }
+  finally { db.close(); }
 }

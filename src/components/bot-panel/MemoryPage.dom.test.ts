@@ -75,6 +75,19 @@ const autosave = async () => {
   await settle();
 };
 
+it("reads a topic without its file header and keeps that header in the source", async () => {
+  files["memory/project.md"] = "---\ntitle: workbuddy\naliases: [打卡]\n---\n\n- Claimed with reward 100\n";
+  await show(bot("acme"));
+  const block = host.querySelector('[data-memory-scope="memory/project.md"]')!;
+  const reading = block.querySelector("[data-memory-reading]")!;
+  expect(reading.textContent).toContain("Claimed with reward 100");
+  expect(reading.textContent).not.toContain("aliases");
+  expect(block.querySelector("textarea")?.hidden).toBe(true);
+  await act(async () => block.querySelector<HTMLButtonElement>('[data-memory-mode="source"]')!.click());
+  expect(block.querySelector("textarea")?.hidden).toBe(false);
+  expect(block.querySelector("textarea")?.value).toContain("aliases: [打卡]");
+});
+
 it("shows this Bot's memory, as plain text that saves itself", async () => {
   await show(bot("main"));
   expect(field("thread")).toBeNull();
