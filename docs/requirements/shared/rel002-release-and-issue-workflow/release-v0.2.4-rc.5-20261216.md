@@ -45,6 +45,12 @@ UI 原任务分别完成通讯卡片八组、设置右栏五组浏览器验证�
 
 [原始失败 ZIP、完整作业日志和认证来源](evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/source-manifest.json)与[逐项分类、修复前后、全部 128 项定向复验及守卫](evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/repair-manifest.json)分别保留，gzip 保存的日志附解压后原始 SHA256。跳过项不计通过；权限断言与业务完成时限保留。重启就绪检查采用已有 Windows hostTimeout 系数，名义 10 秒不变，本机实际从 10 秒变为 20 秒，并核对应用与子进程 PID；独立探针实测启动至首个模块正文约 10.1 秒，这不是启动性能优化。尚未打标签或构建，最终第三候选仍须完整八片通过。
 
+## 第三候选失败与定向修复
+
+第三候选 `210ef40b6c18ece1a73722c8c30e9530abeced7a` 的[完整 Windows 八片](https://github.com/zhshenry/ai-bot/actions/runs/49642640259)得到 40,193 项通过、3 项失败、1,062 项跳过及 3 项 todo，共 3,217 个文件；其余 9 项必需作业通过。[交接检查](https://github.com/zhshenry/ai-bot/actions/runs/49642654378)有 5 项失败。签到、邮件及 WeClaw 权限夹具显式设定 Bot profile Ask，主会话仍按原测试选择 Full，继续验证例行任务权限和逐次确认；假 WorkBuddy 在报告就绪前创建心跳文件，继续验证计数增长与断开重连。没有改动产品代码、权限断言或用例时限。
+
+4 个文件的 9 项定向检查、类型和 Lint 已通过；[原始失败 ZIP、完整作业日志、取消的本机预检及修复证据](evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/manifest.json)逐项保留。执行在 04:54 左右中断、09:35 恢复，原请求和开工计时不重置；旧本机预检已取消并保留输出，不记通过。下一候选仅以第三候选作为定向差异比较基线，原交付基线仍保留，并不声称第三候选 CI 成功；最终同一 SHA 的完整 Windows 八片、交接、真实安装与双来源升级仍须通过。并行设计原型和文档的未提交修改不并入本次候选。
+
 ## 当前状态
 
 版本和说明已准备；尚未创建 RC5 标签、构建或发布。候选、run／attempt、资产与实际耗时将在认证后记录。

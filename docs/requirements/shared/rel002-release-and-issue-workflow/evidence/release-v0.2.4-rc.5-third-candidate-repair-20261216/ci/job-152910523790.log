@@ -1,0 +1,438 @@
+﻿2026-12-15T21:06:27.8200850Z Current runner version: '2.338.2'
+2026-12-15T21:06:27.8220591Z ##[group]Runner Image Provisioner
+2026-12-15T21:06:27.8221245Z Hosted Compute Agent
+2026-12-15T21:06:27.8221632Z Version: 20261207.648
+2026-12-15T21:06:27.8222025Z Commit: 28fb6ac5947595b6550f32bd231881ac121b6eb5
+2026-12-15T21:06:27.8222569Z Build Date: 2026-12-07T12:11:09Z
+2026-12-15T21:06:27.8223039Z Worker ID: {7a5f8c31-5439-46e8-a35c-c378477e7399}
+2026-12-15T21:06:27.8223642Z Region: southcentralus
+2026-12-15T21:06:27.8224077Z Cloud: Azure
+2026-12-15T21:06:27.8224442Z ##[endgroup]
+2026-12-15T21:06:27.8225365Z ##[group]Operating System
+2026-12-15T21:06:27.8225821Z Microsoft Windows Server 2022
+2026-12-15T21:06:27.8226211Z 10.0.20348
+2026-12-15T21:06:27.8226572Z Datacenter
+2026-12-15T21:06:27.8226968Z ##[endgroup]
+2026-12-15T21:06:27.8227333Z ##[group]Runner Image
+2026-12-15T21:06:27.8227805Z Image: windows-2022
+2026-12-15T21:06:27.8228146Z Version: 20261213.394.1
+2026-12-15T21:06:27.8229239Z Included Software: https://github.com/actions/runner-images/blob/win22/20261213.394/images/windows/Windows2022-Readme.md
+2026-12-15T21:06:27.8230281Z Image Release: https://github.com/actions/runner-images/releases/tag/win22%2F20261213.394
+2026-12-15T21:06:27.8230906Z ##[endgroup]
+2026-12-15T21:06:27.8231661Z ##[group]GITHUB_TOKEN Permissions
+2026-12-15T21:06:27.8233121Z Contents: read
+2026-12-15T21:06:27.8233467Z Metadata: read
+2026-12-15T21:06:27.8233827Z ##[endgroup]
+2026-12-15T21:06:27.8235272Z Secret source: Actions
+2026-12-15T21:06:27.8235864Z Cache mode: write
+2026-12-15T21:06:27.8236355Z Prepare workflow directory
+2026-12-15T21:06:27.8516666Z Prepare all required actions
+2026-12-15T21:06:27.8574563Z Getting action download info
+2026-12-15T21:06:28.2376573Z Download action repository 'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1' (SHA:3d3c42e5aac5ba805825da76410c181273ba90b1)
+2026-12-15T21:06:28.3596712Z Download action repository 'pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3' (SHA:ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3)
+2026-12-15T21:06:28.7636045Z Download action repository 'actions/setup-node@820762786026740c76f36085b0efc47a31fe5020' (SHA:820762786026740c76f36085b0efc47a31fe5020)
+2026-12-15T21:06:29.0086758Z Complete job name: packaged server smoke (windows-2022)
+2026-12-15T21:06:29.2322038Z ##[group]Run actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+2026-12-15T21:06:29.2323445Z with:
+2026-12-15T21:06:29.2323888Z   repository: zhshenry/ai-bot
+2026-12-15T21:06:29.2327321Z   token: ***
+2026-12-15T21:06:29.2327741Z   ssh-strict: true
+2026-12-15T21:06:29.2328141Z   ssh-user: git
+2026-12-15T21:06:29.2328537Z   persist-credentials: true
+2026-12-15T21:06:29.2328980Z   clean: true
+2026-12-15T21:06:29.2329377Z   sparse-checkout-cone-mode: true
+2026-12-15T21:06:29.2329833Z   fetch-depth: 1
+2026-12-15T21:06:29.2330267Z   fetch-tags: false
+2026-12-15T21:06:29.2330668Z   show-progress: true
+2026-12-15T21:06:29.2331070Z   lfs: false
+2026-12-15T21:06:29.2331443Z   submodules: false
+2026-12-15T21:06:29.2331876Z   set-safe-directory: true
+2026-12-15T21:06:29.2332357Z   allow-unsafe-pr-checkout: false
+2026-12-15T21:06:29.2333031Z ##[endgroup]
+2026-12-15T21:06:29.3645240Z Syncing repository: zhshenry/ai-bot
+2026-12-15T21:06:29.3647001Z ##[group]Getting Git version info
+2026-12-15T21:06:29.3647520Z Working directory is 'D:\a\ai-bot\ai-bot'
+2026-12-15T21:06:29.5333722Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-15T21:06:30.1942443Z git version 2.56.1.windows.2
+2026-12-15T21:06:30.1979567Z ##[endgroup]
+2026-12-15T21:06:30.1993240Z Temporarily overriding HOME='D:\a\_temp\ae65c45c-ad5a-4411-976c-1d8fba081e88' before making global git config changes
+2026-12-15T21:06:30.1995452Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T21:06:30.2001611Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\ai-bot\ai-bot
+2026-12-15T21:06:30.2829510Z Deleting the contents of 'D:\a\ai-bot\ai-bot'
+2026-12-15T21:06:30.2833855Z ##[group]Determining repository object format
+2026-12-15T21:06:30.2835751Z ##[endgroup]
+2026-12-15T21:06:30.2836863Z ##[group]Initializing the repository
+2026-12-15T21:06:30.2843542Z [command]"C:\Program Files\Git\bin\git.exe" init D:\a\ai-bot\ai-bot
+2026-12-15T21:06:30.3887523Z Initialized empty Git repository in D:/a/ai-bot/ai-bot/.git/
+2026-12-15T21:06:30.3925264Z [command]"C:\Program Files\Git\bin\git.exe" remote add origin https://github.com/zhshenry/ai-bot
+2026-12-15T21:06:30.4867427Z ##[endgroup]
+2026-12-15T21:06:30.4868988Z ##[group]Disabling automatic garbage collection
+2026-12-15T21:06:30.4874099Z [command]"C:\Program Files\Git\bin\git.exe" config --local gc.auto 0
+2026-12-15T21:06:30.5108447Z ##[endgroup]
+2026-12-15T21:06:30.5110359Z ##[group]Setting up auth
+2026-12-15T21:06:30.5111617Z Removing SSH command configuration
+2026-12-15T21:06:30.5117384Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T21:06:30.5342656Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-15T21:06:34.8197807Z Removing HTTP extra header
+2026-12-15T21:06:34.8207159Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T21:06:34.8452493Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-15T21:06:35.2981481Z Removing includeIf entries pointing to credentials config files
+2026-12-15T21:06:35.2992298Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T21:06:35.3229394Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-15T21:06:35.7529932Z [command]"C:\Program Files\Git\bin\git.exe" config --file D:\a\_temp\git-credentials-7657d185-ad3d-48ff-8715-a602e7480a3c.config http.https://github.com/.extraheader "AUTHORIZATION: basic ***"
+2026-12-15T21:06:35.7760045Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/ai-bot/ai-bot/.git.path D:\a\_temp\git-credentials-7657d185-ad3d-48ff-8715-a602e7480a3c.config
+2026-12-15T21:06:35.7984497Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:D:/a/ai-bot/ai-bot/.git/worktrees/*.path D:\a\_temp\git-credentials-7657d185-ad3d-48ff-8715-a602e7480a3c.config
+2026-12-15T21:06:35.8292121Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git.path /github/runner_temp/git-credentials-7657d185-ad3d-48ff-8715-a602e7480a3c.config
+2026-12-15T21:06:35.8518547Z [command]"C:\Program Files\Git\bin\git.exe" config --local includeIf.gitdir:/github/workspace/.git/worktrees/*.path /github/runner_temp/git-credentials-7657d185-ad3d-48ff-8715-a602e7480a3c.config
+2026-12-15T21:06:35.8738838Z ##[endgroup]
+2026-12-15T21:06:35.8739465Z ##[group]Fetching the repository
+2026-12-15T21:06:35.8747596Z [command]"C:\Program Files\Git\bin\git.exe" -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +210ef40b6c18ece1a73722c8c30e9530abeced7a:refs/remotes/origin/main
+2026-12-15T21:06:41.1864676Z From https://github.com/zhshenry/ai-bot
+2026-12-15T21:06:41.1865610Z  * [new ref]         210ef40b6c18ece1a73722c8c30e9530abeced7a -> origin/main
+2026-12-15T21:06:41.1905147Z [command]"C:\Program Files\Git\bin\git.exe" branch --list --remote origin/main
+2026-12-15T21:06:41.2287342Z   origin/main
+2026-12-15T21:06:41.2321559Z [command]"C:\Program Files\Git\bin\git.exe" rev-parse refs/remotes/origin/main
+2026-12-15T21:06:41.2623374Z 210ef40b6c18ece1a73722c8c30e9530abeced7a
+2026-12-15T21:06:41.2648728Z ##[endgroup]
+2026-12-15T21:06:41.2649328Z ##[group]Determining the checkout info
+2026-12-15T21:06:41.2650073Z ##[endgroup]
+2026-12-15T21:06:41.2657725Z [command]"C:\Program Files\Git\bin\git.exe" sparse-checkout disable
+2026-12-15T21:06:41.3087746Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset-all extensions.worktreeConfig
+2026-12-15T21:06:41.3323893Z ##[group]Checking out the ref
+2026-12-15T21:06:41.3334741Z [command]"C:\Program Files\Git\bin\git.exe" checkout --progress --force -B main refs/remotes/origin/main
+2026-12-15T21:06:42.4164347Z Updating files:  18% (2972/16317)
+2026-12-15T21:06:42.4473806Z Updating files:  19% (3101/16317)
+2026-12-15T21:06:42.5185936Z Updating files:  20% (3264/16317)
+2026-12-15T21:06:42.5799730Z Updating files:  21% (3427/16317)
+2026-12-15T21:06:42.6227059Z Updating files:  22% (3590/16317)
+2026-12-15T21:06:42.6863818Z Updating files:  23% (3753/16317)
+2026-12-15T21:06:42.7118109Z Updating files:  24% (3917/16317)
+2026-12-15T21:06:42.7551907Z Updating files:  25% (4080/16317)
+2026-12-15T21:06:42.7870656Z Updating files:  26% (4243/16317)
+2026-12-15T21:06:43.0496407Z Updating files:  27% (4406/16317)
+2026-12-15T21:06:43.0730556Z Updating files:  28% (4569/16317)
+2026-12-15T21:06:43.0945825Z Updating files:  29% (4732/16317)
+2026-12-15T21:06:43.1201117Z Updating files:  30% (4896/16317)
+2026-12-15T21:06:43.1393458Z Updating files:  31% (5059/16317)
+2026-12-15T21:06:43.1826220Z Updating files:  32% (5222/16317)
+2026-12-15T21:06:43.2098892Z Updating files:  33% (5385/16317)
+2026-12-15T21:06:43.2457242Z Updating files:  34% (5548/16317)
+2026-12-15T21:06:43.3199656Z Updating files:  35% (5711/16317)
+2026-12-15T21:06:43.3917754Z Updating files:  36% (5875/16317)
+2026-12-15T21:06:43.4003317Z Updating files:  36% (6012/16317)
+2026-12-15T21:06:43.4211298Z Updating files:  37% (6038/16317)
+2026-12-15T21:06:43.4845091Z Updating files:  38% (6201/16317)
+2026-12-15T21:06:43.5103530Z Updating files:  39% (6364/16317)
+2026-12-15T21:06:43.5415864Z Updating files:  40% (6527/16317)
+2026-12-15T21:06:43.5737754Z Updating files:  41% (6690/16317)
+2026-12-15T21:06:43.5918411Z Updating files:  42% (6854/16317)
+2026-12-15T21:06:43.6187125Z Updating files:  43% (7017/16317)
+2026-12-15T21:06:43.7011354Z Updating files:  44% (7180/16317)
+2026-12-15T21:06:43.7505327Z Updating files:  45% (7343/16317)
+2026-12-15T21:06:43.7821380Z Updating files:  46% (7506/16317)
+2026-12-15T21:06:43.8237786Z Updating files:  47% (7669/16317)
+2026-12-15T21:06:43.8543781Z Updating files:  48% (7833/16317)
+2026-12-15T21:06:43.8785016Z Updating files:  49% (7996/16317)
+2026-12-15T21:06:43.8964481Z Updating files:  50% (8159/16317)
+2026-12-15T21:06:43.9527883Z Updating files:  51% (8322/16317)
+2026-12-15T21:06:44.0037952Z Updating files:  52% (8485/16317)
+2026-12-15T21:06:44.0227525Z Updating files:  53% (8649/16317)
+2026-12-15T21:06:44.0398866Z Updating files:  54% (8812/16317)
+2026-12-15T21:06:44.0577802Z Updating files:  55% (8975/16317)
+2026-12-15T21:06:44.0821617Z Updating files:  56% (9138/16317)
+2026-12-15T21:06:44.1003739Z Updating files:  57% (9301/16317)
+2026-12-15T21:06:44.1187512Z Updating files:  58% (9464/16317)
+2026-12-15T21:06:44.1380616Z Updating files:  59% (9628/16317)
+2026-12-15T21:06:44.3511534Z Updating files:  60% (9791/16317)
+2026-12-15T21:06:44.3711450Z Updating files:  61% (9954/16317)
+2026-12-15T21:06:44.3838169Z Updating files:  62% (10117/16317)
+2026-12-15T21:06:44.3914334Z Updating files:  62% (10219/16317)
+2026-12-15T21:06:44.4087797Z Updating files:  63% (10280/16317)
+2026-12-15T21:06:44.4260873Z Updating files:  64% (10443/16317)
+2026-12-15T21:06:44.4460712Z Updating files:  65% (10607/16317)
+2026-12-15T21:06:44.4658207Z Updating files:  66% (10770/16317)
+2026-12-15T21:06:44.4851608Z Updating files:  67% (10933/16317)
+2026-12-15T21:06:44.5009337Z Updating files:  68% (11096/16317)
+2026-12-15T21:06:44.5191711Z Updating files:  69% (11259/16317)
+2026-12-15T21:06:44.5369844Z Updating files:  70% (11422/16317)
+2026-12-15T21:06:44.5590314Z Updating files:  71% (11586/16317)
+2026-12-15T21:06:44.5768862Z Updating files:  72% (11749/16317)
+2026-12-15T21:06:44.5990592Z Updating files:  73% (11912/16317)
+2026-12-15T21:06:44.6165084Z Updating files:  74% (12075/16317)
+2026-12-15T21:06:44.6350566Z Updating files:  75% (12238/16317)
+2026-12-15T21:06:44.6521548Z Updating files:  76% (12401/16317)
+2026-12-15T21:06:44.6683946Z Updating files:  77% (12565/16317)
+2026-12-15T21:06:44.6895741Z Updating files:  78% (12728/16317)
+2026-12-15T21:06:44.7110206Z Updating files:  79% (12891/16317)
+2026-12-15T21:06:44.7272845Z Updating files:  80% (13054/16317)
+2026-12-15T21:06:44.7439092Z Updating files:  81% (13217/16317)
+2026-12-15T21:06:44.7622870Z Updating files:  82% (13380/16317)
+2026-12-15T21:06:44.7774843Z Updating files:  83% (13544/16317)
+2026-12-15T21:06:44.7913707Z Updating files:  84% (13707/16317)
+2026-12-15T21:06:44.8109812Z Updating files:  85% (13870/16317)
+2026-12-15T21:06:44.8289841Z Updating files:  86% (14033/16317)
+2026-12-15T21:06:44.8451474Z Updating files:  87% (14196/16317)
+2026-12-15T21:06:44.8628057Z Updating files:  88% (14359/16317)
+2026-12-15T21:06:44.8799188Z Updating files:  89% (14523/16317)
+2026-12-15T21:06:44.8979347Z Updating files:  90% (14686/16317)
+2026-12-15T21:06:44.9140865Z Updating files:  91% (14849/16317)
+2026-12-15T21:06:44.9321999Z Updating files:  92% (15012/16317)
+2026-12-15T21:06:44.9494103Z Updating files:  93% (15175/16317)
+2026-12-15T21:06:44.9643328Z Updating files:  94% (15338/16317)
+2026-12-15T21:06:44.9790799Z Updating files:  95% (15502/16317)
+2026-12-15T21:06:44.9926394Z Updating files:  96% (15665/16317)
+2026-12-15T21:06:45.0065754Z Updating files:  97% (15828/16317)
+2026-12-15T21:06:45.0297454Z Updating files:  98% (15991/16317)
+2026-12-15T21:06:45.0511851Z Updating files:  99% (16154/16317)
+2026-12-15T21:06:45.0512288Z Updating files: 100% (16317/16317)
+2026-12-15T21:06:45.0512574Z Updating files: 100% (16317/16317), done.
+2026-12-15T21:06:45.0776114Z Switched to a new branch 'main'
+2026-12-15T21:06:45.0913860Z branch 'main' set up to track 'origin/main'.
+2026-12-15T21:06:45.1207740Z ##[endgroup]
+2026-12-15T21:06:45.1685454Z [command]"C:\Program Files\Git\bin\git.exe" log -1 --format=%H
+2026-12-15T21:06:45.1911027Z 210ef40b6c18ece1a73722c8c30e9530abeced7a
+2026-12-15T21:06:45.2272130Z ##[group]Run pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3
+2026-12-15T21:06:45.2272615Z with:
+2026-12-15T21:06:45.2272875Z   dest: ~/setup-pnpm
+2026-12-15T21:06:45.2273152Z   run_install: null
+2026-12-15T21:06:45.2273403Z   cache: false
+2026-12-15T21:06:45.2273663Z   cache_dependency_path: pnpm-lock.yaml
+2026-12-15T21:06:45.2273976Z   package_json_file: package.json
+2026-12-15T21:06:45.2274249Z   standalone: false
+2026-12-15T21:06:45.2274473Z ##[endgroup]
+2026-12-15T21:06:45.3751790Z ##[group]Running self-installer...
+2026-12-15T21:06:45.3793302Z (node:3336) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+2026-12-15T21:06:45.3794207Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-15T21:07:07.9704553Z 
+2026-12-15T21:07:07.9705494Z added 1 package, and audited 2 packages in 15s
+2026-12-15T21:07:07.9706107Z 
+2026-12-15T21:07:07.9706243Z 1 package is looking for funding
+2026-12-15T21:07:07.9706661Z   run `npm fund` for details
+2026-12-15T21:07:07.9711901Z 
+2026-12-15T21:07:07.9713224Z found 0 vulnerabilities
+2026-12-15T21:07:10.4904285Z Checking for updates...
+2026-12-15T21:07:10.6727972Z Switching pnpm from v11.19.0 to v10.33.0...
+2026-12-15T21:07:11.5626751Z .../11ec-1a27b87ddb1-73ebcb43b8993902    | Progress: resolved 1, reused 0, downloaded 0, added 0
+2026-12-15T21:07:11.5642662Z .../11ec-1a27b87ddb1-73ebcb43b8993902    |   +1 +
+2026-12-15T21:07:15.6109830Z .../11ec-1a27b87ddb1-73ebcb43b8993902    | Progress: resolved 1, reused 0, downloaded 1, added 0
+2026-12-15T21:07:16.1825005Z .../11ec-1a27b87ddb1-73ebcb43b8993902    | Progress: resolved 1, reused 0, downloaded 1, added 1, done
+2026-12-15T21:07:16.7329343Z [WARN] Detected a pnpm v10 installation layout at PNPM_HOME. The pnpm shims at PNPM_HOME have been refreshed so the new version is active, but pnpm v11 expects bins in PNPM_HOME/bin. Run "pnpm setup" to migrate your PATH to the v11 layout.
+2026-12-15T21:07:16.7368312Z Successfully updated pnpm to v10.33.0
+2026-12-15T21:07:16.8682809Z ##[endgroup]
+2026-12-15T21:07:16.8683260Z Installation Completed!
+2026-12-15T21:07:16.8983802Z ##[group]Run actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+2026-12-15T21:07:16.8984281Z with:
+2026-12-15T21:07:16.8984520Z   node-version: 24
+2026-12-15T21:07:16.8984739Z   cache: pnpm
+2026-12-15T21:07:16.8984946Z   check-latest: false
+2026-12-15T21:07:16.8986848Z   token: ***
+2026-12-15T21:07:16.8987054Z   package-manager-cache: true
+2026-12-15T21:07:16.8987274Z env:
+2026-12-15T21:07:16.8987528Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-12-15T21:07:16.8987833Z ##[endgroup]
+2026-12-15T21:07:17.4323874Z Found in cache @ C:\hostedtoolcache\windows\node\24.24.0\x64
+2026-12-15T21:07:17.4328609Z ##[group]Environment details
+2026-12-15T21:07:26.5556927Z node: v24.24.0
+2026-12-15T21:07:26.5557293Z npm: 11.21.3
+2026-12-15T21:07:26.5557576Z yarn: 1.22.22
+2026-12-15T21:07:26.5558181Z ##[endgroup]
+2026-12-15T21:07:26.6557417Z [command]C:\Windows\system32\cmd.exe /D /S /C "C:\Users\runneradmin\setup-pnpm\node_modules\.bin\bin\pnpm.CMD store path --silent"
+2026-12-15T21:07:27.9458768Z D:\.pnpm-store\v10
+2026-12-15T21:07:28.4678193Z Cache hit for: node-cache-Windows-x64-pnpm-d0ba2dcad7fecf30af18dcd7909686ee2aa9f7760de2bfedbcab5c8540dfc034
+2026-12-15T21:07:29.6511467Z Received 113246208 of 310256097 (36.5%), 107.8 MBs/sec
+2026-12-15T21:07:30.6477382Z Received 243269632 of 310256097 (78.4%), 115.8 MBs/sec
+2026-12-15T21:07:31.4881639Z Received 310256097 of 310256097 (100.0%), 104.1 MBs/sec
+2026-12-15T21:07:31.4887250Z Cache Size: ~296 MB (310256097 B)
+2026-12-15T21:07:31.4988595Z [command]"C:\Program Files\Git\usr\bin\tar.exe" -xf D:/a/_temp/0ae05cbc-50bf-495e-ae17-d5a4788a6659/cache.tzst -P -C D:/a/ai-bot/ai-bot --force-local --use-compress-program "zstd -d"
+2026-12-15T21:07:39.2610948Z Cache restored successfully
+2026-12-15T21:07:39.2825941Z Cache restored from key: node-cache-Windows-x64-pnpm-d0ba2dcad7fecf30af18dcd7909686ee2aa9f7760de2bfedbcab5c8540dfc034
+2026-12-15T21:07:39.3114372Z ##[group]Run pnpm install --frozen-lockfile
+2026-12-15T21:07:39.3114865Z [36;1mpnpm install --frozen-lockfile[0m
+2026-12-15T21:07:39.3127969Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-15T21:07:39.3128324Z env:
+2026-12-15T21:07:39.3128632Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-12-15T21:07:39.3128958Z ##[endgroup]
+2026-12-15T21:07:40.1662524Z Lockfile is up to date, resolution step is skipped
+2026-12-15T21:07:40.2124710Z Progress: resolved 1, reused 0, downloaded 0, added 0
+2026-12-15T21:07:40.3103972Z Packages: +943
+2026-12-15T21:07:40.3105618Z ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+2026-12-15T21:07:41.2130933Z Progress: resolved 943, reused 527, downloaded 0, added 0
+2026-12-15T21:07:42.2228305Z Progress: resolved 943, reused 943, downloaded 0, added 63
+2026-12-15T21:07:43.2293883Z Progress: resolved 943, reused 943, downloaded 0, added 215
+2026-12-15T21:07:44.2330567Z Progress: resolved 943, reused 943, downloaded 0, added 424
+2026-12-15T21:07:45.2442143Z Progress: resolved 943, reused 943, downloaded 0, added 586
+2026-12-15T21:07:46.2452485Z Progress: resolved 943, reused 943, downloaded 0, added 909
+2026-12-15T21:07:47.1925824Z Progress: resolved 943, reused 943, downloaded 0, added 943, done
+2026-12-15T21:07:47.9711535Z 
+2026-12-15T21:07:47.9712606Z dependencies:
+2026-12-15T21:07:47.9713068Z + @clack/prompts 1.7.0
+2026-12-15T21:07:47.9713861Z + @codemirror/lang-sql 6.10.0
+2026-12-15T21:07:47.9715141Z + @codemirror/language 6.13.1
+2026-12-15T21:07:47.9715625Z + @codemirror/state 6.7.6
+2026-12-15T21:07:47.9716171Z + @duckdb/node-api 1.5.6-r.1
+2026-12-15T21:07:47.9716506Z + @earendil-works/pi-agent-core 1.6.0
+2026-12-15T21:07:47.9716828Z + @earendil-works/pi-ai 1.6.0
+2026-12-15T21:07:47.9717111Z + @fontsource-variable/geist 5.3.0
+2026-12-15T21:07:47.9717425Z + @fontsource-variable/geist-mono 5.3.0
+2026-12-15T21:07:47.9717742Z + @fontsource-variable/inter 5.3.0
+2026-12-15T21:07:47.9718015Z + @larksuiteoapi/node-sdk 1.77.0
+2026-12-15T21:07:47.9718360Z + @lezer/highlight 1.2.5
+2026-12-15T21:07:47.9718591Z + @muse-code/sdk 1.4.6
+2026-12-15T21:07:47.9718823Z + @novnc/novnc 1.7.0
+2026-12-15T21:07:47.9719230Z + @resvg/resvg-js 2.6.2
+2026-12-15T21:07:47.9719563Z + @tanstack/react-virtual 3.14.13
+2026-12-15T21:07:47.9721596Z + @tencent-connect/qqbot-nodejs 1.0.6
+2026-12-15T21:07:47.9722644Z + @trycua/cua-driver 0.45.4
+2026-12-15T21:07:47.9722949Z + ag-grid-community 36.2.0
+2026-12-15T21:07:47.9723212Z + ag-grid-react 36.2.0
+2026-12-15T21:07:47.9723425Z + ajv 8.20.0
+2026-12-15T21:07:47.9723718Z + ajv-formats 3.0.1
+2026-12-15T21:07:47.9723921Z + clsx 2.1.1
+2026-12-15T21:07:47.9724112Z + codemirror 6.0.2
+2026-12-15T21:07:47.9724345Z + croner 10.0.1
+2026-12-15T21:07:47.9724538Z + imapflow 2.10.0
+2026-12-15T21:07:47.9724764Z + jmespath 0.16.0
+2026-12-15T21:07:47.9725014Z + jose 6.2.10
+2026-12-15T21:07:47.9725209Z + katex 0.16.47
+2026-12-15T21:07:47.9725431Z + lucide-react 0.539.0
+2026-12-15T21:07:47.9725675Z + mailparser 3.14.1
+2026-12-15T21:07:47.9726010Z + mdast-util-from-markdown 2.0.3
+2026-12-15T21:07:47.9726463Z + mermaid 12.1.0
+2026-12-15T21:07:47.9726796Z + nodemailer 10.3.1
+2026-12-15T21:07:47.9737894Z + papaparse 5.7.0
+2026-12-15T21:07:47.9742224Z + qrcode-generator 2.0.4
+2026-12-15T21:07:47.9742648Z + react 19.2.8
+2026-12-15T21:07:47.9742898Z + react-dom 19.2.8
+2026-12-15T21:07:47.9743144Z + react-markdown 10.1.0
+2026-12-15T21:07:47.9743445Z + rehype-katex 7.0.1
+2026-12-15T21:07:47.9743735Z + remark-gfm 4.0.1
+2026-12-15T21:07:47.9743955Z + remark-math 6.0.0
+2026-12-15T21:07:47.9744219Z + shiki 4.4.3
+2026-12-15T21:07:47.9744711Z + sucrase 3.35.1
+2026-12-15T21:07:47.9745161Z + tailwind-merge 3.6.0
+2026-12-15T21:07:47.9745411Z + tar 7.5.22
+2026-12-15T21:07:47.9745641Z + tldts 7.4.18
+2026-12-15T21:07:47.9745882Z + undici 8.11.2
+2026-12-15T21:07:47.9746090Z + vega 6.4.0
+2026-12-15T21:07:47.9747862Z + vega-embed 7.3.0
+2026-12-15T21:07:47.9748195Z + vega-interpreter 2.3.2
+2026-12-15T21:07:47.9748474Z + vega-lite 6.5.0
+2026-12-15T21:07:47.9748762Z + vega-themes 3.0.0
+2026-12-15T21:07:47.9749019Z + ws 8.22.0
+2026-12-15T21:07:47.9749203Z + yaml 2.9.0
+2026-12-15T21:07:47.9749415Z + zod 4.6.7
+2026-12-15T21:07:47.9749539Z 
+2026-12-15T21:07:47.9749647Z devDependencies:
+2026-12-15T21:07:47.9749913Z + @modelcontextprotocol/ext-apps 2.0.3
+2026-12-15T21:07:47.9750405Z + @tailwindcss/vite 4.3.3
+2026-12-15T21:07:47.9751103Z + @types/jmespath 0.15.2
+2026-12-15T21:07:47.9751380Z + @types/node 26.2.0
+2026-12-15T21:07:47.9751616Z + @types/novnc__novnc 1.6.0
+2026-12-15T21:07:47.9751902Z + @types/papaparse 5.5.2
+2026-12-15T21:07:47.9752145Z + @types/react 19.2.18
+2026-12-15T21:07:47.9752414Z + @types/react-dom 19.2.4
+2026-12-15T21:07:47.9752759Z + @types/ws 8.18.2
+2026-12-15T21:07:47.9753026Z + @typescript/typescript6 6.0.2
+2026-12-15T21:07:47.9753346Z + @vitejs/plugin-react 4.7.0
+2026-12-15T21:07:47.9753610Z + electron 43.7.9
+2026-12-15T21:07:47.9753860Z + electron-builder 26.15.3
+2026-12-15T21:07:47.9754100Z + electron-updater 6.8.9
+2026-12-15T21:07:47.9754312Z + esbuild 0.28.2
+2026-12-15T21:07:47.9754597Z + happy-dom 21.0.4
+2026-12-15T21:07:47.9754823Z + oxlint 1.80.0
+2026-12-15T21:07:47.9755059Z + tailwindcss 4.3.3
+2026-12-15T21:07:47.9755285Z + typebox 1.3.7
+2026-12-15T21:07:47.9755495Z + typescript 7.0.2
+2026-12-15T21:07:47.9755706Z + vite 7.3.8
+2026-12-15T21:07:47.9755922Z + vitest 4.1.11
+2026-12-15T21:07:47.9756350Z + wrangler 4.123.0
+2026-12-15T21:07:47.9756779Z 
+2026-12-15T21:07:47.9947653Z . prepare$ node scripts/install-git-hooks.mjs
+2026-12-15T21:07:48.2597098Z . prepare: Done
+2026-12-15T21:07:48.2627281Z ╭ Warning ─────────────────────────────────────────────────────────────────────╮
+2026-12-15T21:07:48.2627868Z │                                                                              │
+2026-12-15T21:07:48.2628569Z │   Ignored build scripts: @google/genai@2.32.0, protobufjs@7.6.6,             │
+2026-12-15T21:07:48.2629068Z │   workerd@1.20260811.1.                                                      │
+2026-12-15T21:07:48.2629569Z │   Run "pnpm approve-builds" to pick which dependencies should be allowed     │
+2026-12-15T21:07:48.2630082Z │   to run scripts.                                                            │
+2026-12-15T21:07:48.2630483Z │                                                                              │
+2026-12-15T21:07:48.2630920Z ╰──────────────────────────────────────────────────────────────────────────────╯
+2026-12-15T21:07:48.2762409Z Done in 8.4s using pnpm v10.33.0
+2026-12-15T21:07:48.3229604Z ##[group]Run pnpm test:packaged-server
+2026-12-15T21:07:48.3230063Z [36;1mpnpm test:packaged-server[0m
+2026-12-15T21:07:48.3239439Z shell: C:\Program Files\Git\bin\bash.EXE --noprofile --norc -e -o pipefail {0}
+2026-12-15T21:07:48.3239819Z env:
+2026-12-15T21:07:48.3240105Z   PNPM_HOME: C:\Users\runneradmin\setup-pnpm\node_modules\.bin
+2026-12-15T21:07:48.3240439Z ##[endgroup]
+2026-12-15T21:07:48.9167694Z 
+2026-12-15T21:07:48.9168628Z > ai-bot@0.2.4-rc.5 test:packaged-server D:\a\ai-bot\ai-bot
+2026-12-15T21:07:48.9169146Z > pnpm build:server && node scripts/smoke-packaged-server.mjs
+2026-12-15T21:07:48.9169381Z 
+2026-12-15T21:07:49.1998098Z 
+2026-12-15T21:07:49.1999144Z > ai-bot@0.2.4-rc.5 build:server D:\a\ai-bot\ai-bot
+2026-12-15T21:07:49.1999986Z > tsc -p tsconfig.server.build.json && node scripts/bundle-server.mjs
+2026-12-15T21:07:49.2000230Z 
+2026-12-15T21:07:58.0240283Z 
+2026-12-15T21:07:58.0347192Z   .aibot-scratch\build\server\index.js              20.4mb
+2026-12-15T21:07:58.0347916Z   .aibot-scratch\build\server\ai-bot.js              6.2mb
+2026-12-15T21:07:58.0348267Z   .aibot-scratch\build\server\pair-cli.js            6.1mb
+2026-12-15T21:07:58.0348865Z   .aibot-scratch\build\server\mcp-gate.js            1.4mb
+2026-12-15T21:07:58.0349514Z   .aibot-scratch\build\server\vps-container-mcp.js   1.3mb
+2026-12-15T21:07:58.0349951Z   ...and 28 more output files...
+2026-12-15T21:07:58.0350211Z 
+2026-12-15T21:07:58.0350356Z Done in 2691ms
+2026-12-15T21:07:58.0350505Z 
+2026-12-15T21:07:58.0350740Z   .aibot-scratch\build\server\mcp-server.js  63.4kb
+2026-12-15T21:07:58.0351043Z 
+2026-12-15T21:07:58.0351200Z Done in 9ms
+2026-12-15T21:07:58.0377358Z 
+2026-12-15T21:07:58.0378294Z   .aibot-scratch\build\server\prepare-cloudflared.js  10.1kb
+2026-12-15T21:07:58.0378637Z 
+2026-12-15T21:07:58.0378739Z Done in 2ms
+2026-12-15T21:08:05.2924447Z packaged native original-session extensions loaded and private control answered ✓
+2026-12-15T21:08:35.1518496Z packaged server started with no node_modules in reach (port 53638) ✓
+2026-12-15T21:08:35.1519148Z all 18 spawned proxy paths resolve inside the packaged server dir ✓
+2026-12-15T21:08:35.1519617Z packaged WorkBuddy private pipe forwards messages and survives control disconnect ✓
+2026-12-15T21:08:35.1520386Z packaged MCP stdio server reached the API and flushed its final frames ✓
+2026-12-15T21:08:35.1520919Z packaged ai-bot doctor and bots answered from the bundle ✓
+2026-12-15T21:08:35.1521401Z packaged Desktop app discovery: four isolated reads and refused mutations ✓
+2026-12-15T21:08:35.1521921Z packaged backup worker exported an encrypted archive ✓
+2026-12-15T21:08:35.1522594Z packaged loopback trust gate: health serves; a public mutation and private Desktop paths are refused at service trust ✓
+2026-12-15T21:08:35.1523300Z packaged desktop entry started the server twice on its compile cache (1 entries) ✓
+2026-12-15T21:08:35.1950691Z Post job cleanup.
+2026-12-15T21:08:35.3026305Z Cache hit occurred on the primary key node-cache-Windows-x64-pnpm-d0ba2dcad7fecf30af18dcd7909686ee2aa9f7760de2bfedbcab5c8540dfc034, not saving cache.
+2026-12-15T21:08:35.3237998Z Post job cleanup.
+2026-12-15T21:08:35.4624700Z Pruning is unnecessary.
+2026-12-15T21:08:35.4878060Z Post job cleanup.
+2026-12-15T21:08:35.6742680Z [command]"C:\Program Files\Git\bin\git.exe" version
+2026-12-15T21:08:35.6978298Z git version 2.56.1.windows.2
+2026-12-15T21:08:35.7042383Z Temporarily overriding HOME='D:\a\_temp\701337f9-9286-488e-9d5b-e649fee88cfb' before making global git config changes
+2026-12-15T21:08:35.7043603Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-15T21:08:35.7052619Z [command]"C:\Program Files\Git\bin\git.exe" config --global --add safe.directory D:\a\ai-bot\ai-bot
+2026-12-15T21:08:35.7304430Z Removing SSH command configuration
+2026-12-15T21:08:35.7314447Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp core\.sshCommand
+2026-12-15T21:08:35.7568196Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :\""
+2026-12-15T21:08:36.1968864Z Removing HTTP extra header
+2026-12-15T21:08:36.1977629Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-15T21:08:36.2206919Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "sh -c \"git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :\""
+2026-12-15T21:08:36.6347113Z Removing includeIf entries pointing to credentials config files
+2026-12-15T21:08:36.6356023Z [command]"C:\Program Files\Git\bin\git.exe" config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-12-15T21:08:36.6553754Z includeif.gitdir:D:/a/ai-bot/ai-bot/.git.path
+2026-12-15T21:08:36.6555045Z includeif.gitdir:D:/a/ai-bot/ai-bot/.git/worktrees/*.path
+2026-12-15T21:08:36.6555732Z includeif.gitdir:/github/workspace/.git.path
+2026-12-15T21:08:36.6556176Z includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-15T21:08:36.6589671Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/ai-bot/ai-bot/.git.path
+2026-12-15T21:08:36.6781587Z D:\a\_temp\git-credentials-7657d185-ad3d-48ff-8715-a602e7480a3c.config
+2026-12-15T21:08:36.6812234Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/ai-bot/ai-bot/.git.path D\:\\a\\_temp\\git\-credentials\-7657d185\-ad3d\-48ff\-8715\-a602e7480a3c\.config
+2026-12-15T21:08:36.7037593Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:D:/a/ai-bot/ai-bot/.git/worktrees/*.path
+2026-12-15T21:08:36.7225429Z D:\a\_temp\git-credentials-7657d185-ad3d-48ff-8715-a602e7480a3c.config
+2026-12-15T21:08:36.7254994Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:D:/a/ai-bot/ai-bot/.git/worktrees/*.path D\:\\a\\_temp\\git\-credentials\-7657d185\-ad3d\-48ff\-8715\-a602e7480a3c\.config
+2026-12-15T21:08:36.7506341Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git.path
+2026-12-15T21:08:36.7703325Z /github/runner_temp/git-credentials-7657d185-ad3d-48ff-8715-a602e7480a3c.config
+2026-12-15T21:08:36.7732671Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git.path \/github\/runner_temp\/git\-credentials\-7657d185\-ad3d\-48ff\-8715\-a602e7480a3c\.config
+2026-12-15T21:08:36.7950330Z [command]"C:\Program Files\Git\bin\git.exe" config --local --get-all includeif.gitdir:/github/workspace/.git/worktrees/*.path
+2026-12-15T21:08:36.8142537Z /github/runner_temp/git-credentials-7657d185-ad3d-48ff-8715-a602e7480a3c.config
+2026-12-15T21:08:36.8170940Z [command]"C:\Program Files\Git\bin\git.exe" config --local --unset includeif.gitdir:/github/workspace/.git/worktrees/*.path \/github\/runner_temp\/git\-credentials\-7657d185\-ad3d\-48ff\-8715\-a602e7480a3c\.config
+2026-12-15T21:08:36.8394465Z [command]"C:\Program Files\Git\bin\git.exe" submodule foreach --recursive "git config --local --show-origin --name-only --get-regexp remote.origin.url"
+2026-12-15T21:08:37.2600137Z Removing credentials config 'D:\a\_temp\git-credentials-7657d185-ad3d-48ff-8715-a602e7480a3c.config'
+2026-12-15T21:08:37.2800060Z Cleaning up orphan processes

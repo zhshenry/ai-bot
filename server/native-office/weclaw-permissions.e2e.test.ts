@@ -27,7 +27,8 @@ test("the real Pi and MCP keep saved history behind Bot permissions and require 
     database.prepare("INSERT INTO session VALUES (?, ?, ?, ?, ?)").run("ses_fixture", "Fixture", "C:/fixture", 1, 2);
     database.prepare("INSERT INTO message (id, session_id, role, time_created) VALUES (?, ?, ?, ?)").run("msg_saved", "ses_fixture", "user", 1);
     database.prepare("INSERT INTO part VALUES (?, ?, ?, ?)").run("part_saved", "msg_saved", "text", "PRIVATE_SAVED_FIXTURE_TEXT"); database.close();
-    const { bot } = await request("POST", "/api/bots", { name: "WeClaw permissions fixture" }, 201);
+    const { bot } = await request("POST", "/api/bots", { name: "WeClaw permissions fixture", settings: { approvalMode: "ask" } }, 201);
+    expect(bot.approvalMode).toBe("ask");
     await request("PATCH", `/api/bots/${bot.id}`, { mcpServers: ["weclaw"] });
     await request("PATCH", `/api/bots/${bot.id}/tasks/${bot.threadId}`, { approvalMode: "full", acknowledgeLocalAuto: true });
     const step = (tool: string, args: unknown, unavailable = false) => ({ server: "weclaw", tool, arguments: args, ...(unavailable ? { unavailable: true, expectError: true } : {}) });

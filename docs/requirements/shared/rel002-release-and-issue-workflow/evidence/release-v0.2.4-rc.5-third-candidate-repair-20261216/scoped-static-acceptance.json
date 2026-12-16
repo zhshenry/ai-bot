@@ -1,0 +1,46 @@
+{
+  "status": "passed",
+  "startedAt": "2026-12-16T01:46:55.766Z",
+  "sources": [
+    {
+      "file": "server/desktop-apps/workbuddy-bridge.test.ts",
+      "sha256": "c9e0f3f70026b3da084ca2d740eef609a4cf9e35b2c4f4d327b2c63ab13fc8d5"
+    },
+    {
+      "file": "server/native-office/weclaw-permissions.e2e.test.ts",
+      "sha256": "f6511e2b0a5ec19dde65bfc91bbb9731e28467be28ed10bff1e2d977be4546ae"
+    },
+    {
+      "file": "server/native-office/welink-mail.e2e.test.ts",
+      "sha256": "b6039e481a657383eaf8f9f62b0f47f5c8c9adbdb56f344ce4f90a010c937aee"
+    },
+    {
+      "file": "server/peer-checkin.e2e.test.ts",
+      "sha256": "3b521d4510578844a63a5aef67fbd74c43ab522732502ebfc26da2a592c7e2f8"
+    }
+  ],
+  "checks": [
+    {
+      "command": [
+        "pnpm",
+        "lint"
+      ],
+      "startedAt": "2026-12-16T01:46:55.767Z",
+      "finishedAt": "2026-12-16T01:46:56.944Z",
+      "exitCode": 0,
+      "log": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/fourth-release-lint.log"
+    },
+    {
+      "command": [
+        "pnpm",
+        "typecheck"
+      ],
+      "startedAt": "2026-12-16T01:46:56.945Z",
+      "finishedAt": "2026-12-16T01:47:05.066Z",
+      "exitCode": 0,
+      "log": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/fourth-release-typecheck.log"
+    }
+  ],
+  "finishedAt": "2026-12-16T01:47:05.072Z",
+  "unrelatedWorkingFilesExcluded": true
+}

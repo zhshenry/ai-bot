@@ -14,7 +14,8 @@ test("real Pi conversation reads mail by reference, confirms Full writes, record
   const verification = join(fixture.info.dataDir, "welink-mail.fixture.json"), planFile = join(fixture.info.dataDir, "room-plan.json");
   try {
     expect(await request("POST", "/api/native-office/welink/connect", {})).toMatchObject({ connected: true });
-    const { bot } = await request("POST", "/api/bots", { name: "Email fixture Bot" }, 201);
+    const { bot } = await request("POST", "/api/bots", { name: "Email fixture Bot", settings: { approvalMode: "ask" } }, 201);
+    expect(bot.approvalMode).toBe("ask");
     await request("PATCH", `/api/bots/${bot.id}`, { mcpServers: ["welink"] });
     await request("PATCH", `/api/bots/${bot.id}/tasks/${bot.threadId}`, { approvalMode: "full", acknowledgeLocalAuto: true });
     const step = (tool: string, args: Record<string, unknown> = {}, expectError = false) => ({ server: "welink", tool, arguments: args, ...(expectError ? { expectError: true } : {}) });

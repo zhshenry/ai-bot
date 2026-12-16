@@ -1,0 +1,24 @@
+{
+  "tag": "v0.2.4-rc.5",
+  "candidate": "210ef40b6c18ece1a73722c8c30e9530abeced7a",
+  "base": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "checkoutHead": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "worktree": "C:/Users/henry/.codex/worktrees/release-v024-rc5/ai_bot",
+  "createdAt": "2026-12-15T20:40:55.469Z",
+  "sourceFiles": 1923,
+  "fromVersions": [
+    "0.2.4-rc.4",
+    "0.2.3"
+  ],
+  "requestId": "f71dd970-6f06-4a9f-ad2f-63c9eb74fdce",
+  "phase": "main-pushed",
+  "previousCandidate": "cf6f5a3bdd1917a0a0b8b0b110b9c4d42e17ebdb",
+  "repairEvidence": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216",
+  "previousCiRun": 49618675124,
+  "previousHandoffRun": 49618678738,
+  "initialCandidateSourceFiles": 1781,
+  "mainPushedAt": "2026-12-15T20:42:16.425Z",
+  "handoffRequestStatus": "dispatched",
+  "ciRun": 49642640259,
+  "handoffRun": 49642654378
+}

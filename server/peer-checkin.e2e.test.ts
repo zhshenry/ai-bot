@@ -22,7 +22,8 @@ test.each(["qoder-cn-desktop", "trae-cn-desktop"] as const)("actual Pi uses %s's
     }
     await expect.poll(async () => (await request("GET", endpoint)).checkin?.connected).toBe(true);
     expect(await request("GET", endpoint)).toMatchObject({ connected: false, desktopConfigured: false });
-    const { bot } = await request("POST", "/api/bots", { name: `${id} routine fixture` }, 201);
+    const { bot } = await request("POST", "/api/bots", { name: `${id} routine fixture`, settings: { approvalMode: "ask" } }, 201);
+    expect(bot.approvalMode).toBe("ask");
     await request("PATCH", `/api/bots/${bot.id}`, { mcpServers: [id] });
     const app = id === "qoder-cn-desktop" ? "Qoder CN" : "TRAE CN", at = Date.now() + 20_000, plan = join(fixture.info.dataDir, "room-plan.json");
     writeFileSync(plan, JSON.stringify({ [bot.id]: { steps: [{ tool: "create_trigger", arguments: { when: "schedule", name: `${app} daily check-in`, instructions: `Query ${app} status, claim when ready and report the verified result.`, schedule: { type: "once", at: new Date(at).toISOString() } } }], reply: "Owned check-in fixture." } }));

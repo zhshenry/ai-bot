@@ -1,0 +1,41 @@
+{
+  "candidate": "210ef40b6c18ece1a73722c8c30e9530abeced7a",
+  "runId": 49642640259,
+  "attempt": 1,
+  "totals": {
+    "files": 3217,
+    "passed": 40193,
+    "failed": 3,
+    "skipped": 1062,
+    "todo": 3
+  },
+  "failures": [
+    {
+      "shard": 7,
+      "file": "server/peer-checkin.e2e.test.ts",
+      "fullName": "actual Pi uses qoder-cn-desktop's signed routine over independent HTTP without Desktop or CSV",
+      "failureMessages": [
+        "AssertionError: expected 'full' to be 'ask' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/peer-checkin.e2e.test.ts:43:33\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 27223.9939
+    },
+    {
+      "shard": 7,
+      "file": "server/peer-checkin.e2e.test.ts",
+      "fullName": "actual Pi uses trae-cn-desktop's signed routine over independent HTTP without Desktop or CSV",
+      "failureMessages": [
+        "AssertionError: expected 'full' to be 'ask' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/peer-checkin.e2e.test.ts:43:33\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 26860.663800000002
+    },
+    {
+      "shard": 2,
+      "file": "server/native-office/welink-mail.e2e.test.ts",
+      "fullName": "real Pi conversation reads mail by reference, confirms Full writes, records attempts and honors revocation",
+      "failureMessages": [
+        "Error: expected 'failed' to be 'waiting' // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/native-office/welink-mail.e2e.test.ts:87:88\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 33239.6123
+    }
+  ]
+}
