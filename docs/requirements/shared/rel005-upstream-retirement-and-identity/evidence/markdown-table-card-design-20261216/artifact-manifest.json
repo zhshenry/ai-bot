@@ -1,15 +1,19 @@
 {
-  "scope": "Design and isolated prototype only",
-  "links": 23,
+  "scope": "Confirmed two-format design and isolated prototype only",
+  "copyFormats": [
+    "table",
+    "markdown"
+  ],
+  "links": 26,
   "invalid": [],
   "files": [
     {
       "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/design/markdown-table-card-20261216/design-qa.md",
-      "sha256": "eda6707fe5004001189b49d7d1296a9ba4eae4517a016aeae98d3bc8d735650b"
+      "sha256": "82b8af513d510d54c3bf397aed0081a2bc3413d1a96bca9c3540b9b1557984c4"
     },
     {
       "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/design/markdown-table-card-20261216/README.md",
-      "sha256": "22db17df34cdcb675417b19bc64e8fbc78306a8140d07437354fe064359315ec"
+      "sha256": "4966b39e3f984c304fdece0ddb702855fdcb7b564fb20bcee2d6bbf28f364555"
     },
     {
       "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/design/markdown-table-card-20261216/reference-grok-copy-menu.png",
@@ -21,7 +25,7 @@
     },
     {
       "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/markdown-table-card-20261216/preview.tsx",
-      "sha256": "146777248d1011e42e547843cd5aed37e0aee77cf99a0b2e936c657c68beb1d1"
+      "sha256": "d2f63ca37cf882cc11668e6a4451187305043b640cd93ed8d38c2ce535a8f727"
     },
     {
       "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/markdown-table-card-20261216/prototype.css",
@@ -29,11 +33,55 @@
     },
     {
       "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/markdown-table-card-20261216/README.md",
-      "sha256": "7c47044c7f1eb182d4df48597c5f829a2c88284c968f1d4f301b2896cdbc4861"
+      "sha256": "420776303eccdda41b6293420757d7d901121190f68af7ddc515f33697915c51"
     },
     {
       "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/markdown-table-card-20261216/serve.mjs",
       "sha256": "fda48204d2a999c0800d3174c9dd78dc2f01a6507c3ea639c90ce84d5eb99835"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/desktop-copy-menu.png",
+      "sha256": "f5767ac5755d6cbd5ab41b67ad7f52d023fc703c591803d1e9bdbb92bef155eb"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/desktop-default.png",
+      "sha256": "59b08bc25230e6c539f370f8ff5161c723a28dfb6fc8f737cd7c7a0ca2956686"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/desktop-expanded.png",
+      "sha256": "55b29457d344064e8e0555c71f2d371384ca4410b8d9f03f7808d98ea1406d23"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/initial-artifact-manifest.json",
+      "sha256": "aa05896252aedeebb5bcfeda1c4cc418fd39ea4e7311e8973b0db433906476be"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/initial-design-qa.md.txt",
+      "sha256": "eda6707fe5004001189b49d7d1296a9ba4eae4517a016aeae98d3bc8d735650b"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/phone-copy-menu.png",
+      "sha256": "7469a1556474cae4e958a755b5f1e39cf552d595df50a7d0692d3ab660d030bd"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/phone-default.png",
+      "sha256": "0e8ee73f6d889f0139c113d0d8fbb846e47b296c467ddf7a13ce36f88c11f98b"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/reply-copy-menu.png",
+      "sha256": "f7f93933e7c595b060ecc13fbf901f14c2e59da537983cd102d6ae90a07acf64"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/reply-default.png",
+      "sha256": "46b7d41bb9c7c109c0d55dd1bb156250712764b6fb51a0e9cd6f98b132e089ba"
+    },
+    {
+      "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/verification.json",
+      "sha256": "9587e977bc3db8ff381372d32aa773d7a4fd8d0446531557cf1459daf54e4b9d"
     },
     {
       "path": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/desktop-copy-menu.png",

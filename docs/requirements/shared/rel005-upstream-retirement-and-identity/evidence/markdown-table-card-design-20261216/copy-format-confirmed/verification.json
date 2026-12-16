@@ -1,0 +1,39 @@
+{
+  "url": "http://127.0.0.1:5174/__markdown-table-card-design.html",
+  "output": "C:/Users/henry/.codex/visualizations/2026/12/15/01a27a87-a5be-7d52-a99c-abdd094866ee/markdown-table-card-design/copy-format-confirmed",
+  "checks": [
+    "menu keyboard and Escape return",
+    "HTML and TSV clipboard formats captured with mock",
+    "Markdown copy",
+    "exactly two copy formats with CSV and expand retained",
+    "CSV download contents",
+    "existing fixed dialog search and Escape",
+    "390px inner-only table scrolling and contained menu"
+  ],
+  "clipboard": [
+    {
+      "text/html": "<table style=\"border-collapse:collapse\"><thead><tr><th style=\"border:1px solid #ddd;padding:8px;text-align:left\">项目阶段</th><th style=\"border:1px solid #ddd;padding:8px;text-align:left\">负责人</th><th style=\"border:1px solid #ddd;padding:8px;text-align:left\">当前状态</th><th style=\"border:1px solid #ddd;padding:8px;text-align:left\">完成度</th></tr></thead><tbody><tr><td style=\"border:1px solid #ddd;padding:8px\">需求梳理</td><td style=\"border:1px solid #ddd;padding:8px\">林然</td><td style=\"border:1px solid #ddd;padding:8px\">已完成</td><td style=\"border:1px solid #ddd;padding:8px\">100%</td></tr><tr><td style=\"border:1px solid #ddd;padding:8px\">交互设计</td><td style=\"border:1px solid #ddd;padding:8px\">陈晨</td><td style=\"border:1px solid #ddd;padding:8px\">进行中</td><td style=\"border:1px solid #ddd;padding:8px\">75%</td></tr><tr><td style=\"border:1px solid #ddd;padding:8px\">联调验收</td><td style=\"border:1px solid #ddd;padding:8px\">周宁</td><td style=\"border:1px solid #ddd;padding:8px\">待开始</td><td style=\"border:1px solid #ddd;padding:8px\">0%</td></tr></tbody></table>",
+      "text/plain": "项目阶段\t负责人\t当前状态\t完成度\n需求梳理\t林然\t已完成\t100%\n交互设计\t陈晨\t进行中\t75%\n联调验收\t周宁\t待开始\t0%"
+    },
+    {
+      "text": "| 项目阶段 | 负责人 | 当前状态 | 完成度 |\n| --- | --- | --- | ---: |\n| 需求梳理 | 林然 | 已完成 | 100% |\n| 交互设计 | 陈晨 | 进行中 | 75% |\n| 联调验收 | 周宁 | 待开始 | 0% |"
+    }
+  ],
+  "dialog": {
+    "x": 170,
+    "y": 120,
+    "width": 1100,
+    "height": 720
+  },
+  "phone": {
+    "viewport": 390,
+    "document": 390,
+    "tableViewport": 338,
+    "tableContent": 480
+  },
+  "font": "\"Geist Variable\", \"Microsoft YaHei UI\", \"Microsoft YaHei\", \"Segoe UI\", system-ui, sans-serif",
+  "errors": [],
+  "requests": [],
+  "productCodeChanged": false,
+  "realClipboardWritten": false
+}

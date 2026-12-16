@@ -1,0 +1,199 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>窗影主题 · 层次与圆角高保真</title>
+<style>
+@font-face { font-family: "Geist Variable"; src: url("../../../../../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1024px; height: 606px; overflow: hidden; }
+body { font-family: "Geist Variable", "Microsoft YaHei UI", "Segoe UI", sans-serif; font-size: 14px; letter-spacing: .012em; color: #1c2027; }
+svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---- tokens: before = what ships today, after = proposal ---- */
+.win {
+  --ink: #1c2027; --ink2: #454c58; --ink3: #68707d; --accent: #4a67a3;
+  --hair: rgba(28,32,39,.18);
+  position: relative; width: 1024px; height: 606px; overflow: hidden; color: var(--ink);
+  background: linear-gradient(#fff3df12, #e7edf122), url("../../../../../../src/assets/onosan/windowlight.jpg") 38% 42% / cover, #d9d3c8;
+}
+.win[data-variant="before"] {
+  --pane-bg: linear-gradient(145deg, #ffffffc2, #ffffffa3); --pane-blur: blur(18px) saturate(1.15);
+  --pane-shadow: inset 0 1px 0 #ffffffd9, 0 4px 14px #2925210a;
+  --pane-top: 28px; --pane-right: 0px; --pane-bottom: 0px; --pane-radius: 18px 0 0 0;
+  --bubble-bg: #ffffffe6; --bubble-border: transparent; --bubble-shadow: none; --bubble-radius: 16px;
+  --block-bg: #f1f1f2; --block-border: transparent; --block-radius: 6px; --table-head: transparent; --table-line: #d9dbe0; --code-ink: #8d929b;
+  --side-bg: transparent; --side-blur: none; --side-ink2: #6b717c; --ctl-bg: transparent; --ctl-blur: none;
+  --row-radius: 8px; --pill-radius: 999px;
+}
+.win[data-variant="after"] {
+  --pane-bg: linear-gradient(145deg, #ffffffeb, #fffffcdc); --pane-blur: blur(24px) saturate(1.15);
+  --pane-shadow: inset 0 1px 0 #fff, 0 0 0 1px #ffffff8c, 0 10px 28px #1c20271a;
+  --pane-top: 36px; --pane-right: 10px; --pane-bottom: 10px; --pane-radius: 16px;
+  --bubble-bg: #ffffff; --bubble-border: #1c202714; --bubble-shadow: 0 1px 2px #1c20270a, 0 6px 18px #1c20270a; --bubble-radius: 16px;
+  --block-bg: #f5f6f8; --block-border: #1c20270f; --block-radius: 12px; --table-head: #f5f6f8; --table-line: #e4e6ea; --code-ink: #3b4250;
+  --side-bg: linear-gradient(180deg, #f8f5ef66, #f8f5ef52); --side-blur: blur(14px) saturate(1.1); --side-ink2: #3d4450; --ctl-bg: #ffffffa6; --ctl-blur: blur(12px);
+  --row-radius: 10px; --pill-radius: 999px;
+}
+
+/* ---- frame bar ---- */
+.frame { position: absolute; inset: 0 0 auto 0; height: 28px; }
+.ctrls { position: absolute; right: 8px; top: 4px; height: 22px; padding: 0 6px; display: flex; gap: 14px; align-items: center; color: var(--ink2); border-radius: 11px; background: var(--ctl-bg); backdrop-filter: var(--ctl-blur); }
+.ctrls svg { width: 13px; height: 13px; }
+.ctrls .dot { width: 13px; height: 13px; border-radius: 50%; background: #3f6fd6; }
+.ctrls .dot::after { content: ""; display: block; width: 5px; height: 5px; margin: 4px; border-radius: 50%; background: #fff; }
+
+/* ---- sidebar ---- */
+.side { position: absolute; left: 0; top: 0; bottom: 0; width: 192px; background: var(--side-bg); backdrop-filter: var(--side-blur); }
+.after-only { display: none; }
+.win[data-variant="after"] .after-only { display: block; }
+.tile { position: absolute; left: 62px; top: 33px; width: 68px; height: 68px; border-radius: 6px; background: #d8d1c2c9; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 10px; color: var(--ink2); }
+.win[data-variant="after"] .tile { border-radius: 12px; background: #ffffffb8; box-shadow: 0 1px 2px #1c20270a, 0 4px 12px #1c20270d; border: 1px solid #ffffffcc; }
+.av { border-radius: 50%; flex: none; position: relative; }
+.av.blue { width: 30px; height: 30px; background: radial-gradient(circle at 35% 30%, #7e9dff, #3a4fd8 70%); }
+.av.blue::before, .av.blue::after, .av.red::before, .av.red::after, .av.orange::before, .av.orange::after { content: ""; position: absolute; top: 38%; width: 14%; height: 26%; border-radius: 40%; background: #fff; }
+.av.blue::before { left: 32%; } .av.blue::after { right: 32%; }
+.av.red { width: 26px; height: 26px; background: radial-gradient(circle at 40% 30%, #ff8d7d, #e0443a 72%); }
+.av.red::before, .av.red::after { background: #fff; } .av.red::before { left: 30%; } .av.red::after { right: 30%; }
+.av.orange { width: 26px; height: 26px; background: radial-gradient(circle at 40% 28%, #ffb06a, #f07a22 72%); }
+.av.orange::before, .av.orange::after { background: #5a2a0a; top: 34%; width: 13%; height: 28%; } .av.orange::before { left: 33%; } .av.orange::after { right: 33%; }
+.av.orange { box-shadow: inset 0 0 0 3px #ffe3c9; }
+.sbtn { position: absolute; top: 33px; width: 14px; height: 14px; color: var(--ink2); }
+.group { position: absolute; left: 14px; font-size: 11px; color: var(--side-ink2); }
+.row { position: absolute; left: 8px; right: 10px; height: 28px; display: flex; align-items: center; gap: 8px; padding: 0 8px; border-radius: var(--row-radius); }
+.row .t { font-size: 12.5px; font-weight: 500; line-height: 16px; }
+.row .s { font-size: 10.5px; color: var(--side-ink2); line-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 124px; }
+.row.sel { height: 38px; background: #ffffffc7; box-shadow: 0 1px 2px #1c20270d; }
+.win[data-variant="after"] .row.sel { background: #ffffffe6; box-shadow: 0 1px 2px #1c20270d, 0 3px 10px #1c20270a; }
+.row .txt { display: flex; flex-direction: column; min-width: 0; }
+.foot { position: absolute; left: 14px; display: flex; align-items: center; gap: 10px; font-size: 12.5px; }
+.foot .ic { width: 26px; height: 26px; border-radius: 50%; background: #ffffffd9; display: grid; place-items: center; color: var(--ink2); }
+.foot .ic svg { width: 14px; height: 14px; }
+.foot .ic.g { background: transparent; border: 1.5px solid var(--ink2); width: 24px; height: 24px; font-size: 9px; }
+.gridbtn { position: absolute; left: 153px; top: 570px; width: 27px; height: 27px; border-radius: 50%; background: #ffffffd9; display: grid; place-items: center; color: var(--ink2); }
+.gridbtn svg { width: 14px; height: 14px; }
+
+/* ---- chat pane ---- */
+.pane { position: absolute; left: 192px; top: var(--pane-top); right: var(--pane-right); bottom: var(--pane-bottom); border-radius: var(--pane-radius); background: var(--pane-bg); backdrop-filter: var(--pane-blur); box-shadow: var(--pane-shadow); overflow: hidden; }
+.pane .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 0; pointer-events: none; }
+.win[data-variant="after"] .pane .fade { height: 58px; background: linear-gradient(to bottom, #ffffff00, #ffffffeb 70%); }
+.pane .topfade { position: absolute; left: 0; right: 0; top: 0; height: 0; pointer-events: none; z-index: 2; }
+.win[data-variant="after"] .pane .topfade { height: 46px; background: linear-gradient(to bottom, #fffffff0, #ffffff00); }
+.win[data-variant="after"] .col { top: -50px; }
+.pill { position: absolute; display: flex; align-items: center; gap: 7px; height: 26px; padding: 0 12px 0 7px; border-radius: var(--pill-radius); background: #fffffff2; box-shadow: var(--pane-shadow); font-size: 11.5px; font-weight: 500; z-index: 3; }
+.win[data-variant="before"] .pill { box-shadow: inset 0 1px 0 #ffffffd9, 0 4px 14px #2925210a; }
+.pill .av { width: 18px; height: 18px; }
+.pill.model { right: 40px; top: 6px; font-weight: 400; font-size: 10.5px; padding: 0 10px 0 6px; height: 24px; color: var(--ink2); }
+.pill.model .p { width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--ink3); font-size: 8px; display: grid; place-items: center; }
+.pill.screen { right: 8px; top: 4px; width: 26px; padding: 0; justify-content: center; height: 26px; }
+.pill.screen svg { width: 13px; height: 13px; }
+.pill.head { left: 50%; margin-left: -44px; top: 6px; }
+
+.col { position: absolute; left: 74px; top: -26px; width: 680px; }
+.bubble { background: var(--bubble-bg); border: 1px solid var(--bubble-border); box-shadow: var(--bubble-shadow); border-radius: var(--bubble-radius); padding: 0 12px; position: relative; font-size: 12px; line-height: 17.5px; }
+.m1 { width: 442px; padding-top: 14px; padding-bottom: 9px; }
+.row1 { position: relative; width: 680px; }
+.row1 .acts { position: absolute; left: 456px; bottom: 6px; display: flex; gap: 12px; color: var(--ink3); }
+.row1 .acts svg { width: 13px; height: 13px; }
+.row1 .time { position: absolute; right: 0; bottom: 7px; font-size: 10px; color: var(--ink3); }
+.m1 .tbl { border: 1px solid var(--table-line); border-radius: var(--block-radius); overflow: hidden; margin: 0 0 8px; font-size: 11px; }
+.win[data-variant="before"] .m1 .tbl { border-radius: 3px; }
+.tr { display: flex; height: 29px; align-items: center; border-top: 1px solid var(--table-line); white-space: nowrap; }
+.tr:first-child { border-top: 0; background: var(--table-head); }
+.tr .k { width: 63px; padding-left: 11px; flex: none; font-weight: 600; }
+.tr .v { padding-left: 11px; overflow: hidden; }
+.bubble p { margin: 6px 0; }
+code { font-family: "Geist Mono", Consolas, "Cascadia Mono", monospace; font-size: 10.5px; padding: 1px 4px; border-radius: 4px; background: #1c20270f; }
+.cblock { position: relative; margin: 8px 0; padding: 9px 11px; background: var(--block-bg); border: 1px solid var(--block-border); border-radius: var(--block-radius); font-family: Consolas, "Cascadia Mono", monospace; font-size: 10px; line-height: 16px; color: var(--code-ink); white-space: nowrap; overflow: hidden; }
+.cblock .tools { position: absolute; right: 8px; top: 6px; display: flex; gap: 8px; color: var(--ink2); background: #ffffffd9; border-radius: 8px; padding: 3px 6px; }
+.cblock .tools svg { width: 11px; height: 11px; }
+.note { margin: 7px 0 0 -2px; font-size: 9.5px; color: var(--ink2); display: flex; gap: 5px; align-items: center; }
+.note svg { width: 9px; height: 9px; color: var(--accent); }
+.m2 { width: 399px; margin-top: 6px; padding: 9px 12px 10px; }
+.m2 p { margin: 0; } .m2 p + p { margin-top: 7px; }
+.down { position: absolute; left: 50%; margin-left: -12px; bottom: 50px; width: 25px; height: 25px; border-radius: 50%; background: #ffffffeb; box-shadow: 0 1px 4px #1c20271f; display: grid; place-items: center; z-index: 4; border: 1px solid #1c20270f; }
+.down svg { width: 13px; height: 13px; }
+.comp { position: absolute; left: 78px; width: 678px; bottom: 12px; height: 31px; border-radius: 16px; background: #fffffff2; box-shadow: var(--pane-shadow); display: flex; align-items: center; padding: 0 6px 0 12px; gap: 10px; z-index: 5; font-size: 11.5px; color: var(--ink3); }
+.win[data-variant="before"] .comp { box-shadow: inset 0 1px 0 #ffffffd9, 0 4px 14px #2925210a; }
+.comp .plus { width: 14px; height: 14px; color: var(--ink2); }
+.comp .grow { flex: 1; }
+.comp .sp { width: 15px; height: 15px; border-radius: 50%; border: 2px solid #c6c9cf; border-top-color: #7d838e; }
+.comp .mic { width: 15px; height: 15px; color: var(--ink2); }
+.comp .go { width: 24px; height: 24px; border-radius: 50%; background: #b85c00; display: grid; place-items: center; color: #fff; }
+.comp .go svg { width: 13px; height: 13px; stroke-width: 2; }
+</style>
+</head>
+<body>
+<script>
+  const variant = new URLSearchParams(location.search).get("variant") === "after" ? "after" : "before";
+  document.write(`<div class="win" data-variant="${variant}">`);
+</script>
+  <div class="side">
+    <div class="tile"><div class="av blue"></div><span>AI Bot</span></div>
+    <svg class="sbtn" style="left:153px" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <svg class="sbtn" style="left:172px" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+
+    <div class="group" style="top:114px">参谋室</div>
+    <div class="row" style="top:137px; height:38px"><div class="av red"></div><div class="txt"><span class="t">母鸡BOT</span><span class="s">改名完成，读回验证：Web…</span></div></div>
+
+    <div class="group" style="top:176px">每日打卡</div>
+    <div class="row sel" style="top:195px"><div class="av orange"></div><div class="txt"><span class="t">WB打卡鸡</span><span class="s">删掉了。现在只剩一条：每…</span></div></div>
+
+    <div class="group" style="top:240px">开发团队</div>
+    <div class="row" style="top:261px; height:38px"><div class="av red" style="background:radial-gradient(circle at 40% 30%,#ff9a8a,#e5483e 72%)"></div><div class="txt"><span class="t">CODEX监管员</span><span class="s">这四条规则已经保存在我即…</span></div></div>
+
+    <div class="foot" style="top:538px"><div class="ic"><svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5h13L22 12v6a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-6z"/></svg></div><span>收件箱</span></div>
+    <div class="foot" style="top:571px"><div class="ic g">O</div><span>OnOSaN</span></div>
+    <div class="gridbtn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+  </div>
+
+  <div class="frame"><div class="ctrls">
+    <span class="dot"></span>
+    <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
+    <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+    <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+  </div></div>
+
+  <div class="pane"><div class="topfade"></div>
+    <div class="pill head"><div class="av orange"></div>WB打卡鸡</div>
+    <div class="pill model"><span class="p">P</span>deepseek-flash<svg width="9" height="9" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
+    <div class="pill screen"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+
+    <div class="col"><div class="row1"><div class="bubble m1">
+      <div class="tbl">
+        <div class="tr"><span class="k">项</span><span class="v" style="font-weight:600">值</span></div>
+        <div class="tr"><span class="k">任务</span><span class="v"><code>506e0083…</code>（原编号未变）· 每天 10:00 中国时间</span></div>
+        <div class="tr"><span class="k">执行方式</span><span class="v"><code>bot-checkin</code> — 由这个 Bot 通过 WorkBuddy 连接器在本机签</span></div>
+        <div class="tr"><span class="k">授权</span><span class="v">已存（account OnOSaN / workbuddy-desktop）, <code>modelTokens: 0</code></span></div>
+        <div class="tr"><span class="k">下次运行</span><span class="v"><b>明天 12-16 10:00 中国时间</b>（弹性可早到 09:45）</span></div>
+        <div class="tr"><span class="k">回报</span><span class="v">照常发到这个聊天</span></div>
+      </div>
+      <p><b>② 历史保留</b>：12-14 10:00、12-15 10:02 两次记录都在。刚才那次（10:18 触发、对应 10:30 时段）结果 <code>already-completed</code> ——因为我 10:18 已经在聊天里替你签了今天的（奖励 100），它发现已打过就没再动。明天起就是它自己签，不用你开口。</p>
+      <p><b>③ CSV 继续记，而且回正典了</b>：连接器自带账本，已经自动把今天写进 <code>checkin-log-main.csv</code>：</p>
+      <div class="cblock">2026-12-08,claimed,1,100,用户明确要求补记补记<br>2026-12-09,claimed,1,100,执行成功 由工会核实核实<br>2026-12-15,claimed,0,,Scheduled Bot. Already checked in…
+        <div class="tools"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></div>
+      </div>
+      <p>注意两点：这行 <code>auto_claimed=0</code> 是因为它今天没实际签（我抢先签了）；12-10 到 12-14 那几天在之前的快照文件里，没进这个由连接器托管的正典，要不要我补进去说一声。</p>
+      <p><b>④ 旧的固定动作任务</b>（<code>66cee991…</code>）已暂停，<code>nextRunAt: null</code>，历史 5 条照旧留着——免得 10:00 两个任务同时签、报两遍。</p>
+    </div>
+    <div class="acts"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></div>
+    <div class="time">10:18</div></div>
+
+    <div class="note"><svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg><span>每天 10:30 打卡账本记账（CSV）· 10:30 · 查看执行</span></div>
+
+    <div class="bubble m2">
+      <p>今天已经打卡（claimed），周期是 <b>2026-12-15</b>；本轮状态里的奖励字段为空，所以日志留空。10:18 主会话报告奖励为 100。本轮只读取状态、记录日志，没有调用签领。</p>
+      <p>日志文件是 <code>checkin-log-2026-12-15-v2.csv</code>，共 8 行，覆盖 12-08 到 12-15。</p>
+      <p>说明：10:02 与人的 <code>checkin-log-2026-12-15.csv</code> 里，今天那行仍是过时的</p>
+    </div></div>
+
+    <div class="fade"></div>
+    <div class="down"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
+    <div class="comp"><svg class="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span class="grow">给 WB打卡鸡 发消息</span><span class="sp"></span><svg class="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span class="go"><svg viewBox="0 0 24 24"><path d="M5 12v0M9 8v8M13 5v14M17 9v6M21 12v0"/></svg></span></div>
+  </div>
+<script>document.write("</div>");</script>
+</body>
+</html>
+
+
+

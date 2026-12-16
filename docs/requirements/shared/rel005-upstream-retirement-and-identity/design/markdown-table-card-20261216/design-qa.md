@@ -6,7 +6,7 @@ final result: passed
 
 ## 参考与取舍
 
-对照用户的[默认截图](reference-grok-default.png)和[菜单截图](reference-grok-copy-menu.png)，逐项检查[默认原型](../../evidence/markdown-table-card-design-20261216/desktop-default.png)与[菜单原型](../../evidence/markdown-table-card-design-20261216/desktop-copy-menu.png)。这是采用 AI Bot 现有主题和字号的设计适配，不是截图逐像素复制，也不推断 GrokBot 的内部库或剪贴板协议。
+对照用户的[默认截图](reference-grok-default.png)和[菜单截图](reference-grok-copy-menu.png)，按用户确认的两种复制方式更新[默认原型](../../evidence/markdown-table-card-design-20261216/copy-format-confirmed/desktop-default.png)与[菜单原型](../../evidence/markdown-table-card-design-20261216/copy-format-confirmed/desktop-copy-menu.png)。这是采用 AI Bot 现有主题和字号的设计适配，不是截图逐像素复制，也不推断 GrokBot 的内部库或剪贴板协议。
 
 | 视觉点 | 结论 |
 | --- | --- |
@@ -14,19 +14,19 @@ final result: passed
 | 白色卡片、浅边框、圆角、白底加粗表头与细横线 | 通过 |
 | 数字右对齐、15px 阅读字号，宽度适应聊天列 | 通过 |
 | 分体复制入口位于预留区域，不遮住表头 | 通过 |
-| 复制菜单具有清晰的格式和操作分隔 | 通过；HTML 源码与主复制富文本分开 |
+| 复制菜单具有清晰的格式和操作分隔 | 通过；复制方式仅有表格富文本与 Markdown，无 HTML 源码复制 |
 | 390px 菜单保持在视口内，宽表仅内部滚动 | 通过 |
 
 示例采用四列展示业务阅读密度，菜单保留 AI Bot 已有 CSV 与展开入口；采用现有头像与主题。原型使用固定示例表头，不替代正式 RichTable 的内联排序、流式更新或单元格富文本验收。
 
 ## 实际检查
 
-[原始回执](../../evidence/markdown-table-card-design-20261216/verification.json)记录以下七项原型检查：
+[当前回执](../../evidence/markdown-table-card-design-20261216/copy-format-confirmed/verification.json)记录以下七项原型检查；[首版核对原文](../../evidence/markdown-table-card-design-20261216/copy-format-confirmed/initial-design-qa.md.txt)与[首版回执](../../evidence/markdown-table-card-design-20261216/verification.json)保留原范围，不作为当前菜单内容：
 
 1. 菜单方向键和 Escape 后焦点返回。
 2. 主复制向替身剪贴板提交 HTML 与制表符文本。
 3. Markdown 导出含表头、对齐分隔符与三行数据。
-4. HTML 源码导出。
+4. 菜单仅有两种复制方式，并保留 CSV 与展开。
 5. CSV 实际下载内容。
 6. 现有固定表格弹窗、搜索和 Escape 关闭。
 7. 窄窗内部滚动及菜单边界。

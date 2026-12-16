@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { ArrowUp, Check, ChevronDown, Copy, Download, FileCode2, FileText, Maximize2, Mic, MoreHorizontal, Plus, Table2 } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, Copy, Download, FileText, Maximize2, Mic, MoreHorizontal, Plus, Table2 } from "lucide-react";
 import { ChatMarkdown } from "@/components/ChatMarkdown";
 import { BotAvatar } from "@/components/Avatar";
 import { RichTable, TableDialog } from "@/components/RichTable";
@@ -40,7 +40,7 @@ function Prototype() {
     return () => window.clearTimeout(timer);
   }, [notice]);
   const closeMenu = () => { setMenu(false); menuButton.current?.focus(); };
-  const copy = async (format: "table" | "markdown" | "html") => {
+  const copy = async (format: "table" | "markdown") => {
     closeMenu();
     if (format === "table" && typeof ClipboardItem !== "undefined" && navigator.clipboard?.write) {
       try {
@@ -48,8 +48,8 @@ function Prototype() {
         setNotice("已复制表格"); return;
       } catch {}
     }
-    const result = await copyText(format === "markdown" ? markdown() : format === "html" ? html() : tsv());
-    setNotice(result === "copied" ? format === "table" ? "已复制制表符文本" : format === "markdown" ? "已复制 Markdown" : "已复制 HTML 源码" : "复制失败，请重试");
+    const result = await copyText(format === "markdown" ? markdown() : tsv());
+    setNotice(result === "copied" ? format === "table" ? "已复制制表符文本" : "已复制 Markdown" : "复制失败，请重试");
   };
   const download = () => {
     closeMenu();
@@ -82,7 +82,6 @@ function Prototype() {
                 }}>
                   <button role="menuitem" onClick={() => void copy("table")}><Table2 size={17} /><span>复制为表格</span><Check size={15} className="menu-check" /></button>
                   <button role="menuitem" onClick={() => void copy("markdown")}><FileText size={17} /><span>复制为 Markdown</span></button>
-                  <button role="menuitem" onClick={() => void copy("html")}><FileCode2 size={17} /><span>复制 HTML 源码</span></button>
                   <div role="separator" />
                   <button role="menuitem" onClick={download}><Download size={17} /><span>下载 CSV</span></button>
                   <button role="menuitem" onClick={showExpanded}><Maximize2 size={17} /><span>展开表格</span></button>

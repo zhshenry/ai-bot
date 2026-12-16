@@ -1,10 +1,12 @@
 # AI Bot 需求文档规范与总表
 
+2026-12-16：REL005 [聊天生成文件的附件卡片方案](shared/rel005-upstream-retirement-and-identity/design/file-attachment-card-20261216/README.md)已按用户要求记录 GrokBot 风格的独立卡片、类型图标、真实大小及原有操作入口；大小数据来源与历史兼容单列。用户明确先写方案、暂不做，本轮仅文档和既有参考截图，未制作新原型、未修改产品或开展实施验收。
+
 2026-12-16：[v0.2.4-rc.5 准备与验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.5-20261216.md)已获授权，指定 UI 聊天完成。整合已实现增量，表格卡片原型和未开放的生产邮件能力不算交付；完整 Windows、安装及 RC4／v0.2.3 升级尚待本轮认证，尚未发布。
 
 2026-12-16：REL005 [全局设置与右栏独立](shared/rel005-upstream-retirement-and-identity/qa-settings-right-panel-20261216.md)去掉打开设置时关闭右栏的四项状态联动。272 项相关回归和五组真实浏览器通过，保留页签、展开、滚动和聊天宽度；完整交接以专项结果和摘要为准。未更新安装版或发布。
 
-2026-12-16：REL005 [Markdown 表格独立卡片方案与高保真](shared/rel005-upstream-retirement-and-identity/design/markdown-table-card-20261216/README.md)完成 GrokBot 参考分析及可点击原型：正文气泡与白色表格卡片分开，支持示例多格式复制、CSV 与固定展开。七项隔离原型流程、宽窄界面及范围 Lint 通过；状态为设计中、待用户确认，正式渲染、桌面剪贴板与聊天回归尚未实施，未安装或发布。
+2026-12-16：REL005 [Markdown 表格独立卡片方案与高保真](shared/rel005-upstream-retirement-and-identity/design/markdown-table-card-20261216/README.md)完成 GrokBot 参考分析及可点击原型：正文气泡与白色表格卡片分开。复制方式按用户确认只保留表格富文本与 Markdown，去掉 HTML 源码复制，CSV 与固定展开保留；已同步方案和高保真。七项隔离原型流程、宽窄界面及范围 Lint 见专项记录；正式渲染、桌面剪贴板与聊天回归尚未实施，未安装或发布。
 
 2026-12-16：REL022 [WeLink 通信卡片](shared/rel022-connector-capabilities-and-automation-reliability/communication-cards-20261216.md)已完成四场景本地实现、119 项关联回归、最终 20 项专项、八组实际浏览器及独立 UI 构建，保留原确认与能力限制。标准交接受两处本轮未修改的 UI 文件三项守卫阻断，准确范围和指纹见专项原件；内网所需材料见[五项清单](shared/rel022-connector-capabilities-and-automation-reliability/welink-mail-evidence-request-20261216.md)。未更新安装版或发布。
 

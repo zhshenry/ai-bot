@@ -1,6 +1,6 @@
 # Markdown 表格独立卡片与复制格式
 
-归属 [REL005](../../proposal.md)。2026-12-16。状态：设计中，待用户确认。
+归属 [REL005](../../proposal.md)。2026-12-16。状态：设计中；用户已确认复制格式范围，本轮写入方案，正式产品实现尚未开始。
 
 本轮交付渲染分析、推荐方案、可点击高保真和原型检查。没有接入正式聊天，没有修改产品 Markdown、RichTable、剪贴板桥或消息存储，也没有安装或发布。
 
@@ -15,7 +15,9 @@
 | 表格右上方有复制和下拉按钮 | 表格拥有自己的操作入口 |
 | 菜单提供 HTML 和 Markdown | 同一份数据可序列化成不同输出格式 |
 
-截图不能证明采用 React、某个 Markdown 库或某套组件，也不能证明这些内容在存储中是一条还是多条消息。“复制为 HTML”究竟写入富文本剪贴板还是复制源码，需要实际操作才能确认。本方案明确区分这两种行为。
+截图不能证明采用 React、某个 Markdown 库或某套组件，也不能证明这些内容在存储中是一条还是多条消息。用户补充：选择 GrokBot 的“复制为 HTML”后，粘贴到聊天中得到包含“项目／数值、示例甲／10、示例乙／20”的 Markdown 表格。聊天输入可能把 HTML 富文本自动转换为 Markdown，因此不能仅凭该结果确定原始剪贴板 MIME。
+
+用户已确认按使用目的命名：只提供“复制为表格”和“复制为 Markdown”两种复制方式，去掉首版方案中的“复制 HTML 源码”；CSV 下载和展开继续保留。“复制为表格”负责适合粘贴的 HTML 富文本，同时提供制表符纯文本；“复制为 Markdown”输出可直接复用的 Markdown 表格语法。
 
 可采用的实现方式是：Markdown 解析为内容块，正文由富文本渲染器绘制，表格节点交给表格组件；格式菜单读取同一份表头和行数据。无需要求模型额外输出 HTML 或组件代码。
 
@@ -38,19 +40,19 @@
 | 表头和行 | 白底表头，600 字重；取消内嵌的灰色表头，使用细横线，数值右对齐；示例行高 54px，左右内边距 22px |
 | 操作区域 | 右上角分体复制按钮；桌面悬停及键盘聚焦显示，触屏常显；预留约 35px 区域，避免遮住表头和排序入口 |
 | 主复制 | 优先同时写入 `text/html` 表格与 `text/plain` 制表符文本，便于目标应用选择可接收格式 |
-| 格式菜单 | 复制为表格、复制为 Markdown、复制 HTML 源码；分隔后为下载 CSV、展开表格 |
+| 格式菜单 | 仅两种复制方式：复制为表格、复制为 Markdown；分隔后为下载 CSV、展开表格 |
 | 展开 | 复用已确认的固定弹窗：最大 1100×720px，小窗自适应；沿用搜索、排序、缩放和换行，不默认打开右侧面板 |
 | 宽表 | 表格内部横向滚动，不撑宽聊天列或整个窗口 |
 | 长表 | 沿用 RichTable 的数据处理与虚拟列表，不另建表格引擎 |
 
 复制成功只在预留操作区短暂反馈，不改变卡片尺寸。富文本写入不可用时退回制表符文本，并明确显示实际复制的格式；失败显示失败。菜单的 Escape 返回触发按钮；展开弹窗关闭后也返回原入口。
 
-“复制 HTML 源码”输出可阅读的 HTML 字符串，“复制为表格”才负责富文本 MIME，避免两个同名但结果不同的入口。表格导出使用真实结构及当前可见行顺序，保留管道、换行、链接和对齐等必要转义；继续沿用 CSV 的公式保护。不得将模型给出的任意 HTML 直接写入页面。
+不增加 HTML 源码复制入口。表格导出使用真实结构及当前可见行顺序，保留管道、换行、链接和对齐等必要转义；继续沿用 CSV 的公式保护。不得将模型给出的任意 HTML 直接写入页面。
 
 ## 实施顺序与验收
 
 1. 先改 ReplyBlocks 的表格容器和 RichTable 的聊天卡片表面，保留现有解析、语义和展开功能。验收：纯表格、前后有正文、多表格、代码围栏、长内容及窄窗。
-2. 再增加表格导出与共享复制能力，接入分体按钮。验收：富文本／制表符、Markdown、HTML 源码、CSV、复制失败与降级、菜单键盘及焦点返回。
+2. 再增加表格导出与共享复制能力，接入分体按钮。验收：富文本／制表符、Markdown、CSV、复制失败与降级、菜单仅有两种复制方式、菜单键盘及焦点返回。
 3. 最后检查流式稳定、消息级操作和 Electron 原生后备。验收：有效表头及分隔符形成后建立稳定表格块，后续行增长不反复重建前文；保留引用、历史和整条回复行为。
 
 实际实施应优先复用现有模块，不更换 Markdown 解析器、不要求模型增加格式说明、不引入 HTML 执行能力。对现有分块规则发现的不一致，用真实 Markdown 场景校正；本原型不替代产品解析或流式测试。
@@ -61,4 +63,4 @@
 
 浏览器原型通过不等于已验证 Windows Excel／Word、Electron 原生剪贴板、所有单元格富文本、Markdown 流式解析、引用或聊天存储。这些属于用户确认方案后的实现验收。
 
-高保真：[默认状态](../../evidence/markdown-table-card-design-20261216/desktop-default.png)、[复制菜单](../../evidence/markdown-table-card-design-20261216/desktop-copy-menu.png)、[窄窗菜单](../../evidence/markdown-table-card-design-20261216/phone-copy-menu.png)、[展开弹窗](../../evidence/markdown-table-card-design-20261216/desktop-expanded.png)。检查记录见 [原型回执](../../evidence/markdown-table-card-design-20261216/verification.json)。
+当前高保真：[默认状态](../../evidence/markdown-table-card-design-20261216/copy-format-confirmed/desktop-default.png)、[复制菜单](../../evidence/markdown-table-card-design-20261216/copy-format-confirmed/desktop-copy-menu.png)、[窄窗菜单](../../evidence/markdown-table-card-design-20261216/copy-format-confirmed/phone-copy-menu.png)、[展开弹窗](../../evidence/markdown-table-card-design-20261216/copy-format-confirmed/desktop-expanded.png)。检查记录见[当前原型回执](../../evidence/markdown-table-card-design-20261216/copy-format-confirmed/verification.json)。[首版原型回执](../../evidence/markdown-table-card-design-20261216/verification.json)及截图保留历史范围。
