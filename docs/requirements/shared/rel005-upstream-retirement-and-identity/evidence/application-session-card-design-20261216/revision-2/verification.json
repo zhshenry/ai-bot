@@ -1,0 +1,38 @@
+{
+  "scope": "design prototype only",
+  "data": "fictional",
+  "productImplementation": false,
+  "externalSessionsCreated": false,
+  "actualClipboardOrAppWrites": false,
+  "checks": [
+    "two chat task cards and one four-application session index",
+    "chat detail is read-only; running follow-up disabled; Escape restores trigger focus",
+    "waiting-user state directs to original confirmation and does not invent stop",
+    "accepted request shows submitted request only with no fabricated native assistant reply",
+    "completed session permits a local follow-up draft without sending",
+    "390px page has no horizontal overflow and the detail fits the viewport",
+    "actual midnight theme renders with the same card and list hierarchy"
+  ],
+  "desktop": {
+    "width": 1440,
+    "height": 1024
+  },
+  "dialog": {
+    "x": 195,
+    "y": 142,
+    "width": 1050,
+    "height": 740
+  },
+  "phoneDialog": {
+    "x": 12,
+    "y": 18,
+    "width": 366,
+    "height": 808
+  },
+  "pageWidth": {
+    "scroll": 390,
+    "view": 390
+  },
+  "errors": [],
+  "unexpectedRequests": []
+}

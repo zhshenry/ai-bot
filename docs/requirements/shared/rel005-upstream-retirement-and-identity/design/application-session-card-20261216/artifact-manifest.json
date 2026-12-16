@@ -1,0 +1,75 @@
+{
+  "scope": "design prototype only",
+  "productImplementation": false,
+  "currentEvidence": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2",
+  "checks": 7,
+  "localLinks": 24,
+  "missing": [],
+  "referenceUnchanged": true,
+  "assets": [
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/design/application-session-card-20261216/README.md",
+      "sha256": "a8fe3d62416ac4b0c2ea3057f914e38a25994e52641657b511518eec466f7408"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/design/application-session-card-20261216/design-qa.md",
+      "sha256": "7c22249bf0cc272e93d50ee1822866feeb8c581fff492f52e326b512c7c0ec65"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/README.md",
+      "sha256": "9826ce2a0f5269d15f26342471bf97819ffbe6d7bb843cb3926d4d36358a1e88"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/design/application-session-card-20261216/reference-grok-session.png",
+      "sha256": "735dc787e4f7179eeac7dd2bf9c16fbc4af42ec9b2200a42f00c6d2cf1706996"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/preview.tsx",
+      "sha256": "953adc5de5ffa047a6bdebeca2521405bf1abe694c586eba80598dee90d27885"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/prototype.css",
+      "sha256": "e17cbffb9ffb19c7c62163192d7fbbb8491adc4da7ef7f0bba8c3ee3444c80a0"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/serve.mjs",
+      "sha256": "d24723904bb91ffe14ce168726f3cdc671093154d2eb5efb353395f9b0630ecb"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/desktop-midnight.png",
+      "sha256": "6f3bc0a6e8ec3edf8dc07ceb3d6c31e94be12ca1ada679b6d3de855b480d62b7"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/desktop-overview.png",
+      "sha256": "1e23b236693fb0c4e0f8c70f1dfd3f69440d1a6991bd63e86aa10eb147446e0f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/phone-detail.png",
+      "sha256": "1b868cfcd5bfbb153a263cf48255c2e02530f98ec3350695f4573b9e886e22ca"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/phone-overview.png",
+      "sha256": "5e83425cecbc855a410bb365aa7d9c328b35d8847e7546fadc9ccb6fcf531952"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/session-detail-accepted.png",
+      "sha256": "e66d6f280df90be4176edac40508c7832d4850c4737ecb014d615941bedef22c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/session-detail-completed.png",
+      "sha256": "d0a43812222c9ff44b4f084d2093ff1955dacbc075c6bfa022dd08e7dd394f2e"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/session-detail-running.png",
+      "sha256": "b8ca75ebc7ac0ad4ce833753e4040817c6326559aca4b15da45fd4f2f60dbc75"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/session-detail-waiting.png",
+      "sha256": "ad967baac53efe029ef3931c91eaf8427d784de8eaf3cd19c83fd13fbdf09818"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/verification.json",
+      "sha256": "b613ca1faae0193ad43b8b199375635a396e313c9a84d32356a3bc214db6fb78"
+    }
+  ]
+}

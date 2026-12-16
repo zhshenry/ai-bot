@@ -1,5 +1,9 @@
 # AI Bot 需求文档规范与总表
 
+2026-12-16：REL005 [应用任务卡与会话入口高保真](shared/rel005-upstream-retirement-and-identity/design/application-session-card-20261216/README.md)完成聊天任务卡、概览会话列表及统一详情设计，覆盖 Coding Agent、WorkBuddy、TRAE、员工助手四种示例状态。七组隔离原型流程、宽窄与深浅主题及范围 Lint 通过；待用户评审，未修改产品、创建真实会话或发布，原型不作为连接器生产能力证明。
+
+2026-12-16：REL005 [网页链接单行浮层方案](shared/rel005-upstream-retirement-and-identity/design/url-hover-card-20261216/README.md)已按用户要求记录 GrokBot 风格的紧凑地址、地球图标与外链箭头，保留原悬停／键盘／触屏、定位和真实链接，继续仅本地解析 URL。当前仅文档和既有参考图，待开发；未制作新原型、未修改产品或开展实施验收。
+
 2026-12-16：REL005 [聊天生成文件的附件卡片方案](shared/rel005-upstream-retirement-and-identity/design/file-attachment-card-20261216/README.md)已按用户要求记录 GrokBot 风格的独立卡片、类型图标、真实大小及原有操作入口；大小数据来源与历史兼容单列。用户明确先写方案、暂不做，本轮仅文档和既有参考截图，未制作新原型、未修改产品或开展实施验收。
 
 2026-12-16：[v0.2.4-rc.5 准备与验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.5-20261216.md)已获授权，指定 UI 聊天完成。整合已实现增量，表格卡片原型和未开放的生产邮件能力不算交付；完整 Windows、安装及 RC4／v0.2.3 升级尚待本轮认证，尚未发布。

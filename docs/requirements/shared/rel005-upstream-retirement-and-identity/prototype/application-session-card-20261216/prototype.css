@@ -1,0 +1,204 @@
+.session-plan {
+  --preview-bg: var(--color-panel);
+  --preview-surface: var(--color-composer);
+  --preview-line: color-mix(in srgb, var(--color-ink) 10%, transparent);
+  --preview-muted: var(--color-ink-secondary);
+  --preview-accent: #d34c4c;
+  --preview-blue: #1769b3;
+  --preview-amber: #9a630b;
+  --preview-green: #16845a;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--preview-bg);
+  color: var(--color-ink);
+  font-family: "Geist Variable", "Microsoft YaHei UI", "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+.session-plan * { box-sizing: border-box; }
+.session-plan button { cursor: pointer; font: inherit; }
+.session-plan button:focus-visible, .session-plan textarea:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 3px; }
+.session-plan button:disabled { cursor: default; opacity: .4; }
+.session-plan button, .session-plan h1, .session-plan h2, .session-plan h3, .session-plan p { margin: 0; }
+.session-plan svg { flex-shrink: 0; }
+.session-plan .prototype-titlebar { height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 15px; font-size: 12px; }
+.session-plan .design-sample { margin-left: auto; color: var(--preview-muted); font-size: 11px; padding-right: 25px; }
+.session-plan .window-actions { display: flex; align-items: center; gap: 29px; color: var(--preview-muted); }
+.session-plan .window-actions span { display: flex; }
+.session-plan .prototype-layout { display: grid; grid-template-columns: 242px minmax(0, 1fr) 342px; height: calc(100% - 38px); }
+.session-plan .prototype-sidebar { display: flex; flex-direction: column; min-width: 0; padding: 14px 13px 16px; }
+.session-plan .sidebar-tools { display: flex; align-items: center; gap: 20px; padding: 5px 9px; color: var(--preview-muted); }
+.session-plan .sidebar-tools span { flex: 1; }
+.session-plan .primary-bot { display: flex; align-items: center; flex-direction: column; gap: 10px; padding: 27px 0 23px; font-size: 13px; }
+.session-plan .sidebar-group { margin-top: 23px; }
+.session-plan .section-caption { margin: 0 10px 9px; color: var(--preview-muted); font-size: 12px; }
+.session-plan .sidebar-bot { display: flex; align-items: center; gap: 10px; padding: 12px 10px; border-radius: 12px; position: relative; }
+.session-plan .sidebar-bot.active { background: color-mix(in srgb, var(--color-ink) 6%, transparent); }
+.session-plan .sidebar-bot > div { min-width: 0; }
+.session-plan .sidebar-bot strong { font-size: 14px; font-weight: 500; }
+.session-plan .sidebar-bot p { margin-top: 3px; color: var(--preview-muted); font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.session-plan .sidebar-working { position: absolute; right: 12px; top: 16px; width: 5px; height: 5px; border-radius: 50%; background: var(--preview-blue); }
+.session-plan .sidebar-bottom { margin-top: auto; display: grid; gap: 26px; padding: 15px 10px 0; }
+.session-plan .sidebar-bottom > div { display: flex; align-items: center; gap: 12px; }
+.session-plan .sidebar-bottom > div > svg:last-child:not(:first-child) { margin-left: auto; color: var(--preview-muted); }
+.session-plan .user-avatar { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 50%; background: color-mix(in srgb, var(--color-ink) 6%, transparent); color: var(--preview-muted); }
+.session-plan .prototype-chat { display: flex; min-width: 0; flex-direction: column; border-radius: 20px 0 0 0; background: var(--preview-surface); }
+.session-plan .chat-topbar { position: relative; display: flex; align-items: center; justify-content: space-between; height: 87px; flex-shrink: 0; padding: 17px 29px; border-bottom: 1px solid color-mix(in srgb, var(--preview-line) 45%, transparent); }
+.session-plan .chat-bot-chip { position: absolute; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 500; }
+.session-plan .chat-utility { display: flex; align-items: center; gap: 23px; color: var(--preview-muted); margin-left: auto; }
+.session-plan .chat-utility > span { display: flex; align-items: center; gap: 8px; padding: 8px 13px; border: 1px solid var(--preview-line); border-radius: 24px; font-size: 12px; }
+.session-plan .prototype-thread { flex: 1; min-height: 0; overflow: auto; scrollbar-gutter: stable; padding: 25px 34px; }
+.session-plan .thread-date { text-align: center; color: var(--preview-muted); font-size: 11px; margin-bottom: 25px; }
+.session-plan .bot-bubble { width: fit-content; max-width: 94%; border: 1px solid color-mix(in srgb, var(--preview-line) 35%, transparent); border-radius: 18px 18px 18px 6px; padding: 12px 17px; background: color-mix(in srgb, var(--color-ink) 4%, var(--preview-surface)); font-size: 15px; line-height: 1.65; }
+.session-plan .user-bubble { max-width: 88%; width: fit-content; margin: 27px 0 0 auto; padding: 13px 18px; background: var(--preview-accent); color: white; font-size: 15px; line-height: 1.65; border-radius: 18px 18px 6px 18px; }
+.session-plan .bubble-time { text-align: right; font-size: 11px; color: var(--preview-muted); margin: 6px 3px 23px 0; }
+.session-plan .application-task-card { width: 100%; max-width: 630px; margin-top: 12px; border: 1px solid var(--preview-line); border-radius: 18px; background: var(--preview-surface); padding: 23px; }
+.session-plan .application-task-card header { display: flex; align-items: center; gap: 13px; }
+.session-plan .app-symbol { color: var(--color-ink); }
+.session-plan .app-logo { flex-shrink: 0; object-fit: contain; border-radius: 6px; }
+.session-plan .task-identity { min-width: 0; flex: 1; }
+.session-plan .task-identity h2 { font-size: 17px; line-height: 1.5; font-weight: 600; letter-spacing: -.01em; }
+.session-plan .task-identity p { color: var(--preview-muted); font-size: 12px; margin-top: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.session-plan .session-status { display: inline-flex; align-items: center; gap: 5px; flex-shrink: 0; border-radius: 99px; font-size: 12px; font-weight: 500; padding: 4px 9px; white-space: nowrap; }
+.session-plan .session-status.running { color: var(--preview-blue); background: color-mix(in srgb, var(--preview-blue) 7%, transparent); }
+.session-plan .session-status.waiting { color: var(--preview-amber); background: color-mix(in srgb, var(--preview-amber) 8%, transparent); }
+.session-plan .session-status.done { color: var(--preview-green); background: color-mix(in srgb, var(--preview-green) 7%, transparent); }
+.session-plan .session-status.accepted { color: var(--preview-muted); background: color-mix(in srgb, var(--color-ink) 4%, transparent); }
+.session-plan .status-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.session-plan .session-status.compact { padding: 0; background: none; font-size: 11px; font-weight: 400; gap: 4px; }
+.session-plan .session-status.compact svg { width: 11px; height: 11px; }
+.session-plan .task-summary { font-size: 14px; line-height: 1.75; margin-top: 22px; }
+.session-plan .task-updated { display: flex; align-items: center; gap: 6px; color: var(--preview-muted); font-size: 11px; margin-top: 8px; }
+.session-plan .application-task-card footer { display: flex; align-items: center; gap: 13px; padding-top: 20px; margin-top: 19px; border-top: 1px solid var(--preview-line); }
+.session-plan .primary-button, .session-plan .secondary-button, .session-plan .quiet-button { display: inline-flex; justify-content: center; align-items: center; gap: 7px; min-height: 37px; border-radius: 99px; font-size: 13px; font-weight: 500; padding: 0 17px; border: 1px solid transparent; white-space: nowrap; }
+.session-plan .primary-button { background: var(--color-ink); color: var(--preview-surface); }
+.session-plan .secondary-button { border-color: var(--preview-line); background: var(--preview-surface); color: var(--color-ink); }
+.session-plan .quiet-button { background: transparent; color: var(--preview-muted); padding: 0 9px; font-weight: 400; }
+.session-plan .quiet-button:hover, .session-plan .secondary-button:hover { background: color-mix(in srgb, var(--color-ink) 4%, transparent); }
+.session-plan .application-task-card.small { padding: 18px 22px; }
+.session-plan .application-task-card.small .task-identity h2 { font-size: 15px; }
+.session-plan .application-task-card.small .task-summary { margin-top: 16px; color: var(--preview-muted); font-size: 13px; }
+.session-plan .application-task-card.small footer { padding: 0; margin-top: 14px; border: 0; }
+.session-plan .completion-time { margin-left: auto; font-size: 11px; color: var(--preview-muted); }
+.session-plan .prototype-composer { display: flex; align-items: center; gap: 17px; flex-shrink: 0; min-height: 64px; border: 1px solid var(--preview-line); border-radius: 22px; margin: 14px 28px 22px; padding: 11px 14px; box-shadow: 0 2px 8px #00000006; color: var(--preview-muted); }
+.session-plan .prototype-composer > span:first-of-type { flex: 1; font-size: 14px; }
+.session-plan .send-mark { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 50%; color: white; background: var(--preview-accent); }
+.session-plan .prototype-overview { padding: 12px 23px 26px; min-width: 0; overflow: auto; border-left: 1px solid var(--preview-line); scrollbar-gutter: stable; }
+.session-plan .overview-tools { height: 27px; display: flex; justify-content: flex-end; gap: 23px; color: var(--preview-muted); }
+.session-plan .overview-identity { display: flex; flex-direction: column; align-items: center; margin-top: 6px; }
+.session-plan .overview-identity h1 { font-size: 19px; font-weight: 600; margin-top: 15px; }
+.session-plan .overview-identity p { font-size: 12px; color: var(--preview-muted); margin-top: 4px; }
+.session-plan .overview-tabs { display: flex; width: fit-content; margin: 24px auto 27px; padding: 3px; border-radius: 99px; background: color-mix(in srgb, var(--color-ink) 4%, transparent); font-size: 13px; }
+.session-plan .overview-tabs span { border-radius: 99px; padding: 6px 16px; color: var(--preview-muted); }
+.session-plan .overview-tabs .selected { color: var(--color-ink); background: color-mix(in srgb, var(--color-ink) 7%, transparent); }
+.session-plan .overview-section { margin-top: 22px; }
+.session-plan .section-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 9px 10px; color: var(--preview-muted); }
+.session-plan .section-heading h2 { font-size: 12px; font-weight: 400; }
+.session-plan .section-heading > span { font-size: 11px; }
+.session-plan .overview-group { border: 1px solid var(--preview-line); border-radius: 12px; background: var(--preview-surface); overflow: hidden; }
+.session-plan .routine-group > div { display: flex; align-items: center; gap: 11px; min-height: 77px; padding: 12px 14px; }
+.session-plan .routine-group > div > svg { color: var(--preview-muted); }
+.session-plan .routine-group strong { font-size: 13px; font-weight: 500; }
+.session-plan .routine-group p { color: var(--preview-muted); font-size: 12px; margin-top: 3px; }
+.session-plan .mock-switch { width: 34px; height: 20px; background: var(--preview-accent); border-radius: 99px; margin-left: auto; position: relative; }
+.session-plan .mock-switch::after { content: ""; width: 16px; height: 16px; background: white; border-radius: 50%; position: absolute; top: 2px; right: 2px; }
+.session-plan .session-index > button { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 74px; text-align: left; padding: 13px 14px; color: inherit; border: 0; background: transparent; }
+.session-plan .session-index > button + button { border-top: 1px solid var(--preview-line); }
+.session-plan .session-index > button:hover { background: color-mix(in srgb, var(--color-ink) 3%, transparent); }
+.session-plan .session-row-text { min-width: 0; flex: 1; }
+.session-plan .session-row-text strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; }
+.session-plan .session-row-text p { display: flex; align-items: center; gap: 5px; font-size: 11px; margin-top: 4px; color: var(--preview-muted); }
+.session-plan .session-index > button > svg:last-child { color: var(--preview-muted); }
+.session-plan .settings-group > div { display: flex; align-items: center; gap: 11px; padding: 14px; font-size: 13px; }
+.session-plan .settings-group > div + div { border-top: 1px solid var(--preview-line); }
+.session-plan .settings-group > div > svg:first-child { color: var(--preview-muted); }
+.session-plan .settings-group > div > span { flex: 1; }
+.session-plan .settings-group small { color: var(--preview-muted); font-size: 12px; }
+.session-plan .session-detail-dialog { width: min(1050px, calc(100vw - 48px)); height: min(740px, calc(100dvh - 64px)); max-width: none; max-height: none; border: 1px solid var(--preview-line); border-radius: 14px; margin: auto; padding: 0; background: var(--preview-surface); color: inherit; box-shadow: 0 22px 70px #00000020; }
+.session-plan .session-detail-dialog::backdrop { background: #12141857; backdrop-filter: blur(2px); }
+.session-plan .session-detail-content { display: flex; flex-direction: column; height: 100%; }
+.session-plan .detail-header { display: flex; align-items: center; justify-content: space-between; padding: 22px 25px; border-bottom: 1px solid var(--preview-line); gap: 18px; }
+.session-plan .detail-header > div { display: flex; align-items: center; gap: 13px; min-width: 0; }
+.session-plan .detail-header h2 { font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
+.session-plan .detail-header p { color: var(--preview-muted); font-size: 12px; display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.session-plan .icon-button { width: 32px; height: 32px; display: grid; place-items: center; color: var(--preview-muted); border: 0; background: transparent; border-radius: 50%; }
+.session-plan .icon-button:hover { background: color-mix(in srgb, var(--color-ink) 5%, transparent); }
+.session-plan .detail-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 254px; }
+.session-plan .conversation-preview { min-width: 0; overflow: auto; padding: 24px 30px; scrollbar-gutter: stable; }
+.session-plan .conversation-heading { display: flex; align-items: center; justify-content: space-between; }
+.session-plan .conversation-heading h3, .session-plan .execution-summary h3 { font-size: 13px; font-weight: 500; }
+.session-plan .conversation-heading > span { color: var(--preview-muted); font-size: 11px; }
+.session-plan .conversation-date { color: var(--preview-muted); font-size: 11px; text-align: center; margin: 27px 0; }
+.session-plan .external-message { margin-top: 28px; }
+.session-plan .message-byline { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 500; }
+.session-plan .message-byline span { font-size: 11px; font-weight: 400; color: var(--preview-muted); margin-left: auto; }
+.session-plan .external-message p { margin-top: 10px; padding: 14px 17px; border-radius: 12px; font-size: 14px; line-height: 1.9; background: color-mix(in srgb, var(--color-ink) 4%, transparent); }
+.session-plan .external-message.user p { background: color-mix(in srgb, var(--preview-accent) 5%, transparent); }
+.session-plan .native-progress { display: flex; align-items: flex-start; gap: 12px; margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--preview-line); }
+.session-plan .native-progress strong { font-size: 13px; font-weight: 500; }
+.session-plan .native-progress p { font-size: 12px; line-height: 1.8; margin-top: 4px; color: var(--preview-muted); }
+.session-plan .execution-summary { border-left: 1px solid var(--preview-line); padding: 25px 24px; background: color-mix(in srgb, var(--color-ink) 1.5%, var(--preview-surface)); overflow: auto; }
+.session-plan .execution-summary > .session-status { margin-top: 13px; }
+.session-plan .execution-summary dl { display: grid; margin-top: 26px; font-size: 12px; gap: 5px; }
+.session-plan .execution-summary dt { color: var(--preview-muted); margin-top: 14px; }
+.session-plan .execution-summary dt:first-child { margin-top: 0; }
+.session-plan .execution-summary dd { display: flex; align-items: center; gap: 5px; margin: 0; font-size: 13px; }
+.session-plan .summary-divider { height: 1px; background: var(--preview-line); margin: 24px 0 17px; }
+.session-plan .execution-note { font-size: 12px; color: var(--preview-muted); line-height: 1.9; }
+.session-plan .detail-footer { display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 17px 24px; border-top: 1px solid var(--preview-line); }
+.session-plan .detail-footer > div { display: flex; gap: 12px; }
+.session-plan .empty-session { min-height: 260px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 13px; color: var(--preview-muted); text-align: center; }
+.session-plan .empty-session strong { color: var(--color-ink); font-size: 15px; font-weight: 500; }
+.session-plan .empty-session p { max-width: 330px; font-size: 13px; line-height: 1.9; }
+.session-plan .followup-draft { margin-top: 20px; }
+.session-plan .followup-draft textarea { width: 100%; min-height: 80px; resize: vertical; padding: 12px; border: 1px solid var(--preview-line); border-radius: 8px; font: inherit; background: var(--preview-surface); }
+.session-plan .followup-draft > span { display: block; margin-top: 5px; color: var(--preview-muted); font-size: 11px; }
+.session-plan .prototype-notice { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 100; width: max-content; max-width: calc(100vw - 40px); border-radius: 12px; border: 1px solid var(--preview-line); padding: 13px 20px; box-shadow: 0 8px 28px #00000018; background: var(--preview-surface); font-size: 13px; }
+[data-skin="midnight"] .session-plan { --preview-blue: #79b8ff; --preview-amber: #eabf72; --preview-green: #78cdaa; }
+@media (max-width: 1150px) {
+  .session-plan .prototype-layout { grid-template-columns: 205px minmax(0, 1fr) 310px; }
+  .session-plan .prototype-thread { padding-left: 23px; padding-right: 19px; }
+  .session-plan .prototype-overview { padding-left: 17px; padding-right: 13px; }
+  .session-plan .task-identity h2 { font-size: 15px; }
+  .session-plan .application-task-card header { flex-wrap: wrap; }
+  .session-plan .application-task-card { padding: 18px; }
+  .session-plan .chat-bot-chip { position: static; transform: none; }
+  .session-plan .chat-utility > span { display: none; }
+}
+@media (max-width: 900px) {
+  .session-plan .prototype-layout { grid-template-columns: minmax(0, 1fr) 300px; }
+  .session-plan .prototype-sidebar { display: none; }
+}
+@media (max-width: 640px) {
+  .session-plan .prototype-layout { display: block; }
+  .session-plan .prototype-chat { height: 100%; }
+  .session-plan .prototype-overview { display: none; }
+  .session-plan .prototype-titlebar .window-actions { display: none; }
+  .session-plan .design-sample { padding-right: 0; }
+  .session-plan .chat-topbar { height: 67px; padding: 12px 17px; }
+  .session-plan .chat-utility > span { display: none; }
+  .session-plan .prototype-thread { padding: 18px 16px; }
+  .session-plan .application-task-card .session-status { font-size: 11px; padding: 3px 6px; }
+  .session-plan .application-task-card header { gap: 10px; }
+  .session-plan .task-identity h2 { font-size: 15px; }
+  .session-plan .task-identity p { font-size: 11px; }
+  .session-plan .task-summary { margin-top: 16px; }
+  .session-plan .prototype-composer { margin: 10px 12px 16px; padding: 10px; gap: 11px; }
+  .session-plan .prototype-composer > span:first-of-type { font-size: 13px; }
+  .session-plan .session-detail-dialog { width: calc(100vw - 24px); height: calc(100dvh - 36px); }
+  .session-plan .detail-header { padding: 17px 16px; }
+  .session-plan .detail-header h2 { font-size: 17px; }
+  .session-plan .detail-body { display: flex; flex-direction: column; overflow: auto; }
+  .session-plan .execution-summary { order: -1; flex-shrink: 0; border-left: 0; border-bottom: 1px solid var(--preview-line); padding: 18px 20px; overflow: visible; }
+  .session-plan .execution-summary h3 { display: none; }
+  .session-plan .execution-summary > .session-status { margin-top: 0; }
+  .session-plan .execution-summary dl { grid-template-columns: auto 1fr; gap: 6px 17px; margin-top: 14px; }
+  .session-plan .execution-summary dt { margin: 0; }
+  .session-plan .execution-summary .summary-divider, .session-plan .execution-note { display: none; }
+  .session-plan .conversation-preview { flex-shrink: 0; overflow: visible; padding: 20px; }
+  .session-plan .detail-footer { padding: 13px 14px; gap: 8px; }
+  .session-plan .detail-footer .quiet-button { padding: 0; font-size: 12px; }
+  .session-plan .detail-footer > div { gap: 7px; }
+  .session-plan .detail-footer .secondary-button { display: none; }
+}

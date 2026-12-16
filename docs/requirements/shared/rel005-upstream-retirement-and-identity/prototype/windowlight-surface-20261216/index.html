@@ -121,7 +121,45 @@ code { font-family: "Geist Mono", Consolas, "Cascadia Mono", monospace; font-siz
 .comp .mic { width: 15px; height: 15px; color: var(--ink2); }
 .comp .go { width: 24px; height: 24px; border-radius: 50%; background: #b85c00; display: grid; place-items: center; color: #fff; }
 .comp .go svg { width: 13px; height: 13px; stroke-width: 2; }
-</style>
+
+/* ================= proposal v2: paper on frosted glass ================= */
+.scroll { position: absolute; inset: 0; overflow: hidden; }
+.win[data-variant="after"] {
+  --ink: #20242b; --ink2: #434a56; --ink3: #6b7280;
+  --radius-ctl: 8px; --radius-block: 12px; --radius-card: 16px; --radius-pane: 20px;
+  --pane-bg: linear-gradient(160deg, #ffffff9e, #fffdf88f);
+  --pane-blur: blur(38px) saturate(1.25);
+  --pane-shadow: inset 0 0 0 1px #ffffffb3, inset 0 1px 0 #fff, 0 20px 44px #3c2f1c24, 0 2px 6px #3c2f1c14;
+  --pane-top: 38px; --pane-right: 12px; --pane-bottom: 12px; --pane-radius: var(--radius-pane);
+  --bubble-bg: #ffffff; --bubble-border: transparent; --bubble-shadow: 0 1px 1px #3c2f1c0a, 0 10px 26px #3c2f1c14; --bubble-radius: var(--radius-card);
+  --block-bg: #f7f4ee; --block-border: transparent; --block-radius: var(--radius-block); --table-head: #f7f4ee; --table-line: #ece6db; --code-ink: #4a505b;
+  --side-bg: transparent; --side-blur: none; --side-ink2: #424955; --ctl-bg: transparent; --ctl-blur: none;
+  --row-radius: var(--radius-block);
+  background:
+    linear-gradient(90deg, #fbf8f1b8 0, #fbf8f18a 190px, #fbf8f124 560px, #fbf8f10f 100%),
+    linear-gradient(#fff3df12, #e7edf122), url("../../../../../../src/assets/onosan/windowlight.jpg") 38% 42% / cover, #d9d3c8;
+}
+.win[data-variant="after"] .fade, .win[data-variant="after"] .topfade { display: none; }
+.win[data-variant="after"] .scroll { -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 34px, #000 calc(100% - 74px), transparent calc(100% - 18px)); mask-image: linear-gradient(to bottom, transparent 0, #000 34px, #000 calc(100% - 74px), transparent calc(100% - 18px)); }
+.win[data-variant="after"] .ctrls { top: 6px; right: 14px; gap: 18px; color: #2d333d; }
+.win[data-variant="after"] .tile { border-radius: var(--radius-card); background: #ffffff8c; border: 1px solid #ffffffb8; box-shadow: 0 8px 22px #3c2f1c1a, 0 1px 2px #3c2f1c10; backdrop-filter: blur(16px); }
+.win[data-variant="after"] .row.sel { background: #ffffffb8; box-shadow: inset 0 0 0 1px #ffffffcc, 0 4px 14px #3c2f1c14; backdrop-filter: blur(14px); }
+.win[data-variant="after"] .row .s { color: #4b525e; }
+.win[data-variant="after"] .group { color: #4b525e; font-weight: 500; letter-spacing: .04em; }
+.win[data-variant="after"] .foot .ic, .win[data-variant="after"] .gridbtn { background: #ffffff99; box-shadow: inset 0 0 0 1px #ffffffb3; }
+.win[data-variant="after"] .pill { background: #ffffffd9; box-shadow: inset 0 0 0 1px #ffffffcc, 0 6px 16px #3c2f1c14; backdrop-filter: blur(14px); }
+.win[data-variant="after"] .comp { background: #ffffffe6; border-radius: 18px; height: 34px; bottom: 14px; box-shadow: inset 0 0 0 1px #ffffffd9, 0 10px 28px #3c2f1c1f, 0 1px 3px #3c2f1c14; backdrop-filter: blur(14px); }
+.win[data-variant="after"] .down { bottom: 58px; background: #ffffffeb; border: 0; box-shadow: 0 4px 14px #3c2f1c24; }
+.win[data-variant="after"] .m1 .tbl { border: 1px solid var(--table-line); }
+.win[data-variant="after"] .tr { border-top-color: var(--table-line); }
+.win[data-variant="after"] .tr:first-child { color: var(--ink3); font-size: 10.5px; }
+.win[data-variant="after"] .tr:first-child .k, .win[data-variant="after"] .tr:first-child .v { font-weight: 500; }
+.win[data-variant="after"] .tr .k { font-weight: 500; color: var(--ink2); }
+.win[data-variant="after"] code { background: #f1ede5; color: #3a404b; }
+.win[data-variant="after"] .cblock .tools { background: #ffffffe6; box-shadow: 0 1px 3px #3c2f1c14; border-radius: 8px; }
+.win[data-variant="after"] .bubble { color: #20242b; }
+.win[data-variant="after"] .acts, .win[data-variant="after"] .time { color: #5b6270; }
+.win[data-variant="after"] .note { color: #4b525e; }</style>
 </head>
 <body>
 <script>
@@ -159,7 +197,7 @@ code { font-family: "Geist Mono", Consolas, "Cascadia Mono", monospace; font-siz
     <div class="pill model"><span class="p">P</span>deepseek-flash<svg width="9" height="9" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></div>
     <div class="pill screen"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
 
-    <div class="col"><div class="row1"><div class="bubble m1">
+    <div class="scroll"><div class="col"><div class="row1"><div class="bubble m1">
       <div class="tbl">
         <div class="tr"><span class="k">项</span><span class="v" style="font-weight:600">值</span></div>
         <div class="tr"><span class="k">任务</span><span class="v"><code>506e0083…</code>（原编号未变）· 每天 10:00 中国时间</span></div>
@@ -185,7 +223,7 @@ code { font-family: "Geist Mono", Consolas, "Cascadia Mono", monospace; font-siz
       <p>今天已经打卡（claimed），周期是 <b>2026-12-15</b>；本轮状态里的奖励字段为空，所以日志留空。10:18 主会话报告奖励为 100。本轮只读取状态、记录日志，没有调用签领。</p>
       <p>日志文件是 <code>checkin-log-2026-12-15-v2.csv</code>，共 8 行，覆盖 12-08 到 12-15。</p>
       <p>说明：10:02 与人的 <code>checkin-log-2026-12-15.csv</code> 里，今天那行仍是过时的</p>
-    </div></div>
+    </div></div></div>
 
     <div class="fade"></div>
     <div class="down"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></div>
@@ -194,6 +232,7 @@ code { font-family: "Geist Mono", Consolas, "Cascadia Mono", monospace; font-siz
 <script>document.write("</div>");</script>
 </body>
 </html>
+
 
 
 
