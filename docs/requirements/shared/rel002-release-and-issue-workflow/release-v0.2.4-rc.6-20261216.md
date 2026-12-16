@@ -1,5 +1,18 @@
 # REL002 · v0.2.4-rc.6
 
+## RC 发行结果
+
+[v0.2.4-rc.6](https://github.com/zhshenry/ai-bot/releases/tag/v0.2.4-rc.6) 已公开为预发布。正式版仍为 v0.2.3。候选 b2d13a5df081864df157c2c9849be68b7636df57，前序 df79d15be4a72ac3a9b17a080ccf4f5f83935d12。
+
+- [完整 Windows](https://github.com/zhshenry/ai-bot/actions/runs/49743651000) 第 1 次运行，八片 3223 个文件，40254 项通过、0 项失败、1062 项跳过、3 项待办。跳过和待办不计入通过。
+- [开发交接](https://github.com/zhshenry/ai-bot/actions/runs/49743657958) 与本机单 worker 预检通过，核对同一候选。手工浏览器遗留见下文。
+- [草稿安装](https://github.com/zhshenry/ai-bot/actions/runs/49750628159) 与 [公开安装](https://github.com/zhshenry/ai-bot/actions/runs/49751759597) 均通过，四项资产及原始回执见 [证据清单](evidence/release-v0.2.4-rc.6-20261216/manifest.json)。
+- 0.2.4-rc.5 → 0.2.4-rc.6: https://github.com/zhshenry/ai-bot/actions/runs/49751758441
+- 0.2.3 → 0.2.4-rc.6: https://github.com/zhshenry/ai-bot/actions/runs/49751766828
+
+完整发布说明与弹窗四项按本轮变更核对。资料库相关的旧浏览器菜单定位及真实企业环境不属于此次实机验证结果。
+
+
 用户于 2026-12-16 要求发布下一 RC，明确沿用聊天授权，记录准确候选后按完整流程发布。本轮以 RC5 标签 792c96bca4aaab2e7f4e0261c0ce4dc829630159 和两分支共同基线 df79d15be4a72ac3a9b17a080ccf4f5f83935d12 为对照。在 main 验证并发布 GitHub 预发布，保留 v0.2.3 正式版和 RC5 资产。安装与两来源升级分别验收。
 
 ## 首轮 Windows 回归修正

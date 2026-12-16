@@ -1,0 +1,26 @@
+{
+  "candidate": "b2d13a5df081864df157c2c9849be68b7636df57",
+  "verifier": "b2d13a5df081864df157c2c9849be68b7636df57",
+  "oldVersion": "0.2.4-rc.5",
+  "version": "0.2.4-rc.6",
+  "allowPrerelease": true,
+  "status": "passed",
+  "checks": [
+    "The old app bundle differs from the accepted new bundle",
+    "Official old release installed and running",
+    "The original installed updater opted in through its native preference API",
+    "In-app GitHub updater downloaded the new release",
+    "The in-app updater installed the published app bundle",
+    "The updater automatically started the new release",
+    "The isolated post-update process and workspace exited",
+    "The new release reads the original note and ID from the same profile"
+  ],
+  "oldInstallerSha256": "0bee819b8280df6a222d6af2d5413d49c36641df2b41c442efec60b8651eea1d",
+  "oldBundleSha256": "fbf41b5bf7e815942fcf075068fa451e0d074364c3f9538c50e4a0b9ec596889",
+  "installedBundleSha256": "3e4236bcd49c0ca5283fa23ad46d92b048974de63a3e7f49e0729c089691f653",
+  "automaticRestart": {
+    "version": "0.2.4-rc.6",
+    "pid": 7428
+  },
+  "cleanupWarning": "Error: Command failed: taskkill /PID 7428 /T /F\nERROR: The process with PID 5476 (child process of PID 6064) could not be terminated.\r\nReason: The operation attempted is not supported.\r\r\nERROR: The process with PID 6064 (child process of PID 2700) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\n"
+}

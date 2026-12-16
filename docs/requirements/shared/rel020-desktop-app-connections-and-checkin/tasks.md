@@ -1,5 +1,7 @@
 # REL020 任务与阶段门禁
 
+2026-12-16 · [v0.2.4-rc.6](../rel002-release-and-issue-workflow/release-v0.2.4-rc.6-20261216.md#rc-发行结果) 已发布 TRAE CN 和 Qoder CN 的安装版签到工具启动修复。厂商账号仍需验证。
+
 ## 安装版连接器启动检查 · 2026-12-16
 
 - [x] 复现 TRAE CN、Qoder CN 探测进程缺少 Node 启动模式，修复后验证旧失败自动重查、非内置命令不变。

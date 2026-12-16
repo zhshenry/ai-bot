@@ -1,5 +1,7 @@
 # WeLink 会话卡片与正文
 
+2026-12-16 · [v0.2.4-rc.6](../rel002-release-and-issue-workflow/release-v0.2.4-rc.6-20261216.md#rc-发行结果) 已发布 WeLink 多会话、邮件串与正文及员工助手历史、模型和任务改进。真实内网、账号和厂商版本边界仍按专项记录核查。
+
 [REL022](proposal.md) · 2026-12-16 · 延续[通信卡片](communication-cards-20261216.md)。仅本地开发。内网能力和发布状态独立验收。
 
 ## 交互约定
