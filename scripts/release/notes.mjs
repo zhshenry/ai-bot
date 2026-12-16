@@ -98,7 +98,20 @@ export async function reviewNotes(root, data, frozen = true) {
   if (at < 0 || old.includes("## [" + version + "]")) throw new Error("Invalid baseline changelog.");
   const changelog = old.slice(0, at) + "## [" + version + "] - " + date + "\n\n" + changes + "\n\n" + old.slice(at);
   const timestamp = date + "T00:00:00Z";
-  const feed = withRelease(await prior(RELEASES_FILE), {version, date: timestamp, sections}, {now: Date.parse(timestamp)});
+  const history = await prior(RELEASES_FILE);
+  const entry = {version, date: timestamp, sections};
+  let feed = withRelease(history, entry, {now: Date.parse(timestamp)});
+  const initial = JSON.parse(feed);
+  let updatedAt = Date.parse(data.feedUpdatedAt ?? initial.updatedAt);
+  if (!frozen) {
+    const current = JSON.parse(await git(root, ["show", "HEAD:" + RELEASES_FILE]));
+    const changed = !same(current.releases, initial.releases);
+    updatedAt = Date.parse(current.updatedAt) + (changed ? 1000 : 0);
+  }
+  if (updatedAt > Date.parse(initial.updatedAt)) {
+    feed = withRelease(history, entry, {now: updatedAt});
+    review.feedUpdatedAt = JSON.parse(feed).updatedAt;
+  }
   return {review, cumulative, digest: hash(JSON.stringify(review)), changes, changelog, feed};
 }
 

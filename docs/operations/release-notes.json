@@ -8,7 +8,7 @@
     {
       "requirement": "REL002",
       "scope": "RC7 整合交接。REL002 更新说明，REL005 聊天与迁移，REL006、REL020 编程应用，REL007 即时通讯，REL012 定时任务，REL014 协作，REL017 模型图片，REL018 记忆，REL019 浏览器，REL021 回复与超时，REL022 Git 与 WeLink，REL023 CodeHub。 本份覆盖功能和专项回归，共用网络入口、主进程、文案资源及其余改动在代理方案完成后另行核对。 图片传输和模型接口在网络专项独立复验。 整合远端 dev 已合入的文件夹授权结果卡片。 额度恢复后继续的按钮使用当前会话的一次性确认。",
-      "receiptSha256": "58936319365db5a4d3cd9ca8361c5445c4209be8f2e7d71e6e9983db9c80e65a",
+      "receiptSha256": "81d3ece79562348e624b0a2b0d032df7f54890655591217e1f0a91087195f03a",
       "files": [
         ".github/workflows/package-win.yml",
         "AGENTS.md",
@@ -658,7 +658,7 @@
     }
   ],
   "previous": [
-    "此前 RC 已提供 Bot 右栏动态、应用会话和例行任务记录，以及八款主题和三档材质。",
+    "在 Bot 右栏的「动态」里可以查看应用会话和例行任务记录。「我的主题」提供八款配色和三档材质。",
     "WeLink 支持跨会话查询，员工助手可查看当前账号的历史会话和任务进度。",
     "TRAE 和 Qoder 的签到与桌面会话分别连接，已修复安装版签到工具启动问题。"
   ],
@@ -675,5 +675,6 @@
     "REL003": "仅补记 RC6 反馈网络判断的发布结果和待测条件，无本轮功能变更。"
   },
   "cumulativeSha256": "b5373b30408d97d0a26c6f83933361f6adca171957cdef261749c75eaa9da8a3",
-  "reviewed": "9f635190bd9766d01f8a3fdbb57084d95cb41288569131e0509141ef6241cf5a"
+  "feedUpdatedAt": "2026-12-17T00:00:01Z",
+  "reviewed": "600fbbc1def9993dbf956bfcde261ab451c6f177ed5de278578be350a5073c9e"
 }

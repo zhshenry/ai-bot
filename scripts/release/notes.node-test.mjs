@@ -85,4 +85,15 @@ test("release preview, review and frozen checks cover source, requirements, cumu
   }
   writeJson(receipt, {...readJson(receipt), scope: "Changed"});
   await assert.rejects(verifyNotes(root, version, [receipt]), /differ/);
+  const unchanged = await reviewNotes(root, data, false);
+  assert.equal(unchanged.feed, result.feed);
+  const revised = {...data, previous: ["此前已支持查看和更新记忆主题。"]};
+  const correction = await reviewNotes(root, revised, false);
+  assert.ok(Date.parse(JSON.parse(correction.feed).updatedAt) > Date.parse(JSON.parse(result.feed).updatedAt));
+  writeJson(input, {...revised, handoffs: ["receipt.json"]});
+  writeJson(receipt, {...readJson(receipt), scope: "Check-in"});
+  generate("--review", correction.digest);
+  git("add", "."); git("commit", "-m", "corrected candidate");
+  await verifyNotes(root, version, [receipt]);
+  assert.equal((await reviewNotes(root, revised, false)).feed, correction.feed);
 });
