@@ -5,7 +5,7 @@ import type { OptionCardData } from "@/state/store";
 import { api } from "@/state/api";
 import { t } from "@/lib/i18n";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
-import { AskCard, AskDetail, AskError, AskSettledLine, ASK_DARK_PRIMARY, ASK_SECONDARY_BUTTON } from "./AskCard";
+import { AskCard, AskDetail, AskError, ASK_DARK_PRIMARY, ASK_SECONDARY_BUTTON } from "./AskCard";
 import { SETTINGS_INPUT } from "./SettingsPrimitives";
 
 export function FolderAccessCard({ card, interactive = false }: { card: OptionCardData; interactive?: boolean }) {
@@ -49,7 +49,10 @@ export function FolderAccessCard({ card, interactive = false }: { card: OptionCa
     try { const chosen = await window.ogb?.pickFolder?.(current.path); if (chosen && alive.current) await send("choose", chosen); }
     catch { if (alive.current) setError(t("folderAccess.error.invalid")); }
   };
-  if (outcome || ended) return <AskSettledLine icon={<FolderOpen size={14} aria-hidden="true" />} detail={current.path && <span className="mt-1 block break-all">{current.path}</span>}>{t(ended ? "folderAccess.expired" : outcome === "allowed" ? "folderAccess.allowed" : "folderAccess.denied")}</AskSettledLine>;
+  if (outcome || ended) {
+    const title = t(ended ? "folderAccess.expired" : outcome === "allowed" ? "folderAccess.allowed" : "folderAccess.denied");
+    return <AskCard ariaLabel={title} title={title}>{current.path && <AskDetail text={current.path} mono label={t("folderAccess.path")} />}</AskCard>;
+  }
   if (!interactive) return <div className="flex min-w-0 flex-col gap-1 text-[13px] leading-[18px] text-ink-secondary"><span>{t("folderAccess.requestTitle", { name: current.botName })}</span><span className="break-all">{current.path ?? t("folderAccess.chooseHint")}</span></div>;
   return <AskCard ariaLabel={t("folderAccess.title")} title={t("folderAccess.requestTitle", { name: current.botName })}
     kicker={{ icon: <FolderOpen />, label: t(current.access === "write" ? "folderAccess.mode.write" : "folderAccess.mode.read") }}
