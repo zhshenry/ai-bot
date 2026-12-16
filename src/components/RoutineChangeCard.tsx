@@ -3,7 +3,8 @@ import { CalendarClock, Zap } from "lucide-react";
 import { activeLocale, t } from "@/lib/i18n";
 import { plainTimeZone } from "../../shared/plain-time-zone";
 import { plainWhen } from "@/lib/automations";
-import { useStore, type OptionCardData } from "@/state/store";
+import type { OptionCardData } from "@/state/store";
+import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import type { RoutineRequestCardData, RoutineRequestScheduleChanges } from "../../shared/routine-request";
 import { TriggerCard } from "./TriggerCard";
 import { ELEVATED_CARD } from "./elevated";
@@ -36,9 +37,8 @@ function dailyPlan(request: RoutineRequestCardData) {
 }
 
 function ChangeRow({ request, detail, shared }: { request: RoutineRequestCardData; detail: string; shared: boolean }) {
-  const { state } = useStore();
   const op = request.operation;
-  const current = op.action !== "create" ? state.routines.find(routine => routine.id === op.routineId) : undefined;
+  const current = useStoreSelector(state => op.action !== "create" ? state.routines.find(routine => routine.id === op.routineId) : undefined);
   const fields = op.action === "create" ? op.routine : op.action === "update" ? op.changes : undefined;
   const app = fields?.appAction;
   const brand = app && apps[app.connectionId];
@@ -67,7 +67,7 @@ function ChangeRow({ request, detail, shared }: { request: RoutineRequestCardDat
 }
 
 export function RoutineChangeCard({ card, threadId, actions }: { card: OptionCardData; threadId?: string; actions?: ReactNode }) {
-  const { dispatch } = useStore();
+  const dispatch = useStoreDispatch();
   const routine = card.routineRequest!;
   const items = routine.batch ?? [{ request: routine, detail: card.subtitle ?? "", summary: card.title }];
   const failed = items.filter(item => !item.request.resultId).length;
