@@ -485,7 +485,7 @@ export function SidebarPopoverMenu({
       </button>
 
       {anchored
-        ? typeof document !== "undefined" && sheet ? createPortal(<>{sheet}{subSheet}</>, document.body) : null
+        ? typeof document !== "undefined" && sheet ? createPortal(<>{sheet}{subSheet}</>, triggerRef.current?.closest("dialog") ?? document.body) : null
         : <>{sheet}{typeof document !== "undefined" && subSheet ? createPortal(subSheet, document.body) : null}</>}
     </div>
   );

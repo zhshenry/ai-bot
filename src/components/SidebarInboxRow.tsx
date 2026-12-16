@@ -6,7 +6,7 @@ import { t } from "@/lib/i18n";
 import { closeInbox, openInbox, useInboxPanel, useInboxSupport, useInboxView } from "@/state/inbox";
 import { useStore } from "@/state/store";
 import { useTeamPeople } from "@/state/team-people";
-import { inboxFixes, waitingCount } from "./inbox/inbox-view";
+import { inboxCount } from "./inbox/inbox-view";
 import { inboxAttentionEntries, unreadConversations } from "./inbox/InboxActive";
 
 export function SidebarInboxRow({ icons, large, running, onOpened }: {
@@ -22,7 +22,7 @@ export function SidebarInboxRow({ icons, large, running, onOpened }: {
   const team = useTeamPeople();
   const { open } = useInboxPanel();
   if (support === "no") return null;
-  const count = waitingCount(view) + inboxFixes(team?.needsYou, view).length + unreadConversations(inboxAttentionEntries(state, view), view);
+  const count = inboxCount(view, team?.needsYou, unreadConversations(inboxAttentionEntries(state, view), view));
   const shown = count > 9 ? "9+" : String(count);
   const label = count > 0 ? t("inbox.row.count", { count }) : t("inbox.panel.title");
   const toggle = () => {

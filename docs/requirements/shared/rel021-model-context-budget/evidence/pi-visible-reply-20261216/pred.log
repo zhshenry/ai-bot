@@ -1,0 +1,69 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ server/drivers/pi-agent.test.ts (125 tests | 2 failed | 118 skipped) 76ms
+     × keeps a split planning preamble out of Pi chat, history and tool continuation 43ms
+     × recovers an all-draft reply after a tool once without replaying actions 9ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/drivers/pi-agent.test.ts > in-process Pi Agent runtime > keeps a split planning preamble out of Pi chat, history and tool continuation
+AssertionError: expected { …(2) } to deeply equal { stream: '好，写进说明。已更新。', …(1) }
+
+- Expected
++ Received
+
+  {
+    "saved": [
+-     "好，写进说明。",
++     "  User approved adding the fallback. Update the trigger instructions. Let me update the trigger. Also bump read cap. Let me write.
++ 好，写进说明。",
+      "已更新。",
+    ],
+-   "stream": "好，写进说明。已更新。",
++   "stream": "  User approved adding the fallback. Update the trigger instructions. Let me update the trigger. Also bump read cap. Let me write.
++ 好，写进说明。已更新。",
+  }
+
+ ❯ server/drivers/pi-agent.test.ts:105:29
+    103|     };
+
+    104|     const { completed, events } = await run(fixture(), { contextRecove…
+    105|     expect(visible(events)).toEqual({ stream: progress + "已更新。", saved…
+       |                             ^
+    106|     expect(fx.execute).toHaveBeenCalledOnce();
+    107|     expect(completed).toMatchObject({ ok: true });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  server/drivers/pi-agent.test.ts > in-process Pi Agent runtime > recovers an all-draft reply after a tool once without replaying actions
+AssertionError: expected { …(2) } to deeply equal { stream: 'Done.', saved: [ 'Done.' ] }
+ Test Files  1 failed (1)
+
+- Expected
++ Received
+
+      Tests  2 failed | 5 passed | 118 skipped (125)
+  {
+   Start at  22:08:12
+   Duration  6.00s (transform 4.01s, setup 1.50s, import 4.16s, tests 76ms, environment 0ms)
+
+    "saved": [
+-     "Done.",
++     "User approved adding the fallback. Update the trigger instructions. Let me update the trigger. Also bump read cap. Let me write.",
++     "User approved adding the fallback. Update the trigger instructions. Let me update the trigger. Also bump read cap. Let me write.",
+    ],
+-   "stream": "Done.",
++   "stream": "User approved adding the fallback. Update the trigger instructions. Let me update the trigger. Also bump read cap. Let me write.User approved adding the fallback. Update the trigger instructions. Let me update the trigger. Also bump read cap. Let me write.",
+  }
+
+ ❯ server/drivers/pi-agent.test.ts:121:29
+    119|       : stream({ content: n === 2 ? plan : "Done." });
+    120|     const { events, completed } = await run(fixture(), { contextRecove…
+    121|     expect(visible(events)).toEqual({ stream: "Done.", saved: ["Done."…
+       |                             ^
+    122|     expect(requests).toHaveLength(3);
+    123|     expect(requests[2].tools ?? []).toEqual([]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+

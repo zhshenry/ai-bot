@@ -24,43 +24,46 @@ const BOT_COLORS = ["green", "blue", "red", "orange", "purple", "cyan", "pink", 
 /** Failed brace matches before a reply stops being searched: each one scans to the end of the text. */
 const MAX_UNBALANCED = 50;
 
-export const GROK_EXPORT_PROMPT = `I'm moving to another assistant and need a complete, machine-readable copy of your setup. Do not change, pause or delete anything.
-
-Write one JSON document with exactly this shape, then save it as grok-bot-export-<your name>.json (your name in lowercase, spaces as hyphens): in my Downloads folder if you can write to my computer, otherwise in your workspace, and attach it to your reply. If you cannot attach files, put the whole document in a single \`\`\`json code block instead.
-
-{
+const EXPORT_SHAPE = `{
   "format": "${GROK_EXPORT_FORMAT}",
   "version": 1,
-  "bots": [
-    {
-      "name": "your name",
-      "title": "your label/job title, or empty",
-      "instructions": "your full role, job description and lasting rules, verbatim where you can",
-      "memories": ["each thing you remember about the work, one string per fact"],
-      "user_facts": ["each fact you know about me (name, time zone, preferences), one per string"],
-      "skills": [
-        {"name": "skill name", "description": "when to use it",
-         "instructions": "the COMPLETE skill text, every step, rule and output format, verbatim"}
-      ],
-      "routines": [
-        {"name": "routine name",
-         "instruction": "the COMPLETE instruction the routine runs, verbatim",
-         "trigger": "schedule | slack | github | linear | sentry | pagerduty | email | webhook | other",
-         "schedule_cron": "5-field cron expression in the routine's time zone, e.g. 0 8 * * 1-5 (empty when not on a schedule)",
-         "schedule_text": "When to run, in words, as the app shows it",
-         "timezone": "IANA time zone, e.g. America/New_York",
-         "paused": false,
-         "skills": ["names of skills this routine uses"],
-         "trigger_details": "for event triggers: channel, repository, phrase, senders, etc."}
-      ],
-      "apps": [{"name": "connected app or MCP server name", "mcp_url": "remote MCP URL if any, else empty"}]
-    }
-  ]
-}
+  "bots": [{
+    "name": "", "title": "", "instructions": "",
+    "memories": [""], "user_facts": [""],
+    "skills": [{"name": "", "description": "", "instructions": ""}],
+    "routines": [{
+      "name": "", "instruction": "", "trigger": "", "schedule_cron": "",
+      "schedule_text": "", "timezone": "", "paused": false, "skills": [""], "trigger_details": ""
+    }],
+    "apps": [{"name": "", "mcp_url": ""}]
+  }]
+}`;
 
-Rules: include EVERY routine you own (paused ones too) and EVERY skill enabled for you, with full text, not summaries. If you cannot read something (a routine's schedule, a skill's text), leave it out and tell me in your reply what you left out; never guess or fill it in from memory. Never include passwords, API keys, tokens, webhook keys, cookies or card numbers: leave those out entirely. Output valid JSON only (no comments).
-If it is too long for one message or file, split it: send several documents, each complete and valid in this same shape with the same bot name, each holding the part the others do not. They are imported together.
-`;
+export const GROK_EXPORT_PROMPT = `Please export this Bot's setup for migration. Read only what I can access. Do not run tasks or change any settings.
+
+Use this JSON structure. Keep the keys, format and version exactly as shown. Replace the sample values with real data. Use [] for empty lists.
+${EXPORT_SHAPE}
+
+- Include your name, title and full user-configured instructions. List work memories and user facts separately, one fact per string.
+- Include every enabled skill and every routine, even paused ones. Copy their full instructions verbatim. List skill names for each routine and give its actual paused state.
+- Use schedule, slack, github, linear, sentry, pagerduty, email, webhook or other for trigger. For schedules include the five-field cron, displayed schedule and IANA time zone. For events include the trigger details.
+- For apps include only names and public MCP URLs. Never include passwords, API keys, tokens, webhook keys, cookies or card numbers anywhere, even in URLs or instructions.
+- Omit anything you cannot read. List omissions outside the JSON without guessing.
+
+Attach grok-bot-export-<your name>.json (lowercase, hyphens for spaces), or reply with a single JSON code block if you cannot attach a file. Use valid JSON without comments. If too long, split into complete documents with the same Bot name and distinct parts. Do not truncate.`;
+
+export const GROK_EXPORT_PROMPT_ZH = `请导出当前 Bot 的设置，方便我迁移。只读取我有权访问的内容，不要执行任务或修改设置。
+
+按下面的 JSON 结构填写，保留字段名、format 和 version 的原值。把示例值换成真实内容，没有条目的列表写成 []。
+${EXPORT_SHAPE}
+
+- 填写 Bot 名称、称谓和用户配置的完整指令。工作记忆放在 memories，用户信息和偏好放在 user_facts，每条单独写。
+- 列出所有已启用的技能和全部例行任务，包括已暂停的任务。逐字保留完整指令。每个任务写明所用技能的名称，并按实际暂停状态填写 paused。
+- trigger 取 schedule、slack、github、linear、sentry、pagerduty、email、webhook 或 other。定时任务填写五段式 cron 表达式、界面上的时间说明和 IANA 时区。事件任务写明触发条件。
+- 已连接的应用只列名称和公开的 MCP 地址。所有内容都要去掉密码、API 密钥、令牌、Webhook 密钥、Cookie 和银行卡号，包括网址和指令里的敏感信息。
+- 读不到的内容请省略，在 JSON 外单独说明缺少哪些内容，不要猜测。
+
+请把文件命名为 grok-bot-export-<你的名字>.json（英文用小写，空格换成短横线），作为附件回复。无法发送附件时，放在一个 JSON 代码块里。确保 JSON 格式有效，不加注释。内容过长时分成多份，每份都是完整的 JSON，使用相同的 Bot 名称，分开列出不同部分，不要截断。`;
 
 export type GrokImportErrorCode = "notExport" | "cutOff" | "tooLarge" | "credentials" | "newerVersion" | "unusable";
 

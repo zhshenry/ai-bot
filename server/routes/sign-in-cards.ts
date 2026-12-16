@@ -37,7 +37,7 @@ export function createSignInCardRoutes(deps: SignInCardRouteDeps): RouteHandler 
     if (m[3] === "saved-logins" && method === "GET") {
       const threadId = url.searchParams.get("threadId") ?? "";
       res.setHeader("cache-control", "no-store");
-      const result = deps.vault && deps.threadVisible(auth, threadId) ? deps.vault.list(m[1]!, threadId, m[2]!) : { status: 200, body: { choices: [] } };
+      const result = deps.vault && deps.threadVisible(auth, threadId) ? await deps.vault.list(m[1]!, threadId, m[2]!) : { status: 200, body: { choices: [] } };
       return json(res, result.status, result.body);
     }
     if (method !== "POST" || m[3] === "saved-logins") return PASS;
@@ -49,7 +49,7 @@ export function createSignInCardRoutes(deps: SignInCardRouteDeps): RouteHandler 
       const fields = body && typeof body === "object" && !Array.isArray(body) ? body as Record<string, unknown> : {};
       const threadId = String(fields.threadId ?? "");
       if (m[3] === "use-login") {
-        const used = deps.vault && deps.threadVisible(auth, threadId) ? deps.vault.use(m[1]!, threadId, m[2]!, fields.loginId) : HIDDEN;
+        const used = deps.vault && deps.threadVisible(auth, threadId) ? await deps.vault.use(m[1]!, threadId, m[2]!, fields.loginId) : HIDDEN;
         return json(res, used.status, used.body);
       }
       const result = deps.threadVisible(auth, threadId) ? await deps.saveLogin(m[1]!, threadId, m[2]!, fields, auth) : HIDDEN;

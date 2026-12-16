@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { serializeCitation, type CitationAttachment } from "@/lib/citations";
 import { t } from "@/lib/i18n";
 import type { Message } from "@/state/store";
+import { UnreadContextOverlay } from "./UnreadContextOverlay";
 import { UnreadContextCard } from "./UnreadContextCard";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -47,76 +48,82 @@ function renderCard(text: string) {
 }
 
 describe("UnreadContextCard", () => {
-  it("shows three citations whole, with no fixed height or clipping around them", () => {
-    renderCard(`正文\n\n${quoted(citation("c1", "第一段", "第一条评论"), citation("c2", "第二段"), citation("c3", "第三段"))}`);
-    expect(blocks()).toHaveLength(3);
-    expect(card()?.textContent).toContain("第三段");
-    expect(card()?.textContent).not.toContain(t("chat.unreadContext.moreCitations", { count: 1 }));
-
-    const body = document.querySelector<HTMLElement>("[data-unread-context-body]")!;
-    for (const className of ["max-h-32", "overflow-hidden", "overflow-auto", "overflow-y-auto"]) {
-      expect(body.className).not.toContain(className);
-    }
-    expect(document.querySelector("[data-unread-context-text]")?.className).toContain("line-clamp-2");
-    for (const quote of document.querySelectorAll("[data-unread-context-quote]")) expect(quote.className).toContain("line-clamp-2");
-    expect(document.querySelector("[data-unread-context-comment]")?.className).toContain("line-clamp-2");
-  });
-
-  it("gives each of three citations its own long comment, two lines each, with nothing crossing over", () => {
-    const comments = [
-      "第一条评论：说明为什么要改成可见优先，以及固定六行会切掉半条引用的原因。",
-      "第二条评论：这条关注卡片的出现时机，进入未读对话且原消息在首屏外才显示。",
-      "第三条评论：这条补充关闭行为，只影响本次停留，离开再进入会重新判断。",
-    ];
-    renderCard(`正文\n\n${quoted(
-      citation("c1", "第一段", comments[0]),
-      citation("c2", "第二段", comments[1]),
-      citation("c3", "第三段", comments[2]),
-    )}`);
-
-    const citations = blocks();
-    const rendered = citations.map((block) => block.querySelector<HTMLElement>("[data-unread-context-comment]"));
-    expect(citations).toHaveLength(3);
-    expect(rendered).toHaveLength(3);
-    rendered.forEach((comment, index) => {
-      expect(comment).not.toBeNull();
-      expect(comment!.className).toContain("line-clamp-2");
-      expect(comment!.closest("[data-unread-context-citation]")).toBe(citations[index]);
-      expect(comment!.textContent).toContain(comments[index]!);
-      for (const other of comments) if (other !== comments[index]) expect(comment!.textContent).not.toContain(other);
-    });
-  });
-
-  it("keeps the header text-only and puts the two actions in the last row", () => {
-    let jumped = 0;
-    let closed = 0;
+  it("keeps the preview on one line with separate accessible jump and dismiss actions", () => {
+    let jumped = 0, closed = 0;
     draw(createElement(UnreadContextCard, {
-      message: message(`正文\n\n${quoted(citation("c1", "第一段", "一条评论"))}`),
-      onJump: () => { jumped += 1; },
-      onClose: () => { closed += 1; },
+      message: message("核对 GitHub\n仓库权限"), onJump: () => { jumped++; }, onClose: () => { closed++; },
     }));
-
-    const rendered = card();
-    expect(rendered).not.toBeNull();
-    const header = rendered!.querySelector<HTMLElement>("[data-unread-context-header]");
-    expect(header).not.toBeNull();
-    expect(header!.querySelectorAll("button")).toHaveLength(0);
-    expect(header!.textContent).toContain(t("chat.unreadContext.title"));
-
-    const actions = rendered!.querySelector<HTMLElement>("[data-unread-context-actions]");
-    expect(actions).not.toBeNull();
-    expect(actions!.parentElement?.lastElementChild).toBe(actions);
-    const buttons = [...actions!.querySelectorAll("button")];
+    const buttons = card()!.querySelectorAll("button");
     expect(buttons).toHaveLength(2);
-    expect(buttons[0]!.textContent).toBe(t("chat.citation.goToSource"));
-    expect(buttons[0]!.className).toContain("rounded-lg");
-    expect(buttons[0]!.className).toContain("border");
-    expect(buttons[1]!.textContent).toBe(t("common.close"));
-    expect(buttons[1]!.className).toContain("bg-accent");
-
-    act(() => buttons[0]!.click());
-    act(() => buttons[1]!.click());
+    const [jump, close] = [...buttons];
+    expect(jump!.textContent).toContain(t("chat.unreadContext.title"));
+    expect(jump!.querySelector("[data-unread-context-body]")?.className).toContain("truncate");
+    expect(jump!.querySelector("time")).not.toBeNull();
+    expect(jump!.getAttribute("aria-label")).toContain(t("chat.citation.goToSource"));
+    expect(close!.getAttribute("aria-label")).toBe(t("common.close"));
+    act(() => close!.click());
+    expect({ jumped, closed }).toEqual({ jumped: 0, closed: 1 });
+    act(() => jump!.click());
     expect({ jumped, closed }).toEqual({ jumped: 1, closed: 1 });
+  });
+
+  it("keeps quotes and comments in the compact preview with no raw citation markers", () => {
+    renderCard(quoted(citation("c1", "原文", "改成周五"), citation("c2", "备注")));
+    expect(blocks()).toHaveLength(2);
+    expect(blocks()[0]?.textContent).toContain("改成周五");
+    expect(blocks()[0]?.textContent).toContain("原文");
+    expect(card()?.textContent).not.toContain("ownerId");
+  });
+
+  it.each(["好的", "请继续。", " OK! ", "同意"])("omits a standalone acknowledgement %s", text => {
+    renderCard(text);
+    expect(card()).toBeNull();
+  });
+
+  it("dismisses a windowed-out reminder without jumping or restoring it on render", () => {
+    const source = message("请核对仓库权限");
+    const reply: Message = { ...source, id: "b2", role: "bot", text: "已核对" };
+    const jumps: string[] = [];
+    const render = (visitKey: string) => createElement(UnreadContextOverlay, {
+      visitKey, messages: [source, reply], windowedMessages: [reply], unreadMessageId: reply.id,
+      scrollRef: { current: null }, onJump: id => jumps.push(id),
+    });
+    draw(render("one"));
+    act(() => { window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })); });
+    act(() => root!.render(render("one")));
+    expect(card()).toBeNull();
+    expect(jumps).toEqual([]);
+    act(() => root!.render(render("two")));
+    act(() => card()!.querySelector("button")!.click());
+    expect(jumps).toEqual(["u1"]);
+    expect(card()).toBeNull();
+  });
+
+  it("dismisses only when the original scrolls clear of the header, even after loading older rows", () => {
+    const source = message("请核对仓库权限");
+    const reply: Message = { ...source, id: "b2", role: "bot", text: "已核对" };
+    const scroller = document.createElement("div");
+    scroller.style.scrollPaddingTop = "100px";
+    scroller.getBoundingClientRect = () => new DOMRect(0, 0, 500, 500);
+    const props = {
+      visitKey: "one", messages: [source, reply], unreadMessageId: reply.id,
+      scrollRef: { current: scroller }, onJump: () => { throw new Error("unexpected jump"); },
+    };
+    draw(createElement(UnreadContextOverlay, { ...props, windowedMessages: [reply] }));
+    container!.append(scroller);
+    scroller.innerHTML = '<div data-mid="u1"><div data-message-row></div></div>';
+    let top = 50;
+    scroller.querySelector("[data-message-row]")!.getBoundingClientRect = () => new DOMRect(0, top, 100, 30);
+    act(() => root!.render(createElement(UnreadContextOverlay, { ...props, windowedMessages: props.messages })));
+    const scroll = () => act(() => { scroller.dispatchEvent(new Event("scroll")); });
+    scroll();
+    expect(card()).not.toBeNull();
+    top = 140;
+    scroll();
+    expect(card()).toBeNull();
+    top = 0;
+    scroll();
+    expect(card()).toBeNull();
   });
 
   it("shows the first three of four citations and counts the rest", () => {

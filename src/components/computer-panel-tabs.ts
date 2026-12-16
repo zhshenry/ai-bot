@@ -1,5 +1,5 @@
 import type { KeyboardEvent, WheelEvent } from "react";
-import { Database, FolderOpen, Globe, Monitor, type LucideIcon } from "lucide-react";
+import { Database, Globe, Monitor, type LucideIcon } from "lucide-react";
 import type { ComputerPanelView } from "@/lib/computer-panel-view";
 import type { LocaleKey } from "@/locales";
 
@@ -7,7 +7,6 @@ export const PANEL_TABS: Record<ComputerPanelView, { Icon: LucideIcon; label: Lo
   computer: { Icon: Monitor, label: "computer.tab.computer" },
   browser: { Icon: Globe, label: "computer.tab.browser", tour: "computer-browser" },
   data: { Icon: Database, label: "computer.tab.data", tour: "computer-data" },
-  files: { Icon: FolderOpen, label: "computer.tab.files" },
 };
 
 export const TAB_PANEL_FOCUS = "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60";

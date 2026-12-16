@@ -29,7 +29,7 @@ async function fixture(t) {
   const base = await git(root, ["rev-parse", "HEAD"]);
   writeFileSync(join(root, "server/source.js"), "export const value = 2;\r\n");
   writeFileSync(join(root, "server/source.test.js"), "import test from 'node:test'; import assert from 'node:assert/strict'; import {value} from './source.js'; test('value', () => assert.equal(value, 2));\r\n");
-  const input = {requirement: "REL002", scope: "fixture value", files: ["server/source.js", "server/source.test.js"], checks: [["node", "--test", "--test-reporter=tap", "server/source.test.js"]], remaining: ["real release not tested"]};
+  const input = {requirement: "REL002", scope: "fixture value", releaseNotes: {internalReason: "Isolated runner fixture"}, files: ["server/source.js", "server/source.test.js"], checks: [["node", "--test", "--test-reporter=tap", "server/source.test.js"]], remaining: ["real release not tested"]};
   const requiredFiles = [...new Set(preflightSteps(input.files).flatMap(step => step.args).filter(arg => /\.test\.[cm]?[jt]sx?$|\.node-test\.mjs$/.test(arg)))];
   for (const file of requiredFiles) {
     if (existsSync(join(root, file))) continue;
@@ -106,6 +106,16 @@ test("uncovered source, changed dependency manifests and stale files block candi
   writeFileSync(join(f.root, "server/source.js"), "export const value = 9;\n");
   await git(f.root, ["add", "."]); await git(f.root, ["commit", "--quiet", "-m", "later edit"]);
   await assert.rejects(checkHandoffs({...f, candidate: await git(f.root, ["rev-parse", "HEAD"]), receipts: [f.output]}), /no longer matches/);
+});
+
+test("handoffs require a disclosure and keep it for the release review", async t => {
+  const f = await fixture(t);
+  for (const releaseNotes of [undefined, {items: []}, {internalReason: " "}, {items: [{category: "重要调整", text: "修改权限。"}]}]) {
+    await assert.rejects(createHandoff({...f, input: {...f.input, releaseNotes}}), /releaseNotes/);
+  }
+  const releaseNotes = {items: [{category: "问题修复", text: "修复签到工具无法加载。", highlight: true}]};
+  await createHandoff({...f, input: {...f.input, releaseNotes}});
+  assert.deepEqual(readJson(f.output).releaseNotes, releaseNotes);
 });
 
 test("blockers, shell strings and path escapes never become ready receipts", async t => {

@@ -21,12 +21,15 @@ export const HOLD_LIMITS: HoldLimits = holdLimits();
 
 /** One browser's two hold timers. `end` runs when either passes, and checks that the hold is still the one timed. */
 export class HoldClock {
+  #warning: ReturnType<typeof setTimeout> | undefined;
+  #warn: (() => void) | undefined;
   #idle: ReturnType<typeof setTimeout> | undefined;
   #grace: ReturnType<typeof setTimeout> | undefined;
   readonly #end: () => void;
   readonly #limits: HoldLimits;
 
-  constructor(end: () => void, limits: HoldLimits = HOLD_LIMITS) {
+  constructor(end: () => void, limits: HoldLimits = HOLD_LIMITS, warn?: () => void) {
+    this.#warn = warn;
     this.#end = end;
     this.#limits = limits;
   }
@@ -34,6 +37,11 @@ export class HoldClock {
   /** The person took control or sent input. */
   used(): void {
     clearTimeout(this.#idle);
+    clearTimeout(this.#warning);
+    if (this.#warn && this.#limits.idleMs > 15_000) {
+      this.#warning = setTimeout(this.#warn, this.#limits.idleMs - 15_000);
+      this.#warning.unref?.();
+    }
     this.#idle = this.#after(this.#limits.idleMs);
   }
 
@@ -48,6 +56,7 @@ export class HoldClock {
   }
 
   stop(): void {
+    clearTimeout(this.#warning);
     clearTimeout(this.#idle);
     clearTimeout(this.#grace);
     this.#idle = undefined;

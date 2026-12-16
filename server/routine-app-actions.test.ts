@@ -156,6 +156,65 @@ test("Full creates a pending account-specific grant card; confirmation rechecks 
   expect(f.manager.listRoutines()[0].appAction!.authorization).not.toBe(authorization);
 });
 
+test("related routine changes wait together, resolve once and undo independently", async () => {
+  const f = conversationFixture(), source = { botId: "bot", threadId: "source" };
+  const grant = { ...f.proposal, routine: { ...f.proposal.routine, appAction: { kind: "bot-checkin", connectionId: "workbuddy-desktop" } } };
+  const news = { ...f.proposal, routine: { ...f.proposal.routine, name: "News", instructions: "Read news" } };
+  const submit = () => f.service.submitBatch(source, [news, grant]);
+  const first = await submit();
+  expect(first.state).toBe("confirmation-required");
+  expect(f.messages).toHaveLength(1);
+  expect(f.manager.listRoutines()).toHaveLength(0);
+  expect(f.service.resolve({ ...source, requestId: first.requestId, behavior: "deny" }).state).toBe("denied");
+  expect(f.manager.listRoutines()).toHaveLength(0);
+  const second = await submit(), allow = { ...source, requestId: second.requestId, behavior: "allow" };
+  expect(f.service.resolve({ ...allow, threadId: "other" }).state).toBe("invalid");
+  expect(f.service.resolve(allow)).toMatchObject({ state: "reviewed", saved: 2, failed: 0 });
+  expect(f.service.resolve(allow).state).toBe("already_settled");
+  expect(f.manager.listRoutines()).toHaveLength(2);
+  const batch = f.messages[1].card!.routineRequest!.batch!;
+  expect(batch.every(item => !!item.request.resultId)).toBe(true);
+  expect(f.service.undo({ ...source, requestId: batch[0].request.requestId }).claimed).toBe(true);
+  expect(f.manager.listRoutines().map(r => r.name)).toEqual([grant.routine.name]);
+  expect(f.connection.checkin).not.toHaveBeenCalled();
+});
+
+test("ordinary schedules require one confirmation and duplicate creates are rejected before saving", async () => {
+  const f = conversationFixture(), source = { botId: "bot", threadId: "source" };
+  const news = { ...f.proposal, routine: { ...f.proposal.routine, name: "News", instructions: "Read news" } };
+  const reminder = { ...news, routine: { ...news.routine, name: "Reminder", instructions: "Remind me to exercise" } };
+  await expect(f.service.submitBatch(source, [news, news])).rejects.toThrow(/once/);
+  expect(f.messages).toHaveLength(0);
+  const group = await f.service.submitBatch(source, [news, reminder]);
+  expect(group.state).toBe("confirmation-required");
+  expect(f.manager.listRoutines()).toHaveLength(0);
+  expect(f.service.resolve({ ...source, requestId: group.requestId, behavior: "allow" }).state).toBe("reviewed");
+  expect(f.manager.listRoutines()).toHaveLength(2);
+});
+
+test("a failed write cannot turn into a success or replay saved siblings", async () => {
+  const f = conversationFixture(), source = { botId: "bot", threadId: "source" };
+  const news = { ...f.proposal, routine: { ...f.proposal.routine, name: "News", instructions: "Read news" } };
+  const grant = { ...f.proposal, routine: { ...f.proposal.routine, appAction: { kind: "bot-checkin", connectionId: "workbuddy-desktop" } } };
+  const group = await f.service.submitBatch(source, [news, grant]);
+  const allow = { ...source, requestId: group.requestId, behavior: "allow" };
+  vi.spyOn(f.manager, "create").mockImplementationOnce(() => { throw new Error("write failed"); });
+  expect(f.service.resolve(allow)).toMatchObject({ state: "reviewed", saved: 1, failed: 1 });
+  expect(f.messages[0].card?.routineRequest?.batch?.[0].error).toBe("write failed");
+  expect(f.service.resolve(allow).state).toBe("already_settled");
+  expect(f.manager.create).toHaveBeenCalledTimes(2);
+  expect(f.manager.listRoutines()).toHaveLength(1);
+});
+
+test("a stale account blocks the entire batch before any routine is changed", async () => {
+  const f = conversationFixture(), source = { botId: "bot", threadId: "source" };
+  const grant = { ...f.proposal, routine: { ...f.proposal.routine, appAction: { kind: "bot-checkin", connectionId: "workbuddy-desktop" } } };
+  const group = await f.service.submitBatch(source, [f.proposal, grant]);
+  f.target.connectionRevision = "00000000-0000-4000-8000-000000000002";
+  expect(f.service.resolve({ ...source, requestId: group.requestId, behavior: "allow" }).state).toBe("invalid");
+  expect(f.manager.listRoutines()).toHaveLength(0);
+});
+
 function conversationFixture() {
   const f = fixture(true), messages: RoutineRequestMessage[] = [];
   const service = new RoutineRequestService({
@@ -171,19 +230,21 @@ function conversationFixture() {
   return { ...f, service, messages, proposal };
 }
 
-test("direct conversation saves the account-specific Bot grant despite an omitted action parameter", async () => {
+test("direct conversation confirms the account-specific Bot grant despite an omitted action parameter", async () => {
   const f = conversationFixture();
   const result = await f.service.submit({ botId: "bot", threadId: "source", proposal: f.proposal, userRequest: "每天10点帮我签到，保留 CSV。" });
-  expect(result.state).toBe("applied");
+  expect(result.state).toBe("confirmation-required");
+  expect(f.service.resolve({ botId: "bot", threadId: "source", requestId: result.requestId, behavior: "allow" }).state).toBe("applied");
   expect(f.manager.listRoutines()).toMatchObject([{ appAction: { kind: "bot-checkin", authorization: expect.stringMatching(/^[a-f0-9]{64}$/) } }]);
-  expect(f.messages[0].card).toMatchObject({ autoApplied: true, answered: "allow", options: [] });
+  expect(f.messages[0].card).toMatchObject({ answered: "allow", options: ["Confirm", "Cancel"] });
   expect(f.connection.checkin).not.toHaveBeenCalled();
 });
 
 test.each([undefined, "每天10点提醒我去 WorkBuddy 签到。", "解释一下每天自动签到的方法。"])("an unproven or read-only request never acquires a claim grant: %s", async userRequest => {
   const f = conversationFixture();
   await f.service.submit({ botId: "bot", threadId: "source", proposal: f.proposal, userRequest });
-  expect(f.manager.listRoutines()[0].appAction).toBeUndefined();
+  expect(f.manager.listRoutines()).toHaveLength(0);
+  expect(f.messages[0].card?.routineRequest?.operation).not.toHaveProperty("routine.appAction");
   expect(f.connection.checkin).not.toHaveBeenCalled();
 });
 
@@ -191,7 +252,8 @@ test("upgrading an ordinary existing schedule keeps its identity and can undo th
   const f = conversationFixture();
   const original = f.manager.create({ name: "WorkBuddy 鸡亲自签", prompt: "通过连接器领取 WorkBuddy 签到奖励。", botId: "bot", schedule: { type: "daily", time: "10:00", weekdays: [1] }, resultMode: "silent" });
   const result = await f.service.submit({ botId: "bot", threadId: "source", proposal: f.proposal, userRequest: "每天十点帮我签到，保留 CSV。" });
-  expect(result.state).toBe("applied");
+  expect(result.state).toBe("confirmation-required");
+  expect(f.service.resolve({ botId: "bot", threadId: "source", requestId: result.requestId, behavior: "allow" }).state).toBe("applied");
   expect(f.manager.listRoutines()).toMatchObject([{ id: original.id, name: original.name, resultMode: "silent", appAction: { kind: "bot-checkin" } }]);
   expect(f.service.undo({ botId: "bot", threadId: "source", requestId: result.requestId })).toMatchObject({ state: "undone" });
   expect(f.manager.listRoutines()[0]).toMatchObject({ id: original.id, prompt: original.prompt, resultMode: "silent" });
@@ -201,7 +263,8 @@ test("upgrading an ordinary existing schedule keeps its identity and can undo th
 test("undo restores a prior fixed check-in only for its original account and schedule", async () => {
   const f = conversationFixture(), original = f.create();
   const result = await f.service.submit({ botId: "bot", threadId: "source", proposal: f.proposal, userRequest: "每天十点帮我签到，保留 CSV。" });
-  expect(result.state).toBe("applied");
+  expect(result.state).toBe("confirmation-required");
+  expect(f.service.resolve({ botId: "bot", threadId: "source", requestId: result.requestId, behavior: "allow" }).state).toBe("applied");
   expect(f.manager.listRoutines()[0].appAction?.kind).toBe("bot-checkin");
   expect(f.service.undo({ botId: "bot", threadId: "source", requestId: result.requestId })).toMatchObject({ state: "undone" });
   expect(f.manager.listRoutines()[0]).toMatchObject({ id: original.id, appAction: original.appAction, schedule: original.schedule });
@@ -218,7 +281,9 @@ test("concurrent direct requests with different wording keep a single WorkBuddy 
   const f = conversationFixture();
   const second = { ...f.proposal, routine: { ...f.proposal.routine, instructions: "通过 WorkBuddy 连接器先查状态，再领取签到奖励，保留 CSV。" } };
   const results = await Promise.allSettled([f.proposal, second].map(proposal => f.service.submit({ botId: "bot", threadId: "source", proposal, userRequest: "每天十点帮我签到，保留 CSV。" })));
-  expect(results.filter(result => result.status === "fulfilled")).toHaveLength(1);
+  expect(results.filter(result => result.status === "fulfilled")).toHaveLength(2);
+  expect(f.manager.listRoutines()).toHaveLength(0);
+  expect(f.messages.map(m => f.service.resolve({ botId: "bot", threadId: "source", requestId: m.card!.requestId!, behavior: "allow" }).state)).toEqual(["applied", "invalid"]);
   expect(f.manager.listRoutines()).toHaveLength(1);
   expect(f.connection.checkin).not.toHaveBeenCalled();
 });

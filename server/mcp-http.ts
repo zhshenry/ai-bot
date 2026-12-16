@@ -1,7 +1,9 @@
 // This client never logs a header value.
 import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
-import { BlockList, isIP } from "node:net";
+import { githubFetch, githubMcp, githubRoute, networkMessages, networkProblem, type NetworkProblem } from "./github/mcp-network.ts";
+import { bypassesProxy } from "./mcp-proxy-bypass.ts";
+export { bypassesProxy } from "./mcp-proxy-bypass.ts";
 import { Readable } from "node:stream";
 
 import type { RemoteMcpSpec } from "./contracts.ts";
@@ -12,6 +14,7 @@ import { callGmailWithApprovals, type McpElicitation } from "./gmail-mcp.ts";
 export type McpHttpFailure = "network" | "status" | "protocol";
 
 export class McpHttpError extends Error {
+  network?: NetworkProblem;
   readonly kind: McpHttpFailure;
   readonly status: number | undefined;
   readonly wwwAuthenticate: string | undefined;
@@ -224,11 +227,12 @@ export class RemoteMcpClient {
   private sseFailure: Error | undefined;
   private readonly sseAbort = new AbortController();
 
-  constructor(target: RemoteMcpSpec, options: { fetch?: typeof fetch; maxBytes?: number; onNotification?: (message: JsonRpcMessage) => void; allowRideTransactions?: boolean; elicit?: McpElicitation } = {}) {
+  constructor(target: RemoteMcpSpec, options: { githubPipe?: string; fetch?: typeof fetch; maxBytes?: number; onNotification?: (message: JsonRpcMessage) => void; allowRideTransactions?: boolean; elicit?: McpElicitation } = {}) {
     this.target = hostedMcpTransport(target);
-    this.redirect = this.target === target ? undefined : "error";
+    this.redirect = this.target === target && !githubMcp(target.url) ? undefined : "error";
     this.allowRideTransactions = options.allowRideTransactions === true;
-    this.fetchImpl = options.fetch ?? fetch;
+    const route = githubRoute(target.url, process.env, options.githubPipe);
+    this.fetchImpl = options.fetch ?? (route ? githubFetch(route) : fetch);
     this.maxBytes = options.maxBytes ?? MAX_REMOTE_MCP_BYTES;
     this.onNotification = options.onNotification;
     this.elicit = options.elicit;
@@ -355,7 +359,18 @@ export class RemoteMcpClient {
       response = await this.fetchImpl(url, { method: "POST", headers, body: JSON.stringify(frame), redirect: this.redirect, signal });
     } catch (error) {
       if (signal.aborted) throw error;
-      throw new McpHttpError("network", "request failed");
+      const failure = new McpHttpError("network", "request failed");
+      if (githubMcp(url)) failure.network = networkProblem((error as Error)?.cause ?? error, Boolean(githubRoute(url)?.proxy));
+      throw failure;
+    }
+    if (response.status === 502) {
+      const issue = response.headers.get("x-ai-bot-network");
+      if (issue && Object.hasOwn(networkMessages, issue)) {
+        drain(response);
+        const failure = new McpHttpError("network", "request failed");
+        failure.network = issue as NetworkProblem;
+        throw failure;
+      }
     }
     if (!response.ok) {
       drain(response);
@@ -520,41 +535,6 @@ export class RemoteMcpClient {
 }
 
 // Node 24's fetch hangs on plain http:// through its env proxy, so such a request goes to HTTP_PROXY in absolute form, as curl does.
-
-function isLoopback(host: string): boolean {
-  return host === "localhost" || host.endsWith(".localhost") || host === "::1" || /^127\.\d+\.\d+\.\d+$/.test(host);
-}
-
-/** NO_PROXY by curl's rules: names match themselves and subdomains, IP literals match same-family CIDR entries, `*` matches all, and a port must match. */
-export function bypassesProxy(target: URL, noProxy: string): boolean {
-  const host = target.hostname.replace(/^\[|\]$/g, "").toLowerCase();
-  if (isLoopback(host)) return true;
-  const port = target.port || (target.protocol === "https:" ? "443" : "80");
-  for (const raw of noProxy.split(/[\s,]+/)) {
-    const entry = raw.trim().toLowerCase();
-    if (!entry) continue;
-    if (entry === "*") return true;
-    const cidr = /^([^/%]+)\/(\d+)$/.exec(entry);
-    if (cidr) {
-      const family = isIP(cidr[1]);
-      const prefix = Number(cidr[2]);
-      if (family && isIP(host) === family && prefix <= (family === 4 ? 32 : 128)) {
-        const type = family === 4 ? "ipv4" : "ipv6";
-        const subnet = new BlockList();
-        subnet.addSubnet(cidr[1], prefix, type);
-        if (subnet.check(host, type)) return true;
-      }
-      continue;
-    }
-    const bracketed = /^\[([^\]]+)\](?::(\d+))?$/.exec(entry);
-    const hostPort = !bracketed && entry.split(":").length === 2 ? entry.split(":") : undefined;
-    const name = (bracketed?.[1] ?? hostPort?.[0] ?? entry).replace(/^\*?\./, "");
-    const entryPort = bracketed?.[2] ?? hostPort?.[1];
-    if (entryPort && entryPort !== port) continue;
-    if (name && (host === name || host.endsWith(`.${name}`))) return true;
-  }
-  return false;
-}
 
 export function plainHttpProxyFetch(env: Record<string, string | undefined>, fallback: typeof fetch = fetch): typeof fetch | undefined {
   const configured = env.http_proxy || env.HTTP_PROXY;

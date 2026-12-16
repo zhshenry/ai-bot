@@ -1,3 +1,4 @@
+import { desktopPipe, githubMcp } from "./github/mcp-network.ts";
 import { join } from "node:path";
 import { parseToolScope, type ToolScope } from "../shared/tool-scope.ts";
 
@@ -156,6 +157,7 @@ export function mcpStdioServer(server: unknown, options: StdioServerOptions = {}
   }
   const settings = {
     AI_BOT_REMOTE_MCP_SERVER: JSON.stringify(remote),
+    ...(desktopPipe && githubMcp(remote.url) ? { AI_BOT_GITHUB_PIPE: desktopPipe } : {}),
     ...(directory ? { AI_BOT_REMOTE_MCP_DIRECTORY: directory } : {}),
     ...(options.apps ? { [REMOTE_MCP_APPS_ENV]: JSON.stringify(options.apps) } : {}),
     ...(options.confirmRideTransactions ? { AI_BOT_REMOTE_MCP_RIDE_CONFIRMATION: "caller" } : {}),

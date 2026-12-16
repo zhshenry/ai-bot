@@ -22,6 +22,15 @@ afterEach(() => {
 });
 
 describe("desktop browser package gate", () => {
+  it.each(["cloudflared", "server/prepare-cloudflared.js"])("rejects stale %s resources", async (entry) => {
+    const { appOutDir, resources } = fixture();
+    const file = path.join(resources, entry);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, "");
+    await expect(afterPack({ electronPlatformName: "win32", arch: 1, appOutDir }))
+      .rejects.toThrow(/Unexpected cloudflared/);
+  });
+
   it("rejects a missing browser manifest instead of accepting partial resources", async () => {
     const { appOutDir, resources } = fixture();
     fs.mkdirSync(path.join(resources, "browser-engine"));

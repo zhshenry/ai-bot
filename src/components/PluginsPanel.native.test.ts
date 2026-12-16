@@ -8,12 +8,20 @@ import type { HostedCardsProps } from "./McpServersPanel";
 
 const fixture = vi.hoisted(() => ({
   state: { pluginsSurface: "apps", bots: [], instances: [] as InstanceInfo[], config: null },
+  admin: true, weixin: false, reads: [] as string[],
   connected: {} as Record<string, boolean>, email: false, x: false, postiz: false,
   office: { welink: false, weclaw: false },
   refresh: [] as number[], dispatch: vi.fn(), refreshInstances: vi.fn(),
 }));
 vi.mock("@/state/store", () => ({ api: vi.fn(), useStore: () => ({ state: fixture.state, dispatch: fixture.dispatch }) }));
-vi.mock("@/state/api", () => ({ api: vi.fn(async () => ({ supported: true, configured: false, connected: false, auth: "needs-login" })) }));
+vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => fixture.admin }));
+vi.mock("@/state/api", () => ({ api: vi.fn(async (path: string) => {
+  if (!path.startsWith("/api/im-channels/")) return { supported: true, configured: false, connected: false, auth: "needs-login" };
+  fixture.reads.push(path);
+  if (path.endsWith("/login")) return { state: "idle" };
+  const enabled = path.endsWith("/weixin") && fixture.weixin;
+  return { enabled, state: enabled ? "connected" : "disconnected", appId: "", bots: [], accounts: [], pendingPairings: 0 };
+}) }));
 vi.mock("./SavedKeysReset", () => ({ SavedKeysReset: () => null }));
 vi.mock("./ProviderIcons", () => ({ InstanceProviderMark: () => null }));
 vi.mock("./AppGrantPrompt", () => ({ useAppGrants: () => ({ changing: null }), AppGrantPrompt: () => null }));
@@ -64,6 +72,7 @@ const officeShown = (id: string) => !host.querySelector(`[data-office-app="${id}
 beforeEach(() => {
   fixture.state = { pluginsSurface: "apps", bots: [], instances: [], config: null };
   fixture.connected = Object.fromEntries(HOSTED_MCP_APPS.map(app => [app.id, false])); fixture.email = false; fixture.x = false; fixture.postiz = false; fixture.refresh = [];
+  fixture.admin = true; fixture.weixin = false; fixture.reads = [];
   fixture.office = { welink: false, weclaw: false };
   fixture.dispatch.mockClear(); vi.mocked(api).mockClear();
   fixture.refreshInstances.mockClear();
@@ -81,12 +90,12 @@ it("opens native and direct MCP apps without requesting the Composio catalog, in
   expect(host.textContent).not.toMatch(/Composio|Slack|Notion|Google Calendar/);
   expect(host.textContent).toContain("GitHub");
   expect(host.textContent).not.toContain(t("connectors.setupNeeded"));
-  expect(Array.from(host.querySelectorAll("[data-apps-category]")).map(button => button.getAttribute("data-apps-category"))).toEqual(["company", "travel", "food", "email", "developer-tools"]);
+  expect(Array.from(host.querySelectorAll("[data-apps-category]")).map(button => button.getAttribute("data-apps-category"))).toEqual(["company", "messaging", "travel", "food", "email", "developer-tools"]);
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(10);
   expect(host.querySelectorAll('[data-native-app-group="cli"] [data-native-cli]')).toHaveLength(6);
   expect(host.querySelectorAll('[data-native-app-group="desktop"] [data-native-cli]')).toHaveLength(4);
   expect([...host.querySelectorAll('[data-apps-grid] h2, [data-apps-grid] h3')].map(heading => heading.textContent)).toEqual([
-    t("apps.filter.company"), t("apps.filter.travel"), t("apps.filter.food"), t("apps.filter.email"), t("apps.category.developerTools"),
+    t("apps.filter.company"), t("imChannels.title"), t("apps.filter.travel"), t("apps.filter.food"), t("apps.filter.email"), t("apps.category.developerTools"),
     t("piAgent.cliApps"), t("nativeCli.cliGroup"), t("desktopApps.group"),
   ]);
   expect(host.querySelector('[data-office-app="welink"]')?.closest("section")?.getAttribute("aria-labelledby")).toBe("apps-category-company-title");
@@ -98,8 +107,34 @@ it("opens native and direct MCP apps without requesting the Composio catalog, in
   expect(host.querySelector("#apps-local-ai-title")?.textContent).toBe(t("piAgent.cliApps"));
 });
 
+it("shows private chats in Apps with searchable detail, refreshed status and connected count", async () => {
+  await draw();
+  await click('[data-apps-filter="messaging"]');
+  const tiles = () => [...host.querySelectorAll("[data-apps-section=apps-category-messaging-title] [data-app-tile]")].map(row => row.getAttribute("data-app-tile"));
+  expect(tiles()).toEqual(["weixin", "qq", "feishu"]);
+  expect(fixture.reads).not.toContain("/api/im-channels/weixin/login");
+  await search("WeChat");
+  expect(tiles()).toEqual(["weixin"]);
+  await click('[data-app-tile="weixin"]');
+  expect(host.querySelector("[data-im-channel=weixin]")?.textContent).toContain(t("imChannels.getQr"));
+  fixture.weixin = true;
+  await click("[data-apps-back]");
+  expect(host.querySelector("[data-apps-filter=connected]")?.textContent).toContain(t("apps.connectedCount", { count: 1 }));
+  await search("");
+  await click("[data-apps-filter=connected]");
+  expect(tiles()).toEqual(["weixin"]);
+});
+
+it("hides messaging apps and never fetches private configuration without access", async () => {
+  fixture.admin = false;
+  await draw();
+  expect(host.querySelector("[data-apps-filter=messaging], [data-app-tile=qq]")).toBeNull();
+  expect(fixture.reads).toEqual([]);
+});
+
 it.each([
   ["company", [], true, false],
+  ["messaging", [], false, false],
   ["travel", ["amap", "amap-ride", "didi"], false, false],
   ["food", ["mcd", "luckin"], false, false],
   ["email", ["gmail"], false, true],

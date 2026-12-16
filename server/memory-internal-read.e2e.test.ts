@@ -122,6 +122,32 @@ it("reads exact own memory through authenticated APIs and direct/bridged native 
   await api.request("GET", memoryQuery(bot), undefined, 403, disabledToken);
 }, 60_000);
 
+it("rejects internal file writes before either approval and saves only durable topics through Pi", async () => {
+  const bot = await newBot("Pi memory writer", null);
+  const path = memoryPath(bot, "MEMORY.md");
+  const before = "Existing private fact.";
+  await api.request("PUT", `/api/bots/${bot.id}/memory/file`, { path: "MEMORY.md", text: before });
+  writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: {
+    steps: [
+      { tool: "write_file", server: "computer", arguments: { path, overwrite: true, content: "wrong" }, expectError: true },
+      { tool: "write_file", server: "computer", arguments: { path: memoryPath(bot, "memory/项目.md"), content: "wrong" }, expectError: true },
+      { tool: "memory_update", arguments: { action: "append", topic: "项目.md", text: "WeLink巡检水位 maxId=457" }, expectError: true },
+      { tool: "memory_update", arguments: { action: "append", topic: "项目.md", text: "Project owner is Lee." } },
+    ], reply: "Stored the project owner only.",
+  } }));
+  await api.turn(bot, "Save the project owner in a private topic. Never save the checkpoint.");
+  const calls = rows(join(fixture.info.dataDir, "room-plan.json.evidence.jsonl")).find(row => row.botId === bot.id).evidence;
+  expect(calls.map((call: any) => call.event.ok)).toEqual([false, false, false, true]);
+  expect(calls[0].event.output).toContain("memory_update");
+  expect(calls[1].event.output).toContain("memory_update");
+  expect(calls[2].event.output).toContain("routine_state");
+  expect((await messages(bot)).some(message => message.card?.tool)).toBe(false);
+  expect(readFileSync(path, "utf8")).toBe(before);
+  const saved = readFileSync(memoryPath(bot, "memory/项目.md"), "utf8");
+  expect(saved).toContain("Project owner is Lee.");
+  expect(saved).not.toContain("457");
+}, 60_000);
+
 it("the real Pi SDK pages a long topic and recovers a misrouted computer read without a computer grant", async () => {
   const bot = await newBot("Pi memory reader", null);
   const original = '- 2026-12-13 · from chat "Source retained" (noticed) · ' + "Internal note. ".repeat(650) + "EXACT_TOPIC_TAIL";

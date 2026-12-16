@@ -9,6 +9,7 @@ import { noCloudComputerNote } from "../../shared/team-setup.ts";
 
 import { peerName } from "../peer-roster.ts";
 import { callCardTool, CARD_TOOL_NAMES } from "./agents-call-cards.ts";
+import { ROUTINE_STATE_NAMES } from "./agents-routine-state.ts";
 import { callTriggerTool, TRIGGER_TOOL_NAMES } from "./agents-call-triggers.ts";
 import { catalogProfileFromEnv, fullInputSchema, SHARED_COMPUTER_TOOL_NAMES } from "./agents-catalog.ts";
 import { harnessClientFromEnv } from "./agents-client.ts";
@@ -233,6 +234,10 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
   if (PERSON_TOOL_NAMES.has(name)) return callPersonTool(name, args, context);
   
   if (name === "connection_info") return { text: JSON.stringify(await context.client.api("/api/internal/connection-capabilities")) };
+  if (ROUTINE_STATE_NAMES.has(name)) {
+    const { ok, body } = await apiResponse("/api/internal/routine-state", { method: "POST", body: JSON.stringify({ tool: name, args }) });
+    return ok ? { text: JSON.stringify(body) } : { text: String(body.error ?? "Task progress unavailable."), isError: true };
+  }
   if (TRIGGER_TOOL_NAMES.has(name)) return callTriggerTool(name, args, context);
   if (WAIT_TOOL_NAMES.has(name)) return callWaitTool(name, args, context); if (CHECK_BACK_TOOL_NAMES.has(name)) return callCheckBackTool(args, context);
   if (name === USAGE_LIMITS_TOOL) return callUsageLimitsTool(context, args);
@@ -720,6 +725,7 @@ export async function callTool(called: string, input: Json, context: ToolCallCon
         action: args.action,
         text: args.text,
         oldText: args.old_text,
+        topic: args.topic,
         ...(typeof args.until === "string" && args.until.trim() ? { until: args.until.trim() } : {}),
       }),
     });

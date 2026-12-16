@@ -120,7 +120,7 @@ export type RuntimeEvent = RuntimeEventBase &
     /** What the engine is doing right now (a tool call being written or run), for the chat's status line. Live only:
      * the bus coalesces it and never writes it to the event log; nothing stores it. */
     | Omit<TurnProgressFields, "itemId">
-    | { type: "item.completed"; itemType: "tool"; ok: boolean; output?: string }
+    | { type: "item.completed"; itemType: "tool"; ok: boolean; output?: string; applicationReceipt?: import("./application-task.ts").ApplicationReceipt }
     | { type: "item.completed"; itemType: "assistant_text"; text: string }
     /** Provider-generated raster bytes, folded into the private attachment
      * store and never forwarded to renderer SSE. `fromTool`: a tool's result
@@ -158,6 +158,8 @@ export type RuntimeEvent = RuntimeEventBase &
         /** Refuses remembered grants. Full may answer provider sandbox widening;
          * per-transaction confirmation still applies. */
         requiresExplicitApproval?: boolean;
+        /** Redacted Auto review rationale for a one-time human decision. */
+        reviewReason?: string;
         /** Whether the provider's own automatic reviewer was running when it
          * raised this request. Claude reports its effective permission mode in
          * its init frame and silently starts in Manual when Auto is unavailable

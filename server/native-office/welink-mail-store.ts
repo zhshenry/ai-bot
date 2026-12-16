@@ -12,6 +12,11 @@ const state = z.enum(["submitting", "cli-reported-success", "rejected", "unknown
 const record = z.object({ version: z.literal(1), id: z.string().regex(/^wm_[a-f0-9]{32}$/), key: z.string().regex(/^[a-f0-9]{64}$/), source: z.string(), botId: z.string(), threadId: z.string(), turnId: z.string(), inputHash: z.string(), to: z.array(z.string()), cc: z.array(z.string()), bcc: z.array(z.string()), subjectHash: z.string(), bodyHash: z.string(), state, startedAt: z.number(), finishedAt: z.number().optional(), receipt: z.object({ exitCode: z.number().nullable(), started: z.boolean(), timedOut: z.boolean(), cancelled: z.boolean(), truncated: z.boolean(), successText: z.boolean(), stderrPresent: z.boolean() }).optional() }).strict();
 export type MailOperation = z.infer<typeof record>;
 
+const readRecord = z.object({
+  at: z.number(), operation: z.enum(["list", "get", "folders"]), code: z.string().regex(/^[a-z_]{1,50}$/),
+  exitCode: z.number().nullable(), stdoutJson: z.boolean(), stderr: z.enum(["none", "rate_limit_retry", "other"]),
+  retried: z.boolean(), lastSuccessAt: z.number().optional(), lastFailureAt: z.number().optional(),
+});
 export class WelinkMailStore {
   private readonly directory: string;
   private readonly dataDir: string;
@@ -36,6 +41,18 @@ export class WelinkMailStore {
   private save(file: string, value: unknown) { writeFileAtomic(join(this.root(), file), JSON.stringify(value) + "\n", { mode: 0o600 }); }
   observe(source: { key: string; revision: string; account: string; build: string; cliVersion: string | null; mailbox: string | null; capabilities: unknown }) {
     this.save(`binding-${mailHash(source.key)}.json`, { version: 1, ...source, observedAt: Date.now() });
+  }
+  lastRead(source: string) {
+    try {
+      return readRecord.parse(JSON.parse(readFileSync(join(this.staging(), `read-${mailHash(source)}.json`), "utf8")));
+    } catch { return undefined; }
+  }
+  recordRead(source: string, entry: z.infer<typeof readRecord>) {
+    const previous = this.lastRead(source);
+    const value = { ...entry, lastSuccessAt: entry.code === "ok" ? entry.at : previous?.lastSuccessAt,
+      lastFailureAt: entry.code !== "ok" ? entry.at : previous?.lastFailureAt };
+    try { writeFileAtomic(join(this.staging(), `read-${mailHash(source)}.json`), JSON.stringify(value), { mode: 0o600 }); }
+    catch { /* Optional diagnostics cannot invalidate an otherwise successful mailbox read. */ }
   }
   private records(): MailOperation[] {
     try { return readdirSync(this.root()).filter(file => /^operation-[a-f0-9]{64}\.json$/.test(file)).map(file => { const row = record.parse(JSON.parse(readFileSync(join(this.root(), file), "utf8"))); if (file !== `operation-${row.key}.json`) throw new WelinkMailError("storage_unavailable"); return row; }); }

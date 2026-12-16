@@ -74,6 +74,15 @@ describe("a bot hands one step to the person", () => {
     expect(w.rows()[0]!.signIn).toMatchObject({ site: "", url: "", need: "other" });
   });
 
+  it("reuses the pending sign-in and its deadline without duplicating help", async () => {
+    const w = world();
+    const first = await w.requests.request(BOT, "work", ask);
+    w.advance(5_000);
+    expect(await w.requests.request(BOT, "work", ask)).toEqual(first);
+    expect(w.helped).toHaveLength(1);
+    expect(w.rows()).toHaveLength(1);
+  });
+
   it("stacks handoffs instead of replacing the open one", async () => {
     const w = world();
     await w.requests.request(BOT, "work", ask);
@@ -81,12 +90,12 @@ describe("a bot hands one step to the person", () => {
     expect(w.rows().map((row) => row.signIn?.superseded ?? false)).toEqual([false, false]);
   });
 
-  it("still lets a site sign-in replace the open one for its site", async () => {
+  it("reuses the same site sign-in for the same page", async () => {
     const w = world();
     await w.requests.request(BOT, "work", { site: "notion.so" });
     await w.requests.request(BOT, "work", { site: "notion.so" });
-    expect(w.rows().map((row) => row.signIn?.superseded ?? false)).toEqual([true, false]);
-    expect(w.rows()[1]!.signIn!.expiresAt).toBeUndefined();
+    expect(w.rows().map((row) => row.signIn?.superseded ?? false)).toEqual([false]);
+    expect(w.rows()[0]!.signIn!.expiresAt).toBeUndefined();
   });
 
   it("refuses a bad kind or target, and a computer when there is none", async () => {
@@ -167,7 +176,7 @@ describe("a bot hands one step to the person", () => {
     await w.requests.request(BOT, "work", ask);
     const rows = w.rows();
     rows.push({ id: "step", at: 2_000_000, role: "bot", kind: "activity", tool: { name: "agent_browser_open", ok: true, input: "https://github.com/" } } as Message);
-    w.settle.verified("dachs", "work", 0);
+    expect(w.settle.answerInChat("dachs", "work", "保险箱有")).toBe(false);
     expect(signInOutcome(w.rows()[0]!.signIn!)).toBeNull();
   });
 });

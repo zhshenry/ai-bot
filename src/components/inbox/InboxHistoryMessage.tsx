@@ -5,11 +5,13 @@ import { ChatMarkdown } from "../ChatMarkdown";
 import { MessageAttachmentGallery } from "../AttachmentGallery";
 import { ScreenFrame } from "../ScreenFrame";
 
-export function InboxHistoryMessage({ message, threadId, name }: { message: Message; threadId: string; name: string }) {
+export function InboxHistoryMessage({ message, threadId, name, routine = false }: { message: Message; threadId: string; name: string; routine?: boolean }) {
   const context = { threadId, messageId: message.id };
-  const text = message.text ?? "";
+  if (routine && message.kind === "digest") return null;
+  const raw = message.text ?? "";
+  const text = routine && message.role === "user" ? raw.replace(/^\[(?:Scheduled routine|Routine) ".*" — do this now:\]\r?\nTrigger id: [\w-]+\r?\n/, "") : raw;
   return <section data-inbox-history-message={message.id} className="min-w-0 space-y-1.5 border-b border-hairline/40 pb-4 last:border-0">
-    <div className="text-[12px] font-medium text-ink-secondary">{message.role === "user" ? t("inbox.you") : message.from?.name ?? name}</div>
+    <div className="text-[12px] font-medium text-ink-secondary">{text !== raw ? t("computer.routines.title") : message.role === "user" ? t("inbox.you") : message.from?.name ?? name}</div>
     {text && <ChatMarkdown text={text} message={context} />}
     {message.card && <div className="space-y-1 rounded-lg border border-hairline px-3 py-2 text-[13px]">
       <p className="font-medium">{message.card.title}</p>

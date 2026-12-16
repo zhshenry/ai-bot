@@ -1,0 +1,68 @@
+tool open browser_agent_browser_open [
+  'browser_agent_browser_open',
+  'browser_agent_browser_snapshot',
+  'browser_agent_browser_get_text',
+  'browser_agent_browser_press',
+  'browser_agent_browser_eval',
+  'browser_agent_browser_get_url',
+  'browser_agent_browser_upload',
+  'browser_agent_browser_hover',
+  'browser_restart_browser'
+] Context from AI Bot updated since this conversation started; it replaces any earlier copy:
+tool snapshot browser_agent_browser_snapshot [
+  'browser_agent_browser_open',
+  'browser_agent_browser_snapshot',
+  'browser_agent_browser_get_text',
+  'browser_agent_browser_press',
+  'browser_agent_browser_eval',
+  'browser_agent_browser_get_url',
+  'browser_agent_browser_upload',
+  'browser_agent_browser_hover',
+  'browser_restart_browser'
+] read fixture agent_browser_open
+Page observed after navigation. Its refs are current, so a
+tool get_text browser_agent_browser_get_text [
+  'browser_agent_browser_open',
+  'browser_agent_browser_snapshot',
+  'browser_agent_browser_get_text',
+  'browser_agent_browser_press',
+  'browser_agent_browser_eval',
+  'browser_agent_browser_get_url',
+  'browser_agent_browser_upload',
+  'browser_agent_browser_hover',
+  'browser_restart_browser'
+] read fixture agent_browser_snapshot
+tool press browser_agent_browser_press [
+  'browser_agent_browser_open',
+  'browser_agent_browser_snapshot',
+  'browser_agent_browser_get_text',
+  'browser_agent_browser_press',
+  'browser_agent_browser_eval',
+  'browser_agent_browser_get_url',
+  'browser_agent_browser_upload',
+  'browser_agent_browser_hover',
+  'browser_restart_browser'
+] read fixture agent_browser_get_text
+tool eval browser_agent_browser_eval [
+  'browser_agent_browser_open',
+  'browser_agent_browser_snapshot',
+  'browser_agent_browser_get_text',
+  'browser_agent_browser_press',
+  'browser_agent_browser_eval',
+  'browser_agent_browser_get_url',
+  'browser_agent_browser_upload',
+  'browser_agent_browser_hover',
+  'browser_restart_browser'
+] read fixture agent_browser_press
+tool undefined undefined [
+  'browser_agent_browser_open',
+  'browser_agent_browser_snapshot',
+  'browser_agent_browser_get_text',
+  'browser_agent_browser_press',
+  'browser_agent_browser_eval',
+  'browser_agent_browser_get_url',
+  'browser_agent_browser_upload',
+  'browser_agent_browser_hover',
+  'browser_restart_browser'
+] read fixture agent_browser_eval
+{"reviews":[["mcp__browser__agent_browser_open","owner-routine"],["mcp__browser__agent_browser_press","owner-routine"],["mcp__browser__agent_browser_eval","owner-routine"]],"calls":5}

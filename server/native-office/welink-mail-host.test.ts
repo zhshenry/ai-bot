@@ -12,7 +12,7 @@ afterEach(async () => { for (const close of cleanups.splice(0).reverse()) await 
 const owner = { botId: "bot-a", threadId: "thread-a", turnId: "turn-a", interactive: true };
 async function fixture() {
   const root = resolve(".aibot-scratch/verify-tools"); mkdirSync(root, { recursive: true }); const home = mkdtempSync(join(root, "mail-host-")); cleanups.push(() => removeTempDir(home));
-  const state = { allowed: true, owner: "owner", posts: [] as string[][] };
+  const state = { allowed: true, owner: "owner", stderr: "", posts: [] as string[][] };
   const server = createServer(async (req, res) => {
     let raw = ""; for await (const chunk of req) raw += chunk;
     const { args, capture } = JSON.parse(raw);
@@ -21,10 +21,12 @@ async function fixture() {
     if (args[0] === "contact") return res.end(JSON.stringify([{ personAccount: "peer", chineseName: "测试联系人" }]));
     if (args[0] !== "mail") return res.end("{}");
     state.posts.push(args);
-    const output = args[1] === "send" ? "Mail sent successfully" : args[1] === "get"
-      ? JSON.stringify({ itemId: "native-mail", changeKey: "first", body: "mail".repeat(550), bodyType: "Text" })
+    const output = args[1] === "folders" ? JSON.stringify([{ folderId: "native-id", displayName: "Inbox", parentFolderId: "native-parent", folderClass: "IPF.Note", childFolderCount: 1, changeKey: "native-secret", unreadCount: 2, totalCount: 8 }])
+      : args[1] === "send" ? "Mail sent successfully" : args[1] === "get"
+      ? JSON.stringify({ itemId: "native-mail", changeKey: "first", body: "mail".repeat(550), bodyType: "Text", toRecipients: ["one@example.test"], cc: ["other@example.test"], attachments: [{ attachmentId: "native-private", name: "notes.txt", size: 1024 }] })
+      : args.includes("--offset=1") ? JSON.stringify([{ itemId: "native-older", subject: "Older" }])
       : JSON.stringify([{ itemId: "native-mail", changeKey: "first", conversationId: "native-conversation", subject: "Observed mail", isRead: false }]);
-    if (capture) { res.setHeader("x-aibot-office-process", "1"); return res.end(JSON.stringify({ stdout: output, stderr: "", exitCode: 0, started: true, timedOut: false, cancelled: false, truncated: false })); }
+    if (capture) { res.setHeader("x-aibot-office-process", "1"); return res.end(JSON.stringify({ stdout: output, stderr: state.stderr, exitCode: 0, started: true, timedOut: false, cancelled: false, truncated: false })); }
     res.end(output);
   });
   await new Promise<void>(done => server.listen(0, "127.0.0.1", done)); cleanups.push(async () => { server.closeAllConnections(); await new Promise<void>(done => server.close(() => done())); });
@@ -37,6 +39,17 @@ async function fixture() {
   const call = async (raw: string, args: Record<string, unknown> = {}) => { const result = await session.execute(name(raw), args, new AbortController().signal); return { ok: result.ok, value: JSON.parse(result.text) }; };
   return { state, spec, session, call, name, connection };
 }
+test("WeLink folders expose safe references and both read entries report only actual WeLink observations", async () => {
+  const f = await fixture();
+  const folders = await f.call("WELINK_MAIL_LIST_FOLDERS");
+  expect(folders.value.items[0]).toMatchObject({ name: "Inbox", unread: 2, total: 8 });
+  expect(JSON.stringify(folders)).not.toContain("native-");
+  f.state.stderr = "[WARN] Rate limited (HTTP 429), retry 1/3 after 1000ms";
+  expect(await f.call("WELINK_READ", { service: "mail", subcommand: "list" })).toMatchObject({ ok: true });
+  expect(await f.call("WELINK_MAIL_STATUS")).toMatchObject({ value: { serviceHealth: "available", lastRead: { operation: "list", stderr: "rate_limit_retry" } } });
+  expect(await f.call("WELINK_READ", { service: "mail", subcommand: "list", args: ["--format", "json"] })).toMatchObject({ ok: false, value: { error: { code: "unsupported_option" } } });
+  expect(f.state.posts.map(args => args[1])).toEqual(["folders", "list"]);
+});
 test("card bodies stay out of previews, load on demand and require the original turn, account and current access", async () => {
   const f = await fixture();
   const { signal } = new AbortController();
@@ -46,13 +59,19 @@ test("card bodies stay out of previews, load on demand and require the original 
   expect(key).toMatch(/^wb_[a-f0-9]{32}$/);
   expect(await f.connection.readBody({ ...owner, turnId: "other" }, key, 0, signal)).toBeUndefined();
   expect(await f.connection.readBody(owner, key, 2000, signal)).toMatchObject({ nextOffset: null, text: "hello".repeat(100) });
+  f.state.stderr = "[WARN] Rate limited (HTTP 429), retry 1/3 after 1000ms";
   const mail = await f.call("WELINK_MAIL_LIST_MESSAGES");
   expect(mail.value.accountKey).toBe(im.value.accountKey);
   expect(mail.value.items[0].conversationId).toMatch(/^[a-f0-9]{64}$/);
   expect(JSON.stringify(mail)).not.toContain("native-");
   expect(f.state.posts.map(args => args[1])).toEqual(["list"]);
   const ref = mail.value.items[0].bodyKey;
-  expect(await f.connection.readBody(owner, ref, 0, signal)).toMatchObject({ text: "mail".repeat(500), nextOffset: 2000 });
+  const opened = await f.connection.readBody(owner, ref, 0, signal);
+  expect(opened).toMatchObject({ text: "mail".repeat(500), nextOffset: 2000, details: {
+    to: ["one@example.test"], cc: ["other@example.test"], attachments: [{ name: "notes.txt", size: 1024 }],
+  } });
+  expect(JSON.stringify(opened)).not.toContain("native-");
+  expect(await f.connection.readBody(owner, ref, 0, signal)).toEqual(opened);
   expect(await f.connection.readBody(owner, ref, 2000, signal)).toMatchObject({ text: "mail".repeat(50), nextOffset: null });
   expect(f.state.posts.map(args => args[1])).toEqual(["list", "get"]);
   f.state.allowed = false;
@@ -60,6 +79,22 @@ test("card bodies stay out of previews, load on demand and require the original 
   f.state.allowed = true;
   f.state.owner = "other";
   await expect(f.connection.readBody(owner, key, 0, signal)).rejects.toThrow();
+}, 30_000);
+
+test("mail card pagination stays on the original query and rechecks access", async () => {
+  const f = await fixture(), signal = new AbortController().signal;
+  const { value } = await f.call("WELINK_MAIL_LIST_MESSAGES", { limit: 1, subject: "test" });
+  const read = (query: string) => f.connection.readEarlier(owner, query, value.nextCursor, true, signal);
+  expect(await read("wm_" + "0".repeat(32))).toBeUndefined();
+  f.state.allowed = false;
+  await expect(read(value.queryId)).rejects.toThrow();
+  f.state.allowed = true;
+  const page = await read(value.queryId);
+  expect(page).toMatchObject({ kind: "welink-mail-messages", queryId: value.queryId, items: [{ subject: "Older" }] });
+  expect(f.state.posts).toHaveLength(2);
+  expect(f.state.posts[1]).toEqual(expect.arrayContaining(["--offset=1", "--subject=test"]));
+  expect(JSON.stringify(page)).not.toContain("native-");
+  expect(await f.connection.readBody(owner, value.items[0].bodyKey, 0, signal, "wrong")).toBeUndefined();
 }, 30_000);
 
 test("the real MCP advertises mail but its owner-bound host executes it and still asks in Full", async () => {

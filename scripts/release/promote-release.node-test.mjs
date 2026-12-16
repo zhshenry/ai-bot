@@ -12,6 +12,8 @@ function fixture(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const git = (args, cwd = root) => execFileSync("git", ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", ...args], { cwd, encoding: "utf8", stdio: "pipe" }).trim();
   git(["init", "-b", "main"]);
+  mkdirSync(join(root, "announcements"));
+  writeFileSync(join(root, "announcements/releases.json"), JSON.stringify({updatedAt: "2026-12-03T00:00:00Z", releases: [{version: "0.3.0-rc.2", sections: ["RC behavior."]}]}));
   mkdirSync(join(root, "server")); mkdirSync(join(root, "src"));
   writeFileSync(join(root, ".gitignore"), "release/\n.aibot-scratch/\n");
   writeFileSync(join(root, "package.json"), JSON.stringify({ name: "ai-bot", version: "0.3.0-rc.2", dependencies: { fixture: "1.0.0" } }, null, 2));
@@ -64,7 +66,7 @@ test("formal preparation creates a real worktree from the published RC instead o
 test("formal source verification permits version changes and rejects changed product, dependencies or notes", t => {
   const h = fixture(t), prepared = prepareStableRelease(h.options);
   h.state.cwd = prepared.directory;
-  h.git(["add", "package.json", "CHANGELOG.md", "server/data-format-released.json"], prepared.directory);
+  h.git(["add", "package.json", "CHANGELOG.md", "server/data-format-released.json", "announcements/releases.json"], prepared.directory);
   h.git(["commit", "-m", "formal fixture version"], prepared.directory);
   const source = JSON.parse(readFileSync(join(prepared.directory, "release/metadata/source-rc.json"), "utf8"));
   const options = { ...h.options, root: prepared.directory, version: "0.3.0", source };
@@ -75,6 +77,7 @@ test("formal source verification permits version changes and rejects changed pro
   for (const [file, replace] of [
     ["package.json", text => text.replace('"fixture": "1.0.0"', '"fixture": "2.0.0"')],
     ["server/data-format-released.json", text => text.replace('"writes": 2', '"writes": 3')],
+    ["announcements/releases.json", text => text.replace("RC behavior.", "Unreviewed behavior.")],
     ["CHANGELOG.md", text => text.replace("RC behavior.", "Unreviewed behavior.")],
   ]) {
     const target = join(prepared.directory, file), original = readFileSync(target, "utf8");

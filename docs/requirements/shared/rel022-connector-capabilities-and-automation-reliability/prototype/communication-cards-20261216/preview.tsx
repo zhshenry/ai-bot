@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BotEditorStore, initialState, type Action, type Bot, type useStore } from "@/state/store";
 import { communicationDraft } from "@/lib/communication-card-data";
 import { loadLocale } from "@/lib/i18n";
-import { communicationQueries, communicationHistory, communicationRecord, communicationRequest } from "@/testing/communication-cards";
+import { mailQueryExample, communicationQueries, communicationHistory, communicationRecord, communicationRequest } from "@/testing/communication-cards";
 import { pendingApprovals } from "@/components/PendingApproval";
 import { WeLinkDraftCard, WeLinkReceivedCards } from "@/components/WeLinkCommunication";
 import "@/styles.css";
@@ -17,6 +17,7 @@ const bot = { id: "fixture-bot", name: "Office Bot", threadId: "fixture-thread",
 
 function Preview() {
   const [drafts, setDrafts] = useState(() => [communicationRequest("message"), communicationRequest("mail")].map(row => {
+    if (row.id === "draft-message" && parameters.has("send") && row.card) row.card.requestId = "wim-fixture";
     if (row.id === "draft-mail" && !parameters.has("recipients")) { const input = JSON.parse(row.card!.subtitle); delete input.cc; delete input.bcc; row.card!.subtitle = JSON.stringify(input); }
     return row;
   }));
@@ -38,9 +39,9 @@ function Preview() {
     setDrafts(rows => rows.map(row => row.card?.requestId === action.requestId ? { ...row, card: { ...row.card, answered: action.behavior } } : row));
   };
   const value = { state: { ...initialState, bots: [bot] }, dispatch } as unknown as ReturnType<typeof useStore>;
-  if (parameters.has("thread") || parameters.has("multi") || parameters.has("mailThread")) {
+  if (parameters.has("thread") || parameters.has("multi") || parameters.has("mailThread") || parameters.has("mailList")) {
     const single = parameters.has("thread");
-    const queries = single ? [communicationHistory()] : communicationQueries(parameters.has("mailThread"));
+    const queries = parameters.has("mailList") ? mailQueryExample() : single ? [communicationHistory()] : communicationQueries(parameters.has("mailThread"));
     const draft = drafts[0];
     const reply = { ...draft, card: { ...draft.card!, subtitle: JSON.stringify({ service: "im", subcommand: "send-to-user",
       args: ["--receiver", "li.ming", "--text", "可以，就定明天下午 3 点，302 会议室。麻烦你更新一下会议邀请，谢谢！"] }) } };

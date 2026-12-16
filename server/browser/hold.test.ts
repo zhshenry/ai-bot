@@ -1,6 +1,23 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { holdLimits } from "./hold.ts";
+import { HoldClock, holdLimits } from "./hold.ts";
+
+it("warns before returning control, and input extends both timers", () => {
+  vi.useFakeTimers();
+  try {
+    const warn = vi.fn(), end = vi.fn();
+    const clock = new HoldClock(end, { graceMs: 120000, idleMs: 60000 }, warn);
+    clock.used();
+    vi.advanceTimersByTime(45000);
+    expect(warn).toHaveBeenCalledOnce();
+    clock.used();
+    vi.advanceTimersByTime(15000);
+    expect(end).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(45000);
+    expect(warn).toHaveBeenCalledTimes(2);
+    expect(end).toHaveBeenCalledOnce();
+  } finally { vi.useRealTimers(); }
+});
 
 describe("how long a person's hold on a bot's browser lasts", () => {
   it("is five minutes without input by default, with two minutes' grace once their views went", () => {

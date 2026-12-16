@@ -103,6 +103,23 @@ const TABLE_HEADER = /^\|[^`\\]*\| *$/;
 const TABLE_DELIMITER = /^\|(?: *:?-+:? *\|)+ *$/;
 const pipes = (line: string) => line.split("|").length - 1;
 
+export function stableStreamText(text: string): string {
+  const start = text.lastIndexOf("\n") + 1;
+  const line = text.slice(start);
+  if (/^ {0,3}(?:`{1,2}|~{1,2})[ \t]*$/.test(line)) return text.slice(0, start);
+  if (!text.includes("|")) return text;
+  const previous = start ? text.lastIndexOf("\n", start - 2) + 1 : 0;
+  const header = text.slice(previous, start).trimEnd();
+  const pipe = /^ {0,3}\|/;
+  const before = text.lastIndexOf("\n", previous - 2) + 1;
+  const possibleHeader = pipe.test(header) && !TABLE_DELIMITER.test(header.trimStart()) &&
+    /^[ |:\t-]*$/.test(line) && !pipe.test(text.slice(before, previous));
+  if (!possibleHeader && !pipe.test(line)) return text;
+  const tail = splitMarkdownBlocks(text)?.at(-1) ?? text;
+  if (openFence(tail)) return text;
+  return text.slice(0, possibleHeader ? previous : start);
+}
+
 function tablePieces(lines: string[]): StreamPieces | null {
   const [header, delimiter] = lines;
   if (delimiter === undefined || !TABLE_HEADER.test(header!) || !TABLE_DELIMITER.test(delimiter)) return null;

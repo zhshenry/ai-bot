@@ -5,8 +5,9 @@ import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, wri
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { reviewNotes } from "./notes.mjs";
 import { releaseFiles, inspectReleaseFiles, downloadRelease } from "./release-assets.mjs";
 const hash = (value, algorithm = "sha256", format = "hex") => createHash(algorithm).update(value).digest(format);
 function fixture(t, version = "1.2.3") {
@@ -66,7 +67,7 @@ test("publisher refuses an implicit stage before touching GitHub", () => {
   assert.notEqual(result.status, 0); assert.match(result.stderr, /explicit stage/);
 });
 
-test("the publisher CLI defaults to RC and rejects an unrequested formal publication", t => {
+test("the publisher CLI defaults to RC and rejects an unrequested formal publication", async t => {
   for (const version of ["1.2.3-rc.2", "1.2.3"]) {
     const { directory, files } = fixture(t, version), project = join(directory, "project"), tooling = join(project, "scripts/release"), release = join(project, "release");
     mkdirSync(tooling, { recursive: true }); mkdirSync(release, { recursive: true }); mkdirSync(join(project, "node_modules"));
@@ -76,7 +77,20 @@ test("the publisher CLI defaults to RC and rejects an unrequested formal publica
     cpSync(dirname(createRequire(import.meta.url).resolve("yaml/package.json")), join(project, "node_modules/yaml"), { recursive: true });
     writeFileSync(join(project, "package.json"), JSON.stringify({ name: "ai-bot", version }));
     writeFileSync(join(project, "pnpm-lock.yaml"), "lockfileVersion: '9.0'\n");
-    writeFileSync(join(project, "CHANGELOG.md"), "## [" + version + "] - 2026-12-04\n\n- Current candidate.\n");
+    if (version.includes("-rc.")) {
+      const git = (...args) => execFileSync("git", ["-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", ...args], {cwd: project, stdio: "pipe"});
+      writeFileSync(join(tooling, "notes.mjs"), "export * from " + JSON.stringify(new URL("./notes.mjs", import.meta.url).href));
+      mkdirSync(join(project, "announcements"));
+      mkdirSync(join(project, "docs/operations"), {recursive: true});
+      writeFileSync(join(project, "announcements/releases.json"), JSON.stringify({version: 1, updatedAt: "2026-11-01T00:00:00Z", releases: []}));
+      writeFileSync(join(project, "CHANGELOG.md"), "## [1.2.2]\n\n- Previous release.\n");
+      git("init", "--quiet"); git("add", "announcements", "CHANGELOG.md"); git("commit", "-m", "source"); git("tag", "v1.2.2"); git("tag", "v1.2.3-rc.1");
+      const data = await reviewNotes(project, {version, date: "2026-12-04", previous: ["Previous changes."],
+        handoffs: [{files: [], releaseNotes: {items: [{category: "新增功能", text: "Current candidate."}]}}]});
+      writeFileSync(join(project, "docs/operations/release-notes.json"), JSON.stringify({...data.review, reviewed: data.digest}));
+      writeFileSync(join(project, "announcements/releases.json"), data.feed);
+      writeFileSync(join(project, "CHANGELOG.md"), data.changelog);
+    }
     const result = spawnSync(process.execPath, [join(tooling, "publish.mjs"), "--dry-run"], { encoding: "utf8", env: { ...process.env, AI_BOT_RELEASE_TAG: "v" + version } });
     if (version.includes("-rc.")) {
       assert.equal(result.status, 0, result.stderr);
@@ -84,6 +98,10 @@ test("the publisher CLI defaults to RC and rejects an unrequested formal publica
       assert.match(result.stdout, /AI-Bot-1\.2\.3-rc\.2-setup\.exe/);
       assert.ok(result.stdout.indexOf('- Current candidate.') < result.stdout.indexOf('安装版（Setup）'));
       assert.match(result.stdout, /## 安装与数据/);
+      writeFileSync(join(project, "CHANGELOG.md"), "## [" + version + "]\n\n- Not reviewed.\n");
+      const changed = spawnSync(process.execPath, [join(tooling, "publish.mjs"), "--dry-run"], {encoding: "utf8"});
+      assert.notEqual(changed.status, 0);
+      assert.match(changed.stderr, /Reviewed release notes/);
     } else {
       assert.notEqual(result.status, 0);
       assert.match(result.stderr, /default to RC/);

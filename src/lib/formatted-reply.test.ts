@@ -72,3 +72,9 @@ describe("splitReplyBlocks", () => {
     expect(splitReplyBlocks("| just | pipes |\nno delimiter")).toEqual([{ kind: "prose", text: "| just | pipes |\nno delimiter" }]);
   });
 });
+
+it("separates tables with optional outer pipes, repaired inline rows and adjacent prose", () => {
+  expect(splitReplyBlocks("Before\r\nA | B\r\n--- | ---:  \r\nx | y\r\nAfter").map(b => b.kind)).toEqual(["prose", "table", "prose"]);
+  expect(splitReplyBlocks("| A | B | |---|---| | x | y |")[0]?.kind).toBe("table");
+  expect(splitReplyBlocks("> a | b\n> ---|---\n> x | y")[0]?.kind).toBe("prose");
+});

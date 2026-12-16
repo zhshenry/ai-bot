@@ -5,6 +5,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { InboxRow, InboxView } from "../../shared/inbox";
 import { api } from "./api";
 import { randomUuid } from "../lib/random-uuid";
+import { listenLiveFrames } from "../lib/live-events";
 import type { InboxThread } from "./inbox-thread-read";
 
 type InboxTaskLike = { threadId: string; inbox?: true; openAsks?: number; inboxChangedAt?: number };
@@ -84,7 +85,11 @@ export function useInboxLoader(version: string): void {
   useEffect(() => {
     const again = () => { if (support.get() !== "no") void refreshInbox(); };
     window.addEventListener("focus", again);
-    return () => window.removeEventListener("focus", again);
+    const stop = listenLiveFrames({ onMissedFrames: again, onFrame(frame) {
+      if ((frame.kind === "message" || frame.kind === "message.patch") &&
+        (frame.message.card || frame.message.secret || frame.message.signIn || frame.message.connector)) again();
+    } });
+    return () => { stop(); window.removeEventListener("focus", again); };
   }, []);
 }
 

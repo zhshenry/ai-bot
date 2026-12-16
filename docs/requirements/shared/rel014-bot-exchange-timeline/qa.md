@@ -1,4 +1,22 @@
-# REL014 本地验收 · 2026-12-04
+# REL014 本地验收
+
+## 委派任务与持续聊天
+
+在独立数据目录与回环验证服务器中，母鸡 BOT 把提醒工作交给额度哨兵。使用脚本化模型与真实应用页面，未访问真实账号、发送邮件或创建生产提醒。
+
+| 改动前 | 本轮行为 | 保留的边界与验证 |
+| --- | --- | --- |
+| 接收方要到工作线程查看协作 | 双方主聊天显示真实收发，点开可看原话 | 不带入工具正文，不越权，见 `server/bot-exchange.test.ts` 及同名端到端测试 |
+| 委派中的问题只在子任务里处理，部分审核只能跳回聊天 | 执行方主聊天与收件箱可以处理原事项 | 相同请求在提交期间去重，撤回和过期不恢复按钮，见 `InboxEverywhere.dom.test.ts`、`always-allow-save.test.ts`、`peer-work.test.ts` |
+| 侧栏自动列出委派子任务 | Bot 行提示待办，委派方的等待提示进入执行方主聊天 | 保留置顶、例行任务和按原任务停止，见 `sidebar-thread-labels.test.ts`、`ThreadChip.test.ts`、`server/handoff-stop.e2e.test.ts` |
+
+- 先打开执行方聊天再发起委派，观察卡片实时出现。切回[委派方](evidence/work-main-chat/live-delegator.png)，点等待提示后进入执行方主聊天并提交，[本轮实窗记录](evidence/work-main-chat/live3.log)确认提交一次、原执行方收到答案。停止与往来专项 3 个文件 35 项通过，和下方用例有重叠。
+- 改动前专项复现三项失败，涉及接收方往来接口、委派子行及收件箱计数。改动后 25 个测试文件、315 项通过，覆盖双方往来、无权来源、消息去重、过期及停止、委派状态跳转、原任务审批、邮件草稿禁发与并发提交。DOM 测试日志含本机 3000 端口连接拒绝，实窗另用隔离服务核验。
+- [执行方主聊天](evidence/work-main-chat/receiver.png)可打开双方原话并返回。委派方没有同一张操作卡。左侧显示执行方待办，无额外委派工作行。
+- 分别从 [540px 主聊天](evidence/work-main-chat/narrow.png)和[桌面收件箱](evidence/work-main-chat/inbox.png)选择“上午十点”。两次独立运行中均只向原任务和原请求提交一次。卡片消失、待办清除，执行方拿到选项后继续，往来更新至两条。见[主聊天记录](evidence/work-main-chat/ui6.log)与[收件箱记录](evidence/work-main-chat/uiInbox.log)。
+- 验收范围为本地开发版。完整 Windows 八片安排在冻结候选，安装、升级与发布另验。
+
+## 初版 · 2026-12-04
 
 2026-12-05 后续发行补验：准确候选 CI 的分片 2 中，`server/host/handoff-files.test.ts` 34 项全部通过、0 跳过，补齐下文两项本机文件符号链接限制。完整 Windows、真实安装、旧稳定版／RC 自动升级与发布见 [v0.2.3-rc.1 发行验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.1-20261205.md#最终发行结果)；下文保留原开发验收的实际结果。
 

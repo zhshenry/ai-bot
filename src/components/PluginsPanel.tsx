@@ -1,4 +1,5 @@
 import { NativeOfficeCard, NATIVE_OFFICE_APPS } from "./NativeOfficeCard";
+import { CodeHubCard } from "./CodeHub";
 import type { NativeOfficeApp } from "../../shared/native-office";
 import { useDeferredValue, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Bot as BotIcon, ChevronLeft, ChevronRight, RefreshCw, Search, Server, X } from "lucide-react";
@@ -14,6 +15,9 @@ import { McpServersPanel } from "./McpServersPanel";
 import { HOSTED_MCP_APPS, mcpServerConnected, ownMcpServer, type HostedApp, type HostedConnections } from "@/lib/hosted-mcp-apps";
 import { isRemoteMcpListing, type McpServerListing } from "./mcp-draft";
 import { matchesCatalogSearch } from "../../shared/app-suggestions";
+import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
+import type { ImChannelId } from "../../shared/im-channels";
+import { IM_CHANNELS, IM_KEYWORDS, ImChannelCard, ImChannelRow, useChannelStates } from "./ImChannelCard";
 import { EmailCard } from "./EmailCard";
 import { SavedKeysReset } from "./SavedKeysReset";
 import { botAppScope } from "@/lib/bot-app-access";
@@ -74,11 +78,12 @@ export function connectorSetupNotice(state: {
   return { key: "connectors.notConfigured", tone: "warning" };
 }
 
-type AppCategory = "company" | "travel" | "food" | "email" | "developer-tools";
+type AppCategory = "company" | "messaging" | "travel" | "food" | "email" | "developer-tools";
 export type AppsFilter = "all" | "connected" | "mcp" | "local-ai" | AppCategory;
 
 const APP_CATEGORIES: readonly { id: AppCategory; label: LocaleKey }[] = [
   { id: "company", label: "apps.filter.company" },
+  { id: "messaging", label: "imChannels.title" },
   { id: "travel", label: "apps.filter.travel" },
   { id: "food", label: "apps.filter.food" },
   { id: "email", label: "apps.filter.email" },
@@ -88,12 +93,15 @@ const APP_CATEGORIES: readonly { id: AppCategory; label: LocaleKey }[] = [
 export const APPS_PREVIEW_COUNT = 48;
 
 type AppDetail = { kind: "native"; definition: NativeAppDefinition } | { kind: "hosted"; app: HostedApp }
+  | { kind: "messaging"; id: ImChannelId }
+  | { kind: "codehub" }
   | { kind: "office"; id: NativeOfficeApp } | { kind: "desktop-app"; id: DesktopAppId } | { kind: "email" } | { kind: "mcp"; server: McpServerListing };
 
 const appDetailName = (detail: AppDetail) => detail.kind === "native" ? nativeCliName(detail.definition.name)
   : detail.kind === "hosted" ? detail.app.label : detail.kind === "office" ? t(`nativeOffice.${detail.id}`)
   : detail.kind === "desktop-app" ? DESKTOP_APPS.find(app => app.id === detail.id)!.name
-  : detail.kind === "email" ? t("email.title") : detail.server.name;
+  : detail.kind === "messaging" ? t(`imChannels.${detail.id}`)
+  : detail.kind === "codehub" ? "CodeHub" : detail.kind === "email" ? t("email.title") : detail.server.name;
 
 
 
@@ -118,18 +126,27 @@ export function PluginsPanel() {
   const [mcpServers, setMcpServers] = useState<McpServerListing[]>([]);
   const [cardsRefresh, setCardsRefresh] = useState(0);
   const [officeConnected, setOfficeConnected] = useState<Partial<Record<NativeOfficeApp, boolean>>>({});
+  const [codeHubConnected, setCodeHubConnected] = useState<boolean | null>(null);
   const [emailConnected, setEmailConnected] = useState<boolean | null>(null);
   const [workbuddyConnected, setWorkbuddyConnected] = useState<boolean | null>(null);
   const [codeaiConnected, setCodeaiConnected] = useState<boolean | null>(null);
   const [peerConnected, setPeerConnected] = useState<Record<string, boolean>>({});
   const desktopConnection = (id: string) => id === "workbuddy-desktop" ? setWorkbuddyConnected : id === "codeai-desktop" ? setCodeaiConnected : (connected: boolean) => setPeerConnected(previous => previous[id] === connected ? previous : { ...previous, [id]: connected });
-  const filter: AppsFilter = surface === "mcp" || surface === "local-ai" ? surface : appsFilter;
+  const team = useStoreSelector(state => Boolean(state.config?.team));
+  const messaging = useOwnerOrAdmin() === true && !team && window.ogb?.remoteClient?.active !== true;
+  const categories = APP_CATEGORIES.filter(({ id }) => id !== "messaging" || messaging);
+  const channelStates = useChannelStates(messaging && !detail && surface !== "mcp", cardsRefresh);
+  const channels = messaging ? IM_CHANNELS : [];
+  const requested = surface === "apps" ? appsFilter : surface;
+  const filter: AppsFilter = requested === "messaging" && !messaging ? "all" : requested;
   const listing = search && filter === "connected" ? "all" : filter;
   const shownHosted = new Set(HOSTED_MCP_APPS.filter((app) => hostedShown(app, search, listing, hostedConnected)).map((app) => app.id));
   const shown = (words: string, connected: boolean | null, category: AppCategory | "local-ai") => (!search || words.toLowerCase().includes(search))
     && (listing === "all" || listing === category || listing === "connected" && connected !== false);
+  const shownChannels = channels.filter(id => shown(`${IM_KEYWORDS[id]} ${t("imChannels.title")} 消息渠道 messaging channels`, channelStates[id] === "connected", "messaging"));
   const showEmail = shown(`email mail imap smtp mailbox ${t("email.title")} ${t("email.description")}`, emailConnected, "email");
   const shownOffice = NATIVE_OFFICE_APPS.filter(id => shown(`${id} ${t(`nativeOffice.${id}`)} ${t(`nativeOffice.${id}Description`)}`, officeConnected[id] ?? null, "company"));
+  const showCodeHub = shown("CodeHub MR Issue 代码仓 合并请求 merge request repository", codeHubConnected, "company");
   const grokSources = grokCliSources(instances);
   const cliApps = NATIVE_APPS.filter(definition => definition.instanceId !== "cursor").map((definition) => ({ definition,
     instance: definition.instanceId === "grok" ? preferredGrokCli(grokSources)
@@ -143,8 +160,9 @@ export function PluginsPanel() {
   const ownServers = mcpServers.filter(ownMcpServer);
   const ownServerShown = (server: McpServerListing) => matchesCatalogSearch(`${server.name} ${isRemoteMcpListing(server) ? server.url : [server.command, ...server.args].join(" ")}`, search);
   const connectedCount = HOSTED_MCP_APPS.filter((app) => hostedConnected?.[app.id] === true).length + ownServers.filter(mcpServerConnected).length
+    + Number(codeHubConnected === true) + channels.filter(id => channelStates[id] === "connected").length
     + NATIVE_OFFICE_APPS.filter(id => officeConnected[id] === true).length + Number(emailConnected === true) + Number(workbuddyConnected === true) + Number(codeaiConnected === true) + Object.values(peerConnected).filter(Boolean).length + cliApps.filter(({ instance }) => instance?.cliConnected === true).length;
-  const hasOtherCards = shownHosted.size > 0 || showEmail || shownOffice.length > 0
+  const hasOtherCards = shownHosted.size > 0 || showEmail || showCodeHub || shownOffice.length > 0 || shownChannels.length > 0
     || filter === "connected" && ownServers.some((server) => mcpServerConnected(server) && ownServerShown(server));
   const hasCards = hasOtherCards || shownClis.length > 0 || shownDesktopApps.length > 0;
   const inventoryReady = hostedConnected !== null && emailConnected !== null;
@@ -266,7 +284,7 @@ export function PluginsPanel() {
           </label>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("apps.categoriesAria")}>
             <button type="button" data-apps-filter="all" aria-pressed={filter === "all"} onClick={() => chooseFilter("all")} className={cn(pill, pillTone(filter === "all"))}>{t("apps.filter.all")}</button>
-            {APP_CATEGORIES.map(({ id, label }) => <button key={id} type="button" data-apps-category={id} data-apps-filter={id}
+            {categories.map(({ id, label }) => <button key={id} type="button" data-apps-category={id} data-apps-filter={id}
               aria-pressed={filter === id} onClick={() => chooseFilter(id)} className={cn(pill, pillTone(filter === id))}>{t(label)}</button>)}
             <button type="button" data-apps-filter="local-ai" aria-pressed={filter === "local-ai"} onClick={() => chooseFilter(filter === "local-ai" ? "all" : "local-ai")} className={cn(pill, pillTone(filter === "local-ai"))}>
               <BotIcon size={14} aria-hidden="true" />{t("piAgent.cliApps")}
@@ -283,13 +301,16 @@ export function PluginsPanel() {
               <McpServersPanel hostedCards={{ shown: (id) => shownHosted.has(id), onConnections: setHostedConnected, onServers: setMcpServers,
                 onOpen: app => openDetail({ kind: "hosted", app }), onOpenServer: server => openDetail({ kind: "mcp", server }),
                 ...(filter === "connected" ? { ownServers: { shown: ownServerShown, manage: () => chooseFilter("mcp") } } : {}),
-                renderCatalog: (cards, ownCards, error) => <>{error}{APP_CATEGORIES.map(({ id, label }) => {
+                renderCatalog: (cards, ownCards, error) => <>{error}{categories.map(({ id, label }) => {
                   const group = cards.filter(card => card.app.category === id);
-                  const visible = group.some(card => shownHosted.has(card.app.id)) || id === "company" && shownOffice.length > 0 || id === "email" && showEmail;
+                  const visible = group.some(card => shownHosted.has(card.app.id)) || id === "company" && (showCodeHub || shownOffice.length > 0) || id === "email" && showEmail
+                    || id === "messaging" && shownChannels.length > 0;
                   return <div key={id} className={visible ? "contents" : "hidden"}>
                     <AppsSection id={`apps-category-${id}-title`} title={t(label)}>
                       {group.map(card => card.element)}
                       {id === "company" && NATIVE_OFFICE_APPS.map(app => <div key={app} className={shownOffice.includes(app) ? "contents" : "hidden"}><NativeOfficeCard id={app} refreshKey={cardsRefresh} onOpen={() => openDetail({ kind: "office", id: app })} onConnection={(app, connected) => setOfficeConnected(current => current[app] === connected ? current : { ...current, [app]: connected })} /></div>)}
+                      {id === "company" && <div className={showCodeHub ? "contents" : "hidden"}><CodeHubCard refreshKey={cardsRefresh} onConnection={setCodeHubConnected} onOpen={() => openDetail({ kind: "codehub" })} /></div>}
+                      {id === "messaging" && shownChannels.map(channel => <ImChannelRow key={channel} channel={channel} state={channelStates[channel]} onOpen={() => openDetail({ kind: "messaging", id: channel })} />)}
                       {id === "email" && <div data-native-card="email" className={showEmail ? "contents" : "hidden"}><EmailCard refreshKey={cardsRefresh} onConnection={setEmailConnected} onOpen={() => openDetail({ kind: "email" })} /></div>}
                     </AppsSection>
                   </div>;
@@ -311,7 +332,9 @@ export function PluginsPanel() {
               : instances.find(instance => instance.instanceId === detail.definition.instanceId && instance.driverKind === detail.definition.driverKind)}
             sources={detail.definition.instanceId === "grok" ? grokSources : undefined} onHost={window.ogb?.remoteClient?.active === true} />}
           {detail.kind === "office" && <NativeOfficeCard key={detail.id} id={detail.id} page refreshKey={cardsRefresh} onConnection={(id, connected) => setOfficeConnected(current => current[id] === connected ? current : { ...current, [id]: connected })} />}
+          {detail.kind === "codehub" && <CodeHubCard refreshKey={cardsRefresh} onConnection={setCodeHubConnected} />}
           {detail.kind === "desktop-app" && <DesktopAppCard key={detail.id} id={detail.id} refreshKey={cardsRefresh} onConnection={desktopConnection(detail.id)} />}
+          {detail.kind === "messaging" && messaging && <ImChannelCard key={detail.id} channel={detail.id} />}
           {detail.kind === "email" && <EmailCard page onConnection={setEmailConnected} />}
           {detail.kind === "hosted" && <McpServersPanel hostedCards={{ page: true, shown: id => id === detail.app.id, onConnections: setHostedConnected, onServers: setMcpServers }} />}
           {detail.kind === "mcp" && <McpServersPanel hostedCards={{ page: true, shown: () => false, onConnections: setHostedConnected,

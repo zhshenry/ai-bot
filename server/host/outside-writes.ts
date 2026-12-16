@@ -58,9 +58,9 @@ export function createOutsideWrites(deps: OutsideWriteDeps) {
       return propose(from, threadId, serverLine(deps.language(threadId), "server.outside.bulletinTitle"), `${room.name}: ${bulletin}`, { kind: "room-bulletin", roomId: room.id, bulletin });
     },
 
-    submitMemory(from: Pick<BotRecord, "id" | "name" | "color">, threadId: string, body: { action?: unknown; text?: unknown; oldText?: unknown; until?: unknown }) {
+    submitMemory(from: Pick<BotRecord, "id" | "name" | "color">, threadId: string, body: { action?: unknown; text?: unknown; oldText?: unknown; until?: unknown; topic?: unknown }) {
       const action = typeof body?.action === "string" ? body.action : "";
-      if (!MEMORY_ACTIONS.has(action)) return { status: 403, body: { error: OUTSIDE_STAYS_HERE } };
+      if (body?.topic !== undefined || !MEMORY_ACTIONS.has(action)) return { status: 403, body: { error: OUTSIDE_STAYS_HERE } };
       const change = { action, ...(typeof body.text === "string" ? { text: body.text } : {}), ...(typeof body.oldText === "string" ? { oldText: body.oldText } : {}), ...(typeof body.until === "string" ? { until: body.until } : {}) };
       const title = serverLine(deps.language(threadId), action === "append" ? "server.outside.memoryTitle" : "server.outside.memoryChangeTitle");
       return propose(from, threadId, title, [change.oldText, change.text].filter(Boolean).join(" → ") || action, { kind: "memory", ...change });

@@ -26,6 +26,7 @@ function Logo({ app }: { app: string }) {
 function Status({ status }: { status: TaskStatus }) {
   const [Icon, tone] = status === "completed" || status === "created" ? [CheckCircle2, "text-success"] as const
     : status === "failed" ? [CircleAlert, "text-danger"] as const
+    : status === "unsent" ? [CircleAlert, "text-warning"] as const
     : status === "waiting" ? [CirclePause, "text-warning"] as const
     : status === "pending" ? [LoaderCircle, "text-accent"] as const
     : status === "queued" || status === "accepted" ? [Clock3, "text-accent"] as const
@@ -36,6 +37,7 @@ function Status({ status }: { status: TaskStatus }) {
 }
 
 const title = (task: ApplicationTask) => task.task.split("\n", 1)[0];
+const hint = (task: ApplicationTask) => task.reason ? t(`appTask.reason.${task.reason}`) : t(`appTask.hint.${task.status}`);
 const appName = (task: ApplicationTask) => task.label ?? t("appTask.employee");
 const date = (task: ApplicationTask) => new Date(task.message.at).toLocaleString(intlLocale(), { dateStyle: "short", timeStyle: "short" });
 
@@ -90,7 +92,7 @@ function Detail({ rounds, initialId, threadId, close }: { rounds: ApplicationTas
           {project && <><dt>{t("appTask.project")}</dt><dd>{project}</dd></>}
           <dt>{t("appTask.time")}</dt><dd>{date(task)}</dd>
         </dl>
-        <p className="mt-4 text-[13px] leading-5 text-ink-secondary">{t(`appTask.hint.${task.status}`)}</p>
+        <p className="mt-4 text-[13px] leading-5 text-ink-secondary">{hint(task)}</p>
       </aside>
       <div className="flex min-w-0 flex-1 flex-col bg-composer md:overflow-hidden">
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-5 pt-5 text-[13px] text-ink-secondary md:px-7">
@@ -124,7 +126,7 @@ export function ApplicationTaskCard({ message, bot, threadId, live }: { message:
   const rounds = open && task.key ? sessionGroups(bot).get(task.key) : undefined;
   return <article data-application-task={task.app} className="w-full min-w-0 max-w-[540px] rounded-[18px] border border-hairline/70 bg-composer px-4 py-4 text-ink shadow-sm sm:px-5">
     <div className="flex items-center gap-3"><Heading task={task} /><Status status={task.status} /></div>
-    <p className="my-3 line-clamp-2 text-[14px] leading-[22px] [overflow-wrap:anywhere]">{task.status === "completed" && task.response?.trim() || t(`appTask.hint.${task.status}`)}</p>
+    <p className="my-3 line-clamp-2 text-[14px] leading-[22px] [overflow-wrap:anywhere]">{task.status === "completed" && task.response?.trim() || hint(task)}</p>
     <div className="flex items-center justify-between border-t border-hairline/70 pt-3">
       <button type="button" onClick={() => setOpen(true)} className="inline-flex h-9 items-center gap-1 rounded-full bg-ink px-4 text-[13px] font-medium text-app hover:opacity-85">
         {task.sessionId ? t("appTask.view") : task.key ? t("appTask.viewRequest") : t("appTask.execution")}<ChevronRight size={14} />

@@ -47,7 +47,7 @@ export interface ProbeResult {
   error?: string;
   auth?: "required";
   /** `keys`: the server refused the headers it was sent; `unreachable` and `timeout` may pass on a second try. */
-  reason?: "keys" | "unreachable" | "timeout";
+  reason?: "keys" | "unreachable" | "timeout" | "tls" | "proxy" | "proxy-auth" | "protocol" | "forbidden";
   status?: number;
   /** This panel's own note: the test ran right after the server was saved, so a failure means it was saved but off. */
   saved?: boolean;
@@ -81,6 +81,12 @@ export async function signedInToolsCheck(
   if (tested.ok) return tested;
   const reason = (tested.error ?? "").trim();
   return { ...tested, error: t(failed, { service, reason: reason && !/[.!?]$/.test(reason) ? `${reason}.` : reason }) };
+}
+
+function githubProbe(result: ProbeResult): ProbeResult {
+  if (result.ok || result.reason === "keys") return result;
+  const key = result.reason ?? "other";
+  return { ...result, error: t(`githubMcp.failure.${key}`) };
 }
 
 /** Security: names the headers, never their values. */
@@ -488,9 +494,9 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
     if (added && mounted.current) await signIn(added);
   };
 
-  const connectWithKey = async (app: Extract<HostedApp, { key: unknown }>, existing: McpServerListing | undefined) => {
+  const connectWithKey = async (app: Extract<HostedApp, { key: unknown }>, existing: McpServerListing | undefined, retry = false) => {
     const key = keys[app.id]?.trim();
-    if (!servers || !key) return;
+    if (!servers || (retry ? !existing : !key)) return;
     setBusy(`hosted:${app.id}`);
     loadGeneration.current += 1;
     setError(null);
@@ -499,14 +505,18 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
     const name = existing?.name ?? hostedServerName(app, servers);
     forgetProbe(name);
     try {
-      const keptHeaders = Object.fromEntries((existing && isRemoteMcpListing(existing) ? existing.headerKeys : [])
-        .filter(name => name.toLowerCase() !== HOSTED_KEY_HEADER.toLowerCase()).map(name => [name, true]));
-      const entry = { type: "http", url: app.url, headers: { ...keptHeaders, [HOSTED_KEY_HEADER]: `Bearer ${key}` }, enabled: false };
-      listed((await api(existing ? `/api/mcp/servers/${name}` : "/api/mcp/servers", {
-        method: existing ? "PUT" : "POST",
-        body: JSON.stringify(existing ? entry : { name, ...entry }),
-      })).servers);
-      const tested = await signedInToolsCheck(name, api, undefined, app.label, "hostedMcp.keyTestFailed");
+      if (!retry) {
+        const keptHeaders = Object.fromEntries((existing && isRemoteMcpListing(existing) ? existing.headerKeys : [])
+          .filter(name => name.toLowerCase() !== HOSTED_KEY_HEADER.toLowerCase()).map(name => [name, true]));
+        const entry = { type: "http", url: app.url, headers: { ...keptHeaders, [HOSTED_KEY_HEADER]: `Bearer ${key}` }, enabled: false };
+        listed((await api(existing ? `/api/mcp/servers/${name}` : "/api/mcp/servers", {
+          method: existing ? "PUT" : "POST",
+          body: JSON.stringify(existing ? entry : { name, ...entry }),
+        })).servers);
+        if (app.id === "github") setKeys(current => ({ ...current, [app.id]: "" }));
+      }
+      const tested = app.id === "github" ? githubProbe(await toolsCheck(name, api))
+        : await signedInToolsCheck(name, api, undefined, app.label, "hostedMcp.keyTestFailed");
       if (!mounted.current) return;
       setProbe((current) => ({ ...current, [name]: tested.reason === "keys" ? { ...tested, error: t("hostedMcp.keyRefused", { service: app.label }) } : tested }));
       if (!tested.ok) return;
@@ -625,12 +635,15 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
   function renderHostedCard(app: HostedApp) {
     const server = servers?.find((listed) => hostedOf(listed) === app);
     const connected = Boolean(connections?.[app.id]);
+    const savedGithub = app.id === "github" && !connected && server && isRemoteMcpListing(server)
+      && server.headerKeys.some(name => name.toLowerCase() === HOSTED_KEY_HEADER.toLowerCase());
     const keySetupOpen = "key" in app && !connected && keySetup === app.id;
     const oauthSetupOpen = Boolean(app.oauth) && !connected && oauthSetup === app.id;
     const setupOpen = keySetupOpen || oauthSetupOpen;
     const result = server && probe[server.name];
     const failed = error || (cardFailure?.id === app.id ? cardFailure.message : null) || (result && !result.ok ? result.error : null);
     const pending = busy !== null || signingIn !== null;
+    const blocked = Boolean(server?.managedBy) || (restricted && !policy?.mcp.allowlist.length);
     const mine = busy === `hosted:${app.id}` || (server !== undefined && (signingIn === server.name || busy === `signout:${server.name}`));
     if (hostedCards?.onOpen) return <AppCatalogRow id={app.id} name={app.label} icon={<HostedMcpIcon app={app} />} connected={connected} onOpen={() => hostedCards.onOpen!(app)} />;
     const page = hostedCards?.page === true;
@@ -645,20 +658,20 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
           {!page && <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={t(app.description)}>{t(app.description)}</p>}
         </div>
         {server && signingIn === server.name ? <button type="button" data-app-action={page || undefined} onClick={() => signInAbort.current?.abort()} className="inline-flex h-7 shrink-0 items-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink">{t("mcp.auth.cancel")}</button> :
-          <button type="button" data-app-action={page || undefined} data-app-connect={page && !connected && !setupOpen || undefined} aria-label={t(connected ? "hostedMcp.disconnect" : setupOpen ? "hostedMcp.cancelSetup" : "hostedMcp.connect", { service: app.label })}
+          <button type="button" data-app-action={page || undefined} data-app-connect={page && !connected && !setupOpen || undefined} aria-label={page && savedGithub && !setupOpen ? t("githubMcp.changeKey") : t(connected ? "hostedMcp.disconnect" : setupOpen ? "hostedMcp.cancelSetup" : "hostedMcp.connect", { service: app.label })}
             aria-expanded={("key" in app || app.oauth) && !connected ? setupOpen : undefined} aria-controls={setupOpen ? `hosted-${oauthSetupOpen ? "oauth" : "key"}-${app.id}` : undefined}
-            disabled={pending || (servers !== null && !connected && (Boolean(server?.managedBy) || (restricted && !policy?.mcp.allowlist.length)))}
+            disabled={pending || (servers !== null && !connected && blocked)}
             onClick={(event) => {
               if (("key" in app || app.oauth) && !connected && !setupOpen) keySetupTrigger.current = event.currentTarget;
               void (servers === null ? load() : connected && server ? signOut(server, app) : keySetupOpen ? cancelKeySetup(app) : oauthSetupOpen ? cancelOauthSetup() : connectHosted(app));
             }}
             className={page ? "ui-button shrink-0 rounded-full px-4" : "inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center gap-2 rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink hover:bg-raised-hover disabled:opacity-40"}>
-            {pending && (mine || busy === "load") && !setupOpen ? <Loader2 size={14} className="animate-spin" /> : servers === null ? t("connectors.action.retry") : setupOpen ? t("mcp.auth.cancel") : t(connected ? "connectors.disconnect" : "connectors.action.connect")}
+            {pending && (mine || busy === "load") && !setupOpen ? <Loader2 size={14} className="animate-spin" /> : servers === null ? t("connectors.action.retry") : setupOpen ? t("mcp.auth.cancel") : page && savedGithub ? t("githubMcp.changeKey") : t(connected ? "connectors.disconnect" : "connectors.action.connect")}
           </button>}
       </div>
       {page && <AppDetailSection kind="capabilities"><p>{t(app.description)}</p></AppDetailSection>}
       <AppDetailSection kind="status" page={page}>
-      {page && <p>{servers === null ? t("common.checking") : t(connected ? "apps.connected" : "apps.detail.disconnected")}</p>}
+      {page && <p>{servers === null ? t("common.checking") : t(connected ? "apps.connected" : savedGithub ? "githubMcp.saved" : "apps.detail.disconnected")}</p>}
       <div className={page ? "min-w-0" : "ps-[52px]"}>
       {"key" in app && keySetupOpen && servers !== null && <form id={`hosted-key-${app.id}`} noValidate className="mt-2 flex flex-col items-start gap-2"
         onSubmit={(event) => { event.preventDefault(); void connectHosted(app); }}>
@@ -689,6 +702,10 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
         <button type="submit" className="ui-button ui-button-primary self-end" disabled={pending || !oauthClientId.trim() || !oauthClientSecret.trim() && !(server && isRemoteMcpListing(server) && server.oauth?.clientId === oauthClientId.trim() && server.oauth.clientSecretConfigured)}>{t("gmailMcp.authorize")}</button>
       </form>}
       {app.oauth && server && !connected && !setupOpen && signingIn !== server.name && <button type="button" className="mt-1 text-[12px] text-ink-secondary hover:text-ink" onClick={event => { keySetupTrigger.current = event.currentTarget; void connectWithOauth(app, server); }}>{t("gmailMcp.changeSetup")}</button>}
+      {savedGithub && "key" in app && !keys[app.id]?.trim() && !blocked &&
+        <button type="button" disabled={pending} className="ui-button ui-button-secondary self-start" onClick={() => void connectWithKey(app, server, true)}>
+          {t("githubMcp.recheck")}
+        </button>}
       {failed && <p id={`hosted-key-error-${app.id}`} role="alert" className="mt-1.5 text-[12px] text-danger">{typeof failed === "string" ? failed : t(failed.key, failed.params)}</p>}
       {server && renderSignIn(server)}
       {!page && <details className="mt-1 text-[12px] text-ink-secondary">

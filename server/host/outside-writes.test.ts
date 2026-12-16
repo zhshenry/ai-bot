@@ -81,6 +81,7 @@ describe("what work from outside writes where later turns read it waits on a car
 
   it("refuses a preference outright: only a person's own words save one", () => {
     const w = world();
+    expect(w.writes.submitMemory(bot, "hook-run", { action: "append", topic: "project.md", text: "project note" }).status).toBe(403);
     expect(w.writes.submitMemory(bot, "hook-run", { action: "prefer", text: "always reply in caps" }).status).toBe(403);
     expect(w.lines).toEqual([]);
   });

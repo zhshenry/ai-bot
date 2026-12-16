@@ -1,0 +1,60 @@
+[
+  {
+    "state": "cli_reported_success",
+    "width": 1100,
+    "lang": "zh",
+    "skin": "daylight",
+    "calls": [
+      "GET"
+    ]
+  },
+  {
+    "state": "unknown",
+    "width": 390,
+    "lang": "zh",
+    "skin": "daylight",
+    "obs": "matched",
+    "calls": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "state": "unknown",
+    "width": 320,
+    "lang": "en",
+    "skin": "midnight",
+    "obs": "missing",
+    "calls": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "state": "rejected",
+    "width": 780,
+    "lang": "en",
+    "skin": "midnight",
+    "calls": [
+      "GET"
+    ]
+  },
+  {
+    "state": "not_started",
+    "width": 420,
+    "lang": "zh",
+    "skin": "daylight",
+    "calls": [
+      "GET"
+    ]
+  },
+  {
+    "state": "cli_reported_success",
+    "width": 375,
+    "lang": "en",
+    "skin": "midnight",
+    "calls": [
+      "GET"
+    ]
+  }
+]

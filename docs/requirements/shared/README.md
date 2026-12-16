@@ -18,6 +18,7 @@
 | REL018 | [Bot 记忆统一与会话笔记退役](rel018-bot-memory-simplification/proposal.md) |
 | REL019 | [工具审批与文件保护](rel019-tool-approval-and-file-protection/proposal.md)，专项通过；按用户要求保留 CLI 原系统执行，已撤除新增进程隔离；未发布 |
 | REL021 | [逐模型上下文预算](rel021-model-context-budget/proposal.md)，会话统一跟随模型、自动128K；本地实现及专项／实窗／构建／服务包验收通过，未发布 |
+| REL023 | [CodeHub 应用连接与合并请求检视](rel023-codehub-app-connection/proposal.md) |
 
 REL015 基础优化随 RC1、文字精简随 RC5 发布。12-08 第 2 步数据工具按需发现已实现，新会话主助手约 9.29K、普通 Bot 约 8.86K、30 技能约 9.95K，入口 26 → 24；均为字节粗估，首次数据脚本累计输入约增加 19.5%。本次尚未发布，第 3 步尚未实施；任务与实际验收见[数据工具按需发现](rel015-prompt-and-tool-context-budget/data-discovery-20261208.md)，原阶段见[验收记录](rel015-prompt-and-tool-context-budget/qa.md)。
 

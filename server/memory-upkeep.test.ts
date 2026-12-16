@@ -227,14 +227,14 @@ describe("organizing MEMORY.md", () => {
 });
 
 describe("filing finished work", () => {
-  it("offers a finished work log for filing with its date, and never a rule the person gave", () => {
+  it("asks the organizer to skip progress logs and keeps standing rules out of its candidates", () => {
     const text = "- 2026-09-01 · PR #12 for the billing page merged\n- 2026-09-20 · Never book red-eye flights\n- 2026-09-20 · Don't email Asha after 9pm\n";
     const candidates = organizeCandidates(text, TODAY, new Set());
     expect(candidates.map((e) => e.body)).toEqual(["PR #12 for the billing page merged"]);
     const prompt = organizePrompt(candidates, "", TODAY);
     expect(prompt).toContain("(today is 2026-09-25)");
     expect(prompt).toContain("[0] PR #12 for the billing page merged (noted 2026-09-01)");
-    expect(prompt).toContain('otherwise under "work-log"');
+    expect(prompt).toContain('Never move task progress, checkpoints or work logs into topics');
   });
 });
 
@@ -313,6 +313,19 @@ describe("the upkeep loop", () => {
   });
 
   const memory = () => readFileSync(join(workspaceDir(BOT.id), "MEMORY.md"), "utf8");
+
+  it("does not relearn checkpoints or existing setup rules as facts, topics or profile entries", async () => {
+    const text = "用户要求发送前逐次确认", state = "WeLink巡检水位 maxId=123";
+    BOT.soul = "- " + text;
+    try {
+      answers.push(JSON.stringify([{ text, evidence: text, kind: "decision" }, { text: state, evidence: state, kind: "fact", topic: "poll" }]));
+      const report = await upkeep().capture({ botId: BOT.id, threadId: "t1", turns: [{ person: text + "。" + state, bot: "OK" }] });
+      expect(report).toMatchObject({ added: 0, topics: 0, aboutMe: 0 });
+      expect(prompts[0]).toContain("Never store polling checkpoints");
+      expect(memory()).not.toContain(text);
+      expect(readMemoryTopic(BOT.id, "poll.md")).toBeNull();
+    } finally { delete BOT.soul; }
+  });
 
   it("captures new facts as dated, sourced entries, journaled as upkeep, and adds About me lines", async () => {
     ensureWorkspace(BOT.id);

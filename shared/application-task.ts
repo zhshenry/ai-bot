@@ -4,6 +4,7 @@ import { nativeApp } from "./native-cli.ts";
 export type TaskStatus = "created" | "pending" | "accepted" | "queued" | "waiting" | "completed" | "failed" | "stopped" | "unsent" | "unknown";
 export interface ApplicationReceipt {
   status: TaskStatus;
+  reason?: "invalidArgs" | "writerBusy" | "busy";
   sessionId?: string;
 }
 type Step = { name: string; input?: string; output?: string; ok?: boolean; partial?: boolean; clipped?: boolean; applicationReceipt?: ApplicationReceipt };
@@ -45,6 +46,7 @@ type Request = NonNullable<ReturnType<typeof applicationRequest>>;
 export function applicationResult(request: Request, tool: Step): ApplicationReceipt & { response?: string } {
   const unknown = { status: "unknown" } as const;
   if (tool.partial || tool.ok === undefined) return unknown;
+  if (!tool.ok && tool.applicationReceipt && (request.app === "codex" || request.app === "codex-desktop")) return tool.applicationReceipt;
   if (tool.clipped) return tool.applicationReceipt ?? unknown;
   const { app, creating, target } = request;
   const envelope = fields(tool.output);

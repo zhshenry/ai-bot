@@ -7,6 +7,17 @@ export const PRERELEASE_NOTICE = "本版为 RC 预发布版。已开启「接收
 const read = file => readFileSync(file, "utf8").replace(/^\uFEFF/, "");
 const json = file => JSON.parse(read(file));
 const header = version => new RegExp(`^## \\[${version.replaceAll(".", "\\.")}\\][^\\r\\n]*`, "m");
+const historyFile = "announcements/releases.json";
+function promotedHistory(run, sourceCandidate, rc) {
+  const history = JSON.parse(run("git", ["show", sourceCandidate + ":" + historyFile]));
+  if (history.releases[0]?.version !== rc.version) {
+    requireCheck(!run("git", ["ls-tree", sourceCandidate, "--", "docs/operations/release-notes.json"]), "Expected the frozen RC history.");
+    return history;
+  }
+  history.releases[0].version = rc.base;
+  history.updatedAt = new Date(Date.parse(history.updatedAt) + 1000).toISOString();
+  return history;
+}
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 function remoteTag(run, tag) {
@@ -41,6 +52,7 @@ export function prepareStableRelease({ run, gh, repo, root, now = new Date() }) 
   const format = JSON.parse(run("git", ["show", `${sourceCandidate}:server/data-format-released.json`]));
   const changelog = run("git", ["show", `${sourceCandidate}:CHANGELOG.md`]);
   requireCheck(pkg.version === parsed.version && format.version === parsed.version && header(parsed.version).test(changelog), "RC source version, data-format record and changelog must agree.");
+  const history = promotedHistory(run, sourceCandidate, parsed);
   const branch = `codex/stable-${parsed.base}-from-rc-${parsed.rc}`;
   const directory = path.join(root, ".aibot-scratch/worktrees", `stable-${parsed.base}-from-rc-${parsed.rc}`);
   requireCheck(!existsSync(directory), `Stable preparation already exists; inspect and continue it: ${directory}`);
@@ -50,6 +62,7 @@ export function prepareStableRelease({ run, gh, repo, root, now = new Date() }) 
   writeFileSync(path.join(directory, "package.json"), JSON.stringify({ ...pkg, version: parsed.base }, null, 2) + "\n");
   writeFileSync(path.join(directory, "server/data-format-released.json"), JSON.stringify({ ...format, version: parsed.base }, null, 2) + "\n");
   writeFileSync(path.join(directory, "CHANGELOG.md"), changelog.replace(header(parsed.version), `## [${parsed.base}] - ${date}`) + "\n");
+  if (history.releases[0]?.version === parsed.base) writeFileSync(path.join(directory, historyFile), JSON.stringify(history, null, 2) + "\n");
   const source = { version: parsed.base, sourceTag: release.tag_name, sourceCandidate, sourceReleaseId: release.id, preparedAt: now.toISOString() };
   mkdirSync(path.join(directory, "release/metadata"), { recursive: true });
   writeFileSync(path.join(directory, "release/metadata/source-rc.json"), JSON.stringify(source, null, 2) + "\n");
@@ -67,11 +80,12 @@ export function verifyStableSource({ run, gh, repo, root, version, source }) {
   const published = JSON.parse(run(gh, ["api", `repos/${repo}/releases/${source.sourceReleaseId}`]));
   requireCheck(published.tag_name === source.sourceTag && published.draft === false && published.prerelease === true, "The source RC must still be a published prerelease.");
   const changed = run("git", ["diff", "--name-only", source.sourceCandidate, "HEAD"]).split(/\r?\n/).filter(Boolean);
-  requireCheck(changed.every(file => ["package.json", "CHANGELOG.md", "server/data-format-released.json"].includes(file)), "Formal preparation must not include product changes after the source RC.");
+  requireCheck(changed.every(file => ["package.json", "CHANGELOG.md", "server/data-format-released.json", historyFile].includes(file)), "Formal preparation must not include product changes after the source RC.");
   for (const file of ["package.json", "server/data-format-released.json"]) {
     const original = JSON.parse(run("git", ["show", `${source.sourceCandidate}:${file}`])), current = json(path.join(root, file));
     requireCheck(original.version === rc.version && current.version === version && same({ ...current, version: rc.version }, original), `Only the version may change in ${file}.`);
   }
+  requireCheck(same(promotedHistory(run, source.sourceCandidate, rc), json(path.join(root, historyFile))), "Only the version may change in release history.");
   const original = run("git", ["show", `${source.sourceCandidate}:CHANGELOG.md`]), current = read(path.join(root, "CHANGELOG.md"));
   const oldHeading = header(rc.version).exec(original)?.[0];
   requireCheck(oldHeading && header(version).test(current) && current.replace(header(version), oldHeading).trim() === original.trim(), "Formal changelog content must come from the source RC.");

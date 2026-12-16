@@ -1,5 +1,53 @@
 # REL006 验收
 
+## Codex 续接与写入占用
+
+2026-12-16 · 适用于通过 Pi 的 `run_cli` 调用 Codex CLI 或 Desktop 内置引擎。旧消息缺少发送阶段证据时仍保留原有判断。
+
+本地定向回归 9 个文件、209 项通过，覆盖原生会话、Pi、共享控制、分页、卡片、上下文预算和预检选测。生产构建通过。扩大到 Codex 驱动套件时，Windows 拒绝为临时登录与配置文件创建符号链接，4 项失败。单独加载基线 `a3c4903c` 的 Codex 驱动与会话模块重跑，4 项同样失败。未改动登录目录策略或跳过这些断言。原始对照日志保存在本机 `.aibot-scratch/verify-evidence/rel006-writer/` 的 `cxmore.log` 和 `cxbase.log`。
+
+- [x] 临时任务只传应用和任务。续接指定 `threadId`，新建指定 `newConversation=true` 和现有项目目录。工具定义和执行入口都检查互斥关系，混传时不绑定、不发任务。
+- [x] 区分 AI Bot 内部互斥、原会话正在执行和恢复时的 `active writer` 拒绝。后者仅依据 `thread/resume` 的原生 RPC 错误判定。保留绑定，同一轮跳过对该会话的后续恢复请求。其他会话和下一轮可正常处理。没有直接删除锁、自动改建会话或强制转交。
+- [x] 开始调用 `turn/start` 后，响应丢失按状态未核实处理。只有匹配轮次的终态能确认失败或中断。回执随工具消息保存，分页裁剪后仍保留原因。卡片和详情使用同一说明，查看会话只读。
+- [x] 隔离验证覆盖错误参数、连续重复调用、不同目标、明确失败、丢失应答、被占用、恢复原会话、卡片展开和分页。界面使用合成记录，[桌面](evidence/codex-writer-20261216/cards-1320.png)、[窄窗](evidence/codex-writer-20261216/cards-390.png)、[详情](evidence/codex-writer-20261216/detail-390.png)。
+- [x] Desktop 26.1212.4238.0 内置引擎、独立用户目录、回环模拟模型服务。先创建并绑定会话，再用另一进程恢复并保持打开。持有方显示 `idle`，独立查询显示 `notLoaded`，实际写入遭拒，模型请求计数保持 1。退出持有方后原绑定仍在，显式续接同一 ID 成功，计数变为 2。没有使用真实账号、原桌面窗口或生产模型。
+- [ ] 后续核实真实桌面端的共享服务发现、来源和权限一致性、写入交接及版本兼容性。[官方 App Server 文档](https://learn.chatgpt.com/docs/app-server)描述显式监听和远程连接。现有 `app-server proxy` 用于连接可用的共享服务查询或控制指定活动轮次，不能据此判定任意桌面会话都接受新任务。本次未改发送通道。完整 Windows 候选、安装和发行另验。
+
+## 原生会话改名
+
+2026-12-16 · 通过 `coding_threads` 或 `codex_threads` 传入 `rename`、已定位的 `threadId` 和新标题。复用会话控制授权，Full 仍须确认。原生服务读回同一会话、项目、服务商与标题后才调用 `thread/name/set`，随后核对 `thread/read` 的 `name`。不拿预览冒充标题，不启动任务，不依赖共享运行服务。授权中目标变化会阻止写入，回读无凭据时标记结果未核实，不自动重试。
+
+- 使用本机 Desktop 内置 Codex 引擎、临时用户目录和回环模拟模型服务，通过 AI Bot 的实际连接器验证创建、续聊选模、拒绝改名、确认改名和重新读取。会话编号、项目、服务商和模型保持一致，只有两次实际任务请求。独立原生协议验证还覆盖了进程重启后的标题。
+- 关联 [CodeAI 改名与选模](../rel020-desktop-app-connections-and-checkin/qa.md#原生改名与选模)。同批隔离回归 8 个文件通过 231 项，另有 3 项既有用语待办。两个端到端文件通过 6 项。独立安装 CLI、真实账号、原窗口即时刷新及发行另验。
+
+
+## Codex 会话选模（2026-12-16）
+
+本次支持在原 Bot 对话中指定 Codex CLI 或 Codex Desktop 的下一轮任务。示例「查一下 Codex 的模型，给这个项目新开会话，用支持高推理的模型分析依赖」「继续刚才那条，换到另一款指定模型，用中等推理复核」。用户不需要复制已知的会话编号。切换随下一条实际任务提交，不发送占位消息。运行中追加、排队、停止和临时委派没有新增选模能力。
+
+- `coding_threads` 和 `codex_threads` 的 `models` 复用对应连接与历史读取权限。分页读取原生 `model/list`，只返回可见模型标识、声明的推理强度和默认标记。目录不证明账号有额度或服务商能执行。
+- `run_cli` 继续要求任务内容。新建使用 `newConversation` 和原有 `projectPath`，续聊使用已确定的 `threadId`，可分别提供 `model` 和 `effort`。未指定时按原有默认和续聊规则处理。不新增授权方式，不更改用户的全局配置。
+- 保留原模型用于发起前的身份校验。连接器重新读取目标引擎目录，按原服务商执行 `thread/start` 或 `thread/resume`，核对返回的模型、供应商和续聊 ID，随后通过 `turn/start` 提交选择。不可核实、模型不可选、档位不支持或目标变化均拒绝，未知提交不重发。若新建已返回但模型不符，可能已有空会话，先核对原生历史。
+- `configuredModel` 说明引擎确认的会话配置，`requestedEffort` 说明本轮请求的档位。不推断云端实际路由。原生服务重启后未指定强度可能回归默认，需要固定时每轮指定。协议依据见 [Codex App Server](https://developers.openai.com/codex/app-server/)。
+
+### 本机验证
+
+Windows、本机仅发现 Desktop 内置 `codex-cli 0.178.0-alpha.5`。核对本机生成的 schema，使用隔离 HOME、CODEX_HOME、SQLite、AI Bot 数据目录和仅回环的模拟 Responses 服务。首次在沙箱内仅确认选模与回读，未收到服务请求，之后在沙箱外用相同隔离策略重验。通过实际 `createNativeCliApps` 连接 Desktop 引擎，回环端观测如下。
+
+| 操作 | 模拟服务收到的模型 | 推理强度 |
+| --- | --- | --- |
+| 新建，指定模型与强度 | gpt-6.3-astra | high |
+| 在同一会话换模，指定强度 | gpt-6.2-sol | medium |
+| 重新连接同一会话，不传选项 | gpt-6.2-sol | low |
+| 另建会话，仅指定强度 | gpt-6.3-astra | high |
+
+已回读原会话编号、项目、供应商一致。独立 CLI 使用隔离进程夹具。未调用真实模型、操作用户会话或验证原窗口刷新，独立安装的 CLI、真实账户权限、完整 Windows、安装与发行另验。
+
+### 检查范围
+
+- 运行 `pnpm exec vitest run --maxWorkers=1`，覆盖 `server/codex-conversations.test.ts`、`server/codex-conversations.e2e.test.ts`、`server/connector-capabilities.test.ts`、`server/native-cli-apps.test.ts`、`server/drivers/pi-agent.test.ts`、`scripts/testing/file-size-ratchet.test.ts`，6 文件 153 项通过。服务端 TypeScript 检查通过。先前扩展回归有 1 项普通工具调用参数数量失败，改为仅在有 WeLink 请求编号时透传第四参数，保留原有断言与审批。
+- 原有关键契约已包含 Pi 和 Codex 原生会话测试。本次跨进程测试与能力断言均修改，已核对交接选测覆盖四个测试文件。通用服务包、完整 Windows 八片和真实安装分开验收。本地 `release:handoff` 的首份输入缺少同期新增的发布说明，已按新格式补充。开发交接以最终文件对应的回执为准。
+
 2026-12-15 发行补记：Coding Agent 已知会话查询、实时状态和权限说明，以及已实现的 Grok／Pi／DSH／Hermes 原会话接入已发布；完整候选、安装和升级通过。真实账号／原窗口、支持版本及 Hermes 实机网关仍单独待验；Pi 隔离环境补修、原失败、只读定位和新增占用保护回归另有原件。 [v0.2.4-rc.4 发行与认证证据](../rel002-release-and-issue-workflow/release-v0.2.4-rc.4-20261215.md#rc-发行结果)。下文带日期的开发状态和原始边界保留。
 
 2026-12-15 RC4 Windows 补验修正：30 秒夹具准备未解决问题，已撤回。只读诊断在两个 Node 版本定位为隔离环境缺少完整可信 PowerShell 模块路径；现只指定 Windows 自带 CIM 模块目录，保留生产占用检查、原 10 秒限时和取消条件。新增隔离子进程的外部占用／退出后续跑回归并固定预检；本地七文件双 worker 通过，准确新候选 Windows、安装与升级仍待验。见 [根因、失败与修复原件](../rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.4-pi-environment-20261215/manifest.json)。

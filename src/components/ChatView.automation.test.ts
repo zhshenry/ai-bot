@@ -41,10 +41,10 @@ const pepper = (messages: Message[]): Bot => ({
 const dispatch = vi.fn();
 let root: Root;
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
-async function draw(messages: Message[]) {
+async function draw(messages: Message[], routineRuns: AppState["routineRuns"] = []) {
   const bot = pepper(messages);
   const state: AppState = {
-    ...initialState, connected: true, selectedId: "pepper", bots: [bot],
+    ...initialState, connected: true, selectedId: "pepper", bots: [bot], routineRuns,
     instances: [{ instanceId: "test", driverKind: "codex", displayName: "Test", snapshot: { state: "available" } } as InstanceInfo],
   };
   const value = { state, dispatch, flushBotPatches: async () => null, refreshInstances: async () => {}, refreshModels: async () => {} };
@@ -103,17 +103,53 @@ describe("an automation's line in the chat", () => {
     }
   });
 
-  it("is the bot's own message under the automation's name, with its run one click away", async () => {
+  it("shows live progress only at the reporting destination, without duplicating a report or a waiting card", async () => {
+    const run: AppState["routineRuns"][number] = { id: "run-1", routineId: "inbox", routineName: "Inbox brief", botId: "pepper", target: "bot", runOn: "maus",
+      status: "running", threadId: "run-1-thread", resultsThreadId: "main", sourceThreadId: "other", manual: false, scheduledFor: at(0), createdAt: at(0) };
+    const progress = () => document.querySelectorAll("[data-routine-progress]");
+    await draw(transcript([]), [run, { ...run, id: "quiet", resultMode: "silent" }, { ...run, id: "elsewhere", resultsThreadId: "other" },
+      { ...run, id: "finished", status: "completed" }, { ...run, id: "foreign", botId: "another" }]);
+    expect(progress()).toHaveLength(1);
+    expect(progress()[0]?.textContent).toContain("Inbox brief");
+    expect(progress()[0]?.textContent).toContain(t("routines.status.running"));
+    await draw(transcript([{ id: "report", parentId: "m2", role: "bot", kind: "text", text: "Ready", at: at(3), automation: line("run-1") }]), [run]);
+    expect(progress()).toHaveLength(0);
+    expect(document.querySelector('[data-routine-report="run-1"]')?.textContent).toContain("Ready");
+    await draw(transcript([{ id: "ask", parentId: "m2", role: "bot", kind: "options", at: at(3), automation: line("run-1", { copyOf: "request", needsYou: true }),
+      card: { title: "Check?", subtitle: "Choose one", options: ["A", "B"], requestId: "request", requestType: "question" } }]), [{ ...run, status: "waiting" }]);
+    expect(progress()).toHaveLength(0);
+    expect(caption("run-1")).not.toBeNull();
+  });
+
+  it("opens the execution record in the report card without switching chats or writing read state", async () => {
     await draw(transcript([{ id: "r1", parentId: "m2", role: "bot", kind: "text", text: "Acme replied about the order.", at: at(3), automation: line("run-1") }]));
     const label = caption("run-1");
     expect(label?.textContent).toContain("Inbox brief");
     expect(label?.querySelector("time")?.getAttribute("datetime")).toBe(new Date(at(0)).toISOString());
     expect(document.querySelector('[data-mid="r1"]')?.textContent).toContain("Acme replied about the order.");
-    const open = label?.querySelector<HTMLButtonElement>("button");
+    const open = document.querySelector<HTMLButtonElement>('[data-routine-report="run-1"] [data-run-record]');
     expect(open?.textContent).toBe(t("chat.automation.openRun"));
     dispatch.mockClear();
-    flushSync(() => open!.click());
-    expect(dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "pepper", threadId: "run-1-thread" });
+    const fetch = vi.fn(async () => Response.json({ messages: [
+      { id: "start", role: "user", kind: "text", text: '[Scheduled routine "Inbox brief" — do this now:]\nTrigger id: inbox\nCheck email', at: at(1) },
+      { id: "step", role: "bot", kind: "text", text: "Checked mail.", at: at(2) },
+      { id: "internal", role: "bot", kind: "digest", text: "[digest] Checked mail.", at: at(3) },
+    ] }));
+    vi.stubGlobal("fetch", fetch);
+    try {
+      flushSync(() => open!.click());
+      await settle();
+      expect(document.querySelector('[data-routine-report="run-1"]')?.textContent).toContain("Checked mail.");
+      const history = document.querySelector("[data-inbox-history-body]")?.textContent;
+      expect(history).toContain("Check email");
+      expect(history).not.toMatch(/Trigger id|do this now|\[digest\]/);
+      expect(open!.getAttribute("aria-expanded")).toBe("true");
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(fetch).toHaveBeenCalledWith(expect.stringContaining("/api/threads/run-1-thread/messages"), expect.anything());
+      expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "switchTask" }));
+      flushSync(() => open!.click());
+      expect(document.querySelector('[data-routine-report="run-1"]')?.textContent).not.toContain("Checked mail.");
+    } finally { vi.stubGlobal("fetch", () => new Promise(() => {})); }
     expect(caption("m2")).toBeNull();
   });
 
@@ -154,6 +190,49 @@ describe("an automation's line in the chat", () => {
     expect(caption("run-1")?.textContent).toContain(t("chat.automation.needsYou"));
     await draw(named(false));
     expect(caption("run-1")?.textContent).not.toContain(t("chat.automation.needsYou"));
+  });
+
+  it("keeps the run record with the question actions and the answer distinct from completion", async () => {
+    const question: Message = { id: "task-question", parentId: "m2", role: "bot", kind: "options", at: at(3),
+      automation: line("run-1", { copyOf: "original", needsYou: true }),
+      card: { title: "Account", subtitle: "Which account?", options: [], requestId: "ask-1", requestType: "question",
+        questionRequest: { version: 1, questions: [{ question: "Which account?", options: [{ label: "Work" }, { label: "Home" }] }] } } };
+    await draw(transcript([question]));
+    const section = document.querySelector("[data-routine-interaction]")!;
+    expect(section.querySelector(".answer-navigation [data-run-record]")).not.toBeNull();
+    expect(section.textContent).toContain(t("chat.automation.answer"));
+    expect(section.querySelectorAll("[data-run-record]")).toHaveLength(1);
+    await draw(transcript([{ ...question, card: { ...question.card!, answered: "answer", answeredText: "Work" } }]));
+    expect(caption("run-1")?.textContent).toContain(t("question.status.answered"));
+    expect(caption("run-1")?.textContent).not.toContain(t("routines.goal.completed"));
+    expect(section.textContent).toContain("Work");
+    expect(section.textContent).not.toContain("Home");
+    expect(section.querySelectorAll("[data-run-record]")).toHaveLength(1);
+    await draw(transcript([{ ...question, card: { ...question.card!, answered: "deny" } }]));
+    expect(caption("run-1")?.textContent).toContain(t("chat.automation.skipped"));
+    expect(section.querySelector(".answer-navigation [data-run-record]")).toBeNull();
+    await draw(transcript([{ ...question, automation: undefined }]));
+    expect(document.querySelector("[data-routine-interaction], [data-run-record]")).toBeNull();
+    expect(document.querySelector(".answer-navigation")?.textContent).toContain(t("question.done"));
+  });
+
+  it("distinguishes a tool decision from the task outcome", async () => {
+    const message: Message = { id: "tool", role: "bot", kind: "options", parentId: "m2", at: at(3),
+      automation: line("run-1", { copyOf: "tool", needsYou: true }),
+      card: { title: "Inspect", subtitle: "Check", options: ["Allow", "Deny"], tool: "Bash", requestId: "tool" } };
+    await draw(transcript([message]));
+    expect(caption("run-1")?.textContent).toContain(t("chat.automation.authorize"));
+    expect(document.querySelector("[data-tool-approval-actions] [data-run-record]")).not.toBeNull();
+    await draw(transcript([{ ...message, card: { ...message.card!, expired: true } }]));
+    expect(caption("run-1")?.textContent).toContain(t("chat.automation.expired"));
+    expect(document.querySelector("[data-tool-approval-actions]")).toBeNull();
+    for (const [answered, label] of [["allow", "approval.status.allowed"], ["deny", "approval.status.denied"]] as const) {
+      await draw(transcript([{ ...message, card: { ...message.card!, answered } }]));
+      expect(caption("run-1")?.textContent).toContain(t(label));
+      expect(document.querySelectorAll("[data-run-record]")).toHaveLength(1);
+    }
+    await draw(transcript([{ ...message, kind: "text", card: undefined, text: "One failed", automation: line("run-1", { failed: true, partial: true }) }]));
+    expect(caption("run-1")?.textContent).toContain(t("chat.automation.partial"));
   });
 
   it("labels a copy of a card the run waits on the same way", async () => {

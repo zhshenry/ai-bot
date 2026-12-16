@@ -11,7 +11,8 @@ export function runtimeRequestCardFields(event: RequestOpened, context: RequestC
   const { permission, guestDriven } = context;
   const questions = event.questions?.length ? event.questions : undefined;
   return {
-    subtitle: event.summary,
+    subtitle: event.reviewReason && event.summary.startsWith(event.reviewReason + "\n\n")
+      ? event.summary.slice(event.reviewReason.length + 2) : event.summary,
     ...(event.summaryCode ? {
       summaryCode: event.summaryCode,
       ...(event.summaryParams ? { summaryParams: event.summaryParams } : {}),
@@ -27,8 +28,8 @@ export function runtimeRequestCardFields(event: RequestOpened, context: RequestC
     allowKey: context.allowKey,
     // A guest's turn cannot leave a session grant behind.
     allowSession: permission && event.allowSession && !event.requiresExplicitApproval && !guestDriven ? true : undefined,
-    held: context.held,
-    heldCode: context.heldCode,
+    held: event.reviewReason ?? context.held,
+    heldCode: event.reviewReason ? undefined : context.heldCode,
     approvalScope: event.approvalScope,
   };
 }

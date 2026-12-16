@@ -1,3 +1,4 @@
+import { welinkSendFields } from "../../shared/welink-send";
 import type { Message } from "@/state/store";
 
 export interface CommunicationContent {
@@ -10,6 +11,7 @@ export interface CommunicationContent {
   messageId?: string;
   sourceId?: string;
   bodyKey?: string;
+  pageQuery?: string;
   conversationName?: string;
   quotedText?: string;
   incompleteFields?: boolean;
@@ -20,6 +22,8 @@ export interface CommunicationContent {
   time?: number;
   conversation?: string;
   partial?: boolean;
+  previewOnly?: boolean;
+  hasAttachments?: boolean;
   attachments?: Array<{ name: string; size: number }>;
 }
 
@@ -55,18 +59,8 @@ export function communicationDraft(message: Message): CommunicationContent | und
     if (input.cc !== undefined && !strings(input.cc) || input.bcc !== undefined && !strings(input.bcc)) return;
     return { kind: "mail", direction: "draft", text: input.text, to: strings(input.to), cc: strings(input.cc), bcc: strings(input.bcc), subject: input.subject };
   }
-  if (name !== "WELINK_WRITE" || input.service !== "im" || !["send-to-user", "send-to-group"].includes(String(input.subcommand))) return;
-  const args = strings(input.args);
-  if (!args || args.length !== 4) return;
-  const fields = new Map<string, string>();
-  for (let i = 0; i < args.length; i += 2) {
-    if (!args[i]?.startsWith("--") || fields.has(args[i]!)) return;
-    fields.set(args[i]!, args[i + 1]!);
-  }
-  const recipient = input.subcommand === "send-to-user" ? fields.get("--receiver") : fields.get("--group-id");
-  const text = fields.get("--text");
-  if (!recipient || text === undefined) return;
-  return { kind: "message", direction: "draft", text, to: [recipient] };
+  const fields = name === "WELINK_WRITE" && welinkSendFields(input);
+  if (fields) return { kind: "message", direction: "draft", text: fields.text, to: [fields.recipient] };
 }
 
 export function isCommunicationActivity(message: Message): boolean {
@@ -85,7 +79,7 @@ function address(value: unknown): string | undefined {
 
 const recipients = (value: unknown) => Array.isArray(value) ? value.map(address).filter((item): item is string => item !== undefined) : undefined;
 
-function received(value: Record<string, unknown>, mail: boolean): CommunicationContent | undefined {
+function received(value: Record<string, unknown>, mail: boolean, context = value): CommunicationContent | undefined {
   const text = typeof value.text === "string" ? value.text : typeof value.preview === "string" ? value.preview : undefined;
   if (text === undefined) return;
   const attachments = Array.isArray(value.attachments) ? value.attachments.filter(object).filter(item => typeof item.name === "string" && typeof item.size === "number" && item.size >= 0).map(item => ({ name: item.name as string, size: item.size as number })) : undefined;
@@ -94,7 +88,10 @@ function received(value: Record<string, unknown>, mail: boolean): CommunicationC
     conversationName: typeof value.conversationName === "string" ? value.conversationName : undefined,
     quotedText: typeof value.quotedText === "string" ? value.quotedText : undefined,
     incompleteFields: value.subjectTruncated === true || Number(value.omittedRecipients) > 0 || Number(value.omittedAttachments) > 0,
-    isSelf: !mail && value.isSelf === true,
+    isSelf: mail ? context.mailboxVerified === true && typeof context.mailbox === "string" && !!context.mailbox &&
+      object(value.from) && String(value.from.address ?? value.from.emailAddress ?? "").toLowerCase() === context.mailbox.toLowerCase() : value.isSelf === true,
+    previewOnly: context.kind === "welink-mail-messages",
+    hasAttachments: value.hasAttachments === true,
     messageId: typeof value.id === "string" ? value.id : undefined,
     from: address(value.from ?? value.sender), senderName: typeof value.senderName === "string" ? value.senderName : object(value.from) && typeof value.from.name === "string" ? value.from.name : undefined,
     to: recipients(value.to), cc: recipients(value.cc), subject: typeof value.subject === "string" ? value.subject : undefined,
@@ -105,10 +102,29 @@ function received(value: Record<string, unknown>, mail: boolean): CommunicationC
   };
 }
 
+function distinctMail(records: CommunicationContent[]) {
+  const result: CommunicationContent[] = [];
+  const positions = new Map<string, number>();
+  for (const item of records) {
+    const index = item.messageId ? positions.get(item.messageId) : undefined;
+    if (index === undefined) {
+      if (item.messageId) positions.set(item.messageId, result.length);
+      result.push(item);
+    } else {
+      const previous = result[index]!;
+      const best = previous.partial && (!item.partial || previous.previewOnly && !item.previewOnly || !previous.bodyKey && item.bodyKey) ? item : previous;
+      result[index] = { ...best, conversation: best.conversation || previous.conversation || item.conversation,
+        time: best.time ?? previous.time ?? item.time, subject: best.subject || previous.subject || item.subject };
+    }
+  }
+  return result;
+}
+
 export function communicationGroups(records: CommunicationContent[]): CommunicationContent[][] {
   const groups: CommunicationContent[][] = [];
   const threads = new Map<string, CommunicationContent[]>();
-  for (const record of records) {
+  const rows = records.every(item => item.kind === "mail") ? distinctMail(records) : records;
+  for (const record of rows) {
     if (record.direction !== "received" || !record.conversation?.trim()) {
       groups.push([record]);
       continue;
@@ -138,21 +154,21 @@ function communicationResult(message: Message) {
   return decoded(message.tool.output);
 }
 
-function records(value: Record<string, unknown>): CommunicationContent[] {
+export function communicationRecords(value: Record<string, unknown>): CommunicationContent[] {
   const mail = value.kind === "welink-mail-message" || value.kind === "welink-mail-messages";
   if (value.kind === "welink-message" || value.kind === "welink-mail-message") {
     const content = received(value, mail); return content ? [content] : [];
   }
   if (!["welink-messages", "welink-mail-messages"].includes(String(value.kind)) || !Array.isArray(value.items)) return [];
   return value.items.filter(object).flatMap(item => {
-    const content = received({ conversationName: value.conversationName, ...item, conversation: typeof item.conversation === "string" ? item.conversation : value.conversation, readRequired: mail || item.readRequired }, mail);
+    const content = received({ conversationName: value.conversationName, ...item, conversation: typeof item.conversation === "string" ? item.conversation : value.conversation, readRequired: mail || item.readRequired }, mail, value);
     return content ? [content] : [];
   });
 }
 
 export function communicationResults(message: Message): CommunicationContent[] {
   const value = communicationResult(message);
-  return value ? records(value) : [];
+  return value ? communicationRecords(value) : [];
 }
 
 interface Batch {
@@ -161,8 +177,10 @@ interface Batch {
   messages: Message[];
   records: CommunicationContent[];
   contacts: Map<string, string>;
+  folders: Set<string>;
   checked: Set<string>;
   gaps: Map<string, string>;
+  pending: Map<string, { source: string; conversation: string; cursor?: string }>;
 }
 
 export function communicationBatches(messages: readonly Message[]) {
@@ -173,7 +191,7 @@ export function communicationBatches(messages: readonly Message[]) {
     const key = JSON.stringify([mail, typeof result?.accountKey === "string" && result.accountKey.trim() ? ["account", result.accountKey] : ["row", message.id]]);
     let batch = batches.get(key);
     if (!batch) {
-      batch = { key, mail, messages: [], records: [], contacts: new Map(), checked: new Set(), gaps: new Map() };
+      batch = { key, mail, messages: [], records: [], contacts: new Map(), folders: new Set(), checked: new Set(), gaps: new Map(), pending: new Map() };
       batches.set(key, batch);
     }
     batch.messages.push(message);
@@ -181,8 +199,26 @@ export function communicationBatches(messages: readonly Message[]) {
     if (result.kind === "welink-messages" && typeof result.conversation === "string" && result.conversation.trim() && Array.isArray(result.items)) {
       batch.checked.add(result.conversation);
     }
-    if (object(result.coverage)) {
+    if (result.kind === "welink-mail-messages") {
+      batch.folders.add(object(result.resume) && typeof result.resume.folder === "string" ? result.resume.folder : "");
+      if (typeof result.queryId === "string") {
+        if (typeof result.nextCursor === "string" && result.nextCursor) {
+          batch.pending.set(result.queryId, { source: message.id, conversation: "", cursor: result.nextCursor });
+        } else batch.pending.delete(result.queryId);
+      }
+    }
+    if (object(result.coverage) && result.kind !== "welink-mail-message") {
       const query = typeof result.queryId === "string" ? result.queryId : message.id;
+      if (result.kind === "welink-messages" && typeof result.conversation === "string") {
+        if (result.coverage.complete === true) batch.pending.delete(query);
+        if (result.coverage.complete === false) {
+          const flags = object(result.source) && Array.isArray(result.source.args) ? result.source.args : [];
+          const forward = flags.some((v, i) => v === "--query-direction" ? Number(flags[i + 1]) === 1 : typeof v === "string" && v.startsWith("--query-direction=") && Number(v.split("=")[1]) === 1);
+          const cursor = !forward && typeof result.nextCursor === "string" && typeof result.queryId === "string" &&
+            ["more-messages", "reading-budget"].includes(String(result.coverage.reason)) ? result.nextCursor : undefined;
+          batch.pending.set(query, { source: message.id, conversation: result.conversation, cursor });
+        }
+      }
       if (result.coverage.complete === true) batch.gaps.delete(query);
       else if (result.coverage.complete === false) batch.gaps.set(query, String(result.coverage.reason ?? "unknown"));
     }
@@ -191,7 +227,7 @@ export function communicationBatches(messages: readonly Message[]) {
         if (typeof contact.id === "string") batch.contacts.set((contact.group ? "group:" : "user:") + contact.id, typeof contact.name === "string" ? contact.name : contact.id);
       }
     } else {
-      for (const data of records(result)) batch.records.push({ ...data, sourceId: message.id });
+      for (const data of communicationRecords(result)) batch.records.push({ ...data, sourceId: message.id });
     }
   }
   return [...batches.values()].map(batch => {

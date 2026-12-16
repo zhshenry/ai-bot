@@ -36,7 +36,7 @@ export function isStatusActivity(message: Message): boolean {
 export function isToolStep(message: Message): message is Message & { tool: NonNullable<Message["tool"]> } {
   const tool = message.tool;
   if (message.kind !== "activity" || !tool) return false;
-  if (message.comm || message.threadRef || message.relay || message.checkBack || message.dataResult || isStatusActivity(message) || applicationRequest(message) || isCommunicationActivity(message)) return false;
+  if (tool.gitReceipt || message.comm || message.threadRef || message.relay || message.checkBack || message.dataResult || isStatusActivity(message) || applicationRequest(message) || isCommunicationActivity(message)) return false;
   return failedTurnCause(tool.name) === null;
 }
 

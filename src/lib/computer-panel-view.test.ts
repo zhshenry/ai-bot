@@ -46,18 +46,18 @@ describe("computer panel view availability", () => {
     expect(resolveComputerPanelView("android")).toBe("computer");
   });
 
-  it("keeps Files available", () => {
-    expect(resolveComputerPanelView("files")).toBe("files");
+  it("returns a stored Files view to Screen", () => {
+    expect(resolveComputerPanelView("files")).toBe("computer");
+    expect(readComputerPanelView("scout", { getItem: () => "files" })).toBe("computer");
   });
 
-  it("offers only Screen, Browser, Data and Files", () => {
-    expect(computerPanelTabs()).toEqual(["computer", "browser", "data", "files"]);
+  it("offers only Screen, Browser and Data", () => {
+    expect(computerPanelTabs()).toEqual(["computer", "browser", "data"]);
   });
 
   it("keeps a view whose trigger is on the row", () => {
     for (const view of ["computer", "browser", "data"] as const) {
       expect(resolveComputerPanelView(view)).toBe(view);
     }
-    expect(resolveComputerPanelView("files")).toBe("files");
   });
 });

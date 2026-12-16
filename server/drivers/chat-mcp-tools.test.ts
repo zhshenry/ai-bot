@@ -326,6 +326,7 @@ describe("Chat MCP session", () => {
     const session = await mountChatTools(mountAs === "browser" ? { browser: f.server } : { custom: { browser: f.server } }, f.controller.signal, true);
     sessions.push(session);
     const name = session.definitions[0]!.function.name;
+    expect(session.view(name, {}).kind).toBe(dropped ? "browser" : undefined);
     await session.execute(name, { url: " " }, f.controller.signal);
     await session.execute(name, { url: "https://example.com" }, f.controller.signal);
     const calls = f.read().calls.filter((call) => call.method === "tools/call").map((call) => call.params?.arguments);

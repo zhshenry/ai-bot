@@ -1,5 +1,6 @@
 // The bot never holds the password: in-page scripts carry no secret and answer booleans, values go in as real typing over
 // the engine's loopback relay (never on a command line), and the bot hears what was filled or why not, never a value.
+import { loginPagePolicy } from "./lan-login.ts";
 import { randomBytes } from "node:crypto";
 
 import { loginLabel, loginOriginCheck, loginPageCheck, loginPlace, loginSite, type LoginPlace, type LoginSource } from "../shared/logins.ts";
@@ -375,21 +376,24 @@ export async function fillLogin(input: FillLoginInput, deps: FillLoginDeps): Pro
     return { ok: false, text: "The browser has no page open. Open the site's login page first, then call fill_login." };
   }
   // The page must be one a login may ever be filled on before any login is looked at.
-  const fillable = loginPageCheck(pageUrl);
+  const fillable = await loginPagePolicy(pageUrl);
   if (!fillable.ok) {
     return { ok: false, host: fillable.pageHost ?? undefined, text: fillable.reason === "insecure"
-      ? `This page (${fillable.pageHost}) is not secure (http, not https). fill_login only fills https pages, or http on this computer.`
+      ? `This page (${fillable.pageHost}) is not secure (http, not https). Use an HTTPS login page or request_sign_in. HTTP autofill requires a matching saved intranet host.`
       : "The current page is not a web page fill_login can fill. Open the site's login page, then call fill_login." };
   }
   const pageHost = fillable.pageHost;
-  const runOptions = { submit: input.submit !== false, host: pageHost, deps, now, sleep };
+  const intranetOrigin = "intranetOrigin" in fillable ? fillable.intranetOrigin : undefined;
+  const runOptions = { intranetOrigin, submit: input.submit !== false, host: pageHost, deps, now, sleep };
   const email = input.email?.trim();
+  if (intranetOrigin && email) return { ok: false, host: pageHost, text: "For intranet HTTP use fill_login without email and a saved login for this exact host." };
   if (email !== undefined && email !== "") {
     if (!ADDRESS.test(email)) return { ok: false, host: pageHost, text: `${JSON.stringify(email.slice(0, 80))} is not an email address. Call fill_login with the person's whole address.` };
     return new LoginRun(addressOnly(pageHost, email), { ...runOptions, addressOnly: true }).run();
   }
-  const all = await input.candidates(pageHost);
-  if (!all.length && deps.emailCode) {
+  const candidates = await input.candidates(pageHost);
+  const all = intranetOrigin ? candidates.filter(login => login.source !== "1password" && login.hosts.includes(pageHost)) : candidates;
+  if (!all.length && !intranetOrigin && deps.emailCode) {
     const run = new LoginRun(addressOnly(pageHost, ""), { ...runOptions, addressOnly: true });
     if (await run.onlyWantsACode()) return run.run();
   }
@@ -412,7 +416,7 @@ export async function fillLogin(input: FillLoginInput, deps: FillLoginDeps): Pro
     return { ok: false, host: pageHost, text: `There are ${chosen.length} saved logins for ${pageHost}: ${usernames(chosen)}${byName}` };
   }
   const login = chosen[0]!;
-  if (!loginOriginCheck(pageUrl, login).ok) {
+  if (!intranetOrigin && !loginOriginCheck(pageUrl, login).ok) {
     return { ok: false, host: pageHost, text: `This page's host (${pageHost}) is not one the saved login for ${loginLabel(login)} fills on.` };
   }
   return new LoginRun(login, runOptions).run();
@@ -456,6 +460,7 @@ class LoginRun {
   private readonly now: () => number;
   private readonly sleep: (ms: number) => Promise<void>;
   private readonly host: string;
+  private readonly intranetOrigin?: string;
   private deadline: number;
   private readonly addressOnly: boolean;
   private submittedAt: number | null = null;
@@ -466,11 +471,12 @@ class LoginRun {
   private secrets: { password: string; totp: TotpKey | null } | null = null;
   private secretUrl: string | null = null;
 
-  constructor(login: FillCandidate, options: { submit: boolean; host: string; deps: FillLoginDeps; now: () => number; sleep: (ms: number) => Promise<void>; addressOnly?: boolean }) {
+  constructor(login: FillCandidate, options: { intranetOrigin?: string; submit: boolean; host: string; deps: FillLoginDeps; now: () => number; sleep: (ms: number) => Promise<void>; addressOnly?: boolean }) {
     this.login = login;
     this.addressOnly = options.addressOnly === true;
     this.submit = options.submit;
     this.host = options.host;
+    this.intranetOrigin = options.intranetOrigin;
     this.deps = options.deps;
     this.now = options.now;
     this.sleep = options.sleep;
@@ -478,6 +484,9 @@ class LoginRun {
   }
 
   private stillHere(href: string): boolean {
+    if (this.intranetOrigin) {
+      try { return new URL(href).origin === this.intranetOrigin; } catch { return false; }
+    }
     return loginOriginCheck(href, this.login).ok;
   }
 

@@ -1,3 +1,4 @@
+import { isWelinkSend } from "../../shared/welink-send.ts";
 import { z } from "zod";
 import type { officeRunner } from "./cli.ts";
 import { setTimeout as delay } from "node:timers/promises";
@@ -27,8 +28,8 @@ const readFlags: Record<string, readonly string[]> = {
 const blockedFlag = /^(?:--(?:config|config-file|profile|env|environment|base-url|url|host|endpoint|server|token|access-token|refresh-token|password|credential|credentials|proxy|help|version)|-[hV])(?:=|$)/i;
 export const WELINK_TOOLS = [
   { name: "WELINK_HELP", description: "Read the supported WeLink commands, exact read flags and operation examples before calling WELINK_READ or WELINK_WRITE. No platform request is made.", inputSchema: { type: "object", properties: {}, additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: false } },
-  { name: "WELINK_READ", description: "Read WeLink messages, people, mail, calendar, meetings and OneBox. IM history returns short previews; messages.cursor pages the same query, messages.read opens a returned ref, messages.offset continues its text. Keep args/range unchanged while paging. messages.refresh gets new or edited messages; messages.repeat explicitly rereads, within the turn budget. For broad history, summarize each batch with message IDs and expand only relevant bodies. Report checked chats and uncovered ranges. Recent chats are limited to 50, never the entire account. Distinguish new messages from unread and inferred action items. Use messages.read, never bodyKey. Commands: " + JSON.stringify(READS), inputSchema: { type: "object", properties: { service: { type: "string", enum: Object.keys(READS) }, subcommand: { type: "string" }, args: { type: "array", items: { type: "string" }, maxItems: 100 }, messages: WELINK_MESSAGE_OPTIONS }, required: ["service", "subcommand"], additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
-  { name: "WELINK_WRITE", description: "Perform one explicitly confirmed WeLink send, meeting/calendar change, mail operation or OneBox file operation. Every call asks the user, including Full access. Show the exact recipient, content, files and arguments. Never retry an unknown result. Commands: " + JSON.stringify(WRITES), inputSchema: { type: "object", properties: { service: { type: "string", enum: Object.keys(WRITES) }, subcommand: { type: "string" }, args: { type: "array", items: { type: "string" }, maxItems: 100 } }, required: ["service", "subcommand"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true } },
+  { name: "WELINK_READ", description: "Read WeLink messages, people, calendar, meetings and OneBox. For WeLink mail use WELINK_MAIL_* directly. Do not guess --format or fall back to a different mailbox. IM history returns short previews; messages.cursor pages the same query, messages.read opens a returned ref, messages.offset continues its text. For a full day or range set messages.start/end (ISO with timezone, end exclusive). Follow nextCursor automatically with unchanged args/range until coverage.complete, budget, failure or no progress. Do not ask between pages. messages.refresh gets new or edited messages; messages.repeat explicitly rereads, within the turn budget. For broad history, summarize each batch with message IDs and expand only relevant bodies. Report checked chats and uncovered ranges. Recent chats are limited to 50, never the entire account. Distinguish new messages from unread and inferred action items. Use messages.read, never bodyKey. Commands: " + JSON.stringify(READS), inputSchema: { type: "object", properties: { service: { type: "string", enum: Object.keys(READS) }, subcommand: { type: "string" }, args: { type: "array", items: { type: "string" }, maxItems: 100 }, messages: WELINK_MESSAGE_OPTIONS }, required: ["service", "subcommand"], additionalProperties: false }, annotations: { readOnlyHint: true, openWorldHint: true } },
+  { name: "WELINK_WRITE", description: "Perform one explicitly confirmed WeLink send, meeting/calendar change, mail operation or OneBox file operation. Every call asks the user, including Full access. Show the exact recipient, content, files and arguments. For IM use --receiver (user) or --group-id (group) and --text. Report only the returned state. A success receipt or similar history is not delivery or read evidence. Never automatically resend. Commands: " + JSON.stringify(WRITES), inputSchema: { type: "object", properties: { service: { type: "string", enum: Object.keys(WRITES) }, subcommand: { type: "string" }, args: { type: "array", items: { type: "string" }, maxItems: 100 } }, required: ["service", "subcommand"], additionalProperties: false }, annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true } },
 ];
 export function welinkHelp() {
   return { readCommands: READS, readOptions: readFlags, writeCommands: WRITES,
@@ -38,6 +39,7 @@ export function welinkHelp() {
       { service: "mail", subcommand: "get", args: ["--item-id", "<ItemId>"] },
       { service: "calendar", subcommand: "list", args: ["--tz", "China Standard Time", "--start", "YYYY-MM-DD", "--end", "YYYY-MM-DD"] },
       { service: "im", subcommand: "send-to-user", args: ["--receiver", "<w3account>", "--text", "message"] },
+      { service: "im", subcommand: "send-to-group", args: ["--group-id", "<group ID>", "--text", "message"] },
       { service: "mail", subcommand: "send", args: ["--to", "recipient@example.com", "--subject", "subject", "--body", "body"] },
       { service: "meeting", subcommand: "create", args: ["--start-time", "<epoch-ms>", "--end-time", "<epoch-ms>", "--subject", "subject", "--meeting-user-list", "<w3account>"] },
       { service: "calendar", subcommand: "create", args: ["--subject", "subject", "--start", "YYYY-MM-DDTHH:mm:ss", "--end", "YYYY-MM-DDTHH:mm:ss"] },
@@ -60,7 +62,7 @@ export async function checkWelinkAccount(runner: Pick<ReturnType<typeof officeRu
   throw new OfficeOperationError(auth.account && auth.account !== account ? "account_changed" : auth.state === "client-closed" ? "client_closed"
     : auth.state === "needs-login" ? "authentication_required" : "connection_failed", "account_check");
 }
-export async function callWelink(runner: Pick<ReturnType<typeof officeRunner>, "run">, account: string, name: string, value: unknown, signal: AbortSignal, maintenance?: WelinkAuth) {
+export async function callWelink(runner: Pick<ReturnType<typeof officeRunner>, "run">, account: string, name: string, value: unknown, signal: AbortSignal, maintenance?: WelinkAuth, beforeRun?: () => void) {
   signal.throwIfAborted();
   const input = command.parse(value), reads = name === "WELINK_READ", list = reads ? READS : WRITES;
   if (!["WELINK_READ", "WELINK_WRITE"].includes(name) || !list[input.service]?.includes(input.subcommand) || input.args.some(arg => blockedFlag.test(arg) || arg.includes("\0") || arg.startsWith("@"))) throw new Error("Office command is not permitted");
@@ -76,11 +78,13 @@ export async function callWelink(runner: Pick<ReturnType<typeof officeRunner>, "
   }
   let output: string;
   signal.throwIfAborted();
+  beforeRun?.();
   try { output = await runner.run([input.service, ...global, input.subcommand, ...local], 30_000, signal); }
   catch (error) {
     if (!reads || !officeFailure(error, name).retryable) throw error;
     await delay(250, undefined, { signal });
     await checkAccount();
+    beforeRun?.();
     output = await runner.run([input.service, ...global, input.subcommand, ...local], 30_000, signal);
   }
   try { await checkWelinkAccount(runner, account, signal); }
@@ -91,6 +95,15 @@ export async function callWelink(runner: Pick<ReturnType<typeof officeRunner>, "
   if (reads) return isWelinkMessageRead(name, input) ? { output, partial: false } : { output: output.slice(0, 50_000), partial: output.length > 50_000 };
   let receipt: Record<string, unknown> | undefined;
   try { receipt = JSON.parse(output); } catch {}
+  if (isWelinkSend(name, input)) {
+    const flags = [receipt?.ok, receipt?.success].filter(value => value !== undefined);
+    const codes = [receipt?.code, receipt?.resultCode].filter(value => value !== undefined);
+    const valid = flags.every(value => typeof value === "boolean") && codes.every(value => typeof value === "number" || typeof value === "string" && /^\d+$/.test(value));
+    const positive = flags.includes(true) || codes.some(value => ["0", "200"].includes(String(value)));
+    const negative = flags.includes(false) || codes.some(value => !["0", "200"].includes(String(value)));
+    const outcome = !valid || positive === negative ? "unknown" : positive ? "confirmed" : "rejected";
+    return { outcome, instruction: "A positive IM receipt means CLI-reported success only. Never infer delivery or read status or automatically resend." };
+  }
   const code = receipt?.code ?? receipt?.resultCode;
   const rejected = receipt?.ok === false || receipt?.success === false || code !== undefined && !["0", "200"].includes(String(code));
   const confirmed = !rejected && (receipt?.ok === true || receipt?.success === true || code !== undefined && ["0", "200"].includes(String(code)));

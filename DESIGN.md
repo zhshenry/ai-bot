@@ -167,6 +167,10 @@ encrypt the token, enable only after a passing probe, and keep any existing
 non-authentication headers when replacing a token. Normal Bot approval settings
 govern Issue and PR operations. Disconnect removes the local connection and
 saved token; the person manages the token's revocation in GitHub.
+CodeHub and WeLink show CLI status, file location, versions and the company
+download source in their app details. Keep version checks separate from
+upgrades. Explain the switch to a managed copy before upgrading an external CLI.
+
 WeLink and Employee Assistant are two native office app cards. WeLink groups
 messages, contacts, enterprise mail, calendars, meetings and OneBox. Employee
 Assistant provides meeting materials through its own local component. Reuse
@@ -207,9 +211,9 @@ apps and custom MCP servers. Use the existing Bot avatar, switch, typography
 and theme tokens; save each change with pending, success and error feedback.
 Bot settings has no separate Available apps page. Legacy app and MCP links
 open the unified Apps window.
-Apps uses wrapping filter pills in this order: All, Company, Travel, Food &
-drink, Email, Developer tools, Local AI applications, MCP servers. Company contains WeLink and
-Employee Assistant; Travel contains Amap Maps, Amap Ride and DiDi; Food & drink
+Apps uses wrapping filter pills in this order: All, Company, Messaging, Travel, Food &
+drink, Email, Developer tools, Local AI applications, MCP servers. Company contains WeLink,
+Employee Assistant and CodeHub. Messaging contains WeChat, QQ and Feishu for personal workspace owners or admins outside remote-client mode. Travel contains Amap Maps, Amap Ride and DiDi; Food & drink
 contains McDonald's and Luckin. Email contains Gmail and ordinary IMAP/SMTP mail.
 Developer tools contains GitHub; native CLI and desktop AI apps keep their own filter.
 Search stays within the selected category and clearing it restores that category.
@@ -242,7 +246,7 @@ management; DSH uses Session listing for its limited session capability.
 Keep DSH's history/model conditions and Desktop's window boundary prominent.
 These explanations stay out of the compact catalog rows.
 
-Settings has thirteen top-level pages: General, Appearance, Desktop island, Keyboard shortcuts, AI, Token usage, Messaging channels, Bot defaults and rules, Runtime environments, Data and backups, Vault, BETA, About. Their stable IDs are app, appearance, island, shortcuts, ai, usage, im, bots, desktops, data, vault, beta and about. Desktop island appears only in the desktop app outside remote-client mode. The registry, search catalog and Bot-facing settings map share these destinations; old links resolve to the corresponding section.
+Settings has twelve top-level pages: General, Appearance, Desktop island, Keyboard shortcuts, AI, Token usage, Bot defaults and rules, Runtime environments, Data and backups, Vault, BETA, About. Their stable IDs are app, appearance, island, shortcuts, ai, usage, bots, desktops, data, vault, beta and about. Desktop island appears only in the desktop app outside remote-client mode. The registry, search catalog and Bot-facing settings map share these destinations; old links resolve to the corresponding section.
 Every desktop entry is a 32px row with 13px text and a 16px outline icon; the narrow list uses 44px touch rows with 14px text. Keep consistent icon alignment, active-page styling, search and arrow/Home/End navigation.
 General contains personal profile, language, device notifications/call mode, typing and startup/background behavior. Keyboard shortcuts is a searchable page using shared SettingsGroup, SettingsRows and SettingRow; its send/newline chords follow the current send-key preference. The account-menu shortcut entry and `?` open this same page without a second dialog. About shows the application icon, name, version, platform and project links directly in the page, followed by updates, feedback and diagnostics. Diagnostic export stays visible; Open logs folder is inside a default-closed Troubleshooting disclosure, with its path and error feedback. Log search opens that disclosure. The account menu opens this same About page without a second dialog. Its Help group omits welcome replay. Team away-email appears only when an authorized team preference is available. Appearance keeps theme, material, message display, font and width. Windows uses the custom title bar and rounded content frame with no switch, restart prompt or Bot-editable frame preference; saved frame choices do not change it. Other platforms retain native window chrome. Manually configured URL shortcuts are retired: no title-bar entries, Appearance controls, search results or Bot-editable setting. Saved URL records remain inert. Local chat-page previews and their pins remain available. Tool layout, circle pins and universal pin options are retired.
 

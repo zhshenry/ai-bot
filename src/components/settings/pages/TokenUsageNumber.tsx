@@ -52,7 +52,7 @@ export function TokenUsageNumber({ value, lowerBound = false, label, total = fal
       onFocus={show} onBlur={hide} onClick={show}>{text}</button>
     <span id={id} ref={popup} popover="auto" role="tooltip" data-look="tooltip"
       onToggle={event => setOpen(event.newState === "open")}
-      className="fixed inset-auto m-0 max-w-[calc(100vw-16px)] rounded-lg border-0 bg-ink px-3 py-2 text-[12px] leading-4 text-canvas shadow-md"
+      className="popover-surface fixed inset-auto m-0 max-w-[calc(100vw-16px)] rounded-lg border border-hairline/50 px-3 py-2 text-[12px] leading-4 text-ink"
       style={{ visibility: "hidden" }}>{full}</span>
   </>;
 }

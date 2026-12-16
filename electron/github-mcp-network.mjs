@@ -1,0 +1,66 @@
+import { randomBytes } from "node:crypto";
+import { createServer } from "node:http";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
+
+const target = "https://api.githubcopilot.com/mcp/";
+const allowed = /^(authorization|accept|content-type|mcp-[\w-]+|x-mcp-[\w-]+|last-event-id|user-agent)$/i;
+const returned = ["content-type", "mcp-session-id", "www-authenticate", "retry-after", "x-ratelimit-remaining"];
+
+function networkError(error) {
+  const detail = String(error?.cause?.message ?? error?.message ?? "");
+  if (/PROXY_AUTH|AUTH_CREDENTIALS/.test(detail)) return "proxy-auth";
+  if (/CERT_|SSL_/.test(detail)) return "tls";
+  if (/PROXY|TUNNEL_CONNECTION|SOCKS|PAC_/.test(detail)) return "proxy";
+  if (/TIMED_OUT/.test(detail)) return "timeout";
+  return "unreachable";
+}
+
+// The pipe has no TCP listener. Neither the sender nor a redirect may select a different destination for a PAT.
+export async function startGithubMcpNetwork(network) {
+  const id = randomBytes(32).toString("hex");
+  const address = (process.platform === "win32" ? "\\\\.\\pipe\\ai-bot-github-" : "\0ai-bot-github-") + id.slice(0, 32);
+  const server = createServer(async (req, res) => {
+    const controller = new AbortController();
+    res.on("close", () => controller.abort());
+    if (req.headers["x-ai-bot-pipe"] !== id.slice(32)) {
+      req.resume();
+      return res.writeHead(403).end();
+    }
+    if (!["POST", "GET", "DELETE"].includes(req.method) || req.url !== "/mcp/") {
+      req.resume();
+      return res.writeHead(400).end();
+    }
+    try {
+      const body = [];
+      let size = 0;
+      for await (const chunk of req) {
+        size += chunk.length;
+        if (size > 8 * 1024 * 1024) return res.writeHead(413).end();
+        body.push(chunk);
+      }
+      if (controller.signal.aborted) return;
+      const headers = Object.fromEntries(Object.entries(req.headers).filter(([key]) => allowed.test(key)));
+      const reply = await network.fetch(target, {
+        method: req.method, headers, body: size ? Buffer.concat(body) : undefined,
+        redirect: "manual", credentials: "omit", cache: "no-store", signal: controller.signal,
+      });
+      const output = {};
+      for (const key of returned) if (reply.headers.has(key)) output[key] = reply.headers.get(key);
+      res.writeHead(reply.status, output);
+      if (!reply.ok || !reply.body) {
+        res.end();
+        void reply.body?.cancel().catch(() => {});
+      } else await pipeline(Readable.fromWeb(reply.body), res);
+    } catch (error) {
+      if (res.headersSent) res.destroy();
+      else res.writeHead(502, { "x-ai-bot-network": networkError(error) }).end();
+    }
+  });
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(address, resolve);
+  });
+  server.unref();
+  return { id, address, close() { server.close(); server.closeAllConnections(); } };
+}

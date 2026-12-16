@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
 import WebSocket from "ws";
 import { parseAskQuestions, questionAnswersById } from "../../shared/ask-question.ts";
+import type { CodeAISelection } from "./codeai-models.ts";
 import type { NativeCliApps } from "../native-cli-apps.ts";
 
 type Run = Parameters<NativeCliApps["run"]>;
 export async function continueCodeAIChat(input: {
-  origin: string; projectPath: string; sessionId?: string; task: string; signal: AbortSignal;
+  selection?: CodeAISelection; origin: string; projectPath: string; sessionId?: string; task: string; signal: AbortSignal;
   assert(): void; beforeSend(): Promise<void>;
   answer: Run[4]; settled: Run[5]; activity: Run[6];
 }) {
@@ -16,6 +17,9 @@ export async function continueCodeAIChat(input: {
   const base = () => ({ eventId: randomUUID(), provider: "codeai", providerInstanceId: "codeai-desktop", threadId, createdAt: new Date().toISOString() });
   let sessionId = input.sessionId;
   const creating = sessionId === undefined;
+  const selection = input.selection;
+  let reported: string | undefined, fallback = false;
+  const modelId = (value: unknown) => typeof value === "string" && /^[a-z0-9][a-z0-9._:/@+-]{0,199}$/i.test(value) ? value : undefined;
   let sent = false, owned = false, stopping = false, finished = false, output = "", complete = false;
   let stopTimer: ReturnType<typeof setTimeout> | undefined;
   const pending = new Set<string>();
@@ -26,7 +30,11 @@ export async function continueCodeAIChat(input: {
       clearTimeout(deadline); clearTimeout(admission); clearTimeout(stopTimer); clearInterval(guard); input.signal.removeEventListener("abort", stop);
       for (const requestId of pending) input.settled?.({ ...base(), type: "request.resolved", requestId, behavior: "deny", source: "unavailable" });
       pending.clear(); ws.close();
-      resolve({ ok, text: [output, message].filter(Boolean).join("\n\n"), ...(creating && sessionId ? { sessionId } : {}) });
+      const model = selection && sent ? JSON.stringify({
+        requestedModel: selection.modelId ?? selection.model, requestedEffort: selection.effort, effortVerified: false,
+        reportedModel: reported ?? null, fallback, modelMatch: selection.modelId && reported ? selection.modelId === reported : null,
+      }) : "";
+      resolve({ ok, text: [output, message, model].filter(Boolean).join("\n\n"), ...(creating && sessionId ? { sessionId } : {}) });
     };
     const send = (action: string, payload: unknown) => ws.send(JSON.stringify({ action, payload }));
     const stop = () => {
@@ -52,15 +60,21 @@ export async function continueCodeAIChat(input: {
           if (p.projectPath !== input.projectPath || p.mode !== "local") throw new Error("Wrong project");
           await input.beforeSend(); if (finished || stopping || sent) return; input.signal.throwIfAborted(); input.assert();
           sent = true;
-          if (creating) send("send_message", { prompt: input.task, forceNewSession: true });
+          if (creating || selection) send("send_message", { prompt: input.task, ...(creating ? { forceNewSession: true } : { sessionId }), ...selection });
           else send("send_resume", { sessionId, prompt: input.task });
           return;
         }
-        if (frame.event === "engine_session_reset" || frame.event === "error") { finish(false, "CodeAI refused the original chat continuation. No new chat or retry was created; inspect native history."); return; }
+        if (frame.event === "engine_session_reset" || frame.event === "error") { finish(false, "CodeAI could not confirm the original task. Inspect native history before any action. No retry was sent."); return; }
         if (!sent) return;
+        if (frame.event === "model_fallback" && sessionId && p.sessionId === sessionId) {
+          fallback = true; reported = modelId(p.toModel);
+          input.activity?.({ ...base(), type: "runtime.notice", message: `CodeAI 已切换备用模型${reported ? " " + reported : ""}。` });
+          return;
+        }
         if (frame.event === "session_init") {
           if (creating && sessionId === undefined && typeof p.sessionId === "string" && /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,255}$/.test(p.sessionId)) sessionId = p.sessionId;
           if (!sessionId || p.sessionId !== sessionId) throw new Error("Missing session");
+          if (!fallback) reported = modelId(p.model);
           owned = true; clearTimeout(admission); if (stopping) send("abort", { sessionId, source: "ai-bot" }); return;
         }
         // CodeAI 1.6.8 also emits `aborted` with no running target; wait for its owned process_close.
@@ -68,7 +82,7 @@ export async function continueCodeAIChat(input: {
           if (!owned || p.sessionId !== sessionId) throw new Error("Unowned terminal state");
           if (stopping) { finish(false, "CodeAI task stopped (native process_close confirmed)."); return; }
           input.assert(); await input.beforeSend();
-          finish(complete && p.code === 0, complete && p.code === 0 ? creating ? "Created a native CodeAI chat with its current default model." : "Continued the original CodeAI chat with its current default model." : "CodeAI task ended without a successful completion."); return;
+          finish(complete && p.code === 0, complete && p.code === 0 ? selection ? "CodeAI completed the task. Check reported model and fallback; effort is unverified." : creating ? "Created a native CodeAI chat with its current default model." : "Continued the original CodeAI chat with its current default model." : "CodeAI task ended without a successful completion."); return;
         }
         if (!owned || stopping) return;
         input.assert();

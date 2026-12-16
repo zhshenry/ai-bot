@@ -1,7 +1,7 @@
-export type ComputerPanelView = "computer" | "browser" | "files" | "data";
+export type ComputerPanelView = "computer" | "browser" | "data";
 
 export function computerPanelTabs(): ComputerPanelView[] {
-  return ["computer", "browser", "data", "files"];
+  return ["computer", "browser", "data"];
 }
 
 export function resolveComputerPanelView(view: string): ComputerPanelView {
@@ -20,7 +20,7 @@ export function readComputerPanelView(
 ): ComputerPanelView {
   try {
     const value = storage.getItem(storageKey(botId));
-    if (value === "browser" || value === "files" || value === "data") return value;
+    if (value === "browser" || value === "data") return value;
   } catch {
   }
   return "computer";

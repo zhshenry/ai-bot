@@ -1,0 +1,9 @@
+{
+  "root": "C:\\Users\\henry\\.codex\\worktrees\\rel007-im-verify-20261216\\ai_bot",
+  "args": [
+    "server/direct-coordination.e2e.test.ts",
+    "server/comms.test.ts",
+    "--testNamePattern",
+    "step cap|follow-up sent"
+  ]
+}

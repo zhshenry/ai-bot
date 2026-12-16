@@ -1,6 +1,7 @@
 import { isRetiredAppServer, RETIRED_APP_MESSAGE } from "../../shared/retired-connected-apps.ts";
 import { userError, type UserError } from "../user-errors.ts";
 import { withMcpSignIn, type McpOAuthManager } from "../mcp-oauth.ts";
+import { githubMcp } from "../github/mcp-network.ts";
 import { brokeredServer, type BrokerPath } from "../bot-box/broker-probe.ts";
 import { probeMcpServer, sendsCredentials, type McpProbeOptions, type McpProbeResult } from "../mcp-probe.ts";
 import { isRemoteMcpServer, mcpServerLimitError, mcpServerNotFound, parseStoredMcpServer, type McpRunsOn, type StoredMcpServer, type StoredRemoteMcpServer } from "../mcp-registry.ts";
@@ -80,7 +81,7 @@ async function probeAsBots(path: BrokerPath, name: string, target: StoredRemoteM
   } finally {
     await brokered.done();
   }
-  if (result.ok || result.auth === "required" || signal.aborted) return result;
+  if (result.ok || result.auth === "required" || signal.aborted || githubMcp(target.url)) return result;
   const direct = await probeMcpServer(target, undefined, signal);
   return direct.ok
     ? { ok: false, reason: "unreachable", error: `Your bots can't reach this server: ${result.error.replace(/ Check [^.]*\.$/, "")} It answers when tested directly, so the fault is on our side, not in your settings: tell us with @devs in any chat.` }

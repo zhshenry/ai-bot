@@ -22,6 +22,7 @@ import { NeedsYouButton } from "../TeamOwner";
 import { SidebarInboxRow } from "../SidebarInboxRow";
 import { setAttentionPinned } from "./attention-pinned";
 import { InboxPanel } from "./InboxPanel";
+import { PeerWorkRequests } from "../PeerWorkRequests";
 import { senderLabel, waitingCount } from "./inbox-view";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -126,9 +127,10 @@ describe("the Inbox row", () => {
     await mount(row());
     expect(document.querySelector("[data-inbox-count]")?.textContent).toBe("3");
     server.answer = placeView([question]);
-    openInbox();
+    await act(async () => { openInbox(); });
     await mount(createElement(InboxPanel), [bot({})]);
     expect(document.querySelector("[data-inbox-fixes]")?.textContent).toContain("Eli needs a fix");
+    expect(document.querySelector("[data-inbox-tab-count]")?.textContent).toBe("3");
     expect(document.querySelector("[data-inbox-fixes]")?.textContent).toContain("In their own chat");
     expect(document.querySelector("[data-inbox-fixes]")?.textContent).not.toContain("Which page?");
   });
@@ -186,6 +188,43 @@ describe("a place's inbox in the panel", () => {
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "decideRequest", threadId: "eli-pricing", requestId: "req-a", behavior: "allow" }));
     await click('[data-inbox-row="card-q"] [data-inbox-action="close"]');
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "decideRequest", threadId: "eli-launch", requestId: "req-q", behavior: "answer" }));
+  });
+
+  it("preserves the draft preview and unavailable send guard in delegated work and the inbox", async () => {
+    const draft = { ...approval, card: { ...approval.card!, tool: "mcp__welink__WELINK_MAIL_SEND_MESSAGE",
+      subtitle: JSON.stringify({ to: ["demo@example.org"], subject: "Pricing", text: "Draft only" }) } };
+    const owner = bot({ mainThreadId: "eli-main", tasks: [{ threadId: "eli-pricing", createdAt: 1, title: "Work",
+      openedBy: { botId: "mira", name: "Mira", at: 1 } }] });
+    server.answer = placeView([draft]);
+    setInboxView(placeView([draft]));
+    await mount(createElement(PeerWorkRequests, { bot: owner }), [owner]);
+    expect(document.querySelector("[data-work-request] [data-communication-card]")?.textContent).toContain("demo@example.org");
+    expect(document.querySelector("[data-communication-actions] button:disabled")).not.toBeNull();
+    await panel([draft], [owner]);
+    expect(document.querySelector('[data-inbox-row] [data-inbox-action="allow"]')).toBeNull();
+    await act(async () => { readInboxLine(draft.id); });
+    expect(document.querySelector("[data-inbox-reading] [data-communication-card]")?.textContent).toContain("Draft only");
+    expect(document.querySelector("[data-communication-actions] button:disabled")).not.toBeNull();
+  });
+
+  it("reviews a model change on either surface without switching tasks or posting to the main chat", async () => {
+    const review: InboxRow = { ...approval, card: { ...approval.card!, title: "Change model", tool: "update_model",
+      modelRequest: { version: 1, requestId: "req-a", botId: "eli", threadId: "eli-pricing", targetBotId: "eli", targetName: "Eli",
+        createdAt: 1, reason: "asked", selection: { instanceId: "codex", model: "gpt-fixture" }, before: { instanceId: "claude", model: "sonnet" } } } };
+    const owner = bot({ mainThreadId: "eli-main", tasks: [{ threadId: "eli-pricing", createdAt: 1, title: "Work",
+      openedBy: { botId: "mira", name: "Mira", at: 1 } }] });
+    server.answer = placeView([review]);
+    setInboxView(placeView([review]));
+    await mount(createElement(PeerWorkRequests, { bot: owner }), [owner]);
+    await click('[data-work-request] [data-inbox-action="allow"]');
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "decideRequest", threadId: "eli-pricing", requestId: "req-a", behavior: "allow" }));
+    await act(async () => { setInboxView(placeView([])); });
+    expect(document.querySelector("[data-work-request]")).toBeNull();
+    await panel([review], [owner]);
+    await act(async () => { readInboxLine(review.id); });
+    await click('[data-inbox-reading] [data-inbox-action="deny"]');
+    expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "decideRequest", threadId: "eli-pricing", requestId: "req-a", behavior: "deny" }));
+    expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "switchTask" }));
   });
 
   it("answers a question from the line read in full, where it was asked", async () => {

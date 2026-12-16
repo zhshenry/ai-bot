@@ -8,7 +8,7 @@ import { REFUSED_NEXT_STEP } from "../reply-habits.ts";
 import { isRideTransaction } from "../ride-mcp.ts";
 
 /** `grant`: what "Always allow this session" would keep allowed; absent when the card can only allow once. */
-type NativePermission = Pick<Extract<RuntimeEvent, { type: "request.opened" }>, "command" | "commandLine" | "reads" | "approvalScope" | "requiresExplicitApproval">;
+type NativePermission = Pick<Extract<RuntimeEvent, { type: "request.opened" }>, "command" | "commandLine" | "reads" | "approvalScope" | "requiresExplicitApproval" | "reviewReason">;
 interface Ask extends NativePermission { id: string; tool: string; summary: string; grant?: string }
 type Source = Extract<RuntimeEvent, { type: "request.resolved" }>["source"];
 

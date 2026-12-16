@@ -24,6 +24,18 @@ function record(id: string, session: string): Message {
     tool: { name: "run_cli", input: JSON.stringify({ application: "codex", threadId: session, task: "Check " + id }), ok: true, output: "Result " + id } };
 }
 
+test.each(["invalidArgs", "writerBusy", "busy"] as const)("shows the Codex non-delivery reason %s on the card and in details", async reason => {
+  setLocale("zh");
+  const message = record("unsent", "native");
+  message.tool = { ...message.tool!, ok: false, output: "error", applicationReceipt: { status: "unsent", reason } };
+  await act(async () => root.render(createElement(ApplicationTaskCard, { message, threadId: "chat", live: false })));
+  expect(host.textContent).toContain("未发送");
+  expect(host.textContent).toContain(t(`appTask.reason.${reason}`));
+  await act(async () => host.querySelector("button")!.click());
+  expect(document.querySelector("dialog")!.textContent).toContain(t(`appTask.reason.${reason}`));
+  expect(api).not.toHaveBeenCalled();
+});
+
 test("chat opens its own round, loads clipped output only for that round and never dispatches", async () => {
   const message = record("first", "native");
   message.tool = { ...message.tool!, clipped: true, applicationReceipt: { status: "completed", sessionId: "native" } };

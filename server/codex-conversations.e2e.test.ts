@@ -6,7 +6,7 @@ import { nativeAppFixture } from "./testing/native-app-fixture.ts";
 it("lets an independently created Pi Bot manage a durable Codex conversation across a server restart", async () => {
   const fixture = await nativeAppFixture("codex", dataDir => {
     const history = join(dataDir, "native-history.json");
-    writeFileSync(history, JSON.stringify({ instructions: "original native persona", threads: [{ id: "chosen-native-chat", cwd: dataDir, name: "Existing project", modelProvider: "fixture", model: "native-model", status: { type: "notLoaded" } }],
+    writeFileSync(history, JSON.stringify({ instructions: "original native persona", models: [{ id: "next-model", supportedReasoningEfforts: ["high"] }], threads: [{ id: "chosen-native-chat", cwd: dataDir, name: "Existing project", modelProvider: "fixture", model: "native-model", status: { type: "notLoaded" } }],
       turns: { "chosen-native-chat": [{ id: "seed", status: "completed", items: [{ type: "userMessage", content: [{ type: "text", text: "original blue orchid" }] }] }] } }));
     return { HOME: dataDir, USERPROFILE: dataDir, CODEX_HOME: join(dataDir, ".codex"), CODEX_SQLITE_HOME: join(dataDir, ".codex"),
       FAKE_CODEX_CONVERSATIONS: history, FAKE_CODEX_CALL_LOG: join(dataDir, "native-calls.jsonl") };
@@ -27,16 +27,35 @@ it("lets an independently created Pi Bot manage a durable Codex conversation acr
     await fixture.stop(); await fixture.start();
     fixture.plan(bot.id, { steps: [
       { tool: "codex_threads", arguments: { application: "codex", action: "bindings" } },
-      { tool: "run_cli", arguments: { application: "codex", threadId: "chosen-native-chat", task: "second continuation" } },
+      { tool: "run_cli", arguments: { application: "codex", threadId: "chosen-native-chat", task: "second continuation", model: "next-model", effort: "high" } },
       { tool: "codex_threads", arguments: { application: "codex", action: "unbind", threadId: "chosen-native-chat" } },
     ], reply: "The same Codex project continued after restart." });
     await fixture.turn(bot, "Continue the same project after restart, then unbind it.");
     const native = JSON.parse(readFileSync(join(fixture.dataDir, "native-history.json"), "utf8"));
     expect(native.turns["chosen-native-chat"]).toHaveLength(3);
     expect(native.instructions).toBe("original native persona");
+    expect(native.threads[0]).toMatchObject({ model: "next-model", modelProvider: "fixture" });
+    writeFileSync(join(fixture.dataDir, "native-history.json"), JSON.stringify({ ...native, writerBusy: true }));
+    fixture.plan(bot.id, { steps: [
+      { tool: "run_cli", arguments: { application: "codex", threadId: "chosen-native-chat", task: "third continuation" }, expectError: true },
+    ], reply: "The original conversation is occupied." });
+    await fixture.turn(bot, "Continue the original project again.");
+    const page = await fixture.request("GET", `/api/threads/${bot.threadId}/messages`);
+    expect(page.messages.filter((m: any) => m.tool?.name === "run_cli").at(-1).tool).toMatchObject({
+      ok: false, applicationReceipt: { status: "unsent", reason: "writerBusy", sessionId: "chosen-native-chat" },
+    });
     const calls = readFileSync(join(fixture.dataDir, "native-calls.jsonl"), "utf8").trim().split("\n").map(line => JSON.parse(line));
     expect(calls.filter(call => call.method === "turn/start").map(call => call.params.threadId)).toEqual(["chosen-native-chat", "chosen-native-chat"]);
+    expect(calls.filter(call => call.method === "turn/start")[1].params).toMatchObject({ model: "next-model", effort: "high" });
     expect(calls.some(call => ["thread/start", "thread/inject_items"].includes(call.method))).toBe(false);
+    writeFileSync(join(fixture.dataDir, "native-history.json"), JSON.stringify(native));
+    fixture.plan(bot.id, { steps: [
+      { tool: "codex_threads", arguments: { application: "codex", action: "bindings" } },
+      { tool: "run_cli", arguments: { application: "codex", threadId: "chosen-native-chat", task: "retry after release" } },
+    ], reply: "The original conversation continued." });
+    await fixture.turn(bot, "The writer has released the project. Continue it now.");
+    const history = JSON.parse(readFileSync(join(fixture.dataDir, "native-history.json"), "utf8"));
+    expect(history.turns["chosen-native-chat"]).toHaveLength(4);
     const config = await fixture.request("GET", "/api/bots?messages=0");
     expect(config.bots.find((entry: any) => entry.id === bot.id).modelSelection.instanceId).toBe("pi-agent");
   } finally { await fixture.close(); }

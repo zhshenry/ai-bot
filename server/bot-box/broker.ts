@@ -3,6 +3,7 @@
 // conversation and an expiry), strips whatever credential header the client sent, adds the real one, and forwards to a
 // FIXED upstream the box cannot choose. A model call, an MCP server with a secret header and a plain API key all ride
 // the same shape. Tokens die with the process they were minted for, or when their conversation's turn ends, or at TTL.
+import { githubMcp, githubRequest, githubRoute, networkProblem } from "../github/mcp-network.ts";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, request as httpRequest, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { request as httpsRequest } from "node:https";
@@ -175,9 +176,12 @@ export function openCredentialBroker(options: CredentialBrokerOptions): Promise<
     const headers = forwardableHeaders(req.headers);
     for (const [name, value] of Object.entries(target.headers)) headers[name.toLowerCase()] = value;
     headers.host = upstream.host;
+    const github = githubMcp(target.url);
+    if (github && !githubMcp(upstream.href)) return refuse(403, "bad_upstream");
+    const route = !requestFn && githubRoute(upstream.href);
     const send = requestFn ?? (upstream.protocol === "https:" ? httpsRequest : httpRequest);
     const relay = (answer: IncomingMessage) => {
-      if (target !== configured && answer.statusCode && answer.statusCode >= 300 && answer.statusCode < 400) {
+      if ((github || target !== configured) && answer.statusCode && answer.statusCode >= 300 && answer.statusCode < 400) {
         answer.resume(); return refuse(502, "upstream_redirect");
       }
       res.writeHead(answer.statusCode ?? 502, relayableHeaders(answer.headers));
@@ -187,7 +191,8 @@ export function openCredentialBroker(options: CredentialBrokerOptions): Promise<
     const sent: Buffer[] = [];
     let sentBytes = 0;
     if (mcpServer) req.on("data", (chunk: Buffer) => { sentBytes += chunk.length; if (sentBytes <= MAX_REFUSABLE_CALL_BYTES) sent.push(chunk); });
-    const forwarded = send({ protocol: upstream.protocol, host: upstream.hostname, port: upstream.port || (upstream.protocol === "https:" ? 443 : 80), method: req.method, path: `${upstream.pathname}${upstream.search}`, headers }, (answer) => {
+    const requestOptions = { protocol: upstream.protocol, host: upstream.hostname, port: upstream.port || (upstream.protocol === "https:" ? 443 : 80), method: req.method, path: `${upstream.pathname}${upstream.search}`, headers };
+    const receive = (answer: IncomingMessage) => {
       if (!mcpServer || answer.statusCode !== 401) return relay(answer);
       const decide = () => {
         const sentCredentials = Object.values(verdict.grant.headers).some((value) => value !== "");
@@ -197,9 +202,17 @@ export function openCredentialBroker(options: CredentialBrokerOptions): Promise<
         res.writeHead(200, { "content-type": "application/json", "cache-control": "no-store" }).end(refusal);
       };
       if (req.readableEnded) decide(); else req.once("end", decide);
-    });
+    };
+    const failed = (error: unknown) => {
+      if (res.headersSent) return res.destroy();
+      if (github) return res.writeHead(502, { "x-ai-bot-network": networkProblem(error, Boolean(route && route.proxy)) }).end();
+      refuse(502, "upstream_unreachable");
+    };
+    let forwarded;
+    try { forwarded = route ? githubRequest(route, requestOptions, receive) : send(requestOptions, receive); }
+    catch (error) { failed(error); return; }
     stats.forwarded += 1;
-    forwarded.on("error", () => { if (!res.headersSent) res.writeHead(502, { "content-type": "application/json" }).end(JSON.stringify({ error: "upstream_unreachable" })); else res.destroy(); });
+    forwarded.on("error", failed);
     req.pipe(forwarded);
     res.on("close", () => forwarded.destroy());
   });

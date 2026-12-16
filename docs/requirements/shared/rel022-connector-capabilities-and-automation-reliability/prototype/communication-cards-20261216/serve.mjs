@@ -19,6 +19,20 @@ try {
           const verified = new URL(req.headers.referer ?? "http://fixture.invalid").searchParams.has("verified");
           return res.end(JSON.stringify({ account: "zhang.wei", mailbox: "zhang.wei@example.com", send: verified }));
         }
+        if (req.method === "POST" && req.url === "/api/threads/fixture-thread/messages/team/welink-history?query=wm_0123456789abcdef_q1&key=wm_0123456789abcdef_r1%2F3") {
+          return res.end(JSON.stringify({ kind: "welink-messages", queryId: "wm_0123456789abcdef_q1", conversation: "group:team", coverage: { complete: true },
+            items: [{ id: "0", sender: "陈晨", time: new Date(2026, 11, 16, 9, 10).getTime(), preview: "自评表已发到群里。" }] }));
+        }
+        if (req.method === "GET" && req.url === "/api/threads/fixture-thread/messages/mail-list/welink-body?key=review-key&offset=0") {
+          const text = "我看过新版原型了，首页的操作顺序清楚多了。还有三处需要在下午评审前调整，具体位置我标在附件里了。\n\n请优先确认首页入口、消息列表和详情页，下午两点前给我反馈。";
+          return res.end(JSON.stringify({ text, offset: 0, nextOffset: null, textLength: text.length, capturedAt: 1, details: {
+            to: ["陈林 · me@example.test"], cc: ["林晓 · lin@example.test"], attachments: [{ name: "原型评审意见.pdf", size: 2450000 }, { name: "问题清单.xlsx", size: 14050 }],
+          } }));
+        }
+        if (req.method === "POST" && req.url === "/api/threads/fixture-thread/messages/mail-list/welink-history?query=mail-query&key=older") {
+          return res.end(JSON.stringify({ kind: "welink-mail-messages", queryId: "mail-query", nextCursor: null, coverage: { complete: false, reason: "list-end-observed" },
+            items: [{ id: "train", subject: "出行提醒", from: "张三", preview: "请确认出发时间。" }] }));
+        }
         if (req.method === "GET" && req.url === "/api/auth/session") return res.end(JSON.stringify({ kind: "loopback" }));
         if (req.method === "GET" && req.url === "/api/threads/fixture-thread/messages/received-mail/tool") return res.end(JSON.stringify({ output: JSON.stringify({ kind: "welink-mail-message", from: "陈晨", subject: "项目评审意见", text: "保存在本次隔离会话中的完整记录。", offset: 0, nextOffset: null }) }));
         if (req.method === "GET" && ["/api/threads/fixture-thread/messages/team/welink-body?key=team-key&offset=0",

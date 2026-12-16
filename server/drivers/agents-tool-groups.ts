@@ -24,6 +24,7 @@ export const OWN_SWITCH_TOOLS: Readonly<Record<"memory" | "research", ReadonlySe
 
 /** What every bot keeps: talking to the person and its team, its own setup, routines and waits, and its computer. */
 export const CORE_TOOLS: ReadonlySet<string> = new Set([
+  "routine_state_read", "routine_state_update", "routine_log_append",
   "tool_result_read", "list_room_targets", "coordinate_bots",
   "assignment_status", "list_bots", "usage_limits", "connection_info", "list_rooms", "select_computer", "reset_cloud_computer", "list_threads",
   "rename_thread", "list_models", "vm_exec", "attach_file", "show_widget", "create_options_card",

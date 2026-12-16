@@ -38,6 +38,16 @@ function findElement(tree: ReactNode, attribute: string): ReactElement<ElementPr
 beforeEach(() => { fixture.dispatch.mockClear(); fixture.showThreads = true; });
 
 describe("ThreadChip", () => {
+  it("opens the helper's main chat for a pending review without switching to its work thread", () => {
+    let tree: ReactNode;
+    const message: Message = { ...receipt(), from: { botId: scout.id, name: scout.name, color: scout.color },
+      tool: { name: "Waiting", nameCode: "chat.notice.waitingReviewElsewhere" } };
+    function Capture() { tree = ThreadChip({ message }); return tree; }
+    renderToStaticMarkup(createElement(Capture));
+    findElement(tree, "data-thread-chip")!.props.onClick!();
+    expect(fixture.dispatch.mock.calls).toEqual([[{ type: "select", id: "scout" }]]);
+  });
+
   it("renders the receipt as a pill named for the thread it opens", () => {
     const markup = renderToStaticMarkup(createElement(ThreadChip, { message: receipt() }));
     expect(markup).toContain("<button");

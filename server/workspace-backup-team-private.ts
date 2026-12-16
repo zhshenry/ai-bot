@@ -88,9 +88,10 @@ export function routinesWithoutTeamPrivate(value: unknown, bots: unknown, privac
   const privateTo = (threadId: string) => (privacy.threads.has(threadId) ? threadId : null);
   const names = (row: Row, keys: readonly string[]) => keys.some((key) => typeof row[key] === "string" && privacy.threads.has(row[key] as string));
   const routines = rows(value.routines).filter((routine) => !privacy.bots.has(String(routine.botId)) && routineHome(routine, { privateTo, task: (_bot, threadId) => tasks.get(threadId) }) === null);
-  const kept = new Set(routines.map((routine) => routine.id));
+  const kept = new Map(routines.map((routine) => [routine.id, routine.botId]));
+  const checkpoints = rows(value.checkpoints).filter(item => kept.has(item.routineId) && kept.get(item.routineId) === item.botId);
   const runs = rows(value.runs).filter((run) => kept.has(run.routineId) && !names(run, ["threadId", "resultsThreadId", "sourceThreadId", "executionThreadId"]));
-  return { ...value, ...(Array.isArray(value.routines) ? { routines } : {}), ...(Array.isArray(value.runs) ? { runs } : {}) };
+  return { ...value, ...(Array.isArray(value.routines) ? { routines } : {}), ...(Array.isArray(value.runs) ? { runs } : {}), ...(Array.isArray(value.checkpoints) ? { checkpoints } : {}) };
 }
 
 function chunks(ids: readonly string[]): string[][] {

@@ -1,0 +1,26 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ❯ server/drivers/pi-agent.test.ts (128 tests | 1 failed) 17170ms
+     × settles a forwarded CLI permission when the native request expires and refuses a late answer 10012ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/drivers/pi-agent.test.ts > in-process Pi Agent runtime > settles a forwarded CLI permission when the native request expires and refuses a late answer
+Error: no matching event within 10000ms; saw: turn.started, session.started, thread.token-usage.updated, item.started, request.opened
+ ❯ Timeout._onTimeout server/testing/events.ts:35:13
+     33|           if (idx !== -1) waiters.splice(idx, 1);
+     34|           reject(
+     35|             new Error(
+       |             ^
+     36|               `no matching event within ${timeoutMs}ms; saw: ${events.…
+     37|             ),
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 186 passed (187)
+   Start at  22:12:28
+   Duration  25.37s (transform 8.94s, setup 3.28s, import 9.52s, tests 30.51s, environment 0ms)
+

@@ -123,8 +123,8 @@ export type InstanceConfigMap = Record<InstanceId, InstanceConfig>;
 /** `allowed-once` grants only the asked-about action; `unavailable` is the fail-closed default: no answerer, no action. */
 export type RequestOutcome = "allowed-once" | "rejected" | "answered" | "unavailable";
 
-/** Complete client-authored instructions; source and message identity are assigned by the host, never by the model. */
-export interface ApprovalInstruction { source: "user-instruction"; messageId: string; text: string }
+/** User instructions or the verified owner's saved routine. The host assigns the source and message or run identity. */
+export interface ApprovalInstruction { source: "user-instruction" | "owner-routine"; messageId: string; text: string }
 
 // Sessions start implicitly on the first turn; resumeCursor carries the provider-native continuation (e.g. a Claude session id).
 export interface SendTurnInput {
@@ -159,8 +159,11 @@ export interface SendTurnInput {
   effort?: EffortLevel;
   variant?: string;
   resumeCursor?: unknown;
-  /** Continue an explicitly bound native Codex thread without replacing its instructions, model or history. */
+  /** Requested next-turn options are separate from the original model used to verify the bound thread. */
+  codexNativeSelection?: { model?: string; effort?: string };
   codexExistingThread?: { modelProvider: string; model: string };
+  /** A submitted request may have reached Codex even if no acknowledgement arrives. */
+  onCodexDispatch?: (stage: "submitted" | "writerBusy" | "busy" | "failed" | "stopped") => void;
   /** Resume only this native conversation; never replace it or inject the calling Bot's profile. */
   nativeExistingThread?: { id: string };
   /** Start without the previous native context or retained process; wins over resumeCursor. */
@@ -180,6 +183,7 @@ export interface SendTurnInput {
   transcript?: Array<{ role: "user" | "assistant"; text: string }>;
   /** Reads this thread's active human instructions, including accepted steering. Replay text cannot grant approval. */
   approvalContext?: () => readonly ApprovalInstruction[];
+  registerRoutineReview?: (review: (request: string, change: Record<string, unknown>) => Promise<boolean>) => void;
   /** Admitted images referenced by transcript, used only when rebuilding native context. Excludes images in this turn. */
   transcriptImages?: TurnImageInput[];
   /** Bot persona (name/title/description) as a system prompt. */

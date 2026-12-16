@@ -47,6 +47,7 @@ it("creates and updates a routine with the owning Pi bot's scoped tool and persi
   const { dataDir } = fixture.info;
   try {
     const { bot } = await request("POST", "/api/bots", { name: "Routine owner" }, 201);
+    await request("PATCH", `/api/bots/${bot.id}/tasks/${bot.threadId}`, { approvalMode: "full", acknowledgeLocalAuto: true });
     const schedule = { type: "cron", expression: "0 9 1 * *", timeZone: "UTC" };
     const trigger = async (text: string, args: object) => {
       writeFileSync(join(dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: { steps: [{ tool: "trigger", arguments: args }] } }));

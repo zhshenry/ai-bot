@@ -1,0 +1,77 @@
+import { createServer } from "node:http";
+import { once } from "node:events";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { expect, test } from "vitest";
+import { launchVerificationServer } from "../../scripts/control-ai-bot.ts";
+import { localFixtureClient } from "../testing/local-api.ts";
+
+test("CodeHub uses the granted Pi model only, without saving source in chat or executing writes", async () => {
+  const head = "a".repeat(40), base = "b".repeat(40), host = "https://codehub-g.huawei.com";
+  const calls: string[][] = [], prompts: string[] = [];
+  let user = 24;
+  const info = { iid: 42, title: "Review", state: "opened", changes_count: "1", diff_refs: { head_sha: head, base_sha: base } };
+  const server = createServer(async (req, res) => {
+    let raw = "";
+    for await (const part of req) raw += part;
+    const args = JSON.parse(raw);
+    calls.push(args);
+    if (args[0] === "--version") return res.end("CodeHub CLI v1.2.3");
+    const path = args[2].replace("/api/v4/", "");
+    const values: Record<string, unknown> = {
+      user: { id: user, username: "reader" },
+      "projects/team%2Fdemo": { id: 7, path_with_namespace: "team/demo", web_url: host + "/team/demo" },
+      "projects/7/merge_requests/42": info,
+      "projects/7/merge_requests/42/notes?per_page=30&page=1": [{ body: "Existing discussion" }],
+      "projects/7/merge_requests/42/changes": { ...info, changes: [{ old_path: "app.ts", new_path: "app.ts", diff: "+PRIVATE_DIFF" }] },
+      ["projects/7/repository/files/app.ts?ref=" + head]: { file_path: "app.ts", content: Buffer.from("PRIVATE_SOURCE").toString("base64"), encoding: "base64" },
+    };
+    if (!values[path]) res.statusCode = 404;
+    res.end(JSON.stringify(values[path]));
+  }).listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const port = (server.address() as { port: number }).port;
+  const fixture = await launchVerificationServer({ AI_BOT_TEST_CODEHUB_ORIGIN: "http://127.0.0.1:" + port }, undefined, undefined, undefined, undefined, {
+    scripted: true, generateText: prompt => { prompts.push(prompt); return "Review fixture"; },
+  });
+  try {
+    const { request } = localFixtureClient(fixture.info.url);
+    const { bot } = await request("POST", "/api/bots", { name: "Review bot" }, 201);
+    const path = "/api/codehub", url = host + "/team/demo/merge_requests/42";
+    const post = (action: string, extra = {}, status = 200) => request("POST", path, { action, revision: state.revision, ...extra }, status);
+    let state = await request("GET", path);
+    expect(state.connected).toBe(false);
+    expect(calls).toEqual([]);
+    state = await post("connect");
+    expect(state.connected).toBe(true);
+    const query = { text: url, bot: bot.id, thread: bot.threadId };
+    state = await post("add", { text: url });
+    const before = calls.length;
+    expect(await post("read", query, 400)).toEqual({ error: "grant" });
+    state = await post("grant", { bot: bot.id, key: state.choices.find((c: { bot: string }) => c.bot === bot.id)?.key });
+    expect(state.grants).toHaveLength(1);
+    expect(await post("read", { ...query, text: url.replace("team", "other") }, 400)).toEqual({ error: "denied" });
+    expect(await post("read", { ...query, text: url.replace("codehub-g", "open.codehub") }, 400)).toEqual({ error: "link" });
+    expect(calls.length).toBe(before);
+    expect(await post("read", query)).toMatchObject({ text: "Review fixture", files: 1, notes: 1, partial: false, changed: false });
+    expect(prompts.filter(p => p.includes("PRIVATE_DIFF") && p.includes("Existing discussion") && p.includes("PRIVATE_SOURCE"))).toHaveLength(1);
+    expect(calls.slice(1).every(a => a[0] === "api" && a[1] === "GET" && a[3] === "-H" && a[4] === host)).toBe(true);
+    expect(readFileSync(join(fixture.info.dataDir, "codehub.json"), "utf8")).not.toContain("PRIVATE_");
+    const revision = state.revision;
+    state = await post("grant", { bot: bot.id });
+    expect(await post("read", query, 400)).toEqual({ error: "grant" });
+    expect(await post("read", { ...query, revision }, 400)).toEqual({ error: "stale" });
+    state = await post("grant", { bot: bot.id, key: state.choices.find((c: { bot: string }) => c.bot === bot.id).key });
+    info.diff_refs.head_sha = "c".repeat(40);
+    const recheck = await post("read", { ...query, previous: { version: head, text: "Check this finding" } });
+    expect(recheck.version).toContain("cccccccccc");
+    expect(prompts.at(-1)).toContain("Check this finding");
+    await request("PATCH", "/api/bots/" + bot.id, { toolScope: { deny: ["mcp:codehub:CODEHUB_READ"] } });
+    expect(await post("read", query, 400)).toEqual({ error: "grant" });
+    await request("PATCH", "/api/bots/" + bot.id, { toolScope: { deny: [] } });
+    user++;
+    expect(await post("read", query, 400)).toEqual({ error: "account" });
+    expect((await request("GET", path)).connected).toBe(false);
+    expect(await post("disconnect")).toMatchObject({ configured: false, grants: [], projects: [] });
+  } finally { await fixture.close(); server.close(); }
+}, 120000);

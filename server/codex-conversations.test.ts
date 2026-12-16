@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { InstanceConfigMap, SendTurnInput } from "./contracts.ts";
-import { codexConversation, readCodexConversations } from "./codex-conversations.ts";
+import { codexConversation, codexNativeModels, readCodexConversations } from "./codex-conversations.ts";
 import { CodexDriver } from "./drivers/codex.ts";
 import { createNativeCliApps } from "./native-cli-apps.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
@@ -40,6 +40,27 @@ beforeEach(() => {
 afterEach(() => removeTempDir(scratch));
 
 describe("Codex native conversation management", () => {
+  it("renames once through the original RPC after approval, verifies the native name and refreshes an existing binding", async () => {
+    await query("bind", "alpha");
+    const rename = () => apps().control!({ application: "codex", action: "rename", title: "新标题", threadId: "alpha" }, parent, signal(), async details => details.previousTitle === "alpha project");
+    expect((await rename()).ok).toBe(true);
+    expect((await query("bindings")).text).toContain("新标题");
+    expect(state().threads.map((t: any) => t.name)).toEqual(["新标题", "beta project"]);
+    expect((await rename()).ok).toBe(false);
+    expect(calls().filter(c => c.method === "thread/name/set")).toHaveLength(1);
+    expect(calls().some(c => ["thread/start", "thread/resume", "turn/start"].includes(c.method))).toBe(false);
+  });
+
+  it("rejects a stale approval and does not treat the preview as a verified rename", async () => {
+    const request = { application: "codex", action: "rename", title: "preview", threadId: "alpha" } as const;
+    await expect(apps().control!(request, parent, signal(), async () => {
+      const data = state(); data.threads[0].name = "changed"; save(data); return true;
+    })).rejects.toThrow(/changed/);
+    const data = state(); data.threads[0].name = null; data.threads[0].preview = "preview"; save({ ...data, ignoreRename: true });
+    expect(await apps().control!(request, parent, signal(), async () => true)).toMatchObject({ ok: false, text: expect.stringContaining("unverified") });
+    expect(calls().filter(c => c.method === "thread/name/set")).toHaveLength(1);
+  });
+
   it("queries every native source and pages history without loading or resuming conversations", async () => {
     const first = await readCodexConversations(cli, environment, { action: "list", limit: 1 }, signal());
     expect(first).toMatchObject({ threads: [{ id: "alpha", title: "alpha project" }], nextCursor: "1" });
@@ -87,6 +108,75 @@ describe("Codex native conversation management", () => {
     await expect(run("unbound")).rejects.toThrow("Bind this exact");
   });
 
+  const select = (target: { threadId?: string; create?: true; projectPath?: string; model?: string; effort?: string }) =>
+    apps().run("codex", "selected task", parent, signal(), async () => ({ behavior: "allow" }), undefined, undefined, target);
+  const models = [
+    { id: "native-model", isDefault: true, supportedReasoningEfforts: ["low"] },
+    { id: "display-id", model: "next-model", supportedReasoningEfforts: [{ reasoningEffort: "high" }, { reasoningEffort: "persistent" }] },
+    { id: "hidden", hidden: true }, { id: "other::model" },
+  ];
+
+  it("checks later catalog pages and refuses a repeated cursor", async () => {
+    const pages = await codexNativeModels(async (_, params: any) => params.cursor
+      ? { data: [models[1]] } : { data: [models[0]], nextCursor: "more" });
+    expect(pages.map(row => row.model)).toEqual(["native-model", "next-model"]);
+    await expect(codexNativeModels(async () => ({ data: [], nextCursor: "same" }))).rejects.toThrow("incomplete");
+  });
+
+  it("lists selectable native IDs and creates a persistent conversation with the requested options", async () => {
+    save({ ...state(), allowCreate: true, models });
+    const catalog = await apps().conversations!({ application: "codex", action: "models" }, parent, signal());
+    expect(JSON.parse(catalog.text).models).toEqual([
+      { model: "native-model", isDefault: true, efforts: ["low"] },
+      { model: "next-model", isDefault: false, efforts: ["high", "persistent"] },
+    ]);
+    expect(calls().some(call => call.method.startsWith("thread/"))).toBe(false);
+    const result = await select({ create: true, projectPath: scratch, model: "next-model", effort: "persistent" });
+    expect(result.ok, result.text).toBe(true);
+    const created = JSON.parse(result.text).createdConversation;
+    expect(created).toMatchObject({ configuredModel: "next-model", requestedEffort: "persistent" });
+    expect(calls().find(call => call.method === "thread/start").params).toMatchObject({ model: "next-model", modelProvider: "fixture", ephemeral: false, cwd: created.projectPath });
+    expect(calls().find(call => call.method === "turn/start").params).toMatchObject({ threadId: created.id, model: "next-model", effort: "persistent" });
+  });
+
+  it("changes the next idle turn and reads back its persisted model on the next effort-only continuation", async () => {
+    save({ ...state(), models });
+    await query("bind", "alpha");
+    expect((await select({ threadId: "alpha", model: "next-model" })).ok).toBe(true);
+    expect((await select({ threadId: "alpha", effort: "high" })).ok).toBe(true);
+    expect(calls().filter(c => c.method === "thread/resume").map(c => c.params.model)).toEqual(["next-model", "next-model"]);
+    const turns = calls().filter(c => c.method === "turn/start");
+    expect(turns[0].params).not.toHaveProperty("effort");
+    expect(turns[1].params).toMatchObject({ threadId: "alpha", effort: "high" });
+    expect(state().threads[1].model).toBe("native-model");
+    expect(state().instructions).toBe("original persona");
+    expect(calls().some(c => c.method === "thread/start")).toBe(false);
+  });
+
+  it("rejects unavailable models, unsupported levels and provider or model substitutions before submission", async () => {
+    await query("bind", "alpha");
+    await expect(apps().run("claude", "test", parent, signal(), async () => ({ behavior: "deny" }), undefined, undefined,
+      { threadId: "alpha", model: "next-model" })).rejects.toThrow("new or existing Codex");
+    await expect(select({ model: "next-model" })).rejects.toThrow("new or existing Codex");
+    save({ ...state(), models });
+    for (const options of [{ model: "hidden" }, { model: "other::model" }, { effort: "high" }]) {
+      expect((await select({ threadId: "alpha", ...options })).ok).toBe(false);
+    }
+    expect(calls().some(c => c.method === "thread/resume")).toBe(false);
+    for (const mismatch of [{ returnProvider: "other" }, { returnProvider: "fixture", returnModel: "native-model" }]) {
+      save({ ...state(), ...mismatch });
+      const result = await select({ threadId: "alpha", model: "next-model" });
+      expect(result).toMatchObject({ ok: false, text: expect.stringContaining("did not confirm") });
+    }
+    expect(calls().some(c => ["thread/start", "turn/start"].includes(c.method))).toBe(false);
+  });
+
+  it("never replays the first selected turn after losing its acknowledgement", async () => {
+    save({ ...state(), models, allowCreate: true, dropAck: true });
+    expect((await select({ create: true, projectPath: scratch, model: "next-model" })).ok).toBe(false);
+    expect(calls().filter(c => c.method === "thread/start" || c.method === "turn/start")).toHaveLength(2);
+  });
+
   it("isolates Bot bindings, history homes and connection state before dispatch", async () => {
     await query("bind", "alpha");
     const run = (turn = parent) => apps().run("codex", "must not run", turn, signal(), async () => ({ behavior: "allow" }), undefined, undefined, { threadId: "alpha" });
@@ -98,9 +188,28 @@ describe("Codex native conversation management", () => {
     expect(calls().some(call => call.method === "turn/start")).toBe(false);
   });
 
+  it.each([
+    ["writerBusy", ["writerBusy"]],
+    ["dropAck", ["submitted"]],
+    ["failTurn", ["submitted", "failed"]],
+  ] as const)("reports the dispatch boundary for %s without replay", async (mode, expected) => {
+    await query("bind", "alpha");
+    save({ ...state(), [mode]: true });
+    const stages: string[] = [];
+    const result = await apps().run("codex", "check", { ...parent, onCodexDispatch: stage => stages.push(stage) },
+      signal(), async () => ({ behavior: "allow" }), undefined, undefined, { threadId: "alpha" });
+    expect(result.ok).toBe(false);
+    expect(stages).toEqual(expected);
+    expect(calls().filter(c => c.method === "thread/resume")).toHaveLength(1);
+    expect(calls().filter(c => c.method === "turn/start")).toHaveLength(mode === "writerBusy" ? 0 : 1);
+    expect(calls().some(c => c.method === "thread/start")).toBe(false);
+  });
+
   it("refuses busy threads and never creates a replacement when a bound native resume fails", async () => {
     const value = state(); value.threads[0].status = { type: "active" }; save(value);
-    await expect(query("bind", "alpha")).rejects.toThrow("busy");
+    const stages: string[] = [];
+    await expect(query("bind", "alpha", { ...parent, onCodexDispatch: stage => stages.push(stage) })).rejects.toThrow("busy");
+    expect(stages).toEqual(["busy"]);
     value.threads[0].status = { type: "idle" }; save(value); await query("bind", "alpha");
     save({ ...state(), refuseResume: true });
     const result = await apps().run("codex", "must not run", parent, signal(), async () => ({ behavior: "allow" }), undefined, undefined, { threadId: "alpha" });

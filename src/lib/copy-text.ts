@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { tableFormats, type ClipboardCell } from "../../electron/clipboard-write.mjs";
+
 export type CopyResult = "copied" | "empty" | "failed";
 export type CopyFeedback = "idle" | "copied" | "failed";
 
@@ -8,7 +10,7 @@ export const COPY_FEEDBACK_MS = 1200;
 /** Bounds a web write that never settles; Chromium rejects an unfocused write at once. */
 export const WEB_WRITE_TIMEOUT_MS = 3000;
 
-function writeWeb(text: string | Promise<string>): Promise<boolean> {
+function writeWeb(text: string | Promise<string>, html?: string): Promise<boolean> {
   return new Promise((resolve) => {
     let done = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -22,6 +24,11 @@ function writeWeb(text: string | Promise<string>): Promise<boolean> {
     try {
       if (typeof text === "string") {
         startTimeout();
+        if (html !== undefined) {
+          const item = new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([text], { type: "text/plain" }) });
+          Promise.resolve(navigator.clipboard.write([item])).then(() => finish(true), () => finish(false));
+          return;
+        }
         if (!navigator.clipboard?.writeText) return finish(false);
         Promise.resolve(navigator.clipboard.writeText(text)).then(() => finish(true), () => finish(false));
       } else {
@@ -86,6 +93,16 @@ export async function copyText(content: string | Promise<string>): Promise<CopyR
   } catch {
   }
   return writeLegacy(text) ? "copied" : "failed";
+}
+
+export async function copyTable(rows: ClipboardCell[][]): Promise<"table" | "plain" | "failed"> {
+  const formats = tableFormats(rows);
+  if (!formats) return "failed";
+  if (await writeWeb(formats.text, formats.html)) return "table";
+  try {
+    if (await window.ogb?.copyTable?.(rows)) return "table";
+  } catch {}
+  return await copyText(formats.text) === "copied" ? "plain" : "failed";
 }
 
 interface CopyFeedbackOptions {

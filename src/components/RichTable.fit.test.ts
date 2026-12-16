@@ -40,8 +40,8 @@ describe("a table in a reply", () => {
     expect(floors.reduce((sum, width) => sum + width, 0) + 7 * 24).toBeLessThan(704);
     for (const cell of doc.querySelectorAll("td > div")) expect(cell.className).toContain("[overflow-wrap:anywhere]");
     const surface = doc.querySelector("[data-table-card]")!;
-    expect(surface.className).toContain("w-fit");
-    expect(surface.className).toContain("min-w-[min(100%,20rem)]");
+    expect(surface.className).toContain("w-full");
+    expect(surface.className).toContain("rounded-[24px]");
     expect(surface.parentElement!.className).toBe("chat-table");
   });
 
@@ -169,7 +169,7 @@ describe("a table in a reply", () => {
     }
   });
 
-  it("lets Simple mode's prose widen the bubble only to the reading width, then fill the width its tables gave it", () => {
+  it("keeps prose bubbles and table cards separate under one citation", () => {
     const doc = parse(renderToStaticMarkup(createElement(ReplyBlocks, {
       blocks: [{ kind: "prose", text: "Before" }, { kind: "table", text: markdown }, { kind: "prose", text: "After" }],
       citation: { messageId: "m1", ownerType: "bot", ownerId: "b1", threadId: "t1" },
@@ -178,7 +178,10 @@ describe("a table in a reply", () => {
     expect(doc.querySelector("[data-reply-bubble]")!.className).toContain("w-fit");
     const prose = [...doc.querySelectorAll("[data-reply-prose]")];
     expect(prose).toHaveLength(2);
-    for (const block of prose) expect(block.className).toBe("min-w-full max-w-[var(--chat-bubble-max)]");
-    expect(doc.querySelector("[data-reply-table]")!.className).toBe("min-w-0");
+    expect(doc.querySelectorAll("[data-citation-source=m1]")).toHaveLength(1);
+    expect(doc.querySelectorAll("[data-reply-bubble]")).toHaveLength(2);
+    expect(doc.querySelector("[data-reply-table]")!.previousElementSibling).toBe(prose[0]);
+    expect(doc.querySelector("[data-reply-table]")!.nextElementSibling).toBe(prose[1]);
+    expect(doc.querySelector("[data-reply-bubble] [data-reply-table]")).toBeNull();
   });
 });

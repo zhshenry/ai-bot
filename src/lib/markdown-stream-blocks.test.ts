@@ -1,6 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { closedFence, mayHoldMath, openFence, splitMarkdownBlocks, splitStreamPieces } from "./markdown-stream-blocks";
+import { closedFence, mayHoldMath, openFence, splitMarkdownBlocks, splitStreamPieces, stableStreamText } from "./markdown-stream-blocks";
+
+describe("incomplete Markdown at the stream edge", () => {
+  it.each(["`", "~"])("keeps partial %s fences off the next code line", (mark) => {
+    const fence = mark.repeat(3);
+    const code = fence + "ts\nconst a = 1;\n";
+    expect(stableStreamText(mark)).toBe("");
+    expect(stableStreamText(code + mark)).toBe(code);
+    expect(stableStreamText(code + mark + mark)).toBe(code);
+    expect(stableStreamText(code + fence)).toBe(code + fence);
+    expect(stableStreamText("~price")).toBe("~price");
+  });
+});
 
 describe("splitting streamed Markdown into blocks", () => {
   it("cuts at blank lines that close every block, and the pieces join back to the text", () => {

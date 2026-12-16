@@ -401,6 +401,8 @@ const __APP_VERSION__: string;
       /** Copies an engine install command and opens a blank terminal. False
        * when no terminal could be launched; the clipboard still has it. */
       openInstallTerminal?(command: string): Promise<boolean>;
+      /** Writes a table as safe HTML and tab-separated text on the local desktop. */
+      copyTable?(rows: import("../../electron/clipboard-write.mjs").ClipboardCell[][]): Promise<boolean>;
       /** Writes plain text to the system clipboard; false on failure. Absent on older builds. */
       copyText?(text: string): Promise<boolean>;
       /** Opens an http(s) link in the user's default browser. */
@@ -470,6 +472,7 @@ const __APP_VERSION__: string;
       /** Native folder picker; resolves null when the user cancels. */
       pickFolder?(current?: string): Promise<string | null>;
       /** Chooses an existing welink-cli.exe without running it; null means cancelled. */
+      pickCodeHubCli?(): Promise<string | null>;
       pickWelinkCli?(): Promise<string | null>;
       /** Writes the redacted diagnostics report to a user-chosen file;
        * resolves the path, or null when cancelled. */

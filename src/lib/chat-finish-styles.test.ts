@@ -48,6 +48,10 @@ describe("the composer's round controls", () => {
 });
 
 describe("a bot's bubble finish", () => {
+  it("uses Daylight's neutral gradient only on bot replies", () => {
+    expect(flat).toContain(':where([data-skin="daylight"]) .bubble-finish { background-image: linear-gradient(#f2f2f2 25%, #f0f0f0 40% 75%, #efefef 85%); }');
+  });
+
   it("is a top-lit sheen and three inset half-pixel lines, off on a dark ground", () => {
     expect(flat).toContain(".bubble-finish { background-image: linear-gradient(rgb(255 255 255 / 0.16), transparent); box-shadow: inset 0 0.5px 0 rgb(255 255 255 / 0.16), inset 0 -0.5px 0 rgb(255 255 255 / 0.16), inset 0 0 0 0.5px color-mix(in srgb, var(--color-ink) 6%, transparent); }");
     expect(flat).toContain("@container style(--code-color-scheme: dark) { .bubble-finish { background-image: none; box-shadow: none; } }");

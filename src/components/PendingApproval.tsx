@@ -9,7 +9,7 @@ import { titledCard, titledCardAction, toolLabel } from "./ApprovalCard";
 import { ASK_DARK_PRIMARY, ASK_QUIET_ANSWER, ASK_QUIET_BUTTON, ASK_SECONDARY_BUTTON, AskDetail, AskHeader, AskKickerRow, askPrimary, type Asker } from "./AskCard";
 import { approvalDetailText, outboundSummary } from "@/lib/approval-summary";
 import { reviewedSkillSha256 } from "../../shared/skill-request";
-import { isRoutineAppAuthorization } from "../../shared/routine-request";
+import { isRoutineReview } from "../../shared/routine-request";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import { useInboxOrigin } from "./InboxLine";
 import { yourComputerAsk } from "@/lib/your-computer";
@@ -51,7 +51,7 @@ export function isProfileApproval(pending: Pending): boolean {
 export function pendingApprovals(messages: Message[]): Pending[] {
   return messages
     // Only the persisted account-specific grant can request confirmation; ordinary routine proposals stay retired.
-    .filter((m) => m.kind === "options" && m.card?.requestId && m.card.tool && !m.card.answered && !m.card.dismissed && !m.card.expired && !m.card.stopped && (!m.card.routineRequest || isRoutineAppAuthorization(m.card.routineRequest)))
+    .filter((m) => m.kind === "options" && m.card?.requestId && m.card.tool && !m.card.answered && !m.card.dismissed && !m.card.expired && !m.card.stopped && (!m.card.routineRequest || isRoutineReview(m.card.routineRequest)))
     .map((m) => ({
       message: m,
       requestId: m.card!.requestId!,
@@ -298,7 +298,7 @@ export function PendingApprovalActions({
       alwaysAllow: always && bot && pending.allowKey ? { botId: bot.id, key: pending.allowKey } : undefined,
       always: always && !pending.allowKey && pending.allowSession ? true : undefined,
       rememberCommand: rememberCommand || undefined,
-      inlineError: part === "primary" && isToolApproval(pending.message),
+      inlineError: part === "primary" && (isRoutineRequest || isToolApproval(pending.message)),
       onError: (message) => { lock.current = false; setSubmitting(false); setError(message); },
     });
   };
@@ -371,7 +371,7 @@ export function PendingApprovalActions({
       className={cn(allow.className, communication && "min-w-20 px-3")}
       style={allow.style}
     >
-      {communication ? communication.label : titled && pending.message.card ? titledCardAction(pending.message.card) : isSkillRequest
+      {pending.message.card?.routineRequest?.batch ? t("automations.change.confirm", { count: pending.message.card.routineRequest.batch.length }) : communication ? communication.label : titled && pending.message.card ? titledCardAction(pending.message.card) : isSkillRequest
         ? pending.message.card?.skillRequest?.action === "update"
           ? t("approval.action.update")
           : t("approval.action.enable")

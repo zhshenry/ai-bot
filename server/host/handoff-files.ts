@@ -95,7 +95,7 @@ const megabytes = (bytes: number) => `${Math.round(bytes / (1024 * 1024))} MB`;
 const sized = (bytes: number) => bytes >= 1024 * 1024 ? `${(bytes / (1024 * 1024)).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
 const total = (files: readonly PassedFile[]) => files.reduce((sum, file) => sum + file.bytes, 0);
 const asAttachment = (file: PassedFile): NonNullable<Message["attachments"]>[number] =>
-  file.kind === "image" ? { kind: "image", path: file.path, mime: file.mime, name: file.name } : { kind: "file", path: file.path, mime: file.mime, name: file.name };
+  file.kind === "image" ? { kind: "image", path: file.path, mime: file.mime, name: file.name } : { kind: "file", path: file.path, mime: file.mime, name: file.name, bytes: file.bytes };
 
 /** Whether a conversation's turns run in its own folder (`task-workspaces/<bot>/<thread>`): its pinned folder is that
  * one, or none is pinned yet and nothing else would be (no room, no working folder on the bot). */

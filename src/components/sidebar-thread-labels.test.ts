@@ -8,6 +8,21 @@ const thread = (threadId: string, daysAgo: number, extra: Partial<Task> = {}): T
 const bot = (tasks: Task[], threadId = tasks[0]!.threadId) => ({ threadId, tasks });
 const ids = (labels: ReturnType<typeof threadLabels>) => labels.rows.map((row) => row.task.threadId);
 
+it("keeps peer work in the Bot's status without a child row, preserving self work and explicit pins", () => {
+  const openedBy = { botId: "peer", name: "Peer", at: 1 };
+  const tasks = [thread("main", 1), thread("work", 1, { openedBy, activity: "waiting-on-you" }),
+    thread("unread", 1, { openedBy, unread: true }), thread("pinned", 1, { openedBy, pinned: true }),
+    thread("self", 1, { openedBy: { ...openedBy, botId: "me" }, busy: true })];
+  const owner = { ...bot(tasks), id: "me" };
+  for (const unfolded of [true, false]) {
+    const shown = ids(threadLabels(owner, {}, { unfolded, rowThreadId: "main", now: NOW }));
+    expect(shown).toContain("pinned");
+    expect(shown).toContain("self");
+    expect(shown).not.toContain("work");
+    expect(shown).not.toContain("unread");
+  }
+});
+
 describe("a bot's threads under its sidebar row", () => {
   it("unfolds only for a bot with more than one open thread of the person's own", () => {
     expect(canUnfold(bot([thread("main", 9)]))).toBe(false);
@@ -57,9 +72,13 @@ describe("a bot's threads under its sidebar row", () => {
     expect(labels.more).toBe(1);
   });
 
-  it("lists a thread a bot started on its own only while it runs", () => {
+  it("keeps running routines out of folded and unfolded conversation lists and counts", () => {
     const tasks = [thread("main", 1), thread("nda", 2), thread("burst", 1, { openedBy: { botId: "x", name: "X", at: 1 } }), thread("run", 1, { routineRunId: "r", busy: true })];
-    expect(ids(threadLabels(bot(tasks), {}, { unfolded: true, rowThreadId: "main", now: NOW }))).toEqual(["main", "nda", "run"]);
+    for (const unfolded of [true, false]) {
+      const labels = threadLabels(bot(tasks), {}, { unfolded, rowThreadId: "main", now: NOW });
+      expect(ids(labels)).toEqual(unfolded ? ["main", "nda"] : []);
+      expect(labels.more + labels.runningMore).toBe(0);
+    }
   });
 
   it("shows three running threads and counts the others as running", () => {

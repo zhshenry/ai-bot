@@ -144,6 +144,7 @@ const bridge = {
     copyWelink: id => invokeWithPlainError("feedback:copy-welink", id),
   },
   platform: process.platform,
+  pickCodeHubCli: () => invokeWithPlainError("feedback:pick-codehub-cli"),
   pickWelinkCli: () => invokeWithPlainError("feedback:pick-cli"),
   /** This app's version, and whether this page is this app's own (served by this computer, not a server from the Server menu). */
   app: { version: appVersion, ownPage: isLocalPage },
@@ -326,6 +327,7 @@ const bridge = {
   relaunch: () => ipcRenderer.invoke("desktop:relaunch"),
 
   openInstallTerminal: (command) => ipcRenderer.invoke("engine:open-terminal", command),
+  copyTable: (rows) => ipcRenderer.invoke("clipboard:write-table", rows),
   copyText: (text) => ipcRenderer.invoke("clipboard:write-text", text),
   /** Unlike window.open, this still works after an asynchronous API request. */
   openExternal: (url) => ipcRenderer.invoke("desktop:open-external", url),

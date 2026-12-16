@@ -536,17 +536,25 @@ describe("activity-only escape hatch", () => {
     expect(markup).toContain('data-sidebar-activity-row="unread"');
   });
 
-  it("keeps a running routine visible during search and removes it when the run ends", () => {
+  it("shows a running routine on the bot itself, including search, then restores the normal preview", () => {
     const runner: Bot = { ...bot, unread: false, threadId: "main", tasks: [
       { threadId: "main", title: "Main chat", createdAt: 1 },
       { threadId: "run", title: "Morning report", createdAt: 2, routineRunId: "run-1", busy: true, activity: "working" },
     ] };
     const ended: Bot = { ...runner, tasks: runner.tasks!.map((task) => task.routineRunId ? { ...task, busy: false, activity: "idle" as const, unread: true } : task) };
-    const rows = (candidate: Bot, query = "") => renderToStaticMarkup(createElement(BotListItem, rowProps("comfortable", candidate, query))).split('data-sidebar-activity-row="run"').length - 1;
+    const rows = (candidate: Bot, query = "") => renderToStaticMarkup(createElement(BotListItem, rowProps("comfortable", candidate, query)));
     for (const query of ["", "Main"]) {
-      expect(rows(runner, query)).toBe(1);
-      expect(rows(ended, query)).toBe(0);
+      expect(rows(runner, query)).not.toContain('data-sidebar-activity-row="run"');
+      expect(rows(runner, query)).toContain("“Morning report” is running");
+      expect(rows(ended, query)).not.toContain("Morning report");
     }
+    fixture.state.routineRuns = [{ id: "run-1", routineId: "brief", routineName: "Daily brief", threadId: "run", botId: runner.id,
+      target: "bot", status: "running", manual: false, runOn: "maus", scheduledFor: 2, createdAt: 2 }];
+    expect(rows(runner)).toContain("“Daily brief” is running");
+    expect(rows({ ...runner, activity: "waiting-on-you" })).not.toContain("is running");
+    expect(rows({ ...runner, tasks: [...runner.tasks!, { ...runner.tasks![1]!, threadId: "second", routineRunId: "r2" }] })).toContain("+1 running");
+    fixture.state.routineRuns[0]!.status = "completed";
+    expect(rows(runner)).not.toContain("is running");
   });
 
   it("lists a reply in the thread a bot was left on, since its row opens the main thread", () => {

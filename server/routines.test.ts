@@ -223,6 +223,47 @@ describe("bounded scheduled overlap and run health", () => {
     expect(new RoutineManager(h.options).listRoutines()[0].overlap).toBeUndefined();
   });
 
+  it("does not resurrect a previous bot's progress after reassignment", () => {
+    const h = harness(start);
+    const task = h.manager.create(input());
+    h.manager.checkpoints.edit(task, { action: "import", revision: null, state: '{"n":1}', alerts: "" });
+    h.manager.update(task.id, { botId: "maus-2" });
+    h.manager.update(task.id, { botId: "maus-1" });
+    expect(h.manager.checkpoints.get(task)).toBeUndefined();
+    expect(new RoutineManager(h.options).checkpoints.get(task)).toBeUndefined();
+  });
+
+  it("persists progress with the result, releases failed writes and drops deleted task data", async () => {
+    const h = harness(start);
+    const task = h.manager.create(input());
+    const tick = async (n: number) => {
+      h.setNow(start + n * 5 * 60_000);
+      await h.manager.tick();
+      const run = h.manager.runForThread("thread-" + n)!;
+      h.manager.checkpoints.call(run, "routine_state_read", {});
+      h.manager.checkpoints.call(run, "routine_state_update", { state_json: JSON.stringify({ cursor: n }) });
+      h.manager.checkpoints.call(run, "routine_log_append", { key: String(n), entry_json: "{}" });
+    };
+    await tick(1);
+    expect(h.manager.checkpoints.get(task)).toBeUndefined();
+    finish(h, "thread-1", true);
+    expect(new RoutineManager(h.options).checkpoints.get(task)).toMatchObject({ state: { cursor: 1 }, log: [{ key: "1" }] });
+    await tick(2);
+    finish(h, "thread-2", false);
+    expect(h.manager.checkpoints.get(task)?.state).toEqual({ cursor: 1 });
+    h.manager.runNow(task.id);
+    await h.manager.tick();
+    const next = h.manager.runForThread("thread-3")!;
+    h.manager.checkpoints.call(next, "routine_state_read", {});
+    h.manager.checkpoints.call(next, "routine_state_update", { state_json: '{"cursor":3}' });
+    vi.spyOn(h.manager as unknown as { save(): void }, "save").mockImplementationOnce(() => { throw new Error("disk full"); });
+    expect(finish(h, "thread-3", true)?.status).toBe("failed");
+    expect(new RoutineManager(h.options).checkpoints.get(task)?.state).toEqual({ cursor: 1 });
+    h.manager.remove(task.id);
+    expect(h.manager.checkpoints.get(task)).toBeUndefined();
+    expect(new RoutineManager(h.options).checkpoints.get(task)).toBeUndefined();
+  });
+
   it("leaves explicit manual requests independent of the scheduled queue", async () => {
     const h = harness(start);
     const routine = h.manager.create({ ...input(), overlap: "queue" });

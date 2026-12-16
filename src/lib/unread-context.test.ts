@@ -22,6 +22,15 @@ const attachmentFile = '\n\n<attached-file path="/tmp/report.pdf" />';
 const viewport = { top: 100, bottom: 900, height: 800 };
 
 describe("unreadContextMessage", () => {
+  it("does not substitute an older request for a short acknowledgement", () => {
+    const rows = [line("u1", "user"), line("u2", "user", { text: "请继续！" }), line("b3", "bot")];
+    expect(unreadContextMessage(rows, "b3")).toBeNull();
+  });
+
+  it.each(["继续检查权限", "同意吗？", "不要继续", "停止", "好的，先别发布", "OK to deploy?", "继续" + attachmentFile])("keeps meaningful requests %s", text => {
+    expect(unreadContextMessage([line("u1", "user", { text }), line("b2", "bot")], "b2")?.id).toBe("u1");
+  });
+
   it("takes the person's own text line just above the unread divider", () => {
     const rows = [
       line("u1", "user"),

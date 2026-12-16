@@ -19,7 +19,8 @@ import { InboxRowItem } from "./InboxRow";
 import { FinishedThreads, finishedThreads } from "./FinishedThreads";
 import { PinnedThreads, pinnedThreadRows } from "./PinnedThreads";
 import { matchesSearch, nextAfter } from "./inbox-answer";
-import { listedRows, rowsIn, waitingCount } from "./inbox-view";
+import { listedRows, rowsIn, inboxCount } from "./inbox-view";
+import { useTeamPeople } from "@/state/team-people";
 import { useInboxActions, useInboxJump } from "./use-inbox-actions";
 import { roundButtonCls } from "../bot-panel/rows";
 import { InboxThreadReading } from "./InboxThreadReading";
@@ -86,7 +87,7 @@ export const InboxPanel = memo(function InboxPanel() {
   const pinnedThreads = useMemo(() => new Set(pinnedRows.map((row) => row.task.threadId)), [pinnedRows]);
   const finishedRows = useStoreSelector((state) => finishedThreads(state.bots, state.groups, state.pendingQueued, undefined, readNewsThreads(view), pinnedThreads), sameJson);
   const unread = useStoreSelector((state) => unreadConversations(inboxAttentionEntries(state, view), view));
-  const count = waitingCount(view) + unread;
+  const count = inboxCount(view, useTeamPeople()?.needsYou, unread);
   const openThread = useStoreSelector((state) => inboxOpenThread(state), sameJson);
   const body = (
     <>

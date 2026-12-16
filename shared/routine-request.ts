@@ -132,14 +132,23 @@ export interface RoutineRequestCardData {
   threadId: string;
   createdAt: number;
   operation: RoutineRequestOperation;
+  reviewRequired?: true;
+  reviewDetails?: string;
   /** Written after a successful confirmation. */
   appliedAt?: number;
   resultId?: string;
   undo?: RoutineRequestUndo;
+  /** One decision for a list of separately committed, independently reversible changes. */
+  batch?: { request: RoutineRequestCardData; summary: string; detail: string; error?: string; undone?: boolean }[];
+}
+
+export function isRoutineReview(request: RoutineRequestCardData | undefined) {
+  return request?.reviewRequired === true || isRoutineAppAuthorization(request);
 }
 
 /** Identifies a scoped application-authorization card; execution still requires host validation and a human answer. */
 export function isRoutineAppAuthorization(request: RoutineRequestCardData | undefined): boolean {
+  if (request?.batch) return request.batch.some(item => !item.request.batch && isRoutineAppAuthorization(item.request));
   const operation = request?.operation;
   const action = operation?.action === "create" ? operation.routine.appAction : operation?.action === "update" ? operation.changes.appAction : undefined;
   return (action?.kind === "app-checkin" || action?.kind === "bot-checkin") && ["workbuddy-desktop", "qoder-cn-desktop", "trae-cn-desktop"].includes(action.connectionId);

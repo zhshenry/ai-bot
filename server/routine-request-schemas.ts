@@ -236,6 +236,8 @@ export const storedUndoSchema = z.object({
 }).strict();
 export const routineRequestCardDataSchema = z.object({
   version: z.literal(1),
+  reviewRequired: z.literal(true).optional(),
+  reviewDetails: z.string().optional(),
   requestId: z.string().min(1).max(128),
   botId: z.string().min(1).max(128),
   threadId: z.string().min(1).max(128),

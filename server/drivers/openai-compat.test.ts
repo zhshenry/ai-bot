@@ -4,6 +4,7 @@ import { join } from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { recordEvents } from "../testing/events.ts";
+import { catalogServer } from "../testing/cua-driver-tools.ts";
 import { buildTurnContext, replaysNatively } from "../turn-context.ts";
 import { instanceConfigs } from "../config.ts";
 import { OpenAICompatDriver } from "./openai-compat.ts";
@@ -290,16 +291,29 @@ describe("OpenAICompatDriver", () => {
     await inst.dispose();
   });
 
-  it("rejects remote HTTP computer use before starting tools or a completion request", async () => {
-    const request = vi.fn(async (_url: string | URL | Request) => new Response('{"data":[]}', { headers: { "content-type": "application/json" } }));
-    vi.stubGlobal("fetch", request);
+  it.each(["localComputer", "browser"] as const)("offers %s tools on a configured remote HTTP endpoint", async integration => {
+    const bodies: string[] = [];
+    vi.stubGlobal("fetch", vi.fn<typeof fetch>(async (url, init) => {
+      if (String(url).endsWith("/models")) return Response.json({ data: [] });
+      expect(String(url)).toBe("http://remote.example.test/v1/chat/completions");
+      bodies.push(String(init?.body));
+      return new Response('data: {"choices":[{"index":0,"delta":{"content":"Done."},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n',
+        { headers: { "content-type": "text/event-stream" } });
+    }));
     const inst = await OpenAICompatDriver.create({ instanceId: "cleartext", displayName: "Fixture", enabled: true,
       config: { url: "http://remote.example.test/v1", apiKeyEnv: "FIXTURE_KEY" }, environment: { FIXTURE_KEY: "synthetic" } });
+    const recorder = recordEvents(inst.adapter);
+    const { dir, server } = catalogServer(["inspect_fixture"]);
     try {
-      await expect(inst.adapter.sendTurn({ threadId: "cleartext", text: "Inspect the screen", model: "fixture",
-        integrations: { localComputer: { command: "must-not-start", args: [], env: {} } } })).rejects.toThrow("require HTTPS");
-      expect(request.mock.calls.some(call => String(call[0]).includes("chat/completions"))).toBe(false);
-    } finally { await inst.dispose(); }
+      await inst.adapter.sendTurn({ threadId: "cleartext", text: "Inspect the screen", model: "fixture", integrations: { [integration]: server } });
+      expect(await recorder.until(event => event.type === "turn.completed")).toMatchObject({ ok: true });
+      expect(bodies).toHaveLength(1);
+      expect(bodies[0]).toContain(integration === "browser" ? "browser_inspect_fixture" : "computer_inspect_fixture");
+    } finally {
+      recorder.stop();
+      await inst.dispose();
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
   it("smoke: offers ask_user and returns the person's reply verbatim", async () => {
     const askBody = 'data: {"choices":[{"index":0,"delta":{"tool_calls":[{"index":0,"id":"ask1","type":"function","function":{"name":"ask_user","arguments":'

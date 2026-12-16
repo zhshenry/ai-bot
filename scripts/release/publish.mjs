@@ -70,6 +70,17 @@ async function main() {
     '桌面设置保存在 %APPDATA%/AI Bot，工作区数据保存在 %USERPROFILE%/.aibot；不共享 ONOSAN 或 CMO 数据。',
   ].join('\n');
   const createArgs = ['release', 'create', tag, '--repo', repo, '--verify-tag', '--draft', ...(prerelease ? ['--prerelease'] : []), '--title', releaseTitle, '--notes-file', 'release/metadata/release-notes.md'];
+  if (!readOnly) {
+    const { verifyNotes, verifyDelivery } = await import('./notes.mjs');
+    if (prerelease) requireCheck(await verifyNotes(root, version) === changes.replaceAll('\r\n', '\n'), 'Release notes differ from the reviewed candidate.');
+    const html = verifyDelivery(root, version, notes);
+    if (mode === '--publish') {
+      const preview = spawnSync(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', 'src/components/UpdateIndicator.test.ts'], {
+        cwd: root, stdio: 'inherit', env: {...process.env, AI_BOT_RELEASE_PREVIEW: JSON.stringify({html, version})},
+      });
+      requireCheck(preview.status === 0, 'The update dialog did not render the complete release.');
+    }
+  }
   if (mode === '--dry-run') {
     console.log(`本地发布检查通过：${repo} / ${tag}\n${files.join('\n')}\n\n${gh} ${createArgs.map(arg => /\s/.test(arg) ? JSON.stringify(arg) : arg).join(' ')}\n\n${notes}`);
     return;
@@ -118,6 +129,8 @@ async function main() {
   }
   requireCheck(release?.prerelease === prerelease, 'GitHub Release 必须是对应版本的正式/Pre-release 通道。');
   requireCheck(release.name === releaseTitle, `GitHub Release 标题必须是 ${releaseTitle}。`);
+  const checkBody = current => requireCheck(current.body?.replaceAll('\r\n', '\n').trim() === notes.replaceAll('\r\n', '\n').trim(), 'GitHub release notes differ from the candidate.');
+  checkBody(release);
   if (progress) {
     requireCheck(!progress.data.releaseId || progress.data.releaseId === release.id, 'Release ID changed; do not reuse the old release progress.');
     progress.data.releaseId = release.id; progress.save();
@@ -153,9 +166,13 @@ async function main() {
     requireCheck(mode === '--publish', 'Only --publish may make a release public.');
     const acceptance = JSON.parse(read('release/metadata/installed-acceptance.json'));
     requireCheck(acceptance.status === 'passed' && acceptance.version === version && acceptance.candidate === run('git', ['rev-parse', 'HEAD']) && acceptance.installerSha256 === expected[0].sha256, 'Installed acceptance must match this exact installer and candidate.');
+    const current = readApi(`repos/${repo}/releases/${release.id}`);
+    requireCheck(current.draft && current.tag_name === tag, 'Expected the accepted draft.');
+    checkBody(current);
     await stage('publish', () => run(gh, ['api', '--method', 'PATCH', `repos/${repo}/releases/${release.id}`, '--raw-field', `tag_name=${tag}`, '--field', 'draft=false', '--field', `prerelease=${prerelease}`, '--raw-field', `make_latest=${!prerelease}`]));
     release = JSON.parse(run(gh, ['api', `repos/${repo}/releases/${release.id}`]));
     requireCheck(!release.draft, 'Release is still a draft.');
+    checkBody(release);
     if (mode === '--publish') {
       console.log(`Release published: ${release.html_url}; public download and upgrade acceptance are separate remaining stages.`);
       return;

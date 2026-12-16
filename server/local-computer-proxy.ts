@@ -2,7 +2,7 @@
 import { homedir } from "node:os";
 import { runMcpBridge } from "./mcp-bridge.ts";
 import { augmentedPath } from "./env-path.ts";
-import { HOST_FILE_TOOLS, hostFileRelay } from "./host-file-tools.ts";
+import { HOST_FILE_TOOLS, hostFileRefusal, hostFileRelay } from "./host-file-tools.ts";
 import { localComputerCallQuery, localComputerRelay, localComputerResultLine } from "./local-computer-guidance.ts";
 import { journalUrl } from "./saved-steps/journal-tap.ts";
 import { COMPUTER_HELPER_STOPPED } from "../shared/your-computer.ts";
@@ -39,14 +39,16 @@ try {
 }
 
 const screenRelay = localComputerRelay(platform ?? process.platform);
-const fileRelay = hostFiles === "1" ? hostFileRelay(homedir(), protectedDataDir ? [protectedDataDir] : [], hostFileAccessClient(url!, token!)) : null;
+const dataDirs = protectedDataDir ? [protectedDataDir] : [];
+const fileRelay = hostFiles === "1" ? hostFileRelay(homedir(), dataDirs, hostFileAccessClient(url!, token!)) : null;
 
 runMcpBridge({
   command: command!,
   args,
   env: { ...childEnv, PATH: augmentedPath() },
   label: "Local Cua Driver",
-  gate: { url: url!, token: token!, describe: localComputerCallQuery },
+  gate: { url: url!, token: token!, describe: localComputerCallQuery,
+    refuse: fileRelay ? call => hostFileRefusal(homedir(), dataDirs, call.name, call.arguments) : undefined },
   ...(journal === "1" ? { journal: { url: journalUrl(url!), token: token! } } : {}),
   rewriteResponse: localComputerResultLine,
   relay: fileRelay ? (call, child) => fileRelay(call) ?? screenRelay(call, child) : screenRelay,

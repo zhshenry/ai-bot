@@ -5,6 +5,14 @@ import { CLI_CONFIG_DIRECTORY_NAMES, PRIVATE_APP_DIRECTORY_NAMES } from "../shar
 export const PRIVATE_FILE_REFUSAL = "This file belongs to AI Bot's private credential storage. Use the app's connection and recovery tools instead.";
 const canonical = (value: string) => process.platform === "win32" ? path.resolve(value).toLowerCase() : path.resolve(value);
 const below = (root: string, value: string) => { const relative = path.relative(root, value); return relative === "" || !path.isAbsolute(relative) && relative !== ".." && !relative.startsWith(`..${path.sep}`); };
+export const MEMORY_REFUSAL = "Internal Bot memory is protected. Use session_search scope=memory for reading, memory_update for facts or topics, memory_log for daily notes, and propose_team_memory for explicit sharing. If unavailable, report the limitation. Do not use file or command tools.";
+export const STATE_REFUSAL = "Task progress is protected. Use routine_state_read, routine_state_update and routine_log_append during the task. If unavailable, report the limitation.";
+function internalData(relative: string): string | null {
+  const name = relative.replaceAll("\\", "/").replace(/[. ]+(?=\/|$)/gu, "");
+  if (/^routines\.json(?:$|[.:])/iu.test(name)) return STATE_REFUSAL;
+  if (/^(?:account-memory\.json(?:$|[.:])|memory-journal(?:\/|$)|workspaces\/[^/]+\/(?:memory\.md(?:$|[.:])|memory(?:$|[/:])))/iu.test(name)) return MEMORY_REFUSAL;
+  return null;
+}
 const privateDataPath = (relative: string) => /^(?:(?:logins|member-secrets|email)\.json\.enc|logins-key(?:\.bin)?|email-key|webhook-key|webhooks\.json|config\.json|mcp-oauth\.json|folder-access\.json|\.credential-recovery\.enc)(?:$|[.:])/iu.test(relative)
   || /^(?:people-connections|providers|engine-homes|github|file-recovery|native-protected)(?:[\\/]|$)/iu.test(relative);
 
@@ -31,7 +39,23 @@ export class ApplicationPrivateFiles {
     if (this.credentialDirs.some(root => below(canonical(root), named) && /^(?:credentials|sessions)(?:[\\/]|$)/iu.test(path.relative(canonical(root), named)))) return true;
     return /(?:[\\/]AI Bot[\\/])credentials\.bin(?:$|\.)/iu.test(named);
   }
+  async internalRefusal(value: string): Promise<string | null> {
+    const named = canonical(value);
+    for (const root of this.dataDirs) {
+      const reason = internalData(path.relative(root, named));
+      if (reason) return reason;
+    }
+    const real = canonical(await resolved(named));
+    for (const root of this.dataDirs) {
+      const reason = internalData(path.relative(await resolved(root), real));
+      if (reason) return reason;
+    }
+    return null;
+  }
   async privatePath(value: string): Promise<boolean> {
+    return !!await this.internalRefusal(value) || this.credentialPath(value);
+  }
+  private async credentialPath(value: string): Promise<boolean> {
     if (this.matches(value)) return true;
     const real = canonical(await resolved(path.resolve(value)));
     if (this.matches(real)) return true;
@@ -46,7 +70,9 @@ export class ApplicationPrivateFiles {
     return false;
   }
   async assert(value: string): Promise<void> {
-    if (await this.privatePath(value)) throw new Error(PRIVATE_FILE_REFUSAL);
+    const refusal = await this.internalRefusal(value);
+    if (refusal) throw new Error(refusal);
+    if (await this.credentialPath(value)) throw new Error(PRIVATE_FILE_REFUSAL);
   }
   async assertIdentity(stat: Stats): Promise<void> {
     if (!stat.ino) return;

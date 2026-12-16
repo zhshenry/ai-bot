@@ -829,7 +829,12 @@ describe("following a reply and coming back to a conversation", () => {
 
     noteLiveReplyEvent({ eventId: "d1", provider: "claudeAgent", threadId: "thread", createdAt: "", turnId: "t", type: "content.delta", streamKind: "assistant_text", delta: "Streaming words " } as RuntimeEvent);
     grow();
-    expect(scroller.calls.at(-1)).toEqual({ top: scroller.scrollHeight, behavior: "smooth" });
+    const start = scroller.scrollTop;
+    view.act(() => {});
+    expect(scroller.scrollTop).toBeGreaterThan(start);
+    expect(scroller.scrollTop).toBeLessThan(scroller.bottom);
+    grow();
+    expect(frames).toHaveLength(1);
 
     readUpTo(view, 100);
     const calls = scroller.calls.length;

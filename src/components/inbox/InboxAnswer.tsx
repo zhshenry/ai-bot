@@ -17,6 +17,9 @@ import { InboxQuestionAnswer } from "./InboxQuestionAnswer";
 import { answerThread } from "./inbox-view";
 import { useInboxActions } from "./use-inbox-actions";
 import { isToolApproval } from "@/lib/tool-approvals";
+import { RoutineChangeCard } from "../RoutineChangeCard";
+import { communicationDraft } from "@/lib/communication-card-data";
+import { WeLinkDraftCard } from "../WeLinkCommunication";
 
 interface AnswerProps { view: InboxView; row: InboxRow; threadId: string | null; asker?: Bot }
 
@@ -29,9 +32,11 @@ function QuestionAnswer({ view, row, threadId, asker }: AnswerProps) {
     onAnswer={(response, failed) => { answer(row, response, failed); settleInboxRow(row); }} />;
 }
 
-function ApprovalAnswer({ row, threadId, asker }: AnswerProps) {
+function ApprovalAnswer({ row, threadId, asker, view }: AnswerProps) {
   const approval = threadId ? pendingApprovals([asMessage(row)])[0] : undefined;
   if (!approval || !threadId) return null;
+  const draft = !view.threadId && communicationDraft(approval.message);
+  if (draft) return <WeLinkDraftCard message={approval.message} pending={approval} draft={draft} threadId={threadId} bot={asker} />;
   return (
     <div className={isToolApproval(approval.message) ? undefined : cn("rounded-[18px]", ELEVATED_CARD)}>
       <PendingApprovalPanel pending={approval} count={1} index={0} botName={asker?.name ?? row.from.name} asker={asker}
@@ -40,8 +45,14 @@ function ApprovalAnswer({ row, threadId, asker }: AnswerProps) {
   );
 }
 
-function ReviewAnswer({ view, row }: AnswerProps) {
+function ReviewAnswer({ view, row, threadId, asker }: AnswerProps) {
   const { openInChat } = useInboxActions(view);
+  const pending = pendingApprovals([asMessage(row)])[0];
+  if (threadId && pending && !view.threadId && !row.origin?.groupId) {
+    if (row.card?.routineRequest) return <RoutineChangeCard card={row.card} threadId={threadId}
+      actions={<PendingApprovalActions part="primary" tag="inbox" pending={pending} threadId={threadId} bot={asker} onCancelTurn={() => {}} />} />;
+    return <ApprovalAnswer view={view} row={row} threadId={threadId} asker={asker} />;
+  }
   return (
     <div className="space-y-2">
       <p className="text-[13px] text-ink-secondary">{t("inbox.reviewInChat")}</p>

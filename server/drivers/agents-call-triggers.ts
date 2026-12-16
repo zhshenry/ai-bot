@@ -328,11 +328,16 @@ async function request(body: Json, context: ToolCallContext, done: string): Prom
     method: "POST",
     body: JSON.stringify({ fromBotId: context.botId, fromThreadId: context.threadId, ...body }),
   });
+  if (r.state === "unchanged") return { text: "Already matches the requested settings. Nothing changed. Do not submit again." };
+  if (r.state === "unknown") return { text: "Outcome unknown. Check the saved routines. Do not retry or claim success.", isError: true };
   if (!ok) {
     const error = typeof r.error === "string" ? r.error : `HTTP ${status}`;
     return { text: `The trigger change did not apply: ${error}\n\nDo not claim it was applied. Fix what the error says, or tell the person plainly what is missing.`, isError: true };
   }
-  if (r.state === "confirmation-required") return { text: `Prepared an account-specific automatic check-in authorization card. It is NOT enabled or created yet. Tell the person to confirm the displayed account and this computer; do not claim it has already applied.\n${String(r.detail ?? r.summary ?? "")}` };
+  if (r.state === "denied") return { text: "The person cancelled the proposed changes. Nothing was saved. Do not resubmit." };
+  if (Array.isArray(r.outcomes)) return { text: "Routine results after review. Report each outcome; do not retry, infer success, or claim a scheduled run has happened.\n" + JSON.stringify(r.outcomes) };
+  if (r.state === "confirmed") return { text: "The person confirmed this routine. Saved trigger " + String(r.resultId) + ". Report the saved arrangement only, not an actual run. " + String(r.summary ?? "") + "\n" + closingWords(r, String(body.action ?? "")) };
+  if (r.state === "confirmation-required") return { text: `Waiting for confirmation. Nothing has changed. Do not resubmit.\n${String(r.detail ?? r.summary ?? "")}` };
   return appliedText(r, done, String(body.action ?? ""));
 }
 
@@ -341,6 +346,24 @@ const CALL_KEYS = new Set(["action", "trigger_id", "for_bot_id"]);
 const CREATE_ONLY = ["when", "app", "event", "account", "engine", "repeat"] as const;
 
 export async function callTriggerTool(name: string, args: Json, context: ToolCallContext): Promise<ToolCallResult> {
+  if (name === "trigger" && args.action === "batch") {
+    if (!Array.isArray(args.items) || args.items.length < 2 || args.items.length > 8 || Object.keys(args).some(key => key !== "action" && key !== "items"))
+      return { text: "Use action=batch with 2 to 8 schedule items only.", isError: true };
+    const items: Json[] = [];
+    for (const item of args.items) {
+      if (!jsonRecord(item) || item.for_bot_id != null || item.items != null ||
+        !(item.action === "create" && item.when === "schedule" || item.action === "update"))
+        return { text: "Only your own schedule creates and updates can be grouped.", isError: true };
+      const checked = await changeTrigger("trigger", item, context, async body => { items.push(body); return { text: "" }; });
+      if (checked.isError) return checked;
+    }
+    return request({ action: "batch", items }, context, "Saved related schedules");
+  }
+  if (args.items != null) return { text: "items requires action=batch.", isError: true };
+  return changeTrigger(name, args, context, request);
+}
+
+async function changeTrigger(name: string, args: Json, context: ToolCallContext, submit: typeof request): Promise<ToolCallResult> {
   const forBotId = typeof args.for_bot_id === "string" && args.for_bot_id.trim() ? args.for_bot_id.trim() : undefined;
   if (name === "trigger_info") {
     if (args.action !== undefined && args.action !== null && args.action !== "list") return { text: "trigger_info action is list.", isError: true };
@@ -348,7 +371,7 @@ export async function callTriggerTool(name: string, args: Json, context: ToolCal
   }
   if (name === "trigger" && args.action === "create") {
     if (args.trigger_id !== undefined && args.trigger_id !== null) return { text: "trigger_id is for a trigger that exists; leave it out to create one.", isError: true };
-    return createTrigger(args, forBotId, context);
+    return createTrigger(args, forBotId, context, submit);
   }
   const triggerId = typeof args.trigger_id === "string" ? args.trigger_id.trim() : "";
   // Deleting is its own tool, so an engine's remembered allow for trigger never covers it.
@@ -369,7 +392,7 @@ export async function callTriggerTool(name: string, args: Json, context: ToolCal
     return { text: name === "delete_trigger" ? "delete_trigger takes only trigger_id and for_bot_id." : `The ${action} action changes no fields; send them with action=update.`, isError: true };
   }
   const done = `Applied ${action} to trigger ${triggerId}`;
-  return request(body, context, done);
+  return submit(body, context, done);
 }
 
 async function listTriggers(args: Json, forBotId: string | undefined, context: ToolCallContext): Promise<ToolCallResult> {
@@ -395,7 +418,7 @@ async function listTriggers(args: Json, forBotId: string | undefined, context: T
   return { text: `This bot's triggers (${clock}):\n${JSON.stringify(triggers, null, 2)}` };
 }
 
-async function createTrigger(args: Json, forBotId: string | undefined, context: ToolCallContext): Promise<ToolCallResult> {
+async function createTrigger(args: Json, forBotId: string | undefined, context: ToolCallContext, submit: typeof request): Promise<ToolCallResult> {
   const when = args.when;
   if (args.app_action !== undefined && when !== "schedule") return { text: "app_action is available only for a schedule on this computer.", isError: true };
   if (when !== "schedule" && when !== "webhook" && when !== "app_event" && when !== "limit_reset") return { text: `trigger action=create needs when: "schedule", "webhook" or "limit_reset".${TAKES()}`, isError: true };
@@ -418,7 +441,7 @@ async function createTrigger(args: Json, forBotId: string | undefined, context: 
     const timing = limitResetSchedule(args.engine, args.repeat);
     if (timing.error) return { text: timing.error, isError: true };
     const { eventTypes: _unused, payloadFilter: _unusedFilter, ...routine } = fields;
-    return request({ action: "create", kind: "schedule", routine: { ...routine, schedule: timing.schedule }, ...(forBotId ? { forBotId } : {}) }, context,
+    return submit({ action: "create", kind: "schedule", routine: { ...routine, schedule: timing.schedule }, ...(forBotId ? { forBotId } : {}) }, context,
       `Created the trigger “${String(fields.name)}” for when the limit resets`);
   }
   const label = `the ${when === "webhook" ? "webhook" : "schedule"} trigger “${String(fields.name)}”`;
@@ -428,12 +451,12 @@ async function createTrigger(args: Json, forBotId: string | undefined, context: 
     if (fields.eventTypes) return { text: "webhook_event_types applies only to when=webhook.", isError: true };
     if (fields.payloadFilter) return { text: "webhook_payload_filter applies only to when=webhook.", isError: true };
     const { eventTypes: _unused, payloadFilter: _unusedFilter, ...routine } = fields;
-    return request({ action: "create", kind: "schedule", routine, ...(forBotId ? { forBotId } : {}) }, context, `Created ${label}`);
+    return submit({ action: "create", kind: "schedule", routine, ...(forBotId ? { forBotId } : {}) }, context, `Created ${label}`);
   }
   const misplaced = SCHEDULE_ONLY.find((key) => args[key] !== undefined && args[key] !== null);
   if (misplaced) return { text: `A webhook trigger fires when its link is called, so it takes no ${misplaced}.`, isError: true };
   const webhook = { name: fields.name, instructions: fields.instructions, ...(fields.runOn ? { runOn: fields.runOn } : {}), ...(fields.eventTypes ? { eventTypes: fields.eventTypes } : {}),
     ...(fields.payloadFilter ? { payloadFilter: fields.payloadFilter } : {}),
     ...(fields.sameConversation !== undefined ? { sameConversation: fields.sameConversation } : {}) };
-  return request({ action: "create", kind: "webhook", webhook, ...(forBotId ? { forBotId } : {}) }, context, `Created ${label}`);
+  return submit({ action: "create", kind: "webhook", webhook, ...(forBotId ? { forBotId } : {}) }, context, `Created ${label}`);
 }

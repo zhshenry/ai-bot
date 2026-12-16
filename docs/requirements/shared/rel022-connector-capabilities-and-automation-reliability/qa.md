@@ -1,5 +1,32 @@
 # REL022 验收与本轮审查记录
 
+## WeLink 邮件卡片
+
+2026-12-16 · [WeLink 邮件原地展开](welink-query-cards-20261216.md#邮件原地展开)，使用虚构邮件和隔离数据目录，未操作真实账号。未发版。
+
+- [服务端 59 项](evidence/welink-mail-inline-20261216/srv2.log)覆盖原会话内补查、游标与正文来源、权限回收、缓存分段和附件字段过滤。[前端 69 项](evidence/welink-mail-inline-20261216/ui2.log)覆盖列表和详情去重、相同主题的不同往来分离、失效预览、字面显示外部内容及审批。类型和双语目录检查通过。
+- [隔离 Chrome 记录](evidence/welink-mail-inline-20261216/browser2.log)。[列表](evidence/welink-mail-inline-20261216/list.png)、[折叠](evidence/welink-mail-inline-20261216/collapsed.png)、[正文](evidence/welink-mail-inline-20261216/body.png)、[详情](evidence/welink-mail-inline-20261216/details.png)、[邮件往来](evidence/welink-mail-inline-20261216/exchange.png)、[补查](evidence/welink-mail-inline-20261216/page.png)、[375 中文](evidence/welink-mail-inline-20261216/screen375.png)、[320 英文深色](evidence/welink-mail-inline-20261216/screen320.png)、[808 深色](evidence/welink-mail-inline-20261216/screen808.png)均无页面横向溢出。展开其余主题零次补查，主动补查一次请求。浏览器用模拟接口，独立服务测试走隔离聊天。待内网验证，完整 Windows 八片、安装和升级在发行候选执行。
+
+## WeLink 嵌套卡片和补查
+
+2026-12-16 · [WeLink 白底嵌套结果与补查](welink-query-cards-20261216.md#白底嵌套结果与补查)。仅使用隔离服务与虚构消息，未连接真实 WeLink，未发版。
+
+- [服务端 54 项](evidence/welink-white-20261216/srv3.log)及[前端 67 项](evidence/welink-white-20261216/ui2.log)通过。包含时间范围跨页、身份变化和过期、原记录与后续游标校验、重复消息、查询历史、单会话、邮件和发送回归。前后端 TypeScript、改动范围 Oxlint 和语言检查通过。
+- [隔离 Chrome](evidence/welink-white-20261216/browser3.log)验证[首屏](evidence/welink-white-20261216/result.png)、[折叠](evidence/welink-white-20261216/collapsed.png)、[展开详情](evidence/welink-white-20261216/detail.png)、[补查](evidence/welink-white-20261216/supplement.png)、[375 中文](evidence/welink-white-20261216/screen375.png)、[320 英文深色](evidence/welink-white-20261216/screen320.png)和[808 深色](evidence/welink-white-20261216/screen808.png)。首次预览启动超出 20 秒，延长等待后完成。展开其余会话零次补查请求，点击补查一次请求并显示一条新增消息。服务端与浏览器分别验证，未证明真实模型一定持续翻完全部页。
+- 发行候选必须执行完整 Windows 八片，未修改的依赖消费者在该矩阵验证。真实内网、安装和升级仍待核验。
+
+## WeLink 企业邮件读取兼容
+
+2026-12-16 · RC6 发布后开发。仅适配现有 WeLink 企业邮件通道，独立 Email 继续管理自己的账号、IMAP 和 SMTP。工具指定 WeLink 时不能自行换邮箱。保留已有读取预算、后台读取限制、写入确认和下载限制。
+
+- 依据用户提供的内网 1.0.16 核查，匹配现有制品哈希。模拟 77 个 displayName 文件夹并兼容 name 和 Name。层级和版本字段在内部解析，Bot 使用受限引用。历史记录未保留原始输出，无法确认特定时刻的告警。
+- 列表、文件夹及按需正文读取仅在退出正常、数据结构有效时接受严格的 HTTP 429 内部重试提示。错误、截断、非预期诊断或混合输出继续拒绝。正文内的系统提示按邮件内容看待。写入与下载不使用该豁免。
+- 登录恢复沿用账号检查。文件夹与列表仅对明确的短暂连接错误短暂退避后补读一次，和已有续期补读共用一次机会。最终 429 不额外重试。状态工具展示最近实际查询结果，缓存命中不更新状态，超过五分钟标为过期。仅在应用缓存 cache/welink-mail 按连接来源保留最近一条脱敏诊断和上次成功、失败时间。无额外探测，不保存邮件正文、原始诊断或目标地址。
+- 首轮回归复现四项失败。修复后在 Windows 下以模拟 CLI、隔离 AI Bot 和本机模拟邮件服务器验证。通用 SMTP 的临时证书依赖 OpenSSL，首轮跳过 12 项，补入测试进程 PATH 后重新运行。Vitest 覆盖 server/native-office/welink-mail 系列、welink-recovery.e2e 和 server/email 下 client、host、service、pagination、sending、signin-disconnect，共 14 文件 151 项通过。类型和定向 lint 通过。实际内网、安装和发行另验。
+
+
+2026-12-16 · [WeLink 消息发送回执与核对](welink-im-send-20261216.md)通过隔离服务、组件及浏览器验证。真实内网发送与发行未验。
+
 2026-12-16 · [v0.2.4-rc.6](../rel002-release-and-issue-workflow/release-v0.2.4-rc.6-20261216.md#rc-发行结果) 已发布 WeLink 多会话、邮件串与正文及员工助手历史、模型和任务改进。真实内网、账号和厂商版本边界仍按专项记录核查。
 
 2026-12-16 RC5 发行补记：通讯卡片、WeClaw 兼容与原生回执、邮件受管存储增量已发布；生产邮件发送、下载和后台读取未开放，内网协议／Chat 身份及真实写入仍待专项核查。 [v0.2.4-rc.5 发行与认证](../rel002-release-and-issue-workflow/release-v0.2.4-rc.5-20261216.md#rc-发行结果)。以下带日期开发状态及原始失败保持历史原样。

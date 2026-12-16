@@ -127,8 +127,11 @@ describe("what a Team Cloud's export leaves out (the private sentence: not the O
       { id: "r1", routineId: "made-there", threadId: "other" },
       { id: "r2", routineId: "standup", threadId: "bob-run" },
       { id: "r3", routineId: "standup", threadId: "team-run" },
+    ], checkpoints: [
+      { routineId: "made-there", botId: "bot" }, { routineId: "standup", botId: "bot" },
+      { routineId: "standup", botId: "bobs-own" }, { routineId: "own-bot", botId: "bobs-own" },
     ], ownerNotices: [] };
-    expect(routinesWithoutTeamPrivate(routines, bots, privacy)).toEqual({ routines: [routines.routines[2]], runs: [routines.runs[2]], ownerNotices: [] });
+    expect(routinesWithoutTeamPrivate(routines, bots, privacy)).toEqual({ routines: [routines.routines[2]], runs: [routines.runs[2]], checkpoints: [routines.checkpoints[1]], ownerNotices: [] });
   });
 
   it("strips the private conversations' rows from the snapshot databases and rebuilds them, so no freed page keeps their words", () => {

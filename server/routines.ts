@@ -35,7 +35,8 @@ import {
 } from "./routine-recovery.ts";
 import { askOf, settleAsk, waitingFor, type RoutineRunAsk } from "./routine-waits.ts";
 import { failsLikeLastOutcome, outcomesNewestFirst } from "./routine-outcomes.ts"; import { createRunGate } from "./routine-run-gate.ts";
-import { busyWait, markStop, RunClock, runOverLimit, SlowStops, withBoundedStops, type StopState } from "./routine-bounds.ts"; import { keepUnreadableAside, readRoutineFile, UNREADABLE_RETRY_MS } from "./routine-file.ts";
+import { busyWait, markStop, RunClock, runOverLimit, SlowStops, withBoundedStops, type StopState } from "./routine-bounds.ts"; import { RoutineStates } from "./routine-state.ts";
+import { keepUnreadableAside, readRoutineFile, UNREADABLE_RETRY_MS, type RoutineFile } from "./routine-file.ts";
 import { noStartAlert, noStartSpacing, turnBackOn } from "./routine-no-start.ts"; import { afterRunSpacing, failureSpacingAlert, runSpacing } from "./routine-failure-spacing.ts"; import { blockingRun, recordSkip, type RoutineSkips } from "./routine-skips.ts";
 import { restartRetryAt, startupDecision } from "./routine-restarts.ts"; import { routineHealthOf, type RoutineHealth } from "./routine-health.ts"; import { Occurrences, ROUTINE_TURN_GONE } from "./routine-occurrences.ts"; import type { Occurrence } from "./routine-ledger.ts";
 import { CATCH_UP_MS, planOccurrence, settleRestored, staggered } from "./routine-catch-up.ts"; import { evictRuns } from "./routine-run-history.ts"; import { RunWatch } from "./routine-run-watch.ts"; import { scheduleSection, type ScheduleSection } from "./routine-schedule-report.ts";
@@ -218,20 +219,6 @@ export interface RoutineInput {
   resultsThreadId?: string | null;
 }
 
-interface RoutineFile {
-  version: 1;
-  frozenResultsCleared?: true;
-  routines: Routine[];
-  runs: RoutineRun[];
-  routineRequestReceipts?: RoutineRequestReceipt[];
-  webhookRunReceipts?: EventRunReceipt[];
-  startupLaunchId?: string;
-  noStartOffsChecked?: true;
-  ownerNotices?: RoutineOwnerNotice[];
-  holds?: RoutineHoldCause[];
-}
-
-
 export type RoutineRequestOwner = Pick<RoutineRequestReceipt, "requestId" | "messageId" | "botId" | "threadId">;
 
 function routineRequestOwnerKey(owner: RoutineRequestOwner): string {
@@ -264,6 +251,7 @@ export class RoutineManager {
   private ownerNotices: RoutineOwnerNotice[] = [];
   /** Why routines are held now (routine-holds.ts): a change between two of these pauses or frees routines. */
   private holds: RoutineHoldCause[] = [];
+  readonly checkpoints = new RoutineStates(() => { this.assertWritable(); this.save(); });
   private readonly failureFacts = new Map<string, RoutineFailureFacts>();
   /** Saves are refused while unreadable, so an empty state never overwrites the file; malformedAttachments: a saved list failed to load, so no clear may trust attachmentPaths(). */
   private unreadable = false; private malformedAttachments = false; private noStartOffsChecked = false; private turnedBackOn: Routine[] = [];
@@ -293,6 +281,7 @@ export class RoutineManager {
     ({ routines: this.routines, unloadedRoutines: this.unloadedRoutines, runs: this.runs, malformedAttachments: this.malformedAttachments, routineRequestReceipts: this.routineRequestReceipts,
       webhookRunReceipts: this.webhookRunReceipts, frozenPending: this.frozenPending, ownerNotices: this.ownerNotices, holds: this.holds,
       startupLaunchId: this.startupLaunchId, noStartOffsChecked: this.noStartOffsChecked } = read);
+    this.checkpoints.load(read.checkpoints);
     this.disk.loaded(read.text);
     for (const routine of this.routines) if (this.historicalWorkspace.routine(routine.id)) { routine.enabled = false; routine.nextRunAt = null; }
     for (const run of this.runs) if (this.historicalWorkspace.routine(run.routineId) && ["queued", "running", "waiting"].includes(run.status)) run.status = "cancelled";
@@ -602,7 +591,8 @@ export class RoutineManager {
       throw new Error("This interval has no future runs. Choose a later end date or turn it off.");
     }
     const destination = { ...routine, ...clean };
-    if (destination.botId !== routine.botId) delete destination.resultsThreadId;
+    const changedBot = destination.botId !== routine.botId;
+    if (changedBot) delete destination.resultsThreadId;
     const discardResults = this.applyResultsInput(destination, patch.resultsThreadId);
     let stopped: ReturnType<typeof cancelUnfinishedRuns> | undefined;
     this.commitMutation(() => {
@@ -621,6 +611,7 @@ export class RoutineManager {
       if (patch.enabled === false) stopped = cancelUnfinishedRuns(this.runs, routine.id, this.now(), "paused");
       if (request) this.rememberRoutineRequest(request, routine.id, now);
     }, discardResults);
+    if (changedBot) this.checkpoints.forget(id);
     for (const run of stopped?.cancelled ?? []) this.emitRun(run);
     if (patch.enabled === false) for (const run of this.runs.filter(run => run.routineId === id)) this.appExecutions.get(run.id)?.abort();
     interruptRunTurns(stopped?.waited ?? [], this.options);
@@ -645,6 +636,7 @@ export class RoutineManager {
       stopped = cancelUnfinishedRuns(this.runs, id, this.now(), "deleted");
       if (request) this.rememberRoutineRequest(request, id, this.now());
     });
+    this.checkpoints.forget(id);
     for (const run of [...stopped!.cancelled, ...changedRuns]) this.emitRun(run);
     for (const run of this.runs.filter(run => run.routineId === id)) this.appExecutions.get(run.id)?.abort();
     interruptRunTurns(stopped!.waited, this.options);
@@ -1270,6 +1262,10 @@ export class RoutineManager {
       if (waitsOnTeammates) this.wait(run, ROUTINE_HANDOFF_WAIT);
       else { Object.assign(run, { status: "completed", attention: undefined, finishedAt: this.now() } satisfies Partial<RoutineRun>, delivered ? { partial: true } : {}); this.ownerNotices = this.ownerNotices.filter((notice) => notice.botId !== run.botId); }
       if (!delivered) run.error = undefined;
+      if (!waitsOnTeammates) {
+        try { this.checkpoints.finish(run, this.routines.find(r => r.id === run.routineId)); }
+        catch { this.failRun(run, "Could not save the task's progress. Its previous checkpoint was kept."); return cloneRun(run); }
+      }
     } else {
       return null;
     }
@@ -1482,6 +1478,7 @@ export class RoutineManager {
   }
 
   private emitRun(run: RoutineRun) {
+    if (run.status !== "running" && run.status !== "waiting") this.checkpoints.discard(run.id);
     this.timer?.poke(); this.options.emit?.({ kind: "routine.run", run: cloneRun(run) });
     this.notifyRunChanged(run);
     if (run.checkKey && !["queued", "running", "waiting"].includes(run.status)) this.options.checks?.settled(cloneRun(run));
@@ -1540,6 +1537,7 @@ export class RoutineManager {
     this.disk.write(JSON.stringify({
       version: 1,
       ...(this.frozenPending ? {} : { frozenResultsCleared: true }),
+      checkpoints: this.checkpoints.rows([...this.routines, ...this.unloadedRoutines]),
       routines: [...this.routines, ...this.unloadedRoutines],
       runs: this.runs,
       routineRequestReceipts: this.routineRequestReceipts,

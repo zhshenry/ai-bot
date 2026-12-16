@@ -2,12 +2,13 @@ import { useEffect, useState } from "react";
 import type { Bot, Message } from "@/state/store";
 import { api } from "@/state/api";
 import { t, tFromServer } from "@/lib/i18n";
-import { ChevronDown } from "lucide-react";
-import { cn } from "@/lib/cn";
+import { WeLinkMailCard } from "./WeLinkMailCard";
 import { communicationBatches, type CommunicationContent } from "@/lib/communication-card-data";
 import type { WelinkMailAvailability } from "../../shared/native-office";
 import { toolApprovalState } from "@/lib/tool-approvals";
 import { approvalDetailText } from "@/lib/approval-summary";
+import { useSendReceipt, WeLinkSendStatus } from "./WeLinkSendStatus";
+import { QueryHistory, WeLinkQueryCard } from "./WeLinkQueryCard";
 import { WeLinkThreadCard } from "./WeLinkThreadCard";
 import { CommunicationCard } from "./CommunicationCard";
 import { PendingApprovalActions, type Pending } from "./PendingApproval";
@@ -31,11 +32,13 @@ export function WeLinkDraftCard({ message, draft, pending, threadId, bot, onCanc
   const availability = useMailAvailability(Boolean(pending));
   const canSendMail = availability.send === true && Boolean(availability.mailbox);
   const state = toolApprovalState(message.card!);
-  const note = pending ? draft.kind === "mail" && !canSendMail ? t("communication.sendUnavailable") : undefined
+  const tracked = !pending && !message.inbox && draft.kind === "message" && state === "allowed" && message.card?.requestId?.startsWith("wim-");
+  const result = useSendReceipt(tracked ? `/api/threads/${encodeURIComponent(threadId)}/messages/${encodeURIComponent(message.id)}/welink-send` : undefined);
+  const note = tracked ? <WeLinkSendStatus {...result} /> : pending ? draft.kind === "mail" && !canSendMail ? t("communication.sendUnavailable") : undefined
     : t(state === "allowed" ? "communication.approved" : state === "pending" ? "communication.pending" : state === "expired" ? "communication.expired" : "communication.cancelled");
   const held = pending?.held && tFromServer(pending.heldCode, pending.held);
   const standard = pending?.heldCode === "approval.held.transaction";
-  return <CommunicationCard data={draft} account={draft.kind === "mail" ? availability.mailbox ?? undefined : availability.account}
+  return <CommunicationCard data={draft} submitted={tracked} account={draft.kind === "mail" ? availability.mailbox ?? undefined : tracked ? result.receipt?.account : availability.account}
     note={note || (held && !standard) ? <>{note}{held && !standard && <p>{held}</p>}</> : undefined}
     actions={pending && <PendingApprovalActions pending={pending} threadId={threadId} bot={bot} onCancelTurn={onCancelTurn ?? (() => {})} part="primary"
       communication={{ endTurn: Boolean(onCancelTurn), label: t(draft.kind === "mail" ? "communication.sendMail" : "communication.send"), disabled: draft.kind === "mail" && !canSendMail }} />}
@@ -63,38 +66,25 @@ function coverageReason(reason: string) {
 }
 
 function QueryGroup({ batch, threadId }: { batch: Batch; threadId: string }) {
-  const [expanded, setExpanded] = useState(true);
-  const [more, setMore] = useState(false);
   const { groups, messages, contacts, checked, reasons, mail } = batch;
   const multi = groups.length > 1;
   const summarized = multi || checked.size > 1 || checked.size > 0 && contacts.size > 0;
   const history = messages.map(message => message.tool && <ToolActivity key={message.id} tool={message.tool} source={{ threadId, messageId: message.id }} />);
-  if (!groups.length && !summarized && !reasons.length) return <>{history}</>;
+  const steps = <QueryHistory count={messages.length}>{history}</QueryHistory>;
+  if (mail) return <WeLinkMailCard batch={batch} threadId={threadId} history={steps} reason={coverageReason} />;
+  if (summarized) return <WeLinkQueryCard batch={batch} threadId={threadId} history={steps} reason={coverageReason} />;
+  if (!groups.length && !reasons.length) return <>{history}</>;
+  const items = groups[0];
+  const first = items?.[0];
+  const key = JSON.stringify([first?.conversation, first?.messageId, first?.sourceId]);
   return <div className="flex min-w-0 flex-col gap-3">
-    {(!groups.length || summarized || messages.length > 1) && <details className="text-[13px] text-ink-secondary">
+    {!items && <details className="text-[13px] text-ink-secondary">
       <summary className="w-fit cursor-pointer rounded-md focus-visible:ring-2 focus-visible:ring-focus">{t("communication.steps", { count: messages.length })}</summary>
       {history}
     </details>}
-    {summarized && <button type="button" disabled={!groups.length} aria-expanded={expanded} aria-label={t(expanded ? "communication.groupCollapse" : "communication.groupExpand")}
-      onClick={() => setExpanded(!expanded)} className="flex flex-wrap items-center gap-x-2 rounded-md px-1 text-start text-[13px] text-ink-secondary focus-visible:ring-2 focus-visible:ring-focus">
-      <span className="font-semibold text-ink">{t(mail ? "communication.emails" : "communication.im")}</span>
-      {contacts.size > 0 && <span>{t("communication.contacts", { count: contacts.size })}</span>}
-      {checked.size > 0 && <span>{t("communication.checked", { count: checked.size })}</span>}
-      <span>{t(checked.size ? "communication.withMessages" : "communication.threads", { count: groups.length })}</span>
-      {groups.length > 0 && <ChevronDown size={16} className={cn("ms-auto", expanded && "rotate-180")} />}
-    </button>}
     {reasons.length > 0 && <p className="px-1 text-[12px] text-ink-secondary">{[...new Set(reasons.map(coverageReason))].join(" · ")}</p>}
-    {expanded && groups.slice(0, more ? undefined : 2).map((items, index) => {
-      const first = items[0]!;
-      const key = JSON.stringify([first.conversation, first.messageId ?? index, first.sourceId]);
-      return multi || items.length > 1 ? <WeLinkThreadCard key={key} items={items} threadId={threadId} compact={multi} />
-        : <CommunicationCard key={key} data={first} threadId={threadId} />;
-    })}
-    {expanded && groups.length > 2 && <button type="button" className="mx-auto flex items-center gap-1 rounded-lg px-2 py-1 text-[13px] text-ink-secondary hover:bg-ink/5"
-      aria-expanded={more} onClick={() => setMore(!more)}>
-      {t(more ? "communication.showLess" : groups.length === 3 ? "communication.remainingOne" : "communication.remaining", { count: groups.length - 2 })}
-      <ChevronDown size={15} className={more ? "rotate-180" : undefined} />
-    </button>}
+    {items && (items.length > 1 ? <WeLinkThreadCard key={key} compact={false} items={items} threadId={threadId} actions={steps} />
+      : <CommunicationCard key={key} data={items[0]!} threadId={threadId} />)}
   </div>;
 }
 
@@ -122,6 +112,6 @@ export function WeLinkReceivedCards({ message, queries, threadId }: { message: M
   }));
   return <div className="flex w-full min-w-0 max-w-[560px] flex-col gap-3">
     {rows.slice(1).map(row => <span key={row.id} data-mid={row.id} className="contents" />)}
-    {batches.map(batch => <QueryGroup key={threadId + batch.key} batch={batch} threadId={threadId} />)}
+    {batches.map(batch => <QueryGroup key={JSON.stringify([threadId, batch.key, batch.messages[0]?.id])} batch={batch} threadId={threadId} />)}
   </div>;
 }

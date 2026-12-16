@@ -8,7 +8,10 @@ import type { WelinkBinding } from "./welink-auth.ts";
 import { mailHash } from "./welink-mail-store.ts";
 
 export type MailLocator = { source: string; itemId: string; changeKey?: string };
-type Body = { capturedAt: number } & ({ kind: "im"; text: string } | { kind: "mail"; locator: MailLocator; text?: string });
+export type MailCardDetails = {
+  to?: string[]; cc?: string[]; attachments: { name: string; size: number }[]; incomplete: boolean;
+};
+type Body = { capturedAt: number } & ({ kind: "im"; text: string } | { kind: "mail"; locator: MailLocator; text?: string; details?: MailCardDetails; queryId?: string });
 const lifetime = 7 * 86400_000;
 export const accountKey = (binding: WelinkBinding) => mailHash([binding.account, binding.executable]);
 const scope = (binding: WelinkBinding, owner: WelinkMailOwner) => mailHash([accountKey(binding), owner.botId, owner.threadId, owner.turnId]);
@@ -77,13 +80,15 @@ export class WelinkBodies {
   }
 }
 
-export function referencesWelinkBody(output: string | undefined, key: string) {
+export function referencesWelinkBody(output: string | undefined, key: string, field: "bodyKey" | "queryId" | "nextCursor" = "bodyKey") {
   if (!output?.includes(key)) return false;
   let value: unknown = output;
   for (let depth = 0; depth < 5; depth++) {
     if (typeof value === "string") { try { value = JSON.parse(value); } catch { return false; } }
     if (!value || typeof value !== "object" || "isError" in value && value.isError === true || "ok" in value && value.ok === false) return false;
     if ("kind" in value) {
+      if (field === "nextCursor") return (value.kind === "welink-messages" || value.kind === "welink-mail-messages") && "nextCursor" in value && value.nextCursor === key;
+      if (field === "queryId") return (value.kind === "welink-messages" || value.kind === "welink-mail-messages") && "queryId" in value && value.queryId === key;
       if (value.kind === "welink-message" || value.kind === "welink-mail-message") return "bodyKey" in value && value.bodyKey === key;
       return (value.kind === "welink-messages" || value.kind === "welink-mail-messages") && "items" in value && Array.isArray(value.items) && value.items.some(item => item?.bodyKey === key);
     }

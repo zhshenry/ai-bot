@@ -22,9 +22,10 @@ export function CommunicationCopy({ text }: { text: string }) {
   </>;
 }
 
-export function CommunicationCard({ data, account, actions, note, details, threadId }: {
+export function CommunicationCard({ data, account, actions, note, details, threadId, submitted }: {
   data: CommunicationContent;
   account?: string;
+  submitted?: boolean;
   threadId?: string;
   actions?: ReactNode;
   note?: ReactNode;
@@ -49,7 +50,7 @@ export function CommunicationCard({ data, account, actions, note, details, threa
   }, [draft, expanded, data.text]);
 
   const source = mail ? t("communication.mailSource") : "WeLink";
-  const heading = draft ? t(mail ? "communication.mailDraft" : "communication.messageDraft") : t(mail ? "communication.receivedMail" : "communication.receivedMessage");
+  const heading = draft ? t(mail ? "communication.mailDraft" : submitted ? "communication.messageLabel" : "communication.messageDraft") : t(mail ? "communication.receivedMail" : "communication.receivedMessage");
   const title = mail ? data.subject || heading : draft && data.to?.length ? t("communication.toLine", { to: data.to.join(", ") }) : data.isSelf ? t("communication.me") : data.senderName || data.from || heading;
   const subtitle = [draft ? "WeLink · " + heading : source, !draft && (mail ? data.senderName : data.conversationName || data.conversation),
     !mail && draft && account && t("communication.senderAccount", { account }), data.time && new Date(data.time).toLocaleString()].filter(Boolean).join(" · ");

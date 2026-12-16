@@ -141,3 +141,23 @@ test("native file selection saves only the tool preference; cancel and reset nev
     expect(fixture.api.mock.calls.some(([path]) => /connect|login/.test(path))).toBe(false);
   } finally { Reflect.deleteProperty(window, "ogb"); }
 });
+
+test("a connected WeLink user checks metadata before explicitly switching to a managed copy", async () => {
+  const calls: string[] = [];
+  fixture.api.mockImplementation(async (path: string, init: RequestInit = {}) => {
+    if (path === "/api/mcp/servers") return servers;
+    if (init.method === "POST") calls.push(path);
+    return { ...bound, cliInstall: path.endsWith("/updates")
+      ? { phase: "checked", path: bound.executable, current: "1.2.3", latest: "1.3.0", update: true }
+      : { phase: "idle" } };
+  });
+  await act(async () => root.render(createElement(NativeOfficeCard, props({ page: true }))));
+  await poll();
+  expect(calls).toEqual([]);
+  const click = (label: string) => act(async () => { [...host.querySelectorAll<HTMLButtonElement>("[data-company-cli] button")].find(b => b.textContent === label)!.click(); });
+  await click(t("companyCli.check"));
+  expect(calls).toEqual(["/api/native-office/welink/updates"]);
+  expect(host.textContent).toContain(t("companyCli.copy"));
+  await click(t("companyCli.upgrade", { version: "1.3.0" }));
+  expect(fixture.api).toHaveBeenLastCalledWith("/api/native-office/welink/upgrade", expect.objectContaining({ body: JSON.stringify({ expected: "1.3.0" }) }));
+});

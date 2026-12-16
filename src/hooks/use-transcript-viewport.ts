@@ -11,7 +11,7 @@ import {
   type TouchEvent,
   type WheelEvent,
 } from "react";
-import { BOTTOM_FOLLOW_THRESHOLD, followBottomGrowth, useBottomFollowResize } from "@/lib/bottom-follow";
+import { BOTTOM_FOLLOW_THRESHOLD, createBottomFollower, useBottomFollowResize } from "@/lib/bottom-follow";
 import { afterPaint } from "@/lib/after-paint";
 import { useFocusMessage } from "@/lib/focus-message";
 import {
@@ -241,6 +241,8 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
   const [, setFollowShown] = useState(follow);
   const navigationCount = useRef(0);
   // A reply streaming in is followed smoothly; anything else (a switch, history loading, a sent message) lands at once.
+  const follower = useMemo(createBottomFollower, []);
+  useLayoutEffect(() => follower.stop, [follower, transcriptKey, transcriptShown]);
   const smoothFollow = useCallback(() => hasLiveReply(threadId) && !reducedMotion(), [threadId]);
   const followEvent = useCallback((event: TranscriptFollowEvent) => {
     const before = followNow.current.follow;
@@ -249,14 +251,10 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
     if (after === before) return;
     followNow.current = { key: followNow.current.key, follow: after };
     followRef.current = after.mode === "following";
-    const el = scrollRef.current;
-    if (el && before.mode === "following" && after.mode === "released" && smoothFollow()) {
-      // A smooth follow scroll keeps running after the reader takes over; an instant scroll to where it is halts it.
-      el.scrollTo({ top: el.scrollTop });
-    }
+    if (after.mode === "released") follower.stop();
     if (after.mode === "following") rememberTranscriptPosition(followNow.current.key, { atEnd: true });
     setFollowShown(after);
-  }, [smoothFollow]);
+  }, [follower]);
   const setBottomFollow = useCallback((next: boolean) => followEvent({ type: next ? "followEnd" : "navigated" }), [followEvent]);
 
   const nearEnd = () => atLiveEnd(scrollRef.current);
@@ -284,8 +282,8 @@ export function useTranscriptViewport<T extends { id: string; role?: string }>({
   }, [followEvent]);
   const onTranscriptResize = useCallback(() => {
     const el = scrollRef.current;
-    if (el && !followBottomGrowth(el, followRef.current, smoothFollow())) noteLeftEnd();
-  }, [noteLeftEnd, smoothFollow]);
+    if (el && !follower.follow(el, followRef.current, smoothFollow())) noteLeftEnd();
+  }, [follower, noteLeftEnd, smoothFollow]);
   useBottomFollowResize(scrollRef, transcriptRef, transcriptShown ? transcriptKey : null, onTranscriptResize);
 
   // The person sent a message: whatever they were reading, the conversation follows its end again.

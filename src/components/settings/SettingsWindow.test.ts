@@ -47,8 +47,8 @@ const render = (section: AppSettingsSection = fixture.section) => { fixture.sect
 const navPages = (html: string) => [...html.matchAll(/data-settings-page="([a-z]+)"/g)].map((match) => match[1]);
 
 describe("consolidated Settings window", () => {
-  it("renders thirteen uniform navigation rows", () => {
-    expect(navPages(render("app"))).toEqual(["app", "appearance", "island", "shortcuts", "ai", "usage", "im", "bots", "desktops", "data", "vault", "beta", "about"]);
+  it("renders twelve uniform navigation rows", () => {
+    expect(navPages(render("app"))).toEqual(["app", "appearance", "island", "shortcuts", "ai", "usage", "bots", "desktops", "data", "vault", "beta", "about"]);
   });
   it("moves the island controls out of Appearance into their own page", () => {
     vi.stubGlobal("window", desktopHere({ island: {} }));

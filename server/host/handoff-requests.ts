@@ -34,6 +34,7 @@ export interface HandoffRequestDeps {
   browserOn(bot: BotRecord): boolean;
   /** The page the bot's browser shows, for a handoff that names no site. */
   pageNow(bot: BotRecord, threadId: string): Promise<string | null>;
+  watchLogin?(bot: BotRecord, threadId: string, messageId: string, card: SignInRequestCardData): void;
   cardText(botName: string, site: string, threadId: string): string;
   /** A newer card for the same site replaces this open one. */
   supersede(threadId: string, prior: Message, next: Message): void;
@@ -107,6 +108,12 @@ export function createHandoffRequests(deps: HandoffRequestDeps) {
       ...(reason ? { reason } : {}),
       ...(instruction ? { instruction, need: need!, expiresAt } : {}),
     };
+    if (card.site && place === "browser" && (!instruction || need === "sign_in")) {
+      const prior = deps.store.activePath(threadId).find(row => row.signIn?.place === place && !row.signIn.stopped
+        && row.signIn.url === card.url && row.signIn.instruction === card.instruction && row.signIn.need === card.need
+        && isPendingSignInRequest(row, card.site, from.id, Boolean(owner.group)));
+      if (prior) return { messageId: prior.id, site: card.site, place, instruction: prior.signIn!.instruction, expiresAt: prior.signIn!.expiresAt };
+    }
     const message = deps.store.appendMessage(threadId, {
       role: "bot",
       kind: "signin",
@@ -122,6 +129,7 @@ export function createHandoffRequests(deps: HandoffRequestDeps) {
     }
     deps.requestHelp(from, threadId, place, instruction || `sign in to ${card.site}`,
       { botId: from.id, threadId, messageId: message.id, site: card.site, place, ...(instruction ? { instruction } : {}) });
+    if (place === "browser" && card.url && (!instruction || need === "sign_in")) deps.watchLogin?.(from, threadId, message.id, card);
     if (expiresAt !== undefined) arm(from.id, threadId, message.id, expiresAt);
     return { messageId: message.id, site: card.site, place, ...(instruction ? { instruction, expiresAt } : {}) };
   }
@@ -131,7 +139,9 @@ export function createHandoffRequests(deps: HandoffRequestDeps) {
     for (const threadId of deps.threadsWithCards(now() - expiryMs - 60 * 60_000)) {
       for (const message of deps.store.activePath(threadId)) {
         const card = message.signIn;
-        if (message.kind !== "signin" || !card?.instruction || card.expiresAt === undefined || card.stopped || !signInWaits(card)) continue;
+        if (message.kind !== "signin" || !card || card.stopped || !signInWaits(card)) continue;
+        if (card.resumeAt) deps.store.patchMessage(threadId, message.id, { signIn: { ...card, resumeAt: undefined } });
+        if (!card.instruction || card.expiresAt === undefined) continue;
         const botId = message.from?.botId ?? deps.botOf(threadId);
         if (botId) arm(botId, threadId, message.id, card.expiresAt);
       }

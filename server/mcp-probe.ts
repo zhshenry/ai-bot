@@ -7,6 +7,7 @@ import {
 import { createLineSplitter } from "./mcp-bridge.ts";
 import { mcpCommandEnvironment } from "./mcp-environment.ts";
 import { UI_EXTENSION, withUiExtension } from "./mcp-app-observer.ts";
+import { githubMcp, networkMessages, type NetworkProblem } from "./github/mcp-network.ts";
 import { MAX_REMOTE_MCP_BYTES, McpHttpError, McpRpcError, REMOTE_MCP_STARTUP_MS, RemoteMcpClient } from "./mcp-http.ts";
 import { discoverMcpAuth } from "./mcp-oauth-discovery.ts";
 import { isRemoteMcpServer, type StoredMcpServer, type StoredRemoteMcpServer, type StoredStdioMcpServer } from "./mcp-registry.ts";
@@ -19,7 +20,7 @@ export interface McpProbeTool {
 
 /** Why a test failed, when the person can act on it: `keys` the server refused the headers it was sent (HTTP 401 or 403
  * with no sign-in to offer, or an MCP "unauthorized" error); `unreachable` and `timeout` may pass on a second try. */
-export type McpProbeFailure = "keys" | "unreachable" | "timeout";
+export type McpProbeFailure = "keys" | NetworkProblem | "protocol" | "forbidden";
 
 export type McpProbeResult =
   | { ok: true; tools: McpProbeTool[]; total?: number }
@@ -200,7 +201,7 @@ async function probeRemoteMcpServer(
     await client.initialize("AI Bot", combined, options.extension ? { extensions: { [APP_EXTENSION_KEY]: UI_EXTENSION } } : {});
     const result = await client.request("tools/list", {}, combined);
     const tools = result && typeof result === "object" ? (result as { tools?: unknown }).tools : undefined;
-    if (!Array.isArray(tools)) return { ok: false, error: "The server did not return a valid MCP tools list." };
+    if (!Array.isArray(tools)) return { ok: false, ...(githubMcp(server.url) && { reason: "protocol" as const }), error: "The server did not return a valid MCP tools list." };
     observeProbe(options, tools, client.extensions ?? "unknown");
     if (!sendsCredentials(server) && await callsNeedSignIn(client, server.url, tools, combined, options.tryReadOnlyTool === true)) {
       return { ok: false, auth: "required", error: SIGN_IN_REQUIRED };
@@ -210,7 +211,13 @@ async function probeRemoteMcpServer(
   } catch (error) {
     if (signal?.aborted) return { ok: false, error: publicProbeError("cancelled") };
     if (timeout.signal.aborted) return { ok: false, error: publicProbeError("timeout"), reason: "timeout" };
-    if (error instanceof McpHttpError && error.status === 401 && await asksForSignIn(server.url, error, "connect", signal)) {
+    if (githubMcp(server.url) && error instanceof McpHttpError) {
+      if (error.network) return { ok: false, reason: error.network, error: networkMessages[error.network] };
+      if (error.status === 407) return { ok: false, reason: "proxy-auth", status: 407, error: networkMessages["proxy-auth"] };
+      if (error.status === 403) return { ok: false, reason: "forbidden", status: 403, error: "GitHub denied access. Check permissions, organization policy or rate limits." };
+      if (error.kind === "protocol") return { ok: false, reason: "protocol", error: "Invalid GitHub MCP response." };
+    }
+    if (error instanceof McpHttpError && error.status === 401 && !(githubMcp(server.url) && sendsCredentials(server)) && await asksForSignIn(server.url, error, "connect", signal)) {
       return { ok: false, auth: "required", error: SIGN_IN_REQUIRED };
     }
     if (error instanceof McpHttpError && error.kind === "status" && (error.status === 401 || error.status === 403)) {

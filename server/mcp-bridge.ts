@@ -115,7 +115,7 @@ export interface BridgeOptions {
   /** The child is a console program (docker, podman, ssh): start it hidden, or Windows opens a terminal window for it. */
   consoleChild?: boolean;
   /** `describe`: what a tools/call would open, passed to the gate so the person can be asked in plain words. */
-  gate?: { url: string; token: string; describe?: (frame: unknown) => Record<string, string> };
+  gate?: { url: string; token: string; refuse?: (call: ToolCall) => Promise<string | null>; describe?: (frame: unknown) => Record<string, string> };
   journal?: { url: string; token: string };
   rewriteResponse?: (line: string) => string;
   /** A tools/call the bridge carries out itself through the child, answering the agent with what this resolves to; null
@@ -478,7 +478,10 @@ export function runMcpBridge(options: BridgeOptions): void {
   const intercept = createMcpBridgeInterceptor({
     answer,
     forward,
-    ...(client ? { gate: { check: (frame: unknown) => client.state(true, options.gate?.describe?.(frame)) } } : {}),
+    ...(client ? { gate: { check: async (frame: unknown) => {
+      const reason = await options.gate?.refuse?.((frame as { params: ToolCall }).params);
+      return reason ? { held: true, helpOpen: false, blockedReason: reason } : client.state(true, options.gate?.describe?.(frame));
+    } } } : {}),
   });
   let pendingInput = Promise.resolve();
   const inbound = createLineSplitter((line) => {

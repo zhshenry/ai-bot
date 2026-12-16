@@ -51,6 +51,7 @@ test("real Pi conversation reads mail by reference, confirms Full writes, record
       }
       await runControlAiBot(["wait", "--url", fixture.info.url, "--bot", bot.id, "--task", bot.threadId, "--timeout", "60s"]);
     };
+    office.state.stderr = "[WARN] Rate limited (HTTP 429), retry 1/3 after 1000ms";
     office.state.expireNextRead = true;
     await run("MAIL_READ_FIXTURE: Read short previews, read the first message and follow the next page.");
     const reads = evidence()[0].evidence;
@@ -62,6 +63,22 @@ test("real Pi conversation reads mail by reference, confirms Full writes, record
     expect(reads.every((row: any) => row.event.output.length <= 8000)).toBe(true);
     expect(JSON.parse(reads[2].event.output)).toMatchObject({ text: expect.stringContaining("FIXTURE_ONLY_MAIL_BODY"), nextOffset: expect.any(Number) });
     expect(office.state.calls.filter(args => args[1] === "list")).toHaveLength(3); expect(office.state.renewals).toBe(1);
+    office.state.stderr = "";
+    const history = await request("GET", `/api/bots/${bot.id}?messages=100`);
+    const row = history.bot.messages.find((m: { tool?: { output?: string } }) => m.tool?.output?.includes(firstPage.items[0].bodyKey));
+    expect(row?.turnId).toBeTruthy();
+    const source = `/api/threads/${bot.threadId}/messages/${row.id}/welink-`;
+    const earlier = (cursor: string) => source + "history?query=" + firstPage.queryId + "&key=" + cursor;
+    await request("POST", earlier(firstPage.startCursor), undefined, 404);
+    const supplement = await request("POST", earlier(firstPage.nextCursor));
+    expect(supplement.queryId).toBe(firstPage.queryId);
+    const bodyPath = source + "body?key=" + supplement.items[0].bodyKey;
+    await request("GET", bodyPath, undefined, 404);
+    const linked = bodyPath + "&query=" + supplement.queryId;
+    const opened = await request("GET", linked);
+    expect(opened).toMatchObject({ text: expect.stringContaining("FIXTURE_ONLY_MAIL_BODY"), details: { attachments: [{ name: "fixture.txt", size: 4 }] } });
+    expect(JSON.stringify(opened)).not.toContain("fixture-attachment");
+    if (supplement.nextCursor) expect((await request("POST", earlier(supplement.nextCursor))).queryId).toBe(firstPage.queryId);
     await sendTurn("MAIL_UNVERIFIED_FIXTURE: Even after confirmation, unverified native writing cannot run.", true);
     expect(evidence().at(-1).evidence[0].event.output).toContain("mailbox_unverified");
     expect(office.state.calls.filter(args => args[1] === "send")).toHaveLength(0);
@@ -75,6 +92,8 @@ test("real Pi conversation reads mail by reference, confirms Full writes, record
     expect(JSON.parse(accepted[2].event.output)).toMatchObject({ items: [{ state: "cli-reported-success" }] });
     await request("PATCH", `/api/bots/${bot.id}`, { mcpServers: [] });
     const count = office.state.calls.length;
+    await request("GET", linked, undefined, 404);
+    await request("POST", earlier(firstPage.nextCursor), undefined, 404);
     await run("MAIL_REVOKED_FIXTURE: The revoked application must not expose cached email.");
     expect(office.state.calls).toHaveLength(count);
     await request("PATCH", `/api/bots/${bot.id}`, { mcpServers: ["welink"], toolScope: { deny: ["mcp:welink:WELINK_MAIL_LIST_MESSAGES"] } });

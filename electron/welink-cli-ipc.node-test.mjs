@@ -67,3 +67,12 @@ test("desktop packages carry the shared discovery, installer and upstream licens
     assert.ok(manifest.includes(file)); assert.ok(readFileSync(new URL("../" + file, import.meta.url)).length > 0);
   }
 });
+
+test("the CodeHub picker returns a path without changing the WeLink selection", async t => {
+  const f = fixture(t), path = join(f.directory, "codehub-cli.exe");
+  f.choose({ canceled: false, filePaths: [path] });
+  assert.equal(await f.invoke("pick-codehub-cli"), path);
+  f.choose({ canceled: false, filePaths: [f.selected] });
+  await assert.rejects(f.invoke("pick-codehub-cli"), /component/);
+  assert.equal(f.cli.selectedPath, undefined);
+});

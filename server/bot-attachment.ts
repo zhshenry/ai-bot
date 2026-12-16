@@ -194,7 +194,7 @@ export async function saveBotAttachment(input: SaveBotAttachmentInput): Promise<
       const saved = await saveFile(file.handle.createReadStream({ start: 0, autoClose: false }), name || basename(file.name), mime, {
         expectedBytes: file.bytes, ...(uploadId ? { uploadId } : {}),
       });
-      return { attachment: { kind: "file", path: saved.path, mime: saved.mime, name: saved.name, source: file.path }, bytes: saved.bytes, ...content };
+      return { attachment: { kind: "file", path: saved.path, mime: saved.mime, name: saved.name, source: file.path, bytes: saved.bytes }, bytes: saved.bytes, ...content };
     };
     return await (uploadId ? oneAtATime(uploadId, store) : store());
   } finally {

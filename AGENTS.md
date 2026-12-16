@@ -68,6 +68,11 @@ flows in the same change. Update the impact checks in `scripts/release/preflight
 for dependencies the import graph cannot see. Resolve failures introduced by
 the change before marking development complete.
 
+Every development handoff must include classified user-facing changes in
+`releaseNotes.items` or explain an internal-only change in
+`releaseNotes.internalReason`. Before freezing an RC, generate and review the
+[release notes](docs/operations/release.md#发布说明与更新弹窗) with `pnpm release:notes`.
+
 Before handing off completed development, record the scoped file hashes,
 actual checks and remaining work with `pnpm release:handoff`; follow the
 [checked handoff rules](docs/operations/release.md#开发交接与自动接续).

@@ -5,6 +5,7 @@ import { HoldClock } from "../hold.ts";
 import type { HubHost, Viewer } from "./core.ts";
 
 export class ViewerHold {
+  idleDeadline?: number;
   readonly #host: HubHost;
   readonly #viewers: ReadonlySet<Viewer>;
   readonly #changed: () => void;
@@ -18,11 +19,15 @@ export class ViewerHold {
     this.#host = host;
     this.#viewers = viewers;
     this.#changed = changed;
-    this.#clock = new HoldClock(() => void this.handBack(), host.holdLimits);
+    this.#clock = new HoldClock(() => void this.handBack(), host.holdLimits, () => {
+      this.idleDeadline = Date.now() + 15_000;
+      this.#changed();
+    });
     // A hold that ended, whichever way, leaves nothing behind for the next one.
     host.control.onChange(() => {
       if (host.control.owner !== null) return;
       this.#driver = null;
+      this.idleDeadline = undefined;
       this.#clock.stop();
     });
   }
@@ -57,6 +62,7 @@ export class ViewerHold {
 
   /** The person took control or sent input. */
   used(): void {
+    if (this.idleDeadline) { this.idleDeadline = undefined; this.#changed(); }
     this.#clock.used();
   }
 
@@ -80,7 +86,7 @@ export class ViewerHold {
     await this.#letGo;
     if (viewer.closed || !this.owns(viewer)) return;
     this.#driver = viewer;
-    this.#clock.used();
+    this.used();
     this.#clock.watched(true);
   }
 

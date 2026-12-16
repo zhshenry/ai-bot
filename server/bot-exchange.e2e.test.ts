@@ -35,6 +35,10 @@ it("records actual Pi hand-offs in both timelines and reads full originals acros
     expect(calendarPage.messages).toHaveLength(2);
     expect(calendarPage.messages.at(-1)?.text).toBe(original);
     const receiver = delivered.find((line) => line.to.botId === peers[0].id)!;
+    const timeline = await api<{ rows: Message[] }>(`/api/bots/${peers[0].id}/work-exchanges`);
+    expect(timeline.rows.map(row => row.botExchange?.id)).toEqual(delivered.filter(line => [line.to.botId, line.from.botId].includes(peers[0].id)).map(line => line.id));
+    expect(JSON.stringify(timeline)).not.toContain("ORIGINAL END");
+    expect((await api<{ rows: Message[] }>(`/api/bots/${lead.id}/work-exchanges`)).rows).toEqual([]);
     const targetRows = (await api<{ messages: Message[] }>(`/api/threads/${receiver.source!.threadId}/messages?limit=100`)).messages;
     expect(targetRows.filter((line) => line.botExchange?.source)).toHaveLength(2);
     expect(targetRows.find((line) => line.text === original)?.botExchange?.id).toBe(`${receiver.id.replace(/-request$/, "")}-result`);

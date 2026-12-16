@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { createHash } from "node:crypto";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { FeedbackService } from "./feedback-service.mjs";
 import { FeedbackWelink } from "./feedback-welink.mjs";
 import { WelinkCli, isWelinkCliFile } from "../shared/welink-cli.mjs";
@@ -61,6 +61,13 @@ export function installFeedback({ app, ipcMain, clipboard, dialog, shell, reques
     return result.filePaths[0];
   };
   handle("pick-cli", pickCli);
+  handle("pick-codehub-cli", async event => {
+    const options = { title: "CodeHub CLI", properties: ["openFile"], filters: [{ name: "codehub-cli.exe", extensions: ["exe"] }] };
+    const parent = owner(event), result = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options);
+    if (result.canceled || !result.filePaths[0]) return null;
+    if (basename(result.filePaths[0]).toLowerCase() !== "codehub-cli.exe") throw new Error("codehub.error.component");
+    return result.filePaths[0];
+  });
   handle("choose-cli", async event => { const path = await pickCli(event); if (path) cli.select(path); return delivery(); });
   handle("reset-cli", async () => { needIdleLogin(); cli.select(); await cli.refresh(true); return delivery(); });
   handle("install-cli", event => { needIdleLogin(); claimLogin(event); if (process.platform !== "win32" || cli.resolve()) throw new Error("welinkCli.unavailable"); void installer.install().then(state => { if (state.phase === "done") return login.check(); }); return delivery(); });

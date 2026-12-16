@@ -112,19 +112,6 @@ await build({
   plugins: [serverLocalePlugin],
 });
 
-// Runs itself when executed directly, so it must never be inlined into another
-// entry.
-await build({
-  entryPoints: [join(root, "scripts", "prepare-cloudflared.mjs")],
-  bundle: true,
-  platform: "node",
-  target: "node20",
-  format: "esm",
-  outfile: join(root, ".aibot-scratch/build/server", "prepare-cloudflared.js"),
-  allowOverwrite: true,
-  logLevel: "info",
-});
-
 // The packaged desktop and the container launcher run this bootstrap to turn on Node's compile cache.
 // Copied, not bundled: esbuild would inline index.js into it.
 copyFileSync(join(root, "scripts", "desktop-server-entry.mjs"), join(root, ".aibot-scratch/build/server", "desktop-entry.mjs"));

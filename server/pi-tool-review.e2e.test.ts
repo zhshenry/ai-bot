@@ -52,7 +52,8 @@ it("uses human instruction history for Auto review and requires a human decision
         let card: any;
         await expect.poll(async () => { card = (await transcript()).find(message => message.card?.type === "approval" || message.card?.requestId && /paint_board/.test(JSON.stringify(message.card)));return Boolean(card); }, { timeout: 20_000 }).toBe(true);
         expect(executed()).toBe(before);
-        expect(JSON.stringify(card)).toContain(decision === "INVALID" ? "no valid decision" : "Fixture decision");
+        expect(card.card.heldCode).toBeUndefined();
+        expect(card.card.held).toContain(decision === "INVALID" ? "no valid decision" : "Fixture decision");
         await api("POST", `/api/threads/${bot.threadId}/respond`, { requestId: card.card.requestId, behavior: decision === "DENY_ALLOW" ? "allow" : "deny" });
       }
       await expect.poll(idle, { timeout: 20_000 }).toBe(true);
@@ -70,6 +71,19 @@ it("uses human instruction history for Auto review and requires a human decision
     await expect.poll(() => decisions().length).toBe(5);
     expect(decisions().map(row => row.decision)).toEqual(["auto-approved", "card-shown", "card-shown", "card-shown", "auto-approved"]);
     evidence.push({ audit: decisions() });
+    const bot = (await api("POST", "/api/bots", { name: "Scheduled review" }, 201)).bot;
+    await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "auto", mcpServers: ["review"], modelSelection: { instanceId: "pi-agent", model: "review-model" } });
+    const prompt = "SCHEDULE_FIXTURE Paint the test board blue only.";
+    const { routine } = await api("POST", "/api/routines", { name: "Board", prompt, botId: bot.id,
+      schedule: { type: "cron", expression: "0 7 * * *", timeZone: "Europe/London" } }, 201);
+    const before = executed();
+    await api("POST", `/api/routines/${routine.id}/run`, undefined, 201);
+    await expect.poll(executed, { timeout: 20_000 }).toBe(before + 1);
+    const review = requests.find(row => JSON.stringify(row.messages).includes("independent tool approval reviewer") && JSON.stringify(row.messages).includes("SCHEDULE_FIXTURE"));
+    const content = review.messages.find((row: any) => row.role === "user").content;
+    const payload = JSON.parse(typeof content === "string" ? content : content.map((part: any) => part.text).join(""));
+    expect(payload.authorization).toEqual([{ source: "owner-routine", messageId: expect.any(String), text: prompt }]);
+    evidence.push({ decision: "routine", authorization: payload.authorization, calls: executed() - before });
   } finally {
     writeFileSync(`${fixture.info.logPath}.tool-review.json`, JSON.stringify(evidence, null, 2));
     console.info(JSON.stringify({ logPath: fixture.info.logPath, evidencePath: `${fixture.info.logPath}.tool-review.json` }));

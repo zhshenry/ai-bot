@@ -276,6 +276,15 @@ describe("a v1 live view whose stream dropped", () => {
 });
 
 describe("who holds the browser", () => {
+  it("can extend a confirmed hold from the idle warning", async () => {
+    const socket = await streaming("you");
+    await act(async () => socket.control("you", { idleDeadline: Date.now() + 15000 }));
+    const keep = Array.from(host.querySelectorAll("button")).find(el => el.textContent === "Keep control");
+    expect(keep).toBeDefined();
+    await act(async () => keep!.click());
+    expect(socket.sent).toContainEqual({ type: "takeControl", keep: true });
+  });
+
   it("says the bot has it, takes it on Take control, and hands it back", async () => {
     const socket = await streaming("agent");
     expect(pill().textContent).toContain("Pepper has control");
@@ -400,8 +409,17 @@ describe("what the person does in the panel", () => {
     expect(host.textContent).toContain("110%");
   });
 
-  it("takes the browser for a sign-in and opens its page on a blank tab", async () => {
+  it("opens a sign-in preview without claiming control or navigating", async () => {
     await render({ signIn: { url: "https://accounts.example.com/login", site: "example.com", nonce: 1 } });
+    const socket = FakeSocket.instances.at(-1)!;
+    await act(async () => { socket.open(); socket.control("agent"); });
+    await flush();
+    expect(socket.sent).toEqual([]);
+    expect(pill().dataset.pill).toBe("bot");
+  });
+
+  it("takes the browser for a sign-in and opens its page on a blank tab", async () => {
+    await render({ signIn: { url: "https://accounts.example.com/login", site: "example.com", nonce: 1, expand: true } });
     const socket = FakeSocket.instances.at(-1)!;
     await act(async () => {
       socket.open();
@@ -416,7 +434,7 @@ describe("what the person does in the panel", () => {
   });
 
   it("wakes a browser that sat unused before taking it for a sign-in", async () => {
-    await render({ signIn: { url: "https://accounts.example.com/login", site: "example.com", nonce: 1 } });
+    await render({ signIn: { url: "https://accounts.example.com/login", site: "example.com", nonce: 1, expand: true } });
     const socket = FakeSocket.instances.at(-1)!;
     await act(async () => { socket.open(); socket.control("unclaimed"); socket.message({ type: "asleep" }); });
     await flush();
@@ -435,7 +453,7 @@ describe("what the person does in the panel", () => {
     expect(socket.sent.at(-1)).toEqual({ type: "navigate", url: "https://accounts.example.com/login" });
   });
   it("opens the sign-in page on the woken browser's blank tab, not the page it had before sleeping", async () => {
-    await render({ signIn: { url: "https://accounts.example.com/login", site: "example.com", nonce: 1 } });
+    await render({ signIn: { url: "https://accounts.example.com/login", site: "example.com", nonce: 1, expand: true } });
     const socket = FakeSocket.instances.at(-1)!;
     await act(async () => {
       socket.open();

@@ -885,11 +885,10 @@ export function MarkdownImagePreview({
   );
 }
 
-export function AttachedFileChip({ file, message, linked = false, compact = false, className, note, menuItems }: {
+export function AttachedFileChip({ file, message, linked = false, className, note, menuItems }: {
   file: TranscriptFileAttachment & { shownPath?: string };
   message?: MessageAttachmentContext;
   linked?: boolean;
-  compact?: boolean;
   className?: string; note?: string; // note: a quiet word after the name, such as the conversation it came from
   menuItems?: readonly RowMenuItem[];
 }) {
@@ -904,7 +903,6 @@ export function AttachedFileChip({ file, message, linked = false, compact = fals
     ...(menuItems ?? []),
   ]);
   const failed = save.state === "failed";
-  if (compact) return <CompactFileChip file={file} message={message} linked={linked} save={save} preview={preview} className={className} />;
   if (!message || (!file.private && !linked)) {
     return (
       <div title={t("attach.legacyFile", { name: file.name })} className={cn("flex max-w-[280px] items-center gap-2 overflow-hidden rounded-lg border border-hairline/40 bg-inset/70 px-2.5 py-2 text-[12px] text-ink-secondary", className)}>
@@ -947,66 +945,6 @@ export function AttachedFileChip({ file, message, linked = false, compact = fals
       )}
       {menuItems && menu.node}
     </div>
-  );
-}
-
-const FILE_CHIP = "inline-flex h-7 max-w-[16rem] items-center rounded-full bg-ink/[0.06] text-[13px] leading-none text-ink-secondary";
-
-function CompactFileChip({ file, message, linked, save, preview, className }: {
-  file: TranscriptFileAttachment & { shownPath?: string };
-  message?: MessageAttachmentContext;
-  linked: boolean;
-  save: ReturnType<typeof useLocalFileSave>;
-  preview: ReturnType<typeof useHtmlPreview>;
-  className?: string;
-}) {
-  const failed = save.state === "failed";
-  const name = <span dir="auto" className="min-w-0 truncate text-ink [unicode-bidi:isolate]">{file.name}</span>;
-  if (!message || (!file.private && !linked)) {
-    return (
-      <span title={t("attach.legacyFile", { name: file.name })} className={cn(FILE_CHIP, "gap-1.5 px-2.5", className)}>
-        <FileText size={14} className="shrink-0" aria-hidden="true" />
-        {name}
-        <span className="shrink-0 text-[12px]">{t("attach.unavailable")}</span>
-      </span>
-    );
-  }
-  return (
-    <span className="inline-flex max-w-full flex-col items-start gap-1">
-      <span
-        title={save.state === "saved" && save.savedTo ? t("attach.savedTo", { path: save.savedTo }) : file.name}
-        className={cn(FILE_CHIP, "file-chip pe-0.5", className)}
-      >
-        <button
-          type="button"
-          {...chipNameAction(preview, save, file.name, save.retryable)}
-          className="inline-flex h-7 min-w-0 items-center gap-1.5 rounded-full ps-2.5 pe-2 transition-colors hover:bg-ink/[0.06] hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:cursor-wait"
-        >
-          <FileText size={14} className="shrink-0" aria-hidden="true" />
-          {name}
-          {preview.opens ? <Eye size={13} className="shrink-0" aria-hidden="true" /> : save.state === "saving" ? (
-            <LoaderCircle size={13} className="shrink-0 animate-spin" aria-hidden="true" />
-          ) : save.state === "saved" ? (
-            <Check size={13} className="shrink-0 text-success" aria-hidden="true" />
-          ) : failed ? (
-            save.retryable && <RotateCcw size={13} className="shrink-0 text-danger" aria-hidden="true" />
-          ) : (
-            <Download size={13} className="shrink-0" aria-hidden="true" />
-          )}
-        </button>
-        {preview.opens ? <SaveIconButton name={file.name} save={save} retryable={save.retryable} /> : <FilePreviewButton path={file.path} shownPath={file.shownPath} name={file.name} message={message} />}
-        {preview.dialog}
-      </span>
-      {save.state !== "idle" && save.state !== "saved" && (
-        <span role={failed ? "alert" : "status"} className={cn("px-2.5 text-[12px]", failed ? "text-danger" : "text-ink-secondary")}>
-          {save.state === "saving" ? t("attach.downloading") : saveFailureText(save)}
-          {failed && save.outsideWorkspace && (
-            <span className="ms-1.5 inline-flex flex-wrap items-center gap-x-1.5"><OutsideWorkspaceFile filePath={file.shownPath ?? file.path} /></span>
-          )}
-        </span>
-      )}
-      {save.state === "saved" && <span role="status" className="sr-only">{t("attach.downloaded")}</span>}
-    </span>
   );
 }
 

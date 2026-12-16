@@ -25,11 +25,18 @@ test("Hermes controls name the existing gateway and native execution generation 
 test("CLI controls report their runtime and confirmation conditions without granting Desktop or denied aliases", () => {
   const input = { directUser: false, servers: {}, nativeApps: ["codex", "claude", "codex-desktop"].map(id => ({ name: id, id })) };
   const [codex, claude, desktop] = connectorCapabilities({ ...input, bot: {} }).connections;
+  for (const app of [codex, desktop]) expect(app.operations).toContainEqual(expect.objectContaining({ operation: "continue-session", reason: expect.stringContaining("model/effort") }));
   expect(codex.operations).toContainEqual(expect.objectContaining({ operation: "queue-message", state: "confirmation-required", tool: "codex_threads" }));
   expect(claude.operations).toContainEqual(expect.objectContaining({ operation: "stop-background-session", state: "confirmation-required", tool: "coding_threads" }));
-  expect(desktop.operations.map(operation => operation.operation)).toEqual(["read-sessions", "create-session", "continue-session"]);
+  expect(desktop.operations.map(operation => operation.operation)).toEqual(["read-sessions", "create-session", "continue-session", "rename-session"]);
   const blocked = connectorCapabilities({ ...input, bot: { toolScope: { deny: ["native:codex_threads"] } } });
   expect(blocked.connections[0].operations).toContainEqual(expect.objectContaining({ operation: "control-active-turn", state: "bot-denied" }));
+  for (const application of ["codex", "codex-desktop", "codeai-desktop"]) {
+    const request = { application, action: "rename", threadId: "fixture-1", title: "New title" };
+    expect(parseCliControl(request)).toEqual(request);
+    expect(parseCliControl({ ...request, title: "  " })).toBeNull();
+    expect(parseCliControl({ ...request, threadId: "../wrong" })).toBeNull();
+  }
   expect(parseCliControl({ application: "claude", action: "stop", jobId: "--all", jobKey: "a".repeat(64) })).toBeNull();
   expect(parseCliControl({ application: "codex", action: "interrupt", threadId: "fixture" })).toBeNull();
 });

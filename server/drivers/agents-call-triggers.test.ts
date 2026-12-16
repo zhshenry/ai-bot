@@ -14,6 +14,17 @@ function context(answers: { api?: unknown; response?: { ok: boolean; status: num
   return { calls, context: { botId: "scout", threadId: "thread-1", externalRuntime: false, sharedComputers: false, client } as unknown as ToolCallContext };
 }
 
+it("sends one normalized group, or nothing if any item is invalid", async () => {
+  const { calls, context: ctx } = context({ response: { ok: true, status: 200, body: { outcomes: [{ state: "saved" }, { state: "failed" }] } } });
+  const create = { action: "create", when: "schedule", name: "News", instructions: "Read the news", schedule: { type: "daily", time: "10:00" } };
+  const submit = (next: object) => callTool("trigger", { action: "batch", items: [create, next] }, ctx);
+  expect((await submit({ action: "delete", trigger_id: "a" })).isError).toBe(true);
+  expect(calls).toHaveLength(0);
+  expect((await submit({ action: "update", trigger_id: "a", name: "Reports" })).text).toContain("failed");
+  expect(calls).toHaveLength(1);
+  expect(calls[0].body).toMatchObject({ action: "batch", items: [{ kind: "schedule" }, { triggerId: "a", changes: { name: "Reports" } }] });
+});
+
 describe("retired app events", () => {
   it("refuses event discovery, creation and updates before sending a request", async () => {
     const { calls, context: ctx } = context();
@@ -61,7 +72,7 @@ describe("the trigger tool's actions", () => {
     const app_action = { kind: "app-checkin", connectionId: "workbuddy-desktop" };
     const value = await callTool("create_trigger", { when: "schedule", name: "Check-in", instructions: "Claim once", schedule: { type: "daily", time: "10:00" }, app_action }, ctx);
     expect(calls[0].body).toMatchObject({ routine: { appAction: app_action } });
-    expect(value.text).toContain("NOT enabled or created yet");
+    expect(value.text).toContain("Waiting for confirmation");
     expect((await callTool("create_trigger", { when: "webhook", name: "Check-in", instructions: "Claim once", app_action }, ctx)).isError).toBe(true);
   });
 

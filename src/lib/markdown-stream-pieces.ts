@@ -48,7 +48,7 @@ function joinList(lead: ReactElement | null, items: ReactElement[], sources: str
 function joinTable(head: ReactElement, rows: ReactElement[]): ReactNode | null {
   const table = only(head, ["table"]);
   if (!table?.props.node || elements(table.props.children).some((section) => section.type !== "thead")) return null;
-  if (rows.length === 0) return head;
+  if (rows.length === 0) return table;
   const bodies: Parsed[] = [];
   const bodyNodes: unknown[] = [];
   for (const row of rows) {

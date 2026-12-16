@@ -123,10 +123,7 @@
 .table-action:hover, .table-action[aria-pressed="true"] { background: var(--color-raised); color: var(--color-ink); }
 .table-action:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
 @media (pointer: coarse) { .table-action { min-width: 40px; min-height: 40px; } }
-/* inside a 28px file pill under a reply, the table preview is a 24px circle */
-.file-chip .table-action { width: 24px; height: 24px; min-width: 24px; min-height: 24px; border-radius: 9999px; }
 /* a table card's hover plate fits the card's 24px top band; touch keeps 40px targets in a taller band */
-@media (pointer: fine) { .table-plate .table-action { width: 24px; height: 24px; min-width: 24px; min-height: 24px; } }
 
 @theme {
   --animate-panel-in: panel-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1288,6 +1285,16 @@
 .chat-md :is(p, li, blockquote) {
   text-wrap: pretty;
 }
+.chat-md[data-streaming],
+.chat-md[data-streaming] :is(p, li, blockquote) {
+  text-wrap-style: auto;
+}
+.chat-md[data-streaming] [data-table-empty] {
+  display: none;
+}
+.chat-md[data-streaming] .chat-code-block pre {
+  min-height: 36px;
+}
 .chat-md > * + .md-heading {
   margin-top: 18px;
 }
@@ -1299,16 +1306,6 @@
 [data-reply-bubble] {
   padding: 12px 16px;
 }
-/* A table inside a reply is drawn in lines on the bubble, not as another grey box: a hairline edge, a faint header. */
-[data-reply-bubble] [data-table-card] {
-  width: 100%;
-  border-radius: 12px;
-  background: transparent;
-  /* An outline, not a border or inset shadow, so the header's fill can't paint over the top edge. */
-  outline: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
-  outline-offset: -1px;
-}
-/* A code block in a reply is drawn the same way, so the reply's inset blocks speak one language. */
 /* The resting grey logos blend into the pill, so a favicon's own white disc or box drops out and only its mark is
    left (Google's G read as ©): multiply on light skins, invert + screen on dark. In base, so hover utilities win. */
 @layer base {
@@ -1322,16 +1319,6 @@
   background: color-mix(in srgb, var(--color-card), var(--color-ink) 3%);
   outline: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
   outline-offset: -1px;
-}
-[data-reply-bubble] [data-table-card] thead {
-  background: color-mix(in srgb, var(--color-card), var(--color-ink) 4%);
-}
-:root[data-skin="daylight"] [data-reply-bubble] [data-table-card] thead {
-  background: color-mix(in srgb, var(--color-card), var(--color-ink) 3%);
-}
-/* A section that opens right after a table keeps the space a heading gets elsewhere in the reply. */
-[data-reply-bubble] > [data-reply-table] + * .chat-md > .md-heading:first-child {
-  margin-top: 6px;
 }
 /* A card under its own bot's bubble (and a bubble under its card) sits 12px below it, not the 16px between senders. */
 [data-simple-rows] > [data-tuck] > :first-child {
@@ -1672,6 +1659,9 @@ body {
       inset 0 0.5px 0 rgb(255 255 255 / 0.16),
       inset 0 -0.5px 0 rgb(255 255 255 / 0.16),
       inset 0 0 0 0.5px color-mix(in srgb, var(--color-ink) 6%, transparent);
+  }
+  :where([data-skin="daylight"]) .bubble-finish {
+    background-image: linear-gradient(#f2f2f2 25%, #f0f0f0 40% 75%, #efefef 85%);
   }
   @container style(--code-color-scheme: dark) {
     .bubble-finish { background-image: none; box-shadow: none; }
@@ -2103,7 +2093,8 @@ body {
   100% { --settings-fade: 0px; }
 }
 /* A thin thumb that stays visible, so a long Settings page shows it goes on. */
-.settings-scroll {
+.settings-scroll,
+.thin-scrollbar {
   scrollbar-width: thin;
   scrollbar-color: var(--color-scrollbar) transparent;
 }
@@ -2379,6 +2370,11 @@ body {
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
+}
+::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
 }
 ::-webkit-scrollbar-thumb {
   border: 3px solid transparent;

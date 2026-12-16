@@ -1,6 +1,13 @@
 import { expect, test } from "vitest";
 import { pageMessage, TOOL_OUTPUT_PREVIEW } from "./message-pages.ts";
 
+test("Codex writer conflicts survive output clipping", () => {
+  const applicationReceipt = { status: "unsent", reason: "writerBusy", sessionId: "abc" } as const;
+  const row = pageMessage({ id: "item", role: "bot", kind: "activity", at: 123,
+    tool: { name: "run_cli", input: JSON.stringify({ application: "codex", threadId: "abc", task: "check" }), ok: false, output: "x".repeat(4000), applicationReceipt } });
+  expect(row.tool).toMatchObject({ clipped: true, applicationReceipt });
+});
+
 test("a long session result keeps its verified identity and outcome without duplicating its body", () => {
   const output = JSON.stringify({ response: "x".repeat(4000), sessionId: "abc", status: "waiting-user" });
   const row = pageMessage({ id: "item", role: "bot", kind: "activity", at: 123,

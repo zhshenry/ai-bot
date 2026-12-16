@@ -8,7 +8,7 @@ import { AppBotAccess } from "./AppBotAccess";
 import type { McpServerListing } from "./mcp-draft";
 import { AppCatalogRow } from "./AppCatalogRow";
 import { AppDetailSection } from "./AppDetailSection";
-import { WelinkCliControls } from "./WelinkCliControls";
+import { CompanyCliControls } from "./CompanyCliControls";
 
 export { NATIVE_OFFICE_APPS };
 export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = false }: { id: NativeOfficeApp; refreshKey: number; onConnection(id: NativeOfficeApp, connected: boolean): void; onOpen?(): void; page?: boolean }) {
@@ -54,12 +54,12 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
         if (!selected || !mounted.current) return;
         body = { executable: selected };
       }
-      const next = await api<NativeOfficeStatus>(endpoint + suffix, { method, ...(body ? { body: JSON.stringify(body) } : {}), signal: active.current.signal, timeoutMs: suffix === "/check" || suffix === "/connect" ? 60_000 : 20_000 });
+      const next = await api<NativeOfficeStatus>(endpoint + suffix, { method, ...(body ? { body: JSON.stringify(body) } : {}), signal: active.current.signal, timeoutMs: ["/check", "/connect", "/scan", "/updates"].includes(suffix) ? 60_000 : 20_000 });
       if (!mounted.current) { if (next.login?.state === "waiting") void api(endpoint + "/login", { method: "DELETE", body: JSON.stringify({ id: next.login.id }) }).catch(() => {}); return; }
       setStatus(next); report.current(id, next.configured ?? next.connected); login.current = next.login?.state === "waiting" ? next.login.id : undefined;
-      if (suffix === "/cli") setPath("");
+      if (["/cli", "/install", "/upgrade", "/scan"].includes(suffix)) setPath("");
       if (next.connected) { setOpen(false); setPath(""); }
-      else setOpen(true);
+      else if (suffix === "/connect") setOpen(true);
     } catch { if (mounted.current) setFailed(true); }
     finally { pending.current = false; if (mounted.current) setBusy(false); }
   }
@@ -86,9 +86,9 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
     <div className={page ? "rounded-2xl border border-ink/10 p-4 text-[13px] leading-5 text-ink-secondary" : "ps-[52px] text-[12px] text-ink-secondary"}>
       {status && !status.supported && <p className="mt-2">{t("nativeOffice.windowsOnly")}</p>}
       {status?.account && <p className="mt-1 break-all">{t("nativeOffice.account", { account: status.account })}</p>}
-      {id === "welink" && configured && status?.executable && <p className="mt-1 break-all">{t("welinkCli.bound", { path: status.executable })}</p>}
+      {id === "welink" && configured && status?.executable && !status.cliInstall && <p className="mt-1 break-all">{t("welinkCli.bound", { path: status.executable })}</p>}
       {auth && auth.state !== "ready" && <p role={["checking", "renewing"].includes(auth.state) ? "status" : "alert"} className="mt-2">{t(`nativeOffice.auth.${auth.state}`)}</p>}
-      {configured && auth && !waiting && ["needs-login", "account-changed"].includes(auth.state) && <button type="button" className="ui-button ui-button-sm mt-2" disabled={busy} onClick={() => void change("POST", "/login")}>{t("nativeOffice.reauthorize")}</button>}
+      {configured && auth && !waiting && ["needs-login", "account-changed"].includes(auth.state) && <button type="button" className="ui-button ui-button-sm mt-2" disabled={busy || installing} onClick={() => void change("POST", "/login")}>{t("nativeOffice.reauthorize")}</button>}
       {configured && auth && !waiting && ["client-closed", "unavailable"].includes(auth.state) && <button type="button" className="ui-button ui-button-sm mt-2" disabled={busy} onClick={() => void change("POST", "/check")}>{t("nativeCli.rescan")}</button>}
       {(failed || status?.problem) && <p role="alert" className="mt-2 text-danger">{t(status?.problem === "missing" ? "nativeOffice.missing" : status?.problem === "needs-login" ? `nativeOffice.${id}Login` : "nativeOffice.error")}</p>}
       {accessFailed && configured && <p role="alert" className="mt-2 text-danger">{t("nativeOffice.accessError")}</p>}
@@ -99,8 +99,15 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
       </dl></details>}
       {waiting && <div className="mt-2 flex min-w-0 flex-col gap-2"><p>{t("nativeOffice.scan")}</p>{status.login?.qr && <pre aria-label={t("nativeOffice.qr")} className="max-w-full overflow-x-auto rounded-lg bg-white p-2 font-mono text-[8px] leading-[8px] text-black">{status.login.qr}</pre>}<button type="button" className="ui-button ui-button-sm self-start" disabled={busy} onClick={() => void change("DELETE", "/login", { id: status.login!.id })}>{t("mcp.auth.cancel")}</button></div>}
       {status?.login?.state === "failed" && <p role="alert" className="mt-2 text-danger">{t("nativeOffice.loginFailed")}</p>}
-      {status?.supported && !configured && !waiting && <details open={open || undefined} className="mt-2" onToggle={event => setOpen(event.currentTarget.open)}><summary className="cursor-pointer">{t("nativeOffice.component")}</summary><p className="mt-2 leading-relaxed">{t(`nativeOffice.${id}Login`)}</p><input className="mt-2 h-8 w-full min-w-0 rounded-lg bg-inset px-2 text-[13px] text-ink" aria-label={t("nativeOffice.path")} placeholder={status.executable || `${id}-cli.exe`} value={path} disabled={busy} onChange={event => setPath(event.target.value)} autoComplete="off" /></details>}
-      {id === "welink" && status?.supported && !configured && !waiting && <WelinkCliControls path={status.cliPath} selectedPath={status.cliSelectedPath} busy={busy} choose={window.ogb?.pickWelinkCli ? () => void change("POST", "/cli", undefined, true) : undefined} reset={() => void change("POST", "/cli", {})} rescan={() => void change("POST", "/check")} install={status.cliInstall ? () => void change("POST", "/install") : undefined} installation={status.cliInstall} />}
+      {status?.supported && !configured && !waiting && <details open={open || undefined} className="mt-2" onToggle={event => setOpen(event.currentTarget.open)}><summary className="cursor-pointer">{t("nativeOffice.component")}</summary><p className="mt-2 leading-relaxed">{t(`nativeOffice.${id}Login`)}</p><input className="mt-2 h-8 w-full min-w-0 rounded-lg bg-inset px-2 text-[13px] text-ink" aria-label={t("nativeOffice.path")} placeholder={status.executable || `${id}-cli.exe`} value={path} disabled={busy || installing} onChange={event => setPath(event.target.value)} autoComplete="off" /></details>}
+      {id === "welink" && status?.supported && !waiting && status.cliInstall && <>
+        <CompanyCliControls name="WeLink CLI" path={configured ? status.executable : status.cliPath} managed={status.managed}
+          state={status.cliInstall} busy={busy} action={(command, expected) => void change("POST", "/" + command, expected ? { expected } : undefined)}>
+          {!configured && window.ogb?.pickWelinkCli && <button type="button" className="ui-button ui-button-sm rounded-full" disabled={busy || installing} onClick={() => void change("POST", "/cli", undefined, true)}>{t(status.cliSelectedPath ? "welinkCli.reselect" : "welinkCli.choose")}</button>}
+          {!configured && status.cliSelectedPath && <button type="button" className="ui-button ui-button-sm rounded-full" disabled={busy || installing} onClick={() => void change("POST", "/cli", {})}>{t("welinkCli.reset")}</button>}
+        </CompanyCliControls>
+        {!configured && status.cliSelectedPath && status.cliSelectedPath !== status.cliPath && <p role="alert">{t(status.cliPath ? "welinkCli.fallback" : "welinkCli.invalidSaved")}</p>}
+      </>}
       {!page && <details className="mt-1"><summary className="cursor-pointer">{t("hostedMcp.access")}</summary><p className="mt-2 leading-relaxed">{t(id === "welink" ? "nativeOffice.welinkAccess" : "nativeOffice.weclawAccess")}</p></details>}
       {configured && server && <AppBotAccess app={label} access={{ kind: "mcp", server, servers }} disabled={busy} />}
     </div>

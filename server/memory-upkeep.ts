@@ -4,6 +4,7 @@ import { join } from "node:path";
 import type { MemoryModelStatus } from "../shared/memory-model.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import { DATA_DIR } from "./config.ts";
+import { isTaskCheckpoint, MEMORY_EXCLUSIONS } from "./memory-write-policy.ts";
 import { CaptureBuffer, captureItemLimit, capturePrompt, captureSize, jsonPayload, newCandidates, parseCandidates, statedInConversation, worthCapturing, type Candidate, type CaptureBatch, type CaptureTurn } from "./memory-capture.ts";
 import { DREAM_FIRST_LOOKBACK_MS, DREAM_MIN_CONVERSATIONS, dreamPrompt, parseDream, type DreamBatch, type DreamConversation, type DreamCursors } from "./memory-dream.ts";
 import { checkDreamFacts } from "./memory-fact-checks.ts";
@@ -44,6 +45,7 @@ export interface UpkeepEngine {
 export interface UpkeepBot {
   id: string;
   name: string;
+  soul?: string;
   memoryUpkeep?: boolean;
   memoryEnabled?: boolean;
 }
@@ -313,6 +315,11 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
 
   const writing = deps.writing ?? (<T>(_botId: string, write: () => T): T => write());
 
+  function eligibleFact(botId: string) {
+    const rules = notebookIdentities(deps.bot(botId)?.soul ?? "");
+    return (text: string) => !isTaskCheckpoint(text) && !rules.has(factIdentity(text)) && !isForgotten(text);
+  }
+
   /** Files items under one source label, with the step and thread (when there is one) on every journal row. */
   function fileCandidates(botId: string, candidates: readonly Candidate[], filed: { source: string; via: string; threadId?: string }): { added: number; topics: number; kept: { text: string; where: string }[] } {
     const before = readRaw(botId, "MEMORY.md");
@@ -428,9 +435,10 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
     if (!upkeepEnabled(deps.bot(id))) return off;
     const still = conversations.map((conversation) => allowed(conversation.threadId));
     if (!still.some(Boolean)) return refused;
+    const eligible = eligibleFact(id);
     const filed = attribute(parseCandidates(answer, today, captureItemLimit(conversations.length)), conversations, still).flatMap((item) => {
       const turns = conversations[item.at]!.turns;
-      if (isForgotten(item.candidate.text) || !statedInConversation(item.candidate, turns, false)) return [];
+      if (!eligible(item.candidate.text) || !statedInConversation(item.candidate, turns, false)) return [];
       return [{ ...item, aboutMe: item.aboutMe && statedInConversation(item.candidate, turns, true) }];
     });
     const { added, topics } = writing(id, () => {
@@ -750,7 +758,7 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
     const first = readRaw(botId, "MEMORY.md") ?? "";
     const notebook = contradictionCandidates(first, today);
     const historySnapshot = JSON.stringify(conversations);
-    const answer = await ask(botId, engine, dreamPrompt({ botName: bot.name, today, conversations, notebook, topics: memoryTopicIndex(botId) }), DREAM_TIMEOUT_MS);
+    const answer = await ask(botId, engine, dreamPrompt({ botName: bot.name, today, conversations, notebook, topics: memoryTopicIndex(botId) }) + "\n" + MEMORY_EXCLUSIONS, DREAM_TIMEOUT_MS);
     if (cancelled(started) || !upkeepEnabled(deps.bot(botId))) return report("Memory upkeep was stopped, switched off or paused during the dream; no changes were made.", chatCount, segments);
     if (answer === null) {
       const late = report("The dream did not answer in time.", chatCount, segments);
@@ -767,8 +775,9 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
       record(botId, { lastDream: invalid });return invalid;
     }
     const dreamt = parseDream(answer, conversations.length, notebook.length);
-    dreamt.learned = dreamt.learned.filter((item) => checkDreamFacts(item.text, item.from, item.evidence, conversations) && !isForgotten(item.text));
-    dreamt.outdated = dreamt.outdated.filter((item) => checkDreamFacts(item.now, item.from, item.evidence, conversations) && !isForgotten(item.now));
+    const eligible = eligibleFact(botId);
+    dreamt.learned = dreamt.learned.filter((item) => checkDreamFacts(item.text, item.from, item.evidence, conversations) && eligible(item.text));
+    dreamt.outdated = dreamt.outdated.filter((item) => checkDreamFacts(item.now, item.from, item.evidence, conversations) && eligible(item.now));
     const source = `dream across ${conversations.length} chats`;
     const sourceFor = (from: readonly number[], evidence: readonly string[] | undefined) => from.map((number, index) => {
       const conversation = conversations[number - 1]!;

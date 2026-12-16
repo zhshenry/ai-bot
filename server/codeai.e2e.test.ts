@@ -47,6 +47,41 @@ test("an actual Pi Bot reads native CodeAI chat history only through the connect
   }
 }, 120_000);
 
+test("a Full Pi Bot checks CodeAI models, requests native rename confirmation, then changes model on the original chat", async () => {
+  const provider = await startFakeCodeAI();
+  const fixture = await launchVerificationServer({ AI_BOT_TEST_CODEAI_ORIGIN: provider.origin }, undefined, undefined, undefined, undefined, { scripted: true });
+  const { request } = localFixtureClient(fixture.info.url);
+  try {
+    await request("POST", "/api/codeai", {});
+    const { bot } = await request("POST", "/api/bots", { name: "CodeAI model manager" }, 201);
+    await request("PATCH", `/api/bots/${bot.id}`, { mcpServers: ["codeai"] });
+    await request("PATCH", `/api/bots/${bot.id}/tasks/${bot.threadId}`, { approvalMode: "full", acknowledgeLocalAuto: true });
+    const application = "codeai-desktop", threadId = "codeai-fixture-chat";
+    const steps = [
+      { tool: "coding_threads", arguments: { application, action: "models" } },
+      { tool: "coding_threads", arguments: { application, action: "rename", threadId, title: "Review again" } },
+      { tool: "run_cli", arguments: { application, threadId, task: "Review again.", model: "model-C", effort: "high" } },
+    ];
+    writeFileSync(join(fixture.info.dataDir, "room-plan.json"), JSON.stringify({ [bot.id]: { steps, reply: "Checked result." } }));
+    await request("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text: "List models, rename the selected chat to Review again and continue on model-C, high." }, 202);
+    const history = async () => (await request("GET", `/api/threads/${bot.threadId}/messages`)).messages;
+    let requestId = "";
+    await expect.poll(async () => {
+      requestId = (await history()).find((row: { card?: { requestId?: string } }) => row.card?.requestId)?.card.requestId ?? "";
+      return !!requestId;
+    }, { timeout: 20000 }).toBe(true);
+    expect(provider.calls.some(c => c.method === "PATCH")).toBe(false);
+    expect(provider.actions).toEqual([]);
+    await request("POST", `/api/threads/${bot.threadId}/respond`, { requestId, behavior: "allow" });
+    await runControlAiBot(["wait", "--url", fixture.info.url, "--bot", bot.id, "--task", bot.threadId, "--timeout", "30s"]);
+    expect(provider.sessions[0].summary).toBe("Review again");
+    expect(provider.actions).toEqual([{ action: "send_message", payload: expect.objectContaining({ sessionId: threadId, modelId: "model-C", effort: "high" }) }]);
+    const output = JSON.stringify(await history());
+    expect(output).toContain("model-B");
+    expect(output).not.toContain("PRIVATE_PROVIDER_KEY");
+  } finally { await fixture.close(); await provider.close(); }
+}, 90_000);
+
 test("an actual Pi Bot binds and continues the original CodeAI chat, relays native approval, then stops only its own task", async () => {
   const provider = await startFakeCodeAI();
   const fixture = await launchVerificationServer({ AI_BOT_TEST_CODEAI_ORIGIN: provider.origin }, undefined, undefined, undefined, undefined, { scripted: true });

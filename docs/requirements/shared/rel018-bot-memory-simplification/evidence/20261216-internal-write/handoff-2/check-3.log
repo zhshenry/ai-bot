@@ -1,0 +1,153 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+stdout | server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > prints per-tool and total UTF-8 bytes
+agents proxy tools/list, UTF-8 bytes of the serialized result
+
+total per profile:
+   49338  46 tools  default
+   50119  47 tools  voice
+   49338  46 tools  shared
+   50119  47 tools  shared+voice
+   51659  48 tools  skills
+   52440  49 tools  skills+voice
+   51659  48 tools  skills+shared
+   52440  49 tools  skills+shared+voice
+   48276  45 tools  non-chief
+   49057  46 tools  voice+non-chief
+   48276  45 tools  shared+non-chief
+   49057  46 tools  shared+voice+non-chief
+   50597  47 tools  skills+non-chief
+   51378  48 tools  skills+voice+non-chief
+   50597  47 tools  skills+shared+non-chief
+   51378  48 tools  skills+shared+voice+non-chief
+   51511  48 tools  skills+shared+voice+cloud-home
+   50449  47 tools  skills+shared+voice+non-chief+cloud-home
+   52440  49 tools  skills+shared+voice+x
+   52440  49 tools  skills+shared+voice+x+team
+   54905  51 tools  skills+shared+voice+x+team+images
+   49338  46 tools  default+legacy-switches
+   49989  48 tools  default+mausbot
+   53091  51 tools  skills+shared+voice+mausbot
+   48366  45 tools  default+no-computer-pick
+   45780  40 tools  default+room
+   44718  39 tools  non-chief+room
+   51803  48 tools  default+images
+   54905  51 tools  skills+shared+voice+x+team+images+hosting
+   49338  46 tools  default+hosting
+   46475  44 tools  default+tools-off
+
+per tool (skills+shared+voice+x+team+images+hosting | skills+shared+voice+non-chief); every other profile is a by-name subset with identical tool bytes:
+    5152   5152  trigger
+    2521   2521  session_search
+    2303   2303  show_widget
+    2269   2269  show_html
+    2265   2265  coordinate_bots
+    1978   1978  mcp_server
+    1944   1944  app_settings
+    1740   1740  skill_manage
+    1533   1533  propose_profile
+    1527   1527  create_bot
+    1469   1469  memory_update
+    1386   1386  manage_room
+    1290      -  edit_image
+    1282   1282  request_credential
+    1173      -  generate_image
+    1147   1147  propose_team_memory
+    1129   1129  propose_model
+    1103   1103  trigger_info
+    1070   1070  assignment_status
+    1061      -  retry_thread
+    1046   1046  wait_until
+    1006   1006  post_to_room
+     980    980  request_sign_in
+     971    971  select_computer
+     935    935  vm_exec
+     844    844  post_to_thread
+     843    843  request_folder_access
+     807    807  attach_file
+     780    780  send_voice_note
+     753    753  fill_login
+     732    732  tool_result_read
+     676    676  memory_log
+     673    673  usage_limits
+     635    635  list_threads
+     628    628  list_bots
+     622    622  decide
+     592    592  share
+     579    579  skills_list
+     573    573  what_changed
+     565    565  extract
+     505    505  rename_thread
+     500    500  list_models
+     459    459  check_back
+     433    433  message_person
+     431    431  list_rooms
+     417    417  delete_trigger
+     347    347  list_room_targets
+     339    339  list_waits
+     319    319  connection_info
+     279    279  list_team_library
+     232    232  cancel_wait
+
+ ✓ server/drivers/agents-catalog-wire.test.ts (55 tests) 4480ms
+     ✓ serves the same bytes with no source tree beside it  1339ms
+stdout | server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > prints each bridged profile beside its unbridged twin, and what the two bridge tools cost
+agents proxy tools/list with the tool bridge on, UTF-8 bytes of the serialized result
+
+  bridged  tools  unbridged  tools  saved  profile
+    15874     18      49338     46    68%  default
+    16655     19      50119     47    67%  voice
+    15874     18      49338     46    68%  shared
+    16655     19      50119     47    67%  shared+voice
+    15901     18      51659     48    69%  skills
+    16682     19      52440     49    68%  skills+voice
+    15901     18      51659     48    69%  skills+shared
+    16682     19      52440     49    68%  skills+shared+voice
+    15860     18      48276     45    67%  non-chief
+    16641     19      49057     46    66%  voice+non-chief
+    15860     18      48276     45    67%  shared+non-chief
+    16641     19      49057     46    66%  shared+voice+non-chief
+    15887     18      50597     47    69%  skills+non-chief
+    16668     19      51378     48    68%  skills+voice+non-chief
+    15887     18      50597     47    69%  skills+shared+non-chief
+    16668     19      51378     48    68%  skills+shared+voice+non-chief
+    16680     19      51511     48    68%  skills+shared+voice+cloud-home
+    16666     19      50449     47    67%  skills+shared+voice+non-chief+cloud-home
+    16682     19      52440     49    68%  skills+shared+voice+x
+    16682     19      52440     49    68%  skills+shared+voice+x+team
+    16710     19      54905     51    70%  skills+shared+voice+x+team+images
+    15874     18      49338     46    68%  default+legacy-switches
+    15926     18      49989     48    68%  default+mausbot
+    16734     19      53091     51    68%  skills+shared+voice+mausbot
+    14902     17      48366     45    69%  default+no-computer-pick
+    14838     17      45780     40    68%  default+room
+    14824     17      44718     39    67%  non-chief+room
+    15902     18      51803     48    69%  default+images
+    16710     19      54905     51    70%  skills+shared+voice+x+team+images+hosting
+    15874     18      49338     46    68%  default+hosting
+    15270     17      46475     44    67%  default+tools-off
+
+the two bridge tools (whole definition | input schema alone); find_tool's description grows with the names it lists:
+     926    185  find_tool  (skills+shared+voice+x+team+images+hosting)
+     591    350  use_tool  (skills+shared+voice+x+team+images+hosting)
+     857    185  find_tool  (non-chief)
+     591    350  use_tool  (non-chief)
+
+ ✓ server/drivers/agents-bridge-wire.test.ts (43 tests) 6111ms
+     ✓ serves the unbridged goldens unless the switch is exactly 1  1154ms
+     ✓ serves the same bridged bytes and answers the bridge's own calls, with no source tree beside it  1552ms
+ ✓ server/memory-boundary.test.ts (5 tests) 116ms
+ ✓ server/memory-upkeep.test.ts (56 tests) 1640ms
+ ✓ server/host/outside-writes.test.ts (9 tests) 9ms
+ ✓ server/memory-internal-read.e2e.test.ts (4 tests) 9327ms
+   ✓ reads exact own memory through authenticated APIs and direct/bridged native MCP, preserving boundaries  694ms
+   ✓ rejects internal file writes before either approval and saves only durable topics through Pi  1191ms
+   ✓ the real Pi SDK pages a long topic and recovers a misrouted computer read without a computer grant  745ms
+   ✓ corrects before the computer gate and still asks for genuine file actions, honoring denial and approval  1395ms
+
+ Test Files  6 passed (6)
+      Tests  172 passed (172)
+   Start at  22:19:56
+   Duration  17.12s (transform 8.89s, setup 5.94s, import 7.41s, tests 21.68s, environment 0ms)
+

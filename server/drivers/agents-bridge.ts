@@ -50,6 +50,7 @@ export const BRIDGE_HOT_TOOL_NAMES: ReadonlySet<string> = new Set([
   "message_person",
   "send_voice_note",
   "memory_update",
+  "routine_state_read",
 ]);
 
 /** Matches per search; each carries its full input schema. */

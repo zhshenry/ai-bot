@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "vitest";
 import { createServer } from "node:http";
+import { listenForFetch } from "../testing/http-listen.ts";
 import { NativeOfficeConnections } from "./connections.ts";
 import { officeEnvironment, officeRunner, welinkAccount } from "./cli.ts";
 import { callWelink } from "./tools.ts";
@@ -24,7 +25,8 @@ async function fixture() {
     if (args[0] === "whoami") return res.end(JSON.stringify({ status: "success", answer: JSON.stringify({ account }) }));
     res.end(receipt);
   });
-  await new Promise<void>(resolve => server.listen(0, "127.0.0.1", resolve)); const origin = `http://127.0.0.1:${(server.address() as import("node:net").AddressInfo).port}`;
+  await listenForFetch(server);
+  const origin = `http://127.0.0.1:${(server.address() as import("node:net").AddressInfo).port}`;
   process.env.AI_BOT_TEST_OFFICE_ORIGIN = origin;
   cleanup.push(async () => { server.closeAllConnections(); await new Promise<void>(resolve => server.close(() => resolve())); });
   return { calls, origin, switch(value: string) { account = value; }, loggedIn(value: boolean) { loggedIn = value; }, receipt(value: string) { receipt = value; }, auth(value: string, code = 200) { authRaw = value; authStatus = code; }, renewal(value: () => void) { renewal = value; }, probeStatus(value: number) { probeStatus = value; }, confirm() { loggedIn = true; loginResponse!.end("Login successful\n"); }, hasLogin: () => Boolean(loginResponse) };

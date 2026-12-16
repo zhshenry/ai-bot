@@ -75,9 +75,9 @@ import { SecretRequestCard } from "./SecretRequestCard";
 import { SignInRequestCard } from "./SignInRequestCard";
 import { isPinnedSignIn, NO_PINNED_SIGN_INS, PinnedSignInSlot } from "./PinnedSignInSlot";
 import { ActivityChip, ChatRowsContext, useChatRows, type ChatRows } from "./ChatRows"; import { useMotionBeat } from "./mascot-beat";
-import { AutomationCaption, RoutineRunRow } from "./RoutineRunCard"; import { InboxAnswers, InboxCaption, RelayLabel } from "./InboxLine"; import { InboxCardSlot } from "./inbox/InboxCard";
+import { AutomationCaption, isRoutineReport, RoutineProgress, RoutineRunRow } from "./RoutineRunCard"; import { InboxAnswers, InboxCaption, RelayLabel } from "./InboxLine"; import { InboxCardSlot } from "./inbox/InboxCard";
 import { CallRecordRow } from "./CallRecordRow";
-import { AttachmentGallery, collectMessageFiles, replyAttachmentGroup, splitMessageAttachments } from "./AttachmentGallery";
+import { AttachmentGallery, collectMessageFiles, isGeneratedDocument, replyAttachmentGroup, splitMessageAttachments } from "./AttachmentGallery";
 import { ScreenFrame } from "./ScreenFrame";
 import { CompactionChip, DigestChip } from "./DigestChip";
  import { ChatHeadRole, chiefOfStaffBadge } from "./BotRole";
@@ -92,6 +92,9 @@ import { CallOverlay } from "./CallView";
 import { LiveCallBar } from "./LiveCallBar";
 import { BotExchangeLine } from "./BotExchangeLine";
 import { BotExchangeRow } from "./BotExchangeRow";
+import { useWorkTimeline } from "@/lib/peer-work";
+import { PeerWorkRequests } from "./PeerWorkRequests";
+import { ApprovalCard } from "./ApprovalCard";
 import { groupBotExchanges } from "@/lib/bot-exchange";
 import { botExecutionLine } from "../../shared/bot-exchange";
 import { LiveCallChip } from "./LiveCallPill";
@@ -100,6 +103,7 @@ import { cn } from "@/lib/cn";
 import { intlLocale, t } from "@/lib/i18n";
 import { useActiveLocale } from "@/lib/use-active-locale";
 import { COMPACT_BUBBLE } from "@/lib/compact-chip";
+import { GitReceiptCard } from "./GitReceiptCard";
 import { groupTranscript, isStatusActivity, turnDurations, workedLabel } from "@/lib/activity-runs";
 import { StatusActivityRow } from "@/components/StatusActivityRow";
 import { CancelledTurnRow } from "./CancelledTurnRow";
@@ -328,6 +332,7 @@ const Bubble = memo(function Bubble({
     () => !user && !isLiveReply(message) && text.trim() ? replyAttachmentGroup(text, message.attachments) : null,
     [user, text, message.attachments],
   );
+  const separateFiles = group?.files.some(isGeneratedDocument);
   const voiceNotes = useMemo(
     () => message.attachments?.filter((attachment): attachment is VoiceNoteAttachment => attachment.kind === "audio") ?? [],
     [message.attachments],
@@ -402,11 +407,11 @@ const Bubble = memo(function Bubble({
           data-chat-bubble={simple ? "simple" : ""} data-look={user ? "user-bubble" : "bot-bubble"}
           className={cn(
             tabled ? "w-full" : "w-fit",
-            simple ? !tabled && SIMPLE_BUBBLE_MAX : "max-w-[min(var(--chat-bubble-max),var(--chat-bubble-pct))] rounded-2xl text-[15px] leading-relaxed",
+            isRoutineReport(message) ? "min-w-0 max-w-full" : simple ? !tabled && SIMPLE_BUBBLE_MAX : "max-w-[min(var(--chat-bubble-max),var(--chat-bubble-pct))] rounded-2xl text-[15px] leading-relaxed",
             emerging && !streamedReply(message.id) && "turn-answer",
             user && webhookView
               ? cn("overflow-hidden border border-accent/25 bg-card text-ink", simple ? cn("rounded-[18px]", SIMPLE_BUBBLE_TEXT) : "shadow-[0_10px_30px_rgba(0,0,0,0.18)]")
-              : attachmentsOnly || split || tabled
+              : attachmentsOnly || split || tabled || separateFiles || isRoutineReport(message)
                 ? cn("text-ink", simple && SIMPLE_BUBBLE_TEXT)
                 : user
                   ? cn("whitespace-pre-wrap [overflow-wrap:anywhere] text-ink", simple ? SIMPLE_USER_BUBBLE : "bg-bubble-user px-4 py-2.5", ownBubbleStyle && "user-bubble-colored", simple && ownBubbleStyle && "antialiased")
@@ -488,7 +493,7 @@ const Bubble = memo(function Bubble({
                   ))}
                 </div>
               )}
-              {!group && generatedPaths.length + linkedFiles.length > 0 && <AttachmentGallery images={generatedPaths} files={linkedFiles} originals={attached.originals} message={{ threadId, messageId: message.id }} className={text ? undefined : "mb-0"} eager={eagerAttachments} />}
+              {!group && generatedPaths.length + linkedFiles.length > 0 && <AttachmentGallery generated images={generatedPaths} files={linkedFiles} originals={attached.originals} message={{ threadId, messageId: message.id }} className={text ? undefined : "mb-0"} eager={eagerAttachments} />}
               {split ? (
                 <ConversationalReply simple={simple} join={join} segments={reply.segments} firstNew={reply.firstNew} citation={{ messageId: message.id, botId, threadId }}
                   renderSegment={(segment) => <ChatMarkdown text={segment} mentionPeers={mentionPeers} mentionPerson={mentionPerson} message={{ threadId, messageId: message.id }} delivered={group?.delivered} originals={group?.originals} />} />
@@ -498,7 +503,7 @@ const Bubble = memo(function Bubble({
               ) : viewRaw && text ? (
                 <div data-citation-source={message.id} data-citation-owner-type="bot" data-citation-owner={botId} data-citation-thread={threadId}><RawMarkdownView text={text} /></div>
               ) : text ? (
-                <div data-citation-source={message.id} data-citation-owner-type="bot" data-citation-owner={botId} data-citation-thread={threadId}><ChatMarkdown text={text} mentionPeers={mentionPeers} mentionPerson={mentionPerson} message={{ threadId, messageId: message.id }} delivered={group?.delivered} originals={group?.originals} /></div>
+                <div className={separateFiles ? cn("w-fit max-w-full", SIMPLE_BOT_BUBBLE) : undefined} data-citation-source={message.id} data-citation-owner-type="bot" data-citation-owner={botId} data-citation-thread={threadId}><ChatMarkdown text={text} mentionPeers={mentionPeers} mentionPerson={mentionPerson} message={{ threadId, messageId: message.id }} delivered={group?.delivered} originals={group?.originals} /></div>
               ) : null}
               {group && group.images.length + group.files.length > 0 && <AttachmentGallery images={group.images} files={group.files} originals={group.originals} message={{ threadId, messageId: message.id }} eager={eagerAttachments} beneath />}
             </MessageBoundary>
@@ -636,6 +641,9 @@ const MessagesList = memo(function MessagesList({
             const group = exchanges.get(m.id);
             return group ? <BotExchangeRow group={group} botId={botId} bots={bots} /> : null;
           }
+          if ("workThreadId" in m && typeof m.workThreadId === "string" && m.card?.answered) {
+            return <ApprovalCard bot={{ name: botName }} message={m} threadId={m.workThreadId} />;
+          }
           if (isCancelledTranscriptRow(m)) {
             return (
               <CancelledTurnRow
@@ -656,10 +664,11 @@ const MessagesList = memo(function MessagesList({
             case "app":
               return <RichMessageRow botId={botId} botName={botName} threadId={threadId} message={m} />;
             case "routine.run":
-              return <RoutineRunRow message={m} botId={botId} />;
+              return <RoutineRunRow message={m} />;
             case "call":
               return m.call ? <CallRecordRow message={m} transcript={transcript} botName={botName} threadId={threadId} busy={busy} hasMore={hasMore} /> : null;
             case "activity": {
+              if (m.tool?.gitReceipt) return <GitReceiptCard receipt={m.tool.gitReceipt} />;
               if (m.dataResult) return <DataResultChip message={m} />;
               if (isStatusActivity(m)) return <StatusActivityRow message={m} />;
               if (m.tool && failedTurnCause(m.tool.name) !== null) {
@@ -710,12 +719,14 @@ const MessagesList = memo(function MessagesList({
           }
         })();
         if (!row) return divider && <div key={m.id} className="contents">{divider}</div>;
+        const content = isLiveReply(m) ? <StreamingReplyContext value>{row}</StreamingReplyContext> : row;
         return (
           <div key={m.id} className="contents" data-mid={m.id} data-tuck={layout?.tucks[i] ? "" : undefined}>
             {newDay && <DaySeparator at={m.at} today={today} simple={simple} />}
             {divider}
-            {m.automation && <AutomationCaption message={m} line={m.automation} botId={botId} />}{m.inbox && <InboxCaption message={m} />}
-            {isLiveReply(m) ? <StreamingReplyContext value>{row}</StreamingReplyContext> : row}{m.inbox?.answers && <InboxAnswers message={m} />}{m.inbox && <InboxCardSlot threadId={threadId} messageId={m.id} />}{m.setupOffer && <SetupOffer botId={botId} threadId={threadId} message={m} transcript={transcript} />}{m.savedSteps && <SavedStepsChip botId={botId} message={m} />}
+            {m.inbox && <InboxCaption message={m} />}
+            {m.automation ? <AutomationCaption message={m} line={m.automation} botId={botId}>{content}</AutomationCaption> : content}
+            {m.inbox?.answers && <InboxAnswers message={m} />}{m.inbox && <InboxCardSlot threadId={threadId} messageId={m.id} />}{m.setupOffer && <SetupOffer botId={botId} threadId={threadId} message={m} transcript={transcript} />}{m.savedSteps && <SavedStepsChip botId={botId} message={m} />}
           </div>
         );
       })}
@@ -754,14 +765,15 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
 
   const { messages: allMessages, activeLeafId } = bot;
   const messages = useMemo(() => visibleMessages({ messages: allMessages, activeLeafId }), [allMessages, activeLeafId]);
-  const chatMessages = useMemo(() => {
+  const showPeerWork = !inForkPanel && !isIslandChat() && !islandHistoryThrough && mayWrite;
+  const chatMessages = useWorkTimeline(bot, useMemo(() => {
     const rows = chatActivityMessages(messages, false, activity, bot.pinnedMessageId);
     if (!isIslandChat()) return rows;
     const visible = rows.filter(message => !message.helperIntro);
     if (!islandHistoryThrough) return visible;
     const index = visible.findIndex(message => message.id === islandHistoryThrough.id);
     return index < 0 ? visible.filter(message => message.at > islandHistoryThrough.at) : visible.slice(index + 1);
-  }, [activity, messages, bot.pinnedMessageId, islandHistoryThrough]);
+  }, [activity, messages, bot.pinnedMessageId, islandHistoryThrough]), showPeerWork);
   const pinnedSignIns = useMemo(() => messages.filter(isPinnedSignIn).map((m) => ({ message: m, botId: bot.id, botName: bot.name, color: bot.color, threadId: bot.threadId })), [messages, bot.id, bot.name, bot.color, bot.threadId]);
   const pinnedSignInIds = useMemo(() => new Set(pinnedSignIns.map((card) => card.message.id)), [pinnedSignIns]);
   const lookups = useMemo(() => transcriptLookups(allMessages, messages), [allMessages, messages]);
@@ -1073,6 +1085,7 @@ export const ChatView = memo(function ChatView({ bot: profile, inForkPanel = fal
               onRegenerate={regenerate}
               onReply={selectReply}
             />
+            {showPeerWork && !laterCount && <><RoutineProgress bot={bot} messages={messages} /><PeerWorkRequests bot={bot} /></>}
           </PagePaneContext></ChatBusyContext></LiveToolsContext></TeamMemorySavesContext></ChatRowsContext.Provider>
           {stopNoticeDue(messages, stoppedAt, busy) && <CancelledTurnRow name={PERSON_STOPPED_TURN_NAME} />}
           {laterCount > 0 && (

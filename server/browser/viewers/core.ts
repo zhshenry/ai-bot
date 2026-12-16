@@ -49,7 +49,7 @@ export type Controller = "agent" | "you" | "another-viewer" | "unclaimed";
 export type ViewerOutput =
   | { type: "frame"; data: Buffer; metadata: FrameMetadata; still: boolean; ack: () => void }
   | { type: "viewport"; width: number; height: number; setting: ViewportSetting; zoom: number }
-  | { type: "control"; canOperate: boolean; controller: Controller; held: boolean; owned: boolean; controlling: boolean; stale: boolean; generation: number; dialog: { type: string; message: string; defaultValue: string } | null }
+  | { type: "control"; canOperate: boolean; controller: Controller; idleDeadline?: number; held: boolean; owned: boolean; controlling: boolean; stale: boolean; generation: number; dialog: { type: string; message: string; defaultValue: string } | null }
   | { type: "tabs"; tabs: Array<{ tabId: string; title: string; url: string; active: boolean }> }
   | { type: "url"; url: string }
   | { type: "nav"; tabId: string; url: string; loading: boolean; canGoBack: boolean; canGoForward: boolean }
@@ -420,6 +420,8 @@ export class Viewer {
 
 /** A profile's viewers: their sizes, their screencasts, and what they may do. */
 export class ViewerHub {
+  lastPersonInput = 0;
+  extendedAt = 0;
   readonly host: HubHost;
   readonly viewers = new Set<Viewer>();
   setting: ViewportSetting = { mode: "fill" };
@@ -448,7 +450,7 @@ export class ViewerHub {
   handBack(): Promise<void> { return this.#hold.handBack(); }
 
   get size(): number { return this.viewers.size; }
-  personUsed(): void { this.host.used(); this.#hold.used(); } // input from a remote desktop of the browser's window
+  personUsed(): void { this.lastPersonInput = Date.now(); this.host.used(); this.#hold.used(); } // input from a remote desktop of the browser's window
 
   /** Someone watching could answer a site's HTTP sign-in. */
   answersAuth(): boolean {
@@ -578,6 +580,7 @@ export class ViewerHub {
       canOperate: viewer.options.canOperate,
       // "you" means this viewer's input runs now: while a takeover waits for the bot's work, the bot still has it.
       controller: controlling ? "you" : owned ? "agent" : owner !== null ? "another-viewer" : control.agents > 0 ? "agent" : "unclaimed",
+      ...(controlling && this.#hold.idleDeadline ? { idleDeadline: this.#hold.idleDeadline } : {}),
       held: owner !== null,
       owned,
       controlling,
@@ -642,7 +645,7 @@ export class ViewerHub {
   async answerFileChooser(owner: string, id: string, paths: readonly string[]): Promise<boolean> {
     const chooser = this.#chooser;
     if (!chooser || !this.fileChooserOffered(owner, id)) return false;
-    this.#hold.used();
+    this.personUsed();
     await this.host.control.human(chooser.viewer.options.person, chooser.tab, () => chooser.tab.page.fileChoosers.answer(paths, { waitMs: 0 }));
     return true;
   }
@@ -780,9 +783,10 @@ export class ViewerHub {
         await this.host.running().catch(() => viewer.push({ type: "asleep" }));
         return;
       case "takeControl": {
+        if (message.keep === true && this.#hold.controls(viewer)) this.extendedAt = Date.now();
         const taking = this.host.take(viewer.options.person);
         this.broadcastControl();
-        await taking.then(() => this.#hold.took(viewer)).finally(() => this.broadcastControl());
+        await taking.then(() => { this.lastPersonInput = Date.now(); return this.#hold.took(viewer); }).finally(() => this.broadcastControl());
         return;
       }
       case "releaseControl": {
@@ -822,7 +826,7 @@ export class ViewerHub {
       this.broadcastControl();
       return;
     }
-    this.#hold.used();
+    this.personUsed();
     switch (message.type) {
       case "dialog":
         if (typeof message.accept === "boolean") await tab.page.answerDialog({ accept: message.accept, ...(typeof message.promptText === "string" ? { promptText: message.promptText.slice(0, 4_000) } : {}) });

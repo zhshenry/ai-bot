@@ -5,6 +5,7 @@ import { liveCardKind } from "../../../shared/live-approval";
 import { t } from "@/lib/i18n";
 import { dismissResponse, type CardResponse } from "@/lib/card-answer";
 import { accessRequestWords, cardAnswerFor } from "../bot-access/access-card";
+import { communicationDraft } from "@/lib/communication-card-data";
 
 /** The Needs you lines the inbox's card in the chat shows, the newest first. */
 export const CARD_ROWS = 3;
@@ -30,6 +31,9 @@ export const inboxFixes = (items: readonly NeedsYouItem[] | undefined, view: Inb
 
 /** The conversation an answer to this line goes to: a team's copy, in the inbox's own, or where it was asked anywhere else. */
 export const answerThread = (view: Pick<InboxView, "threadId"> | null, row: Pick<InboxRow, "origin">): string | null => view?.threadId ?? row.origin?.threadId ?? null;
+
+export const inboxCount = (view: InboxView | null, items: readonly NeedsYouItem[] | undefined, unread: number) =>
+  waitingCount(view) + inboxFixes(items, view).length + unread;
 
 /** Who a line is from, and for whom when a bot was working for another or a guest asked. */
 export function senderLabel(row: Pick<InboxRow, "from" | "workingFor" | "askedBy">): string {
@@ -78,9 +82,10 @@ export type QuickAction = "allow" | "deny" | "reply" | "close" | "done" | "open"
 /** The actions a row offers on hover or focus, the ask's own answer first. */
 export function quickActions(row: InboxRow): QuickAction[] {
   const ask = askOf(row);
+  if (ask === "approval" && communicationDraft({ id: row.id, at: row.at, kind: "options", role: "bot", card: row.card })) return [];
   if (ask === "approval") return ["allow", "deny", "reply"];
   if (ask === "question") return ["reply", "close"];
-  if (ask === "review") return ["open"];
+  if (row.tab === "needs-you") return [];
   if (row.tab === "info") return ["done", "open"];
   return ["open"];
 }

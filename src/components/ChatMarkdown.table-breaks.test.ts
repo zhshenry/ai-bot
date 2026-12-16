@@ -69,6 +69,7 @@ it.each([
   ["**First<br />Second**", "First\nSecond"],
 ])("copies the visible line breaks from %s without extra blank lines", async (source, copied) => {
   setLocale("en");
+  vi.spyOn(navigator.clipboard, "write").mockRejectedValue(new Error("Plain text only"));
   const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue(undefined);
   const host = document.createElement("div");
   document.body.append(host);

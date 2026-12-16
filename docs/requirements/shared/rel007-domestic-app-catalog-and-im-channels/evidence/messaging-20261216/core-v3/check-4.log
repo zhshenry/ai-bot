@@ -1,0 +1,681 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/drivers/openai-chat-tools.test.ts (243 tests) 119241ms
+     ✓ 'openai-compat' streams the 'short' reply with one id per message and nothing doubled, lost or glued  725ms
+     ✓ 'openai-compat' streams the 'long' reply with one id per message and nothing doubled, lost or glued  574ms
+     ✓ 'openai-compat' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  558ms
+     ✓ 'openai-compat' streams the 'code' reply with one id per message and nothing doubled, lost or glued  462ms
+     ✓ 'openai-compat' streams the 'math' reply with one id per message and nothing doubled, lost or glued  528ms
+     ✓ 'openai-compat' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  633ms
+     ✓ 'openai-compat' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  690ms
+     ✓ 'openai-compat' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  632ms
+     ✓ 'openai-compat' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  501ms
+     ✓ 'openai-compat' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  581ms
+     ✓ 'openai-compat' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  513ms
+     ✓ 'openai-compat' streams the 'error' reply with one id per message and nothing doubled, lost or glued  495ms
+     ✓ 'grok' streams the 'short' reply with one id per message and nothing doubled, lost or glued  536ms
+     ✓ 'grok' streams the 'long' reply with one id per message and nothing doubled, lost or glued  475ms
+     ✓ 'grok' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  480ms
+     ✓ 'grok' streams the 'code' reply with one id per message and nothing doubled, lost or glued  554ms
+     ✓ 'grok' streams the 'math' reply with one id per message and nothing doubled, lost or glued  523ms
+     ✓ 'grok' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  495ms
+     ✓ 'grok' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  508ms
+     ✓ 'grok' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  549ms
+     ✓ 'grok' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  508ms
+     ✓ 'grok' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  514ms
+     ✓ 'grok' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  578ms
+     ✓ 'grok' streams the 'error' reply with one id per message and nothing doubled, lost or glued  483ms
+     ✓ 'minimax' streams the 'short' reply with one id per message and nothing doubled, lost or glued  423ms
+     ✓ 'minimax' streams the 'long' reply with one id per message and nothing doubled, lost or glued  428ms
+     ✓ 'minimax' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  445ms
+     ✓ 'minimax' streams the 'code' reply with one id per message and nothing doubled, lost or glued  429ms
+     ✓ 'minimax' streams the 'math' reply with one id per message and nothing doubled, lost or glued  509ms
+     ✓ 'minimax' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  462ms
+     ✓ 'minimax' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  488ms
+     ✓ 'minimax' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  556ms
+     ✓ 'minimax' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  470ms
+     ✓ 'minimax' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  463ms
+     ✓ 'minimax' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  567ms
+     ✓ 'minimax' streams the 'error' reply with one id per message and nothing doubled, lost or glued  497ms
+     ✓ 'cerebras' streams the 'short' reply with one id per message and nothing doubled, lost or glued  473ms
+     ✓ 'cerebras' streams the 'long' reply with one id per message and nothing doubled, lost or glued  484ms
+     ✓ 'cerebras' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  498ms
+     ✓ 'cerebras' streams the 'code' reply with one id per message and nothing doubled, lost or glued  470ms
+     ✓ 'cerebras' streams the 'math' reply with one id per message and nothing doubled, lost or glued  480ms
+     ✓ 'cerebras' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  520ms
+     ✓ 'cerebras' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  435ms
+     ✓ 'cerebras' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  483ms
+     ✓ 'cerebras' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  457ms
+     ✓ 'cerebras' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  495ms
+     ✓ 'cerebras' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  515ms
+     ✓ 'cerebras' streams the 'error' reply with one id per message and nothing doubled, lost or glued  501ms
+     ✓ 'greenference' streams the 'short' reply with one id per message and nothing doubled, lost or glued  488ms
+     ✓ 'greenference' streams the 'long' reply with one id per message and nothing doubled, lost or glued  484ms
+     ✓ 'greenference' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  573ms
+     ✓ 'greenference' streams the 'code' reply with one id per message and nothing doubled, lost or glued  496ms
+     ✓ 'greenference' streams the 'math' reply with one id per message and nothing doubled, lost or glued  509ms
+     ✓ 'greenference' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  445ms
+     ✓ 'greenference' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  481ms
+     ✓ 'greenference' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  515ms
+     ✓ 'greenference' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  447ms
+     ✓ 'greenference' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  527ms
+     ✓ 'greenference' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  558ms
+     ✓ 'greenference' streams the 'error' reply with one id per message and nothing doubled, lost or glued  511ms
+     ✓ 'groq' streams the 'short' reply with one id per message and nothing doubled, lost or glued  537ms
+     ✓ 'groq' streams the 'long' reply with one id per message and nothing doubled, lost or glued  548ms
+     ✓ 'groq' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  502ms
+     ✓ 'groq' streams the 'code' reply with one id per message and nothing doubled, lost or glued  454ms
+     ✓ 'groq' streams the 'math' reply with one id per message and nothing doubled, lost or glued  430ms
+     ✓ 'groq' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  460ms
+     ✓ 'groq' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  492ms
+     ✓ 'groq' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  523ms
+     ✓ 'groq' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  535ms
+     ✓ 'groq' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  604ms
+     ✓ 'groq' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  565ms
+     ✓ 'groq' streams the 'error' reply with one id per message and nothing doubled, lost or glued  530ms
+     ✓ 'meta' streams the 'short' reply with one id per message and nothing doubled, lost or glued  551ms
+     ✓ 'meta' streams the 'long' reply with one id per message and nothing doubled, lost or glued  461ms
+     ✓ 'meta' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  443ms
+     ✓ 'meta' streams the 'code' reply with one id per message and nothing doubled, lost or glued  483ms
+     ✓ 'meta' streams the 'math' reply with one id per message and nothing doubled, lost or glued  464ms
+     ✓ 'meta' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  435ms
+     ✓ 'meta' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  468ms
+     ✓ 'meta' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  472ms
+     ✓ 'meta' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  410ms
+     ✓ 'meta' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  484ms
+     ✓ 'meta' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  476ms
+     ✓ 'meta' streams the 'error' reply with one id per message and nothing doubled, lost or glued  474ms
+     ✓ 'mistral' streams the 'short' reply with one id per message and nothing doubled, lost or glued  525ms
+     ✓ 'mistral' streams the 'long' reply with one id per message and nothing doubled, lost or glued  542ms
+     ✓ 'mistral' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  514ms
+     ✓ 'mistral' streams the 'code' reply with one id per message and nothing doubled, lost or glued  492ms
+     ✓ 'mistral' streams the 'math' reply with one id per message and nothing doubled, lost or glued  596ms
+     ✓ 'mistral' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  604ms
+     ✓ 'mistral' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  438ms
+     ✓ 'mistral' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  480ms
+     ✓ 'mistral' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  436ms
+     ✓ 'mistral' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  581ms
+     ✓ 'mistral' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  533ms
+     ✓ 'mistral' streams the 'error' reply with one id per message and nothing doubled, lost or glued  540ms
+     ✓ 'modelgo' streams the 'short' reply with one id per message and nothing doubled, lost or glued  526ms
+     ✓ 'modelgo' streams the 'long' reply with one id per message and nothing doubled, lost or glued  523ms
+     ✓ 'modelgo' streams the 'markdown' reply with one id per message and nothing doubled, lost or glued  493ms
+     ✓ 'modelgo' streams the 'code' reply with one id per message and nothing doubled, lost or glued  446ms
+     ✓ 'modelgo' streams the 'math' reply with one id per message and nothing doubled, lost or glued  454ms
+     ✓ 'modelgo' streams the 'intl' reply with one id per message and nothing doubled, lost or glued  585ms
+     ✓ 'modelgo' streams the 'link-image' reply with one id per message and nothing doubled, lost or glued  863ms
+     ✓ 'modelgo' streams the 'text-tool-text' reply with one id per message and nothing doubled, lost or glued  533ms
+     ✓ 'modelgo' streams the 'two-messages' reply with one id per message and nothing doubled, lost or glued  483ms
+     ✓ 'modelgo' streams the 'whitespace' reply with one id per message and nothing doubled, lost or glued  564ms
+     ✓ 'modelgo' streams the 'thinking' reply with one id per message and nothing doubled, lost or glued  495ms
+     ✓ 'modelgo' streams the 'error' reply with one id per message and nothing doubled, lost or glued  574ms
+     ✓ continues a Chinese announcement into one real tool effect: 我会先运行命令，保存并核对回执。  544ms
+     ✓ continues a Chinese announcement into one real tool effect: 我會先執行命令，保存並核對回執。  518ms
+     ✓ does not continue a Chinese clarification, approval wait, or completed report: 我会先执行命令，你确认吗？…  499ms
+     ✓ does not continue a Chinese clarification, approval wait, or completed report: 我会在收到你的许可后发送邮件。  515ms
+     ✓ does not continue a Chinese clarification, approval wait, or completed report: 我先检查了文件，确认没有问题。  553ms
+     ✓ recovers a later long announcement after the first nudge and preserves earlier results  572ms
+     ✓ fails after three nudges even when each recovery makes tool progress  522ms
+     ✓ stops on a second announcement without tool progress  518ms
+     ✓ does not nudge after a denied operation  500ms
+     ✓ does not use an announcement to bypass a failed operation  526ms
+     ✓ marks a turn whose final reply came back after a failed step as partly done, and no other stop  996ms
+     ✓ leaves a repeated operation after a nudge to the model and the turn's permissions  524ms
+     ✓ asks about the tool call_tool runs, and never about a search  721ms
+     ✓ runs AI Bot's own agents tools without a card, while a configured server's tool still asks  612ms
+     ✓ keeps "Always allow this session" for that exact tool for the rest of the conversation  2073ms
+     ✓ keeps it for the bot it was given to on that server: not a roommate on the same thread, nor a changed server  1988ms
+     ✓ mounts and executes Data through openai-compat with the shared instructions  512ms
+     ✓ mounts and executes Data through grok with the shared instructions  504ms
+     ✓ mounts and executes Data through minimax with the shared instructions  490ms
+     ✓ mounts and executes Data through cerebras with the shared instructions  483ms
+     ✓ are guidance the model recovers from, so the turn still succeeds  634ms
+     ✓ retries a network failure as the same request, and never strips tools mounted by the person  507ms
+     ✓ delivers localComputer screenshots after tool results and preserves approval  544ms
+     ✓ delivers browser screenshots after tool results and preserves approval  515ms
+     ✓ Cerebras gpt-oss-120b keeps the browser and receives screenshots only if it can see images  491ms
+     ✓ Cerebras qwen-3.8-27b keeps the browser and receives screenshots only if it can see images  607ms
+     ✓ resends a round the provider refuses as too large once, without the older screenshot and without running the tool again  533ms
+     ✓ keeps every tool response ahead of screenshots in a multiple-call batch  540ms
+     ✓ does not execute a denied computer action  499ms
+     ✓ handles content:null tool calls when a compatible endpoint returns a JSON completion  610ms
+     ✓ advertises the mounted schema and runs an authorized call before returning its result to the model  567ms
+     ✓ offers ask_user beside mounted tools and returns the card reply verbatim for many questions  480ms
+     ✓ completes the turn when an ask_user goes unanswered, instead of ending it as a denial  485ms
+     ✓ cancels a pending ask with the turn and resolves its card as unanswered  495ms
+     ✓ denies a malformed ask_user call with teaching text instead of opening a card  501ms
+     ✓ handles content:null tool calls when a compatible endpoint returns a JSON completion  521ms
+     ✓ advertises the mounted schema and runs an authorized call before returning its result to the model  632ms
+     ✓ offers ask_user beside mounted tools and returns the card reply verbatim for many questions  518ms
+     ✓ completes the turn when an ask_user goes unanswered, instead of ending it as a denial  507ms
+     ✓ cancels a pending ask with the turn and resolves its card as unanswered  499ms
+     ✓ denies a malformed ask_user call with teaching text instead of opening a card  507ms
+     ✓ handles content:null tool calls when a compatible endpoint returns a JSON completion  494ms
+     ✓ advertises the mounted schema and runs an authorized call before returning its result to the model  494ms
+     ✓ offers ask_user beside mounted tools and returns the card reply verbatim for many questions  517ms
+     ✓ completes the turn when an ask_user goes unanswered, instead of ending it as a denial  463ms
+     ✓ cancels a pending ask with the turn and resolves its card as unanswered  497ms
+     ✓ denies a malformed ask_user call with teaching text instead of opening a card  507ms
+     ✓ preserves opaque reasoning details and their original order through JSON tool continuation  517ms
+     ✓ preserves opaque reasoning details and their original order through SSE tool continuation  641ms
+     ✓ finishes a turn whose streamed reasoning details pass 256 KB of JSON  588ms
+     ✓ resends a tool continuation without reasoning_content once an endpoint rejects it, and omits it afterwards  1046ms
+     ✓ keeps reasoning_content and fails on unrelated HTTP 400 error {"error":{"message":"Invalid request body."}}  529ms
+     ✓ keeps reasoning_content and fails on unrelated HTTP 400 error {"error":{"message":"reasoning_content is required for thinking-mode tool calls."}}  481ms
+     ✓ keeps reasoning_content and fails on unrelated HTTP 401 error {"error":{"message":"'messages.2' : for 'role:assistant' the following must be satisfied[('messages.2' : property 'reasoning_content' is unsupported)]","type":"invalid_request_error"}}  562ms
+     ✓ keeps reasoning_content and fails on unrelated HTTP 500 error {"error":{"message":"'messages.2' : for 'role:assistant' the following must be satisfied[('messages.2' : property 'reasoning_content' is unsupported)]","type":"invalid_request_error"}}  494ms
+     ✓ keeps reasoning_content on an answer resent after a steer  490ms
+     ✓ keeps reasoning_content on an answer resent after an announcement nudge  521ms
+     ✓ leaves the reply alone when 'an integration token' is a short placeholder like "1"  492ms
+     ✓ redacts a configured credential echoed by a tool from events, diagnostics, and the returned tool result  745ms
+     ✓ never promotes a hosted model's textual tool syntax into execution, even when that tool is mounted  548ms
+     ✓ accepts null continuation fields while accumulating interleaved calls  510ms
+     ✓ keeps Full access across router model changes without per-tool approvals  569ms
+     ✓ aggregates model usage across execution and continuation  558ms
+     ✓ returns denial to the model without treating a convincing final answer as successful execution  488ms
+     ✓ keeps approvals bound to the pending request and thread  653ms
+     ✓ reports invalid JSON without granting permission or executing  471ms
+     ✓ reports non-object arguments without granting permission or executing  492ms
+     ✓ reports arguments outside the advertised schema without granting permission or executing  475ms
+     ✓ reports unknown tool without granting permission or executing  484ms
+     ✓ rejects 'duplicate call IDs' before any tool can execute  470ms
+     ✓ rejects 'missing call ID' before any tool can execute  479ms
+     ✓ rejects 'changed call ID' before any tool can execute  440ms
+     ✓ rejects 'truncated tool completion' before any tool can execute  481ms
+     ✓ rejects 'tool finish without a call' before any tool can execute  421ms
+     ✓ returns an MCP tool failure and preserves its unsuccessful operation status  485ms
+     ✓ never retries a provider error after a tool's effect has already happened  512ms
+     ✓ resends a refused tool call after a step ran without repeating it, and ends asking only for what's left  661ms
+     ✓ rejects a repeated call ID in a later model round before duplicating its effect  545ms
+     ✓ finishes a tool-heavy task that needs more than sixteen steps  675ms
+     ✓ stops a model that keeps requesting one tool per step at 200 tool calls, with one next action that does not repeat the steps that ran  1395ms
+     ✓ preserves the active task and delivered steering in a cap handoff (1 calls per reply)  1408ms
+     ✓ preserves the active task and delivered steering in a cap handoff (25 calls per reply)  925ms
+     ✓ finishes a turn that needs more than 64 steps  904ms
+     ✓ stops at 200 tool calls in one turn without running the batch that crosses it  911ms
+     ✓ keeps Grok's native log small on a long turn with large tool results  663ms
+     ✓ cancels during stream, closes execution authority, and settles exactly once  466ms
+     ✓ cancels during approval, closes execution authority, and settles exactly once  483ms
+     ✓ cancels during rpc, closes execution authority, and settles exactly once  529ms
+     ✓ cancels during continuation, closes execution authority, and settles exactly once  733ms
+     ✓ is skipped with a notice, and the turn runs with the remaining servers  1063ms
+     ✓ sends the first request without waiting for a slow server, and lists its tools from the next round  2287ms
+     ✓ lists fewer tools when servers that joined after a tool call go past the provider's limit  699ms
+     ✓ sends at most 128 tools, ask_user and every agents tool among them  698ms
+     ✓ lists fewer built-in tools when they still overflow, says which, and runs the turn  961ms
+     ✓ reaches a configured server past the limit through the tool search, says so in one line, and keeps the bot's tool budget  776ms
+     ✓ lists fewer tools once when the provider names a lower limit, learns it for the next turn, and runs the turn  1429ms
+     ✓ sends Gemini's thought signature back with its call on the next round  587ms
+     ✓ runs both of Gemini's calls from one chunk and answers each by its id  640ms
+ ✓ server/room-roots.e2e.test.ts (15 tests) 158552ms
+   ✓ R1 runs each responder of a person's room message as a root in the room thread  10122ms
+   ✓ R2 a member's coordinate_bots reuses its turn's root, and a Chief's Full reaches the teammate's row and turn  11678ms
+   ✓ R3 parks a member's root on its credential card, keeps the room taking messages, and resumes the member with the provided line  7732ms
+   ✓ R4 Stop in the room cancels the parked root and stops the card; providing afterwards saves but starts nothing  8566ms
+   ✓ R5 queues a member's root on the computer seat at the wait ceiling, FIFO with a direct root, and continues it when the seat frees  15512ms
+   ✓ R6 reruns a member's cut turn once after a restart, in place, with the restart note and the member's resuming chip  11112ms
+   ✓ R6 does not rerun a member's cut turn that already pushed: the root ends with what it did, said once in the room  12507ms
+   ✓ R7 does not rerun a cut goal step after a restart: its run ended with the restart, the step ends with that reason, silently  13090ms
+   ✓ R7 a goal step the watchdog stops after it posted a credential card fails as stalled and stops the card  13031ms
+   ✓ R8 runs a chained @mention as a root of its own, with the hop recorded  8382ms
+   ✓ R8 answers a direct bot @mention again for a bot that already spoke, up to three hops  8554ms
+   ✓ R8 does not run a bot twice for one reply when a nested mention already woke it  8905ms
+   ✓ R8 does not wake a bot that already spoke for an @everyone from another bot  7336ms
+   ✓ R9 a one-on-one goal step hands work to a teammate from its own root, and the root ends with the step  7801ms
+   ✓ R9 does not rerun a one-on-one goal step after a restart: its goal run ended with the restart  14221ms
+ ✓ server/context-budget.e2e.test.ts (3 tests) 29346ms
+   ✓ keeps fresh Pi context below 12K with flags []  8886ms
+   ✓ keeps fresh Pi context below 12K with flags [ '--ordinary' ]  8301ms
+   ✓ keeps fresh Pi context below 12K with flags [ '--max-skills' ]  12157ms
+ ✓ server/codex-conversations.test.ts (15 tests) 47125ms
+     ✓ queries every native source and pages history without loading or resuming conversations  4007ms
+     ✓ supports older history readers and reports a truncated legacy page  12721ms
+     ✓ reports when an unusually long history message was clipped  613ms
+     ✓ persists multiple bindings per Bot and continues the exact native thread with its original context  4571ms
+     ✓ lists selectable native IDs and creates a persistent conversation with the requested options  1960ms
+     ✓ changes the next idle turn and reads back its persisted model on the next effort-only continuation  3918ms
+     ✓ rejects unavailable models, unsupported levels and provider or model substitutions before submission  7486ms
+     ✓ isolates Bot bindings, history homes and connection state before dispatch  602ms
+     ✓ refuses busy threads and never creates a replacement when a bound native resume fails  2461ms
+     ✓ keeps history readable but refuses to guess the original model on an older Codex  1488ms
+     ✓ does not resend a native continuation whose acknowledgement was lost  1592ms
+     ✓ locks a native conversation across Bots, interrupts it, and releases the lock  5424ms
+stdout | server/routine-cron.e2e.test.ts > takes cron through the real routine tools, applying the bot's own routine at once, preserving its zone and rejecting invalid API input
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797411465655-15280.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797411465655-15280.log.cron.json"}
+
+ ✓ server/routine-cron.e2e.test.ts (1 test) 26199ms
+   ✓ takes cron through the real routine tools, applying the bot's own routine at once, preserving its zone and rejecting invalid API input  26197ms
+ ✓ server/drivers/chat-mcp-tools.test.ts (153 tests) 156661ms
+     ✓ only a fresh signed check-in grant for workbuddy can cover its two tools  497ms
+     ✓ only a fresh signed check-in grant for qoder-cn-desktop can cover its two tools  489ms
+     ✓ only a fresh signed check-in grant for trae-cn-desktop can cover its two tools  468ms
+     ✓ only a fresh signed check-in grant for unrelated can cover its two tools  491ms
+     ✓ binds WeClaw interactive context to trusted turn metadata (false), overriding saved environment  490ms
+     ✓ binds WeClaw interactive context to trusted turn metadata (true), overriding saved environment  496ms
+     ✓ accepts a webhook grant only from the built-in agents trigger tools  527ms
+     ✓ mounts USB phone tools and returns their results (undefined)  566ms
+     ✓ mounts USB phone tools and returns their results ({"allow":["mcp:phone:write"]})  550ms
+     ✓ mounts Data without computer access and preserves selected tool arguments (undefined)  691ms
+     ✓ mounts Data without computer access and preserves selected tool arguments ({"allow":["mcp:data:write"]})  677ms
+     ✓ discovers complete built-in Data definitions and calls with their original identity and arguments  694ms
+     ✓ keeps explicitly selected Data tools direct and prevents discovery from widening that selection  574ms
+     ✓ refits Data below the directory's minimum footprint and restores the same catalog names  867ms
+     ✓ filters original identities before catalog limits, alias conversion and schema compilation  756ms
+     ✓ executes only selected tools through a custom http server  794ms
+     ✓ executes only selected tools through a custom sse server  831ms
+     ✓ discovers without executing, preserves schemas and validates before forwarding original arguments  680ms
+     ✓ drops a blank url for agent_browser_read only on the built-in browser (browser)  594ms
+     ✓ drops a blank url for agent_browser_read only on the built-in browser (custom)  556ms
+     ✓ names the way to read an address when agent_browser_read's url is hidden (browser)  570ms
+     ✓ names the way to read an address when agent_browser_read's url is hidden (custom)  562ms
+     ✓ shows a model behind Moonshot each schema fitted to its limit, and still checks calls against the full one  878ms
+     ✓ starts servers with the widened PATH rather than the bare one the desktop shell inherits  773ms
+     ✓ lets a PATH set on the server descriptor win over the widened one  789ms
+     ✓ keeps the operator's control-plane secrets from a chat bot's tool servers, but not what the descriptor grants  619ms
+     ✓ lets a configured server's own environment, a token included, through the bot box, and no built-in's  734ms
+     ✓ paginates deterministically and keeps colliding names within 64 characters  605ms
+     ✓ skips a configured server that fails startup and awaits child cleanup for repeated cursor  753ms
+     ✓ skips a configured server that fails startup and awaits child cleanup for too many tools  558ms
+     ✓ skips a configured server that fails startup and awaits child cleanup for duplicate tool  525ms
+     ✓ skips a configured server that fails startup and awaits child cleanup for invalid RPC  541ms
+     ✓ skips a configured server that fails startup and awaits child cleanup for oversized incomplete frame  491ms
+     ✓ skips a configured server that fails startup and awaits child cleanup for oversized complete frame  554ms
+     ✓ skips a configured server that fails startup and awaits child cleanup for too many response frames  504ms
+     ✓ skips a configured server that fails startup and awaits child cleanup for oversized tool catalog  576ms
+     ✓ fails startup when the agents server can't start, naming it, and awaits child cleanup for too many tools  580ms
+     ✓ fails startup when the agents server can't start, naming it, and awaits child cleanup for invalid RPC  516ms
+       ✓ browser is left out and the turn says so, while the others still mount  1077ms
+       ✓ email is left out and the turn says so, while the others still mount  1020ms
+       ✓ data is left out and the turn says so, while the others still mount  1067ms
+       ✓ fails setup, naming it, when a Local VM can't start, and leaves no server running  1073ms
+       ✓ ends the turn's session when a Local VM fails during a call, instead of going on without it  622ms
+       ✓ ends the turn's session when the agents server fails during a call, instead of going on without it  561ms
+       ✓ goes on without this desktop's own computer when it fails during a call  669ms
+       ✓ takes only that server, says which and why, masks its stderr, and leaves the other tools working  765ms
+       ✓ never runs a call again on a server that stopped, and says why  714ms
+       ✓ says so on the next call when the server stopped between calls  1108ms
+       ✓ still ends the turn's session when the person stops it  644ms
+       ✓ reports an overrun in initialize as a startup timeout, not as a request whose outcome is uncertain  685ms
+       ✓ reports an overrun in tools/list as a startup timeout, not as a request whose outcome is uncertain  3013ms
+     ✓ keeps a server that refused a call, without leaking what it said  573ms
+     ✓ rejects malformed tool content instead of accepting an empty successful result  585ms
+     ✓ keeps schema errors recoverable without dispatching or closing the transport  643ms
+     ✓ returns ordinary MCP tool errors while keeping the session available  663ms
+     ✓ does not claim success for an unsupported result (has text: false)  621ms
+     ✓ does not claim success for an unsupported result (has text: true)  698ms
+     ✓ skips a configured server that fails startup, closes it, and keeps its healthy peers  1428ms
+     ✓ skips servers that refuse sign-in or fail to start, and mounts the rest  1839ms
+     ✓ still fails setup when a harness mount (not a configured server) fails  697ms
+     ✓ skips an email mount that fails, and keeps the turn alive  1337ms
+     ✓ skips an optional data mount that fails, and keeps the turn alive  1188ms
+     ✓ keeps a configured server that shares the email name alive when the built-in email mount fails  1018ms
+     ✓ fails setup when the Local VM lists no tools, but not when the owner's selection leaves none  1340ms
+     ✓ advertises only name, description and parameters, never outputSchema or other MCP tool fields  559ms
+     ✓ returns declared tool errors and bounds aggregate text without splitting UTF-8  601ms
+       ✓ is saved whole to a file there, and the model gets its start and the path  608ms
+       ✓ is cut as before when it is over the attach limit  7789ms
+       ✓ stays inside the folder whatever the server is called  1486ms
+       ✓ is cut as before when the results folder is a link elsewhere  606ms
+       ✓ masks key-shaped values before the file is written  663ms
+       ✓ masks the turn's own secrets too, and says so in the notice  911ms
+       ✓ keeps only the newest 20 saved results  724ms
+       ✓ never removes the file it just wrote, even when the clock went back  934ms
+       ✓ leaves a result under 50KB as it is, with no file  826ms
+     ✓ cancels initialize and awaits its owned process tree  1266ms
+     ✓ cancels tools/list and awaits its owned process tree  1129ms
+     ✓ cancels tools/call and awaits its owned process tree  903ms
+     ✓ a slow shutdown resolves close when no call was in flight  783ms
+     ✓ an unconfirmed shutdown still fails close when a call was in flight  716ms
+     ✓ the close budget is 15 seconds on Windows and 5 seconds elsewhere  898ms
+     ✓ the session close fails only when a server with an in-flight call could not be stopped  2550ms
+     ✓ asks nothing for AI Bot's agents server, and grants no session-wide allow on the person's computer  2244ms
+     ✓ ties an allow to the server as launched: the same server keeps it, a changed one under the same name does not  1179ms
+     ✓ knows the harness's mounts by what the harness passed, not by a server's name  11575ms
+     ✓ requires a fresh confirmation for direct and searched ride tools (4 tools)  1008ms
+     ✓ requires a fresh confirmation for direct and searched ride tools (150 tools)  913ms
+     ✓ searches a 300-tool URL server instead of refusing it at the 128-tool limit  829ms
+     ✓ neither finds nor runs a tool outside the bot's selection  795ms
+     ✓ mounts a small URL server's own tools, unchanged  786ms
+     ✓ fits a Windows turn with 42 agents tools: every agents tool, the screen tools, and one browser  791ms
+     ✓ fits a Windows turn with 47 agents tools: every agents tool, the screen tools, and one browser  794ms
+     ✓ lists the computer's own browser tools when the turn has no built-in browser  579ms
+     ✓ caps built-ins that still overflow instead of failing the turn, keeping the agents server whole and saying what was left out  1158ms
+     ✓ gives the agents server its whole list before a computer mounted ahead of it  700ms
+     ✓ reaches a configured server that does not fit beside the built-ins through the tool search, leaving room for ask_user  1541ms
+     ✓ keeps room for the tool search when built-ins alone would fill the limit  693ms
+     ✓ lists the smallest servers whole, and reaches the biggest through the tool search in the same turn  666ms
+     ✓ searches a server that alone offers more than the limit, and lists only the search's three tools  553ms
+     ✓ finds and runs only tools in the bot's selection through the tool search  880ms
+     ✓ gives a searched URL server 30 seconds to list its tools  656ms
+     ✓ keeps waiting for a slow agents server past the eight seconds other servers get  632ms
+     ✓ still gives a configured command server 8 seconds, on Windows too  673ms
+     ✓ retains native unsigned/composition constraints while exposing an object schema  607ms
+     ✓ carries large images from custom and built-in servers (built-in: false)  702ms
+     ✓ carries large images from custom and built-in servers (built-in: true)  584ms
+     ✓ keeps a bounded frame limit for image-enabled custom servers  6935ms
+     ✓ rejects malformed image results without claiming execution success  820ms
+     ✓ enforces original constraints without defaults or coercion 0  761ms
+     ✓ enforces original constraints without defaults or coercion 1  532ms
+     ✓ enforces original constraints without defaults or coercion 2  730ms
+     ✓ enforces original constraints without defaults or coercion 3  740ms
+     ✓ enforces original constraints without defaults or coercion 4  734ms
+     ✓ enforces original constraints without defaults or coercion 5  806ms
+     ✓ retains composition and draft 2020-12 constraints  644ms
+     ✓ accepts GitHub MCP's x-mcp-header annotation and still enforces the schema  670ms
+     ✓ accepts Google MCP's x-google-enum-descriptions annotation and still enforces the enum  1133ms
+     ✓ enforces the standard email format  899ms
+     ✓ enforces the standard uri format  863ms
+     ✓ enforces the standard date-time format  949ms
+     ✓ mounts a server whose schema carries OpenAPI's example, and still enforces every constraint  979ms
+     ✓ mounts a server whose schema carries a vendor x- extension and OpenAPI's discriminator, and still enforces every constraint  1672ms
+     ✓ mounts a server whose schema carries VS Code's markdownDescription, and still enforces every constraint  1350ms
+     ✓ mounts a server whose schema carries Effect Schema's repeated $id, and still enforces every constraint  1142ms
+     ✓ mounts a server whose schema carries draft-07 named without its #, and still enforces every constraint  1153ms
+     ✓ keeps a property named like a dropped keyword  1913ms
+     ✓ mounts a tool whose schema has an unknown format, checks what it can and leaves the rest to the server  1991ms
+     ✓ mounts a tool whose schema has an unknown keyword, checks what it can and leaves the rest to the server  1391ms
+     ✓ mounts a tool whose schema has a malformed vendor annotation, checks what it can and leaves the rest to the server  1682ms
+     ✓ mounts a tool whose schema has an external $ref, checks what it can and leaves the rest to the server  1903ms
+     ✓ mounts a tool whose schema has a $ref to a definition it does not hold, checks what it can and leaves the rest to the server  1129ms
+     ✓ honors the configured per-call timeout instead of the fixed default  2195ms
+     ✓ mounts every tool of an Executor gateway, whose skills tool has 2020-12's dependentRequired and no $schema, and enforces it  1408ms
+     ✓ mounts every tool when one schema cannot be compiled at all, and leaves that tool's check to the server  1191ms
+     ✓ mounts one server for entries with the same address and sign-in, keeps the small connectors whole and searches the biggest  1442ms
+     ✓ lists every tool directly for a provider that takes any number  1667ms
+     ✓ lists the turn's tools again within a limit a provider names, and still reaches the rest through the tool search  1636ms
+     ✓ keeps entries with the same address but different sign-ins apart  1098ms
+     ✓ starts the turn once the agents server is up, and lists a slow server's tools when it joins  2265ms
+     ✓ says when a server that was still starting is skipped  1947ms
+     ✓ keeps a listed tool's name when a server joining later would have taken it  761ms
+     ✓ keeps the tool search's names when a server joining later would have taken them  731ms
+     ✓ keeps a searched tool's name when a listed server joins the tool search later  836ms
+     ✓ waits for every server without the agents server, or when not started in the background  1367ms
+ ✓ server/data-discovery.e2e.test.ts (1 test) 9311ms
+   ✓ runs a complete Data workflow through the actual Pi SDK with discoverable parameters and original results  9309ms
+ ✓ server/skills.test.ts (77 tests) 4576ms
+ ✓ server/host-files.e2e.test.ts (3 tests) 8252ms
+     ✓ lists them beside the screen tools, checks folder access, and saves only on approved paths  4094ms
+     ✓ reach a chat bot as computer tools, and stay in the list the next turn remembers while the driver starts  3857ms
+stdout | server/drivers/agents-bridge-wire.test.ts > agents proxy tools/list wire size with the tool bridge on > prints each bridged profile beside its unbridged twin, and what the two bridge tools cost
+agents proxy tools/list with the tool bridge on, UTF-8 bytes of the serialized result
+
+  bridged  tools  unbridged  tools  saved  profile
+    15878     18      49464     46    68%  default
+    16659     19      50245     47    67%  voice
+    15878     18      49464     46    68%  shared
+    16659     19      50245     47    67%  shared+voice
+    15905     18      51785     48    69%  skills
+    16686     19      52566     49    68%  skills+voice
+    15905     18      51785     48    69%  skills+shared
+    16686     19      52566     49    68%  skills+shared+voice
+    15864     18      48402     45    67%  non-chief
+    16645     19      49183     46    66%  voice+non-chief
+    15864     18      48402     45    67%  shared+non-chief
+    16645     19      49183     46    66%  shared+voice+non-chief
+    15891     18      50723     47    69%  skills+non-chief
+    16672     19      51504     48    68%  skills+voice+non-chief
+    15891     18      50723     47    69%  skills+shared+non-chief
+    16672     19      51504     48    68%  skills+shared+voice+non-chief
+    16684     19      51637     48    68%  skills+shared+voice+cloud-home
+    16670     19      50575     47    67%  skills+shared+voice+non-chief+cloud-home
+    16686     19      52566     49    68%  skills+shared+voice+x
+    16686     19      52566     49    68%  skills+shared+voice+x+team
+    16714     19      55031     51    70%  skills+shared+voice+x+team+images
+    15878     18      49464     46    68%  default+legacy-switches
+    15930     18      50115     48    68%  default+mausbot
+    16738     19      53217     51    69%  skills+shared+voice+mausbot
+    14906     17      48492     45    69%  default+no-computer-pick
+    14842     17      45906     40    68%  default+room
+    14828     17      44844     39    67%  non-chief+room
+    15906     18      51929     48    69%  default+images
+    16714     19      55031     51    70%  skills+shared+voice+x+team+images+hosting
+    15878     18      49464     46    68%  default+hosting
+    15274     17      46601     44    67%  default+tools-off
+
+the two bridge tools (whole definition | input schema alone); find_tool's description grows with the names it lists:
+     926    185  find_tool  (skills+shared+voice+x+team+images+hosting)
+     591    350  use_tool  (skills+shared+voice+x+team+images+hosting)
+     857    185  find_tool  (non-chief)
+     591    350  use_tool  (non-chief)
+
+ ✓ server/drivers/agents-bridge-wire.test.ts (43 tests) 5846ms
+     ✓ serves the unbridged goldens unless the switch is exactly 1  929ms
+     ✓ serves the same bridged bytes and answers the bridge's own calls, with no source tree beside it  2132ms
+ ✓ server/pi-session-occupancy.test.ts (4 tests) 7962ms
+   ✓ refuses an external Pi process and allows continuation only after that process exits  4294ms
+   ✓ checks external Pi ownership from the sealed Windows fixture environment  3660ms
+ ✓ server/im-channels/native-channels.test.ts (7 tests) 3747ms
+   ✓ logs in by QR and PIN, seals reply context and cursor, deduplicates, and restores without replay  1731ms
+   ✓ expires QR authorization and stops polling when the platform session expires  373ms
+   ✓ uses the official QQ SDK for gateway login, private replies, deduplication and reconnect  1551ms
+stdout | server/drivers/agents-catalog-wire.test.ts > agents proxy tools/list wire size > prints per-tool and total UTF-8 bytes
+agents proxy tools/list, UTF-8 bytes of the serialized result
+
+total per profile:
+   49464  46 tools  default
+   50245  47 tools  voice
+   49464  46 tools  shared
+   50245  47 tools  shared+voice
+   51785  48 tools  skills
+   52566  49 tools  skills+voice
+   51785  48 tools  skills+shared
+   52566  49 tools  skills+shared+voice
+   48402  45 tools  non-chief
+   49183  46 tools  voice+non-chief
+   48402  45 tools  shared+non-chief
+   49183  46 tools  shared+voice+non-chief
+   50723  47 tools  skills+non-chief
+   51504  48 tools  skills+voice+non-chief
+   50723  47 tools  skills+shared+non-chief
+   51504  48 tools  skills+shared+voice+non-chief
+   51637  48 tools  skills+shared+voice+cloud-home
+   50575  47 tools  skills+shared+voice+non-chief+cloud-home
+   52566  49 tools  skills+shared+voice+x
+   52566  49 tools  skills+shared+voice+x+team
+   55031  51 tools  skills+shared+voice+x+team+images
+   49464  46 tools  default+legacy-switches
+   50115  48 tools  default+mausbot
+   53217  51 tools  skills+shared+voice+mausbot
+   48492  45 tools  default+no-computer-pick
+   45906  40 tools  default+room
+   44844  39 tools  non-chief+room
+   51929  48 tools  default+images
+   55031  51 tools  skills+shared+voice+x+team+images+hosting
+   49464  46 tools  default+hosting
+   46601  44 tools  default+tools-off
+
+per tool (skills+shared+voice+x+team+images+hosting | skills+shared+voice+non-chief); every other profile is a by-name subset with identical tool bytes:
+    5274   5274  trigger
+    2521   2521  session_search
+    2303   2303  show_widget
+    2269   2269  show_html
+    2265   2265  coordinate_bots
+    1978   1978  mcp_server
+    1944   1944  app_settings
+    1740   1740  skill_manage
+    1533   1533  propose_profile
+    1527   1527  create_bot
+    1473   1473  memory_update
+    1386   1386  manage_room
+    1290      -  edit_image
+    1282   1282  request_credential
+    1173      -  generate_image
+    1147   1147  propose_team_memory
+    1129   1129  propose_model
+    1103   1103  trigger_info
+    1070   1070  assignment_status
+    1061      -  retry_thread
+    1046   1046  wait_until
+    1006   1006  post_to_room
+     980    980  request_sign_in
+     971    971  select_computer
+     935    935  vm_exec
+     844    844  post_to_thread
+     843    843  request_folder_access
+     807    807  attach_file
+     780    780  send_voice_note
+     753    753  fill_login
+     732    732  tool_result_read
+     676    676  memory_log
+     673    673  usage_limits
+     635    635  list_threads
+     628    628  list_bots
+     622    622  decide
+     592    592  share
+     579    579  skills_list
+     573    573  what_changed
+     565    565  extract
+     505    505  rename_thread
+     500    500  list_models
+     459    459  check_back
+     433    433  message_person
+     431    431  list_rooms
+     417    417  delete_trigger
+     347    347  list_room_targets
+     339    339  list_waits
+     319    319  connection_info
+     279    279  list_team_library
+     232    232  cancel_wait
+
+ ✓ server/drivers/agents-catalog-wire.test.ts (55 tests) 3559ms
+     ✓ serves the same bytes with no source tree beside it  1271ms
+ ✓ server/drivers/pi-agent.test.ts (117 tests) 2492ms
+     ✓ caps fixture_sum calls and retains a continuation handoff (executed: 200, repeated IDs: false)  560ms
+     ✓ caps missing_tool calls and retains a continuation handoff (executed: 0, repeated IDs: false)  530ms
+     ✓ caps missing_tool calls and retains a continuation handoff (executed: 0, repeated IDs: true)  462ms
+ ✓ src/components/feedback/FeedbackDialog.dom.test.ts (17 tests) 2098ms
+   ✓ installs only on click, polls installation, then enables summary sending after explicit preview  1163ms
+ ✓ server/host-file-recovery.test.ts (8 tests) 1402ms
+   ✓ deletes exactly an inspected batch, retains private copies and restores original bytes  498ms
+   ✓ keeps overwritten bytes recoverable, rejects missing preconditions and never overwrites a newer edit on restore  346ms
+   ✓ keeps private recovery data and another Bot's revisions outside ordinary file access  327ms
+ ✓ src/components/PluginsPanel.native.test.ts (30 tests) 1743ms
+ ✓ server/drivers/agents-proxy.test.ts (160 tests) 2165ms
+ ✓ server/imported-skills.test.ts (8 tests) 1688ms
+     ✓ lists after the bot's own skills with a budget of its own, so many brought in never push the bot's own out  373ms
+     ✓ past a short list, a bot's prompt and task folder hold only the skills that fit it, and it finds the rest by search  439ms
+ ✓ server/im-channels/feishu.test.ts (10 tests) 1705ms
+     ✓ isolates each account and Bot and switches without invoking a model  348ms
+   ✓ uses the official SDK for WebSocket events, REST replies and reconnects against loopback  582ms
+ ✓ server/testing/file-fixture.test.ts (2 tests) 1234ms
+   ✓ canonicalizes a Windows short home and overrides inherited data directories in the child  1227ms
+ ✓ server/native-office/connections.test.ts (16 tests) 308ms
+ ✓ src/components/bot-settings/PermissionsSection.test.ts (14 tests) 236ms
+ ✓ src/components/inbox/InboxPanel.dom.test.ts (14 tests) 373ms
+ ✓ server/drivers/agents-claude-defer.test.ts (4 tests) 373ms
+     ✓ puts the marks on the proxy's tools/list wire  352ms
+ ✓ server/file-revisions.test.ts (3 tests) 335ms
+ ✓ server/mcp-directory.test.ts (41 tests) 210ms
+ ✓ src/components/settings/SettingsWindow.test.ts (10 tests) 186ms
+ ✓ src/components/bot-panel/SettingsPage.approval.dom.test.ts (11 tests) 225ms
+ ✓ src/components/settings/SettingsNav.dom.test.ts (12 tests) 144ms
+ ✓ src/components/PendingApproval.command-allowlist.test.ts (15 tests) 129ms
+ ✓ src/components/ApprovalModeSelector.dom.test.ts (1 test) 55ms
+ ✓ server/drivers/agents-call-cards.test.ts (21 tests) 31ms
+ ✓ src/components/settings/settings-index.test.ts (49 tests) 30ms
+ ✓ server/routes/im-channels.test.ts (8 tests) 9ms
+ ✓ server/im-channels/turns.test.ts (2 tests) 8ms
+
+ Test Files  36 passed (36)
+      Tests  1193 passed (1193)
+   Start at  16:53:38
+   Duration  336.00s (transform 24.53s, setup 21.08s, import 34.05s, tests 597.55s, environment 8.20s)
+
+stderr | server/drivers/openai-chat-tools.test.ts > OpenAI-compatible computer images > resends a round the provider refuses as too large once, without the older screenshot and without running the tool again
+openai-compat: fixture-model refused a 202676-byte request as too large; resending smaller (202676 → 2592 bytes, 4 → 4 messages, 2 → 1 images)
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP shutdown verdict > an unconfirmed shutdown still fails close when a call was in flight
+chat-mcp: MCP server "audit" stopped for this turn: MCP server shutdown could not be confirmed; execution outcome may be uncertain
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP startup budgets > still gives a configured command server 8 seconds, on Windows too
+chat-mcp: skipping MCP server "audit" for this turn: MCP startup timed out
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > keeps a bounded frame limit for image-enabled custom servers
+chat-mcp: MCP server "audit" stopped for this turn: MCP response exceeds the frame limit
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > rejects malformed image results without claiming execution success
+chat-mcp: MCP server "audit" stopped for this turn: Invalid or oversized MCP image
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > honors the configured per-call timeout instead of the fixed default
+chat-mcp: MCP server "audit" stopped for this turn: MCP request timed out; execution outcome may be uncertain
+
+stderr | server/skills.test.ts > skills prompt index budget > reports the applicable entry or byte limit and excludes disabled skills
+Skills index for bot test-bot-mrf2frv4: 18 enabled skills omitted by 2500-byte cap: skill-13, skill-14, skill-15, skill-16, skill-17, skill-18, skill-19, skill-20, skill-21, skill-22, skill-23, skill-24, skill-25, skill-26, skill-27, skill-28, skill-29, skill-30
+
+stderr | server/skills.test.ts > skills prompt index budget > explains when even the first entry cannot fit
+Skills index for bot test-bot-4gqk132m: 1 enabled skills omitted by 2500-byte cap: alpha
+
+stderr | server/skills.test.ts > skills prompt index budget > fits the exact UTF-8 boundary and reserves notice bytes when it grows
+Skills index for bot test-bot-iusyai9o: 2 enabled skills omitted by 2500-byte cap: alpha, bravo
+Skills index for bot test-bot-iusyai9o: 1 enabled skills omitted by 2500-byte cap: alpha
+
+stderr | server/host-files.e2e.test.ts > file tools on this computer, through its bridge > reach a chat bot as computer tools, and stay in the list the next turn remembers while the driver starts
+chat-mcp: this computer's tools are still starting; the turn goes on and its first computer call waits for them
+
+#< CLIXML
+<Objs Version="1.1.0.1" xmlns="http://schemas.microsoft.com/powershell/2004/04"><Obj S="progress" RefId="0"><TN RefId="0"><T>System.Management.Automation.PSCustomObject</T><T>System.Object</T></TN><MS><I64 N="SourceId">1</I64><PR N="Record"><AV>����׼���״�ʹ��ģ�顣</AV><AI>0</AI><Nil /><PI>-1</PI><PC>-1</PC><T>Completed</T><SR>-1</SR><SD> </SD></PR></MS></Obj></Objs>stderr | src/components/inbox/InboxPanel.dom.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | src/components/inbox/InboxPanel.dom.test.ts > answer buttons in the asking bot's colour > keeps the plain primary for a teammate's line and for a bot this app does not know
+An update to InboxPanel2 inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 3000
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 3000
+    }
+  ]
+}
+AggregateError: 
+    at internalConnectMultiple (node:net:1193:18)
+    at afterConnectMultiple (node:net:1783:7) {
+  code: 'ECONNREFUSED',
+  [errors]: [
+    Error: connect ECONNREFUSED ::1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '::1',
+      port: 3000
+    },
+    Error: connect ECONNREFUSED 127.0.0.1:3000
+        at createConnectionError (node:net:1746:14)
+        at afterConnectMultiple (node:net:1776:16) {
+      errno: -4078,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 3000
+    }
+  ]
+}

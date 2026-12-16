@@ -17,7 +17,7 @@ try {
   let fileRequests = 0;
   page.on("request", (request) => { if (/\/messages\/.*\/file$/.test(request.url())) fileRequests++; });
   await page.goto(url.href);
-  const inline = page.locator(".rich-table").first();
+  const inline = page.locator("[data-table-card]").first();
   await inline.getByRole("cell", { name: "Ada", exact: true }).waitFor();
   assert.equal(fileRequests, 0, "Previews must not download before opening");
   assert.equal(await inline.locator("strong").textContent(), "Ada");
@@ -25,8 +25,10 @@ try {
   assert.equal(await page.locator('table[dir="rtl"]').count(), 1);
   await inline.getByRole("button", { name: "Sort by Revenue", exact: true }).click();
   assert.equal(await inline.locator("tbody tr").first().locator("td").first().textContent(), "Lin");
-  const expand = inline.getByRole("button", { name: "Expand table", exact: true });
+  const expand = inline.getByRole("button", { name: "Choose table copy format", exact: true });
+  await inline.hover();
   await expand.click();
+  await page.getByRole("menuitem", { name: "Expand table", exact: true }).click();
   await page.getByRole("dialog").waitFor();
   await page.keyboard.press("Escape");
   await page.getByRole("dialog").waitFor({ state: "hidden" });

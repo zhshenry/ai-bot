@@ -1,20 +1,16 @@
+import { toolStorageRefusal } from "../internal-storage-guard.ts";
 import { RuntimeNoticeError, runtimeErrorText } from "./runtime-notice-error.ts";
 import { createHash } from "node:crypto";
-import type {
-  DriverCreateInput,
-  ModelCatalog,
-  ProviderInstance, ProviderSnapshot,
-  RuntimeEvent,
-  RuntimeEventListener,
-  SendTurnInput,
-  TextGenerationOptions,
+import {
+  newEventId, newId, type DriverCreateInput, type ModelCatalog,
+  type ProviderInstance, type ProviderSnapshot, type RuntimeEvent, type RuntimeEventListener,
+  type SendTurnInput, type TextGenerationOptions,
 } from "../contracts.ts";
-import { newEventId, newId } from "../contracts.ts";
 import { ASK_USER_TOOL, ASK_USER_TOOL_DEFINITION, askQuestionSummary, parseAskQuestions, questionChoices } from "../../shared/ask-question.ts";
 import { allowsTool, parseToolScope } from "../../shared/tool-scope.ts";
 import { redactSecretsInText } from "../redact.ts";
 import { toolDetailPreview } from "../tool-summary.ts";
-import { ChatToolSessionError, chatToolNotices, joinLateChatTools, mountChatTools, refitChatTools, withHostFileTools, type ChatToolDefinition, type ChatToolSession, type ChatToolResult } from "./chat-mcp-tools.ts";
+import { ChatToolSessionError, chatToolNotices, joinLateChatTools, mountChatTools, refitChatTools, welinkConfirmation, withHostFileTools, type ChatToolDefinition, type ChatToolSession, type ChatToolResult } from "./chat-mcp-tools.ts";
 import { noteToolBudget } from "../tool-budgets.ts";
 import { welinkReadingHeadroom } from "./welink-read-budget.ts";
 import { chatToolLimitFor, chatToolLimitKey } from "../tool-count-limit.ts";
@@ -835,19 +831,21 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 if (refused) { skipRepeatCount = true; throw new Error(refused); }
                 tools.validate(call.function.name, args);
                 const shown = tools.view(call.function.name, args); title = shown.title;
-                const shownPreview = shown.input === args ? inputPreview : preview(shown.input);
+                const storageBlock = await toolStorageRefusal(shown, turn.cwd);
+                if (storageBlock) throw new Error(storageBlock);
+                const shownPreview = shown.welinkRequestId ? welinkConfirmation(shown.input, safeText) : shown.input === args ? inputPreview : preview(shown.input);
                 // This runtime has no provider reviewer, so Full access is honoured here.
                 const full = (turn.approvalModeNow?.() ?? turn.approvalMode) === "full";
                 const floored = approval.floored({ full, threadId: turn.threadId, botId: turn.botId, shown, summary: shownPreview });
                 const allowed = !floored && ((!shown.alwaysConfirm && full) || !shown.ask
-                  || await approval.ask(shown.permissionTool ?? shown.title, shownPreview ?? "This tool has no arguments.", shown.grant));
+                  || await approval.ask(shown.permissionTool ?? shown.title, shownPreview ?? "This tool has no arguments.", shown.grant, shown.welinkRequestId));
                 abort.signal.throwIfAborted();
                 emit({ ...base(turn.threadId, turnId), type: "item.started", itemType: "tool", itemId: call.id,
                   title: shown.title, ...(shownPreview ? { input: shownPreview } : {}),
                 });
                 started = true;
                 if (allowed) {
-                  result = await tools.execute(call.function.name, args, abort.signal);
+                  result = await tools.execute(call.function.name, args, abort.signal, shown.welinkRequestId);
                   if (result.images?.length && !seesImages(turn)) {
                     const { images: _dropped, ...rest } = result;
                     result = { ...rest, text: `${rest.text}\n${TEXT_ONLY_SCREENSHOT_NOTE}` };

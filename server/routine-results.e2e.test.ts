@@ -164,7 +164,8 @@ it("reports a routine made in a chat into the bot's main thread, which writing i
         schedule: { type: "cron", expression: "0 9 1 * *", timeZone: "UTC" },
       } }], reply: "The routine is scheduled.",
     } } } }));
-    await cli("send", "--bot", bot.id, "--task", chat, "--text", "Report the fixture state monthly.");
+    await api("PATCH", `/api/bots/${bot.id}/tasks/${chat}`, { approvalMode: "full", acknowledgeLocalAuto: true });
+    await cli("send", "--bot", bot.id, "--task", chat, "--text", "Schedule a monthly report of the fixture state.");
     await cli("wait", "--bot", bot.id, "--task", chat, "--timeout", "20");
     const card = (await messages(chat)).findLast((message) => message.card?.routineRequest)?.card;
     expect(card).toMatchObject({ answered: "allow", autoApplied: true });

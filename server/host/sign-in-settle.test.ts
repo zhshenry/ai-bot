@@ -60,6 +60,19 @@ describe("a sign-in the person answers in the chat", () => {
 });
 
 describe("a sign-in settled without the person pressing Done", () => {
+  it("keeps an unrelated question from releasing a single browser request", () => {
+    const w = world({ cards: ["m1"] });
+    w.add(card());
+    for (const text of ["保险箱有", "算了我自己填", "我没有操控", "登录成功了吗？"]) {
+      expect(w.settle.answerInChat("dachs", "work", text)).toBe(false);
+    }
+    expect(w.handedBack).toEqual([]);
+    expect(w.rows()[0]?.signIn?.answeredInChat).toBeUndefined();
+    w.settle.settle("dachs", "work", "m1", "done", undefined, undefined, true);
+    expect(w.answered[0]?.text).toContain("verify access");
+    expect(w.answered[0]?.text).not.toContain("person finished");
+  });
+
   it("settles the cards work waits on when another bot passes on an answer", () => {
     const w = world();
     w.add(card());
@@ -68,19 +81,22 @@ describe("a sign-in settled without the person pressing Done", () => {
     expect(w.rows().map((row) => row.signIn?.answeredInChat ?? false)).toEqual([false, true]);
   });
 
-  it("is done once the bot goes on with that site in the same turn, and keeps waiting otherwise", () => {
+  it("keeps waiting through ordinary chat and tool calls mentioning the site", () => {
     const w = world();
     w.add(card());
     w.add({ kind: "activity", tool: { name: "browser_open", ok: true, input: JSON.stringify({ url: "https://www.notion.so/workspace" }) } });
     w.add(card("github.com"));
     w.add({ kind: "activity", tool: { name: "browser_open", ok: false, input: JSON.stringify({ url: "https://github.com/login" }) } });
-    w.settle.verified("dachs", "work", 0);
-    expect(w.rows().filter((row) => row.signIn).map((row) => [row.signIn!.site, row.signIn!.done ?? false])).toEqual([["notion.so", true], ["github.com", false]]);
+    for (const text of ["保险箱有", "我自己填", "我没有操控", "已经登录了"]) {
+      expect(w.settle.answerInChat("dachs", "work", text)).toBe(false);
+    }
+    expect(w.handedBack).toEqual([]);
+    expect(w.rows().filter((row) => row.signIn).map((row) => [row.signIn!.site, row.signIn!.done ?? false])).toEqual([["notion.so", false], ["github.com", false]]);
   });
 });
 
 describe("the computer a sign-in card lent the person", () => {
-  type Path = "done" | "cancelled" | "answered in chat" | "answered elsewhere" | "verified";
+  type Path = "done" | "cancelled" | "answered in chat" | "answered elsewhere";
   const handsBack = (path: Path, key: string, otherPlea: boolean): boolean => {
     const w = world(undefined, new Map([[key, ["m1", ...(otherPlea ? ["m2"] : [])]]]));
     w.add({ ...card(), signIn: { ...card().signIn, place: "vm" } });
@@ -88,10 +104,6 @@ describe("the computer a sign-in card lent the person", () => {
     if (path === "done" || path === "cancelled") w.settle.settle("dachs", "work", "m1", path);
     if (path === "answered in chat") w.settle.answerInChat("dachs", "work", "Bin angemeldet");
     if (path === "answered elsewhere") w.settle.answeredElsewhere({ id: "as_1", threadId: "work", botId: "dachs", cards: ["m1"] } as HandoffView);
-    if (path === "verified") {
-      w.add({ kind: "activity", tool: { name: "browser_open", ok: true, input: JSON.stringify({ url: "https://www.notion.so/workspace" }) } });
-      w.settle.verified("dachs", "work", 0);
-    }
     return w.handedBackKeys.includes(key);
   };
 
@@ -107,13 +119,12 @@ describe("the computer a sign-in card lent the person", () => {
   });
 
   it("goes back on every path when it is the bot's own, and a shared one only when the person settles its last plea", () => {
-    const paths: Path[] = ["done", "cancelled", "answered in chat", "answered elsewhere", "verified"];
+    const paths: Path[] = ["done", "cancelled", "answered in chat", "answered elsewhere"];
     expect(paths.map((path) => [path, handsBack(path, "dachs", false), handsBack(path, "dachs", true), handsBack(path, "computer_team", false), handsBack(path, "computer_team", true)])).toEqual([
       ["done", true, true, true, false],
       ["cancelled", true, true, true, false],
-      ["answered in chat", true, true, false, false],
+      ["answered in chat", true, false, false, false],
       ["answered elsewhere", true, true, false, false],
-      ["verified", true, true, false, false],
     ]);
   });
 

@@ -32,6 +32,45 @@ function fixture(verified = false) {
   const call = (name: string, args: unknown = {}, who = owner) => service.call({ executable: "fixture", account: "owner" }, name, args, who, new AbortController().signal, async () => { if (!state.allowed) throw new WelinkMailError("permission_denied"); }) as Promise<any>;
   return { dir, state, service, call };
 }
+test("status records live reads separately from compatibility, without polling, leaking mail or reusing another source", async () => {
+  const f = fixture();
+  const status = () => f.call("WELINK_MAIL_STATUS");
+  expect(await status()).toMatchObject({ serviceHealth: "not-probed", capabilities: { reads: true } });
+  expect(f.state.calls).toEqual([]);
+  await f.call("WELINK_MAIL_LIST_MESSAGES");
+  expect(await status()).toMatchObject({ serviceHealth: "available", lastRead: { operation: "list", stdoutJson: true, exitCode: 0, at: f.state.now } });
+  f.state.now += 6 * 60_000;
+  await f.call("WELINK_MAIL_LIST_MESSAGES");
+  expect((await status()).serviceHealth).toBe("stale");
+  expect(f.state.calls).toHaveLength(1);
+  f.state.output = "business";
+  await expect(f.call("WELINK_MAIL_LIST_MESSAGES", { refresh: true })).rejects.toThrow("business_error");
+  const observed = await status();
+  const reopened = new WelinkMail({ dataDir: f.dir, now: () => f.state.now, source: () => f.state.source });
+  expect(await reopened.call({ executable: "fixture", account: "owner" }, "WELINK_MAIL_STATUS", {}, owner, new AbortController().signal, async () => {})).toMatchObject({
+    lastRead: { code: "business_error", lastSuccessAt: f.state.now - 360_000, lastFailureAt: f.state.now },
+  });
+  expect(observed).toMatchObject({ serviceHealth: "read_failed", lastRead: { code: "business_error", stderr: "other" } });
+  expect(JSON.stringify(observed)).not.toMatch(/PRIVATE_ERROR_SECRET|Subject 1|native-0/);
+  f.state.source.key = "another";
+  expect((await status()).serviceHealth).toBe("not-probed");
+});
+test("network failure can recover once, while retry warnings, final throttling and unknown diagnostics do not cause replays", async () => {
+  const f = fixture();
+  let calls = 0;
+  const warn = "[WARN] Rate limited (HTTP 429), retry 1/3 after 1000ms";
+  const queue = [{ ...receipt("", "ECONNRESET"), exitCode: 1 }, receipt([], warn), receipt({ code: 429 }), receipt([], "unknown")];
+  const service = new WelinkMail({ dataDir: f.dir, source: () => f.state.source, process: async () => queue[calls++]! });
+  const call = (tool: string) => service.call({ executable: "fixture", account: "owner" }, tool, {}, owner, new AbortController().signal, async () => {});
+  await expect(call("WELINK_MAIL_LIST_MESSAGES")).resolves.toMatchObject({ items: [] });
+  expect(calls).toBe(2);
+  expect(await call("WELINK_MAIL_STATUS")).toMatchObject({ serviceHealth: "available", lastRead: { retried: true, stderr: "rate_limit_retry" } });
+  await expect(call("WELINK_MAIL_LIST_FOLDERS")).rejects.toThrow("rate_limited");
+  expect(calls).toBe(3);
+  await expect(call("WELINK_MAIL_LIST_FOLDERS")).rejects.toThrow("unsupported_diagnostics");
+  expect(calls).toBe(4);
+  expect(await call("WELINK_MAIL_STATUS")).toMatchObject({ serviceHealth: "unsupported_response" });
+});
 test("manual reads disclose unknown mailbox semantics while background and writes stay gated", async () => {
   const f = fixture();
   expect(await f.call("WELINK_MAIL_STATUS")).toMatchObject({ mailboxVerified: false, capabilities: { send: false, attachmentDownload: false } });
@@ -134,6 +173,19 @@ test("an expired read retries once only after a verified credential recovery", a
   const noRecovery = new WelinkMail({ dataDir: base.dir, source: () => base.state.source, process: async () => { calls++; return receipt({ code: 401, message: "token expired" }); } });
   await expect(noRecovery.call({ executable: "fixture", account: "owner" }, "WELINK_MAIL_LIST_MESSAGES", {}, owner, new AbortController().signal, async () => {}, () => 0)).rejects.toThrow("business_error");
   expect(calls).toBe(1);
+});
+test("a network error stops after one retry and never retries opening a body", async () => {
+  const f = fixture();
+  const calls: string[] = [];
+  const service = new WelinkMail({ dataDir: f.dir, source: () => f.state.source, process: async (_binding, args) => {
+    calls.push(args[1]!);
+    return args[1] === "list" ? receipt([{ itemId: "private" }]) : { ...receipt("", "ECONNRESET"), exitCode: 1 };
+  } });
+  const call = (name: string, args = {}) => service.call({ executable: "fixture", account: "owner" }, name, args, owner, new AbortController().signal, async () => {});
+  await expect(call("WELINK_MAIL_LIST_FOLDERS")).rejects.toThrow("connection_failed");
+  const page = await call("WELINK_MAIL_LIST_MESSAGES") as { items: { ref: string }[] };
+  await expect(call("WELINK_MAIL_GET_MESSAGE", { ref: page.items[0]!.ref })).rejects.toThrow("connection_failed");
+  expect(calls).toEqual(["folders", "folders", "list", "get"]);
 });
 test("verified fixture submits once, records hashes and keeps CLI success separate from delivery", async () => {
   const f = fixture(true), args = { to: ["a@example.test"], subject: "--subject-literal", text: "--body-literal" };

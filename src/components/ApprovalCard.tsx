@@ -19,7 +19,8 @@ import { yourComputerAsk } from "@/lib/your-computer";
 import { computerAskWords } from "@/lib/computer-ask";
 import { mcpRequestActionLabel } from "@/lib/mcp-request-label";
 import { TriggerCard } from "./TriggerCard";
-import { isRoutineAppAuthorization } from "../../shared/routine-request";
+import { RoutineChangeCard } from "./RoutineChangeCard";
+import { isRoutineReview } from "../../shared/routine-request";
 import { CardHint } from "./CardHint";
 import { FolderAccessCard } from "./FolderAccessCard";
 import { botOperationReceipt } from "@/lib/operation-receipts";
@@ -84,7 +85,7 @@ const PROFILE_FIELD_LABEL: Record<ProfileRequestField, LocaleKey> = {
   speakReplies: "approval.applied.field.speakReplies",
 };
 
-const staleProposalCard = (card: OptionCardData) => Boolean((card.routineRequest && !isRoutineAppAuthorization(card.routineRequest) || card.quotaSwitch) && !card.answered);
+const staleProposalCard = (card: OptionCardData) => Boolean((card.routineRequest && !isRoutineReview(card.routineRequest) || card.quotaSwitch) && !card.answered);
 
 /** Cards whose server-written title and first option say what approving does. */
 export const titledCard = (card: OptionCardData | undefined) =>
@@ -444,6 +445,9 @@ export function ApprovalCard({
   const card = message.card;
   if (!card) return null;
   if (card.folderAccess) return <FolderAccessCard key={card.requestId} card={card} />;
+  if (card.routineRequest && (card.routineRequest.batch && card.answered === "allow" || card.answered === "deny" && isRoutineReview(card.routineRequest))) {
+    return <RoutineChangeCard card={card} threadId={threadId} />;
+  }
   if (cardAutomation(card)) return <TriggerCard card={card} threadId={threadId} />;
   if (botOperationReceipt(message)) return <OperationReceiptCard messages={[message]} name={bot?.name ?? t("approval.someone")} threadId={threadId} />;
   if (isToolApproval(message)) return <ToolApprovalCard messages={[message]} name={bot?.name} />;

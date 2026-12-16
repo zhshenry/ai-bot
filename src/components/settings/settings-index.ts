@@ -1,5 +1,5 @@
 
-import { Archive, Bot, ChartNoAxesColumn, FlaskConical, Info, Keyboard, LockKeyhole, MessagesSquare, Monitor, Palette, PanelTop, Sliders, Sparkles, type LucideIcon } from "lucide-react";
+import { Archive, Bot, ChartNoAxesColumn, FlaskConical, Info, Keyboard, LockKeyhole, Monitor, Palette, PanelTop, Sliders, Sparkles, type LucideIcon } from "lucide-react";
 import type { LocaleKey } from "@/locales";
 import type { AppSettingsSection, SettingsPageId } from "@/state/store";
 
@@ -63,8 +63,6 @@ export const SETTINGS_PAGES: readonly SettingsPage[] = [
     synonyms: ["ai", "models", "providers", "api keys", "ollama", "lm studio", "image", "speech", "realtime", "模型", "图像", "语音"] },
   { id: "usage", owner: "place", labelKey: "tokenUsage.title", icon: ChartNoAxesColumn, when: (ctx) => ctx.admin && !ctx.client,
     synonyms: ["token", "tokens", "usage", "consumption", "today", "month", "total", "model usage", "bot usage", "用量", "消耗", "总量", "累计", "今日", "本月", "模型用量", "Bot 用量"] },
-  { id: "im", owner: "place", labelKey: "imChannels.title", icon: MessagesSquare, when: ctx => ctx.admin && !ctx.client && !ctx.team,
-    synonyms: ["feishu", "lark", "weixin", "wechat", "qq", "messages", "channels", "飞书", "微信", "消息渠道", "聊天"] },
   { id: "bots", owner: "place", labelKey: "settings.page.botRules", icon: Bot, when: notClient,
     synonyms: ["bots", "defaults", "limits", "rules", "skills", "workflows", "机器人", "默认", "规则", "技能"] },
   { id: "desktops", owner: "place", labelKey: "settings.page.runtime", icon: Monitor, when: adminPage,
@@ -158,7 +156,7 @@ export interface SettingsIndexEntry {
   topFor?: string[];
   when?: (ctx: SettingsContext) => boolean;
   /** opens something outside Settings instead of a row */
-  jump?: "local-ai" | "apps" | "automations" | "bot";
+  jump?: "messaging" | "local-ai" | "apps" | "automations" | "bot";
   /** where Simple mode shows this row, when that is another page than Advanced's */
 }
 
@@ -167,9 +165,8 @@ const hereOnly = (ctx: SettingsContext) => ctx.here;
 
 export const SETTINGS_INDEX: readonly SettingsIndexEntry[] = [
   { id: "account-memory", page: "bots", anchor: "account-memory", labelKey: "teamMemory.title", synonyms: ["account", "shared", "memory", "账号", "共享", "记忆"], when: ctx => !ctx.team || ctx.admin },
-  { id: "im-weixin", page: "im", anchor: "im-weixin", labelKey: "imChannels.weixin", synonyms: ["weixin", "wechat", "微信", "qr", "扫码"] },
-  { id: "im-qq", page: "im", anchor: "im-qq", labelKey: "imChannels.qq", synonyms: ["qq", "机器人", "私聊"] },
-  { id: "im-feishu", page: "im", anchor: "im-feishu", labelKey: "imChannels.feishu", synonyms: ["feishu", "lark", "飞书", "pairing", "配对"] },
+  { id: "messaging", page: "app", jump: "messaging", labelKey: "imChannels.title", when: ctx => ctx.admin && !ctx.client && !ctx.team,
+    synonyms: ["weixin", "wechat", "微信", "qq", "飞书", "feishu", "lark", "消息渠道", "messaging channels", "私聊", "配对", "pairing", "扫码", "qr"] },
   { id: "wake-automations", page: "desktops", labelKey: "settings.search.wakeAutomations", jump: "automations", when: hereOnly, topFor: ["sleep", "overnight", "scheduled"], synonyms: ["awake"] },
   { id: "always-on", page: "app", anchor: "startup", labelKey: "settings.general.background", when: hereOnly,
     topFor: ["always on", "always-on", "home server", "spare computer", ], synonyms: ["mini", "server at home", "run all day", "24/7", "open at login", "awake"] },

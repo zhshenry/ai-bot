@@ -38,6 +38,7 @@ import type {
   TextGenerationOptions,
 } from "../contracts.ts";
 import { appMountFor, customServerGate, gateQueryTools, gateServer, limitUngatedOutput, mcpStdioServer } from "../mcp-gate-config.ts";
+import { githubRoute } from "../github/mcp-network.ts";
 import { hostedMcpQueryKey } from "../../shared/hosted-mcp.ts";
 import { canUseMcpServer } from "../../shared/tool-scope.ts";
 import { assertToolScopeSupported } from "../../shared/tool-scope-support.ts";
@@ -1042,7 +1043,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
       const botOwned = new Set<string>();
       for (const [name, server] of Object.entries(turn.integrations?.custom ?? {})) {
         if (Object.hasOwn(mcpServers, name)) continue;
-        mcpServers[name] = "url" in server && hostedMcpQueryKey(server.url)
+        mcpServers[name] = "url" in server && (hostedMcpQueryKey(server.url) || githubRoute(server.url, turnEnvironment))
           ? mcpStdioServer(server, { nodeEnv: NODE_ENV_FLAG, sourceEnv: turnEnvironment }) ?? { ...server }
           : { ...server };
         botOwned.add(name);

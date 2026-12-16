@@ -784,7 +784,7 @@ describe("agents-proxy MCP surface", () => {
     const list = await rpc("tools/list");
     const create = list.result.tools.find((t: { name: string }) => t.name === "trigger");
     expect(create.inputSchema.required).toEqual(["action"]);
-    expect(create.inputSchema.properties.action.enum).toEqual(["create", "update", "pause", "resume"]);
+    expect(create.inputSchema.properties.action.enum).toEqual(["create", "update", "pause", "resume", "batch"]);
     expect(Object.keys(create.inputSchema.properties)).not.toContain("changes");
     expect(create.inputSchema.properties.when.enum).toEqual(["schedule", "webhook", "limit_reset"]);
     expect(create.inputSchema.properties.repeat.enum).toEqual(["once", "every_reset"]);
@@ -796,8 +796,8 @@ describe("agents-proxy MCP surface", () => {
     expect(schedule.properties.expression.description).toContain("0 9 L * *");
     expect(schedule.properties.expression.description).toContain("MON#2");
     expect(schedule.properties.timeZone.description).toContain("IANA");
-    expect(create.description).toContain("Create ordinary AI tasks immediately, without confirmation");
-    expect(create.description).toContain("Direct WorkBuddy, Qoder CN or TRAE CN check-in requests authorize this Bot and reuse the matching app schedule");
+    expect(create.description).toContain("only explicitly requested tasks after trigger_info");
+    expect(create.description).toContain("Confirm new grants");
     expect(create.description).toContain("Use one schedule per app; never give one app another app's grant");
     expect(create.inputSchema.properties.app_action).toMatchObject({ additionalProperties: false, required: ["kind", "connectionId"],
       properties: { kind: { enum: ["app-checkin", "bot-checkin"] }, connectionId: { enum: ["workbuddy-desktop", "qoder-cn-desktop", "trae-cn-desktop"] } } });
@@ -821,7 +821,9 @@ describe("agents-proxy MCP surface", () => {
     expect(schedule.properties.every_day.type).toBe("boolean");
     expect(schedule.properties.all_day.type).toBe("boolean");
     expect(schedule.properties.never_ends.type).toBe("boolean");
-    expect(create.description).toContain("delete_trigger only at the person's request");
+    expect(create.description).toContain("Delete only on request via delete_trigger");
+    expect(create.description).toContain("ALWAYS group create/update calls");
+    expect(create.inputSchema.properties.items).toMatchObject({ type: "array", minItems: 2, maxItems: 8 });
   });
 
   it("list_bots renders the roster and authenticates with the shared token", async () => {
@@ -1337,6 +1339,8 @@ describe("agents-proxy MCP surface", () => {
       fromBotId: "bot-asker", fromThreadId: "thread-asker-routine",
       action: "replace", text: "- New preference", oldText: "- Old preference",
     });
+    await callTool("memory_update", { action: "append", topic: "project.md", text: "Owner is Lee" });
+    expect(lastMemoryBody).toMatchObject({ topic: "project.md", fromBotId: "bot-asker", fromThreadId: "thread-asker-routine" });
     memoryResponse = { ok: true, truncated: false, entry: '- 2026-09-10 · from chat "Setup" · New preference' };
     const echoed = await callTool("memory_update", { action: "supersede", text: "New preference", old_text: "- Old preference" });
     expect(echoed.result.isError).toBe(false);

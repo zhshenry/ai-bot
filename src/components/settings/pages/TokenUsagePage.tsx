@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Bot as BotIcon, LayoutGrid, RefreshCw } from "lucide-react";
 import type { TokenUsage, TokenUsagePeriod } from "../../../../shared/token-usage";
 import { intlLocale, t } from "@/lib/i18n";
@@ -8,13 +8,21 @@ import { useStoreSelector } from "@/state/store-select";
 import { cn } from "@/lib/cn";
 import { BotAvatar } from "../../Avatar";
 import { Segmented } from "../../bot-panel/rows";
+import { SettingsShellContext } from "../settings-shell";
 import { TokenUsageBreakdown } from "./TokenUsageBreakdown";
 import { TokenUsageNumber } from "./TokenUsageNumber";
 import { formatTokenShare, hasMissingTokens, mergeTokenModels, tokenUsageParts } from "./token-usage-view";
 import "./TokenUsagePage.css";
 
+function RefreshUsage({ disabled, label, onClick }: { disabled: boolean; label: string; onClick: () => void }) {
+  return <button type="button" data-token-refresh="" className="ui-button ui-button-sm shrink-0 rounded-full" disabled={disabled} onClick={onClick}>
+    <RefreshCw size={14} aria-hidden="true" />{label}
+  </button>;
+}
+
 export function TokenUsagePage() {
   useActiveLocale();
+  const setHeaderAction = useContext(SettingsShellContext)?.setHeaderAction;
   const bots = useStoreSelector(state => state.bots);
   const [usage, setUsage] = useState<TokenUsage | null>(null);
   const [loading, setLoading] = useState(true);
@@ -55,6 +63,13 @@ export function TokenUsagePage() {
   const count = (value: number | undefined, label: string, className: string, lowerBound = false) => value === undefined || (lowerBound && value === 0)
     ? <span data-token-total="" className={className}>—</span>
     : <TokenUsageNumber total value={value} label={label} lowerBound={lowerBound} className={className} />;
+  const refreshLabel = t("tokenUsage.refresh");
+  const refresh = () => setRevision(value => value + 1);
+  useEffect(() => {
+    if (!setHeaderAction) return;
+    setHeaderAction(<RefreshUsage disabled={loading} label={refreshLabel} onClick={refresh} />);
+    return () => setHeaderAction(null);
+  }, [loading, refreshLabel, setHeaderAction]);
   const avatar = (id: string, size: number) => {
     const current = bots.find(candidate => candidate.id === id);
     return current ? <BotAvatar bot={current} size={size} state="idle" animated={false} trackPointer={false} />
@@ -62,8 +77,8 @@ export function TokenUsagePage() {
   };
 
   return <section data-settings-block="token-usage" aria-busy={loading} className="@container/usage flex min-w-0 flex-col gap-4">
-    <div className="flex items-start justify-between gap-3">
-      <div role="group" aria-label={t("tokenUsage.bot")} className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-1">
+    <div className="flex items-start gap-3">
+      <div role="group" aria-label={t("tokenUsage.bot")} className="thin-scrollbar flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-1">
         <button type="button" data-token-bot-selection="all" aria-pressed={!selected} disabled={loading || failed} onClick={() => setBotId(null)}
           className={cn("flex min-h-10 shrink-0 items-center gap-2 rounded-xl px-3 text-[13px] text-ink focus-visible:outline-2 focus-visible:outline-focus disabled:opacity-40", !selected ? "bg-ink/[0.06]" : "hover:bg-ink/[0.03]")}>
           <LayoutGrid size={19} aria-hidden="true" />{t("tokenUsage.allBots")}
@@ -78,9 +93,7 @@ export function TokenUsagePage() {
           </button>;
         })}
       </div>
-      <button type="button" data-token-refresh="" className="ui-button ui-button-sm shrink-0 rounded-full" disabled={loading} onClick={() => setRevision(value => value + 1)}>
-        <RefreshCw size={14} aria-hidden="true" /><span className="hidden @min-[440px]/usage:inline">{t("tokenUsage.refresh")}</span><span className="sr-only @min-[440px]/usage:hidden">{t("tokenUsage.refresh")}</span>
-      </button>
+      {!setHeaderAction && <RefreshUsage disabled={loading} label={refreshLabel} onClick={refresh} />}
     </div>
     <div className="flex justify-end"><div className="w-[210px] max-w-full"><Segmented label={t("tokenUsage.period")} attr="data-token-range" value={period} onChange={setPeriod}
       options={(["today", "month", "allTime"] as const).map(value => ({ value, label: t(value === "month" ? "tokenUsage.periodMonth" : `tokenUsage.${value}`), disabled: loading || failed }))} /></div></div>

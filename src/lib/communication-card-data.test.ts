@@ -76,6 +76,21 @@ it("combines query steps only in the same turn, stopping at approvals and separa
   expect(batches[0].reasons).toEqual(["more-messages"]);
   expect(batches[4].groups[0].map(item => item.messageId)).toEqual(["original", "reply"]);
 });
+it("deduplicates mail by ref even without conversation data and marks self only for a verified mailbox", () => {
+  const [list] = communicationQueries(true);
+  const output = JSON.parse(list.tool!.output!);
+  const detail = communicationRecord("mail");
+  const mail = { ...output.items[0], accountKey: "account", kind: "welink-mail-message", conversationId: undefined,
+    text: "Full text", mailbox: "me@example.test", from: { address: "me@example.test" } };
+  list.tool!.output = JSON.stringify({ ...output, accountKey: mail.accountKey });
+  detail.tool!.output = JSON.stringify(mail);
+  expect(communicationBatches([list, detail])[0].groups).toMatchObject([[{}, { text: "Full text", isSelf: false }]]);
+  detail.tool!.output = JSON.stringify({ ...mail, mailboxVerified: true });
+  expect(communicationBatches([detail, list])[0].groups).toMatchObject([[{}, { text: "Full text", isSelf: true }]]);
+  detail.tool!.output = JSON.stringify({ ...mail, nextOffset: 9 });
+  expect(communicationBatches([list, detail])[0].groups).toMatchObject([[{}, { text: "Full text", partial: true }]]);
+});
+
 it("never merges emails just because the subject matches", () => {
   const [row] = communicationQueries(true);
   const output = JSON.parse(row.tool!.output!);

@@ -1,7 +1,7 @@
 # cloudflared release provenance
 
-OpenMausBot stages the official `cloudflared` 2026.10.3 executable as a separate
-process. The binaries come from Cloudflare's official GitHub release:
+The optional staging tool verifies `cloudflared` 2026.10.3 for separate deployments.
+Desktop packages do not include it. The binaries come from Cloudflare's official GitHub release:
 
 <https://github.com/cloudflare/cloudflared/releases/tag/2026.10.3>
 
@@ -16,18 +16,9 @@ executable can be staged:
 | Linux arm64 | `cloudflared-linux-arm64` | `89297ebfb9e8c99c0dc013a1140601453cf3798d8306c5591651f4a3f5210be8` | same as release asset |
 | Windows x64 | `cloudflared-windows-amd64.exe` | `76b2805253d0d6ffacb092a7acfbee99e7af6917835c0c5410e23f3ef5052da2` | same as release asset |
 
-The staged executables are generated build output and are intentionally not
-checked into git. Set `OMB_CLOUDFLARED_ARCHIVE_DIR` to a directory containing
-the exact official release assets to prepare a package from a reviewed local
-download. Otherwise the preparation script downloads them from the release URL
-above.
+Set `AI_BOT_CLOUDFLARED_ARCHIVE_DIR` to a directory containing the exact official
+assets to use a reviewed local download. Otherwise the standalone preparation
+script downloads them from the release URL above.
 
-The macOS release process applies OpenMausBot's Developer ID signature to the
-staged executable as part of signing the app bundle. It verifies the unsigned
-upstream digest before that necessary packaging change, then verifies the
-nested signature, signing team, and architecture before notarization. Linux
-and Windows packages retain the exact reviewed upstream executable bytes.
-
-cloudflared is licensed under Apache License 2.0. The distribution includes a
-separately named copy of the complete Apache 2.0 text at
-`resources/licenses/cloudflared-LICENSE.txt`.
+cloudflared is licensed under Apache License 2.0. Include its license when
+redistributing the standalone executable.

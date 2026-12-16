@@ -63,6 +63,16 @@ test("real Pi and native MCP page, read, deduplicate and stop at one-question re
     expect(start.text + end.text).toBe(records.at(-1)!.content);
     expect(end.nextOffset).toBeNull();
     await request("GET", path + paged[0].items[0].bodyKey, undefined, 404);
+    const earlier = (query: string, cursor: string) => path.replace("welink-body?key=", "welink-history?query=") + query + "&key=" + encodeURIComponent(cursor);
+    const continued = await request("POST", earlier(repeated[0].queryId, repeated[0].nextCursor));
+    expect(continued.queryId).toBe(repeated[0].queryId);
+    await request("POST", earlier(repeated[0].queryId, repeated[0].startCursor), undefined, 404);
+    const final = await request("POST", earlier(repeated[0].queryId, continued.nextCursor));
+    expect(final.coverage.complete).toBe(true);
+    expect(final.nextCursor).toBeNull();
+    expect(BigInt(continued.items[0].id)).toBeLessThan(BigInt(repeated[0].items.at(-1).id));
+    await request("POST", earlier(paged[0].queryId, paged[0].nextCursor), undefined, 404);
+    await request("POST", earlier(repeated[0].queryId, paged[0].nextCursor), undefined, 404);
     const previews = [paged[0], paged[3], paged[4]];
     expect(new Set(previews.flatMap(page => page.items.map((item: { id: string }) => item.id))).size).toBe(45);
     expect(paged[4].coverage).toMatchObject({ mode: "previews", complete: true, read: 45 });

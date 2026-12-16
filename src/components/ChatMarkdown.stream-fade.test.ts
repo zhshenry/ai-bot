@@ -78,6 +78,13 @@ describe("a streaming reply's blocks fade in once", () => {
     expect(media).toContain("transition: opacity 600ms ease-out;");
     expect(media).toMatch(/@starting-style \{\s*\.chat-md\[data-streaming\] > \*,\s*\.chat-md\[data-streaming\] \[data-stream-fade\] \{\s*opacity: 0;\s*\}\s*\}/);
     expect(media, "no keyframes: nothing runs after a block is in").not.toMatch(/animation|@keyframes|infinite/);
-    expect(css.match(/\.chat-md\[data-streaming\]/g)?.length, "the rule exists only in this block").toBe(4);
+    expect(css.match(/\.chat-md\[data-streaming\] (?:> \*|\[data-stream-fade\])/g)).toHaveLength(4);
+  });
+
+  it("keeps streaming lines and code height stable and waits for rows before reporting an empty table", () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "../styles.css"), "utf8").replace(/\s+/g, " ");
+    expect(css).toContain(".chat-md[data-streaming] :is(p, li, blockquote) { text-wrap-style: auto; }");
+    expect(css).toContain(".chat-md[data-streaming] [data-table-empty] { display: none; }");
+    expect(css).toContain(".chat-md[data-streaming] .chat-code-block pre { min-height: 36px; }");
   });
 });

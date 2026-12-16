@@ -1,3 +1,5 @@
+import { repairMarkdownTables } from "./markdown-tables";
+
 const TABLE_DIVIDER = /^ {0,3}\|? *:?-{3,}:? *\|/m;
 const BLOCK_MARKDOWN = [
   /^ {0,3}(?:[-*+]|\d{1,3}[.)]) \S/m,
@@ -25,15 +27,16 @@ export interface ReplyBlock {
   text: string;
 }
 
-const PIPE_ROW = /^ {0,3}\|/;
-const DELIMITER_ROW = /^ {0,3}\|?(?: *:?-+:? *\|)+(?: *:?-+:? *)?$/;
+const PIPE_ROW = /^ {0,3}(?![ >\t])(?:[^|\\]|\\.)*\|/;
+const DELIMITER_ROW = /^ {0,3}\|?(?:[ \t]*:?-+:?[ \t]*\|)+(?:[ \t]*:?-+:?)?[ \t]*$/;
 const FENCE = /^ {0,3}(`{3,}|~{3,})(.*)$/;
 
-/** Splits a reply into prose and its tables, so Simple mode can draw each table as its own card. A table starts at a
- * top-level line opening with "|" that a delimiter row follows, and runs while its lines open with "|"; nothing inside a
- * code fence counts. A reply with no table comes back as one prose block. */
 export function splitReplyBlocks(text: string): ReplyBlock[] {
-  const lines = text.split(/\r?\n/);
+  if (!text.includes("|") || !text.includes("-")) return [{ kind: "prose", text }];
+  let lines = text.split(/\r?\n/);
+  if (!text.includes("![") && lines.some(line => /^ {0,3}\|/.test(line) && !DELIMITER_ROW.test(line) && /\| *:?-+:? *\|/.test(line))) {
+    lines = repairMarkdownTables(text).split(/\r?\n/);
+  }
   const blocks: ReplyBlock[] = [];
   const push = (kind: ReplyBlock["kind"], chunk: string[]) => {
     const body = chunk.join("\n").replace(/^\n+|\n+$/g, "");

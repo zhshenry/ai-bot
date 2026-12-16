@@ -61,6 +61,57 @@ async function codingFixture() {
   return { ...f, apps, bot, parent, query, run };
 }
 
+const rename = { application: "codeai-desktop", action: "rename", threadId: target.sessionId, title: "原生标题" } as const;
+test("CodeAI verifies the renamed summary after confirmation and rejects revoked or stale targets", async () => {
+  const f = await codingFixture();
+  const control = (approve: () => Promise<boolean>) => f.apps.control!(rename, f.parent, signal(), approve);
+  expect((await control(async () => false)).ok).toBe(false);
+  await expect(control(async () => { f.provider.sessions[0].summary = "external"; return true; })).rejects.toThrow(/changed/);
+  expect(f.provider.calls.some(call => call.method === "PATCH")).toBe(false);
+  expect((await control(async () => true)).ok).toBe(true);
+  expect((await f.query("read")).text).toContain(rename.title);
+  f.provider.sessions[0].summary = "another"; f.provider.state.ignoreRename = true;
+  expect(await control(async () => true)).toMatchObject({ ok: false, text: expect.stringContaining("unverified") });
+  await expect(control(async () => { f.bot.toolScope = { deny: ["native:coding_session_control"] }; return true; })).rejects.toThrow(/revoked/);
+  expect(f.provider.calls.filter(call => call.method === "PATCH")).toHaveLength(2);
+  expect(f.provider.actions).toEqual([]);
+});
+
+test("CodeAI exposes only the active model choices, pins a new chat and verifies a fallback on the original chat", async () => {
+  const f = await codingFixture();
+  const catalog = await f.apps.conversations!({ application: "codeai-desktop", action: "models" }, f.parent, signal());
+  expect(catalog.text).not.toMatch(/PRIVATE|OTHER_MODEL|fixture:active/);
+  expect(JSON.parse(catalog.text).models.map((row: { model: string }) => row.model)).toEqual(["model-B", "model-C", "haiku"]);
+  await f.query("bind");
+  const run = (model: string, effort: string) => f.apps.run("codeai-desktop", "Continue", f.parent, signal(), async () => ({ behavior: "deny" }), undefined, undefined, { threadId: target.sessionId, model, effort });
+  await expect(run("OTHER_MODEL", "high")).rejects.toThrow(/exact model/);
+  await expect(run("model-C", "unsupported")).rejects.toThrow(/effort/);
+  f.provider.state.engine = "pi";
+  await expect(run("model-C", "high")).rejects.toThrow(/engine/);
+  expect(f.provider.actions).toEqual([]);
+  f.provider.state.engine = "codeai"; f.provider.state.fallback = true;
+  const result = await run("model-C", "high");
+  expect(result.ok).toBe(true);
+  expect(result.text).toContain('"reportedModel":"model-B"');
+  expect(result.text).toContain('"modelMatch":false');
+  expect(result.text).toContain('"fallback":true');
+  expect(result.text).not.toContain("PRIVATE");
+  expect(f.provider.actions).toEqual([{ action: "send_message", payload: { sessionId: target.sessionId, prompt: "Continue", model: "opus", modelProvider: "fixture:active", modelId: "model-C", effort: "high", thinking: true } }]);
+  f.provider.state.fallback = false;
+  const created = await f.apps.run("codeai-desktop", "Start", f.parent, signal(), async () => ({ behavior: "deny" }), undefined, undefined, { create: true, projectPath: f.dir, model: "model-B", effort: "off" });
+  expect(created.ok).toBe(true);
+  expect(JSON.parse(created.text).result).toContain('"modelMatch":true');
+  expect(f.provider.actions[1].payload).toMatchObject({ forceNewSession: true, modelId: "model-B", thinking: false });
+  expect(f.provider.actions[1].payload).not.toHaveProperty("sessionId");
+});
+
+test.each(["busy", "wrongSession", "dropChat"] as const)("explicit selection never resubmits or forks on %s", async failure => {
+  const f = await codingFixture(); await f.query("bind"); f.provider.state[failure] = true;
+  const result = await f.apps.run("codeai-desktop", "Continue", f.parent, signal(), async () => ({ behavior: "deny" }), undefined, undefined, { threadId: target.sessionId, model: "model-C" });
+  expect(result.ok).toBe(false); expect(f.provider.actions).toHaveLength(1);
+  expect(f.provider.actions[0].payload).not.toHaveProperty("forceNewSession");
+});
+
 test("the coding gateway binds exact native chats, continues their original history with the current default, and unbinds without deleting", async () => {
   const f = await codingFixture(); f.provider.state.duplicateReady = true; expect(f.apps.list()).toEqual([{ id: "codeai-desktop", name: "CodeAI Desktop" }]);
   await expect(f.run()).rejects.toThrow(/Bind/); expect(f.provider.actions).toEqual([]);

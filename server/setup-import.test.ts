@@ -1,12 +1,13 @@
 import { execFileSync, spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { chmodSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, linkSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, sep } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import { DATA_DIR } from "./config.ts";
 import { IMPORTED_SKILLS_DIR, importedSkillListings, importedSkillsFor, readImportedSkills, setImportedSkillEnabled } from "./imported-skills.ts";
+import { linkPrivateFile } from "./testing/import-link.ts";
 import { removeTempDir } from "./testing/cleanup.ts";
 import {
   applySetupImport, detectSetup, secretName, setupPaths, SKILL_COPY_LIMITS, thisMachine, topLevelJsonMember, withoutJsonComments,
@@ -151,7 +152,7 @@ function plantSkills(home: string) {
   put(home, ".claude/skills/pdf/secrets/token.txt", SENTINEL);
   put(home, ".claude/skills/pdf/session.json", SENTINEL);
   put(home, ".claude/skills/pdf/sessions/last.json", SENTINEL);
-  symlinkSync(join(home, ".codex", "auth.json"), join(home, ".claude", "skills", "pdf", "linked.md"));
+  linkPrivateFile(put(home, ".codex/auth.json", SENTINEL), join(home, ".claude", "skills", "pdf", "linked.md"));
   put(home, ".claude/skills/broken/SKILL.md", "no frontmatter here\n");
   put(home, ".claude/skills/loose-file.md", skillMd("loose-file"));
   put(home, ".claude/skills/.hidden/SKILL.md", skillMd("hidden"));

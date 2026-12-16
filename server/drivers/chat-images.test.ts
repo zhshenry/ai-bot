@@ -21,11 +21,12 @@ describe("chat image transport and retained budget", () => {
     expect(() => retain([{ type: "image_url", image_url: { url: "x" } }])).toThrow("cannot be retained");
     expect(() => chatImageBudget()([part])).not.toThrow();
   });
-  it.each(["https://api.example.com/v1", "http://localhost:8000/v1", "http://127.0.0.1:8000/v1", "http://[::1]:8000/v1"])("allows encrypted or loopback transport: %s", url => {
+  it.each(["https://api.example.com/v1", "http://localhost:8000/v1", "http://127.0.0.1:8000/v1", "http://[::1]:8000/v1",
+    "http://api.example.com/v1", "http://localhost.example.com/v1", "http://192.168.1.4/v1", "http://[fd00::1]:8080/v1"])("allows HTTP and HTTPS model endpoints: %s", url => {
     expect(() => assertImageTransport(url)).not.toThrow();
   });
-  it.each(["http://api.example.com/v1", "http://localhost.example.com/v1", "http://192.168.1.4/v1", "ftp://localhost/v1"])("refuses remote cleartext or unsupported transport: %s", url => {
-    expect(() => assertImageTransport(url)).toThrow("require HTTPS");
+  it.each(["ftp://localhost/v1", "file:///tmp/model", "data:text/plain,model", "not a URL"])("refuses invalid or unsupported endpoints: %s", url => {
+    expect(() => assertImageTransport(url)).toThrow();
   });
 });
 

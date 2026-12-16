@@ -60,6 +60,11 @@ describe("the sidebar tiles", () => {
     expect(selected).toContain('aria-current="page"');
     expect(selected).toContain("[--tile:var(--color-raised)]");
     expect(renderToStaticMarkup(createElement(SidebarBotTile, props(bot({ busy: true }))))).toContain('data-testid="working-dot"');
+    const routine = renderToStaticMarkup(createElement(SidebarBotTile, props(bot({
+      tasks: [{ threadId: "run", title: "Morning brief", routineRunId: "today", createdAt: 1, busy: true }],
+    }))));
+    expect(routine).toContain('data-testid="working-dot"');
+    expect(routine).toContain('aria-label="MausBot · “Morning brief” is running"');
     expect(renderToStaticMarkup(createElement(SidebarBotTile, props(bot({ activity: "waiting-on-you" }))))).toContain('data-testid="waiting-dot"');
     const unread = renderToStaticMarkup(createElement(SidebarBotTile, props(bot({ unread: true }))));
     expect(unread).toContain('data-testid="unread-dot"');

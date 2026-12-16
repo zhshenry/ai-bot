@@ -1,0 +1,26 @@
+{
+  "errors": [],
+  "rows": [
+    {
+      "query": "",
+      "rect": {
+        "x": 30,
+        "y": 90,
+        "width": 827.1875,
+        "height": 248
+      },
+      "width": 1000
+    },
+    {
+      "query": "?wide",
+      "rect": {
+        "x": 11.703125,
+        "y": 90,
+        "width": 322.59375,
+        "height": 468
+      },
+      "width": 390
+    }
+  ],
+  "passed": true
+}

@@ -3,11 +3,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 
-// Triggers v2, end to end on a real server with the scripted engine: a bot at Ask sets up a schedule and a webhook from
-// chat with no card to confirm; the webhook's address reaches the bot that owns it but never the transcript; the person's
-// Copy address is the same link and works through the real receiver; runs show on the one live card; Undo removes what
-// the bot made.
-it("sets up schedule and webhook triggers from chat at Ask, with no confirmation, no leaked secret, and a working link", async () => {
+it("confirms schedule changes at Ask and sets up a webhook, no leaked secret, and a working link", async () => {
   const fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, { scripted: true });
   const evidence: unknown[] = [{ fixture: fixture.info }];
   const planPath = join(fixture.info.dataDir, "room-plan.json");
@@ -27,14 +23,18 @@ it("sets up schedule and webhook triggers from chat at Ask, with no confirmation
   const cli = (...args: string[]) => runControlAiBot([...args, "--url", fixture.info.url]) as Promise<any>;
   try {
     const { bot } = await cli("new-bot", "--name", "Trigger fixture");
-    // At Ask: before Triggers v2 a bot's own routine applied here but a teammate's or a 21st waited on a card.
     await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "ask" });
     const threadId = bot.activeTaskId as string;
     const messages = async () => (await api("GET", `/api/threads/${threadId}/messages?limit=200`)).messages as any[];
-    const turn = async (text: string, steps: unknown[], reply = "Done.") => {
+    const turn = async (text: string, steps: unknown[], reply = "Done.", approve = false) => {
       const before = turns().length;
       writeFileSync(planPath, JSON.stringify({ [bot.id]: { steps, reply } }));
       await cli("send", "--bot", bot.id, "--task", threadId, "--text", text);
+      if (approve) {
+        const card = async () => (await messages()).find(m => m.card?.routineRequest && !m.card.answered)?.card;
+        await expect.poll(card, { timeout: 20000 }).toMatchObject({ options: ["Confirm", "Cancel"] });
+        await api("POST", `/api/threads/${threadId}/respond`, { requestId: (await card()).requestId, behavior: "allow" });
+      }
       await expect.poll(() => turns().length, { timeout: 20_000 }).toBe(before + 1);
       await cli("wait", "--bot", bot.id, "--task", threadId, "--timeout", "20");
       const latest = turns().at(-1);
@@ -45,18 +45,17 @@ it("sets up schedule and webhook triggers from chat at Ask, with no confirmation
       entries.find((entry) => entry.step?.tool === tool)!.message.content;
     const unanswered = async () => (await messages()).filter((message) => message.card && !message.card.answered && !message.card.dismissed && !message.card.expired);
 
-    // 1. "Every weekday at 9" becomes a schedule trigger at once.
     const scheduled = await turn("Every weekday at 9, send me a summary of my inbox.", [
       { tool: "create_trigger", arguments: { when: "schedule", name: "Morning summary", instructions: "Summarize the fixture inbox; no external services.", schedule: { type: "weekly", time: "09:00", weekdays: ["monday", "tuesday", "wednesday", "thursday", "friday"] } } },
-    ]);
+    ], "Done.", true);
     const created = toolText(scheduled, "create_trigger");
-    expect(created).toContain("applied at once; the person sees it right here in the chat, with Pause, Edit and Undo");
+    expect(created).toContain("The person confirmed");
     expect(created).toMatch(/weekdays at 9:00 [^\n(]*time\b|weekdays at 9:00 UTC/);
     expect(created).not.toMatch(/\b(?:Africa|America|Antarctica|Asia|Atlantic|Australia|Europe|Indian|Pacific|Etc)\/[A-Za-z_]+/);
     expect(created).not.toMatch(/\bcard\b/i);
     expect(await unanswered()).toEqual([]);
     const scheduleCard = (await messages()).findLast((message) => message.card?.routineRequest)!.card;
-    expect(scheduleCard).toMatchObject({ autoApplied: true, answered: "allow", options: [] });
+    expect(scheduleCard).toMatchObject({ answered: "allow", routineRequest: { reviewRequired: true } });
     const routineId = scheduleCard.routineRequest.resultId as string;
     expect((await api("GET", "/api/routines")).routines.find((routine: any) => routine.id === routineId)).toMatchObject({ botId: bot.id, enabled: true, sourceThreadId: threadId });
 
@@ -105,9 +104,8 @@ it("sets up schedule and webhook triggers from chat at Ask, with no confirmation
     expect(webhookChat).not.toBe(threadId);
     await expect.poll(() => reports(webhookChat), { timeout: 20_000 }).toEqual([[accepted.runId, "Drafted the follow-up."]]);
 
-    // 5. manage_trigger pauses it, at Ask, with no card.
-    const paused = await turn("Pause the morning summary.", [{ tool: "manage_trigger", arguments: { trigger_id: routineId, action: "pause" } }]);
-    expect(toolText(paused, "manage_trigger")).toContain("applied at once");
+    const paused = await turn("Pause the morning summary.", [{ tool: "manage_trigger", arguments: { trigger_id: routineId, action: "pause" } }], "Done.", true);
+    expect(toolText(paused, "manage_trigger")).toContain("The person confirmed");
     expect((await api("GET", "/api/routines")).routines.find((routine: any) => routine.id === routineId).enabled).toBe(false);
     expect(await unanswered()).toEqual([]);
 

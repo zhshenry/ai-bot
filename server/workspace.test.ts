@@ -462,7 +462,7 @@ describe("workspace", () => {
     expect(managed).not.toContain("archive");
     expect(managed).not.toContain("Consolidate");
     expect(managed).not.toContain("short and curated");
-    expect(memorySystemPrompt(BOT)).toContain("Keep MEMORY.md short and curated.");
+    expect(memorySystemPrompt(BOT)).toContain("Memory is read-only this turn");
     writeFileSync(join(dir, "MEMORY.md"), `${lines.slice(0, MEMORY_MAX_LINES).join("\n")}\n`);
     expect(loadMemory(BOT)?.truncated).toBe(false);
   });
@@ -492,7 +492,7 @@ describe("workspace", () => {
     // asked to remember, it saves at once and says so; asked to forget, it forgets everywhere
     expect(memorySystemPrompt(BOT, { managedWrites: true, fileTools: true })).toContain(REMEMBER_AND_FORGET);
     expect(refused).not.toContain(REMEMBER_AND_FORGET);
-    expect(REMEMBER_AND_FORGET).toContain("save it now with memory_update append");
+    expect(REMEMBER_AND_FORGET).toContain("remember a durable fact, use memory_update append");
     expect(REMEMBER_AND_FORGET).toContain("call memory_update with action forget");
     // a new instruction that changes an older note replaces it, so memory never keeps both
     expect(REMEMBER_AND_FORGET).toContain("use memory_update supersede on that old entry instead of append");
@@ -659,11 +659,11 @@ describe("workspace", () => {
   it("routes facts, procedures and short-lived notes to the right place, in both write modes", () => {
     for (const prompt of [memorySystemPrompt(BOT), memorySystemPrompt(BOT, { managedWrites: true })]) {
       expect(prompt).toContain("MEMORY.md is for facts that hold in every session");
-      expect(prompt).toContain("Write each one as a plain statement of fact, never as an instruction to yourself (an imperative is read back as a directive next session).");
-      expect(prompt).toContain("A procedure for one kind of task belongs in a memory/<topic>.md file or a skill");
-      expect(prompt).toContain("anything stale within a week stays in the conversation.");
-      expect(prompt).toContain("When a fact applies only from a date, or stops applying on one, say so in the entry");
-      expect(prompt).toContain("gets that day as its until date");
+      expect(prompt).toContain("Write each one as a plain statement of fact, never as an instruction to yourself.");
+      expect(prompt).toContain("Procedures belong in skills");
+      expect(prompt).toContain("Never store polling checkpoints");
+      expect(prompt).toContain("Never switch storage to avoid approval");
+      expect(prompt).toContain("Use until for a known end date");
       expect(prompt).toContain(`pointers to files in ${JSON.stringify(join(workspaceDir(BOT), "memory"))}`);
       expect(prompt).not.toContain("<topicDir>");
     }
@@ -713,11 +713,11 @@ describe("workspace", () => {
     expect(memoryNotesPrompt(BOT, { fileTools: false })).toContain("this turn has no memory editing tools");
   });
 
-  it("opts concurrent agents into targeted memory updates while retaining legacy guidance", () => {
+  it("opts concurrent agents into targeted memory updates without direct file fallback", () => {
     const managed = memorySystemPrompt(BOT, { managedWrites: true });
     expect(managed).toContain("Change MEMORY.md only with memory_update.");
     expect(managed).not.toContain("update it with your file tools");
-    expect(memorySystemPrompt(BOT)).toContain("update it with your file tools");
+    expect(memorySystemPrompt(BOT)).not.toContain("update it with your file tools");
   });
 });
 

@@ -1,4 +1,4 @@
-import type { WelinkCliInstallState } from "./welink-cli-install.mjs";
+import type { CliInstallState } from "./welink-cli-install.mjs";
 
 export const NATIVE_OFFICE_APPS = ["welink", "weclaw"] as const;
 export type NativeOfficeApp = typeof NATIVE_OFFICE_APPS[number];
@@ -22,7 +22,8 @@ export interface NativeOfficeStatus {
   executable: string;
   cliPath?: string;
   cliSelectedPath?: string;
-  cliInstall?: WelinkCliInstallState;
+  managed?: boolean;
+  cliInstall?: CliInstallState;
   connected: boolean;
   configured?: boolean;
   auth?: NativeOfficeAuth;

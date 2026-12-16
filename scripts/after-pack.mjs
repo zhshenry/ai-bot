@@ -1,10 +1,6 @@
-import { chmod, lstat, readFile, readdir } from "node:fs/promises";
-import { spawnSync } from "node:child_process";
+import { chmod, lstat } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import path from "node:path";
-import {
-  executableTarget,
-  verifyCloudflaredExecutable,
-} from "./prepare-cloudflared.mjs";
 import { fileURLToPath } from "node:url";
 import { verifyBrowserBundle } from "./prepare-browser.mjs";
 import { pinnedDuckdbVersion, pinnedResvgVersion, verifyDuckdbTree } from "./prepare-duckdb.mjs";
@@ -18,63 +14,6 @@ async function requireRealDirectory(directory, mode = 0o755) {
   }
   if (mode !== undefined) await chmod(directory, mode);
 }
-
-async function requireRegularFile(file, mode) {
-  const details = await lstat(file);
-  if (!details.isFile() || details.isSymbolicLink()) {
-    throw new Error(`Package resource must be a regular file: ${file}`);
-  }
-  if (mode !== undefined) await chmod(file, mode);
-}
-
-async function validateCloudflared(resources, platform, required) {
-  const root = path.join(resources, "cloudflared");
-  try {
-    await lstat(root);
-  } catch (error) {
-    // Unit fixtures for the older CUA-only hook do not carry every packaged
-    // resource. A real electron-builder context must fail closed because its
-    // copier only warns when an extraResources `from` path is missing.
-    if (error?.code === "ENOENT" && !required) return;
-    throw error;
-  }
-
-  const unixMode = platform === "win32" ? undefined : 0o755;
-  await requireRealDirectory(root, unixMode);
-  const executable = path.join(root, platform === "win32" ? "cloudflared.exe" : "cloudflared");
-  if (JSON.stringify(await readdir(root)) !== JSON.stringify([path.basename(executable)])) {
-    throw new Error(`Unexpected entries in packaged cloudflared resource: ${root}`);
-  }
-  await requireRegularFile(executable, unixMode);
-  const target = executableTarget(await readFile(executable));
-  const allowed = {
-    win32: new Set(["win32-x64"]),
-  }[platform];
-  if (!allowed?.has(target)) {
-    throw new Error(`Packaged ${platform} app contains the wrong cloudflared target: ${target}`);
-  }
-
-  // it for the first time. One long-timeout run here absorbs that delay; the
-  // real check below stays unchanged.
-  if (target === `${process.platform}-${process.arch}`) {
-    spawnSync(executable, ["version"], { timeout: 30_000, stdio: "ignore" });
-  }
-  verifyCloudflaredExecutable(executable, target);
-
-  const licenses = path.join(resources, "licenses");
-  await requireRealDirectory(licenses, unixMode);
-  await requireRegularFile(
-    path.join(licenses, "cloudflared-LICENSE.txt"),
-    platform === "win32" ? undefined : 0o644,
-  );
-  await requireRegularFile(
-    path.join(licenses, "cloudflared-README.md"),
-    platform === "win32" ? undefined : 0o644,
-  );
-}
-
-// The DuckDB binding the server requires at runtime (server/data/engine.ts):
-
 
 async function validateDuckdb(resources, platform, arch, required) {
   const duckdb = path.join(resources, "duckdb");
@@ -99,7 +38,9 @@ export default async function afterPack(context) {
   const resources = context.packager?.getResourcesDir?.(context.appOutDir) ?? (
     path.join(context.appOutDir, "resources")
   );
-  await validateCloudflared(resources, context.electronPlatformName, Boolean(context.packager));
+  if (existsSync(path.join(resources, "cloudflared")) || existsSync(path.join(resources, "server", "prepare-cloudflared.js"))) {
+    throw new Error("Unexpected cloudflared resource in desktop package");
+  }
   const browserRoot = path.join(resources, "browser-engine");
   const hasBrowser = await lstat(browserRoot).then(() => true, (error) => {
     if (error?.code === "ENOENT") return false;

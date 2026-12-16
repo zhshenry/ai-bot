@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import test from "node:test";
 import vm from "node:vm";
-import { writeClipboardText } from "./clipboard-write.mjs";
+import { writeClipboardTable, writeClipboardText } from "./clipboard-write.mjs";
 
 const require = createRequire(import.meta.url);
 const localOrigin = require("./local-origin.cjs");
@@ -49,20 +49,21 @@ test("the local page's copyText sends only the text, on the one explicit channel
 });
 
 // The production registration line from main.mjs, with the real localOnly and writeClipboardText and a fake ipcMain.
-function productionHandler() {
-  const lines = mainSource.split("\n").filter((line) => line.includes('"clipboard:write-text"'));
+function productionHandler(channel = "clipboard:write-text") {
+  const lines = mainSource.split("\n").filter((line) => line.includes(JSON.stringify(channel)));
   assert.equal(lines.length, 1, "exactly one registration of the channel in main.mjs");
-  assert.match(lines[0], /^ipcMain\.handle\("clipboard:write-text", localOnly\("clipboard:write-text", /);
+  assert.ok(lines[0].startsWith(`ipcMain.handle("${channel}", localOnly("${channel}", `));
   const handlers = new Map();
   const written = [];
   vm.runInNewContext(lines[0], {
     ipcMain: { handle: (channel, handler) => handlers.set(channel, handler) },
     localOnly: localOrigin.localOnly,
     writeClipboardText,
-    clipboard: { writeText: (text) => written.push(text) },
+    writeClipboardTable,
+    clipboard: { write: (formats) => written.push(formats), writeText: (text) => written.push(text) },
   });
-  assert.deepEqual([...handlers.keys()], ["clipboard:write-text"]);
-  return { handler: handlers.get("clipboard:write-text"), written };
+  assert.deepEqual([...handlers.keys()], [channel]);
+  return { handler: handlers.get(channel), written };
 }
 const from = (url) => ({ senderFrame: { url }, sender: { getURL: () => url } });
 
@@ -89,4 +90,24 @@ test("the local page reaches the clipboard, and bad payloads still do not", asyn
   assert.equal(await handler(from(`${LOCAL}/chat`), "hello"), true);
   for (const bad of [undefined, 42, {}, "", "  "]) assert.equal(await handler(from(`${LOCAL}/`), bad), false);
   assert.deepEqual(written, ["hello"]);
+});
+
+test("table copy accepts only structured local data and writes two escaped formats together", async () => {
+  assert.equal(loadPreload(REMOTE).bridge.copyTable, undefined);
+  const local = loadPreload(LOCAL);
+  const rows = [[{ parts: [{ text: "x<&>" }] }], [{ align: "right", parts: [{ text: "=SUM(3)", href: "javascript:bad" }] }]];
+  await local.bridge.copyTable(rows);
+  assert.deepEqual(local.invoked, [["clipboard:write-table", rows]]);
+  const { handler, written } = productionHandler("clipboard:write-table");
+  localOrigin.setLocalOrigin(LOCAL);
+  assert.throws(() => handler(from(REMOTE), rows), /only available/);
+  for (const bad of [null, { html: "<img>" }, [], [[]], [[{ parts: [{}] }]], [...rows, []]]) {
+    assert.equal(await handler(from(LOCAL), bad), false);
+  }
+  assert.equal(await handler(from(LOCAL), rows), true);
+  assert.deepEqual(written, [{
+    html: '<table><thead><tr><th>x&lt;&amp;&gt;</th></tr></thead><tbody><tr><td align="right">\'=SUM(3)</td></tr></tbody></table>',
+    text: "x<&>\r\n'=SUM(3)",
+  }]);
+  assert.equal(writeClipboardTable({ write() { throw Error(); } }, rows), false);
 });

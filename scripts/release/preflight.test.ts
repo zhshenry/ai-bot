@@ -18,6 +18,9 @@ it("uses all critical contracts when a base cannot be read, including deleted an
 });
 
 it.each([
+  ["server/internal-storage-guard.ts", ["server/memory-internal-read.e2e.test.ts", "server/memory-boundary.test.ts", "server/host-file-recovery.test.ts", "server/routine-state.e2e.test.ts"]],
+  ["src/components/RoutineChangeCard.tsx", ["server/routine-batch.e2e.test.ts", "server/routine-app-actions.test.ts", "src/components/TriggerCard.test.ts"]],
+  ["src/components/ImChannelCard.tsx", ["src/components/PluginsPanel.native.test.ts", "server/routes/im-channels.test.ts", "server/im-channels/turns.test.ts"]],
   ["server/env-path.ts", ["server/env-path.test.ts", "server/harness-mcp-proxy.test.ts", "server/peer-checkin.e2e.test.ts"]],
   ["server/mcp-health.ts", ["server/mcp-health.test.ts", "server/host/mcp-servers-host.test.ts", "server/peer-checkin.e2e.test.ts"]],
   ["src/onosan-appearance.css", ["electron/skin-overlay.test.mjs", "src/lib/skins.test.ts"]],
@@ -28,8 +31,15 @@ it.each([
   ["server/default-model-selection.ts", ["server/token-usage.test.ts", "server/drivers/chat-mcp-tools.test.ts"]],
   ["server/host/message-pages.ts", ["server/message-search.e2e.test.ts", "server/team-backup.test.ts"]],
   ["src/lib/bot-button.ts", ["src/components/bot-buttons.test.ts"]],
+  ["shared/welink-send.ts", ["server/native-office/welink-send.test.ts", "server/native-office/welink-send.e2e.test.ts", "src/components/WeLinkCommunication.dom.test.ts"]],
+  ["shared/welink-mail.ts", ["server/native-office/welink-mail-data.test.ts", "server/native-office/welink-mail.e2e.test.ts", "server/email/host.test.ts"]],
   ["server/native-office/welink-bodies.ts", ["server/native-office/welink-messages.e2e.test.ts", "src/components/WeLinkCommunication.dom.test.ts"]],
   ["src/components/WeLinkBody.tsx", ["server/native-office/welink-mail-host.test.ts", "src/lib/communication-card-data.test.ts"]],
+  ["shared/application-task.ts", ["server/codex-conversations.e2e.test.ts", "src/components/ApplicationSessions.dom.test.ts"]],
+  ["server/drivers/pi-visible-reply.ts", ["server/drivers/pi-agent.test.ts", "server/pi-empty-reply.e2e.test.ts"]],
+  ["src/components/RoutineRecordAction.ts", ["src/components/ChatView.automation.test.ts", "src/components/QuestionCard.navigation.dom.test.ts", "src/components/ToolApprovalCard.dom.test.ts"]],
+  ["shared/routine-run.ts", ["src/components/Sidebar.simple-mode.test.ts", "src/components/ChatView.automation.test.ts", "src/components/inbox/InboxThreadReading.dom.test.ts"]],
+  ["server/drivers/chat-images.ts", ["server/drivers/chat-images.test.ts", "server/drivers/openai-compat.test.ts", "server/drivers/ollama.test.ts", "server/drivers/pi-agent.test.ts"]],
   ["server/native-office/connections.ts", ["server/native-office/connections.test.ts", "server/native-office/weclaw-permissions.e2e.test.ts"]],
 ] as const)("keeps cross-feature checks for %s even without deferred consumers", (file, checks) => {
   const steps = preflightSteps([file], undefined, "win32");
@@ -38,6 +48,11 @@ it.each([
   if (selected.includes("server/host-files.e2e.test.ts")) expect(steps.some(step => step.name === "file-guard")).toBe(true);
   const repeated = preflightSteps([file], undefined, "win32", [file], [checks[0]]).flatMap(step => step.args);
   expect(repeated.filter(item => item === checks[0])).toHaveLength(1);
+});
+
+it.each(["server/routes/threads.ts", "src/components/PeerWorkRequests.tsx", "shared/peer-work.ts"])("checks both ends of work sent between bots for %s", file => {
+  const selected = preflightSteps([file]).find(step => step.name === "affected-contracts")!.args;
+  expect(selected).toEqual(expect.arrayContaining(["server/bot-exchange.e2e.test.ts", "server/place-inbox.e2e.test.ts", "src/components/inbox/InboxEverywhere.dom.test.ts"]));
 });
 
 it("selects consumers when a permission component changes, not only when its tests change", () => {
@@ -67,6 +82,22 @@ it.each(["shared/welink-cli.mjs", "shared/welink-cli-install.mjs"])("keeps feedb
   const steps = preflightSteps([file]);
   expect(steps.find(step => step.name === "feedback-contracts")).toBeDefined();
   expect(steps.find(step => step.name === "affected-contracts")!.args).toContain("server/native-office/connections.test.ts");
+});
+
+it.each(["shared/welink-cli-install.mjs", "src/components/CompanyCliControls.tsx"])("checks both company apps for %s", file => {
+  const commands = preflightSteps([file]).flatMap(step => step.args);
+  expect(commands).toEqual(expect.arrayContaining(["server/codehub/component.test.ts", "server/native-office/welink-cli-selection.test.ts",
+    "src/components/CodeHub.dom.test.ts", "src/components/NativeOfficeCard.dom.test.ts"]));
+});
+
+it.each(["electron/github-mcp-network.mjs", "server/github/mcp-network.ts", "server/bot-box/broker.ts", "src/components/McpServersPanel.tsx"])("checks GitHub MCP network and retry paths for %s", file => {
+  const args = preflightSteps([file]).flatMap(step => step.args);
+  expect(args).toEqual(expect.arrayContaining(["server/github/mcp-network.test.ts", "server/mcp-remote-proxy.test.ts", "src/components/McpServersPanel.hosted.test.ts"]));
+});
+
+it.each(["server/git/operation-receipt.ts", "shared/wire-tool.ts", "src/components/GitReceiptCard.tsx"])("checks both ends of Git receipts for %s", file => {
+  const commands = preflightSteps([file]).flatMap(step => step.args);
+  expect(commands).toEqual(expect.arrayContaining(["server/git/operation-receipt.test.ts", "server/host/message-pages.test.ts", "src/components/GitReceiptCard.dom.test.ts"]));
 });
 
 it("retains staged changes even when the working file has been reverted", () => {
@@ -138,6 +169,14 @@ it("fails when a listed test disappears rather than silently letting Vitest matc
   expect(() => runPreflight({ root, reportFile: join(root, "report.json"), files: [], candidate: "a".repeat(40), dirty: false,
     run() { called = true; } })).toThrow(/Preflight test is missing/);
   expect(called).toBe(false);
+});
+
+it("checks the actual update card when release content or publishing changes", () => {
+  for (const file of ["announcements/releases.json", "scripts/release/publish.mjs", "scripts/release/notes.mjs"]) {
+    const steps = preflightSteps([file]);
+    expect(steps.find(step => step.name === "affected-contracts")!.args).toContain("src/components/UpdateIndicator.test.ts");
+    expect(steps.find(step => step.name === "release-tools")!.args).toContain("scripts/release/notes.node-test.mjs");
+  }
 });
 
 it("always runs receipt recovery and close handoff regressions, even for documentation changes", () => {

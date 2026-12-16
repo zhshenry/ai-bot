@@ -1,4 +1,6 @@
-import { consequenceLine } from "./routine-request-consequence.ts";
+import { mergeRoutineUpdates, reserveRoutineChanges, routineDiff, routineGrant, RoutineUnchanged, type RoutineReview } from "./routine-change.ts";
+import { cardCopy } from "./routine-card-copy.ts";
+export { scheduleText } from "./routine-card-copy.ts";
 export { consequenceLine } from "./routine-request-consequence.ts";
 import { rfc3339Instant, RoutineRequestError } from "./routine-request-schemas.ts";
 export { RoutineRequestError } from "./routine-request-schemas.ts";
@@ -8,10 +10,8 @@ import type { RoutineAppAction } from "../shared/routine-app-action.ts";
 import { assertWorkbuddyRoutineDefinition, workbuddyRoutineRequest } from "./routine-workbuddy-request.ts";
 import { createHash } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
-import { formatInstant, routineCronText } from "./routine-cron-text.ts";
-import { conversationLanguage, serverLine } from "./server-lines.ts";
-import { plainClock, plainTimeZone, plainWeekdays } from "../shared/plain-time-zone.ts";
-import { assertRoutineCronCadence, normalizeCronSchedule, normalizeRoutineTimeZone, nextCronRuns } from "../shared/routine-schedule.ts";
+import { conversationLanguage } from "./server-lines.ts";
+import { assertRoutineCronCadence, normalizeCronSchedule, normalizeRoutineTimeZone } from "../shared/routine-schedule.ts";
 import { defaultRoutineTiming } from "../shared/routine-timing.ts";
 import { newId } from "./contracts.ts";
 import { UNDO_STALE, type DirectApply, type DirectApplyCheck } from "./direct-apply.ts";
@@ -25,7 +25,6 @@ import {
 import { runsOnce } from "../shared/limit-reset.ts";
 import { limitResetOccurrence, noFutureResumeMessage } from "./routine-schedules.ts";
 import {
-  intervalHasRestrictions,
   nextOccurrence,
   type Routine,
   type RoutineInput,
@@ -56,14 +55,6 @@ const WEEKDAY_NUMBER = {
   saturday: 6,
 } as const;
 
-const ACTION_COPY = {
-  create: { title: "Schedule", detail: "Create routine" },
-  update: { title: "Update", detail: "Update routine" },
-  pause: { title: "Pause", detail: "Pause routine" },
-  resume: { title: "Resume", detail: "Resume routine" },
-  run_now: { title: "Run now", detail: "Run routine now" },
-  delete: { title: "Delete", detail: "Delete routine" },
-} as const satisfies Record<RoutineRequestOperation["action"], { title: string; detail: string }>;
 const ROUTINE_REQUEST_FINGERPRINT_VERSION = 1 as const;
 
 export type { RoutineProposalInput, RoutineToolChangesInput, RoutineToolDefinitionInput, RoutineToolScheduleInput } from "./routine-request-schemas.ts";
@@ -75,6 +66,7 @@ export interface RoutineRequestOptionCard {
   answered?: string;
   dismissed?: boolean;
   expired?: boolean;
+  stopped?: boolean;
   requestId?: string;
   tool?: string;
   held?: string;
@@ -135,6 +127,8 @@ export interface ProposeRoutineRequestArgs {
   /** Caller/turn lease, checked synchronously right before the durable card append. */
   canCommit?: () => boolean;
   userRequest?: string;
+  review?: RoutineReview;
+  claims?: Set<string>;
 }
 
 export interface RoutineProposalResult {
@@ -147,19 +141,12 @@ export interface RoutineProposalResult {
   timeZone: string;
 }
 
-interface RoutineCardCopy {
-  title: string;
-  summary: string;
-  detail: string;
-  nextRunAt: number | null;
-  tool: "schedule_routine" | "manage_routine";
-}
-
 export type ResolveRoutineRequestResult =
   | { claimed: false; state: "not_found" }
   | { claimed: true; state: "invalid"; error: string; status: number }
   | { claimed: true; state: "already_settled"; behavior: string }
   | { claimed: true; state: "denied" }
+  | { claimed: true; state: "reviewed"; saved: number; failed: number }
   | {
       claimed: true;
       state: "applied";
@@ -452,6 +439,7 @@ function schedulePatch(
     type: "interval",
     everyMinutes: schedule.everyMinutes,
     anchorAt: schedule.anchorAt ?? (current.type === "interval" ? current.anchorAt : now),
+    ...(schedule.timeZone ? { timeZone: schedule.timeZone } : {}),
     ...(Object.hasOwn(schedule, "weekdays")
       ? { weekdays: schedule.weekdays === null ? null : [...schedule.weekdays!] }
       : {}),
@@ -470,12 +458,13 @@ function effectiveSchedule(
   if (incoming.type !== "interval") {
     return incoming.type === "once"
       ? { type: "once", at: incoming.at }
-      : { type: "daily", time: incoming.time, weekdays: [...incoming.weekdays] };
+      : { ...incoming, weekdays: [...incoming.weekdays] };
   }
   const previous = current.type === "interval" ? current : undefined;
   const merged: Extract<RoutineRequestSchedule, { type: "interval" }> = {
     type: "interval",
     everyMinutes: incoming.everyMinutes,
+    ...(incoming.timeZone ?? previous?.timeZone ? { timeZone: incoming.timeZone ?? previous?.timeZone } : {}),
     ...(incoming.anchorAt !== undefined
       ? { anchorAt: incoming.anchorAt }
       : previous?.anchorAt !== undefined
@@ -529,38 +518,8 @@ function nextForOperation(operation: RoutineRequestOperation, manager: RoutineMa
   return nextOccurrence(schedule, now);
 }
 
-export function scheduleText(schedule: RoutineRequestSchedule, timeZone: string, engines?: LimitResetEngines, language?: string): string {
-  if (schedule.type === "cron") return `${routineCronText(schedule, language)} · Cron: ${schedule.expression}`;
-  if (schedule.type === "limit_reset") {
-    const name = engines?.name(schedule.engine) ?? schedule.engine;
-    return schedule.repeat === "every_reset" ? `Each time ${name}'s usage limit resets` : `When ${name}'s usage limit resets`;
-  }
-  const zone = plainTimeZone(timeZone);
-  if (schedule.type === "once") return `${formatInstant(schedule.at, timeZone)} ${zone}`;
-  if (schedule.type === "interval") {
-    const restricted = intervalHasRestrictions(schedule);
-    const cadence = schedule.anchorAt === undefined
-      ? restricted
-        ? `Every ${schedule.everyMinutes} minutes, cadence starting at confirmation; first run is the next allowed time`
-        : `Every ${schedule.everyMinutes} minutes, starting one interval after confirmation`
-      : `Every ${schedule.everyMinutes} minutes, anchored at ${formatInstant(schedule.anchorAt, timeZone)} ${zone}`;
-    const restrictions = [
-      schedule.weekdays?.length
-        ? `on ${plainWeekdays(schedule.weekdays)} (${zone})`
-        : null,
-      schedule.window ? `during ${plainClock(schedule.window.start)}–${plainClock(schedule.window.end)} ${zone}` : null,
-      schedule.endsAt !== undefined ? `until ${formatInstant(schedule.endsAt, timeZone)} ${zone}` : null,
-    ].filter((part): part is string => part !== null);
-    return restrictions.length ? `${cadence} · ${restrictions.join(" · ")}` : cadence;
-  }
-  return `${plainWeekdays(schedule.weekdays)} at ${plainClock(schedule.time)} ${zone}`;
-}
-
-function effectiveDefinition(operation: RoutineRequestOperation, manager: RoutineManager): RoutineRequestDefinition | null {
-  if (operation.action === "create") return operation.routine;
-  const existing = manager.listRoutines().find((routine) => routine.id === operation.routineId);
-  if (!existing) return null;
-  const base: RoutineRequestDefinition = {
+function savedDefinition(existing: Routine): RoutineRequestDefinition {
+  return {
     ...(existing.appAction ? { appAction: routineAppActionTarget.parse(existing.appAction) } : {}),
     name: existing.name,
     instructions: existing.prompt,
@@ -571,9 +530,16 @@ function effectiveDefinition(operation: RoutineRequestOperation, manager: Routin
     durationMinutes: existing.durationMinutes,
     ...(existing.timeoutMinutes === undefined ? {} : { timeoutMinutes: existing.timeoutMinutes }),
     ...(existing.continuity ? { continuity: true } : {}), ...(existing.sameConversation ? { sameConversation: true } : {}),
-    ...(existing.overlap ? { overlap: existing.overlap } : {}),
+    ...(existing.overlap === "queue" ? { overlap: existing.overlap } : {}),
     ...(existing.runOnStartup ? { runOnStartup: true } : {}),
   };
+}
+
+function effectiveDefinition(operation: RoutineRequestOperation, manager: RoutineManager): RoutineRequestDefinition | null {
+  if (operation.action === "create") return operation.routine;
+  const existing = manager.listRoutines().find((routine) => routine.id === operation.routineId);
+  if (!existing) return null;
+  const base = savedDefinition(existing);
   if (operation.action !== "update") return base;
   const { schedule, timeoutMinutes, ...changes } = operation.changes;
   const merged: RoutineRequestDefinition = {
@@ -585,100 +551,6 @@ function effectiveDefinition(operation: RoutineRequestOperation, manager: Routin
   else if (timeoutMinutes !== undefined) merged.timeoutMinutes = timeoutMinutes;
   if (runsOnce(merged.schedule)) delete merged.runOnStartup;
   return merged;
-}
-
-function cardCopy(
-  operation: RoutineRequestOperation,
-  manager: RoutineManager,
-  timeZone: string,
-  now: number,
-  engines?: LimitResetEngines,
-  language?: string,
-): RoutineCardCopy {
-  const definition = effectiveDefinition(operation, manager);
-  const actionCopy = ACTION_COPY[operation.action];
-  const actionLabel = actionCopy.title;
-  const name = redactSecretsInText(definition?.name ?? "routine");
-  const forBot = operation.forBot;
-  const forSuffix = forBot ? ` for @${redactSecretsInText(forBot.name)}` : "";
-  const title = `${actionLabel} “${name}”${forSuffix}?`;
-  if (!definition) {
-    return {
-      title,
-      summary: title,
-      detail: `Action: ${actionCopy.detail}\nName: ${name}`,
-      nextRunAt: null,
-      tool: "manage_routine",
-    };
-  }
-  const nextRunAt = nextForOperation(operation, manager, now, engines);
-  const scheduleTimeZone = definition.schedule.type === "cron" ? definition.schedule.timeZone : timeZone;
-  const when = operation.action === "run_now" ? "Now" : scheduleText(definition.schedule, timeZone, engines, language);
-  const destination = definition.runOn === "cloud" ? "Bot’s current model on its cloud desktop" : "Bot’s current model, where it usually works";
-  const current = operation.action === "create"
-    ? null
-    : manager.listRoutines().find((routine) => routine.id === operation.routineId) ?? null;
-  const remainsPaused = operation.action === "update" && current?.enabled === false;
-  const deferredInterval = definition.schedule.type === "interval" && definition.schedule.anchorAt === undefined;
-  const deferredRestrictedInterval = deferredInterval &&
-    definition.schedule.type === "interval" &&
-    intervalHasRestrictions(definition.schedule);
-  const nextDescription = remainsPaused
-    ? "None — this routine remains paused"
-    : deferredInterval
-      ? deferredRestrictedInterval
-        ? `Next allowed time after confirmation (${plainTimeZone(timeZone)})`
-        : "One interval after confirmation"
-      : nextRunAt !== null
-        ? formatInstant(nextRunAt, scheduleTimeZone)
-        : operation.action === "pause"
-          ? "None — this routine will be paused"
-          : operation.action === "delete"
-            ? "None — this routine will be deleted"
-            : definition.schedule.type === "limit_reset" ? "When that limit resets (the time is not known yet)" : "None";
-  const status = remainsPaused ? " · Remains paused" : "";
-  // Credential-shaped values never travel back through the bot's MCP response or into the transcript.
-  const visibleInstructions = redactSecretsInText(definition.instructions);
-  const timing = definition.timing ?? (operation.action === "create" ? defaultRoutineTiming(definition.schedule.type === "once" || definition.schedule.type === "limit_reset") : { type: "exact" as const });
-  const timingText = timing.type === "exact" ? serverLine(language, "server.routines.card.exact") : serverLine(language, "server.routines.card.flexible", { early: timing.earlyMinutes, late: timing.lateMinutes });
-  const resultsText = serverLine(language, definition.resultMode === "silent" ? "server.routines.card.resultsSilent" : "server.routines.card.resultsChat");
-  if (definition.appAction) {
-    const app = serverLine(language, definition.appAction.connectionId === "qoder-cn-desktop" ? "server.appActions.qoder" : definition.appAction.connectionId === "trae-cn-desktop" ? "server.appActions.trae" : "server.appActions.workbuddy");
-    const grant = serverLine(language, definition.appAction.kind === "bot-checkin" ? "server.appActions.botGrant" : "server.appActions.grant", { app, account: definition.appAction.accountName ?? app });
-    return { title, summary: `${name} · ${when} · ${grant}`, detail: [grant, `Schedule: ${when}`, `Next run: ${nextDescription}`, timingText, resultsText].join("\n"), nextRunAt, tool: operation.action === "create" ? "schedule_routine" : "manage_routine" };
-  }
-  return {
-    title,
-    summary: `${actionLabel} “${name}”${forSuffix} · ${when} · ${destination} · ${timingText} · ${resultsText}${status}`,
-    detail: [
-      `Action: ${actionCopy.detail}`,
-      `Name: ${name}`,
-      ...(forBot ? [`For: @${redactSecretsInText(forBot.name)} — each run uses that bot's AI and permissions`] : []),
-      `Schedule: ${when}`,
-      `Next run: ${nextDescription}`,
-      ...(definition.schedule.type === "cron" && nextRunAt !== null && operation.action !== "run_now"
-        ? [`Next 3 runs (${plainTimeZone(scheduleTimeZone)}): ${nextCronRuns(definition.schedule, now, 3).map((at) => formatInstant(at, scheduleTimeZone)).join(" · ")}`]
-        : []),
-      `Runs on: ${destination}`,
-      timingText,
-      resultsText,
-      ...(definition.timeoutMinutes === undefined ? [] : [`Run limit: ${definition.timeoutMinutes} minutes`]),
-      ...(definition.sameConversation || definition.continuity ? [`Continuity: ${definition.sameConversation ? serverLine(language, "server.routines.card.conversationKept") : "Carries the previous run's report into the next run"}`] : []),
-      ...(definition.overlap === "queue" ? ["While busy: Queue one scheduled run; skip further occurrences until it starts"] : []),
-      ...(operation.action === "update" && operation.changes.overlap === "skip" ? ["While busy: Skip overlapping scheduled occurrences"] : []),
-      ...(definition.runOnStartup || (operation.action === "update" && operation.changes.runOnStartup !== undefined)
-        ? [`On startup: ${definition.runOnStartup ? serverLine(language, "server.routines.card.runOnStartup") : "Runs only on its schedule"}`]
-        : []),
-      ...(operation.action === "create" || operation.action === "update"
-        ? [consequenceLine(definition.schedule, Boolean(definition.continuity), Boolean(definition.sameConversation), language)]
-        : []),
-      "",
-      "Instructions:",
-      visibleInstructions,
-    ].join("\n"),
-    nextRunAt,
-    tool: operation.action === "create" ? "schedule_routine" : "manage_routine",
-  };
 }
 
 function inputFromDefinition(definition: RoutineRequestDefinition, botId: string, now: number): RoutineInput {
@@ -873,18 +745,7 @@ function routineSnapshot(routine: Routine): RoutineRequestSnapshot | undefined {
   if (routine.attachments?.length) return undefined;
   if (redactSecretsInText(routine.name) !== routine.name || redactSecretsInText(routine.prompt) !== routine.prompt) return undefined;
   const snapshot: RoutineRequestSnapshot = {
-    ...(routine.appAction ? { appAction: routineAppActionTarget.parse(routine.appAction) } : {}),
-    name: routine.name,
-    instructions: routine.prompt,
-    schedule: requestSchedule(routine.schedule),
-    ...(routine.timing ? { timing: routine.timing } : {}),
-    ...(routine.resultMode ? { resultMode: routine.resultMode } : {}),
-    runOn: routine.runOn,
-    durationMinutes: routine.durationMinutes,
-    ...(routine.timeoutMinutes === undefined ? {} : { timeoutMinutes: routine.timeoutMinutes }),
-    ...(routine.continuity ? { continuity: true } : {}), ...(routine.sameConversation ? { sameConversation: true } : {}),
-    ...(routine.overlap === "queue" ? { overlap: "queue" as const } : {}),
-    ...(routine.runOnStartup ? { runOnStartup: true } : {}),
+    ...savedDefinition(routine),
     enabled: routine.enabled,
     ...(routine.target === "room-goal" ? { target: "room-goal" as const } : {}),
     ...(routine.groupId ? { groupId: routine.groupId } : {}),
@@ -938,7 +799,6 @@ export class RoutineRequestService {
     this.engines = options.engines;
   }
 
-  /** Writes the card without applying it, the first half of submit(); no production path stops here since Triggers v2. */
   async propose(args: ProposeRoutineRequestArgs): Promise<RoutineProposalResult> {
     return this.prepare(args);
   }
@@ -948,10 +808,110 @@ export class RoutineRequestService {
     return { ...proposal, state: proposal.result ? "applied" as const : "confirmation-required" as const };
   }
 
-  private async prepare(args: ProposeRoutineRequestArgs, submitted = false): Promise<RoutineProposalResult & {
-    result?: Extract<ResolveRoutineRequestResult, { state: "applied" }>;
-    appliedBy?: DirectApply;
-  }> {
+  async submitBatch(args: Omit<ProposeRoutineRequestArgs, "proposal">, proposals: unknown[]) {
+    if (proposals.length < 2 || proposals.length > 8) throw new RoutineRequestError("Send 2 to 8 related schedule changes.");
+    const drafts = (await Promise.all(mergeRoutineUpdates(proposals).map(proposal => this.draft({ ...args, proposal }, true)))).filter(d => !d.unchanged);
+    if (!drafts.length) throw new RoutineUnchanged();
+    const { botId, threadId, messageInput, payload } = drafts[0];
+    const automatic = drafts.every(draft => draft.automatic);
+    const targets = new Set<string>();
+    for (const { operation } of drafts) {
+      if (operation.forBot || operation.action !== "create" && operation.action !== "update") throw new RoutineRequestError("Only your own scheduled creates and updates can be grouped.");
+      revalidateOperation(operation, this.routines, botId, this.now());
+      const app = operation.action === "create" ? operation.routine.appAction : operation.changes.appAction;
+      const keys = [operation.action === "update" ? "id:" + operation.routineId : "new:" + JSON.stringify({ ...operation.routine, name: undefined })];
+      if (app) keys.push("app:" + app.connectionId);
+      for (const key of keys) {
+        if (targets.has(key)) throw new RoutineRequestError("Include each routine or check-in app once.");
+        targets.add(key);
+      }
+    }
+    const permission = this.canPersist?.(botId, threadId, !automatic);
+    if (permission && !permission.ok) throw new RoutineRequestError(permission.error, permission.status);
+    if (args.canCommit && !args.canCommit()) throw new RoutineRequestError("The requesting turn ended", 401);
+    const requestId = newId();
+    reserveRoutineChanges(args.claims, drafts.map(d => d.operation));
+    const batch = drafts.map(({ payload: request, copy }) => ({ request, summary: copy.summary, detail: copy.detail }));
+    const detail = batch.map(item => item.detail).join("\n\n");
+    messageInput.card = { ...messageInput.card, requestId, subtitle: detail, title: conversationLanguage(threadId) === "zh" ? "调整例行任务" : "Change routines",
+      ...(automatic ? { options: [], dismissed: true, autoApplied: true } : {}),
+      routineRequest: { ...payload, requestId, ...(!automatic ? { reviewRequired: true } : {}), batch } };
+    const message = this.store.appendMessage(threadId, messageInput);
+    if (automatic) {
+      const result = this.resolve({ botId, threadId, requestId, behavior: "allow" });
+      if (result.state !== "reviewed") throw new RoutineRequestError(result.state === "invalid" ? result.error : "Check the routine results before proceeding.", 409);
+    }
+    return { requestId, messageId: message.id, detail, appliedBy: drafts[0].grant, state: automatic ? "reviewed" as const : "confirmation-required" as const };
+  }
+
+  private resolveBatch(args: { botId: string; threadId: string; requestId: string; behavior?: string },
+    messageId: string, card: RoutineRequestOptionCard, group: RoutineRequestCardData): ResolveRoutineRequestResult {
+    const { threadId, botId } = args;
+    const invalid = (error: string): ResolveRoutineRequestResult => ({ claimed: true, state: "invalid", status: 409, error });
+    if (group.botId !== botId || group.threadId !== threadId || group.requestId !== args.requestId) return invalid("Wrong conversation.");
+    if (card.answered) return { claimed: true, state: "already_settled", behavior: card.answered };
+    if (card.expired || card.stopped) return invalid("This request expired.");
+    const batch = structuredClone(group.batch!);
+    if (!Array.isArray(batch) || batch.length < 1 || batch.length > 8) return invalid("Invalid routine group.");
+    const committed = new Map<string, string>();
+    try {
+      for (const item of batch) {
+        const request = routineRequestCardDataSchema.parse(item.request);
+        const op = request.operation;
+        if (request.threadId !== threadId || request.botId !== botId || op.forBot || op.action !== "create" && op.action !== "update") return invalid("Invalid routine target.");
+        const receipt = this.routines.routineRequestReceipt(request.requestId);
+        if (receipt) {
+          if (receipt.messageId !== messageId || receipt.fingerprintVersion !== ROUTINE_REQUEST_FINGERPRINT_VERSION ||
+            receipt.fingerprint !== routineRequestFingerprint(request, messageId)) return invalid("Invalid commit receipt.");
+          committed.set(request.requestId, receipt.resultId);
+        }
+      }
+      if (args.behavior === "deny" && !committed.size) {
+        if (!this.store.patchMessage(threadId, messageId, { card: { ...card, answered: "deny", held: undefined } })) return invalid("Could not record the decision.");
+        return { claimed: true, state: "denied" };
+      }
+      if (!committed.size) for (const { request } of batch) {
+        const op = request.operation;
+        revalidateOperation(op, this.routines, botId, this.now());
+        const app = op.action === "create" ? op.routine.appAction : op.action === "update" ? op.changes.appAction : undefined;
+        if (app) {
+          const current = this.prepareAppAction?.(botId, threadId, app.kind, app.connectionId);
+          if (!current || current.accountRef !== app.accountRef || current.connectionRevision !== app.connectionRevision ||
+            current.hostRef !== app.hostRef || current.connectionId !== app.connectionId) throw new RoutineRequestError("Connected account changed. Request a new review.", 409);
+        }
+      }
+    } catch (error) {
+      const detail = redactSecretsInText(error instanceof Error ? error.message : String(error)).slice(0, 500);
+      this.store.patchMessage(threadId, messageId, { card: { ...card, held: detail, ...(card.autoApplied ? { expired: true } : {}) } });
+      return invalid(detail);
+    }
+    for (const item of batch) {
+      const req = item.request, op = req.operation;
+      try {
+        const previous = committed.get(req.requestId);
+        if (committed.size && !previous) throw new RoutineRequestError("Interrupted. Verify the saved schedule before retrying.");
+        const before = !previous && op.action === "update" ? this.snapshotOf(op.routineId, botId) : undefined;
+        const id = previous ?? this.apply(req, messageId, routineRequestFingerprint(req, messageId));
+        req.resultId = id;
+        req.appliedAt = this.now();
+        const after = ownedRoutine(this.routines, id, botId);
+        if (after && !previous) req.undo = { name: after.name, appliedUpdatedAt: after.updatedAt, ...(before ? { before } : {}) };
+      } catch (error) {
+        const receipt = this.routines.routineRequestReceipt(req.requestId);
+        if (receipt?.messageId === messageId && receipt.fingerprint === routineRequestFingerprint(req, messageId)) {
+          req.resultId = receipt.resultId;
+          req.appliedAt = receipt.appliedAt;
+        } else item.error = redactSecretsInText(error instanceof Error ? error.message : String(error)).slice(0, 500);
+      }
+    }
+    const saved = this.store.patchMessage(threadId, messageId, { card: { ...card, answered: "allow", held: undefined, routineRequest: { ...group, batch, appliedAt: this.now() } } });
+    if (!saved) return invalid("Check the saved routines before proceeding.");
+    for (const { request } of batch) if (request.resultId) this.forgetSettledReceipt(request, messageId);
+    const count = batch.filter(item => item.request.resultId).length;
+    return { claimed: true, state: "reviewed", saved: count, failed: batch.length - count };
+  }
+
+  private async draft(args: ProposeRoutineRequestArgs, submitted: boolean) {
     const botId = text(args.botId, "botId", 128);
     const threadId = text(args.threadId, "threadId", 128);
     const at = this.now();
@@ -989,7 +949,17 @@ export class RoutineRequestService {
     const definition = effectiveDefinition(operation, this.routines);
     assertWorkbuddyRoutineDefinition(actionDefinition?.appAction ? definition : null, operation.action === "update" ? this.routines.listRoutines().find(routine => routine.id === operation.routineId) : undefined);
     const timeZone = definition?.schedule.type === "cron" ? definition.schedule.timeZone : this.timeZone();
-    const copy = cardCopy(operation, this.routines, timeZone, cardAt, this.engines, conversationLanguage(threadId));
+    const owner = operation.forBot?.botId ?? botId;
+    const remainsPaused = operation.action === "update" && ownedRoutine(this.routines, operation.routineId, owner)?.enabled === false;
+    const next = definition ? nextForOperation(operation, this.routines, cardAt, this.engines) : null;
+    const copy = cardCopy(operation, definition, next, remainsPaused, timeZone, cardAt, this.engines, conversationLanguage(threadId));
+    const current = operation.action === "create" ? null : ownedRoutine(this.routines, operation.routineId, owner);
+    const prior = current ? savedDefinition(current) : null;
+    const diff = prior && definition && operation.action === "update" ? routineDiff(prior, definition, timeZone, conversationLanguage(threadId) === "zh") : null;
+    if (diff?.details) payload.reviewDetails = diff.details;
+    if (diff?.text) copy.detail = copy.detail + "\n\n" + diff.text;
+    const needsGrant = !!actionDefinition?.appAction && !current?.appAction?.authorization;
+    const unchanged = submitted && (!needsGrant && diff?.fields.length === 0 || operation.action === "pause" && !current?.enabled || operation.action === "resume" && !!current?.enabled);
     const messageInput: Parameters<RoutineRequestStore["appendMessage"]>[1] = {
       role: "bot",
       kind: "options",
@@ -1003,10 +973,20 @@ export class RoutineRequestService {
       },
     };
     if (args.from) messageInput.from = args.from;
-    const owner = operation.forBot?.botId ?? botId;
-    const grant = submitted ? this.autoApply?.(botId, threadId, owner) ?? null : null;
-    const automatic = submitted && (!actionDefinition?.appAction || requested.directGrant);
-    // Check and append stay adjacent and synchronous, so no other proposal can interleave.
+    const full = () => this.autoApply?.(botId, threadId, owner) === "full-access";
+    const grant = submitted && !unchanged ? await routineGrant(operation, definition, prior, args.userRequest, full(), args.review) : null;
+    const automatic = grant !== null && (grant !== "full-access" || full());
+    if (submitted && !automatic) payload.reviewRequired = true;
+    return { botId, threadId, messageInput, automatic, grant, unchanged, copy, owner, operation, definition, requestId, payload, timeZone };
+  }
+
+  private async prepare(args: ProposeRoutineRequestArgs, submitted = false): Promise<RoutineProposalResult & {
+    result?: Extract<ResolveRoutineRequestResult, { state: "applied" }>;
+    appliedBy?: DirectApply | "auto-review";
+  }> {
+    const { botId, threadId, messageInput, automatic, grant, copy, owner, operation, definition, requestId, payload, timeZone, unchanged } = await this.draft(args, submitted);
+    if (unchanged) throw new RoutineUnchanged();
+    revalidateOperation(operation, this.routines, botId, this.now());
     const persistence = this.canPersist?.(botId, threadId, !automatic);
     if (persistence && !persistence.ok) {
       throw new RoutineRequestError(persistence.error, persistence.status);
@@ -1014,6 +994,7 @@ export class RoutineRequestService {
     if (args.canCommit && !args.canCommit()) {
       throw new RoutineRequestError("The requesting turn ended before this proposal could be saved", 401);
     }
+    reserveRoutineChanges(args.claims, [operation]);
     const before = automatic && (operation.action === "update" || operation.action === "delete")
       ? this.snapshotOf(operation.routineId, owner)
       : undefined;
@@ -1091,13 +1072,15 @@ export class RoutineRequestService {
   undo(args: { botId: string; threadId: string; requestId: string }): UndoRoutineRequestResult {
     const message = this.store
       .messagesFor(args.threadId)
-      .find((candidate) => candidate.card?.requestId === args.requestId && candidate.card.routineRequest);
+      .find(({ card }) => card?.routineRequest && (card.requestId === args.requestId || card.routineRequest.batch?.some(item => item.request.requestId === args.requestId)));
     const card = message?.card;
     if (!message || !card) return { claimed: false };
-    if (card.undone) return { claimed: true, state: "already_undone" };
+    const batch = card.routineRequest?.batch;
+    const child = batch?.find(item => item.request.requestId === args.requestId);
+    if (card.undone || child?.undone) return { claimed: true, state: "already_undone" };
     const cannot = (error: string, status = 409): UndoRoutineRequestResult => ({ claimed: true, state: "invalid", error, status });
-    if (!card.autoApplied || card.answered !== "allow") return cannot("Only a change that applied on its own can be undone here.");
-    const parsed = routineRequestCardDataSchema.safeParse(card.routineRequest);
+    if (card.answered !== "allow" || (batch ? !child?.request.undo || !child.request.resultId : !card.autoApplied && !card.routineRequest?.undo)) return cannot("Only a saved change can be undone here.");
+    const parsed = routineRequestCardDataSchema.safeParse(child?.request ?? card.routineRequest);
     if (!parsed.success) return cannot("This change can't be undone here.");
     const payload: RoutineRequestCardData = parsed.data;
     if (payload.botId !== args.botId || payload.threadId !== args.threadId) {
@@ -1116,7 +1099,8 @@ export class RoutineRequestService {
           return cannot("A routine run can't be undone.");
         case "create": {
           routineId = payload.resultId ?? "";
-          if (!routineId || !ownedRoutine(this.routines, routineId, owner)) return stale;
+          const current = ownedRoutine(this.routines, routineId, owner);
+          if (!routineId || !current || undo?.appliedUpdatedAt !== undefined && current.updatedAt !== undo.appliedUpdatedAt) return stale;
           this.routines.remove(routineId);
           break;
         }
@@ -1162,7 +1146,8 @@ export class RoutineRequestService {
     } catch (error) {
       return cannot(redactSecretsInText(error instanceof Error ? error.message : String(error)).slice(0, 500));
     }
-    this.store.patchMessage(args.threadId, message.id, { card: { ...card, undone: true } });
+    this.store.patchMessage(args.threadId, message.id, { card: batch && child ? { ...card, routineRequest: { ...card.routineRequest!,
+      batch: batch.map(item => item === child ? { ...item, undone: true } : item) } } : { ...card, undone: true } });
     return {
       claimed: true,
       state: "undone",
@@ -1215,6 +1200,7 @@ export class RoutineRequestService {
         status: 400,
       };
     }
+    if (rawPayload.batch) return this.resolveBatch(args, message.id, card, rawPayload);
     const parsedPayload = routineRequestCardDataSchema.safeParse(rawPayload);
     if (!parsedPayload.success) {
       if (card.answered) return { claimed: true, state: "already_settled", behavior: card.answered };
@@ -1278,7 +1264,7 @@ export class RoutineRequestService {
           receipt.appliedAt,
         );
       }
-      if (card.expired) {
+      if (card.expired || card.stopped) {
         return {
           claimed: true,
           state: "invalid",
@@ -1295,7 +1281,12 @@ export class RoutineRequestService {
         const refusal = this.validateTarget(payload.botId, payload.operation.forBot);
         if (refusal) throw new RoutineRequestError(refusal, 404, { terminal: true });
       }
+      const manual = !card.dismissed && payload.reviewRequired && !payload.operation.forBot && payload.operation.action !== "run_now";
+      const before = manual && (payload.operation.action === "update" || payload.operation.action === "delete") ? this.snapshotOf(payload.operation.routineId, args.botId) : undefined;
       const resultId = this.apply(payload, message.id, fingerprint);
+      const after = manual && ownedRoutine(this.routines, resultId, args.botId);
+      if (manual && before && !before.appAction && payload.operation.action === "delete") payload.undo = { name: before.name, before };
+      if (after) payload.undo = { name: after.name, appliedUpdatedAt: after.updatedAt, ...(before ? { before } : {}) };
       return this.settleApplied(args.threadId, message.id, card, payload, resultId);
     } catch (error) {
       const status = error instanceof RoutineRequestError ? error.status : 400;

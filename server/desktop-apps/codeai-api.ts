@@ -35,11 +35,14 @@ const timestampSchema = z.union([z.number().min(-8_640_000_000_000_000).max(8_64
   .nullish().transform(value => value == null ? undefined : new Date(value).toISOString());
 export type CodeAISession = z.infer<typeof sessionSchema>;
 export class CodeAIApi {
-  async get(origin: string, path: string, signal: AbortSignal): Promise<unknown> {
+  get(origin: string, path: string, signal: AbortSignal): Promise<unknown> {
+    return this.request(origin, path, signal);
+  }
+  private async request(origin: string, path: string, signal: AbortSignal, rename?: { name: string; projectPath: string }): Promise<unknown> {
     if (!/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(origin) || new URL(origin).port === "0" || !path.startsWith("/api/")) throw new CodeAIError("protocol");
     const controller = new AbortController(), timeout = setTimeout(() => controller.abort(), 8000);
     try {
-      const response = await fetch(`${origin}${path}`, { redirect: "error", signal: AbortSignal.any([signal, controller.signal]), headers: { accept: "application/json" } });
+      const response = await fetch(`${origin}${path}`, { redirect: "error", signal: AbortSignal.any([signal, controller.signal]), ...(rename && { method: "PATCH", body: JSON.stringify(rename) }), headers: { accept: "application/json", ...(rename && { "content-type": "application/json" }) } });
       if (response.status === 401 || response.status === 403) throw new CodeAIError("auth");
       if (!response.ok || !response.body) throw new CodeAIError("protocol");
       const reader = response.body.getReader(); let size = 0; const chunks: Uint8Array[] = [];
@@ -49,6 +52,11 @@ export class CodeAIApi {
       } finally { await reader.cancel().catch(() => {}); }
     } catch (error) { signal.throwIfAborted(); if (error instanceof CodeAIError) throw error; throw new CodeAIError(error instanceof SyntaxError ? "protocol" : "offline"); }
     finally { clearTimeout(timeout); }
+  }
+  async rename(origin: string, id: string, name: string, projectPath: string, signal: AbortSignal) {
+    if (!/^[a-z0-9][a-z0-9._-]{0,255}$/i.test(id)) throw new CodeAIError("protocol");
+    const result = await this.request(origin, `/api/sessions/${id}`, signal, { name, projectPath });
+    if (!z.object({ success: z.literal(true) }).safeParse(result).success) throw new CodeAIError("protocol");
   }
   async identity(source: CodeAISource, signal: AbortSignal): Promise<string> {
     const auth = z.object({ authMode: z.enum(["none", "access-key", "oauth"]) }).parse(await this.get(source.origin, "/api/auth/status", signal));

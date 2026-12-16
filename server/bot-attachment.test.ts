@@ -107,7 +107,7 @@ describe("saveBotAttachment", () => {
       roots: [WORK],
       guest: { root: "/home/cua/workspace", host: VM_HOME },
     });
-    expect(saved.attachment).toMatchObject({ kind: "file", mime: "application/pdf", name: "決算書.pdf",
+    expect(saved.attachment).toMatchObject({ kind: "file", mime: "application/pdf", name: "決算書.pdf", bytes: Buffer.byteLength("%PDF-1.4 fake"),
       source: realpathSync.native(join(VM_HOME, "reports", "nekoneko.pdf")) });
     expect(readFileSync(saved.attachment.path, "utf8")).toBe("%PDF-1.4 fake");
   });

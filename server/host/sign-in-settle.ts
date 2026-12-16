@@ -48,11 +48,12 @@ export function createSignInSettle(deps: SignInSettleDeps) {
     }
   };
 
-  const settle = (botId: string, threadId: string, messageId: string, outcome: "done" | "cancelled", saved?: { site: string }, rawNote?: unknown): SignInSettled => {
+  const settle = (botId: string, threadId: string, messageId: string, outcome: "done" | "cancelled", saved?: { site: string }, rawNote?: unknown, observed = false): SignInSettled => {
     const bot = store.bot(botId);
     const message = deps.signInMessage(botId, threadId, messageId);
     if (!bot || !message?.signIn) return { status: 404, body: { ...userError("serverError.signIn.requestMissing") } };
-    const card = message.signIn;
+    const card = observed ? { ...message.signIn, sessionObserved: true, resumeAt: undefined } : message.signIn;
+    if (card.stopped) return { status: 409, body: { error: "This request has stopped." } };
     if (card.superseded) return { status: 409, body: { ...userError("serverError.signIn.requestReplaced") } };
     if (card.answeredInChat) return { status: 409, body: { ...userError("serverError.signIn.answeredInChat") } };
     const settled = signInOutcome(card);
@@ -95,13 +96,13 @@ export function createSignInSettle(deps: SignInSettleDeps) {
     return settled;
   };
 
-  /** The person's own line answers every sign-in request still open in their conversation, as Done would. Work handed on
-   * that waited on those cards carries the line on (true: no new turn starts for it); a person's own conversation goes on
-   * with the turn the line starts, so the work parked there ends and nothing resumes it twice. */
   const answerInChat = (botId: string, threadId: string, line?: string): boolean => {
     const bot = store.bot(botId);
     if (!bot) return false;
-    const settled = answered(bot, threadId);
+    if (!line || !/^(?:我?已(?:经)?登录(?:了|成功)?|登录(?:完成|成功|好了)|i signed in(?:, go on)?|signed in|i(?: am|'m) signed in|logged in|bin angemeldet)[.!。！]?$/iu.test(line.trim())) return false;
+    const pending = store.activePath(threadId).filter(({ signIn: c }) => c && !c.stopped && signInWaits(c) && (!c.instruction || c.need === "sign_in"));
+    if (pending.length !== 1) return false;
+    const settled = answered(bot, threadId, [pending[0]!.id]);
     const parked = deps.parkedDirect(threadId);
     const card = settled.find((one) => parked?.cards?.includes(one.id));
     if (!parked || !card || deps.resumableCards(threadId, parked.startedAt ?? parked.createdAt).some((open) => parked.cards!.includes(open.id))) return false;
@@ -116,21 +117,5 @@ export function createSignInSettle(deps: SignInSettleDeps) {
     if (bot) answered(bot, node.threadId, node.cards ?? []);
   };
 
-  /** The bot asked for a sign-in, then went on with that site in the same turn: the sign-in went through. */
-  const verified = (botId: string, threadId: string, since: number): void => {
-    const bot = store.bot(botId);
-    if (!bot) return;
-    const path = store.activePath(threadId);
-    path.forEach((message, index) => {
-      const card = message.signIn;
-      if (message.kind !== "signin" || !card || isHandoff(card) || message.at < since || card.stopped || !signInWaits(card)) return;
-      const site = card.site.toLowerCase();
-      const used = path.slice(index + 1).some((row) => row.kind === "activity" && row.tool?.ok === true && (row.tool.input ?? "").toLowerCase().includes(site));
-      if (!used) return;
-      handPlaceBack(bot, threadId, message.id, card.place, false);
-      store.patchMessage(threadId, message.id, { signIn: { ...card, done: true, resumed: true, error: undefined } });
-    });
-  };
-
-  return { settle, expire, answerInChat, answeredElsewhere, verified };
+  return { settle, expire, answerInChat, answeredElsewhere };
 }

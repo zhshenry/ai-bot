@@ -136,6 +136,10 @@ test("Pi queues only the confirmed native Codex message and controls the exact s
     expect(nativeCalls.filter(call => call.method === "thread/loaded/list").at(-1)?.params).toEqual({ cursor: loadedNext, limit: 1 });
     expect(JSON.parse((await call(fixture, bot, { application: "codex", action: "bindings" })).output).threads).toEqual([]);
     await fixture.request("PATCH", `/api/bots/${bot.id}`, { toolScope: {} });
+    const rename = { ...args, action: "rename", title: "Updated title" };
+    const renamed = await call(fixture, bot, rename, { decision: "allow", beforeApproval: () => expect(read().threads[0].name).toBe("Existing fixture") });
+    expect(JSON.parse(renamed.output)).toMatchObject({ status: "renamed", threadId, title: rename.title });
+    expect(read().threads[0].name).toBe(rename.title);
     const queue = { ...args, action: "queue", message: "Approved message" };
     const denied = await call(fixture, bot, queue, { decision: "deny", beforeApproval: () => expect(read().queue).toBeUndefined() });
     expect(denied.ok).toBe(false);

@@ -42,7 +42,7 @@ export function createLocalAppsHost(deps: {
   mintDesktop?: Parameters<typeof createPeerHost>[0]["mint"];
 }) {
   const office = new NativeOfficeConnections({ supported: deps.supported, dataDir: deps.dataDir, servers: () => deps.cfg().mcpServers ?? {}, config: deps.config, mailAllowed: (owner, name, args) => {
-    const bot = deps.bot(owner.botId), canonical = welinkMailTool(name, args) ?? (name === "WELINK_READ" ? name : undefined);
+    const bot = deps.bot(owner.botId), canonical = welinkMailTool(name, args) ?? (name === "WELINK_READ" || name === "WELINK_WRITE" ? name : undefined);
     return Boolean(bot && (!bot.mcpServers || bot.mcpServers.includes("welink")) && canUseMcpServer(bot.toolScope, "welink") && allowsTool(bot.toolScope, { kind: "mcp", server: "welink", name }, args) && canonical && allowsTool(bot.toolScope, { kind: "mcp", server: "welink", name: canonical }, args));
   } });
   const fixture = process.env.AI_BOT_TEST_WORKBUDDY_ORIGIN;

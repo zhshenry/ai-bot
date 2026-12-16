@@ -2,10 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowDown, ArrowDownToLine, Loader2, PackageOpen, RefreshCw, X } from "lucide-react";
+import { ArrowDown, ArrowDownToLine, ExternalLink, Loader2, PackageOpen, RefreshCw, X } from "lucide-react";
 
 import { updaterMessage, useUpdaterState, type UpdaterState } from "@/lib/updater";
-import { releaseHighlights } from "@/lib/release-highlights";
+import { updateSections } from "@/lib/release-highlights";
 import { RELEASES_URL, desktopAppVersion, openExternalLink } from "@/lib/app-links";
 import { productName } from "../lib/brand";
 import { BOT_BUTTON, botButtonStyle } from "@/lib/bot-button";
@@ -138,7 +138,10 @@ export function UpdateCard({
 
   const updater = window.ogb?.updater;
   const handoff = state.installMode === "handoff";
-  const highlights = releaseHighlights(state.releaseNotes);
+  const [expanded, setExpanded] = useState(false);
+  const { summary, all } = updateSections(state.releaseNotes);
+  const sections = expanded ? all : summary;
+  const canExpand = all.flatMap(group => group.items).length > summary.flatMap(group => group.items).length;
   const downloading = status === "downloading" || status === "preparing";
   const percent = status === "downloading" && state.percent != null ? Math.max(0, Math.min(100, Math.round(state.percent))) : null;
   const installing = status === "installing" || pending;
@@ -192,7 +195,7 @@ export function UpdateCard({
         aria-labelledby="update-card-title"
         aria-describedby="update-card-note"
         data-update-card
-        className="animate-pop-in relative w-full max-w-[420px] rounded-2xl border border-hairline/50 bg-panel p-6 shadow-2xl shadow-black/50"
+        className="animate-pop-in relative flex max-h-[calc(100dvh-2rem)] w-full max-w-[420px] flex-col overflow-y-auto rounded-2xl border border-hairline/50 bg-panel p-6 shadow-2xl shadow-black/50"
       >
         <button
           type="button"
@@ -216,30 +219,43 @@ export function UpdateCard({
           </div>
         </div>
 
-        {highlights.length > 0 && (
-          <div className="mt-5">
-            <h3 className="text-[12px] font-semibold uppercase tracking-[0.06em] text-ink-secondary">{t("update.card.whatsNew")}</h3>
-            <ul className="mt-2 space-y-2">
-              {highlights.map((line) => (
-                <li key={line} className="flex gap-2.5 text-[14px] leading-5 text-ink">
-                  <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
-                  <span className="min-w-0">{line}</span>
-                </li>
+        {sections.length > 0 && (
+          <>
+            <h3 className="mt-5 text-[14px] font-semibold text-ink">{t("update.card.whatsNew")}</h3>
+            <div id="update-sections" tabIndex={0} key={String(expanded)} className="mt-2 min-h-16 space-y-4 overflow-y-auto overscroll-contain pe-2">
+              {sections.map(({ title, items }) => (
+                <section key={title}>
+                  {title && <h4 className="mb-1.5 text-[13px] font-medium text-ink-secondary">{title}</h4>}
+                  <ul className="space-y-2">
+                    {items.map((line, index) => (
+                      <li key={index} className="flex gap-2.5 text-[14px] leading-5 text-ink">
+                        <span aria-hidden className="mt-2 size-1.5 shrink-0 rounded-full bg-accent" />
+                        <span className="min-w-0 [overflow-wrap:anywhere]">{line}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
               ))}
-            </ul>
-          </div>
+            </div>
+          </>
         )}
-        <button
-          type="button"
-          onClick={() => void openExternalLink(RELEASES_URL)}
-          className={cn(highlights.length > 0 ? "mt-3" : "mt-5", "block text-[13px] font-medium leading-5 text-accent hover:underline")}
-        >
-          {t("update.card.allNotes")}
-        </button>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[13px] font-medium leading-5 text-accent">
+          {canExpand && (
+            <button type="button" aria-controls="update-sections" aria-expanded={expanded}
+              className="hover:underline" onClick={() => setExpanded(!expanded)}>
+              {t(expanded ? "update.card.collapse" : "update.card.expand")}
+            </button>
+          )}
+          <button type="button" onClick={() => void openExternalLink(RELEASES_URL)}
+            className="inline-flex items-center gap-1 hover:underline">
+            {t("update.card.allNotes")}
+            <ExternalLink size={13} aria-hidden />
+          </button>
+        </div>
 
         {percent != null && (
           <div
-            className="mt-5 h-1.5 overflow-hidden rounded-full bg-control"
+            className="mt-5 h-1.5 shrink-0 overflow-hidden rounded-full bg-control"
             role="progressbar"
             aria-label={t("update.card.progress")}
             aria-valuemin={0}

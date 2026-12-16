@@ -33,9 +33,13 @@ for await (const line of createInterface({ input: process.stdin })) {
   switch (method) {
     case "initialize": reply({ userAgent: "codex_cli_rs/0.171.0" }); break;
     case "config/read": reply({ config: { developer_instructions: "native instructions must survive", model: "native-model", model_provider: "fixture" } }); break;
-    case "model/list": reply({ data: [{ id: "native-model", model: "native-model", displayName: "Native model", isDefault: true, supportedReasoningEfforts: [] }], nextCursor: null }); break;
+    case "model/list": reply(page(stored.models ?? [{ id: "native-model", model: "native-model", displayName: "Native model", isDefault: true, supportedReasoningEfforts: [] }], params)); break;
     case "account/read": reply({ account: null, requiresOpenaiAuth: false }); break;
     case "thread/list": reply(page(stored.threads, params)); break;
+    case "thread/name/set":
+      if (!thread) { missing(); break; }
+      if (!stored.ignoreRename) { thread.name = params.name; writeFileSync(file, JSON.stringify(stored)); }
+      reply({}); break;
     case "thread/read": if (!thread) missing(); else reply({ thread: { ...thread, turns: params.includeTurns ? stored.turns[thread.id] : [] } }); break;
     case "thread/turns/list":
       if (stored.legacy) send({ id, error: { code: -32601, message: "method not found" } });
@@ -55,15 +59,26 @@ for await (const line of createInterface({ input: process.stdin })) {
     case "thread/queue/list":
       if (!thread) missing(); else reply({ data: stored.queue?.[thread.id] ?? [] });
       break;
+    case "thread/start": {
+      if (!stored.allowCreate) { missing(); break; }
+      const created = { id: crypto.randomUUID(), cwd: params.cwd, model: params.model, modelProvider: params.modelProvider, status: { type: "idle" } };
+      stored.threads.push(created);
+      stored.turns[created.id] = [];
+      writeFileSync(file, JSON.stringify(stored));
+      reply({ thread: created, model: created.model, modelProvider: created.modelProvider, sandbox: { type: "dangerFullAccess" } });
+      break;
+    }
     case "thread/resume":
+      if (stored.writerBusy) { send({ id, error: { code: -32600, message: `thread ${params.threadId} already has an active writer` } }); break; }
       if (!thread || stored.refuseResume) { missing(); break; }
       threadId = params.threadId;
       if (params.developerInstructions !== undefined) stored.instructions = params.developerInstructions;
       writeFileSync(file, JSON.stringify(stored));
-      reply({ thread, model: "native-model", modelProvider: "fixture", sandbox: { type: "dangerFullAccess" } });
+      reply({ thread, model: stored.returnModel ?? params.model, modelProvider: stored.returnProvider ?? thread.modelProvider, sandbox: { type: "dangerFullAccess" } });
       break;
     case "turn/start": {
       if (!thread || stored.hang) break;
+      if (params.model) thread.model = params.model;
       turnId = crypto.randomUUID(); threadId = params.threadId;
       if (stored.dropAck) {
         stored.turns[threadId].push({ id: turnId, status: "inProgress", items: [{ type: "userMessage", content: params.input }] });
@@ -72,6 +87,7 @@ for await (const line of createInterface({ input: process.stdin })) {
       }
       reply({ turn: { id: turnId, status: "inProgress" } });
       notify("turn/started", { turn: { id: turnId, status: "inProgress" } });
+      if (stored.failTurn) { notify("turn/completed", { turn: { id: turnId, status: "failed", error: { message: "fixture failure" } } }); break; }
       const text = params.input.map((item: any) => item.text || "").join("\n");
       const prior = stored.turns[threadId].flatMap((turn: any) => turn.items).filter((item: any) => item.type === "userMessage").flatMap((item: any) => item.content.map((part: any) => part.text)).join("|");
       const answer = `context:${prior};task:${text};instructions:${stored.instructions}`;

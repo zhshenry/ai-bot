@@ -9,10 +9,9 @@ import { ShortcutsPage } from "./ShortcutsPage";
 import { TokenUsagePage } from "./TokenUsagePage";
 import { BetaPage } from "./BetaPage";
 
-import { ImChannelsPage } from "./ImChannelsPage";
 
 const PAGES: Record<SettingsPageId, () => React.ReactNode> = {
-  app: AppPage, appearance: AppearancePage, island: IslandSettings, shortcuts: ShortcutsPage, ai: AiPage, usage: TokenUsagePage, im: ImChannelsPage, bots: BotsPage,
+  app: AppPage, appearance: AppearancePage, island: IslandSettings, shortcuts: ShortcutsPage, ai: AiPage, usage: TokenUsagePage, bots: BotsPage,
   desktops: DesktopsPage, data: DataPage, vault: VaultPage, beta: BetaPage, about: AboutPage,
 };
 

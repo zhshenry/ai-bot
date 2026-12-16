@@ -134,7 +134,7 @@ export interface Message extends Pick<import("../../shared/wire").WireMessage, "
   goalRun?: GroupGoalRunCardData; burst?: BurstCardData;
   call?: import("../../shared/wire").LiveCallRecord;
   channelMode?: "chat" | "goal";
-  tool?: { name: string; ok?: boolean; spoken?: string; setup?: boolean; claudeUpdate?: boolean; place?: PlaceRow; limitResetsAt?: number; partial?: boolean; summary?: string; input?: string; output?: string ; itemId?: string; outputPath?: string; fullResult?: boolean; clipped?: boolean; applicationReceipt?: import("../../shared/application-task").ApplicationReceipt; nameCode?: string; nameParams?: Record<string, string | number>; summaryCode?: string; summaryParams?: Record<string, string | number>; rescue?: import("../../shared/first-reply-rescue").FirstReplyRescue; step?: import("../../shared/turn-progress").LiveStep; whose?: { person: string; app: string }; label?: string; problem?: string };
+  tool?: { name: string; ok?: boolean; spoken?: string; setup?: boolean; claudeUpdate?: boolean; place?: PlaceRow; limitResetsAt?: number; partial?: boolean; summary?: string; input?: string; output?: string ; itemId?: string; outputPath?: string; fullResult?: boolean; clipped?: boolean; gitReceipt?: import("../../shared/git-receipt").GitReceipt; applicationReceipt?: import("../../shared/application-task").ApplicationReceipt; nameCode?: string; nameParams?: Record<string, string | number>; summaryCode?: string; summaryParams?: Record<string, string | number>; rescue?: import("../../shared/first-reply-rescue").FirstReplyRescue; step?: import("../../shared/turn-progress").LiveStep; whose?: { person: string; app: string }; label?: string; problem?: string };
   steered?: boolean;
   via?: "api" | "call";
   callId?: string;
@@ -473,7 +473,7 @@ export type AppSettingsSection = SettingsPageId | LegacySettingsPageId
   | "desktopWorkspaces" | "organization" | "cloudAccount" | "experimental" | "connections" | "decisionModel" | "imageGeneration"
   | "engines" | "companion" | "remote" | "computer" | "logins" | "botAccess" | "activity" | "backups" | "workspaces"
   | "skills" | "import" | "updates" | "phone" | "general" | "islandSettings";
-export type SettingsPageId = "app" | "appearance" | "island" | "shortcuts" | "ai" | "usage" | "im" | "bots" | "desktops" | "data" | "vault" | "beta" | "about";
+export type SettingsPageId = "app" | "appearance" | "island" | "shortcuts" | "ai" | "usage" | "bots" | "desktops" | "data" | "vault" | "beta" | "about";
 export type LegacySettingsPageId = "overview" | "devices" | "transfer" | "storage" | "people" | "installations" | "account" | "plan" | "personalization" | "features";
 
 export type BotSettingsSection =
@@ -525,7 +525,7 @@ export interface AppState {
   webhookIngress: WebhookIngressStatus | null;
   settingsOpen: boolean;
   pluginsOpen: boolean;
-  pluginsSurface: "apps" | "mcp" | "local-ai";
+  pluginsSurface: "apps" | "mcp" | "local-ai" | "messaging";
   botCreationPending: boolean;
   computerOpen: boolean;
   activeRightPanel: "bot" | "computer";
@@ -732,7 +732,7 @@ export type Action =
   | { type: "notice"; notice: AppState["notice"] }
   | { type: "revealThread"; threadId: string }
   | { type: "toggleSettings"; open?: boolean; section?: BotSettingsSection; botId?: string }
-  | { type: "togglePlugins"; open?: boolean; surface?: "apps" | "mcp" | "local-ai" }
+  | { type: "togglePlugins"; open?: boolean; surface?: "apps" | "mcp" | "local-ai" | "messaging" }
   | { type: "toggleComputer"; open?: boolean; botId?: string }
   | { type: "setActiveRightPanel"; panel: "bot" | "computer" }
   | { type: "openDataResult"; botId: string; cardId: string }
@@ -2061,6 +2061,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const navigation = new Map<string, number>();
     const roomAnswer = roomAnswers(() => stateRef.current, rawDispatch);
     const olderPagesInFlight = new Set<string>();
+    const decisions = new Map<string, Array<(message: string) => void>>();
     const newTaskOnce = createNewTaskOnce(), runNewChat = createNewChat({ state: () => store.getState(), rawDispatch, dispatch: (action) => wrapped(action), showError: (error) => showError(error),
       settled: (botId, threadId) => waitForExecutionSettings(stateRef.current.bots.filter((bot) => bot.id === botId), threadId), navigated: (botId) => navigation.set(botId, (navigation.get(botId) ?? 0) + 1), create: (botId, projectId) => botPatchQueue.flush(botId).then(() => api<{ bot: Bot }>(`/api/bots/${botId}/tasks`, { method: "POST", body: JSON.stringify({ projectId }) })) });
     let creatingBot = false;
@@ -2369,6 +2370,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           }).catch(showError);
           break;
         case "decideRequest": {
+          const key = JSON.stringify([action.threadId, action.requestId]);
+          const running = decisions.get(key);
+          if (running) {
+            if (action.onError) running.push(action.onError);
+            break;
+          }
+          const failures = action.onError ? [action.onError] : [];
+          decisions.set(key, failures);
           const respond = () =>
             api(`/api/threads/${action.threadId}/respond`, {
               method: "POST",
@@ -2397,14 +2406,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               const response = await respond();
               if (response?.settlementPending && typeof response.message === "string") {
                 if (!action.inlineError || !action.onError) showError(new Error(response.message));
-                action.onError?.(response.message);
+                failures.forEach(report => report(response.message));
               }
             })
             .catch((error) => {
               // A failed settings flush or grant save stops the response so work never resumes under a stale approval level.
               if (!action.inlineError || !action.onError) showError(error);
-              action.onError?.(error instanceof Error ? error.message : String(error));
-            });
+              failures.forEach(report => report(error instanceof Error ? error.message : String(error)));
+            }).finally(() => decisions.delete(key));
           break;
         }
         case "answerCard": {

@@ -33,7 +33,7 @@ export function pageMessage(message: Message): Message | Record<string, unknown>
   if (output === undefined || output.length <= TOOL_OUTPUT_PREVIEW) return slim;
   const request = applicationRequest(message);
   const result = request && applicationResult(request, tool);
-  const receipt = result && { status: result.status, sessionId: result.sessionId };
+  const receipt = result && { status: result.status, sessionId: result.sessionId, ...(result.reason && { reason: result.reason }) };
   return { ...slim, tool: { ...tool, ...(receipt && { applicationReceipt: receipt }), output: toolResultPrefix(output, TOOL_OUTPUT_PREVIEW), clipped: true } };
 }
 

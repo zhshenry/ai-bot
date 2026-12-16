@@ -1,6 +1,7 @@
 // A bot's question to the person, whatever asked it: a pick from its choices, its own words, or both. The same card
 // answers in the chat, in the inbox's copy of it and in the inbox panel.
-import { useMemo, useRef, useState } from "react";
+import { useContext, useMemo, useRef, useState } from "react";
+import { RoutineRecordAction } from "./RoutineRecordAction";
 import { useStore, type Message } from "@/state/store";
 import { t } from "@/lib/i18n";
 import {
@@ -43,13 +44,15 @@ const TITLE_MAX = 160;
 function QuestionNavigation({ active, count, readOnly = false, sending = false, onBack, onNext, onSkip }: {
   active: number; count: number; readOnly?: boolean; sending?: boolean; onBack(): void; onNext(): void; onSkip?(): void;
 }) {
+  const record = useContext(RoutineRecordAction);
   return <div className="answer-navigation">
+    {record}
     {count > 1 && <AnswerProgress active={active} count={count} label={t("question.step", { index: active + 1, count })} />}
     <div className="answer-navigation-actions">
       {(active > 0 || readOnly) && <button type="button" className={ASK_SECONDARY_BUTTON} disabled={sending || active === 0} onClick={onBack}>{t("question.back")}</button>}
       {!readOnly && <button type="button" className={ASK_SECONDARY_BUTTON} disabled={sending} onClick={onSkip}>{t("question.skip")}</button>}
       <button type="button" className={readOnly ? ASK_SECONDARY_BUTTON : ASK_DARK_PRIMARY} disabled={sending || readOnly && active === count - 1} onClick={onNext}>
-        {sending ? t("question.sending") : !readOnly && active === count - 1 ? t("question.done") : t("question.next")}
+        {sending ? t("question.sending") : !readOnly && active === count - 1 ? t(record === undefined ? "question.done" : "question.submit") : t("question.next")}
       </button>
     </div>
   </div>;

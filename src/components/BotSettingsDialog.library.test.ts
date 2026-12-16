@@ -53,7 +53,7 @@ describe("Bot panel library and resource navigation", () => {
   it("routes the computer shortcuts to the corresponding view without changing the bot", () => {
     fixture.section = "access";
     show();
-    for (const view of ["browser", "data", "files"]) {
+    for (const view of ["browser", "data"]) {
       click(`[data-panel-tabpanel="computer"] [data-panel-row="${view}"]`);
       expect(localStorage.getItem("aibot-computer-panel-view:" + bot.id)).toBe(view);
       expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "toggleComputer", open: true });

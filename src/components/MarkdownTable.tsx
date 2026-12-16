@@ -1,7 +1,7 @@
 import { Children, cloneElement, isValidElement, useMemo, type ReactElement, type ReactNode } from "react";
 import { RichTable, type TableCell, type TableColumn } from "./RichTable";
 
-type Element = ReactElement<{ children?: ReactNode; align?: string; alt?: string }>;
+type Element = ReactElement<{ children?: ReactNode; align?: string; style?: { textAlign?: string }; alt?: string }>;
 const elements = (children: ReactNode): Element[] => Children.toArray(children).filter(isValidElement) as Element[];
 function plain(node: ReactNode): string {
   if (typeof node === "string" || typeof node === "number") return String(node);
@@ -34,9 +34,10 @@ export function MarkdownTable({ children, direction }: { children?: ReactNode; d
     const head = sections.find((section) => section.type === "thead");
     const body = sections.find((section) => section.type === "tbody");
     const cell = (element: Element): TableCell => ({ text: plain(element.props.children), content: cellContent(element.props.children) });
-    const columns: TableColumn[] = elements(elements(head?.props.children)[0]?.props.children).map((element) => ({
-      ...cell(element), align: element.props.align === "left" || element.props.align === "right" || element.props.align === "center" ? element.props.align : undefined,
-    }));
+    const columns: TableColumn[] = elements(elements(head?.props.children)[0]?.props.children).map((element) => {
+      const align = element.props.align ?? element.props.style?.textAlign;
+      return { ...cell(element), align: align === "left" || align === "right" || align === "center" ? align : undefined };
+    });
     const rows = elements(body?.props.children).map((row) => elements(row.props.children).map(cell));
     return { columns, rows };
   }, [children]);

@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
+import { executableTarget } from "./executable-target.mjs";
 
 import {
   CLOUDFLARED_ASSETS,
   CLOUDFLARED_VERSION,
-  executableTarget,
   parsePrepareCloudflaredArgs,
   releaseBytes,
   sha256,
@@ -145,6 +145,13 @@ describe("pinned cloudflared packaging", () => {
     expect(parsePrepareCloudflaredArgs(["--current", "--root", "/srv/aibot"])).toEqual({ current: true, root: "/srv/aibot" });
     expect(() => parsePrepareCloudflaredArgs(["--root"])).toThrow(/Usage:/);
     expect(() => parsePrepareCloudflaredArgs(["--root", "/a", "--root", "/b"])).toThrow(/Usage:/);
+  });
+
+  it("keeps cloudflared out of desktop builds", () => {
+    expect(packageJson.scripts["package:prepare"]).not.toContain("cloudflared");
+    for (const file of ["../electron-builder.yml", "bundle-server.mjs", "prepare-browser.mjs"]) {
+      expect(readFileSync(new URL(file, import.meta.url), "utf8"), file).not.toContain("cloudflared");
+    }
   });
 
   it("uses the app launcher while keeping package preparation explicit", () => {

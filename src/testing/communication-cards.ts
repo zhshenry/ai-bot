@@ -38,6 +38,30 @@ export function communicationRecord(kind: "message" | "mail"): Message {
   } };
 }
 
+export function mailQueryExample(): Message[] {
+  const at = (hour: number, minute: number) => new Date().setHours(hour, minute, 0, 0);
+  const identity = { accountKey: "fixture-mail", mailboxVerified: true, mailbox: "me@example.test" };
+  const meeting = { conversationId: "meeting", subject: "需求评审会议安排" };
+  const items = [
+    { id: "review", subject: "项目评审意见", from: { name: "张三", address: "zhang@example.test" }, time: at(10, 30), preview: "我看过新版原型了，首页的操作顺序清楚多了。还有三处需要在下午评审前调整，具体位置我标在附件里了。", hasAttachments: true, bodyKey: "review-key" },
+    { ...meeting, id: "reply", time: at(10, 12), from: "林晓", preview: "302 会议室已订好，有投影和白板。请在中午 12 点前确认参会时间。", bodyKey: "mail-key" },
+    { id: "weekly", subject: "本周数据周报已更新", from: "陈晨", time: at(9, 45), preview: "本周新增用户增长 12%，分渠道数据已更新至共享目录。" },
+    { ...meeting, id: "self", time: at(9, 38), from: { name: "陈林", address: identity.mailbox }, preview: "我先核对一下日程。演示需要投影和白板，能帮忙确认一下会议室吗？" },
+    { ...meeting, id: "first", time: at(9, 15), from: "林晓", preview: "计划今天下午评审新版原型，大家 3 点方便吗？" },
+    { id: "plan", subject: "培训计划", from: "王五", time: at(9, 0), preview: "请确认培训时间。" },
+    { id: "schedule", subject: "下周日程", from: "李四", time: at(8, 30), preview: "请查收。" },
+  ];
+  const list = communicationQueries(true)[0]!;
+  list.tool!.output = JSON.stringify({ ...identity, kind: "welink-mail-messages", items, resume: { folder: "inbox" },
+    queryId: "mail-query", nextCursor: "older", coverage: { complete: false, reason: "more-messages" } });
+  return [list, ...items.slice(3, 5).map(item => {
+    const row = communicationRecord("mail");
+    row.id = "detail-" + item.id;
+    row.tool!.output = JSON.stringify({ ...identity, ...item, kind: "welink-mail-message", text: item.preview });
+    return row;
+  })];
+}
+
 export function communicationQueries(mail = false): Message[] {
   const at = (minute: number) => new Date(2026, 11, 16, 10, minute).getTime();
   const row = (id: string, output: object): Message => {
@@ -58,7 +82,7 @@ export function communicationQueries(mail = false): Message[] {
       items: [{ id: "1", sender: "陈晨", time: at(10 + index), preview: ["文档已更新。", "会议时间已确认。", "新版本已提交测试。"][index] }],
     })),
     row("history", JSON.parse(history.tool!.output!)),
-    row("team", { kind: "welink-messages", conversationName: "数据使能组", conversation: "group:team", coverage: { complete: false, reason: "more-messages" }, items: [
+    row("team", { kind: "welink-messages", queryId: "wm_0123456789abcdef_q1", nextCursor: "wm_0123456789abcdef_r1/3", conversationName: "数据使能组", conversation: "group:team", coverage: { complete: false, reason: "more-messages" }, items: [
       { id: "3", sender: "zhang.san", senderName: "张三", time: at(30), preview: "请大家在今天下班前提交绩效自评。" },
       { id: "2", sender: "zhang.wei", isSelf: true, time: at(28), preview: "好的，我会按时提交。", quotedText: "今天截止" },
       { id: "1", sender: "zhang.san", senderName: "张三", time: at(26), preview: "本周绩效安排", readRequired: true, bodyKey: "team-key" },

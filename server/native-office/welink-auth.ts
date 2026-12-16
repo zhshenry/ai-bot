@@ -1,3 +1,4 @@
+import { isWelinkSend } from "../../shared/welink-send.ts";
 import type { NativeOfficeAuth } from "../../shared/native-office.ts";
 import { OfficeCommandError, type officeRunner } from "./cli.ts";
 import { parseWelinkAuth, type PlatformAuth } from "./welink-auth-status.ts";
@@ -6,18 +7,21 @@ export { parseWelinkAuth } from "./welink-auth-status.ts";
 
 export interface WelinkBinding { executable: string; account: string }
 type Invoke = () => Promise<unknown>;
-type ToolHost = (binding: WelinkBinding, tool: string, signal: AbortSignal, invoke: Invoke, call?: { arguments: unknown; owner?: WelinkMailOwner }) => Promise<unknown>;
+type ToolHost = (binding: WelinkBinding, tool: string, signal: AbortSignal, invoke: Invoke, call?: { arguments: unknown; owner?: WelinkMailOwner; requestId?: string }) => Promise<unknown>;
 let toolHost: ToolHost | undefined;
 
 export function registerWelinkToolHost(host: ToolHost): () => void {
   toolHost = host;
   return () => { if (toolHost === host) toolHost = undefined; };
 }
-export function withWelinkTool(binding: WelinkBinding | undefined, method: string, params: unknown, signal: AbortSignal, invoke: Invoke, owner?: WelinkMailOwner): Promise<unknown> {
+export function withWelinkTool(binding: WelinkBinding | undefined, method: string, params: unknown, signal: AbortSignal, invoke: Invoke, owner?: WelinkMailOwner, requestId?: string): Promise<unknown> {
   const name = params && typeof params === "object" && "name" in params ? params.name : undefined;
   const args = params && typeof params === "object" && "arguments" in params ? params.arguments : {};
+  if (binding && owner && !toolHost && method === "tools/call" && typeof name === "string" && isWelinkSend(name, args)) {
+    return Promise.reject(new Error("IM send not started. The WeLink host is unavailable."));
+  }
   return binding && toolHost && method === "tools/call" && typeof name === "string" && (name === "WELINK_READ" || name === "WELINK_WRITE" || welinkMailTool(name, args))
-    ? toolHost(binding, name, signal, invoke, { arguments: args, owner }) : invoke();
+    ? toolHost(binding, name, signal, invoke, { arguments: args, owner, requestId }) : invoke();
 }
 
 export async function readWelinkAuth(runner: Pick<ReturnType<typeof officeRunner>, "run">, signal?: AbortSignal): Promise<PlatformAuth> {

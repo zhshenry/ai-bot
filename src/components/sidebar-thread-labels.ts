@@ -1,6 +1,7 @@
 import type { Bot, Task } from "@/state/store";
+import { peerWork } from "../../shared/peer-work";
 import { botOpensTo } from "@/state/thread-navigation";
-import { runningRoutineRuns, sidebarBotActivityTasks } from "./SidebarBotActivity";
+import { sidebarBotActivityTasks } from "./SidebarBotActivity";
 import { isArchived, isSnoozed, isWorking, orderedThreadList, threadRecency } from "./SidebarThreadRow";
 
 export const ACTIVE_DAYS = 7;
@@ -13,7 +14,7 @@ export type LabelTask = Task & { queued?: boolean };
 export interface LabelRow { task: LabelTask; status: LabelStatus; current: boolean; main: boolean; pinned: boolean }
 export interface ThreadLabels { rows: LabelRow[]; more: number; runningMore: number }
 
-type LabelBot = Pick<Bot, "threadId"> & Partial<Pick<Bot, "mainThreadId" | "tasks" | "busy" | "activity" | "unread" | "waitingForTeammates">>;
+type LabelBot = Pick<Bot, "threadId"> & Partial<Pick<Bot, "id" | "mainThreadId" | "tasks" | "busy" | "activity" | "unread" | "waitingForTeammates">>;
 
 /** The person started it: not a routine run, and not opened by a bot (its own new thread, a burst or a hand-off). */
 export const ownThread = (task: Pick<Task, "routineRunId" | "openedBy">): boolean => !task.routineRunId && !task.openedBy;
@@ -67,7 +68,7 @@ export function threadLabels(
   { unfolded, current, rowThreadId, now }: { unfolded: boolean; current?: string; rowThreadId: string; now: number },
 ): ThreadLabels {
   const main = botOpensTo(bot, false);
-  const attention: LabelTask[] = [...sidebarBotActivityTasks(bot as Bot, queued), ...runningRoutineRuns(bot as Bot)];
+  const attention = sidebarBotActivityTasks(bot as Bot, queued).filter(task => !bot.id || !peerWork(bot.id, task));
   const pins = pinnedThreads(bot).map((task) => ({ ...task, queued: Boolean(queued[task.threadId]?.length) }));
   const pinIds = new Set(pins.map((task) => task.threadId));
   const row = (task: LabelTask): LabelRow => ({ task, status: labelStatus(task), current: task.threadId === current, main: task.threadId === main, pinned: pinIds.has(task.threadId) });

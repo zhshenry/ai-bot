@@ -2,6 +2,8 @@ import { use } from "react";
 import { ChevronRight, MessagesSquare } from "lucide-react";
 import { openThread, useStore, type Message } from "@/state/store";
 import { useShowThreads } from "@/lib/thread-preferences";
+import { openBot } from "@/state/thread-navigation";
+import { peerWork } from "../../shared/peer-work";
 import { t } from "@/lib/i18n";
 import { activityText } from "@/lib/activity-text";
 import { cn } from "@/lib/cn";
@@ -26,7 +28,9 @@ export function ThreadChip({ message, threadId }: { message: Message; threadId?:
   // The helper's main chat is its talk with the person, not with the asker: that still opens there.
   const handoff = message.handoff, ended = handoff?.state === "done" || handoff?.state === "failed";
   const workThread = bot && ref.threadId !== bot.threadId && (bot.tasks ?? []).some((task) => task.threadId === ref.threadId);
-  const exchange = openExchange && !direct && asker && bot && asker.botId !== bot.id && workThread
+  const waiting = bot && /^chat\.notice\.waiting(Password|SignIn|Connect|Review|Approval|Answer)Elsewhere$/.test(tool.nameCode ?? "")
+    && bot.tasks?.some(task => task.threadId === ref.threadId && peerWork(bot.id, task));
+  const exchange = openExchange && !waiting && !direct && asker && bot && asker.botId !== bot.id && workThread
     ? { asker, helper: { botId: bot.id, name: bot.name, color: bot.color }, threadId: ref.threadId, ...(handoff ? { id: handoff.id, sentAt: message.at, ...(ended ? { endedAt: handoff.at } : {}) } : {}) }
     : null;
   const exchangeLabel = bot ? t("chat.handoffExchange.open", { name: bot.name }) : "";
@@ -50,7 +54,7 @@ export function ThreadChip({ message, threadId }: { message: Message; threadId?:
         <button
           type="button"
           data-thread-chip={ref.threadId}
-          onClick={() => openThread(dispatch, ref, state, showThreads)}
+          onClick={() => waiting ? openBot(dispatch, bot, showThreads) : openThread(dispatch, ref, state, showThreads)}
           title={t("chat.openThread", { title: ref.title })}
           className={cn("ui-pill", tool.ok === false && "text-danger")}
         >

@@ -1,0 +1,332 @@
+{
+  "schema": 3,
+  "requirement": "REL007",
+  "scope": "REL007 即时通讯入口的界面约定、需求和隔离验证截图。共用需求索引按当前完整指纹核验。",
+  "releaseNotes": {
+    "internalReason": "文档和隔离截图随消息入口迁移交付，用户可见内容已列入源码交接。"
+  },
+  "head": "a3c4903c873b4e2a2606a52ca057c1937545b8b0",
+  "files": [
+    {
+      "file": "DESIGN.md",
+      "object": "33aea0d8b0811e9b3570989efdbba0646c1791ac",
+      "sha256": "b5f8ccb7028e502d3a78c28379c02ccc4695aa2a89ef8bf352a91e47ef767779"
+    },
+    {
+      "file": "UX-CONTRACT.md",
+      "object": "370805b9add91c2c1fc61c04eea526241d7d5036",
+      "sha256": "c969d5bea7d702ae173f5a0c90760784e39afbf64ad223b0099e2e6a73b99cb9"
+    },
+    {
+      "file": "docs/requirements/README.md",
+      "object": "abb5be820fc4d3260011f7717847717d181c399e",
+      "sha256": "16a68545e7857ccc2eed2c417458455f049e2a93be0353d1b5e0a19318980c8d"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/proposal.md",
+      "object": "1c260b6780ccfb0e0e04a2a58b612db9f9b638b7",
+      "sha256": "0f02ba525252371fef00f9a66f9b719a533d936b0e02d5235cafcace6b67e369"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/qa.md",
+      "object": "5d22789491072112ea5b688673cc414709f52dd0",
+      "sha256": "b1454d8ccb7f75e5dacf38ebae1f05ee11b0b3187829ea6e153adf7518feb1c2"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/spec.md",
+      "object": "39ec0a7bd513d017c2b7d17ecddd8122a9e822d8",
+      "sha256": "8a47d727d3375186affe5b314ac1752174fa787fe6ffb7f2fd71cf0439af2837"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/tasks.md",
+      "object": "349b51671bfde38b82a98ddcacec95ad812ff0e5",
+      "sha256": "89db741b8ca8b1204b5204ee760296e28b16d207f030fc2fa3576baa2ce4315e"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/report.json",
+      "object": "a08ffc1dba4f7c67c4509e0f82d976613f7dc1cf",
+      "sha256": "94913672412c1d696c0af8ebbe587981a32d2623091cf1b43d5701db29fc18ab"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/apps.png",
+      "object": "3634150e406e0727723b7dbf35e57f758f2ec1fb",
+      "sha256": "30d25eadbf247152ffcad4ce9726c939b7cbf2fd3df0daac034354341b48cd6d"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/messaging.png",
+      "object": "0ee5efdfd0987f595b41d6e9f3e5dee4f9aa6736",
+      "sha256": "b5d3b580072d4f78de797c7390557b4011f12c6310cfad6500a64afa723bd0ee"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/qr.png",
+      "object": "cf4a0a9024c596f0692002c86bfbc05f2d6bb77a",
+      "sha256": "129eed4524bbdb26c216247f616585ff12e47a441948af9920e9459f48620395"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/weixin.png",
+      "object": "9c2618103334a91b0f26adf600921fc8e8b4be56",
+      "sha256": "3655ca2df95c13571c557ea7e5fb15b57f9a2c2a450b33933c2b8a429e9dd4cc"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/weixin-mobile.png",
+      "object": "3937054fe80c03252c4e2879150f9caebb26be90",
+      "sha256": "95f81a23118612d851a53fe9b805873db4db2f345a8a8fe603788ad6b462ed5a"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/qq.png",
+      "object": "de1063e97e0684d0da30d1bda2779f56b2951581",
+      "sha256": "1598aaaed7be5f8270c4ffaf777871514a99a56b67312b30e65b408426784aea"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/qq-mobile.png",
+      "object": "2a97ee292946db6c247a0b9c36b264992ade0c4b",
+      "sha256": "2574d7be8e5675c3b31fcaf93da2e8d495a09d1b02995237754da6d2b821bf21"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/feishu.png",
+      "object": "67b9bd3204769b208a06c750b0f3e8a9b286d849",
+      "sha256": "ccf28ca9288baabe146cdb7f3222c8e672d481d6fb01313fb3cf4fed8e1c2424"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/feishu-mobile.png",
+      "object": "04c39cc98c9a172b719c8bdd8d2384521b047bf5",
+      "sha256": "90b439142465c9c93cc93da01766ab5d6e0af67abdbfa282b97692b68608f39f"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/connected.png",
+      "object": "26bb89fa99a8e328ee8c72a6b49a13efc0bc5c19",
+      "sha256": "9bcdd3868d9ee591de4e23ecdf0a592903ee80fbe10944d9851ee9e963c25dc9"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/apps-mobile.png",
+      "object": "cb9acd8c5e312abff9af000218cc5d10e197ca1e",
+      "sha256": "1e1c3a6344fe7295c363d8331697ccdc92bc02d54eceba2f80330ade2acef402"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/messaging-en.png",
+      "object": "f4f2318bdf3e6b02c288ae1a9ec0ba67bbe08e3c",
+      "sha256": "c4b47655b05373ff5531e52d6753ad2dd5408fc83c500d14dfef8cc3fbe02a73"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/messaging-en-mobile.png",
+      "object": "9671c24d3e8394d83a65381a477ecc26a2633482",
+      "sha256": "017d0c882340068adb6156ed74b642e06322236c6e98e199929120c37db2bab6"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/weixin-en-mobile.png",
+      "object": "29da4cab17e375114752a01419f9e6e291e759de",
+      "sha256": "6a6471b48c3b5c270ed01f8c8b2a35acf0d9bea5b660e4e25fd244184c748519"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/qq-en-mobile.png",
+      "object": "89b1860a0f6f0ba12a826eb9a9c2f1d869622698",
+      "sha256": "b83f4d1deb8d641bb359f21d1b5d9eebc77a3af12f7b198d59ec669809c9f5e6"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/evidence/messaging-20261216/ui/feishu-en-mobile.png",
+      "object": "5405498691fc97af4a961fe9b336b6b19f4a087c",
+      "sha256": "c77079e269d617cd05446dab240390d315016c82b8e70720b3f448e54e042ea7"
+    }
+  ],
+  "remaining": [
+    "完整 Windows 八片验证未修改关联消费者，发行前须认证准确候选。未发布，真实厂商账号未验。"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-16T08:50:01.178Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-16T08:50:01.254Z",
+      "finishedAt": "2026-12-16T08:50:46.946Z",
+      "sha256": "64b721c3619b1fef7c4a24f84868bb09fd86c7d87cb83946b4bffdd369864992"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-16T08:50:46.950Z",
+      "finishedAt": "2026-12-16T08:51:23.752Z",
+      "sha256": "46743679e6e6c4131211bac19be49c3fee78bd04eab88f7054ad3e94e84a4185"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/notes.node-test.mjs",
+        "scripts/release/promote-release.node-test.mjs",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-16T08:51:23.755Z",
+      "finishedAt": "2026-12-16T08:51:58.766Z",
+      "sha256": "77d5100f1a372fc37e7438d9f28d3b295988d3b42be938b9ab5a073fa14a652f"
+    }
+  ],
+  "selection": {
+    "base": "a3c4903c873b4e2a2606a52ca057c1937545b8b0",
+    "platform": "win32",
+    "relatedTests": [],
+    "windowsMatrix": {
+      "include": [
+        {
+          "os": "windows-2022",
+          "shard": 1,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 2,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 3,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 4,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 5,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 6,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 7,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 8,
+          "shards": 8,
+          "files": ""
+        }
+      ]
+    }
+  },
+  "environment": {
+    "node": "v24.16.0",
+    "arch": "x64",
+    "workers": 2
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/notes.node-test.mjs",
+        "scripts/release/promote-release.node-test.mjs",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-16T08:52:00.519Z"
+}

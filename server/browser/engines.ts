@@ -334,6 +334,8 @@ export class RuntimeRouter {
     return target ? this.#chrome.service.withSecretInput(target, fn) : this.#old.withSecretInput(session, spec, fn, ctx);
   }
 
+  loginObservation(session: string) { return this.#chrome.service.loginObservation(session); }
+
   heldBy(session: string): string | null {
     return this.#chrome.service.heldBy(session) ?? this.#old.heldBy(session);
   }

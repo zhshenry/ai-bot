@@ -4,7 +4,19 @@ import { isRowOffscreen, unreadContextMessage } from "@/lib/unread-context";
 import type { Message } from "@/state/store";
 import { UnreadContextCard } from "./UnreadContextCard";
 
-/** The card that brings back the person's line above the unread divider, judged once per visit. */
+function sourceRow(scroller: HTMLElement, id: string) {
+  const wrapper = [...scroller.querySelectorAll<HTMLElement>("[data-mid]")].find(row => row.dataset.mid === id);
+  return wrapper?.querySelector("[data-message-row]") ?? wrapper?.lastElementChild;
+}
+
+function visibleArea(scroller: HTMLElement) {
+  const bounds = scroller.getBoundingClientRect();
+  const style = getComputedStyle(scroller);
+  const top = bounds.top + (parseFloat(style.scrollPaddingTop) || 0);
+  const bottom = bounds.bottom - (parseFloat(style.scrollPaddingBottom) || 0);
+  return { top, bottom, height: bottom - top };
+}
+
 export function UnreadContextOverlay({ messages, windowedMessages, unreadMessageId, scrollRef, visitKey, onJump }: {
   messages: readonly Message[];
   windowedMessages: readonly Message[];
@@ -15,41 +27,59 @@ export function UnreadContextOverlay({ messages, windowedMessages, unreadMessage
 }) {
   const unreadContext = useMemo(() => unreadContextMessage(messages, unreadMessageId), [messages, unreadMessageId]);
   const unreadContextKey = unreadContext ? `${visitKey}:${unreadContext.id}` : null;
-  const unreadContextDecided = useRef<string | null>(null);
-  const [unreadContextShown, setUnreadContextShown] = useState<string | null>(null);
-  const [unreadContextDismissed, setUnreadContextDismissed] = useState<string | null>(null);
+  const decided = useRef<string | null>(null);
+  const [shown, setShown] = useState<string | null>(null);
+  const messageId = unreadContext?.id;
+  const inWindow = Boolean(messageId && windowedMessages.some(message => message.id === messageId));
   useEffect(() => {
-    if (!unreadContext || !unreadContextKey || unreadContextDecided.current === unreadContextKey) return;
-    const messageId = unreadContext.id;
-    if (!windowedMessages.some((message) => message.id === messageId)) {
-      unreadContextDecided.current = unreadContextKey;
-      setUnreadContextShown(unreadContextKey);
+    if (!messageId || !unreadContextKey || decided.current === unreadContextKey) return;
+    if (!inWindow) {
+      decided.current = unreadContextKey;
+      setShown(unreadContextKey);
       return;
     }
-    // After paint, with the opening scroll in place: measure where the message ended up.
     const frame = requestAnimationFrame(() => {
       const scroller = scrollRef.current;
-      const wrapper = scroller && [...scroller.querySelectorAll<HTMLElement>("[data-mid]")].find((row) => row.dataset.mid === messageId);
-      const row = wrapper?.querySelector<HTMLElement>("[data-message-row]") ?? (wrapper?.lastElementChild as HTMLElement | null);
-      unreadContextDecided.current = unreadContextKey;
-      setUnreadContextShown(isRowOffscreen(row?.getBoundingClientRect() ?? null, scroller?.getBoundingClientRect() ?? null) ? unreadContextKey : null);
+      if (!scroller) return;
+      const row = sourceRow(scroller, messageId);
+      decided.current = unreadContextKey;
+      setShown(isRowOffscreen(row?.getBoundingClientRect() ?? null, visibleArea(scroller)) ? unreadContextKey : null);
     });
     return () => cancelAnimationFrame(frame);
-  }, [unreadContext, unreadContextKey, windowedMessages, scrollRef]);
+  }, [messageId, unreadContextKey, inWindow, scrollRef]);
+
   useEffect(() => {
-    if (!unreadContextKey || unreadContextShown !== unreadContextKey || unreadContextDismissed === unreadContextKey) return;
+    if (!messageId || shown !== unreadContextKey) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setUnreadContextDismissed(unreadContextKey);
+      if (event.key === "Escape") setShown(null);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [unreadContextKey, unreadContextShown, unreadContextDismissed]);
-  if (!unreadContextKey || !unreadContext || unreadContextShown !== unreadContextKey || unreadContextDismissed === unreadContextKey) return null;
+    const scroller = scrollRef.current;
+    const row = inWindow && scroller && sourceRow(scroller, messageId);
+    const check = () => {
+      if (!row || !scroller) return;
+      const bounds = row.getBoundingClientRect();
+      const area = visibleArea(scroller);
+      if (bounds.height > 0 && area.height > 0 && !isRowOffscreen(bounds, area)) setShown(null);
+    };
+    const observer = row && scroller ? new ResizeObserver(check) : null;
+    if (row && scroller) {
+      observer?.observe(scroller);
+      scroller.addEventListener("scroll", check, { passive: true });
+    }
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      scroller?.removeEventListener("scroll", check);
+      observer?.disconnect();
+    };
+  }, [messageId, shown, unreadContextKey, inWindow, scrollRef]);
+
+  if (!unreadContext || shown !== unreadContextKey) return null;
   return (
     <UnreadContextCard
       message={unreadContext}
-      onJump={() => { onJump(unreadContext.id); setUnreadContextDismissed(unreadContextKey); }}
-      onClose={() => setUnreadContextDismissed(unreadContextKey)}
+      onJump={() => { onJump(unreadContext.id); setShown(null); }}
+      onClose={() => setShown(null)}
     />
   );
 }

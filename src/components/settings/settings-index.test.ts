@@ -5,8 +5,8 @@ import { fullContext, LEGACY_SETTINGS, SETTINGS_INDEX, SETTINGS_PAGES, isSetting
 const context = fullContext();
 const search = (query: string) => searchSettings(query, context, entry => en[entry.labelKey], page => en[page.labelKey]);
 describe("consolidated settings destinations", () => {
-  it("offers thirteen canonical pages in the agreed order", () => {
-    expect(visiblePages(context).map(page => page.id)).toEqual(["app", "appearance", "island", "shortcuts", "ai", "usage", "im", "bots", "desktops", "data", "vault", "beta", "about"]);
+  it("offers twelve canonical pages in the agreed order", () => {
+    expect(visiblePages(context).map(page => page.id)).toEqual(["app", "appearance", "island", "shortcuts", "ai", "usage", "bots", "desktops", "data", "vault", "beta", "about"]);
     expect(isSettingsPage("plan")).toBe(false);
     expect(isSettingsPage("devices")).toBe(false);
   });
@@ -29,7 +29,7 @@ describe("consolidated settings destinations", () => {
   it("does not expose admin controls to team members", () => {
     const member = fullContext({ team: true, admin: false });
     expect(visiblePages(member).map(page => page.id)).toEqual(["app", "appearance", "island", "shortcuts", "bots", "vault", "beta", "about"]);
-    for (const overrides of [{ team: true }, { client: true }, { admin: false }]) expect(visiblePages(fullContext(overrides)).some(page => page.id === "im")).toBe(false);
+    for (const overrides of [{ team: true }, { client: true }, { admin: false }]) expect(searchSettings("feishu", fullContext(overrides), entry => en[entry.labelKey], page => en[page.labelKey]).some(hit => hit.entry.jump === "messaging")).toBe(false);
     expect(resolveSettingsTarget("ai", member)).toEqual({ page: "app", missing: "ai" });
     expect(resolveSettingsTarget("usage", member)).toEqual({ page: "app", missing: "usage" });
     expect(visiblePages(fullContext({ client: true })).some(page => page.id === "usage")).toBe(false);
@@ -67,9 +67,12 @@ describe("consolidated settings destinations", () => {
     ["automatic updates", "about"], ["自动更新", "about"],
     ["hotkeys", "shortcuts"], ["快捷键", "shortcuts"],
     ["desktop island", "island"], ["灵动岛", "island"], ["置物架", "island"],
-    ["feishu", "im"], ["飞书", "im"], ["tokens", "usage"], ["总量", "usage"], ["累计", "usage"],
+    ["tokens", "usage"], ["总量", "usage"], ["累计", "usage"],
     ["beta", "beta"], ["抢先", "beta"], ["write skills", "beta"], ["自动学习技能", "beta"],
   ])("finds %s in %s", (query, page) => { expect(search(query).some(hit => hit.entry.page === page)).toBe(true); });
+  it.each(["微信", "QQ", "飞书", "feishu", "消息渠道"])("redirects %s to messaging apps", query => {
+    expect(search(query).some(hit => hit.entry.jump === "messaging")).toBe(true);
+  });
   it("keeps CLI connection management separate from model connections", () => {
     expect(search("native cli").find(hit => hit.entry.id === "native-cli")?.entry.jump).toBe("local-ai");
     expect(search("model providers").find(hit => hit.entry.id === "providers")?.entry.page).toBe("ai");

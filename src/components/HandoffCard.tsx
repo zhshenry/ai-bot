@@ -37,7 +37,7 @@ export function HandoffSettledRow({ place, summary, action, error }: { place: Su
 
 /**
  * A step the bot handed to the person, where it works: what to do, the place live at card width, and Skip, I'm done and
- * Take over. Take over (or the picture) opens that place full size, already in their control. Once answered it folds to
+ * Take over. Take over requests control. A browser preview only opens the view. Once answered it folds to
  * one row. Security: the person types any password or card number into the page; nothing they type passes through here.
  */
 export function HandoffCard({ botId, botName, color: _color, threadId, message, showPreview }: {
@@ -89,9 +89,9 @@ export function HandoffCard({ botId, botName, color: _color, threadId, message, 
     return <HandoffSettledRow place={card.place} summary={handoffSummary(end, instruction)} action={retry} error={retry ? error : undefined} />;
   }
 
-  const takeOver = () => {
+  const takeOver = (preview = false) => {
     if (card.place === "local") { setExplained(true); return; }
-    dispatch({ type: "openSignIn", botId, messageId: message.id, url: card.url, site: card.site, place: card.place, expand: true, threadId });
+    dispatch({ type: "openSignIn", botId, messageId: message.id, url: card.url, site: card.site, place: card.place, expand: !preview || card.place !== "browser", threadId });
   };
   const preview = showPreview ?? (newest === null || newest === message.id);
   const minutesLeft = card.expiresAt ? Math.max(1, Math.ceil((card.expiresAt - Date.now()) / 60_000)) : null;
@@ -105,8 +105,8 @@ export function HandoffCard({ botId, botName, color: _color, threadId, message, 
         title={handoffTitle(card.need)}
         subtitle={<bdi dir="auto">{instruction}</bdi>}
         media={preview && card.place !== "local" ? (
-          <HandoffPreview botId={botId} threadId={threadId} place={card.place} onOpen={takeOver} disabled={pending !== null}
-            label={t("handoff.previewLabel", { name: botName, place: placeLabel })} />
+          <HandoffPreview botId={botId} threadId={threadId} place={card.place} onOpen={() => takeOver(true)} disabled={pending !== null}
+            label={card.place === "browser" ? t("browser.control.watching") : t("handoff.previewLabel", { name: botName, place: placeLabel })} />
         ) : undefined}
         footer={<>
           {!noting && (
@@ -121,7 +121,7 @@ export function HandoffCard({ botId, botName, color: _color, threadId, message, 
             {pending === "done" ? <Loader2 size={14} className="motion-safe:animate-spin" /> : <Check size={14} />}
             {t("handoff.done")}
           </button>
-          <button type="button" onClick={takeOver} disabled={pending !== null} className={ASK_DARK_PRIMARY}>
+          <button type="button" onClick={() => takeOver()} disabled={pending !== null} className={ASK_DARK_PRIMARY}>
             <Hand size={14} />
             {t("handoff.takeOver")}
           </button>

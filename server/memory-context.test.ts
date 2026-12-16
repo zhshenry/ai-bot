@@ -70,7 +70,7 @@ it("keeps topic sources available on demand while compacting automatic topic rec
 it("still matches edits against the original text after generating a compact prompt", () => {
   writeMemoryFile(BOT, SOURCE + "Status is ready\n");
   expect(memoryRulesPrompt(BOT, { managedWrites: true })).toContain("Match old fact text, without its shown record-date prefix");
-  expect(memoryRulesPrompt(BOT)).toContain("read it before you update it with your file tools");
+  expect(memoryRulesPrompt(BOT)).toContain("Memory is read-only this turn");
   memoryNotesPrompt(BOT);
   const edited = updateMemory(BOT, { action: "replace", oldText: "Status is ready", text: "Status is claimed" });
   expect(edited.ok).toBe(true);

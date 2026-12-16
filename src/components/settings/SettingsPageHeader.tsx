@@ -24,7 +24,7 @@ export function SettingsPageHeader({ page, ctx, place, narrow, missing, sub = nu
   action?: ReactNode;
 }) {
   const title = pageLabel(page, place, ctx.desktop);
-  const shownAction = action && !sub ? <span data-settings-header-action="" className={cn("ms-auto flex shrink-0 items-center", !narrow && "pe-4")}>{action}</span> : null;
+  const shownAction = action && !sub ? <span data-settings-header-action="" className="flex shrink-0 items-center">{action}</span> : null;
   return (
     // No fill and not sticky: on a glass skin any opaque fill reads as a white block over the sheet.
     <header data-settings-header="" className={cn("flex min-w-0 flex-col gap-0.5 px-4 pb-4", narrow ? shownAction || missing ? "pt-3" : "pt-0" : "pt-8")}>

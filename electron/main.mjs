@@ -33,6 +33,7 @@ import { activateExistingWindow, releaseSingleInstanceLock } from "./single-inst
 import { bootFailureMessage, listeningSignal, pollServerIdentity, SERVER_BOOT_TIMEOUT_MS, SERVER_LISTENING_GRACE_MS } from "./server-boot-probe.mjs";
 import { createServerSupervisor } from "./server-supervisor.mjs";
 import { createNetworkEnvironment } from "./network-environment.mjs";
+import { startGithubMcpNetwork } from "./github-mcp-network.mjs";
 import { installDesktopIsland } from "./desktop-island.mjs";
 import { installFeedback } from "./feedback-ipc.mjs";
 import { serverChildLaunch } from "./server-child-launch.mjs";
@@ -50,7 +51,7 @@ import { collisionFreeDownloadPath, defaultSaveName, openFolder, openHtmlCopy, o
 import { desktopViewerPermissionAllowed } from "./desktop-viewer-permissions.mjs";
 import { appPermissionHandlers, externalLinkUrl } from "./app-permissions.mjs";
 import { appFrameNavigationAllowed } from "./app-frame-guard.mjs";
-import { writeClipboardText } from "./clipboard-write.mjs";
+import { writeClipboardTable, writeClipboardText } from "./clipboard-write.mjs";
 import { createSecureCredentialState } from "./secure-credential-state.mjs";
 
 import {
@@ -551,11 +552,16 @@ async function startServerOn(port, dataDir = runningDataDir ?? startupEnvironmen
   delete childEnv.AI_BOT_BROWSER_CONNECTION; if (app.isPackaged) delete childEnv.AI_BOT_TEST_COOKIE_KEY; // a live test's fixture key; never a packaged app's
   delete childEnv.AI_BOT_SERVER_COMPILE_CACHE;
   if (compileCacheDir) childEnv.AI_BOT_SERVER_COMPILE_CACHE = compileCacheDir;
+  const githubNetwork = process.platform === "win32"
+    ? await startGithubMcpNetwork(session.fromPartition("ai-bot-github-mcp", { cache: false })).catch(() => null) : null;
+  delete childEnv.AI_BOT_GITHUB_PIPE;
+  if (process.platform === "win32") childEnv.AI_BOT_GITHUB_PIPE = githubNetwork?.id ?? "unavailable";
   slog(`fork ${entry} port=${port}`); launchRecord.mark("serverForked");
   const proc = utilityProcess.fork(entry, [], {
     env: childEnv,
     stdio: ["ignore", "pipe", "pipe"],
   });
+  proc.once("exit", () => githubNetwork?.close());
   let resolveServerExit;
   utilityServerExits.set(proc, new Promise((resolve) => {
     resolveServerExit = resolve;
@@ -1469,6 +1475,7 @@ ipcMain.handle("engine:open-terminal", localOnly("engine:open-terminal", async (
   return openBlankTerminal();
 }));
 
+ipcMain.handle("clipboard:write-table", localOnly("clipboard:write-table", (_event, rows) => writeClipboardTable(clipboard, rows)));
 ipcMain.handle("clipboard:write-text", localOnly("clipboard:write-text", (_event, text) => writeClipboardText(clipboard, text)));
 
 ipcMain.handle("desktop:pick-folder", localOnly("desktop:pick-folder", async (event, current) => {

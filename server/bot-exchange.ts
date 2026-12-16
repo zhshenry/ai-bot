@@ -1,6 +1,29 @@
 import { botExecutionLine, type BotExchangeLine, type BotExchangePage } from "../shared/bot-exchange.ts";
 import { withoutDeliveredNote } from "./peer-provenance.ts";
 import type { BotRecord, Store } from "./store.ts";
+import { peerWork, type PeerWorkRow } from "../shared/peer-work.ts";
+
+export function workExchanges(store: Pick<Store, "tasks" | "activePath">, botId: string,
+  visible: { bot(id: string): boolean; thread(id: string): boolean }, since: number): PeerWorkRow[] {
+  const rows: PeerWorkRow[] = [];
+  for (const task of store.tasks(botId)) {
+    const workThreadId = task.threadId;
+    if (!peerWork(botId, task) || !visible.thread(workThreadId) || !visible.bot(task.openedBy!.botId)) continue;
+    if (task.updatedAt && task.updatedAt < since) continue;
+    for (const message of store.activePath(workThreadId)) {
+      if (message.at < since || message.inbox || message.relay || botExecutionLine(message)) continue;
+      const { id, at, botExchange: ref, card } = message;
+      if (ref?.source && ref.from.botId !== ref.to.botId && (ref.from.botId === botId || ref.to.botId === botId)
+        && visible.bot(ref.from.botId) && visible.bot(ref.to.botId) && visible.thread(ref.source.threadId)) {
+        rows.push({ id, at, workThreadId, botExchange: ref });
+      } else if (message.kind === "options" && card?.answered && card.requestId &&
+        (card.routineRequest || card.profileRequest || card.teamSetupRequest || card.skillRequest || card.modelRequest || card.mcpRequest)) {
+        rows.push({ id, at, workThreadId, card });
+      }
+    }
+  }
+  return rows.sort((a, b) => a.at - b.at);
+}
 
 export function readBotExchange(store: Pick<Store, "tasks" | "messagesFor">, bots: readonly [BotRecord, BotRecord],
   readable: (threadId: string) => boolean,

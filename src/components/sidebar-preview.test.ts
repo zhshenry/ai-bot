@@ -10,6 +10,11 @@ const screen = () => message({ kind: "screen", png: "frame", mime: "image/jpeg" 
 const bot = { id: "ada", name: "Ada", messages: [], busy: false } as unknown as Bot;
 
 describe("sidebar previews", () => {
+  it("counts a pending routine group only until a decision is recorded", () => {
+    const pending = (answered?: string) => message({ kind: "options", card: { answered, routineRequest: { batch: [{}, {}, {}] } } } as unknown as Partial<Message>);
+    expect(waitingHandoffPreview([pending()])).toBe("Review 3 routine changes");
+    expect(waitingHandoffPreview([pending("deny")])).toBeNull();
+  });
   it("says what a waiting bot waits for when it handed the person a step, and the plain wait otherwise", () => {
     const waiting = { ...bot, activity: "waiting-on-you" } as Bot;
     const step = (instruction: string, fields: object = {}) => message({ kind: "signin", signIn: { url: "", site: "", place: "browser", instruction, ...fields } } as Partial<Message>);

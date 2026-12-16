@@ -76,6 +76,7 @@ export interface PreviewStreamControl {
   /** The bot's work outlasted the person's takeover and was cut off. */
   readonly stale?: boolean;
   /** The person watching holds the browser, from this view or another of theirs: they may hand it back from here. */
+  readonly idleDeadline?: number;
   readonly owned?: boolean;
 }
 
@@ -105,7 +106,7 @@ const isPreviewStreamDialog = (value: unknown): value is PreviewStreamControl["d
 
 /** Client-to-server messages. Coordinates are page CSS px. */
 export type PreviewStreamInput =
-  | { readonly type: "takeControl" }
+  | { readonly type: "takeControl"; readonly keep?: boolean }
   | { readonly type: "releaseControl" }
   | { readonly type: "dialog"; readonly accept: boolean; readonly promptText?: string }
   | { readonly type: "viewport"; readonly setting: PreviewViewportSetting }
@@ -364,6 +365,7 @@ export function createPreviewStreamClient(
         dialog,
         stale,
         owned,
+        idleDeadline,
         text,
         id,
         fileName,
@@ -441,6 +443,7 @@ export function createPreviewStreamClient(
           generation,
           dialog,
           ...(stale === true ? { stale: true } : {}),
+          ...(typeof idleDeadline === "number" ? { idleDeadline } : {}),
           ...(owned === true ? { owned: true } : {}),
         };
         const first = control === null;

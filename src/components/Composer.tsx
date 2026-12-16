@@ -24,6 +24,8 @@ import { MentionMenu, teammateChoices, type MentionChoice } from "./MentionMenu"
 import { SlashCommandMenu } from "./SlashCommandMenu"; import { ComposerFailedSends } from "./ComposerFailedSends";
 import { MentionTextarea } from "./MentionTextarea";
 import { ComposerAttachments, PastedTextAttachment, pathForFile } from "./ComposerAttachments";
+import { useCodeHubReview } from "./CodeHub";
+import { codeHubQuery } from "../../shared/codehub";
 import { PointedChips } from "./app/PointedChips"; import { SetupRequestChip, setupRequestPlaceholder } from "./SetupOffer";
 import { takePointedChips } from "@/lib/pointed-chips";
 import { openPageFor } from "@/lib/open-page";
@@ -519,8 +521,19 @@ export function Composer({
       dispatch({ type: "send", botId: bot.id, mode: failedMode, followUp: failed.followUp, ...retry });
     }
   };
+  const review = useCodeHubReview(threadId, bot?.id, bot && JSON.stringify([bot.modelSelection.instanceId, bot.modelSelection.model]));
+  const [normalDraft, setNormalDraft] = useState<string>();
+  const codeHub = !group && bot && !remoteClient && !state.config?.team && !attachments.length && !replyTo && codeHubQuery(text) && normalDraft !== draftId + text;
   const send = (followUp: FollowUp | undefined = followUpFor(false)) => {
     if (locked || attachmentPending) return;
+    if (codeHub) {
+      stopDictation();
+      const revision = draftRevision(draftId);
+      void review.read(text).then(ok => {
+        if (ok && draftIdRef.current === draftId && draftRevision(draftId) === revision) editText("");
+      });
+      return;
+    }
     if (fork.command) {
       setDismissedSlashAt(slash?.start ?? 0);
       fork.submit();
@@ -673,11 +686,23 @@ export function Composer({
       <div className="pointer-events-auto relative w-full">
         {fork.error && <ComposerForkError message={fork.error} onRetry={() => { inputRef.current?.focus(); send(); }} />}
         <ComposerFailedSends draftId={draftId} failedSends={failedSends} onRetry={retryFailedSend} />
+        {review.panel}
+        {codeHub && <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-control px-3 py-2 text-xs">
+          <span>{t("codehub.route")}</span>
+          <button type="button" disabled={review.busy} className="text-ink-secondary underline" onClick={() => setNormalDraft(draftId + text)}>{t("codehub.normal")}</button>
+        </div>}
         <SlashCommandMenu listRef={commandListRef} motion={commandMotion} commands={commandCandidates} highlight={highlight}
           onPick={pickCommand} onHighlight={setHighlight} />
         <MentionMenu listRef={mentionListRef} motion={mentionMotion} choices={candidates} highlight={highlight}
           everyoneCount={mentionEveryoneCount} onPick={pickMention} onHighlight={setHighlight} />
-        {approval && (!isToolApproval(approval.message) || Boolean(approval.message.inbox)) && (
+        {approval && !group && approval.message.card?.routineRequest && !approval.message.inbox && (
+          <button type="button" className="mb-2 w-full rounded-full bg-inset px-3 py-1.5 text-sm text-ink-secondary" onClick={() => {
+            const node = document.querySelector<HTMLElement>(`[data-routine-change="${CSS.escape(approval.requestId)}"]`);
+            node?.scrollIntoView({ block: "center" });
+            node?.focus({ preventScroll: true });
+          }}>{t("automations.change.pending")}</button>
+        )}
+        {approval && (!isToolApproval(approval.message) && (group || !approval.message.card?.routineRequest) || Boolean(approval.message.inbox)) && (
           <div className={cn("mb-2 overflow-hidden rounded-[18px]", ELEVATED_CARD)}>
             <PendingApprovalPanel
               key={approval.requestId}

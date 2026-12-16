@@ -1,0 +1,32 @@
+{
+  "pac": true,
+  "tunnel": true,
+  "credential": true,
+  "pipeHidden": true,
+  "cookieHidden": true,
+  "httpstatus": 200,
+  "utility": {
+    "ok": true,
+    "private": true
+  },
+  "stream": [
+    200,
+    null,
+    "abc",
+    27
+  ],
+  "httpsstatus": 407,
+  "auth": [
+    407,
+    null,
+    null,
+    0
+  ],
+  "tlserror": "Error: net::ERR_CERT_AUTHORITY_INVALID",
+  "tls": [
+    502,
+    "tls",
+    null,
+    0
+  ]
+}

@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import { WelinkCardPages } from "./welink-card-pages.ts";
 import { callWelink } from "./tools.ts";
 import { WelinkMessages, WELINK_MESSAGE_OPTIONS } from "./welink-messages.ts";
 import { parseWelinkMessages } from "./welink-message-data.ts";
@@ -38,6 +39,27 @@ function fixture(count = 45) {
   const reader = new WelinkMessages({ read, check, account: "owner" }, () => now);
   return { data, read, check, reader, call: (messages?: Record<string, unknown>, command = base) => reader.call({ ...command, ...(messages ? { messages } : {}) }, signal()), advance: () => { now += 11 * 60_000; }, changeAccount: () => { accountChanged = true; }, stall: () => { stall = true; } };
 }
+
+test("card pagination rechecks access, turn, account and expiry and rejects forward queries", async () => {
+  const pages = new WelinkCardPages(), f = fixture();
+  const owner = { botId: "bot", threadId: "thread", turnId: "turn", interactive: true };
+  const first: Record<string, unknown> = { ...await f.call(), queryStartedAt: Date.now() };
+  const read = (who = owner, allowed = () => true) => pages.read(who, String(first.queryId), String(first.nextCursor), true, signal(), allowed);
+  pages.remember(owner, f.reader, { ...base, args: [...base.args, "--query-direction=01"] }, first);
+  expect(await read()).toBeUndefined();
+  pages.remember(owner, f.reader, base, first);
+  expect(await read({ ...owner, turnId: "other" })).toBeUndefined();
+  expect(await read({ ...owner, botId: "other" })).toBeUndefined();
+  expect(await read(owner, () => false)).toBeUndefined();
+  expect(f.read).toHaveBeenCalledTimes(1);
+  let permitted = true;
+  expect(await read(owner, () => { const was = permitted; permitted = false; return was; })).toBeUndefined();
+  f.changeAccount();
+  await expect(read()).rejects.toThrow("account changed");
+  pages.clear();
+  pages.remember(owner, f.reader, base, { ...first, queryStartedAt: Date.now() - 610_000 });
+  expect(await read()).toBeUndefined();
+});
 
 test("identifies only the exact bound sender in history previews", async () => {
   const f = fixture(2);
@@ -113,6 +135,14 @@ test("an explicit refresh reveals edits and new messages while old cursors keep 
   expect((fresh.items as Array<{ id: string; version: string }>).find(item => item.id === before.id)!.version).not.toBe(before.version);
   const older = await f.call({ cursor: old.nextCursor });
   expect((older.items as Array<{ id: string }>).some(item => item.id === "900719925474099399")).toBe(false);
+});
+
+test("advances past empty pages outside the requested day and stops at the range", async () => {
+  const f = fixture(55);
+  const result = await f.call({ start: new Date(epoch).toISOString(), end: new Date(epoch + 5000).toISOString() });
+  expect(f.read).toHaveBeenCalledTimes(3);
+  expect(result.items).toHaveLength(5);
+  expect(result.coverage).toMatchObject({ complete: true, observed: 5 });
 });
 
 test("uses the requested date range and reports when the native older boundary is reached", async () => {

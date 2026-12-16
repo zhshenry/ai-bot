@@ -6,6 +6,7 @@ import { connect, type AddressInfo, type Socket } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
+import { pathToFileURL } from "node:url";
 import { build } from "esbuild";
 import { afterAll, afterEach, describe, expect, it } from "vitest";
 
@@ -146,6 +147,42 @@ describe("scoped remote MCP subprocess", () => {
     await fixture?.close(); fixture = undefined;
     if (scratch) await removeTempDir(scratch);
     scratch = undefined;
+  });
+
+  it.skipIf(process.platform !== "win32")("runs GitHub tools through the private desktop pipe with the Codex child settings", async () => {
+    const bridge = await import(pathToFileURL(join(SERVER_ROOT, "../electron/github-mcp-network.mjs")).href);
+    const seen: string[] = [];
+    const network = await bridge.startGithubMcpNetwork({
+      fetch: async (url: string, init: RequestInit) => {
+        const headers = new Headers(init.headers);
+        const frame = JSON.parse(String(init.body));
+        if (url !== "https://api.githubcopilot.com/mcp/" || headers.has("x-ai-bot-pipe") || headers.has("cookie") ||
+            headers.get("authorization") !== "Bearer " + TOKEN) return new Response(null, { status: 400 });
+        seen.push(frame.method);
+        if (!frame.id) return new Response(null, { status: 202 });
+        const result = frame.method === "initialize" ? { protocolVersion: "2025-06-18", capabilities: {}, serverInfo: { name: "disposable", version: "1" } }
+          : frame.method === "tools/list" ? { tools: [{ name: "lookup", inputSchema: { type: "object" } }] }
+          : { content: [{ type: "text", text: "fixture reply" }] };
+        return Response.json({ jsonrpc: "2.0", id: frame.id, result });
+      },
+    });
+    try {
+      const key = "AI_BOT_REMOTE_MCP_CONFIG_" + "a".repeat(64);
+      const descriptor = mcpStdioServer({ type: "http", url: "https://api.githubcopilot.com/mcp/", headers: { Authorization: "Bearer " + TOKEN, cookie: "private" } },
+        { configEnvName: key, sourceEnv: {} })!;
+      const env = descriptor.env!;
+      for (const name of ["HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "https_proxy", "http_proxy", "no_proxy"]) env[name] = "";
+      env[key] = JSON.stringify({ ...JSON.parse(env[key]!), AI_BOT_GITHUB_PIPE: network.id });
+      start(descriptor);
+      await initialize();
+      send({ id: 2, method: "tools/list", params: {} });
+      expect((await answer()).result.tools[0].name).toBe("lookup");
+      send({ id: 3, method: "tools/call", params: { name: "lookup", arguments: {} } });
+      expect((await answer()).result.content[0].text).toBe("fixture reply");
+      expect(seen).toEqual(["initialize", "notifications/initialized", "tools/list", "tools/call"]);
+      expect(stderr).not.toContain(TOKEN);
+      expect(stderr).not.toContain(network.id);
+    } finally { network.close(); }
   });
 
   it.each([false, true])("enforces the chat caller's transaction confirmation boundary: %s", async (confirmedCaller) => {

@@ -81,11 +81,12 @@ export function automationFor(ref: { kind: AutomationKind; id: string }, sources
   })[0] ?? null;
 }
 
-/** The automation a chat card made: a create that applied on its own. Its id never changes, so the card follows it. */
+/** A saved creation or edit references a live automation by its stable id. */
 export function cardAutomation(card: OptionCardData): { kind: AutomationKind; id: string } | null {
-  if ((!card.autoApplied && !isRoutineAppAuthorization(card.routineRequest)) || card.answered !== "allow" || card.held) return null;
+  if (card.routineRequest?.batch || (!card.autoApplied && !card.routineRequest?.appliedAt && !isRoutineAppAuthorization(card.routineRequest)) || card.answered !== "allow" || card.held) return null;
   const routine = card.routineRequest;
   if (routine?.operation.action === "create" && routine.resultId) return { kind: "schedule", id: routine.resultId };
+  if (routine?.operation.action === "update" && routine.appliedAt != null && routine.resultId === routine.operation.routineId) return { kind: "schedule", id: routine.operation.routineId };
   const webhook = card.webhookRequest;
   if (webhook?.operation.action === "create" && webhook.resultId) return { kind: "webhook", id: webhook.resultId };
   const app = card.appTriggerRequest;

@@ -1,5 +1,6 @@
 // The upstream handshake is AI Bot's own, never the engine's: an engine's client adds capability fields a strict server
 // refuses. stdout carries only protocol frames.
+import { githubMcp, networkMessages } from "./github/mcp-network.ts";
 import { createInterface } from "node:readline";
 import { redactSecretsInText } from "../shared/redact.ts";
 import { allowsTool, parseToolScope, type ToolScope } from "../shared/tool-scope.ts";
@@ -64,7 +65,7 @@ class Refusal extends Error {
   }
 }
 
-const SETTINGS = ["AI_BOT_REMOTE_MCP_SERVER", "AI_BOT_REMOTE_MCP_DIRECTORY", REMOTE_MCP_APPS_ENV, "AI_BOT_REMOTE_MCP_RIDE_CONFIRMATION"];
+const SETTINGS = ["AI_BOT_GITHUB_PIPE", "AI_BOT_REMOTE_MCP_SERVER", "AI_BOT_REMOTE_MCP_DIRECTORY", REMOTE_MCP_APPS_ENV, "AI_BOT_REMOTE_MCP_RIDE_CONFIRMATION"];
 /** Codex hands every MCP child one shared environment, so a mount names its own record; settings leave this env once read. */
 function privateSettings(): Record<string, string | undefined> {
   if (process.argv.length === 2) {
@@ -168,8 +169,9 @@ const closed = new AbortController();
 const googleGmail = isGmailMcp(spec.url);
 const forms = new Map<string, (answer: McpFormAnswer) => void>();
 let formId = 0;
-const viaProxy = plainHttpProxyFetch(process.env);
+const viaProxy = githubMcp(spec.url) ? undefined : plainHttpProxyFetch(process.env);
 const client = new RemoteMcpClient(spec, {
+  githubPipe: settings.AI_BOT_GITHUB_PIPE,
   elicit: (form, signal) => new Promise((resolve) => {
     const id = `gmail-form-${++formId}`;
     const finish = (answer: McpFormAnswer) => {
@@ -369,6 +371,8 @@ async function handle(message: Json): Promise<void> {
     let reason = "Remote MCP request failed";
     if (failure instanceof Refusal) { code = failure.code; reason = failure.message; }
     else if (failure instanceof McpRpcError) { code = failure.code ?? -32603; reason = remoteErrorText(failure.detail); }
+    else if (failure instanceof McpHttpError && failure.network && !signal.aborted) reason = networkMessages[failure.network];
+    else if (failure instanceof McpHttpError && failure.status === 407) reason = networkMessages["proxy-auth"];
     else if (failure instanceof McpHttpError && failure.status === 401) reason = CREDENTIALS_REFUSED;
     else if (failure instanceof McpHttpError && failure.kind === "status" && !signal.aborted) reason = remoteStatusText(failure.status);
     else if (failure instanceof McpHttpError && failure.kind === "network" && failure.message === "request failed" && !signal.aborted) reason = "Could not reach this MCP server. Check its URL and that it is online.";

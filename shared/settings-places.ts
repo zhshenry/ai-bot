@@ -8,7 +8,7 @@ export interface SettingsPlace {
   only?: string;
 }
 
-export const SETTINGS_HOW_TO_OPEN = "Open Settings from the profile menu or Ctrl+,. The sections are General, Appearance, Desktop island (desktop app only), Keyboard shortcuts, AI, Token usage, Messaging channels, Bot defaults and rules, Runtime environments, Data and backups, Vault, BETA, and About. BETA contains early-access browser and skill features. Token usage shows recorded workspace totals to the owner or admins. Messaging channels supports Feishu, WeChat and QQ in personal workspaces, for the owner or admins. The right Bot panel uses Details for Bot settings, Activity for capabilities and records, Library for outputs, and Computer for its environment.";
+export const SETTINGS_HOW_TO_OPEN = "Open Settings from the profile menu or Ctrl+,. The sections are General, Appearance, Desktop island (desktop app only), Keyboard shortcuts, AI, Token usage, Bot defaults and rules, Runtime environments, Data and backups, Vault, BETA, and About. BETA contains early-access browser and skill features. Token usage shows recorded workspace totals to the owner or admins. Owners or admins in personal workspaces manage WeChat, QQ and Feishu in Apps → Messaging. The right Bot panel uses Details for Bot settings, Activity for capabilities and records, Library for outputs, and Computer for its environment.";
 
 export const SETTINGS_PLACES = [
   {"id":"page:app","path":"Settings → General","words":["general","profile","language","notifications","typing","startup","通用","个人资料","语言","通知"]},
@@ -17,7 +17,6 @@ export const SETTINGS_PLACES = [
   {"id":"page:shortcuts","path":"Settings → Keyboard shortcuts","words":["keyboard shortcuts","hotkeys","cheat sheet","键盘快捷键","快捷键"]},
   {"id":"page:ai","path":"Settings → AI","words":["ai","models","providers","api keys","ollama","lm studio","image","speech","realtime","模型","图像","语音"]},
   {"id":"page:usage","path":"Settings → Token usage","words":["token","tokens","usage","consumption","today","month","total","model usage","bot usage","用量","消耗","总量","累计","今日","本月","模型用量","Bot 用量"]},
-  {"id":"page:im","path":"Settings → Messaging channels","words":["feishu","lark","weixin","wechat","qq","messages","channels","飞书","微信","消息渠道","聊天"]},
   {"id":"page:bots","path":"Settings → Bot defaults and rules","words":["bots","defaults","limits","rules","skills","workflows","机器人","默认","规则","技能"]},
   {"id":"page:desktops","path":"Settings → Runtime environments","words":["runtime","computer","desktop","browser","proxy","socks5","docker","podman","container","vps","cloud desktops","运行环境","本机","浏览器","私有桌面","云桌面"]},
   {"id":"page:data","path":"Settings → Data and backups","words":["data","storage","attachments","audit","import","export","backup","restore","grok","数据","备份","迁移","恢复"]},
@@ -25,9 +24,7 @@ export const SETTINGS_PLACES = [
   {"id":"page:beta","path":"Settings → BETA","words":["beta","experimental","early access","preview","抢先","测试功能"]},
   {"id":"page:about","path":"Settings → About","words":["about","help","feedback","diagnostics","logs","updates","version","关于","帮助","反馈","诊断","日志","更新","版本"]},
   {"id":"account-memory","path":"Settings → Bot defaults and rules → Memory","words":["account","shared","memory","账号","共享","记忆"]},
-  {"id":"im-weixin","path":"Settings → Messaging channels → WeChat","words":["weixin","wechat","微信","qr","扫码"]},
-  {"id":"im-qq","path":"Settings → Messaging channels → QQ","words":["qq","机器人","私聊"]},
-  {"id":"im-feishu","path":"Settings → Messaging channels → Feishu","words":["feishu","lark","飞书","pairing","配对"]},
+  {"id":"messaging","path":"Apps → Messaging","words":["messaging","weixin","wechat","微信","qq","飞书","feishu","lark","消息渠道","messaging channels","私聊","配对","pairing","扫码","qr"]},
   {"id":"wake-automations","path":"Automations, in the sidebar","words":["keep this computer awake for scheduled automations","awake"]},
   {"id":"always-on","path":"Settings → General → Keep running in the background","words":["always on","always-on","home server","spare computer","mini","server at home","run all day","24/7","open at login","awake"],"only":"the desktop app, on this computer's own page"},
   {"id":"domain","path":"Settings → Runtime environments → Address","words":["domain","dns","https","custom domain"],"only":"a Cloud's or server's own page"},

@@ -21,6 +21,23 @@ const shown = (threadId = "t", transcript: { id: string }[] = []) =>
 
 afterEach(() => resetLiveReplies());
 
+it("holds a pending table header and partial rows without losing the last line on completion", () => {
+  const lead = "Results\n\n";
+  delta(lead + "| App | Status |\n| --- | ");
+  expect(shown()[0]?.trim()).toBe("Results");
+  delta("--- |\n| Pending ");
+  expect(shown()[0]?.trim()).toBe(lead + "| App | Status |\n| --- | --- |");
+  delta("| Done |\n| Other ");
+  expect(shown()[0]?.trim()).toMatch(/\| Pending \| Done \|$/);
+  complete("Final | text");
+  expect(shown()).toEqual(["Final | text"]);
+});
+
+it("keeps pipes inside a code example visible", () => {
+  delta("~~~sh\n| grep output ");
+  expect(shown()).toEqual(["~~~sh\n| grep output "]);
+});
+
 // Frames with no item id are what a server older than item ids sends (a Cloud not yet updated).
 describe("a reply as it streams from an older server", () => {
   it("grows with each delta of the bot's words, and leaves reasoning out", () => {

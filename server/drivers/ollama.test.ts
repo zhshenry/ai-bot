@@ -6,6 +6,7 @@ import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { recordEvents } from "../testing/events.ts";
+import { listenForFetch } from "../testing/http-listen.ts";
 import { instanceLook } from "../provider-icon.ts";
 import { forgetServedModels } from "./ollama-context.ts";
 import {
@@ -63,7 +64,7 @@ async function fakeOllama(options: { models?: FakeModel[]; version?: string | nu
     }
     json({ error: "not found" }, 404);
   });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenForFetch(server);
   running.push(server);
   return { url: `http://127.0.0.1:${(server.address() as AddressInfo).port}`, chats, asked };
 }
@@ -71,7 +72,7 @@ async function fakeOllama(options: { models?: FakeModel[]; version?: string | nu
 /** An address nothing listens on. */
 async function closedPort(): Promise<string> {
   const server = createServer();
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenForFetch(server);
   const { port } = server.address() as AddressInfo;
   await new Promise<void>((resolve) => server.close(() => resolve()));
   return `http://127.0.0.1:${port}`;
@@ -80,7 +81,7 @@ async function closedPort(): Promise<string> {
 /** A server that takes the connection and never answers. */
 async function silentServer(): Promise<string> {
   const server = createServer(() => {});
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+  await listenForFetch(server);
   running.push(server);
   return `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
 }
@@ -395,9 +396,9 @@ describe("the chat engine on Ollama", () => {
   });
 
   it.each([
-    ["text-only", ["completion"], true],
-    ["vision-capable", ["completion", "vision"], false],
-  ])("checks image transport after discovering a %s model on the network", async (_name, capabilities, canSend) => {
+    ["text-only", ["completion"], false],
+    ["vision-capable", ["completion", "vision"], true],
+  ])("respects image support after discovering a %s model over remote HTTP", async (_name, capabilities, seesImages) => {
     const replies: Record<string, unknown> = {
       "/api/tags": { models: [GEMMA] }, "/api/version": { version: "0.12.6" }, "/api/show": { capabilities }, "/api/ps": { models: [] }, "/api/create": { status: "success" },
     };
@@ -417,16 +418,17 @@ describe("the chat engine on Ollama", () => {
     const recorder = recordEvents(instance.adapter);
     try {
       const threadId = randomUUID();
-      const started = instance.adapter.sendTurn({ threadId, text: "what is this?", model: "gemma2:2b", images: [{ path: "/not-read.png", mime: "image/png", bytes: 1 }] });
+      const path = seesImages ? resolve("server/testing/fixtures/banner-metadata.png") : "/not-read.png";
+      const started = instance.adapter.sendTurn({ threadId, text: "what is this?", model: "gemma2:2b", images: [{ path, mime: "image/png", bytes: 1 }] });
       release();
       await started;
-      expect(await recorder.until((event) => event.type === "turn.completed" && event.threadId === threadId)).toMatchObject({ ok: canSend });
-      if (canSend) {
+      expect(await recorder.until((event) => event.type === "turn.completed" && event.threadId === threadId)).toMatchObject({ ok: true });
+      expect(bodies).toHaveLength(1);
+      if (seesImages) {
+        expect(bodies[0]).toContain("data:image/png;base64,");
+      } else {
         expect(bodies[0]).toContain("this model cannot see images");
         expect(bodies[0]).not.toContain("image_url");
-      } else {
-        expect(bodies).toHaveLength(0);
-        expect(recorder.events).toContainEqual(expect.objectContaining({ type: "runtime.error", message: expect.stringContaining("require HTTPS") }));
       }
     } finally {
       release();

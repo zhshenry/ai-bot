@@ -11,6 +11,10 @@ export type HandoffNeed = "sign_in" | "captcha" | "payment" | "approval" | "othe
 /** What a handoff card adds to a site sign-in. Without `instruction` the card is a site sign-in, where `site` is the
  * headline; with it, `url` and `site` are the page the bot had open, or empty when none was. */
 export interface HandoffCardFields {
+  /** The host observed a transition to a signed-in view. The agent must still verify its task. */
+  sessionObserved?: boolean;
+  /** Deadline for automatic return while the observed page and input stay unchanged. */
+  resumeAt?: number;
   /** The bot's one sentence on the step the person does. */
   instruction?: string;
   /** What kind of step it is. */
@@ -142,7 +146,8 @@ export function handoffResumePrompt(card: Pick<SignInRequestCardData, "instructi
 }
 
 /** The resume line for any sign-in card: a handoff's own, else the site sign-in's. */
-export function signInCardResumePrompt(card: Pick<SignInRequestCardData, "site" | "instruction" | "note">, outcome: SignInCardOutcome): string {
+export function signInCardResumePrompt(card: Pick<SignInRequestCardData, "site" | "instruction" | "note" | "sessionObserved">, outcome: SignInCardOutcome): string {
+  if (card.sessionObserved && outcome === "done") return "A sign-in form was replaced by an account view. Re-read the target page and verify access before continuing. Do not infer who signed in or how.";
   if (isHandoff(card)) return handoffResumePrompt(card, outcome);
   return signInResumePrompt(card.site, outcome === "done" ? "done" : "cancelled");
 }

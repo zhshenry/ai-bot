@@ -153,11 +153,11 @@ describe("Computer panel tab", () => {
 
   it("marks the selected trigger and only that one", async () => {
     await open(makeBot());
-    expect(tabs().map((candidate) => candidate.getAttribute("aria-selected"))).toEqual(["true", "false", "false", "false"]);
+    expect(tabs().map((candidate) => candidate.getAttribute("aria-selected"))).toEqual(["true", "false", "false"]);
 
     flushSync(() => tab("Data").click());
     await settle();
-    expect(tabs().map((candidate) => candidate.getAttribute("aria-selected"))).toEqual(["false", "false", "true", "false"]);
+    expect(tabs().map((candidate) => candidate.getAttribute("aria-selected"))).toEqual(["false", "false", "true"]);
   });
 
   it("keeps one Tab stop and moves it with the arrow, Home and End keys", async () => {
@@ -178,16 +178,16 @@ describe("Computer panel tab", () => {
     // Wraps around the row's ends.
     press("Screen", "ArrowLeft");
     await settle();
-    expect(selected()).toBe("Files");
-    press("Files", "ArrowRight");
+    expect(selected()).toBe("Data");
+    press("Data", "ArrowRight");
     await settle();
     expect(selected()).toBe("Screen");
 
     press("Screen", "End");
     await settle();
-    expect(selected()).toBe("Files");
-    expect(document.activeElement).toBe(tab("Files"));
-    press("Files", "Home");
+    expect(selected()).toBe("Data");
+    expect(document.activeElement).toBe(tab("Data"));
+    press("Data", "Home");
     await settle();
     expect(selected()).toBe("Screen");
     expect(document.activeElement).toBe(tab("Screen"));
@@ -208,25 +208,25 @@ describe("Computer panel tab", () => {
     vi.stubGlobal("ogb", { androidDevice: { status } });
     localStorage.setItem("aibot-computer-panel-view:scout", "android");
     await open(makeBot());
-    expect(tabLabels()).toEqual(["Screen", "Browser", "Data", "Files"]);
+    expect(tabLabels()).toEqual(["Screen", "Browser", "Data"]);
     expect(selected()).toBe("Screen");
     expect(status).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
 
-  it("stops on the Files tab in Simple mode", async () => {
+  it("stops on the Data tab in Simple mode", async () => {
     fixture.advanced = false;
     await open(makeBot());
-    expect(tabLabels()).toEqual(["Screen", "Browser", "Data", "Files"]);
+    expect(tabLabels()).toEqual(["Screen", "Browser", "Data"]);
     press("Screen", "End");
     await settle();
-    expect(selected()).toBe("Files");
-    expect(document.activeElement).toBe(tab("Files"));
+    expect(selected()).toBe("Data");
+    expect(document.activeElement).toBe(tab("Data"));
   });
 
   it("points every selected trigger at its panel and the panel back", async () => {
     await open(makeBot());
-    for (const label of ["Screen", "Browser", "Data", "Files"]) {
+    for (const label of ["Screen", "Browser", "Data"]) {
       flushSync(() => tab(label).click());
       await settle();
       const trigger = tab(label);
@@ -238,7 +238,7 @@ describe("Computer panel tab", () => {
 
   it("puts every selected panel in the tab sequence", async () => {
     await open(makeBot());
-    for (const label of ["Screen", "Browser", "Data", "Files"]) {
+    for (const label of ["Screen", "Browser", "Data"]) {
       flushSync(() => tab(label).click());
       await settle();
       const panel = document.getElementById(tab(label).getAttribute("aria-controls")!);

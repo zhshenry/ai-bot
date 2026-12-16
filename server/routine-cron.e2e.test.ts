@@ -4,7 +4,7 @@ import { expect, it } from "vitest";
 import { launchVerificationServer, runControlAiBot } from "../scripts/control-ai-bot.ts";
 import { nextCronRuns } from "../shared/routine-schedule.ts";
 
-it("takes cron through the real routine tools, applying the bot's own routine at once, preserving its zone and rejecting invalid API input", async () => {
+it("takes cron through the real routine tools, applying explicitly requested changes at Full access, preserving its zone and rejecting invalid API input", async () => {
   const fixture = await launchVerificationServer(process.env, undefined, undefined, undefined, undefined, { scripted: true });
   const evidence: unknown[] = [{ fixture: fixture.info }];
   const planPath = join(fixture.info.dataDir, "room-plan.json");
@@ -26,6 +26,7 @@ it("takes cron through the real routine tools, applying the bot's own routine at
     expect((await cli("doctor")).ok).toBe(true);
     const { bot } = await cli("new-bot", "--name", "Cron fixture");
     const threadId = bot.activeTaskId;
+    await api("PATCH", `/api/bots/${bot.id}/tasks/${threadId}`, { approvalMode: "full", acknowledgeLocalAuto: true });
     const messages = async () => (await api("GET", `/api/threads/${threadId}/messages?limit=100`)).messages as any[];
     const proposal = async (tool: string, args: unknown, text: string, expectError = false) => {
       const previousTurns = providerEvidence().length;
@@ -72,7 +73,7 @@ it("takes cron through the real routine tools, applying the bot's own routine at
     const lastDay = { ...schedule, expression: "0 9 L * *" };
     const update = await proposal("manage_trigger", {
       action: "update", trigger_id: routineId, changes: { schedule: lastDay, timing: { type: "flexible", earlyMinutes: 10, lateMinutes: 20 }, result_mode: "silent" },
-    }, "Change that report to the last day of each month at the same time and zone.");
+    }, "Change that report to the last day of each month at the same time and zone, with flexible timing 10 minutes early to 20 minutes late and silent results.");
     const listed = providerEvidence().at(-1).evidence.find((entry: any) => entry.step?.tool === "list_triggers").event.output;
     expect(listed).toContain('"type": "cron"');
     expect(listed).toContain('"timeZone": "America/New_York"');

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readBotExchange } from "./bot-exchange.ts";
+import { readBotExchange, workExchanges } from "./bot-exchange.ts";
 import type { BotRecord, Message, Store } from "./store.ts";
 import { botExchangeRef, recordBotExchange } from "./host/bot-exchange.ts";
 
@@ -30,6 +30,22 @@ function fixture() {
 }
 
 describe("delivered Bot originals", () => {
+  it("projects only readable work and sources without internal text or pending cards", () => {
+    const { store, threads } = fixture();
+    const post = message("reply", "internal");
+    threads.get("private")!.push(post);
+    recordBotExchange(store, { ref: botExchangeRef("id", "root", calendar, ono), threadId: "private", message: post, mirrorThreadId: "work" });
+    threads.get("work")!.push({ ...message("pending", ""), kind: "options", card: { requestId: "ask", title: "Which?", subtitle: "", options: [] } });
+    const source = { tasks: () => [{ threadId: "work", openedBy: { botId: ono.id } }], activePath: (id: string) => threads.get(id)! } as unknown as Pick<Store, "tasks" | "activePath">;
+    const visible = { bot: () => true, thread: () => true };
+    const shown = workExchanges(source, calendar.id, visible, 0);
+    expect(shown).toHaveLength(1);
+    expect(shown[0].botExchange?.id).toBe("id");
+    expect(JSON.stringify(shown)).not.toContain("internal");
+    expect(workExchanges(source, calendar.id, { ...visible, bot: id => id !== ono.id }, 0)).toEqual([]);
+    for (const denied of ["private", "work"]) expect(workExchanges(source, calendar.id, { ...visible, thread: id => id !== denied }, 0)).toEqual([]);
+    expect(workExchanges(source, calendar.id, visible, 11)).toEqual([]);
+  });
   it("links a pending sender row to one original and deduplicates repeated acknowledgements", () => {
     const { store, threads } = fixture();
     const ref = botExchangeRef("delivery", "root", ono, calendar);

@@ -29,6 +29,8 @@ export function botPreview(bot: Bot, visible: Message[], instances: InstanceInfo
 
 /** "Waiting for you: Sign in to GitHub on the open page", while a step the bot handed over waits. */
 export function waitingHandoffPreview(visible: readonly Message[]): string | null {
+  const batch = visible.findLast(({ card }) => card?.routineRequest?.batch && !card.answered && !card.stopped && !card.dismissed && !card.expired)?.card?.routineRequest?.batch;
+  if (batch) return t("automations.change.waiting", { count: batch.length });
   const id = newestWaitingHandoff(visible);
   const instruction = id ? visible.find((message) => message.id === id)?.signIn?.instruction : undefined;
   return instruction ? t("sidebar.preview.waitingFor", { what: instruction }) : null;

@@ -1,3 +1,5 @@
+import { DEFAULT_SECTION, releaseFromMarkdown, releaseLineText, type ReleaseSection } from "../../shared/release-notes.ts";
+
 /** The GitHub update provider gives release notes as HTML; a generic feed often gives Markdown. Either way, as Markdown. */
 export function notesAsMarkdown(notes: string): string {
   return notes
@@ -15,6 +17,26 @@ export function notesAsMarkdown(notes: string): string {
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">")
     .replace(/&amp;/g, "&");
+}
+
+export function updateSections(notes?: string) {
+  const markdown = notesAsMarkdown(notes ?? "").split(/^##\s+安装与数据\s*$/m)[0]!;
+  const parse = (body: string) => releaseFromMarkdown(body, { version: "", date: "" }).sections;
+  const [priority, ...more] = markdown.split(/^##\s+更多更新\s*$/m);
+  const sections = parse(markdown);
+  const merge = (groups: ReleaseSection[]) => {
+    const merged = new Map<string, string[]>();
+    for (const { title, items } of groups) {
+      const key = title === DEFAULT_SECTION ? "" : title;
+      merged.set(key, [...(merged.get(key) ?? []), ...items.map(releaseLineText)]);
+    }
+    return [...merged].map(([title, items]) => ({ title, items }));
+  };
+  const all = merge(sections);
+  if (more.length) return { summary: merge(parse(priority!)), all };
+  const legacy = releaseHighlights(notes);
+  if (all.length === 1 && !all[0]!.title && legacy.length) return { summary: [{ title: "", items: legacy }], all };
+  return { summary: all, all };
 }
 
 export function releaseHighlights(notes: string | undefined, max = 4): string[] {

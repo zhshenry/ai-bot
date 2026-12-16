@@ -1,7 +1,8 @@
 
+import { loginPagePolicy } from "./lan-login.ts";
 import { createHash } from "node:crypto";
 
-import { browserMatesOf, loginPageCheck, loginPlace, loginSite, loginUsableBy, type LoginBots, type LoginPlace } from "../shared/logins.ts";
+import { browserMatesOf, loginPlace, loginSite, loginUsableBy, type LoginBots, type LoginPlace } from "../shared/logins.ts";
 import type { LinkedSecret } from "../shared/vault.ts";
 import type { FillCandidate } from "./login-fill.ts";
 import { receiveLoginHandoff, type ConnectionHandoffAnswer, type ConnectionHandoffWhat, type LoginHandoffResult } from "./login-handoff.ts";
@@ -32,7 +33,7 @@ export async function observeSignInPage(engine: (args: string[]) => Promise<Reco
   }
   const page = value as { href?: unknown; signIn?: unknown } | null;
   if (typeof page?.href !== "string") return null;
-  const check = loginPageCheck(page.href);
+  const check = await loginPagePolicy(page.href);
   if (!check.ok) return null;
   const address = new URL(page.href);
   return { host: check.pageHost, page: `${address.origin}${address.pathname}`, signIn: page.signIn === true };

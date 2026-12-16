@@ -1,6 +1,7 @@
 // With Learn from group chats on, a member bot's room turns are read too: the person's
 // lines as the person's, other people's and other bots' under narrower
 // rules (the background review Hermes Agent runs in group threads, MIT).
+import { MEMORY_EXCLUSIONS } from "./memory-write-policy.ts";
 import { factIdentity, foldForMatch, isMemoryDate, notebookIdentities } from "./memory-entries.ts";
 
 export type CandidateKind = "preference" | "fact" | "decision" | "outcome";
@@ -92,6 +93,7 @@ export function capturePrompt(input: { botName: string; turns?: readonly Capture
     conversation || "(nothing)",
     "",
     "What to keep:",
+    MEMORY_EXCLUSIONS + " Skip existing Bot rules. An approval reminder never authorizes an action.",
     "- From the Person's words: their preferences, facts about them, their work and the people in it, and decisions they made. Not questions, not pleasantries, not requests for this one task.",
     "- Only what the Person states as true, or clearly confirms when asked. Never infer a fact about them from a task, a question, an example or a hypothetical: \"What are the best note-takers for a 10-person startup?\" or \"Write a launch plan for an AI app\" says nothing about where they work or what they build.",
     "- When the Person asks to forget something, keep nothing about it.",

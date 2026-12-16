@@ -14,13 +14,13 @@ describe("appliesNow", () => {
 });
 
 describe("directApply (routine requests)", () => {
-  it("applies everything at Full access, unchanged", () => {
-    expect(directApply({ fullAccess: true, botId: "a", targetBotId: "b", blocked: false })).toBe("full-access");
+  it("limits Full access to the same bot", () => {
+    expect(directApply({ fullAccess: true, botId: "a", targetBotId: "b", blocked: false })).toBeNull();
     expect(directApply({ fullAccess: true, botId: "a", targetBotId: "a", blocked: false })).toBe("full-access");
   });
 
-  it("applies a bot's change to itself at any other level", () => {
-    expect(directApply({ fullAccess: false, botId: "a", targetBotId: "a", blocked: false })).toBe("self");
+  it("does not grant a self exemption at other levels", () => {
+    expect(directApply({ fullAccess: false, botId: "a", targetBotId: "a", blocked: false })).toBeNull();
   });
 
   it("keeps the card for another bot, and for everything in a guest-driven turn", () => {

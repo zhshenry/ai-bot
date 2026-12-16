@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it } from "vitest";
 import { lookForGrokBot, readGrokChat, removeOldCursorSignIn } from "./grok-local.ts";
 import { thisMachine, type SetupFs, type SetupMachine } from "./setup-import.ts";
 import { base32, GROK_CACHE as CACHE, grokSlice as slice } from "./testing/grok-cache.ts";
+
+import { linkPrivateFile } from "./testing/import-link.ts";
 
 const homes: string[] = [];
 afterEach(() => {
@@ -84,14 +86,15 @@ describe("what the desktop app finds about Grok Bot", () => {
     utimesSync(older, new Date(1_000), new Date(1_000));
     const other = put("Downloads/bank-statement.json", SECRET);
     const elsewhere = put("Documents/grok-bot-export-x.json", SECRET);
-    const target = put("private.txt", SECRET);
-    symlinkSync(target, join(home, "Downloads", "grok-bot-export-link.json"));
+    const target = put("private/notes.txt", SECRET);
+    const link = join(home, "Downloads", "grok-bot-export-link.json");
+    linkPrivateFile(target, link);
     put("Downloads/grok-bot-export-binary.exe", SECRET);
     const machine = machineAt(home);
     const look = lookForGrokBot(machine);
     expect(look.files.map((file) => file.name)).toEqual(["grok-bot-export (1).md", "grok-bot-export-drew.json"]);
     expect(look.files.map((file) => file.text)).toEqual(["newest", "older"]);
-    for (const path of [other, elsewhere, target]) expect(machine.opened).not.toContain(path);
+    for (const path of [other, elsewhere, target, link]) expect(machine.opened).not.toContain(path);
   });
 
   it("deletes an old Cursor sign-in, and minds nothing when there is none", () => {

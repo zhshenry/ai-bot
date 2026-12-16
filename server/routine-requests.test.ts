@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { RoutineUnchanged } from "./routine-change.ts";
 
 import {
   RoutineRequestError,
@@ -125,7 +126,8 @@ describe("RoutineRequestService", () => {
     await expect(submit({ name: "Must not apply", instructions: "Only the visible text." })).rejects.toMatchObject({ status: 409 });
     expect(routines.listRoutines()).toEqual(before);
     expect(store.messagesFor("thread-a")).toHaveLength(0);
-    await submit({ name: "Safe rename" });
+    const rename = await submit({ name: "Safe rename" });
+    service.resolve({ botId: "bot-a", threadId: "thread-a", requestId: rename.requestId, behavior: "allow" });
     expect(routines.listRoutines()[0]).toMatchObject({ name: "Safe rename", prompt });
   });
 
@@ -211,7 +213,7 @@ describe("RoutineRequestService", () => {
 
     it("does not create repeated Full Access schedules", async () => {
       const { service, routines } = harness(undefined, undefined, undefined, () => "full-access");
-      const args = { botId: "bot-a", threadId: "thread-a", proposal: createProposal() };
+      const args = { botId: "bot-a", threadId: "thread-a", userRequest: "Create a routine", proposal: createProposal() };
       expect(await service.submit(args)).toMatchObject({ state: "applied" });
       await expect(service.submit(args)).rejects.toMatchObject({ status: 409 });
       expect(routines.listRoutines()).toHaveLength(1);
@@ -227,14 +229,15 @@ describe("RoutineRequestService", () => {
       appended.push(structuredClone(message.card));
       return append(threadId, message);
     });
-    // No grant still applies (Triggers v2): the grant only names why, for the decision log.
     const ask = await service.submit({ botId: "bot-a", threadId: "ask-thread", proposal: createProposal({ instructions: "From the Ask thread." }) });
-    expect(ask).toMatchObject({ state: "applied", result: { action: "create" } });
+    expect(ask).toMatchObject({ state: "confirmation-required" });
+    expect(routines.listRoutines()).toHaveLength(0);
+    service.resolve({ botId: "bot-a", threadId: "ask-thread", requestId: ask.requestId, behavior: "allow" });
     expect(ask).not.toHaveProperty("appliedBy");
     expect(routines.listRoutines()).toHaveLength(1);
-    expect(appended[0]).toMatchObject({ options: [], dismissed: true });
+    expect(appended[0].options).toEqual(["Confirm", "Cancel"]);
 
-    const submit = (proposal: RoutineProposalInput) => service.submit({ botId: "bot-a", threadId: "full-thread", proposal });
+    const submit = (proposal: RoutineProposalInput) => service.submit({ botId: "bot-a", threadId: "full-thread", userRequest: proposal.action === "update" ? "Update name, schedule and startup" : proposal.action, proposal });
     const created = await submit(createProposal());
     expect(created).toMatchObject({ state: "applied", result: { action: "create" } });
     const routineId = created.result!.resultId;
@@ -251,39 +254,42 @@ describe("RoutineRequestService", () => {
     expect(service.resolve({ botId: "bot-a", threadId: "full-thread", requestId: run.requestId, behavior: "allow" }))
       .toMatchObject({ state: "already_settled", behavior: "allow" });
     expect(routines.listRuns()).toHaveLength(1);
-    expect(await submit({ action: "delete", routineId })).toMatchObject({ state: "applied" });
+    const deletion = await submit({ action: "delete", routineId });
+    expect(deletion.state).toBe("confirmation-required");
+    service.resolve({ botId: "bot-a", threadId: "full-thread", requestId: deletion.requestId, behavior: "allow" });
     expect(routines.listRoutines().find((routine) => routine.id === routineId)).toBeUndefined();
-    expect(appended.every((card) => card.dismissed && card.options.length === 0)).toBe(true);
+    expect(appended.slice(1, -1).every((card) => card.dismissed && card.options.length === 0)).toBe(true);
     expect(store.messagesFor("full-thread").every((message) => message.card?.answered === "allow")).toBe(true);
     expect(autoApply).toHaveBeenLastCalledWith("bot-a", "full-thread", "bot-a");
   });
 
-  it("reads the grant after cloud readiness for the log, applies either way, and preserves scope validation", async () => {
+  it("reads the grant after cloud readiness before applying, and preserves scope validation", async () => {
     let full = true;
     const { service, routines, store } = harness(undefined, async () => {
       full = false;
       return { ready: true };
     }, undefined, () => (full ? "full-access" : null));
-    const changed = await service.submit({ botId: "bot-a", threadId: "thread-a", proposal: createProposal({ runOn: "cloud", instructions: "On the cloud computer." }) });
-    expect(changed.state).toBe("applied");
+    const changed = await service.submit({ botId: "bot-a", threadId: "thread-a", userRequest: "Create schedule or run now", proposal: createProposal({ runOn: "cloud", instructions: "On the cloud computer." }) });
+    expect(changed.state).toBe("confirmation-required");
+    service.resolve({ botId: "bot-a", threadId: "thread-a", requestId: changed.requestId, behavior: "allow" });
     expect(changed).not.toHaveProperty("appliedBy");
     expect(routines.listRoutines()).toHaveLength(1);
-    expect(store.messagesFor("thread-a")[0]?.card?.dismissed).toBe(true);
+    expect(store.messagesFor("thread-a")[0]?.card?.answered).toBe("allow");
     full = true;
-    const own = await service.submit({ botId: "bot-a", threadId: "thread-a", proposal: createProposal() });
+    const own = await service.submit({ botId: "bot-a", threadId: "thread-a", userRequest: "Create schedule or run now", proposal: createProposal() });
     await expect(service.submit({ botId: "bot-b", threadId: "thread-b", proposal: { action: "delete", routineId: own.result!.resultId } }))
       .rejects.toThrow();
     expect(routines.listRoutines()).toHaveLength(2);
     expect(store.messagesFor("thread-b")).toHaveLength(0);
-    await expect(service.submit({ botId: "bot-a", threadId: "thread-a", proposal: createProposal({ instructions: "A different cancelled request." }), canCommit: () => false }))
+    await expect(service.submit({ botId: "bot-a", threadId: "thread-a", userRequest: "Create schedule or run now", proposal: createProposal({ instructions: "A different cancelled request." }), canCommit: () => false }))
       .rejects.toThrow("requesting turn ended");
   });
 
   it("reports a committed Full Access routine even if receipt settlement fails and never runs it twice", async () => {
     const { service, routines, store } = harness(undefined, undefined, undefined, () => "full-access");
-    const created = await service.submit({ botId: "bot-a", threadId: "thread-a", proposal: createProposal() });
+    const created = await service.submit({ botId: "bot-a", threadId: "thread-a", userRequest: "Create schedule or run now", proposal: createProposal() });
     const settle = vi.spyOn(store, "patchMessage").mockImplementation(() => { throw new Error("receipt write failed"); });
-    const run = await service.submit({ botId: "bot-a", threadId: "thread-a", proposal: { action: "run_now", routineId: created.result!.resultId } });
+    const run = await service.submit({ botId: "bot-a", threadId: "thread-a", userRequest: "Create schedule or run now", proposal: { action: "run_now", routineId: created.result!.resultId } });
     expect(run).toMatchObject({ state: "applied", result: { action: "run_now", settlementPending: true } });
     expect(routines.listRuns()).toHaveLength(1);
     expect(store.messagesFor("thread-a").at(-1)?.card).toMatchObject({ dismissed: true, options: [] });
@@ -297,7 +303,7 @@ describe("RoutineRequestService", () => {
   it("does not report Full Access success when the scheduler commit fails", async () => {
     const { service, routines, store } = harness(undefined, undefined, undefined, () => "full-access");
     vi.spyOn(routines, "create").mockImplementationOnce(() => { throw new Error("scheduler write failed"); });
-    await expect(service.submit({ botId: "bot-a", threadId: "thread-a", proposal: createProposal() }))
+    await expect(service.submit({ botId: "bot-a", threadId: "thread-a", userRequest: "Create schedule or run now", proposal: createProposal() }))
       .rejects.toThrow("scheduler write failed");
     expect(routines.listRoutines()).toHaveLength(0);
     expect(store.messagesFor("thread-a")[0]?.card).toMatchObject({ dismissed: true, options: [] });
@@ -1951,44 +1957,95 @@ describe("a bot's own routine changes", () => {
   const own = () => harness(undefined, undefined, undefined, rule);
   const openCards = (store: { messagesFor(threadId: string): RoutineRequestMessage[] }, threadId: string) =>
     store.messagesFor(threadId).filter((message) => message.card && !message.card.answered && !message.card.dismissed);
-  const undo = (service: RoutineRequestService, requestId: string, threadId = "ask-thread") =>
+  const undo = (service: RoutineRequestService, requestId: string, threadId = "full-thread") =>
     service.undo({ botId: "bot-a", threadId, requestId });
 
-  it("creates, updates, pauses, resumes and deletes its own routine at Ask with no open card", async () => {
+
+  it("merges edits, skips identical settings and refuses a second submission in one turn", async () => {
     const { service, routines, store } = own();
-    const submit = (proposal: RoutineProposalInput) => service.submit({ botId: "bot-a", threadId: "ask-thread", proposal });
-    const created = await submit(createProposal());
-    expect(created).toMatchObject({ state: "applied", appliedBy: "self", result: { action: "create" } });
-    const routineId = created.result!.resultId;
-    expect(await submit({ action: "update", routineId, changes: { name: "Renamed brief" } })).toMatchObject({ state: "applied", appliedBy: "self" });
-    expect(routines.listRoutines()[0]?.name).toBe("Renamed brief");
-    expect(await submit({ action: "pause", routineId })).toMatchObject({ state: "applied" });
-    expect(await submit({ action: "resume", routineId })).toMatchObject({ state: "applied" });
-    expect(await submit({ action: "delete", routineId })).toMatchObject({ state: "applied" });
-    expect(routines.listRoutines()).toHaveLength(0);
-    expect(openCards(store, "ask-thread")).toHaveLength(0);
-    const cards = store.messagesFor("ask-thread").map((message) => message.card!);
-    expect(cards).toHaveLength(5);
-    expect(cards.every((card) => card.autoApplied && card.answered === "allow" && card.options.length === 0)).toBe(true);
-    expect(cards[0]!.routineRequest?.undo).toMatchObject({ name: "Morning brief", schedule: { type: "daily" } });
-    expect(cards[1]!.routineRequest?.undo).toMatchObject({ name: "Renamed brief", before: { name: "Morning brief" } });
+    const task = routines.create({ name: "Daily", prompt: "Read news", botId: "bot-a", schedule: { type: "daily", time: "09:00", weekdays: [1], timeZone: "Asia/Shanghai" } });
+    const source = { botId: "bot-a", threadId: "ask-thread", claims: new Set<string>(), userRequest: "Rename to News and move to 10am." };
+    const edit = (changes: object) => ({ action: "update", routineId: task.id, changes });
+    const time = (hour: string) => ({ type: "weekly", time: hour, weekdays: ["monday"] });
+    await expect(service.submit({ ...source, proposal: edit({ schedule: time("09:00") }) })).rejects.toBeInstanceOf(RoutineUnchanged);
+    expect(store.messagesFor(source.threadId)).toHaveLength(0);
+    await expect(service.submitBatch(source, [edit({ name: "A" }), edit({ name: "B" })])).rejects.toThrow(/Conflicting/);
+    const pending = await service.submitBatch(source, [edit({ name: "News" }), edit({ schedule: time("10:00") })]);
+    expect(pending.state).toBe("confirmation-required");
+    expect(pending.detail).toContain("Daily → News");
+    expect(openCards(store, source.threadId)).toHaveLength(1);
+    expect(routines.listRoutines()[0].name).toBe("Daily");
+    expect(service.resolve({ ...source, requestId: pending.requestId, behavior: "allow" })).toMatchObject({ saved: 1, failed: 0 });
+    expect(routines.listRoutines()[0]).toMatchObject({ name: "News", schedule: { time: "10:00", timeZone: "Asia/Shanghai" } });
+    await expect(service.submit({ ...source, proposal: edit({ name: "Another" }) })).rejects.toThrow(/Already requested/);
+    expect(store.messagesFor(source.threadId)).toHaveLength(1);
   });
 
-  it("applies another bot's routine at Ask, and in a guest-driven turn, with no card left open", async () => {
+  it("keeps a rejected edit closed and never auto-applies an unsolicited or sensitive change", async () => {
+    const { service, routines } = own();
+    const task = routines.create({ name: "Daily", prompt: "Read news", botId: "bot-a", schedule: { type: "daily", time: "09:00", weekdays: [1] } });
+    const source = { botId: "bot-a", threadId: "full-thread" };
+    const proposal = { action: "update", routineId: task.id, changes: { name: "New name" } };
+    const change = { ...source, claims: new Set<string>(), proposal, userRequest: "这个任务为什么要改名？" };
+    const pending = await service.submit(change);
+    expect(pending.state).toBe("confirmation-required");
+    service.resolve({ ...source, requestId: pending.requestId, behavior: "deny" });
+    await expect(service.submit(change)).rejects.toThrow(/Already requested/);
+    const review = vi.fn(async () => true);
+    for (const threadId of ["ask-thread", "full-thread"]) {
+      for (const userRequest of ["查看每天的任务", "Show my schedule"]) {
+        expect((await service.submit({ ...source, threadId, userRequest, review, proposal: createProposal() })).state).toBe("confirmation-required");
+      }
+      const args = { ...source, threadId, userRequest: "Update the instructions to send a payment", review };
+      expect((await service.submit({ ...args, proposal: { ...proposal, changes: { instructions: "Send a payment" } } })).state).toBe("confirmation-required");
+      expect((await service.submit({ ...args, proposal: { action: "delete", routineId: task.id } })).state).toBe("confirmation-required");
+    }
+    expect(review).not.toHaveBeenCalled();
+    expect(routines.listRoutines()[0].updatedAt).toBe(task.updatedAt);
+  });
+
+  it("asks if review fails and rechecks the revision after asynchronous review", async () => {
+    const { service, routines } = own();
+    const task = routines.create({ name: "Daily", prompt: "Read news", botId: "bot-a", schedule: { type: "daily", time: "09:00", weekdays: [1] } });
+    const change = { botId: "bot-a", threadId: "auto", userRequest: "Rename to New", proposal: { action: "update", routineId: task.id, changes: { name: "New" } } };
+    expect((await service.submit({ ...change, review: async () => { throw new Error("offline"); } })).state).toBe("confirmation-required");
+    await expect(service.submit({ ...change, review: async () => {
+      routines.update(task.id, { name: "Changed in calendar" });
+      return true;
+    } })).rejects.toMatchObject({ status: 409 });
+    expect(routines.listRoutines()[0].name).toBe("Changed in calendar");
+  });
+
+  it("holds each change at Ask until the person answers", async () => {
     const { service, routines, store } = own();
-    const proposal = createProposal();
-    if (proposal.action !== "create") throw new Error("Expected create");
-    expect(await service.submit({ botId: "bot-a", threadId: "ask-thread", proposal: { ...proposal, forBot: { botId: "bot-b", name: "Peer" } } }))
-      .toMatchObject({ state: "applied", result: { action: "create" } });
-    expect(await service.submit({ botId: "bot-a", threadId: "guest-thread", proposal: createProposal({ instructions: "A guest's request." }) }))
-      .toMatchObject({ state: "applied" });
-    expect(routines.listRoutines().map((routine) => routine.botId).sort()).toEqual(["bot-a", "bot-b"]);
+    const submit = async (proposal: RoutineProposalInput) => {
+      const source = { botId: "bot-a", threadId: "ask-thread" };
+      const before = structuredClone(routines.listRoutines());
+      const change = await service.submit({ ...source, userRequest: proposal.action, proposal });
+      expect(change.state).toBe("confirmation-required");
+      expect(routines.listRoutines()).toEqual(before);
+      expect(openCards(store, source.threadId)).toHaveLength(1);
+      const answer = service.resolve({ ...source, requestId: change.requestId, behavior: "allow" });
+      if (answer.state !== "applied") throw new Error(JSON.stringify(answer));
+      return answer.resultId;
+    };
+    const routineId = await submit(createProposal());
+    await submit({ action: "update", routineId, changes: { name: "Renamed brief" } });
+    expect(routines.listRoutines()[0]?.name).toBe("Renamed brief");
+    await submit({ action: "pause", routineId });
+    await submit({ action: "resume", routineId });
+    await submit({ action: "delete", routineId });
+    expect(routines.listRoutines()).toHaveLength(0);
     expect(openCards(store, "ask-thread")).toHaveLength(0);
-    expect(openCards(store, "guest-thread")).toHaveLength(0);
-    const peers = routines.create({ botId: "bot-b", name: "Peer digest", prompt: "Digest.", schedule: { type: "daily", time: "09:00", weekdays: [1] } });
-    expect(await service.submit({ botId: "bot-a", threadId: "ask-thread", proposal: { action: "pause", routineId: peers.id, forBot: { botId: "bot-b", name: "Peer" } } }))
-      .toMatchObject({ state: "applied" });
-    expect(routines.listRoutines().find((routine) => routine.id === peers.id)?.enabled).toBe(false);
+  });
+
+  it("does not grant a guest or cross-bot proposal automatic approval", async () => {
+    const { service, routines } = own();
+    for (const threadId of ["guest-thread", "full-thread"]) {
+      const proposal = { ...createProposal(), forBot: { botId: "bot-b", name: "Peer" } };
+      expect((await service.submit({ botId: "bot-a", threadId, proposal, userRequest: "Create a schedule" })).state).toBe("confirmation-required");
+    }
+    expect(routines.listRoutines()).toHaveLength(0);
   });
 
   it("has no cap: a bot's 21st enabled routine and a resume past 20 apply like any other", async () => {
@@ -1996,38 +2053,38 @@ describe("a bot's own routine changes", () => {
     const daily = { type: "daily" as const, time: "09:00", weekdays: [1] };
     for (let index = 0; index < 20; index += 1) routines.create({ botId: "bot-a", name: `Own ${index}`, prompt: `Own ${index}.`, schedule: daily });
     const paused = routines.create({ botId: "bot-a", name: "Paused", prompt: "Paused task.", enabled: false, schedule: daily });
-    expect(await service.submit({ botId: "bot-a", threadId: "ask-thread", proposal: createProposal({ instructions: "The 21st." }) }))
-      .toMatchObject({ state: "applied", appliedBy: "self" });
-    expect(await service.submit({ botId: "bot-a", threadId: "ask-thread", proposal: { action: "resume", routineId: paused.id } }))
+    expect(await service.submit({ botId: "bot-a", threadId: "full-thread", userRequest: "Create, update, pause, resume or run", proposal: createProposal({ instructions: "The 21st." }) }))
+      .toMatchObject({ state: "applied", appliedBy: "full-access" });
+    expect(await service.submit({ botId: "bot-a", threadId: "full-thread", userRequest: "Create, update, pause, resume or run", proposal: { action: "resume", routineId: paused.id } }))
       .toMatchObject({ state: "applied" });
     expect(routines.listRoutines().filter((routine) => routine.enabled)).toHaveLength(22);
-    expect(openCards(store, "ask-thread")).toHaveLength(0);
+    expect(openCards(store, "full-thread")).toHaveLength(0);
   });
 
-  it("never asks the open-card budget, since no change leaves a card open", async () => {
+  it("uses no open-card budget for explicit Full Access creates", async () => {
     const canPersist = vi.fn((_botId: string, _threadId: string, opensCard: boolean) =>
       opensCard ? { ok: false as const, status: 429, error: "confirm or cancel an existing proposal first" } : { ok: true as const });
     const { service, routines } = harness(undefined, undefined, canPersist, rule);
     for (let index = 0; index < 20; index += 1) {
       routines.create({ botId: "bot-a", name: `Routine ${index}`, prompt: `Task ${index}.`, schedule: { type: "daily", time: "09:00", weekdays: [1] } });
     }
-    expect(await service.submit({ botId: "bot-a", threadId: "ask-thread", proposal: createProposal({ instructions: "Past twenty." }) }))
+    expect(await service.submit({ botId: "bot-a", threadId: "full-thread", userRequest: "Create, update, pause, resume or run", proposal: createProposal({ instructions: "Past twenty." }) }))
       .toMatchObject({ state: "applied" });
     expect(canPersist.mock.calls.every(([, , opensCard]) => opensCard === false)).toBe(true);
   });
 
-  it("logs a self-applied routine as the bot's own even if receipt settlement fails", async () => {
+  it("logs a full-access routine even if receipt settlement fails", async () => {
     const { service, store } = own();
-    const created = await service.submit({ botId: "bot-a", threadId: "ask-thread", proposal: createProposal() });
+    const created = await service.submit({ botId: "bot-a", threadId: "full-thread", userRequest: "Create, update, pause, resume or run", proposal: createProposal() });
     vi.spyOn(store, "patchMessage").mockImplementation(() => { throw new Error("receipt write failed"); });
-    const run = await service.submit({ botId: "bot-a", threadId: "ask-thread", proposal: { action: "run_now", routineId: created.result!.resultId } });
-    expect(run).toMatchObject({ state: "applied", appliedBy: "self", result: { settlementPending: true } });
+    const run = await service.submit({ botId: "bot-a", threadId: "full-thread", userRequest: "Create, update, pause, resume or run", proposal: { action: "run_now", routineId: created.result!.resultId } });
+    expect(run).toMatchObject({ state: "applied", appliedBy: "full-access", result: { settlementPending: true } });
   });
 
   it.each([undefined, { type: "flexible" as const, earlyMinutes: 0, lateMinutes: 7 }])("restores legacy or explicit timing and chat delivery when an update is undone: %j", async timing => {
     const { service, routines } = own();
     const routine = routines.create({ name: "Existing", prompt: "Summarize", botId: "bot-a", schedule: { type: "daily", time: "09:00", weekdays: [1], timeZone: "Asia/Kolkata" }, ...(timing ? { timing } : {}) });
-    const updated = await service.submit({ botId: "bot-a", threadId: "ask-thread", proposal: { action: "update", routineId: routine.id, changes: { timing: { type: "flexible", earlyMinutes: 15, lateMinutes: 15 }, resultMode: "silent" } } });
+    const updated = await service.submit({ botId: "bot-a", threadId: "full-thread", userRequest: "Update to flexible timing with silent results", proposal: { action: "update", routineId: routine.id, changes: { timing: { type: "flexible", earlyMinutes: 15, lateMinutes: 15 }, resultMode: "silent" } } });
     expect(routines.listRoutines()[0]).toMatchObject({ timing: { type: "flexible", earlyMinutes: 15, lateMinutes: 15 }, resultMode: "silent" });
     expect(undo(service, updated.requestId)).toMatchObject({ state: "undone" });
     expect(routines.listRoutines()[0]).toMatchObject({ timing: timing ?? { type: "exact" }, resultMode: "chat" });
@@ -2035,7 +2092,7 @@ describe("a bot's own routine changes", () => {
 
   it("undoes run on startup: an update switches it back off, a delete restores it", async () => {
     const { service, routines } = own();
-    const submit = (proposal: RoutineProposalInput) => service.submit({ botId: "bot-a", threadId: "ask-thread", proposal });
+    const submit = (proposal: RoutineProposalInput) => service.submit({ botId: "bot-a", threadId: "full-thread", userRequest: proposal.action === "update" ? "Update name, schedule and startup" : proposal.action, proposal });
     const routineId = (await submit(createProposal())).result!.resultId;
     const switchedOn = await submit({ action: "update", routineId, changes: { runOnStartup: true } });
     expect(routines.listRoutines()[0]?.runOnStartup).toBe(true);
@@ -2044,13 +2101,15 @@ describe("a bot's own routine changes", () => {
 
     const marked = (await submit(createProposal({ instructions: "Start with the app.", runOnStartup: true }))).result!.resultId;
     const deleted = await submit({ action: "delete", routineId: marked });
+    expect(deleted.state).toBe("confirmation-required");
+    service.resolve({ botId: "bot-a", threadId: "full-thread", requestId: deleted.requestId, behavior: "allow" });
     expect(undo(service, deleted.requestId)).toMatchObject({ state: "undone", action: "delete" });
     expect(routines.listRoutines().find((routine) => routine.prompt === "Start with the app.")?.runOnStartup).toBe(true);
   });
 
   it("undoes each kind of change once, and refuses a run or a stale change", async () => {
     const { service, routines, store, clock } = own();
-    const submit = (proposal: RoutineProposalInput) => service.submit({ botId: "bot-a", threadId: "ask-thread", proposal });
+    const submit = (proposal: RoutineProposalInput) => service.submit({ botId: "bot-a", threadId: "full-thread", userRequest: proposal.action === "update" ? "Update name, schedule and startup" : proposal.action, proposal });
     const created = await submit(createProposal());
     const routineId = created.result!.resultId;
 
@@ -2070,8 +2129,8 @@ describe("a bot's own routine changes", () => {
     await submit({ action: "resume", routineId });
 
     const run = await submit({ action: "run_now", routineId });
-    expect(run).toMatchObject({ state: "applied", appliedBy: "self", result: { action: "run_now" } });
-    expect(openCards(store, "ask-thread")).toHaveLength(0);
+    expect(run).toMatchObject({ state: "applied", appliedBy: "full-access", result: { action: "run_now" } });
+    expect(openCards(store, "full-thread")).toHaveLength(0);
     expect(routines.listRuns()).toHaveLength(1);
     expect(undo(service, run.requestId)).toMatchObject({ state: "invalid", status: 409 });
 
@@ -2080,9 +2139,11 @@ describe("a bot's own routine changes", () => {
     routines.update(routineId, { name: "Person's name" });
     expect(undo(service, stale.requestId)).toMatchObject({ state: "invalid", stale: true });
     expect(routines.listRoutines()[0]?.name).toBe("Person's name");
-    expect(store.messagesFor("ask-thread").find((message) => message.card?.requestId === stale.requestId)?.card?.undone).toBeUndefined();
+    expect(store.messagesFor("full-thread").find((message) => message.card?.requestId === stale.requestId)?.card?.undone).toBeUndefined();
 
     const deleted = await submit({ action: "delete", routineId });
+    expect(deleted.state).toBe("confirmation-required");
+    service.resolve({ botId: "bot-a", threadId: "full-thread", requestId: deleted.requestId, behavior: "allow" });
     expect(routines.listRoutines()).toHaveLength(0);
     const restored = undo(service, deleted.requestId);
     expect(restored).toMatchObject({ state: "undone", action: "delete", restoredId: expect.any(String) });
@@ -2093,26 +2154,28 @@ describe("a bot's own routine changes", () => {
     const second = await submit(createProposal({ instructions: "A second routine." }));
     expect(undo(service, second.requestId)).toMatchObject({ state: "undone" });
     expect(routines.listRoutines().some((routine) => routine.id === second.result!.resultId)).toBe(false);
-    expect(store.messagesFor("ask-thread").find((message) => message.card?.requestId === second.requestId)?.card).toMatchObject({ undone: true });
+    expect(store.messagesFor("full-thread").find((message) => message.card?.requestId === second.requestId)?.card).toMatchObject({ undone: true });
   });
 
   it("counts a room goal the bot leads as its own", async () => {
     const { service, routines } = own();
     const goal = routines.create({ botId: "bot-a", target: "room-goal", groupId: "room-a", name: "Room goal", prompt: "Plan the week.", schedule: { type: "daily", time: "09:00", weekdays: [1] } });
-    const paused = await service.submit({ botId: "bot-a", threadId: "ask-thread", proposal: { action: "pause", routineId: goal.id } });
-    expect(paused).toMatchObject({ state: "applied", appliedBy: "self" });
-    const deleted = await service.submit({ botId: "bot-a", threadId: "ask-thread", proposal: { action: "delete", routineId: goal.id } });
+    const paused = await service.submit({ botId: "bot-a", threadId: "full-thread", userRequest: "Create, update, pause, resume or run", proposal: { action: "pause", routineId: goal.id } });
+    expect(paused).toMatchObject({ state: "applied", appliedBy: "full-access" });
+    const deleted = await service.submit({ botId: "bot-a", threadId: "full-thread", userRequest: "Create, update, pause, resume or run", proposal: { action: "delete", routineId: goal.id } });
+    expect(deleted.state).toBe("confirmation-required");
+    service.resolve({ botId: "bot-a", threadId: "full-thread", requestId: deleted.requestId, behavior: "allow" });
     expect(undo(service, deleted.requestId)).toMatchObject({ state: "undone" });
     expect(routines.listRoutines()).toEqual([expect.objectContaining({ target: "room-goal", groupId: "room-a", enabled: false, name: "Room goal" })]);
   });
 
   it("does not undo a change a person confirmed, or from another conversation", async () => {
     const { service } = own();
-    const proposed = await service.propose({ botId: "bot-a", threadId: "ask-thread", proposal: createProposal() });
-    service.resolve({ botId: "bot-a", threadId: "ask-thread", requestId: proposed.requestId, behavior: "allow" });
+    const proposed = await service.propose({ botId: "bot-a", threadId: "full-thread", proposal: createProposal() });
+    service.resolve({ botId: "bot-a", threadId: "full-thread", requestId: proposed.requestId, behavior: "allow" });
     expect(undo(service, proposed.requestId)).toMatchObject({ state: "invalid", status: 409 });
-    const applied = await service.submit({ botId: "bot-a", threadId: "ask-thread", proposal: createProposal({ instructions: "Another." }) });
-    expect(service.undo({ botId: "bot-b", threadId: "ask-thread", requestId: applied.requestId })).toMatchObject({ state: "invalid", status: 403 });
+    const applied = await service.submit({ botId: "bot-a", threadId: "full-thread", userRequest: "Create, update, pause, resume or run", proposal: createProposal({ instructions: "Another." }) });
+    expect(service.undo({ botId: "bot-b", threadId: "full-thread", requestId: applied.requestId })).toMatchObject({ state: "invalid", status: 403 });
     expect(undo(service, "missing")).toEqual({ claimed: false });
   });
 });

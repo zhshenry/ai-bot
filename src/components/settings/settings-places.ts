@@ -4,10 +4,11 @@
 import type { SettingsPlace } from "../../../shared/settings-places.ts";
 import { fullContext, pageById, SETTINGS_INDEX, SETTINGS_PAGES, type SettingsContext, type SettingsIndexEntry, type SettingsPage } from "./settings-index.ts";
 
-const HOW_TO_OPEN = "Open Settings from the profile menu or Ctrl+,. The sections are General, Appearance, Desktop island (desktop app only), Keyboard shortcuts, AI, Token usage, Messaging channels, Bot defaults and rules, Runtime environments, Data and backups, Vault, BETA, and About. BETA contains early-access browser and skill features. Token usage shows recorded workspace totals to the owner or admins. Messaging channels supports Feishu, WeChat and QQ in personal workspaces, for the owner or admins. The right Bot panel uses Details for Bot settings, Activity for capabilities and records, Library for outputs, and Computer for its environment.";
+const HOW_TO_OPEN = "Open Settings from the profile menu or Ctrl+,. The sections are General, Appearance, Desktop island (desktop app only), Keyboard shortcuts, AI, Token usage, Bot defaults and rules, Runtime environments, Data and backups, Vault, BETA, and About. BETA contains early-access browser and skill features. Token usage shows recorded workspace totals to the owner or admins. Owners or admins in personal workspaces manage WeChat, QQ and Feishu in Apps → Messaging. The right Bot panel uses Details for Bot settings, Activity for capabilities and records, Library for outputs, and Computer for its environment.";
 
 const ARROW = " → ";
 const JUMPS: Record<NonNullable<SettingsIndexEntry["jump"]>, string> = {
+  messaging: "Apps → Messaging",
   "local-ai": "Connect apps → Local AI applications",
   apps: "the Apps panel (Connect apps, at the bottom of the sidebar)",
   automations: "Automations, in the sidebar",

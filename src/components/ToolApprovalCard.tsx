@@ -1,4 +1,5 @@
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useContext, useId, useRef, useState, type ReactNode } from "react";
+import { RoutineRecordAction } from "./RoutineRecordAction";
 import { Check, ChevronDown, Clock3, Shield, X } from "lucide-react";
 import type { Message } from "@/state/store";
 import type { LocaleKey } from "@/locales";
@@ -66,6 +67,7 @@ export function ToolApprovalCard({ messages, bot, name, purpose, actions, more }
   const trigger = useRef<HTMLButtonElement>(null);
   const detailsId = useId();
   const main = messages.find((message) => message.card?.yourComputer) ?? messages[0];
+  const record = useContext(RoutineRecordAction);
   if (!main?.card) return null;
   const card = main.card, computer = Boolean(card.yourComputer), state = toolApprovalState(card), pending = state === "pending";
   const requester = bot?.name ?? name ?? t("approval.someone");
@@ -112,7 +114,8 @@ export function ToolApprovalCard({ messages, bot, name, purpose, actions, more }
       <p className="text-ink-secondary">{t("toolApproval.files", { count: fileTargets.length })}</p>
       <ul className="mt-1 max-h-56 overflow-auto break-words [overflow-wrap:anywhere]">{fileTargets.map(path => <li key={path}>{path}</li>)}</ul>
     </div>}
-    {pending && (actions || more) && <div data-tool-approval-actions className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3">
+    {pending && (actions || more || record) && <div data-tool-approval-actions className="mt-3 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3">
+      {record}
       {more && <div className="me-auto">{more}</div>}
       {actions && <div className="ms-auto flex flex-wrap items-center justify-end gap-2">{actions}</div>}
     </div>}

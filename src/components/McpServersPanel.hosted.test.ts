@@ -383,9 +383,43 @@ describe.each(HOSTED_MCP_APPS.filter((app) => "key" in app))("The $label key car
     await connectWith("sk-live");
     await act(async () => testRequest!.resolve({ ok: false, reason: "timeout", error: "The server did not answer in time." }));
     await settle();
-    expect(card(app).querySelector('[role="alert"]')?.textContent).toBe(`${app.label}’s tools could not be loaded with that key: The server did not answer in time. Connect again to retry.`);
+    expect(card(app).querySelector('[role="alert"]')?.textContent).toBe(app.id === "github" ? t("githubMcp.failure.timeout") :
+      `${app.label}’s tools could not be loaded with that key: The server did not answer in time. Connect again to retry.`);
     expect(calls("PATCH")).toEqual([]);
   });
+
+  if (app.id === "github") {
+    it("rechecks the stored credential after a proxy failure without opening GitHub again or writing a replacement key", async () => {
+      await mount();
+      await connectWith("sk-live");
+      await act(async () => testRequest!.resolve({ ok: false, reason: "proxy-auth", error: "private details" }));
+      await settle();
+      expect(keyField().value).toBe("");
+      expect(card(app).querySelector('[role="alert"]')?.textContent).toBe(t("githubMcp.failure.proxy-auth"));
+      expect(calls("PATCH")).toEqual([]);
+      await act(async () => button(app, t("githubMcp.recheck")).click());
+      await settle();
+      await act(async () => testRequest!.resolve({ ok: true, tools: [{ name: "get_me" }] }));
+      await settle();
+      expect(added()).toHaveLength(1);
+      expect(calls("PUT")).toEqual([]);
+      expect(calls("PATCH")).toEqual([["/api/mcp/servers/github", { enabled: true }]]);
+      expect(openExternalLink).toHaveBeenCalledTimes(1);
+      expect(card(app).querySelector('[role="alert"]')).toBeNull();
+    });
+
+    it("retains retry on reopen, distinguishing GitHub policy failures from authentication", async () => {
+      servers = [listing(app, { name: "work", headerKeys: ["authorization"] })];
+      await mount(undefined, true);
+      await act(async () => button(app, t("githubMcp.recheck")).click());
+      await settle();
+      await act(async () => testRequest!.resolve({ ok: false, reason: "forbidden", status: 403 }));
+      await settle();
+      expect(card(app).textContent).toContain(t("githubMcp.failure.forbidden"));
+      expect(openExternalLink).not.toHaveBeenCalled();
+      expect(calls("PATCH")).toEqual([]);
+    });
+  }
 
   it("replaces the key on the server it already has, under any name, instead of adding another", async () => {
     servers = [listing(app, { name: "calls", headerKeys: ["Authorization"] })];

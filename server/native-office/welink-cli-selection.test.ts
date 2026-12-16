@@ -2,11 +2,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { afterEach, expect, test, vi } from "vitest";
+import { CompanyCliInstaller } from "../../shared/welink-cli-install.mjs";
+import * as office from "./cli.ts";
 import { NativeOfficeConnections } from "./connections.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts";
 
 const cleanup: Array<() => void> = [];
-afterEach(() => { cleanup.splice(0).reverse().forEach(fn => fn()); vi.unstubAllEnvs(); });
+afterEach(() => { cleanup.splice(0).reverse().forEach(fn => fn()); vi.unstubAllEnvs(); vi.restoreAllMocks(); });
 function fixture() {
   const directory = mkdtempSync(join(tmpdir(), "aibot-office-cli-"));
   cleanup.push(() => rmSync(directory, { recursive: true, force: true }));
@@ -18,7 +20,7 @@ function fixture() {
     const connection = new NativeOfficeConnections({ supported, dataDir: directory, servers: () => servers, config: { add, remove } });
     cleanup.push(() => connection.close()); return connection;
   };
-  return { selected, servers, make, add, remove };
+  return { directory, selected, servers, make, add, remove };
 }
 
 test("saving a selected office CLI survives restart without connecting, logging in or changing MCP", async () => {
@@ -41,4 +43,33 @@ test("saved account bindings and unsupported hosts refuse tool replacement and i
   await expect(f.make(false).selectCli(f.selected)).rejects.toThrow();
   expect(() => f.make(false).installCli()).toThrow();
   expect(f.add).not.toHaveBeenCalled(); expect(f.remove).not.toHaveBeenCalled();
+});
+
+test("upgrading a bound external WeLink checks the account before preserving bot scope on the managed copy", async () => {
+  const { directory, selected, servers, add, remove } = fixture();
+  vi.stubEnv("AI_BOT_TEST_OFFICE_ORIGIN", "");
+  const path = join(directory, "tools", "welink", "welink-cli.exe");
+  const original = { command: process.execPath, args: [SPAWNED_PROXIES.nativeOffice, "welink", selected, "owner"], enabled: true, bot: "authorized" };
+  servers.welink = original;
+  const replace = vi.fn((_name: string, server: unknown) => { servers.welink = server; return { status: 200, body: {} }; });
+  const runner = office.officeRunner("welink", selected);
+  let user = "other";
+  const run = vi.fn(async () => "UID: " + user + "\nUser Token: valid (expires in 1h)");
+  vi.spyOn(office, "officeRunner").mockReturnValue({ ...runner, run });
+  const connection = new NativeOfficeConnections({ supported: true, dataDir: directory, servers: () => servers, config: { add, remove, replace } });
+  cleanup.push(() => connection.close());
+  const activate = vi.spyOn(CompanyCliInstaller.prototype, "install").mockImplementation(async options => {
+    await options!.activate!(path, "1.3.0");
+    return { phase: "done" };
+  });
+  connection.installCli("1.3.0");
+  await expect(activate.mock.results[0]!.value).rejects.toThrow(/Account/);
+  expect(servers.welink).toBe(original);
+  expect(replace).not.toHaveBeenCalled();
+  user = "owner";
+  await vi.waitFor(() => connection.installCli("1.3.0"));
+  await vi.waitFor(() => expect(connection.status("welink").connected).toBe(true));
+  expect(servers.welink).toMatchObject({ bot: "authorized", args: [SPAWNED_PROXIES.nativeOffice, "welink", path, "owner"] });
+  expect(run.mock.calls.length).toBeGreaterThanOrEqual(3);
+  expect(remove).not.toHaveBeenCalled();
 });

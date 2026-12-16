@@ -1,5 +1,20 @@
 # REL007 首批应用与 IM 私聊首版验收
 
+## WeLink 组件更新
+
+2026-12-16 在隔离目录验证版本比较、外部文件保留、原账号匹配、权限保留和失败恢复。见[共用组件验收](../rel023-codehub-app-connection/qa.md#组件安装与升级)。反馈目录与办公连接独立。
+
+## 即时通讯入口
+
+2026-12-16，RC6 发行后开发。单独核验微信、QQ、飞书的连接管理。正式页面的图标取自本机 Weixin.exe、QQ.exe、Feishu.exe 的程序图标资源。无服务协议、凭据存储、配对表或私聊权限变更。
+
+- 10 个文件首次 174 项定向测试通过，合并工作区复跑 176 项通过。覆盖应用分类与搜索、已连接数量、权限隐藏、设置搜索和 Bot 导航、三个平台的本地模拟服务以及远程私聊隔离。沙箱内回环登录失败后在隔离服务上重跑，修正了新测试的分区选择器。前端 TypeScript、语言校验、生产构建通过。构建仍有既有 CSS highlight、第三方注释和包体积警告。
+- 浏览器插件不可用，使用 Playwright、独立 Chrome 和临时 AI Bot，模型及三家服务均为本机替身。验证页面标题和服务进程归属。中文 1280×900 / 390×844 检查连接、微信扫码与校验码、返回取消、六位码、切换默认及逐账号接待 Bot、重连保留、已连接筛选、旧名称搜索跳转、解除配对和断开。英文复查分类、Lark 搜索和窄屏详情。8 组流程通过，无横向溢出或页面异常。打开设置时个人资料 /api/me 在无登录会话的本地替身返回预期 404，见 server/routes/me.ts，单列于 profile404。无渠道请求错误。
+- [检查记录](evidence/messaging-20261216/ui/report.json) · [应用列表](evidence/messaging-20261216/ui/apps.png) · [微信](evidence/messaging-20261216/ui/qr.png) · [QQ](evidence/messaging-20261216/ui/qq-mobile.png) · [飞书](evidence/messaging-20261216/ui/feishu.png) · [英文](evidence/messaging-20261216/ui/messaging-en-mobile.png)
+- [首轮交接](evidence/messaging-20261216/core/receipt.json)运行中出现共享预检及语言文件变动，并清理了一处旧设置页类型引用。[第二轮](evidence/messaging-20261216/core-v2/receipt.json)暴露并行 WeLink 开发给 Pi 工具多传参数的断言差异。对应路径修正后，[第三轮](evidence/messaging-20261216/core-v3/receipt.json)主回归 36 个文件 1,193 项全过，因共用预检与语言文件继续更新而不作为就绪回执。
+- [隔离基线复验](evidence/messaging-20261216/core-v4/receipt.json)从 RC6 收尾提交 a3c4903c8 加载本次文件、共享预检和对应发行说明工具。36 个文件 1,188 项通过，后续通信测试因临时服务启动超时中断，该组按原输入[单独复跑](evidence/messaging-20261216/core-v4/check-5-recheck.log)四项通过，原失败回执保留。[开发目录源码交接](evidence/messaging-20261216/core-v5/receipt.json)通过 7 组检查，其中 36 个文件的 1,193 项主回归与 4 项例行通信测试均通过。
+- 文档首次通过后共用需求索引有更新。[开发目录文档复验](evidence/messaging-20261216/docs-v3/receipt.json)在无关的 server/drivers/openai-chat.ts 变为 1,001 行后被文件大小规则阻断。另用收尾基线及当前交接工具[独立核验文档和截图](evidence/messaging-20261216/docs-v4/receipt.json)，不放宽检查。未修改的关联消费者留给完整 Windows 矩阵。本次没有登录真实账号或向外发送消息，未做发行安装、升级或发布。
+
 2026-12-16 RC5 发行补记：WeLink CLI 发现、自选路径、固定来源安装和反馈扫码入口已发布；真实公司网络和账号继续专项核验。 [v0.2.4-rc.5 发行与认证](../rel002-release-and-issue-workflow/release-v0.2.4-rc.5-20261216.md#rc-发行结果)。以下带日期开发状态及原始失败保持历史原样。
 
 2026-12-10 WeLink 过期格式修复：已复现新 Hint 被误判、首次连接误启扫码及 MCP 恢复入口被挡；最终 123 项专项／兼容及实际 Electron bundle 验证通过，保留初始红例、非零退出诊断红例与验证脚本失败原件。新旧解析、并发恢复、换账号／撤销拒绝、人工重新登录后再次过期、写操作一次性和退出清理见[专项记录](welink-auth-format-20261210.md)。checked handoff 以新范围回执为准；未访问真实办公账号，本增量未发布，真实 CLI／完整候选 Windows／安装仍待验。

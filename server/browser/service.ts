@@ -16,6 +16,7 @@ import { SecretHolds, type SecretHold } from "../browser-secret-hold.ts";
 import { scrubBrowserResult } from "../browser-tool-shape.ts";
 import type { FillLoginDeps } from "../login-fill.ts";
 import type { Backend, OpenedBrowser } from "./backends.ts";
+import { observeLogin } from "./login-observation.ts";
 import type { CdpBrowser } from "./cdp/browser.ts";
 import type { Download } from "./cdp/downloads.ts";
 import { isUnanswered } from "./cdp/errors.ts";
@@ -254,7 +255,7 @@ export class BrowserService {
       if (profile.tabs.remove(page.targetId)) profile.hub.tabsChanged();
     }));
     if (browser.downloads) run.offs.push(browser.downloads.onChange((download) => profile.hub.downloaded(download)));
-    if (opened.onPersonInput) run.offs.push(opened.onPersonInput(() => { profile.lastUsed = Date.now(); }));
+    if (opened.onPersonInput) run.offs.push(opened.onPersonInput(() => { profile.lastUsed = Date.now(); if (profile.control.owner !== null) profile.hub.personUsed(); else profile.hub.lastPersonInput = Date.now(); }));
     // A display the person resized goes back to its usual size when they hand the browser back, as the page does.
     const display = opened.display;
     if (display) run.offs.push(profile.control.onChange(() => {
@@ -670,6 +671,15 @@ export class BrowserService {
     }, this.#options.laneWaitMs);
     if (outcome === null) throw new Error(LANE_BUSY);
     return outcome;
+  }
+
+  async loginObservation(session: string) {
+    const profile = this.#bySession(session);
+    const tab = profile?.run ? profile.active() : null;
+    if (!profile || !tab || profile.control.agents || this.#lanes.held(profile.key)) return null;
+    const view = await observeLogin(tab.page);
+    if (!view || profile.active() !== tab || profile.control.agents) return null;
+    return { ...view, inputAt: profile.hub.lastPersonInput, extendedAt: profile.hub.extendedAt };
   }
 
   /** fill_login's reads and typing, on the tab in front. */

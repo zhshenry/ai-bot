@@ -84,6 +84,83 @@ beforeEach(() => {
 afterEach(async () => { await Promise.all(instances.splice(0).map((instance) => instance.dispose()));vi.unstubAllGlobals(); });
 
 describe("in-process Pi Agent runtime", () => {
+  const plan = "User approved adding the fallback. Update the trigger instructions. Let me update the trigger. Also bump read cap. Let me write.";
+  const call = { index: 0, id: "save-once", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } };
+  const visible = (events: RuntimeEvent[]) => ({
+    stream: events.flatMap(e => e.type === "content.delta" && e.streamKind === "assistant_text" ? [e.delta] : []).join(""),
+    saved: events.flatMap(e => e.type === "item.completed" && e.itemType === "assistant_text" ? [e.text] : []),
+  });
+
+  it("keeps a split planning preamble out of Pi chat, history and tool continuation", async () => {
+    const progress = "好，写进说明。";
+    answer = (_body, n) => {
+      if (n !== 1) return stream({ content: "已更新。" });
+      const deltas = [...("  " + plan + "\n" + progress)].map(content => ({ content }));
+      const chunks = [{ reasoning_content: "Fixture private block" }, ...deltas, { tool_calls: [call] }, {}];
+      return new Response(chunks.map((delta, i) => "data: " + JSON.stringify({ id: "split", model: "fixture-model", choices: [
+        { index: 0, delta: { ...(i === 0 ? { role: "assistant" } : {}), ...delta }, finish_reason: i === chunks.length - 1 ? "tool_calls" : null },
+      ] }) + "\n\n").join("") + "data: [DONE]\n\n", { headers: { "content-type": "text/event-stream" } });
+    };
+    const { completed, events } = await run(fixture(), { contextRecovery: "person", text: "好，帮我改" });
+    expect(visible(events)).toEqual({ stream: progress + "已更新。", saved: [progress, "已更新。"] });
+    expect(fx.execute).toHaveBeenCalledOnce();
+    expect(completed).toMatchObject({ ok: true });
+    expect(requests).toHaveLength(2);
+    expect(JSON.stringify(requests[1])).not.toContain("User approved");
+    const cursor = events.find(e => e.type === "session.started") as Extract<RuntimeEvent, { type: "session.started" }>;
+    const history = readFileSync(join(DATA_DIR, "pi-agent-sessions", `${cursor.sessionId}.json`), "utf8");
+    expect(history).not.toContain("User approved");
+    expect(history).toContain(progress);
+    expect(history).toContain("Fixture private block");
+  });
+
+  it("recovers an all-draft reply after a tool once without replaying actions", async () => {
+    answer = (_body, n) => n === 1 ? stream({ tool_calls: [call], content: plan }, "tool_calls")
+      : stream({ content: n === 2 ? plan : "Done." });
+    const { events, completed } = await run(fixture(), { contextRecovery: "person" });
+    expect(visible(events)).toEqual({ stream: "Done.", saved: ["Done."] });
+    expect(requests).toHaveLength(3);
+    expect(requests[2].tools ?? []).toEqual([]);
+    expect(fx.execute).toHaveBeenCalledOnce();
+    expect(completed).toMatchObject({ ok: true });
+  });
+
+  it("keeps a long visible suffix and reports only diagnostic metadata", async () => {
+    const { channel } = await import("node:diagnostics_channel");
+    const diagnostics = channel("ai-bot.pi.visible-reply");
+    const observe = vi.fn();
+    diagnostics.subscribe(observe);
+    try {
+      const suffix = "Here are the results.\n" + "示例".repeat(1500);
+      answer = () => stream({ content: plan + "\n" + suffix });
+      expect(visible((await run(fixture(), { contextRecovery: "person" })).events)).toEqual({ stream: suffix, saved: [suffix] });
+      expect(observe).toHaveBeenCalledOnce();
+      expect(observe.mock.calls[0]?.[0]).toEqual({ protocol: "openai-completions", model: "fixture-model",
+        removedChars: plan.length + 1, tools: false, thinking: false, visible: true });
+    } finally { diagnostics.unsubscribe(observe); }
+  });
+
+  it("preserves a requested literal planning example", async () => {
+    answer = () => stream({ content: plan });
+    expect(visible((await run(fixture(), { contextRecovery: "person", text: "Repeat exactly: " + plan })).events))
+      .toEqual({ stream: plan, saved: [plan] });
+  });
+
+  it("fails closed after a second draft without an unbounded continuation", async () => {
+    answer = () => anthropicReply([{ type: "text", text: plan }]);
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", protocol: "anthropic-messages", models: ["fixture-model"] }) });
+    const { completed, events } = await run(instance, { contextRecovery: "person" });
+    expect(visible(events)).toEqual({ stream: "", saved: [] });
+    expect(requests).toHaveLength(2);
+    expect(completed).toMatchObject({ ok: false, stopReason: "error" });
+  });
+
+  it.each(["Let me check the current version.", "User approved the change. The deployment is still pending.",
+    "User approved the update. Let me check.", "好，我先核对。", "```text\n" + plan + "\n```"])("preserves legitimate visible text %s", async content => {
+    answer = () => stream({ content });
+    expect(visible((await run(fixture(), { contextRecovery: "person" })).events)).toEqual({ stream: content, saved: [content] });
+  });
+
   it("recovers a thinking-only end_turn after a completed tool without repeating the tool", async () => {
     answer = (_body, n) => anthropicReply(n === 1 ? [
       { type: "text", text: "I will check the fixture status." },
@@ -691,11 +768,11 @@ describe("in-process Pi Agent runtime", () => {
     });
   });
 
-  it.each(["supported", "unsupported", "unknown"] as const)("uses %s screenshot image input while retaining control tools", async (support) => {
+  it.each(["supported", "unsupported", "unknown"] as const)("uses %s screenshot image input over remote HTTP while retaining control tools", async (support) => {
     const data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
     fx.execute.mockResolvedValue({ ok: true, text: "Settings button: role=button, name=Settings", images: [{ type: "image_url", image_url: { url: `data:image/png;base64,${data}` } }] });
     answer = (_body, n) => n === 1 ? stream({ tool_calls: [{ index: 0, id: "screen-read", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } }] }, "tool_calls") : stream({ content: "The Settings button is available." });
-    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://127.0.0.1:54321/v1", models: ["fixture-model"], imageInput: { "fixture-model": support } }) });
+    const instance = fixture({ config: PiAgentDriver.decodeConfig({ url: "http://model.example.test/v1", models: ["fixture-model"], imageInput: { "fixture-model": support } }) });
     const { completed } = await run(instance, { ephemeral: true });
     expect(completed).toMatchObject({ ok: true });
     expect(fx.execute).toHaveBeenCalledOnce();
@@ -768,14 +845,35 @@ describe("in-process Pi Agent runtime", () => {
     const actions = [
       { name: "codex_threads", arguments: { application: "codex-desktop", action: "read", threadId: "alpha" } },
       { name: "codex_threads", arguments: { application: "codex-desktop", action: "bind", threadId: "alpha" } },
-      { name: "run_cli", arguments: { application: "codex-desktop", task: "continue chosen task", threadId: "alpha" } },
+      { name: "coding_threads", arguments: { application: "codex-desktop", action: "models" } },
+      { name: "run_cli", arguments: { application: "codex-desktop", task: "continue chosen task", threadId: "alpha", model: "next-model", effort: "high" } },
     ];
     answer = (_body, n) => n <= actions.length ? stream({ tool_calls: [{ index: 0, id: `codex-${n}`, type: "function", function: { name: actions[n - 1].name, arguments: JSON.stringify(actions[n - 1].arguments) } }] }, "tool_calls") : stream({ content: "Continued the selected Codex chat." });
     const { completed } = await run(fixture({ cliApps: cli }), { botId: "custom-manager", threadId: "manager-chat", approvalMode: "full", ephemeral: true });
     expect(completed).toMatchObject({ ok: true });
     expect(cli.conversations).toHaveBeenCalledWith(actions[1].arguments, expect.objectContaining({ botId: "custom-manager" }), expect.any(AbortSignal));
-    expect(cli.run).toHaveBeenCalledWith("codex-desktop", "continue chosen task", expect.objectContaining({ botId: "custom-manager" }), expect.any(AbortSignal), expect.any(Function), expect.any(Function), expect.any(Function), { threadId: "alpha" });
+    expect(cli.conversations).toHaveBeenCalledWith(actions[2].arguments, expect.anything(), expect.any(AbortSignal));
+    expect(cli.run).toHaveBeenCalledWith("codex-desktop", "continue chosen task", expect.objectContaining({ botId: "custom-manager" }), expect.any(AbortSignal), expect.any(Function), expect.any(Function), expect.any(Function), { threadId: "alpha", model: "next-model", effort: "high" });
     expect(JSON.stringify(requests.at(-1)!.messages)).toContain("continued alpha with prior context");
+  });
+
+  it("distinguishes invalid arguments, an occupied Codex writer and a lost receipt in one turn", async () => {
+    const cli = { list: () => [{ id: "codex", name: "Codex CLI" }], conversations: vi.fn().mockResolvedValue({ ok: true, text: "{}" }),
+      run: vi.fn(async (_id: string, task: string, parent: SendTurnInput) => {
+        parent.onCodexDispatch?.(task === "first" ? "writerBusy" : "submitted");
+        return { ok: false, text: "already has an active writer" };
+      }) };
+    const actions = [{ threadId: "alpha", projectPath: "/project", task: "invalid" }, { threadId: "alpha", task: "first" },
+      { threadId: "alpha", task: "again" }, { threadId: "beta", task: "other" }];
+    answer = (_body, n) => n <= actions.length ? stream({ tool_calls: [{ index: 0, id: `dispatch-${n}`, type: "function",
+      function: { name: "run_cli", arguments: JSON.stringify({ application: "codex", ...actions[n - 1] }) } }] }, "tool_calls") : stream({ content: "Stopped." });
+    const { events } = await run(fixture({ cliApps: cli }), { botId: "manager", approvalMode: "full", ephemeral: true });
+    expect(cli.run.mock.calls.map(call => call[1])).toEqual(["first", "other"]);
+    expect(cli.conversations).toHaveBeenCalledTimes(2);
+    expect(events.flatMap(e => e.type === "item.completed" && e.itemType === "tool" ? [e.applicationReceipt] : [])).toMatchObject([
+      { status: "unsent", reason: "invalidArgs" }, { status: "unsent", reason: "writerBusy" },
+      { status: "unsent", reason: "writerBusy" }, { status: "unknown" },
+    ]);
   });
 
   it("prepares an existing conversation internally with one task approval and no manual ID or bind request", async () => {
@@ -783,7 +881,7 @@ describe("in-process Pi Agent runtime", () => {
       conversations: vi.fn().mockResolvedValue({ ok: true, text: '{"thread":{"id":"known-chat","title":"Project review"}}' }) };
     const actions = [
       { name: "codex_threads", arguments: { application: "codex", action: "read", threadId: "known-chat" } },
-      { name: "run_cli", arguments: { application: "codex", task: "Continue the analysis", threadId: "known-chat" } },
+      { name: "run_cli", arguments: { application: "codex", task: "Continue the analysis", threadId: "known-chat", model: "next-model", effort: "high" } },
     ];
     answer = (_body, n) => n <= actions.length ? stream({ tool_calls: [{ index: 0, id: `auto-${n}`, type: "function", function: { name: actions[n - 1].name, arguments: JSON.stringify(actions[n - 1].arguments) } }] }, "tool_calls") : stream({ content: "Continued the selected chat." });
     const instance = fixture({ cliApps: cli });
@@ -792,6 +890,7 @@ describe("in-process Pi Agent runtime", () => {
       const { events } = await run(instance, { botId: "manager", approvalMode: "ask", text: "Continue the one we just discussed.", ephemeral: true });
       expect(cli.conversations.mock.calls.map(call => call[0].action)).toEqual(["read", "bind"]);
       expect(cli.run).toHaveBeenCalledOnce();
+      expect(cli.run.mock.calls[0][7]).toEqual({ threadId: "known-chat", model: "next-model", effort: "high" });
       expect(events.filter(event => event.type === "request.opened").map(event => event.tool)).toEqual(["run_cli"]);
       expect(JSON.stringify(requests[0].tools)).toContain("Do not ask the person to copy a known ID");
     } finally { stop(); }

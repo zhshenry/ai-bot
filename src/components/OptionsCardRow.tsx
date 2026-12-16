@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Bot, Message } from "@/state/store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { ApprovalCard } from "./ApprovalCard";
+import { RoutineChangeCard } from "./RoutineChangeCard";
 import { HelperIntro } from "./HelperIntro";
 import { MessageBoundary } from "./MessageBoundary";
 import { OptionCard, shouldHideOnboardingCard } from "./OptionCard";
@@ -24,6 +25,9 @@ function InlineToolApproval({ pending, bot, threadId, purpose }: { pending: Pend
     if (groupId) dispatch({ type: "interruptGroup", groupId, threadId });
     else if (owner) dispatch({ type: "interrupt", botId: owner.id, threadId });
   };
+  const routine = pending.message.card;
+  if (routine?.routineRequest) return <RoutineChangeCard card={routine} threadId={threadId}
+    actions={<PendingApprovalActions key={pending.requestId} part="primary" pending={pending} threadId={threadId} bot={owner} onCancelTurn={cancel} />} />;
   const draft = communicationDraft(pending.message);
   if (draft) return <WeLinkDraftCard key={pending.requestId} message={pending.message} draft={draft} pending={pending} threadId={threadId} bot={owner} onCancelTurn={cancel} />;
   return <ToolApprovalCard messages={[pending.message]} bot={bot} purpose={purpose}
@@ -56,6 +60,10 @@ export function optionsCardRow({ message: m, transcript, botId, botName, botColo
   if (receipts === null) return null;
   if (receipts) return <MessageBoundary fallbackText={m.card?.subtitle ?? ""}><OperationReceiptCard messages={receipts} bots={bots} name={botName} threadId={threadId} /></MessageBoundary>;
   if (approvals === null) return null;
+  if (m.card?.routineRequest && !m.inbox) {
+    const pending = pendingApprovals([m])[0];
+    if (pending) return <MessageBoundary fallbackText={m.card.subtitle ?? m.card.title}><InlineToolApproval key={pending.requestId} pending={pending} bot={asker} threadId={threadId} /></MessageBoundary>;
+  }
   if (isToolApproval(m)) {
     const pending = pendingApprovals([m])[0];
     const draft = communicationDraft(m);

@@ -28,7 +28,8 @@ it("shows a work conversation's interval monitor and stop rule in main chat, the
     const { bot } = await cli("new-bot", "--name", "Payment fixture");
     const main = bot.activeTaskId as string;
     const work = await tasks.completedTask(bot.id, "Payment work");
-    const instructions = "Check the fixture payment. After successful delivery, pause this automation.";
+    for (const threadId of [main, work.threadId]) await api("PATCH", `/api/bots/${bot.id}/tasks/${threadId}`, { approvalMode: "full", acknowledgeLocalAuto: true });
+    const instructions = "Check the fixture payment. After successful delivery, suggest pausing this automation.";
     const turn = async (threadId: string, text: string, plan: unknown) => {
       const before = evidence().length;
       writeFileSync(planPath, JSON.stringify({ [bot.id]: plan }));
@@ -37,7 +38,7 @@ it("shows a work conversation's interval monitor and stop rule in main chat, the
       await cli("wait", "--bot", bot.id, "--task", threadId, "--timeout", "20");
       return evidence().at(-1);
     };
-    const created = await turn(work.threadId, "Watch the fixture payment hourly until delivery.", {
+    const created = await turn(work.threadId, "Create an hourly fixture payment monitor until delivery.", {
       steps: [{ tool: "trigger", arguments: { action: "create", when: "schedule", name: "Temporary payment monitor", instructions,
         schedule: { type: "interval", every_minutes: 60 } } }], reply: "The hourly monitor is ready.",
     });
@@ -52,7 +53,7 @@ it("shows a work conversation's interval monitor and stop rule in main chat, the
     await expect.poll(async () => (await api("GET", "/api/routines")).runs.find((item: any) => item.id === run.id)?.status,
       { timeout: 20_000 }).toBe("completed");
     const runPrompt = JSON.stringify(evidence().at(-1).prompt);
-    const settled = await turn(main, "The fixture payment was delivered. Finish the task.", {
+    const settled = await turn(main, "The fixture payment was delivered. Pause the temporary monitor.", {
       steps: [
         { tool: "trigger_info", arguments: { action: "list", trigger_id: monitor.id } },
         { tool: "trigger", arguments: { action: "pause", trigger_id: monitor.id } },

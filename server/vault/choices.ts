@@ -1,5 +1,6 @@
 // What a secure card offers under "Use a saved one": Vault items whose names could fit what the bot asked for, by name
 // only. Picking one lets the asking bot use it from then on and answers the card, so nobody types it again.
+import { loginPagePolicy } from "../lan-login.ts";
 import { loginMatchesHost, loginUsableBy, type LoginSummary } from "../../shared/logins.ts";
 import { vaultNameKey, type VaultChoice } from "../../shared/vault.ts";
 import type { VaultStore } from "../vault-store.ts";
@@ -41,21 +42,22 @@ export interface SignInVaultDeps {
 
 /** The sign-in card's "Use a saved login": saved logins for the card's site that the bot may not use yet. */
 export function createSignInVaultChoices(deps: SignInVaultDeps) {
-  const choices = (botId: string, threadId: string, messageId: string): LoginSummary[] => {
+  const choices = async (botId: string, threadId: string, messageId: string): Promise<LoginSummary[]> => {
     const card = deps.openCard(botId, threadId, messageId);
-    let host = "";
-    try { host = card ? new URL(card.url).hostname.toLowerCase() : ""; } catch {}
-    if (!host) return [];
+    if (!card) return [];
+    const page = await loginPagePolicy(card.url);
+    if (!page.ok || deps.openCard(botId, threadId, messageId)?.url !== card.url) return [];
+    const host = page.pageHost;
     const bots = deps.cardBots(botId);
-    return deps.logins.list().filter((login) => loginMatchesHost(login, host) && !loginUsableBy(login, bots)).slice(0, CHOICES_MAX);
+    return deps.logins.list().filter((login) => ("intranetOrigin" in page ? login.source !== "1password" && login.hosts.includes(host) : loginMatchesHost(login, host)) && !loginUsableBy(login, bots)).slice(0, CHOICES_MAX);
   };
   return {
-    list(botId: string, threadId: string, messageId: string): Answer {
-      const found: VaultChoice[] = choices(botId, threadId, messageId).map((login) => ({ id: login.id, name: login.username || login.site }));
+    async list(botId: string, threadId: string, messageId: string): Promise<Answer> {
+      const found: VaultChoice[] = (await choices(botId, threadId, messageId)).map((login) => ({ id: login.id, name: login.username || login.site }));
       return { status: 200, body: { choices: found } };
     },
-    use(botId: string, threadId: string, messageId: string, loginId: unknown): Answer {
-      const login = choices(botId, threadId, messageId).find((one) => one.id === loginId);
+    async use(botId: string, threadId: string, messageId: string, loginId: unknown): Promise<Answer> {
+      const login = (await choices(botId, threadId, messageId)).find((one) => one.id === loginId);
       if (!login) return { status: 404, body: { error: "That saved login is gone, or this sign-in request was already answered." } };
       if (login.bots !== "all") deps.logins.update(login.id, { bots: [...new Set([...login.bots, ...deps.cardBots(botId)])] });
       return deps.settle(botId, threadId, messageId, "done", { site: login.site });

@@ -82,6 +82,26 @@ function wanted(value: unknown): "utf8" | "base64" {
   throw new Mistake('encoding is "utf8" or "base64".');
 }
 
+export async function hostFileRefusal(home: string, dataDirs: string[], name: string, args: Record<string, unknown>): Promise<string | null> {
+  if (!HOST_FILE_TOOL_NAMES.has(name)) return null;
+  const policy = new ApplicationPrivateFiles(home, dataDirs);
+  const paths = [args.path, args.destination_path];
+  if (name === "inspect_files" && Array.isArray(args.paths)) paths.push(...args.paths);
+  if (name === "trash_files" && Array.isArray(args.files)) paths.push(...args.files.map(file => file?.path));
+  for (const value of paths) {
+    if (typeof value !== "string") continue;
+    let target: string;
+    try { target = fullPath(home, value); }
+    catch (error) {
+      if (error instanceof Mistake) return error.message;
+      throw error;
+    }
+    const refusal = await policy.internalRefusal(target);
+    if (refusal) return refusal;
+  }
+  return null;
+}
+
 async function listFiles(home: string, args: Record<string, unknown>, policy: ApplicationPrivateFiles, access: HostFileAccess): Promise<Result> {
   const target = await fs.realpath(args.path === undefined || args.path === "" ? await access.workspace() : fullPath(home, args.path));
   await policy.assert(target);

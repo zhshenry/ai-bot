@@ -98,7 +98,10 @@ describe.each([["Advanced", true], ["Simple", false]])("a streaming reply in %s 
     say("Monday: gym. ");
     expect(liveRows()).toHaveLength(1);
     expect(liveRows()[0]!.textContent).toContain("Monday: gym.");
-    say("Tuesday: **review** the bud");
+    say("Tuesday: ");
+    say("**review** the bud");
+    expect(liveRows()[0]!.textContent).not.toContain("Tuesday");
+    act(() => vi.advanceTimersByTime(17));
     expect(liveRows()).toHaveLength(1);
     expect(liveRows()[0]!.querySelector("strong")?.textContent, "drawn as Markdown while it streams").toBe("review");
     expect(liveRows()[0]!.textContent, "a word still being written waits").not.toContain("bud");

@@ -8,6 +8,7 @@ import { writeFileAtomic } from "../atomic.ts";
 import type { McpConfig } from "../host/mcp-config.ts";
 import { SPAWNED_PROXIES } from "../proxy-paths.ts";
 import { mcpServerServes } from "../mcp-registry.ts";
+import { codeAIModels } from "./codeai-models.ts";
 import { CodeAIApi, CodeAIError, codeAISource, type CodeAISource } from "./codeai-api.ts";
 
 const bindingSchema = z.object({ revision: z.string().uuid(), host: z.string(), identity: z.string(), origin: z.string(), installation: z.string(), profile: z.string() }).strict();
@@ -39,7 +40,22 @@ export class CodeAIConnection {
     const verify = async () => { assert(); await this.verify(binding, combined); assert(); };
     await verify();
     const source = createHash("sha256").update(JSON.stringify([binding.host, binding.installation, binding.profile])).digest("hex");
-    return { revision: binding.revision, source, origin: binding.origin, signal: combined, assert, verify };
+    return { revision: binding.revision, source, origin: binding.origin, signal: combined, assert, verify,
+      models: async () => {
+        assert();
+        const catalog = await codeAIModels(this.api, binding.origin, combined);
+        await verify();
+        return catalog;
+      },
+      rename: async (id: string, title: string, project: string) => {
+        assert();
+        await this.api.rename(binding.origin, id, title, project, combined);
+        await verify();
+        const matches = (await this.api.sessions(binding.origin, combined)).filter(row => row.id === id);
+        await verify();
+        return matches.length === 1 && matches[0].projectPath === project && matches[0].summary === title;
+      },
+    };
   }
   private assert(binding: Binding): void {
     const server = this.deps.server() as { enabled?: boolean; args?: string[]; runsOn?: unknown } | undefined;

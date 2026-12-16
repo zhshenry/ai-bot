@@ -80,7 +80,7 @@ it("passes a file to a teammate in another folder, and brings back the file it a
   expect(count(resumed, `- ${join("inbox", "analyst", `${requestId}-returned`, "table.txt")} (`)).toBe(1);
   expect(readFileSync(returned, "utf8")).toBe("quarter,number\nq1,4\n");
   const result = (await f.messages(f.sender.activeTaskId)).find((message: any) => message.roomRequest?.phase === "result");
-  expect(result.attachments).toMatchObject([{ kind: "file", name: "table.csv" }, { kind: "file", name: "table.txt" }]);
+  expect(result.attachments).toMatchObject([{ kind: "file", name: "table.csv", bytes: Buffer.byteLength("quarter,number\nq1,4\n") }, { kind: "file", name: "table.txt", bytes: Buffer.byteLength("quarter,number\nq1,4\n") }]);
   expect(result.attachments[0].path).not.toBe(result.attachments[1].path);
 }), 60_000);
 

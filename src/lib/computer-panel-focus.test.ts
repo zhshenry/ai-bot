@@ -25,16 +25,16 @@ afterEach(() => {
 });
 
 describe("computer panel entry focus", () => {
-  it("keeps an explicit Files request for its bot until mounted and notifies an already open panel", () => {
-    rememberComputerPanelOpen({ botId: "scout", opener: null, tabs: true, view: "files" });
+  it("keeps an explicit Data request for its bot until mounted and notifies an already open panel", () => {
+    rememberComputerPanelOpen({ botId: "scout", opener: null, tabs: true, view: "data" });
     expect(takeComputerPanelView("other")).toBeUndefined();
-    expect(takeComputerPanelView("scout")).toBe("files");
+    expect(takeComputerPanelView("scout")).toBe("data");
     expect(takeComputerPanelView("scout")).toBeUndefined();
     const listener = vi.fn(() => takeComputerPanelView("scout"));
     window.addEventListener(COMPUTER_PANEL_OPEN_EVENT, listener);
     try {
-      rememberComputerPanelOpen({ botId: "scout", opener: null, tabs: true, view: "files" });
-      expect(listener).toHaveReturnedWith("files");
+      rememberComputerPanelOpen({ botId: "scout", opener: null, tabs: true, view: "data" });
+      expect(listener).toHaveReturnedWith("data");
     } finally { window.removeEventListener(COMPUTER_PANEL_OPEN_EVENT, listener); }
   });
   it("takes the one-shot focus for the bot that opened it, and only once", () => {

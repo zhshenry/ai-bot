@@ -1,0 +1,12 @@
+{
+  "root": "C:\\Myself\\vibe_coding\\ai_bot",
+  "args": [
+    "server/memory-boundary.test.ts",
+    "server/memory-internal-read.e2e.test.ts",
+    "server/memory-upkeep.test.ts",
+    "server/host/outside-writes.test.ts",
+    "server/drivers/agents-bridge-wire.test.ts",
+    "server/drivers/agents-catalog-wire.test.ts",
+    "--maxWorkers=3"
+  ]
+}

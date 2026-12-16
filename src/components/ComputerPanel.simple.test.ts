@@ -2,7 +2,7 @@ import { Children, createElement, isValidElement, type ReactElement, type ReactN
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { Bot, InstanceInfo, Message, Task } from "@/state/store";
+import type { Bot, InstanceInfo, Task } from "@/state/store";
 import type { FeatureFlagConfig } from "@/lib/feature-flags";
 
 // Hook-by-call-order harness: state survives between renders, effects never run, handlers are read off the element
@@ -94,7 +94,6 @@ vi.mock("@/state/store", async (importOriginal) => ({
 
 const { ComputerPanel } = await import("./ComputerPanel");
 const { FullScreenButton } = await import("./FullScreenButton");
-const { ComputerFilesPane } = await import("./ComputerFilesPane");
 const { CloudBackendPicker } = await import("./CloudBackendPicker");
 const { SimpleVpsChoices } = await import("./SimpleVpsChoices");
 const { KeyRow } = await import("./keys/KeyRow");
@@ -195,7 +194,7 @@ describe("Computer panel tabs", () => {
       fixture.advanced = advanced;
       fixture.values = [];
       const rendered = render(makeBot());
-      expect(tabs(rendered)).toEqual(["Screen", "Browser", "Data", "Files"]);
+      expect(tabs(rendered)).toEqual(["Screen", "Browser", "Data"]);
       expect(rendered.nodes.some((node) => node.props["data-computer-details"] !== undefined)).toBe(false);
       expect(rendered.nodes.some((node) => node.props.title === "Bot settings")).toBe(false);
     }
@@ -220,15 +219,15 @@ describe("Computer panel tabs", () => {
     }
   });
 
-  it("shows only Screen, Browser, Data and Files in Simple mode", () => {
-    expect(tabs(render(makeBot()))).toEqual(["Screen", "Browser", "Data", "Files"]);
+  it("shows only Screen, Browser and Data in Simple mode", () => {
+    expect(tabs(render(makeBot()))).toEqual(["Screen", "Browser", "Data"]);
   });
 
   it("keeps the same complete tab row when an old global mode preference is present", () => {
     fixture.advanced = true;
-    expect(tabs(render(makeBot()))).toEqual(["Screen", "Browser", "Data", "Files"]);
+    expect(tabs(render(makeBot()))).toEqual(["Screen", "Browser", "Data"]);
     fixture.config = {};
-    expect(tabs(render(makeBot()))).toEqual(["Screen", "Browser", "Data", "Files"]);
+    expect(tabs(render(makeBot()))).toEqual(["Screen", "Browser", "Data"]);
   });
 
   it("reads a Routines view stored by Advanced as the Computer tab in Simple", () => {
@@ -237,78 +236,12 @@ describe("Computer panel tabs", () => {
     expect(rendered.nodes.find((node) => node.props["data-testid"] === "where-works")).toBeDefined();
   });
 
-  it("shows the conversation working folder in the Files tab", () => {
+  it("opens a stored Files view on Screen", () => {
     fixture.view.current = "files";
-    const digest = (files: { added?: string[]; changed?: string[]; deleted?: string[] }) => ({
-      id: Math.random().toString(36), role: "assistant", kind: "digest", text: "",
-      digest: { files: { added: [], changed: [], deleted: [], ...files } },
-    }) as unknown as Message;
-    const rendered = render(makeBot({ messages: [
-      digest({ added: ["/Users/me/work/report.md", "/Users/me/work/old.txt"] }),
-      digest({ changed: ["/Users/me/work/notes.md"], deleted: ["/Users/me/work/old.txt"] }),
-    ] }));
-    expect(rendered.nodes.some((node) => node.type === ComputerFilesPane)).toBe(true);
-    expect(rendered.html).not.toContain("notes.md");
-    expect(rendered.html).not.toContain("report.md");
-    expect(rendered.html).not.toContain("old.txt");
-    expect(rendered.html).toContain('data-testid="working-folder"');
-    expect(rendered.html).toContain("Scout&#x27;s private folder");
-  });
-
-  it("explains an empty Files tab", () => {
-    fixture.view.current = "files";
-    expect(render(makeBot()).html).toContain("Scout&#x27;s private folder");
-    expect(render(makeBot()).html).toContain("Changes apply to this bot&#x27;s next action. Existing files stay where they are; access to extra folders is managed separately.");
-  });
-
-  it("shows the selected chat's pinned folder after the bot default changes", () => {
-    fixture.view.current = "files";
-    const rendered = render(makeBot({
-      cwd: "/workspace/new-project",
-      tasks: [
-        { threadId: "other-thread", title: "Other chat", createdAt: 1, cwd: "/workspace/other-project" },
-        { threadId: "thread-scout", title: "Existing chat", createdAt: 2, cwd: "/Users/me/original-project" },
-      ],
-    }));
-    expect(rendered.html).toContain('title="/Users/me/original-project"');
-    expect(rendered.html).toContain("~/original-project");
-    expect(rendered.html).not.toContain("/workspace/new-project");
-    expect(rendered.html).not.toContain("/workspace/other-project");
-    expect(rendered.html).not.toContain("Change default");
-    expect(rendered.html).toContain("Changes apply to this bot&#x27;s next action. Existing files stay where they are; access to extra folders is managed separately.");
-  });
-
-  it("keeps showing the pinned private folder after the bot default is cleared", () => {
-    fixture.view.current = "files";
-    const rendered = render(makeBot({ tasks: [
-      { threadId: "thread-scout", title: "Existing chat", createdAt: 1, cwd: "/Users/me/.aibot/task-workspaces/scout/thread-scout" },
-    ] }));
-    expect(rendered.html).toContain('title="/Users/me/.aibot/task-workspaces/scout/thread-scout"');
-    expect(rendered.html).toContain("~/.aibot/task-workspaces/scout/thread-scout");
-    expect(rendered.html).not.toContain("Scout&#x27;s private folder");
-  });
-
-  it("shows a legacy home-folder pin instead of the new bot default", () => {
-    fixture.view.current = "files";
-    const rendered = render(makeBot({
-      cwd: "/workspace/new-project",
-      tasks: [{ threadId: "thread-scout", title: "Legacy chat", createdAt: 1, cwd: null }],
-    }));
-    expect(rendered.html).toContain("Home folder");
-    expect(rendered.html).not.toContain("/workspace/new-project");
-    expect(rendered.html).not.toContain("Scout&#x27;s private folder");
-    expect(rendered.html).not.toContain("Change default");
-  });
-
-  it("uses the bot default until the selected chat has a folder pin", () => {
-    fixture.view.current = "files";
-    for (const tasks of [undefined, [{ threadId: "thread-scout", title: "New chat", createdAt: 1 }]]) {
-      const rendered = render(makeBot({ cwd: "/Users/me/new-project", tasks }));
-      expect(rendered.html).toContain('title="/Users/me/new-project"');
-      expect(rendered.html).toContain("~/new-project");
-      expect(rendered.html).not.toContain("This chat keeps its current folder.");
-      expect(rendered.html).not.toContain("Change default");
-    }
+    const rendered = render(makeBot());
+    expect(tabs(rendered)).toEqual(["Screen", "Browser", "Data"]);
+    expect(rendered.html).not.toContain('data-testid="working-folder"');
+    expect(rendered.nodes.find((node) => node.props["data-testid"] === "where-works")).toBeDefined();
   });
 });
 

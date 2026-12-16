@@ -14,7 +14,7 @@ import { desktopAppVersion } from "@/lib/app-links";
 
 export const NAV_ITEM = "relative flex h-8 w-full shrink-0 cursor-pointer items-center gap-2 rounded-lg px-[9px] py-[7px] text-left text-[13px] leading-5 text-ink transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-focus";
 
-const NAV_ORDER: readonly SettingsPageId[] = ["app", "appearance", "island", "shortcuts", "ai", "usage", "im", "bots", "desktops", "data", "vault", "beta", "about"];
+const NAV_ORDER: readonly SettingsPageId[] = ["app", "appearance", "island", "shortcuts", "ai", "usage", "bots", "desktops", "data", "vault", "beta", "about"];
 
 /** The place's one status line under its name: bots on This computer, power on a Cloud. */
 export function usePlaceSubLine(place: SettingsPlace): string {
@@ -213,7 +213,7 @@ function HitRow({ ctx, place, hit, query, onHit }: { ctx: SettingsContext; place
   );
 }
 
-const PAGE_OWNER: Record<SettingsPageId, SettingsOwner> = { app: "app", appearance: "app", island: "app", shortcuts: "app", ai: "place", usage: "place", im: "place", bots: "place", desktops: "place", data: "place", vault: "place", beta: "place", about: "app" };
+const PAGE_OWNER: Record<SettingsPageId, SettingsOwner> = { app: "app", appearance: "app", island: "app", shortcuts: "app", ai: "place", usage: "place", bots: "place", desktops: "place", data: "place", vault: "place", beta: "place", about: "app" };
 const PAGE_KEY = Object.fromEntries(NAV_ORDER.map(id => [id, pageById(id).labelKey])) as Record<SettingsPageId, Parameters<typeof t>[0]>;
 
 /** A result's second line: its owner and its page ("This computer › Devices"), or what a jump opens. */
@@ -230,7 +230,7 @@ export function searchWhere(hit: SearchHit, place: SettingsPlace, ctx: SettingsC
 /** The full path, owner first ("This computer › Devices › How your phone reaches this computer"): the tooltip. */
 export function searchLocation(hit: SearchHit, place: SettingsPlace, ctx: SettingsContext): string {
   const entry = hit.entry;
-  if (entry.jump === "apps") return t("settings.search.opensApps");
+  if (entry.jump === "apps" || entry.jump === "messaging") return t("settings.search.opensApps");
   if (entry.jump === "bot") return t("settings.search.onEachBot");
   if (entry.jump === "automations") return t("settings.search.opensAutomations");
   const owner = PAGE_OWNER[entry.page];

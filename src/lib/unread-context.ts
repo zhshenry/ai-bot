@@ -14,7 +14,9 @@ export function unreadContextMessage(messages: readonly Message[], unreadMessage
   if (at < 0) return null;
   for (let i = at - 1; i >= 0; i--) {
     const message = messages[i]!;
-    if (message.role === "user" && message.kind === "text" && !peerLine(message) && !automationNote(message)) return message;
+    if (message.role === "user" && message.kind === "text" && !peerLine(message) && !automationNote(message)) {
+      return hasUnreadContextContent(unreadContextContent(message)) ? message : null;
+    }
   }
   return null;
 }
@@ -34,7 +36,8 @@ export type UnreadContextContent = {
 export function unreadContextContent(message: Pick<Message, "text">): UnreadContextContent {
   const cited = splitTranscriptCitations(message.text ?? "");
   const attached = splitTranscriptAttachments(cited.display);
-  const text = attached.display.trim();
+  const display = attached.display.trim();
+  const text = /^(?:好的?|请?继续|同意|可以|收到|ok(?:ay)?|(?:please )?continue|go ahead)[。.!！…\s]*$/iu.test(display) ? "" : display;
   const empty = !text && cited.citations.length === 0;
   const attachment: UnreadContextAttachment | null = !empty
     ? null
@@ -50,7 +53,6 @@ export function hasUnreadContextContent(content: UnreadContextContent): boolean 
   return Boolean(content.text || content.citations.length > 0 || content.attachment);
 }
 
-/** The card lays out this many citations flat; the rest fold into one count line. */
 export const UNREAD_CONTEXT_CITATION_LIMIT = 3;
 
 export function unreadContextCitations(

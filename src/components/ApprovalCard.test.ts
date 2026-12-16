@@ -106,6 +106,19 @@ describe("ApprovalCard: the card that lifts a lock on the lent computer", () => 
 });
 
 describe("ApprovalCard routine proposals", () => {
+  it("offers the current schedule review and displays its field changes", () => {
+    const message: Message = { id: "edit", role: "bot", kind: "options", at: 1, card: {
+      title: "Change routine", subtitle: "Schedule   09:00 → 10:00", options: ["Confirm", "Cancel"], requestId: "edit", tool: "manage_routine",
+      routineRequest: { ...routineRequest, requestId: "edit", reviewRequired: true, operation: {
+        action: "update", routineId: "task", expectedUpdatedAt: 1, changes: { name: "Daily report" },
+      } },
+    } };
+    expect(pendingApprovals([message])).toHaveLength(1);
+    const markup = renderToStaticMarkup(createElement(ApprovalCard, { message }));
+    expect(markup).toContain("09:00 → 10:00");
+    expect(markup).not.toContain("Expired");
+    expect(pendingApprovals([{ ...message, card: { ...message.card!, stopped: true } }])).toHaveLength(0);
+  });
   it.each(["app-checkin", "bot-checkin"] as const)("keeps the %s authorization card pending without reviving legacy routine proposals", kind => {
     const message: Message = { id: "app-grant", role: "bot", kind: "options", at: 1, card: {
       title: "Authorize automatic check-in", subtitle: "Fixture account on this computer", options: ["Confirm", "Cancel"], requestId: "app-grant", tool: "schedule_routine",

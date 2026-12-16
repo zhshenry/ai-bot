@@ -222,11 +222,11 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
 
   useEffect(() => { browserControl.current?.keep(kept || signInOpen); }, [kept, signInOpen]);
   const paneHold = usePaneHold(bot.id, scopedThread ?? null, paneMode, signInOpen);
-  const takeControl = () => { setKept(true); browserControl.current?.keep(true); browserControl.current?.takeControl(); paneHold.set(true); };
+  const takeControl = () => { setKept(true); browserControl.current?.keep(true); browserControl.current?.takeControl(); };
   const handBack = () => { setKept(false); browserControl.current?.handBack(); paneHold.set(false); };
   const openSignInPage = () => {
     const url = signInPage.current;
-    if (!url || pageNow.current === null) return;
+    if (!url || pageNow.current === null || controlRef.current?.controller !== "you") return;
     signInPage.current = null;
     if (!pageNow.current || pageNow.current === "about:blank") interact({ type: "navigate", url });
   };
@@ -243,8 +243,7 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
     }
     signInHandled.current = signIn.nonce;
     signInPage.current = signIn.url || null;
-    if (signIn.expand) { setMaximized(true); setTakeTries(TAKE_TRIES); }
-    latest.current.takeControl();
+    if (signIn.expand) { setMaximized(true); setTakeTries(TAKE_TRIES); latest.current.takeControl(); }
     latest.current.openSignInPage();
   }, [signIn, connected, asleep]);
   // A take made as the view grew to full size can land while its stream reconnects: it is asked again, a few times.
@@ -319,7 +318,24 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
 
   const heldElsewhere = control?.controller === "another-viewer";
   const commandsReady = connected && !heldElsewhere;
-  const you = control?.controller === "you";
+  const you = connected && control?.controller === "you";
+  useEffect(() => {
+    if (you) latest.current.openSignInPage();
+    if (paneMode && you) {
+      paneHold.set(true);
+      return () => paneHold.set(false);
+    }
+  }, [you, paneMode, paneHold.set]);
+  const help = state.computerControl?.[bot.id]?.help;
+  const resumeAt = help?.place === "browser" ? bot.messages?.find(row => row.id === help.messageId)?.signIn?.resumeAt : undefined;
+  const deadline = resumeAt ?? control?.idleDeadline;
+  const [clock, setClock] = useState(Date.now);
+  useEffect(() => {
+    if (!deadline) return;
+    setClock(Date.now());
+    const timer = setInterval(() => setClock(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [deadline]);
   // A page nobody can see keeps the stream off. A viewer holding the browser keeps it: their hold pauses the bot, so
   // closing the view to save frames would hand the browser over while nobody watches.
   const shown = pageVisible || you;
@@ -334,7 +350,7 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
   const importable = cookieImportAvailable(state.config) && bot.browserProfile !== "guest"
     && !(profile?.browser === "chrome" && state.config?.browserEngine?.myChrome === true);
   // A page's alert, confirm or prompt is answered in the panel's own card, under where the native pane would be.
-  const paneVisible = paneMode && shown && connected && !asleep && !heldElsewhere && !gone && !starting && !obscured && !control?.dialog;
+  const paneVisible = paneMode && you && shown && connected && !asleep && !heldElsewhere && !gone && !starting && !obscured && !control?.dialog;
   const paneShown = useRef(paneVisible);
   const placePane = useRef<() => void>(() => {});
   // While the app shows the pane, the stream underneath sends no frames; it resumes as soon as the pane hides.
@@ -390,7 +406,7 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
       profileName={profileName}
       fullscreen={fullscreen}
       maximized={maximized}
-      pillBelow={maximized}
+      pillBelow={maximized && !signInOpen}
       onCommand={interact}
       onAddress={(text) => {
         const url = resolveAddressBarInput(text);
@@ -425,6 +441,10 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
       /></>}
     />
     {(error || (notReaching && connected)) && <div role="alert" className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline/30 px-3 py-2 text-[12px] text-danger"><span>{notReaching && connected ? t("browser.input.notReaching") : error}</span>{(!connected || notReaching) && <button className="shrink-0 underline" onClick={reconnect}>{t("browser.panel.reconnect")}</button>}</div>}
+    {deadline && <div role="status" className="flex shrink-0 items-center justify-between gap-2 border-b border-hairline bg-accent/10 px-3 py-2 text-[12px] text-accent-text">
+      <span>{t(resumeAt ? "browser.control.resume" : "browser.control.idle", { seconds: Math.max(0, Math.ceil((deadline - clock) / 1000)) })}</span>
+      {you && <button type="button" className="shrink-0 rounded-full bg-card px-3 py-1 font-medium" onClick={() => clientRef.current?.send({ type: "takeControl", keep: true })}>{t("browser.control.extend")}</button>}
+    </div>}
     {takeStatus === "stale" && <div role="status" className="shrink-0 border-b border-hairline/30 px-3 py-1.5 text-[12px] text-accent-text">{t("browser.control.stale", { name: bot.name })}</div>}
     {passkeyWall && passkeyDismissed !== nav.url && <PasskeyNotice wall={passkeyWall} botName={bot.name} onDismiss={() => setPasskeyDismissed(nav.url)} />}
     <div ref={pageArea} {...(paneMode ? { "data-native-view-host": "" } : {})} className="relative flex min-h-0 flex-1 flex-col bg-inset/40">
@@ -467,7 +487,7 @@ export function LiveBrowser({ bot, signIn, page }: { bot: Bot; signIn?: BrowserS
         </div>
       ) : null}
     </div>
-    {maximized && <BrowserViewerPill bot={bot} you={paneMode ? paneHold.held : you} pending={takeStatus === "pending" || takeStatus === "slow"} onTake={takeControl} onStop={handBack} onDone={() => paneHold.set(false)} onCollapse={() => setMaximized(false)} />}
+    {maximized && <BrowserViewerPill bot={bot} you={you} pending={takeStatus === "pending" || takeStatus === "slow"} onTake={takeControl} onStop={handBack} onDone={() => paneHold.set(false)} onCollapse={() => setMaximized(false)} />}
     <dialog ref={profilesDialog} onClose={() => setShowProfiles(false)} onClick={(e) => { if (e.target === e.currentTarget) setShowProfiles(false); }} className="m-auto w-[min(420px,calc(100%-32px))] max-h-[80vh] overflow-auto rounded-2xl border border-hairline/50 bg-card p-5 text-ink shadow-2xl backdrop:bg-black/40">
       <div className="mb-4 flex items-center justify-between"><h2 className="text-[15px] font-medium">{t("browser.panel.profiles")}</h2><button className={button} aria-label={t("browser.panel.closeProfiles")} onClick={() => setShowProfiles(false)}><X size={16} /></button></div>
       {(heldElsewhere || (you && takeStatus !== "")) && <p className="mb-3 text-[12px] text-ink-secondary">{t(heldElsewhere ? "browser.profiles.heldElsewhere" : "browser.profiles.busy")}</p>}

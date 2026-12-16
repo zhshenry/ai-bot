@@ -15,15 +15,16 @@ vi.mock("@/state/store", async (importOriginal) => {
 vi.mock("@/lib/page-visible", () => ({ usePageVisible: () => true }));
 vi.mock("@/lib/browser-pip", () => ({ supportsBrowserPictureInPicture: () => false, useBrowserPictureInPicture: () => "" }));
 const streamed = vi.hoisted(() => [] as unknown[]);
-const surface = vi.hoisted(() => ({ props: null as null | { onConnectedChange(next: boolean): void; onMessage?(message: Record<string, unknown>): void } }));
+const surface = vi.hoisted(() => ({ props: null as null | { onControl?(control: { controller: string; canOperate: boolean; generation: number; dialog: null }): void; onConnectedChange(next: boolean): void; onMessage?(message: Record<string, unknown>): void } }));
 vi.mock("./browser/StreamSurface", async () => {
   const { useEffect } = await import("react");
   return {
-    StreamSurface: (props: { onConnectedChange(next: boolean): void; onClient?(client: unknown): void; onMessage?(message: Record<string, unknown>): void }) => {
+    StreamSurface: (props: { onControl?(control: { controller: string; canOperate: boolean; generation: number; dialog: null }): void; onConnectedChange(next: boolean): void; onClient?(client: unknown): void; onMessage?(message: Record<string, unknown>): void }) => {
       surface.props = props;
       useEffect(() => {
         props.onClient?.({ send: (message: unknown) => { streamed.push(message); return true; }, stop: () => {} });
         props.onConnectedChange(true);
+        props.onControl?.({ controller: "you", canOperate: true, generation: 1, dialog: null });
       }, []);
       return null;
     },
@@ -72,6 +73,14 @@ describe("the browser panel's native pane", () => {
     await settle();
     expect(show).not.toHaveBeenCalled();
     expect(pageArea()).toBeNull();
+  });
+
+  it("hides native input while the browser belongs to the bot", async () => {
+    engine.pane = true;
+    flushSync(() => root.render(createElement(LiveBrowser, { bot })));
+    await settle();
+    await act(async () => surface.props!.onControl?.({ controller: "agent", canOperate: true, generation: 2, dialog: null }));
+    expect(show.mock.calls.at(-1)?.[0]).toMatchObject({ visible: false });
   });
 
   it("shows the pane over the page area once connected, and hides it under an overlay and on leaving", async () => {

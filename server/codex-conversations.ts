@@ -14,7 +14,7 @@ import { codexToolSurfaceArgs } from "./drivers/codex-tool-surface.ts";
 
 export interface CodexConversationQuery {
   application: string;
-  action: "list" | "read" | "bind" | "unbind" | "bindings";
+  action: "models" | "list" | "read" | "bind" | "unbind" | "bindings";
   threadId?: string;
   cursor?: string;
   limit?: number;
@@ -76,9 +76,12 @@ export function setCodexBinding(botId: string, application: string, source: stri
   writeFileAtomic(file, JSON.stringify(bindings), { mode: 0o600 });
 }
 
-export function lockCodexConversation(source: string, threadId: string): () => void {
+export function lockCodexConversation(source: string, threadId: string, report?: (stage: "busy") => void): () => void {
   const key = `${source}:${threadId}`;
-  if (running.has(key)) throw new Error("This Codex conversation is already running through AI Bot. Wait for it to finish.");
+  if (running.has(key)) {
+    report?.("busy");
+    throw new Error("This Codex conversation is already running through AI Bot. Wait for it to finish.");
+  }
   running.add(key);
   return () => { running.delete(key); };
 }
@@ -93,15 +96,59 @@ export function codexConversation(thread: any): CodexConversation {
     ...(typeof thread.updatedAt === "number" ? { updatedAt: thread.updatedAt } : {}) };
 }
 
-export function assertCodexConversationIdle(thread: CodexConversation): void {
+export function assertCodexConversationIdle(thread: CodexConversation, report?: (stage: "busy") => void): void {
   if (thread.ephemeral) throw new Error("Temporary Codex conversations cannot be bound or continued.");
   if (!thread.model) throw new Error("This Codex version does not expose the conversation's original model. Update Codex before binding or continuing it.");
   if (thread.status === "unknown") throw new Error("Codex did not provide the conversation state. Continuation readiness is unverified; check the original runtime or update Codex.");
-  if (thread.status !== "idle" && thread.status !== "notLoaded") throw new Error("This Codex conversation is busy or unavailable. Finish its current turn before continuing it.");
+  if (thread.status !== "idle" && thread.status !== "notLoaded") {
+    if (thread.status === "active") report?.("busy");
+    throw new Error("This Codex conversation is busy or unavailable. Finish its current turn before continuing it.");
+  }
 }
 
 type Query = { action: "list" | "read" | "inspect"; threadId?: string; cursor?: string; limit?: number };
 type Request = (method: string, params: unknown) => Promise<any>;
+
+export async function codexNativeModels(request: Request) {
+  const models: Array<{ model: string; efforts: string[]; isDefault: boolean }> = [];
+  const cursors = new Set<string>();
+  let cursor: string | undefined;
+  do {
+    const page = await request("model/list", { cursor, limit: 100 });
+    if (!Array.isArray(page?.data)) throw new Error("Codex did not provide a model catalog.");
+    for (const row of page.data) {
+      const model = row?.model ?? row?.id;
+      if (row?.hidden || typeof model !== "string" || !/^[\w][\w./:+-]{0,199}$/.test(model) || model.includes("::")) continue;
+      const efforts = new Set<string>();
+      if (Array.isArray(row.supportedReasoningEfforts)) for (const option of row.supportedReasoningEfforts) {
+        const level = typeof option === "string" ? option : option?.reasoningEffort ?? option?.effort;
+        if (typeof level === "string" && /^[\w-]{1,40}$/.test(level)) efforts.add(level);
+      }
+      models.push({ model, efforts: [...efforts], isDefault: row.isDefault === true });
+    }
+    cursor = page.nextCursor;
+    if (cursor && (typeof cursor !== "string" || cursors.has(cursor) || cursors.size >= 9)) throw new Error("Codex returned an incomplete model catalog.");
+    if (cursor) cursors.add(cursor);
+  } while (cursor);
+  return models;
+}
+
+export async function resolveCodexNativeSelection(request: Request, requested: { model?: string; effort?: string },
+  original: { model?: string | null; modelProvider: string | null }, effectiveConfig: unknown) {
+  const catalog = await codexNativeModels(request);
+  const config = effectiveConfig as { model?: string; model_provider?: string } | undefined;
+  const model = requested.model ?? original.model ?? config?.model ?? catalog.find(row => row.isDefault)?.model;
+  const matches = catalog.filter(row => row.model === model);
+  if (!model || matches.length !== 1) throw new Error("The target Codex model is unavailable or ambiguous. Check models for this connection before sending.");
+  if (requested.effort !== undefined && !matches[0].efforts.includes(requested.effort)) throw new Error("This Codex model does not advertise the requested reasoning effort. Check models before sending.");
+  const modelProvider = original.modelProvider ?? config?.model_provider ?? "openai";
+  return {
+    model, modelProvider, serviceTier: undefined,
+    verify(result: { model?: string; modelProvider?: string }) {
+      if (result?.model !== model || result?.modelProvider !== modelProvider) throw new Error("Codex did not confirm the requested model and original provider. No prompt was sent. Check native history before retrying.");
+    },
+  };
+}
 
 export async function withCodexConversationRpc<T>(
   cli: string, environment: Record<string, string>, signal: AbortSignal, use: (request: Request) => Promise<T>, shared = false,
@@ -196,6 +243,34 @@ export async function withCodexConversationRpc<T>(
 }
 
 /** Codex app-server queries use the connected source's native home, without loading or resuming its threads. */
+export async function renameCodexConversation(cli: string, environment: Record<string, string>, prior: CodexConversation, title: string, signal: AbortSignal, assertCurrent: () => void) {
+  const threadId = prior.id;
+  let submitted = false;
+  try {
+    return await withCodexConversationRpc(cli, environment, signal, async request => {
+      const read = async () => {
+        const raw = (await request("thread/read", { threadId, includeTurns: false })).thread;
+        const chat = codexConversation(raw);
+        assertCurrent();
+        if (chat.id !== threadId || chat.ephemeral || chat.cwd !== prior.cwd || chat.modelProvider !== prior.modelProvider) throw new Error("Codex target changed.");
+        return { chat, name: raw.name };
+      };
+      const current = await read();
+      if (current.chat.title !== prior.title) throw new Error("Codex title changed during approval. Refresh before renaming.");
+      if (current.name !== title) {
+        assertCurrent();
+        submitted = true;
+        await request("thread/name/set", { threadId, name: title });
+        if ((await read()).name !== title) throw new Error("Codex title was not verified.");
+      }
+      return { status: "renamed", threadId, title };
+    });
+  } catch (error) {
+    if (!submitted) throw error;
+    return { status: "unverified", threadId, instruction: "Read the title before any further action. Do not replay this rename." };
+  }
+}
+
 export function readCodexConversations(cli: string, environment: Record<string, string>, query: Query, signal: AbortSignal): Promise<any> {
   return withCodexConversationRpc(cli, environment, signal, async (request) => {
     const limit = Math.max(1, Math.min(50, Math.trunc(query.limit || 20)));

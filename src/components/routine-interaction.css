@@ -1,0 +1,27 @@
+[data-routine-interaction] [data-run-content] > :is([data-ask-card], [data-tool-approval], [data-routine-change], [data-automation-change]) {
+  min-height: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+[data-routine-interaction] [data-answer-card] > [data-answer-footer] {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid color-mix(in srgb, var(--color-ink) 10%, transparent);
+}
+[data-routine-interaction] .answer-navigation { flex-wrap: wrap; }
+[data-routine-interaction] .answer-choice:not([data-readonly])[aria-checked="true"] {
+  background: color-mix(in srgb, var(--color-ink) 6%, transparent);
+}
+[data-routine-interaction] .answer-choice:not([data-readonly])[aria-checked="true"]::after {
+  content: "";
+  width: 7px;
+  height: 12px;
+  margin-inline-end: 8px;
+  border: solid var(--color-warning);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translateY(-2px);
+}
+[data-routine-interaction] [data-answer-card="answer"] > div:first-child { color: var(--color-ink); }

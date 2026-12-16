@@ -1,3 +1,4 @@
+import { releaseNotes } from "./notes.mjs";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
@@ -19,6 +20,8 @@ export async function createHandoff({ root, input, output, run = command, discov
   if (!/^REL\d{3}$/.test(input.requirement) || !input.scope?.trim() || !Array.isArray(input.files) || !input.files.length ||
       new Set(input.files).size !== input.files.length || !Array.isArray(input.checks) ||
       ![input.remaining ?? [], input.blockers ?? []].every(items => Array.isArray(items) && items.every(item => typeof item === "string"))) throw new Error("A handoff requires a requirement, scope, unique files, checks and explicit remaining work.");
+  const notes = releaseNotes.safeParse(input.releaseNotes);
+  if (!notes.success) throw new Error("Provide releaseNotes with classified items or an internalReason. " + notes.error.message);
   for (const file of input.files) inside(root, file);
   for (const argv of input.checks) if (!Array.isArray(argv) || !["node", "pnpm"].includes(argv[0]) || argv.length < 2 || argv.some(arg => typeof arg !== "string")) throw new Error("Checks must be node/pnpm argument arrays, never shell text.");
   if (existsSync(output)) throw new Error("Preserve the existing handoff; write a new receipt.");
@@ -29,7 +32,7 @@ export async function createHandoff({ root, input, output, run = command, discov
     if (!existsSync(attributes)) writeFileSync(attributes, "* -text\n", {flag: "wx"});
   }
   const files = await snapshot(root, input.files);
-  const report = { schema: deferred ? 3 : 2, requirement: input.requirement, scope: input.scope, head: await git(root, ["rev-parse", "HEAD"]),
+  const report = { schema: deferred ? 3 : 2, requirement: input.requirement, scope: input.scope, releaseNotes: notes.data, head: await git(root, ["rev-parse", "HEAD"]),
     files, remaining: input.remaining ?? [], blockers: input.blockers ?? [], startedAt: new Date().toISOString(), status: "running", checks: [] };
   writeFileSync(output, "", {flag: "wx"});
   writeJson(output, report);
@@ -77,6 +80,7 @@ export async function checkHandoffs({ root, candidate, base, receipts, verifyWin
     if (!/^[a-f0-9]{40}$/.test(report.selection?.base) || !["win32", "linux", "darwin"].includes(report.selection?.platform) ||
         !Array.isArray(report.selection?.relatedTests)) throw new Error(`Handoff required checks are missing: ${receipt}`);
     for (const file of report.selection.relatedTests) inside(root, file);
+    releaseNotes.parse(report.releaseNotes);
     const required = requiredChecks(report.files, report.selection);
     if (!Array.isArray(report.requiredChecks) || !required.every(check =>
         report.requiredChecks.some(saved => JSON.stringify(saved) === JSON.stringify(check))) || !report.requiredChecks.every(({argv}) =>
@@ -98,8 +102,8 @@ export async function checkHandoffs({ root, candidate, base, receipts, verifyWin
     }
     handoffs.push({ requirement: report.requirement, scope: report.scope, remaining: report.remaining, receiptSha256: hash(readFileSync(receipt)), ...(report.schema === 3 ? {windowsProof} : {}) });
   }
-  const changed = (await git(root, ["diff", "--name-only", "--no-renames", base, candidate])).split(/\r?\n/).filter(Boolean);
-  const generated = new Set(["CHANGELOG.md"]);
+  const changed = (await git(root, ["diff", "--name-only", "--no-renames", "-z", base, candidate])).split("\0").filter(Boolean);
+  const generated = new Set(["CHANGELOG.md", "announcements/releases.json"]);
   for (const file of ["package.json", "server/data-format-released.json"].filter(file => changed.includes(file) && !covered.has(file))) {
     const before = JSON.parse(await git(root, ["show", `${base}:${file}`]));
     const after = JSON.parse(await git(root, ["show", `${candidate}:${file}`]));

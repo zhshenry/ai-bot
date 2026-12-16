@@ -8,6 +8,7 @@ import type { RuntimeEvent } from "../../shared/runtime-events";
 import { isClientCancellation } from "../../shared/client-cancel";
 import { redactSecretsInText } from "../../shared/redact";
 import { isPureLeakedSystemHarnessMessage } from "../../shared/system-message-guard";
+import { stableStreamText } from "@/lib/markdown-stream-blocks";
 import type { Message } from "@/state/store";
 
 export interface LiveReplyItem {
@@ -51,7 +52,14 @@ let gapped = false;
 const boundarySinceGap = new Set<string>();
 const shapes = new Map<string, { items: readonly LiveReplyItem[]; shapes: readonly LiveRowShape[] }>();
 
-function put(threadId: string, next: ThreadReplies): void {
+const pendingFrames = new Map<string, number>();
+
+function notify(threadId: string) {
+  pendingFrames.delete(threadId);
+  for (const listener of Array.from(listeners.get(threadId) ?? [])) listener();
+}
+
+function put(threadId: string, next: ThreadReplies, coalesce = false): void {
   const current = threads.get(threadId);
   if (current && current.items === next.items && current.skipping === next.skipping) return;
   if (next.items.length > MAX_ITEMS) next = { ...next, items: next.items.slice(-MAX_ITEMS) };
@@ -59,7 +67,13 @@ function put(threadId: string, next: ThreadReplies): void {
   if (next.items.length || next.skipping) threads.set(threadId, next);
   if (threads.size > MAX_THREADS) threads.delete(threads.keys().next().value!);
   if ((current?.items ?? EMPTY) === next.items) return;
-  for (const listener of Array.from(listeners.get(threadId) ?? [])) listener();
+  const frame = pendingFrames.get(threadId);
+  if (coalesce && listeners.has(threadId) && typeof requestAnimationFrame === "function") {
+    if (frame === undefined) pendingFrames.set(threadId, requestAnimationFrame(() => notify(threadId)));
+    return;
+  }
+  if (frame !== undefined) cancelAnimationFrame(frame);
+  notify(threadId);
 }
 
 function firstSeen(eventId: string): boolean {
@@ -90,7 +104,7 @@ export function noteLiveReplyEvent(event: RuntimeEvent): void {
     const at = event.itemId ? items.findIndex((item) => item.itemId === event.itemId) : legacyOpen(items, event.turnId);
     const growing = items[at];
     if (growing) {
-      if (!growing.done) put(threadId, { ...current, items: items.map((item, index) => index === at ? { ...item, text: item.text + event.delta, ...(event.botId ? { botId: event.botId } : {}) } : item) });
+      if (!growing.done) put(threadId, { ...current, items: items.map((item, index) => index === at ? { ...item, text: item.text + event.delta, ...(event.botId ? { botId: event.botId } : {}) } : item) }, true);
       return;
     }
     // The server opens a message only once the one before it is over: an earlier one still open never completes.
@@ -166,7 +180,7 @@ export function liveReplies(threadId: string | null | undefined): readonly LiveR
 
 /** Whether the thread draws a streamed reply, or one waiting for its saved message to take its place. */
 export function hasLiveReply(threadId: string | null | undefined): boolean {
-  return liveReplies(threadId).some((item) => liveReplyText(item).trim() !== "");
+  return liveReplies(threadId).some((item) => shownText(item).trim() !== "");
 }
 
 /** A saved message that replaced a streamed bubble: it is already on screen, so it does not play in. */
@@ -188,7 +202,11 @@ export function liveReplyText(item: Pick<LiveReplyItem, "text" | "done">): strin
 const shownTexts = new WeakMap<LiveReplyItem, string>();
 function shownText(item: LiveReplyItem): string {
   let text = shownTexts.get(item);
-  if (text === undefined) shownTexts.set(item, (text = liveReplyText(item)));
+  if (text === undefined) {
+    text = liveReplyText(item);
+    if (!item.done) text = stableStreamText(text);
+    shownTexts.set(item, text);
+  }
   return text;
 }
 
@@ -361,6 +379,8 @@ export function useLiveTranscriptLayout(threadId: string, windowed: Message[], t
 
 /** Tests only. */
 export function resetLiveReplies(): void {
+  for (const frame of pendingFrames.values()) cancelAnimationFrame(frame);
+  pendingFrames.clear();
   threads.clear();
   seenEvents.clear();
   streamed.clear();

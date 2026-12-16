@@ -11,6 +11,7 @@ import { CORE_TOOLS, OWN_SWITCH_TOOLS, serverTurnedOff, TOOL_GROUP_MEMBERS, tool
 
 /** Every host switch on: a Chief's AI Bot on a server with a cloud computer, images and hosting. */
 const FULLEST = {
+  AI_BOT_ROUTINE_STATE: "1",
   AI_BOT_BOT_ID: "bot-full", AI_BOT_SKILL_AUTHORING_ENABLED: "1", AI_BOT_SHARED_COMPUTERS_ENABLED: "1", AI_BOT_VOICE_NOTES: "1", AI_BOT_CHIEF_OF_STAFF: "1",
   AI_BOT_COMPUTER_SELECTION: "1", AI_BOT_TEAM_PEOPLE: "1", AI_BOT_IMAGE_GENERATION: "1", AI_BOT_APP_HOSTING: "1",
   AI_BOT_MEETINGS: "1", AI_BOT_MAUSBOT: "1",

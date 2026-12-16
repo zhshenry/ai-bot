@@ -3,6 +3,7 @@ import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import history from "../../announcements/releases.json";
 import { botButtonTone } from "@/lib/bot-button";
 
 import type { UpdaterState } from "@/lib/updater";
@@ -102,6 +103,43 @@ describe("the update button", () => {
 });
 
 describe("the update card", () => {
+  it("shows priority changes and expands all categories without interrupting a download", async () => {
+    const notes = "<h3>问题修复</h3><ul><li>修复签到工具无法加载。</li></ul><h2>更多更新</h2>" +
+      "<h3>新增功能</h3><ul><li>查看例行任务。</li><li>按会话阅读邮件。</li></ul>" +
+      "<h3>体验优化</h3><ul><li>调整主题配色。</li><li>输入时保留聊天位置。</li></ul>" +
+      "<h3>问题修复</h3><ul><li>修复网络识别错误。</li></ul><h2>安装与数据</h2><p>Setup</p>";
+    const state = {status: "downloading", version: "0.2.0", releaseNotes: notes} as const;
+    await emit({...state, percent: 10});
+    await act(async () => button()!.click());
+    const dialog = card()!;
+    const toggle = dialog.querySelector<HTMLButtonElement>("[aria-expanded]")!;
+    expect(dialog.querySelectorAll("li")).toHaveLength(1);
+    expect(dialog.textContent).toContain("修复签到工具无法加载。");
+    await act(async () => toggle.click());
+    await emit({...state, percent: 50});
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect([...dialog.querySelectorAll("h4")].map(node => node.textContent)).toEqual(["问题修复", "新增功能", "体验优化"]);
+    expect(dialog.querySelectorAll("li")).toHaveLength(6);
+    expect(dialog.textContent).toContain("修复网络识别错误。");
+    expect(dialog.textContent).not.toContain("Setup");
+    expect(dialog.querySelector("[role=progressbar]")?.getAttribute("aria-valuenow")).toBe("50");
+    await act(async () => toggle.click());
+    expect(dialog.querySelectorAll("li")).toHaveLength(1);
+  });
+
+  if (process.env.AI_BOT_RELEASE_PREVIEW) it("matches every candidate history item in the rendered update card", async () => {
+    const {html, version} = JSON.parse(process.env.AI_BOT_RELEASE_PREVIEW!);
+    const latest = history.releases[0]!;
+    expect(latest.version).toBe(version);
+    await emit({status: "downloaded", version, releaseNotes: html});
+    await act(async () => button()!.click());
+    const toggle = card()!.querySelector<HTMLButtonElement>("[aria-expanded]");
+    if (toggle) await act(async () => toggle.click());
+    const actual = [...card()!.querySelectorAll("section")].flatMap(group =>
+      [...group.querySelectorAll("li")].map(node => [group.querySelector("h4")?.textContent, node.textContent]));
+    expect(actual.sort()).toEqual(latest.sections.flatMap(group => group.items.map(item => [group.title, item])).sort());
+  });
+
   it("opens centred with the version, highlights and Restart to update, which installs", async () => {
     await emit({ status: "downloaded", version: "0.2.0", releaseNotes: NOTES, installMode: "restart" });
     await act(async () => button()!.click());

@@ -7,6 +7,7 @@ import { isTableAmount, tableCsv, tableRowOrder, type TableSort } from "@/lib/ta
 import { intlLocale, t } from "@/lib/i18n";
 import { copyText } from "@/lib/copy-text";
 import { columnMinimums, fitsColumns } from "@/lib/table-fit";
+import { TableCopyMenu } from "./TableCopyMenu";
 import { cn } from "@/lib/cn";
 
 export interface TableCell { text: string; content?: ReactNode; align?: TableAlign; vAlign?: "top" | "middle" | "bottom" }
@@ -55,11 +56,6 @@ const ZOOM_MAX = 2;
 const ZOOM_STEP = 0.25;
 const zoomTo = (current: number, direction: -1 | 1) => Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round((current + direction * ZOOM_STEP) * 100) / 100));
 
-/** Simple mode's table card: the composer surface with a hairline edge and no footer. Its header row starts at the
- * top; the hover plate floats over the header's right end and takes no room. Only touch screens, where the plate is
- * always shown and its buttons keep 40px targets, give it a band of its own. */
-const TABLE_CARD = "group/table relative w-fit min-w-[min(100%,20rem)] max-w-full overflow-hidden rounded-[18px] bg-card text-ink touch:pt-11";
-
 export function RichTable({ columns, rows, name = t("table.title"), expanded = false, fit = false, direction = "ltr", headless = false, card: asCard = true }: RichTableProps) {
   
   const [query, setQuery] = useState("");
@@ -90,7 +86,6 @@ export function RichTable({ columns, rows, name = t("table.title"), expanded = f
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
-  const status = copyState !== "idle" && <span role={copyState === "failed" ? "alert" : "status"} className="sr-only">{t(copyState === "failed" ? "table.copyFailed" : "table.copied")}</span>;
   const search = (className: string) => (
     <label className={className}>
       <Search size={13} aria-hidden="true" />
@@ -100,12 +95,8 @@ export function RichTable({ columns, rows, name = t("table.title"), expanded = f
   );
   const sortBy = (column: number) => setSort(sort?.column !== column ? { column, descending: false } : !sort.descending ? { column, descending: true } : null);
   const card = () => (
-    <div data-table-card className={TABLE_CARD} dir="ltr">
-      <div className="table-plate absolute end-1.5 top-1.5 z-20 flex items-center gap-0.5 rounded-full bg-composer p-0.5 opacity-0 ring-[0.5px] ring-ink/10 transition-opacity focus-within:opacity-100 group-hover/table:opacity-100 touch:end-1 touch:top-0 touch:bg-transparent touch:p-0 touch:opacity-100 touch:ring-0">
-        <button type="button" className="table-action !rounded-full" aria-label={t("table.copyPlain")} title={t("table.copyPlain")} onClick={() => void copy()}>{copyState === "copied" ? <Check size={14} /> : <Copy size={14} />}</button>
-        <button type="button" className="table-action !rounded-full" aria-label={t("table.download")} title={t("table.download")} onClick={download}><Download size={14} /></button>
-        <button type="button" className="table-action !rounded-full" aria-label={t("table.expand")} title={t("table.expand")} onClick={(event) => { trigger.current = event.currentTarget; setOpen(true); }}><Maximize2 size={14} /></button>
-      </div>
+    <div data-table-card className="group/table w-full min-w-0 overflow-hidden rounded-[24px] border border-ink/10 bg-composer text-ink shadow-[0_4px_14px_rgb(0_0_0/0.025)]" dir="ltr">
+      <TableCopyMenu columns={columns} rows={rows} order={order} download={download} expand={button => { trigger.current = button; setOpen(true); }} />
       {rows.length > SMALL_TABLE_ROWS && (
         <div className="flex items-center gap-2 px-4 pb-1.5 text-ink-tertiary">
           {search("flex min-w-24 flex-1 items-center gap-2")}
@@ -113,7 +104,6 @@ export function RichTable({ columns, rows, name = t("table.title"), expanded = f
         </div>
       )}
       <TableViewport columns={columns} rows={rows} order={order} name={name} wrap={wrap} large={false} sort={sort} direction={direction} headless={headless} look="card" onSort={sortBy} />
-      {status}
     </div>
   );
   const surface = (large: boolean, fitted = false) => {
@@ -127,8 +117,10 @@ export function RichTable({ columns, rows, name = t("table.title"), expanded = f
           <button type="button" className="table-action disabled:opacity-40" aria-label={t("table.zoomIn")} title={t("table.zoomIn")} disabled={zoom >= ZOOM_MAX} onClick={() => zoomBy(1)}><ZoomIn size={14} /></button>
         </>}
         {!small && <button type="button" className="table-action" aria-label={t("table.wrap")} title={t("table.wrap")} aria-pressed={wrap} onClick={() => setWrap(!wrap)}><WrapText size={14} /></button>}
+        {asCard && !expanded ? <TableCopyMenu columns={columns} rows={rows} order={order} download={download} /> : <>
         <button type="button" className="table-action" aria-label={t("table.copy")} title={t("table.copy")} onClick={() => void copy()}>{copyState === "copied" ? <Check size={14} /> : <Copy size={14} />}</button>
         <button type="button" className="table-action" aria-label={t("table.download")} title={t("table.download")} onClick={download}><Download size={14} /></button>
+        </>}
         {!large && <button type="button" className="table-action" aria-label={t("table.expand")} title={t("table.expand")} onClick={(event) => { trigger.current = event.currentTarget; setOpen(true); }}><Maximize2 size={14} /></button>}
     </>;
     return (
@@ -193,7 +185,7 @@ function TableViewport({ columns, rows, order, name, wrap, large, hug = false, z
     const nonempty = rows.slice(0, 200).map((row) => row[index]?.text.trim() ?? "").filter(Boolean);
     return nonempty.length > 0 && nonempty.every(isTableAmount);
   }), [columns, rows]);
-  const virtualizer = useVirtualizer({ count: order.length, getScrollElement: () => scroll.current, estimateSize: () => 42,
+  const virtualizer = useVirtualizer({ count: order.length, getScrollElement: () => scroll.current, estimateSize: () => card ? 54 : 42,
     getItemKey: (index) => order[index]!, overscan: 6, enabled: virtual, initialRect: { width: 800, height: 400 }, scrollMargin: headingHeight });
   useEffect(() => { if (scroll.current) scroll.current.scrollTop = 0; }, [order]);
   useEffect(() => { virtualizer.measure(); }, [wrap, widths, zoom, virtualizer]);
@@ -219,7 +211,7 @@ function TableViewport({ columns, rows, order, name, wrap, large, hug = false, z
   const tableStyle = !fit ? { minWidth: widths.reduce((sum, width) => sum + width, 0) } : undefined;
   const locked = zoom !== 1 ? frame.current : null;
   return <div ref={scroll} tabIndex={0} role="region" aria-label={name}
-    className={cn("overflow-auto overscroll-x-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60", hug && "min-h-0 flex-1", card && !fit && "[mask-image:linear-gradient(90deg,#000_calc(100%-40px),transparent)]")}
+    className={cn("overflow-auto overscroll-x-contain focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60", hug && "min-h-0 flex-1", card && "min-w-0")}
     style={hug ? undefined : locked
       ? { width: locked.width, height: locked.height, maxHeight: locked.height }
       : { maxHeight: large ? "65dvh" : virtual || !wrap ? 400 : undefined }}
@@ -227,9 +219,9 @@ function TableViewport({ columns, rows, order, name, wrap, large, hug = false, z
     <div data-table-scale style={zoom === 1 ? undefined : { zoom }}>
     <table dir={direction} aria-label={name} aria-rowcount={order.length + 1} className={cn("w-full border-separate border-spacing-0 text-[14px]", fit ? "table-auto" : "table-fixed", card && "leading-5")} style={tableStyle}>
       {!fit && <colgroup>{widths.map((width, index) => <col key={index} style={{ width }} />)}</colgroup>}
-      <thead ref={heading} hidden={headless} className={cn("sticky top-0 z-10", look === "panel" ? "bg-raised" : look === "card" ? "bg-card" : "bg-composer")}><tr aria-rowindex={1}>
+      <thead ref={heading} hidden={headless} className={cn("sticky top-0 z-10", look === "panel" ? "bg-raised" : "bg-composer")}><tr aria-rowindex={1}>
         {columns.map((column, index) => <th key={index} scope="col" aria-sort={sort?.column === index ? sort.descending ? "descending" : "ascending" : "none"}
-          className={card ? "px-4 py-2.5 align-bottom font-semibold" : "h-10 border-b border-hairline/60 px-3 py-2 font-medium"} style={{ textAlign: alignment(column, index) }}>
+          className={card ? "h-12 px-3 py-2.5 align-middle font-semibold sm:px-[22px]" : "h-10 border-b border-hairline/60 px-3 py-2 font-medium"} style={{ textAlign: alignment(column, index) }}>
           <div className="break-words [overflow-wrap:anywhere]" style={fit ? { minWidth: minimums[index] } : undefined}>
             {card ? (
               <button type="button" className="group/th inline-flex max-w-full items-center gap-1 align-top text-start font-semibold [text-align:inherit] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60" aria-label={sortLabel(column, index)} title={sortLabel(column, index)} onClick={() => onSort(index)}>
@@ -250,7 +242,7 @@ function TableViewport({ columns, rows, order, name, wrap, large, hug = false, z
           className={card ? undefined : item.index % 2 ? cn(look === "quiet" ? "bg-ink/[0.03]" : "bg-inset/35", "hover:bg-raised/70") : "hover:bg-raised/70"}>
           {columns.map((column, index) => {
             const cell = rows[order[item.index]!]![index];
-            return <td key={index} className={card ? "border-t-[0.5px] border-ink/[0.07] px-4 py-2.5 align-top tabular-nums" : "border-b border-hairline/20 px-3 py-2.5 align-top tabular-nums"} style={{ textAlign: cell?.align ?? alignment(column, index), verticalAlign: cell?.vAlign }}>
+            return <td key={index} className={card ? "border-t-[0.5px] border-ink/[0.07] h-[54px] px-3 py-3 align-middle tabular-nums sm:px-[22px]" : "border-b border-hairline/20 px-3 py-2.5 align-top tabular-nums"} style={{ textAlign: cell?.align ?? alignment(column, index), verticalAlign: cell?.vAlign }}>
               <div dir="auto" title={!wrap ? cell?.text : undefined} className={wrap ? "whitespace-pre-wrap break-words [overflow-wrap:anywhere]" : "truncate"}>{cell?.content ?? cell?.text}</div>
             </td>;
           })}
@@ -259,6 +251,6 @@ function TableViewport({ columns, rows, order, name, wrap, large, hug = false, z
       </tbody>
     </table>
     </div>
-    {order.length === 0 && <p className="p-8 text-center text-sm text-ink-secondary">{t(rows.length ? "table.noResults" : "table.empty")}</p>}
+    {order.length === 0 && <p data-table-empty={rows.length === 0 ? "" : undefined} className="p-8 text-center text-sm text-ink-secondary">{t(rows.length ? "table.noResults" : "table.empty")}</p>}
   </div>;
 }

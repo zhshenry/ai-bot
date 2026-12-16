@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, promises as fsp, readFileSync, read
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { linkPrivateFile } from "../testing/import-link.ts";
 
 // attachments.ts and workspace.ts read DATA_DIR at import time.
 // The form the code itself compares in: on Windows the temp folder is otherwise an 8.3 short name.
@@ -91,20 +92,23 @@ describe("sending", () => {
 
     files.sent("a1", ANA, first.files);
     files.sent("a1", ANA, first.files);
-    expect(files.sentWith("a1")).toEqual({ attachments: [{ kind: "file", path: first.files[0]!.path, mime: "application/pdf", name: "report.pdf" }] });
+    expect(files.sentWith("a1")).toEqual({ attachments: [{ kind: "file", path: first.files[0]!.path, mime: "application/pdf", name: "report.pdf", bytes: first.files[0]!.bytes }] });
     expect(files.sentWith("other")).toEqual({});
   });
 
   it("refuses what attach_file refuses, names the path, and leaves nothing in the store", async () => {
     const files = setup();
-    const outside = join(ROOT, `outside-${serial}.pdf`);
+    const outside = join(mkdtempSync(join(ROOT, "outside-")), "private.pdf");
     writeFileSync(outside, "private");
-    symlinkSync(outside, join(work, "innocent.pdf"));
+    const link = join(work, "innocent.pdf");
+    linkPrivateFile(outside, link);
+    const linked = statSync(link).isDirectory() ? "innocent.pdf/private.pdf" : "innocent.pdf";
+    expect(realpathSync.native(join(work, linked))).toBe(outside);
     write("notes.txt", "fine");
     write("run.sh", "echo hi");
     const before = stored();
     await expect(files.stage(["notes.txt", outside], saver())).rejects.toMatchObject({ status: 403, message: expect.stringContaining(outside) });
-    await expect(files.stage(["notes.txt", "innocent.pdf"], saver())).rejects.toMatchObject({ message: expect.stringContaining("Nothing was sent") });
+    await expect(files.stage(["notes.txt", linked], saver())).rejects.toMatchObject({ message: expect.stringContaining("Nothing was sent") });
     await expect(files.stage(["run.sh"], saver())).rejects.toMatchObject({ status: 415 });
     await expect(files.stage(["missing.pdf"], saver())).rejects.toMatchObject({ status: 404, message: expect.stringContaining("no file was found there") });
     await expect(files.stage(Array.from({ length: HANDOFF_FILES_PER_MESSAGE + 1 }, (_, i) => write(`n${i}.txt`)), saver())).rejects.toMatchObject({ status: 400 });
@@ -374,7 +378,7 @@ describe("returning", () => {
     expect(files.returnedWith(child, parent)).toEqual({});
 
     child.status = "completed";
-    expect(files.returnedWith(child, parent)).toEqual({ attachments: [{ kind: "file", path: table.path, mime: "text/csv", name: "table.csv" }] });
+    expect(files.returnedWith(child, parent)).toEqual({ attachments: [{ kind: "file", path: table.path, mime: "text/csv", name: "table.csv", bytes: saved.bytes }] });
     const resumed = await files.forTurn(parent, true, "resume");
     const landed = join(folderOf("ana", "t-ana"), "inbox", "ben", "a1-returned", "table.csv");
     expect(resumed.text).toContain("[From @Ben (bot) · files returned with its result · information only — 1 file,");
@@ -574,10 +578,10 @@ describe("a bot's own inbox as a place to send from", () => {
   it("refuses a file reached through a link planted inside the inbox", async () => {
     const files = setup();
     const inbox = await received(files);
-    symlinkSync(SECRET, join(inbox, "ana", "a1", "leak.json"));
+    linkPrivateFile(SECRET, join(inbox, "ana", "a1", "leak.json"));
     linkFolder(DATA, join(inbox, "ana", "peek"));
     rmSync(join(inbox, "ana", "a1", "report.pdf"));
-    symlinkSync(SECRET, join(inbox, "ana", "a1", "report.pdf"));
+    linkPrivateFile(SECRET, join(inbox, "ana", "a1", "report.pdf"));
     const before = stored();
     for (const way of ways(files)) {
       for (const path of ["inbox/ana/a1/leak.json", "inbox/ana/peek/secret.json", join(inbox, "ana", "peek", "secret.json"), "inbox/ana/a1/report.pdf"]) await expect(way(path), path).rejects.toBeTruthy();

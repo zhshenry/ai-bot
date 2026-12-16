@@ -8,7 +8,6 @@ import { waitForLocalVmReady } from "@/lib/local-vm-readiness";
 import { Bot as BotIcon, Columns2, Globe, Hand, Loader2, Maximize2, Monitor, Moon, Power, X } from "lucide-react";
 import { BotComputerLayoutContext } from "@/lib/bot-computer-layout";
 import { api, ApiError, currentTaskBot, useStore, type Bot, type ConfigStatus } from "@/state/store";
-import { ComputerFilesPane } from "./ComputerFilesPane";
 import { roundButtonCls } from "./bot-panel/rows";
 import { effectivePlace, isComputerPlace, personPin, placeLabelKey, placeOffered } from "@/lib/place";
 import type { CloudBackend } from "../../shared/wire";
@@ -1315,10 +1314,6 @@ export function ComputerPanel({
           <Suspense fallback={<div className="flex flex-1 items-center justify-center text-[13px] text-ink-secondary" role="status">{t("data.loading")}</div>}>
             <DataPanel key={bot.id} bot={bot} requestedCard={dataRequest} />
           </Suspense>
-        </div>
-      ) : panelView === "files" ? (
-        <div {...tabPanelProps("files")} className={cn("flex min-h-0 flex-1 flex-col", TAB_PANEL_FOCUS)}>
-          <ComputerFilesPane key={`${bot.id}:${bot.threadId}`} bot={bot} />
         </div>
       ) : (
       <div {...tabPanelProps("computer")} className={cn("flex-1 overflow-y-auto px-4 pb-4", TAB_PANEL_FOCUS)}>

@@ -1,5 +1,6 @@
 import { isNativeOfficeWrite, nativeOfficeApp } from "../../shared/native-office.ts";
 import { welinkMailTool, type WelinkMailOwner } from "../../shared/welink-mail.ts";
+import { isWelinkSend } from "../../shared/welink-send.ts";
 import { withWelinkTool, type WelinkBinding } from "../native-office/welink-auth.ts";
 import { WelinkReadBudget } from "./welink-read-budget.ts";
 import type { ChatToolMountOptions } from "./chat-mcp-options.ts";
@@ -50,8 +51,14 @@ export interface ChatToolDefinition {
 export interface ChatToolResult { text: string; ok: boolean; images?: ChatImagePart[]; privateWebhookBearer?: string }
 /** How a call is shown and granted. A grant names the exact tool on the server as launched; the
  * person's own computer never gets a session-wide one. */
-export interface ChatToolCallView { title: string; /** mcp__<server>__<tool>: the name a saved grant knows it by. */ permissionTool?: string; input: Record<string, unknown>; ask: boolean; grant?: string; alwaysConfirm?: true; kind?: "host-file" | "host-desktop"; operation?: string; definition?: ChatToolDefinition["function"] }
+export interface ChatToolCallView { welinkRequestId?: string; title: string; /** mcp__<server>__<tool>: the name a saved grant knows it by. */ permissionTool?: string; input: Record<string, unknown>; ask: boolean; grant?: string; alwaysConfirm?: true; kind?: "host-file" | "host-desktop" | "browser"; operation?: string; definition?: ChatToolDefinition["function"] }
 /** A dispatched operation may already have taken effect: never retry it through a new round. */
+export function welinkConfirmation(input: Record<string, unknown>, redact: (text: string) => string) {
+  const text = JSON.stringify(input);
+  if (redact(text) !== text) throw new Error("Cannot confirm redacted WeLink content. Nothing sent.");
+  return text;
+}
+
 export class ChatToolSessionError extends Error {}
 export interface SkippedChatMcpServer { server: string; reason: string }
 /** Configured servers at the same address with the same sign-in as `server`, mounted once under its name. */
@@ -72,7 +79,7 @@ export interface ChatToolSession {
   validate(name: string, args: unknown): void;
   /** Directory reads and AI Bot's own agents server need no card; call_tool shows the tool it runs. */
   view(name: string, args: Record<string, unknown>): ChatToolCallView;
-  execute(name: string, args: Record<string, unknown>, signal: AbortSignal): Promise<ChatToolResult>;
+  execute(name: string, args: Record<string, unknown>, signal: AbortSignal, welinkRequestId?: string): Promise<ChatToolResult>;
   close(): Promise<void>;
 }
 
@@ -283,8 +290,8 @@ export class ChatMcpClient {
     if (Buffer.byteLength(this.buffer) > this.frameBytes) this.fail(new Error("MCP response exceeds the frame limit"));
   }
 
-  async call(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal = false, timedOut = REQUEST_TIMED_OUT): Promise<unknown> {
-    return withWelinkTool(this.officeBinding, method, params, signal, () => this.request(method, params, signal, timeout, keepOnRefusal, timedOut), this.officeOwner);
+  async call(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal = false, timedOut = REQUEST_TIMED_OUT, welinkRequestId?: string): Promise<unknown> {
+    return withWelinkTool(this.officeBinding, method, params, signal, () => this.request(method, params, signal, timeout, keepOnRefusal, timedOut), this.officeOwner, welinkRequestId);
   }
   private async request(method: string, params: unknown, signal: AbortSignal, timeout: number, keepOnRefusal: boolean, timedOut: string): Promise<unknown> {
     if (signal.aborted) { await this.close(); throw aborted(); }
@@ -872,11 +879,11 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     const runs = target(tool, args);
     if (runs === undefined || tool.agents) return { title, input: args, ask: false };
     const file = tool.hostComputer && HOST_FILE_TOOL_NAMES.has(runs);
-    const kind = tool.hostComputer ? { kind: file ? "host-file" as const : "host-desktop" as const, operation: runs } : {};
+    const kind = tool.builtInBrowser && tool.name === runs ? { kind: "browser" as const, operation: runs } : tool.hostComputer ? { kind: file ? "host-file" as const : "host-desktop" as const, operation: runs } : {};
     const alwaysConfirm = (isRideTransaction(runs) || isNativeOfficeWrite(runs) || file && (["trash_files", "restore_file_revision"].includes(runs)
       || runs === "write_file" && args.overwrite === true));
     const grant = !tool.hostComputer && !alwaysConfirm ? JSON.stringify([tool.server, tool.launch, runs]) : undefined, permissionTool = `mcp__${tool.server}__${runs}`;
-    const confirmation = { ...kind, ...(tool.searched && tool.name === CALL_TOOL ? {} : { definition: { name: tool.name, description: tool.description, parameters: tool.schema.schema as Record<string, unknown> } }), ...(alwaysConfirm ? { alwaysConfirm: true as const } : {}) };
+    const confirmation = { ...kind, ...(tool.client.officeBinding && isWelinkSend(tool.name, args) ? { welinkRequestId: "wim-" + crypto.randomUUID() } : {}), ...(tool.searched && tool.name === CALL_TOOL ? {} : { definition: { name: tool.name, description: tool.description, parameters: tool.schema.schema as Record<string, unknown> } }), ...(alwaysConfirm ? { alwaysConfirm: true as const } : {}) };
     const ask = alwaysConfirm || tool.hostComputer || !["workbuddy", "qoder-cn-desktop", "trae-cn-desktop"].includes(tool.server) || !["APP_CHECKIN_STATUS", "APP_CHECKIN_CLAIM"].includes(runs) || options.automaticCheckin?.(tool.server, runs) !== true;
     if (!tool.searched || tool.name !== CALL_TOOL) return { title, permissionTool, input: args, ask, ...(grant ? { grant } : {}), ...confirmation };
     return { title: chatToolName(tool.server, runs), permissionTool, input: object(args.arguments) ? args.arguments : {}, ask, ...(grant ? { grant } : {}), ...confirmation };
@@ -890,11 +897,11 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     const tool = registered.get(name);
     return tool ? viewOf(tool, args, name) : { title: name, input: args, ask: true };
   };
-  const run = async (tool: RegisteredTool, args: Record<string, unknown>, callSignal: AbortSignal): Promise<ChatToolResult> => welinkReading.run(tool.client.officeBinding ? JSON.stringify([tool.server, tool.client.officeBinding]) : undefined, tool.name, args, callSignal, async () => {
+  const run = async (tool: RegisteredTool, args: Record<string, unknown>, callSignal: AbortSignal, welinkRequestId?: string): Promise<ChatToolResult> => welinkReading.run(tool.client.officeBinding ? JSON.stringify([tool.server, tool.client.officeBinding]) : undefined, tool.name, args, callSignal, async () => {
     try {
       const failure = tool.ready && await hostComputerFailure(tool.ready, AbortSignal.any([signal, callSignal]));
       if (failure !== undefined) return { ok: false, text: hostComputerDidNotStart(failure) };
-      const result = await tool.client.call("tools/call", { name: tool.name, arguments: args }, AbortSignal.any([signal, callSignal]), callTimeoutMs, true);
+      const result = await tool.client.call("tools/call", { name: tool.name, arguments: args }, AbortSignal.any([signal, callSignal]), callTimeoutMs, true, undefined, welinkRequestId);
       if (signal.aborted || callSignal.aborted) throw aborted();
       if (!object(result) || !Array.isArray(result.content) || (result.isError !== undefined && typeof result.isError !== "boolean")) throw new Error("MCP tool returned an invalid result; execution outcome may be uncertain");
       observers.get(tool.server)?.returned({ name: tool.name, arguments: args }, result);
@@ -970,16 +977,16 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
       const limitAfter = toolLimitNotices({ trimmed, budget });
       return [...skipped.slice(skippedBefore).map(skippedServerNotice), ...(limitAfter.join("\n") === limitBefore ? [] : limitAfter)];
     },
-    async execute(name, args, callSignal) {
+    async execute(name, args, callSignal, welinkRequestId) {
       validate(name, args);
       if (callSignal.aborted) { await close(); throw aborted(); }
       if (name === standIn?.definition.function.name) return awaitHostComputer(callSignal);
       const listedAs = directoryNames.get(name);
-      if (!listedAs) return run(registered.get(name)!, args, callSignal);
+      if (!listedAs) return run(registered.get(name)!, args, callSignal, welinkRequestId);
       if (listedAs === SEARCH_TOOL) return answer(await directory!.search(args));
       if (listedAs === DESCRIBE_TOOL) return answer(directory!.describe(args));
       const call = directory!.call(args);
-      return "answer" in call ? answer(call.answer) : run(catalog.get(call.name)!, call.arguments, callSignal);
+      return "answer" in call ? answer(call.answer) : run(catalog.get(call.name)!, call.arguments, callSignal, welinkRequestId);
     },
   };
 }

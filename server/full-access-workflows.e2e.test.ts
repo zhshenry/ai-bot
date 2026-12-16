@@ -49,6 +49,11 @@ it("applies requested Full Access workflows through MCP without duplicate approv
       expectedActiveLeafId: (await api("GET", `/api/threads/${threadId}/messages?limit=1`)).activeLeafId } : undefined;
     const accepted = guardedInput ? await api("POST", `/api/bots/${bot.id}/messages/guarded`, guardedInput, 202)
       : await cli("send", "--bot", bot.id, "--task", threadId, "--text", text);
+    if (options.guarded && steps.some(item => item.tool === "create_trigger")) {
+      const pending = async () => (await unanswered(threadId)).find(message => message.card.routineRequest);
+      await expect.poll(pending, { timeout: 20000 }).toBeTruthy();
+      await api("POST", `/api/threads/${threadId}/respond`, { requestId: (await pending()).card.requestId, behavior: "allow" });
+    }
     const expectedTurns = options.resumeReply ? 3 : 1; // caller, requested teammate, caller's one summary
     await expect.poll(() => providerTurns().length, { timeout: 25_000 }).toBe(before + expectedTurns);
     expect((await cli("wait", "--bot", bot.id, "--task", threadId, "--timeout", "25")).status).toBe(options.pending ? "needs-user" : steps.at(-1)?.expectError ? "failed" : "settled");
@@ -150,8 +155,7 @@ it("applies requested Full Access workflows through MCP without duplicate approv
       ], { guarded: "full" });
     expect(created.approvalMode).toBe("full");
     for (const entry of created.evidence.filter((item: any) => ["propose_profile", "create_trigger", "skill_manage"].includes(item.step?.tool))) {
-      // Triggers never wait on anything: their tool says so in its own words.
-      expect(entry.event.output).toContain(entry.step.tool === "create_trigger" ? "Do not ask for confirmation" : "No additional confirmation is needed");
+      expect(entry.event.output).toContain(entry.step.tool === "create_trigger" ? "The person confirmed" : "No additional confirmation is needed");
       expect(entry.event.output).not.toContain("End this turn and wait");
     }
     const updatedChief = (await bots()).find(bot => bot.id === chief.id);
@@ -171,7 +175,7 @@ it("applies requested Full Access workflows through MCP without duplicate approv
     await expect.poll(async () => (await api("GET", "/api/decisions")).decisions
       .filter((row: any) => row.threadId === chief.activeTaskId && ["schedule_routine", "stage_skill", "update_profile"].includes(row.tool))
       .map((row: any) => `${row.tool}:${row.decision}:${row.source}`).sort())
-      .toEqual(["schedule_routine:auto-approved:full-access", "stage_skill:auto-approved:full-access", "update_profile:auto-approved:full-access"]);
+      .toEqual(["schedule_routine:user-approved:user", "stage_skill:auto-approved:full-access", "update_profile:auto-approved:full-access"]);
 
     const dump = JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
     const lateToken = dump.integrations.agents.env.AI_BOT_COMMS_TOKEN;
@@ -224,7 +228,7 @@ it("applies requested Full Access workflows through MCP without duplicate approv
     expect((await bots()).some(bot => bot.name === "Ask specialist")).toBe(true);
     expect((await api("GET", "/api/routines")).routines).toHaveLength(2);
     expect((await api("GET", `/api/bots/${chief.id}/skills`)).skills.some((item: any) => item.name === "own-ask-review" && item.enabled)).toBe(true);
-    const receipts = (await messages(ask.threadId)).filter(message => message.card?.autoApplied);
+    const receipts = (await messages(ask.threadId)).filter(message => message.card?.autoApplied || message.card?.routineRequest?.reviewRequired && message.card.answered === "allow");
     expect(receipts.map(message => Boolean(message.card.profileRequest || message.card.routineRequest || message.card.skillRequest || message.card.teamSetupRequest)))
       .toEqual([true, true, true, true]);
     for (const receipt of receipts) {

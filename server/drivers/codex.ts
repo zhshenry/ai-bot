@@ -26,7 +26,7 @@ export { chatgptPlanCodexArgs } from "./codex-plan-token.ts";
 import { captureCliTree, describeSpawnFailure, killCliTree, spawnCli, waitForExit } from "../procs.ts";
 import { cliVersionProbe } from "../cli-version-probe.ts";
 import { nativeCliEnvironment } from "../native-cli-environment.ts";
-import { assertCodexConversationIdle, codexConversation } from "../codex-conversations.ts";
+import { assertCodexConversationIdle, codexConversation, resolveCodexNativeSelection } from "../codex-conversations.ts";
 import { codexLaunch, codexLaunchesStarting, codexLaunchSlot, codexRpcTimeoutMs, keepStopping, RELAUNCH_EXIT_WAIT_MS, spawnHoldingSlot, tryCodexLaunchSlot } from "./codex-process.ts";
 import { perTurnCustomMcp } from "../mcp-registry.ts";
 
@@ -371,7 +371,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
       }
       // Interrupt state belongs to this turn so activity on other threads cannot cancel or revive its retry.
       let stopRequested = false;
-      let promptSubmitted = false;
+      let promptSubmitted = false, nativeSelectionSent = false;
       let recoveredMissingSession = false, droppedUnsupportedSession = false;
       let loginRaceRetried = false;
       const stopSignal = new AbortController();
@@ -665,6 +665,10 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
 
       // Retires this process before anything async, so a late rpc timer rejection cannot relaunch again.
       const relaunch = async (reason: string, failure: string, failedStop: string, quiet = false) => {
+        if (nativeSelectionSent) {
+          emit({ ...base(threadId, turnId), type: "runtime.error", message: "Codex selection or submission could not be confirmed. Check native history. Nothing was retried." });
+          return settle(false, failedStop);
+        }
         if (turn.codexExistingThread && promptSubmitted) {
           emit({ ...base(threadId, turnId), type: "runtime.error", message: "Codex may have accepted this message. Read the bound conversation before retrying; AI Bot did not resend it automatically." });
           return settle(false, failedStop);
@@ -1062,6 +1066,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
           case "turn/completed": {
             if (reviewWarning && !timedOutReview) reviewNotice("warning");
             const t = p.turn ?? {};
+            if (t.status === "failed" || t.status === "interrupted") turn.onCodexDispatch?.(t.status === "failed" ? "failed" : "stopped");
             if (t.status === "completed") {
               if (chatgptTurn) loginAccepted();
             } else if (typeof t.error?.message === "string") {
@@ -1160,7 +1165,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         if (!reused) send({ jsonrpc: "2.0", method: "initialized", params: {} });
         if (turn.codexExistingThread) {
           const existing = codexConversation((await request("thread/read", { threadId: turn.resumeCursor, includeTurns: false }))?.thread);
-          assertCodexConversationIdle(existing);
+          assertCodexConversationIdle(existing, turn.onCodexDispatch);
           if (existing.id !== turn.resumeCursor || existing.cwd !== turn.cwd || existing.modelProvider !== turn.codexExistingThread.modelProvider || existing.model !== turn.codexExistingThread.model) throw new Error("The bound Codex conversation changed. Read it again before continuing.");
         }
         // developerInstructions replaces, rather than appends to, native config.
@@ -1231,8 +1236,12 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         // Codex's `never` means "do not ask to escalate", not "grant every requested permission":
         // only Full may synthesize approvals.
         autoAcceptPermissions = approvalMode === "full";
-        const selection = turn.codexExistingThread ? { modelProvider: turn.codexExistingThread.modelProvider, model: turn.codexExistingThread.model, serviceTier: undefined }
+        const original = turn.codexExistingThread ? { ...turn.codexExistingThread, serviceTier: undefined }
           : codexThreadSelection({ routedProvider: routed ? routedProvider : undefined, plan }, turn.model);
+        const requested = turn.codexNativeSelection;
+        if (requested && (!input.nativeConfig || reused || !turn.codexExistingThread && !turn.sessionReset)) throw new Error("Model selection requires a new or explicitly targeted native Codex conversation.");
+        const override = requested && await resolveCodexNativeSelection(request, requested, original, effectiveConfig);
+        const selection = override ?? original, effort = requested?.effort ?? turn.effort;
         const cursor = !droppedUnsupportedSession && typeof turn.resumeCursor === "string" ? turn.resumeCursor : null;
         let startedModel: string | null = null;
         // The plan refused the dropped session before anything ran, so replaying the chat repeats no side effects.
@@ -1241,6 +1250,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
           codexThreadId = reused.nativeThreadId; approvalParams = reused.carried.approvalParams; resumedNativeThread = true;
           rolloutAt = rolloutMark(reused.carried.rolloutPath); state.usageBaseline = connection.usageTotal;
         } else if (cursor) {
+          nativeSelectionSent = !!requested;
           const resumeThread = () => request("thread/resume", {
             ...selectionConfig,
             threadId: cursor,
@@ -1261,18 +1271,18 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
               approvalParams = approvalParams.fallback;
               resumed = await resumeUnarchived();
             }
+            override?.verify(resumed);
             approvalParams = withResolvedSandbox(approvalParams, resumed);
             if (turn.codexExistingThread && resumed?.thread?.id !== cursor) throw new Error("Codex did not resume the exact bound conversation. No prompt was sent.");
             codexThreadId = resumed?.thread?.id ?? cursor;
             rolloutAt = rolloutMark(resumed?.thread?.path);
             resumedNativeThread = true;
           } catch (error) {
-            const failure = classifyResumeFailure({
-              attempted: true,
-              rejected: error instanceof CodexRpcError,
-              promptSubmitted,
-              producedOutput: state.sawStreamDelta,
-            });
+            if (turn.codexExistingThread && error instanceof CodexRpcError && /\balready has an active writer\b/i.test(error.message)) {
+              turn.onCodexDispatch?.("writerBusy");
+              return settle(false, "writer_busy");
+            }
+            const failure = classifyResumeFailure({ attempted: true, rejected: error instanceof CodexRpcError, promptSubmitted, producedOutput: state.sawStreamDelta });
             if (turn.codexExistingThread || recoveredMissingSession || stopRequested || state.settled ||
                 !turn.recoveryText?.trim() || !(missingNativeCodexThread(error, cursor) || archivedNativeCodexThread(error, cursor) || codexProviderMismatch(error)) || !mayReplay(failure)) throw error;
             // Codex no longer has the thread, or keeps it under another provider: rebuild once, or every later turn fails the same way.
@@ -1284,6 +1294,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
         }
         if (!codexThreadId) {
           if (turn.codexExistingThread) throw new Error("Codex did not resume the bound conversation. No new conversation was created.");
+          nativeSelectionSent = !!requested;
           const startThread = () => request("thread/start", {
               ...selectionConfig,
               developerInstructions: instructionsFor(approvalParams),
@@ -1302,6 +1313,7 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
             approvalParams = approvalParams.fallback;
             started = await startThread();
           }
+          override?.verify(started);
           approvalParams = withResolvedSandbox(approvalParams, started);
           codexThreadId = started?.thread?.id ?? null;
           rolloutAt = rolloutMark(started?.thread?.path);
@@ -1323,14 +1335,14 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
             promptText,
           );
         }
-        emit({ ...base(threadId, turnId), type: "session.started", sessionId: codexThreadId, model: startedModel ?? turn.codexExistingThread?.model ?? turn.model ?? null, ...(rebuiltFromReplay ? { rebuilt: true } : {}) });
+        emit({ ...base(threadId, turnId), type: "session.started", sessionId: codexThreadId, model: startedModel ?? requested?.model ?? turn.codexExistingThread?.model ?? turn.model ?? null, ...(rebuiltFromReplay ? { rebuilt: true } : {}) });
         if (rebuiltFromReplay) emit({ ...base(threadId, turnId), type: "runtime.notice", message: rebuiltSessionNotice("Codex") });
         const turnInput = [
           ...(promptText ? [{ type: "text" as const, text: promptText }] : []),
           ...await codexImageInputs(turn.images),
         ];
         const startTurn = () => {
-          promptSubmitted = true;
+          promptSubmitted = true; turn.onCodexDispatch?.("submitted");
           startingNativeTurn = true; keepable = { configDigest, cwd: turn.cwd ?? homedir(), identity: codexIdentityInputs(config.cli, env, ownLogin), provider: selection.modelProvider, model: turn.model && selection.serviceTier ? codexTierOf(turn.model)?.model ?? turn.model : turn.model ?? null, carried: { initialized, approvalParams, rolloutPath: rolloutAt?.path } };
           return request("turn/start", {
             threadId: codexThreadId,
@@ -1341,7 +1353,8 @@ export const CodexDriver: ProviderDriver<CodexConfig> = {
             ...(turn.guestConfined ? { environments: [] } : {}),
             // Spread, not `effort ?? null`: codex-cli 0.146.0 treats null as absent (the thread keeps
             // its effort), rejects "", and thread/start takes no effort, so a thread keeps its last level.
-            ...(turn.effort ? { effort: turn.effort } : {}), ...(selection.serviceTier ? { serviceTierForTurn: selection.serviceTier } : {}),
+            ...(requested?.model ? { model: requested.model } : {}),
+            ...(effort ? { effort } : {}), ...(selection.serviceTier ? { serviceTierForTurn: selection.serviceTier } : {}),
           });
         };
         const waitNames = supportsMcpStartup(initialized?.userAgent) ? enabledMcpMounts([...selectedMcp.keys(), ...directMounts], effectiveConfig, turn.toolScope !== undefined) : [];

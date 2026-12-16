@@ -5,7 +5,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { BotEditorStore, initialState, type Bot, type Message, type useStore } from "@/state/store";
 import { setLocale } from "@/lib/i18n";
-import { communicationQueries, communicationHistory, communicationRequest, communicationRecord } from "@/testing/communication-cards";
+import { mailQueryExample, communicationQueries, communicationHistory, communicationRequest, communicationRecord } from "@/testing/communication-cards";
 import { optionsCardRow } from "./OptionsCardRow";
 import { WeLinkReceivedCards } from "./WeLinkCommunication";
 
@@ -70,6 +70,29 @@ it("does not describe an allowed request as a delivered message", () => {
   const row = communicationRequest("message"); row.card!.answered = "allow"; renderDraft(row);
   expect(host.textContent).toContain("does not confirm submission or delivery");
   expect(button("Send")).toBeUndefined(); expect(fixture.api).not.toHaveBeenCalled();
+});
+it("shows only the IM success label and time on the original card", async () => {
+  const row = communicationRequest("message"); Object.assign(row.card!, { requestId: "wim-one", answered: "allow" });
+  fixture.api.mockResolvedValue({ state: "cli_reported_success", time: new Date(2026, 11, 16, 14, 32).getTime(), account: "owner" });
+  setLocale("zh"); renderDraft(row);
+  await vi.waitFor(() => expect(host.textContent).toContain("WeLink 报告发送成功"));
+  expect(host.querySelector('div[role="status"]')?.textContent).toBe("WeLink 报告发送成功14:32");
+  expect(host.textContent).toContain("owner");
+  expect(host.textContent).not.toMatch(/送达|已读|草稿/);
+  expect(fixture.dispatch).not.toHaveBeenCalled();
+});
+it("checks history from the approved card only, never resubmits", async () => {
+  const row = communicationRequest("message"); Object.assign(row.card!, { requestId: "wim-two", answered: "allow" });
+  fixture.api.mockResolvedValueOnce({ state: "unknown" }).mockResolvedValueOnce({ state: "unknown", observation: "matched", checkedAt: Date.now() });
+  renderDraft(row);
+  await vi.waitFor(() => expect(button("Check history")).toBeTruthy());
+  click(button("Check history"));
+  await vi.waitFor(() => expect(host.textContent).toContain("Matching text found"));
+  expect(host.textContent).toContain("Delivery is unverified");
+  expect(fixture.api.mock.calls.map(([url, options]) => [url, options.method])).toEqual([
+    ["/api/threads/thread/messages/draft-message/welink-send", undefined], ["/api/threads/thread/messages/draft-message/welink-send", "POST"],
+  ]);
+  expect(fixture.dispatch).not.toHaveBeenCalled();
 });
 it("loads clipped records from the message-scoped cache and renders external content literally", async () => {
   const row = communicationRecord("mail"), data = JSON.parse(row.tool!.output!);
@@ -146,10 +169,15 @@ it("shows the latest two summaries, expands other conversations and loads only t
   expect(threads()).toHaveLength(2);
   expect(threads()[0].textContent).toContain("数据使能组");
   expect(threads()[1].textContent).toContain("林晓");
-  expect(host.querySelector("details")?.open).toBe(false);
+  expect(host.querySelector("details")).toBeNull();
+  expect(host.textContent).not.toContain("Query history");
+  click(host.querySelector<HTMLButtonElement>('[data-welink-queries] button[aria-label="More"]')!);
+  click(button("View query history"));
+  expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Query history · 6 steps");
+  click(document.querySelector<HTMLButtonElement>('[role="dialog"] button[aria-label="Close"]')!);
   expect(host.textContent).toContain("6 checked");
   expect(host.textContent).toContain("5 with messages");
-  expect(host.textContent).toContain("More pages available");
+  expect(host.textContent).toContain("1 partially checked");
   expect(host.querySelector("[data-history-message]")).toBeNull();
   click(button("Show 3 more conversations"));
   expect(threads()).toHaveLength(5);
@@ -172,17 +200,90 @@ it("shows the latest two summaries, expands other conversations and loads only t
   click(fold); expect(threads()).toHaveLength(0);
   click(fold); expect(threads()).toHaveLength(5);
 });
+it("loads only the original query on demand, keeps older messages distinct from paging and stops on completion", async () => {
+  const queries = communicationQueries();
+  flushSync(() => root.render(createElement(WeLinkReceivedCards, { message: queries[0], queries, threadId: "thread" })));
+  const fold = host.querySelector<HTMLButtonElement>('button[aria-label="Collapse conversations"]')!;
+  click(fold);
+  expect(button("Load older messages")).toBeUndefined();
+  expect(host.textContent).toContain("1 partially checked");
+  click(fold);
+  fixture.api.mockResolvedValueOnce({ kind: "welink-messages", queryId: "wm_0123456789abcdef_q1", conversation: "group:team", coverage: { complete: true }, items: [
+    { id: "0", time: 1000, sender: "先前", preview: "Older result" },
+    { id: "1", time: 2000, sender: "张三", preview: "Repeat", readRequired: true },
+  ] });
+  click(button("Load older messages"));
+  await vi.waitFor(() => expect(host.textContent).toContain("4 messages"));
+  expect(fixture.api.mock.calls[0][0]).toBe("/api/threads/thread/messages/team/welink-history?query=wm_0123456789abcdef_q1&key=wm_0123456789abcdef_r1%2F3");
+  expect(button("Load older messages")).toBeUndefined();
+  expect(host.textContent).not.toContain("partially checked");
+  expect(host.textContent).toContain("Loaded 1 more message in this card only.");
+  click(host.querySelector<HTMLButtonElement>('[data-communication-card="thread"] button')!);
+  expect(host.textContent).toContain("Older result");
+});
+it("keeps the results and shows a fresh query hint on expiry without retrying", async () => {
+  const queries = communicationQueries();
+  flushSync(() => root.render(createElement(WeLinkReceivedCards, { message: queries[0], queries, threadId: "thread" })));
+  fixture.api.mockRejectedValueOnce(new Error("expired"));
+  click(button("Load older messages"));
+  await vi.waitFor(() => expect(host.textContent).toContain("Ask the Bot to run the query again"));
+  expect(host.textContent).toContain("数据使能组");
+  expect(host.textContent).toContain("1 partially checked");
+  expect(button("Load older messages")).toBeUndefined();
+  expect(fixture.api).toHaveBeenCalledTimes(1);
+});
+
+it("does not offer older messages for forward queries or lose recent-list scope", () => {
+  const queries = communicationQueries();
+  const last = queries.at(-1)!.tool!;
+  last.output = JSON.stringify({ ...JSON.parse(last.output!), source: { args: ["--query-direction=1"] } });
+  queries[0].tool!.output = JSON.stringify({ accountKey: "fixture", kind: "welink-conversations", items: [{ id: "team", group: true }], coverage: { complete: false, reason: "recent-list-only" } });
+  flushSync(() => root.render(createElement(WeLinkReceivedCards, { message: queries[0], queries, threadId: "thread" })));
+  expect(host.textContent).toContain("Recent conversations only");
+  expect(button("Load older messages")).toBeUndefined();
+});
+
 it("groups mail by conversation, keeps previews visible after expiry and never guesses missing keys", async () => {
   renderRecords(communicationQueries(true)[0]);
-  expect(host.querySelectorAll('[data-communication-card="mail-received"]')).toHaveLength(2);
-  expect(host.textContent).toContain("Only a preview");
+  expect(host.querySelectorAll('[data-communication-card="mail-received"]')).toHaveLength(1);
   expect(fixture.api).not.toHaveBeenCalled();
   fixture.api.mockRejectedValue(new Error("expired"));
-  click(button("Read message"));
+  click(host.querySelector("article button")!);
+  expect(host.textContent).toContain("Only a preview");
+  expect(host.querySelectorAll("article article")).toHaveLength(0);
   await vi.waitFor(() => expect(host.textContent).toContain("Body unavailable or expired"));
   expect(fixture.api).toHaveBeenCalledTimes(1);
   expect(host.textContent).toContain("会议邀请已更新");
   expect(button("Read message")).toBeUndefined();
+});
+
+it("opens the requested email once, keeps recipients in details and separates local expansion from paging", async () => {
+  const queries = mailQueryExample();
+  flushSync(() => root.render(createElement(WeLinkReceivedCards, { message: queries[0], queries, threadId: "thread" })));
+  expect(host.textContent).toContain("Inbox · 7 emails · 5 topics");
+  expect(host.querySelectorAll("article")).toHaveLength(3);
+  click(button("Show 2 other topics"));
+  expect(host.querySelectorAll("article")).toHaveLength(5);
+  expect(fixture.api).not.toHaveBeenCalled();
+  fixture.api.mockResolvedValueOnce({ text: "body", offset: 0, nextOffset: 4, textLength: 6, capturedAt: 1,
+    details: { to: ["recipient"], cc: ["copy@example.test"], attachments: [{ name: "data.pdf", size: 40 }] } });
+  click(host.querySelector("article button")!);
+  await vi.waitFor(() => expect(host.textContent).toContain("data.pdf"));
+  expect(host.textContent).not.toContain("copy@example.test");
+  click(button("Details"));
+  expect(host.textContent).toContain("copy@example.test");
+  fixture.api.mockResolvedValueOnce({ text: "!!", offset: 4, nextOffset: null, textLength: 6, capturedAt: 1 });
+  click(button("Read next part"));
+  await vi.waitFor(() => expect(host.textContent).toContain("body!!"));
+  expect(host.textContent).toContain("data.pdf");
+  fixture.api.mockResolvedValueOnce({ kind: "welink-mail-messages", queryId: "mail-query", nextCursor: null,
+    coverage: { reason: "list-end-observed" }, items: [{ id: "older", subject: "Earlier", preview: "older", bodyKey: "ref" }] });
+  click(button("Load older emails"));
+  await vi.waitFor(() => expect(host.textContent).toContain("Earlier"));
+  expect(button("Load older emails")).toBeUndefined();
+  click(host.querySelectorAll<HTMLButtonElement>("article > button")[5]);
+  expect(fixture.api.mock.calls.at(-1)?.[0]).toBe("/api/threads/thread/messages/mail-list/welink-body?key=ref&offset=0&query=mail-query");
+  expect(host.textContent).not.toContain("body!!");
 });
 
 it.each(["welink-reading-limit", "welink-messages"])("reports reading-budget even for %s without a body", kind => {

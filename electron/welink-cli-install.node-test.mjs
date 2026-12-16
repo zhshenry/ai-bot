@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { gzipSync } from "node:zlib";
-import { WelinkCliInstaller, WELINK_CLI_REGISTRY } from "../shared/welink-cli-install.mjs";
+import { cliVersion, CompanyCliInstaller, WelinkCliInstaller, WELINK_CLI_REGISTRY } from "../shared/welink-cli-install.mjs";
 import { WelinkCli } from "../shared/welink-cli.mjs";
 const version = "1.0.20";
 const exe = Buffer.concat([Buffer.from("MZ"), Buffer.alloc(2e3, 7)]);
@@ -175,4 +175,62 @@ test("an HTML network-confirmation page is not treated as package metadata", asy
   const result = await f.installer(void 0, async () => new Response("<html>login</html>")).install();
   assert.equal(result.phase, "error");
   assert.match(result.message, /包信息/);
+});
+
+test("CodeHub uses the native Windows package and upgrades only a managed copy", async t => {
+  const f = fixture(t, archive("@codehub/codehub-cli-windows-amd64", version, exe, "package/codehub-cli.exe"));
+  const from = join(f.root, "codehub-cli.exe");
+  writeFileSync(from, "external");
+  const installer = new CompanyCliInstaller("codehub", join(f.root, "managed"), async file => {
+    if (file === from) return cliVersion("CodeHub CLI v1.0.9");
+    assert.deepEqual(readFileSync(file), exe);
+    return version;
+  }, f.request);
+  assert.equal((await installer.inspect(from)).current, "1.0.9");
+  assert.equal(f.calls.length, 0);
+  assert.equal((await installer.inspect(from, true)).update, true);
+  assert.deepEqual(f.calls, [WELINK_CLI_REGISTRY + "@codehub%2fcodehub-cli-windows-amd64"]);
+  const result = await installer.install({ from, expected: version });
+  assert.equal(result.phase, "done");
+  assert.deepEqual(readFileSync(installer.file), exe);
+  assert.equal(readFileSync(from, "utf8"), "external");
+  assert.equal((await installer.inspect(installer.file, true)).update, false);
+});
+test("failed account validation restores the previous managed file and permits retry", async t => {
+  const f = fixture(t);
+  const installer = new CompanyCliInstaller("welink", f.directory, async file => readFileSync(file, "utf8") === "old" ? "1.0.19" : version, f.request);
+  mkdirSync(f.directory, { recursive: true });
+  const from = installer.file;
+  writeFileSync(from, "old");
+  await installer.inspect(from, true);
+  const failed = await installer.install({ from, expected: version, activate: async file => {
+    assert.deepEqual(readFileSync(file), exe);
+    throw new Error("private diagnostic");
+  } });
+  assert.equal(failed.phase, "error");
+  assert.match(failed.message, /撤销/);
+  assert.equal(readFileSync(from, "utf8"), "old");
+  assert.deepEqual(readdirSync(f.directory), ["welink-cli.exe"]);
+  await installer.inspect(from, true);
+  assert.equal((await installer.install({ from, expected: version })).phase, "done");
+  assert.deepEqual(readFileSync(from), exe);
+});
+test("version checks reject downgrades, changed versions, wrong binaries and wrong package identity", async t => {
+  const f = fixture(t);
+  let current = "1.0.21";
+  const from = join(f.root, "welink-cli.exe");
+  const installer = new CompanyCliInstaller("welink", f.directory, async file => file === from ? current : "1.0.8", f.request);
+  const upgrade = () => installer.install({ from, expected: version });
+  assert.equal((await installer.inspect(from, true)).update, false);
+  assert.equal((await upgrade()).phase, "error");
+  current = "1.0.20-rc.2";
+  assert.equal((await installer.inspect(from, true)).update, true);
+  current = "1.0.19";
+  assert.equal((await upgrade()).phase, "error");
+  await installer.inspect(from, true);
+  assert.equal((await installer.install({ from, expected: "1.0.22" })).phase, "error");
+  assert.ok(f.calls.every(url => !url.endsWith(".tgz")));
+  assert.equal((await installer.install()).phase, "error");
+  const other = new CompanyCliInstaller("codehub", f.directory, async () => version, f.request);
+  assert.equal((await other.install()).phase, "error");
 });

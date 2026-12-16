@@ -1,0 +1,77 @@
+
+ RUN  v4.1.11 C:/Users/henry/.codex/worktrees/rel007-im-verify-20261216/ai_bot
+
+ ❯ server/comms.test.ts (30 tests | 30 skipped) 20269ms
+     ↓ matches a tag at a word start, case-insensitively
+     ↓ prefers the longest name so prefixes never half-match
+     ↓ dedupes repeats and collects multiple bots
+     ↓ ignores emails, hidden bots, and mid-word @
+     ↓ routes Markdown- and punctuation-wrapped mentions
+     ↓ requires a word boundary at the end of the name
+     ↓ routes an unmentioned message to the configured lead
+     ↓ lets explicit mentions override the configured lead
+     ↓ supports everyone and mentions-only room policies
+     ↓ applies the shared mention boundaries to everyone
+     ↓ keeps bot-to-bot channels on their last-speaker routing
+     ↓ seals the internal comms endpoints behind the boot token
+     ↓ carries a question from bot A through the agents proxy to bot B and back as a consultation
+     ↓ lets an independent Pi model connection consult a peer through the agents MCP mount
+     ↓ lets a section Chief create a safe operator and delegate work to it
+     ↓ hands the task off with coordinate_bots and lets B run after A's turn settles
+     ↓ keeps the asker's session when the teammate's result lands instead of rebuilding it
+     ↓ never quotes a routine's prompt as the user's request, and refuses the resumed turn's repeat work to a finished teammate without rework
+     ↓ wakes an agent that cannot load its session with the conversation replayed, not only the result
+     ↓ keeps a Chief available while its delegated teammate is still working
+     ↓ tells a Chief, and shows it, when its delegated teammate is waiting on an approval
+     ↓ keeps Pi agents tools authorized after Stop issues a new bearer
+     ↓ releases the asker at once when the peer is busy and delivers the answer once the peer's turn ends
+     ↓ reports a successful teammate turn with no text reply as a completed chip and resumes the requester
+     ↓ refuses to replace a busy provider and reports an explicitly stopped teammate to its requester
+     ↓ continues a delegated teammate's step cap in place and returns the stall to its delegator
+     ↓ tells an asker why its teammate's turn failed, in the provider's words
+     ↓ reports a crashed teammate turn as a failed chip and resumes the requester
+     ↓ reports a hand-off whose turn could not start as a failed chip
+     ↓ gives a delegated teammate's turn the agents integration with the one tool surface
+ ✓ server/direct-coordination.e2e.test.ts (43 tests | 40 skipped) 52770ms
+   ✓ on a headless server, hands a follow-up sent while the teammate still works to its running turn, and one result comes back  16061ms
+   ✓ on the desktop app, hands a follow-up sent while the teammate still works to its running turn, and one result comes back  18915ms
+   ✓ continues a teammate's step cap in place and stops it once it makes no progress  17792ms
+
+ Test Files  1 failed | 1 passed (2)
+      Tests  3 passed | 70 skipped (73)
+   Start at  17:08:17
+   Duration  63.07s (transform 12.84s, setup 8.23s, import 7.30s, tests 73.04s, environment 0ms)
+
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/comms.test.ts > routine comms e2e on the Pi job runtime
+Error: server never came up. stderr:
+
+ ❯ server/comms.test.ts:307:40
+    305|       } catch {
+    306|       }
+    307|       if (Date.now() > deadline) throw new Error(`server never came up…
+       |                                        ^
+    308|       if (child.exitCode !== null) throw new Error(`server exited ${ch…
+    309|       await new Promise((r) => setTimeout(r, 150));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+Command failed: C:\Program Files\nodejs\node.exe C:\Users\henry\.codex\worktrees\rel007-im-verify-20261216\ai_bot\scripts\release\preflight-vitest.mjs run C:\Users\henry\.codex\worktrees\rel007-im-verify-20261216\ai_bot\docs\requirements\shared\rel007-domestic-app-catalog-and-im-channels\evidence\messaging-20261216\core-v4\check-5.log.input.json
+
+⎯⎯⎯⎯⎯⎯ Failed Suites 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/comms.test.ts > routine comms e2e on the Pi job runtime
+Error: server never came up. stderr:
+
+ ❯ server/comms.test.ts:307:40
+    305|       } catch {
+    306|       }
+    307|       if (Date.now() > deadline) throw new Error(`server never came up…
+       |                                        ^
+    308|       if (child.exitCode !== null) throw new Error(`server exited ${ch…
+    309|       await new Promise((r) => setTimeout(r, 150));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+

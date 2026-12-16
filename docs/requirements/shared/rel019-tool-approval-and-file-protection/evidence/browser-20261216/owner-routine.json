@@ -1,0 +1,11 @@
+{
+  "decision": "routine",
+  "authorization": [
+    {
+      "source": "owner-routine",
+      "messageId": "ab679074-9ce5-46b8-b717-7a40a4a68b6d",
+      "text": "SCHEDULE_FIXTURE Paint the test board blue only."
+    }
+  ],
+  "calls": 1
+}

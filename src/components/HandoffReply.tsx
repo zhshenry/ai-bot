@@ -10,7 +10,7 @@ import { MessageAttachmentGallery } from "./AttachmentGallery";
 /** The files a hand-off passed to a teammate, or a teammate returned with its result, under the row that says so. */
 function HandoffFiles({ message, threadId }: { message: Message; threadId?: string }) {
   if (!threadId || !message.attachments?.some((attachment) => attachment.kind !== "audio")) return null;
-  return <div data-handoff-files className="max-w-[min(38rem,100%)] px-1"><MessageAttachmentGallery text="" attachments={message.attachments} message={{ threadId, messageId: message.id }} className="mb-0" /></div>;
+  return <div data-handoff-files className="max-w-[min(38rem,100%)] px-1"><MessageAttachmentGallery generated text="" attachments={message.attachments} message={{ threadId, messageId: message.id }} className="mb-0" /></div>;
 }
 
 export function HandoffReply({ message, threadId, children }: { message: Message; threadId?: string; children: ReactNode }) {

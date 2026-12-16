@@ -44,6 +44,12 @@ it("remembers at once, learns only what the person said, forgets everywhere, and
     const before = evidence().length;
     writeFileSync(planPath, JSON.stringify({ [bot.id]: { steps, reply } }));
     await cli("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", text);
+    if (steps.some(item => item.tool === "create_trigger")) {
+      const path = "/api/threads/" + bot.activeTaskId;
+      const pending = async () => (await api(path + "/messages")).messages.find((m: any) => m.card?.routineRequest && !m.card.answered)?.card;
+      await expect.poll(pending, { timeout: 20000 }).toBeTruthy();
+      await api(path + "/respond", "POST", { requestId: (await pending()).requestId, behavior: "allow" });
+    }
     await expect.poll(() => evidence().length, { timeout: 20_000 }).toBe(before + 1);
     await cli("wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "20");
     const row = evidence().at(-1);
@@ -123,7 +129,7 @@ it("remembers at once, learns only what the person said, forgets everywhere, and
     const routine = await turn(bot, "Every weekday at 9am, send me a 5-bullet AI news brief.", [
       { tool: "create_trigger", arguments: { when: "schedule", name: "Weekday AI news brief", instructions: "Send five bullets of the biggest AI news, each with a source link.", schedule: { type: "weekly", time: "09:00", weekdays: ["monday", "tuesday", "wednesday", "thursday", "friday"] } } },
     ], "All set: weekdays at 9:00 AM India time, here in this chat.");
-    expect(routine.results[0]).toContain("It applied at once");
+    expect(routine.results[0]).toContain("The person confirmed");
     expect(routine.results[0]).toContain("weekdays at 9:00 India time");
     expect(routine.results[0]).not.toMatch(/Asia\/(?:Calcutta|Kolkata)/);
     expect(routine.results[0]).toMatch(/saying the time zone as "India time", never as a zone id; where configured results will appear, or that this task runs silently; what each run covers; and that the first run is .+ at 9:00 AM India time\.$/);

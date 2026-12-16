@@ -1,5 +1,13 @@
 # REL017 验收记录
 
+## 远程 HTTP 模型地址
+
+2026-12-16 在 dev 使用模拟模型、临时工具服务及合成图片做隔离验证。先保留旧实现运行新增用例，9 项因远程 HTTP 被拒。修改后 19 项定向测试通过。覆盖域名、IPv4、IPv6、回环地址及 HTTPS，保留无效地址和非 HTTP(S) 协议拒绝。Pi 可接收工具截图，OpenAI 兼容请求可挂载电脑和浏览器工具，Ollama 仅向支持图片的模型发送图片。
+
+扩展回归命令为 `pnpm exec vitest run server/drivers/chat-images.test.ts server/drivers/openai-compat.test.ts server/drivers/ollama.test.ts server/drivers/pi-agent.test.ts server/drivers/chat-tool-approval.test.ts server/drivers/openai-chat-tools.test.ts server/turn-images.test.ts scripts/release/preflight.test.ts`。558 项通过，1 项在创建测试用符号链接时因 Windows EPERM 失败，独立复跑同样停在 `server/turn-images.test.ts:197`，尚未执行附件判断。类型检查、改动源码 Oxlint 及打包服务烟雾通过。原始日志在本地 `.aibot-scratch/verify-evidence/rel017-http/`。未连接真实内网模型，未安装或发布。
+
+## 历史验收
+
 2026-12-06：眼睛按钮、缺省开启及明确关闭保留已随 v0.2.3-rc.2 发布，完整 Windows、真实安装、公开下载及两条自动升级通过，见 [RC2 最终验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.2-20261205.md#最终发行结果)。真实厂商型号的图片理解和电脑操作质量仍待验收；下方三态版与开发阶段的原始证据保留。
 
 本页保留首次三态版本的验收。2026-12-05 后续的默认开启眼睛开关修订见 [独立记录](qa-eye-toggle-20261205.md)，其默认值与界面取代下方历史约定，原报告保留。

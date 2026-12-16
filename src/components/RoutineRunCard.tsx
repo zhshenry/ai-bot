@@ -1,15 +1,47 @@
-import { ArrowRight, Loader2, Zap } from "lucide-react";
+import { ArrowRight, ChevronDown, CircleCheck, Loader2, Zap } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
+import { RoutineRecordAction } from "./RoutineRecordAction";
+import { isQuestionCard } from "@/lib/question-card";
+import { isToolApproval } from "@/lib/tool-approvals";
+import { communicationDraft } from "@/lib/communication-card-data";
+import "./routine-interaction.css";
 import { cn } from "@/lib/cn";
 import { routineDateTime } from "@/lib/routine-display";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
-import { useShowThreads } from "@/lib/thread-preferences";
+import { useStoreSelector } from "@/state/store-select";
+import { InboxThreadReading } from "./inbox/InboxThreadReading";
 import { liveCardKind } from "../../shared/live-approval";
 import type { AutomationLine, RoutineRunCardData } from "../../shared/routine-run";
-import { formatTime, openThread, useStore, type Message } from "@/state/store";
+import { formatTime, useStore, type Bot, type Message } from "@/state/store";
 
 const DETAIL_LIMIT = 280;
+const CARD = "w-full min-w-0 max-w-[560px] rounded-[24px] border border-ink/10 bg-composer px-4 py-4 sm:px-5";
+const FOOTER = "mt-4 flex flex-wrap items-center gap-2 border-t border-ink/10 pt-3";
+type Status = { label: LocaleKey; tone: string };
+
+function RunHeader({ name, at, status, runId }: { name: string; at: number; status?: Status; runId?: string }) {
+  return <header data-automation-caption={runId} className="flex min-w-0 flex-wrap items-center gap-2">
+    <span className="flex size-6 shrink-0 items-center justify-center rounded-lg bg-ink/[0.06] text-ink-secondary"><Zap aria-hidden="true" size={15} /></span>
+    <span className="min-w-0 truncate text-[14px] font-semibold text-ink" title={name}>{name}</span>
+    <time dateTime={new Date(at).toISOString()} title={routineDateTime(at)} className="shrink-0 text-[13px] tabular-nums text-ink-secondary">· {formatTime(at)}</time>
+    {status && <span aria-live="polite" className={cn("ms-auto inline-flex items-center gap-1.5 text-[13px] font-medium", status.tone)}>
+      {status.tone === "text-success" ? <CircleCheck aria-hidden="true" size={15} /> : status.label === "routines.status.running"
+        ? <Loader2 aria-hidden="true" size={14} className="motion-safe:animate-spin" /> : <span className="size-1.5 rounded-full bg-current" />}
+      {t(status.label)}
+    </span>}
+  </header>;
+}
+
+function RecordButton({ name, toggle, expanded }: { name: string; toggle: () => void; expanded: boolean }) {
+  return <button data-run-record="" type="button" onClick={toggle} aria-expanded={expanded}
+    aria-label={expanded ? t("chat.automation.hideRun") : t("chat.automation.openRunFor", { name })}
+    className="inline-flex min-h-7 items-center gap-1 rounded text-[13px] text-ink-secondary hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+    {t(expanded ? "chat.automation.hideRun" : "chat.automation.openRun")}
+    <ChevronDown aria-hidden="true" size={14} className={expanded ? "rotate-180" : undefined} />
+  </button>;
+}
 
 const COPY = {
   queued: { label: "routines.status.queued", tone: "text-ink-secondary" },
@@ -54,9 +86,11 @@ export function hasRoutineExecutionTask(
 export function RoutineRunCard({
   message,
   onOpen,
+  children,
 }: {
   message: Message;
   onOpen?: () => void;
+  children?: ReactNode;
 }) {
   const run = message.routineRun;
   if (!run) {
@@ -78,16 +112,18 @@ export function RoutineRunCard({
       ? (run.error ?? run.summary)
       : (run.summary ?? run.error),
   );
+  const inline = children !== undefined;
   const actionLabel = t(run.goalStatus === "needs-input" ? "routines.run.review" : "routines.run.open");
 
   return (
     <section
       aria-label={t("routines.run.cardLabel", { name: run.routineName, status: t(copy.label) })}
-      className="w-full max-w-[680px] rounded-xl border border-hairline/45 bg-card px-4 py-3"
+      className={inline ? CARD : "w-full max-w-[680px] rounded-xl border border-hairline/45 bg-card px-4 py-3"}
     >
+      {inline && <RunHeader name={run.routineName} at={run.scheduledFor ?? message.at} status={copy === COPY.completed ? { label: "routines.goal.completed", tone: "text-success" } : copy} />}
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          {!inline && <><div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
             <h3 className="truncate text-[14px] font-semibold text-ink">{run.routineName}</h3>
             <span aria-live="polite" className={cn("inline-flex items-center gap-1 text-[12px] font-semibold", copy.tone)}>
               {run.status === "running" && !run.goalStatus && <Loader2 aria-hidden="true" className="size-3 animate-spin" />}
@@ -96,14 +132,14 @@ export function RoutineRunCard({
           </div>
           <time dateTime={new Date(run.scheduledFor ?? message.at).toISOString()} className="mt-0.5 block text-[12px] text-ink-secondary">
             {routineDateTime(run.scheduledFor ?? message.at)}
-          </time>
+          </time></>}
           {detail && <p className="mt-1.5 text-[13px] leading-relaxed text-ink-secondary">{detail}</p>}
           {run.status === "completed" && run.summary && run.summary.length > DETAIL_LIMIT && <details className="mt-2 text-[12px] text-ink-secondary">
             <summary className="cursor-pointer font-medium text-ink-secondary hover:text-ink">{t("routines.results.showReport")}</summary>
             <p className="mt-2 whitespace-pre-wrap leading-relaxed">{run.summary}</p>
           </details>}
         </div>
-        {onOpen && run.executionThreadId && (
+        {!inline && onOpen && run.executionThreadId && (
           <button
             type="button"
             onClick={onOpen}
@@ -120,51 +156,104 @@ export function RoutineRunCard({
           </button>
         )}
       </div>
+      {inline && onOpen && run.executionThreadId && <div className={FOOTER}><RecordButton name={run.routineName} toggle={onOpen} expanded={Boolean(children)} /></div>}
+      {children}
     </section>
   );
 }
 
-export function RoutineRunRow({ message, botId }: { message: Message; botId: string }) {
-  const { state, dispatch } = useStore();
-  const showThreads = useShowThreads();
-  const executionThreadId = message.routineRun?.executionThreadId;
-  const canOpen = executionThreadId && state.bots.some((candidate) =>
-    candidate.threadId === executionThreadId || hasRoutineExecutionTask(candidate.tasks, executionThreadId)
-  );
-  return (
-    <RoutineRunCard
-      message={message}
-      onOpen={canOpen && executionThreadId
-        ? () => openThread(dispatch, { botId, threadId: executionThreadId }, state, showThreads)
-        : undefined}
-    />
-  );
+function useRunDetails(threadId: string | undefined, runId: string | undefined, title: string) {
+  const [expanded, setExpanded] = useState(false);
+  const owner = useStoreSelector(state => threadId && state.bots.find(bot =>
+    bot.tasks?.some(task => task.threadId === threadId && task.routineRunId === runId)));
+  if (!threadId || !owner) return {};
+  return {
+    toggle: () => setExpanded(value => !value),
+    details: expanded && <InboxThreadReading key={threadId} embedded target={{ kind: "bot", ownerId: owner.id, threadId, title, name: owner.name }} />,
+  };
 }
 
-/** Above a line an automation run wrote in a chat: which automation, when, and the way to its full run. */
-export function AutomationCaption({ message, line, botId }: { message: Message; line: AutomationLine; botId: string }) {
-  const { state, dispatch } = useStore();
-  const showThreads = useShowThreads();
-  const canOpen = state.bots.some((bot) => bot.threadId === line.executionThreadId || hasRoutineExecutionTask(bot.tasks, line.executionThreadId));
+export function RoutineRunRow({ message }: { message: Message }) {
+  const run = message.routineRun;
+  const { toggle, details } = useRunDetails(run?.executionThreadId, run?.runId, run?.routineName ?? "");
+  return <RoutineRunCard message={message} onOpen={toggle}>{details ?? null}</RoutineRunCard>;
+}
+
+export function RoutineProgress({ bot, messages }: { bot: Bot; messages: Message[] }) {
+  const runs = useStoreSelector(state => state.routineRuns);
+  return runs.map(run => {
+    if (run.target !== "bot" || run.botId !== bot.id || run.resultMode === "silent" ||
+      (run.resultsThreadId ?? run.sourceThreadId) !== bot.threadId || run.threadId === bot.threadId ||
+      (run.status !== "running" && run.status !== "waiting" && run.status !== "queued")) return null;
+    if (messages.some(m => m.routineRun?.runId === run.id || (m.automation?.runId === run.id &&
+      (!m.automation.copyOf || (m.automation.needsYou && (!m.card || liveCardKind(m.card))))))) return null;
+    return <div key={run.id} data-routine-progress={run.id} className="w-full">
+      <RoutineRunRow message={{ id: run.id, kind: "routine.run", role: "bot", at: run.createdAt, routineRun: {
+        runId: run.id, routineId: run.routineId, routineName: run.routineName, scheduledFor: run.scheduledFor,
+        executionThreadId: run.threadId, status: run.status, summary: run.attention,
+      } }} />
+    </div>;
+  });
+}
+
+export function isRoutineReport(message: Message) {
+  const line = message.automation;
+  return line && !line.copyOf && message.kind === "text" && (line.trigger === "schedule" || line.trigger === "manual" || line.trigger === "startup");
+}
+
+export function AutomationCaption({ message, line, botId, children }: { message: Message; line: AutomationLine; botId: string; children: ReactNode }) {
+  const { state } = useStore();
+  const { toggle, details } = useRunDetails(line.executionThreadId, line.runId, line.name);
+  const report = isRoutineReport(message);
   const asking = line.needsYou === true && (message.card ? liveCardKind(message.card) !== null : line.copyOf !== undefined ||
     !state.bots.find((bot) => bot.id === botId)?.messages.some((later) => later.role === "user" && later.at > message.at));
-  const tone = line.partial ? "text-warning" : line.failed ? "text-danger" : asking ? "text-warning" : "text-accent";
-  return (
-    <div data-automation-caption={line.runId} className="-mb-2 flex min-w-0 items-center gap-1.5 pl-0.5 text-[11px] text-ink-tertiary">
-      <Zap aria-hidden="true" size={12} className={cn("shrink-0", tone)} />
-      <span className="truncate font-medium text-ink-secondary">{line.name}</span>
-      <time className="shrink-0" dateTime={new Date(line.scheduledFor).toISOString()}>· {formatTime(line.scheduledFor)}</time>
-      {(line.failed || asking) && <span className={cn("shrink-0", tone)}>· {t(line.partial ? "chat.automation.partial" : line.failed ? "chat.automation.failed" : "chat.automation.needsYou")}</span>}
-      {canOpen && (
-        <button
-          type="button"
-          onClick={() => openThread(dispatch, { botId, threadId: line.executionThreadId }, state, showThreads)}
-          aria-label={t("chat.automation.openRunFor", { name: line.name })}
-          className="shrink-0 rounded px-1 hover:bg-inset hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-        >
-          {t("chat.automation.openRun")}
-        </button>
-      )}
+  const card = message.card;
+  const question = isQuestionCard(card);
+  const approval = isToolApproval(message);
+  const active = card && !card.stopped && liveCardKind(card);
+  const inline = active && !message.inbox && (question || (approval && !communicationDraft(message)));
+  const action = toggle && <RecordButton name={line.name} toggle={toggle} expanded={Boolean(details)} />;
+  const status = automationStatus(message, line, asking, Boolean(report));
+  const header = <RunHeader name={line.name} at={line.scheduledFor} status={status} runId={line.runId} />;
+  const footer = action && <div className={FOOTER}>{action}</div>;
+  if (!report && !card) return <>
+    <div data-automation-caption={line.runId} className="-mb-2 flex min-w-0 flex-wrap items-center gap-1.5 text-[13px] text-ink-secondary">
+      <Zap aria-hidden="true" size={14} />
+      <span className="min-w-0 truncate font-medium">{line.name}</span>
+      <time dateTime={new Date(line.scheduledFor).toISOString()}>· {formatTime(line.scheduledFor)}</time>
+      {status && <span className={status.tone}>{t(status.label)}</span>}
+      {action}
     </div>
-  );
+    {children}{details}
+  </>;
+  return <section data-routine-report={report ? line.runId : undefined} data-routine-interaction={card ? line.runId : undefined}
+    className={cn(CARD, report && "max-w-[680px]")}>
+    {header}
+    <div className="mt-4 min-w-0" data-run-content="">
+      <RoutineRecordAction.Provider value={inline ? action ?? null : undefined}>{children}</RoutineRecordAction.Provider>
+    </div>
+    {!inline && footer}
+    {details}
+  </section>;
+}
+
+function automationStatus(message: Message, line: AutomationLine, asking: boolean, report: boolean): Status | undefined {
+  const card = message.card;
+  if (line.partial) return { label: "chat.automation.partial", tone: "text-warning" };
+  if (line.failed) return { label: "chat.automation.failed", tone: "text-danger" };
+  if (card) {
+    const quiet = (label: LocaleKey) => ({ label, tone: "text-ink-secondary" });
+    if (card.stopped) return quiet("routines.goal.stopped");
+    if (card.expired || card.answered === "unavailable") return quiet("chat.automation.expired");
+    if (card.answered === "answer") return { label: "question.status.answered", tone: "text-success" };
+    if (card.answered === "allow") return { label: "approval.status.allowed", tone: "text-success" };
+    if (card.dismissed) return quiet("approval.status.cancelled");
+    if (card.answered === "deny") return quiet(isQuestionCard(card) ? "chat.automation.skipped" : "approval.status.denied");
+    if (isQuestionCard(card)) return { label: "chat.automation.answer", tone: "text-warning" };
+    if (isToolApproval(message)) return { label: "chat.automation.authorize", tone: "text-warning" };
+    if (liveCardKind(card)) return { label: "appTask.waiting", tone: "text-warning" };
+    return;
+  }
+  if (asking) return { label: "chat.automation.needsYou", tone: "text-warning" };
+  if (report && !line.needsYou) return { label: "routines.goal.completed", tone: "text-success" };
 }

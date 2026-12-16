@@ -100,7 +100,7 @@ export function SettingsWindow() {
   };
   const openHit = (hit: SearchHit) => {
     const entry = hit.entry;
-    if (entry.jump === "local-ai") { close(); dispatch({ type: "togglePlugins", open: true, surface: "local-ai" }); return; }
+    if (entry.jump === "local-ai" || entry.jump === "messaging") { close(); dispatch({ type: "togglePlugins", open: true, surface: entry.jump }); return; }
     if (entry.jump === "apps") { close(); dispatch({ type: "togglePlugins", open: true }); return; }
     if (entry.jump === "automations") { close(); dispatch({ type: "showRoutines", view: "list" }); return; }
     if (entry.jump === "bot") { close(); return; }

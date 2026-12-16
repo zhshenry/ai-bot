@@ -2,6 +2,7 @@ import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSy
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { verifyNotes } from "./notes.mjs";
 import { checkHandoffs } from "./handoff.mjs";
 import { retryTransient } from "./close-ci.mjs";
 import { gitAt, pendingDocs } from "./close-release.mjs";
@@ -121,7 +122,11 @@ export function releaseDriver({root, plan, planRoot}) {
   const run = (args, name, cwd = root) => command(cwd, ["pnpm", ...args], join(logRoot, name + ".log"),
     args[0] === "release:preflight" ? {AI_BOT_VITEST_WORKERS: "1"} : undefined);
   const progress = () => readJson(progressFile);
-  const handoffs = () => checkHandoffs({root, candidate: plan.candidate, base: plan.base, receipts: plan.handoffs.map(file => resolve(planRoot, file)), verifyWindows: proof});
+  const handoffs = async () => {
+    const receipts = plan.handoffs.map(file => resolve(planRoot, file));
+    await verifyNotes(root, version, receipts);
+    return checkHandoffs({root, candidate: plan.candidate, base: plan.base, receipts, verifyWindows: proof});
+  };
   const sourceUnchanged = async cwd => {
     await git(cwd, ["merge-base", "--is-ancestor", plan.candidate, "HEAD"]);
     if ((await git(cwd, ["diff", "--name-only", "--no-renames", "-z", plan.candidate, "HEAD"])).split("\0").filter(Boolean).some(file => !file.startsWith("docs/"))) throw new Error("Development advanced with source changes; preserve them and reconcile closing.");

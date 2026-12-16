@@ -183,6 +183,15 @@ describe("a login fills on its own site, and nowhere else", () => {
     expect(await fill()).toMatchObject({ ok: true, filled: ["username", "password"] });
   });
 
+  it("fills only a matching Vault host on a private network", async () => {
+    const missing = setup("http://10.1.0.2/login", LOGIN_FORM, [{ host: "10.1.0.2", hosts: ["other.test"], username: "dev" }]);
+    expect((await missing.fill()).ok).toBe(false);
+    expect(missing.page.typed).toEqual([]);
+    missing.page.close();
+    const allowed = setup("http://10.1.0.2/login", LOGIN_FORM, [{ host: "10.1.0.2", username: "dev" }], { submit: false });
+    expect(await allowed.fill()).toMatchObject({ ok: true, filled: ["username", "password"] });
+  });
+
   it("refuses the saved host over plain http, and allows plain http on this computer", async () => {
     const insecure = setup("http://example.com/login", LOGIN_FORM, [{ host: "example.com", username: "alice" }]);
     const outcome = await insecure.fill();

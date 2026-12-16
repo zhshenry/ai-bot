@@ -1,0 +1,39 @@
+{
+  "status": "passed",
+  "browser": "Browser plugin not available; local Playwright with headless Chrome",
+  "checks": [
+    "Apps and Messaging category, ordered icons and default states",
+    "Back cancels pending QR session",
+    "weixin connected, reception, pairing, per-account routing, reconnect, detail wide/narrow and back status",
+    "qq connected, reception, pairing, per-account routing, reconnect, detail wide/narrow and back status",
+    "feishu connected, reception, pairing, per-account routing, reconnect, detail wide/narrow and back status",
+    "Connected filter, legacy Settings search jumps to Messaging",
+    "All three revoked and disconnected in fixture",
+    "English category, Lark search and three narrow disconnected pages"
+  ],
+  "errors": [],
+  "profile404": [
+    "local profile HTTP 404",
+    "console"
+  ],
+  "warnings": [],
+  "screenshots": [
+    "apps.png",
+    "messaging.png",
+    "qr.png",
+    "weixin.png",
+    "weixin-mobile.png",
+    "qq.png",
+    "qq-mobile.png",
+    "feishu.png",
+    "feishu-mobile.png",
+    "connected.png",
+    "apps-mobile.png",
+    "messaging-en.png",
+    "messaging-en-mobile.png",
+    "weixin-en-mobile.png",
+    "qq-en-mobile.png",
+    "feishu-en-mobile.png"
+  ],
+  "title": "AI Bot"
+}

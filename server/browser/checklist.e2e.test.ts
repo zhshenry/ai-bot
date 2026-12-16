@@ -55,6 +55,17 @@ suite("the bots' browser service on real Chrome", () => {
   };
   const refOf = (snapshot: string, role: string, name: string) => new RegExp(`${role} "${name}" \\[ref=(e\\d+)\\]`).exec(snapshot)?.[1];
 
+  it("observes a form-to-account transition without collecting form values", async () => {
+    const target = bot();
+    const url = page("/login-check", `<input type="password" value="fake"><button onclick="document.body.innerHTML=\x27<button>退出登录</button>\x27">Continue</button>`);
+    await real.call(target, "agent_browser_open", { url });
+    const before = await real.service.loginObservation(target.session);
+    expect(before).toMatchObject({ origin: new URL(url).origin, state: "form" });
+    expect(JSON.stringify(before)).not.toContain("fake");
+    await real.call(target, "agent_browser_click", { selector: "button" });
+    expect(await real.service.loginObservation(target.session)).toMatchObject({ tab: before!.tab, state: "account" });
+  }, hostTimeout(90_000));
+
   it("opens a page with its tree and refs, fills and clicks by ref, and says what the click changed", async () => {
     const target = bot();
     const url = page("/form", `<label>Name <input id="n"></label><button onclick="document.querySelector('#out').textContent = 'Hello ' + document.querySelector('#n').value">Go</button><p id="out"></p>`);

@@ -74,6 +74,25 @@ describe("the chat card a bot-made automation leaves", () => {
     expect(fixture.api).toHaveBeenCalledWith("/api/routines/routine-1/app-authorization", { method: "DELETE" });
   });
 
+  it("presents a saved update and a mixed group using live controls without unrelated app grants", () => {
+    const edit = { ...scheduleCard.card!.routineRequest!, appliedAt: now, requestId: "update-1", operation: {
+      action: "update" as const, routineId: routine.id, expectedUpdatedAt: 7, changes: { name: routine.name },
+    } };
+    const updated: Message = { ...scheduleCard, card: { ...scheduleCard.card!, routineRequest: edit } };
+    const html = render(updated);
+    expect(html).toContain("Updated · Morning brief");
+    expect(html).toContain("Pause</button>");
+    expect(html).not.toContain("data-revoke-app-authorization");
+    const group: Message = { ...updated, card: { ...updated.card!, routineRequest: { ...edit, batch: [
+      { request: edit, summary: "Original", detail: "Changed" },
+      { request: { ...edit, requestId: "other", resultId: undefined }, summary: "Other", detail: "", error: "Connection changed" },
+    ] } } };
+    const saved = render(group);
+    expect(saved).toContain("1 saved, 1 not saved");
+    expect(saved).toContain("Connection changed");
+    expect(saved.match(/data-trigger-card=/g)).toHaveLength(1);
+  });
+
   const sentence = "Every weekday at 9 AM, Scout summarizes the inbox and posts the three priorities";
 
   it("says what was set up in one sentence, what happens next, and offers Pause, Edit and Undo — never a confirmation", () => {

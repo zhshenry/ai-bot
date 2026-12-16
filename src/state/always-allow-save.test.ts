@@ -72,6 +72,23 @@ describe("Approval errors handled by the card", () => {
     type: "decideRequest", threadId: "thread", requestId: "request-1", behavior: "allow", inlineError: true, onError,
   }));
 
+  it("submits a shared decision once, releases both surfaces on failure and allows retry", async () => {
+    let finish!: (response: Response) => void;
+    respondToApproval = () => new Promise(resolve => { finish = resolve; });
+    const chat = vi.fn(), inbox = vi.fn();
+    decide(chat);
+    decide(inbox);
+    await settle();
+    expect(writes.filter(path => path.endsWith("/respond"))).toHaveLength(1);
+    finish(await json({ error: "Try again" }, 503));
+    await vi.waitFor(() => expect(inbox).toHaveBeenCalledWith("Try again"));
+    expect(chat).toHaveBeenCalledWith("Try again");
+    respondToApproval = () => json({ ok: true });
+    decide(inbox);
+    await settle();
+    expect(writes.filter(path => path.endsWith("/respond"))).toHaveLength(2);
+  });
+
   it("keeps a failed submission in the card without also setting the global error", async () => {
     respondToApproval = () => json({ error: "Could not submit the decision" }, 503);
     const onError = vi.fn(); decide(onError);

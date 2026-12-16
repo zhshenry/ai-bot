@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { setLocale } from "@/lib/i18n";
-import { AttachmentGallery, replyAttachmentGroup } from "./AttachmentGallery";
+import { AttachmentGallery, MessageAttachmentGallery, replyAttachmentGroup } from "./AttachmentGallery";
 
 setLocale("en");
 const message = { threadId: "t", messageId: "m" };
@@ -43,12 +43,10 @@ describe("the group beneath a reply", () => {
   const files = Array.from({ length: 9 }, (_, index) => ({ path: `/store/f${index}.md`, name: index === 2 ? "أخبار الذكاء الاصطناعي 9 أكتوبر.md" : `file-${index}.md`, private: true }));
   const html = renderToStaticMarkup(createElement(AttachmentGallery, { files, message, beneath: true }));
 
-  it("sits under the text as wrapping 28px pills", () => {
-    expect(html).toMatch(/<section[^>]*class="mt-2\.5 /);
-    expect(html).toContain("flex max-w-full flex-wrap items-start gap-1.5");
-    expect(html).toContain("h-7");
-    expect(html).toContain("rounded-full");
-    expect(html).not.toContain("min-h-10");
+  it("stacks separate file cards below the text", () => {
+    expect(html).toContain("flex max-w-full flex-col items-start gap-2.5");
+    expect(html.match(/data-generated-file/g)).toHaveLength(6);
+    expect(html).toContain("rounded-[22px]");
   });
 
   it("shows six, then +N more", () => {
@@ -57,7 +55,29 @@ describe("the group beneath a reply", () => {
   });
 
   it("keeps a right to left file name in its own direction", () => {
-    expect(html).toContain('dir="auto" class="min-w-0 truncate text-ink [unicode-bidi:isolate]">أخبار الذكاء الاصطناعي 9 أكتوبر.md');
+    expect(html).toContain('dir="auto"');
+    expect(html).toContain('أخبار الذكاء الاصطناعي 9 أكتوبر</span>');
+    expect(html).toContain('dir="ltr">.md</span>');
+  });
+
+  it("uses the saved byte count, retaining the type for older or invalid metadata", () => {
+    const attachments = [
+      { ...deliver("sample.csv"), bytes: 105 },
+      { ...deliver("empty.txt"), bytes: 0 },
+      { ...deliver("large.xlsx"), bytes: 1_500_000 },
+      deliver("old.pdf"),
+      { ...deliver("invalid.docx"), bytes: -1 },
+    ];
+    const render = (generated: boolean) => renderToStaticMarkup(createElement(MessageAttachmentGallery, { text: "", attachments, message, generated }));
+    const cards = render(true);
+    expect(cards).toContain("Preview table: sample.csv");
+    expect(cards).toContain(">105 B<");
+    expect(cards).toContain(">0 B<");
+    expect(cards).toContain(">1.5 MB<");
+    expect(cards).toContain(">PDF<");
+    expect(cards).toContain("Show 1 more");
+    expect(render(false)).not.toContain("data-generated-file");
+    expect(renderToStaticMarkup(createElement(MessageAttachmentGallery, { text: "", attachments: attachments.slice(-1), message, generated: true }))).toContain(">DOCX<");
   });
 
   it("draws images as small thumbnails", () => {

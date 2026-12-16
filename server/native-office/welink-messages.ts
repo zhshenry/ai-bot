@@ -87,18 +87,29 @@ export class WelinkMessages {
     if (!raw.success || raw.data.partial) throw new WelinkMessageReadError("unusable_result");
     return raw.data.output;
   }
-  private async fetch(query: Query, signal: AbortSignal, previousAnchor?: string): Promise<string> {
+  private async nativePage(query: Query, signal: AbortSignal, previousAnchor?: string) {
+    signal.throwIfAborted();
     const raw = await this.read({ ...query.command, args: argv(query.command, previousAnchor) }, signal);
     let parsed: ReturnType<typeof parseWelinkMessages>;
     try { parsed = parseWelinkMessages(raw); } catch { throw new WelinkMessageReadError("unusable_result"); }
     const ordered = parsed.items.sort((a, b) => BigInt(a.id) < BigInt(b.id) ? query.direction === 0 ? 1 : -1 : BigInt(a.id) > BigInt(b.id) ? query.direction === 0 ? -1 : 1 : 0);
     const advanced = ordered.filter(item => !previousAnchor || (query.direction === 0 ? BigInt(item.id) < BigInt(previousAnchor) : BigInt(item.id) > BigInt(previousAnchor)));
     const boundary = query.direction === 0 ? advanced.some(item => query.start !== undefined && item.time < query.start) : advanced.some(item => item.time >= query.end);
-    const exhausted = parsed.hasMore === false || ordered.length === 0 || boundary;
-    const stalled = ordered.length > 0 && advanced.length === 0;
+    const exhausted = boundary || (parsed.hasMore !== true && (ordered.length === 0 || parsed.hasMore === false));
+    const stalled = !boundary && advanced.length === 0 && (ordered.length > 0 || parsed.hasMore === true);
     const items = advanced.filter(item => item.time < query.end && (query.start === undefined || item.time >= query.start));
-    const saved: Snapshot = { query, observed: query.observed + items.length, capturedAt: this.now(), items, anchor: advanced.at(-1)?.id ?? previousAnchor ?? "0", exhausted, reason: boundary ? "range-boundary" : exhausted ? "history-end" : stalled ? "cursor-stalled" : "more-messages", expiresAt: query.capturedAt + 10 * 60_000 };
-    if (stalled && !exhausted) saved.reason = "cursor-stalled";
+    return { items, anchor: advanced.at(-1)?.id ?? previousAnchor ?? "0", exhausted: exhausted && !stalled,
+      reason: boundary ? "range-boundary" : stalled ? "cursor-stalled" : exhausted ? "history-end" : "more-messages" };
+  }
+  private async fetch(query: Query, signal: AbortSignal, previousAnchor?: string): Promise<string> {
+    let page = await this.nativePage(query, signal, previousAnchor);
+    const items = [...page.items];
+    for (let n = 1; query.start !== undefined && n < 8 && items.length < query.count && page.reason === "more-messages"; n++) {
+      await this.deps.check(signal);
+      page = await this.nativePage(query, signal, page.anchor);
+      items.push(...page.items);
+    }
+    const saved: Snapshot = { query, observed: query.observed + items.length, capturedAt: this.now(), ...page, items, expiresAt: query.capturedAt + 10 * 60_000 };
     const bytes = Buffer.byteLength(JSON.stringify(saved));
     if (bytes > 8 * 1024 * 1024) throw new WelinkMessageReadError("result_too_large");
     query.observed = saved.observed;
@@ -168,11 +179,12 @@ export class WelinkMessages {
     const result: Record<string, unknown> = { kind: "welink-messages", accountKey: this.deps.accountKey, conversationName: this.names.get(saved.query.conversation), queryId: saved.query.id, snapshot: this.reference(handle), conversation: saved.query.conversation, source, capturedAt: saved.capturedAt, queryStartedAt: saved.query.capturedAt, range: { start: saved.query.start, end: saved.query.end }, startCursor: this.reference(handle, at), items, untrusted: true };
     const finish = () => {
       const next = at + items.length, complete = saved.exhausted && next === saved.items.length;
-      result.nextCursor = complete || saved.reason === "cursor-stalled" ? null : this.reference(handle, next);
+      const stalled = saved.reason === "cursor-stalled" && next === saved.items.length;
+      result.nextCursor = complete || stalled ? null : this.reference(handle, next);
       result.resume = { ...source, args: argv(source, String(items.at(-1)?.id ?? saved.anchor)), messages: { ...(saved.query.start === undefined ? {} : { start: new Date(saved.query.start).toISOString() }), end: new Date(saved.query.end).toISOString() } };
-      result.coverage = { mode: "previews", complete, reason: complete ? saved.reason : saved.reason === "cursor-stalled" ? "cursor-stalled" : "more-messages", returned: items.length, observed: saved.observed, ...(items.length ? { oldestTime: Math.min(...items.map(item => Number(item.time))), newestTime: Math.max(...items.map(item => Number(item.time))) } : {}) };
+      result.coverage = { mode: "previews", complete, reason: complete || stalled ? saved.reason : "more-messages", returned: items.length, observed: saved.observed, ...(items.length ? { oldestTime: Math.min(...items.map(item => Number(item.time))), newestTime: Math.max(...items.map(item => Number(item.time))) } : {}) };
     };
-    result.instruction = "Use messages.cursor with unchanged args/range, or messages.read=ref and offset=nextOffset. Summarize large ranges in batches with message IDs; expand relevant bodies only. Cursors are connection-local; native anchors may exclude the boundary. Cached pages stay fixed; unfetched pages are observed when read. Refresh for new/edited messages. Coverage is previews, not all full text.";
+    result.instruction = "For a requested day/range, automatically follow nextCursor using messages.cursor with unchanged args/range until complete, budget, error or no progress. Do not ask between pages. Use messages.read=ref and offset=nextOffset. Summarize large ranges in batches with message IDs; expand relevant bodies only. Cursors are connection-local; native anchors may exclude the boundary. Cached pages stay fixed; unfetched pages are observed when read. Refresh for new/edited messages. Coverage is previews, not all full text.";
     finish();
     for (let index = at; index < saved.items.length && items.length < controls.limit; index++) {
       const item = saved.items[index]!;

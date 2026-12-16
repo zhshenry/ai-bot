@@ -27,7 +27,13 @@ test.each(["qoder-cn-desktop", "trae-cn-desktop"] as const)("actual Pi uses %s's
     await request("PATCH", `/api/bots/${bot.id}`, { mcpServers: [id] });
     const app = id === "qoder-cn-desktop" ? "Qoder CN" : "TRAE CN", at = Date.now() + 20_000, plan = join(fixture.info.dataDir, "room-plan.json");
     writeFileSync(plan, JSON.stringify({ [bot.id]: { steps: [{ tool: "create_trigger", arguments: { when: "schedule", name: `${app} daily check-in`, instructions: `Query ${app} status, claim when ready and report the verified result.`, schedule: { type: "once", at: new Date(at).toISOString() } } }], reply: "Owned check-in fixture." } }));
-    await runControlAiBot(["run", "--url", fixture.info.url, "--bot", bot.id, "--text", `每天帮我 ${app} 签到，按照本次测试时间执行。`, "--wait", "turn", "--timeout", "60s"]);
+    const root = "/api/threads/" + bot.threadId;
+    await request("POST", "/api/bots/" + bot.id + "/messages", { text: `每天帮我 ${app} 签到，按照本次测试时间执行。` }, 202);
+    const pending = async () => (await request("GET", root + "/messages")).messages.find((m: any) => m.card?.routineRequest)?.card;
+    await expect.poll(pending, { timeout: 15000 }).toMatchObject({ options: ["Confirm", "Cancel"] });
+    expect((await request("GET", "/api/routines")).routines).toHaveLength(0);
+    await request("POST", root + "/respond", { requestId: (await pending()).requestId, behavior: "allow" });
+    await runControlAiBot(["wait", "--url", fixture.info.url, "--bot", bot.id, "--task", bot.threadId, "--timeout", "30"]);
     const routines = await request("GET", "/api/routines");
     expect(routines.routines).toHaveLength(1); expect(routines.routines[0].appAction).toMatchObject({ kind: "bot-checkin", connectionId: id, authorization: expect.stringMatching(/^[a-f0-9]{64}$/) });
     const period = new Date(provider.state.now + 8 * 3600000 - (id === "qoder-cn-desktop" ? 10 * 3600000 : 0)).toISOString().slice(0, 10);

@@ -1,7 +1,7 @@
 import { referencesWelinkBody } from "../native-office/welink-bodies.ts";
 import { userError } from "../user-errors.ts";
 import { threadReadVersion } from "../thread-read-version.ts";
-import { readBotExchange } from "../bot-exchange.ts";
+import { readBotExchange, workExchanges } from "../bot-exchange.ts";
 import { basename, join } from "node:path";
 import { pipeline } from "node:stream/promises";
 
@@ -40,6 +40,8 @@ const UPLOADED_NAME = /^[A-Za-z0-9-]+\.[A-Za-z0-9]{1,10}$/;
 export type MessagePage = { messages: Array<Message | Record<string, unknown>>; hasMore?: boolean; activeLeafId: string | null };
 
 export interface ThreadRouteDeps {
+  welinkSendReceipt?: import("../native-office/connections.ts").NativeOfficeConnections["sendReceipt"];
+  welinkEarlier?: import("../native-office/connections.ts").NativeOfficeConnections["readEarlier"];
   welinkBody?: import("../native-office/connections.ts").NativeOfficeConnections["readBody"];
   store: Pick<Store,
     | "activeLeaf" | "activePath" | "bot" | "botByThread" | "bots" | "groupByThread" | "groupTaskByThread" | "groups" | "messagesFor"
@@ -141,6 +143,14 @@ export function createThreadRoutes(deps: ThreadRouteDeps): RouteHandler {
       } satisfies BotsResponse<MessagePage["messages"][number]>);
     }
 
+    m = path.match(/^\/api\/bots\/([\w-]+)\/work-exchanges$/);
+    if (m && method === "GET") {
+      if (!store.bot(m[1]) || !visible.bot(m[1])) return json(res, 404, { error: NO_SUCH_BOT });
+      const since = Number(url.searchParams.get("since") ?? 0);
+      if (!Number.isSafeInteger(since) || since < 0) return json(res, 400, { error: "invalid start time" });
+      return json(res, 200, { rows: workExchanges(store, m[1], visible, since) });
+    }
+
     m = path.match(/^\/api\/bots\/([\w-]+)\/exchanges\/([\w-]+)$/);
     if (m && method === "GET") {
       const first = store.bot(m[1]), second = store.bot(m[2]);
@@ -206,23 +216,53 @@ export function createThreadRoutes(deps: ThreadRouteDeps): RouteHandler {
       return res.end(bytes);
     }
 
-    m = path.match(/^\/api\/threads\/([\w-]+)\/messages\/([\w-]+)\/welink-body$/);
-    if (m && method === "GET") {
+    m = path.match(/^\/api\/threads\/([\w-]+)\/messages\/([\w-]+)\/welink-send$/);
+    if (m && (method === "GET" || method === "POST")) {
       res.setHeader("Cache-Control", "private, no-store");
       const [, threadId, id] = m;
-      const unavailable = () => json(res, 404, { error: "WeLink content unavailable. Repeat the original query." });
-      if (!deps.welinkBody || !ownerOrAdmin(auth) || !visible.thread(threadId)) return unavailable();
-      const key = url.searchParams.get("key") ?? "", offset = url.searchParams.get("offset") ?? "0";
-      if (!/^wb_[0-9a-f]{32}$/.test(key) || !/^\d{1,8}$/.test(offset)) return unavailable();
+      const unavailable = () => json(res, 404, { error: "WeLink send receipt unavailable" });
+      if (!deps.welinkSendReceipt || !ownerOrAdmin(auth) || !visible.thread(threadId)) return unavailable();
       const row = readMessage(threadId, id);
       const botId = row?.from?.botId ?? store.botByThread(threadId)?.id;
-      if (!botId || !visible.bot(botId) || !row?.turnId || row.kind !== "activity" || row.tool?.ok !== true || row.tool.partial || row.tool.clipped || !referencesWelinkBody(row.tool.output, key)) return unavailable();
+      const card = row?.card;
+      if (!botId || !visible.bot(botId) || !row?.turnId || row.kind !== "options" || card?.answered !== "allow" ||
+        !card.requestId?.startsWith("wim-") || !card.subtitle || card.tool !== "mcp__welink__WELINK_WRITE") return unavailable();
       const abort = new AbortController();
       const closed = () => abort.abort();
       res.once("close", closed);
       try {
-        const body = await deps.welinkBody({ botId, threadId, turnId: row.turnId, interactive: true }, key, Number(offset), abort.signal);
-        if (!body || !visibleTo(viewerFor(auth)).thread(threadId) || readMessage(threadId, id)?.tool?.output !== row.tool.output) return unavailable();
+        const receipt = await deps.welinkSendReceipt({ botId, threadId, turnId: row.turnId, interactive: true },
+          card.requestId, JSON.parse(card.subtitle), method === "POST", abort.signal);
+        const current = visibleTo(viewerFor(auth));
+        if (!receipt || !current.thread(threadId) || !current.bot(botId) || readMessage(threadId, id)?.card?.requestId !== card.requestId) return unavailable();
+        return json(res, 200, receipt);
+      } catch { return unavailable(); }
+      finally { res.off("close", closed); }
+    }
+
+    m = path.match(/^\/api\/threads\/([\w-]+)\/messages\/([\w-]+)\/(welink-body|welink-history)$/);
+    if (m && (m[3] === "welink-body" ? method === "GET" : method === "POST")) {
+      res.setHeader("Cache-Control", "private, no-store");
+      const [, threadId, id] = m;
+      const unavailable = () => json(res, 404, { error: "WeLink content unavailable. Repeat the original query." });
+      if (!ownerOrAdmin(auth) || !visible.thread(threadId)) return unavailable();
+      const earlier = m[3] === "welink-history";
+      const key = url.searchParams.get("key") ?? "", offset = url.searchParams.get("offset") ?? "0";
+      if (earlier ? !/^wm_(?:[0-9a-f]{16}_r\d{1,12}\/\d{1,8}|[0-9a-f]{32})$/.test(key) : !/^wb_[0-9a-f]{32}$/.test(key) || !/^\d{1,8}$/.test(offset)) return unavailable();
+      const row = readMessage(threadId, id);
+      const botId = row?.from?.botId ?? store.botByThread(threadId)?.id;
+      if (!botId || !visible.bot(botId) || !row?.turnId || row.kind !== "activity" || row.tool?.ok !== true || row.tool.partial || row.tool.clipped) return unavailable();
+      const query = url.searchParams.get("query") ?? "";
+      if ((earlier || query) ? !/^wm_(?:[0-9a-f]{16}_q\d{1,12}|[0-9a-f]{32})$/.test(query) || !referencesWelinkBody(row.tool.output, query, "queryId") : !referencesWelinkBody(row.tool.output, key)) return unavailable();
+      const abort = new AbortController();
+      const closed = () => abort.abort();
+      res.once("close", closed);
+      try {
+        const owner = { botId, threadId, turnId: row.turnId, interactive: true };
+        const body = earlier ? await deps.welinkEarlier?.(owner, query, key, referencesWelinkBody(row.tool.output, key, "nextCursor"), abort.signal)
+          : await deps.welinkBody?.(owner, key, Number(offset), abort.signal, query || undefined);
+        const current = visibleTo(viewerFor(auth));
+        if (!body || !current.thread(threadId) || !current.bot(botId) || readMessage(threadId, id)?.tool?.output !== row.tool.output) return unavailable();
         return json(res, 200, body);
       } catch { return unavailable(); }
       finally { res.off("close", closed); }

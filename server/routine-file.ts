@@ -9,11 +9,29 @@ import { loadEventReceipts, type EventRunReceipt } from "./routine-event-receipt
 import { holdCauses } from "./routine-holds.ts";
 import { loadRequestReceipts, loadRoutine, loadRun } from "./routine-load.ts";
 import { loadOwnerNotices, type RoutineOwnerNotice } from "./routine-recovery.ts";
+import { routineSnapshots, type RoutineSnapshot } from "./routine-state.ts";
 import type { Routine, RoutineRequestReceipt, RoutineRun } from "./routines.ts";
 
 /** While routines.json cannot be read, the read is tried again this often. */
 export const UNREADABLE_RETRY_MS = 60_000;
+
+export interface RoutineFile {
+  version: 1;
+  checkpoints?: RoutineSnapshot[];
+  frozenResultsCleared?: true;
+  routines: Routine[];
+  runs: RoutineRun[];
+  routineRequestReceipts?: RoutineRequestReceipt[];
+  webhookRunReceipts?: EventRunReceipt[];
+  startupLaunchId?: string;
+  noStartOffsChecked?: true;
+  ownerNotices?: RoutineOwnerNotice[];
+  holds?: RoutineHoldCause[];
+}
+
+
 export interface RoutineFileContents {
+  checkpoints: RoutineSnapshot[];
   text: string;
   routines: Routine[];
   /** Rows whose schedule could not load: written back unchanged. */
@@ -48,9 +66,11 @@ export function readRoutineFile(file: string, now: number): RoutineFileRead {
       unloadedRoutines.push(routine);
       return [];
     });
+    const checkpoints = routineSnapshots.safeParse(disk.checkpoints ?? []);
+    if (!checkpoints.success) throw new Error("Invalid routine checkpoints");
     const runs = ((disk.runs ?? []) as RoutineRun[]).map(loadRun);
     return {
-      state: "ok", text, routines, unloadedRoutines, runs,
+      state: "ok", text, routines, unloadedRoutines, runs, checkpoints: checkpoints.data,
       malformedAttachments: attachmentsMalformed([...saved, ...((disk.runs ?? []) as RoutineRun[])]),
       routineRequestReceipts: loadRequestReceipts(disk.routineRequestReceipts),
       webhookRunReceipts: loadEventReceipts(disk.webhookRunReceipts, runs, now),

@@ -67,7 +67,7 @@ export function quietRow(message: Message, showToolCalls: boolean): boolean {
   if (message.reaction || message.helperFollowup) return true;
   if (message.kind === "digest") return !showToolCalls;
   if (message.kind !== "activity" || showToolCalls) return false;
-  if (message.dataResult || message.comm || message.threadRef || message.relay || message.checkBack || isStatusActivity(message) || applicationRequest(message)) return false;
+  if (message.tool?.gitReceipt || message.dataResult || message.comm || message.threadRef || message.relay || message.checkBack || isStatusActivity(message) || applicationRequest(message)) return false;
   return !(message.tool && failedTurnCause(message.tool.name) !== null);
 }
 

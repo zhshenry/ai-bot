@@ -1,0 +1,15 @@
+
+ RUN  v4.1.11 C:/Users/henry/.codex/worktrees/rel007-im-verify-20261216/ai_bot
+
+ ✓ server/comms.test.ts (30 tests | 29 skipped) 25644ms
+     ✓ continues a delegated teammate's step cap in place and returns the stall to its delegator  14940ms
+ ✓ server/direct-coordination.e2e.test.ts (43 tests | 40 skipped) 57554ms
+   ✓ on a headless server, hands a follow-up sent while the teammate still works to its running turn, and one result comes back  16560ms
+   ✓ on the desktop app, hands a follow-up sent while the teammate still works to its running turn, and one result comes back  19029ms
+   ✓ continues a teammate's step cap in place and stops it once it makes no progress  21962ms
+
+ Test Files  2 passed (2)
+      Tests  4 passed | 69 skipped (73)
+   Start at  17:10:01
+   Duration  70.00s (transform 17.81s, setup 11.68s, import 8.71s, tests 83.20s, environment 0ms)
+

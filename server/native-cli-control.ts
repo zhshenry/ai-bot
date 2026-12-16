@@ -18,24 +18,25 @@ import { liveControlActions, parseLiveControl, type LiveControl } from "./native
 export const CODING_SESSION_CONTROL = "coding_session_control";
 const codexActions = ["active_list", "status", "queue", "queue_status", "steer", "interrupt"] as const;
 const claudeActions = ["background_list", "logs", "stop"] as const;
-export const cliControlActions = { codex: codexActions, claude: claudeActions, grok: grokControlActions, cursor: grokControlActions, hermes: hermesControlActions, pi: liveControlActions, deepseek: liveControlActions, "workbuddy-desktop": workbuddyControlActions, "qoder-cn-desktop": peerControlActions, "trae-cn-desktop": peerControlActions };
+export const cliControlActions = { codex: [...codexActions, "rename"] as const, "codex-desktop": ["rename"] as const, "codeai-desktop": ["rename"] as const, claude: claudeActions, grok: grokControlActions, cursor: grokControlActions, hermes: hermesControlActions, pi: liveControlActions, deepseek: liveControlActions, "workbuddy-desktop": workbuddyControlActions, "qoder-cn-desktop": peerControlActions, "trae-cn-desktop": peerControlActions };
 
 type CodexControl = {
   application: "codex"; action: typeof codexActions[number]; threadId?: string;
   turnId?: string; message?: string; receiptId?: string; cursor?: string; limit?: number;
 };
 type ClaudeControl = { application: "claude"; action: typeof claudeActions[number]; jobId?: string; jobKey?: string };
-export type CliControl = CodexControl | ClaudeControl | GrokCliControl | HermesCliControl | LiveControl | WorkBuddySessionControl | PeerSessionControl;
+type RenameControl = { application: "codex" | "codex-desktop" | "codeai-desktop"; action: "rename"; threadId: string; title: string };
+export type CliControl = RenameControl | CodexControl | ClaudeControl | GrokCliControl | HermesCliControl | LiveControl | WorkBuddySessionControl | PeerSessionControl;
 export type CliControlApproval = (details: Record<string, unknown>) => Promise<boolean>;
 interface ControlSource {
   cli: string; environment: Record<string, string>; signal: AbortSignal; assertCurrent(): void;
 }
 
 export function permitsCliControl(scope: unknown, id: string): id is CliControl["application"] {
-  if (id !== "codex" && id !== "claude" && id !== "grok" && id !== "cursor" && id !== "hermes" && id !== "pi" && id !== "deepseek" && id !== "workbuddy-desktop" && !isDesktopPeer(id)) return false;
+  if (id !== "codex" && id !== "codex-desktop" && id !== "codeai-desktop" && id !== "claude" && id !== "grok" && id !== "cursor" && id !== "hermes" && id !== "pi" && id !== "deepseek" && id !== "workbuddy-desktop" && !isDesktopPeer(id)) return false;
   const permitted = (name: string) => allowsTool(scope, { kind: "native", name });
   if (!permitted(CODING_SESSION_CONTROL) || !permitted("run_cli")) return false;
-  if (id !== "codex") return permitted("coding_threads");
+  if (id !== "codex" && id !== "codex-desktop") return permitted("coding_threads");
   const selected = parseToolScope(scope), denies = selected.ok ? { deny: selected.scope?.deny ?? [] } : scope;
   return permitted("codex_threads") && allowsTool(denies, { kind: "native", name: "coding_threads" });
 }
@@ -63,6 +64,13 @@ const claudeId = (value: unknown): value is string => typeof value === "string" 
 export function parseCliControl(raw: unknown): CliControl | null {
   if (!raw || typeof raw !== "object") return null;
   const query = raw as CliControl;
+  if (query.application === "codex" || query.application === "codex-desktop" || query.application === "codeai-desktop") {
+    if (query.action === "rename") {
+      const validId = query.application === "codeai-desktop" ? typeof query.threadId === "string" && /^[a-z0-9][a-z0-9._-]{0,255}$/i.test(query.threadId) : codexId(query.threadId);
+      if (!validId || typeof query.title !== "string" || !query.title.trim() || query.title.length > 200 || /[\r\n\t]/.test(query.title)) return null;
+      return { application: query.application, action: "rename", threadId: query.threadId, title: query.title.trim() };
+    }
+  }
   if (query.application === "pi" || query.application === "deepseek") return parseLiveControl(raw);
   if (isDesktopPeer(query.application)) return peerControlQuery(raw);
   if (query.application === "workbuddy-desktop") return workbuddyControlQuery(raw);
@@ -81,7 +89,7 @@ export function parseCliControl(raw: unknown): CliControl | null {
     if (query.limit !== undefined && (!Number.isInteger(query.limit) || query.limit < 1 || query.limit > 50)) return null;
     return query;
   }
-  if (query.application === "codex" && codexActions.includes(query.action) && codexId(query.threadId)) {
+  if (query.application === "codex" && query.action !== "rename" && codexActions.includes(query.action) && codexId(query.threadId)) {
     if ((query.action === "queue" || query.action === "steer") &&
       (typeof query.message !== "string" || !query.message.trim() || query.message.length > 4_000)) return null;
     if ((query.action === "steer" || query.action === "interrupt") && !codexId(query.turnId)) return null;

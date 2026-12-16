@@ -3,6 +3,8 @@ import type { InboxRow, InboxView } from "../../../shared/inbox";
 import { useShowThreads } from "@/lib/thread-preferences";
 import { PHONE_LAYOUT, useMediaQuery } from "@/lib/use-media-query";
 import { openThread } from "@/state/store";
+import { peerWork } from "../../../shared/peer-work";
+import { openBot } from "@/state/thread-navigation";
 import { useStoreRef } from "@/state/store-ref";
 import { useStoreSelector } from "@/state/store-select";
 import { closeInbox, doneInboxRow, openInbox, readInboxRow, readInboxThread, refreshInbox } from "@/state/inbox";
@@ -30,6 +32,12 @@ export function useInboxActions(view: InboxView | null) {
     const target = row.origin ? { botId: row.origin.botId, threadId: row.origin.threadId, messageId: row.origin.messageId }
       : view?.threadId && view.botId ? { botId: view.botId, threadId: view.threadId, messageId: row.id } : null;
     if (!target) return;
+    const owner = store.state().bots.find(bot => bot.id === target.botId);
+    if (row.tab === "needs-you" && !row.origin?.groupId && owner?.tasks?.some(task => task.threadId === target.threadId && peerWork(owner.id, task))) {
+      openBot(dispatch, owner, showThreads);
+      closeInbox();
+      return;
+    }
     openThread(dispatch, { botId: target.botId, threadId: target.threadId }, store.state(), showThreads);
     if (target.messageId) dispatch({ type: "focusMessage", threadId: target.threadId, messageId: target.messageId });
     // The conversation is in the main window; on a phone the inbox is a sheet over it.

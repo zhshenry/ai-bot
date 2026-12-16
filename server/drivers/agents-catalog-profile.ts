@@ -5,6 +5,7 @@ import { toolsOffFromEnv, type ToolGroup } from "../../shared/tool-groups.ts";
 /** Which tools a conversation is shown, the same on every one of its turns. Presentation only: the server still
  * authenticates and scopes every call. */
 export interface CatalogProfile {
+  routineState?: boolean;
   skillAuthoring: boolean;
   sharedComputers: boolean;
   voiceNotes: boolean;
@@ -44,6 +45,7 @@ export interface CatalogProfile {
 /** Everything is off unless the harness says "1". */
 export function catalogProfileFromEnv(env: NodeJS.ProcessEnv): CatalogProfile {
   return {
+    ...(env.AI_BOT_ROUTINE_STATE === "1" ? { routineState: true } : {}),
     skillAuthoring: env.AI_BOT_SKILL_AUTHORING_ENABLED === "1",
     sharedComputers: env.AI_BOT_SHARED_COMPUTERS_ENABLED === "1",
     voiceNotes: env.AI_BOT_VOICE_NOTES === "1",
