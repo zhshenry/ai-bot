@@ -1013,9 +1013,12 @@ values or implementation paths in the preview.
 Folder access uses the existing AskCard in pending approvals. Show the requesting
 Bot, complete canonical folder path, read-only or read-and-modify scope and the
 reason before the Allow button. A folder picker only selects and validates the
-path; confirmation remains a separate action. Reuse AskDetail, AskError and the
-settled receipt, keep buttons stable while saving, and wrap long paths at narrow
-widths. The transcript shows a summary instead of a second set of actions.
+path; confirmation remains a separate action. Reuse AskDetail and AskError, keep
+buttons stable while saving, and wrap long paths at narrow widths. A settled
+transcript result uses that same AskCard shell: the existing approved, declined,
+or ended title, and the path in AskDetail, with no actions. An unhandled
+transcript request stays plain text; the card above the composer is still the
+only place to allow or cancel.
 Working folder and extra-folder permissions share one editor in Computer → Files and the Overview Working folder dialog. Library is the single collection for created or modified files, pages and apps. Show the actual working path with wrapping, an inline Change action, a native picker or manual path fallback, and an explicit Use private folder action. A confirmed change saves the Bot default and its continuous main chat together while idle; existing files stay in place. Saved Bot editors and old folder links open the dialog without selecting a different chat or closing Overview. Creation drafts retain their initial directory selection.
 Extra-folder permissions start collapsed and load on expansion. Reuse SettingsRows and SettingRow for approved folders and per-folder Revoke buttons. Do not display the Bot memory directory as its execution folder. Preserve loading, retry, empty and revoked states, existing reply-file grants, English/Chinese strings and both skins.
 
