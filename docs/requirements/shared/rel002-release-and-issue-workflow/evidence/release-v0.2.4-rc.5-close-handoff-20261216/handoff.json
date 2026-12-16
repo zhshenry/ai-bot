@@ -1,0 +1,45 @@
+{
+  "phase": "parked pending exact-byte restoration after closing verification",
+  "createdAt": "2026-12-16T02:51:34.323Z",
+  "head": "47da6c7b70e4b90812c642bf6e484eb00ee42c7a",
+  "releaseCandidate": "792c96bca4aaab2e7f4e0261c0ce4dc829630159",
+  "userAuthorizedPause": true,
+  "writer": {
+    "threadId": "01a27a87-a5be-7d52-a99c-abdd094866ee",
+    "checkedAt": "2026-12-16T02:51:27.986Z",
+    "sharedRepositoryReadOnly": true,
+    "backgroundWriters": 0,
+    "continuesInIndependentDirectory": true,
+    "statement": "原型的场景清单、界面和已生成的预览已保存，当前没有后台进程在写入项目。为配合发版归档，我会暂时保持仓库只读，在独立目录继续做交互检查和图册。当前原型属于设计稿，未随 RC5 上线。",
+    "userAuthorization": "允许通知并短暂交接（推荐）"
+  },
+  "originalStashes": [
+    "299a4b67d67140e35081055872c04924d4fedda0"
+  ],
+  "files": [
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/scenarios/cases.ts",
+      "size": 18725,
+      "sha256": "9c1b95c39418bddfd0aa90a9254ff10bad694477d3fcd98b88382fe50e887700"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/scenarios/export.mjs",
+      "size": 1773,
+      "sha256": "84acf4b6f183ba6b0d94f8a2bb718fae896544197e660ece385c0f654a915d9c"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/scenarios/review.css",
+      "size": 14010,
+      "sha256": "7e48592d84b88a0d87a55c04fccb021e764965581cec95109948993fba536576"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/scenarios/review.tsx",
+      "size": 32379,
+      "sha256": "eddedf2e0eeb8c4cbd741d22a5a5dfc1fd864ba8a87d2a60dec4769b067d277e"
+    }
+  ],
+  "stash": "7f42fa0169ced681a5f0903b4f5c0923404d7e63",
+  "originalGuardPreserved": true,
+  "unfinishedDesignExcludedFromRelease": true,
+  "backup": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/parallel-writer-handoff/originals"
+}

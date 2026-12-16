@@ -1,0 +1,76 @@
+{
+  "frozenCandidates": 4,
+  "ciRunsRequested": 4,
+  "firstDiscoveredOutdatedTestAssumptions": 136,
+  "countingUnit": "Affected failed test identities, including cascading failures; not distinct root causes",
+  "preFreezeFixtureCases": 7,
+  "postFreezeConnectionHintCases": 1,
+  "firstFullRegressionFailedAssertions": 128,
+  "fixtureReadinessCorrection": {
+    "nominalMilliseconds": 10000,
+    "previousWindowsMilliseconds": 10000,
+    "currentWindowsMilliseconds": 20000,
+    "existingPolicy": "server/testing/host-timeout.ts",
+    "observedSpawnToFirstModuleBodyMilliseconds": 10073,
+    "outerTestDeadlinesUnchanged": true,
+    "businessCompletionDeadlinesUnchanged": true,
+    "performanceImprovementClaimed": false
+  },
+  "repairClassifications": {
+    "explicit-scripted-execution-permissions": 110,
+    "fixture-module-contract": 1,
+    "default-approval-expectation": 13,
+    "review-denial-human-handoff": 1,
+    "legacy-missing-field-fixture": 1,
+    "ui-behavior-expectation": 2
+  },
+  "fullWindowsRounds": 3,
+  "sameCandidateRepeatedFullWindowsRounds": 0,
+  "initialReleaseBase": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "finalScopedComparisonBase": "210ef40b6c18ece1a73722c8c30e9530abeced7a",
+  "comparisonBaseClaimsSuccessfulCi": false,
+  "firstCi": {
+    "runId": 49612907913,
+    "attempt": 1,
+    "conclusion": "cancelled",
+    "fullShardsStarted": 0
+  },
+  "secondCi": {
+    "runId": 49618675124,
+    "attempt": 1,
+    "candidate": "cf6f5a3bdd1917a0a0b8b0b110b9c4d42e17ebdb",
+    "conclusion": "failure",
+    "failedAssertions": 128
+  },
+  "thirdCi": {
+    "runId": 49642640259,
+    "attempt": 1,
+    "candidate": "210ef40b6c18ece1a73722c8c30e9530abeced7a",
+    "conclusion": "failure",
+    "failedAssertions": 3,
+    "newFixtureContractFailures": true
+  },
+  "thirdHandoff": {
+    "runId": 49642654378,
+    "attempt": 1,
+    "failedCases": 5,
+    "additionalToFullWindows": 2
+  },
+  "fourthRepair": {
+    "files": 4,
+    "targetedPassed": 9,
+    "deadlinesChanged": false,
+    "productionCodeChanged": false
+  },
+  "finalCi": {
+    "runId": 49696690538,
+    "attempt": 1,
+    "candidate": "792c96bca4aaab2e7f4e0261c0ce4dc829630159"
+  },
+  "preservedPostCandidateDesignCommit": "958d98b141ab8eef4948d467b515b5dd534a12b3",
+  "jobBudgetCorrection": {
+    "fromMinutes": 15,
+    "toMinutes": 25,
+    "individualTestDeadlinesChanged": false
+  }
+}

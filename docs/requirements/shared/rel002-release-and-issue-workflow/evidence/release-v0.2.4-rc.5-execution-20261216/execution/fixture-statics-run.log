@@ -1,0 +1,3 @@
+warning: in the working copy of 'server/comms.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/pi-empty-reply.e2e.test.ts', LF will be replaced by CRLF the next time Git touches it
+{"status":"failed","checks":[{"command":["pnpm","lint"],"exitCode":0},{"command":["pnpm","typecheck"],"exitCode":1}],"sources":29}

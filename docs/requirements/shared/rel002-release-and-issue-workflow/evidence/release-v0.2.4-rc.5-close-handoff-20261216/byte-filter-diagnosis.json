@@ -1,0 +1,12 @@
+{
+  "candidate": "792c96bca4aaab2e7f4e0261c0ce4dc829630159",
+  "file": "docs/requirements/README.md",
+  "sourceSha256": "144336a71775778c431b5311c0e395279bed12449b30b96e991ccc41824ee384",
+  "stagedSha256": "144336a71775778c431b5311c0e395279bed12449b30b96e991ccc41824ee384",
+  "sourceBytesUnchanged": true,
+  "previousPreparedObject": "1514a0967fe58456e3c2ec6dadd1f176f96b9bb6",
+  "rawObject": "ab89fd0a6c6c1fea08dd7444b977d065057c1cc0",
+  "systemAutoCrlf": "true",
+  "fix": "Use core.autocrlf=false consistently for independent hash-object calculation and Git staging, retaining every original verifyStagedDocs assertion.",
+  "permanentToolRepair": "Pending consistent byte-mode hashing/staging in release closing; no released runtime was changed."
+}

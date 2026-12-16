@@ -1,0 +1,28 @@
+{
+  "candidate": "cf6f5a3bdd1917a0a0b8b0b110b9c4d42e17ebdb",
+  "checkedAt": "2026-12-15T18:44:47.317Z",
+  "highlights": [
+    "桌面操作更稳定：打开全局设置时保留右栏，关闭后继续使用原页签；长文本附件、模型菜单和任务菜单也更紧凑。",
+    "通讯卡片更清楚：消息、群聊、邮件与备份分别呈现，收件人、正文和回执更易查看；长内容可展开，未开放的能力有明确提示。",
+    "记忆查阅更直接：Bot 可以读取指定主题的正文并翻页，界面中也能在同一窗口切换记忆范围。",
+    "签到与桌面会话分开管理：TRAE／Qoder 可独立连接签到；内置 CSV 写入和补写已退役，已有个人文件继续保留。"
+  ],
+  "cache": ".aibot-scratch/build/native/release-v023-input-cache",
+  "results": [
+    {
+      "name": "agent-browser-win32-x64.exe",
+      "size": 22651904,
+      "sha256": "191a4a04bed6fbecc0260eb0fe73f1ab3779a9595bb74e414606b4f57a0ff120"
+    },
+    {
+      "name": "chrome-headless-shell-win64.zip",
+      "size": 120466147,
+      "sha256": "9f405cfaf7bc08bf9e046e653cd3086c0faa1d4e25907de857f7e7f093a20122"
+    },
+    {
+      "name": "cloudflared-windows-amd64.exe",
+      "size": 55329336,
+      "sha256": "76b2805253d0d6ffacb092a7acfbee99e7af6917835c0c5410e23f3ef5052da2"
+    }
+  ]
+}

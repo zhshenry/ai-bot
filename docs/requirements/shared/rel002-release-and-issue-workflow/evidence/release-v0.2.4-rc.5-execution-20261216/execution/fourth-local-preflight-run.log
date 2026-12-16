@@ -1,0 +1,11 @@
+file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:121
+    for (const {file} of pendingDocs(devRoot, gitAt(devRoot))) if (!declared.has(file) && !file.startsWith(evidence) && file !== "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/.gitattributes") throw new Error(`Unreviewed pending document is preserved: ${file}`);
+                                                                                                                                                                                                                             ^
+
+Error: Unreviewed pending document is preserved: docs/requirements/README.md
+    at closingScope (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:121:222)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Object.authorize (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:156:7)
+    at async file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc5-preflight.mjs:6:1
+
+Node.js v24.16.0

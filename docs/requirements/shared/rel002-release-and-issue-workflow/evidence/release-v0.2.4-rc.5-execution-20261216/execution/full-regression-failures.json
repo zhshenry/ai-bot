@@ -1,0 +1,1166 @@
+{
+  "candidate": "cf6f5a3bdd1917a0a0b8b0b110b9c4d42e17ebdb",
+  "runId": 49618675124,
+  "attempt": 1,
+  "totals": {
+    "files": 3217,
+    "passed": 40068,
+    "failed": 128,
+    "skipped": 1062,
+    "todo": 3
+  },
+  "failures": [
+    {
+      "shard": 4,
+      "file": "server/bot-setup.e2e.test.ts",
+      "fullName": "dispatches setup and canonical standing instructions through the real isolated app",
+      "failureMessages": [
+        "AssertionError: expected 'You are Setup fixture, a personal bot…' to contain 'Only water the fixture garden after a…'\n    at D:/a/ai-bot/ai-bot/server/bot-setup.e2e.test.ts:33:37\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5107.4145
+    },
+    {
+      "shard": 4,
+      "file": "server/context-breakdown.e2e.test.ts",
+      "fullName": "does not invent a context category breakdown for Pi or expose a delegated CLI's context as the Bot's",
+      "failureMessages": [
+        "AssertionError: Check the fixture.: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at turn (D:/a/ai-bot/ai-bot/server/testing/local-api.ts:20:26)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/context-breakdown.e2e.test.ts:14:5\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 4967.5514
+    },
+    {
+      "shard": 4,
+      "file": "server/digest-control.e2e.test.ts",
+      "fullName": "records independent turns and room speakers through the shared control fixture",
+      "failureMessages": [
+        "AssertionError: expected 'needs-user' to be 'settled' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/digest-control.e2e.test.ts:35:86\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5016.8935
+    },
+    {
+      "shard": 4,
+      "file": "server/direct-coordination.e2e.test.ts",
+      "fullName": "uses recipient bot defaults for its new task, never the sender's or its selected old thread's settings",
+      "failureMessages": [
+        "AssertionError: expected { …(19) } to match object { modelSelection: { …(2) }, …(1) }\n(35 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/server/direct-coordination.e2e.test.ts:401:75\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at fixtureSession (D:/a/ai-bot/ai-bot/server/direct-coordination.e2e.test.ts:54:5)\n    at fixture (D:/a/ai-bot/ai-bot/server/direct-coordination.e2e.test.ts:24:9)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 8004.087799999994
+    },
+    {
+      "shard": 4,
+      "file": "server/mcp-sign-in-card.e2e.test.ts",
+      "fullName": "a bot adds an OAuth server and asks the person to sign in; they sign in on the provider's page and the bot carries on by itself with the server's tools",
+      "failureMessages": [
+        "AssertionError: expected 'Saved MCP server calendar switched of…' to contain 'Test: needs sign-in. Call mcp_server …'\n    at onSignInCard (D:/a/ai-bot/ai-bot/server/mcp-sign-in-card.e2e.test.ts:40:24)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 4611.818
+    },
+    {
+      "shard": 4,
+      "file": "server/mcp-sign-in-card.e2e.test.ts",
+      "fullName": "Not now tapped while the bot's turn is still running reaches the bot once the turn parks",
+      "failureMessages": [
+        "AssertionError: expected 'Saved MCP server calendar switched of…' to contain 'Test: needs sign-in. Call mcp_server …'\n    at onSignInCard (D:/a/ai-bot/ai-bot/server/mcp-sign-in-card.e2e.test.ts:40:24)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5226.2119
+    },
+    {
+      "shard": 4,
+      "file": "server/runtime-roots.e2e.test.ts",
+      "fullName": "T10 parks a teammate's turn on its credential card, tells the Chief at once, and the key answers the teammate",
+      "failureMessages": [
+        "Error: expected [ 'C0' ] to deeply equal [ 'C0', 'C-WAITS' ]\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/runtime-roots.e2e.test.ts:572:106\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at scenario (D:/a/ai-bot/ai-bot/server/runtime-roots.e2e.test.ts:167:7)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 36426.2466
+    },
+    {
+      "shard": 4,
+      "file": "server/shared-user-profile.e2e.test.ts",
+      "fullName": "persists shared user context and includes it in preview, direct and group turns",
+      "failureMessages": [
+        "AssertionError: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/server/shared-user-profile.e2e.test.ts:30:95\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5223.4932
+    },
+    {
+      "shard": 4,
+      "file": "server/usage-ledger-api.test.ts",
+      "fullName": "usage ledger through real turns writes one row per settled turn naming who asked, and reports it by person, bot and model",
+      "failureMessages": [
+        "AssertionError: expected '{\"status\":\"needs-user\",\"state\":\"needs…' to contain 'settled'\n    at D:/a/ai-bot/ai-bot/server/usage-ledger-api.test.ts:38:88\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 6046.9108
+    },
+    {
+      "shard": 4,
+      "file": "src/components/BotSettingsDialog.library.test.ts",
+      "fullName": "Bot panel library and resource navigation opens resource dialogs above Overview and keeps Bot settings in place",
+      "failureMessages": [
+        "Error: [vitest] No \"MemoryPage\" export is defined on the \"./bot-panel/pages\" mock. Did you forget to return it from \"vi.mock\"?\nIf you need to partially mock a module, you can use \"importOriginal\" helper inside:\n\n    at VitestMocker.createError (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:62:17)\n    at Object.get (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/startVitestModuleRunner.DB-7oCpn.js:327:16)\n    at MemoryDialog (D:/a/ai-bot/ai-bot/src/components/bot-panel/MemoryDialog.tsx:43:10)\n    at Object.react_stack_bottom_frame (D:\\a\\ai-bot\\ai-bot\\node_modules\\.pnpm\\react-dom@19.2.8_react@19.2.8\\node_modules\\react-dom\\cjs\\react-dom-client.development.js:25904:20)\n    at renderWithHooks (D:\\a\\ai-bot\\ai-bot\\node_modules\\.pnpm\\react-dom@19.2.8_react@19.2.8\\node_modules\\react-dom\\cjs\\react-dom-client.development.js:7662:22)\n    at updateFunctionComponent (D:\\a\\ai-bot\\ai-bot\\node_modules\\.pnpm\\react-dom@19.2.8_react@19.2.8\\node_modules\\react-dom\\cjs\\react-dom-client.development.js:10166:19)\n    at beginWork (D:\\a\\ai-bot\\ai-bot\\node_modules\\.pnpm\\react-dom@19.2.8_react@19.2.8\\node_modules\\react-dom\\cjs\\react-dom-client.development.js:11778:18)\n    at runWithFiberInDEV (D:\\a\\ai-bot\\ai-bot\\node_modules\\.pnpm\\react-dom@19.2.8_react@19.2.8\\node_modules\\react-dom\\cjs\\react-dom-client.development.js:874:13)\n    at performUnitOfWork (D:\\a\\ai-bot\\ai-bot\\node_modules\\.pnpm\\react-dom@19.2.8_react@19.2.8\\node_modules\\react-dom\\cjs\\react-dom-client.development.js:17641:22)\n    at workLoopSync (D:\\a\\ai-bot\\ai-bot\\node_modules\\.pnpm\\react-dom@19.2.8_react@19.2.8\\node_modules\\react-dom\\cjs\\react-dom-client.development.js:17469:41)"
+      ],
+      "duration": 32.49720000000002
+    },
+    {
+      "shard": 4,
+      "file": "server/headless/login.e2e.test.ts",
+      "fullName": "ai-bot login, then status, bots, stop and threads against the desktop app's own server signs in only after Allow in the app, then acts as the person; a bot's shell never uses that sign-in",
+      "failureMessages": [
+        "AssertionError: expected 3 to be +0 // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/headless/login.e2e.test.ts:94:75\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 2016.9229999999998
+    },
+    {
+      "shard": 8,
+      "file": "server/group-thread-usage.e2e.test.ts",
+      "fullName": "projects historical usage, clears it on thread switch, and refreshes after a real fixture turn",
+      "failureMessages": [
+        "AssertionError: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(32 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/server/group-thread-usage.e2e.test.ts:36:77\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 4488.1325
+    },
+    {
+      "shard": 8,
+      "file": "server/independent-task-store.test.ts",
+      "fullName": "independent bot task state persists routine execution identity without sharing context or approval settings",
+      "failureMessages": [
+        "AssertionError: expected { …(14) } to match object { routineRunId: 'run-2', …(3) }\n(10 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/server/independent-task-store.test.ts:169:60\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20"
+      ],
+      "duration": 159.56899999999996
+    },
+    {
+      "shard": 8,
+      "file": "server/presets.test.ts",
+      "fullName": "creating a bot from a preset adds a file preset's skills switched off, its playbooks and starter notes, and stamps where it came from",
+      "failureMessages": [
+        "AssertionError: expected { …(22) } to not have property \"approvalMode\"\n    at D:/a/ai-bot/ai-bot/server/presets.test.ts:206:26\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 669.1526999999996
+    },
+    {
+      "shard": 8,
+      "file": "server/secret-requests.e2e.test.ts",
+      "fullName": "keeps a file secret and a ref secret out of every record, and the bot uses each once",
+      "failureMessages": [
+        "AssertionError: expected { …(2) } to deeply equal { isError: false, …(1) }\n    at D:/a/ai-bot/ai-bot/server/secret-requests.e2e.test.ts:132:17\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 1571.8387999999995
+    },
+    {
+      "shard": 8,
+      "file": "server/server-writes.e2e.test.ts",
+      "fullName": "a turn and a routine run cut by SIGKILL keep everything saved so far",
+      "failureMessages": [
+        "Error: expected '\"\"' to contain 'Summarise'\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/server-writes.e2e.test.ts:43:123\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 64508.2085
+    },
+    {
+      "shard": 8,
+      "file": "server/server-writes.e2e.test.ts",
+      "fullName": "a turn and a routine run cut by SIGTERM keep everything saved so far",
+      "failureMessages": [
+        "Error: expected '\"\"' to contain 'Summarise'\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/server-writes.e2e.test.ts:43:123\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 64251.556699999994
+    },
+    {
+      "shard": 2,
+      "file": "server/bot-exchange.e2e.test.ts",
+      "fullName": "keeps a delegated Bot's question and its requester's answer in the same pair history",
+      "failureMessages": [
+        "AssertionError: expected [ …(3) ] to deeply equal [ …(4) ]\n    at D:/a/ai-bot/ai-bot/server/bot-exchange.e2e.test.ts:76:52\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 7267.479600000002
+    },
+    {
+      "shard": 2,
+      "file": "server/delete-bot-memory.e2e.test.ts",
+      "fullName": "deletes the memory journal and memory index with the bot",
+      "failureMessages": [
+        "AssertionError: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/server/delete-bot-memory.e2e.test.ts:44:71\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 4439.932400000001
+    },
+    {
+      "shard": 2,
+      "file": "server/delta-context.e2e.test.ts",
+      "fullName": "records a teammate using the Codex application once when completion precedes acknowledgement",
+      "failureMessages": [
+        "AssertionError: Engineering lead needs you: an approval is waiting in its conversation: expected 'needs-user' to be 'settled' // Object.is equality\n    at Object.wait (D:/a/ai-bot/ai-bot/server/delta-context.e2e.test.ts:63:49)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at fixture.codex (D:/a/ai-bot/ai-bot/server/delta-context.e2e.test.ts:549:3)\n    at fixture (D:/a/ai-bot/ai-bot/server/delta-context.e2e.test.ts:120:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 7198.880300000019
+    },
+    {
+      "shard": 2,
+      "file": "server/pause-all.e2e.test.ts",
+      "fullName": "pausing every bot stops what the routines spend, each due run leaving its row, and resuming brings them back",
+      "failureMessages": [
+        "Error: expected [ 'waiting', 'waiting', 'waiting' ] to deeply equal [ 'completed', 'completed', …(1) ]\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/pause-all.e2e.test.ts:47:132\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 60514.250499999995
+    },
+    {
+      "shard": 2,
+      "file": "server/pi-empty-reply.e2e.test.ts",
+      "fullName": "recovers a human result reply after Auto review without replaying MCP actions and preserves failure, denial and Stop",
+      "failureMessages": [
+        "AssertionError: expected 'needs-user' to be 'settled' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/pi-empty-reply.e2e.test.ts:60:102\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 7602.9175
+    },
+    {
+      "shard": 2,
+      "file": "server/registry-shape.test.ts",
+      "fullName": "the registry as persisted today (format 1) keeps bots with their threads in bots.json and rooms with theirs in groups.json, in this exact shape",
+      "failureMessages": [
+        "Error: Snapshot `the registry as persisted today (format 1) > keeps bots with their threads in bots.json and rooms with theirs in groups.json, in this exact shape 1` mismatched\n    at assertMatchResult (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:4027:23)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3899:23\n    at D:/a/ai-bot/ai-bot/server/registry-shape.test.ts:74:5\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 171.25739999999996
+    },
+    {
+      "shard": 2,
+      "file": "server/team-backup-workflow.test.ts",
+      "fullName": "exports and imports through the real server, retains originals and continues the copied chat",
+      "failureMessages": [
+        "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'needs-user'\n- 'settled'\n\n    at verifyTeamBackup (D:/a/ai-bot/ai-bot/scripts/verify-team-backup.ts:36:12)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/team-backup-workflow.test.ts:5:10\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5712.0371000000005
+    },
+    {
+      "shard": 2,
+      "file": "server/tool-scope.e2e.test.ts",
+      "fullName": "saves selection changes during direct and room turns and requires a trusted widening path",
+      "failureMessages": [
+        "Error: expected false to be true // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at dump (D:/a/ai-bot/ai-bot/server/tool-scope.e2e.test.ts:27:91)\n    at D:/a/ai-bot/ai-bot/server/tool-scope.e2e.test.ts:154:79\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at withFixture (D:/a/ai-bot/ai-bot/server/tool-scope.e2e.test.ts:19:5)\n    at D:/a/ai-bot/ai-bot/server/tool-scope.e2e.test.ts:148:3\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 19488.7232
+    },
+    {
+      "shard": 2,
+      "file": "server/tool-scope.e2e.test.ts",
+      "fullName": "carries the latest original tool selection into fresh direct and room MCP connections",
+      "failureMessages": [
+        "Error: expected false to be true // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at dump (D:/a/ai-bot/ai-bot/server/tool-scope.e2e.test.ts:27:91)\n    at D:/a/ai-bot/ai-bot/server/tool-scope.e2e.test.ts:178:25\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at withFixture (D:/a/ai-bot/ai-bot/server/tool-scope.e2e.test.ts:19:5)\n    at D:/a/ai-bot/ai-bot/server/tool-scope.e2e.test.ts:170:3\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 19312.5057
+    },
+    {
+      "shard": 2,
+      "file": "server/voice-notes-loop-guard.e2e.test.ts",
+      "fullName": "keeps a recorded note when the loop guard stops the turn, and with every reply on, says why it stopped",
+      "failureMessages": [
+        "AssertionError: expected null to be 'the same call failed the same way 10 …' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/voice-notes-loop-guard.e2e.test.ts:108:69\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5066.556299999999
+    },
+    {
+      "shard": 2,
+      "file": "server/waits.e2e.test.ts",
+      "fullName": "waits for a file with no AI, posts once in the asked chat, notifies, and continues there; Cancel on its card stops another",
+      "failureMessages": [
+        "Error: expected true to be false // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at settledTurn (D:/a/ai-bot/ai-bot/server/waits.e2e.test.ts:47:68)\n    at D:/a/ai-bot/ai-bot/server/waits.e2e.test.ts:68:42\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 20026.4889
+    },
+    {
+      "shard": 2,
+      "file": "server/waits.e2e.test.ts",
+      "fullName": "continues successive waits in the same authorized chat after each completion",
+      "failureMessages": [
+        "Error: expected true to be false // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at settledTurn (D:/a/ai-bot/ai-bot/server/waits.e2e.test.ts:47:68)\n    at D:/a/ai-bot/ai-bot/server/waits.e2e.test.ts:90:42\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 20288.630899999996
+    },
+    {
+      "shard": 6,
+      "file": "server/acp-recovery.e2e.test.ts",
+      "fullName": "recovers a failed ACP delegation inside the same Pi conversation without replaying native work (partial output: false)",
+      "failureMessages": [
+        "AssertionError: REMEMBER_RECOVERY_MOSS: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at turn (D:/a/ai-bot/ai-bot/server/testing/local-api.ts:20:26)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/acp-recovery.e2e.test.ts:19:12\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5995.4623
+    },
+    {
+      "shard": 6,
+      "file": "server/acp-recovery.e2e.test.ts",
+      "fullName": "recovers a failed ACP delegation inside the same Pi conversation without replaying native work (partial output: true)",
+      "failureMessages": [
+        "AssertionError: REMEMBER_RECOVERY_MOSS: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at turn (D:/a/ai-bot/ai-bot/server/testing/local-api.ts:20:26)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/acp-recovery.e2e.test.ts:19:12\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5809.347700000001
+    },
+    {
+      "shard": 6,
+      "file": "server/claude-haiku.e2e.test.ts",
+      "fullName": "uses the configured Haiku model for a delegated Claude CLI while Pi owns the conversation",
+      "failureMessages": [
+        "AssertionError: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/server/claude-haiku.e2e.test.ts:25:8\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 4105.4466999999995
+    },
+    {
+      "shard": 6,
+      "file": "server/codex-room-history.e2e.test.ts",
+      "fullName": "keeps delegated Codex calls ephemeral while Pi retains independent direct and room histories",
+      "failureMessages": [
+        "AssertionError: First direct request: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at turn (D:/a/ai-bot/ai-bot/server/testing/local-api.ts:20:26)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/codex-room-history.e2e.test.ts:23:7\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 3756.9015999999997
+    },
+    {
+      "shard": 6,
+      "file": "server/control-ai-bot.test.ts",
+      "fullName": "control-ai-bot isolated verification loop records real Pi tool success and failure with secrets redacted from the API and database",
+      "failureMessages": [
+        "AssertionError: expected 'needs-user' to be 'settled' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/control-ai-bot.test.ts:302:30\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 4763.001900000001
+    },
+    {
+      "shard": 6,
+      "file": "server/control-ai-bot.test.ts",
+      "fullName": "control-ai-bot isolated verification loop launches, drives a real fake-engine turn, and removes only its test data",
+      "failureMessages": [
+        "AssertionError: expected 'needs-user' to be 'settled' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/control-ai-bot.test.ts:356:30\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5423.3415
+    },
+    {
+      "shard": 6,
+      "file": "server/group-local-vm.e2e.test.ts",
+      "fullName": "Group Local VM ownership on the real isolated server does not stall an admitted turn waiting for another turn's shared computer",
+      "failureMessages": [
+        "Error: Fixture wait expired: {\"messages\":[{\"id\":\"641f3198-85ec-478e-a78b-5f2f2d0cbd83\",\"at\":1797360955483,\"parentId\":null,\"role\":\"bot\",\"kind\":\"text\",\"text\":\"Hi, I'm Computer waiter. What would you like me to do?\",\"setupOffer\":true,\"setupChoices\":[\"Research and digging into topics\",\"Keeping an eye on things for me\",\"Email, calendar and messages\",\"Bookings, shopping and errands\",\"Data, spreadsheets and reports\"]},{\"id\":\"cc53bba6-96ea-458f-8c69-99222881819a\",\"at\":1797360956237,\"parentId\":\"641f3198-85ec-478e-a78b-5f2f2d0cbd83\",\"role\":\"user\",\"kind\":\"text\",\"text\":\"Wait for the shared computer\",\"requestPending\":true},{\"id\":\"8e8b8806-5c85-464f-bd4c-ba5db5c5aa1e\",\"at\":1797360956678,\"parentId\":\"cc53bba6-96ea-458f-8c69-99222881819a\",\"role\":\"bot\",\"kind\":\"activity\",\"tool\":{\"name\":\"computer_screenshot\",\"spoken\":\"running computer_screenshot\",\"input\":\"{}\",\"itemId\":\"fixture_9f9e96ea-ae67-4743-b97d-082bfc6d9407_0_1\"},\"turnId\":\"214cf22b-660c-43f4-8677-ad48bdd274d2\",\"requestMessageId\":\"cc53bba6-96ea-458f-8c69-99222881819a\"},{\"id\":\"875ca592-0f5d-40e7-8601-55626b52df79\",\"at\":1797360956710,\"parentId\":\"8e8b8806-5c85-464f-bd4c-ba5db5c5aa1e\",\"role\":\"bot\",\"kind\":\"options\",\"card\":{\"title\":\"Approval needed\",\"subtitle\":\"{}\",\"options\":[\"Allow\",\"Deny\"],\"requestId\":\"d5389964-cb2e-41c5-8f5c-997ea65d0c24\",\"requestType\":\"permission\",\"tool\":\"mcp__computer__screenshot\"},\"requestMessageId\":\"cc53bba6-96ea-458f-8c69-99222881819a\"}],\"hasMore\":false,\"activeLeafId\":\"875ca592-0f5d-40e7-8601-55626b52df79\"}\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:20545\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nbrand: default\nai-bot server on http://127.0.0.1:20544\nsetup card answers for 7952108f-f91f-4595-a1de-92535d4b79b2: failed after 70 ms (claude, engine)\nsetup card answers for a67d2877-d1c5-49a4-9496-1085d45d82aa: failed after 40 ms (claude, engine)\nroom message from 127.0.0.1 through the local API (no session, no browser origin) into \"Fixture VM room\"\nbrowser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed\nsetup card answers for 39b6d4f3-18ca-4ad3-b62d-7eec01491e6c: failed after 17 ms (claude, engine)\n[aibot-turn] bot=39b6d4f3-18ca-4ad3-b62d-7eec01491e6c text=\"Run a command on the VM\" images=0 depth=0 card=false\nsetup card answers for 20f43a20-d64a-467d-94f2-80cbab730605: failed after 82 ms (claude, engine)\nsetup card answers for 9f9e96ea-ae67-4743-b97d-082bfc6d9407: failed after 79 ms (claude, engine)\n[aibot-turn] bot=20f43a20-d64a-467d-94f2-80cbab730605 text=\"Hold the shared computer\" images=0 depth=0 card=false\n[aibot-turn] bot=9f9e96ea-ae67-4743-b97d-082bfc6d9407 text=\"Wait for the shared computer\" images=0 depth=0 card=false\n\n\n[{\"name\":\"Computer waiter\",\"busy\":true,\"last\":[{\"id\":\"8e8b8806-5c85-464f-bd4c-ba5db5c5aa1e\",\"at\":1797360956678,\"parentId\":\"cc53bba6-96ea-458f-8c69-99222881819a\",\"role\":\"bot\",\"kind\":\"activity\",\"tool\":{\"name\":\"computer_screenshot\",\"spoken\":\"running computer_screenshot\",\"input\":\"{}\",\"itemId\":\"fixture_9f9e96ea-ae67-4743-b97d-082bfc6d9407_0_1\"},\"turnId\":\"214cf22b-660c-43f4-8677-ad48bdd274d2\",\"requestMessageId\":\"cc53bba6-96ea-458f-8c69-99222881819a\"},{\"id\":\"875ca592-0f5d-40e7-8601-55626b52df79\",\"at\":1797360956710,\"parentId\":\"8e8b8806-5c85-464f-bd4c-ba5db5c5aa1e\",\"role\":\"bot\",\"kind\":\"options\",\"card\":{\"title\":\"Approval needed\",\"subtitle\":\"{}\",\"options\":[\"Allow\",\"Deny\"],\"requestId\":\"d5389964-cb2e-41c5-8f5c-997ea65d0c24\",\"requestType\":\"permission\",\"tool\":\"mcp__computer__screenshot\"},\"requestMessageId\":\"cc53bba6-96ea-458f-8c69-99222881819a\"}]},{\"name\":\"Computer holder\",\"busy\":true,\"last\":[{\"id\":\"3a7ecc97-e269-47b6-8ca0-78935bfd5d9a\",\"at\":1797360956212,\"parentId\":\"bdbcfd4a-0eed-4130-8f35-052e64f7ebcb\",\"role\":\"bot\",\"kind\":\"activity\",\"tool\":{\"name\":\"computer_screenshot\",\"spoken\":\"running computer_screenshot\",\"input\":\"{}\",\"itemId\":\"fixture_20f43a20-d64a-467d-94f2-80cbab730605_0_1\"},\"turnId\":\"e92d4077-b757-4fdb-8279-7e89106ec854\",\"requestMessageId\":\"bdbcfd4a-0eed-4130-8f35-052e64f7ebcb\"},{\"id\":\"e31d8e85-4f8c-48d6-b3b7-3e459def23a4\",\"at\":1797360956223,\"parentId\":\"3a7ecc97-e269-47b6-8ca0-78935bfd5d9a\",\"role\":\"bot\",\"kind\":\"options\",\"card\":{\"title\":\"Approval needed\",\"subtitle\":\"{}\",\"options\":[\"Allow\",\"Deny\"],\"requestId\":\"fd9ff67f-feb5-498f-873b-ee76a41d0324\",\"requestType\":\"permission\",\"tool\":\"mcp__computer__screenshot\"},\"requestMessageId\":\"bdbcfd4a-0eed-4130-8f35-052e64f7ebcb\"}]},{\"name\":\"AI Bot\",\"busy\":false,\"last\":[{\"id\":\"e422871c-728d-40eb-9eae-b5ca38187cad\",\"at\":1797360919588,\"parentId\":null,\"role\":\"bot\",\"kind\":\"options\",\"text\":\"Hey! I'm AI Bot. I'm new here. I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.\",\"helperIntro\":true,\"card\":{\"title\":\"Hey! I'm AI Bot. I'm new here.\",\"subtitle\":\"I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.\",\"options\":[\"What are my bots up to?\",\"Set up a bot for my inbox\",\"Make me a morning routine\",\"How do I connect my email?\"],\"fixedOptions\":true}}]}]\n    at until (D:/a/ai-bot/ai-bot/server/group-local-vm.e2e.test.ts:65:13)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/group-local-vm.e2e.test.ts:524:7\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 16326.9767
+    },
+    {
+      "shard": 6,
+      "file": "server/group-local-vm.e2e.test.ts",
+      "fullName": "Group Local VM ownership on the real isolated server chat selection starts or provisions a configured cloud computer (wake) only after selecting it",
+      "failureMessages": [
+        "Error: Fixture wait expired: {\"bots\":[{\"id\":\"7c657223-3d99-4e12-aa3a-736168ff6753\",\"threadId\":\"ca798728-1035-48bc-8344-4521e60bfbf1\",\"name\":\"Chat cloud selection\",\"title\":\"\",\"description\":\"\",\"soul\":\"\",\"soulHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"notifications\":true,\"approvalMode\":\"ask\",\"outbound\":{\"policy\":\"ask\"},\"color\":\"orange\",\"mascotBody\":\"cursor\",\"unread\":false,\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"createdAt\":1797360971624,\"avatarUrl\":null,\"computer\":\"vm\",\"autoApprove\":false,\"browser\":false,\"activity\":\"waiting-on-you\",\"busy\":true,\"waitingForTeammates\":false,\"mainThreadId\":\"ca798728-1035-48bc-8344-4521e60bfbf1\",\"tasks\":[{\"threadId\":\"ca798728-1035-48bc-8344-4521e60bfbf1\",\"title\":\"Open Chrome on the cloud VM\",\"createdAt\":1797360971624,\"updatedAt\":1797360972847,\"lastThreadOrderAt\":1797360972448,\"unread\":false,\"activity\":\"waiting-on-you\",\"busy\":true,\"titleFromFirstMessage\":true,\"cwd\":\"C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\aibot-group-vm-THwsJA\\\\data\\\\task-workspaces\\\\7c657223-3d99-4e12-aa3a-736168ff6753\\\\ca798728-1035-48bc-8344-4521e60bfbf1\",\"usage\":{\"input\":10,\"output\":3,\"cachedInput\":0,\"costUsd\":null,\"turns\":1,\"lastTurn\":{\"input\":10,\"output\":3,\"cachedInput\":0,\"costUsd\":null},\"context\":{\"tokens\":13,\"window\":128000}},\"surface\":\"cloud\",\"turnStartedAt\":1797360972464,\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"followsBotModel\":true,\"surfaceAuto\":true,\"waitingForTeammates\":false}],\"messages\":[],\"hasMore\":true,\"activeLeafId\":\"dfb05c4b-d740-447c-9287-1af72fe708bf\"},{\"id\":\"a501a33e-c9a7-48af-9925-bdfcc59259ca\",\"threadId\":\"abe472d1-c8cb-409b-b4ea-a754b08333a7\",\"name\":\"AI Bot\",\"title\":\"\",\"description\":\"\",\"soul\":\"\",\"soulHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"notifications\":true,\"approvalMode\":\"ask\",\"outbound\":{\"policy\":\"ask\"},\"color\":\"chrome\",\"unread\":false,\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"createdAt\":1797360919544,\"chiefOfStaff\":false,\"hidden\":false,\"defaultBot\":{},\"busy\":false,\"activity\":\"idle\",\"waitingForTeammates\":false,\"mainThreadId\":\"abe472d1-c8cb-409b-b4ea-a754b08333a7\",\"avatarUrl\":null,\"tasks\":[{\"threadId\":\"abe472d1-c8cb-409b-b4ea-a754b08333a7\",\"title\":\"New thread\",\"createdAt\":1797360919544,\"updatedAt\":1797360919588,\"unread\":false,\"busy\":false,\"activity\":\"idle\",\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"followsBotModel\":true,\"welcomeOnly\":true,\"waitingForTeammates\":false}],\"messages\":[],\"hasMore\":true,\"activeLeafId\":\"e422871c-728d-40eb-9eae-b5ca38187cad\"}],\"botQueuedMessages\":{},\"sections\":[\"Watchdog fixture e6a35d0b-31bb-4bac-96f9-4c8b8db2cd22\"],\"groups\":[],\"computerControl\":{\"7c657223-3d99-4e12-aa3a-736168ff6753\":{\"held\":false,\"helpReason\":null},\"a501a33e-c9a7-48af-9925-bdfcc59259ca\":{\"held\":false,\"helpReason\":null}},\"together\":{\"newBot\":true}}\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:20545\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nbrand: default\nai-bot server on http://127.0.0.1:20544\nsetup card answers for 7952108f-f91f-4595-a1de-92535d4b79b2: failed after 70 ms (claude, engine)\nsetup card answers for a67d2877-d1c5-49a4-9496-1085d45d82aa: failed after 40 ms (claude, engine)\nroom message from 127.0.0.1 through the local API (no session, no browser origin) into \"Fixture VM room\"\nbrowser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed\nsetup card answers for 39b6d4f3-18ca-4ad3-b62d-7eec01491e6c: failed after 17 ms (claude, engine)\n[aibot-turn] bot=39b6d4f3-18ca-4ad3-b62d-7eec01491e6c text=\"Run a command on the VM\" images=0 depth=0 card=false\nsetup card answers for 20f43a20-d64a-467d-94f2-80cbab730605: failed after 82 ms (claude, engine)\nsetup card answers for 9f9e96ea-ae67-4743-b97d-082bfc6d9407: failed after 79 ms (claude, engine)\n[aibot-turn] bot=20f43a20-d64a-467d-94f2-80cbab730605 text=\"Hold the shared computer\" images=0 depth=0 card=false\n[aibot-turn] bot=9f9e96ea-ae67-4743-b97d-082bfc6d9407 text=\"Wait for the shared computer\" images=0 depth=0 card=false\nsetup card answers for 7c657223-3d99-4e12-aa3a-736168ff6753: failed after 70 ms (claude, engine)\n[aibot-turn] bot=7c657223-3d99-4e12-aa3a-736168ff6753 text=\"Open Chrome on the cloud VM\" images=0 depth=0 card=false\n[aibot-turn] bot=7c657223-3d99-4e12-aa3a-736168ff6753 text=\"The computer selection is now the cloud computer. Continue the user's \" images=0 depth=0 card=false\n\n\n[{\"name\":\"Chat cloud selection\",\"busy\":true,\"last\":[{\"id\":\"17faa810-1ebe-4898-8411-308f72ce1de5\",\"at\":1797360972846,\"parentId\":\"b78697c7-3d95-4449-8d60-afd7c2e074f4\",\"role\":\"bot\",\"kind\":\"activity\",\"tool\":{\"name\":\"computer_screenshot\",\"spoken\":\"running computer_screenshot\",\"input\":\"{}\",\"itemId\":\"fixture_7c657223-3d99-4e12-aa3a-736168ff6753_1_1\"},\"turnId\":\"30490eaf-f765-40ca-9c25-50f4d0a110dc\",\"requestMessageId\":\"f1229ac0-ebda-4be9-97ae-bd0d3c88f54e\"},{\"id\":\"dfb05c4b-d740-447c-9287-1af72fe708bf\",\"at\":1797360972847,\"parentId\":\"17faa810-1ebe-4898-8411-308f72ce1de5\",\"role\":\"bot\",\"kind\":\"options\",\"card\":{\"title\":\"Approval needed\",\"subtitle\":\"{}\",\"options\":[\"Allow\",\"Deny\"],\"requestId\":\"8763563d-09f6-489b-ab14-178bb626a97b\",\"requestType\":\"permission\",\"tool\":\"mcp__computer__screenshot\"},\"requestMessageId\":\"f1229ac0-ebda-4be9-97ae-bd0d3c88f54e\"}]},{\"name\":\"AI Bot\",\"busy\":false,\"last\":[{\"id\":\"e422871c-728d-40eb-9eae-b5ca38187cad\",\"at\":1797360919588,\"parentId\":null,\"role\":\"bot\",\"kind\":\"options\",\"text\":\"Hey! I'm AI Bot. I'm new here. I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.\",\"helperIntro\":true,\"card\":{\"title\":\"Hey! I'm AI Bot. I'm new here.\",\"subtitle\":\"I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.\",\"options\":[\"What are my bots up to?\",\"Set up a bot for my inbox\",\"Make me a morning routine\",\"How do I connect my email?\"],\"fixedOptions\":true}}]}]\n    at until (D:/a/ai-bot/ai-bot/server/group-local-vm.e2e.test.ts:65:13)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/group-local-vm.e2e.test.ts:592:7\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 16406.871700000003
+    },
+    {
+      "shard": 6,
+      "file": "server/group-local-vm.e2e.test.ts",
+      "fullName": "Group Local VM ownership on the real isolated server chat selection starts or provisions a configured cloud computer (removed) only after selecting it",
+      "failureMessages": [
+        "Error: Fixture wait expired: {\"bots\":[{\"id\":\"55d45bf1-65cc-40ae-8082-8ccb9c96da51\",\"threadId\":\"a878a7e8-65c0-40e4-9680-4012f46aac9e\",\"name\":\"Chat cloud selection\",\"title\":\"\",\"description\":\"\",\"soul\":\"\",\"soulHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"notifications\":true,\"approvalMode\":\"ask\",\"outbound\":{\"policy\":\"ask\"},\"color\":\"green\",\"mascotBody\":\"cursor\",\"unread\":false,\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"createdAt\":1797360988030,\"avatarUrl\":null,\"computer\":\"vm\",\"autoApprove\":false,\"browser\":false,\"activity\":\"waiting-on-you\",\"busy\":true,\"waitingForTeammates\":false,\"mainThreadId\":\"a878a7e8-65c0-40e4-9680-4012f46aac9e\",\"tasks\":[{\"threadId\":\"a878a7e8-65c0-40e4-9680-4012f46aac9e\",\"title\":\"Open Chrome on the cloud VM\",\"createdAt\":1797360988030,\"updatedAt\":1797360989437,\"lastThreadOrderAt\":1797360988982,\"unread\":false,\"activity\":\"waiting-on-you\",\"busy\":true,\"titleFromFirstMessage\":true,\"cwd\":\"C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\aibot-group-vm-THwsJA\\\\data\\\\task-workspaces\\\\55d45bf1-65cc-40ae-8082-8ccb9c96da51\\\\a878a7e8-65c0-40e4-9680-4012f46aac9e\",\"usage\":{\"input\":10,\"output\":3,\"cachedInput\":0,\"costUsd\":null,\"turns\":1,\"lastTurn\":{\"input\":10,\"output\":3,\"cachedInput\":0,\"costUsd\":null},\"context\":{\"tokens\":13,\"window\":128000}},\"surface\":\"cloud\",\"turnStartedAt\":1797360989000,\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"followsBotModel\":true,\"surfaceAuto\":true,\"waitingForTeammates\":false}],\"messages\":[],\"hasMore\":true,\"activeLeafId\":\"25ef3dd1-728d-4fb6-b0a1-d9b424fb5387\"},{\"id\":\"a501a33e-c9a7-48af-9925-bdfcc59259ca\",\"threadId\":\"abe472d1-c8cb-409b-b4ea-a754b08333a7\",\"name\":\"AI Bot\",\"title\":\"\",\"description\":\"\",\"soul\":\"\",\"soulHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"notifications\":true,\"approvalMode\":\"ask\",\"outbound\":{\"policy\":\"ask\"},\"color\":\"chrome\",\"unread\":false,\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"createdAt\":1797360919544,\"chiefOfStaff\":false,\"hidden\":false,\"defaultBot\":{},\"busy\":false,\"activity\":\"idle\",\"waitingForTeammates\":false,\"mainThreadId\":\"abe472d1-c8cb-409b-b4ea-a754b08333a7\",\"avatarUrl\":null,\"tasks\":[{\"threadId\":\"abe472d1-c8cb-409b-b4ea-a754b08333a7\",\"title\":\"New thread\",\"createdAt\":1797360919544,\"updatedAt\":1797360919588,\"unread\":false,\"busy\":false,\"activity\":\"idle\",\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"followsBotModel\":true,\"welcomeOnly\":true,\"waitingForTeammates\":false}],\"messages\":[],\"hasMore\":true,\"activeLeafId\":\"e422871c-728d-40eb-9eae-b5ca38187cad\"}],\"botQueuedMessages\":{},\"sections\":[\"Watchdog fixture e6a35d0b-31bb-4bac-96f9-4c8b8db2cd22\"],\"groups\":[],\"computerControl\":{\"55d45bf1-65cc-40ae-8082-8ccb9c96da51\":{\"held\":false,\"helpReason\":null},\"a501a33e-c9a7-48af-9925-bdfcc59259ca\":{\"held\":false,\"helpReason\":null}},\"together\":{\"newBot\":true}}\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:20545\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nbrand: default\nai-bot server on http://127.0.0.1:20544\nsetup card answers for 7952108f-f91f-4595-a1de-92535d4b79b2: failed after 70 ms (claude, engine)\nsetup card answers for a67d2877-d1c5-49a4-9496-1085d45d82aa: failed after 40 ms (claude, engine)\nroom message from 127.0.0.1 through the local API (no session, no browser origin) into \"Fixture VM room\"\nbrowser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed\nsetup card answers for 39b6d4f3-18ca-4ad3-b62d-7eec01491e6c: failed after 17 ms (claude, engine)\n[aibot-turn] bot=39b6d4f3-18ca-4ad3-b62d-7eec01491e6c text=\"Run a command on the VM\" images=0 depth=0 card=false\nsetup card answers for 20f43a20-d64a-467d-94f2-80cbab730605: failed after 82 ms (claude, engine)\nsetup card answers for 9f9e96ea-ae67-4743-b97d-082bfc6d9407: failed after 79 ms (claude, engine)\n[aibot-turn] bot=20f43a20-d64a-467d-94f2-80cbab730605 text=\"Hold the shared computer\" images=0 depth=0 card=false\n[aibot-turn] bot=9f9e96ea-ae67-4743-b97d-082bfc6d9407 text=\"Wait for the shared computer\" images=0 depth=0 card=false\nsetup card answers for 7c657223-3d99-4e12-aa3a-736168ff6753: failed after 70 ms (claude, engine)\n[aibot-turn] bot=7c657223-3d99-4e12-aa3a-736168ff6753 text=\"Open Chrome on the cloud VM\" images=0 depth=0 card=false\n[aibot-turn] bot=7c657223-3d99-4e12-aa3a-736168ff6753 text=\"The computer selection is now the cloud computer. Continue the user's \" images=0 depth=0 card=false\nsetup card answers for 55d45bf1-65cc-40ae-8082-8ccb9c96da51: failed after 70 ms (claude, engine)\n[aibot-turn] bot=55d45bf1-65cc-40ae-8082-8ccb9c96da51 text=\"Open Chrome on the cloud VM\" images=0 depth=0 card=false\n[aibot-turn] bot=55d45bf1-65cc-40ae-8082-8ccb9c96da51 text=\"The computer selection is now the cloud computer. Continue the user's \" images=0 depth=0 card=false\n\n\n[{\"name\":\"Chat cloud selection\",\"busy\":true,\"last\":[{\"id\":\"3c6a221d-459f-4668-baa7-8a2be6b5ff24\",\"at\":1797360989436,\"parentId\":\"f4fb51ea-14d8-4fe8-a46e-136ac248b2cb\",\"role\":\"bot\",\"kind\":\"activity\",\"tool\":{\"name\":\"computer_screenshot\",\"spoken\":\"running computer_screenshot\",\"input\":\"{}\",\"itemId\":\"fixture_55d45bf1-65cc-40ae-8082-8ccb9c96da51_1_1\"},\"turnId\":\"013c204e-d225-4f3c-8cf5-78288978471b\",\"requestMessageId\":\"74579e1d-f2c4-4c3d-a42d-929f349b1abc\"},{\"id\":\"25ef3dd1-728d-4fb6-b0a1-d9b424fb5387\",\"at\":1797360989437,\"parentId\":\"3c6a221d-459f-4668-baa7-8a2be6b5ff24\",\"role\":\"bot\",\"kind\":\"options\",\"card\":{\"title\":\"Approval needed\",\"subtitle\":\"{}\",\"options\":[\"Allow\",\"Deny\"],\"requestId\":\"eea3347b-e755-432b-82e4-30e009f483b9\",\"requestType\":\"permission\",\"tool\":\"mcp__computer__screenshot\"},\"requestMessageId\":\"74579e1d-f2c4-4c3d-a42d-929f349b1abc\"}]},{\"name\":\"AI Bot\",\"busy\":false,\"last\":[{\"id\":\"e422871c-728d-40eb-9eae-b5ca38187cad\",\"at\":1797360919588,\"parentId\":null,\"role\":\"bot\",\"kind\":\"options\",\"text\":\"Hey! I'm AI Bot. I'm new here. I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.\",\"helperIntro\":true,\"card\":{\"title\":\"Hey! I'm AI Bot. I'm new here.\",\"subtitle\":\"I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.\",\"options\":[\"What are my bots up to?\",\"Set up a bot for my inbox\",\"Make me a morning routine\",\"How do I connect my email?\"],\"fixedOptions\":true}}]}]\n    at until (D:/a/ai-bot/ai-bot/server/group-local-vm.e2e.test.ts:65:13)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/group-local-vm.e2e.test.ts:592:7\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 16814.257800000007
+    },
+    {
+      "shard": 6,
+      "file": "server/group-local-vm.e2e.test.ts",
+      "fullName": "Group Local VM ownership on the real isolated server chat selection starts or provisions a configured cloud computer (missing-auto) only after selecting it",
+      "failureMessages": [
+        "Error: Fixture wait expired: {\"bots\":[{\"id\":\"31512b9d-c8d7-47e6-9aae-4686b36995fc\",\"threadId\":\"a49cd4f4-2d78-46d2-8357-b97adebe31b6\",\"name\":\"Chat cloud selection\",\"title\":\"\",\"description\":\"\",\"soul\":\"\",\"soulHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"notifications\":true,\"approvalMode\":\"ask\",\"outbound\":{\"policy\":\"ask\"},\"color\":\"red\",\"mascotBody\":\"cursor\",\"unread\":false,\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"createdAt\":1797361004849,\"avatarUrl\":null,\"computer\":\"browser\",\"autoApprove\":false,\"browser\":false,\"activity\":\"waiting-on-you\",\"busy\":true,\"waitingForTeammates\":false,\"mainThreadId\":\"a49cd4f4-2d78-46d2-8357-b97adebe31b6\",\"tasks\":[{\"threadId\":\"a49cd4f4-2d78-46d2-8357-b97adebe31b6\",\"title\":\"Open Chrome on the cloud VM\",\"createdAt\":1797361004849,\"updatedAt\":1797361006282,\"lastThreadOrderAt\":1797361005869,\"unread\":false,\"activity\":\"waiting-on-you\",\"busy\":true,\"titleFromFirstMessage\":true,\"cwd\":\"C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\aibot-group-vm-THwsJA\\\\data\\\\task-workspaces\\\\31512b9d-c8d7-47e6-9aae-4686b36995fc\\\\a49cd4f4-2d78-46d2-8357-b97adebe31b6\",\"usage\":{\"input\":10,\"output\":3,\"cachedInput\":0,\"costUsd\":null,\"turns\":1,\"lastTurn\":{\"input\":10,\"output\":3,\"cachedInput\":0,\"costUsd\":null},\"context\":{\"tokens\":13,\"window\":128000}},\"surface\":\"cloud\",\"turnStartedAt\":1797361005884,\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"followsBotModel\":true,\"surfaceAuto\":true,\"waitingForTeammates\":false}],\"messages\":[],\"hasMore\":true,\"activeLeafId\":\"633e43df-b7e8-4d94-8efd-fd572421ea8b\"},{\"id\":\"a501a33e-c9a7-48af-9925-bdfcc59259ca\",\"threadId\":\"abe472d1-c8cb-409b-b4ea-a754b08333a7\",\"name\":\"AI Bot\",\"title\":\"\",\"description\":\"\",\"soul\":\"\",\"soulHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"notifications\":true,\"approvalMode\":\"ask\",\"outbound\":{\"policy\":\"ask\"},\"color\":\"chrome\",\"unread\":false,\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"createdAt\":1797360919544,\"chiefOfStaff\":false,\"hidden\":false,\"defaultBot\":{},\"busy\":false,\"activity\":\"idle\",\"waitingForTeammates\":false,\"mainThreadId\":\"abe472d1-c8cb-409b-b4ea-a754b08333a7\",\"avatarUrl\":null,\"tasks\":[{\"threadId\":\"abe472d1-c8cb-409b-b4ea-a754b08333a7\",\"title\":\"New thread\",\"createdAt\":1797360919544,\"updatedAt\":1797360919588,\"unread\":false,\"busy\":false,\"activity\":\"idle\",\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"followsBotModel\":true,\"welcomeOnly\":true,\"waitingForTeammates\":false}],\"messages\":[],\"hasMore\":true,\"activeLeafId\":\"e422871c-728d-40eb-9eae-b5ca38187cad\"}],\"botQueuedMessages\":{},\"sections\":[\"Watchdog fixture e6a35d0b-31bb-4bac-96f9-4c8b8db2cd22\"],\"groups\":[],\"computerControl\":{\"31512b9d-c8d7-47e6-9aae-4686b36995fc\":{\"held\":false,\"helpReason\":null},\"a501a33e-c9a7-48af-9925-bdfcc59259ca\":{\"held\":false,\"helpReason\":null}},\"together\":{\"newBot\":true}}\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:20545\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nbrand: default\nai-bot server on http://127.0.0.1:20544\nsetup card answers for 7952108f-f91f-4595-a1de-92535d4b79b2: failed after 70 ms (claude, engine)\nsetup card answers for a67d2877-d1c5-49a4-9496-1085d45d82aa: failed after 40 ms (claude, engine)\nroom message from 127.0.0.1 through the local API (no session, no browser origin) into \"Fixture VM room\"\nbrowser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed\nsetup card answers for 39b6d4f3-18ca-4ad3-b62d-7eec01491e6c: failed after 17 ms (claude, engine)\n[aibot-turn] bot=39b6d4f3-18ca-4ad3-b62d-7eec01491e6c text=\"Run a command on the VM\" images=0 depth=0 card=false\nsetup card answers for 20f43a20-d64a-467d-94f2-80cbab730605: failed after 82 ms (claude, engine)\nsetup card answers for 9f9e96ea-ae67-4743-b97d-082bfc6d9407: failed after 79 ms (claude, engine)\n[aibot-turn] bot=20f43a20-d64a-467d-94f2-80cbab730605 text=\"Hold the shared computer\" images=0 depth=0 card=false\n[aibot-turn] bot=9f9e96ea-ae67-4743-b97d-082bfc6d9407 text=\"Wait for the shared computer\" images=0 depth=0 card=false\nsetup card answers for 7c657223-3d99-4e12-aa3a-736168ff6753: failed after 70 ms (claude, engine)\n[aibot-turn] bot=7c657223-3d99-4e12-aa3a-736168ff6753 text=\"Open Chrome on the cloud VM\" images=0 depth=0 card=false\n[aibot-turn] bot=7c657223-3d99-4e12-aa3a-736168ff6753 text=\"The computer selection is now the cloud computer. Continue the user's \" images=0 depth=0 card=false\nsetup card answers for 55d45bf1-65cc-40ae-8082-8ccb9c96da51: failed after 70 ms (claude, engine)\n[aibot-turn] bot=55d45bf1-65cc-40ae-8082-8ccb9c96da51 text=\"Open Chrome on the cloud VM\" images=0 depth=0 card=false\n[aibot-turn] bot=55d45bf1-65cc-40ae-8082-8ccb9c96da51 text=\"The computer selection is now the cloud computer. Continue the user's \" images=0 depth=0 card=false\nsetup card answers for 31512b9d-c8d7-47e6-9aae-4686b36995fc: failed after 434 ms (claude, engine)\n[aibot-turn] bot=31512b9d-c8d7-47e6-9aae-4686b36995fc text=\"Open Chrome on the cloud VM\" images=0 depth=0 card=false\n[aibot-turn] bot=31512b9d-c8d7-47e6-9aae-4686b36995fc text=\"The computer selection is now the cloud computer. Continue the user's \" images=0 depth=0 card=false\n\n\n[{\"name\":\"Chat cloud selection\",\"busy\":true,\"last\":[{\"id\":\"a3d48562-3bce-4434-9d88-e2e7dac86acb\",\"at\":1797361006280,\"parentId\":\"e9500073-51b6-4e67-a08c-7493ac15f0db\",\"role\":\"bot\",\"kind\":\"activity\",\"tool\":{\"name\":\"computer_screenshot\",\"spoken\":\"running computer_screenshot\",\"input\":\"{}\",\"itemId\":\"fixture_31512b9d-c8d7-47e6-9aae-4686b36995fc_1_1\"},\"turnId\":\"44c56b16-027e-4a1a-9270-b9a9b95b05ca\",\"requestMessageId\":\"49e3bb87-3806-499b-806f-6a8afc8cb87e\"},{\"id\":\"633e43df-b7e8-4d94-8efd-fd572421ea8b\",\"at\":1797361006282,\"parentId\":\"a3d48562-3bce-4434-9d88-e2e7dac86acb\",\"role\":\"bot\",\"kind\":\"options\",\"card\":{\"title\":\"Approval needed\",\"subtitle\":\"{}\",\"options\":[\"Allow\",\"Deny\"],\"requestId\":\"9ae6ac80-d1ed-4234-ba5b-caa9fd1a5146\",\"requestType\":\"permission\",\"tool\":\"mcp__computer__screenshot\"},\"requestMessageId\":\"49e3bb87-3806-499b-806f-6a8afc8cb87e\"}]},{\"name\":\"AI Bot\",\"busy\":false,\"last\":[{\"id\":\"e422871c-728d-40eb-9eae-b5ca38187cad\",\"at\":1797360919588,\"parentId\":null,\"role\":\"bot\",\"kind\":\"options\",\"text\":\"Hey! I'm AI Bot. I'm new here. I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.\",\"helperIntro\":true,\"card\":{\"title\":\"Hey! I'm AI Bot. I'm new here.\",\"subtitle\":\"I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.\",\"options\":[\"What are my bots up to?\",\"Set up a bot for my inbox\",\"Make me a morning routine\",\"How do I connect my email?\"],\"fixedOptions\":true}}]}]\n    at until (D:/a/ai-bot/ai-bot/server/group-local-vm.e2e.test.ts:65:13)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/group-local-vm.e2e.test.ts:592:7\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 16642.09569999999
+    },
+    {
+      "shard": 6,
+      "file": "server/group-local-vm.e2e.test.ts",
+      "fullName": "Group Local VM ownership on the real isolated server runs a channel speaker's own Cloud destination on its own engine with its Boat, waking it first",
+      "failureMessages": [
+        "Error: Fixture wait expired: {\"bots\":[{\"id\":\"5037894b-38ab-4893-99ef-81d391fcbb5d\",\"threadId\":\"ca0683ce-c4f8-469a-9a9a-358ef19a7dd4\",\"name\":\"VM worker\",\"title\":\"\",\"description\":\"\",\"soul\":\"\",\"soulHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"notifications\":true,\"approvalMode\":\"ask\",\"outbound\":{\"policy\":\"ask\"},\"color\":\"green\",\"mascotBody\":\"cursor\",\"unread\":false,\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"createdAt\":1797361076523,\"avatarUrl\":null,\"computer\":\"vm\",\"autoApprove\":false,\"waitingForTeammates\":false,\"mainThreadId\":\"ca0683ce-c4f8-469a-9a9a-358ef19a7dd4\",\"tasks\":[{\"threadId\":\"ca0683ce-c4f8-469a-9a9a-358ef19a7dd4\",\"title\":\"New thread\",\"createdAt\":1797361076523,\"updatedAt\":1797361076523,\"lastThreadOrderAt\":1797361076523,\"unread\":false,\"activity\":\"idle\",\"busy\":false,\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"followsBotModel\":true,\"welcomeOnly\":true,\"waitingForTeammates\":false}],\"messages\":[],\"hasMore\":true,\"activeLeafId\":\"d565d613-fa76-42b3-a546-5eafea4297e8\"},{\"id\":\"a6be3047-48f6-4c2e-8ced-6d712e12fe74\",\"threadId\":\"fa2f6914-29b2-4d3d-b043-c2859e552350\",\"name\":\"VM lead\",\"title\":\"\",\"description\":\"\",\"soul\":\"\",\"soulHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"notifications\":true,\"approvalMode\":\"ask\",\"outbound\":{\"policy\":\"ask\"},\"color\":\"purple\",\"mascotBody\":\"cursor\",\"unread\":false,\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"createdAt\":1797361076494,\"avatarUrl\":null,\"computer\":\"cloud\",\"autoApprove\":false,\"activity\":\"waiting-on-you\",\"busy\":true,\"waitingForTeammates\":false,\"mainThreadId\":\"fa2f6914-29b2-4d3d-b043-c2859e552350\",\"tasks\":[{\"threadId\":\"fa2f6914-29b2-4d3d-b043-c2859e552350\",\"title\":\"New thread\",\"createdAt\":1797361076494,\"updatedAt\":1797361076494,\"lastThreadOrderAt\":1797361076494,\"unread\":false,\"activity\":\"idle\",\"busy\":false,\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"followsBotModel\":true,\"welcomeOnly\":true,\"waitingForTeammates\":false}],\"messages\":[],\"hasMore\":true,\"activeLeafId\":\"0c3ee916-7302-4f98-a797-b7b959e0e537\"},{\"id\":\"a501a33e-c9a7-48af-9925-bdfcc59259ca\",\"threadId\":\"abe472d1-c8cb-409b-b4ea-a754b08333a7\",\"name\":\"AI Bot\",\"title\":\"\",\"description\":\"\",\"soul\":\"\",\"soulHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"notifications\":true,\"approvalMode\":\"ask\",\"outbound\":{\"policy\":\"ask\"},\"color\":\"chrome\",\"unread\":false,\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"createdAt\":1797360919544,\"chiefOfStaff\":false,\"hidden\":false,\"defaultBot\":{},\"busy\":false,\"activity\":\"idle\",\"waitingForTeammates\":false,\"mainThreadId\":\"abe472d1-c8cb-409b-b4ea-a754b08333a7\",\"avatarUrl\":null,\"tasks\":[{\"threadId\":\"abe472d1-c8cb-409b-b4ea-a754b08333a7\",\"title\":\"New thread\",\"createdAt\":1797360919544,\"updatedAt\":1797360919588,\"unread\":false,\"busy\":false,\"activity\":\"idle\",\"modelSelection\":{\"instanceId\":\"claude\",\"model\":\"fixture-model\"},\"followsBotModel\":true,\"welcomeOnly\":true,\"waitingForTeammates\":false}],\"messages\":[],\"hasMore\":true,\"activeLeafId\":\"e422871c-728d-40eb-9eae-b5ca38187cad\"}],\"botQueuedMessages\":{},\"sections\":[\"Watchdog fixture e6a35d0b-31bb-4bac-96f9-4c8b8db2cd22\"],\"groups\":[{\"id\":\"0de1713a-9d07-436f-ae19-d26bde363210\",\"threadId\":\"00abcd18-09a2-449a-8339-40a40a275e5a\",\"name\":\"Fixture VM room\",\"memberIds\":[\"a6be3047-48f6-4c2e-8ced-6d712e12fe74\",\"5037894b-38ab-4893-99ef-81d391fcbb5d\"],\"defaultResponder\":{\"kind\":\"member\",\"botId\":\"a6be3047-48f6-4c2e-8ced-6d712e12fe74\"},\"bulletin\":\"\",\"unread\":false,\"createdAt\":1797361076545,\"busyBotId\":\"a6be3047-48f6-4c2e-8ced-6d712e12fe74\",\"tasks\":[{\"threadId\":\"00abcd18-09a2-449a-8339-40a40a275e5a\",\"title\":\"Reply once.\",\"createdAt\":1797361076545,\"updatedAt\":1797361077068,\"lastThreadOrderAt\":1797361076626,\"titleFromFirstMessage\":true,\"pinnedCwd\":null,\"working\":true,\"busyBotId\":\"a6be3047-48f6-4c2e-8ced-6d712e12fe74\"}],\"setupCompletedAt\":1797361076545,\"setupSkippedAt\":null,\"turnStartedAt\":1797361076634,\"pinnedCwd\":null,\"description\":null,\"turnTimeoutMinutes\":null,\"usage\":null,\"memberContext\":null,\"working\":true,\"queue\":[],\"chiefAbsent\":null,\"messages\":[],\"hasMore\":true,\"activeLeafId\":\"3f33c564-102f-4cbb-af9a-a87bab189487\"}],\"computerControl\":{\"5037894b-38ab-4893-99ef-81d391fcbb5d\":{\"held\":false,\"helpReason\":null},\"a6be3047-48f6-4c2e-8ced-6d712e12fe74\":{\"held\":false,\"helpReason\":null},\"a501a33e-c9a7-48af-9925-bdfcc59259ca\":{\"held\":false,\"helpReason\":null}},\"together\":{\"newBot\":true}}\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:20545\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nbrand: default\nai-bot server on http://127.0.0.1:20544\nsetup card answers for 7952108f-f91f-4595-a1de-92535d4b79b2: failed after 70 ms (claude, engine)\nsetup card answers for a67d2877-d1c5-49a4-9496-1085d45d82aa: failed after 40 ms (claude, engine)\nroom message from 127.0.0.1 through the local API (no session, no browser origin) into \"Fixture VM room\"\nbrowser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed\nsetup card answers for 39b6d4f3-18ca-4ad3-b62d-7eec01491e6c: failed after 17 ms (claude, engine)\n[aibot-turn] bot=39b6d4f3-18ca-4ad3-b62d-7eec01491e6c text=\"Run a command on the VM\" images=0 depth=0 card=false\nsetup card answers for 20f43a20-d64a-467d-94f2-80cbab730605: failed after 82 ms (claude, engine)\nsetup card answers for 9f9e96ea-ae67-4743-b97d-082bfc6d9407: failed after 79 ms (claude, engine)\n[aibot-turn] bot=20f43a20-d64a-467d-94f2-80cbab730605 text=\"Hold the shared computer\" images=0 depth=0 card=false\n[aibot-turn] bot=9f9e96ea-ae67-4743-b97d-082bfc6d9407 text=\"Wait for the shared computer\" images=0 depth=0 card=false\nsetup card answers for 7c657223-3d99-4e12-aa3a-736168ff6753: failed after 70 ms (claude, engine)\n[aibot-turn] bot=7c657223-3d99-4e12-aa3a-736168ff6753 text=\"Open Chrome on the cloud VM\" images=0 depth=0 card=false\n[aibot-turn] bot=7c657223-3d99-4e12-aa3a-736168ff6753 text=\"The computer selection is now the cloud computer. Continue the user's \" images=0 depth=0 card=false\nsetup card answers for 55d45bf1-65cc-40ae-8082-8ccb9c96da51: failed after 70 ms (claude, engine)\n[aibot-turn] bot=55d45bf1-65cc-40ae-8082-8ccb9c96da51 text=\"Open Chrome on the cloud VM\" images=0 depth=0 card=false\n[aibot-turn] bot=55d45bf1-65cc-40ae-8082-8ccb9c96da51 text=\"The computer selection is now the cloud computer. Continue the user's \" images=0 depth=0 card=false\nsetup card answers for 31512b9d-c8d7-47e6-9aae-4686b36995fc: failed after 434 ms (claude, engine)\n[aibot-turn] bot=31512b9d-c8d7-47e6-9aae-4686b36995fc text=\"Open Chrome on the cloud VM\" images=0 depth=0 card=false\n[aibot-turn] bot=31512b9d-c8d7-47e6-9aae-4686b36995fc text=\"The computer selection is now the cloud computer. Continue the user's \" images=0 depth=0 card=false\nsetup card answers for 69053c96-4694-4e5b-bb9e-6c543048d9ea: failed after 71 ms (claude, engine)\n[aibot-turn] bot=69053c96-4694-4e5b-bb9e-6c543048d9ea text=\"Open Chrome on an available VM and inspect its page title\" images=0 depth=0 card=false\n[aibot-turn] bot=69053c96-4694-4e5b-bb9e-6c543048d9ea text=\"The computer selection is now the Local VM. Continue the user's origin\" images=0 depth=0 card=false\nsetup card answers for 4ee43201-85fc-4955-a6ce-ae208dffdc54: failed after 64 ms (claude, engine)\n[aibot-turn] bot=4ee43201-85fc-4955-a6ce-ae208dffdc54 text=\"Open Chrome on an available computer\" images=0 depth=0 card=false\n[aibot-turn] bot=9a751614-28ca-4fe2-adae-d0b7b50b44df text=\"Open Chrome on the VM\" images=0 depth=0 card=false\n[aibot-turn] bot=d47b75c5-7dad-4ae6-8096-fcbb1ef23235 text=\"Open Chrome on the VM\" images=0 depth=0 card=false\n[aibot-turn] thread=930e8a03-09dd-4d79-9e50-42e4beeeea82 turn=f77363d7-f650-4978-93b7-c2ece2a98c8a failed: invalid_request HTTP 400\n[aibot-turn] bot=89d34c9c-61f0-4b15-84c1-60b976a85a79 text=\"Open Chrome on the VM\" images=0 depth=0 card=false\n[aibot-turn] bot=a89aea0f-4b52-42c9-8000-7141b03c8ab7 text=\"Open Chrome on the VM\" images=0 depth=0 card=false\n[aibot-turn] bot=43e7780e-2d92-4eca-b817-1d1478454c05 text=\"Open Chrome on the VM\" images=0 depth=0 card=false\n[aibot-turn] bot=43e7780e-2d92-4eca-b817-1d1478454c05 text=\"Forget the VM request. Just answer this new question.\" images=0 depth=0 card=false\nsetup card answers for a5539df0-3bf0-485c-8fa8-026d4c751075: failed after 15 ms (claude, engine)\n[aibot-turn] bot=a5539df0-3bf0-485c-8fa8-026d4c751075 text=\"Open Chrome on the Local VM\" images=0 depth=0 card=false\n[aibot-turn] bot=a5539df0-3bf0-485c-8fa8-026d4c751075 text=\"Inspect the page title on the same Local VM\" images=0 depth=0 card=false\n[aibot-turn] bot=b402e05a-d1fe-47b3-8c52-9f9d53c2bfd0 text=\"Hold the VM\" images=0 depth=0 card=false\n[aibot-turn] bot=b402e05a-d1fe-47b3-8c52-9f9d53c2bfd0 text=\"Use the VM again\" images=0 depth=0 card=false\n[aibot-turn] bot=969597ac-7492-4682-a973-11de23a8feb6 text=\"Hold the VM\" images=0 depth=0 card=false\n[aibot-turn] bot=969597ac-7492-4682-a973-11de23a8feb6 text=\"Use the VM again\" images=0 depth=0 card=false\n[aibot-turn] bot=3378e273-399d-41b4-b11c-c8053b5bf2bd text=\"Hold the VM\" images=0 depth=0 card=false\n[aibot-turn] bot=3378e273-399d-41b4-b11c-c8053b5bf2bd text=\"Keep using the VM\" images=0 depth=0 card=false\n[aibot-turn] bot=34bc7995-b6ac-4845-a534-21b70645ef25 text=\"Hold the VM\" images=0 depth=0 card=false\n[aibot-turn] bot=34bc7995-b6ac-4845-a534-21b70645ef25 text=\"Keep using the VM\" images=0 depth=0 card=false\n[aibot-turn] bot=0eb3ac86-78de-4559-9c98-37c4ff0b350d text=\"Hold the VM\" images=0 depth=0 card=false\n[aibot-turn] bot=0eb3ac86-78de-4559-9c98-37c4ff0b350d text=\"Keep using the VM\" images=0 depth=0 card=false\n[aibot-turn] bot=806536b6-d682-4bc3-ae9a-ce2277ed4ec8 text=\"Hold the VM\" images=0 depth=0 card=false\n[aibot-turn] bot=806536b6-d682-4bc3-ae9a-ce2277ed4ec8 text=\"Keep using the VM\" images=0 depth=0 card=false\nsetup card answers for e6ab089f-0c4f-4657-879d-57ddcd6d336d: failed after 50 ms (claude, engine)\nsetup card answers for fe2402c9-d075-45c0-af6e-939825b65814: failed after 29 ms (claude, engine)\nroom message from 127.0.0.1 through the local API (no session, no browser origin) into \"Fixture VM room\"\nchat-mcp: this computer's tools did not start for this turn: MCP request failed; inspect the configured integration (method initialize, JSON-RPC code -32000)\nsetup card answers for 4b109694-ed90-44e1-be94-58655dd16256: failed after 35 ms (claude, engine)\nsetup card answers for 0dcef838-965c-4b9b-8650-e4e13e497d98: failed after 26 ms (claude, engine)\nroom message from 127.0.0.1 through the local API (no session, no browser origin) into \"Fixture VM room\"\nsetup card answers for a6be3047-48f6-4c2e-8ced-6d712e12fe74: failed after 33 ms (claude, engine)\nsetup card answers for 5037894b-38ab-4893-99ef-81d391fcbb5d: failed after 20 ms (claude, engine)\nroom message from 127.0.0.1 through the local API (no session, no browser origin) into \"Fixture VM room\"\n\ncould not connect to Local Cua Driver: spawn /fixture/cua-driver ENOENT\nLocal Cua Driver: its helper stopped; a new one starts on the next call\nLocal Cua Driver: its helper stopped; a new one starts on the next call\ncould not connect to Local Cua Driver: spawn /fixture/cua-driver ENOENT\nLocal Cua Driver: its helper stopped; a new one starts on the next call\nLocal Cua Driver: its helper stopped; a new one starts on the next call\n\n[{\"name\":\"VM worker\",\"last\":[{\"id\":\"d565d613-fa76-42b3-a546-5eafea4297e8\",\"at\":1797361076523,\"parentId\":null,\"role\":\"bot\",\"kind\":\"text\",\"text\":\"Hi, I'm VM worker. What would you like me to do?\",\"setupOffer\":true,\"setupChoices\":[\"Research and digging into topics\",\"Keeping an eye on things for me\",\"Email, calendar and messages\",\"Bookings, shopping and errands\",\"Data, spreadsheets and reports\"]}]},{\"name\":\"VM lead\",\"busy\":true,\"last\":[{\"id\":\"0c3ee916-7302-4f98-a797-b7b959e0e537\",\"at\":1797361076494,\"parentId\":null,\"role\":\"bot\",\"kind\":\"text\",\"text\":\"Hi, I'm VM lead. What would you like me to do?\",\"setupOffer\":true,\"setupChoices\":[\"Research and digging into topics\",\"Keeping an eye on things for me\",\"Email, calendar and messages\",\"Bookings, shopping and errands\",\"Data, spreadsheets and reports\"]}]},{\"name\":\"AI Bot\",\"busy\":false,\"last\":[{\"id\":\"e422871c-728d-40eb-9eae-b5ca38187cad\",\"at\":1797360919588,\"parentId\":null,\"role\":\"bot\",\"kind\":\"options\",\"text\":\"Hey! I'm AI Bot. I'm new here. I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.\",\"helperIntro\":true,\"card\":{\"title\":\"Hey! I'm AI Bot. I'm new here.\",\"subtitle\":\"I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.\",\"options\":[\"What are my bots up to?\",\"Set up a bot for my inbox\",\"Make me a morning routine\",\"How do I connect my email?\"],\"fixedOptions\":true}}]}]\n    at until (D:/a/ai-bot/ai-bot/server/group-local-vm.e2e.test.ts:65:13)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/group-local-vm.e2e.test.ts:892:7\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 15877.8468
+    },
+    {
+      "shard": 6,
+      "file": "server/legacy-work-threads.test.ts",
+      "fullName": "work threads saved at Ask before Full access was the default follow their bot once, and only the hand-off's standing work thread does",
+      "failureMessages": [
+        "AssertionError: expected 'ask' to be 'full' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/legacy-work-threads.test.ts:49:45\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+      ],
+      "duration": 165.64980000000003
+    },
+    {
+      "shard": 6,
+      "file": "server/org-library.test.ts",
+      "fullName": "adding from the shelf adds a team with skills on, routines paused, and every record stamped",
+      "failureMessages": [
+        "AssertionError: expected { …(32) } to not have property \"approvalMode\"\n    at D:/a/ai-bot/ai-bot/server/org-library.test.ts:302:23\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 582.2713000000003
+    },
+    {
+      "shard": 6,
+      "file": "server/person-first.e2e.test.ts",
+      "fullName": "stops a turn that keeps the person's message unread in a long tool call, and answers it next",
+      "failureMessages": [
+        "Error: expected false to be true // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/person-first.e2e.test.ts:46:41\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 42793.9433
+    },
+    {
+      "shard": 6,
+      "file": "server/profile-card-lifecycle.e2e.test.ts",
+      "fullName": "applies the bot's own alert and voice changes at once, refuses a stale Undo, and supersedes credential requests in an isolated conversation",
+      "failureMessages": [
+        "Error: expected true to be false // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/profile-card-lifecycle.e2e.test.ts:47:28\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 18522.0921
+    },
+    {
+      "shard": 6,
+      "file": "server/replay-tool-history.e2e.test.ts",
+      "fullName": "rebuilds Pi with compact tool history only when enabled and keeps raw tool bodies out of replay",
+      "failureMessages": [
+        "AssertionError: FIRST_REQUEST run the tests.: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at turn (D:/a/ai-bot/ai-bot/server/testing/local-api.ts:20:26)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/replay-tool-history.e2e.test.ts:19:5\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 4117.7268
+    },
+    {
+      "shard": 6,
+      "file": "server/turn-clock.e2e.test.ts",
+      "fullName": "stamps every direct and room turn with the time it was sent",
+      "failureMessages": [
+        "AssertionError: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at turn (D:/a/ai-bot/ai-bot/server/turn-clock.e2e.test.ts:60:90)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/turn-clock.e2e.test.ts:65:19\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 3458.9628000000002
+    },
+    {
+      "shard": 6,
+      "file": "server/unattended-turn-limits.e2e.test.ts",
+      "fullName": "with the limits off, a looping run makes every call it wants to",
+      "failureMessages": [
+        "Error: expected false to be true // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at play (D:/a/ai-bot/ai-bot/server/unattended-turn-limits.e2e.test.ts:47:118)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/unattended-turn-limits.e2e.test.ts:58:16\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 123800.0899
+    },
+    {
+      "shard": 6,
+      "file": "server/unattended-turn-limits.e2e.test.ts",
+      "fullName": "a run repeating one failure is stopped at the loop guard's count, and one that keeps going at its request limit, each with one line",
+      "failureMessages": [
+        "Error: expected false to be true // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at play (D:/a/ai-bot/ai-bot/server/unattended-turn-limits.e2e.test.ts:47:118)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/unattended-turn-limits.e2e.test.ts:67:16\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 123794.7654
+    },
+    {
+      "shard": 7,
+      "file": "server/acp-context-reports.e2e.test.ts",
+      "fullName": "keeps a delegated ACP context reading separate from the Pi conversation budget",
+      "failureMessages": [
+        "AssertionError: FIRST keep the report.: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at Object.turn (D:/a/ai-bot/ai-bot/server/testing/local-api.ts:20:26)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/acp-context-reports.e2e.test.ts:23:5\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 10549.6299
+    },
+    {
+      "shard": 7,
+      "file": "server/acp-context-reports.e2e.test.ts",
+      "fullName": "does not reset a room's Pi context because its delegated ACP app reports a nearly full context",
+      "failureMessages": [
+        "AssertionError: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(32 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/server/acp-context-reports.e2e.test.ts:43:111\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 10890.8191
+    },
+    {
+      "shard": 7,
+      "file": "server/acp-context-reports.e2e.test.ts",
+      "fullName": "shows delegated ACP plan activity only while the device's plan-lines setting is enabled",
+      "failureMessages": [
+        "AssertionError: Plan the report.: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at Object.turn (D:/a/ai-bot/ai-bot/server/testing/local-api.ts:20:26)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/acp-context-reports.e2e.test.ts:60:34\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 10702.761399999996
+    },
+    {
+      "shard": 7,
+      "file": "server/cloud-computer-lazy.e2e.test.ts",
+      "fullName": "a cloud computer starts only when the bot uses it a room member whose cloud computer can't start says why in the room, once, under its own name",
+      "failureMessages": [
+        "Error: Fixture wait expired: []\n[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:20097\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nbrand: default\nai-bot server on http://127.0.0.1:20096\n[aibot-turn] bot=5f91f0b0-c05d-47ab-938b-462d4b163119 text=\"hi\" images=0 depth=0 card=false\n[aibot-turn] bot=b9bfb145-c326-4c15-80ae-e747d49ac885 text=\"hi\" images=0 depth=0 card=false\n[aibot-turn] bot=b9bfb145-c326-4c15-80ae-e747d49ac885 text=\"again\" images=0 depth=0 card=false\n[aibot-turn] bot=b9bfb145-c326-4c15-80ae-e747d49ac885 text=\"once more\" images=0 depth=0 card=false\n[aibot-turn] bot=b9bfb145-c326-4c15-80ae-e747d49ac885 text=\"after the stop\" images=0 depth=0 card=false\nroom message from 127.0.0.1 through the local API (no session, no browser origin) into \"Lazy room\"\n[aibot-turn] bot=e0174d7e-93b9-4911-9278-a883e87f8f72 text=\"Open the cloud desktop\" images=0 depth=0 card=false\n[aibot-turn] bot=e0174d7e-93b9-4911-9278-a883e87f8f72 text=\"Look again\" images=0 depth=0 card=false\n[aibot-turn] bot=eb0238b3-0bf8-4bc9-8c06-036b0377fd15 text=\"Look again\" images=0 depth=0 card=false\ncloud computer eb0238b3-0bf8-4bc9-8c06-036b0377fd15: bx_33456789 is broken; automatic replacement is off, so it waits for the person\ncloud computer eb0238b3-0bf8-4bc9-8c06-036b0377fd15: deleted bx_33456789 (asked for)\n[aibot-turn] bot=eb0238b3-0bf8-4bc9-8c06-036b0377fd15 text=\"Try again\" images=0 depth=0 card=false\n[aibot-turn] bot=72b505ec-db6d-46f0-9d76-3a4e1c3781cc text=\"Look\" images=0 depth=0 card=false\n[aibot-turn] bot=72b505ec-db6d-46f0-9d76-3a4e1c3781cc text=\"Look again\" images=0 depth=0 card=false\ncloud computer 72b505ec-db6d-46f0-9d76-3a4e1c3781cc: setting bx_53456789 aside as ogb-9ac99b3757e8-72b505ec-b1f364-set-aside-2026-12-15 (the provider reports it broken)\ncloud computer 72b505ec-db6d-46f0-9d76-3a4e1c3781cc: bx_53456789 set aside as ogb-9ac99b3757e8-72b505ec-b1f364-set-aside-2026-12-15 until 2026-12-22; the bot's new computer is bx_63456789\n[aibot-turn] bot=0ae0045e-249a-4d5a-8b53-8de990636b4c text=\"hi\" images=0 depth=0 card=false\n[aibot-turn] thread=bc64a8d9-c52e-43ec-9d18-a9d04a0d94c3 turn=1cf4a6b1-06dd-4dda-bf05-98b087091a75 failed: auth HTTP 401\n[aibot-turn] bot=b96d58f5-f498-4ecb-a165-d7e8f00b501d text=\"hi\" images=0 depth=0 card=false\n[aibot-turn] bot=b96d58f5-f498-4ecb-a165-d7e8f00b501d text=\"Which computers can you use?\" images=0 depth=0 card=false\n[aibot-turn] bot=aa507267-cb9f-4d51-ad3f-8565a95ce9cf text=\"Check the weather site on your desktop\" images=0 depth=0 card=false\n[aibot-turn] bot=d024e63a-01cd-4ce1-9201-cd7bc348f7be text=\"Open the cloud desktop\" images=0 depth=0 card=false\n[aibot-turn] bot=a0d29b55-64f9-4c70-97b5-2b49483f1920 text=\"Open the cloud desktop\" images=0 depth=0 card=false\n[aibot-turn] bot=2b68635f-b9b7-4f34-92a6-2abacbb4e87b text=\"Hand the desktop check over\" images=0 depth=0 card=false\n[aibot-turn] bot=d024e63a-01cd-4ce1-9201-cd7bc348f7be text=\"[From @Sender (bot) · assignment e043e67e-b748-4563-8312-a9c9c07c671d \" images=0 depth=1 card=true\n[aibot-turn] bot=a0d29b55-64f9-4c70-97b5-2b49483f1920 text=\"[From @Sender (bot) · consultation 73219160-3bea-4cfb-a542-45ace1f1e2b\" images=0 depth=1 card=true\n[aibot-turn] bot=6784bee7-d9ba-4c41-9379-cfc4a64a57f0 text=\"[From @Sender (bot) · assignment 67b16451-ae89-4690-ba3c-c2cde98f3703 \" images=0 depth=1 card=true\n[aibot-turn] bot=2b68635f-b9b7-4f34-92a6-2abacbb4e87b text=\"Your downstream room requests have settled. Review the results against\" images=0 depth=1 card=true\nroom message from 127.0.0.1 through the local API (no session, no browser origin) into \"Refused room\"\n\n    at until (D:/a/ai-bot/ai-bot/server/cloud-computer-lazy.e2e.test.ts:70:36)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/cloud-computer-lazy.e2e.test.ts:556:7\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 30081.0461
+    },
+    {
+      "shard": 7,
+      "file": "server/cloud-computer-lazy.e2e.test.ts",
+      "fullName": "a cloud computer starts only when the bot uses it a cloud routine whose computer can't start records that cause on its run",
+      "failureMessages": [
+        "Error: Fixture wait expired: {\"id\":\"0d1a4be2-b1ca-4578-82f4-40ab52bbdc28\",\"routineId\":\"cc61445e-a93f-4df5-8a35-733614c1b1b6\",\"routineName\":\"Cloud check\",\"prompt\":\"Screenshot the desktop.\",\"durationMinutes\":30,\"attachments\":[],\"target\":\"bot\",\"botId\":\"3c9568cb-eaf2-4892-aeec-dfc2f0f8fe4d\",\"runOn\":\"cloud\",\"scheduledFor\":1797361186057,\"status\":\"waiting\",\"manual\":true,\"triggerSource\":\"manual\",\"resultsThreadId\":\"75d21d52-90a3-48c2-9361-413da7bf57fe\",\"createdAt\":1797361186057,\"threadId\":\"9361696d-0895-4cf7-975a-65612af5d870\",\"startedAt\":1797361186064,\"attention\":\"Waiting for your approval to use screenshot\",\"asked\":{\"requestId\":\"749b8058-ad98-4bdb-84b6-d1db8f879fe1\",\"approval\":true,\"subject\":\"to use screenshot\",\"since\":1797361186684},\"waitingSince\":1797361186684,\"workedMs\":513}\n[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:20097\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nbrand: default\nai-bot server on http://127.0.0.1:20096\n[aibot-turn] bot=5f91f0b0-c05d-47ab-938b-462d4b163119 text=\"hi\" images=0 depth=0 card=false\n[aibot-turn] bot=b9bfb145-c326-4c15-80ae-e747d49ac885 text=\"hi\" images=0 depth=0 card=false\n[aibot-turn] bot=b9bfb145-c326-4c15-80ae-e747d49ac885 text=\"again\" images=0 depth=0 card=false\n[aibot-turn] bot=b9bfb145-c326-4c15-80ae-e747d49ac885 text=\"once more\" images=0 depth=0 card=false\n[aibot-turn] bot=b9bfb145-c326-4c15-80ae-e747d49ac885 text=\"after the stop\" images=0 depth=0 card=false\nroom message from 127.0.0.1 through the local API (no session, no browser origin) into \"Lazy room\"\n[aibot-turn] bot=e0174d7e-93b9-4911-9278-a883e87f8f72 text=\"Open the cloud desktop\" images=0 depth=0 card=false\n[aibot-turn] bot=e0174d7e-93b9-4911-9278-a883e87f8f72 text=\"Look again\" images=0 depth=0 card=false\n[aibot-turn] bot=eb0238b3-0bf8-4bc9-8c06-036b0377fd15 text=\"Look again\" images=0 depth=0 card=false\ncloud computer eb0238b3-0bf8-4bc9-8c06-036b0377fd15: bx_33456789 is broken; automatic replacement is off, so it waits for the person\ncloud computer eb0238b3-0bf8-4bc9-8c06-036b0377fd15: deleted bx_33456789 (asked for)\n[aibot-turn] bot=eb0238b3-0bf8-4bc9-8c06-036b0377fd15 text=\"Try again\" images=0 depth=0 card=false\n[aibot-turn] bot=72b505ec-db6d-46f0-9d76-3a4e1c3781cc text=\"Look\" images=0 depth=0 card=false\n[aibot-turn] bot=72b505ec-db6d-46f0-9d76-3a4e1c3781cc text=\"Look again\" images=0 depth=0 card=false\ncloud computer 72b505ec-db6d-46f0-9d76-3a4e1c3781cc: setting bx_53456789 aside as ogb-9ac99b3757e8-72b505ec-b1f364-set-aside-2026-12-15 (the provider reports it broken)\ncloud computer 72b505ec-db6d-46f0-9d76-3a4e1c3781cc: bx_53456789 set aside as ogb-9ac99b3757e8-72b505ec-b1f364-set-aside-2026-12-15 until 2026-12-22; the bot's new computer is bx_63456789\n[aibot-turn] bot=0ae0045e-249a-4d5a-8b53-8de990636b4c text=\"hi\" images=0 depth=0 card=false\n[aibot-turn] thread=bc64a8d9-c52e-43ec-9d18-a9d04a0d94c3 turn=1cf4a6b1-06dd-4dda-bf05-98b087091a75 failed: auth HTTP 401\n[aibot-turn] bot=b96d58f5-f498-4ecb-a165-d7e8f00b501d text=\"hi\" images=0 depth=0 card=false\n[aibot-turn] bot=b96d58f5-f498-4ecb-a165-d7e8f00b501d text=\"Which computers can you use?\" images=0 depth=0 card=false\n[aibot-turn] bot=aa507267-cb9f-4d51-ad3f-8565a95ce9cf text=\"Check the weather site on your desktop\" images=0 depth=0 card=false\n[aibot-turn] bot=d024e63a-01cd-4ce1-9201-cd7bc348f7be text=\"Open the cloud desktop\" images=0 depth=0 card=false\n[aibot-turn] bot=a0d29b55-64f9-4c70-97b5-2b49483f1920 text=\"Open the cloud desktop\" images=0 depth=0 card=false\n[aibot-turn] bot=2b68635f-b9b7-4f34-92a6-2abacbb4e87b text=\"Hand the desktop check over\" images=0 depth=0 card=false\n[aibot-turn] bot=d024e63a-01cd-4ce1-9201-cd7bc348f7be text=\"[From @Sender (bot) · assignment e043e67e-b748-4563-8312-a9c9c07c671d \" images=0 depth=1 card=true\n[aibot-turn] bot=a0d29b55-64f9-4c70-97b5-2b49483f1920 text=\"[From @Sender (bot) · consultation 73219160-3bea-4cfb-a542-45ace1f1e2b\" images=0 depth=1 card=true\n[aibot-turn] bot=6784bee7-d9ba-4c41-9379-cfc4a64a57f0 text=\"[From @Sender (bot) · assignment 67b16451-ae89-4690-ba3c-c2cde98f3703 \" images=0 depth=1 card=true\n[aibot-turn] bot=2b68635f-b9b7-4f34-92a6-2abacbb4e87b text=\"Your downstream room requests have settled. Review the results against\" images=0 depth=1 card=true\nroom message from 127.0.0.1 through the local API (no session, no browser origin) into \"Refused room\"\n[aibot-turn] bot=3c9568cb-eaf2-4892-aeec-dfc2f0f8fe4d text=\"[Routine \\\"Cloud check\\\" — do this now:]\\nTrigger id: cc61445e-a93f-4df5-\" images=0 depth=0 card=false\n\n    at until (D:/a/ai-bot/ai-bot/server/cloud-computer-lazy.e2e.test.ts:70:36)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/cloud-computer-lazy.e2e.test.ts:581:24\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 45088.75719999999
+    },
+    {
+      "shard": 7,
+      "file": "server/comms.test.ts",
+      "fullName": "routine comms e2e on the Pi job runtime lets a section Chief create a safe operator and delegate work to it",
+      "failureMessages": [
+        "AssertionError: expected { …(25) } to match object { title: 'Product designer', …(6) }\n(19 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/server/comms.test.ts:475:24\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 1449.2007000000012
+    },
+    {
+      "shard": 7,
+      "file": "server/full-access-default.e2e.test.ts",
+      "fullName": "defaults Pi and delegated native apps to Full while preserving an explicit Ask across restart",
+      "failureMessages": [
+        "AssertionError: expected 'ask' to be 'full' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/full-access-default.e2e.test.ts:32:30\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 9329.0901
+    },
+    {
+      "shard": 7,
+      "file": "server/mcp-selection.e2e.test.ts",
+      "fullName": "imports atomically and mounts the selected MCP servers in fresh direct and room sessions",
+      "failureMessages": [
+        "AssertionError: expected 'needs-user' to be 'settled' // Object.is equality\n    at turn (D:/a/ai-bot/ai-bot/server/mcp-selection.e2e.test.ts:86:84)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/mcp-selection.e2e.test.ts:89:5\n    at withFixture (D:/a/ai-bot/ai-bot/server/mcp-selection.e2e.test.ts:24:5)\n    at D:/a/ai-bot/ai-bot/server/mcp-selection.e2e.test.ts:60:3\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 6370.0531
+    },
+    {
+      "shard": 7,
+      "file": "server/outside-lineage.e2e.test.ts",
+      "fullName": "keeps a local webhook at its bot's level without treating webhook text as a person's skill invocation",
+      "failureMessages": [
+        "AssertionError: expected 'ask' to be 'full' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/outside-lineage.e2e.test.ts:21:31\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 6230.095600000001
+    },
+    {
+      "shard": 7,
+      "file": "server/room-recovery.e2e.test.ts",
+      "fullName": "boots, starts an interrupted routine once more, and reports it back to its source room",
+      "failureMessages": [
+        "Error: expected 'waiting' to be 'completed' // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/room-recovery.e2e.test.ts:50:83\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 42485.7405
+    },
+    {
+      "shard": 7,
+      "file": "server/skill-review.e2e.test.ts",
+      "fullName": "reviews Codex application activity on the bot's configured model after the threshold",
+      "failureMessages": [
+        "AssertionError: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at turn (D:/a/ai-bot/ai-bot/server/skill-review.e2e.test.ts:47:97)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/skill-review.e2e.test.ts:49:5\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 7650.8626
+    },
+    {
+      "shard": 7,
+      "file": "server/task-record.test.ts",
+      "fullName": "a thread a bot opens while a level change is being confirmed starts at the default Full access on a bot nobody set a level on, while the open chat's grant is pending",
+      "failureMessages": [
+        "AssertionError: expected 'ask' to be 'full' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/task-record.test.ts:47:54\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+      ],
+      "duration": 117.06369999999993
+    },
+    {
+      "shard": 7,
+      "file": "server/team-lifecycle.e2e.test.ts",
+      "fullName": "retains empty teams, moves existing bots, and keeps legacy imports additive through restart",
+      "failureMessages": [
+        "AssertionError: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/server/team-lifecycle.e2e.test.ts:33:69\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 6308.227
+    },
+    {
+      "shard": 7,
+      "file": "server/webhook-restart.e2e.test.ts",
+      "fullName": "does not run a delivery twice after a process dies between the queue and ingress commits",
+      "failureMessages": [
+        "Error: expected 'waiting' to be 'completed' // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/webhook-restart.e2e.test.ts:69:44\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 25404.9886
+    },
+    {
+      "shard": 5,
+      "file": "server/check-backs.e2e.test.ts",
+      "fullName": "wakes the same bot in the same conversation at its time with no human action, and Cancel stops another",
+      "failureMessages": [
+        "Error: expected true to be false // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/check-backs.e2e.test.ts:61:50\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 21237.9668
+    },
+    {
+      "shard": 5,
+      "file": "server/claude-turn-failures.e2e.test.ts",
+      "fullName": "reports the native account's weekly limit and reset without marking Pi as signed out",
+      "failureMessages": [
+        "AssertionError: Draft the launch note with Claude.: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at Object.turn (D:/a/ai-bot/ai-bot/server/testing/local-api.ts:20:26)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/claude-turn-failures.e2e.test.ts:18:5\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 8815.7452
+    },
+    {
+      "shard": 5,
+      "file": "server/claude-turn-failures.e2e.test.ts",
+      "fullName": "delivers a native limit through the worker report to its coordinator (room: false)",
+      "failureMessages": [
+        "Error: expected false to be true // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/claude-turn-failures.e2e.test.ts:44:29\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 47945.693
+    },
+    {
+      "shard": 5,
+      "file": "server/claude-turn-failures.e2e.test.ts",
+      "fullName": "delivers a native limit through the worker report to its coordinator (room: true)",
+      "failureMessages": [
+        "Error: expected false to be true // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/claude-turn-failures.e2e.test.ts:44:29\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 48333.7113
+    },
+    {
+      "shard": 5,
+      "file": "server/claude-turn-failures.e2e.test.ts",
+      "fullName": "keeps the Pi conversation while each native delegation uses a fresh session",
+      "failureMessages": [
+        "AssertionError: Remember: Friday.: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at Object.turn (D:/a/ai-bot/ai-bot/server/testing/local-api.ts:20:26)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/claude-turn-failures.e2e.test.ts:56:5\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 8289.756999999998
+    },
+    {
+      "shard": 5,
+      "file": "server/create-bot-model.e2e.test.ts",
+      "fullName": "Chief creation uses the workspace default or a validated explicit model without inheriting permissions",
+      "failureMessages": [
+        "AssertionError: expected { …(23) } to match object { section: 'Design', …(4) }\n(19 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/server/create-bot-model.e2e.test.ts:75:54\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5070.4968
+    },
+    {
+      "shard": 5,
+      "file": "server/deepseek-variants.e2e.test.ts",
+      "fullName": "retains the DeepSeek CLI catalog and its own model while Pi owns the conversation",
+      "failureMessages": [
+        "AssertionError: Use the connected DeepSeek app.: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at turn (D:/a/ai-bot/ai-bot/server/testing/local-api.ts:20:26)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/deepseek-variants.e2e.test.ts:22:5\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 8708.7762
+    },
+    {
+      "shard": 5,
+      "file": "server/independent-threads-api.test.ts",
+      "fullName": "independent bot tasks through the isolated control surface ends a one-way notice whose recipient thread was deleted before it started, without restarting the sender",
+      "failureMessages": [
+        "Error: expected true to be false // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/independent-threads-api.test.ts:434:95\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 20760.7659
+    },
+    {
+      "shard": 5,
+      "file": "server/independent-threads-api.test.ts",
+      "fullName": "independent bot tasks through the isolated control surface preserves the continuous main chat and project files when deletion is refused, both busy and idle",
+      "failureMessages": [
+        "AssertionError: expected 'needs-user' to be 'settled' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/independent-threads-api.test.ts:457:101\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5888.579299999998
+    },
+    {
+      "shard": 5,
+      "file": "server/no-internal-cards.e2e.test.ts",
+      "fullName": "creates new bots at Full access by default, and keeps the narrower level a person picked",
+      "failureMessages": [
+        "AssertionError: expected 'ask' to be 'full' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/no-internal-cards.e2e.test.ts:81:50\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 36.23689999999988
+    },
+    {
+      "shard": 5,
+      "file": "server/no-internal-cards.e2e.test.ts",
+      "fullName": "a bot at Full changes its own profile and working folder, and a teammate's profile, with Undo on each",
+      "failureMessages": [
+        "AssertionError: expected 'ask' to be 'full' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/no-internal-cards.e2e.test.ts:90:32\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 6.33849999999984
+    },
+    {
+      "shard": 5,
+      "file": "server/no-internal-cards.e2e.test.ts",
+      "fullName": "a bot at Full sets up the team with no card, and Undo deletes the unused bot it added",
+      "failureMessages": [
+        "AssertionError: expected 'ask' to be 'full' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/no-internal-cards.e2e.test.ts:143:59\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 218.23029999999926
+    },
+    {
+      "shard": 5,
+      "file": "server/no-internal-cards.e2e.test.ts",
+      "fullName": "a bot at Full saves a team fact with no card, and Undo takes it back out",
+      "failureMessages": [
+        "Error: expected [ { …(9) } ] to deeply equal [ ObjectContaining{…} ]\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at decided (D:/a/ai-bot/ai-bot/server/no-internal-cards.e2e.test.ts:47:47)\n    at D:/a/ai-bot/ai-bot/server/no-internal-cards.e2e.test.ts:162:11\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5255.211500000001
+    },
+    {
+      "shard": 5,
+      "file": "server/no-internal-cards.e2e.test.ts",
+      "fullName": "a bot at Auto sets up the team with no card, and Undo deletes the unused bot it added",
+      "failureMessages": [
+        "AssertionError: expected 'ask' to be 'full' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/no-internal-cards.e2e.test.ts:143:59\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 173.237000000001
+    },
+    {
+      "shard": 5,
+      "file": "server/package-import.test.ts",
+      "fullName": "importing a whole team adds every part from a file: persona, picture, brief, Chief, rooms, paused routines, skills off, valueless connections, notes",
+      "failureMessages": [
+        "AssertionError: expected { …(31) } to not have property \"approvalMode\"\n    at D:/a/ai-bot/ai-bot/server/package-import.test.ts:82:22\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 1252.7085
+    },
+    {
+      "shard": 5,
+      "file": "server/place-view.e2e.test.ts",
+      "fullName": "a cloud computer that can't start, against the real server J5: no hours left says when they come back, offers the plan, and starts nothing",
+      "failureMessages": [
+        "Error: failed row wait expired: undefined\n[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:20929\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nbrand: default\nai-bot server on http://127.0.0.1:20928\n[aibot-turn] bot=93a7887f-1ab3-42a2-bace-9e80c677e55e text=\"Open the desktop.\" images=0 depth=0 card=false\nbrowser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed\n\n    at until (D:/a/ai-bot/ai-bot/server/place-view.e2e.test.ts:55:36)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/place-view.e2e.test.ts:167:17\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 33384.2984
+    },
+    {
+      "shard": 5,
+      "file": "server/place-view.e2e.test.ts",
+      "fullName": "a cloud computer that can't start, against the real server J5b: a free trial's hours used up get the plan's card too, from an Admin that sends only its words",
+      "failureMessages": [
+        "Error: failed row wait expired: undefined\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:21505\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nbrand: default\nai-bot server on http://127.0.0.1:21504\n[aibot-turn] bot=96721aa8-81fa-48e9-bf7d-c2ce754848e3 text=\"Open the desktop.\" images=0 depth=0 card=false\nbrowser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed\n[aibot-turn] bot=93a7887f-1ab3-42a2-bace-9e80c677e55e text=\"AI Bot restarted while your previous turn here was running and cut it \" images=0 depth=0 card=true\n\n    at until (D:/a/ai-bot/ai-bot/server/place-view.e2e.test.ts:55:36)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/place-view.e2e.test.ts:181:17\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 33039.6309
+    },
+    {
+      "shard": 5,
+      "file": "server/place-view.e2e.test.ts",
+      "fullName": "a cloud computer that can't start, against the real server J6: at once names the bot that holds the plan's cloud computer",
+      "failureMessages": [
+        "Error: Ada's computer wait expired: 0\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:21729\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nbrand: default\nai-bot server on http://127.0.0.1:21728\n[aibot-turn] bot=63194a9f-89a9-4995-b5d4-e8e1347bb38e text=\"Use your desktop.\" images=0 depth=0 card=false\nbrowser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed\n[aibot-turn] bot=96721aa8-81fa-48e9-bf7d-c2ce754848e3 text=\"AI Bot restarted while your previous turn here was running and cut it \" images=0 depth=0 card=true\n\n    at until (D:/a/ai-bot/ai-bot/server/place-view.e2e.test.ts:55:36)\n    at D:/a/ai-bot/ai-bot/server/place-view.e2e.test.ts:192:5\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 33669.6688
+    },
+    {
+      "shard": 5,
+      "file": "server/place-view.e2e.test.ts",
+      "fullName": "a cloud computer that can't start, against the real server J7: a relay that can't start one says so plainly, with Try again and no Boat words",
+      "failureMessages": [
+        "Error: failed row wait expired: undefined\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:21761\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nbrand: default\nai-bot server on http://127.0.0.1:21760\n[aibot-turn] bot=11408adf-ac6e-493e-951d-a27ba0b9b792 text=\"Open the desktop.\" images=0 depth=0 card=false\nbrowser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed\n[aibot-turn] bot=63194a9f-89a9-4995-b5d4-e8e1347bb38e text=\"AI Bot restarted while your previous turn here was running and cut it \" images=0 depth=0 card=true\n\n    at until (D:/a/ai-bot/ai-bot/server/place-view.e2e.test.ts:55:36)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/place-view.e2e.test.ts:211:17\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 33616.38570000001
+    },
+    {
+      "shard": 5,
+      "file": "server/place-view.e2e.test.ts",
+      "fullName": "a cloud computer that can't start, against the real server the Admin's subscription_inactive reads as Plan ended, by its code, with Manage cloud desktops",
+      "failureMessages": [
+        "Error: failed row wait expired: undefined\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:21793\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nbrand: default\nai-bot server on http://127.0.0.1:21792\n[aibot-turn] bot=9de988d4-cf08-4b77-8913-cfe23794f4d9 text=\"Open the desktop.\" images=0 depth=0 card=false\nbrowser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed\n[aibot-turn] bot=11408adf-ac6e-493e-951d-a27ba0b9b792 text=\"AI Bot restarted while your previous turn here was running and cut it \" images=0 depth=0 card=true\n\n    at until (D:/a/ai-bot/ai-bot/server/place-view.e2e.test.ts:55:36)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/place-view.e2e.test.ts:225:17\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 33313.80050000001
+    },
+    {
+      "shard": 5,
+      "file": "server/place-view.e2e.test.ts",
+      "fullName": "a cloud computer that can't start, against the real server an automatic pin that fails is cleared, and the row says the conversation is back on Auto",
+      "failureMessages": [
+        "Error: failed row wait expired: undefined\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:22177\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nbrand: default\nai-bot server on http://127.0.0.1:22176\n[aibot-turn] bot=7dd64f23-dc97-46c6-9597-4a1ccdee9e17 text=\"Carry on on the desktop.\" images=0 depth=0 card=false\nbrowser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed\n[aibot-turn] bot=9de988d4-cf08-4b77-8913-cfe23794f4d9 text=\"AI Bot restarted while your previous turn here was running and cut it \" images=0 depth=0 card=true\n\n    at until (D:/a/ai-bot/ai-bot/server/place-view.e2e.test.ts:55:36)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/place-view.e2e.test.ts:240:17\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 36933.54519999999
+    },
+    {
+      "shard": 5,
+      "file": "server/place-view.e2e.test.ts",
+      "fullName": "a cloud computer that can't start, against the real server a cloud routine that can't start its computer points at where the routine runs",
+      "failureMessages": [
+        "Error: failed row wait expired: undefined\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:19905\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nbrand: default\nai-bot server on http://127.0.0.1:19904\n[aibot-turn] bot=7dd64f23-dc97-46c6-9597-4a1ccdee9e17 text=\"AI Bot restarted while your previous turn here was running and cut it \" images=0 depth=0 card=true\nbrowser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed\n[aibot-turn] bot=b7b83489-dfc1-4273-92df-c4b49ac7a498 text=\"[Routine \\\"Desktop check\\\" — do this now:]\\nTrigger id: 3f7ef451-76e5-4d5\" images=0 depth=0 card=false\nsetup card answers for b7b83489-dfc1-4273-92df-c4b49ac7a498: failed after 1199 ms (pi-agent, engine)\n\n    at until (D:/a/ai-bot/ai-bot/server/place-view.e2e.test.ts:55:36)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/place-view.e2e.test.ts:263:17\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 34494.6513
+    },
+    {
+      "shard": 5,
+      "file": "server/presets.e2e.test.ts",
+      "fullName": "imports a library file of presets and creates bots from file and organization presets",
+      "failureMessages": [
+        "AssertionError: expected 'ask' to be 'full' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/presets.e2e.test.ts:62:34\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 4740.6013
+    },
+    {
+      "shard": 5,
+      "file": "server/skill-commands.e2e.test.ts",
+      "fullName": "calls a skill mid-message from what a person typed, never from a webhook, another bot, an app or a bot's own shell",
+      "failureMessages": [
+        "Error: expected true to be false // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at quiet (D:/a/ai-bot/ai-bot/server/skill-commands.e2e.test.ts:34:174)\n    at D:/a/ai-bot/ai-bot/server/skill-commands.e2e.test.ts:63:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 66893.37280000001
+    },
+    {
+      "shard": 5,
+      "file": "server/usage-caps.e2e.test.ts",
+      "fullName": "takes a headless server's caps from the environment, and they win over the saved ones",
+      "failureMessages": [
+        "Error: expected 'waiting' to be 'completed' // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at completed (D:/a/ai-bot/ai-bot/server/usage-caps.e2e.test.ts:36:40)\n    at D:/a/ai-bot/ai-bot/server/usage-caps.e2e.test.ts:151:9\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 64242.270800000006
+    },
+    {
+      "shard": 5,
+      "file": "src/components/ApprovalCard.test.ts",
+      "fullName": "ApprovalCard for a change that applied on its own names profile fields, the model, and the skill in plain words",
+      "failureMessages": [
+        "AssertionError: expected '<section aria-label=\"Updated 2 profil…' to contain 'Done by Scout'\n    at D:/a/ai-bot/ai-bot/src/components/ApprovalCard.test.ts:732:21\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+      ],
+      "duration": 10.89680000000044
+    },
+    {
+      "shard": 5,
+      "file": "server/data/data.e2e.test.ts",
+      "fullName": "loads, queries, shows, pages, renders and exports through the real server",
+      "failureMessages": [
+        "Error: expected false to be true // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at providerPrompt (D:/a/ai-bot/ai-bot/server/data/data.e2e.test.ts:111:70)\n    at D:/a/ai-bot/ai-bot/server/data/data.e2e.test.ts:123:26\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 27129.2832
+    },
+    {
+      "shard": 5,
+      "file": "server/perf/setup-steps.e2e.test.ts",
+      "fullName": "a direct turn's setup shows in the diagnostics: its total over the hour and on the turn's own line",
+      "failureMessages": [
+        "Error: expected false to be true // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/perf/setup-steps.e2e.test.ts:17:88\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 33990.4007
+    },
+    {
+      "shard": 1,
+      "file": "server/bot-deletion-write-failure.e2e.test.ts",
+      "fullName": "preserves conversations and scheduled work when deletion cannot save, then safely retries",
+      "failureMessages": [
+        "AssertionError: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/server/bot-deletion-write-failure.e2e.test.ts:44:71\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5166.9076
+    },
+    {
+      "shard": 1,
+      "file": "server/chat-apps.e2e.test.ts",
+      "fullName": "shows, replaces and serves a bot's page, and carries its context and its message to the engine",
+      "failureMessages": [
+        "Error: expected true to be false // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at settledTurn (D:/a/ai-bot/ai-bot/server/chat-apps.e2e.test.ts:35:28)\n    at D:/a/ai-bot/ai-bot/server/chat-apps.e2e.test.ts:52:11\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 19172.8864
+    },
+    {
+      "shard": 1,
+      "file": "server/cloud-computer-auto-sleep.e2e.test.ts",
+      "fullName": "a cloud computer goes to sleep after use and wakes on the next a bot's computer sleeps one idle window after its turn ends, and the next turn wakes it",
+      "failureMessages": [
+        "Error: Fixture wait expired: {\"id\":\"9e56ed3e-c72a-4aa6-9121-3d00a6644cdd\",\"threadId\":\"c4734f64-9d53-4969-99a6-e614091aedb8\",\"name\":\"Worker\",\"title\":\"\",\"description\":\"\",\"soul\":\"\",\"soulHash\":\"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"notifications\":true,\"approvalMode\":\"ask\",\"outbound\":{\"policy\":\"ask\"},\"color\":\"yellow\",\"mascotBody\":\"cursor\",\"unread\":false,\"modelSelection\":{\"instanceId\":\"pi-agent\",\"model\":\"uses\"},\"createdAt\":1797361082861,\"avatarUrl\":null,\"computer\":\"cloud\",\"autoApprove\":false,\"browser\":false,\"activity\":\"waiting-on-you\",\"busy\":true,\"waitingForTeammates\":false,\"mainThreadId\":\"c4734f64-9d53-4969-99a6-e614091aedb8\",\"tasks\":[{\"threadId\":\"c4734f64-9d53-4969-99a6-e614091aedb8\",\"title\":\"Fixture summary\",\"createdAt\":1797361082861,\"updatedAt\":1797361083728,\"lastThreadOrderAt\":1797361082905,\"unread\":false,\"activity\":\"waiting-on-you\",\"busy\":true,\"modelSelection\":{\"instanceId\":\"pi-agent\",\"model\":\"uses\"},\"titleFromFirstMessage\":true,\"turnStartedAt\":1797361082915,\"cwd\":\"C:\\\\Users\\\\RUNNER~1\\\\AppData\\\\Local\\\\Temp\\\\aibot-cloud-sleep-AUyQPS\\\\data\\\\task-workspaces\\\\9e56ed3e-c72a-4aa6-9121-3d00a6644cdd\\\\c4734f64-9d53-4969-99a6-e614091aedb8\",\"followsBotModel\":true,\"waitingForTeammates\":false}],\"messages\":[],\"hasMore\":true,\"activeLeafId\":\"363d6f2d-77dc-4468-b303-bc85978cecb3\"}\n[{\"method\":\"GET\",\"path\":\"/boxes\",\"at\":1797361082820}]\n[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:20931\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nbrand: default\nai-bot server on http://127.0.0.1:20930\n[aibot-turn] bot=9e56ed3e-c72a-4aa6-9121-3d00a6644cdd text=\"Take a screenshot of your desktop\" images=0 depth=0 card=false\n\n    at until (D:/a/ai-bot/ai-bot/server/cloud-computer-auto-sleep.e2e.test.ts:57:36)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/cloud-computer-auto-sleep.e2e.test.ts:190:5\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 30127.0906
+    },
+    {
+      "shard": 1,
+      "file": "server/cloud-computer-auto-sleep.e2e.test.ts",
+      "fullName": "a cloud computer goes to sleep after use and wakes on the next a turn shorter than the window on a computer already on: the window starts when the turn ends",
+      "failureMessages": [
+        "AssertionError: POST /api/bots/9e56ed3e-c72a-4aa6-9121-3d00a6644cdd/computer/provision: {\"error\":\"this bot's cloud computer is being used by an active turn — interrupt it first\"}: expected 409 to be less than 400\n    at apiOk (D:/a/ai-bot/ai-bot/server/cloud-computer-auto-sleep.e2e.test.ts:49:80)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/cloud-computer-auto-sleep.e2e.test.ts:211:5\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 7.257900000004156
+    },
+    {
+      "shard": 1,
+      "file": "server/cloud-computer-auto-sleep.e2e.test.ts",
+      "fullName": "a cloud computer goes to sleep after use and wakes on the next a person watching its live screen keeps it on; it sleeps once they stop",
+      "failureMessages": [
+        "AssertionError: POST /api/bots/9e56ed3e-c72a-4aa6-9121-3d00a6644cdd/computer/provision: {\"error\":\"this bot's cloud computer is being used by an active turn — interrupt it first\"}: expected 409 to be less than 400\n    at apiOk (D:/a/ai-bot/ai-bot/server/cloud-computer-auto-sleep.e2e.test.ts:49:80)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/cloud-computer-auto-sleep.e2e.test.ts:229:5\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 3.9095000000015716
+    },
+    {
+      "shard": 1,
+      "file": "server/cloud-computer-auto-sleep.e2e.test.ts",
+      "fullName": "a cloud computer goes to sleep after use and wakes on the next a person holding its desktop keeps it on, however briefly; handing it back starts the window",
+      "failureMessages": [
+        "AssertionError: POST /api/bots/9e56ed3e-c72a-4aa6-9121-3d00a6644cdd/computer/provision: {\"error\":\"this bot's cloud computer is being used by an active turn — interrupt it first\"}: expected 409 to be less than 400\n    at apiOk (D:/a/ai-bot/ai-bot/server/cloud-computer-auto-sleep.e2e.test.ts:49:80)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/cloud-computer-auto-sleep.e2e.test.ts:245:5\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 2.001400000001013
+    },
+    {
+      "shard": 1,
+      "file": "server/cloud-computer-auto-sleep.e2e.test.ts",
+      "fullName": "a cloud computer goes to sleep after use and wakes on the next a team's shared computer sleeps only once every bot on the team is idle",
+      "failureMessages": [
+        "AssertionError: PATCH /api/bots/dcb51a60-f2e3-4ce9-825c-79b431f7de92: {\"error\":\"A bot is working right now, so this change has to come from the desktop app or a paired device. Try again once every bot is idle.\"}: expected 409 to be less than 400\n    at apiOk (D:/a/ai-bot/ai-bot/server/cloud-computer-auto-sleep.e2e.test.ts:49:80)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at newBot (D:/a/ai-bot/ai-bot/server/cloud-computer-auto-sleep.e2e.test.ts:71:5)\n    at D:/a/ai-bot/ai-bot/server/cloud-computer-auto-sleep.e2e.test.ts:270:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 2661.015900000006
+    },
+    {
+      "shard": 1,
+      "file": "server/cloud-computer-auto-sleep.e2e.test.ts",
+      "fullName": "a cloud computer goes to sleep after use and wakes on the next after a restart, every computer this installation left on gets the same idle window",
+      "failureMessages": [
+        "TypeError: Cannot set properties of undefined (setting 'state')\n    at D:/a/ai-bot/ai-bot/server/cloud-computer-auto-sleep.e2e.test.ts:295:77\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 22.38420000000042
+    },
+    {
+      "shard": 1,
+      "file": "server/cloud-computer-auto-sleep.e2e.test.ts",
+      "fullName": "a cloud computer goes to sleep after use and wakes on the next a routine due within 30 minutes keeps its bot's computer on; paused, two hours away, or with the computer off, it does not",
+      "failureMessages": [
+        "TypeError: fetch failed"
+      ],
+      "duration": 1.334499999997206
+    },
+    {
+      "shard": 1,
+      "file": "server/cloud-computer-auto-sleep.e2e.test.ts",
+      "fullName": "a cloud computer goes to sleep after use and wakes on the next a teammate's routine keeps the team's shared computer on; one for a teammate whose computer is off does not",
+      "failureMessages": [
+        "TypeError: fetch failed"
+      ],
+      "duration": 1.0402000000030966
+    },
+    {
+      "shard": 1,
+      "file": "server/cursor-reply-failure.e2e.test.ts",
+      "fullName": "reports a delegated Cursor failure without leaking its raw error or changing the Pi connection",
+      "failureMessages": [
+        "AssertionError: Post the queue.: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at Object.turn (D:/a/ai-bot/ai-bot/server/testing/local-api.ts:20:26)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/cursor-reply-failure.e2e.test.ts:24:5\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 9068.5777
+    },
+    {
+      "shard": 1,
+      "file": "server/cursor-reply-failure.e2e.test.ts",
+      "fullName": "retries only the requested native work inside the existing Pi conversation",
+      "failureMessages": [
+        "AssertionError: CURSOR_FIRST_MOSS: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at Object.turn (D:/a/ai-bot/ai-bot/server/testing/local-api.ts:20:26)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/cursor-reply-failure.e2e.test.ts:39:5\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 8469.027399999999
+    },
+    {
+      "shard": 1,
+      "file": "server/cursor-reply-failure.e2e.test.ts",
+      "fullName": "lets a Pi routine retry a failed native operation without retrying the entire primary turn",
+      "failureMessages": [
+        "Error: expected false to be true // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/cursor-reply-failure.e2e.test.ts:70:131\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 37350.2038
+    },
+    {
+      "shard": 1,
+      "file": "server/grok-own-mcp-http.e2e.test.ts",
+      "fullName": "delegates the same data tools to Grok over stdio or HTTP without forwarding Bot management",
+      "failureMessages": [
+        "AssertionError: expected 'needs-user' to be 'settled' // Object.is equality\n    at turn (D:/a/ai-bot/ai-bot/server/grok-own-mcp-http.e2e.test.ts:45:98)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/grok-own-mcp-http.e2e.test.ts:57:29\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5676.6332999999995
+    },
+    {
+      "shard": 1,
+      "file": "server/held-unread.e2e.test.ts",
+      "fullName": "holds a conversation marked unread with it open against being on screen, in every window, until it is opened or answered",
+      "failureMessages": [
+        "Error: expected false to be true // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at answered (D:/a/ai-bot/ai-bot/server/held-unread.e2e.test.ts:26:85)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/held-unread.e2e.test.ts:40:5\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 33963.3461
+    },
+    {
+      "shard": 1,
+      "file": "server/held-unread.e2e.test.ts",
+      "fullName": "ends the mark, in every window, when a routine reports into the conversation, so being on screen reads it again",
+      "failureMessages": [
+        "Error: expected undefined to be 'posted' // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/held-unread.e2e.test.ts:104:28\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 34048.915100000006
+    },
+    {
+      "shard": 1,
+      "file": "server/hosted-desktop.e2e.test.ts",
+      "fullName": "keeps the bot's own engine on the cloud computer, and a failed place never breaks the bot",
+      "failureMessages": [
+        "AssertionError: expected 'needs-user' to be 'failed' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/hosted-desktop.e2e.test.ts:202:116\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 8609.4533
+    },
+    {
+      "shard": 1,
+      "file": "server/mcp-own-servers.e2e.test.ts",
+      "fullName": "a bot's server from a conversation folder is kept in its own folder, and a server that doesn't start rides along on no bot's turns",
+      "failureMessages": [
+        "AssertionError: expected 'Saved MCP server sketch switched off.…' to be 'Added MCP server sketch and turned it…' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/mcp-own-servers.e2e.test.ts:53:24\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5060.949299999999
+    },
+    {
+      "shard": 1,
+      "file": "server/mcp-restart.e2e.test.ts",
+      "fullName": "reloads the MCP configuration on Pi's next turn after restart or disable and enable, preserving the one-use key",
+      "failureMessages": [
+        "AssertionError: expected 'Saved MCP server mail switched off. A…' to contain 'Test: it started and listed its tools'\n    at D:/a/ai-bot/ai-bot/server/mcp-restart.e2e.test.ts:57:29\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5001.425
+    },
+    {
+      "shard": 1,
+      "file": "server/routine-recovery.e2e.test.ts",
+      "fullName": "recovers a routine interrupted while Pi was waiting for a connected ACP CLI",
+      "failureMessages": [
+        "Error: expected false to be true // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/routine-recovery.e2e.test.ts:200:114\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 48284.10519999999
+    },
+    {
+      "shard": 1,
+      "file": "server/surface-pins.e2e.test.ts",
+      "fullName": "surface pin provenance against the real server clears a select_computer pin to a cloud computer that fails, and keeps a person's pin",
+      "failureMessages": [
+        "Error: Fixture wait expired: undefined\nbot box: off (not-cloud)\nai-bot webhook receiver on http://127.0.0.1:21091\nAI Bot local edition\nlocal requests: owner trust (self-hosted default)\nbrand: default\nai-bot server on http://127.0.0.1:21090\nsetup card answers for ee06290c-3bfe-4ca1-bdf3-37712416c162: failed after 74 ms (fixture, engine)\n[aibot-turn] bot=ee06290c-3bfe-4ca1-bdf3-37712416c162 text=\"Open Chrome on the cloud computer.\" images=0 depth=0 card=false\nbrowser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed\n[aibot-turn] bot=ee06290c-3bfe-4ca1-bdf3-37712416c162 text=\"The computer selection is now the cloud computer. Continue the user's \" images=0 depth=0 card=false\n\n    at until (D:/a/ai-bot/ai-bot/server/surface-pins.e2e.test.ts:60:36)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/surface-pins.e2e.test.ts:557:24\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 24091.699600000007
+    },
+    {
+      "shard": 1,
+      "file": "server/surface-pins.e2e.test.ts",
+      "fullName": "surface pin provenance against the real server never takes a relayed line's conversation for where the person writes, when select_computer continues its turn",
+      "failureMessages": [
+        "AssertionError: expected { Object (error) } to match object { status: 'pending', surface: 'cloud' }\n(1 matching property omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/server/surface-pins.e2e.test.ts:607:35\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 4820.177499999991
+    },
+    {
+      "shard": 1,
+      "file": "server/thread-folder-settings.e2e.test.ts",
+      "fullName": "keeps Pi and delegated CLI work in the selected chat, assignment and room folders",
+      "failureMessages": [
+        "AssertionError: expected { status: 'needs-user', …(8) } to match object { status: 'settled' }\n(34 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at send (D:/a/ai-bot/ai-bot/server/thread-folder-settings.e2e.test.ts:19:114)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/thread-folder-settings.e2e.test.ts:30:19\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 5225.6921
+    },
+    {
+      "shard": 3,
+      "file": "server/full-access-workflows.e2e.test.ts",
+      "fullName": "applies requested Full Access workflows through MCP without duplicate approvals, and the same changes apply in an Ask task with Undo",
+      "failureMessages": [
+        "AssertionError: expected { …(23) } to match object { section: 'Operations', …(4) }\n(21 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/server/full-access-workflows.e2e.test.ts:162:61\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 14734.946899999999
+    },
+    {
+      "shard": 3,
+      "file": "server/index.test.ts",
+      "fullName": "harness HTTP API restores a live unanswered provider question after a server restart",
+      "failureMessages": [
+        "Error: expected false to be true // Object.is equality\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at readJsonFileWhenReady (D:/a/ai-bot/ai-bot/server/index.test.ts:358:19)\n    at D:/a/ai-bot/ai-bot/server/index.test.ts:1376:22\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 16694.3073
+    },
+    {
+      "shard": 3,
+      "file": "server/index.test.ts",
+      "fullName": "harness HTTP API parks the turn at the wait ceiling and resumes when the computer frees",
+      "failureMessages": [
+        "Error: expected '{\"messages\":[{\"id\":\"a35addcf-cef3-40c…' to match /Waiting for its turn on this computer/\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/index.test.ts:3797:29\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 17924.187300000005
+    },
+    {
+      "shard": 3,
+      "file": "server/index.test.ts",
+      "fullName": "harness HTTP API routes a goal run around a member parked at the computer wait ceiling and never runs that step again",
+      "failureMessages": [
+        "Error: expected { working: true, …(4) } to deeply equal { working: false, …(4) }\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/index.test.ts:4050:31\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 25703.055600000007
+    },
+    {
+      "shard": 3,
+      "file": "server/index.test.ts",
+      "fullName": "harness HTTP API sets a team-wide level on the main chat and completed execution threads at every supported Pi level",
+      "failureMessages": [
+        "AssertionError: expected 'ask' to be 'full' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/index.test.ts:7352:35\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 1118.6319999999832
+    },
+    {
+      "shard": 3,
+      "file": "server/index.test.ts",
+      "fullName": "harness HTTP API asks for the local-computer warning when a team-wide Auto reaches a thread not on Auto yet",
+      "failureMessages": [
+        "AssertionError: expected 'ask' to be 'full' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/index.test.ts:7386:35\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 1394.953999999998
+    },
+    {
+      "shard": 3,
+      "file": "server/index.test.ts",
+      "fullName": "bot memory API builds a plain-language overview from a bot's real settings and history",
+      "failureMessages": [
+        "AssertionError: expected [ …(5) ] to deeply equal [ 'Has no connected apps.', …(2) ]\n    at D:/a/ai-bot/ai-bot/server/index.test.ts:13130:31\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 515.3130000000237
+    },
+    {
+      "shard": 3,
+      "file": "server/loop-guard.e2e.test.ts",
+      "fullName": "leaves repeated Pi tool failures alone when off, warns at five, and stops only with a stop threshold",
+      "failureMessages": [
+        "Error: expected 0 to be greater than or equal to 12\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at start (D:/a/ai-bot/ai-bot/server/loop-guard.e2e.test.ts:28:78)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at D:/a/ai-bot/ai-bot/server/loop-guard.e2e.test.ts:39:19\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 35238.6032
+    },
+    {
+      "shard": 3,
+      "file": "server/session-credentials.e2e.test.ts",
+      "fullName": "honours a Pi conversation's credential only while a turn runs, and retires it on Stop, downgrade and deletion",
+      "failureMessages": [
+        "AssertionError: expected 'ask' to be 'full' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/session-credentials.e2e.test.ts:126:34\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 7542.830900000001
+    },
+    {
+      "shard": 3,
+      "file": "server/team-backup.test.ts",
+      "fullName": "additive portable team backups carries tool restrictions through backup and import without restoring execution grants",
+      "failureMessages": [
+        "AssertionError: expected 'ask' to be 'full' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/team-backup.test.ts:92:82\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+      ],
+      "duration": 386.30550000000017
+    },
+    {
+      "shard": 3,
+      "file": "server/team-backup.test.ts",
+      "fullName": "additive portable team backups round-trips all bots, sections, Chiefs, rooms, tasks and branches without changing originals",
+      "failureMessages": [
+        "AssertionError: expected 'ask' to be 'full' // Object.is equality\n    at D:/a/ai-bot/ai-bot/server/team-backup.test.ts:201:44\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+      ],
+      "duration": 368.99029999999993
+    },
+    {
+      "shard": 3,
+      "file": "server/team-backup.test.ts",
+      "fullName": "additive portable team backups strips injected permissions, IDs and live actions from untrusted files",
+      "failureMessages": [
+        "AssertionError: expected 'ask' to be undefined\n    at D:/a/ai-bot/ai-bot/server/team-backup.test.ts:358:35\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:302:11\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:26\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2326:20\n    at new Promise (<anonymous>)\n    at runWithCancel (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2323:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2305:20\n    at new Promise (<anonymous>)\n    at runWithTimeout (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2272:10)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:2956:64"
+      ],
+      "duration": 359.6400000000003
+    },
+    {
+      "shard": 3,
+      "file": "server/team-setup.e2e.test.ts",
+      "fullName": "keeps group and model management with the person, and lets a Chief create and undo an ordinary specialist",
+      "failureMessages": [
+        "AssertionError: expected { …(23) } to match object { approvalMode: 'full', …(1) }\n(24 matching properties omitted from actual)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1283:10)\n    at Proxy.<anonymous> (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+expect@4.1.11/node_modules/@vitest/expect/dist/index.js:1156:15)\n    at Proxy.methodWrapper (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/chai@6.2.2/node_modules/chai/index.js:1700:25)\n    at D:/a/ai-bot/ai-bot/server/team-setup.e2e.test.ts:41:62\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 6692.9011
+    },
+    {
+      "shard": 3,
+      "file": "server/tool-stall.e2e.test.ts",
+      "fullName": "stops a silent turn but spares one whose tool is still running",
+      "failureMessages": [
+        "Error: expected '{\"bot\":{\"id\":\"4136bbbe-3b39-46ab-8c85…' to contain '\"text\":\"done\"'\n    at Proxy.__VITEST_POLL_CHAIN__ (file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/vitest@4.1.11_@types+node@2_d76424852c9d79fcae14e2034e6483e5/node_modules/vitest/dist/chunks/test.DNmyFkvJ.js:3748:47)\n    at D:/a/ai-bot/ai-bot/server/tool-stall.e2e.test.ts:53:79\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 35746.2294
+    },
+    {
+      "shard": 3,
+      "file": "src/hooks/use-remembered-side-panel.dom.test.ts",
+      "fullName": "opens the panel again after Settings closes it",
+      "failureMessages": [
+        "AssertionError: expected 'computer' to be null\n    at D:/a/ai-bot/ai-bot/src/hooks/use-remembered-side-panel.dom.test.ts:149:19\n    at file:///D:/a/ai-bot/ai-bot/node_modules/.pnpm/@vitest+runner@4.1.11/node_modules/@vitest/runner/dist/chunk-artifact.js:1903:20"
+      ],
+      "duration": 7.961299999999937
+    }
+  ]
+}

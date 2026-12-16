@@ -1,0 +1,33 @@
+{
+  "phase": "stashed",
+  "createdAt": "2026-12-16T03:04:40.627Z",
+  "head": "47da6c7b70e4b90812c642bf6e484eb00ee42c7a",
+  "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/windowlight-surface-20261216/index.html",
+  "sha256": "2d9de1f2c0bbe7c7a4a9e9b5721024022c5415017d9f50bc6105d7acf461740a",
+  "size": 21713,
+  "baseSha256": "d4b69b350f01e0f796c21cca06780ed8d2854799766dfdafd5ddcaf4b0893064",
+  "priorStashes": [
+    "7f42fa0169ced681a5f0903b4f5c0923404d7e63",
+    "299a4b67d67140e35081055872c04924d4fedda0"
+  ],
+  "pause": {
+    "checkedAt": "2026-12-16T03:04:33.368Z",
+    "sharedRepositoryReadOnly": true,
+    "backgroundWriters": 0,
+    "userAuthorizedBothUiThreads": true,
+    "threads": [
+      {
+        "id": "01a255de-6ddf-7401-bf47-ea6eb26574a3",
+        "statement": "我已暂停仓库写入。本次仅查看和截图，未修改原型，也没有新增后台写入。"
+      },
+      {
+        "id": "01a27a87-a5be-7d52-a99c-abdd094866ee",
+        "statement": "共享仓库继续保持只读。高保真设计和验证记录已保存在独立目录，等待交接解除后再同步。"
+      }
+    ]
+  },
+  "stash": "19b6c7ccfa65f5186b653a4bd41ba75f235ef8f4",
+  "unfinishedDesignExcludedFromRelease": true,
+  "otherClosingBytesUnchanged": true,
+  "restoreAfterClosingVerification": true
+}

@@ -1,0 +1,1638 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/team-setup.e2e.test.ts (1 test) 12934ms
+   ✓ keeps group and model management with the person, and lets a Chief create and undo an ordinary specialist  12930ms
+ ✓ server/delta-context.e2e.test.ts (48 tests | 47 skipped) 18868ms
+   ✓ records a teammate using the Codex application once when completion precedes acknowledgement  18864ms
+ ❯ server/group-local-vm.e2e.test.ts (52 tests | 5 failed | 47 skipped) 96667ms
+     ↓ stops an idle shared VM without deleting it, remembers why across restart, and starts it again
+     ↓ resumes an existing per-bot VM even at the instance cap
+     ↓ cleans the remaining rooms after one cleanup operation fails
+     ↓ removes an interrupted fixture room before another room takes the shared desktop
+     ↓ provisions concurrent cold pool seats (existing per-bot desktops: false)
+     ↓ provisions concurrent cold pool seats (existing per-bot desktops: true)
+     ↓ recovers only previously provisioned Auto VMs after idle removal and server restart, within the instance cap
+     ↓ executes and attaches only for the current VM owner, respecting takeover and expiry
+     ↓ claims an Auto VM on its first shell command without needing a screenshot
+     × does not stall an admitted turn waiting for another turn's shared computer 17854ms
+     × chat selection starts or provisions a configured cloud computer (wake) only after selecting it 17532ms
+     × chat selection starts or provisions a configured cloud computer (removed) only after selecting it 17506ms
+     × chat selection starts or provisions a configured cloud computer (missing-auto) only after selecting it 17031ms
+     ↓ lets a chat tool select Auto, replaces tools after completion, and continues the same user message once
+     ↓ lets a chat tool's Auto start a stopped private desktop before waking a sleeping cloud computer
+     ↓ does not continue a computer selection after stop
+     ↓ does not continue a computer selection after failure
+     ↓ does not continue a computer selection after off
+     ↓ does not continue a computer selection after manual-selection
+     ↓ does not continue a computer selection after new-request
+     ↓ runs successive direct tasks on their pinned Local VM despite a Cloud profile default
+     ↓ recovers a direct shared VM after a missing completion
+     ↓ recovers a direct per-bot VM after a missing completion
+     ↓ keeps a replacement shared VM turn after a late completion (new task: false)
+     ↓ keeps a replacement shared VM turn after a late completion (new task: true)
+     ↓ keeps a replacement per-bot VM turn after a late completion (new task: false)
+     ↓ keeps a replacement per-bot VM turn after a late completion (new task: true)
+     ↓ mounts a channel speaker's own This computer destination behind the control gate
+     ↓ says why This computer cannot mount in a channel instead of dispatching without the promised tools
+     × runs a channel speaker's own Cloud destination on its own engine with its Boat, waking it first 16372ms
+     ↓ releases a failed readiness claim so the bot and room can run again
+     ↓ does not dispatch after Stop during readiness and releases the old lease
+     ↓ does not dispatch after a stall during delayed room setup and the room can run again
+     ↓ says which limit stopped a rerun room turn that stalled during delayed room setup
+     ↓ says which limit stopped a room turn that stalled during VM readiness, though setup ends before the turn has an outcome
+     ↓ revokes the previous member and rejects cross-bot control after a shared desktop handoff
+     ↓ denies computer access when an otherwise active speaker's lease expires
+     ↓ never trips the lazy first-screen-call claim on an eagerly claimed turn
+     ↓ parks an eager Auto VM wait and resumes with its computer after the holder stops
+     ↓ keeps a turn parked while a person holds the shared VM, and resumes it on the hand-back
+     ↓ runs a screen-less Auto turn to completion while another thread holds the Local VM (issue #1361 AC1)
+     ↓ claims a lazily attached Auto VM on the first screen call and proceeds on release (issue #1361 AC2)
+     ↓ tells a waiting turn its queue place without naming the private task that holds the computer, then parks it without a failure
+     ↓ says its own desktop is not ready, not that another thread has it, while nobody holds it
+     ↓ stops saying another thread has it once the turn holds the seat and only its desktop is still getting ready
+     ↓ answers with the person's hold, not another thread, when a person takes the shared VM during a queued call
+     ↓ does not perform a queued call after a person took the shared VM and handed it back at once while it waited
+     ↓ ends the turn with a terminal error after a rejected lazy claim (issues #1361 F1, #1369)
+     ↓ lets an uncontended first screen call through with an honest answer (issue #1361 AC3)
+     ↓ releases everything a rejected lazy claim took, so the next turn gets the VM (issue #1361 F2)
+     ↓ releases timeout bookkeeping after the interrupt grace period
+     ↓ releases stall bookkeeping after the interrupt grace period
+stdout | server/independent-threads-api.test.ts > independent bot tasks through the isolated control surface > ends a one-way notice whose recipient thread was deleted before it started, without restarting the sender
+{"url":"http://127.0.0.1:20000","pid":50700,"dataDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-xy6JJj","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797363055683-37432.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797363055683-37432.log.json"}
+
+stdout | server/independent-threads-api.test.ts > independent bot tasks through the isolated control surface > preserves the continuous main chat and project files when deletion is refused, both busy and idle
+{"url":"http://127.0.0.1:22272","pid":42940,"dataDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-eUdhEi","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797363072320-37432.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797363072320-37432.log.json"}
+
+ ✓ server/independent-threads-api.test.ts (16 tests | 14 skipped) 33208ms
+     ✓ ends a one-way notice whose recipient thread was deleted before it started, without restarting the sender  16644ms
+     ✓ preserves the continuous main chat and project files when deletion is refused, both busy and idle  16557ms
+ ❯ server/cloud-computer-auto-sleep.e2e.test.ts (9 tests | 8 failed | 1 skipped) 44141ms
+     × a bot's computer sleeps one idle window after its turn ends, and the next turn wakes it 30139ms
+     × a turn shorter than the window on a computer already on: the window starts when the turn ends 12ms
+     × a person watching its live screen keeps it on; it sleeps once they stop 7ms
+     × a person holding its desktop keeps it on, however briefly; handing it back starts the window 4ms
+     × a team's shared computer sleeps only once every bot on the team is idle 2663ms
+     × after a restart, every computer this installation left on gets the same idle window 30ms
+     × a routine due within 30 minutes keeps its bot's computer on; paused, two hours away, or with the computer off, it does not 2ms
+     × a teammate's routine keeps the team's shared computer on; one for a teammate whose computer is off does not 2ms
+     ↓ never touches a VPS: its activity starts no idle stop of any kind
+ ❯ server/surface-pins.e2e.test.ts (13 tests | 2 failed | 11 skipped) 46011ms
+     ↓ marks a person's thread pin as theirs and clears provenance with the pin
+     ↓ still refuses to change a busy thread's surface
+     ↓ sweeps only conflicting auto pins when Works on is set, and nothing when it returns to Auto
+     ↓ preserves pre-provenance user pins at boot and after Works on changes
+     ↓ mounts the VM for a turn into a thread auto-pinned to this computer
+     ↓ mounts the built-in browser beside the computer in a person's thread and in a thread a teammate opened
+     ↓ records future auto pins and moves them when Works on changes
+     ↓ keeps a person's pin when Works on changes under it
+     ↓ runs two threads of one bot on two computers at once, and keeps each choice to its own thread
+     ↓ never puts a thread chosen for the Local VM on this computer when the VM can't be had
+     × clears a select_computer pin to a cloud computer that fails, and keeps a person's pin 33345ms
+     × never takes a relayed line's conversation for where the person writes, when select_computer continues its turn 12611ms
+     ↓ lets a teammate's hand-off move to the built-in browser only, and returns the result from there
+ ✓ server/check-backs.e2e.test.ts (2 tests | 1 skipped) 75660ms
+   ✓ wakes the same bot in the same conversation at its time with no human action, and Cancel stops another  75655ms
+ ❯ server/cloud-computer-lazy.e2e.test.ts (14 tests | 2 failed | 12 skipped) 85959ms
+     ↓ choosing Cloud computer and opening the Computer panel create and wake nothing
+     ↓ a plain chat on Cloud computer makes no relay call at all
+     ↓ resumes cloud computer access in the same Pi chat and revokes it on interrupt
+     ↓ a room message to a member on Cloud computer makes no relay call either
+     ↓ the first computer call creates the cloud computer exactly once and says so in the chat
+     ↓ with automatic replacement switched off, a computer whose machine is gone is never deleted by itself: the bot and the person are told once, and Replace computer replaces it
+     ↓ by default, a computer whose machine is gone is set aside (never deleted) on its next use for a new one, and the bot and the person are told once
+     ↓ an invalid model key is reported in the chat without calling the desktop relay
+     ↓ a tool selection without the computer is refused before any relay call, and select_computer does not offer it
+     ↓ select_computer counts the cloud computer this turn mounted as chosen before it starts: no restart, no pin
+     ↓ work handed to a bot on Auto runs on that bot's own cloud computer; a consult, and a bot with none, get no computer
+     × a room member whose cloud computer can't start says why in the room, once, under its own name 30154ms
+     × a cloud routine whose computer can't start records that cause on its run 45106ms
+     ↓ copies files between the cloud computer and the folder the turn works in, in a chat and in a room
+ ❯ server/place-view.e2e.test.ts (7 tests | 7 failed) 295644ms
+     × J5: no hours left says when they come back, offers the plan, and starts nothing 40713ms
+     × J5b: a free trial's hours used up get the plan's card too, from an Admin that sends only its words 40449ms
+     × J6: at once names the bot that holds the plan's cloud computer 41007ms
+     × J7: a relay that can't start one says so plainly, with Try again and no Boat words 41541ms
+     × the Admin's subscription_inactive reads as Plan ended, by its code, with Manage cloud desktops 40618ms
+     × an automatic pin that fails is cleared, and the row says the conversation is back on Auto 50539ms
+     × a cloud routine that can't start its computer points at where the routine runs 40712ms
+ ✓ server/usage-caps.e2e.test.ts (3 tests | 2 skipped) 13928ms
+   ✓ takes a headless server's caps from the environment, and they win over the saved ones  13924ms
+ ✓ server/direct-coordination.e2e.test.ts (43 tests | 42 skipped) 16915ms
+   ✓ uses recipient bot defaults for its new task, never the sender's or its selected old thread's settings  16910ms
+ ✓ server/no-internal-cards.e2e.test.ts (9 tests | 4 skipped) 21304ms
+     ✓ sets up the team with no card, and Undo deletes the unused bot it added  465ms
+stdout | server/full-access-workflows.e2e.test.ts > applies requested Full Access workflows through MCP without duplicate approvals, and the same changes apply in an Ask task with Undo
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797363709188-20080.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797363709188-20080.log.full-access.json"}
+
+ ✓ server/full-access-workflows.e2e.test.ts (1 test) 52470ms
+   ✓ applies requested Full Access workflows through MCP without duplicate approvals, and the same changes apply in an Ask task with Undo  52466ms
+ ✓ server/org-library.test.ts (36 tests | 35 skipped) 3141ms
+     ✓ adds a team with skills on, routines paused, and every record stamped  3135ms
+stdout | server/mcp-selection.e2e.test.ts > imports atomically and mounts the selected MCP servers in fresh direct and room sessions
+{"url":"http://127.0.0.1:22560","pid":39856,"dataDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-bHHyLR","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797363769571-48172.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797363769571-48172.log.mcp-selection.json","fixtureRemoved":true,"exitCode":0}
+
+ ✓ server/mcp-selection.e2e.test.ts (2 tests | 1 skipped) 21217ms
+   ✓ imports atomically and mounts the selected MCP servers in fresh direct and room sessions  21213ms
+ ✓ server/mcp-sign-in-card.e2e.test.ts (2 tests) 26404ms
+   ✓ a bot adds an OAuth server and asks the person to sign in; they sign in on the provider's page and the bot carries on by itself with the server's tools  12373ms
+   ✓ Not now tapped while the bot's turn is still running reaches the bot once the turn parks  14027ms
+ ✓ server/hosted-desktop.e2e.test.ts (1 test) 22578ms
+   ✓ keeps the bot's own engine on the cloud computer, and a failed place never breaks the bot  22574ms
+ ✓ server/package-import.test.ts (14 tests | 13 skipped) 1420ms
+     ✓ adds every part from a file: persona, picture, brief, Chief, rooms, paused routines, skills off, valueless connections, notes  1416ms
+ ✓ server/presets.test.ts (10 tests | 9 skipped) 1611ms
+     ✓ adds a file preset's skills switched off, its playbooks and starter notes, and stamps where it came from  1606ms
+ ✓ server/data/data.e2e.test.ts (1 test) 31552ms
+   ✓ loads, queries, shows, pages, renders and exports through the real server  31548ms
+ ✓ server/tool-scope.e2e.test.ts (9 tests | 7 skipped) 28847ms
+   ✓ saves selection changes during direct and room turns and requires a trusted widening path  13491ms
+   ✓ carries the latest original tool selection into fresh direct and room MCP connections  15353ms
+stdout | server/presets.e2e.test.ts > imports a library file of presets and creates bots from file and organization presets
+{"fixture":{"url":"http://127.0.0.1:21376","pid":2320,"dataDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-OnP7Gr","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797363920314-52148.log"}}
+
+ ✓ server/presets.e2e.test.ts (2 tests | 1 skipped) 11616ms
+   ✓ imports a library file of presets and creates bots from file and organization presets  11612ms
+ ✓ server/waits.e2e.test.ts (2 tests) 52097ms
+   ✓ waits for a file with no AI, posts once in the asked chat, notifies, and continues there; Cancel on its card stops another  26085ms
+   ✓ continues successive waits in the same authorized chat after each completion  26008ms
+ ✓ server/held-unread.e2e.test.ts (2 tests) 30638ms
+   ✓ holds a conversation marked unread with it open against being on screen, in every window, until it is opened or answered  15797ms
+   ✓ ends the mark, in every window, when a routine reports into the conversation, so being on screen reads it again  14837ms
+stdout | server/chat-apps.e2e.test.ts > shows, replaces and serves a bot's page, and carries its context and its message to the engine
+{"evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797364023359-21936.log.chat-apps.json","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797364023359-21936.log"}
+
+ ✓ server/chat-apps.e2e.test.ts (1 test) 17561ms
+   ✓ shows, replaces and serves a bot's page, and carries its context and its message to the engine  17556ms
+stdout | server/bot-deletion-write-failure.e2e.test.ts > preserves conversations and scheduled work when deletion cannot save, then safely retries
+{"evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797364043859-45472.log.bot-deletion-write-failure.json","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797364043859-45472.log","fixtureRemoved":true}
+
+ ✓ server/bot-deletion-write-failure.e2e.test.ts (1 test) 15088ms
+   ✓ preserves conversations and scheduled work when deletion cannot save, then safely retries  15083ms
+ ✓ server/claude-turn-failures.e2e.test.ts (4 tests) 108659ms
+   ✓ reports the native account's weekly limit and reset without marking Pi as signed out  24188ms
+   ✓ delivers a native limit through the worker report to its coordinator (room: false)  28933ms
+   ✓ delivers a native limit through the worker report to its coordinator (room: true)  26831ms
+   ✓ keeps the Pi conversation while each native delegation uses a fresh session  28703ms
+stdout | server/digest-control.e2e.test.ts > records independent turns and room speakers through the shared control fixture
+Digest control evidence saved.
+
+ ✓ server/digest-control.e2e.test.ts (2 tests | 1 skipped) 19479ms
+   ✓ records independent turns and room speakers through the shared control fixture  19475ms
+ ✓ server/pause-all.e2e.test.ts (1 test) 23634ms
+   ✓ pausing every bot stops what the routines spend, each due run leaving its row, and resuming brings them back  11741ms
+ ✓ server/replay-tool-history.e2e.test.ts (1 test) 21361ms
+   ✓ rebuilds Pi with compact tool history only when enabled and keeps raw tool bodies out of replay  21357ms
+ ✓ server/routine-recovery.e2e.test.ts (9 tests | 8 skipped) 54526ms
+   ✓ recovers a routine interrupted while Pi was waiting for a connected ACP CLI  54522ms
+ ✓ server/runtime-roots.e2e.test.ts (12 tests | 11 skipped) 17583ms
+   ✓ T10 parks a teammate's turn on its credential card, tells the Chief at once, and the key answers the teammate  17578ms
+ ❯ server/room-recovery.e2e.test.ts (2 tests | 1 failed | 1 skipped) 21515ms
+   × boots, starts an interrupted routine once more, and reports it back to its source room 21511ms
+   ↓ keeps a routine waiting through a restart, reruns its cut teammate once, and completes it
+ ✓ server/unattended-turn-limits.e2e.test.ts (2 tests) 56121ms
+   ✓ with the limits off, a looping run makes every call it wants to  25505ms
+   ✓ a run repeating one failure is stopped at the loop guard's count, and one that keeps going at its request limit, each with one line  30611ms
+ ✓ server/acp-context-reports.e2e.test.ts (3 tests) 76179ms
+   ✓ keeps a delegated ACP context reading separate from the Pi conversation budget  25723ms
+   ✓ does not reset a room's Pi context because its delegated ACP app reports a nearly full context  25420ms
+   ✓ shows delegated ACP plan activity only while the device's plan-lines setting is enabled  25032ms
+ ✓ server/skill-commands.e2e.test.ts (1 test) 34189ms
+   ✓ calls a skill mid-message from what a person typed, never from a webhook, another bot, an app or a bot's own shell  34185ms
+ ✓ server/cursor-reply-failure.e2e.test.ts (3 tests) 79484ms
+   ✓ reports a delegated Cursor failure without leaking its raw error or changing the Pi connection  23771ms
+   ✓ retries only the requested native work inside the existing Pi conversation  28808ms
+   ✓ lets a Pi routine retry a failed native operation without retrying the entire primary turn  26902ms
+ ✓ server/outside-lineage.e2e.test.ts (2 tests | 1 skipped) 11786ms
+   ✓ keeps a local webhook at its bot's level without treating webhook text as a person's skill invocation  11782ms
+stdout | server/grok-own-mcp-http.e2e.test.ts > delegates the same data tools to Grok over stdio or HTTP without forwarding Bot management
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797364622531-37696.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797364622531-37696.log.grok-own-mcp.json"}
+
+ ✓ server/grok-own-mcp-http.e2e.test.ts (1 test) 19198ms
+   ✓ delegates the same data tools to Grok over stdio or HTTP without forwarding Bot management  19195ms
+ ✓ server/mcp-restart.e2e.test.ts (1 test) 17871ms
+   ✓ reloads the MCP configuration on Pi's next turn after restart or disable and enable, preserving the one-use key  17867ms
+ ✓ server/mcp-own-servers.e2e.test.ts (1 test) 14214ms
+   ✓ a bot's server from a conversation folder is kept in its own folder, and a server that doesn't start rides along on no bot's turns  14210ms
+ ✓ server/full-access-default.e2e.test.ts (1 test) 40280ms
+   ✓ starts at Ask, delegates native apps after Full is chosen, and preserves Ask across restart  40276ms
+ ✓ server/server-writes.e2e.test.ts (2 tests) 30632ms
+   ✓ a turn and a routine run cut by SIGKILL keep everything saved so far  15484ms
+   ✓ a turn and a routine run cut by SIGTERM keep everything saved so far  15144ms
+ ✓ server/acp-recovery.e2e.test.ts (2 tests) 52972ms
+   ✓ recovers a failed ACP delegation inside the same Pi conversation without replaying native work (partial output: false)  25544ms
+   ✓ recovers a failed ACP delegation inside the same Pi conversation without replaying native work (partial output: true)  27425ms
+ ✓ server/session-credentials.e2e.test.ts (3 tests | 2 skipped) 17740ms
+   ✓ honours a Pi conversation's credential only while a turn runs, and retires it on Stop, downgrade and deletion  17735ms
+ ✓ server/control-ai-bot.test.ts (20 tests | 18 skipped) 28528ms
+     ✓ records real Pi tool success and failure with secrets redacted from the API and database  14737ms
+     ✓ launches, drives a real fake-engine turn, and removes only its test data  13786ms
+ ✓ server/voice-notes-loop-guard.e2e.test.ts (1 test) 28833ms
+   ✓ keeps a recorded note when the loop guard stops the turn, and with every reply on, says why it stopped  28829ms
+ ✓ server/group-thread-usage.e2e.test.ts (1 test) 13653ms
+   ✓ projects historical usage, clears it on thread switch, and refreshes after a real fixture turn  13649ms
+ ✓ server/deepseek-variants.e2e.test.ts (1 test) 35246ms
+   ✓ retains the DeepSeek CLI catalog and its own model while Pi owns the conversation  35242ms
+ ❯ server/headless/login.e2e.test.ts (2 tests | 1 failed | 1 skipped) 15263ms
+     × signs in only after Allow in the app, then acts as the person; a bot's shell never uses that sign-in 3244ms
+     ↓ signs in with no card, since a command here is that server's owner, and a chat-only sign-in cannot stop every bot
+stdout | server/team-lifecycle.e2e.test.ts > retains empty teams, moves existing bots, and keeps legacy imports additive through restart
+{"url":"http://127.0.0.1:21184","pid":49980,"dataDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-DH26WX","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797364971916-47480.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797364971916-47480.log.team-lifecycle.json","fixtureRemoved":true}
+
+ ✓ server/team-lifecycle.e2e.test.ts (1 test) 41910ms
+   ✓ retains empty teams, moves existing bots, and keeps legacy imports additive through restart  41906ms
+ ❯ server/comms.test.ts (30 tests | 1 failed | 29 skipped) 15149ms
+     ↓ matches a tag at a word start, case-insensitively
+     ↓ prefers the longest name so prefixes never half-match
+     ↓ dedupes repeats and collects multiple bots
+     ↓ ignores emails, hidden bots, and mid-word @
+     ↓ routes Markdown- and punctuation-wrapped mentions
+     ↓ requires a word boundary at the end of the name
+     ↓ routes an unmentioned message to the configured lead
+     ↓ lets explicit mentions override the configured lead
+     ↓ supports everyone and mentions-only room policies
+     ↓ applies the shared mention boundaries to everyone
+     ↓ keeps bot-to-bot channels on their last-speaker routing
+     ↓ seals the internal comms endpoints behind the boot token
+     ↓ carries a question from bot A through the agents proxy to bot B and back as a consultation
+     ↓ lets an independent Pi model connection consult a peer through the agents MCP mount
+     × lets a section Chief create a safe operator and delegate work to it 2687ms
+     ↓ hands the task off with coordinate_bots and lets B run after A's turn settles
+     ↓ keeps the asker's session when the teammate's result lands instead of rebuilding it
+     ↓ never quotes a routine's prompt as the user's request, and refuses the resumed turn's repeat work to a finished teammate without rework
+     ↓ wakes an agent that cannot load its session with the conversation replayed, not only the result
+     ↓ keeps a Chief available while its delegated teammate is still working
+     ↓ tells a Chief, and shows it, when its delegated teammate is waiting on an approval
+     ↓ keeps Pi agents tools authorized after Stop issues a new bearer
+     ↓ releases the asker at once when the peer is busy and delivers the answer once the peer's turn ends
+     ↓ reports a successful teammate turn with no text reply as a completed chip and resumes the requester
+     ↓ refuses to replace a busy provider and reports an explicitly stopped teammate to its requester
+     ↓ continues a delegated teammate's step cap in place and returns the stall to its delegator
+     ↓ tells an asker why its teammate's turn failed, in the provider's words
+     ↓ reports a crashed teammate turn as a failed chip and resumes the requester
+     ↓ reports a hand-off whose turn could not start as a failed chip
+     ↓ gives a delegated teammate's turn the agents integration with the one tool surface
+ ❯ server/index.test.ts (331 tests | 4 failed | 325 skipped) 99452ms
+     × restores a live unanswered provider question after a server restart 18848ms
+     ↓ reconciles durable working goal cards with scheduler truth after a restart
+     ↓ attributes a paired person's message to them, and leaves the owner's own sends unstamped
+     ↓ rejects non-loopback authorities while accepting IPv4 and IPv6 loopback forms
+     ↓ keeps the fleet screen behind the admin entitlement on the open-source edition
+     ↓ identifies itself on /api/health
+     ↓ refuses a second live server that shares the same data directory
+     ↓ serves packaged UI assets and preserves API 404s
+     ↓ rejects malformed and oversized JSON bodies without hanging
+     ↓ seeds one starter bot with its greeting
+     ↓ projects privacy-safe live team-map metadata
+     ↓ rejects non-object bot and channel create bodies without writing records
+     ↓ sets and clears a room description through PATCH
+     ↓ adds and removes room members through PATCH
+     ↓ protects a team-goal lead and pauses the routine when its room is deleted
+     ↓ refuses to empty a room's roster
+     ↓ refuses a room whose every member is archived
+     ↓ deduplicates repeated room members while preserving their first-seen order
+     ↓ keeps direct-message channels a fixed pair at the API boundary
+     ↓ hands the lead to a remaining member when the lead leaves the room
+     ↓ persists room setup and blocks the first message until it is finished
+     ↓ creates an MCP-ready channel in one request without exposing partial setup
+     ↓ returns the canonical stored user message for direct and channel sends
+     ↓ deduplicates sendId after stopping and starting fresh without creating another user chat
+     ↓ replaces a first-message snippet title with a generated one once the one-shot answers
+     ↓ keeps the snippet title when the one-shot fails
+     ↓ replaces a channel task's first-message snippet with a generated title
+     ↓ keeps a channel task's snippet title when the one-shot fails
+     ↓ deduplicates channel send retries by sendId
+     ↓ rejects an entire channel roster when any requested member is unknown
+     ↓ creates, switches, renames and deletes independent channel tasks
+     ↓ saves how many turns each room member takes, from 1 to 5, and refuses it on a direct-message channel
+     ↓ saves a longer turn limit on one conversation and leaves the others at the group default
+     ↓ lets a Chief create operators from its direct and channel tasks but not from channels it cannot access
+     ↓ scopes Chief room management to its own department and explicit room fields
+     ↓ binds Bot room management to the bearer and rechecks membership after a slow body
+     ↓ rejects a slow internal mutation when its bot is deleted before the body arrives
+     ↓ lands a created operator in a requested working folder or refuses it with the profile copy
+     ↓ takes a created operator's role description up to 4000 characters, and says what to do with a longer one
+     ↓ tells the Chief, and the bot in its own chat, when a bot it adds takes the person's own name
+     ↓ adds a specialist the Chief chose itself at once, at Ask too, with an Undo and no card, up to four a turn
+     ↓ lets every active Bot read the shared template library from its turn
+     ↓ rejects null and array task, channel, and bot mutation bodies
+     ↓ marks a DM's canonical thread read without requiring a room task
+     ↓ keeps bot-to-bot channels single-threaded and lets another task start beside an open approval
+     ↓ keeps Chief room changes behind an approval still waiting on the person
+     ↓ keeps direct-message channels folderless at the API boundary
+     ↓ rejects working-folder changes after a room has pinned its first turn
+     ↓ renames rooms through a bounded non-empty name
+     ↓ describes the configured fleet, shadows included
+     ↓ searches transcripts and exports a conversation
+     ↓ stores a room reply as a flat reference and rejects foreign targets
+     ↓ takes a bot PATCH from an older computer that still sends a peers list or a peer-approval switch, and keeps neither
+     ↓ creates, patches, and deletes a bot
+     ↓ broadcasts browser install start, Chrome failure, and a clean retry with the binary present
+     ↓ keeps failed browser bot cleanup pending without crashing (key-write)
+     ↓ keeps failed browser bot cleanup pending without crashing (engine-exit)
+     ↓ keeps failed browser profile cleanup pending without crashing (key-write)
+     ↓ keeps failed browser profile cleanup pending without crashing (engine-exit)
+     ↓ clears an explicit computer to Auto and refuses passive Auto Boat provisioning
+     ↓ refuses a legacy chat engine before assigning its bot to a private desktop
+     ↓ creates team computers only with consent, retains failed creates, and assigns safely
+     ↓ shares one team computer across direct and room turns without overriding explicit destinations
+     ↓ queues computer waiters in arrival order and estimates the wait only from history
+     × parks the turn at the wait ceiling and resumes when the computer frees 25972ms
+     × routes a goal run around a member parked at the computer wait ceiling and never runs that step again 31292ms
+     ↓ blocks bot-scoped Boat lifecycle changes after a direct turn claims the bot
+     ↓ blocks bot-scoped Boat lifecycle changes while the bot owns a room turn
+     ↓ lists sanitized cloud computers and requires explicit safe lifecycle actions
+     ↓ resets only the bot's own stuck cloud computer from its Computer panel, never while it is in use
+     ↓ deletes a bot-owned Boat automatically even after the bot changes destination
+     ↓ refuses automated bot deletion before touching a managed Boat desktop
+     ↓ keeps the bot while an owned Boat deletion is pending and finishes on retry
+     ↓ keeps a bot when its Boat provider is unavailable and fences deletion races
+     ↓ keeps the bot owner while Boat creation recovery is unresolved
+     ↓ finds and deletes a remembered Boat even while account LIST omits it
+     ↓ elects one Chief of Staff per section and preserves other section Chiefs
+     ↓ files a sidebar section atomically, trims and dedupes, and preserves its Chief
+     ↓ stores the fleet order: a partial, stable reorder every client reads back
+     ↓ stores the room order: a partial, stable reorder every client reads back
+     ↓ words a new bot's refused department access by key, keeping its English
+     ↓ gives a Chief in charge of every department each new one, live, and nothing to a Chief in charge of only some
+     ↓ rejects a sidebar section Chief collision without changing any bot
+     ↓ rejects malformed or unavailable sidebar section targets without partially filing bots
+     ↓ explains when archived room members cannot respond
+     ↓ saves, serves, and guards image attachments
+     ↓ serves audio attachments with single-range 206s and keeps images full
+     ↓ keeps a channel image in its transcript while sending native pixels to the responder
+     ↓ sends an earlier image as native pixels again when an edit rewinds the chat
+     ↓ streams shared documents safely into the local attachments directory
+     ↓ persists only app-owned bot avatars and supported crop shapes
+     ↓ limits paired profile writes to validated profile fields and broadcasts the result
+     ↓ refuses retired workspace reasoning defaults and leaves new Pi bots at the model's supported defaults
+     ↓ persists and broadcasts supported model changes while rejecting unsupported reasoning
+     ↓ keeps paired model writes inside the live catalog and exact request shape
+     ↓ refuses model changes while the bot is working and rejects unsupported reasoning without stopping it
+     ↓ preserves Full and scoped Ask permissions while migrating unsupported Custom chats to Pi
+     ↓ exports every visible bot and imports the team without creating a room
+     ↓ imports a team as a project: one room, on a folder
+     ↓ allocates editable template sections without colliding with rooms or archived bots
+     ↓ installs a complete bot package with a Chief, room, playbook, connector intent, and paused routine
+     ↓ the folder scout and the old share formats are gone
+     ↓ team import is additive-only: smuggled grants, claimed ids, and re-imports never touch existing records
+     ↓ keeps the rest of a duplicate's fields when the source engine is offline
+     ↓ rejects an unknown effort value even while the engine is offline
+     ↓ buzzes when a turn dies before it can start
+     ↓ shows a card continuation that cannot start as the root's failed turn, without buzzing twice
+     ↓ asks the person to sign in with one card and one notification, supersedes the older card, and resumes the bot on Done or Cancel
+     ↓ answers a sign-in finished while its turn still runs once that turn ends, and never after a Stop
+     ↓ saves a login from the sign-in card for its site, resumes the bot to fill it, and never hands the password back
+     ↓ fill_login answers where it cannot reach with a status that sends the bot to request_sign_in
+     ↓ refuses a sign-in request where nothing names a place to sign in
+     ↓ supersedes an earlier pending credential card when the same key is asked for again
+     ↓ leaves the earlier pending credential card actionable when the fresh card append fails
+     ↓ reports a failed routine once, not twice
+     ↓ creates a fully configured bot in one request and greets with its final name
+     ↓ opts MCP-style model writes into the current live catalog without narrowing general writes
+     ↓ rejects incomplete model selections instead of persisting a broken bot
+     ↓ keeps the main chat selected and its background execution running when a history switch is refused
+     ↓ rechecks bot state after a delayed body for tasks
+     ↓ rechecks bot state after a delayed body for active-branch
+     ↓ rechecks channel state after a delayed body for POST tasks
+     ↓ rechecks channel state after a delayed body for PATCH tasks
+     ↓ refuses to interrupt a conversation after its active task changed
+     ↓ pins sends to the expected task and offers compact switch responses
+     ↓ leaves a bot with no effort level untouched
+     ↓ round-trips an effort level and clears it when the key is dropped
+     ↓ preserves an opaque variant separately from effort and rejects ambiguous or malformed selections
+     ↓ grants Auto on this computer only through the warning acknowledgement
+     ↓ stores safe approval levels and Full over HTTP, and keeps Custom on the desktop
+     ↓ applies Full access over HTTP at once, and the bot's next turns run at Full
+     ✓ sets a team-wide level on the main chat and completed execution threads at every supported Pi level  7126ms
+     ✓ asks for the local-computer warning when a team-wide Auto reaches a thread not on Auto yet  2473ms
+     ↓ updates the main chat and following execution records while preserving records with their own models
+     ↓ pins provider approval support at the thread settings gate
+     ↓ maps legacy autoApprove PATCHes to safe Auto or Ask
+     ↓ saves an approval-level change while a bot is working
+     ↓ offers an idempotent stop boundary for active local turns
+     ↓ a new bot opens with one greeting and no quiz card
+     ↓ a new bot greets its person by first name and is announced in its chosen look, or a fresh one, from the first frame
+     ↓ writes setup answers with the bot's own Pi model without tools and keeps the fixed ones when it fails
+     ↓ writes a new bot's setup answers again when it is renamed before anyone answers, and without the name for a picked one
+     ↓ validates approval decisions and reports a request that is no longer open
+     ↓ answers a room approval whose turn is already over instead of stranding the room
+     ↓ closes cancelled approvals but preserves unanswered questions
+     ↓ rejects an empty message and explains an unavailable provider
+     ↓ refuses to fork a message when the provider is unavailable, without mutating
+     ↓ switches the active branch and reports the new leaf
+     ↓ answers the daily snapshot's computer counts from the real server, without and with a Boat account
+     ↓ refuses a box token the provider rejects, at the point of pasting
+     ↓ saves config keys write-only and reports booleans
+     ↓ keeps Boat resources attached while allowing a proven same-account token rotation
+     ↓ replaces a rejected Boat key without losing remembered computers (provisioned=false)
+     ↓ replaces a rejected Boat key without losing remembered computers (provisioned=true)
+     ↓ retires a journaled Boat proven gone before clearing and later restoring credentials
+     ↓ pins where a conversation works from the composer, validates the place, and lets it follow the bot again
+     ↓ dispatches the conversation's pinned computer on the bot's own engine, and previews that same surface
+     ↓ excludes new Boat turns, lifecycle actions, and bot deletion while a token change validates
+     ↓ rejects a Boat token change while create and rename own the lifecycle lane
+     ↓ manages and probes custom MCP servers without returning secret values
+     ↓ lets a bot below Full access file a command server or a URL on the person's network only as a disabled row
+     ↓ manages and probes a url MCP server, and the Claude Code servers switch
+     ↓ signs in to an OAuth URL MCP server, and keeps its token out of every response
+     ↓ asks for a sign-in when a server lists its tools to anyone and refuses to run one
+     ↓ keeps a sign-in whose refresh failed on the network, and drops one whose token the server refuses
+     ↓ signs in as a pre-registered app where self-registration is off, keeping its secret write-only
+     ↓ completes local MCP OAuth only in its initiating admin session (pre-registered: false)
+     ↓ completes local MCP OAuth only in its initiating admin session (pre-registered: true)
+     ↓ round-trips the UI language and clears it back to system
+     ↓ keeps an active turn alive when the UI language changes
+     ↓ validates and persists the global room turn timeout
+     ↓ mounts the verification skill into a real turn when its trigger appears
+     ↓ keeps an always-allowed MCP read after its server is restarted, for that tool on that server only, until it is removed in Settings
+     ↓ mounts the data-dashboards skill, with the folder that holds its template, when the person asks for a dashboard
+     ↓ injects standing instructions after the Bot identity and continuous-chat rules in a real turn
+     ↓ ends a Chief of Staff's team section at the roster, in the preview and in a real turn
+     ↓ saves Record browser steps as a true-or-false bot setting, shown to the app
+     ↓ Works on: Off withholds the browser and tells the model why
+     ↓ does not coach an ordinary request even when the bot profile is blank
+     ↓ does not mount retired USB phone tools or instructions, regardless of the request
+     ↓ re-enters setup mode for a configured bot when the user sends /setup, and rewrites the turn text
+       ↓ answers the press at once with the bot's own line and no model, and keeps the waiting mark on the server
+       ↓ runs the person's next line as setup while keeping their words and leaving other bots alone
+       ↓ forgets the request when its chip is closed
+       ↓ reads a queued main-chat line as setup once the running turn finishes
+       ↓ tells a Chief that sets itself up to stay the Chief
+       ↓ never offers it to a bot with standing role instructions
+       ↓ refuses the press when the bot's AI cannot set it up
+       ↓ reads the line as a typed /setup would, with the Data tab's context after the words, and an edit of it sets up again
+     ↓ never lets an out-of-band SOUL.md edit reach the prompt, and surfaces it as drift instead
+     ↓ mounts the verification skill only for the latest channel request
+     ↓ keeps skill authoring on by default and persists an explicit opt-out
+     ↓ refuses to delete a bot while it owns an active channel turn
+     ↓ creates, edits, lists, and deletes scheduled multi-bot calls
+     ↓ opens one calendar room and posts the scheduled seed to everyone
+     ↓ refuses to delete a bot while one of its routines is active
+     ↓ stops a local bot's exact channel and routine work through the emergency endpoint
+     ↓ releases a room bot when preparing its saved browser fails, then allows retry
+     ↓ returns the correct browser upload result for 'size'
+     ↓ returns the correct browser upload result for 'batch'
+     ↓ returns the correct browser upload result for 'changed'
+     ↓ returns the correct browser upload result for 'stop'
+     ↓ returns the correct browser upload result for 'disk'
+     ↓ tells a bot its current browser profile and who can change it when it asks select_computer
+     ↓ mounts the browser engine's MCP server and the sign-in policy in direct turns and preview
+     ↓ mounts the browser engine's MCP server and the sign-in policy in room turns and preview
+     ↓ mounts actual Pi browser tools for default and pinned browser direct turns
+     ↓ mounts actual Pi browser tools for default and pinned browser room turns
+     ↓ resolves the same computer paragraph in the settings preview and direct turns
+     ↓ resolves the same computer paragraph in the settings preview and room turns
+     ↓ reconciles a committed crash-stale bot reference before ACK and profile-id reuse
+     ↓ clears bot references when a named browser profile is removed
+     ↓ does not remove a browser profile from a bot whose turn is active
+     ↓ rechecks profile use after awaited provider validation before deleting it
+     ↓ gives a hold back by its lease after the conversation it was taken through is deleted
+     ↓ hands out a Local VM's viewer only to the lease holding the computer, once the VM is ready
+     ↓ lets a phone paired directly with Full access ask for the Local VM desktop under its lease, and nobody else
+     ↓ answers Local VM phone joins in 'shared' mode for direct and companion callers past the mode check only when it is not pool
+     ↓ answers Local VM phone joins in 'pool' mode for direct and companion callers past the mode check only when it is not pool
+     ↓ keeps shared Local VM mode by default and resolves isolated targets per bot when enabled
+     ↓ validates, persists and applies the Local VM idle timeout in shared and per-bot modes
+     ↓ never removes an unmanaged container that squats on a bot's exact Local VM name
+     ↓ removes a managed per-bot Local VM and its private files with the bot
+     ↓ removes the exact managed VPS computer with its bot
+     ↓ saves a first VPS alias offline and reports its computer left behind on SSH failure
+     ↓ replaces an unreachable VPS SSH alias without requiring the old host
+     ↓ keeps an active turn alive when only the room timeout changes
+     ↓ tracks and interrupts the whole queued channel turn
+     ↓ keeps a room credential card owned by the member that raised it
+     ↓ records where the person stopped reading a thread
+     ↓ limits trigger reads to the capability owner and authorized targets, with addresses only on an explicit request
+     ↓ runs a bot's own chat-created trigger and keeps its result in the owner's chat
+     ↓ keeps automation changes with their owner across groups and Chief status
+     ↓ repeated cross-bot requests never create a routine or block the owner's next request
+     ↓ applies a bot's own profile change at once, records history, and undoes it from its receipt
+     ↓ keeps a teammate's title private to its owner and allows a reversible peer name change
+     ↓ binds profile proposals to the capability's bot and thread and rechecks late bodies
+     ↓ stages learned skill references on the card and explains the SKILL.md size cap
+     ↓ refuses a skill_manage import it cannot fetch with the reason, and stages nothing
+     ↓ turns a bot's own skill on, off or deletes it at once, with a receipt the person can undo
+     ↓ applies a bot's own learned skill at once and undoes it from its receipt
+     ↓ rejects oversized Boat console commands instead of executing a truncated prefix
+     ↓ validates the non-secret VPS alias and keeps old bots on Boat by default
+     ↓ rejects the removed service's key and master switch without changing native permissions
+     ↓ validates explicit native app grants without a provider catalog or project key
+     ↓ keeps memory policy and app grants unchanged during a direct turn (enabled=false)
+     ↓ keeps memory policy and app grants unchanged during a room turn (enabled=false)
+     ↓ keeps memory policy and app grants unchanged during a direct turn (enabled=true)
+     ↓ keeps memory policy and app grants unchanged during a room turn (enabled=true)
+     ↓ serves only the native mailbox tools in the app grant inventory
+     ↓ stores the credentials file with owner-only permissions
+     ↓ stores and echoes the user profile (not write-only, unlike keys)
+     ↓ creates an independent webhook, accepts a delivery, deduplicates it, and rotates its secret
+     ↓ stores a DeepSeek key write-only and reports it configured
+     ↓ stores OpenCode Go credentials as a configured-only status
+     ↓ stores the avatar image key as configured-only status
+     ↓ keeps avatar providers and externally stored image credentials separate
+     ↓ rejects a non-string OpenCode Go API key
+     ↓ never hands a client the provider session cursors
+     ↓ validates the event inspector limit at the HTTP boundary
+     ↓ 404s unknown routes with the route in the error
+     ↓ keeps delegated CLI approvals explicit under Pi and remembers only exact non-send MCP tools
+     ↓ refuses group brief reads and writes without altering the historical registry
+     ↓ lets a bot attach a file it made, and serves it only through that message
+     ↓ lets a bot send an archive, served only as a download
+     ↓ delivers a file a host engine's turn saved outside its folders by copy, and nothing else from there
+     ↓ keeps a turn to its attachment limit when the calls arrive at the same time
+     ↓ serves an image the bot attached through its message, and only that message's own attachments
+     ↓ tells a room when a bot recalls from its private chat, once per source thread
+     ↓ session_search recalls the bot's own earlier task from a later one, and only its own
+     ↓ tells the desktop whether to hold the computer awake for a routine due within the hour
+     ↓ marks every unseen routine failure seen through one client endpoint
+     ↓ session_search by time lists the bot's recent messages, its rooms included, and only its own
+     ↓ reads empty memory for a fresh bot and 404s a bot that does not exist
+     ↓ round-trips a MEMORY.md edit and rejects non-string or oversized text
+     ↓ lists memory/ topic files
+     ↓ round-trips soul through both PATCH routes and mirrors it to SOUL.md
+     ↓ keeps mixed-request runtime revocations effective when profile persistence fails
+     ↓ reads the soul with its file path, and reports, applies, or discards drift
+     ↓ apply-file refuses to apply text the client did not actually see
+     ↓ pins rollback to a unique row and refuses stale or bodyless undo
+     ↓ lists instruction changes in the Changes list's shape, and its Undo puts the old text back
+     ↓ puts rules for every bot ahead of a bot's own instructions, counted in what it loads every turn
+     ↓ refuses redacted history restores without changing SOUL and still restores exact safe text
+     ↓ guards file actions against new profile/file edits and reports unreadable mirrors
+     ↓ previews the system prompt the model will see, section by section
+     × builds a plain-language overview from a bot's real settings and history 827ms
+     ↓ returns the whole transcript when nothing is asked for
+     ↓ returns only the newest n when asked
+     ↓ pages backwards from a message the client already holds
+     ↓ returns a bounded transcript window around a search result
+     ↓ refuses a cursor or size it cannot page from
+     ↓ bounds a channel task switch the same way as a snapshot
+     ↓ bounds the main chat page and refuses to select a saved background record
+     ↓ keeps the switch frame bounded, so a paged switch never emits the whole thread
+     ↓ 404s an image on a message that has none
+     ↓ downloads only a file linked by the exact stored bot message
+     ↓ downloads a linked file over the 25 MB preview limit, but not an inline image that big or a file over 500 MB
+     ↓ downloads a structured generated image from an image-only reply
+     ↓ confines structured generated images to their message and private image files
+     ↓ downloads an image rendered by the exact stored bot message
+     ↓ streams an authorized message image directly into the preview
+     ↓ streams a linked video through a viewer-bound media link with byte ranges
+     ↓ streams a video over the 25 MB preview cap to a remote browser's cookie session in capped chunks, never to anyone else
+     ↓ shows the copy a bot delivered of an outside picture, and says why one it never delivered is refused
+     ↓ saves a file attached to a hand-off result card, and only that file
+     ↓ downloads an exact user attachment only from the private attachment store
+     ↓ 404s an image on a conversation that does not exist, without inventing one
+     ↓ hands out a cursor and numbers every frame
+     ↓ sends browser-visible heartbeats without moving the replay cursor
+     ↓ replays exactly what a disconnected client missed
+     ↓ resumes a browser EventSource through Last-Event-ID alone
+     ↓ prefers a newer Last-Event-ID over the EventSource URL's stale cursor
+     ↓ keeps delivering everything else when a client declines screen frames
+     ↓ refuses a cursor it cannot honour instead of replaying the wrong run
+     ↓ round-trips bounded per-instance icons without changing the driver
+     ↓ round-trips a set, clear, and rejects bad input
+     ↓ echoes a path-ish name back as the only cli candidate
+     ↓ reports a missing binary as a failed probe with install info
+     ↓ reports excessive probe output without presenting install guidance
+     ↓ updates only the configured Claude instance and verifies its version
+     ↓ requires JSON before launching the Claude updater
+     ↓ rejects overlapping provider configuration writes
+     ↓ probes the complete wrapper with fixed arguments and no inherited credentials
+     ↓ starts disengaged
+     ↓ take → held, broadcast on the wire, release → disengaged
+     ↓ atomically owns and conditionally releases a workspace lease without returning its id
+     ↓ rejects malformed workspace leases without echoing them
+     ↓ refuses an unknown action and an unknown bot
+     ↓ refuses a form-shaped POST — control mutations are JSON-only
+     ↓ keeps the internal who-is-driving endpoint behind the boot token
+ ✓ server/loop-guard.e2e.test.ts (1 test) 18587ms
+   ✓ leaves repeated Pi tool failures alone when off, warns at five, and stops only with a stop threshold  18584ms
+ ❯ server/independent-task-store.test.ts (30 tests | 1 failed | 29 skipped) 163ms
+     ↓ applies an explicit bot-wide approval mode without changing history or provider choices
+     ↓ keeps a bot's saved grants through Full access, so going back to Ask does not ask for each again
+     ↓ refreshes one thread's permissions from the bot default and leaves the rest
+     ↓ does not partially elevate any thread when saving the all-threads change fails
+     ↓ does not let a hidden routine execution hold the bot unread
+     ↓ heals a saved hidden routine execution that was left unread
+     × persists routine execution identity without sharing context or approval settings 155ms
+     ↓ never silently switches into an internal run when deleting a visible task
+     ↓ leaves an opened internal run when a different visible task is deleted
+     ↓ caps new task titles before persistence and preserves the blank-title fallback
+     ↓ retains generated and user-selected project files when conversations are deleted
+     ↓ keeps own models, approvals, cursor, rewind and pin snapshots across navigation, deletion and reload; other threads follow the bot's model
+     ↓ projects cloned dispatch settings and permits only constrained task fields
+     ↓ aggregates independent task activity without persisting it or clearing another task
+     ↓ stamps a group's busy member turn without persisting it
+     ↓ keeps background unread after reading the selected task, including across restart
+     ↓ migrates legacy model, cursor, pin and unread without losing transcripts or stale active pointers
+     ↓ revokes elevated task snapshots along with a stale bot elevation grant
+     ↓ groups threads in folders without changing models or running state
+     ↓ persists folder order and emoji without creating threads or changing their settings
+     ↓ rejects invalid folder order and emoji without partially changing saved state
+     ↓ accepts one Unicode emoji, including composed forms, but not text or incomplete components
+     ↓ discards unshipped folder model defaults without changing saved thread models
+     ↓ pins a thread without storing false, and advances updatedAt from a message without rewriting bots.json
+     ↓ orders terminal completion after newer activity and repairs its persisted stamp
+     ↓ keeps bot completion time separate from its visible update time
+     ↓ keeps group completion time separate from its visible update time
+     ↓ keeps imported bot completion time separate from its visible update time
+     ↓ keeps imported group completion time separate from its visible update time
+     ↓ tracks completed replies and person messages for thread ordering across restarts
+ ✓ server/delete-bot-memory.e2e.test.ts (1 test) 15642ms
+   ✓ deletes the memory journal and memory index with the bot  15639ms
+ ✓ server/claude-haiku.e2e.test.ts (1 test) 11736ms
+   ✓ uses the configured Haiku model for a delegated Claude CLI while Pi owns the conversation  11733ms
+ ✓ server/bot-exchange.e2e.test.ts (2 tests | 1 skipped) 16962ms
+   ✓ keeps a delegated Bot's question and its requester's answer in the same pair history  16957ms
+ ✓ server/context-breakdown.e2e.test.ts (2 tests | 1 skipped) 13611ms
+   ✓ does not invent a context category breakdown for Pi or expose a delegated CLI's context as the Bot's  13608ms
+ ✓ server/thread-folder-settings.e2e.test.ts (1 test) 26866ms
+   ✓ keeps Pi and delegated CLI work in the selected chat, assignment and room folders  26862ms
+ ✓ server/codex-room-history.e2e.test.ts (1 test) 20188ms
+   ✓ keeps delegated Codex calls ephemeral while Pi retains independent direct and room histories  20184ms
+ ✓ server/turn-clock.e2e.test.ts (1 test) 17562ms
+   ✓ stamps every direct and room turn with the time it was sent  17559ms
+ ❯ server/team-backup-workflow.test.ts (1 test | 1 failed) 15658ms
+   × exports and imports through the real server, retains originals and continues the copied chat 15654ms
+ ✓ server/person-first.e2e.test.ts (1 test) 14809ms
+   ✓ stops a turn that keeps the person's message unread in a long tool call, and answers it next  14806ms
+stdout | server/usage-ledger-api.test.ts > usage ledger through real turns > writes one row per settled turn naming who asked, and reports it by person, bot and model
+{"url":"http://127.0.0.1:21184","pid":30136,"dataDir":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verify-data-KNwKHQ","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797365338496-11588.log"}
+
+ ✓ server/usage-ledger-api.test.ts (1 test) 15291ms
+     ✓ writes one row per settled turn naming who asked, and reports it by person, bot and model  15286ms
+ ✓ server/secret-requests.e2e.test.ts (1 test) 13943ms
+   ✓ keeps a file secret and a ref secret out of every record, and the bot uses each once  3077ms
+stdout | server/pi-empty-reply.e2e.test.ts > recovers a human result reply after Auto review without replaying MCP actions and preserves failure, denial and Stop
+Empty reply evidence: C:\Users\henry\AppData\Local\Temp\aibot-verification-evidence\server-1797365373875-11212.log.empty-reply.json
+
+ ❯ server/pi-empty-reply.e2e.test.ts (1 test | 1 failed) 16849ms
+   × recovers a human result reply after Auto review without replaying MCP actions and preserves failure, denial and Stop 16845ms
+stdout | server/profile-card-lifecycle.e2e.test.ts > applies the bot's own alert and voice changes at once, refuses a stale Undo, and supersedes credential requests in an isolated conversation
+{"evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797365393665-40604.log.profile-cards.json","logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797365393665-40604.log"}
+
+ ✓ server/profile-card-lifecycle.e2e.test.ts (1 test) 16689ms
+   ✓ applies the bot's own alert and voice changes at once, refuses a stale Undo, and supersedes credential requests in an isolated conversation  16685ms
+ ✓ server/create-bot-model.e2e.test.ts (1 test) 14408ms
+   ✓ Chief creation uses the workspace default or a validated explicit model without inheriting permissions  14405ms
+stdout | server/webhook-restart.e2e.test.ts > does not run a delivery twice after a process dies between the queue and ingress commits
+{"logPath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797365430686-9752.log","evidencePath":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-verification-evidence\\server-1797365430686-9752.log.webhook-restart.json"}
+
+ ✓ server/webhook-restart.e2e.test.ts (1 test) 27217ms
+   ✓ does not run a delivery twice after a process dies between the queue and ingress commits  27212ms
+ ✓ server/tool-stall.e2e.test.ts (1 test) 14315ms
+   ✓ stops a silent turn but spares one whose tool is still running  14311ms
+ ❯ server/team-backup.test.ts (26 tests | 1 failed | 23 skipped) 1675ms
+     ↓ keeps fixed goal-history codes through two export/import cycles, without restoring a live card
+     ✓ carries tool restrictions through backup and import without restoring execution grants  628ms
+     ↓ backs up and restores a silver bot in silver
+     ↓ carries a bot's never-use-the-helper switch through backup and import, so its restored notes and chats stay off the helper
+     ↓ writes a hand-edited switch as never: what is not an absent switch or a strict true does not become allowed in a backup
+     ↓ carries each bot's memory, topic notes and daily logs, scrubbed on the way out and private on the way in
+     ✓ round-trips all bots, sections, Chiefs, rooms, tasks and branches without changing originals  624ms
+     ↓ carries connector grants in the private backup but lands imported bots grant-less
+     ↓ keeps a conversation that work from outside reached marked through backup and restore
+     ↓ keeps first-message title markers armed-once through backup and restore
+     ↓ keeps a conversation's longer turn limit through backup and restore
+     ↓ rejects unknown-version before any writes
+     ↓ rejects duplicate-bot before any writes
+     ↓ rejects cycle before any writes
+     ↓ rejects dangling-room before any writes
+     ↓ rejects dangling-task before any writes
+     ↓ rejects duplicate-chief before any writes
+     ↓ rejects oversized-soul before any writes
+     ↓ accepts legacy backups without soul and enforces its UTF-8 byte cap
+     × strips injected permissions, IDs and live actions from untrusted files 413ms
+     ↓ rolls back fresh bots, rooms and transcripts after a late failure
+     ↓ refuses to populate a thread that already has history
+     ↓ also rolls back a creation that throws before returning its new record
+     ↓ keeps case-distinct sections and their Chiefs separate
+     ↓ backs a widget up as its text fallback and restores it as plain text, with the answer still a reply to it
+     ↓ backs up room history even when old deletions left dangling memberships and routines
+ ✓ server/registry-shape.test.ts (3 tests | 2 skipped) 204ms
+stderr | src/components/BotSettingsDialog.library.test.ts
+Warning: KaTeX doesn't work in quirks mode. Make sure your website has a suitable doctype.
+
+stderr | src/components/BotSettingsDialog.library.test.ts > Bot panel library and resource navigation > opens resource dialogs above Overview and keeps Bot settings in place
+An update to DesktopCapabilitiesProvider inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/components/BotSettingsDialog.library.test.ts (2 tests | 1 skipped) 229ms
+ ✓ server/task-record.test.ts (9 tests | 8 skipped) 125ms
+ ✓ server/legacy-work-threads.test.ts (3 tests | 2 skipped) 209ms
+ ❯ src/components/ApprovalCard.test.ts (47 tests | 1 failed | 46 skipped) 58ms
+   ↓ keeps a legacy quota-switch card as expired history with no model-change buttons
+     ↓ says a card was decided by voice on a Live call
+     ↓ says a card was decided by a 👍 or 👎 on it
+     ↓ says nothing extra for a tap
+     ↓ brings its own question and shows what changed, with nothing remembered and no raw tool name
+     ↓ settles like any other card
+     ↓ keeps the app-checkin authorization card pending without reviving legacy routine proposals
+     ↓ keeps the bot-checkin authorization card pending without reviving legacy routine proposals
+     ↓ shows a routine card left open from before Triggers v2 as expired, with nothing to confirm
+     ↓ records the exact routine action after confirmation
+     ↓ does not imply a run-now request has already started
+     ↓ describes a profile proposal as a profile update and shows the diff
+     ↓ records Profile updated after confirmation
+     ↓ names the actual target in the header when a Chief proposes for a peer
+     ↓ speaks the card's concise title, not the full diff, and shows an imperative strip label
+     ↓ names the teammates on a shared learned-skill receipt and who kept their own
+     ↓ maps create and update choices to approval while keeping refusals denied
+     ↓ describes a staged skill as enablement rather than a raw tool call
+     ↓ labels a reviewed skill replacement as an update
+     ↓ keeps an old persisted skill card readable but deny-only
+     ↓ speaks a verb phrase when the driver only knows the ACP kind
+     ↓ maps every kind an ACP driver can send, and still humanizes tool names
+     ↓ names the custom MCP server a tool comes from, and stays quiet about the app's own servers
+     ↓ labels the action from a qualified MCP title when the request carries no tool kind
+     ↓ reads grammatically when no tool is known
+     ↓ speaks a verb phrase in the voice prompt too
+     ↓ marks a dead proposal as expired instead of waiting for an answer
+     ↓ keeps an expired proposal out of the composer's decision queue
+     ↓ names the app and the actions instead of the tool slug
+     ↓ settles into one quiet line
+     ↓ heads the composer strip the same way
+     ↓ reads the subtitle back for a card from an older computer
+     ↓ phrases a Composio slug on a plain permission card as words
+     ↓ keeps the applied automation summary and original actions in its receipt
+     ↓ never shows a cron expression that has no plain name
+     ↓ says Undone after Undo, and offers no Undo for a run
+     × names profile fields, the model, and the skill in plain words 53ms
+     ↓ keeps mixed team setup, shared memory and deletion behavior
+     ↓ keeps the approval box for a card a person confirmed
+     ↓ presents a waiting command as a reviewable card in the transcript
+     ↓ keeps a waiting line visible when the composer has no answer for it
+     ↓ settles a command into a compact card with the outcome
+     ↓ names code run on Composio plainly and keeps the code behind Details
+     ↓ keeps a real send's arguments under the composer details
+     ↓ shows a wait with a follow-up as one line with Cancel, and says how it ended with no Cancel and no Undone after
+     ↓ asks in the card's own words, shows where it reaches, and answers Turn on or Cancel
+     ↓ keeps the question as the transcript card's heading and says Cancelled after Cancel
+ ❯ src/hooks/use-remembered-side-panel.dom.test.ts (11 tests | 1 failed | 10 skipped) 65ms
+   ↓ opens the bot's screen again after a restart when the person left it open
+   ↓ opens the bot info panel again after a restart
+   ↓ stays closed after a restart when the person closed the panel
+   ↓ opens the panel again when the person comes back from routines, without forgetting it there
+   ↓ leaves panels closed and the choice untouched in the phone layout
+   ↓ opens the remembered panel when the window grows out of the phone layout
+   ↓ doesn't open the bot info panel where the app never shows it
+   ↓ keeps the choice when the bot info panel can't show, also when React replays effects
+   ↓ keeps Settings open when the window grows out of the phone layout
+   × opens the panel again after Settings closes it 59ms
+   ↓ starts with panels closed when storage is blocked
+ ✓ server/skill-review.e2e.test.ts (2 tests | 1 skipped) 19049ms
+   ✓ reviews Codex application activity on the bot's configured model after the threshold  19045ms
+ ✓ server/shared-user-profile.e2e.test.ts (1 test) 17354ms
+   ✓ persists shared user context and includes it in preview, direct and group turns  17350ms
+ ✓ server/bot-setup.e2e.test.ts (1 test) 15701ms
+   ✓ dispatches setup and canonical standing instructions through the real isolated app  15697ms
+ ✓ server/perf/setup-steps.e2e.test.ts (1 test) 13359ms
+   ✓ a direct turn's setup shows in the diagnostics: its total over the hour and on the turn's own line  13355ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 37 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  server/cloud-computer-auto-sleep.e2e.test.ts > a cloud computer goes to sleep after use and wakes on the next > a bot's computer sleeps one idle window after its turn ends, and the next turn wakes it
+Error: Fixture wait expired: {"id":"49a070c9-4aa1-4821-b187-4af533f0b875","threadId":"721d4748-beb9-4d65-ab3e-4eb5fd47eef4","name":"Worker","title":"","description":"","soul":"","soulHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","notifications":true,"approvalMode":"ask","outbound":{"policy":"ask"},"color":"teal","mascotBody":"cursor","unread":false,"modelSelection":{"instanceId":"pi-agent","model":"uses"},"createdAt":1797363101616,"avatarUrl":null,"computer":"cloud","autoApprove":false,"browser":false,"activity":"waiting-on-you","busy":true,"waitingForTeammates":false,"mainThreadId":"721d4748-beb9-4d65-ab3e-4eb5fd47eef4","tasks":[{"threadId":"721d4748-beb9-4d65-ab3e-4eb5fd47eef4","title":"Fixture summary","createdAt":1797363101616,"updatedAt":1797363103598,"lastThreadOrderAt":1797363101677,"unread":false,"activity":"waiting-on-you","busy":true,"modelSelection":{"instanceId":"pi-agent","model":"uses"},"titleFromFirstMessage":true,"turnStartedAt":1797363101691,"cwd":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-cloud-sleep-zFNjSH\\data\\task-workspaces\\49a070c9-4aa1-4821-b187-4af533f0b875\\721d4748-beb9-4d65-ab3e-4eb5fd47eef4","followsBotModel":true,"waitingForTeammates":false}],"messages":[],"hasMore":true,"activeLeafId":"9836cb72-153e-4481-8d44-5507d86a5073"}
+[{"method":"GET","path":"/boxes","at":1797363101490}]
+[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:22081
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+brand: default
+ai-bot server on http://127.0.0.1:22080
+[aibot-turn] bot=49a070c9-4aa1-4821-b187-4af533f0b875 text="Take a screenshot of your desktop" images=0 depth=0 card=false
+
+ ❯ until server/cloud-computer-auto-sleep.e2e.test.ts:57:36
+     55|       const value = await read();
+     56|       if (accept(value)) return value;
+     57|       if (Date.now() >= end) throw new Error(`Fixture wait expired: ${…
+       |                                    ^
+     58|       await new Promise(resolve => setTimeout(resolve, 40));
+     59|     }
+ ❯ server/cloud-computer-auto-sleep.e2e.test.ts:190:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/37]⎯
+
+ FAIL  server/cloud-computer-auto-sleep.e2e.test.ts > a cloud computer goes to sleep after use and wakes on the next > a turn shorter than the window on a computer already on: the window starts when the turn ends
+AssertionError: POST /api/bots/49a070c9-4aa1-4821-b187-4af533f0b875/computer/provision: {"error":"this bot's cloud computer is being used by an active turn — interrupt it first"}: expected 409 to be less than 400
+ ❯ apiOk server/cloud-computer-auto-sleep.e2e.test.ts:49:80
+     47|   const apiOk = async (method: string, path: string, body?: unknown) =…
+     48|     const result = await api(method, path, body);
+     49|     expect(result.status, `${method} ${path}: ${JSON.stringify(result.…
+       |                                                                                ^
+     50|     return result.body;
+     51|   };
+ ❯ server/cloud-computer-auto-sleep.e2e.test.ts:211:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/37]⎯
+
+ FAIL  server/cloud-computer-auto-sleep.e2e.test.ts > a cloud computer goes to sleep after use and wakes on the next > a person watching its live screen keeps it on; it sleeps once they stop
+AssertionError: POST /api/bots/49a070c9-4aa1-4821-b187-4af533f0b875/computer/provision: {"error":"this bot's cloud computer is being used by an active turn — interrupt it first"}: expected 409 to be less than 400
+ ❯ apiOk server/cloud-computer-auto-sleep.e2e.test.ts:49:80
+     47|   const apiOk = async (method: string, path: string, body?: unknown) =…
+     48|     const result = await api(method, path, body);
+     49|     expect(result.status, `${method} ${path}: ${JSON.stringify(result.…
+       |                                                                                ^
+     50|     return result.body;
+     51|   };
+ ❯ server/cloud-computer-auto-sleep.e2e.test.ts:229:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/37]⎯
+
+ FAIL  server/cloud-computer-auto-sleep.e2e.test.ts > a cloud computer goes to sleep after use and wakes on the next > a person holding its desktop keeps it on, however briefly; handing it back starts the window
+AssertionError: POST /api/bots/49a070c9-4aa1-4821-b187-4af533f0b875/computer/provision: {"error":"this bot's cloud computer is being used by an active turn — interrupt it first"}: expected 409 to be less than 400
+ ❯ apiOk server/cloud-computer-auto-sleep.e2e.test.ts:49:80
+     47|   const apiOk = async (method: string, path: string, body?: unknown) =…
+     48|     const result = await api(method, path, body);
+     49|     expect(result.status, `${method} ${path}: ${JSON.stringify(result.…
+       |                                                                                ^
+     50|     return result.body;
+     51|   };
+ ❯ server/cloud-computer-auto-sleep.e2e.test.ts:245:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/37]⎯
+
+ FAIL  server/cloud-computer-auto-sleep.e2e.test.ts > a cloud computer goes to sleep after use and wakes on the next > a team's shared computer sleeps only once every bot on the team is idle
+AssertionError: PATCH /api/bots/521613c7-dce8-4d3b-b81d-a6fd0394d0f9: {"error":"A bot is working right now, so this change has to come from the desktop app or a paired device. Try again once every bot is idle."}: expected 409 to be less than 400
+ ❯ apiOk server/cloud-computer-auto-sleep.e2e.test.ts:49:80
+     47|   const apiOk = async (method: string, path: string, body?: unknown) =…
+     48|     const result = await api(method, path, body);
+     49|     expect(result.status, `${method} ${path}: ${JSON.stringify(result.…
+       |                                                                                ^
+     50|     return result.body;
+     51|   };
+ ❯ newBot server/cloud-computer-auto-sleep.e2e.test.ts:71:5
+ ❯ server/cloud-computer-auto-sleep.e2e.test.ts:270:11
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/37]⎯
+
+ FAIL  server/cloud-computer-auto-sleep.e2e.test.ts > a cloud computer goes to sleep after use and wakes on the next > after a restart, every computer this installation left on gets the same idle window
+TypeError: Cannot set properties of undefined (setting 'state')
+ ❯ server/cloud-computer-auto-sleep.e2e.test.ts:295:77
+    293|     await waitForExit(child!, { signal: "SIGTERM" });
+    294|     child = null;
+    295|     for (const id of [workerBox, teamBox]) rows.find(row => row.id ===…
+       |                                                                             ^
+    296|     const before = { worker: stopsOf(workerBox).length, team: stopsOf(…
+    297|     const started = Date.now();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/37]⎯
+
+ FAIL  server/cloud-computer-auto-sleep.e2e.test.ts > a cloud computer goes to sleep after use and wakes on the next > a routine due within 30 minutes keeps its bot's computer on; paused, two hours away, or with the computer off, it does not
+ FAIL  server/cloud-computer-auto-sleep.e2e.test.ts > a cloud computer goes to sleep after use and wakes on the next > a teammate's routine keeps the team's shared computer on; one for a teammate whose computer is off does not
+TypeError: fetch failed
+Caused by: Error: connect ECONNREFUSED 127.0.0.1:22080
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { errno: -4078, code: 'ECONNREFUSED', syscall: 'connect', address: '127.0.0.1', port: 22080 }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/37]⎯
+
+ FAIL  server/cloud-computer-lazy.e2e.test.ts > a cloud computer starts only when the bot uses it > a room member whose cloud computer can't start says why in the room, once, under its own name
+Error: Fixture wait expired: []
+[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:21825
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+brand: default
+ai-bot server on http://127.0.0.1:21824
+room message from 127.0.0.1 through the local API (no session, no browser origin) into "Refused room"
+
+ ❯ until server/cloud-computer-lazy.e2e.test.ts:70:36
+     68|       const value = await read();
+     69|       if (accept(value)) return value;
+     70|       if (Date.now() >= end) throw new Error(`Fixture wait expired: ${…
+       |                                    ^
+     71|       await new Promise(resolve => setTimeout(resolve, 40));
+     72|     }
+ ❯ server/cloud-computer-lazy.e2e.test.ts:556:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/37]⎯
+
+ FAIL  server/cloud-computer-lazy.e2e.test.ts > a cloud computer starts only when the bot uses it > a cloud routine whose computer can't start records that cause on its run
+Error: Fixture wait expired: {"id":"791df54d-75f2-4c4b-a490-da181f870524","routineId":"b470b52b-5657-4815-8f4d-df51119467ca","routineName":"Cloud check","prompt":"Screenshot the desktop.","durationMinutes":30,"attachments":[],"target":"bot","botId":"954c12a9-cd45-4e5b-9f6f-35aeb607b86b","runOn":"cloud","scheduledFor":1797363303232,"status":"waiting","manual":true,"triggerSource":"manual","resultsThreadId":"40c726a4-9e2b-475f-bf7b-b6a73817cdf2","createdAt":1797363303232,"threadId":"13ea1eff-37df-430f-a2fa-9fd647a5cdd9","startedAt":1797363303239,"attention":"Waiting for your approval to use screenshot","asked":{"requestId":"da3b6f37-59a1-403c-92f5-ecbff4d0bfce","approval":true,"subject":"to use screenshot","since":1797363304426},"waitingSince":1797363304427,"workedMs":1058}
+[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:21825
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+brand: default
+ai-bot server on http://127.0.0.1:21824
+room message from 127.0.0.1 through the local API (no session, no browser origin) into "Refused room"
+[aibot-turn] bot=954c12a9-cd45-4e5b-9f6f-35aeb607b86b text="[Routine \"Cloud check\" — do this now:]\nTrigger id: b470b52b-5657-4815-" images=0 depth=0 card=false
+
+ ❯ until server/cloud-computer-lazy.e2e.test.ts:70:36
+     68|       const value = await read();
+     69|       if (accept(value)) return value;
+     70|       if (Date.now() >= end) throw new Error(`Fixture wait expired: ${…
+       |                                    ^
+     71|       await new Promise(resolve => setTimeout(resolve, 40));
+     72|     }
+ ❯ server/cloud-computer-lazy.e2e.test.ts:581:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/37]⎯
+
+ FAIL  server/comms.test.ts > routine comms e2e on the Pi job runtime > lets a section Chief create a safe operator and delegate work to it
+AssertionError: expected { …(25) } to match object { title: 'Product designer', …(6) }
+(19 matching properties omitted from actual)
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   "approvalMode": "full",
++   "approvalMode": "ask",
+    "autoApprove": false,
+    "description": "",
+    "modelSelection": {
+      "instanceId": "helper",
+      "model": "fake-model",
+
+ ❯ server/comms.test.ts:475:24
+    473|       }, 30_000, "Chief never created and delegated to Pixel");
+    474|
+    475|       expect(operator).toMatchObject({
+       |                        ^
+    476|         title: "Product designer",
+    477|         description: "",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/37]⎯
+
+ FAIL  server/group-local-vm.e2e.test.ts > Group Local VM ownership on the real isolated server > does not stall an admitted turn waiting for another turn's shared computer
+Error: Fixture wait expired: {"messages":[{"id":"f9e7da6a-8d4f-4b0d-b73d-da0cf46b2627","at":1797362965981,"parentId":null,"role":"bot","kind":"text","text":"Hi, I'm Computer waiter. What would you like me to do?","setupOffer":true,"setupChoices":["Research and digging into topics","Keeping an eye on things for me","Email, calendar and messages","Bookings, shopping and errands","Data, spreadsheets and reports"]},{"id":"020ee3d7-b851-4f57-8080-d9d67c5b9e04","at":1797362968119,"parentId":"f9e7da6a-8d4f-4b0d-b73d-da0cf46b2627","role":"user","kind":"text","text":"Wait for the shared computer","requestPending":true},{"id":"34c497a9-740a-4ceb-94b6-1b7d5b5d4892","at":1797362968883,"parentId":"020ee3d7-b851-4f57-8080-d9d67c5b9e04","role":"bot","kind":"activity","tool":{"name":"computer_screenshot","spoken":"running computer_screenshot","input":"{}","itemId":"fixture_eb95e208-a8e9-4843-81a2-19b132540d6e_0_1"},"turnId":"21995b16-4ae0-41db-88eb-16802129a75a","requestMessageId":"020ee3d7-b851-4f57-8080-d9d67c5b9e04"},{"id":"2bab233a-e92b-4831-ad9a-904d78e61f31","at":1797362968892,"parentId":"34c497a9-740a-4ceb-94b6-1b7d5b5d4892","role":"bot","kind":"options","card":{"title":"Approval needed","subtitle":"{}","options":["Allow","Deny"],"requestId":"f84a090b-cf03-4ec3-abd6-d5b6f17a8de6","requestType":"permission","tool":"mcp__computer__screenshot"},"requestMessageId":"020ee3d7-b851-4f57-8080-d9d67c5b9e04"}],"hasMore":false,"activeLeafId":"2bab233a-e92b-4831-ad9a-904d78e61f31"}
+[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:20993
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+brand: default
+ai-bot server on http://127.0.0.1:20992
+setup card answers for ea515916-3321-434c-9a69-fc9ea134d4c0: failed after 146 ms (claude, engine)
+setup card answers for eb95e208-a8e9-4843-81a2-19b132540d6e: failed after 80 ms (claude, engine)
+[aibot-turn] bot=ea515916-3321-434c-9a69-fc9ea134d4c0 text="Hold the shared computer" images=0 depth=0 card=false
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+[aibot-turn] bot=eb95e208-a8e9-4843-81a2-19b132540d6e text="Wait for the shared computer" images=0 depth=0 card=false
+
+
+[{"name":"Computer waiter","busy":true,"last":[{"id":"34c497a9-740a-4ceb-94b6-1b7d5b5d4892","at":1797362968883,"parentId":"020ee3d7-b851-4f57-8080-d9d67c5b9e04","role":"bot","kind":"activity","tool":{"name":"computer_screenshot","spoken":"running computer_screenshot","input":"{}","itemId":"fixture_eb95e208-a8e9-4843-81a2-19b132540d6e_0_1"},"turnId":"21995b16-4ae0-41db-88eb-16802129a75a","requestMessageId":"020ee3d7-b851-4f57-8080-d9d67c5b9e04"},{"id":"2bab233a-e92b-4831-ad9a-904d78e61f31","at":1797362968892,"parentId":"34c497a9-740a-4ceb-94b6-1b7d5b5d4892","role":"bot","kind":"options","card":{"title":"Approval needed","subtitle":"{}","options":["Allow","Deny"],"requestId":"f84a090b-cf03-4ec3-abd6-d5b6f17a8de6","requestType":"permission","tool":"mcp__computer__screenshot"},"requestMessageId":"020ee3d7-b851-4f57-8080-d9d67c5b9e04"}]},{"name":"Computer holder","busy":true,"last":[{"id":"e12ff243-f77b-4a13-90e2-6026fea4d15e","at":1797362968232,"parentId":"b31c99dd-0ae6-4f52-8bf5-3cc21ce36012","role":"bot","kind":"activity","tool":{"name":"computer_screenshot","spoken":"running computer_screenshot","input":"{}","itemId":"fixture_ea515916-3321-434c-9a69-fc9ea134d4c0_0_1"},"turnId":"0b2cdea5-daaf-4cf0-a4fe-596f70bafbeb","requestMessageId":"b31c99dd-0ae6-4f52-8bf5-3cc21ce36012"},{"id":"9152b9c7-209a-42c9-90d1-b2ae403ab388","at":1797362968247,"parentId":"e12ff243-f77b-4a13-90e2-6026fea4d15e","role":"bot","kind":"options","card":{"title":"Approval needed","subtitle":"{}","options":["Allow","Deny"],"requestId":"c8207432-f41b-40b4-aa4e-91e2f5f88e05","requestType":"permission","tool":"mcp__computer__screenshot"},"requestMessageId":"b31c99dd-0ae6-4f52-8bf5-3cc21ce36012"}]},{"name":"AI Bot","last":[{"id":"c3aad681-ddd7-4f99-9777-30376e7f3ebd","at":1797362965416,"parentId":null,"role":"bot","kind":"options","text":"Hey! I'm AI Bot. I'm new here. I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.","helperIntro":true,"card":{"title":"Hey! I'm AI Bot. I'm new here.","subtitle":"I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.","options":["What are my bots up to?","Set up a bot for my inbox","Make me a morning routine","How do I connect my email?"],"fixedOptions":true}}]}]
+ ❯ until server/group-local-vm.e2e.test.ts:65:13
+     63|       const bots = (snapshot as any).bots?.map((bot: any) => ({ name: …
+     64|       const mcpError = existsSync(stateFile + ".mcp-stderr") ? readFil…
+     65|       throw new Error(`Fixture wait expired: ${JSON.stringify(value)}\…
+       |             ^
+     66|     }
+     67|     await new Promise(r => setTimeout(r, 40));
+ ❯ server/group-local-vm.e2e.test.ts:524:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/37]⎯
+
+ FAIL  server/group-local-vm.e2e.test.ts > Group Local VM ownership on the real isolated server > chat selection starts or provisions a configured cloud computer (wake) only after selecting it
+Error: Fixture wait expired: {"bots":[{"id":"f45cd8e0-950b-4c39-b9ea-ca0ac3cbec62","threadId":"eff80255-0cbc-4cab-9d34-aae67846edc4","name":"Chat cloud selection","title":"","description":"","soul":"","soulHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","notifications":true,"approvalMode":"ask","outbound":{"policy":"ask"},"color":"cyan","mascotBody":"cursor","unread":false,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"createdAt":1797362983609,"avatarUrl":null,"computer":"vm","autoApprove":false,"browser":false,"activity":"waiting-on-you","busy":true,"waitingForTeammates":false,"mainThreadId":"eff80255-0cbc-4cab-9d34-aae67846edc4","tasks":[{"threadId":"eff80255-0cbc-4cab-9d34-aae67846edc4","title":"Open Chrome on the cloud VM","createdAt":1797362983609,"updatedAt":1797362985880,"lastThreadOrderAt":1797362985151,"unread":false,"activity":"waiting-on-you","busy":true,"titleFromFirstMessage":true,"cwd":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-group-vm-fY9mlw\\data\\task-workspaces\\f45cd8e0-950b-4c39-b9ea-ca0ac3cbec62\\eff80255-0cbc-4cab-9d34-aae67846edc4","usage":{"input":10,"output":3,"cachedInput":0,"costUsd":null,"turns":1,"lastTurn":{"input":10,"output":3,"cachedInput":0,"costUsd":null},"context":{"tokens":13,"window":128000}},"surface":"cloud","turnStartedAt":1797362985170,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"followsBotModel":true,"surfaceAuto":true,"waitingForTeammates":false}],"messages":[],"hasMore":true,"activeLeafId":"c2d026fb-117f-46e3-bdcf-39d8b1471c4d"},{"id":"9b7261a7-6fe7-48ed-863d-fcd2bfb29392","threadId":"49332c7f-7233-47ed-9646-d976bc6ca069","name":"AI Bot","title":"","description":"","soul":"","soulHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","notifications":true,"approvalMode":"ask","outbound":{"policy":"ask"},"color":"chrome","unread":false,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"createdAt":1797362965377,"chiefOfStaff":false,"hidden":false,"defaultBot":{},"managedSections":[],"waitingForTeammates":false,"mainThreadId":"49332c7f-7233-47ed-9646-d976bc6ca069","avatarUrl":null,"tasks":[{"threadId":"49332c7f-7233-47ed-9646-d976bc6ca069","title":"New thread","createdAt":1797362965377,"updatedAt":1797362965416,"unread":false,"activity":"idle","busy":false,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"followsBotModel":true,"welcomeOnly":true,"waitingForTeammates":false}],"messages":[],"hasMore":true,"activeLeafId":"c3aad681-ddd7-4f99-9777-30376e7f3ebd"}],"botQueuedMessages":{},"sections":["Watchdog fixture e559df73-1ef3-4462-b9a3-ca7db6862ee8"],"groups":[],"computerControl":{"f45cd8e0-950b-4c39-b9ea-ca0ac3cbec62":{"held":false,"helpReason":null},"9b7261a7-6fe7-48ed-863d-fcd2bfb29392":{"held":false,"helpReason":null}},"together":{"newBot":true}}
+[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:20993
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+brand: default
+ai-bot server on http://127.0.0.1:20992
+setup card answers for ea515916-3321-434c-9a69-fc9ea134d4c0: failed after 146 ms (claude, engine)
+setup card answers for eb95e208-a8e9-4843-81a2-19b132540d6e: failed after 80 ms (claude, engine)
+[aibot-turn] bot=ea515916-3321-434c-9a69-fc9ea134d4c0 text="Hold the shared computer" images=0 depth=0 card=false
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+[aibot-turn] bot=eb95e208-a8e9-4843-81a2-19b132540d6e text="Wait for the shared computer" images=0 depth=0 card=false
+setup card answers for f45cd8e0-950b-4c39-b9ea-ca0ac3cbec62: failed after 72 ms (claude, engine)
+[aibot-turn] bot=f45cd8e0-950b-4c39-b9ea-ca0ac3cbec62 text="Open Chrome on the cloud VM" images=0 depth=0 card=false
+[aibot-turn] bot=f45cd8e0-950b-4c39-b9ea-ca0ac3cbec62 text="The computer selection is now the cloud computer. Continue the user's " images=0 depth=0 card=false
+
+
+[{"name":"Chat cloud selection","busy":true,"last":[{"id":"69853f06-df69-42aa-bc7d-5b4e7b2d243e","at":1797362985877,"parentId":"c66ebb34-0679-451c-89b2-f600b854b998","role":"bot","kind":"activity","tool":{"name":"computer_screenshot","spoken":"running computer_screenshot","input":"{}","itemId":"fixture_f45cd8e0-950b-4c39-b9ea-ca0ac3cbec62_1_1"},"turnId":"8af7c649-32f7-4086-b4b0-3269db9e3fd0","requestMessageId":"319da659-866a-4f7a-aeff-262ecffa15ad"},{"id":"c2d026fb-117f-46e3-bdcf-39d8b1471c4d","at":1797362985880,"parentId":"69853f06-df69-42aa-bc7d-5b4e7b2d243e","role":"bot","kind":"options","card":{"title":"Approval needed","subtitle":"{}","options":["Allow","Deny"],"requestId":"78ac8903-f0db-4eb7-8785-c777cfbc604e","requestType":"permission","tool":"mcp__computer__screenshot"},"requestMessageId":"319da659-866a-4f7a-aeff-262ecffa15ad"}]},{"name":"AI Bot","last":[{"id":"c3aad681-ddd7-4f99-9777-30376e7f3ebd","at":1797362965416,"parentId":null,"role":"bot","kind":"options","text":"Hey! I'm AI Bot. I'm new here. I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.","helperIntro":true,"card":{"title":"Hey! I'm AI Bot. I'm new here.","subtitle":"I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.","options":["What are my bots up to?","Set up a bot for my inbox","Make me a morning routine","How do I connect my email?"],"fixedOptions":true}}]}]
+ ❯ until server/group-local-vm.e2e.test.ts:65:13
+     63|       const bots = (snapshot as any).bots?.map((bot: any) => ({ name: …
+     64|       const mcpError = existsSync(stateFile + ".mcp-stderr") ? readFil…
+     65|       throw new Error(`Fixture wait expired: ${JSON.stringify(value)}\…
+       |             ^
+     66|     }
+     67|     await new Promise(r => setTimeout(r, 40));
+ ❯ server/group-local-vm.e2e.test.ts:592:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/37]⎯
+
+ FAIL  server/group-local-vm.e2e.test.ts > Group Local VM ownership on the real isolated server > chat selection starts or provisions a configured cloud computer (removed) only after selecting it
+Error: Fixture wait expired: {"bots":[{"id":"40bd0a54-b060-4f80-a4a0-578cbfb04ce5","threadId":"1a23a882-c60a-4940-9d82-f5dc4ff75cc6","name":"Chat cloud selection","title":"","description":"","soul":"","soulHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","notifications":true,"approvalMode":"ask","outbound":{"policy":"ask"},"color":"teal","mascotBody":"cursor","unread":false,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"createdAt":1797363001145,"avatarUrl":null,"computer":"vm","autoApprove":false,"browser":false,"activity":"waiting-on-you","busy":true,"waitingForTeammates":false,"mainThreadId":"1a23a882-c60a-4940-9d82-f5dc4ff75cc6","tasks":[{"threadId":"1a23a882-c60a-4940-9d82-f5dc4ff75cc6","title":"Open Chrome on the cloud VM","createdAt":1797363001145,"updatedAt":1797363003402,"lastThreadOrderAt":1797363002634,"unread":false,"activity":"waiting-on-you","busy":true,"titleFromFirstMessage":true,"cwd":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-group-vm-fY9mlw\\data\\task-workspaces\\40bd0a54-b060-4f80-a4a0-578cbfb04ce5\\1a23a882-c60a-4940-9d82-f5dc4ff75cc6","usage":{"input":10,"output":3,"cachedInput":0,"costUsd":null,"turns":1,"lastTurn":{"input":10,"output":3,"cachedInput":0,"costUsd":null},"context":{"tokens":13,"window":128000}},"surface":"cloud","turnStartedAt":1797363002649,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"followsBotModel":true,"surfaceAuto":true,"waitingForTeammates":false}],"messages":[],"hasMore":true,"activeLeafId":"898f470e-9b3b-484e-b064-12da4a7ba545"},{"id":"9b7261a7-6fe7-48ed-863d-fcd2bfb29392","threadId":"49332c7f-7233-47ed-9646-d976bc6ca069","name":"AI Bot","title":"","description":"","soul":"","soulHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","notifications":true,"approvalMode":"ask","outbound":{"policy":"ask"},"color":"chrome","unread":false,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"createdAt":1797362965377,"chiefOfStaff":false,"hidden":false,"defaultBot":{},"managedSections":[],"waitingForTeammates":false,"mainThreadId":"49332c7f-7233-47ed-9646-d976bc6ca069","avatarUrl":null,"tasks":[{"threadId":"49332c7f-7233-47ed-9646-d976bc6ca069","title":"New thread","createdAt":1797362965377,"updatedAt":1797362965416,"unread":false,"activity":"idle","busy":false,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"followsBotModel":true,"welcomeOnly":true,"waitingForTeammates":false}],"messages":[],"hasMore":true,"activeLeafId":"c3aad681-ddd7-4f99-9777-30376e7f3ebd"}],"botQueuedMessages":{},"sections":["Watchdog fixture e559df73-1ef3-4462-b9a3-ca7db6862ee8"],"groups":[],"computerControl":{"40bd0a54-b060-4f80-a4a0-578cbfb04ce5":{"held":false,"helpReason":null},"9b7261a7-6fe7-48ed-863d-fcd2bfb29392":{"held":false,"helpReason":null}},"together":{"newBot":true}}
+[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:20993
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+brand: default
+ai-bot server on http://127.0.0.1:20992
+setup card answers for ea515916-3321-434c-9a69-fc9ea134d4c0: failed after 146 ms (claude, engine)
+setup card answers for eb95e208-a8e9-4843-81a2-19b132540d6e: failed after 80 ms (claude, engine)
+[aibot-turn] bot=ea515916-3321-434c-9a69-fc9ea134d4c0 text="Hold the shared computer" images=0 depth=0 card=false
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+[aibot-turn] bot=eb95e208-a8e9-4843-81a2-19b132540d6e text="Wait for the shared computer" images=0 depth=0 card=false
+setup card answers for f45cd8e0-950b-4c39-b9ea-ca0ac3cbec62: failed after 72 ms (claude, engine)
+[aibot-turn] bot=f45cd8e0-950b-4c39-b9ea-ca0ac3cbec62 text="Open Chrome on the cloud VM" images=0 depth=0 card=false
+[aibot-turn] bot=f45cd8e0-950b-4c39-b9ea-ca0ac3cbec62 text="The computer selection is now the cloud computer. Continue the user's " images=0 depth=0 card=false
+setup card answers for 40bd0a54-b060-4f80-a4a0-578cbfb04ce5: failed after 75 ms (claude, engine)
+[aibot-turn] bot=40bd0a54-b060-4f80-a4a0-578cbfb04ce5 text="Open Chrome on the cloud VM" images=0 depth=0 card=false
+[aibot-turn] bot=40bd0a54-b060-4f80-a4a0-578cbfb04ce5 text="The computer selection is now the cloud computer. Continue the user's " images=0 depth=0 card=false
+
+
+[{"name":"Chat cloud selection","busy":true,"last":[{"id":"2dbc6585-cfdb-479d-84b7-aab9720b7964","at":1797363003400,"parentId":"9dcc807b-e16c-4af7-a515-b3baa316535e","role":"bot","kind":"activity","tool":{"name":"computer_screenshot","spoken":"running computer_screenshot","input":"{}","itemId":"fixture_40bd0a54-b060-4f80-a4a0-578cbfb04ce5_1_1"},"turnId":"04237373-6526-411f-bd6f-409189c62be2","requestMessageId":"3c8aa23b-3d71-400c-a7fd-691fbd3631c8"},{"id":"898f470e-9b3b-484e-b064-12da4a7ba545","at":1797363003402,"parentId":"2dbc6585-cfdb-479d-84b7-aab9720b7964","role":"bot","kind":"options","card":{"title":"Approval needed","subtitle":"{}","options":["Allow","Deny"],"requestId":"a433ac12-6ad9-45b1-8a9e-966602227a68","requestType":"permission","tool":"mcp__computer__screenshot"},"requestMessageId":"3c8aa23b-3d71-400c-a7fd-691fbd3631c8"}]},{"name":"AI Bot","last":[{"id":"c3aad681-ddd7-4f99-9777-30376e7f3ebd","at":1797362965416,"parentId":null,"role":"bot","kind":"options","text":"Hey! I'm AI Bot. I'm new here. I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.","helperIntro":true,"card":{"title":"Hey! I'm AI Bot. I'm new here.","subtitle":"I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.","options":["What are my bots up to?","Set up a bot for my inbox","Make me a morning routine","How do I connect my email?"],"fixedOptions":true}}]}]
+ ❯ until server/group-local-vm.e2e.test.ts:65:13
+     63|       const bots = (snapshot as any).bots?.map((bot: any) => ({ name: …
+     64|       const mcpError = existsSync(stateFile + ".mcp-stderr") ? readFil…
+     65|       throw new Error(`Fixture wait expired: ${JSON.stringify(value)}\…
+       |             ^
+     66|     }
+     67|     await new Promise(r => setTimeout(r, 40));
+ ❯ server/group-local-vm.e2e.test.ts:592:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/37]⎯
+
+ FAIL  server/group-local-vm.e2e.test.ts > Group Local VM ownership on the real isolated server > chat selection starts or provisions a configured cloud computer (missing-auto) only after selecting it
+Error: Fixture wait expired: {"bots":[{"id":"04fef736-3458-4e5e-84cf-75c13826ad5c","threadId":"c835d7de-623b-4c1c-b435-4bd38893a16e","name":"Chat cloud selection","title":"","description":"","soul":"","soulHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","notifications":true,"approvalMode":"ask","outbound":{"policy":"ask"},"color":"orange","mascotBody":"cursor","unread":false,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"createdAt":1797363018651,"avatarUrl":null,"computer":"browser","autoApprove":false,"browser":false,"activity":"waiting-on-you","busy":true,"waitingForTeammates":false,"mainThreadId":"c835d7de-623b-4c1c-b435-4bd38893a16e","tasks":[{"threadId":"c835d7de-623b-4c1c-b435-4bd38893a16e","title":"Open Chrome on the cloud VM","createdAt":1797363018651,"updatedAt":1797363020381,"lastThreadOrderAt":1797363019594,"unread":false,"activity":"waiting-on-you","busy":true,"titleFromFirstMessage":true,"cwd":"C:\\Users\\henry\\AppData\\Local\\Temp\\aibot-group-vm-fY9mlw\\data\\task-workspaces\\04fef736-3458-4e5e-84cf-75c13826ad5c\\c835d7de-623b-4c1c-b435-4bd38893a16e","usage":{"input":10,"output":3,"cachedInput":0,"costUsd":null,"turns":1,"lastTurn":{"input":10,"output":3,"cachedInput":0,"costUsd":null},"context":{"tokens":13,"window":128000}},"surface":"cloud","turnStartedAt":1797363019607,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"followsBotModel":true,"surfaceAuto":true,"waitingForTeammates":false}],"messages":[],"hasMore":true,"activeLeafId":"5d5d316a-8ed3-427b-8402-e359cb057ed5"},{"id":"9b7261a7-6fe7-48ed-863d-fcd2bfb29392","threadId":"49332c7f-7233-47ed-9646-d976bc6ca069","name":"AI Bot","title":"","description":"","soul":"","soulHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","notifications":true,"approvalMode":"ask","outbound":{"policy":"ask"},"color":"chrome","unread":false,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"createdAt":1797362965377,"chiefOfStaff":false,"hidden":false,"defaultBot":{},"managedSections":[],"waitingForTeammates":false,"mainThreadId":"49332c7f-7233-47ed-9646-d976bc6ca069","avatarUrl":null,"tasks":[{"threadId":"49332c7f-7233-47ed-9646-d976bc6ca069","title":"New thread","createdAt":1797362965377,"updatedAt":1797362965416,"unread":false,"activity":"idle","busy":false,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"followsBotModel":true,"welcomeOnly":true,"waitingForTeammates":false}],"messages":[],"hasMore":true,"activeLeafId":"c3aad681-ddd7-4f99-9777-30376e7f3ebd"}],"botQueuedMessages":{},"sections":["Watchdog fixture e559df73-1ef3-4462-b9a3-ca7db6862ee8"],"groups":[],"computerControl":{"04fef736-3458-4e5e-84cf-75c13826ad5c":{"held":false,"helpReason":null},"9b7261a7-6fe7-48ed-863d-fcd2bfb29392":{"held":false,"helpReason":null}},"together":{"newBot":true}}
+[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:20993
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+brand: default
+ai-bot server on http://127.0.0.1:20992
+setup card answers for ea515916-3321-434c-9a69-fc9ea134d4c0: failed after 146 ms (claude, engine)
+setup card answers for eb95e208-a8e9-4843-81a2-19b132540d6e: failed after 80 ms (claude, engine)
+[aibot-turn] bot=ea515916-3321-434c-9a69-fc9ea134d4c0 text="Hold the shared computer" images=0 depth=0 card=false
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+[aibot-turn] bot=eb95e208-a8e9-4843-81a2-19b132540d6e text="Wait for the shared computer" images=0 depth=0 card=false
+setup card answers for f45cd8e0-950b-4c39-b9ea-ca0ac3cbec62: failed after 72 ms (claude, engine)
+[aibot-turn] bot=f45cd8e0-950b-4c39-b9ea-ca0ac3cbec62 text="Open Chrome on the cloud VM" images=0 depth=0 card=false
+[aibot-turn] bot=f45cd8e0-950b-4c39-b9ea-ca0ac3cbec62 text="The computer selection is now the cloud computer. Continue the user's " images=0 depth=0 card=false
+setup card answers for 40bd0a54-b060-4f80-a4a0-578cbfb04ce5: failed after 75 ms (claude, engine)
+[aibot-turn] bot=40bd0a54-b060-4f80-a4a0-578cbfb04ce5 text="Open Chrome on the cloud VM" images=0 depth=0 card=false
+[aibot-turn] bot=40bd0a54-b060-4f80-a4a0-578cbfb04ce5 text="The computer selection is now the cloud computer. Continue the user's " images=0 depth=0 card=false
+setup card answers for 04fef736-3458-4e5e-84cf-75c13826ad5c: failed after 79 ms (claude, engine)
+[aibot-turn] bot=04fef736-3458-4e5e-84cf-75c13826ad5c text="Open Chrome on the cloud VM" images=0 depth=0 card=false
+[aibot-turn] bot=04fef736-3458-4e5e-84cf-75c13826ad5c text="The computer selection is now the cloud computer. Continue the user's " images=0 depth=0 card=false
+
+
+[{"name":"Chat cloud selection","busy":true,"last":[{"id":"2b961fa3-9e25-4cb9-bd5b-bd4cf72f8174","at":1797363020379,"parentId":"755e1a38-54c9-4eca-a317-f2b1de461e09","role":"bot","kind":"activity","tool":{"name":"computer_screenshot","spoken":"running computer_screenshot","input":"{}","itemId":"fixture_04fef736-3458-4e5e-84cf-75c13826ad5c_1_1"},"turnId":"af125047-6d83-49ff-be4c-576ed435849c","requestMessageId":"d0132c8f-afe2-43c4-94e2-2da2c9c5bbde"},{"id":"5d5d316a-8ed3-427b-8402-e359cb057ed5","at":1797363020381,"parentId":"2b961fa3-9e25-4cb9-bd5b-bd4cf72f8174","role":"bot","kind":"options","card":{"title":"Approval needed","subtitle":"{}","options":["Allow","Deny"],"requestId":"676b0b37-7a31-4fd2-8121-16f60c6f535f","requestType":"permission","tool":"mcp__computer__screenshot"},"requestMessageId":"d0132c8f-afe2-43c4-94e2-2da2c9c5bbde"}]},{"name":"AI Bot","last":[{"id":"c3aad681-ddd7-4f99-9777-30376e7f3ebd","at":1797362965416,"parentId":null,"role":"bot","kind":"options","text":"Hey! I'm AI Bot. I'm new here. I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.","helperIntro":true,"card":{"title":"Hey! I'm AI Bot. I'm new here.","subtitle":"I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.","options":["What are my bots up to?","Set up a bot for my inbox","Make me a morning routine","How do I connect my email?"],"fixedOptions":true}}]}]
+ ❯ until server/group-local-vm.e2e.test.ts:65:13
+     63|       const bots = (snapshot as any).bots?.map((bot: any) => ({ name: …
+     64|       const mcpError = existsSync(stateFile + ".mcp-stderr") ? readFil…
+     65|       throw new Error(`Fixture wait expired: ${JSON.stringify(value)}\…
+       |             ^
+     66|     }
+     67|     await new Promise(r => setTimeout(r, 40));
+ ❯ server/group-local-vm.e2e.test.ts:592:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/37]⎯
+
+ FAIL  server/group-local-vm.e2e.test.ts > Group Local VM ownership on the real isolated server > runs a channel speaker's own Cloud destination on its own engine with its Boat, waking it first
+Error: Fixture wait expired: {"bots":[{"id":"70d03ca5-2dff-4963-ae05-cb0ead6ef0de","threadId":"92e1d3ee-f1b9-422c-a19d-41dba4ec7b4d","name":"VM worker","title":"","description":"","soul":"","soulHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","notifications":true,"approvalMode":"ask","outbound":{"policy":"ask"},"color":"pink","mascotBody":"cursor","unread":false,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"createdAt":1797363035749,"avatarUrl":null,"computer":"vm","autoApprove":false,"waitingForTeammates":false,"mainThreadId":"92e1d3ee-f1b9-422c-a19d-41dba4ec7b4d","tasks":[{"threadId":"92e1d3ee-f1b9-422c-a19d-41dba4ec7b4d","title":"New thread","createdAt":1797363035749,"updatedAt":1797363035749,"lastThreadOrderAt":1797363035749,"unread":false,"activity":"idle","busy":false,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"followsBotModel":true,"welcomeOnly":true,"waitingForTeammates":false}],"messages":[],"hasMore":true,"activeLeafId":"5e8e9701-300c-410a-a7b6-c9769631d70a"},{"id":"bcba2bf5-a8a0-4c12-b83c-47c588080596","threadId":"2a659fe6-72df-4761-8ab8-277326ce795b","name":"VM lead","title":"","description":"","soul":"","soulHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","notifications":true,"approvalMode":"ask","outbound":{"policy":"ask"},"color":"cyan","mascotBody":"cursor","unread":false,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"createdAt":1797363035687,"avatarUrl":null,"computer":"cloud","autoApprove":false,"activity":"waiting-on-you","busy":true,"waitingForTeammates":false,"mainThreadId":"2a659fe6-72df-4761-8ab8-277326ce795b","tasks":[{"threadId":"2a659fe6-72df-4761-8ab8-277326ce795b","title":"New thread","createdAt":1797363035687,"updatedAt":1797363035687,"lastThreadOrderAt":1797363035687,"unread":false,"activity":"idle","busy":false,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"followsBotModel":true,"welcomeOnly":true,"waitingForTeammates":false}],"messages":[],"hasMore":true,"activeLeafId":"3422c66a-6be4-4230-8da6-e75051c7ebfb"},{"id":"9b7261a7-6fe7-48ed-863d-fcd2bfb29392","threadId":"49332c7f-7233-47ed-9646-d976bc6ca069","name":"AI Bot","title":"","description":"","soul":"","soulHash":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855","notifications":true,"approvalMode":"ask","outbound":{"policy":"ask"},"color":"chrome","unread":false,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"createdAt":1797362965377,"chiefOfStaff":false,"hidden":false,"defaultBot":{},"managedSections":[],"waitingForTeammates":false,"mainThreadId":"49332c7f-7233-47ed-9646-d976bc6ca069","avatarUrl":null,"tasks":[{"threadId":"49332c7f-7233-47ed-9646-d976bc6ca069","title":"New thread","createdAt":1797362965377,"updatedAt":1797362965416,"unread":false,"activity":"idle","busy":false,"modelSelection":{"instanceId":"claude","model":"fixture-model"},"followsBotModel":true,"welcomeOnly":true,"waitingForTeammates":false}],"messages":[],"hasMore":true,"activeLeafId":"c3aad681-ddd7-4f99-9777-30376e7f3ebd"}],"botQueuedMessages":{},"sections":["Watchdog fixture e559df73-1ef3-4462-b9a3-ca7db6862ee8"],"groups":[{"id":"8812fae4-9203-40fd-a963-a6f18d1333ce","threadId":"bb6ba824-5c93-4128-a316-288f7a808023","name":"Fixture VM room","memberIds":["bcba2bf5-a8a0-4c12-b83c-47c588080596","70d03ca5-2dff-4963-ae05-cb0ead6ef0de"],"defaultResponder":{"kind":"member","botId":"bcba2bf5-a8a0-4c12-b83c-47c588080596"},"bulletin":"","unread":false,"createdAt":1797363035790,"busyBotId":"bcba2bf5-a8a0-4c12-b83c-47c588080596","tasks":[{"threadId":"bb6ba824-5c93-4128-a316-288f7a808023","title":"Reply once.","createdAt":1797363035790,"updatedAt":1797363036689,"lastThreadOrderAt":1797363035873,"titleFromFirstMessage":true,"pinnedCwd":null,"working":true,"busyBotId":"bcba2bf5-a8a0-4c12-b83c-47c588080596"}],"setupCompletedAt":1797363035790,"setupSkippedAt":null,"turnStartedAt":1797363035889,"pinnedCwd":null,"description":null,"turnTimeoutMinutes":null,"usage":null,"memberContext":null,"working":true,"queue":[],"chiefAbsent":null,"messages":[],"hasMore":true,"activeLeafId":"ae091d2e-bc44-44d3-aa94-92949a34d768"}],"computerControl":{"70d03ca5-2dff-4963-ae05-cb0ead6ef0de":{"held":false,"helpReason":null},"bcba2bf5-a8a0-4c12-b83c-47c588080596":{"held":false,"helpReason":null},"9b7261a7-6fe7-48ed-863d-fcd2bfb29392":{"held":false,"helpReason":null}},"together":{"newBot":true}}
+[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:20993
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+brand: default
+ai-bot server on http://127.0.0.1:20992
+setup card answers for ea515916-3321-434c-9a69-fc9ea134d4c0: failed after 146 ms (claude, engine)
+setup card answers for eb95e208-a8e9-4843-81a2-19b132540d6e: failed after 80 ms (claude, engine)
+[aibot-turn] bot=ea515916-3321-434c-9a69-fc9ea134d4c0 text="Hold the shared computer" images=0 depth=0 card=false
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+[aibot-turn] bot=eb95e208-a8e9-4843-81a2-19b132540d6e text="Wait for the shared computer" images=0 depth=0 card=false
+setup card answers for f45cd8e0-950b-4c39-b9ea-ca0ac3cbec62: failed after 72 ms (claude, engine)
+[aibot-turn] bot=f45cd8e0-950b-4c39-b9ea-ca0ac3cbec62 text="Open Chrome on the cloud VM" images=0 depth=0 card=false
+[aibot-turn] bot=f45cd8e0-950b-4c39-b9ea-ca0ac3cbec62 text="The computer selection is now the cloud computer. Continue the user's " images=0 depth=0 card=false
+setup card answers for 40bd0a54-b060-4f80-a4a0-578cbfb04ce5: failed after 75 ms (claude, engine)
+[aibot-turn] bot=40bd0a54-b060-4f80-a4a0-578cbfb04ce5 text="Open Chrome on the cloud VM" images=0 depth=0 card=false
+[aibot-turn] bot=40bd0a54-b060-4f80-a4a0-578cbfb04ce5 text="The computer selection is now the cloud computer. Continue the user's " images=0 depth=0 card=false
+setup card answers for 04fef736-3458-4e5e-84cf-75c13826ad5c: failed after 79 ms (claude, engine)
+[aibot-turn] bot=04fef736-3458-4e5e-84cf-75c13826ad5c text="Open Chrome on the cloud VM" images=0 depth=0 card=false
+[aibot-turn] bot=04fef736-3458-4e5e-84cf-75c13826ad5c text="The computer selection is now the cloud computer. Continue the user's " images=0 depth=0 card=false
+setup card answers for bcba2bf5-a8a0-4c12-b83c-47c588080596: failed after 76 ms (claude, engine)
+setup card answers for 70d03ca5-2dff-4963-ae05-cb0ead6ef0de: failed after 34 ms (claude, engine)
+room message from 127.0.0.1 through the local API (no session, no browser origin) into "Fixture VM room"
+
+
+[{"name":"VM worker","last":[{"id":"5e8e9701-300c-410a-a7b6-c9769631d70a","at":1797363035749,"parentId":null,"role":"bot","kind":"text","text":"Hi, I'm VM worker. What would you like me to do?","setupOffer":true,"setupChoices":["Research and digging into topics","Keeping an eye on things for me","Email, calendar and messages","Bookings, shopping and errands","Data, spreadsheets and reports"]}]},{"name":"VM lead","busy":true,"last":[{"id":"3422c66a-6be4-4230-8da6-e75051c7ebfb","at":1797363035687,"parentId":null,"role":"bot","kind":"text","text":"Hi, I'm VM lead. What would you like me to do?","setupOffer":true,"setupChoices":["Research and digging into topics","Keeping an eye on things for me","Email, calendar and messages","Bookings, shopping and errands","Data, spreadsheets and reports"]}]},{"name":"AI Bot","last":[{"id":"c3aad681-ddd7-4f99-9777-30376e7f3ebd","at":1797362965416,"parentId":null,"role":"bot","kind":"options","text":"Hey! I'm AI Bot. I'm new here. I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.","helperIntro":true,"card":{"title":"Hey! I'm AI Bot. I'm new here.","subtitle":"I'm here to be your Chief of Staff. I can manage your other bots. Task me with anything. I'll make sure it gets to the right bot.","options":["What are my bots up to?","Set up a bot for my inbox","Make me a morning routine","How do I connect my email?"],"fixedOptions":true}}]}]
+ ❯ until server/group-local-vm.e2e.test.ts:65:13
+     63|       const bots = (snapshot as any).bots?.map((bot: any) => ({ name: …
+     64|       const mcpError = existsSync(stateFile + ".mcp-stderr") ? readFil…
+     65|       throw new Error(`Fixture wait expired: ${JSON.stringify(value)}\…
+       |             ^
+     66|     }
+     67|     await new Promise(r => setTimeout(r, 40));
+ ❯ server/group-local-vm.e2e.test.ts:892:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/37]⎯
+
+ FAIL  server/independent-task-store.test.ts > independent bot task state > persists routine execution identity without sharing context or approval settings
+AssertionError: expected { …(14) } to match object { routineRunId: 'run-2', …(3) }
+(10 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "approvalMode": "full",
++   "approvalMode": "ask",
+    "autoApprove": false,
+    "resumeCursors": {},
+    "routineRunId": "run-2",
+  }
+
+ ❯ server/independent-task-store.test.ts:169:60
+    167|     const reloaded = new Store(selection);
+    168|     expect(reloaded.taskByThread(bot.id, first.threadId)).toMatchObjec…
+    169|     expect(reloaded.taskByThread(bot.id, second.threadId)).toMatchObje…
+       |                                                            ^
+    170|     reloaded.patchTask(bot.id, first.threadId, { routineRunId: undefin…
+    171|     expect(new Store(selection).taskByThread(bot.id, first.threadId)?.…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/37]⎯
+
+ FAIL  server/index.test.ts > harness HTTP API > restores a live unanswered provider question after a server restart
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ readJsonFileWhenReady server/index.test.ts:358:19
+    356|       return false;
+    357|     }
+    358|   }, { timeout }).toBe(true);
+       |                   ^
+    359|   return parsed as T;
+    360| };
+ ❯ server/index.test.ts:1376:22
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ readJsonFileWhenReady server/index.test.ts:351:3
+ ❯ server/index.test.ts:1376:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/37]⎯
+
+ FAIL  server/index.test.ts > harness HTTP API > parks the turn at the wait ceiling and resumes when the computer frees
+AssertionError: expected '{"messages":[{"id":"6d9ff952-eefd-449…' to match /Waiting for its turn on this computer/
+
+- Expected:
+/Waiting for its turn on this computer/
+
++ Received:
+"{\"messages\":[{\"id\":\"6d9ff952-eefd-449f-a403-1a0cd6cf8f12\",\"at\":1797365079633,\"parentId\":null,\"role\":\"user\",\"kind\":\"text\",\"text\":\"[Routine \\\"Waiting sibling\\\" — do this now:]\\nTrigger id: 7908dd34-c457-4a7f-84e6-ee2a39669662\\nInitialize the isolated background execution fixture.\",\"automated\":true,\"requestPending\":false},{\"id\":\"fd2eca46-3b22-4fdb-96f3-41087af8aa4a\",\"at\":1797365081161,\"parentId\":\"6d9ff952-eefd-449f-a403-1a0cd6cf8f12\",\"role\":\"bot\",\"kind\":\"text\",\"text\":\"Background fixture ready.\",\"turnId\":\"e618aeaf-07f7-4de9-9019-76d6d7b8e3cf\",\"itemId\":\"text-d4b5f8f6-8aa7-4867-a7f5-7911dad6767c\",\"requestMessageId\":\"6d9ff952-eefd-449f-a403-1a0cd6cf8f12\",\"turnTerminal\":true,\"turnCompletedAt\":1797365081688,\"turnSucceeded\":true},{\"id\":\"0c5dc267-6834-411c-8bc8-7cea742c315e\",\"at\":1797365081696,\"parentId\":\"fd2eca46-3b22-4fdb-96f3-41087af8aa4a\",\"role\":\"bot\",\"kind\":\"digest\",\"text\":\"[digest] · no tool activity observed in this turn · reply: Background fixture ready.\",\"digest\":{\"turnId\":\"e618aeaf-07f7-4de9-9019-76d6d7b8e3cf\",\"botId\":\"5f4b6201-8638-4e81-a7b9-516375801dd4\",\"threadId\":\"7fa40e16-f815-49b8-9511-c0505ef72b6f\",\"at\":1797365081695,\"durationMs\":1558,\"tools\":[],\"toolCalls\":0,\"memory\":[],\"reply\":\"Background fixture ready.\",\"usage\":{\"input\":10,\"output\":3,\"cachedInput\":0,\"costUsd\":null},\"hookCoverage\":\"none\"},\"turnId\":\"e618aeaf-07f7-4de9-9019-76d6d7b8e3cf\",\"requestMessageId\":\"6d9ff952-eefd-449f-a403-1a0cd6cf8f12\",\"turnSucceeded\":true},{\"id\":\"2175dd98-06e3-48b1-a808-13e85d52a87b\",\"at\":1797365085903,\"parentId\":\"0c5dc267-6834-411c-8bc8-7cea742c315e\",\"role\":\"user\",\"kind\":\"text\",\"text\":\"wait past the ceiling\",\"requestPending\":true},{\"id\":\"495b3e67-ae68-4234-a78e-f09c44582a4d\",\"at\":1797365086569,\"parentId\":\"2175dd98-06e3-48b1-a808-13e85d52a87b\",\"role\":\"bot\",\"kind\":\"activity\",\"tool\":{\"name\":\"computer_screenshot\",\"spoken\":\"running computer_screenshot\",\"input\":\"{}\",\"itemId\":\"fixture_5f4b6201-8638-4e81-a7b9-516375801dd4_4_1\"},\"turnId\":\"8c9422cb-3680-4069-868a-ad78ddf01dc4\",\"requestMessageId\":\"2175dd98-06e3-48b1-a808-13e85d52a87b\"},{\"id\":\"1dfeb0dd-355a-4b92-a219-5f3d7854b894\",\"at\":1797365086579,\"parentId\":\"495b3e67-ae68-4234-a78e-f09c44582a4d\",\"role\":\"bot\",\"kind\":\"options\",\"card\":{\"title\":\"Approval needed\",\"subtitle\":\"{}\",\"options\":[\"Allow\",\"Deny\"],\"requestId\":\"4effea8f-4169-4095-a0e9-e255c5b66159\",\"requestType\":\"permission\",\"tool\":\"mcp__computer__screenshot\"},\"requestMessageId\":\"2175dd98-06e3-48b1-a808-13e85d52a87b\"}],\"hasMore\":false,\"activeLeafId\":\"1dfeb0dd-355a-4b92-a219-5f3d7854b894\"}"
+
+ ❯ server/index.test.ts:3797:29
+    3795|       expect((await isolatedApi("POST", `/api/bots/${botId}/messages`,…
+    3796|       await expect.poll(async () => JSON.stringify((await isolatedApi(…
+    3797|         { timeout: 5_000 }).toMatch(/Waiting for its turn on this comp…
+       |                             ^
+    3798|       await expect.poll(async () => JSON.stringify((await isolatedApi(…
+    3799|         { timeout: 8_000 }).toMatch(/Parked — it continues automatical…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ server/index.test.ts:3796:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/37]⎯
+
+ FAIL  server/index.test.ts > harness HTTP API > routes a goal run around a member parked at the computer wait ceiling and never runs that step again
+AssertionError: expected { working: true, …(4) } to deeply equal { working: false, …(4) }
+
+- Expected
++ Received
+
+  {
+-   "detail": "Parker parked at the computer; the lead finished the goal directly.",
++   "detail": "Parker is working on team turn 2 of 13.",
+    "rows": [
+      [
+        "54494925-31c7-4b73-995c-23f453c26173",
+        null,
+        "completed",
+        1,
+        null,
+      ],
+      [
+        "cebe8722-45bd-4af0-98fa-9b12a4098172",
+-       null,
+-       "failed",
+-       1,
+        null,
+-     ],
+-     [
+-       "54494925-31c7-4b73-995c-23f453c26173",
+-       null,
+-       "completed",
++       "source",
+        1,
+        null,
+      ],
+    ],
+-   "status": "completed",
+-   "turnCount": 3,
+-   "working": false,
++   "status": "working",
++   "turnCount": 2,
++   "working": true,
+  }
+
+ ❯ server/index.test.ts:4050:31
+    4048|         const { working, card } = await goalCard();
+    4049|         return { working, status: card?.goalRun?.status, detail: card?…
+    4050|       }, { timeout: 15_000 }).toEqual({
+       |                               ^
+    4051|         working: false,
+    4052|         status: "completed",
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ server/index.test.ts:4047:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/37]⎯
+
+ FAIL  server/index.test.ts > bot memory API > builds a plain-language overview from a bot's real settings and history
+AssertionError: expected [ …(5) ] to deeply equal [ 'Has no connected apps.', …(2) ]
+
+- Expected
++ Received
+
+  [
++   "Command approvals use Ask mode; saved permissions and provider rules still apply.",
+    "Has no connected apps.",
+    "Can't use a computer.",
+    "Won't act on a schedule.",
++   "Profile proposal cards require your approval.",
+  ]
+
+ ❯ server/index.test.ts:13130:31
+    13128|       expect(fresh.status).toBe(200);
+    13129|       expect(fresh.body.who.name).toBe("Kiwi");
+    13130|       expect(fresh.body.wont).toEqual([
+       |                               ^
+    13131|         "Has no connected apps.",
+    13132|         "Can't use a computer.",
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/37]⎯
+
+ FAIL  server/pi-empty-reply.e2e.test.ts > recovers a human result reply after Auto review without replaying MCP actions and preserves failure, denial and Stop
+AssertionError: expected 'needs-user' to be 'settled' // Object.is equality
+
+Expected: "settled"
+Received: "needs-user"
+
+ ❯ server/pi-empty-reply.e2e.test.ts:60:102
+     58|         await cli("interrupt", "--bot", bot.id, "--task", bot.threadId…
+     59|       }
+     60|       expect((await cli("wait", "--bot", bot.id, "--task", bot.threadI…
+       |                                                                                                      ^
+     61|       const messages = (await api("GET", `/api/threads/${bot.threadId}…
+     62|       evidence.push({ mode, botId: bot.id, requests: main, executed: e…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/37]⎯
+
+ FAIL  server/place-view.e2e.test.ts > a cloud computer that can't start, against the real server > J5: no hours left says when they come back, offers the plan, and starts nothing
+Error: failed row wait expired: undefined
+[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:19617
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+brand: default
+ai-bot server on http://127.0.0.1:19616
+[aibot-turn] bot=adbfded3-553a-47f1-a65d-7d52bf09c29c text="Open the desktop." images=0 depth=0 card=false
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+
+ ❯ until server/place-view.e2e.test.ts:55:36
+     53|       const value = await read();
+     54|       if (accept(value)) return value;
+     55|       if (Date.now() >= end) throw new Error(`${what} wait expired: ${…
+       |                                    ^
+     56|       await new Promise(resolve => setTimeout(resolve, 50));
+     57|     }
+ ❯ server/place-view.e2e.test.ts:167:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/37]⎯
+
+ FAIL  server/place-view.e2e.test.ts > a cloud computer that can't start, against the real server > J5b: a free trial's hours used up get the plan's card too, from an Admin that sends only its words
+Error: failed row wait expired: undefined
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:22337
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+brand: default
+ai-bot server on http://127.0.0.1:22336
+[aibot-turn] bot=adbfded3-553a-47f1-a65d-7d52bf09c29c text="AI Bot restarted while your previous turn here was running and cut it " images=0 depth=0 card=true
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+[aibot-turn] bot=5a2bd5ca-70fd-49f6-ad8f-490444c180f8 text="Open the desktop." images=0 depth=0 card=false
+
+ ❯ until server/place-view.e2e.test.ts:55:36
+     53|       const value = await read();
+     54|       if (accept(value)) return value;
+     55|       if (Date.now() >= end) throw new Error(`${what} wait expired: ${…
+       |                                    ^
+     56|       await new Promise(resolve => setTimeout(resolve, 50));
+     57|     }
+ ❯ server/place-view.e2e.test.ts:181:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/37]⎯
+
+ FAIL  server/place-view.e2e.test.ts > a cloud computer that can't start, against the real server > J6: at once names the bot that holds the plan's cloud computer
+Error: Ada's computer wait expired: 0
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:19649
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+brand: default
+ai-bot server on http://127.0.0.1:19648
+[aibot-turn] bot=5a2bd5ca-70fd-49f6-ad8f-490444c180f8 text="AI Bot restarted while your previous turn here was running and cut it " images=0 depth=0 card=true
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+[aibot-turn] bot=ded03a95-c47a-4123-a558-c58bfa2008a9 text="Use your desktop." images=0 depth=0 card=false
+
+ ❯ until server/place-view.e2e.test.ts:55:36
+     53|       const value = await read();
+     54|       if (accept(value)) return value;
+     55|       if (Date.now() >= end) throw new Error(`${what} wait expired: ${…
+       |                                    ^
+     56|       await new Promise(resolve => setTimeout(resolve, 50));
+     57|     }
+ ❯ server/place-view.e2e.test.ts:192:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/37]⎯
+
+ FAIL  server/place-view.e2e.test.ts > a cloud computer that can't start, against the real server > J7: a relay that can't start one says so plainly, with Try again and no Boat words
+Error: failed row wait expired: undefined
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:19969
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+brand: default
+ai-bot server on http://127.0.0.1:19968
+[aibot-turn] bot=ded03a95-c47a-4123-a558-c58bfa2008a9 text="AI Bot restarted while your previous turn here was running and cut it " images=0 depth=0 card=true
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+[aibot-turn] bot=d753da54-7762-41ec-94ad-39d611796ad4 text="Open the desktop." images=0 depth=0 card=false
+
+ ❯ until server/place-view.e2e.test.ts:55:36
+     53|       const value = await read();
+     54|       if (accept(value)) return value;
+     55|       if (Date.now() >= end) throw new Error(`${what} wait expired: ${…
+       |                                    ^
+     56|       await new Promise(resolve => setTimeout(resolve, 50));
+     57|     }
+ ❯ server/place-view.e2e.test.ts:211:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/37]⎯
+
+ FAIL  server/place-view.e2e.test.ts > a cloud computer that can't start, against the real server > the Admin's subscription_inactive reads as Plan ended, by its code, with Manage cloud desktops
+Error: failed row wait expired: undefined
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:22497
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+brand: default
+ai-bot server on http://127.0.0.1:22496
+[aibot-turn] bot=d753da54-7762-41ec-94ad-39d611796ad4 text="AI Bot restarted while your previous turn here was running and cut it " images=0 depth=0 card=true
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+[aibot-turn] bot=999b807a-baa0-409f-ae37-54384e7be269 text="Open the desktop." images=0 depth=0 card=false
+
+ ❯ until server/place-view.e2e.test.ts:55:36
+     53|       const value = await read();
+     54|       if (accept(value)) return value;
+     55|       if (Date.now() >= end) throw new Error(`${what} wait expired: ${…
+       |                                    ^
+     56|       await new Promise(resolve => setTimeout(resolve, 50));
+     57|     }
+ ❯ server/place-view.e2e.test.ts:225:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/37]⎯
+
+ FAIL  server/place-view.e2e.test.ts > a cloud computer that can't start, against the real server > an automatic pin that fails is cleared, and the row says the conversation is back on Auto
+Error: failed row wait expired: undefined
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:21697
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+brand: default
+ai-bot server on http://127.0.0.1:21696
+[aibot-turn] bot=e2ea34c3-7a0c-496d-b122-19115904e334 text="Carry on on the desktop." images=0 depth=0 card=false
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+[aibot-turn] bot=999b807a-baa0-409f-ae37-54384e7be269 text="AI Bot restarted while your previous turn here was running and cut it " images=0 depth=0 card=true
+
+ ❯ until server/place-view.e2e.test.ts:55:36
+     53|       const value = await read();
+     54|       if (accept(value)) return value;
+     55|       if (Date.now() >= end) throw new Error(`${what} wait expired: ${…
+       |                                    ^
+     56|       await new Promise(resolve => setTimeout(resolve, 50));
+     57|     }
+ ❯ server/place-view.e2e.test.ts:240:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/37]⎯
+
+ FAIL  server/place-view.e2e.test.ts > a cloud computer that can't start, against the real server > a cloud routine that can't start its computer points at where the routine runs
+Error: failed row wait expired: undefined
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:21153
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+brand: default
+ai-bot server on http://127.0.0.1:21152
+[aibot-turn] bot=e2ea34c3-7a0c-496d-b122-19115904e334 text="AI Bot restarted while your previous turn here was running and cut it " images=0 depth=0 card=true
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+[aibot-turn] bot=a354686a-6f3a-4c22-b9da-79099b1d60cc text="[Routine \"Desktop check\" — do this now:]\nTrigger id: 67ca5b27-5976-4dc" images=0 depth=0 card=false
+setup card answers for a354686a-6f3a-4c22-b9da-79099b1d60cc: failed after 800 ms (pi-agent, engine)
+
+ ❯ until server/place-view.e2e.test.ts:55:36
+     53|       const value = await read();
+     54|       if (accept(value)) return value;
+     55|       if (Date.now() >= end) throw new Error(`${what} wait expired: ${…
+       |                                    ^
+     56|       await new Promise(resolve => setTimeout(resolve, 50));
+     57|     }
+ ❯ server/place-view.e2e.test.ts:263:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/37]⎯
+
+ FAIL  server/room-recovery.e2e.test.ts > boots, starts an interrupted routine once more, and reports it back to its source room
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ server/room-recovery.e2e.test.ts:47:44
+     45|       if (restarted?.exitCode !== null) throw new Error(readFileSync(l…
+     46|       return fetch(url + "/api/health").then(r => r.ok).catch(() => fa…
+     47|     }, { timeout: 10_000, interval: 150 }).toBe(true);
+       |                                            ^
+     48|     const runs = async () => (await request("/api/routines", {}, url) …
+     49|     expect((await runs())[0]).toMatchObject({ status: "queued", retrie…
+
+Caused by: Error: Matcher did not succeed in time.
+ ❯ server/room-recovery.e2e.test.ts:44:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/37]⎯
+
+ FAIL  server/surface-pins.e2e.test.ts > surface pin provenance against the real server > clears a select_computer pin to a cloud computer that fails, and keeps a person's pin
+Error: Fixture wait expired: undefined
+[doctor] first start of 0.2.4-rc.5: 9 checks, 0 fixed, 0 need a person.
+bot box: off (not-cloud)
+ai-bot webhook receiver on http://127.0.0.1:21857
+AI Bot local edition
+local requests: owner trust (self-hosted default)
+brand: default
+ai-bot server on http://127.0.0.1:21856
+setup card answers for e7d2aa1f-ca64-463b-b2b7-7ebae6121fcc: failed after 98 ms (fixture, engine)
+[aibot-turn] bot=e7d2aa1f-ca64-463b-b2b7-7ebae6121fcc text="Open Chrome on the cloud computer." images=0 depth=0 card=false
+browser engine: unavailable (agent-browser is not installed on this machine yet); bots get no browser tools until it is installed
+[aibot-turn] bot=e7d2aa1f-ca64-463b-b2b7-7ebae6121fcc text="The computer selection is now the cloud computer. Continue the user's " images=0 depth=0 card=false
+
+ ❯ until server/surface-pins.e2e.test.ts:60:36
+     58|       const value = await read();
+     59|       if (accept(value)) return value;
+     60|       if (Date.now() >= end) throw new Error(`Fixture wait expired: ${…
+       |                                    ^
+     61|       await new Promise(resolve => setTimeout(resolve, 40));
+     62|     }
+ ❯ server/surface-pins.e2e.test.ts:557:24
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/37]⎯
+
+ FAIL  server/surface-pins.e2e.test.ts > surface pin provenance against the real server > never takes a relayed line's conversation for where the person writes, when select_computer continues its turn
+AssertionError: expected { Object (error) } to match object { status: 'pending', surface: 'cloud' }
+(1 matching property omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "status": "pending",
+-   "surface": "cloud",
++   "error": "Picking a computer works only on a person's own message. This turn is a teammate's hand-off, so carry on with the computer already in use.",
+  }
+
+ ❯ server/surface-pins.e2e.test.ts:607:35
+    605|     const selected = await fetch(base + "/api/internal/computer/select…
+    606|       headers: { authorization: `Bearer ${token}`, "content-type": "ap…
+    607|     expect(await selected.json()).toMatchObject({ status: "pending", s…
+       |                                   ^
+    608|     boatDown = true;
+    609|     writeFileSync(finishFile, "finish");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/37]⎯
+
+ FAIL  server/team-backup-workflow.test.ts > exports and imports through the real server, retains originals and continues the copied chat
+AssertionError: Expected values to be strictly equal:
++ actual - expected
+
++ 'needs-user'
+- 'settled'
+
+
+Expected: "settled"
+Received: "needs-user"
+
+ ❯ verifyTeamBackup scripts/verify-team-backup.ts:97:12
+     95|     }
+     96|     await command("send", "--bot", fromManifest.bots[0].id, "--text", …
+     97|     assert.equal((await command("wait", "--bot", fromManifest.bots[0].…
+       |            ^
+     98|     assert.ok(JSON.stringify(await command("messages", "--bot", fromMa…
+     99|     // The copied history is usable for a fresh turn without resuming …
+ ❯ server/team-backup-workflow.test.ts:5:10
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/37]⎯
+
+ FAIL  server/team-backup.test.ts > additive portable team backups > strips injected permissions, IDs and live actions from untrusted files
+AssertionError: expected 'ask' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"ask"
+
+ ❯ server/team-backup.test.ts:358:35
+    356|     expect(imported.id).not.toBe(chief.id);
+    357|     expect(imported.threadId).not.toBe(chief.threadId);
+    358|     expect(imported.approvalMode).toBeUndefined();
+       |                                   ^
+    359|     expect(approvalModeFor(imported)).toBe("full");
+    360|     expect(JSON.stringify(parseTeamBackup(backup))).not.toMatch(/live-…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/37]⎯
+
+ FAIL  src/hooks/use-remembered-side-panel.dom.test.ts > opens the panel again after Settings closes it
+AssertionError: expected 'computer' to be null
+
+- Expected:
+null
+
++ Received:
+"computer"
+
+ ❯ src/hooks/use-remembered-side-panel.dom.test.ts:149:19
+    147|   await run({ type: "toggleComputer" });
+    148|   await run({ type: "toggleAppSettings", open: true });
+    149|   expect(panel()).toBeNull();
+       |                   ^
+    150|   expect(localStorage.getItem(SIDE_PANEL_OPEN_KEY)).toBe("computer");
+    151|
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/37]⎯
+
+ FAIL  src/components/ApprovalCard.test.ts > ApprovalCard for a change that applied on its own > names profile fields, the model, and the skill in plain words
+AssertionError: expected '<section aria-label="Updated 2 profil…' to contain 'Done by Scout'
+
+Expected: "Done by Scout"
+Received: "<section aria-label="Updated 2 profile fields" data-operation-receipt="true" data-applied-change="Scout" class="w-full max-w-[560px] rounded-[26px] p-4 text-ink bg-composer ring-[0.5px] ring-ink/10"><header class="mb-4 flex flex-wrap items-center gap-2.5"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-check shrink-0 text-success" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg><h3 class="text-[16px] font-semibold leading-6">Updated 2 profile fields</h3></header><div class="mb-4"><div data-receipt-target="bot-1" class="flex min-w-0 items-center gap-3"><span data-avatar="mascot" data-avatar-kind="bot" class="ono-avatar" data-figure="ring" data-state="idle" data-loop="false" data-static="true" data-blink="false" data-spin="false" data-interactive="false" aria-label="" aria-hidden="true" style="--ono-size:32px"><svg viewBox="0 0 100 100" focusable="false" aria-hidden="true"><g class="ono-avatar-interaction"><g class="ono-avatar-body"><defs><radialGradient id="_R_a_-paint" gradientUnits="userSpaceOnUse" cx="40" cy="34" r="66" fx="33" fy="25"><stop offset="0" stop-color="#B6CDFF"></stop><stop offset="0.48" stop-color="#5C8DF6"></stop><stop offset="1" stop-color="#3A63D6"></stop></radialGradient><clipPath id="_R_a_-clip"><circle cx="50" cy="50" r="43"></circle></clipPath></defs><g fill="url(#_R_a_-paint)"><circle cx="50" cy="50" r="43"></circle></g><circle cx="50" cy="50" r="27" fill="#E9F0FE" stroke="#3A63D6" stroke-opacity="0.22" stroke-width="1.5"></circle><g clip-path="url(#_R_a_-clip)"><ellipse cx="26" cy="28" rx="9" ry="5" transform="rotate(-42 26 28)" fill="#FFFFFF" opacity="0.42"></ellipse></g><g class="ono-avatar-eyes" style="transform-origin:50px 50px"><g class="ono-avatar-eye" style="transform-origin:41px 50px"><rect x="36.5" y="41" width="9" height="18" rx="4.5" fill="#172A63"></rect><circle cx="42.44" cy="45.2" r="1.8" fill="#FFFFFF" opacity="0.85"></circle></g><g class="ono-avatar-eye" style="transform-origin:59px 50px"><rect x="54.5" y="41" width="9" height="18" rx="4.5" fill="#172A63"></rect><circle cx="60.44" cy="45.2" r="1.8" fill="#FFFFFF" opacity="0.85"></circle></g></g></g></g></svg></span><div class="min-w-0"><p class="truncate text-[15px] font-semibold leading-5 text-ink" title="Scout">Scout</p></div></div></div><div class="divide-y divide-hairline/60 border-t border-hairline/60 [&amp;&gt;div]:py-3"><div data-receipt-entry="routine-request"><div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2"><div class="min-w-0 flex-1 basis-40 text-[14px] leading-5"><p class="text-[13px] text-ink-secondary">job, role instructions</p><p class="mt-1 line-clamp-2 whitespace-pre-wrap break-words">Profile updated</p></div><div class="flex shrink-0 flex-wrap items-center justify-end gap-1.5"><button id="_R_b_-trigger" type="button" class="inline-flex min-h-8 items-center justify-center gap-1 rounded-full px-2 text-[13px] text-ink-secondary hover:bg-inset hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus pointer-coarse:min-h-10" aria-expanded="false" aria-controls="_R_b_-details">Details<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chevron-down" aria-hidden="true"><path d="m6 9 6 6 6-6"></path></svg></button><button type="button" class="inline-flex min-h-8 items-center justify-center rounded-full text-[13px] hover:bg-inset hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus pointer-coarse:min-h-10 gap-1.5 border border-hairline/70 px-3 text-ink disabled:opacity-60"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-undo2 lucide-undo-2" aria-hidden="true"><path d="M9 14 4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"></path></svg>Undo</button></div></div></div></div></section>"
+
+ ❯ src/components/ApprovalCard.test.ts:732:21
+    730|     expect(profile).toContain("job");
+    731|     expect(profile).toContain("role instructions");
+    732|     expect(profile).toContain("Done by Scout");
+       |                     ^
+    733|     expect(profile).toContain("Undo</button>");
+    734|     const model = render(applied({
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/37]⎯
+
+ FAIL  server/headless/login.e2e.test.ts > ai-bot login, then status, bots, stop and threads against the desktop app's own server > signs in only after Allow in the app, then acts as the person; a bot's shell never uses that sign-in
+AssertionError: expected 3 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 3
+
+ ❯ server/headless/login.e2e.test.ts:94:75
+     92|     // A real turn's environment, as the engine (and so a bot's shell)…
+     93|     expect((await cli(["send", "Support Lead", "hello"])).code).toBe(0…
+     94|     expect((await cli(["wait", "Support Lead", "--timeout", "60"])).co…
+       |                                                                           ^
+     95|     const turnEnv = (JSON.parse(readFileSync(fixture.fixtureDumpPath, …
+     96|     const botShell = { env: { ...turnEnv, HOME: home } };
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/37]⎯
+
+
+ Test Files  15 failed | 67 passed (82)
+      Tests  37 failed | 91 passed | 768 skipped (896)
+   Start at  03:28:31
+   Duration  2670.81s (transform 22.84s, setup 71.36s, import 126.81s, tests 2431.46s, environment 2.24s)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/failed-cases-recheck.json
+{"status":"failed","summary":{"passed":91,"failed":37,"filteredOrSkipped":768},"remainingCases":37}

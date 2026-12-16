@@ -1,0 +1,22 @@
+{
+  "checkedAt": "2026-12-15T17:03:43.269Z",
+  "frozen": false,
+  "cache": ".aibot-scratch/build/native/release-v023-input-cache",
+  "files": [
+    {
+      "name": "agent-browser-win32-x64.exe",
+      "size": 22651904,
+      "sha256": "191a4a04bed6fbecc0260eb0fe73f1ab3779a9595bb74e414606b4f57a0ff120"
+    },
+    {
+      "name": "chrome-headless-shell-win64.zip",
+      "size": 120466147,
+      "sha256": "9f405cfaf7bc08bf9e046e653cd3086c0faa1d4e25907de857f7e7f093a20122"
+    },
+    {
+      "name": "cloudflared-windows-amd64.exe",
+      "size": 55329336,
+      "sha256": "76b2805253d0d6ffacb092a7acfbee99e7af6917835c0c5410e23f3ef5052da2"
+    }
+  ]
+}

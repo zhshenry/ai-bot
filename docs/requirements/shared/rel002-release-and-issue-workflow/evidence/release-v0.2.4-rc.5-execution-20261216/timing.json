@@ -1,0 +1,213 @@
+{
+  "requestAt": "2026-12-15T16:38:47.000Z",
+  "releaseStartedAt": "2026-12-15T17:38:53.426Z",
+  "publishedAt": "2026-12-16T02:42:22Z",
+  "publicAcceptedAt": "2026-12-16T02:48:44.308Z",
+  "localPreflight": {
+    "candidate": "792c96bca4aaab2e7f4e0261c0ce4dc829630159",
+    "base": "210ef40b6c18ece1a73722c8c30e9530abeced7a",
+    "status": "passed",
+    "startedAt": "2026-12-16T01:57:30.889Z",
+    "result": {
+      "candidate": "792c96bca4aaab2e7f4e0261c0ce4dc829630159",
+      "finishedAt": "2026-12-16T02:09:51.098Z"
+    },
+    "finishedAt": "2026-12-16T02:09:51.140Z",
+    "report": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/accepted-local-preflight-report.json",
+    "sha256": "94b478a5a670b2ad959ec7e1bdfb4a8e1fb6c538cda570564b7494b1e8a50b1a"
+  },
+  "stages": {
+    "handoffs": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:31:18.477Z",
+      "result": [
+        {
+          "requirement": "REL002",
+          "scope": "冻结候选的运行时、界面、配套测试和发布工具整合交接；文档分别验证。",
+          "remaining": [
+            "准确候选完整 Windows、实际安装和跨版本升级由发行门禁另验；本交接不发布版本。"
+          ],
+          "receiptSha256": "1fb797a8149365cd18ec848ef50c7e5b81f5fe6bf0811de3277e8a4ab798e0e6",
+          "windowsProof": {
+            "runId": 49696690538,
+            "attempt": 1,
+            "candidate": "792c96bca4aaab2e7f4e0261c0ce4dc829630159",
+            "runtime": "win22-20261207.389.1_20261213.394.1-X64-24.22.3",
+            "environments": [
+              {
+                "shard": 1,
+                "runtime": "win22-20261213.394.1-X64-24.22.3"
+              },
+              {
+                "shard": 2,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 3,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 4,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 5,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 6,
+                "runtime": "win22-20261213.394.1-X64-24.22.3"
+              },
+              {
+                "shard": 7,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 8,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              }
+            ],
+            "url": "https://github.com/zhshenry/ai-bot/actions/runs/49696690538"
+          }
+        }
+      ],
+      "finishedAt": "2026-12-16T02:31:23.191Z"
+    },
+    "preflight": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:31:28.005Z",
+      "result": {
+        "candidate": "792c96bca4aaab2e7f4e0261c0ce4dc829630159",
+        "finishedAt": "2026-12-16T02:09:51.098Z",
+        "reusedReport": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/accepted-local-preflight-report.json",
+        "reportSha256": "94b478a5a670b2ad959ec7e1bdfb4a8e1fb6c538cda570564b7494b1e8a50b1a"
+      },
+      "finishedAt": "2026-12-16T02:31:28.007Z"
+    },
+    "windows": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:31:28.008Z",
+      "result": {
+        "runId": 49696690538,
+        "attempt": 1,
+        "candidate": "792c96bca4aaab2e7f4e0261c0ce4dc829630159",
+        "runtime": "win22-20261207.389.1_20261213.394.1-X64-24.22.3",
+        "environments": [
+          {
+            "shard": 1,
+            "runtime": "win22-20261213.394.1-X64-24.22.3"
+          },
+          {
+            "shard": 2,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 3,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 4,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 5,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 6,
+            "runtime": "win22-20261213.394.1-X64-24.22.3"
+          },
+          {
+            "shard": 7,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 8,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          }
+        ],
+        "url": "https://github.com/zhshenry/ai-bot/actions/runs/49696690538"
+      },
+      "finishedAt": "2026-12-16T02:31:34.608Z"
+    },
+    "tag": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:31:40.339Z",
+      "result": "v0.2.4-rc.5",
+      "finishedAt": "2026-12-16T02:31:47.213Z"
+    },
+    "build": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:31:47.214Z",
+      "result": [
+        {
+          "name": "AI-Bot-0.2.4-rc.5-setup.exe",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\\release\\AI-Bot-0.2.4-rc.5-setup.exe",
+          "size": 258177713,
+          "sha256": "0bee819b8280df6a222d6af2d5413d49c36641df2b41c442efec60b8651eea1d"
+        },
+        {
+          "name": "AI-Bot-0.2.4-rc.5-setup.exe.blockmap",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\\release\\AI-Bot-0.2.4-rc.5-setup.exe.blockmap",
+          "size": 261625,
+          "sha256": "8902f90be9d2c8baa119457c2c1d6dd6fc8ea92caab01ecb452e53ae4e64f328"
+        },
+        {
+          "name": "latest.yml",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\\release\\latest.yml",
+          "size": 356,
+          "sha256": "bfa6124036c4abccbebabf4b3cb147f28ee240a7e4395f3693f3a6392bd148b5"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\\release\\SHA256SUMS.txt",
+          "size": 274,
+          "sha256": "833960c1283e778f8ed52fd448f9ce024a40905eec32b676c502c8f26fe35327"
+        }
+      ],
+      "finishedAt": "2026-12-16T02:34:07.572Z"
+    },
+    "upload": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:34:08.181Z",
+      "result": "> ai-bot@0.2.4-rc.5 release:upload C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\n> node scripts/release/publish.mjs --upload \"--ci-run\" \"49696690538\"\n\nhttps://github.com/zhshenry/ai-bot/releases/tag/untagged-fe5b3b8a911d4e44923f\nRELEASE_ASSET_HASHES [{\"name\":\"AI-Bot-0.2.4-rc.5-setup.exe\",\"size\":258177713,\"sha256\":\"0bee819b8280df6a222d6af2d5413d49c36641df2b41c442efec60b8651eea1d\"},{\"name\":\"AI-Bot-0.2.4-rc.5-setup.exe.blockmap\",\"size\":261625,\"sha256\":\"8902f90be9d2c8baa119457c2c1d6dd6fc8ea92caab01ecb452e53ae4e64f328\"},{\"name\":\"latest.yml\",\"size\":356,\"sha256\":\"bfa6124036c4abccbebabf4b3cb147f28ee240a7e4395f3693f3a6392bd148b5\"},{\"name\":\"SHA256SUMS.txt\",\"size\":274,\"sha256\":\"833960c1283e778f8ed52fd448f9ce024a40905eec32b676c502c8f26fe35327\"}]\nRelease draft uploaded: id=484177157",
+      "finishedAt": "2026-12-16T02:38:00.280Z"
+    },
+    "draft": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:38:00.281Z",
+      "result": {
+        "runId": 49703219556,
+        "bundleSha256": "fbf41b5bf7e815942fcf075068fa451e0d074364c3f9538c50e4a0b9ec596889"
+      },
+      "finishedAt": "2026-12-16T02:41:47.381Z"
+    },
+    "publish": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:41:47.382Z",
+      "result": "https://github.com/zhshenry/ai-bot/releases/tag/v0.2.4-rc.5",
+      "finishedAt": "2026-12-16T02:42:31.283Z"
+    },
+    "public": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:42:31.284Z",
+      "result": {
+        "published": 49703849309,
+        "upgrades": [
+          49703850419,
+          49703846793
+        ]
+      },
+      "finishedAt": "2026-12-16T02:48:44.308Z"
+    },
+    "close": {
+      "status": "running",
+      "startedAt": "2026-12-16T02:48:44.310Z"
+    }
+  },
+  "waitingMinutes": 60.1,
+  "releaseToPublicationMinutes": 543.5,
+  "releaseToPublicAcceptanceMinutes": 549.8,
+  "totalToPublicationMinutes": 603.6,
+  "capturedBeforeDocumentationClose": true
+}

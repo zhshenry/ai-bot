@@ -1,0 +1,77 @@
+{
+  "status": "passed",
+  "startedAt": "2026-12-16T01:46:55.766Z",
+  "sources": [
+    {
+      "file": "docs/requirements/README.md",
+      "sha256": "ee3d16f4f12479fea4e6cd878b70c740336c6c058ab95a4a1c6dcd63d1208a9f"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/design/markdown-table-card-20261216/README.md",
+      "sha256": "4966b39e3f984c304fdece0ddb702855fdcb7b564fb20bcee2d6bbf28f364555"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/design/markdown-table-card-20261216/design-qa.md",
+      "sha256": "82b8af513d510d54c3bf397aed0081a2bc3413d1a96bca9c3540b9b1557984c4"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/artifact-manifest.json",
+      "sha256": "db15c824e66ef892b69985d0fef84dc9c5c78c543492c338f2f63f6fd0fc1f19"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md",
+      "sha256": "37f8f75782a3ad7df45d51a1f9b93a3e49bb1fff1ae288c67d76d196cd426ef3"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/markdown-table-card-20261216/README.md",
+      "sha256": "420776303eccdda41b6293420757d7d901121190f68af7ddc515f33697915c51"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/markdown-table-card-20261216/preview.tsx",
+      "sha256": "d2f63ca37cf882cc11668e6a4451187305043b640cd93ed8d38c2ce535a8f727"
+    },
+    {
+      "file": "docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md",
+      "sha256": "7e7c43dd8f16b33e4e9fa2a26b359f2e320b98322567d7a095cc3448ab5a4694"
+    },
+    {
+      "file": "server/desktop-apps/workbuddy-bridge.test.ts",
+      "sha256": "c9e0f3f70026b3da084ca2d740eef609a4cf9e35b2c4f4d327b2c63ab13fc8d5"
+    },
+    {
+      "file": "server/native-office/weclaw-permissions.e2e.test.ts",
+      "sha256": "f6511e2b0a5ec19dde65bfc91bbb9731e28467be28ed10bff1e2d977be4546ae"
+    },
+    {
+      "file": "server/native-office/welink-mail.e2e.test.ts",
+      "sha256": "b6039e481a657383eaf8f9f62b0f47f5c8c9adbdb56f344ce4f90a010c937aee"
+    },
+    {
+      "file": "server/peer-checkin.e2e.test.ts",
+      "sha256": "3b521d4510578844a63a5aef67fbd74c43ab522732502ebfc26da2a592c7e2f8"
+    }
+  ],
+  "checks": [
+    {
+      "command": [
+        "pnpm",
+        "lint"
+      ],
+      "startedAt": "2026-12-16T01:46:55.767Z",
+      "finishedAt": "2026-12-16T01:46:56.944Z",
+      "exitCode": 0,
+      "log": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/fourth-release-lint.log"
+    },
+    {
+      "command": [
+        "pnpm",
+        "typecheck"
+      ],
+      "startedAt": "2026-12-16T01:46:56.945Z",
+      "finishedAt": "2026-12-16T01:47:05.066Z",
+      "exitCode": 0,
+      "log": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/fourth-release-typecheck.log"
+    }
+  ],
+  "finishedAt": "2026-12-16T01:47:05.072Z"
+}

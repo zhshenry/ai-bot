@@ -1,0 +1,83 @@
+RELEASE handoffs
+RELEASE preflight
+REUSED same-candidate local preflight 94b478a5a670b2ad959ec7e1bdfb4a8e1fb6c538cda570564b7494b1e8a50b1a
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+RELEASE publish
+RELEASE public
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703849309: in_progress
+RELEASE close
+file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:121
+    for (const {file} of pendingDocs(devRoot, gitAt(devRoot))) if (!declared.has(file) && !file.startsWith(evidence) && file !== "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/.gitattributes") throw new Error(`Unreviewed pending document is preserved: ${file}`);
+                                                                                                                                                                                                                             ^
+
+Error: Unreviewed pending document is preserved: docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/scenarios/cases.ts
+    at closingScope (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:121:222)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Object.close (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:222:7)
+    at async step (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-release.mjs:41:22)
+    at async runRelease (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-release.mjs:98:5)
+    at async file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc5-run.mjs:22:5
+
+Node.js v24.16.0

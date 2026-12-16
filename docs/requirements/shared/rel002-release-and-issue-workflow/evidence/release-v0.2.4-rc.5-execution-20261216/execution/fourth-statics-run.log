@@ -1,0 +1,12 @@
+warning: in the working copy of 'docs/requirements/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/requirements/shared/rel005-upstream-retirement-and-identity/design/markdown-table-card-20261216/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/requirements/shared/rel005-upstream-retirement-and-identity/design/markdown-table-card-20261216/design-qa.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/requirements/shared/rel005-upstream-retirement-and-identity/proposal.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/markdown-table-card-20261216/README.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/markdown-table-card-20261216/preview.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/requirements/shared/rel005-upstream-retirement-and-identity/tasks.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/desktop-apps/workbuddy-bridge.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/native-office/weclaw-permissions.e2e.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/native-office/welink-mail.e2e.test.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/peer-checkin.e2e.test.ts', LF will be replaced by CRLF the next time Git touches it
+{"status":"passed","checks":[{"command":["pnpm","lint"],"exitCode":0},{"command":["pnpm","typecheck"],"exitCode":0}],"sources":12}

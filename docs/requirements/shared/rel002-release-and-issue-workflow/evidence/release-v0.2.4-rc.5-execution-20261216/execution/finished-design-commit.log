@@ -1,0 +1,16 @@
+[dev 958d98b14] docs: preserve confirmed table prototype and attachment design
+ 22 files changed, 496 insertions(+), 26 deletions(-)
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/design/file-attachment-card-20261216/README.md
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/design/file-attachment-card-20261216/reference-aibot-file-chips.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/design/file-attachment-card-20261216/reference-grok-files.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/desktop-copy-menu.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/desktop-default.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/desktop-expanded.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/initial-artifact-manifest.json
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/initial-design-qa.md.txt
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/phone-copy-menu.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/phone-default.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/reply-copy-menu.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/reply-default.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/markdown-table-card-design-20261216/copy-format-confirmed/verification.json
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/windowlight-surface-20261216/index.html

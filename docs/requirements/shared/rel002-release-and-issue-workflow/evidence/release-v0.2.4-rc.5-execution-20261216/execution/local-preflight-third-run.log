@@ -1,0 +1,421 @@
+node:internal/errors:985
+  const err = new Error(message);
+              ^
+
+Error: Command failed: C:\Program Files\nodejs\node.exe C:\Users\henry\AppData\Roaming\npm\node_modules\pnpm\bin\pnpm.mjs release:preflight --base 756b8012d56d4375508a8374ce08f3d0dfa7ccfc --windows-matrix {"include":[{"os":"windows-2022","shard":1,"shards":8,"files":""},{"os":"windows-2022","shard":2,"shards":8,"files":""},{"os":"windows-2022","shard":3,"shards":8,"files":""},{"os":"windows-2022","shard":4,"shards":8,"files":""},{"os":"windows-2022","shard":5,"shards":8,"files":""},{"os":"windows-2022","shard":6,"shards":8,"files":""},{"os":"windows-2022","shard":7,"shards":8,"files":""},{"os":"windows-2022","shard":8,"shards":8,"files":""}]}
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard
+Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.
+
+stderr | server/drivers/openai-chat-tools.test.ts > streamed reply messages from an OpenAI-compatible API > 'openai-compat' streams the 'short' reply with one id per message and nothing doubled, lost or glued
+HTTP fixture transport {"origin":"http://127.0.0.1:31795","transportFailures":[{"path":"/api/version","listening":true,"requests":0}],"requests":0}
+
+stderr | server/drivers/openai-chat-tools.test.ts > OpenAI-compatible computer images > resends a round the provider refuses as too large once, without the older screenshot and without running the tool again
+openai-compat: fixture-model refused a 202676-byte request as too large; resending smaller (202676 → 2592 bytes, 4 → 4 messages, 2 → 1 images)
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP shutdown verdict > an unconfirmed shutdown still fails close when a call was in flight
+chat-mcp: MCP server "audit" stopped for this turn: MCP server shutdown could not be confirmed; execution outcome may be uncertain
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP startup budgets > still gives a configured command server 8 seconds, on Windows too
+chat-mcp: skipping MCP server "audit" for this turn: MCP startup timed out
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > keeps a bounded frame limit for image-enabled custom servers
+chat-mcp: MCP server "audit" stopped for this turn: MCP response exceeds the frame limit
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > rejects malformed image results without claiming execution success
+chat-mcp: MCP server "audit" stopped for this turn: Invalid or oversized MCP image
+
+stderr | server/drivers/chat-mcp-tools.test.ts > Chat MCP schema validation > honors the configured per-call timeout instead of the fixed default
+chat-mcp: MCP server "audit" stopped for this turn: MCP request timed out; execution outcome may be uncertain
+
+pnpm exec vitest run src/components/feedback/FeedbackDialog.dom.test.ts src/components/ApprovalModeSelector.dom.test.ts src/components/bot-panel/SettingsPage.approval.dom.test.ts src/components/bot-settings/PermissionsSection.test.ts src/components/PendingApproval.command-allowlist.test.ts src/components/inbox/InboxPanel.dom.test.ts server/file-revisions.test.ts server/host-file-recovery.test.ts server/host-files.e2e.test.ts server/testing/file-fixture.test.ts server/context-budget.e2e.test.ts server/imported-skills.test.ts server/skills.test.ts server/native-office/connections.test.ts server/drivers/agents-call-cards.test.ts server/drivers/agents-proxy.test.ts server/drivers/agents-catalog-wire.test.ts server/drivers/agents-bridge-wire.test.ts server/drivers/agents-claude-defer.test.ts server/routine-cron.e2e.test.ts server/room-roots.e2e.test.ts server/mcp-directory.test.ts server/drivers/chat-mcp-tools.test.ts server/drivers/pi-agent.test.ts server/drivers/openai-chat-tools.test.ts server/data-discovery.e2e.test.ts server/codex-conversations.test.ts server/pi-session-occupancy.test.ts docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/before/src/components/DesktopAppCard.dom.test.ts scripts/control-ai-bot.test.ts scripts/testing/bot-tools-ui.e2e.test.ts scripts/testing/browser-input.e2e.test.ts scripts/testing/room-pages-ui.e2e.test.ts server/approval-mode.test.ts server/comms.test.ts server/desktop-apps/peer-bridge.test.ts server/desktop-apps/peer-checkin-device.test.ts server/desktop-apps/peer-checkin-http.test.ts server/desktop-apps/peer-checkin.test.ts server/desktop-apps/peer-connection.test.ts server/desktop-apps/peer-renderer.test.ts server/desktop-apps/workbuddy-bridge.test.ts server/desktop-apps/workbuddy-control.test.ts server/desktop-apps/workbuddy-local.test.ts server/desktop-apps/workbuddy-renderer.test.ts server/drivers/agents-memory-read.test.ts server/drivers/pi-tool-review.test.ts server/full-access-default.e2e.test.ts server/group-local-vm.e2e.test.ts server/headless/login.e2e.test.ts server/independent-task-store.test.ts server/index.test.ts server/legacy-work-threads.test.ts server/local-computer-guidance.test.ts server/memory-computer-guard.test.ts server/memory-entries.test.ts server/memory-internal-prompt.test.ts server/memory-internal-read.e2e.test.ts server/memory-read.test.ts server/memory-room-capture.e2e.test.ts server/native-office/errors.e2e.test.ts server/native-office/errors.test.ts server/native-office/office-process.test.ts server/native-office/weclaw-chats.test.ts server/native-office/weclaw-desktop.test.ts server/native-office/weclaw-gateway.test.ts server/native-office/weclaw-permissions.e2e.test.ts server/native-office/weclaw-runtime.test.ts server/native-office/weclaw-sessions.test.ts server/native-office/welink-cli-selection.test.ts server/native-office/welink-mail-attachments.test.ts server/native-office/welink-mail-backup.test.ts server/native-office/welink-mail-data.test.ts server/native-office/welink-mail-host.test.ts server/native-office/welink-mail-store.test.ts server/native-office/welink-mail.e2e.test.ts server/native-office/welink-mail.test.ts server/native-office/welink-recovery.e2e.test.ts server/new-bot-defaults.e2e.test.ts server/org-library.test.ts server/package-import.test.ts server/peer-checkin.e2e.test.ts server/pi-empty-reply.e2e.test.ts server/pi-tool-review.e2e.test.ts server/pi-verification-fixture.test.ts server/place-view.e2e.test.ts server/presets.e2e.test.ts server/presets.test.ts server/room-recovery.e2e.test.ts server/routine-app-actions.e2e.test.ts server/session-credentials.e2e.test.ts server/store.test.ts server/surface-pins.e2e.test.ts server/task-record.test.ts server/team-backup.test.ts server/tool-approval-context.test.ts server/workspace.test.ts src/components/ApprovalCard.test.ts src/components/BotInstructionsDialog.dom.test.ts src/components/BotSettingsDialog.library.test.ts src/components/Composer.phone.test.ts src/components/Composer.simple.test.ts src/components/DesktopAppCard.dom.test.ts src/components/DesktopPeerCard.dom.test.ts src/components/ModelPicker.dom.test.ts src/components/ModelPicker.primary.dom.test.ts src/components/ModelPicker.simple.test.ts src/components/NativeOfficeCard.dom.test.ts src/components/OperationReceiptCard.dom.test.ts src/components/ToolApprovalCard.dom.test.ts src/components/WeLinkCommunication.dom.test.ts src/components/WorkBuddyCard.dom.test.ts src/components/bot-panel/LibraryTab.dom.test.ts src/components/bot-panel/MemoryDialog.dom.test.ts src/components/bot-panel/MemoryPage.dom.test.ts src/components/bot-panel/MemoryPage.team.test.ts src/components/bot-panel/OverviewRoutines.dom.test.ts src/components/bot-panel/PanelShell.dom.test.ts src/components/bot-panel/SettingsPage.menus.dom.test.ts src/components/bot-panel/library-items.test.ts src/components/bot-panel/page-registry.test.ts src/components/bot-panel/panel-link.test.ts src/components/bot-settings/CheckWorkSetting.dom.test.ts src/components/settings/pages/TokenUsagePage.test.ts src/components/settings/pages/token-usage-view.test.ts src/hooks/use-remembered-side-panel.dom.test.ts src/lib/attach-notice.test.ts src/lib/bot-creation-draft.test.ts src/lib/communication-card-data.test.ts src/lib/routine-display.test.ts src/state/bot-computer-panels.test.ts failed (4294967295): see output
+
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at ChildProcess.exithandler (node:child_process:417:12)
+    at ChildProcess.emit (node:events:509:28)
+    at maybeClose (node:internal/child_process:1124:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
+  code: 1,
+  killed: false,
+  signal: null,
+  cmd: 'C:\\Program Files\\nodejs\\node.exe C:\\Users\\henry\\AppData\\Roaming\\npm\\node_modules\\pnpm\\bin\\pnpm.mjs release:preflight --base 756b8012d56d4375508a8374ce08f3d0dfa7ccfc --windows-matrix {"include":[{"os":"windows-2022","shard":1,"shards":8,"files":""},{"os":"windows-2022","shard":2,"shards":8,"files":""},{"os":"windows-2022","shard":3,"shards":8,"files":""},{"os":"windows-2022","shard":4,"shards":8,"files":""},{"os":"windows-2022","shard":5,"shards":8,"files":""},{"os":"windows-2022","shard":6,"shards":8,"files":""},{"os":"windows-2022","shard":7,"shards":8,"files":""},{"os":"windows-2022","shard":8,"shards":8,"files":""}]}',
+  stdout: '\n' +
+    '> ai-bot@0.2.4-rc.5 release:preflight C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\n' +
+    '> node scripts/release/preflight.mjs "--base" "756b8012d56d4375508a8374ce08f3d0dfa7ccfc" "--windows-matrix" "{\\"include\\":[{\\"os\\":\\"windows-2022\\",\\"shard\\":1,\\"shards\\":8,\\"files\\":\\"\\"},{\\"os\\":\\"windows-2022\\",\\"shard\\":2,\\"shards\\":8,\\"files\\":\\"\\"},{\\"os\\":\\"windows-2022\\",\\"shard\\":3,\\"shards\\":8,\\"files\\":\\"\\"},{\\"os\\":\\"windows-2022\\",\\"shard\\":4,\\"shards\\":8,\\"files\\":\\"\\"},{\\"os\\":\\"windows-2022\\",\\"shard\\":5,\\"shards\\":8,\\"files\\":\\"\\"},{\\"os\\":\\"windows-2022\\",\\"shard\\":6,\\"shards\\":8,\\"files\\":\\"\\"},{\\"os\\":\\"windows-2022\\",\\"shard\\":7,\\"shards\\":8,\\"files\\":\\"\\"},{\\"os\\":\\"windows-2022\\",\\"shard\\":8,\\"shards\\":8,\\"files\\":\\"\\"}]}"\n' +
+    '\n' +
+    'PREFLIGHT ci-contracts\n' +
+    '\n' +
+    ' RUN  v4.1.11 C:/Users/henry/.codex/worktrees/release-v024-rc5/ai_bot\n' +
+    '\n' +
+    ' ✓ scripts/ci-scope.test.ts (113 tests) 78313ms\n' +
+    '     ✓ runs every test outside the renderer that reads a translation other than English with the locale tests  18666ms\n' +
+    '     ✓ runs every test that reads the docs with the docs tests or in static  3658ms\n' +
+    '     ✓ never loads a test file from other code, so a test under scripts/ affects only the jobs that run it  5237ms\n' +
+    '     ✓ runs only the docs tests, without the build, for a docs-only pull request  1247ms\n' +
+    '     ✓ ignores base-only server changes after the pull request diverges  1642ms\n' +
+    '     ✓ retains the original source path on delete  1307ms\n' +
+    '     ✓ retains the original source path on rename  1324ms\n' +
+    "     ✓ runs a renderer pull request's tests on Windows, and a translation pull request's locale tests  2475ms\n" +
+    '     ✓ reads filenames with spaces without turning source into docs  1174ms\n' +
+    '     ✓ falls back loudly for a missing diff  837ms\n' +
+    '     ✓ falls back loudly for a invalid diff  868ms\n' +
+    '     ✓ falls back loudly for a unavailable diff  1004ms\n' +
+    '     ✓ falls back loudly for a empty diff  1065ms\n' +
+    '     ✓ runs everything on every platform for schedule  810ms\n' +
+    '     ✓ runs everything on every platform for workflow_dispatch  821ms\n' +
+    "     ✓ runs main's checks for a merge group, whatever it changes  794ms\n" +
+    '     ✓ bounds the manual ui scope without weakening defaults  959ms\n' +
+    '     ✓ bounds the manual all scope without weakening defaults  840ms\n' +
+    '     ✓ bounds the manual unknown scope without weakening defaults  748ms\n' +
+    '     ✓ skips the runtime jobs for the version bump after a green commit  1886ms\n' +
+    '     ✓ skips the runtime jobs for a docs-only merge after a green commit  1701ms\n' +
+    '     ✓ requires all eight shards before reusing a manual predecessor (complete: false)  2225ms\n' +
+    '     ✓ requires all eight shards before reusing a manual predecessor (complete: true)  1728ms\n' +
+    '     ✓ reuses the checks for a code change the merge queue already passed  1760ms\n' +
+    '     ✓ reuses the checks for the version bump the merge queue already passed  1873ms\n' +
+    "     ✓ runs main's checks for a commit whose merge-group run failed its gate  1610ms\n" +
+    "     ✓ runs main's checks for a commit whose merge-group run has not passed its gate yet  1709ms\n" +
+    "     ✓ runs main's checks for a version bump when the commit before it was replaced by this push  1774ms\n" +
+    "     ✓ runs main's checks for a version bump when the commit before it failed  1945ms\n" +
+    "     ✓ runs main's checks for a version bump when the commit before it never ran  2122ms\n" +
+    "     ✓ runs main's checks for a version bump when the commit before it only passed as a pull request  1997ms\n" +
+    "     ✓ runs main's checks when the pushed commit's CI cannot be read  1964ms\n" +
+    "     ✓ runs main's checks for a code change, asking GitHub only about the merge queue  1857ms\n" +
+    "     ✓ runs main's checks for a version bump with a dependency, asking GitHub only about the merge queue  2023ms\n" +
+    "     ✓ runs main's checks for a version bump with code, asking GitHub only about the merge queue  1797ms\n" +
+    "     ✓ falls back loudly to main's checks for a missing payload  890ms\n" +
+    "     ✓ falls back loudly to main's checks for a new branch  876ms\n" +
+    "     ✓ falls back loudly to main's checks for an unknown commit  1059ms\n" +
+    ' ✓ scripts/ci-workflow.test.ts (32 tests) 7641ms\n' +
+    '     ✓ fails closed for every required build outcome when selected  381ms\n' +
+    '     ✓ fails closed for every required vitest outcome when selected  538ms\n' +
+    '     ✓ fails closed for every required release-verification outcome when selected  511ms\n' +
+    '     ✓ fails closed for every required behavior-evals outcome when selected  392ms\n' +
+    '     ✓ fails closed for every required packaged-server outcome when selected  460ms\n' +
+    '     ✓ fails closed for every required windows-cua outcome when selected  531ms\n' +
+    '     ✓ accepts build skipped only when static left it out  407ms\n' +
+    '     ✓ accepts vitest skipped only when static left it out  460ms\n' +
+    '     ✓ accepts release-verification skipped only when static left it out  471ms\n' +
+    '     ✓ accepts behavior-evals skipped only when static left it out  441ms\n' +
+    '     ✓ accepts packaged-server skipped only when static left it out  486ms\n' +
+    '     ✓ accepts windows-cua skipped only when static left it out  446ms\n' +
+    '     ✓ accepts every required job skipped on a docs-only PR, and nothing else  438ms\n' +
+    '     ✓ rejects failed preflight and missing or malformed selection  1431ms\n' +
+    ' ✓ scripts/release/preflight-vitest.test.ts (4 tests) 5787ms\n' +
+    '   ✓ runs a file-backed selection beyond the Windows command limit and propagates success=true  2300ms\n' +
+    '   ✓ runs a file-backed selection beyond the Windows command limit and propagates success=false  1779ms\n' +
+    '   ✓ preserves the named-test filter when arguments arrive through a file  1700ms\n' +
+    ' ✓ scripts/release/windows-regression.test.ts (25 tests) 2115ms\n' +
+    '     ✓ plans from the integrated diff and runs the suite for a manual candidate or unreadable base  2091ms\n' +
+    ' ✓ scripts/testing/verification-docs.test.ts (8 tests) 1943ms\n' +
+    '     ✓ use control:ai-bot verbs that help lists  432ms\n' +
+    '     ✓ cite source files that exist  465ms\n' +
+    '     ✓ cite test files that exist  382ms\n' +
+    '     ✓ cite API routes the server registers  350ms\n' +
+    'stdout | scripts/release/preflight.test.ts > stops on failing guard scripts/testing/store-read-ratchet.test.ts before any contract or helper runs\n' +
+    'PREFLIGHT ci-contracts\n' +
+    'PREFLIGHT locales\n' +
+    'PREFLIGHT model-manifest\n' +
+    'PREFLIGHT contrast\n' +
+    'PREFLIGHT lint\n' +
+    'PREFLIGHT announcements\n' +
+    'PREFLIGHT source-guards\n' +
+    '\n' +
+    'stdout | scripts/release/preflight.test.ts > stops on failing guard server/turn-prompt-budget.test.ts before any contract or helper runs\n' +
+    'PREFLIGHT ci-contracts\n' +
+    'PREFLIGHT locales\n' +
+    'PREFLIGHT model-manifest\n' +
+    'PREFLIGHT contrast\n' +
+    'PREFLIGHT lint\n' +
+    'PREFLIGHT announcements\n' +
+    'PREFLIGHT source-guards\n' +
+    '\n' +
+    'stdout | scripts/release/preflight.test.ts > delegates dependency-only consumers only to a complete full Windows matrix, retaining changed and critical tests\n' +
+    'PREFLIGHT ci-contracts\n' +
+    'PREFLIGHT locales\n' +
+    'PREFLIGHT model-manifest\n' +
+    'PREFLIGHT contrast\n' +
+    'PREFLIGHT lint\n' +
+    'PREFLIGHT announcements\n' +
+    'PREFLIGHT source-guards\n' +
+    'PREFLIGHT file-guard\n' +
+    'PREFLIGHT affected-contracts\n' +
+    'PREFLIGHT delegated-budget\n' +
+    'PREFLIGHT feedback-contracts\n' +
+    'PREFLIGHT release-tools\n' +
+    '\n' +
+    'stdout | scripts/release/preflight.test.ts > records removed tests without invoking missing files, while mandatory missing tests still fail\n' +
+    'PREFLIGHT ci-contracts\n' +
+    'PREFLIGHT locales\n' +
+    'PREFLIGHT model-manifest\n' +
+    'PREFLIGHT contrast\n' +
+    'PREFLIGHT lint\n' +
+    'PREFLIGHT announcements\n' +
+    'PREFLIGHT source-guards\n' +
+    'PREFLIGHT release-tools\n' +
+    '\n' +
+    ' ✓ scripts/release/preflight.test.ts (30 tests) 401ms\n' +
+    ' ✓ scripts/release-ci.test.ts (47 tests) 73ms\n' +
+    '\n' +
+    ' Test Files  7 passed (7)\n' +
+    '      Tests  259 passed (259)\n' +
+    '   Start at  04:46:13\n' +
+    '   Duration  115.32s (transform 5.51s, setup 8.09s, import 7.40s, tests 96.27s, environment 1ms)\n' +
+    '\n' +
+    'PREFLIGHT locales\n' +
+    '\n' +
+    '> ai-bot@0.2.4-rc.5 i18n:check C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\n' +
+    '> node scripts/generate-locale.mjs --check\n' +
+    '\n' +
+    'zh.json: 100% (12660/12660)\n' +
+    'locale catalogs valid (2 languages, 12660 English strings)\n' +
+    'PREFLIGHT model-manifest\n' +
+    'model manifest: valid\n' +
+    'PREFLIGHT contrast\n' +
+    '\n' +
+    '> ai-bot@0.2.4-rc.5 check:contrast C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\n' +
+    '> node scripts/check-skin-contrast.mjs\n' +
+    '\n' +
+    '~ midnight (known upstream gaps)\n' +
+    '    --color-accent-ink on --color-accent: 3.65:1 (needs 4.5:1; baseline 3.65:1)\n' +
+    '    --color-danger-ink on --color-danger: 3.10:1 (needs 4.5:1; baseline 3.10:1)\n' +
+    '✓ atelier — 57 pairs, none below target\n' +
+    '✓ foundry — 57 pairs, none below target\n' +
+    '✓ lagoon — 57 pairs, none below target\n' +
+    '✓ graphite — 57 pairs, none below target\n' +
+    '✓ linen — 57 pairs, none below target\n' +
+    '✓ dusk — 57 pairs, none below target\n' +
+    '✓ daylight — 57 pairs, none below target\n' +
+    '✓ meadow — 57 pairs, none below target\n' +
+    '✓ pop — 57 pairs, none below target\n' +
+    '✓ halloween — 57 pairs, none below target\n' +
+    '✓ diwali — 57 pairs, none below target\n' +
+    '✓ aurora — 57 pairs, none below target\n' +
+    '~ midnight (phone) (known upstream gaps)\n' +
+    '    --color-accent-ink on --color-accent: 3.65:1 (needs 4.5:1; baseline 3.65:1)\n' +
+    '    --color-danger-ink on --color-danger: 3.10:1 (needs 4.5:1; baseline 3.10:1)\n' +
+    '✓ meadow (phone) — 57 pairs, none below target\n' +
+    "✓ frame — the sidebar's colour in all 15 skins, phone widths included\n" +
+    '✓ daylight bubble — editor, controls and paired fills above 4.5:1\n' +
+    '✓ pop bubble — editor, controls and paired fills above 4.5:1\n' +
+    '✓ night card (dusk) — its text and close button clear the sky behind them\n' +
+    '✓ night card (night) — its text and close button clear the sky behind them\n' +
+    '✓ Daylight off-switch outline (ink 50% on #ffffff): 3.32:1\n' +
+    '✓ Midnight off-switch outline (ink 40% on #1f1f1f): 3.56:1\n' +
+    '✓ midnight off-switch outline: 3.56:1\n' +
+    '✓ atelier off-switch outline: 3.36:1\n' +
+    '✓ foundry off-switch outline: 4.71:1\n' +
+    '✓ lagoon off-switch outline: 3.29:1\n' +
+    '✓ graphite off-switch outline: 4.61:1\n' +
+    '✓ linen off-switch outline: 3.20:1\n' +
+    '✓ dusk off-switch outline: 4.63:1\n' +
+    '✓ daylight off-switch outline: 3.32:1\n' +
+    '✓ meadow off-switch outline: 3.42:1\n' +
+    '✓ pop off-switch outline: 3.43:1\n' +
+    '✓ halloween off-switch outline: 4.72:1\n' +
+    '✓ diwali off-switch outline: 4.81:1\n' +
+    '✓ aurora off-switch outline: 4.85:1\n' +
+    'PREFLIGHT lint\n' +
+    '\n' +
+    '> ai-bot@0.2.4-rc.5 lint C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\n' +
+    '> oxlint --deny-warnings . --ignore-pattern "docs/**/evidence/**"\n' +
+    '\n' +
+    'PREFLIGHT announcements\n' +
+    'announcements: valid\n' +
+    'PREFLIGHT so'... 66656 more characters,
+  stderr: "warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/original.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'src/App.tsx', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'src/locales/de.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'src/first second.md', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'docs/guide.md', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'package.json', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'server/index.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    "warning: in the working copy of 'src/page.ts', LF will be replaced by CRLF the next time Git touches it\n" +
+    'stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard\n' +
+    'Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.\n' +
+    '\n' +
+    'stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard\n' +
+    'Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.\n' +
+    '\n' +
+    'stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard\n' +
+    'Earlier Windows shard reports do not all match this image, architecture, Node and attempt; a full suite is required.\n' +
+    '\n' +
+    'stderr | scripts/release/windows-regression.test.ts > Windows acceptance > requires a current matching report for every shard\n' +
+    'Earlier Windows shard reports do not all match this image, architecture, Node and'... 7616 more characters
+}
+
+Node.js v24.16.0

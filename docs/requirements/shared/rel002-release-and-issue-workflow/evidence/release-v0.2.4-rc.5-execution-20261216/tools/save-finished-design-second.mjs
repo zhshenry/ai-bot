@@ -1,0 +1,18 @@
+import {execFileSync} from 'node:child_process';
+import {readFileSync,writeFileSync,mkdirSync,existsSync,lstatSync} from 'node:fs';
+import {dirname} from 'node:path';
+import {createHash} from 'node:crypto';
+const task='.aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216',hash=b=>createHash('sha256').update(b).digest('hex'),git=(a,binary=false)=>execFileSync('git',['-c','core.autocrlf=false',...a],{encoding:binary?null:'utf8',maxBuffer:32e6});
+const writer=JSON.parse(readFileSync(task+'/finished-design-second-writer.json'));
+if(writer.status!=='idle'||Date.now()-Date.parse(writer.checkedAt)>120000||git(['branch','--show-current']).trim()!=='dev'||git(['rev-parse','HEAD']).trim()!=='958d98b141ab8eef4948d467b515b5dd534a12b3'||git(['diff','--cached','--name-only']).trim())throw Error('Need idle writer and unchanged dev');
+const rel='docs/requirements/shared/rel005-upstream-retirement-and-identity/',allow=new Set(['docs/requirements/README.md',...['proposal.md','tasks.md','prototype/windowlight-surface-20261216/index.html'].map(f=>rel+f)]),prefixes=['design/url-hover-card-20261216/','design/application-session-card-20261216/','evidence/application-session-card-design-20261216/','prototype/application-session-card-20261216/'].map(f=>rel+f);
+const paths=[...new Set([['diff','HEAD','--name-only','-z'],['ls-files','--others','--exclude-standard','-z']].flatMap(a=>git(a).split('\0')).filter(Boolean))].sort();
+if(!paths.length||paths.some(p=>!allow.has(p)&&!prefixes.some(s=>p.startsWith(s))))throw Error('Only reviewed finished design scope may be saved');
+const snapshot=paths.map(file=>{if(!lstatSync(file).isFile())throw Error('Preserve nonregular path');const bytes=readFileSync(file),target=task+'/parallel-design-second-snapshot/'+file;mkdirSync(dirname(target),{recursive:true});if(existsSync(target)){if(hash(readFileSync(target))!==hash(bytes))throw Error('Prior design snapshot differs');}else writeFileSync(target,bytes,{flag:'wx'});return{file,sha256:hash(bytes),object:git(['hash-object','--path='+file,'--',file]).trim()};});
+const manifest=JSON.parse(readFileSync(rel+'evidence/markdown-table-card-design-20261216/artifact-manifest.json'));for(const list of Object.values(manifest).filter(Array.isArray))for(const f of list)if(f.path&&f.sha256&&hash(readFileSync(f.path))!==f.sha256)throw Error('Design evidence manifest differs '+f.path);
+writeFileSync(task+'/parallel-design-second-paths.nul',paths.join('\0')+'\0');git(['add','--pathspec-from-file='+task+'/parallel-design-second-paths.nul','--pathspec-file-nul']);
+for(const f of snapshot)if(hash(readFileSync(f.file))!==f.sha256||git(['rev-parse',':'+f.file]).trim()!==f.object||hash(git(['cat-file','blob',f.object],true))!==f.sha256)throw Error('Design original bytes changed '+f.file);
+if(JSON.stringify(git(['diff','--cached','--name-only','-z']).split('\0').filter(Boolean).sort())!==JSON.stringify(paths))throw Error('Unexpected staged scope');
+const log=git(['commit','-m','docs: preserve URL and external-session design prototypes']);
+writeFileSync(task+'/finished-design-second-preserved.json',JSON.stringify({savedAt:new Date().toISOString(),writer,commit:git(['rev-parse','HEAD']).trim(),releaseCandidate:'792c96bca4aaab2e7f4e0261c0ce4dc829630159',productImplementation:false,files:snapshot},null,2)+'\n',{flag:'wx'});writeFileSync(task+'/finished-design-second-commit.log',log,{flag:'wx'});
+console.log(JSON.stringify({commit:git(['rev-parse','HEAD']).trim(),files:paths.length,clean:!git(['status','--porcelain']).trim(),releaseCandidateUnchanged:true}));

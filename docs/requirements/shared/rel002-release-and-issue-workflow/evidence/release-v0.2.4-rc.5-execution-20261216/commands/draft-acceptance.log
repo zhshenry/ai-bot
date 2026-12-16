@@ -1,0 +1,5 @@
+
+> ai-bot@0.2.4-rc.5 release:verify-draft C:\Users\henry\.codex\worktrees\release-v024-rc5\ai_bot
+> node scripts/release/publish.mjs --verify-draft "--actions-run" "49703219556"
+
+草稿 Release 4 项文件已完整下载并通过 SHA256/SHA512 校验：https://github.com/zhshenry/ai-bot/releases/tag/untagged-fe5b3b8a911d4e44923f

@@ -1,0 +1,24 @@
+{
+  "candidate": "792c96bca4aaab2e7f4e0261c0ce4dc829630159",
+  "blockedLauncherLog": "fourth-local-preflight-run.log",
+  "autoReviewRejectedAttempt": {
+    "executed": false,
+    "createdFile": false,
+    "reason": "Proposed separation would skip existing authorization and closing scope checks; not used."
+  },
+  "safeResolution": {
+    "completedWriterIdle": true,
+    "reviewedDesignCommit": "958d98b141ab8eef4948d467b515b5dd534a12b3",
+    "scope": "22 finished design, prototype and evidence files only; no runtime product change",
+    "originalByteBackups": true,
+    "releaseCandidateUnchanged": true,
+    "existingDriverAndAuthorizationUnchanged": true
+  },
+  "originalPreflightStartedAt": "2026-12-16T01:57:30.889Z",
+  "result": {
+    "status": "passed",
+    "finishedAt": "2026-12-16T02:09:51.140Z",
+    "sha256": "94b478a5a670b2ad959ec7e1bdfb4a8e1fb6c538cda570564b7494b1e8a50b1a",
+    "originalDriverAndGuardsRetained": true
+  }
+}

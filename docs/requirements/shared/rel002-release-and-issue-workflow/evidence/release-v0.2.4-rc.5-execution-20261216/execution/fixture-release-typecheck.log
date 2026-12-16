@@ -1,0 +1,9 @@
+
+> ai-bot@0.2.4-rc.5 typecheck C:\Myself\vibe_coding\ai_bot
+> tsc -b && tsc -p tsconfig.server.json
+
+server/room-recovery.e2e.test.ts(36,22): error TS2339: Property 'app' does not exist on type '{}'.
+server/room-recovery.e2e.test.ts(36,49): error TS2339: Property 'pid' does not exist on type '{}'.
+server/room-recovery.e2e.test.ts(90,22): error TS2339: Property 'app' does not exist on type '{}'.
+server/room-recovery.e2e.test.ts(90,49): error TS2339: Property 'pid' does not exist on type '{}'.
+ ELIFECYCLE  Command failed with exit code 1.

@@ -1,0 +1,9 @@
+{
+  "candidate": "c8a8e9c19bf7003b3bd84e4e9c9ad223b12c0c07",
+  "path": "C:/Users/henry/.codex/worktrees/release-v024-rc5/ai_bot",
+  "branch": "main",
+  "createdAt": "2026-12-15T18:15:32.529Z",
+  "dependencyAlias": "C:\\Myself\\vibe_coding\\ai_bot\\node_modules",
+  "modulesSha256": "571ea14576d258e2c6ad1987a100a7452f429e70d95cd9a1a11b05e67e86992c",
+  "output": "HEAD is now at c8a8e9c19 feat: prepare v0.2.4-rc.5 with clearer communication and app controls"
+}

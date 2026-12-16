@@ -1,0 +1,35 @@
+{
+  "candidate": "792c96bca4aaab2e7f4e0261c0ce4dc829630159",
+  "runId": 49696690538,
+  "attempt": 1,
+  "artifacts": [
+    {
+      "name": "control-ai-bot-ui-shard-3",
+      "directory": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-r5nMDE",
+      "archive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49696690538\\1\\16954840362-56aee36502c8587b51d88ef06cd657d44df9482fdfaa89e16d25c137d280e00a.zip",
+      "artifactId": 16954840362,
+      "digest": "sha256:56aee36502c8587b51d88ef06cd657d44df9482fdfaa89e16d25c137d280e00a"
+    },
+    {
+      "name": "preflight-49696690538-1",
+      "directory": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-6nBeJG",
+      "archive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49696690538\\1\\16954103277-59149fa64815e9c94556968c348aa62d89f5fd477c886871f0480c604b608d94.zip",
+      "artifactId": 16954103277,
+      "digest": "sha256:59149fa64815e9c94556968c348aa62d89f5fd477c886871f0480c604b608d94"
+    },
+    {
+      "name": "control-ai-bot-ui-shard-1",
+      "directory": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-tjMvZj",
+      "archive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49696690538\\1\\16953913035-28c5f7f3f0be5ac19f0384cf39b06b29519bb0a96626cc6d5453d53b431b5fd4.zip",
+      "artifactId": 16953913035,
+      "digest": "sha256:28c5f7f3f0be5ac19f0384cf39b06b29519bb0a96626cc6d5453d53b431b5fd4"
+    },
+    {
+      "name": "control-ai-bot-ui-shard-2",
+      "directory": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\artifact-EBCjl6",
+      "archive": "C:\\Myself\\vibe_coding\\ai_bot\\.aibot-scratch\\verify-evidence\\release-actions\\cache\\zhshenry\\ai-bot\\49696690538\\1\\16953508005-799c39072f344ba8b6fdac69379f96dff5fe0493cd6982e892a71fcdfc4e3762.zip",
+      "artifactId": 16953508005,
+      "digest": "sha256:799c39072f344ba8b6fdac69379f96dff5fe0493cd6982e892a71fcdfc4e3762"
+    }
+  ]
+}

@@ -1,0 +1,253 @@
+{
+  "candidate": "792c96bca4aaab2e7f4e0261c0ce4dc829630159",
+  "base": "210ef40b6c18ece1a73722c8c30e9530abeced7a",
+  "dirty": false,
+  "platform": "win32",
+  "node": "v24.16.0",
+  "arch": "x64",
+  "groups": [
+    "budget"
+  ],
+  "changedFiles": [
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/.gitattributes",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/cancelled-c3-local-preflight.log.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/candidate.json",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/16929674325.zip",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/16929679988.zip",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/16929887645.zip",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/16929923481.zip",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/16930202515.zip",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/16930279191.zip",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/16930388788.zip",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/16930974390.zip",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/16931911666.zip",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/16932521836.zip",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/16932576963.zip",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/16932605939.zip",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152893434221.log.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152910523790.log",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152910523796.log",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152910523842.log.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152910523880.log.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152910523904.log",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152910523909.log.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152910523946.log.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152910523969.log.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152910524001.log.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152910524009.log.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152910524012.log.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152910524026.log.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152910524041.log.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152910524058.log.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152910524062.log.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152910524182.log.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/job-152925820749.log",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/preservation.json",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/ci/source.json.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/fourth-candidate-targeted.json",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/fourth-candidate-targeted.log",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/fourth-release-lint.log",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/fourth-release-typecheck.log",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/fourth-static-checks.json",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/handoff/16931132504.zip",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/handoff/job-152893497019.log.gz",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/handoff/preservation.json",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/handoff/source.json",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/local-preflight-c3-cancellation.json",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/local-preflight.json",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/manifest.json",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/repair.patch",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/scoped-static-acceptance.json",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/third-regression-failure-summary.log",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/third-regression-failures.json",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-third-candidate-repair-20261216/writer-state-before-fourth-freeze.json",
+    "docs/requirements/shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.5-20261216.md",
+    "server/desktop-apps/workbuddy-bridge.test.ts",
+    "server/native-office/weclaw-permissions.e2e.test.ts",
+    "server/native-office/welink-mail.e2e.test.ts",
+    "server/peer-checkin.e2e.test.ts"
+  ],
+  "unclassifiedSources": [],
+  "relatedTests": [
+    "server/peer-checkin.e2e.test.ts",
+    "server/desktop-apps/workbuddy-bridge.test.ts",
+    "server/native-office/weclaw-permissions.e2e.test.ts",
+    "server/native-office/welink-mail.e2e.test.ts"
+  ],
+  "relatedInWindowsMatrix": true,
+  "workers": 1,
+  "startedAt": "2026-12-16T01:57:32.202Z",
+  "status": "passed",
+  "steps": [
+    {
+      "name": "ci-contracts",
+      "command": "pnpm",
+      "args": [
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-16T01:58:34.852Z",
+      "finishedAt": "2026-12-16T01:59:24.430Z"
+    },
+    {
+      "name": "locales",
+      "command": "pnpm",
+      "args": [
+        "i18n:check"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-16T01:59:24.431Z",
+      "finishedAt": "2026-12-16T01:59:24.799Z"
+    },
+    {
+      "name": "model-manifest",
+      "command": "node",
+      "args": [
+        "scripts/check-model-manifest.mjs",
+        "--against",
+        "210ef40b6c18ece1a73722c8c30e9530abeced7a"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-16T01:59:24.800Z",
+      "finishedAt": "2026-12-16T01:59:24.998Z"
+    },
+    {
+      "name": "contrast",
+      "command": "pnpm",
+      "args": [
+        "check:contrast"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-16T01:59:24.998Z",
+      "finishedAt": "2026-12-16T01:59:25.303Z"
+    },
+    {
+      "name": "lint",
+      "command": "pnpm",
+      "args": [
+        "lint"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-16T01:59:25.303Z",
+      "finishedAt": "2026-12-16T01:59:26.350Z"
+    },
+    {
+      "name": "announcements",
+      "command": "node",
+      "args": [
+        "scripts/check-announcements.mjs",
+        "--against",
+        "210ef40b6c18ece1a73722c8c30e9530abeced7a"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-16T01:59:26.351Z",
+      "finishedAt": "2026-12-16T01:59:26.599Z"
+    },
+    {
+      "name": "source-guards",
+      "command": "pnpm",
+      "args": [
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-16T01:59:26.600Z",
+      "finishedAt": "2026-12-16T02:00:12.059Z"
+    },
+    {
+      "name": "affected-contracts",
+      "command": "pnpm",
+      "args": [
+        "exec",
+        "vitest",
+        "run",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/native-office/connections.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/codex-conversations.test.ts",
+        "server/pi-session-occupancy.test.ts",
+        "server/desktop-apps/workbuddy-bridge.test.ts",
+        "server/native-office/weclaw-permissions.e2e.test.ts",
+        "server/native-office/welink-mail.e2e.test.ts",
+        "server/peer-checkin.e2e.test.ts"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-16T02:00:12.060Z",
+      "finishedAt": "2026-12-16T02:08:46.290Z"
+    },
+    {
+      "name": "delegated-budget",
+      "command": "pnpm",
+      "args": [
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-16T02:08:46.290Z",
+      "finishedAt": "2026-12-16T02:09:27.306Z"
+    },
+    {
+      "name": "release-tools",
+      "command": "node",
+      "args": [
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "status": "passed",
+      "startedAt": "2026-12-16T02:09:27.307Z",
+      "finishedAt": "2026-12-16T02:09:51.098Z"
+    }
+  ],
+  "finishedAt": "2026-12-16T02:09:51.098Z"
+}

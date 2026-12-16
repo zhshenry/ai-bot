@@ -1,0 +1,17 @@
+{
+  "tag": "v0.2.4-rc.5",
+  "request": "Wait for UI及设计 to complete, then publish RC5",
+  "startedAt": "2026-12-15T16:38:47.000Z",
+  "requestedThreads": [
+    "01a255de-6ddf-7401-bf47-ea6eb26574a3"
+  ],
+  "otherObservedWriter": "01a27a87-a5be-7d52-a99c-abdd094866ee",
+  "checkoutHead": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "releaseBase": "756b8012d56d4375508a8374ce08f3d0dfa7ccfc",
+  "fromVersions": [
+    "0.2.4-rc.4",
+    "0.2.3"
+  ],
+  "hibernateRequested": false,
+  "status": "waiting-for-ui"
+}

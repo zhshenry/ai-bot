@@ -1,0 +1,17 @@
+{
+  "candidate": "792c96bca4aaab2e7f4e0261c0ce4dc829630159",
+  "method": "git add -A --pathspec-from-file=<NUL file> --pathspec-file-nul",
+  "originalFailure": {
+    "files": 252,
+    "argumentCharacters": 33085,
+    "longestRelativePath": 164
+  },
+  "existingChecks": [
+    "reviewed rendered document hashes",
+    "pendingDocs documentation-only selection",
+    "exact green remote predecessor",
+    "verifyStagedDocs file list and original evidence bytes"
+  ],
+  "releaseRuntimeChanged": false,
+  "permanentToolRepair": "Pending: replace bulk git add arguments with a pathspec file in close-release.mjs; this release uses the equivalent verified Git operation."
+}

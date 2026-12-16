@@ -1,0 +1,31 @@
+[dev 47da6c7b7] docs: preserve URL and external-session design prototypes
+ 33 files changed, 748 insertions(+), 3 deletions(-)
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/design/application-session-card-20261216/README.md
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/design/application-session-card-20261216/artifact-manifest.json
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/design/application-session-card-20261216/design-qa.md
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/design/application-session-card-20261216/reference-grok-session.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/design/url-hover-card-20261216/README.md
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/design/url-hover-card-20261216/reference-aibot-url-hover.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/design/url-hover-card-20261216/reference-grok-url-hover.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/desktop-midnight.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/desktop-overview.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/phone-detail.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/phone-overview.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/desktop-midnight.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/desktop-overview.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/phone-detail.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/phone-overview.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/session-detail-accepted.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/session-detail-completed.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/session-detail-running.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/session-detail-waiting.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/revision-2/verification.json
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/session-detail-accepted.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/session-detail-completed.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/session-detail-running.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/session-detail-waiting.png
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/evidence/application-session-card-design-20261216/verification.json
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/README.md
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/preview.tsx
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/prototype.css
+ create mode 100644 docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/serve.mjs

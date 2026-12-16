@@ -1,0 +1,359 @@
+{
+  "schema": 3,
+  "requirement": "REL002",
+  "scope": "冻结候选的运行时、界面、配套测试和发布工具整合交接；文档分别验证。",
+  "head": "792c96bca4aaab2e7f4e0261c0ce4dc829630159",
+  "files": [
+    {
+      "file": "server/desktop-apps/workbuddy-bridge.test.ts",
+      "object": "d4627d56988f245daaa87af8ee5c75d324aa7e6c",
+      "sha256": "4440a8029de09ac9c943167487c3c021c65c73e6a1538e65c1120fcccd483b52"
+    },
+    {
+      "file": "server/native-office/weclaw-permissions.e2e.test.ts",
+      "object": "3e3beaf99500cd3c60b7e91266143ea6856e8441",
+      "sha256": "5e70a0a8506783e929a73128498f9cfb150df502de871be2a06893b776bbacb5"
+    },
+    {
+      "file": "server/native-office/welink-mail.e2e.test.ts",
+      "object": "e872e05e46509716956bfed710edde525e1dd647",
+      "sha256": "c05506c72752ce694538444ffe194cc0048ac47f129e3d4d1d5f8d97a908d77f"
+    },
+    {
+      "file": "server/peer-checkin.e2e.test.ts",
+      "object": "fdd1a8c82ce36b077b9e404362cedc9ee29d32e2",
+      "sha256": "70744aaeb336526c421c08800f44bb14b028462166a525301ae8752ec5dd2403"
+    }
+  ],
+  "remaining": [
+    "准确候选完整 Windows、实际安装和跨版本升级由发行门禁另验；本交接不发布版本。"
+  ],
+  "blockers": [],
+  "startedAt": "2026-12-16T01:55:03.028Z",
+  "status": "passed",
+  "checks": [
+    {
+      "argv": [
+        "pnpm",
+        "typecheck"
+      ],
+      "log": "check-1.log",
+      "status": "passed",
+      "startedAt": "2026-12-16T01:55:52.892Z",
+      "finishedAt": "2026-12-16T01:56:18.970Z",
+      "sha256": "676163008722b05bb5db6ce48a391e633bccf481f3a9329b1b99f1e1e542e99f"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "lint"
+      ],
+      "log": "check-2.log",
+      "status": "passed",
+      "startedAt": "2026-12-16T01:56:18.971Z",
+      "finishedAt": "2026-12-16T01:56:20.179Z",
+      "sha256": "baf299e06b86299ca16901a0ff2a3d645125c89c63dc10c0bd192a9cdf2ce298"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "i18n:check"
+      ],
+      "log": "check-3.log",
+      "status": "passed",
+      "startedAt": "2026-12-16T01:56:20.179Z",
+      "finishedAt": "2026-12-16T01:56:20.659Z",
+      "sha256": "d916b44b96a4ed335105059ab2c0f61a66cc4d19eac98f8199120694a75a893a"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ],
+      "log": "check-4.log",
+      "status": "passed",
+      "startedAt": "2026-12-16T01:56:20.659Z",
+      "finishedAt": "2026-12-16T01:56:58.638Z",
+      "sha256": "7944b74b13eaaa5c4d0c9772188784036afbe961880cbb78373294a06bbbd68d"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ],
+      "log": "check-5.log",
+      "status": "passed",
+      "startedAt": "2026-12-16T01:56:58.639Z",
+      "finishedAt": "2026-12-16T01:57:37.790Z",
+      "sha256": "b6901aba673aa35b8a454fd53c7cf22f55fe3c2ad031e5154c50abb0f376a1f0"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/native-office/connections.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/codex-conversations.test.ts",
+        "server/pi-session-occupancy.test.ts",
+        "server/desktop-apps/workbuddy-bridge.test.ts",
+        "server/native-office/weclaw-permissions.e2e.test.ts",
+        "server/native-office/welink-mail.e2e.test.ts",
+        "server/peer-checkin.e2e.test.ts"
+      ],
+      "log": "check-6.log",
+      "status": "passed",
+      "startedAt": "2026-12-16T01:57:37.790Z",
+      "finishedAt": "2026-12-16T02:04:30.846Z",
+      "sha256": "0fa68babc2209629686b0ba36e1dddbfe22b21bbbb024eb05e36284705244bfc"
+    },
+    {
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ],
+      "log": "check-7.log",
+      "status": "passed",
+      "startedAt": "2026-12-16T02:04:30.846Z",
+      "finishedAt": "2026-12-16T02:05:20.822Z",
+      "sha256": "521a545e3c38d2843384ee1be38d134114e0f1704d3c34385922a5d013dac1ee"
+    },
+    {
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ],
+      "log": "check-8.log",
+      "status": "passed",
+      "startedAt": "2026-12-16T02:05:20.822Z",
+      "finishedAt": "2026-12-16T02:05:42.142Z",
+      "sha256": "080d866a5a725fe893a9c86f0fb899762ce8ac98fec7c353c756aa56790dc742"
+    }
+  ],
+  "selection": {
+    "base": "210ef40b6c18ece1a73722c8c30e9530abeced7a",
+    "platform": "win32",
+    "relatedTests": [
+      "server/peer-checkin.e2e.test.ts",
+      "server/desktop-apps/workbuddy-bridge.test.ts",
+      "server/native-office/weclaw-permissions.e2e.test.ts",
+      "server/native-office/welink-mail.e2e.test.ts"
+    ],
+    "windowsMatrix": {
+      "include": [
+        {
+          "os": "windows-2022",
+          "shard": 1,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 2,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 3,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 4,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 5,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 6,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 7,
+          "shards": 8,
+          "files": ""
+        },
+        {
+          "os": "windows-2022",
+          "shard": 8,
+          "shards": 8,
+          "files": ""
+        }
+      ]
+    }
+  },
+  "environment": {
+    "node": "v24.23.0",
+    "arch": "x64",
+    "workers": 1
+  },
+  "requiredChecks": [
+    {
+      "name": "ci-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "scripts/ci-scope.test.ts",
+        "scripts/ci-workflow.test.ts",
+        "scripts/release-ci.test.ts",
+        "scripts/release/windows-regression.test.ts",
+        "scripts/testing/verification-docs.test.ts",
+        "scripts/release/preflight.test.ts",
+        "scripts/release/preflight-vitest.test.ts"
+      ]
+    },
+    {
+      "name": "source-guards",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "src/locales/",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "scripts/testing/index-route-ratchet.test.ts",
+        "scripts/testing/store-read-ratchet.test.ts",
+        "scripts/testing/tighten-ratchets.test.ts",
+        "scripts/testing/comment-history.test.ts",
+        "scripts/testing/lazy-server-modules.test.ts",
+        "scripts/testing/duration-sequencer.test.ts",
+        "scripts/testing/host-e2e.test.ts",
+        "scripts/testing/ci-retry-list.test.ts",
+        "src/components/settings/settings-places.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/Select.guard.test.ts",
+        "src/components/touch-actions.test.ts",
+        "server/turn-prompt-budget.test.ts",
+        "src/lib/random-uuid.test.ts",
+        "server/testing/http-listen.test.ts"
+      ]
+    },
+    {
+      "name": "affected-contracts",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/context-budget.e2e.test.ts",
+        "server/imported-skills.test.ts",
+        "server/skills.test.ts",
+        "server/native-office/connections.test.ts",
+        "server/drivers/agents-call-cards.test.ts",
+        "server/drivers/agents-proxy.test.ts",
+        "server/drivers/agents-catalog-wire.test.ts",
+        "server/drivers/agents-bridge-wire.test.ts",
+        "server/drivers/agents-claude-defer.test.ts",
+        "server/routine-cron.e2e.test.ts",
+        "server/room-roots.e2e.test.ts",
+        "server/mcp-directory.test.ts",
+        "server/drivers/chat-mcp-tools.test.ts",
+        "server/drivers/pi-agent.test.ts",
+        "server/drivers/openai-chat-tools.test.ts",
+        "server/data-discovery.e2e.test.ts",
+        "server/codex-conversations.test.ts",
+        "server/pi-session-occupancy.test.ts",
+        "server/desktop-apps/workbuddy-bridge.test.ts",
+        "server/native-office/weclaw-permissions.e2e.test.ts",
+        "server/native-office/welink-mail.e2e.test.ts",
+        "server/peer-checkin.e2e.test.ts"
+      ]
+    },
+    {
+      "name": "delegated-budget",
+      "argv": [
+        "pnpm",
+        "exec",
+        "vitest",
+        "run",
+        "server/direct-coordination.e2e.test.ts",
+        "server/comms.test.ts",
+        "--testNamePattern",
+        "step cap|follow-up sent"
+      ]
+    },
+    {
+      "name": "release-tools",
+      "argv": [
+        "node",
+        "--test",
+        "scripts/release/release.node-test.mjs",
+        "scripts/release/release-progress.node-test.mjs",
+        "scripts/release/actions-artifact.node-test.mjs",
+        "scripts/release/close-release.node-test.mjs",
+        "scripts/release/readiness.node-test.mjs",
+        "scripts/release/run-release.node-test.mjs",
+        "scripts/release/evidence.node-test.mjs"
+      ]
+    }
+  ],
+  "finishedAt": "2026-12-16T02:05:42.316Z"
+}

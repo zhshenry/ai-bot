@@ -1,0 +1,242 @@
+{
+  "worktree": "C:/Users/henry/.codex/worktrees/release-v024-rc5/ai_bot",
+  "schema": 1,
+  "fingerprint": "2953506c8375d8918eb3372f31185fba1d178355a9fddd798f0425fdd7fabd32",
+  "tag": "v0.2.4-rc.5",
+  "candidate": "792c96bca4aaab2e7f4e0261c0ce4dc829630159",
+  "steps": {
+    "handoffs": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:31:18.477Z",
+      "result": [
+        {
+          "requirement": "REL002",
+          "scope": "冻结候选的运行时、界面、配套测试和发布工具整合交接；文档分别验证。",
+          "remaining": [
+            "准确候选完整 Windows、实际安装和跨版本升级由发行门禁另验；本交接不发布版本。"
+          ],
+          "receiptSha256": "1fb797a8149365cd18ec848ef50c7e5b81f5fe6bf0811de3277e8a4ab798e0e6",
+          "windowsProof": {
+            "runId": 49696690538,
+            "attempt": 1,
+            "candidate": "792c96bca4aaab2e7f4e0261c0ce4dc829630159",
+            "runtime": "win22-20261207.389.1_20261213.394.1-X64-24.22.3",
+            "environments": [
+              {
+                "shard": 1,
+                "runtime": "win22-20261213.394.1-X64-24.22.3"
+              },
+              {
+                "shard": 2,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 3,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 4,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 5,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 6,
+                "runtime": "win22-20261213.394.1-X64-24.22.3"
+              },
+              {
+                "shard": 7,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              },
+              {
+                "shard": 8,
+                "runtime": "win22-20261207.389.1-X64-24.22.3"
+              }
+            ],
+            "url": "https://github.com/zhshenry/ai-bot/actions/runs/49696690538"
+          }
+        }
+      ],
+      "finishedAt": "2026-12-16T02:31:23.191Z"
+    },
+    "preflight": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:31:28.005Z",
+      "result": {
+        "candidate": "792c96bca4aaab2e7f4e0261c0ce4dc829630159",
+        "finishedAt": "2026-12-16T02:09:51.098Z",
+        "reusedReport": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/accepted-local-preflight-report.json",
+        "reportSha256": "94b478a5a670b2ad959ec7e1bdfb4a8e1fb6c538cda570564b7494b1e8a50b1a"
+      },
+      "finishedAt": "2026-12-16T02:31:28.007Z"
+    },
+    "windows": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:31:28.008Z",
+      "result": {
+        "runId": 49696690538,
+        "attempt": 1,
+        "candidate": "792c96bca4aaab2e7f4e0261c0ce4dc829630159",
+        "runtime": "win22-20261207.389.1_20261213.394.1-X64-24.22.3",
+        "environments": [
+          {
+            "shard": 1,
+            "runtime": "win22-20261213.394.1-X64-24.22.3"
+          },
+          {
+            "shard": 2,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 3,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 4,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 5,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 6,
+            "runtime": "win22-20261213.394.1-X64-24.22.3"
+          },
+          {
+            "shard": 7,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          },
+          {
+            "shard": 8,
+            "runtime": "win22-20261207.389.1-X64-24.22.3"
+          }
+        ],
+        "url": "https://github.com/zhshenry/ai-bot/actions/runs/49696690538"
+      },
+      "finishedAt": "2026-12-16T02:31:34.608Z"
+    },
+    "tag": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:31:40.339Z",
+      "result": "v0.2.4-rc.5",
+      "finishedAt": "2026-12-16T02:31:47.213Z"
+    },
+    "build": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:31:47.214Z",
+      "result": [
+        {
+          "name": "AI-Bot-0.2.4-rc.5-setup.exe",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\\release\\AI-Bot-0.2.4-rc.5-setup.exe",
+          "size": 258177713,
+          "sha256": "0bee819b8280df6a222d6af2d5413d49c36641df2b41c442efec60b8651eea1d"
+        },
+        {
+          "name": "AI-Bot-0.2.4-rc.5-setup.exe.blockmap",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\\release\\AI-Bot-0.2.4-rc.5-setup.exe.blockmap",
+          "size": 261625,
+          "sha256": "8902f90be9d2c8baa119457c2c1d6dd6fc8ea92caab01ecb452e53ae4e64f328"
+        },
+        {
+          "name": "latest.yml",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\\release\\latest.yml",
+          "size": 356,
+          "sha256": "bfa6124036c4abccbebabf4b3cb147f28ee240a7e4395f3693f3a6392bd148b5"
+        },
+        {
+          "name": "SHA256SUMS.txt",
+          "file": "C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\\release\\SHA256SUMS.txt",
+          "size": 274,
+          "sha256": "833960c1283e778f8ed52fd448f9ce024a40905eec32b676c502c8f26fe35327"
+        }
+      ],
+      "finishedAt": "2026-12-16T02:34:07.572Z"
+    },
+    "upload": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:34:08.181Z",
+      "result": "> ai-bot@0.2.4-rc.5 release:upload C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\n> node scripts/release/publish.mjs --upload \"--ci-run\" \"49696690538\"\n\nhttps://github.com/zhshenry/ai-bot/releases/tag/untagged-fe5b3b8a911d4e44923f\nRELEASE_ASSET_HASHES [{\"name\":\"AI-Bot-0.2.4-rc.5-setup.exe\",\"size\":258177713,\"sha256\":\"0bee819b8280df6a222d6af2d5413d49c36641df2b41c442efec60b8651eea1d\"},{\"name\":\"AI-Bot-0.2.4-rc.5-setup.exe.blockmap\",\"size\":261625,\"sha256\":\"8902f90be9d2c8baa119457c2c1d6dd6fc8ea92caab01ecb452e53ae4e64f328\"},{\"name\":\"latest.yml\",\"size\":356,\"sha256\":\"bfa6124036c4abccbebabf4b3cb147f28ee240a7e4395f3693f3a6392bd148b5\"},{\"name\":\"SHA256SUMS.txt\",\"size\":274,\"sha256\":\"833960c1283e778f8ed52fd448f9ce024a40905eec32b676c502c8f26fe35327\"}]\nRelease draft uploaded: id=484177157",
+      "finishedAt": "2026-12-16T02:38:00.280Z"
+    },
+    "draft": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:38:00.281Z",
+      "result": {
+        "runId": 49703219556,
+        "bundleSha256": "fbf41b5bf7e815942fcf075068fa451e0d074364c3f9538c50e4a0b9ec596889"
+      },
+      "finishedAt": "2026-12-16T02:41:47.381Z"
+    },
+    "publish": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:41:47.382Z",
+      "result": "https://github.com/zhshenry/ai-bot/releases/tag/v0.2.4-rc.5",
+      "finishedAt": "2026-12-16T02:42:31.283Z"
+    },
+    "public": {
+      "status": "passed",
+      "startedAt": "2026-12-16T02:42:31.284Z",
+      "result": {
+        "published": 49703849309,
+        "upgrades": [
+          49703850419,
+          49703846793
+        ]
+      },
+      "finishedAt": "2026-12-16T02:48:44.308Z"
+    },
+    "close": {
+      "status": "failed",
+      "startedAt": "2026-12-16T02:52:25.990Z",
+      "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:/Users/henry/AppData/Roaming/npm/node_modules/pnpm/bin/pnpm.mjs release:close --tag v0.2.4-rc.5 --progress C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\\.aibot-scratch\\verify-evidence\\release-progress\\v0.2.4-rc.5\\progress.json --from-version 0.2.4-rc.4 --from-version 0.2.3 --submit\nspawnSync git ENAMETOOLONG\n",
+      "finishedAt": "2026-12-16T02:55:03.920Z"
+    }
+  },
+  "requests": {
+    "draft": {
+      "id": "5eed7d98-bbe9-420c-8cda-963d13dcf602",
+      "inputs": {
+        "channel": "draft",
+        "upgrade": false
+      },
+      "status": "dispatched",
+      "runId": 49703219556
+    },
+    "published": {
+      "id": "2c8b9cf7-f0b6-42e7-a5f6-2b7242846a46",
+      "inputs": {
+        "channel": "published",
+        "upgrade": false
+      },
+      "status": "dispatched",
+      "runId": 49703849309
+    },
+    "upgrade-0.2.4-rc.4": {
+      "id": "0dd5592c-90d7-4afc-bfb5-2d685eac4b63",
+      "inputs": {
+        "channel": "published",
+        "upgrade": true,
+        "from_tag": "v0.2.4-rc.4",
+        "bundle_sha256": "fbf41b5bf7e815942fcf075068fa451e0d074364c3f9538c50e4a0b9ec596889"
+      },
+      "status": "dispatched",
+      "runId": 49703850419
+    },
+    "upgrade-0.2.3": {
+      "id": "bbc2b2e3-dd3d-479f-b0d8-50a3eb81779d",
+      "inputs": {
+        "channel": "published",
+        "upgrade": true,
+        "from_tag": "v0.2.3",
+        "bundle_sha256": "fbf41b5bf7e815942fcf075068fa451e0d074364c3f9538c50e4a0b9ec596889"
+      },
+      "status": "dispatched",
+      "runId": 49703846793
+    }
+  },
+  "status": "failed",
+  "error": "Command failed: C:\\Program Files\\nodejs\\node.exe C:/Users/henry/AppData/Roaming/npm/node_modules/pnpm/bin/pnpm.mjs release:close --tag v0.2.4-rc.5 --progress C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\\.aibot-scratch\\verify-evidence\\release-progress\\v0.2.4-rc.5\\progress.json --from-version 0.2.4-rc.4 --from-version 0.2.3 --submit\nspawnSync git ENAMETOOLONG\n"
+}

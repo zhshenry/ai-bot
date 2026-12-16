@@ -1,0 +1,16 @@
+EARLY early-unit-guards
+EARLY early-global-lint
+EARLY early-typecheck
+EARLY old-format-compat
+EARLY early-renderer
+file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc5-early-checks.mjs:25
+ if(r.status!==0||entry.reportMismatch){state.status='failed';state.finishedAt=new Date().toISOString();save();throw Error('Early verification failed: '+check.name);}
+                                                                                                                     ^
+
+Error: Early verification failed: early-renderer
+    at file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc5-early-checks.mjs:25:118
+    at ModuleJob.run (node:internal/modules/esm/module_job:439:25)
+    at async node:internal/modules/esm/loader:633:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+
+Node.js v24.16.0

@@ -1,5 +1,7 @@
 # REL003 · 任务与交付边界
 
+2026-12-16 RC5 发行补记：扫码登录、CLI 定位与安装入口已发布；仍由用户确认发送，真实企业账号与人工转交另验。 [v0.2.4-rc.5 发行与认证](../rel002-release-and-issue-workflow/release-v0.2.4-rc.5-20261216.md#rc-发行结果)。以下带日期开发状态及原始失败保持历史原样。
+
 ## 2026-12-15 反馈界面精简
 
 - [x] 根据用户截图减少默认按钮，将完整 CLI 路径与手动转交折叠；原登录流程及宽窄窗已复验，见[专项记录](../rel007-domestic-app-catalog-and-im-channels/welink-login-compact-20261215.md)。

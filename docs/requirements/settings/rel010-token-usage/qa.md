@@ -1,5 +1,7 @@
 # REL010 · Token 用量验收
 
+2026-12-16 RC5 发行补记：Token 用量和费用组成展示已发布；模型、周期与 Bot 筛选沿实际数据和专项范围。 [v0.2.4-rc.5 发行与认证](../../shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.5-20261216.md#rc-发行结果)。以下带日期开发状态及原始失败保持历史原样。
+
 [需求正文](proposal.md) · 2026-12-01
 
 ## 已实现范围

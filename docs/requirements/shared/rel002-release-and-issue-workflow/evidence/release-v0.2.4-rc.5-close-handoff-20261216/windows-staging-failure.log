@@ -1,0 +1,111 @@
+RELEASE handoffs
+RELEASE preflight
+REUSED same-candidate local preflight 94b478a5a670b2ad959ec7e1bdfb4a8e1fb6c538cda570564b7494b1e8a50b1a
+RELEASE windows
+RELEASE tag
+RELEASE build
+RELEASE upload
+RELEASE draft
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+Waiting for workflow 49703219556: in_progress
+RELEASE publish
+RELEASE public
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703850419: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703846793: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703849309: in_progress
+Waiting for workflow 49703849309: in_progress
+RELEASE close
+file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:121
+    for (const {file} of pendingDocs(devRoot, gitAt(devRoot))) if (!declared.has(file) && !file.startsWith(evidence) && file !== "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/.gitattributes") throw new Error(`Unreviewed pending document is preserved: ${file}`);
+                                                                                                                                                                                                                             ^
+
+Error: Unreviewed pending document is preserved: docs/requirements/shared/rel005-upstream-retirement-and-identity/prototype/application-session-card-20261216/scenarios/cases.ts
+    at closingScope (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:121:222)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async Object.close (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-actions.mjs:222:7)
+    at async step (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-release.mjs:41:22)
+    at async runRelease (file:///C:/Myself/vibe_coding/ai_bot/scripts/release/run-release.mjs:98:5)
+    at async file:///C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-tools/v024rc5-run.mjs:22:5
+
+Node.js v24.16.0
+RELEASE close
+node:internal/errors:985
+  const err = new Error(message);
+              ^
+
+Error: Command failed: C:\Program Files\nodejs\node.exe C:/Users/henry/AppData/Roaming/npm/node_modules/pnpm/bin/pnpm.mjs release:close --tag v0.2.4-rc.5 --progress C:\Users\henry\.codex\worktrees\release-v024-rc5\ai_bot\.aibot-scratch\verify-evidence\release-progress\v0.2.4-rc.5\progress.json --from-version 0.2.4-rc.4 --from-version 0.2.3 --submit
+spawnSync git ENAMETOOLONG
+
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at ChildProcess.exithandler (node:child_process:417:12)
+    at ChildProcess.emit (node:events:509:28)
+    at maybeClose (node:internal/child_process:1124:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:306:5) {
+  code: 1,
+  killed: false,
+  signal: null,
+  cmd: 'C:\\Program Files\\nodejs\\node.exe C:/Users/henry/AppData/Roaming/npm/node_modules/pnpm/bin/pnpm.mjs release:close --tag v0.2.4-rc.5 --progress C:\\Users\\henry\\.codex\\worktrees\\release-v024-rc5\\ai_bot\\.aibot-scratch\\verify-evidence\\release-progress\\v0.2.4-rc.5\\progress.json --from-version 0.2.4-rc.4 --from-version 0.2.3 --submit',
+  stdout: '\n' +
+    '> ai-bot@0.2.4-rc.5 release:close C:\\Myself\\vibe_coding\\ai_bot\n' +
+    '> node scripts/release/close-release.mjs "--tag" "v0.2.4-rc.5" "--progress" "C:\\\\Users\\\\henry\\\\.codex\\\\worktrees\\\\release-v024-rc5\\\\ai_bot\\\\.aibot-scratch\\\\verify-evidence\\\\release-progress\\\\v0.2.4-rc.5\\\\progress.json" "--from-version" "0.2.4-rc.4" "--from-version" "0.2.3" "--submit"\n' +
+    '\n' +
+    'Prepared byte-preserved evidence: docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-20261216. Finish requirement, task and register documents before --submit.\n' +
+    ' ELIFECYCLE  Command failed with exit code 1.\n',
+  stderr: 'spawnSync git ENAMETOOLONG\n'
+}
+
+Node.js v24.16.0

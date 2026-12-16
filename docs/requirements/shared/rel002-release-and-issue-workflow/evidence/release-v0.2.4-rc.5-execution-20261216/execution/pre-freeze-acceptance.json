@@ -1,0 +1,186 @@
+{
+  "status": "passed",
+  "frozen": false,
+  "startedAt": "2026-12-15T17:40:35.604Z",
+  "finishedAt": "2026-12-15T18:10:07.037Z",
+  "sources": [
+    {
+      "file": "src/components/AttachmentPreview.tsx",
+      "sha256": "90f15d361ed17cbb93ed380a47d4325148ab155a76b9a59a01d46199ca027999"
+    },
+    {
+      "file": "src/components/bot-panel/LibraryTab.tsx",
+      "sha256": "e879b13a297e50f008b8007e6d63f2f4a4c6d3b65afc3fd966041d71007a6607"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-20261215/verify.mjs",
+      "sha256": "4bf9ce0f1211b1ef8e6543ca0ba731c4b33a314f63847d662694d7b444e35583"
+    },
+    {
+      "file": "docs/requirements/shared/rel007-domestic-app-catalog-and-im-channels/prototype/welink-login-compact-20261215/verify.mjs",
+      "sha256": "0098ee0df17d36250b96bd7e151ba1fca3c33106d5d035aa62274bdbef87afc7"
+    },
+    {
+      "file": "src/components/AttachmentSaveStatus.tsx",
+      "sha256": "31f6be852522b22eed1f89b9c0505cafc3baa2ae69a84d8c722134a78df8f1d6"
+    },
+    {
+      "file": "scripts/testing/control-ai-bot-ui.ts",
+      "sha256": "f5623a8ad48ec79b0bcfd1b5bab44eedcd3ff10c53968a9b2b9928cc6ec9da0e"
+    },
+    {
+      "file": "scripts/testing/bot-tools-ui.e2e.test.ts",
+      "sha256": "f74fb826f29b2f4f43cd9a9fca7b39ccda470dfd5a3fa07749f72bc975f482f9"
+    },
+    {
+      "file": "scripts/testing/browser-input.e2e.test.ts",
+      "sha256": "86282fe33c76cd32393d3598c2c800288a1a3c97932968cee7f3c0432fd3e419"
+    },
+    {
+      "file": "scripts/testing/control-ai-bot-ui.e2e.test.ts",
+      "sha256": "7afdb09d38fe8e20ed26c1db212edf27584195aa70650696be6c245da9b131bb"
+    },
+    {
+      "file": "scripts/testing/room-pages-ui.e2e.test.ts",
+      "sha256": "576239955521f2bbe8d9eb5b02f3f6f642cf2f9f820cfd536a310dcacd093421"
+    },
+    {
+      "file": "scripts/testing/thinking-timer-ui.e2e.test.ts",
+      "sha256": "a98b8b60de8988b7869da9589eb09a0fc94bbcb9e721fb140a635eec639854ca"
+    }
+  ],
+  "checks": [
+    {
+      "name": "early-unit-guards",
+      "args": [
+        "exec",
+        "vitest",
+        "run",
+        "scripts/testing/file-size-ratchet.test.ts",
+        "src/lib/copy-text.guard.test.ts",
+        "src/components/AttachmentPreview.test.ts",
+        "src/components/AttachmentPreview.refusal.test.ts",
+        "src/components/bot-panel/LibraryTab.dom.test.ts",
+        "src/lib/copy-text.test.ts",
+        "src/lib/copy-text-async.test.ts",
+        "--maxWorkers=1",
+        "--reporter=json",
+        "--outputFile=.aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/early-unit-guards.json"
+      ],
+      "env": {},
+      "exitCode": 0,
+      "elapsedMs": 16030,
+      "log": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/early-unit-guards.log",
+      "tests": {
+        "passed": 67,
+        "failed": 0,
+        "skipped": 0,
+        "actualFiles": [
+          "C:/Myself/vibe_coding/ai_bot/scripts/testing/file-size-ratchet.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/src/lib/copy-text-async.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/src/lib/copy-text.guard.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/src/lib/copy-text.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/src/components/AttachmentPreview.refusal.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/src/components/AttachmentPreview.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/src/components/bot-panel/LibraryTab.dom.test.ts"
+        ]
+      }
+    },
+    {
+      "name": "early-global-lint",
+      "args": [
+        "lint"
+      ],
+      "env": {},
+      "exitCode": 0,
+      "elapsedMs": 1486,
+      "log": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/early-global-lint.log"
+    },
+    {
+      "name": "early-typecheck",
+      "args": [
+        "typecheck"
+      ],
+      "env": {},
+      "exitCode": 0,
+      "elapsedMs": 10875,
+      "log": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/early-typecheck.log"
+    },
+    {
+      "name": "old-format-compat",
+      "args": [
+        "exec",
+        "vitest",
+        "run",
+        "server/data-format.test.ts",
+        "scripts/testing/record-data-format.test.ts",
+        "--maxWorkers=1",
+        "--reporter=json",
+        "--outputFile=.aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/old-format-compat.json"
+      ],
+      "env": {},
+      "exitCode": 0,
+      "elapsedMs": 26491,
+      "log": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/old-format-compat.log",
+      "tests": {
+        "passed": 20,
+        "failed": 0,
+        "skipped": 2,
+        "actualFiles": [
+          "C:/Myself/vibe_coding/ai_bot/server/data-format.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/scripts/testing/record-data-format.test.ts"
+        ]
+      }
+    },
+    {
+      "name": "early-renderer",
+      "exitCode": 0,
+      "tests": {
+        "passed": 18,
+        "failed": 0,
+        "skipped": 0,
+        "actualFiles": [
+          "C:/Myself/vibe_coding/ai_bot/scripts/testing/bot-tools-ui.e2e.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/scripts/testing/browser-input.e2e.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/scripts/testing/computer-panel-focus-ui.e2e.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/scripts/testing/control-ai-bot-ui.e2e.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/scripts/testing/inline-page-height-ui.e2e.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/scripts/testing/mobile-code-blocks-ui.e2e.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/scripts/testing/org-library-ui.e2e.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/scripts/testing/rich-table-composer-ui.e2e.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/scripts/testing/room-pages-ui.e2e.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/scripts/testing/team-share-ui.e2e.test.ts",
+          "C:/Myself/vibe_coding/ai_bot/scripts/testing/thinking-timer-ui.e2e.test.ts"
+        ]
+      },
+      "originalReport": "early-renderer.json",
+      "affectedFileRerun": "early-renderer-rerun.json",
+      "originalFailures": 7,
+      "rerunFiles": 5
+    },
+    {
+      "name": "fixture-default-runtime",
+      "exitCode": 0,
+      "tests": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0
+      },
+      "report": "verification-fixture-check.json"
+    },
+    {
+      "name": "fixture-fix-lint",
+      "exitCode": 0,
+      "log": "fixture-fix-lint.log"
+    },
+    {
+      "name": "fixture-fix-typecheck",
+      "exitCode": 0,
+      "log": "fixture-fix-typecheck.log"
+    }
+  ],
+  "originalFailedRecord": "pre-freeze-checks.json",
+  "originalRendererReportSha256": "879c8c9a6e3a23a855a4b73aa490cb098fcb87b9579a7c2b28a2ddad5778c9a1",
+  "rerunReportSha256": "4aa1558e5e9c2c0ce8b6d4a765f896d87d2ed200b65664cc4e45e7933523a7e1",
+  "cause": "The new ask default was not explicit in unattended synthetic tool fixtures. Only those fixture bots now receive full access; newly created product bots remain ask, asserted by the bot tools UI test."
+}

@@ -1,0 +1,145 @@
+{
+  "status": "passed",
+  "startedAt": "2026-12-15T20:37:48.126Z",
+  "sources": [
+    {
+      "file": "scripts/control-ai-bot.ts",
+      "sha256": "a3b53bbd364f54fe8e2f597b18c630569a7b8bf63c6a560836a9e69f855adc05"
+    },
+    {
+      "file": "scripts/testing/control-ai-bot-ui.ts",
+      "sha256": "f97f94a92198a785506e9b785c4fd51ec7792d235774a4ae6b6f4d3b64a5d016"
+    },
+    {
+      "file": "scripts/verify-team-backup.ts",
+      "sha256": "f150a7379e26932feee714dc2be057e28e900515473a957705fc522e0ab36ae0"
+    },
+    {
+      "file": "server/comms.test.ts",
+      "sha256": "b484f93b2caf1411ef53db5c9d3679852a20dd8622b92ca08882fa42ce169855"
+    },
+    {
+      "file": "server/full-access-default.e2e.test.ts",
+      "sha256": "594f164e116fd84199dd0dbcce62a6aae2a9a3a114e927c437c63f6c95ed9830"
+    },
+    {
+      "file": "server/group-local-vm.e2e.test.ts",
+      "sha256": "8b6150cebfd67f5dde241bc9a61d7f219e242522fdc6b6fcec0703cfbc1eaa14"
+    },
+    {
+      "file": "server/headless/login.e2e.test.ts",
+      "sha256": "d87de799ba5b771a7dd75e5737cb495fafb4b401dbea28ccde395e12746f742a"
+    },
+    {
+      "file": "server/independent-task-store.test.ts",
+      "sha256": "f6db264d5a4dc99eb361b9f2fe9df6570dab4eb4735ee13af4d3e0ea8a9bd2e7"
+    },
+    {
+      "file": "server/index.test.ts",
+      "sha256": "cde93c9bfe60a6b6e897997ef58034d30d67d740e380fffb9b34f62ceb303024"
+    },
+    {
+      "file": "server/legacy-work-threads.test.ts",
+      "sha256": "cc1e55197e30efd5e382bf5d94bd57f04186158138ff26252d437e090f2bc89a"
+    },
+    {
+      "file": "server/new-bot-defaults.e2e.test.ts",
+      "sha256": "0985fc490fdc8f9c608219879bdb31397fca25732e8d748eb5dcd75fc55cde3c"
+    },
+    {
+      "file": "server/org-library.test.ts",
+      "sha256": "7ed956ad73ab8a22708bdd7341ed7f751665f4d166c871ec66e4bc4a897afc8f"
+    },
+    {
+      "file": "server/package-import.test.ts",
+      "sha256": "ffd21329ba468e281b8cef813c463856b60463c8b60210632ed02c9ab24bf45c"
+    },
+    {
+      "file": "server/pi-empty-reply.e2e.test.ts",
+      "sha256": "268078ce8fea9fde2bc181d70d5e73bfc71f846153cf59356a83eccbbf3faba5"
+    },
+    {
+      "file": "server/pi-verification-fixture.test.ts",
+      "sha256": "895b701a8db0819c3f91b05354c08da6e67a1b761f849f53b5bfa6e165633a6e"
+    },
+    {
+      "file": "server/place-view.e2e.test.ts",
+      "sha256": "2b0de975ca49bc2fd53fc2c4c39c3b562b927259364739148a847248d3c7e4e8"
+    },
+    {
+      "file": "server/presets.e2e.test.ts",
+      "sha256": "3188c86332f23ff4e1d9770acc8af60d58fc6e85538013a5dd29c1ada8d37963"
+    },
+    {
+      "file": "server/presets.test.ts",
+      "sha256": "d193fbd4c5f5038883dd6bced3c3348c564a6eb2de65d6d3e24803d3329fd83b"
+    },
+    {
+      "file": "server/room-recovery.e2e.test.ts",
+      "sha256": "5a479fed663d65995899b6490d2adff18a86315b35284b96938579766bf18b73"
+    },
+    {
+      "file": "server/session-credentials.e2e.test.ts",
+      "sha256": "0c6891a560043e3e683e1e64c234a532f03650df529d154bff2804e8263ba990"
+    },
+    {
+      "file": "server/surface-pins.e2e.test.ts",
+      "sha256": "458dfdea5ac414c0f9b377c51030f4367b970823b73aca2f83fa0b29afeaafe0"
+    },
+    {
+      "file": "server/task-record.test.ts",
+      "sha256": "11cd89f9eac8c17c6afe22c1bf33244d243c7b2c52ccb9cf8d1f706d531ad5f4"
+    },
+    {
+      "file": "server/team-backup.test.ts",
+      "sha256": "50ee89df7c45442ac6ef4c13d5a47164bed2c2f0b6680b93f9ed04a1d372e389"
+    },
+    {
+      "file": "server/testing/fixtures/registry-format1/bots.json",
+      "sha256": "79f1a4b79bf9fe86aef83beb410ea4887e905954d655bee99244fbbe5ac73656"
+    },
+    {
+      "file": "server/testing/pi-model-sequence.ts",
+      "sha256": "3434fca51a9cbb4b68bc658a792b2a474a65a93cb0c3b6f432a0fb788b8735e8"
+    },
+    {
+      "file": "server/testing/restartable-server.ts",
+      "sha256": "9a267003439e0eff76190b158e71f73f514e620148bee3d4abe5f57181f8e72b"
+    },
+    {
+      "file": "src/components/ApprovalCard.test.ts",
+      "sha256": "00aba914a6475ea1b037c85535f531fddf76ff4b82a0d23340b82e4b77d68a80"
+    },
+    {
+      "file": "src/components/BotSettingsDialog.library.test.ts",
+      "sha256": "5c7cb5e5f9b5b360e3a2604e9214b6fb16752bb49b5fedf1e63df501f037cf84"
+    },
+    {
+      "file": "src/hooks/use-remembered-side-panel.dom.test.ts",
+      "sha256": "393a359d57d233c11887cfc4efc2f86d9e4bbac1387945e73aa8fae08671bba7"
+    }
+  ],
+  "checks": [
+    {
+      "command": [
+        "pnpm",
+        "lint"
+      ],
+      "startedAt": "2026-12-15T20:37:48.129Z",
+      "finishedAt": "2026-12-15T20:37:50.869Z",
+      "exitCode": 0,
+      "log": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/fixture-release-lint-accepted.log"
+    },
+    {
+      "command": [
+        "pnpm",
+        "typecheck"
+      ],
+      "startedAt": "2026-12-15T20:37:50.870Z",
+      "finishedAt": "2026-12-15T20:38:06.188Z",
+      "exitCode": 0,
+      "log": ".aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/fixture-release-typecheck-accepted.log"
+    }
+  ],
+  "finishedAt": "2026-12-15T20:38:06.210Z"
+}

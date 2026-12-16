@@ -1,0 +1,7 @@
+import{readFileSync,writeFileSync,copyFileSync}from'node:fs';
+import{createHash}from'node:crypto';
+import{releaseDriver}from'../../scripts/release/run-actions.mjs';
+const task='.aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216',c=JSON.parse(readFileSync(task+'/candidate.json')),file=task+'/local-preflight.json',save=x=>writeFileSync(file,JSON.stringify(x,null,2)+'\n'),hash=b=>createHash('sha256').update(b).digest('hex');
+const driver=releaseDriver({root:c.worktree,plan:{tag:c.tag,candidate:c.candidate,base:c.base,ciRun:c.ciRun,handoffs:[],fromVersions:c.fromVersions,closing:{root:process.cwd(),documents:[]}},planRoot:task});
+await driver.authorize();const state={candidate:c.candidate,base:c.base,status:'running',startedAt:new Date().toISOString()};save(state);
+try{state.result=await driver.preflight();const source=c.worktree+'/.aibot-scratch/verify-evidence/release-preflight/report.json',target=task+'/accepted-local-preflight-report.json';copyFileSync(source,target);copyFileSync('.aibot-scratch/verify-evidence/release-progress/'+c.tag+'/logs/preflight.log',task+'/accepted-local-preflight.log');Object.assign(state,{status:'passed',finishedAt:new Date().toISOString(),report:target,sha256:hash(readFileSync(target))});save(state);console.log(JSON.stringify(state));}catch(e){Object.assign(state,{status:'failed',finishedAt:new Date().toISOString(),error:e.message});save(state);throw e;}

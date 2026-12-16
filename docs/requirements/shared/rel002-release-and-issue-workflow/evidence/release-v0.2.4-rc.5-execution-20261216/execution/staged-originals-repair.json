@@ -1,0 +1,215 @@
+{
+  "previousCandidate": "c8a8e9c19bf7003b3bd84e4e9c9ad223b12c0c07",
+  "files": [
+    {
+      "file": ".github/workflows/ci.yml",
+      "sha256": "7ec9da76ec72c91b5e99b5d60282c7292514502587d9ef20bf99e5b959508e27",
+      "object": "9e890802adb3046ee9ee8035add0599d6a1405db"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/before/.github/workflows/ci.yml",
+      "sha256": "5c207c85a33719326ab0c810f2215691fec2071d0e98a5f835c84e78f021bfd8",
+      "object": "5fcf8626cbfe4257340ba1faae4194bb80129e82"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/before/src/components/DesktopAppCard.dom.test.ts",
+      "sha256": "4ff0ee360aa03d084e8d7d64627e31183e568551648764d063952e16cc4de490",
+      "object": "78836409951faef7b1210183eab779e136bec6c7"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/candidate.json",
+      "sha256": "b12f6f5e766146d0b743d2d6b63e4e4458fa5d95118d469e1c64a2d8ca91067b",
+      "object": "1b4fd70d4d68ea236f50b71268c1eec6c0c7137b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/ci-annotations.json",
+      "sha256": "8e8ad229d2fb339052d81fd2bed56d64651c85d0a8eb331a946c19881f3c7197",
+      "object": "0b77ebc251ce3ead03376eb788fecd729fcec61f"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/ci/16914139881.zip",
+      "sha256": "441bfde966736b4a9e37ff7f2bf89de87d3d10efb0d681aac424f645df894105",
+      "object": "e8fb804c640c4a85c90fdb0abdbbd6d9e91b954a"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/ci/artifact-UnQuVg/affected-tests.json",
+      "sha256": "a162636b6e5b9cfadd628c3908fe93d62f40aa21e21f44bc2d301b1e9af0df7a",
+      "object": "3f0cfc8532d65ad558204b07688deaf9136ef8dd"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/ci/artifact-UnQuVg/discovery.json",
+      "sha256": "7e017cbda25b1d88e04808133dd711893649c93ec208e3cd5f9f05f2af486ed8",
+      "object": "7734133e20ecb8ae02363dec55a8f77f8a708024"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/ci/artifact-UnQuVg/report.json",
+      "sha256": "b891d8de03bc66a172029a06adabe0fc904b0f0bbf303a1c76e5aa6b94c4c8e8",
+      "object": "0cf94f2640a86b977f31fc9e1a6f5169c50379f9"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/ci/artifact-UnQuVg/vitest-input.json",
+      "sha256": "a615f2d4de7ab231e6180bc75f21876844d14d41aeacada06c28ac934788a475",
+      "object": "fa473674d324f66201fa7d580747b955da2b9551"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/ci/job-152786836907.log",
+      "sha256": "1abc288f7754f0a94bb8bf5795ef34377de809f6ac3c4892f0fd8436ff1e6a0c",
+      "object": "c69c76fa066750ff2d02cd3c48c4102071cf958a"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/ci/job-152798210605.log",
+      "sha256": "ac88e17872b07a46e20628760eb4bbe1ac718b1216a695a4de6806cba3866a4a",
+      "object": "3f72ed4ed10a1458fb06356160acee511b506b01"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/ci/preservation.json",
+      "sha256": "b1fa2595a95a5327f565b87e3a791d66c1ed583e22d7acec44a2fc088e0a6f3b",
+      "object": "4fb76c163e4294d9a2c04a50665fef79eec28c23"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/ci/source.json",
+      "sha256": "040efcfffce5f58c69e06745871920794114ebac4279231b37585c383e43b76e",
+      "object": "e58f1c939b36cb7ff2c51ffa63e1041f270f923a"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/16916191060.zip",
+      "sha256": "e7f90ff2f30dc2765068869fdff5bfe39196abfed64847ea183ab1cb296e9f61",
+      "object": "7a4e139442b1cc02041df1e12586dccf13ae450b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/artifact-aAkWoL/affected-tests.json",
+      "sha256": "751e23395d1099627a214b30f99ed7871b74c19a2865524203c2aa69729cc710",
+      "object": "4611a1d06169dab87f57bfa804ee4e27231660ff"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/artifact-aAkWoL/check-1.log",
+      "sha256": "676163008722b05bb5db6ce48a391e633bccf481f3a9329b1b99f1e1e542e99f",
+      "object": "785c0b7db16edb9789cb0c5f95c230ff36b4ce69"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/artifact-aAkWoL/check-2.log",
+      "sha256": "a1407d13a087aced0e214473da3d1b0887c3925d50a683570c8e448420b6bef7",
+      "object": "0d0e449c912769633db802bebb9f022894e9da82"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/artifact-aAkWoL/check-3.log",
+      "sha256": "d916b44b96a4ed335105059ab2c0f61a66cc4d19eac98f8199120694a75a893a",
+      "object": "e966b1ecf60fddedff298b7613827f67610c721d"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/artifact-aAkWoL/check-4.log",
+      "sha256": "99ab77cec42f9e64a09db2fc1453e505c5151a8303bbfbc34cbe96f07ed00d64",
+      "object": "3b11c224a0d5047116a769ad075bc052f4c86d12"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/artifact-aAkWoL/check-4.log.input.json",
+      "sha256": "6acab8c831742cb2fb45cde7da57803706704676b2722f3eb39e0c902400784b",
+      "object": "d43817ee1438b624b9f3aa1f5f850e95b478092b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/artifact-aAkWoL/check-5.log",
+      "sha256": "ded814a4b4dd578736fcace5912f313bfbfc8e5819eff1ccac748486e78f47db",
+      "object": "d6257cc17896afdca511429b0fabc7102db27cde"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/artifact-aAkWoL/check-5.log.input.json",
+      "sha256": "d21858688d74a55480afeafd4a7bcc7a75b706a70200c3f5af2e5eb9d2d1ed9f",
+      "object": "2bcf0c2118796c061cbe190c9a2469048bef2e0c"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/artifact-aAkWoL/check-6.log",
+      "sha256": "4c91e0ccd1c3beeb7448f236ce454434374d2fb092b754aff366e4ba1ff3fbfd",
+      "object": "bd24e26cd4255d125082dec4c1d0507bfc88a9a0"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/artifact-aAkWoL/check-7.log",
+      "sha256": "c747318d5d088b96e3f10100bdee9b89fb5d40ed61f660f07546e617dc8e307c",
+      "object": "c50c2c07cd6e4cb08bf7f9bbdd1ce49e6c1dd3c5"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/artifact-aAkWoL/check-7.log.input.json",
+      "sha256": "a058c5334e8beec0c74428364934c89d82fee7f0e7f4ab8f83a82a776482564e",
+      "object": "5df62a467e7c3bd91c3c3c852a0df9e87ab8166e"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/artifact-aAkWoL/discovery.json",
+      "sha256": "95ed07f15a52010883b612208186aeee925ca628345bc6025b39cef760e496e2",
+      "object": "a172badc1f6facd1e4cebb49c2770d79508b099d"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/artifact-aAkWoL/input.json",
+      "sha256": "360b6ebc495e668c991969167d5548f5f432894e664676b400783094356bc591",
+      "object": "6cbb781d9c82f4ddabaa672f7b6700b30769d12b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/artifact-aAkWoL/receipt.json",
+      "sha256": "bdf6570e80748dce68d750ab0322012f220091a23d765d980d56caa3976cd0a1",
+      "object": "74de19412f91d686e611e5448787af31c35cac4c"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/job-152786863819.log",
+      "sha256": "02d3f7fbdc63b62f62eb5279f3e1f4e79eaff9b7bdaa70bec55b9a31ba7e3fb5",
+      "object": "e0df1d22a55c9e11900a5375b7e721e5daf72d4f"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/preservation.json",
+      "sha256": "9fc384e1ac414887fa5fe174a9c63e44f0d581047892fb9a616f428439492502",
+      "object": "3f1b68204d064d3056bde57b97e1659ac8d5b358"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/handoff/source.json",
+      "sha256": "1fab5cf4d32d3800a0dfba8ab98a78f0af58b3767325dc5988262501333de9b9",
+      "object": "df4d88f9cb19506d2d8dc2eb890ac9ffd1738e00"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/local-preflight-report.json",
+      "sha256": "c909984ffcb014f74cba29e2c65898ea31ebf6dcbee211179b06586630726bc4",
+      "object": "29bebc91d2d6c7a2fb26cf84fb8513b55127fe9b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/local-preflight-run.log",
+      "sha256": "a8d4260421488aabff218c09b545b4d1b6a3331687760ab241c05bd706b4fdec",
+      "object": "fc8fbe71d3fbf86b6809d6e5cff1a7f8cf619a37"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/local-preflight.json",
+      "sha256": "7b0bfac52bed5e9be2425b0de785765119070dccd1374847f77dab3bd3b78cfd",
+      "object": "a178cf94b97029e5e975e74f3a1393e3b70cafdf"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/local-preflight.log",
+      "sha256": "ecd409c2848e9ab57498a11aedfbf7641ad1a3fed8c2564cd583b56566c1fb48",
+      "object": "758cecfc4dd2d23dc9a90e599a8bea0306b00f09"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/manifest.json",
+      "sha256": "6384bfbbb0b5c5305d1f44060d9a53bc42a1be012ddc7253b6f14f1d27d8eef7",
+      "object": "95ab7c2a80b57fd946e63a5973a601925ead51b8"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/preflight-repair-targeted.json",
+      "sha256": "6b5fad1365146481fad916f8fe6cdcec63bd9ea6f3e81bcfbd5e294d3f5db2ad",
+      "object": "5ce9706c419f7b084db4515216fb7c11e14d70b8"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-preflight-repair-20261216/preflight-repair-targeted.log",
+      "sha256": "5bab8be284b6899ba96960bf97884ea3babab2afb5694f7f05b193f4de6aa64c",
+      "object": "3a8fed938d14721d22824bd8566ffc60586b8ad4"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.5-20261216.md",
+      "sha256": "6400b2ba5754f782d6e03d75cb553eb83dbb0d9a88695715b6a0bbbda48a48e0",
+      "object": "f932beced233353ce399e4293f48ee2721231f84"
+    },
+    {
+      "file": "src/components/DesktopAppCard.dom.test.ts",
+      "sha256": "f871a51316b45d1a95b142c5e6b078745b3d94b472807e0f7dde1e7f4053722b",
+      "object": "05dff39962fa97d4c8269c642d51ff3665ae062c"
+    }
+  ]
+}

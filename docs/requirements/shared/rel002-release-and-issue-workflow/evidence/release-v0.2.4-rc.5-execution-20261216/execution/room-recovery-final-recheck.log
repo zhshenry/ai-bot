@@ -1,0 +1,13 @@
+
+ RUN  v4.1.11 C:/Myself/vibe_coding/ai_bot
+
+ ✓ server/room-recovery.e2e.test.ts (2 tests) 59188ms
+   ✓ boots, starts an interrupted routine once more, and reports it back to its source room  37335ms
+   ✓ keeps a routine waiting through a restart, reruns its cut teammate once, and completes it  21849ms
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  04:33:51
+   Duration  66.43s (transform 4.70s, setup 2.68s, import 4.08s, tests 59.19s, environment 0ms)
+
+JSON report written to C:/Myself/vibe_coding/ai_bot/.aibot-scratch/verify-evidence/release-v0.2.4-rc.5-20261216/room-recovery-final-recheck.json

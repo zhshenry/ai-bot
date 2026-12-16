@@ -1,0 +1,535 @@
+{
+  "previousCandidate": "cf6f5a3bdd1917a0a0b8b0b110b9c4d42e17ebdb",
+  "files": [
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/.gitattributes",
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da",
+      "object": "fa1385d99a319b43c06f5309d1aae9fdd3adea46"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/acceptance.json.gz",
+      "sha256": "515e57eddf5f2fd3cd00c85e9e51f7f080065d8e1dfce0036b2186f88ea06dc7",
+      "object": "1c3a92585afa20bd650dfee2d4d4ca9ee2477439"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/accepted-local-preflight-report.json",
+      "sha256": "e4b7ca1b9e78c59eedf4e9acd8bb678ff071e5ffc26ae4b4803a0498478034b4",
+      "object": "67259f6d561acd91ee36c49b27c3f191cddcf8ce"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/accepted-local-preflight.log",
+      "sha256": "b3cf0b4bf4a2b1ea9f946fd797ef497ea65d1d78cc65201e654eeb0628481595",
+      "object": "4632f40cfd76fb26ac34a8cf6ebfe5d1dd0c97b5"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/authenticated-handoff.json",
+      "sha256": "71f0332cb453d7a2aff181a034407d682b4786664a45e9ceefe28c32731d096f",
+      "object": "2b6311520a630d18429db5b5e345b1bcaa45bb0b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/candidate.json",
+      "sha256": "297277704097bba7bee41bdf0e313cb78fc20c586718aa12fc3d049cd7bdbeb8",
+      "object": "7464d6219a7f9964c5861237b67771f04082d341"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/16917499047.zip",
+      "sha256": "bb36b2c29d54a7d8631691cf39c81c881c9c61296ac2b7cea1754b588c60ff45",
+      "object": "643b4bae1d5bc64cc01656dd80d569c5c2aa4083"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/16917744429.zip",
+      "sha256": "f87423bcabd83c8c4371094b1d00286ed77166a8f919f6e86f06d9e854483530",
+      "object": "e46fba07c4ac02c6e0dbdd86ce4a05c437f6a29a"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/16917748298.zip",
+      "sha256": "45d5fb0eb6cff0c29bcadbfc7670c8e08250f36643fba0ab070f9654b2b9cde9",
+      "object": "3faf2295ee55e7f0b021f733ea52adadf459ca8d"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/16918124050.zip",
+      "sha256": "f910ddd1996f790380bfa549b2ee5c86465baa941e95ac492db9f25500917422",
+      "object": "b1ed575dbfd387b28bb50706f6c40a1414914892"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/16918623632.zip",
+      "sha256": "a9cb84fa5984ebe49422b0261a96f8d769feaf9f45bcd442537c59e34b72f420",
+      "object": "3be6afebc45166aa0d2c6ab689feb4e571d65581"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/16918733235.zip",
+      "sha256": "f9589aa70054c8fbd70eb3e21c72f305c932fc6c946b15ddb943ed117ad7e6ba",
+      "object": "d580108d8137b8e8beef12ac1c463decda6a20c9"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/16918848509.zip",
+      "sha256": "80faa9eeec5e435ba879a110078c6af44692469b2e376807ea8d5612289d6998",
+      "object": "d99243809413b3f8c84155da492ca72643dcf31c"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/16919054021.zip",
+      "sha256": "ce30366cf8b3c31075b3d4b7c4225c2f5d0e91340cf89c6b2181651b2087668e",
+      "object": "a84b088fa1326b190f16c49fc660850853b9ae3a"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/16919118249.zip",
+      "sha256": "f60dc94a22a2bdb25081ff5674d3bd7a9fc6b66745be65ba4650581467be34af",
+      "object": "df26491adb9fd4fbc625e64e084e475c8c9cbb59"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/16920566563.zip",
+      "sha256": "b971d5eaee83aedfa4c4535818d1328c968d460975ecb40d9965326e063d7212",
+      "object": "cf9109305ac6685421e81c0956cc34e2f1b8a49d"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/16920785568.zip",
+      "sha256": "32869d7e56460578400652e57aa4f7c84a015d836d767da0fdbda6fc46cc4e33",
+      "object": "c7e4e9665f265ab76ba2be1e4a6abedab63dd273"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/16920865760.zip",
+      "sha256": "04a1457569809c367482f6d7a16f9d7dbbe6df1808283350d486bd559dfe8cff",
+      "object": "0535a14b2b5d695b7e0d0bfd412b27e398a2bd99"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152807609372.log.gz",
+      "sha256": "05950fe026a37eabfd4458efd50d2f57a0184d69f2619ea69bd034d7c7478f02",
+      "object": "6da2cd77b775aadb9b5f5db5ac04679c1fd7de40"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152814285646.log.gz",
+      "sha256": "87605938b1d051285fd517a4e841889101643e8473f83b926ffe89c354741dc5",
+      "object": "8a2d18a29f9270eee310237de440a81e4e8e6dcd"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152814285680.log.gz",
+      "sha256": "ea919b9ad1b7b5857111a1ad20409dd23fdabca2e8ff0c03d9ed9af1e3d217c7",
+      "object": "83930c9d69b5913c5e1cfc60d0a2777bdbf19d4f"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152814285736.log.gz",
+      "sha256": "ad2e9e6705b24d6342b1996b9b684f26a37b49376cd9effbcd4a2516a20c7ade",
+      "object": "28ec41aa81f6791ef10690580cf749ced968b907"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152814285737.log.gz",
+      "sha256": "471509d1a3b87d376170dfeeb808dfc9b7e9f31cf4721fc89640453b85268c15",
+      "object": "1947512987174cc32d6b6cd31797e61ff6922657"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152814285781.log.gz",
+      "sha256": "c05b63921345a73872ccdfd51c57339566a91f612058b856a98ad0b9486208e8",
+      "object": "0ab24361ced20bf78a58b5f32fdd15860b344edf"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152814285840.log.gz",
+      "sha256": "13f39d642dc649f8c6513c14c3856d8296d1d0b1434a00f7ae619aff9dddcb78",
+      "object": "a8fc9e341c738eeb61d0d4efef3c04601b5844ff"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152814285905.log.gz",
+      "sha256": "15503c158e8d521581faefb6233a55f1b4f78a0bd5533dbfd0e648aba479d611",
+      "object": "804b557f0364b46dd455112eff8d640f49fc321f"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152814285913.log.gz",
+      "sha256": "3f0d166b51a5c1a34a4f9d0de8b9bacbfffcfb0d2d76fc2927d7a91af83fef25",
+      "object": "75e819a8603edc1fcf29acc8c3bf2e1f4fa02f08"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152814285944.log.gz",
+      "sha256": "a7169793eaf185c3fa987058c0399db598fea160a5d303a8054e2b8cb3d9dfc2",
+      "object": "a1365058e269111f72aee976a576ad556fa0bdff"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152814285968.log.gz",
+      "sha256": "9d97f52f03b825a6297a34b2245a574677aedb47cedc32ff7eb0b30916f8e05a",
+      "object": "9955ca559808770e2d3b460192f6f580ea5dfa74"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152814285975.log.gz",
+      "sha256": "97b8bda9aebc163ae6b4d705e11a8a2b6227b107ed7298d839d1b8959b17de32",
+      "object": "403c38a2d1a3f1735947a03b55cce58e9ce24bbb"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152814286054.log.gz",
+      "sha256": "5010433265df5503224d3691a1d3640891b90d852acefd70f46df754b1e9b6ba",
+      "object": "203b83c78c7af92768a8797ee88943162a5eba30"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152814286112.log.gz",
+      "sha256": "c4847e64b5eb31577721552f703b47d771d16fbb95d6cf103c599064b9b24d69",
+      "object": "d1e5e47ebb3f18e386dce9563526eb1828ebab7b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152814286247.log.gz",
+      "sha256": "ec5ca467c5aaaaac1ef7ccce56cbbe3bca859954ffdd05c3479f094ec209b06e",
+      "object": "8584f8e50564818764b6f255b102bdff1e5d78f0"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152814286447.log.gz",
+      "sha256": "95b5ccfbec5943b49f17f7ab912881d22c260bfe5d23d7666f09000020d21a33",
+      "object": "c7b384e585772054f2de1dab1a6a7f9510c9a1c1"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152814286653.log.gz",
+      "sha256": "d102bff127ed12e86ac616eec2abdb1e85bb4ef2f6595e6c6625419f99ac0505",
+      "object": "cac373fa448b503f33f7dc9edb8e20c66364cd69"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/job-152829493252.log.gz",
+      "sha256": "1adbbc6792f87cd9e5b114c0b61dbece54a6d77e9d707046e215218aa8ef6314",
+      "object": "d913b6caf8e39408c0e24907123aa269d5a0e689"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/preservation.json",
+      "sha256": "06523022f497dc64068fb7fd8f1e69f8b0919e0d3558490a5ee0277a39c6b6a0",
+      "object": "ef42c2d9667c4c50a60dff5ef643d723f57cc4e9"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/ci/source.json",
+      "sha256": "c8614f863e52a0a0ec862dee17434dc308456af22626f57eb337aee852b95ab6",
+      "object": "4f7852f8ffdf3d69e41031fe6525345ea995e63b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/fixture-repair.patch",
+      "sha256": "2afbe9f0d4f5abd2cdc2f57dbd6000da980f373e27bdd8e336a96587b04ce5fd",
+      "object": "2c920e11df4762646b1e70dd1706a04b966bcfea"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/failed-cases-recheck-state.json.gz",
+      "sha256": "f2394abcbc5f2c8beea17be8ac9345c034caa1955ccfb723dfd0c35f1f0b2041",
+      "object": "fbf14ee7f94fefd7f612982cf794fbd941def260"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/failed-cases-recheck.json.gz",
+      "sha256": "55d70c71c9e0c8be2aca0783a020a93fbe2cc8862feb3b16064218ae4dc858b3",
+      "object": "ae8e7f02d1db4a504b17c72053aa56e7abb2eb33"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/failed-cases-recheck.log.gz",
+      "sha256": "a78fe7326625559b378703c264c58bad019e9e5f2c3f9a5a49a89a60e08e6b35",
+      "object": "894c1ed40da0a59142414dca89b2d8dcab410cd5"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/fixture-final-lint.log",
+      "sha256": "5d90ab94386e9eb7521529d3b0b461aaf5b4bf6520a15cf0d142aca705cc3ee4",
+      "object": "9a3106ffea90b3580417a4c5986ff87f786290d6"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/fixture-final-typecheck.log",
+      "sha256": "f274baa92e14b18cd6ee85c07505195d01282cd55de484497098b161c5838470",
+      "object": "c99ec76e829f8e027278864b4520f0d3ddc31367"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/fixture-release-lint-accepted.log",
+      "sha256": "5c79f84c072d9ef00c173a1cd184746f4e3c4e263d470c95586b05a5d7827644",
+      "object": "12d990d2474e0956c60b4971d442e7cf26cdc14e"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/fixture-release-lint.log",
+      "sha256": "5c79f84c072d9ef00c173a1cd184746f4e3c4e263d470c95586b05a5d7827644",
+      "object": "12d990d2474e0956c60b4971d442e7cf26cdc14e"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/fixture-release-typecheck-accepted.log",
+      "sha256": "81611c08d5030d0bfc2750ab3c4034b34d9c8cb263773ed5d2465231b44f6cd0",
+      "object": "33b263dd9140e4c004bdd7a3cd2f12d23590376f"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/fixture-release-typecheck.log",
+      "sha256": "14a2f3de2280dec47d48ef6421e48627802b06392e87dd4d644ff94f6bce0c9c",
+      "object": "04c9b7de8ddc9bbb925e6071f56373fd42958ad8"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/fixture-source-guards-first.json",
+      "sha256": "9af88ce6b9411d33151ff2fb26b39c3cce41e56fecb0f3c4ab088a92126b9d5f",
+      "object": "c76272f3b527c29409b9072fe36a3db743a9ab27"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/fixture-source-guards-first.log",
+      "sha256": "95375d73647be612718c60fbaf47f6dc80899cea8d9e05f718ed04e1d4118f92",
+      "object": "45ba400091d699225ba0c7ef421923294682c575"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/fixture-static-checks-accepted.json",
+      "sha256": "9b6ed73698bc3560bae67ecc9cfa62d564e5e08868875cc2bc60d711d3cd4e41",
+      "object": "dcf600999ae8e0bc95e8f37dd0c7d1410d8f58ed"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/fixture-static-checks.json",
+      "sha256": "282d419bb1374e97e011ca5e7079fda3a64c7d77677a67d71193e993e818649c",
+      "object": "a9039e3e47d51276a2abb7fb1f95345628b046a8"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/remaining-cases-recheck-state.json",
+      "sha256": "8546839d23a7c2be9c8845367a14a411942ee397c4d0fc8b4640186a06591871",
+      "object": "99a369eedc9bcb295c1afa16bb262b252197420c"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/remaining-cases-recheck.json.gz",
+      "sha256": "2ddec88f278cb27034f2157073731efba1a64ca8a6389d77f5c244bace32ee23",
+      "object": "c97f2320e9b5ba356ef90f93d51b7bb335a6863c"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/remaining-cases-recheck.log",
+      "sha256": "95b2a2b988858284622cb3bb9f53b3700369deddad076016c0473b97c7a99e78",
+      "object": "1653306dd9d2c7ba461ec9fe161a60ebd83b1a12"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/room-recovery-final-recheck.json",
+      "sha256": "c015e0ba1114e5bc2184049dcb7b113795c5e807acdc972939265072c42a3051",
+      "object": "208a780a675f097564f1cfca8f22a63f43b4f694"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/room-recovery-final-recheck.log",
+      "sha256": "87053a464f50031b19606d900b06eeca1097d2b9057ac4ced13d8c8d7eb61175",
+      "object": "315be2635daf47a24910011cf98b8e181facffb4"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/room-recovery-focused-original.log",
+      "sha256": "680111a370ea4e8e8e4b78c459490ac9760e378f00b0ced7f774b102e44cbbae",
+      "object": "f332ec2ae29bfc1d6038aa2b9edf8e2a16990cd7"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/room-recovery-runtime-tested.ts",
+      "sha256": "6158a11cfafc9f3baeb2522f6cedb830ecce6aefe8041a878a9f4fd09812b440",
+      "object": "be22985576371a06142d5029a91366541883f605"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/room-restart-probe-early-stack-run.log",
+      "sha256": "e04ace87fddd63fe9525de8608299f72150bd49c92d8593aae84342a66e2dbed",
+      "object": "1273fc086a4ab4149f034eadc055172851ca63c8"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/room-restart-probe-early-stack.json",
+      "sha256": "aab03a62a8a2495b0e231de3748effdd4151690857c5f80683aed99babf1c25b",
+      "object": "39cb446829ab0f9a137b3ff96ec3f6c67f33ebc1"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/room-restart-probe-early-timing-run.log",
+      "sha256": "1c25e2b80e315346750a9dbb8930aff251f7718e92960fef5dca04dd1aaf3b9b",
+      "object": "14aa7c2ece818165441c8451a281dba9fe16b000"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/room-restart-probe-early-timing.json",
+      "sha256": "9eab4dc8c669b670c2e40f4b3d5e2d0cd2a507054be31e02a4c0c91aefc2972b",
+      "object": "594c7acf1a0ad57f1f67ea74b07cb326a25ce9c9"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/room-restart-probe-run.log",
+      "sha256": "b92d089824d2e1d271db832aa30fb07441dc4acb65c202c442176ff017d3697d",
+      "object": "3a4b675533df8ec7d8aa4c926352d5a7f62f9734"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/room-restart-probe-timing-run.log",
+      "sha256": "cb01f778ffc352d83342a22ffd3f5776c3c166284fbcd44632d2dfac102307da",
+      "object": "5adeb0e812e78c340e28d25a9c71d461c941d538"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/room-restart-probe-timing.json",
+      "sha256": "29239cc3c43d9dfd6abf44b96114d95b6872f5a53a8324c5141f1b830411d978",
+      "object": "9729d750e292288067091ebe97d74e9fcb47b9c9"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/room-restart-probe.json",
+      "sha256": "1b50a818ae3e226bbf5ab81d6a35c61f23ef60dadad7dfd27d92d97338f149aa",
+      "object": "cd83c30215d32a9850018b0890d49179e22dfd93"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/shared-fixture-contracts.json",
+      "sha256": "e8b2b71efbddf9b0834566071e3c869b42f82b1c652518f478b9c84da5b58395",
+      "object": "e5c8efd767cd286344c3fc0ebb4066e0b428d62a"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/focused/shared-fixture-contracts.log",
+      "sha256": "ce6dcd9c6be96eeea95b3d5140f83f10e4c53b6323e5cfe95bce8e0763a2dde4",
+      "object": "249a9c2534484c939d0763d872bf09f0d5a78f1c"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/full-regression-failure-summary.log",
+      "sha256": "e2f88c1c3ee1acca631d9493c6b653ef9ee3a2c91d3069db89015fd50ffef3f1",
+      "object": "78cd8a423939399ec1c258d2bd7ac48ad4774b54"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/full-regression-failures.json",
+      "sha256": "f2d16bed8003bf8e3e2c3614ccb5cd7f2668fbe8af9e4ee6641a39c65b781b40",
+      "object": "77c47c32136dcd9787c370c3b92bbf5bb1e20a1f"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/handoff/16916789853.zip",
+      "sha256": "4a4624416f9de0bd38aabe536592c487e4a12949e254d636041ca45d9636631f",
+      "object": "3bc5e12d2952a68e9491ee6fee6ad4a35d5f838b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/local-preflight.json",
+      "sha256": "60a093b0976b78583ec9038f3b8b67b42e808139d42bd7f2cdf100d68e113745",
+      "object": "a762ffb78bc98ce856ec27031097d1ad46e9a6c4"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/repair-manifest.json",
+      "sha256": "dd1d85f56957f7669bfbbc4703900664ba78a306163a37827da2fed79e6a9b59",
+      "object": "702c4b5c5b393987dde233e72757f7f82988532b"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/source-manifest.json",
+      "sha256": "6be961273b6a139cf8553f21e93d1ecd0afd6487d4d4900e556a1cf4f3b2b311",
+      "object": "d3c8b8f8992f28f5774a4ba67d4b176872eb36d4"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/evidence/release-v0.2.4-rc.5-full-regression-repair-20261216/writer-state.json",
+      "sha256": "1e0683c672720e2aa420232d46c0441eccd0d756bec87e79664fafd0171ac040",
+      "object": "81b576e745eba126649b289205c3d00f775b750e"
+    },
+    {
+      "file": "docs/requirements/shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.5-20261216.md",
+      "sha256": "05cff57d3cff1194d2f233f11a22fa5d374c8f7a2cd2f521fffaa4cf49f04e01",
+      "object": "e975fc010690bcfa76aead89cfcb93f6d8937ae8"
+    },
+    {
+      "file": "scripts/control-ai-bot.ts",
+      "sha256": "a3b53bbd364f54fe8e2f597b18c630569a7b8bf63c6a560836a9e69f855adc05",
+      "object": "f77b3f043d8088dd6e94a0f88212ed6454b218c3"
+    },
+    {
+      "file": "scripts/testing/control-ai-bot-ui.ts",
+      "sha256": "f97f94a92198a785506e9b785c4fd51ec7792d235774a4ae6b6f4d3b64a5d016",
+      "object": "bb798c02290ff3b198ce1d186979f78ac859d9f1"
+    },
+    {
+      "file": "scripts/verify-team-backup.ts",
+      "sha256": "f150a7379e26932feee714dc2be057e28e900515473a957705fc522e0ab36ae0",
+      "object": "0efdc7b6ac92ca87412b11db70a2419afbefdd1a"
+    },
+    {
+      "file": "server/comms.test.ts",
+      "sha256": "b484f93b2caf1411ef53db5c9d3679852a20dd8622b92ca08882fa42ce169855",
+      "object": "0b9b8f1b39443a57e1aa39912926bb496e58329b"
+    },
+    {
+      "file": "server/full-access-default.e2e.test.ts",
+      "sha256": "594f164e116fd84199dd0dbcce62a6aae2a9a3a114e927c437c63f6c95ed9830",
+      "object": "28cc8027da235033da26987773ca876a0076c330"
+    },
+    {
+      "file": "server/group-local-vm.e2e.test.ts",
+      "sha256": "8b6150cebfd67f5dde241bc9a61d7f219e242522fdc6b6fcec0703cfbc1eaa14",
+      "object": "c2600bb6e915123b4bed9f87773d49e2437303c0"
+    },
+    {
+      "file": "server/headless/login.e2e.test.ts",
+      "sha256": "d87de799ba5b771a7dd75e5737cb495fafb4b401dbea28ccde395e12746f742a",
+      "object": "cd341391b567ced55b5548aa1aeeb2920913daaf"
+    },
+    {
+      "file": "server/independent-task-store.test.ts",
+      "sha256": "f6db264d5a4dc99eb361b9f2fe9df6570dab4eb4735ee13af4d3e0ea8a9bd2e7",
+      "object": "c90c6b440481688a7eb4077ba8005874bf75934b"
+    },
+    {
+      "file": "server/index.test.ts",
+      "sha256": "cde93c9bfe60a6b6e897997ef58034d30d67d740e380fffb9b34f62ceb303024",
+      "object": "92e99941718aae4b916c3e0e7adcaf1495ae0da6"
+    },
+    {
+      "file": "server/legacy-work-threads.test.ts",
+      "sha256": "cc1e55197e30efd5e382bf5d94bd57f04186158138ff26252d437e090f2bc89a",
+      "object": "bacfc402971e7f573803fb394cce125a22514d0d"
+    },
+    {
+      "file": "server/new-bot-defaults.e2e.test.ts",
+      "sha256": "0985fc490fdc8f9c608219879bdb31397fca25732e8d748eb5dcd75fc55cde3c",
+      "object": "68b1513156652be1d02a19fabddb67f0d61dfb68"
+    },
+    {
+      "file": "server/org-library.test.ts",
+      "sha256": "7ed956ad73ab8a22708bdd7341ed7f751665f4d166c871ec66e4bc4a897afc8f",
+      "object": "92fa0d22658f5c7db10dd96b1fa4071618543990"
+    },
+    {
+      "file": "server/package-import.test.ts",
+      "sha256": "ffd21329ba468e281b8cef813c463856b60463c8b60210632ed02c9ab24bf45c",
+      "object": "82c6e002737385c396f30a5ac8ac10dcc768c03c"
+    },
+    {
+      "file": "server/pi-empty-reply.e2e.test.ts",
+      "sha256": "268078ce8fea9fde2bc181d70d5e73bfc71f846153cf59356a83eccbbf3faba5",
+      "object": "eb1f55a9e38cbae5aee802f16b9eddcc034b9e49"
+    },
+    {
+      "file": "server/pi-verification-fixture.test.ts",
+      "sha256": "895b701a8db0819c3f91b05354c08da6e67a1b761f849f53b5bfa6e165633a6e",
+      "object": "e040bbd4c9e3473152663b3043d9f1e509ca439b"
+    },
+    {
+      "file": "server/place-view.e2e.test.ts",
+      "sha256": "2b0de975ca49bc2fd53fc2c4c39c3b562b927259364739148a847248d3c7e4e8",
+      "object": "0f49ca08a712774f993f778413d1ad45e9ff0b98"
+    },
+    {
+      "file": "server/presets.e2e.test.ts",
+      "sha256": "3188c86332f23ff4e1d9770acc8af60d58fc6e85538013a5dd29c1ada8d37963",
+      "object": "e778e2e35e142b8ba5fe309ad2ae73ab8324b038"
+    },
+    {
+      "file": "server/presets.test.ts",
+      "sha256": "d193fbd4c5f5038883dd6bced3c3348c564a6eb2de65d6d3e24803d3329fd83b",
+      "object": "34b3ccfbb329245c86b58dd50978447de19197b9"
+    },
+    {
+      "file": "server/room-recovery.e2e.test.ts",
+      "sha256": "5a479fed663d65995899b6490d2adff18a86315b35284b96938579766bf18b73",
+      "object": "61d3749ff25ee85c8a811fd0f541d892880013f8"
+    },
+    {
+      "file": "server/session-credentials.e2e.test.ts",
+      "sha256": "0c6891a560043e3e683e1e64c234a532f03650df529d154bff2804e8263ba990",
+      "object": "95eb09acc61249c37c4ec7b4d89b6689d37f223e"
+    },
+    {
+      "file": "server/surface-pins.e2e.test.ts",
+      "sha256": "458dfdea5ac414c0f9b377c51030f4367b970823b73aca2f83fa0b29afeaafe0",
+      "object": "1c6509e77f4b83090435b4658ca8127fbf8823ee"
+    },
+    {
+      "file": "server/task-record.test.ts",
+      "sha256": "11cd89f9eac8c17c6afe22c1bf33244d243c7b2c52ccb9cf8d1f706d531ad5f4",
+      "object": "65ff39fd2b312f4218e54bb0f0174a29e9e45ef9"
+    },
+    {
+      "file": "server/team-backup.test.ts",
+      "sha256": "50ee89df7c45442ac6ef4c13d5a47164bed2c2f0b6680b93f9ed04a1d372e389",
+      "object": "edd636abdd6ff377b5f49168fc0d514a01326a8d"
+    },
+    {
+      "file": "server/testing/fixtures/registry-format1/bots.json",
+      "sha256": "79f1a4b79bf9fe86aef83beb410ea4887e905954d655bee99244fbbe5ac73656",
+      "object": "112b96769b608cbea9ca2cdc51bc3f2363ff02c9"
+    },
+    {
+      "file": "server/testing/pi-model-sequence.ts",
+      "sha256": "3434fca51a9cbb4b68bc658a792b2a474a65a93cb0c3b6f432a0fb788b8735e8",
+      "object": "1dc9dd538be9c6cd0f97dfccc54196bf124a28bd"
+    },
+    {
+      "file": "server/testing/restartable-server.ts",
+      "sha256": "9a267003439e0eff76190b158e71f73f514e620148bee3d4abe5f57181f8e72b",
+      "object": "16bb5a028737a80c9a678a1d85d32d8817c0023f"
+    },
+    {
+      "file": "src/components/ApprovalCard.test.ts",
+      "sha256": "00aba914a6475ea1b037c85535f531fddf76ff4b82a0d23340b82e4b77d68a80",
+      "object": "1e5b5d49f565dea27db599d060d79c0271aa8604"
+    },
+    {
+      "file": "src/components/BotSettingsDialog.library.test.ts",
+      "sha256": "5c7cb5e5f9b5b360e3a2604e9214b6fb16752bb49b5fedf1e63df501f037cf84",
+      "object": "7a67940439c820c039cfbe34661a99bfd16e8379"
+    },
+    {
+      "file": "src/hooks/use-remembered-side-panel.dom.test.ts",
+      "sha256": "393a359d57d233c11887cfc4efc2f86d9e4bbac1387945e73aa8fae08671bba7",
+      "object": "da584e6ab2364fd2711580bee9d647de8bbedf07"
+    }
+  ]
+}
