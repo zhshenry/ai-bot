@@ -1,5 +1,7 @@
 # REL005 清理验收
 
+2026-12-17 · [v0.2.4-rc.7](../rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) 聊天表格与附件卡片、流式排版、未读提醒及本地迁移调整已随版本交付。Grok Bot 在线连接迁移已移除。
+
 ## 未读提醒浮条
 
 2026-12-16 · 本地开发验证。7 个文件的 71 项定向测试、语言目录校验和生产构建通过。在隔离的 Chromium 中用模拟消息挂载 ChatView，验证[桌面组合](evidence/unread-strip-20261216/desktop.png)、[380 像素窄窗](evidence/unread-strip-20261216/long.png)和[单独回复「请继续」](evidence/unread-strip-20261216/short.png)。点击原文定位到对应消息，关闭按钮或 Esc 只收起浮条，手动滚动到原文时自动收起，原文已可见时不出现。窄窗隐藏相对时间及前缀，长文省略。未改群聊、未读计数或分割线的消退规则。未执行安装或发版。

@@ -1,5 +1,7 @@
 # REL023 · CodeHub 隔离验证
 
+2026-12-17 · [v0.2.4-rc.7](../rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) CodeHub 连接和只读检视入口已随版本交付。依赖公司网络、官方 CLI 与授权，未验证实际内网站点。
+
 [需求正文](proposal.md) · [任务清单](tasks.md) · 2026-12-16
 
 ## 开发版使用

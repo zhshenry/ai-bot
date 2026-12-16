@@ -1,5 +1,7 @@
 # REL022 任务
 
+2026-12-17 · [v0.2.4-rc.7](../rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) 本地 Git 回执、WeLink 会话查询、邮件和发送回执改进已随版本交付。GitHub 支持 Windows 系统代理和 PAC，网络恢复后可用已保存的密钥重新检测。真实企业账号与远端操作另验。
+
 - [x] [GitHub MCP 网络](github-mcp-network-20261217.md)完成桌面代理、隔离调用、错误提示和已保存密钥重新检测。已通过本机隔离验证。
 - [ ] 公司代理、实际 GitHub 账号及安装升级另验。
 

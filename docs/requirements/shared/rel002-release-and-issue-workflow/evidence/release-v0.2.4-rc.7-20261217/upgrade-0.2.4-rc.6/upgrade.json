@@ -1,0 +1,26 @@
+{
+  "candidate": "52f2b5483de0cbbb46cbbfc1f2b3635b2e2e8070",
+  "verifier": "52f2b5483de0cbbb46cbbfc1f2b3635b2e2e8070",
+  "oldVersion": "0.2.4-rc.6",
+  "version": "0.2.4-rc.7",
+  "allowPrerelease": true,
+  "status": "passed",
+  "checks": [
+    "The old app bundle differs from the accepted new bundle",
+    "Official old release installed and running",
+    "The original installed updater opted in through its native preference API",
+    "In-app GitHub updater downloaded the new release",
+    "The in-app updater installed the published app bundle",
+    "The updater automatically started the new release",
+    "The isolated post-update process and workspace exited",
+    "The new release reads the original note and ID from the same profile"
+  ],
+  "oldInstallerSha256": "8967e28bf8fc11589bd4595f506d67f87e029a800ae774550639245c793da9c2",
+  "oldBundleSha256": "3e4236bcd49c0ca5283fa23ad46d92b048974de63a3e7f49e0729c089691f653",
+  "installedBundleSha256": "ed8004485e9a8d24bd06964fc082035ba538bf8c638b77a51f2e4537b6798ab6",
+  "automaticRestart": {
+    "pid": 4280,
+    "version": "0.2.4-rc.7"
+  },
+  "cleanupWarning": "Error: Command failed: taskkill /PID 4280 /T /F\nERROR: The process with PID 3832 (child process of PID 7668) could not be terminated.\r\nReason: The operation attempted is not supported.\r\r\nERROR: The process with PID 7604 (child process of PID 7668) could not be terminated.\r\nReason: The operation attempted is not supported.\r\r\nERROR: The process with PID 7668 (child process of PID 1848) could not be terminated.\r\nReason: The operation attempted is not supported.\r\r\n"
+}

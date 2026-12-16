@@ -1,5 +1,7 @@
 # REL023 · CodeHub 应用连接与合并请求检视
 
+2026-12-17 · [v0.2.4-rc.7](../rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) CodeHub 连接和只读检视入口已随版本交付。依赖公司网络、官方 CLI 与授权，未验证实际内网站点。
+
 2026-12-16 · 测试中。面向 Windows 个人主机上的公司研发用户。[任务清单](tasks.md) · [隔离验证与限制](qa.md) · [需求总表](../../README.md)
 
 ## 业务目标与范围

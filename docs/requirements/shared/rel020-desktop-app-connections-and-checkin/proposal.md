@@ -1,5 +1,7 @@
 # REL020 · Desktop 应用连接、会话管理与 Bot 签到
 
+2026-12-17 · [v0.2.4-rc.7](../rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) CodeAI Desktop 的会话改名和选模入口已随版本交付，实际选项取决于供应商。
+
 2026-12-16 · CodeAI Desktop 复用 Bot 聊天入口，可确认改名、列出当前供应商的模型选项，在新建或原会话下一轮指定模型和推理强度。未指定时跟随应用默认设置。见[原生改名与选模](qa.md#原生改名与选模)，本地隔离验证，尚未发布。
 
 2026-12-16 · [v0.2.4-rc.6](../rel002-release-and-issue-workflow/release-v0.2.4-rc.6-20261216.md#rc-发行结果) 已发布 TRAE CN 和 Qoder CN 的安装版签到工具启动修复。厂商账号仍需验证。

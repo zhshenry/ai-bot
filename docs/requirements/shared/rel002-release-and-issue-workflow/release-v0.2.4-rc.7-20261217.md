@@ -1,5 +1,14 @@
 # AI Bot v0.2.4-rc.7 候选与发行记录
 
+## RC 发行结果
+
+2026-12-17 · [v0.2.4-rc.7](https://github.com/zhshenry/ai-bot/releases/tag/v0.2.4-rc.7) 已公开为 Windows x64 预发布版。候选提交为 `52f2b5483de0cbbb46cbbfc1f2b3635b2e2e8070`。正式版仍为 v0.2.3。
+
+- 整合交接与冻结候选预检通过。[Windows 完整回归](https://github.com/zhshenry/ai-bot/actions/runs/49909910922) 通过八个分片，跳过与待办不计入通过。
+- [草稿安装](https://github.com/zhshenry/ai-bot/actions/runs/49926715901) 和 [公开安装](https://github.com/zhshenry/ai-bot/actions/runs/49927639007) 通过。四项资产、安装和升级回执见[证据清单](evidence/release-v0.2.4-rc.7-20261217/manifest.json)。
+- 0.2.4-rc.6 → 0.2.4-rc.7: https://github.com/zhshenry/ai-bot/actions/runs/49927648578
+- 0.2.3 → 0.2.4-rc.7: https://github.com/zhshenry/ai-bot/actions/runs/49927645055
+
 ## 交付范围
 
 2026-12-17 用户在发布聊天明确批准本次 RC，等 Coding应用 与 BOT对话 完成后，整合已交付改动及必要修复，在 main 验收、打标签、预发布并同步分支。批准方式仅适用于本次。准确 SHA 由发行记录绑定。基线为 a3c4903c873b4e2a2606a52ca057c1937545b8b0。
@@ -29,3 +38,4 @@
 - [第二次候选检查](https://github.com/zhshenry/ai-bot/actions/runs/49875573989)中，Windows 运行器的短路径导致 5 项 Git 操作回执测试失败。在本机使用短路径复现相同的 5 项失败。临时测试仓库改用真实目录后，同一条件下 6 项均通过，应用对固定工作目录的检查保持不变。
 - [第三次候选检查](https://github.com/zhshenry/ai-bot/actions/runs/49886223301)的 5 个分片有 14 项失败。修复点击「额度恢复后继续」可能没有创建任务的问题，复核用户主动确认与 Bot 工具授权的边界。更新定时任务、登录终态和逐帧渲染测试，保留跨会话权限、停止后不得恢复及删除来源会话后的断言。失败项均通过本地定向复测，其中服务重启后恢复提问的超时未能单独复现，保留原时限。
 - [第四次候选检查](https://github.com/zhshenry/ai-bot/actions/runs/49902667141)拦住了同日修订说明后更新记录时间未递增的问题。已用临时仓库复现，修复后内容变化会递增时间，重复预览保持一致，冻结后仍可核验。因本次增加 8 个必跑测试文件且上轮已用 22 分 30 秒，预检任务上限调至 40 分钟，单项时限和检查项目保留。
+- [当前候选首次完整回归](https://github.com/zhshenry/ai-bot/actions/runs/49909910922/attempts/1)中，仅第 6 片 Qoder 模拟登录在空响应后等待连接超过 4 秒。该测试及模拟服务与 RC6 一致，原始失败日志与 ZIP 已在本地归档，GitHub artifact 17055201469 的 SHA256 已核对。单独复查 22 项通过，另连续 5 轮保持原时限均通过（该项 1589–1602 毫秒）。根因仍待定位，保留为维护事项。发布验收要求同一新 attempt 的全部八片通过。

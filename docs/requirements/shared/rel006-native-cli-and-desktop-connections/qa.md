@@ -1,5 +1,7 @@
 # REL006 验收
 
+2026-12-17 · [v0.2.4-rc.7](../rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) Codex 原生会话改名、选模和续接占用提示已随版本交付，实际支持范围取决于连接端版本。
+
 ## Codex 续接与写入占用
 
 2026-12-16 · 适用于通过 Pi 的 `run_cli` 调用 Codex CLI 或 Desktop 内置引擎。旧消息缺少发送阶段证据时仍保留原有判断。

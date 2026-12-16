@@ -1,5 +1,7 @@
 # REL022 · 连接能力与自动任务可靠性
 
+2026-12-17 · [v0.2.4-rc.7](../rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) 本地 Git 回执、WeLink 会话查询、邮件和发送回执改进已随版本交付。GitHub 支持 Windows 系统代理和 PAC，网络恢复后可用已保存的密钥重新检测。真实企业账号与远端操作另验。
+
 2026-12-17 · [GitHub MCP 网络](github-mcp-network-20261217.md)已在开发源码中统一 Windows 连接检测与 Bot 的网络路径，区分网络、凭据和权限故障，保留已保存密钥以便重新检测。
 
 2026-12-17 · [Git 操作回执](git-receipts-20261217.md)在原工具消息中展示已核验的 GitHub 和 CodeHub 仓库操作，复用任务的工作目录与审批链。未新增远端写入权限，未发布。
