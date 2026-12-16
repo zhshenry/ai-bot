@@ -91,7 +91,9 @@ it("starts the next scheduled run of a routine whose sign-in nobody answered, an
   expect(readHandoffs(dataDir).find((node) => node.threadId === threadId)?.status).toBe("cancelled");
   expect((await messages(threadId)).find((message) => message.kind === "signin")?.signIn).toMatchObject({ stopped: true });
   const late = await raw("POST", `/api/bots/${bot.id}/sign-in-cards/${asked.body.messageId}/done`, { threadId });
-  expect(late.body).toMatchObject({ resumed: false });
+  expect(late.status).toBe(409);
+  expect(late.body).toEqual({ error: "This request has stopped." });
+  expect((await messages(threadId)).find((message) => message.kind === "signin")?.signIn?.resumed).toBeUndefined();
   // Where the routine reports, the line that named the sign-in no longer says it needs the person.
   const named = (await messages(old.resultsThreadId)).find((message) => message.automation?.runId === first.id);
   expect(named).toMatchObject({ kind: "text", text: "I need you to sign in to example.com.", automation: { copyOf: asked.body.messageId } });

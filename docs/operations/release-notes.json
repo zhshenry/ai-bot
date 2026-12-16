@@ -7,8 +7,8 @@
   "handoffs": [
     {
       "requirement": "REL002",
-      "scope": "RC7 整合交接。REL002 更新说明，REL005 聊天与迁移，REL006、REL020 编程应用，REL007 即时通讯，REL012 定时任务，REL014 协作，REL017 模型图片，REL018 记忆，REL019 浏览器，REL021 回复与超时，REL022 Git 与 WeLink，REL023 CodeHub。 本份覆盖功能和专项回归，共用网络入口、主进程、文案资源及其余改动在代理方案完成后另行核对。 图片传输和模型接口在网络专项独立复验。 整合远端 dev 已合入的文件夹授权结果卡片。",
-      "receiptSha256": "f5c178ada7c2998c0e63acf6fe160b45471cca7e34d20582f159141b3a958d34",
+      "scope": "RC7 整合交接。REL002 更新说明，REL005 聊天与迁移，REL006、REL020 编程应用，REL007 即时通讯，REL012 定时任务，REL014 协作，REL017 模型图片，REL018 记忆，REL019 浏览器，REL021 回复与超时，REL022 Git 与 WeLink，REL023 CodeHub。 本份覆盖功能和专项回归，共用网络入口、主进程、文案资源及其余改动在代理方案完成后另行核对。 图片传输和模型接口在网络专项独立复验。 整合远端 dev 已合入的文件夹授权结果卡片。 额度恢复后继续的按钮使用当前会话的一次性确认。",
+      "receiptSha256": "58936319365db5a4d3cd9ca8361c5445c4209be8f2e7d71e6e9983db9c80e65a",
       "files": [
         ".github/workflows/package-win.yml",
         "AGENTS.md",
@@ -129,6 +129,8 @@
         "server/internal-storage-guard.ts",
         "server/lan-login.test.ts",
         "server/lan-login.ts",
+        "server/limit-reset-requests.test.ts",
+        "server/limit-reset.e2e.test.ts",
         "server/login-fill.test.ts",
         "server/login-fill.ts",
         "server/memory-boundary.test.ts",
@@ -167,6 +169,7 @@
         "server/pi-tool-review.e2e.test.ts",
         "server/reply-behaviour.e2e.test.ts",
         "server/request-card.ts",
+        "server/routes/limit-resets.ts",
         "server/routes/native-office.ts",
         "server/routes/routine-state.ts",
         "server/routes/setup-import.test.ts",
@@ -524,6 +527,10 @@
           {
             "category": "问题修复",
             "text": "文件夹授权结束后，聊天记录会用卡片显示授权结果和路径，避免重复显示操作按钮。"
+          },
+          {
+            "category": "问题修复",
+            "text": "点击「额度恢复后继续」会为当前对话安排一次续接。重复点击不会创建第二个任务。"
           }
         ]
       }
@@ -620,6 +627,34 @@
           }
         ]
       }
+    },
+    {
+      "requirement": "REL012",
+      "scope": "RC7 复查任务请求的会话归属、显式授权、停止后不得恢复和聊天逐帧刷新。",
+      "receiptSha256": "d74e82aabd82cd21fb52baaa38a153ba319ad5fb17932493bd4fd4c6906b6cd3",
+      "files": [
+        "server/bot-capabilities.e2e.test.ts",
+        "server/index.test.ts",
+        "server/phone-shared-vm.e2e.test.ts",
+        "server/routine-unanswered-wait.e2e.test.ts",
+        "server/runtime-roots.e2e.test.ts",
+        "server/trigger-instructions.e2e.test.ts",
+        "src/components/GroupView.render-count.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "按定时任务确认权限、登录终态和逐帧渲染契约更新隔离回归，功能说明已计入整合交接。"
+      }
+    },
+    {
+      "requirement": "REL002",
+      "scope": "预检任务时限适配本次新增必跑用例，保留测试和单项时限。",
+      "receiptSha256": "d3a2b1d29789ad5be48405a352791efc5909c595a09c8ca2c9a7306f960d6698",
+      "files": [
+        ".github/workflows/ci.yml"
+      ],
+      "releaseNotes": {
+        "internalReason": "仅调整 CI 预检任务的时限，保留回归范围与单项超时。"
+      }
     }
   ],
   "previous": [
@@ -631,7 +666,6 @@
     "REL005": "本需求用户变化已逐条纳入 REL002 整合交接，原需求文档不重复计入。聊天表格与附件卡片、流式排版、未读提醒及本地迁移调整已随版本交付。Grok Bot 在线连接迁移已移除。",
     "REL006": "本需求用户变化已逐条纳入 REL002 整合交接，原需求文档不重复计入。Codex 原生会话改名、选模和续接占用提示已随版本交付，实际支持范围取决于连接端版本。",
     "REL007": "本需求用户变化已逐条纳入 REL002 整合交接，原需求文档不重复计入。微信、QQ、飞书管理迁至应用中的即时通讯入口，保留已有配对。",
-    "REL012": "本需求用户变化已逐条纳入 REL002 整合交接，原需求文档不重复计入。定时任务的批量变更、审批、主聊天交互和进度管理已随版本交付。",
     "REL014": "本需求用户变化已逐条纳入 REL002 整合交接，原需求文档不重复计入。Bot 协作双方可在主聊天查看往来，提问与审批复用同一事项。",
     "REL018": "本需求用户变化已逐条纳入 REL002 整合交接，原需求文档不重复计入。区分内部记忆写入与任务状态，保留记忆读取和主题更新。",
     "REL019": "本需求用户变化已逐条纳入 REL002 整合交接，原需求文档不重复计入。定时查询、内网登录与浏览器接管调整已随版本交付。实际企业登录受内网和账号条件限制。",
@@ -640,6 +674,6 @@
     "REL023": "本需求用户变化已逐条纳入 REL002 整合交接，原需求文档不重复计入。CodeHub 连接和只读检视入口已随版本交付。依赖公司网络、官方 CLI 与授权，未验证实际内网站点。",
     "REL003": "仅补记 RC6 反馈网络判断的发布结果和待测条件，无本轮功能变更。"
   },
-  "cumulativeSha256": "e74980c8b1157927fa254f1a16308ff5f25b43f71888eaf5063b4176ccd902fb",
-  "reviewed": "1f9ab3f62c414d700705a267741ef6e454ccb72867b731bac806a6a5ade946ec"
+  "cumulativeSha256": "b5373b30408d97d0a26c6f83933361f6adca171957cdef261749c75eaa9da8a3",
+  "reviewed": "9f635190bd9766d01f8a3fdbb57084d95cb41288569131e0509141ef6241cf5a"
 }

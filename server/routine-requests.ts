@@ -804,8 +804,14 @@ export class RoutineRequestService {
   }
 
   async submit(args: ProposeRoutineRequestArgs) {
-    const proposal = await this.prepare(args, true);
+    const proposal = await this.prepare(args, "tool");
     return { ...proposal, state: proposal.result ? "applied" as const : "confirmation-required" as const };
+  }
+
+  continueAfterReset(botId: string, threadId: string, engine: string, name: string, instructions: string) {
+    return this.prepare({ botId, threadId, proposal: { action: "create", routine: {
+      name, instructions, schedule: { type: "limit_reset", engine, repeat: "once" },
+    } } }, "continue-after-reset");
   }
 
   async submitBatch(args: Omit<ProposeRoutineRequestArgs, "proposal">, proposals: unknown[]) {
@@ -980,11 +986,12 @@ export class RoutineRequestService {
     return { botId, threadId, messageInput, automatic, grant, unchanged, copy, owner, operation, definition, requestId, payload, timeZone };
   }
 
-  private async prepare(args: ProposeRoutineRequestArgs, submitted = false): Promise<RoutineProposalResult & {
+  private async prepare(args: ProposeRoutineRequestArgs, source: "proposal" | "tool" | "continue-after-reset" = "proposal"): Promise<RoutineProposalResult & {
     result?: Extract<ResolveRoutineRequestResult, { state: "applied" }>;
     appliedBy?: DirectApply | "auto-review";
   }> {
-    const { botId, threadId, messageInput, automatic, grant, copy, owner, operation, definition, requestId, payload, timeZone, unchanged } = await this.draft(args, submitted);
+    const { botId, threadId, messageInput, automatic: granted, grant, copy, owner, operation, definition, requestId, payload, timeZone, unchanged } = await this.draft(args, source === "tool");
+    const automatic = source === "continue-after-reset" || granted;
     if (unchanged) throw new RoutineUnchanged();
     revalidateOperation(operation, this.routines, botId, this.now());
     const persistence = this.canPersist?.(botId, threadId, !automatic);

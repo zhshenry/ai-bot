@@ -147,18 +147,26 @@ describe("a room on screen", () => {
     expect(touched, "nodes replaced inside saved rows").toBe(0);
   });
 
-  it("draws only the streaming bubble for each delta", async () => {
+  it("draws only the streaming bubble once per frame without losing deltas", async () => {
     flushSync(() => noteLiveReplyEvent({ eventId: "ts", provider: "claudeAgent", threadId: "room-thread", createdAt: new Date(at).toISOString(), turnId: "t1", type: "turn.started" } as RuntimeEvent));
     delta("Starting ");
     await settle();
     expect(document.querySelector('[data-mid^="live:"]')?.textContent).toContain("Starting");
     const before = renders.bubbles, mark = renderMark();
-    for (let i = 0; i < 20; i++) delta(`word${i} `);
+    const words = Array.from({ length: 20 }, (_, i) => `word${i}`);
+    for (const word of words) delta(word + " ");
+    expect(renders.bubbles).toBe(before);
+    await new Promise(requestAnimationFrame);
     await settle();
-    expect(renders.bubbles - before).toBe(20);
+    expect(renders.bubbles - before).toBe(1);
+    expect(document.querySelector('[data-mid^="live:"]')?.textContent).toContain(words.join(" "));
+    delta("next ");
+    await new Promise(requestAnimationFrame);
+    await settle();
+    expect(renders.bubbles - before).toBe(2);
     expect(renderedSince(mark).filter((entry) => entry.component === "Transcript"), "the room's list").toEqual([]);
     expect(renderedSince(mark).filter((entry) => entry.row !== null && !entry.row.startsWith("live:")), "saved rows").toEqual([]);
-    expect(document.querySelector('[data-mid^="live:"]')?.textContent).toContain("word19");
+    expect(document.querySelector('[data-mid^="live:"]')?.textContent).toContain("word19 next");
   });
 
   it("draws no bubble for a store change none of them shows", async () => {

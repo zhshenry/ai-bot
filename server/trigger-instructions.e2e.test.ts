@@ -21,10 +21,12 @@ it("reads, edits and verifies long automation instructions through the real MCP 
     ? readFileSync(evidencePath, "utf8").trim().split("\n").filter(Boolean).map(line => JSON.parse(line)) : [];
   try {
     const { bot } = await control("new-bot", "--name", "Instruction fixture");
+    await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "full" });
     const tool = async (name: string, args: unknown, expectError = false) => {
       const count = turns().length;
       writeFileSync(planPath, JSON.stringify({ [bot.id]: { steps: [{ tool: name, arguments: args, expectError }], reply: "Fixture complete." } }));
-      await control("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", "Check this fixture automation.");
+      const intent = name === "trigger" ? "Update the name and instructions of this automation." : "Check this fixture automation.";
+      await control("send", "--bot", bot.id, "--task", bot.activeTaskId, "--text", intent);
       await expect.poll(() => turns().length, { timeout: 20_000 }).toBe(count + 1);
       await control("wait", "--bot", bot.id, "--task", bot.activeTaskId, "--timeout", "20");
       const outcome = turns().at(-1).evidence.find((entry: any) => entry.step?.tool === name).event;

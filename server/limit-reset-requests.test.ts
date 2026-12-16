@@ -44,7 +44,7 @@ function harness(reset: number | null = NOW + 2 * HOUR) {
   });
   const store = new MemoryStore();
   const service = new RoutineRequestService({
-    store, routines, now: () => NOW, timeZone: () => "UTC",
+    store, routines, now: () => NOW, timeZone: () => "UTC", autoApply: () => "full-access",
     engines: { name: (engine) => engine === "claude" ? "Claude" : engine, resetAt: (engine) => clock.resetAt(engine), botEngine: () => "claude" },
   });
   return { clock, routines, store, service };
@@ -94,9 +94,18 @@ describe("create_trigger when=limit_reset", () => {
 });
 
 describe("the request service", () => {
+  it("keeps an unsolicited limit-reset proposal pending even with full access", async () => {
+    const { routines, service } = harness();
+    const result = await service.submit({ botId: "scout", threadId: "thread-1", proposal: { action: "create", routine: {
+      name: "Later", instructions: "Do the rest.", schedule: { type: "limit_reset" },
+    } } });
+    expect(result.state).toBe("confirmation-required");
+    expect(routines.listRoutines()).toEqual([]);
+  });
+
   it("applies a limit-reset create on the bot's engine with the derived time, in words on its card", async () => {
     const { routines, store, service } = harness();
-    const result = await service.submit({ botId: "scout", threadId: "thread-1", proposal: { action: "create", routine: {
+    const result = await service.submit({ botId: "scout", threadId: "thread-1", userRequest: "Schedule the report after reset", proposal: { action: "create", routine: {
       name: "Finish the report", instructions: "Finish the report.", schedule: { type: "limit_reset" },
     } } });
     const routine = routines.listRoutines()[0]!;
@@ -123,11 +132,12 @@ describe("the request service", () => {
   it("refuses the same automation twice, and resumes one whose time is not known", async () => {
     const { routines, service } = harness(null);
     const proposal = { action: "create", routine: { name: "A", instructions: "Do it.", schedule: { type: "limit_reset", engine: "claude" } } } as const;
-    await service.submit({ botId: "scout", threadId: "thread-1", proposal });
-    await expect(service.submit({ botId: "scout", threadId: "thread-1", proposal })).rejects.toThrow(/already exists/);
+    const owner = { botId: "scout", threadId: "thread-1", userRequest: "Schedule A after reset" };
+    await service.submit({ ...owner, proposal });
+    await expect(service.submit({ ...owner, proposal })).rejects.toThrow(/already exists/);
     const id = routines.listRoutines()[0]!.id;
-    await service.submit({ botId: "scout", threadId: "thread-1", proposal: { action: "pause", routineId: id } });
-    await expect(service.submit({ botId: "scout", threadId: "thread-1", proposal: { action: "resume", routineId: id } })).resolves.toMatchObject({ state: "applied" });
+    await service.submit({ ...owner, userRequest: "Pause A", proposal: { action: "pause", routineId: id } });
+    await expect(service.submit({ ...owner, userRequest: "Resume A", proposal: { action: "resume", routineId: id } })).resolves.toMatchObject({ state: "applied" });
   });
 });
 

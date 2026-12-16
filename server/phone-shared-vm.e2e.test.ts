@@ -531,7 +531,7 @@ describe("a person's hold on the shared Local VM", () => {
     await finishTurns([a.id, a.threadId]);
 
     await control(api, a.id, { action: "take" });
-    await ok("POST", `/api/bots/${b.id}/messages`, { text: "I signed in to b.example myself.", threadId: b.threadId });
+    await ok("POST", `/api/bots/${b.id}/messages`, { text: "I signed in.", threadId: b.threadId });
     await until(() => ok("GET", `/api/threads/${b.threadId}/messages?limit=50`),
       page => page.messages.some((message: any) => message.signIn?.answeredInChat));
     expect(await held(a.id)).toBe(true);

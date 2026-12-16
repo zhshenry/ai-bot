@@ -485,7 +485,7 @@ it("T8 Stop while parked on a credential card cancels the root and stops the car
   expect(await f.task(f.clive.id, job)).toMatchObject({ busy: false, activity: "idle" });
 }), hostTimeout(60_000));
 
-it("T8 Stop while parked on a sign-in card cancels the root and stops the card; Cancel afterwards is saved but starts nothing", () => scenario(async (f) => {
+it("T8 Stop while parked on a sign-in card cancels the root and rejects a late Cancel", () => scenario(async (f) => {
   await browserPlace(f);
   f.script(f.clive.id, { key: "C0", match: ["T8S-JOB"], steps: [{ tool: "request_sign_in", arguments: { site: "https://example.com/dashboard", instruction: "Sign in to example.com.", kind: "sign_in", target: "browser" } }], reply: "T8S-ASKED: sign in to example.com." });
   const job = f.clive.activeTaskId;
@@ -500,11 +500,12 @@ it("T8 Stop while parked on a sign-in card cancels the root and stops the card; 
   expect(stopped).toMatchObject({ stopped: true });
   expect(stopped.resumed).toBeUndefined();
   const cancelled = await f.api("POST", `/api/bots/${f.clive.id}/sign-in-cards/${card.id}/cancel`, { threadId: job });
-  expect(cancelled.status, JSON.stringify(cancelled.body)).toBe(200);
-  expect(cancelled.body).toEqual({ cancelled: true, resumed: false });
+  expect(cancelled.status, JSON.stringify(cancelled.body)).toBe(409);
+  expect(cancelled.body).toEqual({ error: "This request has stopped." });
   await f.settle(1_500);
   const after = (await f.messages(job)).find((message: any) => message.id === card.id).signIn;
-  expect(after).toMatchObject({ cancelled: true, stopped: true });
+  expect(after.stopped).toBe(true);
+  expect(after.cancelled).not.toBe(true);
   expect(after.resumed).toBeUndefined();
   expect(f.roots()).toHaveLength(1);
   expect(f.roots()[0]).toMatchObject({ status: "cancelled", outcome: "stopped", executions: 1 });
@@ -698,7 +699,7 @@ it("T12 a turn the watchdog stops after it posted a sign-in card fails as stalle
   const card = (await f.messages(job)).find((message: { kind: string }) => message.kind === "signin");
   await stallOverCards(f, job, [card.id]);
   const done = await f.api("POST", `/api/bots/${f.clive.id}/sign-in-cards/${card.id}/done`, { threadId: job });
-  expect(done.status, JSON.stringify(done.body)).toBe(200);
-  expect(done.body).toEqual({ done: true, resumed: false });
+  expect(done.status, JSON.stringify(done.body)).toBe(409);
+  expect(done.body).toEqual({ error: "This request has stopped." });
   await answerStartsNothing(f, job);
 }, { fake: STALL_CLOCK }), hostTimeout(60_000));

@@ -10775,6 +10775,18 @@ describe("harness HTTP API", () => {
     }
   });
 
+  async function scheduleTurn(botId: string, threadId: string, text: string) {
+    const trace = piTracePath(threadId);
+    rmSync(trace, { force: true });
+    const sent = await api("POST", `/api/bots/${botId}/messages`, { threadId, text });
+    expect(sent.status, JSON.stringify(sent.body)).toBe(202);
+    const dump = await readJsonFileWhenReady<{ botId: string; integrations: { agents: { env: { AI_BOT_COMMS_TOKEN: string } } } }>(trace);
+    expect(dump.botId).toBe(botId);
+    const token = dump.integrations.agents.env.AI_BOT_COMMS_TOKEN;
+    expect(token).toMatch(/^[a-f0-9]{48}$/);
+    return token;
+  }
+
   it("runs a bot's own chat-created trigger and keeps its result in the owner's chat", async () => {
     const bot = (await api("POST", "/api/bots", {})).body.bot;
     let routineId = "";
@@ -10782,23 +10794,12 @@ describe("harness HTTP API", () => {
     let legacyRoutineId = "";
     try {
       const selected = await api("PATCH", `/api/bots/${bot.id}`, {
-        approvalMode: "ask",
+        approvalMode: "full",
         modelSelection: { instanceId: "claude", model: "claude-sonnet-5" },
       });
       expect(selected.status).toBe(200);
 
-      rmSync(fakeClaudeDump, { force: true });
-      expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "prepare a routine" })).status).toBe(202);
-      const dump = await readJsonFileWhenReady<{
-        integrations: { agents: { env: { AI_BOT_COMMS_TOKEN: string } } }
-      }>(fakeClaudeDump);
-      expect(dump.integrations.agents.env.AI_BOT_COMMS_TOKEN).toMatch(/^[a-f0-9]{48}$/);
-      expect((await api("POST", `/api/bots/${bot.id}/interrupt`)).status).toBe(200);
-      await expect.poll(async () => {
-        const state = (await api("GET", "/api/bots")).body;
-        return state.bots.find((candidate: { id: string }) => candidate.id === bot.id)?.busy;
-      }, { timeout: 5_000 }).toBe(false);
-      const token = await mintTestCapability(BASE, bot.id, bot.threadId);
+      const token = await scheduleTurn(bot.id, bot.threadId, "Schedule a weekday priorities brief at 9.");
       const internalHeaders = {
         authorization: `Bearer ${token}`,
         "content-type": "application/json",
@@ -10854,7 +10855,7 @@ describe("harness HTTP API", () => {
         }),
       });
       expect(proposed.status).toBe(201);
-      const proposal = z.object({ requestId: z.string(), state: z.literal("applied"), appliedBy: z.literal("self"), result: z.object({ resultId: z.string() }).passthrough() })
+      const proposal = z.object({ requestId: z.string(), state: z.literal("applied"), appliedBy: z.literal("full-access"), result: z.object({ resultId: z.string() }).passthrough() })
         .passthrough().parse(await proposed.json());
       routineId = proposal.result.resultId;
       const state = (await api("GET", "/api/bots")).body;
@@ -10873,7 +10874,7 @@ describe("harness HTTP API", () => {
           .filter((decision: { requestId?: string }) => decision.requestId === proposal.requestId)
           .map((decision: { decision: string; source: string }) => `${decision.decision}:${decision.source}`)
           .sort();
-      }).toEqual(["auto-approved:self"]);
+      }).toEqual(["auto-approved:full-access"]);
 
       const after = await api("GET", "/api/routines");
       const confirmedRoutine = after.body.routines.find((routine: { id: string }) => routine.id === routineId);
@@ -11017,7 +11018,8 @@ describe("harness HTTP API", () => {
       }
 
       const orphanThreadId = orphanSource.threadId;
-      const orphanToken = await mintTestCapability(BASE, bot.id, orphanThreadId);
+      await api("PATCH", `/api/bots/${bot.id}`, { modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } });
+      const orphanToken = await scheduleTurn(bot.id, orphanThreadId, "Schedule a Monday summary at 9.");
       const orphanHeaders = {
         authorization: `Bearer ${orphanToken}`,
         "content-type": "application/json",
@@ -11038,12 +11040,16 @@ describe("harness HTTP API", () => {
           },
         }),
       });
-      expect(orphanProposalResponse.status).toBe(201);
+      expect(orphanProposalResponse.status, await orphanProposalResponse.clone().text()).toBe(201);
       const orphanProposal = z.object({ result: z.object({ resultId: z.string() }).passthrough() }).passthrough().parse(await orphanProposalResponse.json());
       orphanRoutineId = orphanProposal.result.resultId;
+      await releaseTurn(bot.id);
       expect((await api("DELETE", `/api/bots/${bot.id}/tasks/${orphanThreadId}`)).status).toBe(200);
       expect(storedMessageCount(orphanThreadId)).toBe(0);
 
+      expect((await api("PATCH", `/api/bots/${bot.id}`, {
+        modelSelection: { instanceId: "disconnected-pi", model: "unavailable-fixture" },
+      })).status).toBe(200);
       const orphanRun = await api("POST", `/api/routines/${orphanRoutineId}/run`);
       expect(orphanRun.status).toBe(201);
       await expect.poll(async () => {
@@ -11225,26 +11231,36 @@ describe("harness HTTP API", () => {
     const bot = (await api("POST", "/api/bots", {})).body.bot;
     const teammate = (await api("POST", "/api/bots", {})).body.bot;
     try {
-      expect((await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "ask" })).status).toBe(200);
-      const token = await mintTestCapability(BASE, bot.id, bot.threadId);
+      expect((await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "ask", modelSelection: { instanceId: "claude", model: "claude-sonnet-5" } })).status).toBe(200);
+      let token = await mintTestCapability(BASE, bot.id, bot.threadId);
       const post = (body: Record<string, unknown>) => fetch(`${BASE}/api/internal/trigger-requests`, {
         method: "POST",
         headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
         body: JSON.stringify({ fromBotId: bot.id, fromThreadId: bot.threadId, ...body }),
       });
       const routine = (name: string) => ({ name, instructions: `Run ${name}.`, schedule: { type: "weekly", time: "09:00", weekdays: ["monday"] }, runOn: "maus" });
+      expect((await post({ action: "create", kind: "schedule", routine: routine("No user turn") })).status).toBe(403);
+      token = await scheduleTurn(bot.id, bot.threadId, "Schedule my own brief every Monday at 9.");
       for (let index = 0; index < 9; index += 1) {
         const teammates = await post({ action: "create", kind: "schedule", forBotId: teammate.id, routine: routine(`Teammate ${index}`) });
         expect(teammates.status).toBe(403);
       }
       expect((await api("GET", "/api/routines")).body.routines.filter((candidate: { botId: string }) => candidate.botId === teammate.id)).toHaveLength(0);
-      const own = await post({ action: "create", kind: "schedule", routine: routine("Own brief") });
-      expect(own.status).toBe(201);
-      const applied = z.object({ state: z.literal("applied"), result: z.object({ resultId: z.string() }).passthrough() }).passthrough().parse(await own.json());
-      const paused = await post({ action: "pause", triggerId: applied.result.resultId });
-      expect(paused.status).toBe(201);
-      expect(await paused.json()).toMatchObject({ state: "applied", appliedBy: "self" });
+      const confirm = async (pending: Promise<Response>) => {
+        const open = async () => (await api("GET", `/api/threads/${bot.threadId}/messages`)).body.messages
+          .find((m: any) => m.card?.routineRequest && !m.card.answered)?.card;
+        await expect.poll(open).toMatchObject({ options: ["Confirm", "Cancel"] });
+        expect((await api("POST", `/api/threads/${bot.threadId}/respond`, { requestId: (await open()).requestId, behavior: "allow" })).status).toBe(200);
+        const result = await pending;
+        expect(result.status).toBe(200);
+        return z.object({ state: z.literal("confirmed"), resultId: z.string() }).parse(await result.json());
+      };
+      const own = await confirm(post({ action: "create", kind: "schedule", routine: routine("Own brief") }));
+      await releaseTurn(bot.id);
+      token = await scheduleTurn(bot.id, bot.threadId, "Pause my brief.");
+      expect(await confirm(post({ action: "pause", triggerId: own.resultId }))).toMatchObject({ resultId: own.resultId });
     } finally {
+      await api("POST", `/api/bots/${bot.id}/interrupt`);
       const routines = (await api("GET", "/api/routines")).body.routines as Array<{ id: string; botId: string }>;
       for (const routine of routines.filter((candidate) => candidate.botId === bot.id || candidate.botId === teammate.id)) await api("DELETE", `/api/routines/${routine.id}`);
       await api("DELETE", `/api/bots/${bot.id}`);

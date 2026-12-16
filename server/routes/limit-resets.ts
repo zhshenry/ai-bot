@@ -4,7 +4,7 @@
 //   POST /api/limit-resets/continue     {botId, threadId}: the stopped turn's "Continue when your limit resets"
 //   POST /api/limit-resets/after-reset  {routineId, engine}: move only that automation's next run past the reset
 //   POST /api/limit-resets/release      {engine}: "Try again now", end the engine's limit hold at once
-import { AFTER_RESET_MS, type LimitResetSchedule } from "../../shared/limit-reset.ts";
+import { AFTER_RESET_MS } from "../../shared/limit-reset.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import type { LimitResetClock } from "../limit-resets.ts";
 import type { RoutineRequestService } from "../routine-requests.ts";
@@ -15,7 +15,7 @@ export interface LimitResetRouteDeps {
   clock: LimitResetClock;
   now?: () => number;
   routines: RoutineManager;
-  requests: Pick<RoutineRequestService, "submit">;
+  requests: Pick<RoutineRequestService, "continueAfterReset">;
   /** The conversation's title, or null when the bot has no such conversation. */
   threadTitle(botId: string, threadId: string): string | null;
   /** The engine this conversation runs on now. */
@@ -70,14 +70,13 @@ export function createLimitResetRoutes(deps: LimitResetRouteDeps): RouteHandler 
       const engine = deps.threadEngine(botId, threadId);
       if (!engine) return json(res, 409, { error: "This conversation has no engine to wait for." });
       const short = title.length > MAX_TITLE ? `${title.slice(0, MAX_TITLE - 1).trimEnd()}…` : title;
-      const schedule: Omit<LimitResetSchedule, "at"> = { type: "limit_reset", engine, repeat: "once" };
       try {
-        const submitted = await deps.requests.submit({ botId, threadId, proposal: { action: "create", routine: {
-          name: `Continue “${short}”`.slice(0, 80), instructions: continueInstructions(short, deps.engineName(engine)), schedule,
-        } } });
+        const submitted = await deps.requests.continueAfterReset(botId, threadId, engine,
+          `Continue “${short}”`.slice(0, 80), continueInstructions(short, deps.engineName(engine)));
         const routineId = submitted.result?.resultId;
         const routine = routineId ? deps.routines.listRoutines().find((candidate) => candidate.id === routineId) : undefined;
-        if (routine) deps.created?.(routine.id, auth);
+        if (!routine) return json(res, 409, { error: "The continuation could not be scheduled." });
+        deps.created?.(routine.id, auth);
         return json(res, 201, { routine, messageId: submitted.messageId });
       } catch (error) {
         const status = (error as { status?: unknown }).status;

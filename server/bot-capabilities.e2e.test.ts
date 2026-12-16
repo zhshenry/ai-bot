@@ -38,7 +38,7 @@ it("enforces the same account/field boundaries through a real Pi tool turn and a
         { tool: "trigger_info", arguments: { action: "list", for_bot_id: peer.id } },
       ], readyFile: ready, gateFile: gate, reply: "Capability verification complete.",
     } }));
-    await api("POST", `/api/bots/${actor.id}/messages`, { text: "Check peer profile and earlier messages." }, 202);
+    await api("POST", `/api/bots/${actor.id}/messages`, { text: "Check peer profile and earlier messages. Resume my paused schedule." }, 202);
     await expect.poll(() => existsSync(ready), { timeout: 30_000 }).toBe(true);
     const trace = JSON.parse(readFileSync(fixture.turnTracePath, "utf8"));
     token = trace.integrations.agents.env.AI_BOT_COMMS_TOKEN;

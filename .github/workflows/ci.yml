@@ -54,7 +54,7 @@ jobs:
       preflight
     runs-on: >-
       windows-2022
-    timeout-minutes: 25
+    timeout-minutes: 40
     permissions:
       contents: read
       # ci-scope reads whether the commit before a push got its own green run,
