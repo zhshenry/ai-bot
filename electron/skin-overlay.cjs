@@ -16,14 +16,14 @@ const SKIN_CHROME = Object.freeze({
   halloween: Object.freeze({ color: "#110d16", symbolColor: "#c2b3cc" }),
   diwali: Object.freeze({ color: "#100d1f", symbolColor: "#cdbfdc" }),
   aurora: Object.freeze({ color: "#0b0c0b", symbolColor: "#b4bab4" }),
-  "onosan-mist": Object.freeze({ color: "#e8e9ec", symbolColor: "#454c58" }),
-  "onosan-warm": Object.freeze({ color: "#eee4d7", symbolColor: "#594a3d" }),
-  "onosan-celadon": Object.freeze({ color: "#e6ede8", symbolColor: "#42564f" }),
-  "onosan-wisteria": Object.freeze({ color: "#eae8f1", symbolColor: "#4c4763" }),
-  "onosan-rose": Object.freeze({ color: "#f0e9e5", symbolColor: "#5a474e" }),
-  "onosan-oat": Object.freeze({ color: "#eceae4", symbolColor: "#504e43" }),
-  "onosan-windowlight": Object.freeze({ color: "#d9d3c8", symbolColor: "#454c58" }),
-  "onosan-spatial": Object.freeze({ color: "#d8d0c4", symbolColor: "#454c58" }),
+  "onosan-mist": Object.freeze({ color: "#eff3fa", symbolColor: "#454c58" }),
+  "onosan-warm": Object.freeze({ color: "#f8efe5", symbolColor: "#594a3d" }),
+  "onosan-celadon": Object.freeze({ color: "#eaf4ef", symbolColor: "#42564f" }),
+  "onosan-wisteria": Object.freeze({ color: "#f2eff9", symbolColor: "#4c4763" }),
+  "onosan-rose": Object.freeze({ color: "#faefef", symbolColor: "#5a474e" }),
+  "onosan-oat": Object.freeze({ color: "#f3f2e9", symbolColor: "#504e43" }),
+  "onosan-windowlight": Object.freeze({ color: "#f6f4ee", symbolColor: "#454c58" }),
+  "onosan-spatial": Object.freeze({ color: "#eef1f3", symbolColor: "#454c58" }),
 });
 
 const DEFAULT_SKIN = "midnight";

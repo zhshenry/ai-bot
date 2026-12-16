@@ -48,6 +48,8 @@ const routinePermissions = ["server/peer-checkin.e2e.test.ts", "server/native-of
   "server/native-office/weclaw-permissions.e2e.test.ts", "server/routine-unattended-approval.e2e.test.ts"];
 
 const impactChecks = [
+  { source: /^(?:src\/(?:styles\.css|onosan-appearance\.css|lib\/skins\.ts)|electron\/skin-overlay\.cjs)$/,
+    files: ["electron/skin-overlay.test.mjs", "src/lib/skins.test.ts"] },
   { source: /^server\/(?:env-path|mcp-health|mcp-probe|host\/mcp-servers-host|harness-mcp-proxy|harness-mcp-request)\.ts$/,
     files: ["server/env-path.test.ts", "server/mcp-health.test.ts", "server/host/mcp-servers-host.test.ts", "server/harness-mcp-proxy.test.ts", "server/peer-checkin.e2e.test.ts"] },
   { source: /^(?:server\/(?:native-office\/(?:welink-|connections\.|tools\.)|host\/local-apps\.|routes\/threads\.)|src\/(?:components\/(?:WeLink|CommunicationCard|ChatRows)|lib\/(?:communication-card-data|activity-runs)))/,

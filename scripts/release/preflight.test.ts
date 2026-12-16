@@ -20,6 +20,8 @@ it("uses all critical contracts when a base cannot be read, including deleted an
 it.each([
   ["server/env-path.ts", ["server/env-path.test.ts", "server/harness-mcp-proxy.test.ts", "server/peer-checkin.e2e.test.ts"]],
   ["server/mcp-health.ts", ["server/mcp-health.test.ts", "server/host/mcp-servers-host.test.ts", "server/peer-checkin.e2e.test.ts"]],
+  ["src/onosan-appearance.css", ["electron/skin-overlay.test.mjs", "src/lib/skins.test.ts"]],
+  ["electron/skin-overlay.cjs", ["electron/skin-overlay.test.mjs", "src/lib/skins.test.ts"]],
   ["shared/approval-mode.ts", ["server/new-bot-defaults.e2e.test.ts", "server/peer-checkin.e2e.test.ts", "server/native-office/welink-mail.e2e.test.ts",
     "server/native-office/weclaw-permissions.e2e.test.ts", "server/routine-unattended-approval.e2e.test.ts", "server/drivers/chat-tool-approval.test.ts", "server/host-files.e2e.test.ts"]],
   ["server/store.ts", ["server/full-access-default.e2e.test.ts", "server/team-backup.test.ts"]],
