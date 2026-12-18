@@ -35,7 +35,11 @@ it("puts names, schedules and switches in one shared group", async () => {
   expect(host.querySelectorAll("[data-panel-card-surface]")).toHaveLength(1);
   expect(host.querySelectorAll("[data-panel-routine]")).toHaveLength(3);
   expect(host.querySelectorAll('[role="switch"]')).toHaveLength(3);
-  for (const row of host.querySelectorAll("[data-panel-routine]")) expect(row.textContent).toMatch(/Task .*30/);
+  for (const row of host.querySelectorAll("[data-panel-routine]")) {
+    expect(row.textContent).toMatch(/Task .*30/);
+    expect(row.className).toContain("hover:bg-ink/");
+    expect(row.querySelector("button")!.className).not.toContain("hover:bg-ink/");
+  }
   expect(fixture.dispatch).not.toHaveBeenCalled();
 });
 
@@ -115,18 +119,56 @@ it("edits from the context menu and returns focus to the same task", async () =>
   expect(fixture.dispatch).not.toHaveBeenCalled();
 });
 
-it("keeps the existing deletion confirmation and does not delete on cancel", async () => {
-  const confirm = fixture.confirm;
+const deletion = () => document.querySelector<HTMLElement>('[role="alertdialog"]');
+const requestDelete = async (id: string) => {
+  await contextMenu(id);
+  await act(async () => menu()!.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[2].click());
+};
+
+it.each(["cancel", "escape", "backdrop"])("dismisses the in-app deletion dialog via %s and restores task focus", async method => {
   await render([routine("one"), routine("two")]);
-  await contextMenu("two");
-  await act(async () => menu()!.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[2].click());
-  expect(confirm).toHaveBeenCalledExactlyOnceWith("Delete “Task two”?");
+  await requestDelete("two");
+  expect(menu()).toBeNull();
+  expect(fixture.confirm).not.toHaveBeenCalled();
+  expect(deletion()?.textContent).toContain("Task two");
+  expect(deletion()?.textContent).toContain("run history");
+  expect(document.activeElement?.textContent).toBe("Cancel");
+  await act(async () => {
+    if (method === "cancel") deletion()!.querySelector("button")!.click();
+    else if (method === "escape") document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }));
+    else {
+      const down = new MouseEvent("mousedown", { bubbles: true, cancelable: true });
+      deletion()!.parentElement!.dispatchEvent(down);
+      expect(down.defaultPrevented).toBe(true);
+    }
+  });
+  expect(deletion()).toBeNull();
+  expect(document.activeElement).toBe(host.querySelector('[data-panel-routine="two"] > button'));
   expect(fixture.dispatch).not.toHaveBeenCalled();
-  confirm.mockReturnValue(true);
-  await contextMenu("two");
-  await act(async () => menu()!.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')[2].click());
+});
+
+it("deletes only the selected task after explicit confirmation even if the list reorders", async () => {
+  await render([routine("one"), routine("two")]);
+  await requestDelete("two");
+  await render([routine("two"), routine("one")]);
+  expect(fixture.dispatch).not.toHaveBeenCalled();
+  const remove = deletion()!.querySelectorAll("button")[1];
+  expect(remove.textContent).toBe("Delete");
+  await act(async () => remove.click());
+  expect(deletion()).toBeNull();
   expect(fixture.dispatch).toHaveBeenCalledExactlyOnceWith({ type: "deleteRoutine", routineId: "two" });
   expect(document.activeElement).toBe(host.querySelector('[data-panel-action="new-routine"]'));
+});
+
+it("blocks confirmation if routines become unreadable or the target disappears", async () => {
+  await render([routine("one"), routine("two")]);
+  await requestDelete("one");
+  fixture.config = { routinesUnreadable: true };
+  await render([routine("one"), routine("two")]);
+  expect(deletion()!.querySelectorAll("button")[1].disabled).toBe(true);
+  await render([routine("two")]);
+  expect(deletion()).toBeNull();
+  expect(fixture.dispatch).not.toHaveBeenCalled();
 });
 
 it("supports the keyboard context menu and keeps finished tasks from resuming", async () => {

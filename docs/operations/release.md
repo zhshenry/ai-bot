@@ -22,7 +22,9 @@ AI Bot 通过 `zhshenry/ai-bot` 发布 Windows x64 安装版，产品标识为 `
 
 用户说「发布」「发版」时默认发布 `X.Y.Z-rc.N` GitHub Pre-release，N 从 1 起，修正后递增，不覆盖已发布 RC。只有用户明确说「转正式」或要求正式版时，才准备 `X.Y.Z`。默认来源是最新已发布 RC，按版本顺序选择，排除草稿；不是 GitHub releases/latest 接口返回的旧正式版，也不是随后前进的 main。具体实现与待优化项见 [RC 流程记录](../requirements/shared/rel002-release-and-issue-workflow/rc-release-policy-20261204.md)。
 
-普通功能按 [Issue 工作流程](issue-workflow/README.md)执行“方案与实施”和“准确 PR head 的合入收尾包”两关；发版是独立动作，必须在发布 Issue 明确批准版本、完整 candidate SHA、范围、通道和允许的发布步骤。合入、CI 绿色或环境变量都不能自行产生发布授权。用户说“只推代码，不发版”时不得改版本、打标签或上传 Release。
+用户在聊天中明确要求发版，即已授权本次指定范围和通道的标准发布流程。遵守用户指定的等待条件，满足后直接执行关联补验、必要修复、整合到 `main`、验证、打标签、构建、上传、公开发布和分支同步。无需另开发布 Issue、询问是否沿用聊天授权或请用户再确认 SHA。冻结时在发布记录中写明指令来源、范围、版本、通道和完整候选 SHA。范围内修复改变候选时，更新 SHA 并重新验证。超出原范围或改变指定版本、通道时先确认。
+
+普通功能仍按 [Issue 工作流程](issue-workflow/README.md)执行两关。仅从 Issue 发起的发布仍在独立发布 Issue 核实版本、完整候选 SHA、范围、通道和允许的步骤。合入、CI 绿色或环境变量都不能自行产生发布授权。用户只要求准备、检查或推送代码时不得据此打标签、上传或公开发布。用户说“只推代码，不发版”时也不得改版本。
 
 开始前 fresh read 批准、当前 main、仓库、完整 SHA、未完成反馈与 CI，核实无撤回或版本漂移。产品版本号以 `package.json` 为准；pnpm 锁文件没有根版本字段，以 `pnpm install --frozen-lockfile` 验证依赖锁。保留 Apache-2.0、NOTICE 和第三方许可证。
 
@@ -131,6 +133,8 @@ pnpm release:verify --upgrade-run <跨版本升级runID>
 ## 开发交接与自动接续
 
 ### 独立交接与复用
+
+发布时可按关联范围合并安排补验，无需单独征求同意。每项需求保留独立清单、回执和遗留项，按下述条件复用相同检查。不得省略必要检查、完整 Windows 回归、安装或升级验收。
 
 Codex、GrokBuild、ZCode 和人工开发使用相同的命令。每份清单只包含一项可独立验收的改动。单份输入沿用下方格式，也可将这些对象组成非空 JSON 数组。运行 `pnpm release:handoff --input <清单.json> --report .aibot-scratch/verify-evidence/<新目录>/batch.json`，数组模式在旁边的 `batch.json.parts/` 逐项保存回执。把输出的 `handoffs` 相对路径按顺序放入同目录的说明清单及发布计划，不要把索引当成回执。
 

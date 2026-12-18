@@ -53,6 +53,16 @@ const routinePermissions = ["server/peer-checkin.e2e.test.ts", "server/native-of
   "server/native-office/weclaw-permissions.e2e.test.ts", "server/routine-unattended-approval.e2e.test.ts"];
 
 const priorityFlows = [
+  { source: /^server\/(?:browser\/(?:form-observation|form-workflow|engines|service|prompt)|browser-runtime|browser-engine|drivers\/chat-mcp-tools)\.ts$/,
+    files: ["server/browser/form-workflow.test.ts", "server/browser/engines.test.ts", "server/drivers/chat-mcp-tools.test.ts"] },
+  { source: /^server\/(?:skill-request-card|drivers\/(?:browser-progress|pi-visible-reply|pi-agent|pi-tool-policy))\.ts$/,
+    files: ["server/drivers/pi-visible-reply.test.ts"] },
+  { source: /^(?:electron\/(?:updater(?:-coordinator)?|update-(?:stage|ready|work))\.mjs|server\/update-work\.ts|electron-builder\.release\.yml|scripts\/release\/(?:update-stage\.nsh|(?:stage-manifest|stage-receipt|prepare-release|verify-upgrade)\.mjs))$/,
+    files: ["electron/updater.test.mjs", "electron/update-stage.test.mjs", "server/update-work.test.ts", "src/components/UpdateIndicator.test.ts", "src/components/AppSettingsRows.updates.dom.test.ts", "src/components/UpdateBanner.test.ts", "src/components/SidebarProfileMenu.updates.test.ts"] },
+  { source: /^(?:server\/(?:native-office-mcp|native-office\/(?:tmeet(?:-connection)?|cli|connections)|routes\/native-office|drivers\/chat-mcp-tools|connector-capabilities)|shared\/native-office|src\/components\/NativeOfficeCard)\.tsx?$/,
+    files: ["server/native-office/tmeet.test.ts", "server/native-office/tmeet.e2e.test.ts", "src/components/NativeOfficeCard.dom.test.ts", "src/components/PluginsPanel.native.test.ts"] },
+  { source: /^(?:server\/(?:steer-queue|drivers\/pi-agent)\.ts|src\/components\/ComposerQueuedMessages\.tsx)$/,
+    files: ["server/steer-queue.test.ts", "server/drivers/pi-agent.test.ts", "src/components/ComposerQueuedMessages.test.ts"] },
   { source: /^(?:server\/(?:(?:routes\/)?setup-request|setup-mode|initial-greeting)|src\/components\/SetupOffer)\.tsx?$/,
     files: ["server/setup-request.test.ts", "server/routes/setup-request.test.ts", "server/setup-mode.test.ts", "server/initial-greeting.test.ts",
       "server/steer-queue.test.ts", "src/components/SetupOffer.test.ts", "src/components/Composer.simple.test.ts", "server/index.test.ts"] },
@@ -70,6 +80,8 @@ const priorityFlows = [
 
 const impactChecks = [
   ...priorityFlows,
+  { source: /^(?:native\/browser-launcher\/|scripts\/(?:prepare-browser\.mjs|smoke-browser-bundle\.mjs|testing\/BrowserTerminals\.cs)|server\/browser-(?:engine|bundle-release|processes)\.ts)/,
+    files: ["scripts/prepare-browser.test.mjs", "scripts/after-pack.test.mjs", "server/browser-engine.test.ts", "server/browser-processes.test.ts"] },
   { source: /^server\/(?:routine-(?:progress|requests|request-schemas|state)|internal-storage-guard|profile-requests|system-prompt|drivers\/(?:agents-call-triggers|agents-catalog|pi-agent|openai-chat))\.ts$/,
     files: ["server/routine-progress.test.ts", "server/routine-requests.test.ts", "server/routine-authorization.e2e.test.ts", "server/routine-state.e2e.test.ts", "server/profile-requests.test.ts"] },
   { source: /^(?:server\/(?:index|routine-requests|routes\/(?:bot-messages|routine-state))\.ts|src\/components\/(?:RoutineCalendarPage|routines\/RoutineAuthorization)\.tsx)$/,
@@ -90,6 +102,10 @@ const impactChecks = [
     files: ["server/drivers/pi-agent.test.ts", "server/pi-empty-reply.e2e.test.ts"] },
   { source: /^server\/(?:application-private-files|internal-storage-guard|memory-(?:write-policy|forget|upkeep|capture|organize)|workspace|host-file-tools|local-computer-proxy|mcp-bridge|native-cli-apps|host\/outside-writes|drivers\/(?:agents-(?:catalog|call)|pi-agent|openai-chat))\.ts$/,
     files: ["server/memory-boundary.test.ts", "server/memory-internal-read.e2e.test.ts", "server/memory-room-prompt.e2e.test.ts", "server/memory-upkeep.test.ts", "server/memory-forget.test.ts", "server/routine-state.e2e.test.ts", "server/host-files.test.ts", "server/host-file-recovery.test.ts"] },
+  { source: /^(?:server\/(?:routine-failure-report|routine-waits|host\/chief-notices)|shared\/routine-retry|src\/components\/routines\/RoutineFailureActions)\.tsx?$/,
+    files: ["server/incidents.e2e.test.ts", "server/routine-unattended-approval.e2e.test.ts", "server/routine-failure-report.test.ts", "src/components/routines/RoutineFailureActions.dom.test.ts"] },
+  { source: /^(?:server\/(?:routes\/)?bot-library|src\/components\/bot-panel\/(?:LibraryTab|library-items|use-library-file-actions))\.tsx?$/,
+    files: ["server/routes/bot-library.test.ts", "server/bot-library.test.ts", "src/components/bot-panel/LibraryTab.dom.test.ts", "src/components/bot-panel/library-items.test.ts"] },
   { source: /^src\/components\/(?:RoutineRunCard|RoutineRecordAction|routine-interaction|QuestionCard|ToolApprovalCard)\.(?:tsx?|css)$/,
     files: ["src/components/ChatView.automation.test.ts", "src/components/QuestionCard.navigation.dom.test.ts", "src/components/ToolApprovalCard.dom.test.ts", "src/components/OptionsCardRow.test.ts"] },
   { source: /^(?:shared\/routine-request|server\/(?:routine-(?:change|requests|request-schemas|decision)|direct-apply|drivers\/(?:agents-call-triggers|pi-tool-review))|src\/components\/(?:ApprovalCard|PendingApproval|RoutineChangeCard))\.tsx?$/,
@@ -132,6 +148,8 @@ const impactChecks = [
     files: ["src/components/UpdateIndicator.test.ts", "src/lib/release-highlights.test.ts", "src/components/announcements/AnnouncementsPage.test.ts"] },
   { source: /^server\/(?:im-channels\/private-channel|drivers\/agents-catalog|routes\/internal-mcp|index)\.ts$/,
     files: ["server/im-channel-status.e2e.test.ts"] },
+  { source: /^(?:server\/(?:im-channels\/(?:feishu-send|feishu-transport|private-channel|transport)|routes\/im-channels|testing\/fake-feishu|index|contracts|drivers\/pi-agent)\.ts|src\/components\/ImChannelCard\.tsx)$/,
+    files: ["server/feishu-send.e2e.test.ts", "server/im-channels/feishu.test.ts", "src/components/PluginsPanel.native.test.ts"] },
   { source: /^(?:src\/components\/(?:PluginsPanel|ImChannelCard|FeishuTables)\.tsx|server\/im-channels\/(?:feishu-base(?:-tool)?|feishu-login|feishu-transport|weixin-login|weixin|private-channel|transport)\.ts|server\/(?:routes\/im-channels|testing\/fake-im-channels)\.ts|shared\/im-channels\.ts|scripts\/(?:bundle-server|smoke-packaged-server)\.mjs)$/,
     files: ["src/components/PluginsPanel.native.test.ts", "server/routes/im-channels.test.ts", "server/im-channels/native-channels.test.ts", "server/im-channels/feishu.test.ts", "server/im-channels/feishu-base.test.ts", "server/feishu-base.e2e.test.ts", "server/im-channels/turns.test.ts"] },
   { source: /^(?:src\/(?:styles\.css|onosan-appearance\.css|lib\/skins\.ts)|electron\/skin-overlay\.cjs)$/,

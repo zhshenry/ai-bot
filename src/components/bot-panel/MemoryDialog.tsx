@@ -1,4 +1,7 @@
 import { useId, useMemo, useState } from "react";
+import { BrushCleaning, CheckCircle2, Undo2 } from "lucide-react";
+import type { MemoryCleanup } from "../../../shared/memory-review";
+import { api, ApiError } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { useStoreSelector } from "@/state/store-select";
@@ -6,9 +9,14 @@ import { BotInstructionsDialog } from "../BotInstructionsDialog";
 import { AccountMemoryPanel } from "../TeamMemoryDialog";
 import { HelpTip } from "../bot-settings/HelpTip";
 import type { MemoryGuard } from "./MemoryEditor";
+import { MemoryReview } from "./MemoryReview";
 import { MemoryPage, type PageContext } from "./pages";
 
-export function MemoryDialog({ bot, derived, onClose }: PageContext & { onClose: () => void }) {
+export function MemoryDialog(props: PageContext & { onClose: () => void }) {
+  return <BotMemoryDialog key={props.bot.id} {...props} />;
+}
+
+function BotMemoryDialog({ bot, derived, onClose }: PageContext & { onClose: () => void }) {
   const sharedAvailable = useStoreSelector((state) => !state.config?.team);
   const [scope, setScope] = useState<"bot" | "all">("bot");
   const [sharedVisited, setSharedVisited] = useState(false);
@@ -16,6 +24,11 @@ export function MemoryDialog({ bot, derived, onClose }: PageContext & { onClose:
   const active = sharedAvailable ? scope : "bot";
   const scopes = ["bot", "all"] as const;
   const [editing, setEditing] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+  const [cleanup, setCleanup] = useState<MemoryCleanup | null>(null);
+  const [undoing, setUndoing] = useState(false);
+  const [error, setError] = useState("");
+  const canReview = sharedAvailable && bot.memoryEnabled !== false && active === "bot" && !editing;
   const guard = useMemo<MemoryGuard>(() => ({ leave: null, setEditing }), []);
   const leave = (action: () => void) => guard.leave ? guard.leave(action) : action();
   const select = (next: "bot" | "all", focus?: HTMLButtonElement) => {
@@ -27,9 +40,34 @@ export function MemoryDialog({ bot, derived, onClose }: PageContext & { onClose:
     });
   };
 
+  async function undo() {
+    if (!cleanup || undoing) return;
+    setUndoing(true);
+    try {
+      await api("/api/bots/" + bot.id + "/memory/review/undo", { method: "POST", body: JSON.stringify(cleanup.changes) });
+      setCleanup(null);
+      setError("");
+    } catch (e) {
+      setError(e instanceof ApiError && e.status === 409 ? t("memoryReview.changed") : t("memoryReview.saveError"));
+    } finally {
+      setUndoing(false);
+    }
+  }
+
+  if (reviewing && canReview) return <MemoryReview bot={bot} onClose={onClose} finish={result => {
+    if (result) setCleanup(result);
+    setError("");
+    setReviewing(false);
+  }} />;
+
   return <BotInstructionsDialog bot={bot} title={t("botPanel.memoryRow")} onClose={() => leave(onClose)} onEscape={() => guard.leave ? guard.leave() : onClose()} hideFooter={editing}
+    description={canReview && cleanup && <span role="status" className="flex flex-wrap items-center gap-2">
+      <CheckCircle2 size={16} className="text-accent-text" />
+      {error || t(cleanup.hidden ? "memoryReview.doneHidden" : "memoryReview.done", { count: cleanup.removed })}
+      <button type="button" className="inline-flex items-center gap-1 text-accent-text hover:underline" disabled={undoing} onClick={undo}><Undo2 size={15} />{t("common.undo")}</button>
+    </span>}
     className="h-[min(760px,calc(100dvh-2rem))]"
-    headerContent={sharedAvailable && <div className="flex items-center gap-2">
+    headerContent={sharedAvailable && <div className="flex flex-wrap items-center gap-2">
       <div role="tablist" aria-label={t("botPanel.memoryRow")}
         className="flex w-fit max-w-full gap-0.5 rounded-full bg-ink/[0.05] p-[3px]"
         onKeyDown={(event) => {
@@ -46,11 +84,15 @@ export function MemoryDialog({ bot, derived, onClose }: PageContext & { onClose:
         </button>)}
       </div>
       <HelpTip key={active} text={t(active === "bot" ? "memoryPage.description" : "teamMemory.description")} />
+      {canReview && <button type="button" disabled={undoing} onClick={() => setReviewing(true)}
+        className="ml-auto inline-flex h-8 items-center gap-1.5 rounded-full bg-control px-3.5 text-[13px] font-medium text-ink hover:bg-raised-hover">
+        <BrushCleaning size={15} className="text-accent-text" />{t("memoryReview.title")}
+      </button>}
     </div>}>
-    <div data-panel-page-view="memory" className="h-full">
+    <div data-panel-page-view="memory" className="h-full" inert={undoing}>
       <div data-memory-panel="" role={sharedAvailable ? "tabpanel" : undefined} id={`${id}-panel-bot`} aria-labelledby={sharedAvailable ? `${id}-tab-bot` : undefined}
         hidden={active !== "bot"} className="h-full overflow-y-auto [scrollbar-gutter:stable]">
-        <MemoryPage guard={guard} bot={bot} derived={derived} />
+        <MemoryPage key={cleanup?.changes[0]} guard={guard} bot={bot} derived={derived} />
       </div>
       {sharedAvailable && <div role="tabpanel" id={`${id}-panel-all`} aria-labelledby={`${id}-tab-all`}
         hidden={active !== "all"} className="h-full overflow-y-auto [scrollbar-gutter:stable]">

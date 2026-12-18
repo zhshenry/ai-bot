@@ -1,5 +1,6 @@
 import { killCliTree, spawnCli } from "./procs.ts";
 import { scrubHeldSecrets } from "../shared/redact.ts";
+import { formWarning, uncheckedFormAction } from "./browser/form-workflow.ts";
 import { DEFAULT_BROWSER_RESULT_BUDGET, describePageChange, OBSERVE_PAGE_SCRIPT, parsePageState, READ_OPEN_PAGE_ONLY, readsAroundBrowser, scrubBrowserResult, shapeBrowserToolResult, slimBrowserToolList, stripHarnessOwnedArguments, verifiedBrowserNavigation, type PageState } from "./browser-tool-shape.ts";
 import { BrowserLanes } from "./browser-lane.ts";
 import { PageSizes, type PageSize } from "./browser-page-size.ts";
@@ -541,7 +542,6 @@ export class BrowserRuntime {
         const pageUrl = () => entry.client.rpc("tools/call", { name: "agent_browser_get_url", arguments: {} }, Math.max(1, Math.min(followUpMs(), 5_000)))
           .then((result) => firstText(result).trim(), (error: unknown) => { if (error instanceof TransportError) throw error; return ""; });
         if (toolName === "agent_browser_eval" && await this.holds.refuses(session, pageUrl)) return { isError: true, content: [{ type: "text", text: SECRET_ON_PAGE }] };
-        // Launch and session parameters AI Bot owns never reach the engine from a call.
         const request = method === "tools/call" ? this.pageSizes.callArguments(session, stripHarnessOwnedArguments(params)) : params;
         const args = (request as { arguments?: unknown } | null)?.arguments;
         const call: StepCall | null = this.steps && method === "tools/call" && toolName !== undefined ? {
@@ -570,10 +570,10 @@ export class BrowserRuntime {
         };
         let before: PageState | null = null;
         if (method === "tools/call" && toolName !== undefined && PAGE_ACTIONS.has(toolName)) {
-          before = await observePage();
-          beforeDispatch?.();
+          before = await observePage(); beforeDispatch?.();
           if (this.gate(session).owner !== null) throw new Error(BROWSER_CONTROL_REFUSAL);
         }
+        if (toolName && uncheckedFormAction(params, toolName, before?.url ?? (["agent_browser_eval", "agent_browser_navigate", "agent_browser_reload", "agent_browser_dialog"].includes(toolName) ? await pageUrl() : ""))) return { isError: true, content: [{ type: "text", text: formWarning }] };
         const engineStarted = performance.now();
         if (method === "tools/call") { dispatched = true; gate.dispatched++; }
         const engineTimeoutMs = Math.max(1, Math.min(this.options.requestTimeoutMs, deadline - Date.now() - this.options.followUpReserveMs));

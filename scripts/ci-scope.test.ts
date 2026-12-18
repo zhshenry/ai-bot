@@ -147,6 +147,7 @@ describe("CI path scope", () => {
     [], [""], ["docs/../server/file.md"], ["./src/App.tsx"],
     [".github/workflows/ci.yml"], ["scripts/ci-scope.mjs"], ["scripts/testing/host-e2e.ts"], [".gitattributes"],
     ["package.json"], ["pnpm-lock.yaml"], ["pnpm-workspace.yaml"], ["tsconfig.json"], ["vite.config.ts"], [".oxlintrc.json"],
+    ["native/browser-launcher/Program.cs"], ["scripts/testing/BrowserTerminals.cs"], ["scripts/smoke-browser-bundle.mjs"],
     ["third_party/browser/agent-browser-windows-stdio.patch"], ["scripts/testing/ci-retry-runner.ts"], ["unknown/file"], ["src/App.tsx", "package.json"],
   ])("runs everything for %j", (...files) => {
     expect(selectCiScope(files)).toEqual(FULL_SCOPE);
@@ -183,6 +184,7 @@ describe("CI outputs", () => {
       "electron/phone-key-credential.test.mjs",
       "electron/updater.test.mjs",
       "electron/github-updater.test.mjs",
+      "electron/update-stage.test.mjs",
       "scripts/generate-locale.test.mjs",
       "scripts/release/preflight.test.ts",
       "scripts/testing/bot-tools-ui.e2e.test.ts",
@@ -197,6 +199,7 @@ describe("CI outputs", () => {
       "server/retired-workspaces.e2e.test.ts",
       "server/legacy-workspace-history.e2e.test.ts",
       "server/continuous-chat-capabilities.test.ts",
+      "server/routine-failure-report.test.ts",
       "server/drivers/pi-tool-review.test.ts",
       "shared/app-protocol.test.ts",
       "server/cloud-connections.e2e.test.ts",

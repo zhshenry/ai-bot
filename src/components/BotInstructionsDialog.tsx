@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { BookOpen, X } from "lucide-react";
+import { BookOpen, X, type LucideIcon } from "lucide-react";
 
 import { BotAvatar } from "./Avatar";
 import { normalizeState } from "@/lib/mascot";
@@ -9,7 +9,7 @@ import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import { imeComposing } from "@/lib/send-key";
 
-export function BotInstructionsDialog({ bot, onClose, inline = false, title, description, headerContent, className, children, hideFooter, onEscape }: { onEscape?: () => void; hideFooter?: boolean; bot: Bot; onClose: () => void; inline?: boolean; title?: string; description?: string; headerContent?: ReactNode; className?: string; children?: ReactNode }) {
+export function BotInstructionsDialog({ bot, onClose, inline = false, title, icon: Icon = BookOpen, description, headerContent, className, children, hideFooter, onEscape, breadcrumb, footer }: { icon?: LucideIcon; onEscape?: () => void; hideFooter?: boolean; bot: Bot; onClose: () => void; inline?: boolean; title?: string; description?: ReactNode; headerContent?: ReactNode; className?: string; children?: ReactNode; breadcrumb?: ReactNode; footer?: ReactNode }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
@@ -83,8 +83,9 @@ export function BotInstructionsDialog({ bot, onClose, inline = false, title, des
         <header className="border-b border-hairline/40 px-6 pb-4 pt-5 sm:px-8">
           <div className="flex items-center justify-between gap-4">
             <div className="flex min-w-0 items-center gap-2 text-accent-text">
-              <BookOpen size={18} aria-hidden="true" />
-              <span className="truncate text-[17px] font-semibold tracking-[-0.01em]">{title ?? t("botIdentity.dialog.title")}</span>
+              <Icon size={18} aria-hidden="true" />
+              {breadcrumb}
+              <span className={cn("truncate text-[17px] font-semibold tracking-[-0.01em]", breadcrumb && "text-ink")}>{title ?? t("botIdentity.dialog.title")}</span>
             </div>
             <button
               type="button"
@@ -125,12 +126,12 @@ export function BotInstructionsDialog({ bot, onClose, inline = false, title, des
           ))}
         </div>
 
-        {!hideFooter && <footer className="flex items-center justify-between gap-4 border-t border-hairline/40 px-6 py-4 sm:px-8">
+        {footer ?? (!hideFooter && <footer className="flex items-center justify-between gap-4 border-t border-hairline/40 px-6 py-4 sm:px-8">
           <span className="min-w-0 text-[13px] leading-5 text-ink-secondary">{description ?? (!title && t("botIdentity.dialog.contextHelp"))}</span>
-          <button type="button" onClick={close} className="rounded-lg bg-control px-3.5 py-2 text-[13px] font-medium text-ink hover:bg-raised-hover">
+          <button type="button" onClick={close} className="shrink-0 rounded-lg bg-control px-3.5 py-2 text-[13px] font-medium text-ink hover:bg-raised-hover">
             {t("common.done")}
           </button>
-        </footer>}
+        </footer>)}
       </div>
     </div>
   );

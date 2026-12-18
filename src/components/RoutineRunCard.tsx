@@ -2,6 +2,7 @@ import { ArrowRight, ChevronDown, CircleCheck, Loader2, Zap } from "lucide-react
 import { useState, type ReactNode } from "react";
 
 import { RoutineRecordAction } from "./RoutineRecordAction";
+import { RoutineFailureActions } from "./routines/RoutineFailureActions";
 import { isQuestionCard } from "@/lib/question-card";
 import { isToolApproval } from "@/lib/tool-approvals";
 import { communicationDraft } from "@/lib/communication-card-data";
@@ -224,6 +225,7 @@ export function AutomationCaption({ message, line, botId, children }: { message:
   if (report) return <div data-routine-report={line.runId} className="flex min-w-0 flex-col gap-3">
     <section data-run-receipt="" className={RECEIPT}>
       <RunHeader compact name={line.name} at={line.scheduledFor} status={status} runId={line.runId} action={action} />
+      {line.failed && !line.partial && <RoutineFailureActions key={line.runId} botId={botId} runId={line.runId} />}
       {details}
     </section>
     {children}

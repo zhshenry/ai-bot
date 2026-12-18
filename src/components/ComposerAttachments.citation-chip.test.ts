@@ -38,4 +38,16 @@ describe("quote chip", () => {
     expect(html).not.toContain("bg-accent/10");
     expect(html).not.toContain("border-accent");
   });
+
+  it("keeps unannotated quotes in place and does not invent a comment for them", () => {
+    const second = { ...citation, id: "c2", quote: "Second source" };
+    const sent = (comment?: string) => renderToStaticMarkup(createElement(SentCitations, {
+      citations: [citation, { ...second, comment }], onNavigate: async () => true,
+    }));
+    expect(sent()).not.toContain("data-citation-pairs");
+    const html = sent("Second note");
+    expect(html.match(/data-quote-capsule/g)).toHaveLength(2);
+    expect(html.match(/class="chat-text /g)).toHaveLength(1);
+    expect(html).toMatch(/>Your request was not processed\.<.*>Second source<.*>Second note</);
+  });
 });

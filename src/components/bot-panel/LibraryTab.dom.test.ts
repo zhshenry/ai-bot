@@ -6,7 +6,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { BotLibrary } from "../../../shared/bot-library";
 import { type Bot, type Message } from "@/state/store";
 
-const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), opened: [] as string[] }));
+const fixture = vi.hoisted(() => ({ dispatch: vi.fn(), opened: [] as string[], owner: true }));
+vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => fixture.owner }));
 vi.mock("@/state/store-select", async (importOriginal) => ({
   ...await importOriginal<typeof import("@/state/store-select")>(),
   useStoreDispatch: () => fixture.dispatch,
@@ -42,6 +43,8 @@ let host: HTMLDivElement;
 let root: Root;
 
 beforeEach(() => {
+  localStorage.clear();
+  fixture.owner = true;
   fixture.dispatch.mockReset();
   fixture.opened.length = 0;
   requests.length = 0;
@@ -150,4 +153,72 @@ it("right-clicking a file offers download and locate message", async () => {
   expect(menuItems().map((item) => item.textContent)).toEqual(expect.arrayContaining(["Download", "Locate message"]));
   await act(async () => menuItems().find((item) => item.textContent === "Locate message")!.click());
   expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "focusMessage", threadId: "t3", messageId: "f3" });
+});
+
+const fileRow = (name: string) => [...host.querySelectorAll('[data-panel-card="files"] li')].find(row => row.textContent?.includes(name))?.firstElementChild as HTMLElement;
+const choose = async (label: string) => {
+  const item = menuItems().find(button => button.textContent === label);
+  expect(item).toBeDefined();
+  await act(async () => item!.click());
+};
+
+it("removes only that file on this device across reopen, keeping chat and later shares", async () => {
+  const bot = makeBot();
+  await render(bot);
+  await rightClick(fileRow("notes.md"));
+  expect(menuItems().map(item => item.textContent)).not.toContain("Delete file");
+  await choose("Remove from library");
+  expect(fileRow("notes.md")).toBeUndefined();
+  expect(fileRow("report.pdf")).toBeDefined();
+  expect(requests.every(path => path === "/api/bots/scout/library")).toBe(true);
+  expect(fixture.dispatch).not.toHaveBeenCalled();
+  await act(async () => root.render(null));
+  await render(bot);
+  expect(fileRow("notes.md")).toBeUndefined();
+  library.files[0]!.messageId = "new-share";
+  await act(async () => root.render(null));
+  await render(bot);
+  expect(fileRow("notes.md")).toBeDefined();
+});
+
+const confirmDelete = () => document.querySelector<HTMLButtonElement>('[role="alertdialog"] button:last-child');
+
+it("only requests deletion after confirmation, keeps the file on failure and drops it on success", async () => {
+  await render(makeBot());
+  await rightClick(fileRow("report.pdf"));
+  await choose("Delete file");
+  expect(document.activeElement?.textContent).toBe("Cancel");
+  expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain("report.pdf");
+  await act(async () => (document.activeElement as HTMLButtonElement).click());
+  expect(confirmDelete()).toBeNull();
+  expect(requests).toEqual(["/api/bots/scout/library"]);
+  await rightClick(fileRow("report.pdf"));
+  await choose("Delete file");
+  const send = vi.fn().mockResolvedValueOnce(Response.json({ error: "in use" }, { status: 409 }))
+    .mockResolvedValueOnce(Response.json({ ok: true }));
+  vi.stubGlobal("fetch", send);
+  await act(async () => confirmDelete()!.click());
+  await settle();
+  expect(document.querySelector('[role="alert"]')?.textContent).toContain("in use");
+  expect(fileRow("report.pdf")).toBeDefined();
+  expect(send.mock.calls[0]![0]).toContain("/api/bots/scout/library/delete-attachment");
+  expect(JSON.parse(send.mock.calls[0]![1].body)).toEqual({ threadId: "t3", messageId: "f3", path: "/work/report.pdf" });
+  await act(async () => confirmDelete()!.click());
+  await settle();
+  expect(confirmDelete()).toBeNull();
+  expect(fileRow("report.pdf")).toBeUndefined();
+  expect(fileRow("notes.md")).toBeDefined();
+  expect(fixture.dispatch).not.toHaveBeenCalled();
+});
+
+it("shows no delete action for a non-owner and drops a pending dialog on bot switch", async () => {
+  await render(makeBot());
+  await rightClick(fileRow("report.pdf"));
+  await choose("Delete file");
+  fixture.owner = false;
+  await render(makeBot({ id: "other" }));
+  expect(confirmDelete()).toBeNull();
+  await render(makeBot());
+  await rightClick(fileRow("report.pdf"));
+  expect(menuItems().map(item => item.textContent)).not.toContain("Delete file");
 });

@@ -13,6 +13,8 @@ import { fileURLToPath } from "node:url";
 import { buildErrorPage, desktopViewerErrorPage, showBootFailure } from "./error-pages.mjs";
 import { startCua, stopCua, registerCuaIpc, requestComputerUse, setCuaStateListener, grantLocalComputer } from "./cua.mjs";
 import { finishSpeech, speechBusy, startSpeech, stopSpeech } from "./speech.mjs";
+import { checkUpdateWork } from "./update-work.mjs";
+import { confirmUpdateStart } from "./update-stage.mjs";
 import { installTalk } from "./talk-main.mjs";
 import { openBlankTerminal } from "./terminal-launch.mjs";
 
@@ -2103,7 +2105,13 @@ app.whenReady().then(async () => { launchRecord.mark("ready");
   if (credentialStoreUnavailable) {
     slog("skipping connected-apps registration: the credential store was unreadable this launch");
   }
-  startUpdater(); alwaysOnHome.start(powerMonitor);
+  startUpdater(lock => checkUpdateWork(() => serverReady ? serverProc : null,
+    () => desktopShutdownStarted || localSwitchInFlight || speechBusy(), lock));
+  if (app.isPackaged && serverReady && mainWindow) {
+    if (mainWindow.webContents.isLoadingMainFrame()) mainWindow.webContents.once("did-finish-load", confirmUpdateStart);
+    else confirmUpdateStart();
+  }
+  alwaysOnHome.start(powerMonitor);
   desktopIsland.start();
   refreshApplicationMenu();
   openWindowForLink = () => {

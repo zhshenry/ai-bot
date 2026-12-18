@@ -22,6 +22,7 @@ import {
   restoreHeldSteeredQueue,
   restoreSteeredMessages,
   settleHeldSteeredQueue,
+  takeStartupSteers,
   _queuedCount,
   type SteerStore,
 } from "./steer-queue.ts";
@@ -71,6 +72,40 @@ function fakeStore(bots: BotRecord[]): SteerStore & { messages: Message[] } {
 }
 
 describe("steer-queue module", () => {
+  it("takes only uncancelled guidance for this exact startup once, leaving chosen queues alone", () => {
+    const bot = fakeBot("startup", "startup-thread", true);
+    const store = fakeStore([bot]);
+    const add = (text: string, startupGeneration?: string) => queueSteeredMessage(bot.id, bot.threadId, text,
+      { sendId: text, prompt: "quoted " + text, startupGeneration });
+    add("later");
+    const first = add("one", "turn");
+    const cancelled = add("cancel", "turn");
+    add("two", "turn");
+    expect(queuedSteeredMessage(bot.id, bot.threadId, "one")).toMatchObject({ id: first.id, reason: "steering" });
+    expect(cancelSteeredMessage(bot.id, cancelled.id, bot.threadId)).toBe(true);
+    const take = (generation: string) => takeStartupSteers(store, bot.id, bot.threadId, generation);
+    expect(take("other")).toEqual([]);
+    expect(take("turn")).toEqual(["quoted one", "quoted two"]);
+    expect(take("turn")).toEqual([]);
+    expect(store.messages[0]).toMatchObject({ steered: true, queueId: first.id, sendId: "one" });
+    expect(queuedSteerSnapshot(() => true)[bot.threadId].map(i => i.text)).toEqual(["later"]);
+    bot.busy = false;
+    drainSteeredMessages(store, vi.fn());
+    expect(store.messages.map(m => m.text)).toEqual(["one", "two", "later"]);
+  });
+
+  it("drains guidance once as ordinary input when startup ended before delivery", () => {
+    const bot = fakeBot("ended", "ended-thread", false);
+    const store = fakeStore([bot]);
+    queueSteeredMessage(bot.id, bot.threadId, "next", { startupGeneration: "ended" });
+    const run = vi.fn();
+    drainSteeredMessages(store, run);
+    expect(takeStartupSteers(store, bot.id, bot.threadId, "ended")).toEqual([]);
+    drainSteeredMessages(store, run);
+    expect(run).toHaveBeenCalledTimes(1);
+    expect(store.messages[0].steered).toBeUndefined();
+  });
+
   it.each(["guide", "explicit"] as const)("keeps %s attached to just the first queued line", (mode) => {
     const bot = fakeBot("bot-" + mode, "thread-" + mode, false);
     const store = fakeStore([bot]);
@@ -726,6 +761,7 @@ describe("steer-queue e2e through the Pi SDK", () => {
   let earlyGate: string;
   let receiptGate: string;
   let dispatchGate: string;
+  let startupGate: string;
   let roomGate: string;
   const evidence: unknown[] = [];
   let evidencePath: string;
@@ -777,6 +813,10 @@ describe("steer-queue e2e through the Pi SDK", () => {
     expect(created.status).toBe(201);
     expect((await api("PATCH", `/api/bots/${created.body.bot.id}`, { approvalMode: "ask" })).status).toBe(200);
     const recipes = {
+      steerStartup: [
+        { match: ["initial request", "include this"], reply: "echo: initial and guidance" },
+        { match: ["wait until later"], reply: "echo: later" },
+      ],
       steerEarly: [
         { match: ["first before acknowledgment"], gateFile: earlyGate, reply: "echo: first before acknowledgment" },
         { match: ["queued after acknowledgment"], gateFile: earlyGate, reply: "echo: queued after acknowledgment" },
@@ -816,6 +856,7 @@ describe("steer-queue e2e through the Pi SDK", () => {
     earlyGate = join(home, "gates", "early-provider.gate");
     receiptGate = join(home, "gates", "receipt-provider.gate");
     dispatchGate = join(home, "gates", "early-dispatch.gate");
+    startupGate = join(home, "gates", "startup.gate");
     roomGate = join(home, "gates", "room.gate");
     evidencePath = join(tmpdir(), `aibot-steer-evidence-${Date.now()}-${process.pid}.json`);
     // Delay only the adapter's returned acknowledgment, reproducing completion before sendTurn resolves.
@@ -834,6 +875,15 @@ describe("steer-queue e2e through the Pi SDK", () => {
       'const load = ProviderRegistry.prototype.load;',
       'ProviderRegistry.prototype.load = async function(configs) {',
       '  await load.call(this, configs);',
+      '  const startup = this.get("steerStartup");',
+      '  if (startup) {',
+      '    const start = startup.adapter.sendTurn;',
+      '    startup.adapter.sendTurn = async turn => {',
+      `      writeFileSync(${JSON.stringify(`${startupGate}.entered`)}, "entered");`,
+      `      while (!existsSync(${JSON.stringify(startupGate)})) await new Promise(resolve => setTimeout(resolve, 20));`,
+      '      return start(turn);',
+      '    };',
+      '  }',
       '  const instance = this.get("steerEarly");',
       '  if (!instance) return;',
       '  const send = instance.adapter.sendTurn;',
@@ -866,7 +916,7 @@ describe("steer-queue e2e through the Pi SDK", () => {
     piFixture = await startPiFixture({ dataDir: join(home, ".aibot"), harnessOrigin: base, scripted: true, models: ["fake-model"] });
     writeFileSync(join(home, ".aibot", "config.json"), JSON.stringify({ language: "en",
       defaultModelSelection: { instanceId: "steer", model: "fake-model" },
-      instances: Object.fromEntries(["steer", "steerEarly", "steerReceipt", "steerStop", "steerRoom"].map(instanceId => [instanceId, {
+      instances: Object.fromEntries(["steer", "steerEarly", "steerReceipt", "steerStop", "steerRoom", "steerStartup"].map(instanceId => [instanceId, {
         driver: "pi-agent", config: { url: piFixture.url, key: "fixture-only", protocol: "openai-completions", models: ["fake-model"] },
       }])),
     }));
@@ -909,6 +959,35 @@ describe("steer-queue e2e through the Pi SDK", () => {
     console.info(JSON.stringify({ evidencePath }));
     if (home) await removeTempDir(home);
   });
+
+  it("preserves explicit steering through startup, cancellation and repeated POSTs", async () => {
+    const bot = await newBot("steerStartup", "Preparing");
+    const path = `/api/bots/${bot.id}/messages`;
+    const initial = api("POST", path, { text: "initial request" });
+    const guide = { text: "include this", sendId: crypto.randomUUID(), followUp: "steer" };
+    try {
+      await until(async () => existsSync(`${startupGate}.entered`), "Pi startup");
+      const manual = await api("POST", path, { text: "wait until later", followUp: "queue" });
+      expect(manual.body.queued).toBe(true);
+      expect(manual.body.reason).toBeUndefined();
+      const pending = await api("POST", path, guide);
+      expect(pending.body).toMatchObject({ queued: true, reason: "steering" });
+      expect((await api("POST", path, guide)).body.queueId).toBe(pending.body.queueId);
+      const cancel = await api("POST", path, { text: "withdraw this", followUp: "steer" });
+      expect((await api("DELETE", `/api/bots/${bot.id}/queue/${cancel.body.queueId}`, { threadId: bot.threadId })).status).toBe(200);
+    } finally { writeFileSync(startupGate, "start"); }
+    expect((await initial).status).toBe(202);
+    await until(async () => echoes(await botById(bot.id)).length === 2, "both intended replies");
+    expect((await api("POST", path, guide)).body.steered).toBe(true);
+    const prompts = turns(bot.id).map(t => ownTurnText(t.prompt));
+    expect(prompts).toHaveLength(2);
+    expect(prompts[0]).toContain("include this");
+    expect(prompts[0]).not.toContain("wait until later");
+    expect(prompts[1]).not.toContain("include this");
+    expect(prompts.join("")).not.toContain("withdraw this");
+    expect((await botById(bot.id)).messages.filter((m: Message) => m.role === "user").map((m: Message) => m.text))
+      .toEqual(["initial request", "include this", "wait until later"]);
+  }, 60_000);
 
   it("drains exactly once after completion precedes the dispatch acknowledgment", async () => {
     const bot = await newBot("steerEarly", "Early completion");

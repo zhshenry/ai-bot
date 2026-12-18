@@ -915,7 +915,7 @@ export interface RoomHeldMessage {
 
 /** Why a steer-queue entry waits: a shared thread slot, or the bot's room
  * turn (which runs one at a time per bot). */
-export type SteerQueueReason = "capacity" | "group-turn";
+export type SteerQueueReason = "capacity" | "group-turn" | "steering";
 
 /** Pending steer-queue chips, as `queuedSteerSnapshot` emits them and the `bot.queued` frame carries them: threadId → queued items. */
 export type BotQueuedMessages = Record<string, Array<{ queueId: string; text: string; reason?: SteerQueueReason; /** The reason in plain words, shown as it is. */ why?: string;

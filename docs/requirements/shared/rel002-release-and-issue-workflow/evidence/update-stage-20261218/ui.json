@@ -1,0 +1,68 @@
+[
+  {
+    "name": "desktop",
+    "done": false,
+    "view": {
+      "text": "新版本已就绪\n\nAI Bot 0.2.6 · 当前版本 0.2.5\n\n本次更新\n按 Bot 和模型查看 Token 用量\n在「动态」中查看例行任务\n优化更新提示\n在 GitHub 查看\n2 个任务正在运行\nCODEX 监管员\n正在回复\n小助手\n正在执行例行任务\n\n任务结束后即可重启，AI Bot 不会自动重启。\n\n稍后\n重启更新",
+      "overflow": false,
+      "calls": 0,
+      "enabled": false,
+      "bottom": 554.5
+    }
+  },
+  {
+    "name": "desktop",
+    "done": true,
+    "view": {
+      "text": "新版本已就绪\n\nAI Bot 0.2.6 · 当前版本 0.2.5\n\n本次更新\n按 Bot 和模型查看 Token 用量\n在「动态」中查看例行任务\n优化更新提示\n在 GitHub 查看\n任务已全部结束\nCODEX 监管员\n已结束\n小助手\n已结束\n\n现在可以重启 AI Bot，使用新版本。\n\n稍后\n重启更新",
+      "overflow": false,
+      "calls": 0,
+      "enabled": true,
+      "bottom": 554.5
+    }
+  },
+  {
+    "name": "phone",
+    "done": false,
+    "view": {
+      "text": "新版本已就绪\n\nAI Bot 0.2.6 · 当前版本 0.2.5\n\n本次更新\n按 Bot 和模型查看 Token 用量\n在「动态」中查看例行任务\n优化更新提示\n在 GitHub 查看\n2 个任务正在运行\nCODEX 监管员\n正在回复\n小助手\n正在执行例行任务\n\n任务结束后即可重启，AI Bot 不会自动重启。\n\n稍后\n重启更新",
+      "overflow": false,
+      "calls": 0,
+      "enabled": false,
+      "bottom": 534.5
+    }
+  },
+  {
+    "name": "phone",
+    "done": true,
+    "view": {
+      "text": "新版本已就绪\n\nAI Bot 0.2.6 · 当前版本 0.2.5\n\n本次更新\n按 Bot 和模型查看 Token 用量\n在「动态」中查看例行任务\n优化更新提示\n在 GitHub 查看\n任务已全部结束\nCODEX 监管员\n已结束\n小助手\n已结束\n\n现在可以重启 AI Bot，使用新版本。\n\n稍后\n重启更新",
+      "overflow": false,
+      "calls": 0,
+      "enabled": true,
+      "bottom": 534.5
+    }
+  },
+  {
+    "name": "dark",
+    "done": false,
+    "view": {
+      "text": "New version ready\n\nAI Bot 0.2.6 · you have 0.2.5\n\nWhat's new\n按 Bot 和模型查看 Token 用量\n在「动态」中查看例行任务\n优化更新提示\nAll release notes\nActive tasks: 2\nCODEX 监管员\nResponding\n小助手\nRunning a routine\n\nRestart when tasks finish. AI Bot won’t restart automatically.\n\nLater\nRestart to update",
+      "overflow": false,
+      "calls": 0,
+      "enabled": false,
+      "bottom": 554.5
+    }
+  },
+  {
+    "name": "dark",
+    "done": true,
+    "view": {
+      "text": "New version ready\n\nAI Bot 0.2.6 · you have 0.2.5\n\nWhat's new\n按 Bot 和模型查看 Token 用量\n在「动态」中查看例行任务\n优化更新提示\nAll release notes\nAll tasks have ended\nCODEX 监管员\nEnded\n小助手\nEnded\n\nRestart AI Bot to use the new version.\n\nLater\nRestart to update",
+      "overflow": false,
+      "calls": 0,
+      "enabled": true,
+      "bottom": 554.5
+    }
+  }
+]

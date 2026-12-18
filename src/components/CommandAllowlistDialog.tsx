@@ -89,6 +89,7 @@ export function CommandAllowlistDialog({ botId, botName, threadId, onClose }: {
           body: JSON.stringify({ command, cwd: cwd.trim(), providerInstanceId: data.context.providerInstanceId }),
         },
       );
+      window.dispatchEvent(new Event("command-allowlist-changed"));
       if (!mounted.current) return;
       setData(result);
       if (!rule) setCommand("");

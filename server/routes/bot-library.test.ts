@@ -1,9 +1,15 @@
 import { createServer, type Server } from "node:http";
+import { existsSync, writeFileSync, mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { randomUUID } from "node:crypto";
 import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it } from "vitest";
 
 import type { BotLibrary } from "../../shared/bot-library.ts";
 import type { BotLibraryRows } from "../bot-library.ts";
+import { ATTACHMENTS_DIR } from "../attachments.ts";
+import { insertMessage, readMessage } from "../message-db.ts";
+import type { Message } from "../store.ts";
 import { json, readBody } from "../harness/http.ts";
 import type { PublishedPageRecord } from "../pages/store.ts";
 import { requiredScope, type RequestAuth } from "../request-auth.ts";
@@ -18,7 +24,7 @@ const BOT = { id: "scout", threadId: "open", tasks: [{ threadId: "open" }, { thr
 const PAGE: PublishedPageRecord = { pageId: "aaaaaaaaaaaaaaaaaaaa", url: "https://aaaaaaaaaaaaaaaaaaaa.mausbot.page/", title: "Menu", botId: "scout", source: "/w/menu",
   cards: [{ threadId: "rui-private", messageId: "p1" }], createdAt: 1, updatedAt: 1 };
 
-async function fixture(seen: { bot: boolean; hidden: readonly string[] }) {
+async function fixture(seen: { bot: boolean; hidden: readonly string[] }, auth = ADA, kept = new Set<string>()) {
   const asked: string[][] = [];
   const rows: BotLibraryRows = {
     apps: (threadIds) => {
@@ -29,27 +35,86 @@ async function fixture(seen: { bot: boolean; hidden: readonly string[] }) {
   };
   const routes = [createBotLibraryRoutes({
     bot: (id) => (id === BOT.id ? BOT : null),
-    visibleFor: (auth) => {
-      expect(auth).toBe(ADA);
+    visibleFor: (viewer) => {
+      expect(viewer).toBe(auth);
       return { bot: () => seen.bot, thread: (threadId: string) => !seen.hidden.includes(threadId) };
     },
     pages: () => [PAGE],
+    keptAttachments: () => kept,
     rows,
   })];
   const server = createServer((req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
-    void dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth: ADA, json, readBody })
+    void dispatchRoutes(routes, { req, res, url, path: url.pathname, method: req.method ?? "GET", auth, json, readBody })
       .then((answered) => { if (!answered) json(res, 404, { error: "not routed" }); });
   });
   servers.push(server);
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const call = async (method: string, path: string) => {
-    const response = await fetch(`${base}${path}`, { method });
+  const call = async (method: string, path: string, body?: unknown) => {
+    const response = await fetch(`${base}${path}`, { method, ...(body ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}) });
     return { status: response.status, body: await response.json() as BotLibrary & { error?: string } };
   };
   return { call, asked };
 }
+
+describe("deleting a library attachment copy", () => {
+  const route = "/api/bots/scout/library/delete-attachment";
+  const owner: RequestAuth = { kind: "loopback", scopes: ["admin"] };
+  const seen = { bot: true, hidden: [] };
+  function share() {
+    mkdirSync(ATTACHMENTS_DIR, { recursive: true });
+    const name = randomUUID() + ".csv", path = join(ATTACHMENTS_DIR, name);
+    const source = join(ATTACHMENTS_DIR, randomUUID() + ".csv");
+    writeFileSync(source, "original");
+    writeFileSync(path, "copy");
+    const message = { id: randomUUID(), at: 2, parentId: null, role: "bot", kind: "text", text: `[original](${source})`,
+      attachments: [{ path, kind: "file", name: "report.csv", mime: "text/csv", source }] } as Message;
+    insertMessage("open", message);
+    return { name, source, message, request: { threadId: "open", messageId: message.id, path } };
+  }
+
+  it("deletes the exact attachment, never the source, link or conversation", async () => {
+    const { call } = await fixture(seen, owner);
+    const { request, source } = share();
+    const before = readMessage("open", request.messageId);
+    expect(requiredScope("POST", route)).toBe("admin");
+    expect((await call("POST", route, { ...request, path: source })).status).toBe(404);
+    expect((await call("POST", route, { ...request, messageId: "wrong" })).status).toBe(404);
+    expect((await call("POST", route, request)).status).toBe(200);
+    expect(existsSync(request.path)).toBe(false);
+    expect(existsSync(source)).toBe(true);
+    expect(readMessage("open", request.messageId)).toEqual(before);
+  });
+
+  it("protects hidden, other-bot, in-use and reused attachments and denies clients", async () => {
+    const { request, name, message } = share();
+    expect((await (await fixture(seen)).call("POST", route, request)).status).toBe(403);
+    expect((await (await fixture({ bot: true, hidden: ["open"] }, owner)).call("POST", route, request)).status).toBe(404);
+    const { call } = await fixture(seen, owner);
+    insertMessage("other-bot", { ...message, id: "other" });
+    expect((await call("POST", route, { ...request, threadId: "other-bot", messageId: "other" })).status).toBe(404);
+    expect((await call("POST", route, request)).status).toBe(409);
+    expect(existsSync(request.path)).toBe(true);
+    const second = share();
+    const guarded = await fixture(seen, owner, new Set([name, second.name]));
+    expect((await guarded.call("POST", route, second.request)).status).toBe(409);
+    expect(existsSync(second.request.path)).toBe(true);
+  });
+
+  it("refuses user uploads and even a stored file entry outside the private attachments directory", async () => {
+    const { call } = await fixture(seen, owner);
+    const { request, message } = share();
+    insertMessage("open", { ...message, id: "upload", role: "user" });
+    expect((await call("POST", route, { ...request, messageId: "upload" })).status).toBe(404);
+    const path = join(ATTACHMENTS_DIR, "..", randomUUID() + ".csv");
+    writeFileSync(path, "original");
+    insertMessage("open", { ...message, id: "outside", attachments: [{ kind: "file", name: "report.csv", mime: "text/csv", path }] });
+    expect((await call("POST", route, { ...request, messageId: "outside", path })).status).toBe(404);
+    expect(existsSync(path)).toBe(true);
+    expect(existsSync(request.path)).toBe(true);
+  });
+});
 
 describe("GET /api/bots/:id/library", () => {
   it("is open to a client session, as the conversations' messages are", () => {

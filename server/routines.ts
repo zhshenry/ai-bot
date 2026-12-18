@@ -141,6 +141,7 @@ export interface RoutineRun extends RoutineLineCodes, RoutineOwnerMark, WakeRetr
   /** When its current wait began; read only while the run is waiting. */
   waitingSince?: number;
   asked?: RoutineRunAsk;
+  approvalTimeout?: { tool?: string; waitedMs: number };
   /** Time spent waiting on the person's answers, which the run limit does not count. */
   waitedMs?: number;
   /** Time spent in status `running` since its current start, added up pass by pass: what the default run limit counts (routine-bounds.ts). */

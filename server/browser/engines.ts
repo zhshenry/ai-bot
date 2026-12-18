@@ -6,6 +6,7 @@ import { join } from "node:path";
 
 import type { BrowserLive } from "../browser-live.ts";
 import type { BrowserRuntime, BrowserSpawnSpec } from "../browser-runtime.ts";
+import { FormWorkflow, formTools } from "./form-workflow.ts";
 import type { StepContext } from "../browser-steps.ts";
 import type { FillLoginDeps } from "../login-fill.ts";
 import { LocalBackend, type Backend } from "./backends.ts";
@@ -270,6 +271,7 @@ class ClaimRefused extends Error {}
 
 /** BrowserRuntime's API, each call going to the engine its session runs on. */
 export class RuntimeRouter {
+  readonly #forms = new FormWorkflow();
   readonly #old: BrowserRuntime;
   readonly #chrome: ChromeEngine;
   readonly #refusal: RuntimeRouterOptions["refusal"];
@@ -312,7 +314,8 @@ export class RuntimeRouter {
     } : beforeDispatch;
     let result: unknown;
     try {
-      result = await (target ? this.#chrome.service.agentRpc(target, method, params, dispatch) : this.#old.agentRpc(session, spec, method, params, dispatch, ctx));
+      const rpc = (request: unknown) => target ? this.#chrome.service.agentRpc(target, method, request, dispatch) : this.#old.agentRpc(session, spec, method, request, dispatch, ctx);
+      result = method === "tools/list" ? formTools(await rpc(params)) : await this.#forms.call(session, Boolean(target), params, rpc);
     } catch (error) {
       if (error instanceof ClaimRefused) return refuse(error.message);
       const reason = botReason(error instanceof Error ? error.message : "");

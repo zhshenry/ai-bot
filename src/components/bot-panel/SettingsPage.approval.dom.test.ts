@@ -38,6 +38,7 @@ const choose = async (label: string) => {
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ rules: [] })));
   fixture.admin = true;
   fixture.driverKind = "pi-agent";
   delete window.ogb;
@@ -104,6 +105,85 @@ it("opens the command allowlist for the Bot without a conversation target", asyn
   await act(async () => menu().querySelector<HTMLButtonElement>('[role="menuitem"]')!.click());
   expect(host.querySelector('[data-allowlist-bot="minutes"]')?.getAttribute("data-allowlist-thread")).toBe("");
   expect(fixture.dispatch).not.toHaveBeenCalled();
+});
+
+const row = () => host.querySelector<HTMLButtonElement>('[data-panel-row="always-allow"]')!;
+const dialog = () => document.querySelector<HTMLElement>('[role="dialog"][aria-label="Always allowed"]')!;
+const click = async (selector: string) => act(async () => dialog().querySelector<HTMLButtonElement>(selector)!.click());
+const key = "provider-tool:pi:github:search_repositories:0123456789abcdef";
+const rule = { id: "a/b", command: "git status", providerInstanceId: "pi", cwd: "/project" };
+
+it("counts both sources, shows the tool binding and revokes only the confirmed tool", async () => {
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({ rules: [rule] }));
+  await render({ alwaysAllow: [key, "legacy"] });
+  expect(row().textContent).toContain("3 saved");
+  await act(async () => row().click());
+  expect(dialog().querySelector("img")?.getAttribute("src")).toBe("/app-logos/github.png");
+  expect(dialog().textContent).not.toContain(key);
+  await click("[aria-expanded]");
+  expect(dialog().textContent).toContain("mcp__github__search_repositories");
+  expect(dialog().textContent).toContain("pi");
+  await click("[data-panel-action]");
+  await act(async () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", cancelable: true })));
+  expect(dialog().querySelector("[data-confirm-revoke]")).toBeNull();
+  expect(fixture.patch).not.toHaveBeenCalled();
+  await click("[data-panel-action]");
+  await click("[data-confirm-revoke]");
+  expect(fixture.patch).toHaveBeenCalledExactlyOnceWith({ alwaysAllow: ["legacy"] });
+  expect(fixture.flush).toHaveBeenCalledWith("minutes");
+  await render({ alwaysAllow: ["legacy"] });
+  expect(row().textContent).toContain("2 saved");
+});
+
+it("refreshes command counts, preserves failed revocations and uses only the saved rule id", async () => {
+  await render();
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({ rules: [rule] }));
+  await act(async () => window.dispatchEvent(new Event("command-allowlist-changed")));
+  expect(row().textContent).toContain("1 saved");
+  await act(async () => row().click());
+  await click('[aria-pressed="false"]');
+  expect(dialog().textContent).toContain("git status");
+  expect(dialog().textContent).toContain("/project");
+  await click("[data-panel-action]");
+  expect(fetch).toHaveBeenCalledTimes(2);
+  vi.mocked(fetch).mockResolvedValueOnce(Response.json({}, { status: 500 }));
+  await click("[data-confirm-revoke]");
+  expect(dialog().querySelector('[role="alert"]')).not.toBeNull();
+  expect(row().textContent).toContain("1 saved");
+  await click("[data-confirm-revoke]");
+  expect(fetch).toHaveBeenLastCalledWith("/api/bots/minutes/command-allowlist/a%2Fb", expect.objectContaining({ method: "DELETE" }));
+  expect(row().textContent).toContain("0 saved");
+  expect(dialog().textContent).not.toContain("git status");
+  expect(fixture.patch).not.toHaveBeenCalled();
+});
+
+it.each(["remote", "member"])("does not fetch or present commands for a %s client", async client => {
+  fixture.admin = client === "remote";
+  if (fixture.admin) window.ogb = { remoteClient: { active: true } } as typeof window.ogb;
+  await render({ alwaysAllow: [key] });
+  await act(async () => row().click());
+  expect(dialog().textContent).not.toContain("Commands");
+  expect(fetch).not.toHaveBeenCalled();
+});
+
+it("discards late command results when the panel changes Bots", async () => {
+  const first = Promise.withResolvers<Response>();
+  vi.mocked(fetch).mockReturnValueOnce(first.promise);
+  await render();
+  await act(async () => row().click());
+  await render({ id: "other" });
+  await act(async () => first.resolve(Response.json({ rules: [rule] })));
+  expect(dialog()).toBeNull();
+  expect(row().textContent).toContain("0 saved");
+});
+
+it("retries unavailable counts instead of claiming no commands", async () => {
+  vi.mocked(fetch).mockRejectedValueOnce(new Error("offline"));
+  await render();
+  expect(row().textContent).not.toContain("0 saved");
+  await act(async () => row().click());
+  await click('[role="alert"] button');
+  expect(row().textContent).toContain("0 saved");
 });
 
 it("keeps a saved Custom mode locked without a trusted desktop", async () => {

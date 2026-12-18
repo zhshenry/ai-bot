@@ -7,6 +7,7 @@ import { scheduleLabel } from "@/lib/schedule-label";
 import type { Bot } from "@/state/store";
 import { sameFields, useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { RoutineEditor } from "../RoutinesPage";
+import { ConfirmDialog } from "../ConfirmDialog";
 import { Layer } from "../Layer";
 import { BotSwitch, Card, NoteRow, RowIcon } from "./rows";
 import { usePopoverDismiss } from "@/hooks/use-popover-dismiss";
@@ -18,6 +19,8 @@ export function OverviewRoutines({ bot, routines }: { bot: Bot; routines: Routin
   const dispatch = useStoreDispatch();
   const state = useStoreSelector(s => ({ config: s.config, load: s.routinesLoadState }), sameFields);
   const [editing, setEditing] = useState<Routine | "new" | null>(null);
+  const [deleteId, setDeleteId] = useState<string | null>(null);
+  const deleting = routines.find(routine => routine.id === deleteId);
   const entry = useRef<HTMLButtonElement | null>(null);
   const addEntry = useRef<HTMLButtonElement | null>(null);
   const [menu, setMenu] = useState<{ id: string; left: number; top: number } | null>(null);
@@ -64,7 +67,7 @@ export function OverviewRoutines({ bot, routines }: { bot: Bot; routines: Routin
           || (routine.failureStreak ? t("routines.failureStreak", { count: routine.failureStreak }) : null)
           || (routine.noStartStreak ? t("routines.noStartStreak", { count: routine.noStartStreak }) : null);
         const schedule = scheduleLabel(routine.schedule);
-        return <div key={routine.id} data-panel-routine={routine.id} className="flex min-h-[68px] items-center gap-3 pr-3.5"
+        return <div key={routine.id} data-panel-routine={routine.id} className="flex min-h-[68px] items-center gap-3 pr-3.5 hover:bg-ink/[0.03]"
           onContextMenu={event => { event.preventDefault(); event.stopPropagation(); showMenu(routine, event.currentTarget, event.clientX, event.clientY); }}
           onKeyDown={event => {
             if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return;
@@ -72,7 +75,7 @@ export function OverviewRoutines({ bot, routines }: { bot: Bot; routines: Routin
             const box = event.currentTarget.getBoundingClientRect();
             showMenu(routine, event.currentTarget, box.left + 8, box.bottom);
           }}>
-          <button type="button" onClick={event => openEditor(event.currentTarget, routine)} className="flex min-w-0 flex-1 items-center gap-2.5 py-3 pl-3.5 text-left hover:bg-ink/[0.03]">
+          <button type="button" onClick={event => openEditor(event.currentTarget, routine)} className="flex min-w-0 flex-1 items-center gap-2.5 py-3 pl-3.5 text-left">
             <RowIcon icon={Clock3} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[14px] font-medium text-ink" title={routine.name}>{routine.name}</span>
@@ -103,13 +106,21 @@ export function OverviewRoutines({ bot, routines }: { bot: Bot; routines: Routin
         onClick={() => { closeMenu(); if (menuEntry.current) openEditor(menuEntry.current, selected); }}><MessageCircle size={16} className="text-ink-secondary" />{t("routines.edit")}</button>
       <div role="separator" className={MENU_ITEM_SEPARATOR} />
       <button type="button" role="menuitem" disabled={state.config?.routinesUnreadable} className={`${MENU_ITEM} text-danger hover:bg-danger/10 disabled:opacity-50`}
-        onClick={() => {
-          closeMenu();
-          if (!window.confirm(t("routines.event.deleteConfirm", { title: selected.name }))) return;
-          dispatch({ type: "deleteRoutine", routineId: selected.id });
-          addEntry.current?.focus();
-        }}><Trash2 size={16} />{t("routines.delete")}</button>
+        onClick={() => { closeMenu(); setDeleteId(selected.id); }}><Trash2 size={16} />{t("routines.delete")}</button>
     </div></Layer>}
+    {deleting && <ConfirmDialog open title={t("routines.deleteTitle")} icon={<Trash2 size={18} />}
+      body={<>
+        <span className="block max-h-[25dvh] overflow-y-auto text-[14px] font-medium text-ink [overflow-wrap:anywhere]">{deleting.name}</span>
+        <span className="mb-3 block [overflow-wrap:anywhere]">{scheduleLabel(deleting.schedule)}</span>
+        {t("routines.deleteBody")}
+      </>}
+      confirmLabel={t("routines.delete")} confirmDisabled={state.config?.routinesUnreadable}
+      returnFocusRef={addEntry} onCancel={() => setDeleteId(null)}
+      onConfirm={() => {
+        setDeleteId(null);
+        dispatch({ type: "deleteRoutine", routineId: deleting.id });
+        queueMicrotask(() => addEntry.current?.focus());
+      }} />}
     {editing && <Layer modal><RoutineEditor key={editing === "new" ? "new" : editing.id} routine={editing === "new" ? undefined : editing} bots={[bot]} lockedBotId={bot.id} onClose={closeEditor} onLogs={editing === "new" ? undefined : () => {
       dispatch({ type: "showRoutines", section: "logs", botId: bot.id, routineId: editing.id });
       setEditing(null);

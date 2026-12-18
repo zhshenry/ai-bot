@@ -18,6 +18,7 @@ const sha512 = bytes => createHash("sha512").update(bytes).digest("base64");
 
 for (const scenario of [
   { name: "verifies bytes before the install handoff" },
+  { name: "preserves the preparation capability and verified installer path", stage: true },
   { name: "rejects changed bytes", corrupt: true },
   { name: "stable clients skip the newer numeric prerelease", feed: ["0.3.0", "0.2.0"] },
   { name: "opted-in clients receive the numeric prerelease", allowPrerelease: true, feed: ["0.3.0", "0.2.0"], expectedVersion: "0.3.0" },
@@ -50,7 +51,7 @@ for (const scenario of [
     } else if (/\/releases\/download\/v[^/]+\/(latest|rc)\.yml$/.test(path)) {
       const version = /\/download\/v([^/]+)\//.exec(path)[1], name = `AI-Bot-${version}-setup.exe`;
       if (!path.endsWith("/latest.yml")) { res.writeHead(404).end(); return; }
-      res.end(`version: ${version}\nfiles:\n  - url: ${name}\n    sha512: ${sha512(bytes)}\n    size: ${bytes.length}\npath: ${name}\nsha512: ${sha512(bytes)}\nreleaseDate: 2026-11-28T00:00:00.000Z\n`);
+      res.end(`version: ${version}\nfiles:\n  - url: ${name}\n    sha512: ${sha512(bytes)}\n    size: ${bytes.length}\npath: ${name}\nsha512: ${sha512(bytes)}\nreleaseDate: 2026-11-28T00:00:00.000Z\n${scenario.stage ? "aiBotStage: 1\n" : ""}`);
     } else if (path === `/zhshenry/ai-bot/releases/download/v${expectedVersion}/${installer}`) {
       res.setHeader("content-length", bytes.length); res.end(corrupt ? Buffer.alloc(bytes.length, 74) : bytes);
     } else { res.writeHead(404).end(); }
@@ -79,7 +80,17 @@ for (const scenario of [
   const installations = [];
   driver.spawnLog = async (file, args) => { installations.push({ file, args, sha512: sha512(readFileSync(driver.installerPath)) }); };
   let state = { status: "idle" };
-  const coordinator = createUpdaterCoordinator(driver, patch => { state = { ...state, ...patch }; }, { createCancellationToken: () => new CancellationToken() });
+  const coordinator = createUpdaterCoordinator(driver, patch => { state = { ...state, ...patch }; }, {
+    createCancellationToken: () => new CancellationToken(),
+    ...(scenario.stage ? {
+      checkWork: async () => ({ tasks: [], release() {} }),
+      prepare: async info => {
+        assert.equal(info.downloadedFile, driver.installerPath);
+        assert.equal(info.sha512, sha512(bytes));
+        return async () => { quits++; };
+      },
+    } : {}),
+  });
   await coordinator.check(true);
   if (expectedVersion === null) {
     assert.equal(state.status, "idle");
@@ -97,7 +108,12 @@ for (const scenario of [
   assert.equal(received.includes("/zhshenry/ai-bot/releases/latest"), !allowPrerelease);
   assert.ok(received.includes(`/zhshenry/ai-bot/releases/download/v${expectedVersion}/${installer}`));
   assert.equal(state.version, expectedVersion);
-  if (corrupt) {
+  if (scenario.stage) {
+    assert.equal(state.prepared, true);
+    await coordinator.install();
+    assert.equal(quits, 1);
+    assert.equal(installations.length, 0);
+  } else if (corrupt) {
     assert.equal(state.messageCode, "integrity");
   } else {
     assert.equal(sha512(readFileSync(driver.installerPath)), sha512(bytes));

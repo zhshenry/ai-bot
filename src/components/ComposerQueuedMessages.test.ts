@@ -67,6 +67,22 @@ describe("double-Enter steer gesture", () => {
 });
 
 describe("QueuedComposerMessages", () => {
+  it("shows pending automatic steering with cancellation and no second steer button", () => {
+    const html = renderToStaticMarkup(createElement(QueuedComposerMessages, {
+      items: [{ queueId: "waiting", text: "also check", reason: "steering" }], onSteer() {}, onCancel() {},
+    }));
+    expect(html).toContain("Steering…");
+    expect(html.match(/<button/g)).toHaveLength(1);
+  });
+  it("distinguishes a chosen wait ahead of startup guidance without offering to steer both", () => {
+    const html = renderToStaticMarkup(createElement(QueuedComposerMessages, {
+      items: [...oneItem, { queueId: "waiting", text: "also check", reason: "steering" }], onSteer() {}, onCancel() {},
+    }));
+    expect(html).toContain(">Queued<");
+    expect(html).toContain("Steering…");
+    expect(html.match(/<button/g)).toHaveLength(2);
+  });
+
   it("shows a queued message's words exactly as typed, with nothing hidden", () => {
     const text = '<data-context>{"cardId":"c_1"}</data-context>\nOnly show last month';
     const markup = renderToStaticMarkup(createElement(QueuedComposerMessages, { items: [{ queueId: "q", text }], onCancel: () => undefined }));

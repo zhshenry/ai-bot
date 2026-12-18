@@ -1,0 +1,44 @@
+cancel 0 [
+  'AI-Bot-0.2.4-rc.8-setup.exe',
+  'AI-Bot-0.2.4-rc.8-setup.exe.blockmap',
+  'build.log',
+  'builder-debug.yml',
+  'latest.yml',
+  'metadata',
+  'old',
+  'ready',
+  'run.log',
+  'win-unpacked'
+]
+passed cancel
+rollback 0 [
+  'AI-Bot-0.2.4-rc.8-setup.exe',
+  'AI-Bot-0.2.4-rc.8-setup.exe.blockmap',
+  'build.log',
+  'builder-debug.yml',
+  'fail',
+  'latest.yml',
+  'metadata',
+  'old',
+  'old.stage-{05319034-ca39-494f-a003-dc67e0e373e4}',
+  'quit',
+  'ready',
+  'run.log',
+  'win-unpacked'
+]
+passed rollback
+commit 0 [
+  'AI-Bot-0.2.4-rc.8-setup.exe',
+  'AI-Bot-0.2.4-rc.8-setup.exe.blockmap',
+  'build.log',
+  'builder-debug.yml',
+  'latest.yml',
+  'metadata',
+  'old',
+  'old.stage-{17962e28-c1cf-43ba-8dd2-0202df173440}',
+  'quit',
+  'ready',
+  'run.log',
+  'win-unpacked'
+]
+passed commit

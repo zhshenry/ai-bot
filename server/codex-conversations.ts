@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, realpathSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { mkdirSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import type { Socket } from "node:net";
 import { Duplex } from "node:stream";
 import WebSocket from "ws";
@@ -151,7 +151,7 @@ export async function resolveCodexNativeSelection(request: Request, requested: {
 }
 
 export async function withCodexConversationRpc<T>(
-  cli: string, environment: Record<string, string>, signal: AbortSignal, use: (request: Request) => Promise<T>, shared = false,
+  cli: string, environment: Record<string, string>, signal: AbortSignal, use: (request: Request, reportedHome?: string) => Promise<T>, shared = false,
 ): Promise<T> {
   signal.throwIfAborted();
   const env = nativeCliEnvironment(environment), home = codexHome(env);
@@ -232,9 +232,9 @@ export async function withCodexConversationRpc<T>(
         }
       });
     }
-    await request("initialize", { clientInfo: { name: "aibot_conversations", version: "1" }, capabilities: { experimentalApi: true } });
+    const initialized = await request("initialize", { clientInfo: { name: "aibot_conversations", version: "1" }, capabilities: { experimentalApi: true } });
     send({ method: "initialized", params: {} });
-    return await use(request);
+    return await use(request, initialized?.codexHome);
   } finally {
     clearTimeout(timer); signal.removeEventListener("abort", abort); fail(new Error("Codex conversation query ended."));
     socket?.terminate();
@@ -242,42 +242,117 @@ export async function withCodexConversationRpc<T>(
   }
 }
 
-/** Codex app-server queries use the connected source's native home, without loading or resuming its threads. */
+function sharedHome(environment: Record<string, string>) {
+  const env = nativeCliEnvironment(environment), home = codexHome(env);
+  if (!home || env.CODEX_SQLITE_HOME && relative(home, env.CODEX_SQLITE_HOME)) return;
+  try {
+    // On Windows an AF_UNIX socket can appear in readdir but fail an ordinary file existence check.
+    if (readdirSync(join(home, "app-server-control")).includes("app-server-control.sock")) return home;
+  } catch { return; }
+}
+
+async function accountKey(request: Request) {
+  const { account } = await request("account/read", { refreshToken: false });
+  if (account?.type !== "chatgpt" || typeof account.email !== "string" || !account.email.trim()) return;
+  return digest(JSON.stringify([account.email, account.accountId ?? null]));
+}
+
+function hasStoredIdentity(thread: any) {
+  return !!thread && !thread.ephemeral && typeof thread.path === "string" && isAbsolute(thread.path) && Number.isFinite(thread.createdAt);
+}
+
+function sameStoredThread(saved: any, live: any) {
+  return hasStoredIdentity(saved) && !!live && !live.ephemeral && saved.id === live.id && saved.cwd === live.cwd &&
+    saved.modelProvider === live.modelProvider && saved.path === live.path && saved.createdAt === live.createdAt;
+}
+
+function sameLoadedThread(saved: any, live: any) {
+  return sameStoredThread(saved, live) && ["active", "idle"].includes(live.status?.type);
+}
+
+async function verifiedPeer<T>(cli: string, environment: Record<string, string>, signal: AbortSignal, key: string,
+  use: (request: Request) => Promise<T>) {
+  const home = sharedHome(environment);
+  if (!home) return;
+  return withCodexConversationRpc(cli, environment, signal, async (request, peer) => {
+    if (typeof peer !== "string" || !isAbsolute(peer) || relative(home, peer) || await accountKey(request) !== key) return;
+    return use(request);
+  }, true);
+}
+
 export async function renameCodexConversation(cli: string, environment: Record<string, string>, prior: CodexConversation, title: string, signal: AbortSignal, assertCurrent: () => void) {
   const threadId = prior.id;
   let submitted = false;
+  const read = async (request: Request) => {
+    const raw = (await request("thread/read", { threadId, includeTurns: false })).thread;
+    const chat = codexConversation(raw);
+    assertCurrent();
+    if (chat.id !== threadId || chat.ephemeral || chat.cwd !== prior.cwd || chat.modelProvider !== prior.modelProvider) throw new Error("Codex target changed.");
+    return raw;
+  };
+  const apply = async (request: Request, current: any) => {
+    if (codexConversation(current).title !== prior.title) throw new Error("Codex title changed during approval. Refresh before renaming.");
+    if (current.name === title) return;
+    assertCurrent();
+    submitted = true;
+    await request("thread/name/set", { threadId, name: title });
+    if ((await read(request)).name !== title) throw new Error("Codex title was not verified.");
+  };
   try {
-    return await withCodexConversationRpc(cli, environment, signal, async request => {
-      const read = async () => {
-        const raw = (await request("thread/read", { threadId, includeTurns: false })).thread;
-        const chat = codexConversation(raw);
-        assertCurrent();
-        if (chat.id !== threadId || chat.ephemeral || chat.cwd !== prior.cwd || chat.modelProvider !== prior.modelProvider) throw new Error("Codex target changed.");
-        return { chat, name: raw.name };
-      };
-      const current = await read();
-      if (current.chat.title !== prior.title) throw new Error("Codex title changed during approval. Refresh before renaming.");
-      if (current.name !== title) {
-        assertCurrent();
-        submitted = true;
-        await request("thread/name/set", { threadId, name: title });
-        if ((await read()).name !== title) throw new Error("Codex title was not verified.");
-      }
-      return { status: "renamed", threadId, title };
+    const candidate = await withCodexConversationRpc(cli, environment, signal, async request => {
+      const saved = await read(request);
+      const key = sharedHome(environment) && saved.name !== title && hasStoredIdentity(saved) ? await accountKey(request).catch(() => undefined) : undefined;
+      if (key && codexConversation(saved).title === prior.title) return { key, saved };
+      await apply(request, saved);
     });
+    let shared = false;
+    if (candidate) {
+      let matched = false;
+      try {
+        const probe = AbortSignal.any([signal, AbortSignal.timeout(6000)]);
+        shared = !!await verifiedPeer(cli, environment, probe, candidate.key, async request => {
+          assertCurrent();
+          const live = (await request("thread/read", { threadId, includeTurns: false })).thread;
+          if (!sameLoadedThread(candidate.saved, live)) return false;
+          matched = true;
+          if (await accountKey(request) !== candidate.key) throw new Error("Codex account changed before rename.");
+          await apply(request, live);
+          return true;
+        });
+      } catch (error) {
+        if (matched || submitted || signal.aborted) throw error;
+      }
+      assertCurrent();
+      await withCodexConversationRpc(cli, environment, signal, async request => {
+        if (await accountKey(request) !== candidate.key) throw new Error("Codex account changed during rename.");
+        const current = await read(request);
+        if (!sameStoredThread(candidate.saved, current)) throw new Error("Codex target changed during rename.");
+        if (shared) {
+          if (current.name !== title) throw new Error("Codex saved name was not verified.");
+        } else await apply(request, current);
+      });
+    }
+    return { status: "renamed", threadId, title, source: shared ? "shared-server" : "local-history", desktopSync: "unverified",
+      instruction: "The native name is saved. Desktop may still display the old title. Do not repeat the rename or claim the sidebar refreshed." };
   } catch (error) {
     if (!submitted) throw error;
-    return { status: "unverified", threadId, instruction: "Read the title before any further action. Do not replay this rename." };
+    return { status: "unverified", threadId, desktopSync: "unverified", instruction: "Read the title before any further action. Do not replay this rename." };
   }
 }
 
-export function readCodexConversations(cli: string, environment: Record<string, string>, query: Query, signal: AbortSignal): Promise<any> {
-  return withCodexConversationRpc(cli, environment, signal, async (request) => {
+export async function readCodexConversations(cli: string, environment: Record<string, string>, query: Query, signal: AbortSignal): Promise<any> {
+  const saved: any[] = [];
+  let key: string | undefined;
+  const result = await withCodexConversationRpc(cli, environment, signal, async (request) => {
     const limit = Math.max(1, Math.min(50, Math.trunc(query.limit || 20)));
     if (query.action === "list") {
       // Codex 0.167 defaults to CLI/VS Code sources; Desktop app-server history needs an explicit source filter.
       const result = await request("thread/list", { cursor: query.cursor, limit, modelProviders: [], sortKey: "updated_at",
         sourceKinds: ["cli", "vscode", "exec", "appServer", "subAgent", "subAgentReview", "subAgentCompact", "subAgentThreadSpawn", "subAgentOther", "unknown"] });
+      if (result.data?.length && sharedHome(environment)) {
+        key = await accountKey(request).catch(() => undefined);
+        saved.push(...result.data);
+      }
       return { threads: (result.data ?? []).map(codexConversation), nextCursor: result.nextCursor ?? null, order: "updatedAt-desc" };
     }
     if (!query.threadId?.trim()) throw new Error("Provide the exact Codex threadId returned by the conversation list.");
@@ -285,6 +360,10 @@ export function readCodexConversations(cli: string, environment: Record<string, 
     const thread = codexConversation(result.thread);
     if (thread.id !== query.threadId) throw new Error("Codex returned a different conversation. No conversation was changed.");
     if (query.action === "inspect") return thread;
+    if (sharedHome(environment)) {
+      key = await accountKey(request).catch(() => undefined);
+      saved.push(result.thread);
+    }
     let history;
     try { history = await request("thread/turns/list", { threadId: thread.id, cursor: query.cursor, limit, itemsView: "full", sortDirection: "desc" }); }
     catch (error) {
@@ -305,4 +384,20 @@ export function readCodexConversations(cli: string, environment: Record<string, 
     }
     throw error;
   });
+  if (!key) return result;
+  const runtime = await verifiedPeer(cli, environment, AbortSignal.any([signal, AbortSignal.timeout(3500)]), key, async request => {
+    const loaded = await request("thread/loaded/list", { limit: 100 });
+    const matches = saved.filter(row => loaded.data.includes(row.id)).slice(0, 10);
+    const sessions = [];
+    for (const row of matches) {
+      const live = (await request("thread/read", { threadId: row.id, includeTurns: false })).thread;
+      if (sameLoadedThread(row, live)) {
+        const { id, status, activeFlags } = codexConversation(live);
+        sessions.push({ id, status, activeFlags });
+      }
+    }
+    return sessions.length ? { scope: "matching-loaded-threads-only", sessions, desktopSync: "unverified" } : undefined;
+  }).catch(() => undefined);
+  signal.throwIfAborted();
+  return runtime ? { ...result, sharedRuntime: runtime } : result;
 }

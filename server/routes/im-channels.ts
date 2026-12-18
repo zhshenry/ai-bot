@@ -46,7 +46,7 @@ export function createImChannelRoutes(channel: PrivateMessageChannel, id: ImChan
         if (body.groupBotId && id === "qq") channel.pair(body.code, body.groupBotId);
         else if (body.groupBotId) throw new Error("Group pairing requires QQ");
         else channel.pair(body.code);
-      } else if (id === "qq" && path === base + "/notifications" && method === "PATCH") {
+      } else if ((id === "qq" || id === "feishu") && path === base + "/notifications" && method === "PATCH") {
         const body = z.object({ accountId: z.string().uuid(), botId: z.string().min(1).nullable() }).strict().parse(await readBody(req));
         channel.notifyAccount(body.accountId, body.botId);
       } else {

@@ -153,6 +153,17 @@ describe("the inbox panel", () => {
     expect(listed()).toEqual([approvalRow.id, reportRow.id]);
   });
 
+  it("reserves the list scrollbar space for search and notifications when handled rows expand", async () => {
+    shown(inboxView([reportRow, ...Array.from({ length: 6 }, (_, i) => ({ ...settledRow, id: `done-${i}` }))]));
+    openInbox();
+    await mount(createElement(InboxPanel));
+    const scroller = document.querySelector("[data-inbox-list]")!.closest(".overflow-y-auto")!;
+    expect(scroller.querySelector('input[type="search"]')).not.toBeNull();
+    expect(scroller.classList.contains("[scrollbar-gutter:stable]")).toBe(true);
+    await click("[data-inbox-done-toggle]");
+    expect(scroller.querySelectorAll("[data-inbox-done] [data-inbox-row]")).toHaveLength(6);
+  });
+
   it("is a sheet at phone width", async () => {
     vi.stubGlobal("matchMedia", (query: string) => ({ matches: query.includes("max-width"), addEventListener() {}, removeEventListener() {} }));
     openInbox();

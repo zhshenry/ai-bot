@@ -27,6 +27,7 @@ interface QueueEntry {
     sendId?: string;
     dataContext?: Message["dataContext"];
     setup?: "guide" | "explicit";
+    startupGeneration?: string;
     reason?: SteerQueueReason;
     blockedBy?: "images";
     /** Queued by a bot running unattended: the drained turn inherits it (a queue is a delay, not a person at the keyboard). */
@@ -111,13 +112,13 @@ export function queueSteeredMessage(
   botId: string,
   threadId: string,
   text: string,
-  options: { prompt?: string; replyToId?: string; sendId?: string; blockedBy?: "images"; dataContext?: Message["dataContext"]; reason?: SteerQueueReason; unattended?: boolean; peerAsk?: Message["peerAsk"]; origin?: WorkOrigin; sender?: ResolvedSender; trigger?: UsageTrigger; callId?: string; via?: "call"; reaction?: string; fromApp?: Message["fromApp"]; relay?: Message["relay"]; rowId?: string; first?: boolean; queuedAt?: number; mentions?: string[]; aheadOfOthers?: string } = {},
+  options: { startupGeneration?: string; prompt?: string; replyToId?: string; sendId?: string; blockedBy?: "images"; dataContext?: Message["dataContext"]; reason?: SteerQueueReason; unattended?: boolean; peerAsk?: Message["peerAsk"]; origin?: WorkOrigin; sender?: ResolvedSender; trigger?: UsageTrigger; callId?: string; via?: "call"; reaction?: string; fromApp?: Message["fromApp"]; relay?: Message["relay"]; rowId?: string; first?: boolean; queuedAt?: number; mentions?: string[]; aheadOfOthers?: string } = {},
   setup?: "guide" | "explicit",
 ): QueuedSteer {
   const id = newId();
   const entry = queues.get(threadId) ?? { botId, items: [] };
   if (entry.botId !== botId) throw new Error("queued task belongs to another bot");
-  const item = {
+  const item: QueueEntry["items"][number] = {
     messageId: id,
     text,
     prompt: options.prompt ?? text,
@@ -141,6 +142,10 @@ export function queueSteeredMessage(
     ...(options.mentions?.length ? { mentions: options.mentions } : {}),
   };
   saveChatFollowup({ id, kind: "bot", ownerId: botId, threadId, payload: item });
+  if (options.startupGeneration && !setup) {
+    item.startupGeneration = options.startupGeneration;
+    item.reason = "steering";
+  }
   // `first`: ahead of everything queued but the person's own messages sent before it; with `aheadOfOthers` (the person
   // whose request runs, where several people write), ahead of everyone else's too.
   const ahead = options.first ? entry.items.findIndex((other) => other.peerAsk !== undefined || other.unattended === true || other.queuedAt > item.queuedAt
@@ -150,6 +155,28 @@ export function queueSteeredMessage(
   queues.set(threadId, entry);
   changed();
   return { id };
+}
+
+export function takeStartupSteers(store: SteerStore, botId: string, threadId: string, generation: string, recorded?: (message: Message) => void): string[] {
+  const entry = queues.get(threadId);
+  if (!entry || entry.botId !== botId) return [];
+  const items = entry.items.filter(item => item.startupGeneration === generation);
+  if (!items.length) return [];
+  const ids = items.map(item => item.messageId);
+  settleChatFollowups(ids, "dispatching");
+  entry.items = entry.items.filter(item => item.startupGeneration !== generation);
+  if (!entry.items.length) queues.delete(threadId);
+  for (const item of items) {
+    const message = store.appendMessage(threadId, {
+      role: "user", kind: "text", text: item.text, steered: true,
+      queueId: item.messageId, sendId: item.sendId, replyToId: item.replyToId,
+      sender: item.sender, ...(item.dataContext ? { dataContext: item.dataContext } : {}),
+    });
+    recorded?.(message);
+  }
+  settleChatFollowups(ids, null);
+  changed();
+  return items.map(item => item.prompt);
 }
 
 export function queuedThreadPosition(botId: string, threadId: string): number | null {

@@ -189,6 +189,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
       } else {
         data = await readCodexConversations(input.config.cli, input.environment, { ...query, action: query.action === "bind" ? "inspect" : query.action }, signal);
         signal.throwIfAborted();
+        if (codex(query.application, parent).source !== source) throw new Error("The Codex history source changed. List conversations again.");
         if (query.action === "bind") {
           const thread = data as CodexConversation;
           assertCodexConversationIdle(thread, parent.onCodexDispatch);
@@ -310,7 +311,17 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
         if (creating) {
           const after = connected(id);
           if (!createdSession || after.input.config.cli !== input.config.cli || JSON.stringify(after.input.environment) !== environmentBefore) return { ok: false, text: [notice, "Native conversation creation or source is unverified. Read native history before retrying; no replacement was created."].filter(Boolean).join("\n") };
-          return { ok: completed.ok && !signal.aborted && !invalidNativeSession, text: JSON.stringify({ createdConversation: { id: createdSession, projectPath: project, scope: "native-engine", ...selected }, result: [output, notice].filter(Boolean).join("\n\n"), instruction: "This is the engine native session ID. Reuse this ID for continuation. Desktop window visibility depends on that app; no window control is implied." }) };
+          const created = { id: createdSession, projectPath: project, scope: "native-engine", ...selected };
+          let visibility;
+          if (definition.driverKind === "codex") {
+            const saved = await readCodexConversations(input.config.cli, input.environment, { action: "inspect", threadId: createdSession },
+              AbortSignal.any([signal, AbortSignal.timeout(5000)])).catch(() => undefined);
+            const current = connected(id).input;
+            if (current.config.cli !== input.config.cli || JSON.stringify(current.environment) !== environmentBefore) throw new Error("The Codex source changed after creation. Check the original session. Do not resend.");
+            visibility = { history: saved && !saved.ephemeral && saved.cwd === project ? "verified" : "unverified", desktopSync: "unverified" };
+          }
+          return { ok: completed.ok && !signal.aborted && !invalidNativeSession, text: JSON.stringify({ createdConversation: { ...created, ...visibility }, result: [output, notice].filter(Boolean).join("\n\n"),
+            instruction: visibility ? "Reuse the exact native ID. Execution, saved history and Desktop visibility are independent. Do not claim sidebar refresh or create a replacement." : "This is the engine native session ID. Reuse this ID for continuation. Desktop window visibility depends on that app; no window control is implied." }) };
         }
         return { ok: completed.ok && !signal.aborted, text: [selected && JSON.stringify(selected), output, notice].filter(Boolean).join("\n\n") };
       } finally { signal.removeEventListener("abort", abort);unsubscribe();try { await instance.dispose(); } finally { unlock(); } }

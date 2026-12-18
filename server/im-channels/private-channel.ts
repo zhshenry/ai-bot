@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { z } from "zod";
 import { feishuTableApi, parseTable, tableGrant, tableRequest, type TableGrant } from "./feishu-base.ts";
+import { sendRunner } from "./feishu-send.ts";
 import { tableRunner } from "./feishu-base-tool.ts";
 import type { ChannelStatus, ImChannelId } from "../../shared/im-channels.ts";
 import { redactSecretsInText } from "../redact.ts";
@@ -94,6 +95,7 @@ export class PrivateMessageChannel {
       channel: this.deps.channel, enabled: this.state.enabled, state: this.connectionState(),
       defaultForNewAccounts: this.recipient({ botId: null }, bots)?.id === botId,
       pairedPrivateForThisBot: routed.length - groups, pairedGroupsForThisBot: groups,
+      ...(this.deps.channel === "feishu" && { scheduledPrivateForThisBot: routed.filter(item => item.notifyBotId === botId && !item.group).length }),
       lastConversation: latest ? { receivedAt: latest.receivedAt, reply: latest.reply, replyAt: latest.replyAt } : null,
     };
   }
@@ -135,6 +137,17 @@ export class PrivateMessageChannel {
   revokeTable(id: string) {
     this.state.tables = this.state.tables?.filter(grant => grant.id !== id);
     this.save();
+  }
+  sendTool(botId: string) {
+    const transport = this.transport;
+    if (this.deps.channel !== "feishu" || !this.deps.supported || !transport?.sendPrivate) return;
+    const recipients = () => {
+      if (!this.state.enabled || this.transport !== transport || transport.state() !== "connected") return [];
+      const bots = this.deps.bots();
+      return this.state.accounts.filter(account => !account.group && this.recipient(account, bots)?.id === botId);
+    };
+    if (recipients().length) return sendRunner(recipients,
+      (suffix, text) => this.line("server.imChannels.feishuSend", { suffix, text }), transport.sendPrivate.bind(transport));
   }
   tableTool(botId: string, incoming?: { threadId: string; sendId?: string }) {
     if (this.deps.channel !== "feishu" || !this.state.tables?.length || !this.state.enabled || !this.deps.supported) return;
@@ -201,6 +214,8 @@ export class PrivateMessageChannel {
   close(): void { this.stopped = true; this.stop(); clearInterval(this.retryTimer); }
   setReception(botId: string | null): void {
     if (botId && !this.deps.bots().some(bot => bot.id === botId)) throw new Error("No such bot");
+    if (this.deps.channel === "feishu" && this.state.receptionBotId !== botId)
+      for (const account of this.state.accounts) if (!account.botId) account.notifyBotId = undefined;
     this.state.receptionBotId = botId; this.save();
   }
   pair(code: string, groupBotId?: string): void {
@@ -226,18 +241,26 @@ export class PrivateMessageChannel {
   }
   notifyAccount(id: string, botId: string | null): void {
     const account = this.state.accounts.find(one => one.id === id);
-    if (this.deps.channel !== "qq" || !account || account.group || (botId !== null && (account.botId !== botId || !this.deps.bots().some(bot => bot.id === botId)))) throw Error("Select a paired private Bot");
+    if (!account || account.group || !["qq", "feishu"].includes(this.deps.channel)) throw Error("Select a paired private Bot");
+    const bots = this.deps.bots();
+    const target = this.deps.channel === "qq" ? account.botId : this.recipient(account, bots)?.id;
+    if (botId !== null && (target !== botId || !bots.some(bot => bot.id === botId))) throw Error("Select a paired private Bot");
     account.notifyBotId = botId ?? undefined;
     this.save();
   }
   async notifyRoutine(run: RoutineRun): Promise<void> {
-    const qq = this.transport?.qq;
-    if (!qq || this.deps.channel !== "qq" || run.manual || run.triggerSource !== "schedule" || run.target !== "bot" || run.resultMode === "silent" || !run.finishedAt) return;
+    const transport = this.transport;
+    if (!transport || !this.state.enabled || !this.deps.supported) return;
+    const qq = this.deps.channel === "qq" ? transport.qq : undefined;
+    const push = qq ? (id: string, text: string) => qq.push(id, text)
+      : this.deps.channel === "feishu" ? transport.sendPrivate?.bind(transport) : undefined;
+    if (!push || run.manual || run.triggerSource !== "schedule" || run.target !== "bot" || run.resultMode === "silent" || !run.finishedAt) return;
     if (run.status !== "completed" && run.status !== "failed" && run.status !== "missed" && run.status !== "cancelled") return;
     const bot = this.deps.bots().find(bot => bot.id === run.botId);
     if (!bot) return;
     for (const account of this.state.accounts) {
-      if (this.transport?.qq !== qq || account.group || account.notifyBotId !== run.botId || account.botId !== run.botId || account.notified?.includes(run.id)) continue;
+      if (this.transport !== transport || account.group || account.notifyBotId !== run.botId || account.notified?.includes(run.id)) continue;
+      if (qq ? account.botId !== run.botId : this.recipient(account, this.deps.bots())?.id !== run.botId) continue;
       account.notified = [...(account.notified ?? []).slice(-199), run.id];
       const result = this.line(({
         completed: "server.imChannels.routine.completed", failed: "server.imChannels.routine.failed",
@@ -245,7 +268,8 @@ export class PrivateMessageChannel {
       } as const)[run.status], { name: run.routineName, bot: bot.name });
       try {
         this.save();
-        await qq.push(account.openId, redactSecretsInText(result + (run.status === "completed" && run.output ? "\n" + Array.from(run.output).slice(0, 800).join("") : "")));
+        const text = redactSecretsInText(result + (run.status === "completed" && run.output ? "\n" + Array.from(run.output).slice(0, 800).join("") : ""));
+        await push(account.openId, text, createHash("sha256").update(account.id + ":" + run.id).digest("hex").slice(0, 32));
       } catch { this.error = true; }
     }
   }

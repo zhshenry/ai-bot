@@ -1,4 +1,6 @@
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import { WebSocketServer } from "ws";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -39,11 +41,109 @@ beforeEach(() => {
 });
 afterEach(() => removeTempDir(scratch));
 
+async function sharedFixture() {
+  const home = environment.CODEX_HOME;
+  mkdirSync(join(home, "app-server-control"));
+  writeFileSync(join(home, "app-server-control", "app-server-control.sock"), "fixture");
+  const data = state();
+  data.account = { type: "chatgpt", email: "fixture@example.invalid" };
+  Object.assign(data.threads[0], { path: join(home, "sessions", "alpha.jsonl"), createdAt: 1234 });
+  save(data);
+  const http = createServer();
+  await new Promise<void>(resolve => http.listen(0, "127.0.0.1", resolve));
+  const address = http.address();
+  if (!address || typeof address === "string") throw new Error("Expected a shared fixture port.");
+  environment.FAKE_CODEX_PROXY_PORT = String(address.port);
+  const socket = new WebSocketServer({ server: http });
+  const peer = {
+    home, account: data.account, thread: { ...data.threads[0], status: { type: "active" } }, drop: false, persist: true, methods: [] as string[],
+    close() { for (const client of socket.clients) client.terminate(); socket.close(); http.close(); },
+  };
+  socket.on("connection", client => client.on("message", bytes => {
+    const { id, method, params } = JSON.parse(bytes.toString());
+    if (id === undefined) return;
+    peer.methods.push(method);
+    const reply = (result: unknown) => client.send(JSON.stringify({ id, result }));
+    switch (method) {
+      case "initialize": reply({ codexHome: peer.home }); break;
+      case "account/read": reply({ account: peer.account }); break;
+      case "thread/loaded/list": reply({ data: ["alpha", "other"] }); break;
+      case "thread/read": reply({ thread: peer.thread }); break;
+      case "thread/name/set": {
+        peer.thread.name = params.name;
+        if (peer.persist) {
+          const next = state();
+          next.threads[0].name = params.name;
+          save(next);
+        }
+        if (peer.drop) client.terminate(); else reply({});
+        break;
+      }
+      default: client.terminate();
+    }
+  }));
+  return peer;
+}
+
 describe("Codex native conversation management", () => {
+  const sharedRename = () => apps().control!({ application: "codex", action: "rename", title: "Changed", threadId: "alpha" }, parent, signal(), async () => true);
+  it("reports exact loaded activity separately and confirms shared rename in independent history", async () => {
+    const peer = await sharedFixture();
+    try {
+      for (const result of [await query("list"), await query("read", "alpha")]) {
+        expect(JSON.parse(result.text).sharedRuntime.sessions).toEqual([{ id: "alpha", status: "active" }]);
+        expect(result.text).not.toContain("fixture@example.invalid");
+        expect(result.text).not.toContain("alpha.jsonl");
+      }
+      const result = await sharedRename();
+      expect(JSON.parse(result.text)).toMatchObject({ status: "renamed", source: "shared-server", desktopSync: "unverified" });
+      expect(peer.methods.filter(m => m === "thread/name/set")).toHaveLength(1);
+      expect(calls().filter(c => c.method === "thread/name/set")).toHaveLength(0);
+      expect(state().threads[0].name).toBe("Changed");
+    } finally { peer.close(); }
+  });
+  it.each(["home", "account", "file", "notLoaded"])("never sends a write to an ineligible peer (%s)", async mismatch => {
+    const peer = await sharedFixture();
+    try {
+      if (mismatch === "home") peer.home = scratch;
+      if (mismatch === "account") peer.account.email = "another@example.invalid";
+      if (mismatch === "file") peer.thread.path = join(scratch, "another.jsonl");
+      if (mismatch === "notLoaded") peer.thread.status.type = "notLoaded";
+      expect(JSON.parse((await query("list")).text).sharedRuntime).toBeUndefined();
+      expect(JSON.parse((await sharedRename()).text).source).toBe("local-history");
+      if (mismatch === "home" || mismatch === "account") expect(peer.methods).not.toContain("thread/read");
+      expect(peer.methods).not.toContain("thread/name/set");
+      expect(calls().filter(c => c.method === "thread/name/set")).toHaveLength(1);
+    } finally { peer.close(); }
+  });
+  it("refuses a stale shared title without a local retry", async () => {
+    const peer = await sharedFixture();
+    try {
+      peer.thread.name = "Changed by another client";
+      await expect(sharedRename()).rejects.toThrow("Codex title changed during approval");
+      expect(peer.methods).not.toContain("thread/name/set");
+      expect(calls().some(c => c.method === "thread/name/set")).toBe(false);
+    } finally { peer.close(); }
+  });
+  it.each(["lost-ack", "unsaved"])("never replays a shared rename with %s", async fault => {
+    const peer = await sharedFixture();
+    try {
+      peer.drop = fault === "lost-ack";
+      peer.persist = fault !== "unsaved";
+      const result = await sharedRename();
+      expect(result.ok).toBe(false);
+      expect(JSON.parse(result.text).status).toBe("unverified");
+      expect(peer.methods.filter(m => m === "thread/name/set")).toHaveLength(1);
+      expect(calls().filter(c => c.method === "thread/name/set")).toHaveLength(0);
+    } finally { peer.close(); }
+  });
+
   it("renames once through the original RPC after approval, verifies the native name and refreshes an existing binding", async () => {
     await query("bind", "alpha");
     const rename = () => apps().control!({ application: "codex", action: "rename", title: "新标题", threadId: "alpha" }, parent, signal(), async details => details.previousTitle === "alpha project");
-    expect((await rename()).ok).toBe(true);
+    const result = await rename();
+    expect(result.ok).toBe(true);
+    expect(JSON.parse(result.text)).toMatchObject({ status: "renamed", source: "local-history", desktopSync: "unverified" });
     expect((await query("bindings")).text).toContain("新标题");
     expect(state().threads.map((t: any) => t.name)).toEqual(["新标题", "beta project"]);
     expect((await rename()).ok).toBe(false);
@@ -123,6 +223,15 @@ describe("Codex native conversation management", () => {
     await expect(codexNativeModels(async () => ({ data: [], nextCursor: "same" }))).rejects.toThrow("incomplete");
   });
 
+  it("keeps a successful turn separate from delayed history without creating a replacement", async () => {
+    save({ ...state(), allowCreate: true, hideHistory: true, models });
+    const result = await select({ create: true, projectPath: scratch, model: "next-model" });
+    expect(result.ok, result.text).toBe(true);
+    expect(JSON.parse(result.text).createdConversation).toMatchObject({ history: "unverified", desktopSync: "unverified" });
+    expect(calls().filter(c => c.method === "thread/start")).toHaveLength(1);
+    expect(calls().filter(c => c.method === "turn/start")).toHaveLength(1);
+  });
+
   it("lists selectable native IDs and creates a persistent conversation with the requested options", async () => {
     save({ ...state(), allowCreate: true, models });
     const catalog = await apps().conversations!({ application: "codex", action: "models" }, parent, signal());
@@ -134,7 +243,7 @@ describe("Codex native conversation management", () => {
     const result = await select({ create: true, projectPath: scratch, model: "next-model", effort: "persistent" });
     expect(result.ok, result.text).toBe(true);
     const created = JSON.parse(result.text).createdConversation;
-    expect(created).toMatchObject({ configuredModel: "next-model", requestedEffort: "persistent" });
+    expect(created).toMatchObject({ configuredModel: "next-model", requestedEffort: "persistent", history: "verified", desktopSync: "unverified" });
     expect(calls().find(call => call.method === "thread/start").params).toMatchObject({ model: "next-model", modelProvider: "fixture", ephemeral: false, cwd: created.projectPath });
     expect(calls().find(call => call.method === "turn/start").params).toMatchObject({ threadId: created.id, model: "next-model", effort: "persistent" });
   });

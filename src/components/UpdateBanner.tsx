@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Loader2, PackageOpen, RefreshCw, Sparkles, X } from "lucide-react";
-import { updaterMessage, useUpdaterState } from "@/lib/updater";
+import { updateHold, updaterMessage, useUpdaterState } from "@/lib/updater";
 import { productName } from "../lib/brand";
 import { t } from "@/lib/i18n";
 import { NoticeToast } from "./NoticeCard";
@@ -46,7 +46,7 @@ export function UpdateBanner({ sidebarIndicator = false }: UpdateBannerProps) {
   const [dismissed, setDismissed] = useState<string | null>(null);
   const [pending, setPending] = useState<"install" | "check" | null>(null);
   const status = s?.status;
-  useEffect(() => setPending(null), [status]);
+  useEffect(() => setPending(null), [status, s?.tasks]);
 
   if (s?.updated && ["idle", "checking", "downloading", "preparing"].includes(s.status)) {
     return <UpdatedLine version={s.updated} onSeen={() => void window.ogb?.updater?.seen?.().catch(() => {})} />;
@@ -77,7 +77,7 @@ export function UpdateBanner({ sidebarIndicator = false }: UpdateBannerProps) {
         ? t("update.banner.copyCommand")
         : s.installsByItself
           ? t("update.card.idleNote", { app: productName() })
-          : t("update.banner.restartToFinish")
+          : updateHold(s) ?? t("update.banner.restartToFinish")
       : installing
         ? handoff
           ? t("update.banner.copying")
@@ -136,7 +136,7 @@ export function UpdateBanner({ sidebarIndicator = false }: UpdateBannerProps) {
                 setPending("install");
                 void updater.install();
               }}
-              disabled={pending !== null}
+              disabled={pending !== null || Boolean(updateHold(s))}
               className={primaryAction}
             >
               {pending === "install" ? (
@@ -149,7 +149,7 @@ export function UpdateBanner({ sidebarIndicator = false }: UpdateBannerProps) {
                 </>
               ) : (
                 <>
-                  <RefreshCw size={13} /> {t("update.card.restart")}
+                  <RefreshCw size={13} /> {s.prepared ? t("update.work.restart") : t("update.card.restart")}
                 </>
               )}
             </button>

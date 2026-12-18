@@ -5,6 +5,7 @@ import { execFile } from "node:child_process";
 import { readdirSync, readFileSync, readlinkSync, realpathSync, rmSync, unlinkSync } from "node:fs";
 import { hostname } from "node:os";
 import { basename, isAbsolute, join, sep, win32 } from "node:path";
+import { WINDOWS_BROWSER_LAUNCHER } from "./browser-bundle-release.ts";
 
 /** `started` tells a process from a later one that reused its pid; a zombie has exited and counts as gone. */
 type ListedProcess = { ppid: number; pgid: number; zombie: boolean; started: string; args?: string };
@@ -284,7 +285,8 @@ function lockReleased(lock: string): boolean {
   catch (error) { return (error as NodeJS.ErrnoException).code === "ENOENT"; }
 }
 
-const heldWindowsProfiles = new Map<string, { browser: number; daemon: number; image: string; shell?: number }>();
+type WindowsLauncher = { pid: number; image: string };
+const heldWindowsProfiles = new Map<string, { browser: number; daemon: number; image: string; shell?: WindowsLauncher }>();
 
 /** Windows Chrome keeps `lockfile` in its profile open and undeletable while it runs. One whose daemon was killed keeps running
  * and makes every later launch on the profile exit with code 21 (profile in use), even after the app restarts, so it is
@@ -295,7 +297,7 @@ async function releaseWindowsProfile(dir: string, binaryPath?: string, chromePat
   if (lockReleased(lock)) { heldWindowsProfiles.delete(dir); return; }
   // The Chrome kept last time still runs under the same daemon: every process is not listed again on each turn.
   const held = heldWindowsProfiles.get(dir);
-  if (held && processAlive(held.browser) && await imageOf(held.daemon) === held.image && (held.shell === undefined || await imageOf(held.shell) === "cmd.exe")) return;
+  if (held && processAlive(held.browser) && await imageOf(held.daemon) === held.image && (!held.shell || await imageOf(held.shell.pid) === held.shell.image)) return;
   heldWindowsProfiles.delete(dir);
   const listing = await execText("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", WINDOWS_PROFILE_BROWSERS], { AI_BOT_BROWSER_PROFILE: dir }, 15_000);
   let rows: unknown;
@@ -303,11 +305,11 @@ async function releaseWindowsProfile(dir: string, binaryPath?: string, chromePat
   const flag = `--user-data-dir=${dir}`.toLowerCase();
   const text = (value: unknown) => typeof value === "string" ? value : "";
   const chromeImage = chromePath ? win32.basename(chromePath).toLowerCase() : undefined;
-  const isChrome = (name: string) => CHROMIUM_IMAGE.test(name) || name.toLowerCase() === chromeImage;
+  const isChrome = (name: string) => CHROMIUM_IMAGE.test(name) || (chromeImage !== WINDOWS_BROWSER_LAUNCHER && name.toLowerCase() === chromeImage);
   // A parent started after its child holds a reused pid: the child's own parent is gone.
   const parentOf = (name: unknown, parentStarted: unknown, started: unknown) =>
     text(name) && text(parentStarted) && text(parentStarted) <= text(started) ? text(name).toLowerCase() : "";
-  const browsers = (Array.isArray(rows) ? rows : [rows]).flatMap((row): { pid: number; started: string; daemonPid: number; shell?: number; daemon: string }[] => {
+  const browsers = (Array.isArray(rows) ? rows : [rows]).flatMap((row): { pid: number; started: string; daemonPid: number; shell?: WindowsLauncher; daemon: string }[] => {
     const {
       ProcessId: pid, ParentProcessId: ppid, CommandLine: line, Name: name, Started: started, ParentName: parent, ParentStarted: parentStarted,
       GrandparentId: gppid, GrandparentName: grandparent, GrandparentStarted: grandparentStarted,
@@ -319,8 +321,8 @@ async function releaseWindowsProfile(dir: string, binaryPath?: string, chromePat
     const daemon = parentOf(parent, parentStarted, started);
     // Rust's Command runs a .cmd launcher through cmd.exe, so that Chrome's daemon is the shell's parent. agent-browser 0.36
     // stops only its child on Windows: a Chrome whose shell it stopped is orphaned under a daemon that still runs.
-    if (daemon === "cmd.exe") {
-      return [{ pid: pid as number, started: started as string, daemonPid: gppid as number, shell: ppid as number, daemon: Number.isInteger(gppid) ? parentOf(grandparent, grandparentStarted, parentStarted) : "" }];
+    if (daemon === "cmd.exe" || daemon === WINDOWS_BROWSER_LAUNCHER) {
+      return [{ pid: pid as number, started: started as string, daemonPid: gppid as number, shell: { pid: ppid as number, image: daemon }, daemon: Number.isInteger(gppid) ? parentOf(grandparent, grandparentStarted, parentStarted) : "" }];
     }
     return [{ pid: pid as number, started: started as string, daemonPid: ppid as number, daemon }];
   });

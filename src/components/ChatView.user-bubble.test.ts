@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { setLocale } from "@/lib/i18n";
+import { serializeCitation } from "@/lib/citations";
 import type { Bot, InstanceInfo } from "@/state/store";
 
 const fixture = vi.hoisted(() => ({ colorMine: false, advanced: false }));
@@ -17,7 +18,6 @@ vi.mock("./DesktopCapabilities", () => ({
 vi.mock("@/lib/thread-preferences", () => ({ useShowThreads: () => false, useShowThreadsChoice: () => false, setShowThreads: vi.fn() }));
 
 vi.mock("@/lib/cloud-guest", () => ({ useCanWriteIn: () => true, useReactor: () => "user" }));
-vi.mock("./CitationUI", () => ({ CitationSelectionToolbar: () => null, SentCitations: () => null }));
 vi.mock("./ModelPicker", () => ({ ModelPicker: () => null }));
 vi.mock("./ApprovalModeSelector", () => ({ ApprovalModeSelector: () => null }));
 vi.mock("@/lib/user-bubble-preference", () => ({ useColorUserBubbles: () => fixture.colorMine }));
@@ -44,6 +44,18 @@ beforeEach(() => {
 });
 
 describe("bot-colored user bubbles", () => {
+  it.each(["", "Overall feedback"])("keeps each comment under its source and separate from '%s'", (body) => {
+    const quotes = ["Overlay", "Description", "Owner", "Severity"].map((quote, i) => serializeCitation({
+      kind: "citation", version: 1, id: String(i), quote, comment: "Note " + i, size: quote.length,
+      source: { ownerType: "bot", ownerId: bot.id, threadId: bot.threadId, messageId: "b", start: 0, end: quote.length, prefix: "", suffix: "" },
+    }));
+    const text = [...quotes, body].join("\n\n");
+    const html = renderToStaticMarkup(createElement(ChatView, { bot: { ...bot, messages: [{ ...bot.messages[0], text }] } }));
+    expect(html).toMatch(/>Overlay<.*Note 0.*>Description<.*Note 1.*>Owner<.*Note 2.*>Severity<.*Note 3/s);
+    expect(html.match(/Note \d/g)).toHaveLength(4);
+    if (body) expect(html.indexOf(body)).toBeGreaterThan(html.indexOf("Note 3"));
+  });
+
   it("uses the blue default portrait hue when the saved colour is chrome", () => {
     fixture.colorMine = true;
     const html = renderToStaticMarkup(createElement(ChatView, { bot: { ...bot, color: "chrome", mascotBody: "cursor" } }));

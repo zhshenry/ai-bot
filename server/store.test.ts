@@ -36,6 +36,44 @@ describe("Store", () => {
     rmSync(DATA_DIR, { recursive: true, force: true });
   });
 
+  it("clears only historical Chief report badges on restart and keeps the original reports", () => {
+    const store = new Store(selection);
+    const bot = store.createBot();
+    const opener = { botId: bot.id, name: bot.name, at: Date.now() };
+    const report = (title: string) => {
+      const { threadId } = store.createTask(bot.id, title, false, undefined, opener)!;
+      store.appendMessage(threadId, { role: "user", kind: "text", text: "Report",
+        peerAsk: { botId: "peer", name: "Ada", unattended: true, incident: { threadId: "failed" } } });
+      store.appendMessage(threadId, { role: "bot", kind: "text", text: "Checked" });
+      store.patchTask(bot.id, threadId, { unread: true });
+      return threadId;
+    };
+    const current = report("Problems to look at"), legacy = report("Team incidents");
+    const upgraded = new Store(selection);
+    expect(upgraded.bot(bot.id)?.unread).toBe(false);
+    for (const id of [current, legacy]) {
+      expect(upgraded.taskByThread(bot.id, id)?.unread).toBe(false);
+      expect(upgraded.activePath(id).map(line => line.text)).toEqual(["Report", "Checked"]);
+    }
+    expect(upgraded.patchTask(bot.id, legacy, { unread: true, title: "Report history" }, { turnEnd: true }))
+      .toMatchObject({ unread: false, title: "Report history" });
+    const held = upgraded.activePath(legacy).at(-1)!.id;
+    upgraded.patchTask(bot.id, legacy, { unread: true, heldUnread: held });
+    upgraded.appendMessage(current, { role: "bot", kind: "options",
+      card: { title: "Allow?", subtitle: "", options: ["Allow", "Deny"], requestId: "pending", tool: "Bash" } });
+    upgraded.patchTask(bot.id, current, { unread: true }, { turnEnd: true });
+    const mixed = upgraded.createTask(bot.id, "Problems to look at", false, undefined, opener)!;
+    upgraded.appendMessage(mixed.threadId, { role: "user", kind: "text", text: "Report",
+      peerAsk: { botId: "peer", name: "Ada", unattended: true, incident: { threadId: "failed" } } });
+    upgraded.appendMessage(mixed.threadId, { role: "user", kind: "text", text: "My question" });
+    upgraded.patchTask(bot.id, mixed.threadId, { unread: true }, { turnEnd: true });
+    upgraded.patchTask(bot.id, bot.threadId, { unread: true }, { turnEnd: true });
+    flushLaterSaves();
+    const restarted = new Store(selection);
+    expect(restarted.bot(bot.id)?.unread).toBe(true);
+    for (const id of [bot.threadId, mixed.threadId, current, legacy]) expect(restarted.taskByThread(bot.id, id)?.unread).toBe(true);
+  });
+
   it("starts new bots and their conversations at Ask, including after restart", () => {
     const store = new Store(selection);
     const bot = store.createBot();

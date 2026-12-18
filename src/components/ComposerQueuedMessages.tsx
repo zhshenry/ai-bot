@@ -72,6 +72,7 @@ export function QueuedComposerMessages({
   if (!items.length) return null;
 
   const multiple = items.length > 1;
+  const preparing = items.some(item => item.reason === "steering");
   const steerLabel = steering
     ? t("composer.queued.steering")
     : steerInterrupts
@@ -127,7 +128,10 @@ export function QueuedComposerMessages({
             <span dir="auto" className="min-w-0 flex-1 truncate text-[14px] text-ink" title={label}>
               {label}
             </span>
-            {index === 0 && onSteer && (
+            {preparing && (
+              <span className="shrink-0 text-[13px] text-ink-secondary">{t(item.reason === "steering" ? "composer.queued.steering" : "appTask.queued")}</span>
+            )}
+            {index === 0 && onSteer && !preparing && (
               <button
                 type="button"
                 onClick={onSteer}

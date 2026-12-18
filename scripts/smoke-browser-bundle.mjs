@@ -35,6 +35,7 @@ for (const component of ["engine", "chrome"]) {
   assert((await stat(paths[component])).isFile(), `Missing bundled ${component}`);
 }
 assert((await readdir(paths.licenses)).length > 0, "Missing bundled third-party notices");
+assert((await stat(paths.launcher)).isFile(), "Missing bundled browser launcher");
 assert((await stat(join(paths.directory, spec.chrome.license))).size > 0, "Missing Chromium license");
 assert((await stat(join(paths.directory, spec.chrome.about))).size > 0, "Missing Chromium notice");
 const enginePath = paths.engine;
@@ -119,6 +120,14 @@ async function run(command, args, childEnv, timeout = 30_000) {
     assert.equal(code, 0, `${args.join(" ")} failed (${signal ?? code}): ${errors || output}`);
     return output.trim();
   } finally { clearTimeout(timer); }
+}
+
+async function browserTerminals() {
+  const shell = join(env.SystemRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
+  const output = await run(shell, ["-NoProfile", "-NonInteractive", "-Command",
+    "$ErrorActionPreference='Stop'; Add-Type -Path $env:WINDOW_PROBE; [BrowserTerminals]::List()"],
+    { ...env, WINDOW_PROBE: join(import.meta.dirname, "testing", "BrowserTerminals.cs") });
+  return output.split(/\s+/).filter(Boolean);
 }
 
 function mcp(integration) {
@@ -250,7 +259,7 @@ try {
   assert.equal(status.kind, "ready", `Fresh-home runtime did not discover the bundle: ${JSON.stringify(status)}`);
   assert.equal(resolve(status.binaryPath), resolve(enginePath), "Runtime did not select the engine under test");
   const engineVersion = await run(enginePath, ["--version"], env);
-  const chromeVersion = await run(paths.chrome, ["--version"], env);
+  const chromeVersion = await run(paths.launcher, ["--version"], env);
   assert.equal(engineVersion, `agent-browser ${engineVersionExpected}`, `Unexpected engine version: ${engineVersion}`);
   assert(chromeVersion.includes(spec.chrome.version), `Unexpected Chromium version: ${chromeVersion}`);
 
@@ -272,11 +281,16 @@ try {
   const { refusalFor } = await import("../server/browser/egress/policy.ts");
   const rules = { host: "desktop", ownPort: () => false, botPort: async () => false, localNetwork: true, allowed: () => false };
   gate = await openGate({ decide: (target, addresses) => refusalFor(target, addresses, rules) });
+  const existing = process.platform === "win32" ? new Set(await browserTerminals()) : null;
+  async function openBrowser(client) {
+    await client.tool("agent_browser_open", { url });
+    if (existing) assert.deepEqual((await browserTerminals()).filter(id => !existing.has(id)), [], "Browser opened a visible Windows terminal");
+  }
   for (const name of ["alpha", "beta"]) {
     const integration = agentBrowserIntegration({ binaryPath: status.binaryPath,
       session: `aibot-${name[0]}-${randomBytes(4).toString("hex")}`,
       encryptionKey: randomBytes(32).toString("hex"), persistent: false, env, egressPort: gate.port });
-    assert.equal(resolve(integration.env.AGENT_BROWSER_EXECUTABLE_PATH ?? ""), resolve(paths.chrome), "MCP did not receive bundled Chromium");
+    assert.equal(resolve(integration.env.AGENT_BROWSER_EXECUTABLE_PATH ?? ""), resolve(paths.launcher), "MCP did not receive the bundled browser launcher");
     assert.equal(integration.env.AGENT_BROWSER_RESTORE_SAVE, "never");
     // Use the production preparation path. Guest preparation creates only
     // managed config; it must not prewarm a daemon and mask cold-start bugs.
@@ -289,7 +303,7 @@ try {
     client.proc.stdin.write(`${JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" })}\n`);
     const inventory = await client.request("tools/list");
     assert(inventory.tools.some((tool) => tool.name === "agent_browser_open"), "Browser tools missing from MCP core profile");
-    await client.tool("agent_browser_open", { url });
+    await openBrowser(client);
   }
   const [alpha, beta] = clients;
   assert.equal((await alpha.tool("agent_browser_get_title")).data.title, title);
@@ -332,7 +346,7 @@ try {
   // Upstream acknowledges close before its delayed daemon shutdown. Wait for
   // this exact owned process, otherwise reopen could race the old daemon.
   await waitForOwnedDaemonExit(previousDaemonPid);
-  await alpha.tool("agent_browser_open", { url });
+  await openBrowser(alpha);
   assert.notEqual(await ownedDaemonPid(alpha), previousDaemonPid, "Reopen reused the closed daemon");
   assert.equal((await alpha.tool("agent_browser_get_title")).data.title, title);
   assert.deepEqual((await alpha.tool("agent_browser_eval", { script: storage })).data.result, { local: null, cookie: "" }, "Guest state was restored after close");
@@ -347,6 +361,7 @@ try {
   const screenshotInfo = pngInfo(await readFile(screenshotPath));
   assert.deepEqual(pngInfo(Buffer.from(image.data, "base64")), screenshotInfo, "MCP image differs from screenshot file");
   report = { ok: true, target, engineMode: "packaged", engineVersion, chromeVersion, checks: ["fresh-home auto-discovery", "real MCP cold-start navigation", "title", "input and click", "loopback relay reads, ref box and screenshot", "same-MCP close and reopen", "PNG screenshot after restart", "two-bot cookie and localStorage isolation"], screenshot: screenshotInfo };
+  if (existing) report.checks.push("no new visible browser terminals after both cold starts and reopen");
 } catch (error) {
   failure = error;
   try { await failureDiagnostics(); } catch (diagnosticError) {

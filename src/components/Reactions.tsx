@@ -181,7 +181,7 @@ function Chips({ threadId, message, bots = [], align = "start", canReact = true 
       return { emoji, people: chose.map(nameOf), fresh: chose.some((reaction) => (reaction.at ?? 0) > justNow) };
     });
   return (
-    <div role="group" aria-label={t("chat.reactions")} className={cn("mt-1 flex flex-wrap gap-1", align === "end" ? "justify-end" : "justify-start")}>
+    <div role="group" aria-label={t("chat.reactions")} className={cn("mt-1 flex flex-wrap gap-1", align === "end" ? "justify-end" : "justify-start in-[.chat-transcript]:ps-1")}>
       {shown.map(({ emoji, people, fresh }) => {
         const label = t("chat.reaction.chip", { reaction: labelOf(emoji), people: people.join(", ") });
         const chip = cn(
@@ -191,7 +191,7 @@ function Chips({ threadId, message, bots = [], align = "start", canReact = true 
         );
         const face = (
           <>
-            <span aria-hidden="true">{emoji}</span>
+            <span aria-hidden="true" className={align === "start" ? "in-[.chat-transcript]:w-[18px] in-[.chat-transcript]:text-center" : undefined}>{emoji}</span>
             {people.length > 1 && <span aria-hidden="true" className="text-[12px] tabular-nums text-ink-secondary">{people.length}</span>}
           </>
         );

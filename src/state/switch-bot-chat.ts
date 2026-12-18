@@ -1,6 +1,5 @@
 import { api, ApiError } from "./api";
-import { t } from "@/lib/i18n";
-import type { Action, Bot } from "./store";
+import type { Bot } from "./store";
 
 export const SWITCH_MESSAGE_COUNT = 80;
 
@@ -25,8 +24,4 @@ export async function switchBotChat(
     const result = await open(main);
     return { ...result, returnedToMain: true };
   }
-}
-
-export function returnedToMainNotice(bot: Pick<Bot, "name">): Action {
-  return { type: "notice", notice: { kind: "note", botName: null, text: t("chat.returnedToContinuous", { name: bot.name }) } };
 }

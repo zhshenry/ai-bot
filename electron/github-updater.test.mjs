@@ -125,7 +125,9 @@ it("does not install during an idle or locked period", async () => {
   updater.startUpdater({ locked: () => true, idleMs: () => 10_000_000, typedAt: () => 0, shown: () => false, busy: () => null, work: async () => null, watch: () => {} });
   await vi.advanceTimersByTimeAsync(120_000);
   expect(driver.quitAndInstall).not.toHaveBeenCalled();
-  expect(readFileSync(new URL("./main.mjs", import.meta.url), "utf8")).toMatch(/startUpdater\(\)/);
+  const main = readFileSync(new URL("./main.mjs", import.meta.url), "utf8");
+  expect(main).toMatch(/startUpdater\(lock => checkUpdateWork\(/);
+  expect(main).not.toContain("createQuietInstall(");
 });
 
 it("persists the device's preview choice through guarded IPC and checks the selected channel", async () => {

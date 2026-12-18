@@ -13,25 +13,38 @@ import { parseCliControl } from "../native-cli-control.ts";
 const id = "officeace-desktop", version = "1.11.0", owner = "fixture-owner", origin = "https://127.0.0.1:45550";
 function fixture() {
   const row = { id: "local", title: "Original", createdBy: owner, projectPath: "default" };
-  const cloud = { ...row, id: "cloud-123", cloudChatId: "123", executionLocation: "cloud", cloudRuntime: "officeace" };
-  const state = { owner, row, cloud, showCloud: false, active: [] as string[], invocation: "turn", phase: "succeeded", pending: false, queued: false, status: "processing", lost: false, userMessageId: "user" };
+  const cloud = { ...row, id: "cloud-123", cloudChatId: "123", executionLocation: "cloud", cloudRuntime: "officeace", cloudAgentId: "agent", cloudStatus: "end", lastActiveAt: 123 };
+  const state = { owner, row, cloud, showCloud: false, available: true, eventId: "prompt", cloudQueue: false, active: [] as string[], invocation: "turn", phase: "succeeded", pending: false, queued: false, status: "processing", lost: false, userMessageId: "user" };
   const fetch = vi.fn(async (url: string, init: RequestInit) => {
     expect(init).toMatchObject({ mode: "same-origin", credentials: "same-origin", redirect: "error" });
     expect(url.startsWith(origin + "/api/")).toBe(true);
     const path = url.slice(origin.length + 5), body = JSON.parse(String(init.body || "{}"));
     if (path === "islogin") return Response.json({ islogin: true, sessionId: "private-session", userId: state.owner });
     if (path === "threads" && init.method === "POST") {
+      if (body.cloudRuntime) {
+        expect(body).toEqual({ cloudRuntime: "officeace", title: "New cloud" });
+        cloud.title = body.title;
+        return Response.json(cloud, { status: 201 });
+      }
       row.projectPath = body.projectPath;
       return Response.json(row, { status: 201 });
     }
     if (path === "threads") return Response.json({ threads: [row, ...(state.showCloud ? [cloud] : []), { ...row, id: "next" }, { ...row, id: "cloud-other" }, { ...row, createdBy: "someone" }] });
+    if (path === "cloud-chat/status") return Response.json({ available: state.available });
+    if (path === "threads/cloud-123/queue") return Response.json({
+      activeInvocations: cloud.cloudStatus === "running" ? ["agent"] : [], paused: false, queue: state.cloudQueue ? ["queued"] : [],
+    });
+    if (path === "threads/cloud-123/cancel" && init.method === "POST") {
+      cloud.cloudStatus = "end";
+      return Response.json({ ok: true, cloud: true, cancelledAgentIds: [] });
+    }
     if (path === "threads/cloud-other") return Response.json({}, { status: 404 });
     if (path === "threads/cloud-123") return Response.json(cloud);
     if (path === "messages?threadId=cloud-123") return Response.json({ messages: [
       { type: "user", id: "a", timestamp: 123, content: "first" },
       { type: "tool", id: "b", timestamp: 124, content: "private" },
       { type: "assistant", id: "c", timestamp: 125, content: "last", thinking: "private" },
-    ], events: ["private"], hasMore: true });
+    ], events: [{ type: "user.message", id: state.eventId }, "private"], hasMore: true });
     if (path === "threads/local/queue") return Response.json({ activeInvocations: state.active, paused: false, queue: state.queued ? ["next"] : [] });
     if (path === "threads/local/task-progress") return Response.json({ threadId: row.id, taskProgress: {
       agent: { threadId: row.id, agentId: "agent", status: "running", lastInvocationId: state.invocation },
@@ -48,6 +61,13 @@ function fixture() {
       return Response.json(row);
     }
     if (path === "messages") {
+      if (body.threadId === cloud.id) {
+        expect(init.method).toBe("POST");
+        expect(body).toEqual({ content: "Continue", idempotencyKey: expect.any(String), threadId: cloud.id });
+        if (state.lost) throw new Error("lost receipt");
+        return Response.json(state.status === "queued" ? { status: "queued", entryId: "cloud-queue-123" }
+          : { status: "accepted", userMessageId: "cloud-user-123" }, { status: 202 });
+      }
       expect(body).toEqual({ content: "Analyze", idempotencyKey: expect.any(String), threadId: row.id });
       if (state.lost) throw new Error("lost receipt");
       return Response.json({ status: state.status, userMessageId: "user", invocationId: "turn", clientRequestId: body.idempotencyKey, entryId: "queue" });
@@ -80,11 +100,11 @@ test("OfficeAce exposes only local owned chats and paginates without raw payload
   state.owner = "other";
   await expect(request("list")).rejects.toThrow("account");
 });
-test("OfficeAce cloud windows are account-scoped, bounded, read-only and never silently replay a cursor", async () => {
+test("OfficeAce cloud windows are account-scoped, bounded and never silently replay a cursor", async () => {
   const { request, state, fetch } = fixture(), sessionId = state.cloud.id;
   state.showCloud = true;
   expect(await request("list")).toMatchObject({ complete: false, cloudCoverage: "as-returned-by-desktop" });
-  expect((await request("list")).threads[1]).toMatchObject({ id: sessionId, readOnly: true, project: "cloud" });
+  expect((await request("list")).threads[1]).toMatchObject({ id: sessionId, cloud: true, project: "cloud" });
   const page = await request("read", { sessionId, limit: 1 });
   expect(page).toMatchObject({ nextCursor: "125:c", messages: [{ text: "last" }], truncated: true });
   expect(JSON.stringify(page)).not.toContain("private");
@@ -150,7 +170,7 @@ test("OfficeAce host uses desktop permissions, exact invocations and never repea
     expect(fetch.mock.calls.some(([,init]) => init.method === "DELETE")).toBe(false);
     const list = await coding.conversations!({ application: id, action: "list" }, parent, signal);
     expect(JSON.parse(list.text).complete).toBe(false);
-    await expect(coding.conversations!({ ...target, action: "bind", threadId: state.cloud.id }, parent, signal)).rejects.toThrow("read-only");
+    await expect(coding.conversations!({ ...target, action: "bind", threadId: state.cloud.id }, parent, signal)).rejects.toThrow("cannot be bound");
     state.active = ["agent"]; state.phase = "running";
     const active = await check();
     expect(active).toMatchObject({ status: "running", turnId: "turn", agentId: "agent" });
@@ -169,7 +189,50 @@ test("OfficeAce host uses desktop permissions, exact invocations and never repea
     state.lost = true;
     expect(JSON.parse((await run()).text).status).toBe("unverified");
     expect(fetch.mock.calls.filter(([url]) => url.endsWith("/api/messages"))).toHaveLength(4);
+    const create = { application: id, action: "cloud_create", title: "New cloud" } as const;
+    expect(parseCliControl(create)).toEqual(create);
+    expect(parseCliControl({ ...create, application: "trae-cn-desktop" })).toBeNull();
+    expect(parseCliControl({ ...create, message: "auto" })).toBeNull();
+    await expect(coding.control!(create, parent, signal, async () => false)).rejects.toThrow("Permission denied");
+    state.available = false;
+    expect((await coding.control!(create, parent, signal, approve)).ok).toBe(false);
+    expect(state.cloud.title).toBe("Original");
+    state.available = true;
+    expect(JSON.parse((await coding.control!(create, parent, signal, approve)).text)).toMatchObject({ status: "created", sessionId: state.cloud.id });
+    const cloudTarget = { application: id, threadId: state.cloud.id } as const;
+    const inspect = async () => JSON.parse((await coding.control!({ ...cloudTarget, action: "status" }, parent, signal, approve)).text);
+    const idle = await inspect();
+    expect(idle).toMatchObject({ status: "idle", cloudAction: "cloud_send" });
+    expect(JSON.stringify(idle)).not.toContain(state.eventId);
+    const send = { ...cloudTarget, action: "cloud_send", message: "Continue", sessionKey: idle.sessionKey, runtimeKey: idle.runtimeKey } as const;
+    expect(parseCliControl(send)).toEqual(send);
+    expect(parseCliControl({ ...send, threadId: "local" })).toBeNull();
+    await expect(coding.control!(send, parent, signal, async () => false)).rejects.toThrow("Permission denied");
+    const post = async () => JSON.parse((await coding.control!(send, parent, signal, approve)).text);
+    expect(await post()).toMatchObject({ status: "unverified" });
+    state.lost = false;
+    expect(await post()).toMatchObject({ status: "queued" });
+    state.status = "accepted";
+    expect(await post()).toMatchObject({ status: "accepted", messageId: "cloud-user-123" });
+    expect(fetch.mock.calls.filter(([url]) => url.endsWith("/api/messages"))).toHaveLength(7);
+    state.cloud.cloudStatus = "running";
+    state.cloudQueue = true;
+    expect((await inspect()).cloudAction).toBeUndefined();
+    state.cloudQueue = false;
+    state.cloud.cloudAgentId = "different";
+    expect((await inspect()).cloudAction).toBeUndefined();
+    state.cloud.cloudAgentId = "agent";
+    const running = await inspect();
+    expect(running).toMatchObject({ status: "running", cloudAction: "cloud_stop" });
+    const cancel = { ...cloudTarget, action: "cloud_stop", sessionKey: running.sessionKey, runtimeKey: running.runtimeKey } as const;
+    expect(parseCliControl({ ...cancel, runtimeKey: undefined })).toBeNull();
+    await expect(coding.control!(cancel, parent, signal, async () => { state.eventId = "replacement"; return true; })).rejects.toThrow("changed");
+    const fresh = { ...cancel, runtimeKey: (await inspect()).runtimeKey };
+    expect(JSON.parse((await coding.control!(fresh, parent, signal, approve)).text)).toMatchObject({ status: "stop-requested", observedInactive: true });
+    expect(approve).toHaveBeenCalledWith(expect.objectContaining({ scope: "entire cloud chat", threadId: state.cloud.id, account: owner }));
+    expect(fetch.mock.calls.filter(([url]) => url.endsWith("/cloud-123/cancel"))).toHaveLength(1);
     denied = true;
+    await expect(coding.control!(create, parent, signal, approve)).rejects.toThrow("cannot access");
     await expect(run()).rejects.toThrow("cannot access");
     use.disconnect();
     expect(use.status().connected).toBe(false);

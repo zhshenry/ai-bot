@@ -7,6 +7,7 @@ export type ChannelCredentials = AppCredentials | WeixinCredentials;
 export interface ReplyTarget { group?: boolean; openId: string; contextToken?: string; sequence?: number }
 export interface PrivateTextMessage { group?: boolean; media?: import("./qq-content.ts").QqMedia[]; quote?: string; messageId: string; chatId: string; openId: string; text: string; contextToken?: string }
 export interface ChannelTransport {
+  sendPrivate?(openId: string, text: string, uuid: string): Promise<void>;
   qq?: import("./qq.ts").QqActions;
   feishuIssue?(): FeishuIssue | undefined;
   start(): Promise<void>;

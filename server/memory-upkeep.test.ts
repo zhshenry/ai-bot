@@ -314,6 +314,25 @@ describe("the upkeep loop", () => {
 
   const memory = () => readFileSync(join(workspaceDir(BOT.id), "MEMORY.md"), "utf8");
 
+  it("reviews multiple batches on explicit request without running automatic upkeep or writing notes", async () => {
+    BOT.memoryUpkeep = false;
+    ensureWorkspace(BOT.id);
+    const notes = Array.from({ length: 41 }, (_, i) => "- 2026-12-18 · from chat X · Operation " + i).join("\n");
+    writeMemoryFile(BOT.id, notes);
+    const worker = upkeep();
+    const before = memory();
+    answers.push('{"remove":[]}', '{"remove":[{"id":0,"reason":"event"}]}');
+    const result = await worker.review(BOT.id, () => false);
+    expect(result?.groups[0].items).toEqual([{ line: 40, text: "Operation 40", reason: "event" }]);
+    expect(prompts).toHaveLength(2);
+    expect(prompts.join("")).not.toContain("from chat X");
+    expect(await worker.review(BOT.id, () => true)).toBeNull();
+    engine = null;
+    expect(await worker.review(BOT.id, () => false)).toBeNull();
+    expect(prompts).toHaveLength(2);
+    expect(memory()).toBe(before);
+  });
+
   it("does not relearn checkpoints or existing setup rules as facts, topics or profile entries", async () => {
     const text = "用户要求发送前逐次确认", state = "WeLink巡检水位 maxId=123";
     BOT.soul = "- " + text;

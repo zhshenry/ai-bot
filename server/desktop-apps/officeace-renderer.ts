@@ -6,7 +6,7 @@ async function officeAceRenderer(input: { operation: string; args: Record<string
   if (input.version !== "1.11.0" || root.desktopBridge?.platform !== "win32" || typeof root.desktopBridge.invoke !== "function") fail();
   const origin = root.location.origin;
   if (input.officeOrigin !== origin || !/^https?:\/\/127\.0\.0\.1:\d+$/.test(origin)) fail();
-  const call = async (path: string, method = "GET", body?: unknown) => {
+  const call = async (path: string, method = "GET", body?: unknown, expectedStatus?: number) => {
     if (root.location.origin !== origin) fail("changed");
     const result = await root.fetch(origin + "/api/" + path, {
       method, mode: "same-origin", credentials: "same-origin", redirect: "error", cache: "no-store",
@@ -14,7 +14,7 @@ async function officeAceRenderer(input: { operation: string; args: Record<string
       ...(body ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : {}),
     });
     if (result.status === 401 || result.status === 403) fail("login");
-    if (!result.ok || !result.headers.get("content-type")?.includes("application/json")) fail();
+    if (!result.ok || expectedStatus !== undefined && result.status !== expectedStatus || !result.headers.get("content-type")?.includes("application/json")) fail();
     return result.json();
   };
   if (operation === "release") return {};
@@ -31,7 +31,10 @@ async function officeAceRenderer(input: { operation: string; args: Record<string
   const summary = (row: any) => {
     if (!owned(row)) fail("account");
     return { id: row.id, title: String(row.title ?? "").slice(0, 300), account,
-      project: cloud(row) ? "cloud" : String(row.projectPath ?? "default"), readOnly: cloud(row),
+      project: cloud(row) ? "cloud" : String(row.projectPath ?? "default"), ...(cloud(row) ? { cloud: true,
+        agentId: typeof row.cloudAgentId === "string" && row.cloudAgentId.length <= 160 ? row.cloudAgentId : undefined,
+        cloudState: row.cloudStatus == null || ["running", "executing", "wait_user", "end"].includes(row.cloudStatus) ? row.cloudStatus : "unknown",
+      } : {}),
       ...(typeof row.preferredModel === "string" ? { model: row.preferredModel.slice(0, 200) } : {}),
       updatedAt: row.lastActiveAt ?? row.updatedAt, status: "unknown" };
   };
@@ -44,6 +47,20 @@ async function officeAceRenderer(input: { operation: string; args: Record<string
     if (args.cursor && !start) fail("changed");
     const rows = threads.slice(start, start + limit).map(summary);
     return { threads: rows, complete: false, cloudCoverage: "as-returned-by-desktop", ...(start + limit < threads.length ? { nextCursor: rows.at(-1).id } : {}) };
+  }
+  const verifyCloud = async () => {
+    if ((await call("cloud-chat/status")).available !== true) fail("offline");
+    const current = await call("islogin");
+    if (current.islogin !== true || current.needsReauth || current.userId !== account || input.account !== account) fail("account");
+  };
+  if (operation === "cloud_create") {
+    if (args.sessionId || typeof args.title !== "string" || !args.title.trim() || args.title.length > 200) fail();
+    await verifyCloud();
+    const created = await call("threads", "POST", { title: args.title, cloudRuntime: "officeace" }, 201);
+    if (!owned(created) || !cloud(created)) fail("changed");
+    const saved = await call("threads/" + created.id);
+    if (!owned(saved) || !cloud(saved) || saved.id !== created.id || saved.title !== args.title) fail("changed");
+    return { status: "created", sessionId: saved.id, title: args.title };
   }
   if (operation === "create") {
     if (!args.project || args.project === "default") fail();
@@ -60,18 +77,55 @@ async function officeAceRenderer(input: { operation: string; args: Record<string
     if (row.id !== args.sessionId || args.project !== undefined && args.project !== row.project) fail("changed");
     return row;
   };
+  const cloudPage = async () => {
+    const page = await call("messages?threadId=" + args.sessionId);
+    if (!Array.isArray(page.messages) || typeof page.hasMore !== "boolean" || page.messages.some((m: any) =>
+      !m || m.threadId != null && m.threadId !== args.sessionId || m.userId != null && m.userId !== account)) fail();
+    return page;
+  };
+  if (operation === "cloud_send" || operation === "cloud_stop") await verifyCloud();
   const row = await inspect();
-  if (row.readOnly) {
-    if (operation === "inspect") return row;
-    if (operation !== "read") fail();
+  if (row.cloud && operation !== "read") {
+    if (operation === "inspect" && !args.includeProgress) return row;
+    if (!["inspect", "cloud_send", "cloud_stop"].includes(operation)) fail();
+    const queue = await call(path + "/queue");
+    if (!Array.isArray(queue.queue) || !Array.isArray(queue.activeInvocations) || typeof row.agentId !== "string" || !row.agentId) fail();
+    const active = queue.activeInvocations;
+    const running = ["running", "executing"].includes(row.cloudState) && active.length === 1 && active[0] === row.agentId;
+    const waiting = row.cloudState === "wait_user" && !active.length;
+    const idle = row.cloudState === "end" && !active.length;
+    const status = running ? "running" : waiting ? "waiting" : idle ? "idle" : "unknown";
+    const page = await cloudPage();
+    if (!Array.isArray(page.events)) fail();
+    const last = page.events.findLast((event: any) => event?.type === "user.message");
+    const empty = !page.messages.length && !page.events.length && page.hasMore === false;
+    const target = typeof last?.id === "string" && /^[\w-]{1,160}$/.test(last.id) ? last.id : undefined;
+    const clear = queue.paused === false && !queue.queue.length;
+    const cloudAction = !clear ? undefined : running && target ? "cloud_stop"
+      : !active.length && (idle || waiting || empty && !row.cloudState) ? "cloud_send" : undefined;
+    const cloudTarget = JSON.stringify([row.id, row.title, row.agentId, row.model, row.cloudState, row.updatedAt, active, target, cloudAction]);
+    if (operation === "inspect") return { ...row, status, cloudAction, cloudTarget };
+    if (operation !== cloudAction || args.cloudTarget !== cloudTarget) fail("changed");
+    if (operation === "cloud_send") {
+      if (typeof args.message !== "string" || !args.message.trim() || args.message.length > 4000 || !id(args.jobId)) fail();
+      const receipt = await call("messages", "POST", { threadId: row.id, content: args.message, idempotencyKey: args.jobId }, 202);
+      if (receipt.status === "queued" && typeof receipt.entryId === "string" && /^cloud-queue-[\w-]{1,160}$/.test(receipt.entryId)) return { status: "queued" };
+      if (receipt.status !== "accepted" || typeof receipt.userMessageId !== "string" || !/^cloud-user-[\w-]{1,160}$/.test(receipt.userMessageId)) fail();
+      return { status: "accepted", messageId: receipt.userMessageId };
+    }
+    // OfficeAce 1.11 cancels a cloud chat, and can acknowledge even when upstream cancellation failed.
+    const receipt = await call(path + "/cancel", "POST");
+    if (receipt.cloud !== true || receipt.ok !== true) fail();
+    const after = await inspect();
+    const afterQueue = await call(path + "/queue");
+    return { status: "stop-requested", observedInactive: after.cloudState === "end" && Array.isArray(afterQueue.activeInvocations) && afterQueue.activeInvocations.length === 0 && Array.isArray(afterQueue.queue) && !afterQueue.queue.length };
   }
+  if (operation === "cloud_send" || operation === "cloud_stop") fail("changed");
   const history = async (cursor?: string) => {
     if (cursor && !/^\d{1,16}:[\w-]{1,160}$/.test(cursor)) fail();
     // OfficeAce 1.11 returns the same cloud window regardless of before/limit.
-    if (row.readOnly) {
-      const page = await call("messages?threadId=" + row.id);
-      if (!Array.isArray(page.messages) || typeof page.hasMore !== "boolean" || page.messages.some((m: any) =>
-        !m || m.threadId != null && m.threadId !== row.id || m.userId != null && m.userId !== account)) fail();
+    if (row.cloud) {
+      const page = await cloudPage();
       const visible = page.messages.filter((m: any) => m.type === "user" || m.type === "assistant");
       const keys = visible.map((m: any) => m.timestamp + ":" + m.id);
       const end = cursor ? keys.indexOf(cursor) : visible.length;
@@ -93,7 +147,7 @@ async function officeAceRenderer(input: { operation: string; args: Record<string
       return { id: m.id, role: m.type, text, timestamp: m.timestamp, ...(offset + text.length < m.content.length ? { nextTextOffset: offset + text.length } : {}) };
     });
     if (args.messageId && messages.length !== 1) fail("changed");
-    return { sessionId: row.id, messages, nextCursor, ...(row.readOnly ? { readOnly: true, truncated: page.truncated } : {}) };
+    return { sessionId: row.id, messages, nextCursor, ...(row.cloud ? { cloud: true, truncated: page.truncated } : {}) };
   }
   if (operation === "trash-impact") {
     // OfficeAce 1.11 can return [] on schedule load failure and lists only hub bindings.

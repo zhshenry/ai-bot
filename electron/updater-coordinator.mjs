@@ -1,5 +1,6 @@
 import { UPDATE_TEXT, updateErrorCode, updateErrorMessage, updateErrorNeedsPerson } from "./update-errors.mjs";
 import { detailFields, updateWords } from "./update-words.mjs";
+import { updateReady } from "./update-ready.mjs";
 
 const said = (error) => {
   const code = updateErrorCode(error);
@@ -44,7 +45,7 @@ export const QUIET_FAILURES_BEFORE_NOTICE = 3;
 export function createUpdaterCoordinator(
   updater,
   setState,
-  { handOffInstall = null, elevatedInstall = null, relaunch = null, createCancellationToken = null, autoUpdate = true } = {},
+  { handOffInstall = null, elevatedInstall = null, relaunch = null, createCancellationToken = null, autoUpdate = true, prepare, checkWork } = {},
 ) {
   let checkOperation = null;
   let downloadedFiles = null;
@@ -55,6 +56,16 @@ export function createUpdaterCoordinator(
   let actionOwnsState = false;
   // The downloaded or handed-off update the person has not acted on: { version, patch } (patch restores its card). Hourly checks look for a newer one.
   let staged = null;
+  const windows = checkWork && updateReady({ prepare, checkWork, publish: setState, failed: error => routeError(true, error) });
+  function downloaded(info) {
+    actionOwnsState = true;
+    const version = info?.version;
+    const ready = extra => {
+      staged = { version, patch: { status: "downloaded", version, message: undefined } };
+      setState({ status: "downloaded", version, ...extra });
+    };
+    return windows ? windows.begin(info, ready) : ready();
+  }
   const routedErrors = new WeakSet();
   // Hourly checks fail quietly one at a time (offline laptop, a feed still uploading), but a feed that stays
   // unreachable must not leave the app on an old version with no sign of it.
@@ -72,6 +83,7 @@ export function createUpdaterCoordinator(
     // downloading a newer file (DownloadedUpdateHelper), so the old one is gone. It is handled like any other failure;
     // a quiet one goes idle and the next hourly check downloads the newest release again.
     if (downloadOperation?.replacing) downloadedFiles = null;
+    windows?.discard();
     staged = null;
     if (downloadOperation) {
       downloadOperation.failed = true;
@@ -148,7 +160,7 @@ export function createUpdaterCoordinator(
   });
   updater.on("download-progress", (progress) => {
     if (eventsBlocked()) return;
-    if (installOperation) return;
+    if (installOperation || windows?.active()) return;
     setState({ status: "downloading", percent: Math.round(progress?.percent ?? 0) });
   });
   updater.on("update-downloaded", (info) => {
@@ -161,12 +173,11 @@ export function createUpdaterCoordinator(
       return;
     }
 
-    actionOwnsState = true;
-    staged = { version: info?.version, patch: { status: "downloaded", version: info?.version, message: undefined } };
-    setState({ status: "downloaded", version: info?.version });
+    if (!windows?.active()) void downloaded(info);
   });
 
   function check(manual = false) {
+    if (windows?.active() && (!staged || manual)) return Promise.resolve();
     if (!manual && !autoUpdate) return Promise.resolve();
     if (changingChannel) return channelOperation;
     if (manual && downloadOperation) downloadOperation.manual = true;
@@ -197,6 +208,7 @@ export function createUpdaterCoordinator(
 
   function download(manual, starting, replacing = false) {
     if (installOperation) return;
+    if (windows) { windows.discard(); staged = null; }
     if (checkOperation) checkOperation.supersededByDownload = true;
 
     const operation = { downloadedInfo: null, failed: false, manual, replacing, timer: null, cancellationToken: createCancellationToken?.(), promise: null };
@@ -210,10 +222,7 @@ export function createUpdaterCoordinator(
             downloadedFiles = Array.isArray(result) ? result.filter((file) => typeof file === "string") : null;
           }
           if (!operation.failed && operation.downloadedInfo) {
-            actionOwnsState = true;
-            const version = operation.downloadedInfo?.version;
-            staged = { version, patch: { status: "downloaded", version, message: undefined } };
-            setState({ status: "downloaded", version });
+            return downloaded(operation.downloadedInfo);
           }
         })
         .catch((error) => { if (!operation.failed) handleRejectedOperation(operation.manual, error); })
@@ -228,6 +237,7 @@ export function createUpdaterCoordinator(
   }
 
   function install() {
+    if (windows?.blocked()) return false;
     if (changingChannel) return;
     if (!staged || installOperation || downloadOperation) return;
     actionOwnsState = true;
@@ -242,6 +252,14 @@ export function createUpdaterCoordinator(
     const operation = { failed: false, timer: null };
     installOperation = operation;
     setState({ status: "installing" });
+    if (windows) return windows.install(() => launchInstaller(operation), tasks => {
+      installOperation = null;
+      setState({ status: "downloaded", tasks });
+    });
+    launchInstaller(operation);
+  }
+
+  function launchInstaller(operation) {
     try {
       updater.quitAndInstall(false, true);
     } catch (error) {
@@ -323,6 +341,7 @@ export function createUpdaterCoordinator(
   /** The downloaded update that `install` would install now by quitting and reopening the app, or null: none is ready,
    * another update action holds it, or it installs through a password prompt or a terminal. */
   function installable() {
+    if (windows?.blocked()) return null;
     if (changingChannel) return null;
     if (installOperation || downloadOperation || elevatedInstall || handOffInstall) return null;
     return staged?.patch.status === "downloaded" && typeof staged.version === "string" ? { version: staged.version } : null;
@@ -336,6 +355,7 @@ export function createUpdaterCoordinator(
       downloadOperation.failed = true;
       downloadOperation.cancellationToken?.cancel();
     }
+    windows?.discard();
     staged = null;
     downloadedFiles = null;
     actionOwnsState = false;

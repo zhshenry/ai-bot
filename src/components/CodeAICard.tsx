@@ -10,7 +10,7 @@ export function CodeAICard({ icon, onOpen, onConnection, refreshKey = 0 }: { ico
   useActiveLocale();
   const [status, setStatus] = useState<CodeAIStatus | null>(null);
   const [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
-  const [windowHint, setWindowHint] = useState<"running" | "failed">();
+  const desktop = window.ogb?.platform === "win32" && !window.ogb.remoteClient?.active;
   const active = useRef<AbortController | null>(null), pending = useRef(false), version = useRef(0);
   const report = useRef(onConnection); report.current = onConnection;
   useEffect(() => {
@@ -27,17 +27,19 @@ export function CodeAICard({ icon, onOpen, onConnection, refreshKey = 0 }: { ico
     };
     void poll(); return () => { controller.abort(); clearTimeout(timer); };
   }, [refreshKey]);
-  async function change(disconnect: boolean, linkWindow = false) {
+  const disconnect = status?.connected === true && !failed;
+  async function change() {
     const controller = active.current; if (!controller || pending.current) return;
-    pending.current = true; version.current++; setBusy(true); setFailed(false); setWindowHint(undefined);
+    pending.current = true; version.current++; setBusy(true);
     try {
-      const next = await api<CodeAIStatus>(linkWindow ? "/api/codeai/window" : "/api/codeai", { method: disconnect ? "DELETE" : "POST", signal: controller.signal, timeoutMs: linkWindow ? 52_000 : 20_000 });
-      if (!controller.signal.aborted) { setStatus(next); report.current?.(next.connected); }
+      const launch = desktop && !disconnect;
+      const next = await api<CodeAIStatus>(launch ? "/api/codeai/connect" : "/api/codeai", { method: disconnect ? "DELETE" : "POST", signal: controller.signal, timeoutMs: launch ? 52_000 : 20_000 });
+      if (!controller.signal.aborted) { setStatus(next); setFailed(false); report.current?.(next.connected); }
     } catch (error) {
       if (!controller.signal.aborted) {
         const problem = (error as { body?: { problem?: unknown } })?.body?.problem;
-        if (linkWindow) { setWindowHint(problem === "running" ? "running" : "failed"); return; }
         if (typeof problem === "string" && ["offline", "auth", "changed", "protocol", "conflict"].includes(problem)) {
+          setFailed(false);
           setStatus(previous => ({ supported: previous?.supported ?? true, configured: previous?.configured ?? false, connected: false, problem: problem as CodeAIStatus["problem"] })); report.current?.(false);
         } else setFailed(true);
       }
@@ -46,27 +48,25 @@ export function CodeAICard({ icon, onOpen, onConnection, refreshKey = 0 }: { ico
   }
   if (onOpen) return <AppCatalogRow id="codeai-desktop" name="CodeAI" icon={icon} connected={status?.connected === true} actionLabel={t("connectors.action.connect")} onOpen={onOpen} />;
   const capabilities = status?.windowCapabilities;
+  const label = busy ? (disconnect ? "codeai.disconnecting" : "codeai.connecting")
+    : disconnect ? "connectors.disconnect" : failed || status?.configured || status?.problem ? "connectors.action.reconnect" : "connectors.action.connect";
+  const detail = busy ? label : failed ? "codeai.error" : !status ? "desktopApps.checking"
+    : !status.supported ? "nativeOffice.windowsOnly" : status.problem ? `codeai.problem.${status.problem}` as const
+    : status.connected ? "codeai.connected" : desktop ? "codeai.autoConnect" : "codeai.openApp";
   return <div data-app-tile="codeai-desktop" className="flex min-w-0 flex-col gap-5">
     <div className="flex items-center gap-4">{icon}<h3 className="min-w-0 flex-1 break-words text-[20px] font-semibold leading-7 text-ink">CodeAI</h3>
-      <button type="button" data-app-action className="ui-button ui-button-sm shrink-0 rounded-full" disabled={busy || !status?.supported} onClick={() => void change(status?.connected === true)}>{t(status?.connected ? "connectors.disconnect" : "connectors.action.connect")}</button>
+      <button type="button" data-app-action className="ui-button ui-button-sm shrink-0 rounded-full" disabled={busy || (status ? !status.supported : !failed)} onClick={() => void change()}>{t(label)}</button>
     </div>
     <AppDetailSection kind="capabilities"><p>{t("codeai.description")}</p></AppDetailSection>
     <AppDetailSection kind="status">
-    <div role={failed || status?.problem ? "alert" : "status"} aria-live="polite" className="text-[13px] leading-5 text-ink-secondary">
-      {failed ? t("codeai.error") : !status ? t("desktopApps.checking") : !status.supported ? t("nativeOffice.windowsOnly") : status.problem ? t(`codeai.problem.${status.problem}`) : t(status.connected ? "codeai.connected" : "codeai.openApp")}
-    </div>
-    {status?.supported && window.ogb?.platform === "win32" && <div className="mt-2 space-y-2 text-[13px] leading-5 text-ink-secondary">
-      {status.windowLinked ? <p data-codeai-window>
-        {!capabilities ? t("codeai.windowChecking") : capabilities.open
+      <div role={!busy && (failed || status?.problem) ? "alert" : "status"} aria-live="polite" className="text-[13px] leading-5 text-ink-secondary">
+        {t(detail)}
+      </div>
+      {desktop && !busy && !failed && status?.connected && <p data-codeai-window className="mt-2 text-[13px] leading-5 text-ink-secondary">
+        {!status.windowLinked ? t("codeai.serviceOnly") : !capabilities ? t("codeai.windowChecking") : capabilities.open
           ? t(capabilities.sync ? "codeai.windowLinked" : "codeai.windowOpenOnly")
           : t(capabilities.sync ? "codeai.windowSyncOnly" : "codeai.windowUnsupported")}
-      </p> : <>
-        <p>{t("codeai.windowTip")}</p>
-        <button type="button" className="ui-button ui-button-sm rounded-full" disabled={busy} onClick={() => void change(false, true)}>{t("codeai.linkWindow")}</button>
-        {windowHint && <p role="alert">{t(windowHint === "running" ? "codeai.problem.running" : "codeai.windowFailed")}</p>}
-      </>}
-    </div>}
-    {status?.configured && !status.connected && <button type="button" className="ui-button ui-button-sm self-start rounded-full" disabled={busy} onClick={() => void change(true)}>{t("connectors.disconnect")}</button>}
+      </p>}
     </AppDetailSection>
     <AppDetailSection kind="tips"><ul className="list-disc space-y-2 ps-4">
       <li>{t("codeai.usage")}</li><li>{t("codeai.limit")}</li><li data-codeai-creation>{t("codeai.creation")}</li>

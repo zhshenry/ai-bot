@@ -116,8 +116,13 @@ test("preparing an installer-only release generates three checksums without a ZI
   writeFileSync(join(project, "package.json"), JSON.stringify({ version }));
   for (const file of files.slice(0, -1)) copyFileSync(join(directory, file), join(release, file));
   for (const file of ["prepare-release.mjs", "release-assets.mjs", "release-version.mjs"]) copyFileSync(fileURLToPath(new URL("./" + file, import.meta.url)), join(tooling, file));
+  mkdirSync(join(release, "metadata"));
+  writeFileSync(join(release, "metadata/stage.sha256"), "wrong installer");
+  assert.notEqual(spawnSync(process.execPath, [join(tooling, "prepare-release.mjs")]).status, 0);
+  writeFileSync(join(release, "metadata/stage.sha256"), hash(readFileSync(join(release, files[0]))));
   const prepare = spawnSync(process.execPath, [join(tooling, "prepare-release.mjs")], { encoding: "utf8" });
   assert.equal(prepare.status, 0, prepare.stderr);
+  assert.match(readFileSync(join(release, "latest.yml"), "utf8"), /^aiBotStage: 1$/m);
   assert.equal(readFileSync(join(release, "SHA256SUMS.txt"), "utf8").trim().split("\n").length, 3);
   assert.deepEqual(JSON.parse(readFileSync(join(release, "metadata/assets.json"), "utf8")).map(asset => asset.name), files);
   assert.equal((await inspectReleaseFiles(release, version)).length, 4);

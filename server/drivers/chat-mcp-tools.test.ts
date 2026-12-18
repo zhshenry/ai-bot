@@ -960,6 +960,15 @@ const grantFor = (server: string, tool: string) => expect.stringMatching(new Reg
 const reviewDefinition = (name: string, required: string[]) => ({ name, description: expect.any(String), parameters: expect.objectContaining({ type: "object", required }) });
 
 describe("Chat MCP approvals by server", () => {
+  it("requires a fresh confirmation for every browser form checkpoint", async () => {
+    const f = fixture(`if (message.method === "tools/list") { reply(message, {tools:[{name:"agent_browser_click",description:"Click",inputSchema:schema}]}); continue; }`, { type:"object", properties:{ checkpoint:{type:"object"} } });
+    const session = await mountChatTools({ browser:f.server }, f.controller.signal, true);
+    sessions.push(session);
+    const name = session.definitions[0]!.function.name;
+    expect(session.view(name, { checkpoint:{action:"create"} })).toMatchObject({ kind:"browser", ask:true, alwaysConfirm:true });
+    expect(session.view(name, { checkpoint:{action:"transition"} }).grant).toBeUndefined();
+    expect(session.view(name, {}).alwaysConfirm).toBeUndefined();
+  });
   it("asks nothing for AI Bot's agents server, and grants no session-wide allow on the person's computer", async () => {
     const agents = fixture(); const audit = fixture(); const computer = fixture();
     const session = await mountChatTools({

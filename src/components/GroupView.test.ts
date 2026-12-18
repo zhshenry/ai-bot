@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
+import { serializeCitation } from "@/lib/citations";
 import { StoreProvider, type Group, type Message } from "@/state/store";
 
 // Replaced whole: its context default reads window.ogb at import time.
@@ -63,12 +64,28 @@ describe("RoomToolChip", () => {
   });
 });
 
-describe("room header", () => {
+describe("room", () => {
   const room: Group = {
     id: "room", threadId: "room-thread", name: "Launch planning", memberIds: [],
     defaultResponder: { kind: "member", botId: "atlas" }, bulletin: "", unread: false,
     createdAt: 1, setupCompletedAt: 1, messages: [],
   };
+
+  it("keeps room comments paired with their quotes before the message body", () => {
+    const quotes = ["Owner", "Severity"].map((quote, i) => serializeCitation({
+      kind: "citation", version: 1, id: String(i), quote, comment: "Comment " + i, size: quote.length,
+      source: { ownerType: "group", ownerId: room.id, threadId: room.threadId, messageId: "source", start: 0, end: quote.length, prefix: "", suffix: "" },
+    }));
+    const message: Message = { id: "feedback", role: "user", kind: "text", at: 1, text: [...quotes, "Overall"].join("\n\n") };
+    vi.stubGlobal("window", { ogb: undefined });
+    try {
+      const html = renderToStaticMarkup(createElement(StoreProvider, null, createElement(GroupView, { group: { ...room, messages: [message] } })));
+      expect(html).toMatch(/>Owner<.*Comment 0.*>Severity<.*Comment 1.*Overall/s);
+      expect(html.match(/Comment \d/g)).toHaveLength(2);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 
   it("keeps the compact room identity and controls in one row", () => {
     vi.stubGlobal("window", { ogb: undefined });

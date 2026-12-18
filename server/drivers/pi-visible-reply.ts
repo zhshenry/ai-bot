@@ -1,17 +1,28 @@
 import { channel } from "node:diagnostics_channel";
 import type { AssistantMessage } from "@earendil-works/pi-ai";
 
-export const visibleReplyGuidance = "Write only user-facing text in the user's language. Keep private plans, approval notes and tool reminders out of replies. Before a tool, give only useful progress or say nothing.";
+export const visibleReplyGuidance = "Write only user-facing text in the user's language. Keep private plans, approval notes and tool reminders out of replies. Before a tool, give only useful progress or say nothing. For status questions report the last verified result, blockers and any side effects before continuing. Do not treat a question as permission for further writes.";
 
 const diagnostics = channel("ai-bot.pi.visible-reply");
 const LIMIT = 2048;
-const starts = ["user approved ", "user has approved ", "the user approved ", "the user has approved "];
+const chinese = ["用户问", "用户说", "执行 eval", "没有技能。", "SKILL.md 要", "用 document.", "调用 agent_browser_"];
+const starts = [...chinese.map(s => s.toLowerCase()), "user approved ", "user has approved ", "the user approved ", "the user has approved "];
 const step = /^(let me |also )?(?:add|apply|bump|change|check|edit|fix|modify|patch|read|run|set|update|use|write)\b/i;
 
 function draftLength(text: string, request: string): number {
   const lead = text.slice(0, LIMIT).trimStart();
   const prefix = lead.slice(0, 24).toLowerCase();
   if (!starts.some(start => prefix.startsWith(start))) return 0;
+  if (chinese.some(start => prefix.startsWith(start.toLowerCase()))) {
+    let end = 0;
+    const internal = /^(?:用户(?:问|说)[^。！？\n]{1,100}[。！？]\s*我(?:需要|应该|要|得|先)[^。！？\n]*|执行 eval\s+(?:click|fill|select)\b[^。！？\n]*|没有技能。\s*创建一个|SKILL\.md 要包含[^。！？\n]*|用 document\.querySelector[^。！？\n]*\.click\(\)|调用 agent_browser_\w+[^。！？\n]*)(?:[。！？…]+|\n|$)\s*/i;
+    for (;;) {
+      const match = internal.exec(lead.slice(end));
+      if (!match || request.includes(match[0].trim()) || end + match[0].length === lead.length && text.length > LIMIT) break;
+      end += match[0].length;
+    }
+    return end ? text.slice(0,LIMIT).length - lead.length + end : 0;
+  }
   let imperative = false, self = false, end = 0;
   for (const boundary of lead.matchAll(/(?:[.!?]+(?=\s|[\u3400-\u9fff]|$)|\n|$)\s*/gu)) {
     const next = boundary.index + boundary[0].length;

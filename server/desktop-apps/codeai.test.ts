@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
-import { CodeAIApi } from "./codeai-api.ts";
+import { CodeAIApi, CodeAIError } from "./codeai-api.ts";
 import { CodeAIConnection } from "./codeai-connection.ts";
 import { createCodeAIHost } from "./codeai-host.ts";
 import { startFakeCodeAI } from "../testing/fake-codeai.ts";
@@ -62,6 +62,7 @@ test("late CodeAI indexing retries only the list, then binds the exact chat", as
   expect(JSON.parse((await f.query("bindings")).text).threads).toHaveLength(1);
   expect(f.provider.actions.map(row => row.action)).toEqual(["send_message"]);
   expect(f.provider.calls.some(c => c.path.endsWith("/messages"))).toBe(false);
+  expect(f.provider.calls.some(c => c.path === "/api/sessions" && new URLSearchParams(c.search).get("project") === f.dir)).toBe(true);
 });
 
 test("a malformed index cannot erase the native result or grant a binding", async () => {
@@ -123,14 +124,41 @@ async function codingFixture() {
   return { ...f, coding, apps, bot, parent, query, run };
 }
 
+test("the desktop action connects to an independently running app without replacing the same local binding", async () => {
+  const f = await codingFixture(), revision = f.connection.revision();
+  await f.query("bind");
+  const running = vi.fn(async () => { throw new CodeAIError("running"); });
+  expect(await f.connection.connectDesktop(signal(), running)).toEqual({ supported: true, configured: true, connected: true });
+  expect(running).toHaveBeenCalledOnce();
+  expect(f.connection.revision()).toBe(revision);
+  expect(JSON.parse((await f.query("bindings")).text).threads).toHaveLength(1);
+  await expect(f.connection.linkWindow(signal(), running)).rejects.toMatchObject({ problem: "running" });
+  f.provider.state.hostname += "-other";
+  await f.connection.connectDesktop(signal(), running);
+  expect(f.connection.revision()).not.toBe(revision);
+  expect(JSON.parse((await f.query("bindings")).text).threads).toHaveLength(0);
+});
+
+test("desktop auto-connect never falls back on launch errors or reconnects after disconnect", async () => {
+  const f = await fixture();
+  await expect(f.connection.connectDesktop(signal(), async () => { throw new CodeAIError("offline"); })).rejects.toMatchObject({ problem: "offline" });
+  await expect(f.connection.connectDesktop(signal(), async () => {
+    await f.connection.disconnect();
+    throw new CodeAIError("running");
+  })).rejects.toMatchObject({ problem: "changed" });
+  expect(f.provider.calls).toEqual([]);
+  expect(f.connection.revision()).toBeUndefined();
+});
+
 test("a linked CodeAI window quietly indexes a confirmed creation and opens only a bound, matching, authorized chat", async () => {
   const f = await codingFixture(), events: unknown[] = [], revision = f.connection.revision();
-  const state = await f.connection.linkWindow(signal(), async () => ({
+  const state = await f.connection.connectDesktop(signal(), async () => ({
     ...f.source, alive: true, dispose() { events.push("disposed"); },
     async probe() { return { open: true, sync: true }; },
     async request(event, check) { check(); events.push(event); return true; },
   }));
   expect(state.windowLinked).toBe(true);
+  expect((await f.connection.connectDesktop(signal(), async () => { throw new Error("duplicate launch"); })).windowLinked).toBe(true);
   expect(state.windowCapabilities).toEqual({ open: true, sync: true });
   expect(f.connection.revision()).toBe(revision);
   const result = await f.apps.run("codeai-desktop", "Hello", f.parent, signal(), async () => ({ behavior: "deny" }), undefined, undefined, { create: true, projectPath: f.dir });
@@ -146,10 +174,41 @@ test("a linked CodeAI window quietly indexes a confirmed creation and opens only
   f.bot.mcpServers = ["codeai"];
   f.provider.sessions.find(row => row.id === id)!.projectPath = "C:/changed";
   await expect(open()).rejects.toThrow("changed");
-  expect(events).toHaveLength(2);
-  expect(events[1]).toEqual({ kind: "open", id, project: f.dir });
+  expect(events).toEqual([
+    { kind: "sync", id, project: f.dir },
+    { kind: "sync", id, project: f.dir },
+    { kind: "open", id, project: f.dir },
+  ]);
   await f.connection.disconnect();
   expect(events.at(-1)).toBe("disposed");
+  expect(f.provider.actions).toHaveLength(1);
+});
+
+test("open checks the window and falls back to the original project before a single dispatch", async () => {
+  const f = await codingFixture();
+  await createChat(f);
+  const id = "codeai-created-chat";
+  const open = () => f.coding.openChat(f.bot.id, id, f.dir, signal());
+  await expect(open()).rejects.toMatchObject({ problem: "window" });
+  const request = vi.fn(async () => true);
+  const probe = vi.fn(async () => ({ open: true, sync: false }));
+  await f.connection.linkWindow(signal(), async () => ({
+    ...f.source, alive: true, dispose() {}, probe, request,
+  }));
+  probe.mockRejectedValueOnce(new Error("loading"));
+  await expect(open()).rejects.toMatchObject({ problem: "notReady" });
+  probe.mockResolvedValueOnce({ open: false, sync: true });
+  await expect(open()).rejects.toMatchObject({ problem: "unsupported" });
+  f.provider.state.hideCreated = 2;
+  await expect(open()).rejects.toMatchObject({ problem: "missing" });
+  expect(request).not.toHaveBeenCalled();
+  f.provider.state.hideCreated = 1;
+  expect(await open()).toBe(true);
+  expect(new URLSearchParams(f.provider.calls.filter(row => row.path === "/api/sessions").at(-1)?.search).get("project")).toBe(f.dir);
+  expect(request).toHaveBeenCalledExactlyOnceWith({ kind: "open", id, project: f.dir }, expect.any(Function));
+  request.mockRejectedValueOnce(new Error("lost receipt"));
+  await expect(open()).rejects.toMatchObject({ problem: "unconfirmed" });
+  expect(request).toHaveBeenCalledTimes(2);
   expect(f.provider.actions).toHaveLength(1);
 });
 
@@ -197,6 +256,12 @@ test("CodeAI window routes reject remote and service requests and refuse arbitra
   };
   expect(await invoke({ auth: { kind: "session", scopes: ["admin"] } })).toBe(403);
   expect(await invoke({ path: "/api/codeai/window", auth: { kind: "loopback", trust: "service" } })).toBe(403);
+  expect(await invoke({ path: "/api/codeai/connect", auth: { kind: "loopback", trust: "service" } })).toBe(403);
+  expect(await invoke({ path: "/api/codeai/connect", auth: { kind: "session", scopes: ["admin"] } })).toBe(403);
+  expect(await invoke({ path: "/api/codeai/connect", req: { headers: { host: "localhost", origin: "http://other" } } })).toBe(403);
+  const connect = vi.spyOn(f.connection, "connectDesktop").mockResolvedValue({ supported: true, configured: true, connected: true });
+  expect(await invoke({ path: "/api/codeai/connect" })).toBe(200);
+  expect(connect).toHaveBeenCalledExactlyOnceWith(expect.any(AbortSignal));
   expect(await invoke({ req: { headers: { host: "localhost", origin: "http://other" } } })).toBe(403);
   expect(await invoke({ req: { headers: { "x-ai-bot-companion": "1", "sec-fetch-site": "same-origin" } } })).toBe(403);
   expect(await invoke({ readBody: async () => ({ botId: "bot", sessionId: "x", executable: "unexpected" }) })).toBe(400);

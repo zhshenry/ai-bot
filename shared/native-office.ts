@@ -1,6 +1,6 @@
 import type { CliInstallState } from "./welink-cli-install.mjs";
 
-export const NATIVE_OFFICE_APPS = ["welink", "weclaw"] as const;
+export const NATIVE_OFFICE_APPS = ["welink", "weclaw", "tmeet"] as const;
 export type NativeOfficeApp = typeof NATIVE_OFFICE_APPS[number];
 /** Current host-verified mail availability; login does not verify a mailbox or enable sending. */
 export interface WelinkMailAvailability { account?: string; mailbox: string | null; send: boolean }
@@ -28,7 +28,7 @@ export interface NativeOfficeStatus {
   configured?: boolean;
   auth?: NativeOfficeAuth;
   account?: string;
-  login?: { id: string; state: "waiting" | "confirmed" | "failed"; qr?: string };
+  login?: { id: string; state: "waiting" | "confirmed" | "failed"; qr?: string; url?: string };
   problem?: "missing" | "needs-login" | "account-changed" | "unavailable";
 }
 export function nativeOfficeApp(server: { command?: unknown; args?: unknown }): NativeOfficeApp | undefined {
@@ -36,4 +36,10 @@ export function nativeOfficeApp(server: { command?: unknown; args?: unknown }): 
   const args = server.args;
   return NATIVE_OFFICE_APPS.find(id => args[1] === id);
 }
-export const isNativeOfficeWrite = (tool: string): boolean => ["WELINK_WRITE", "WELINK_MAIL_SEND_MESSAGE", "WELINK_MAIL_SAVE_ATTACHMENT", "WECLAW_AGENT_TASK", "WECLAW_SESSION_CREATE", "WECLAW_SESSION_SEND", "WECLAW_SESSION_STOP"].includes(tool.split("__").at(-1) || "");
+export function officeTurnDescriptor<T extends { command?: unknown; args?: unknown; env?: Record<string, string> }>(server: T, interactive = false): T {
+  const app = nativeOfficeApp(server);
+  if (app !== "weclaw" && app !== "tmeet") return server;
+  const flag = app === "weclaw" ? "AI_BOT_WECLAW_INTERACTIVE" : "AI_BOT_TMEET_INTERACTIVE";
+  return { ...server, env: { ...server.env, [flag]: interactive === true ? "1" : "0" } };
+}
+export const isNativeOfficeWrite = (tool: string): boolean => ["TMEET_WRITE", "WELINK_WRITE", "WELINK_MAIL_SEND_MESSAGE", "WELINK_MAIL_SAVE_ATTACHMENT", "WECLAW_AGENT_TASK", "WECLAW_SESSION_CREATE", "WECLAW_SESSION_SEND", "WECLAW_SESSION_STOP"].includes(tool.split("__").at(-1) || "");

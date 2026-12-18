@@ -1,5 +1,14 @@
 # REL012 · 实际验收
 
+## 失败提醒与重跑
+
+2026-12-18 开发工作区使用隔离服务和模拟模型。先复现首次失败后大总管后台出现额外用户轮次，再核对修复后的消息和通知。证据在 `.aibot-scratch/verify-evidence/routine-failure-1218/`。
+
+- 最终定向合并回归 16 个文件共 434 项通过，类型检查与中英文语言包校验通过。`server/incidents.e2e.test.ts` 核对首次失败、重复提醒、三次同类故障、故障变化、跨 Bot 汇总、静默任务、旧版本和重复重跑。
+- `server/routine-unattended-approval.e2e.test.ts` 使用隔离审批时钟，核对原始失败记录、执行 Bot 通知与聊天正文。首轮服务回归 242 项通过。
+- `server/routine-failure-report.test.ts` 和 `src/components/routines/RoutineFailureActions.dom.test.ts` 覆盖超时分钟数、中文说明、确认与取消、失效操作。首轮组件和逻辑回归 190 项通过。
+- 隔离浏览器用真实回执组件和模拟数据，在 760 px 浅色和 360 px 深色核对默认、核对指令、重跑确认三种状态，六张截图及宽度记录已保存。未使用真实 GitHub 账号，未改现有任务或授权。完整发布验收待做。
+
 2026-12-18 · [v0.2.4-rc.8](../rel002-release-and-issue-workflow/release-v0.2.4-rc.8-20261218.md#rc-发行结果) 任务卡显示首次进度的保存方式、授权依据与运行步骤。已有任务及其自建文件未自动迁移。
 
 ## 对话创建任务的进度

@@ -21,6 +21,7 @@ export async function inspectReleaseFiles(directory, version, flat = false) {
   const filename = file => path.join(directory, flat ? path.basename(file) : file);
   for (const file of files) requireCheck(statSync(filename(file), { throwIfNoEntry: false })?.size > 0, `缺少发布产物或文件为空：${file}。`);
   const metadata = readFileSync(filename(files[2]), 'utf8').replace(/^\uFEFF/, '');
+  requireCheck(!/^aiBotStage:/m.test(metadata) || /^aiBotStage: 1\s*$/m.test(metadata), '更新包的后台准备协议无效。');
   requireCheck(/^version:\s*(\S+)/m.exec(metadata)?.[1] === version, `${files[2]} 版本不一致。`);
   const entry = /^  - url:\s*(\S+)\r?\n    sha512:\s*(\S+)\r?\n    size:\s*(\d+)/m.exec(metadata);
   const sha512 = await hashFile(filename(files[0]), 'sha512', 'base64');

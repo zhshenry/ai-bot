@@ -42,12 +42,19 @@ export function skillRequestReferences(staged: { files: SkillFile[]; referencesS
   return { references: staged.files.filter((file) => file.path !== "SKILL.md"), referencesSha256: staged.referencesSha256 };
 }
 
-export function parseSkillManageReferences(value: unknown): SkillFile[] | { error: string } {
+export function parseSkillManageReferences(value: unknown, conversationSkill?: string): SkillFile[] | { error: string } {
   const references = value === undefined ? [] : value;
   const valid = Array.isArray(references) && references.every((file): file is SkillFile =>
     Boolean(file) && typeof file === "object" && typeof (file as { path?: unknown }).path === "string" &&
     typeof (file as { content?: unknown }).content === "string");
   if (!valid) return { error: 'references must be a list of { path: "references/<topic>.md", content } objects' };
+  if (conversationSkill) {
+    const text = [conversationSkill, ...references.map(file => file.content)].join("\n");
+    if (/agent_browser_|CloudReq|newbug|浏览器操作|网页填报/i.test(text) &&
+        /\.innerHTML\s*=|\.dispatchEvent\s*\(|\.querySelector(?:All)?\s*\(\s*['"]\.|\b[a-z]\d{7,9}\b|https?:\/\/[^\s/]*cloudreq|\b(?:project|space)[_-]?id\s*[:=]\s*['"]?[a-z0-9]{5,}/i.test(text)) {
+      return { error: "请移除浏览器调试脚本、临时选择器、固定账号和项目地址。保留业务规则，用参数表示站点、空间和人员，按字段核验，勿把异常补救写成默认操作。" };
+    }
+  }
   return references.map((file) => ({ path: file.path.trim(), content: file.content }));
 }
 

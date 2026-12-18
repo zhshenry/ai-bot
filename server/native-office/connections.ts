@@ -1,3 +1,4 @@
+import { TencentMeeting } from "./tmeet-connection.ts";
 import { isWelinkSend } from "../../shared/welink-send.ts";
 import { WelinkSends, sendResult } from "./welink-send.ts";
 import { WelinkCardPages } from "./welink-card-pages.ts";
@@ -25,6 +26,7 @@ import { WelinkMailError } from "./welink-mail-data.ts";
 import { mailCapabilities, welinkMailSource, type WelinkMailSource } from "./welink-mail-capabilities.ts";
 
 export class NativeOfficeConnections {
+  readonly tmeet: TencentMeeting;
   private login?: { id: string; state: "waiting" | "confirmed" | "failed"; qr?: string; abort: AbortController };
   private busy = new Set<NativeOfficeApp>();
   private maintained?: { binding: WelinkBinding; auth: WelinkAuth };
@@ -54,6 +56,7 @@ export class NativeOfficeConnections {
   private readonly deps: { supported: boolean; servers(): Record<string, unknown>; config: Pick<McpConfig, "add" | "remove"> & Partial<Pick<McpConfig, "replace">>; dataDir?: string; mailAllowed?: (owner: WelinkMailOwner, tool: string, args: unknown) => boolean; mailSource?: (binding: WelinkBinding) => WelinkMailSource };
   constructor(deps: NativeOfficeConnections["deps"]) {
     this.deps = deps;
+    this.tmeet = new TencentMeeting(deps);
     if (deps.dataDir && deps.supported) this.bodies = new WelinkBodies(deps.dataDir);
     this.cli = new WelinkCli(deps.dataDir ? join(deps.dataDir, "native-office") : undefined, [...(deps.dataDir ? [join(deps.dataDir, "tools")] : []), ...officeRoots()]);
     if (deps.dataDir && !officeFixture()) this.cliInstaller = new CompanyCliInstaller("welink", join(deps.dataDir, "tools", "welink"),
@@ -215,8 +218,9 @@ export class NativeOfficeConnections {
     const tick = () => { this.pages.prune(); this.bodies?.prune(); this.watchDesktop(); void this.check("welink", true).catch(() => { }); };
     tick(); this.timer = setInterval(tick, 60_000); this.timer.unref();
   }
-  close() { this.closed = true; this.pages.clear(); this.watcher?.abort.abort(); clearInterval(this.timer); this.release?.(); this.maintained?.auth.close(); this.mail?.close(); this.bodies?.close(); this.sends?.close(); this.cancel(); }
+  close() { this.closed = true; this.tmeet.cancel(); this.pages.clear(); this.watcher?.abort.abort(); clearInterval(this.timer); this.release?.(); this.maintained?.auth.close(); this.mail?.close(); this.bodies?.close(); this.sends?.close(); this.cancel(); }
   async check(id: NativeOfficeApp, force = false) {
+    if (id === "tmeet") { this.tmeet.check(); return this.tmeet.status(); }
     await this.discoverCli(id, force);
     const session = id === "welink" ? this.session() : undefined;
     if (session && this.login?.state !== "waiting") await session.auth.check(force);
@@ -230,6 +234,7 @@ export class NativeOfficeConnections {
     return this.status("welink");
   }
   status(id: NativeOfficeApp): NativeOfficeStatus {
+    if (id === "tmeet") return this.tmeet.status();
     const saved = this.saved(id), executable = this.deps.supported ? id === "welink" && !officeFixture() ? this.cli.resolve() || "" : officeExecutable(id) : "";
     const configured = saved?.enabled === true, auth = id === "welink" && configured ? this.session()?.auth.snapshot() : undefined;
     return { id, supported: this.deps.supported, available: Boolean(executable), executable: saved?.args?.[2] || executable, ...(id === "welink" && this.deps.supported ? { cliPath: executable || undefined, cliSelectedPath: this.cli.selectedPath, cliInstall: this.cliInstaller?.snapshot(), managed: (saved?.args?.[2] || executable) === this.cliInstaller?.file } : {}), configured, connected: configured && (id !== "welink" || auth?.state === "ready"), ...(auth ? { auth } : {}),
@@ -291,6 +296,7 @@ export class NativeOfficeConnections {
     return this.status("welink");
   }
   async disconnect(id: NativeOfficeApp) {
+    if (id === "tmeet") return this.tmeet.disconnect();
     if (this.busy.has(id)) throw new Error("Office connection is busy");
     if (id === "welink") this.cancel();
     if (!this.saved(id)) return;
@@ -299,6 +305,7 @@ export class NativeOfficeConnections {
   }
   async connect(id: NativeOfficeApp, specified?: string, signal?: AbortSignal, allowLogin = true): Promise<NativeOfficeStatus> {
     if (!this.deps.supported) throw new Error("Office connections require a personal Windows host");
+    if (id === "tmeet") { this.tmeet.connect(); return this.tmeet.status(); }
     if (this.busy.has(id)) throw new Error("Office connection is busy");
     if (this.deps.servers()[id]) throw new Error("Disconnect or rename the existing server first");
     if (id === "welink" && !specified && !officeFixture()) await this.cli.refresh();

@@ -24,7 +24,7 @@ export function piToolDecision(mode: ApprovalMode | undefined, call: ChatToolCal
   if (call.alwaysConfirm) return "ask";
   if (mode === "auto" && authorizedBrowser && call.kind === "browser" && BROWSER_READS.has(call.operation ?? "")) {
     const safeKeys = ["ref", "selector", "offset", "maxChars", "dx", "dy", "fullPage", "includeImage"];
-    if (Object.keys(call.input).every(key => safeKeys.includes(key) || (key === "save" && call.input[key] === false))) return "allow";
+    if (Object.keys(call.input).every(key => safeKeys.includes(key) || (call.operation === "agent_browser_snapshot" && key === "inspect") || (key === "save" && call.input[key] === false))) return "allow";
   }
   if (call.kind === "host-desktop") return DESKTOP_READS.has(call.operation ?? "") ? "allow" : "ask";
   if (call.kind === "host-file") {

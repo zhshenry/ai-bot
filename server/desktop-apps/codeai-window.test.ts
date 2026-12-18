@@ -12,6 +12,7 @@ function fixture() {
   const getSessions = vi.fn(async () => ({ sessions: rows }));
   const openSession = vi.fn(async () => true);
   const location = { href: origin + "/?win=1" };
+  const storage = new Map<string, string>();
   const state = (value: unknown) => ({ getState: () => value, getInitialState: () => value, subscribe: vi.fn() });
   const api = { renamedHistory: state(store), projectV2: state(current), client: { getSessions, getSessionMessages: vi.fn() } };
   const assets = [{ href: origin + "/assets/index-newBuild_23.js" }];
@@ -20,10 +21,51 @@ function fixture() {
   const load = vi.fn(async (_url: string) => api);
   const request = runInNewContext("(" + CODEAI_WINDOW.replace("import(asset)", "load(asset)") + ")", {
     URL, load, performance, location, setTimeout, clearTimeout, document: { head: { querySelectorAll: () => assets } },
-    window: { codeaiElectron: { isElectron: true, multiWindow } },
+    window: { sessionStorage: { getItem: (key: string) => storage.get(key) ?? null }, codeaiElectron: { isElectron: true, multiWindow } },
   }) as (action: WindowAction & { origin: string }) => Promise<unknown>;
-  return { store, current, rows, getSessions, openSession, location, assets, performance, load, api, multiWindow, request: (event: WindowAction) => request({ ...event, origin }) };
+  return { store, current, rows, getSessions, openSession, location, storage, assets, performance, load, api, multiWindow, request: (event: WindowAction) => request({ ...event, origin }) };
 }
+
+test("CodeAI 1.6.8 moves win into session storage and removes the startup query", async () => {
+  const f = fixture(), open = { ...chat, kind: "open" as const };
+  f.location.href = origin + "/";
+  expect(await f.request(open)).toBe(false);
+  f.storage.set("codeai_windowScoped", "1");
+  expect(await f.request({ kind: "probe" })).toEqual({ open: true, sync: true });
+  expect(await f.request(chat)).toBe(true);
+  expect(await f.request(open)).toBe(true);
+  for (const suffix of ["?pet=1", "?project=x", "?win=1&win=1", "?win=1&project=ssh://remote/", "?connectionId=ssh", "#other", "other"]) {
+    f.location.href = origin + "/" + suffix;
+    expect(await f.request(open)).toBe(false);
+  }
+  f.location.href = origin + "/";
+  f.storage.set("fufan_projectPath", "ssh://remote/project");
+  expect(await f.request(open)).toBe(false);
+  f.storage.delete("fufan_projectPath");
+  f.storage.set("codeai_remoteConnectionId", "remote");
+  for (const suffix of ["", "?win=1"]) {
+    f.location.href = origin + "/" + suffix;
+    expect(await f.request(open)).toBe(false);
+    expect(await f.request(chat)).toBe(false);
+  }
+  expect(f.openSession).toHaveBeenCalledTimes(1);
+});
+
+test("a stale project list falls back to a unique local row and rechecks the window", async () => {
+  const f = fixture();
+  f.getSessions.mockResolvedValueOnce({ sessions: [] });
+  expect(await f.request(chat)).toBe(true);
+  expect(f.getSessions.mock.calls).toEqual([[project, expect.any(Number)], [undefined, expect.any(Number)]]);
+  expect(f.store.upsertSession).toHaveBeenCalledExactlyOnceWith(f.rows[0]);
+  expect(f.openSession).not.toHaveBeenCalled();
+  const switched = fixture();
+  switched.getSessions.mockResolvedValueOnce({ sessions: [] }).mockImplementationOnce(async () => {
+    switched.storage.set("codeai_remoteConnectionId", "remote");
+    return { sessions: switched.rows };
+  });
+  expect(await switched.request(chat)).toBe(false);
+  expect(switched.store.sessions).toHaveLength(0);
+});
 
 test("only the selected history row is added once, with no window activation", async () => {
   const f = fixture();

@@ -450,7 +450,7 @@ export class Store {
           task.unread = task === active && b.unread;
           botsMigrated = true;
         }
-        if (task.routineRunId && task.unread) {
+        if (task.unread && (task.routineRunId || (task.heldUnread === undefined && this.onlyIncidentReports(b, task)))) {
           task.unread = false;
           botsMigrated = true;
         }
@@ -1970,10 +1970,23 @@ export class Store {
     };
   }
 
+  private onlyIncidentReports(bot: BotRecord, task: TaskRecord): boolean {
+    if (task.openedBy?.botId !== bot.id || task.askedAt !== undefined) return false;
+    const lines = this.messagesFor(task.threadId);
+    if (lines.some(line => line.threadPost || (line.card?.requestId !== undefined && !line.card.answered && !line.card.dismissed))) return false;
+    const requests = lines.filter(line => line.role === "user");
+    return requests.length > 0 && requests.every(line => line.peerAsk?.incident?.threadId);
+  }
+
   patchTask(botId: string, threadId: string, patch: TaskPatch, options: { turnEnd?: true } = {}): TaskRecord | null {
     const bot = this.own(botId);
     const task = this.taskByThread(botId, threadId);
     if (!bot || !task) return null;
+    if (options.turnEnd && patch.unread && this.onlyIncidentReports(bot, task)) {
+      patch = { ...patch };
+      delete patch.unread;
+      if (!Object.keys(patch).length) return task;
+    }
     if (patch.projectId !== undefined && !this.project(botId, patch.projectId)) return null;
     const revocation = keptRevocation(threadApproval(task, bot), threadApproval({ ...task, ...patch }, bot), patch);
     this.commitBotChange(bot, "the thread change", () => {

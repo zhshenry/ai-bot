@@ -203,6 +203,9 @@ import { forgetNotificationReader, liveAppRows, openCardRows, recentInboxDecisio
 import { briefCrossingLabel, claimRecallCrossings, recallCrossingLabel } from "./recall-disclosure.ts";
 import { parseSince, parseUntil, recentWork, recentWorkPrompt, turnOutcomeLine } from "./recent-work.ts";
 import { createChiefNotices } from "./host/chief-notices.ts"; import { sessionHolds } from "./routine-recovery.ts"; import { dismissLeftoverPeerCards } from "./host/leftover-peer-cards.ts";
+import { chiefForBot } from "./incidents.ts";
+import { failureReport, routineEscalation } from "./routine-failure-report.ts";
+import { canRetryRoutine } from "../shared/routine-retry.ts";
 import { createHandoffTicks } from "./handoff-ticks.ts"; import { IDLE_HTTP_SERVER } from "./due-timer.ts";
 
 const SESSION_READ_MAX_CHARS = 8_000;
@@ -210,7 +213,7 @@ import { personOf, promptWithReply, replyTargetIn, speakerOf, transcriptText, ty
 import type { DataContext } from "./data-context.ts";
 import { promptWithDataContext } from "../shared/data-context.ts";
 import { admit, roomTurnHolds } from "./admission.ts";
-import { drainSteeredMessages, hasQueuedPersonMessage, hasQueuedSteeredMessages, isSteeredMessageQueued, onSteeredQueueChange, queuedSteerSnapshot, queuedSteeredMessage, queuedThreadPosition, queueSteeredMessage, restoreSteeredMessages } from "./steer-queue.ts"; import { createDoneNotice } from "./done-notice.ts";
+import { drainSteeredMessages, hasQueuedPersonMessage, hasQueuedSteeredMessages, isSteeredMessageQueued, onSteeredQueueChange, queuedSteerSnapshot, queuedSteeredMessage, queuedThreadPosition, queueSteeredMessage, restoreSteeredMessages, takeStartupSteers } from "./steer-queue.ts"; import { createDoneNotice } from "./done-notice.ts";
 import { drainChannelMessages, restoreChannelMessages, type ChannelQueueItem } from "./channel-queue.ts"; import { copyRoomPick, pointedResponders, roomPickBots, takeRoomPick, undeliveredPickBots, type RoomPick } from "./room-pointed.ts";
 import { acceptedSendMatch, sendFingerprint, SendSequencer } from "./send-idempotency.ts";
 import { EventBus } from "./harness/bus.ts"; import { publicReplyEvent } from "./harness/public-reply.ts";
@@ -387,6 +390,7 @@ import { acquireDataDirLeaseForProcess, releaseOnceAtExit } from "./data-dir-lea
 import { HOSTED_ACCESS_RETIRED, createWorkspaceAccess, describeEdition, editionForSettings, editionStatus, entitled, hostedWorkspaceConfiguration, hostedWorkspaceConfigured, licenseWarning, sharedWorkspaceFullAccessConfigured, loadEnterpriseLayer, workspaceMembership, type WorkspaceAccess } from "./deployment-policy.ts";
 import { environmentDescriptor, loadEnvironmentId, OWNER_LENDING, serverVersion } from "./environment.ts"; import { dataFormatAtStart } from "./data-format.ts"; import { doctorAtStart } from "./doctor/start.ts";
 import { WorkspaceBackupMaintenance } from "./workspace-backup-maintenance.ts";
+import { registerUpdateWork, updateTasks } from "./update-work.ts";
 import { createCredentialBackupRoutes } from "./credential-backup-http.ts";
 import { recoverCredentialImport } from "./credential-backup.ts";
 import { recoverScopedCredentialImports } from "./scoped-credential-backup.ts";
@@ -1678,6 +1682,7 @@ const directTurnDispatchClaims = createDispatchClaims<DirectTurnDispatchClaim>()
 const directTurnGenerationByThread = new Map<string, string>();
 // Latest direct request per thread, kept past Stop until completion or failure cleanup; unknown continuations deliberately lose proof.
 const directRequestOwners = new Map<string, {
+  acceptingStartupSteers?: boolean;
   generation: string; messageId?: string; generations: Set<string>; turnId: string | null; stopped?: boolean;
   automation?: RoutineRunTrigger; automationRunId?: string;
   origin?: WorkOrigin; personLine?: true; kind?: TurnKind;
@@ -6909,7 +6914,13 @@ async function acceptDirectSend(
         });
         // A chosen wait (queue, or restart's Stop) is never cut short by person-first.
         const chose = busyAdmission.action === "queue" ? busyAdmission.chose : undefined;
-        if (busyAdmission.action === "steer" && instance?.adapter.steer && !store.taskByThread(botId, threadId)?.setupRequest) {
+        const owner = directRequestOwners.get(threadId);
+        const canSteer = busyAdmission.action === "steer" && !store.taskByThread(botId, threadId)?.setupRequest;
+        const startupGeneration = canSteer && followUp === "steer" && !app && !via && !carriesImages &&
+          (trigger.kind === "user" || trigger.kind === "owner") &&
+          owner?.acceptingStartupSteers && !owner.stopped && instance?.driverKind === PI_AGENT_DRIVER
+          ? owner.generation : undefined;
+        if (canSteer && !startupGeneration && instance?.adapter.steer) {
           const prompt = (app?.context ?? "") + personPrompt(threadId, sender, promptWithReply(promptWithDataContext(steerInput.text, dataContext), replyTo, userNameFor(threadId)));
           steered = await (steerInput.images.length > 0
             ? instance.adapter.steer(threadId, prompt, steerInput.images)
@@ -6953,6 +6964,7 @@ async function acceptDirectSend(
           return startOrQueueDirectMessage(botId, threadId, text, replyTo, sendId, sender, trigger, via, callId, dataContext, app, mentions);
         }
         const queued = queueDirectMessage(current.id, threadId, text, {
+          startupGeneration,
           replyToId: replyTo?.id,
           sendId, ...(busyAdmission.action === "queue" && busyAdmission.blockedBy === "images" ? { blockedBy: "images" as const } : {}),
           dataContext, fromApp: app?.fromApp, mentions,
@@ -6963,6 +6975,7 @@ async function acceptDirectSend(
           callId,
           first: personsOwn || chose === "restart", aheadOfOthers: runOwners.askerFirst(threadId),
         });
+        if (startupGeneration) return { ok: true, queued: true, queueId: queued.id, threadId, reason: "steering" };
         if (personsOwn && !chose) personFirst.wait(threadId, {});
         if (chose === "restart") await restartForPerson(botId, threadId, trigger);
         return { ok: true as const, queued: true as const, queueId: queued.id, threadId, ...(busyAdmission.action === "queue" && busyAdmission.blockedBy === "images" ? { blockedBy: "images" as const } : {}) };
@@ -7363,6 +7376,7 @@ async function beginTurn(
   const requestOrigin = requestWorkOrigin({ trigger: opts?.automationSource, guest: guestConfined, handed: opts?.origin, continued,
     line: !continuation && requestMessageId === userMessage.id ? userMessage : undefined });
   directRequestOwners.set(threadId, { generation: dispatchClaimId, messageId: requestMessageId,
+    acceptingStartupSteers: instance.driverKind === PI_AGENT_DRIVER && personLine && !automated && !guestConfined && !opts?.app && !userMessage.relayed,
     routineClaims: continuation && previousRequest?.messageId === requestMessageId ? previousRequest?.routineClaims : new Set(),
     gmailDrafts: opts?.coordination ? gmailDrafts.forNode(opts.coordination.id) :
       continuation && previousRequest && !previousRequest.stopped && (!requestMessageId || previousRequest.messageId === requestMessageId)
@@ -8042,6 +8056,9 @@ async function beginTurn(
       const posted = unreadThreadPosts(store.activePath(threadId));
       perf.noteSetup(threadId, setup.done());
       const baseOrigin = turnOrigin({ threadId, generation: dispatchClaimId });
+      const feishuUserTurn = !CLOUD_TEAM && !CLOUD_HOME && personLine && !automated && !userMessage.relayed && !userMessage.via && !opts?.app
+        && !proactive.fence.confines(threadId) && !activeRoutineRunForThread(threadId);
+      const feishuLocal = feishuUserTurn && !task.imChannel && !guestConfined && !task.outside && baseOrigin.kind === "user" && !baseOrigin.person;
       const dispatch = await guardTurnDispatch(shareNote.after(savedSteps.dispatch.sendTurn(instance, personLine && !opts?.unattended && !opts?.app?.context && !guestConfined ? { botId: bot.id, message: userMessage, turnText: text, placePicked: wants === "local" && placeSource !== "auto-pin" } : null, {
         threadId,
         botId: bot.id,
@@ -8049,15 +8066,23 @@ async function beginTurn(
         ...(recalled ? { recalled } : {}),
         images: dispatchContext.images, videos: dispatchContext.videos,
         contextRecovery: personLine && !automated ? "person" : "automatic",
+        takeStartupSteers: () => {
+          const owner = directRequestOwners.get(threadId);
+          if (owner?.generation !== dispatchClaimId || !owner.acceptingStartupSteers || owner.stopped) return [];
+          owner.acceptingStartupSteers = false;
+          if (computerSelectionTurns.get(threadId)?.selected || !store.projectBotForTask(bot.id, threadId)?.busy) return [];
+          return takeStartupSteers(store, bot.id, threadId, dispatchClaimId, message => {
+            handoffs.authored(threadId, dispatchClaimId, message.id);
+            store.setTaskAskedAt(bot.id, threadId, message.at);
+          });
+        },
         hasReplyAttachment: () => Boolean(turnAttachmentsByTurn.get(turnAttachmentKey(threadId, liveTurnByThread.get(threadId) ?? ""))?.length),
         approvalMode: approvalModeForTurn(bot, commsDepth > 0, threadId),
         approvalModeNow: () => liveApprovalMode(bot, threadId, commsDepth > 0),
         outboundNow: () => (store.projectBotForTask(bot.id, threadId) ?? bot).outbound,
-        feishuBase: !CLOUD_TEAM && !CLOUD_HOME && personLine && !automated && !userMessage.relayed && !userMessage.via && !opts?.app
-          && !proactive.fence.confines(threadId) && !activeRoutineRunForThread(threadId)
-          ? task.imChannel === "feishu" ? feishuChannel.tableTool(bot.id, { threadId, sendId: userMessage.sendId })
-            : !task.imChannel && !guestConfined && !task.outside && baseOrigin.kind === "user" && !baseOrigin.person ? feishuChannel.tableTool(bot.id) : undefined
-          : undefined,
+        feishuSend: feishuLocal ? feishuChannel.sendTool(bot.id) : undefined,
+        feishuBase: feishuLocal ? feishuChannel.tableTool(bot.id) : feishuUserTurn && task.imChannel === "feishu"
+          ? feishuChannel.tableTool(bot.id, { threadId, sendId: userMessage.sendId }) : undefined,
         automaticCheckin: guestConfined ? undefined : (server, tool) => automaticCheckinAllowed({ botId: bot.id, threadId, generation: dispatchClaimId }, server, tool),
         toolScope,
         ...(guestConfined ? { guestConfined: true, confinedWhy: restrictedExternalThread(threadId) ? serverLine(threadLanguage(threadId), store.taskByThread(bot.id, threadId)?.imChannel ? "server.imChannels.confinedWhy" : "server.botApi.confinedWhy") : confinedWhy(threadId) } : {}),
@@ -8484,12 +8509,37 @@ routines = new RoutineManager({
   onRunCut: (run) => run.groupId ? coordinator.cancelRoom(run.groupId, run.threadId!, ROUTINE_RESTARTED) : coordinator.cancelDirect(run.threadId!, ROUTINE_RESTARTED),
   onRunFailed: (run, alert) => {
     const bot = store.bot(run.botId);
-    if (!bot || alert === null || run.deliver === "brief") return;
-    const said = alert?.detail ?? run.error, detail = said ? (run.lendingRefused ? said : `${run.routineName}: ${said}`) : run.routineName; // a refused lent computer's sentence names the routine itself
-    automationReports.runFailed(run, said ?? "");
-    const notificationBot = routineSourceOwner(run)?.bot ?? bot;
-    notify(buildNotification("routine-failed", notificationBot, routineSourceThread(run) ?? run.threadId ?? bot.threadId, detail));
-    reportIncident({ kind: "routine-failed", bot, threadId: run.threadId ?? bot.threadId, detail, failure: run.error ?? "" });
+    if (!bot || run.deliver === "brief" || run.resultMode === "silent") return;
+    const scheduled = run.target === "bot" && !run.webhookId && !run.eventSource;
+    const routine = run.approvalTimeout && routines?.listRoutines().find(item => item.id === run.routineId);
+    const unverified = Boolean(routine && localRoutineAuthors && !CLOUD_TEAM && approvalModeFor(bot) === "auto" &&
+      canRetryRoutine(routine, [run], run.id) && !localRoutineAuthors.authored(routine.id, routine));
+    const source = routineSourceOwner(run);
+    const destination = source?.threadId ?? run.threadId ?? bot.threadId;
+    const said = failureReport(run, alert?.detail ?? run.error ?? "", threadLanguage(destination), unverified);
+    const detail = said ? (run.lendingRefused ? said : `${run.routineName}: ${said}`) : run.routineName;
+    if (alert !== null || (scheduled && !run.ownerCause)) automationReports.runFailed(run, said);
+    if (alert !== null) notify(buildNotification("routine-failed", source?.bot ?? bot, destination, detail));
+    const chief = scheduled && !CLOUD_HOME && !CLOUD_TEAM && !bot.hidden ? chiefForBot(store.bots, bot) : null;
+    const escalation = chief && routineEscalation(run, (routines?.listRuns() ?? []).filter(item => {
+      const owner = store.bot(item.botId);
+      return owner && !owner.hidden && item.threadId && !cloudGuestDriven(item.threadId) && !teamHost.ownTurn(item.threadId)
+        && !restrictedExternalThread(item.threadId) && !proactive.fence.confines(item.threadId) && chiefForBot(store.bots, owner)?.id === chief.id;
+    }));
+    if (alert === null && !escalation) return;
+    reportIncident({ kind: "routine-failed", bot, threadId: run.threadId ?? bot.threadId, detail, failure: run.error ?? "",
+      recordRoutine: scheduled ? (recipient) => {
+        if (!escalation || recipient.id !== chief?.id) return;
+        const main = botMainThread(recipient.id);
+        if (!main || recipient.hidden || cloudGuestDriven(main) || restrictedExternalThread(main) || proactive.fence.confines(main)) return;
+        const other = escalation.other && store.bot(escalation.other);
+        const text = other ? serverLine(threadLanguage(main), "server.runs.sharedFailure", { first: other.name, second: bot.name })
+          : serverLine(threadLanguage(main), "server.runs.repeatedFailure", { bot: bot.name, name: redactSecretsInText(run.routineName) });
+        store.appendMessage(main, { role: "bot", kind: "text", text });
+        markTaskContextExternallyUpdated(recipient, main);
+        store.patchTask(recipient.id, main, { unread: true });
+        notify(buildNoticeNotification(recipient, main, text));
+      } : undefined });
   },
   onRunDeferred: (run, alert) => {
     const bot = store.bot(run.botId);
@@ -11619,6 +11669,14 @@ const workspaceBackupAccess = {
 };
 const workspaceCopyAccess = { dataDir: DATA_DIR, appVersion: serverVersion(), readBody, restored: workspaceRestore, ...workspaceBackupAccess, ...(CLOUD_HOME ? { restart: () => { restartRequested = true; gracefulShutdown(); } } : {}) };
 const workspaceBackupRoutes = createWorkspaceBackupRoutes(workspaceCopyAccess);
+if (utilityParentPort) registerUpdateWork(utilityParentPort, () => updateTasks(store.bots, {
+  turn: botHasActiveTurn,
+  computer: id => computerControl.snapshot(id).held || sharedVm.snapshot(id).held,
+  routine: id => Boolean(routines?.activeRunForBot(id)),
+  room: store.groups.some(groupIsWorking), handoff: coordinator.pace() === "busy",
+  call: liveCalls.current() !== null,
+  maintenance: workspaceMaintenance.active || providerFleetReloading || providerAuthSessions.active || Boolean(browserEngineInstall) || boatLifecycleBusyBots.size > 0,
+}), workspaceBackupAccess.exclusive);
 ROUTES.push(createFolderAccessRoutes({ host: folderAccess, botExists: id => Boolean(store.bot(id)), workspace: workspaceDir,
   authorized: (req, auth) => workspaceBackupAccess.authorized(req, auth) && (auth.kind === "loopback"
     ? auth.trust !== "service" && !auth.companionDevice && (DESKTOP_MANAGED || Boolean(req.headers.origin) && (req.method !== "POST" || !store.bots.some(bot => bot.busy || activeGroupTurnForBot(bot.id))))
@@ -11664,7 +11722,7 @@ const imChannel = (channel: ImChannelId, parse: (event: unknown) => PrivateTextM
 const feishuChannel = imChannel("feishu", feishuTextMessage, (credentials, receive) => { if (!("appId" in credentials)) throw new Error("Invalid Feishu credentials"); return createFeishuTransport(credentials, receive, process.env.AI_BOT_TEST_FEISHU_ORIGIN); });
 const weixinChannel = imChannel("weixin", weixinTextMessage, (credentials, receive) => { if (!("botId" in credentials)) throw new Error("Invalid Weixin credentials"); return createWeixinTransport(credentials, receive, { dataDir: DATA_DIR, credentials: workspaceCredentials(DATA_DIR), fixtureOrigin: process.env.AI_BOT_TEST_WEIXIN_ORIGIN }); });
 const qqChannel = imChannel("qq", qqTextMessage, (credentials, receive) => { if (!("appId" in credentials)) throw new Error("Invalid QQ credentials"); return createQqTransport(credentials, receive, process.env.AI_BOT_TEST_QQ_ORIGIN); });
-onImRoutine = run => { void qqChannel.notifyRoutine(run).catch(() => {}); };
+onImRoutine = run => { for (const channel of [qqChannel, feishuChannel]) void channel.notifyRoutine(run).catch(() => {}); };
 const weixinLogin = new WeixinLogin((value, owner) => weixinChannel.configureCredentials(value, owner), process.env.AI_BOT_TEST_WEIXIN_ORIGIN);
 const feishuLogin = new FeishuLogin(feishuChannel);
 ROUTES.push(createImChannelRoutes(feishuChannel, "feishu", feishuLogin), createImChannelRoutes(weixinChannel, "weixin", weixinLogin), createImChannelRoutes(qqChannel, "qq"));
@@ -11703,7 +11761,7 @@ const { react } = createReactions({
   store, reply: (input) => teamMessages.reactedIn(input.auth, input.threadId, input.target.id, input.answer, { sendId: input.sendId, sender: messageSender(input.auth) }) ?? personReplies.deliver({ ...input, about: "message" }),
   answerCard: (input) => respondToCard({ ...input, via: "reaction" }), withdraw: personReplies.withdraw,
 });
- ROUTES.push(createReactionRoutes({ react, reactorFor, cloudGuestSendRefusal }), createBotLibraryRoutes({ bot: (id) => store.bot(id), visibleFor: (auth) => visibleTo(viewerFor(auth)), pages: () => [] }), savedSteps.routes, createPlacesElsewhereRoutes({ elsewhere: placesElsewhere, owner: (auth) => !sharedMembership() && !HOSTED_WORKSPACE && (auth.kind === "loopback" || ownHome.owner(auth) || (CLOUD_PERSONAL && cloudOwnerSession(auth))) }));
+ ROUTES.push(createReactionRoutes({ react, reactorFor, cloudGuestSendRefusal }), createBotLibraryRoutes({ bot: (id) => store.bot(id), keptAttachments: () => keptAttachments(), visibleFor: (auth) => visibleTo(viewerFor(auth)), pages: () => [] }), savedSteps.routes, createPlacesElsewhereRoutes({ elsewhere: placesElsewhere, owner: (auth) => !sharedMembership() && !HOSTED_WORKSPACE && (auth.kind === "loopback" || ownHome.owner(auth) || (CLOUD_PERSONAL && cloudOwnerSession(auth))) }));
 // `let` slots are read per request.
 const engineEnvironments = () => [process.env, ...Object.values(providerConfigs()).map((instance) => instanceEnvironment(process.env, instance))].flatMap((env) => engineHomes.everyHome(env)); const folderCleanup = CLOUD_HOME && (deleteTimeCleanup(process.env, true, () => true) || orphanSweepMode() !== "off" || idleReclaimMode() !== "off") ? createConversationFolderCleanup({ dataDir: DATA_DIR, records: () => store, heldText: () => routines ? JSON.stringify([cfg, routines.listRoutines()]) : null, mentions: (words) => threadsMentioning(join(DATA_DIR, "messages.db"), words), paused: () => (moveFreeze.frozen() ? "frozen after a move" : workspaceMaintenance.active ? "a backup is being made or restored" : null), processFolders: linuxProcessPaths, processPaths: linuxProcessPaths }) : undefined; const keptAttachments = () => { const routineFiles = routines?.attachmentPaths(); return routineFiles && calendarCalls ? keptAttachmentNames([...store.bots.map((bot) => bot.avatarUrl), cfg.profile?.avatarUrl], [workspaceBannerStore.current()?.name, ...routineFiles, ...calendarCalls.list().flatMap((call) => call.attachments?.map((file) => file.path) ?? []), ...[...turnAttachmentsByTurn.values()].flat().map((file) => file.path)]) : null; }; createDeleteLeftovers({ dataDir: DATA_DIR, store, checkpointsQuiet: checkpoints.quiet, threadsReferencing, keptAttachments, deleteAttachment: (name) => deleteAttachment(join(ATTACHMENTS_DIR, name)), engineFolders: () => engineSessionFolders(DATA_DIR, engineEnvironments()), layers: memoryLayerRecords, folders: deleteTimeCleanup(process.env, Boolean(folderCleanup), () => folderCleanup!) }); startEngineSessionSweep({ cloudHome: CLOUD_HOME !== null, env: process.env, dataDir: DATA_DIR, bots: () => store.bots, folders: () => engineSessionFolders(DATA_DIR, engineEnvironments()), environments: engineEnvironments, paused: () => moveFreeze.frozen() || workspaceMaintenance.active, turnsRunning: () => store.bots.some((bot) => botHasActiveTurn(bot.id)) || store.groups.some(groupIsWorking) || Boolean(routines?.hasActiveRuns()) });
 ROUTES.push(createThreadRoutes({
@@ -13279,7 +13337,7 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
         if (action === "update" && !targetName) {
           return json(res, 400, { error: "skill_name is required when action is update" });
         }
-        const references = parseSkillManageReferences(body.references);
+        const references = parseSkillManageReferences(body.references, source === "conversation" ? skillMd : undefined);
         if ("error" in references) return json(res, 400, references);
         if (action === "update" && skillsHost.editable(from.id, targetName)) return references.length ? json(res, 400, { error: "A skill shared through the team library cannot keep reference files yet; put that guidance in SKILL.md." }) : json(res, ...skillsHost.harnessUpdate(from, fromThreadId, targetName, skillMd, body.gist, body.base_revision, direct));
         const staged = stageSkillWrite(from.id, {
@@ -14094,6 +14152,14 @@ const handleRequest = async (req: IncomingMessage, res: ServerResponse) => {
     }
     let routineMatch = path.match(/^\/api\/routines\/([\w-]+)\/run$/);
     if (routineMatch && method === "POST") {
+      if (url.searchParams.has("retryOf")) {
+        if (!ownerOrAdmin(auth) || CLOUD_HOME || CLOUD_TEAM) return json(res, 403, { error: "Local owner required" });
+        const task = routines!.listRoutines().find(item => item.id === routineMatch![1]);
+        if (!task || String(task.updatedAt) !== url.searchParams.get("updatedAt") ||
+            !canRetryRoutine(task, routines!.listRuns(), url.searchParams.get("retryOf")!)) {
+          return json(res, 409, { error: "Task or latest run changed" });
+        }
+      }
       const run = routines!.runNow(routineMatch[1]);
       if (run && (CLOUD_HOME ? cloudOwnerSession(auth) : ownerOrAdmin(auth))) ownerStartedRoutineRuns.add(run.id);
       return run ? json(res, 201, { run }) : json(res, 404, { error: "no such routine" });

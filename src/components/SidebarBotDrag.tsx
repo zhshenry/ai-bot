@@ -1,4 +1,4 @@
-import { useRef, useState, type Dispatch, type DragEvent } from "react";
+import { useEffect, useRef, useState, type Dispatch, type DragEvent, type PointerEventHandler } from "react";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import { nextRename } from "@/lib/rename";
@@ -13,7 +13,7 @@ export const NEW_DEPARTMENT = "\u0000new";
 type DropHandlers = { onDragOver: (event: DragEvent<HTMLElement>) => void; onDrop: (event: DragEvent<HTMLElement>) => void };
 
 export type BotRowDrag = {
-  row(botId: string): DropHandlers & { draggable: true; onDragStart: (event: DragEvent<HTMLElement>) => void; onDragEnd: () => void };
+  row(botId: string): DropHandlers & { draggable: true; onPointerDown: PointerEventHandler<HTMLElement>; onDragStart: (event: DragEvent<HTMLElement>) => void; onDragEnd: () => void };
   step(botId: string, direction: -1 | 1): void;
 };
 
@@ -24,6 +24,17 @@ type Naming = { kind: "new"; botIds: string[]; name: string } | { kind: "rename"
 type Arranged = { enabled: boolean; lists: Map<string, string[]>; bots: Bot[]; taken: string[]; withinList: boolean };
 const carries = (event: DragEvent<HTMLElement>) => event.dataTransfer.types.includes(BOT_ROW_DRAG_TYPE);
 const failure = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
+
+const listFor = (sectionId: string) => (sectionId === BOTS_SECTION_ID ? "" : userSectionName(sectionId));
+// Between rows, or under the last one, the nearest row places the bot; a department's heading takes it in.
+const zoneDrop = (zone: HTMLElement, clientY: number, list: string, lists: Arranged["lists"]): BotDrop => {
+  const ids = lists.get(list)!;
+  const rows = [...zone.querySelectorAll<HTMLElement>("[data-sidebar-bot-row]")]
+    .filter((element) => ids.includes(element.dataset.sidebarBotRow ?? "")).map((element) => ({ botId: element.dataset.sidebarBotRow!, box: element.getBoundingClientRect() }));
+  if (!rows.length || (list !== "" && clientY < rows[0]!.box.top)) return { kind: "end", list };
+  const row = rows.find(({ box }) => clientY < box.bottom) ?? rows.at(-1)!;
+  return { kind: "row", botId: row.botId, place: clientY < row.box.top + row.box.height / 2 ? "before" : "after" };
+};
 
 export function botRowDropClass(drop: BotDropPlace | null | undefined, dragging: boolean | undefined): string {
   return cn(dragging && "opacity-40", drop === "group" && "rounded-[8px] bg-accent/10 outline outline-2 -outline-offset-2 outline-accent/70");
@@ -52,6 +63,8 @@ export function useSidebarBotDrag({ dispatch, announce, onNamed, onRenamed, onEr
   const mayMove = useMayMoveBots();
   const latest = useRef<Arranged>({ enabled: false, lists: new Map(), bots: [], taken: [], withinList: false });
   const moving = useRef<{ botId: string | null; drop: BotDrop | null }>({ botId: null, drop: null });
+  const pointer = useRef<AbortController | null>(null);
+  useEffect(() => () => pointer.current?.abort(), []);
   const controller = useRef<BotRowDrag | null>(null);
   const actions = useRef({ dispatch, announce });
   actions.current = { dispatch, announce };
@@ -62,6 +75,8 @@ export function useSidebarBotDrag({ dispatch, announce, onNamed, onRenamed, onEr
     setDrop(next);
   };
   const end = () => {
+    pointer.current?.abort();
+    pointer.current = null;
     moving.current = { botId: null, drop: null };
     setDragging(null);
     setDrop(null);
@@ -95,16 +110,79 @@ export function useSidebarBotDrag({ dispatch, announce, onNamed, onRenamed, onEr
       if (next) apply(botId, next, false);
     }
   };
-  const rowDrop = (event: DragEvent<HTMLElement>, botId: string): BotDrop => {
-    const box = event.currentTarget.getBoundingClientRect();
+  const rowDrop = (row: HTMLElement, clientY: number, botId: string): BotDrop => {
+    const box = row.getBoundingClientRect();
     const canGroup = !latest.current.withinList && botListOf(latest.current.lists, botId) === "";
-    return { kind: "row", botId, place: botDropPlace(event.clientY - box.top, box.height, canGroup) };
+    return { kind: "row", botId, place: botDropPlace(clientY - box.top, box.height, canGroup) };
+  };
+  const mouseTarget = (sidebar: HTMLElement, botId: string, event: PointerEvent) => {
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    const zone = hit?.closest<HTMLElement>("[data-sidebar-section-id]");
+    if (!zone || !sidebar.contains(zone)) return null;
+    const { lists, withinList } = latest.current;
+    const list = listFor(zone.dataset.sidebarSectionId!);
+    if (list === null || !lists.has(list) || (withinList && botListOf(lists, botId) !== list)) return null;
+    const row = hit?.closest<HTMLElement>("[data-sidebar-bot-row]");
+    const id = row?.dataset.sidebarBotRow;
+    const target = row && id && lists.get(list)!.includes(id)
+      ? rowDrop(row, event.clientY, id) : zoneDrop(zone, event.clientY, list, lists);
+    return target.kind === "row" && target.botId === botId ? null : target;
   };
 
   controller.current ??= {
     row: (botId) => ({
       draggable: true,
+      onPointerDown: (event) => {
+        if (event.pointerType !== "mouse" || event.button !== 0 || event.defaultPrevented || !latest.current.enabled) return;
+        const host = event.currentTarget;
+        const target = event.target as Element;
+        const row = target.closest<HTMLElement>("[data-sidebar-bot-row]");
+        const sidebar = host.closest<HTMLElement>("[data-sidebar]");
+        if (!sidebar || !row || target.closest("button, input, a")) return;
+        event.preventDefault();
+        row.focus({ preventScroll: true });
+        pointer.current?.abort();
+        pointer.current = new AbortController();
+        const { signal } = pointer.current;
+        const { pointerId, clientX, clientY } = event;
+        let last: PointerEvent | undefined;
+        const scroller = host.closest<HTMLElement>(".overflow-y-auto");
+        const scroll = () => {
+          if (!last || !scroller || scroller.scrollHeight <= scroller.clientHeight) return;
+          const box = scroller.getBoundingClientRect();
+          if (last.clientX < box.left || last.clientX > box.right) return;
+          const style = getComputedStyle(scroller);
+          const top = box.top + (parseFloat(style.scrollPaddingTop) || 0);
+          const bottom = box.bottom - (parseFloat(style.scrollPaddingBottom) || 0);
+          const before = scroller.scrollTop;
+          scroller.scrollTop += last.clientY < top + 24 ? -12 : last.clientY > bottom - 24 ? 12 : 0;
+          if (scroller.scrollTop !== before) show(mouseTarget(sidebar, botId, last));
+        };
+        window.addEventListener("pointermove", (move) => {
+          if (move.pointerId !== pointerId) return;
+          if (!(move.buttons & 1) || !host.isConnected || !latest.current.enabled) return end();
+          if (!moving.current.botId) {
+            if (Math.hypot(move.clientX - clientX, move.clientY - clientY) < 5) return;
+            host.setPointerCapture(pointerId);
+            moving.current = { botId, drop: null };
+            setDragging(botId);
+            const timer = window.setInterval(scroll, 40);
+            signal.addEventListener("abort", () => window.clearInterval(timer));
+          }
+          last = move;
+          show(mouseTarget(sidebar, botId, move));
+        }, { signal });
+        window.addEventListener("pointerup", (up) => {
+          if (up.pointerId !== pointerId) return;
+          if (!last || !host.isConnected) return end();
+          finish(last.clientX === up.clientX && last.clientY === up.clientY ? moving.current.drop : mouseTarget(sidebar, botId, up));
+        }, { signal });
+        window.addEventListener("pointercancel", (cancel) => { if (cancel.pointerId === pointerId) end(); }, { signal });
+        window.addEventListener("blur", end, { signal });
+        window.addEventListener("keydown", (key) => { if (key.key === "Escape") end(); }, { signal });
+      },
       onDragStart: (event) => {
+        if (pointer.current) return event.preventDefault();
         if (!latest.current.enabled || botListOf(latest.current.lists, botId) === undefined) return;
         event.stopPropagation();
         event.dataTransfer.effectAllowed = "move";
@@ -120,13 +198,13 @@ export function useSidebarBotDrag({ dispatch, announce, onNamed, onRenamed, onEr
         event.preventDefault();
         event.stopPropagation();
         event.dataTransfer.dropEffect = "move";
-        show(botId === moving.current.botId ? null : rowDrop(event, botId));
+        show(botId === moving.current.botId ? null : rowDrop(event.currentTarget, event.clientY, botId));
       },
       onDrop: (event) => {
         if (!carries(event)) return;
         event.preventDefault();
         event.stopPropagation();
-        finish(botId === moving.current.botId ? null : rowDrop(event, botId));
+        finish(botId === moving.current.botId ? null : rowDrop(event.currentTarget, event.clientY, botId));
       },
     }),
     step: (botId, direction) => {
@@ -164,16 +242,6 @@ export function useSidebarBotDrag({ dispatch, announce, onNamed, onRenamed, onEr
       const active = movable && dragging !== null && listOf.has(dragging) ? dragging : null;
       const shown = active ? drop : null;
       const mainIds = lists.get("")!.filter((id) => id !== active);
-      const listFor = (sectionId: string) => (sectionId === BOTS_SECTION_ID ? "" : userSectionName(sectionId));
-      // Between rows, or under the last one, the nearest row places the bot; a department's heading takes it in.
-      const zoneDrop = (event: DragEvent<HTMLElement>, list: string): BotDrop => {
-        const ids = lists.get(list)!;
-        const rows = [...event.currentTarget.querySelectorAll<HTMLElement>("[data-sidebar-bot-row]")]
-          .filter((element) => ids.includes(element.dataset.sidebarBotRow ?? "")).map((element) => ({ botId: element.dataset.sidebarBotRow!, box: element.getBoundingClientRect() }));
-        if (!rows.length || (list !== "" && event.clientY < rows[0]!.box.top)) return { kind: "end", list };
-        const row = rows.find(({ box }) => event.clientY < box.bottom) ?? rows.at(-1)!;
-        return { kind: "row", botId: row.botId, place: event.clientY < row.box.top + row.box.height / 2 ? "before" : "after" };
-      };
       return {
         row: (botId: string): { botDrag?: BotRowDrag; botDrop?: BotDropPlace | null; botDragging?: boolean } => {
           if (!movable || !listOf.has(botId)) return {};
@@ -191,14 +259,14 @@ export function useSidebarBotDrag({ dispatch, announce, onNamed, onRenamed, onEr
             if (withinList && list !== listOf.get(dragged)) return show(null);
             event.preventDefault();
             event.dataTransfer.dropEffect = "move";
-            const target = zoneDrop(event, list);
+            const target = zoneDrop(event.currentTarget, event.clientY, list, lists);
             show(target.kind === "row" && target.botId === moving.current.botId ? null : target);
           },
           onDrop: (event) => {
             if (!carries(event)) return fallback.onDrop(event);
             event.preventDefault();
             const list = listFor(sectionId);
-            finish(list !== null && lists.has(list) ? zoneDrop(event, list) : null);
+            finish(list !== null && lists.has(list) ? zoneDrop(event.currentTarget, event.clientY, list, lists) : null);
           },
         }),
         slot: active !== null && mainIds.length === 0 && listOf.get(active) !== ""

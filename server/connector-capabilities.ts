@@ -33,7 +33,10 @@ export function connectorCapabilities(input: {
       operations = [gate("read-sessions", "DESKTOP_SESSION_READ", "available"), gate("read-live-session", "DESKTOP_SESSION_READ", "verification-needed", "Status reads the verified original Desktop service without binding or an execution grant."), gate("checkin-status", "APP_CHECKIN_STATUS", "available"), gate("claim-checkin", "APP_CHECKIN_CLAIM", claim ? "available" : "authorization-needed", "A direct automatic check-in request binds this Bot, app, account and schedule; CSV is recorded from connector receipts."), gate("native-session-control", undefined, "verification-needed", "Resolve the exact chat and project from the conversation. Native tool approvals remain in the original app. Rename/delete/stop need confirmation; unknown writes are never replayed.")];
     } else if (nativeOfficeApp(server)) {
       family = nativeOfficeApp(server)!;
-      operations = family === "welink"
+      operations = family === "tmeet"
+        ? [gate("read-meetings", "TMEET_READ", "available", "Tencent Meeting 腾讯会议 schedules, recordings, minutes, todos, transcripts, reports and events. Use scheduled reads for reminders and recaps."),
+          gate("manage-meetings", "TMEET_WRITE", input.directUser ? "confirmation-required" : "mode-unavailable", "Each booking, update or cancellation requires explicit confirmation in a direct chat.")]
+        : family === "welink"
         ? [gate("read-office", "WELINK_READ", "available"), gate("write-office", "WELINK_WRITE", "confirmation-required", "Every write needs confirmation, including Full. Recovery retries reads only.")]
         : [gate("read-materials", "WECLAW_MEETING_CONTENT", "available"), gate("submit-task", "WECLAW_AGENT_TASK", "confirmation-required", "Accepted is not completed."), gate("read-sessions", "WECLAW_SESSION_READ", "verification-needed", "Online reads need the verified local service. Saved history is not the current login or live status."), gate("create-session", "WECLAW_SESSION_CREATE", "confirmation-required", "Requires a supported native API and explicit project. Offline history cannot create."), gate("stop-session", "WECLAW_SESSION_STOP", "confirmation-required", "Abort receipt is not proof of idle; trace-only cancellation is not claimed.")];
     } else if (isCodeAIServer(server)) {

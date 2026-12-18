@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { ArrowDown, ArrowDownToLine, ExternalLink, Loader2, PackageOpen, RefreshCw, X } from "lucide-react";
 
 import { updaterMessage, useUpdaterState, type UpdaterState } from "@/lib/updater";
+import { UpdateWork } from "./UpdateWork";
 import { updateSections } from "@/lib/release-highlights";
 import { RELEASES_URL, desktopAppVersion, openExternalLink } from "@/lib/app-links";
 import { productName } from "../lib/brand";
@@ -104,7 +105,7 @@ export function UpdateCard({
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const status = state.status;
-  useEffect(() => setPending(false), [status]);
+  useEffect(() => setPending(false), [status, state.tasks]);
 
   useEffect(() => {
     const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
@@ -166,14 +167,14 @@ export function UpdateCard({
         ? percent == null ? t("update.card.downloadingStart") : t("update.card.downloading", { percent })
         : failed
           ? t("update.card.tryAgain")
-          : handoff ? t("settings.updates.install") : t("update.card.restart");
+          : handoff ? t("settings.updates.install") : state.prepared ? t("update.work.restart") : t("update.card.restart");
   const primaryIcon = installing || (downloading && percent == null) || status === "preparing"
     ? <Loader2 size={14} className="animate-spin" aria-hidden />
     : downloading
       ? <ArrowDown size={14} aria-hidden />
       : handoff ? <PackageOpen size={14} aria-hidden /> : <RefreshCw size={14} aria-hidden />;
 
-  const note = failed
+  const note = status === "preparing" ? t("update.work.preparing") : failed
     ? updaterMessage(state)?.split("\n")[0]?.slice(0, 160) || t("update.card.failed")
     : downloading
       ? t("update.card.downloadingNote")
@@ -211,7 +212,7 @@ export function UpdateCard({
           </span>
           <div className="min-w-0">
             <h2 id="update-card-title" className="text-[17px] font-semibold leading-6 text-ink">
-              {t("update.card.title")}
+              {state.prepared ? t("update.work.title") : t("update.card.title")}
             </h2>
             <p className="text-[13px] leading-5 text-ink-secondary">
               {[state.version ? `${productName()} ${state.version}` : productName(), t("update.card.current", { version: desktopAppVersion() })].join(" · ")}
@@ -266,7 +267,9 @@ export function UpdateCard({
           </div>
         )}
 
-        <p id="update-card-note" className="mt-4 text-[13px] leading-5 text-ink-secondary">{note}</p>
+        {status === "downloaded" && state.tasks
+          ? <UpdateWork key={state.version} state={state} />
+          : <p id="update-card-note" className="mt-4 text-[13px] leading-5 text-ink-secondary">{note}</p>}
 
         <div className="mt-5 flex items-center justify-end gap-2">
           <button
@@ -282,7 +285,7 @@ export function UpdateCard({
             ref={primaryRef}
             type="button"
             onClick={action}
-            disabled={!updater || installing || downloading || (failed && state.retryable === false)}
+            disabled={!updater || installing || downloading || Boolean(state.tasks?.length) || (failed && state.retryable === false)}
             className={primary}
           >
             {primaryIcon}

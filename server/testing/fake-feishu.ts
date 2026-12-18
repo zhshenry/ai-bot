@@ -14,6 +14,7 @@ export function feishuFixtureMessage(id: string, text: string, openId = "ou_fixt
 }
 
 export async function startFakeFeishu(base?: (path: string, body: Record<string, unknown>) => unknown) {
+  const sent: { openId: string; text: string; uuid: string }[] = [];
   const replies: Array<{ messageId: string; text: string; uuid: string }> = [], credentials: unknown[] = [];
   let origin = "", failReplies = false, seq = 0, endpointCode = 0;
   const server = createServer(async (req, res) => {
@@ -28,6 +29,11 @@ export async function startFakeFeishu(base?: (path: string, body: Record<string,
       return json({ code: 0, data: { URL: origin.replace("http:", "ws:") + "/ws?device_id=fixture&service_id=1", ClientConfig: { PingInterval: 60, ReconnectCount: -1, ReconnectInterval: 1, ReconnectNonce: 0 } } });
     }
     if (req.url === "/open-apis/auth/v3/tenant_access_token/internal") return json({ code: 0, tenant_access_token: "fixture-tenant-token", expire: 7200 });
+    if (req.method === "POST" && req.url === "/open-apis/im/v1/messages?receive_id_type=open_id"
+        && req.headers.authorization === "Bearer fixture-tenant-token" && body.msg_type === "text") {
+      sent.push({ openId: body.receive_id, text: JSON.parse(body.content).text, uuid: body.uuid });
+      return json({ code: 0, data: { message_id: "out_" + sent.length } });
+    }
     const match = /^\/open-apis\/im\/v1\/messages\/([^/]+)\/reply$/.exec(req.url ?? "");
     if (match) {
       if (failReplies) return json({ code: 999, msg: "fixture delivery failure" });
@@ -45,7 +51,7 @@ export async function startFakeFeishu(base?: (path: string, body: Record<string,
   const address = server.address(); if (!address || typeof address === "string") throw new Error("Fixture port unavailable");
   origin = `http://127.0.0.1:${address.port}`;
   return {
-    origin, replies, credentials, get connections() { return socket.clients.size; },
+    origin, replies, sent, credentials, get connections() { return socket.clients.size; },
     failReplies(value: boolean) { failReplies = value; },
     refuseConnection(code: number) { endpointCode = code; },
     drop() { for (const ws of socket.clients) ws.terminate(); },

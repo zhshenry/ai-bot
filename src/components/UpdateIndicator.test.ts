@@ -52,6 +52,24 @@ afterEach(async () => {
 });
 
 describe("the update button", () => {
+  it("lists active work and re-enables restart without installing automatically", async () => {
+    const ready = { status: "downloaded", prepared: true, version: "0.2.6" } as const;
+    await emit({ ...ready, tasks: [{ id: "a", name: "Reviewer", color: "red", kind: "turn" }, { id: "b", name: "Writer", kind: "routine" }] });
+    await act(async () => button()!.click());
+    const action = () => [...card()!.querySelectorAll("button")].find(node => node.textContent?.includes("Restart to update"))!;
+    expect(card()?.textContent).toContain("Active tasks: 2");
+    expect(action().disabled).toBe(true);
+    await act(async () => action().click());
+    await emit({ ...ready, tasks: [{ id: "unknown", kind: "unknown" }] });
+    expect(action().disabled).toBe(true);
+    await emit({ ...ready, tasks: [] });
+    expect(card()?.textContent).toContain("All tasks have ended");
+    expect(card()?.textContent).toContain("Reviewer");
+    expect(action().disabled).toBe(false);
+    expect(install).not.toHaveBeenCalled();
+    await act(async () => action().click());
+    expect(install).toHaveBeenCalledOnce();
+  });
   it("is shown only while an update downloads, prepares, waits or installs", () => {
     for (const status of ["idle", "checking", "error", "handed-off"] as const) expect(updateIndicatorShown({ status })).toBe(false);
     for (const status of ["downloading", "preparing", "downloaded", "installing"] as const) expect(updateIndicatorShown({ status })).toBe(true);

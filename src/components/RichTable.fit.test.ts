@@ -45,6 +45,14 @@ describe("a table in a reply", () => {
     expect(surface.parentElement!.className).toBe("chat-table");
   });
 
+  it("lets the copy controls size their row and keeps clearance above the sticky header", () => {
+    const doc = parse(renderToStaticMarkup(createElement(ChatMarkdown, { text: markdown })));
+    const toolbar = doc.querySelector("[data-table-card]")!.firstElementChild!;
+    expect(toolbar.querySelector('[aria-haspopup="menu"]')).not.toBeNull();
+    expect(toolbar.className).not.toMatch(/(?:^|\s|:)h-\d/);
+    expect(toolbar.classList.contains("pb-1")).toBe(true);
+  });
+
   it("keeps fixed columns and a scroll box for a very long table, whose rows are drawn as they scroll", () => {
     const doc = parse(renderToStaticMarkup(createElement(RichTable, {
       columns: header.map((text) => ({ text })), rows: Array.from({ length: 500 }, () => row.map((text) => ({ text }))),

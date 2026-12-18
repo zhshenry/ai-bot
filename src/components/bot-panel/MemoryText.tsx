@@ -53,7 +53,7 @@ export function MemoryText({ bot, memory, index, guard }: {
 }) {
   const [opened, open] = useState("");
   const [draft, edit] = useState<MemoryDoc | "new" | null>(null);
-  const topics = memory.docs!.filter(doc => doc.path !== MEMORY_INDEX);
+  const topics = memory.docs!.filter(doc => doc.path !== MEMORY_INDEX && (memory.mine || memoryDocument(doc).text.trim()));
   const empty = !topics.length && !memoryDocument(index).text.trim();
   const [conflict, setConflict] = useState(false);
   function finish() {
@@ -74,9 +74,9 @@ export function MemoryText({ bot, memory, index, guard }: {
             const path = "memory/" + stem + ".md";
             if (topics.some(doc => doc.path.toLowerCase() === path.toLowerCase())) throw new Error(t("memoryPage.duplicate"));
             target = await fetchMemoryDoc(bot.id, path, memory.mine);
-            if (target.exists) throw new Error(t("memoryPage.duplicate"));
+            if (target.exists && (memory.mine || memoryDocument(target).text.trim())) throw new Error(t("memoryPage.duplicate"));
           }
-          const result = await saveMemoryDoc(bot.id, target.path, source ? source.restore(text) : text, target.hash, memory.mine);
+          const result = await saveMemoryDoc(bot.id, target.path, (source ?? memoryDocument(target)).restore(text), target.hash, memory.mine);
           if (!result.ok) {
             setConflict(true);
             void memory.reload();

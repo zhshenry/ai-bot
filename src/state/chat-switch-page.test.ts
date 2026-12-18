@@ -66,7 +66,7 @@ it("returns a refused historical navigation to the server's continuous chat with
   flushSync(() => dispatch({ type: "switchTask", botId: "B", threadId: "B-other" }));
   await vi.waitFor(() => expect(latest.bots[0].threadId).toBe("B-main"));
   expect(latest.error).toBeNull();
-  expect(latest.notice?.kind).toBe("note");
+  expect(latest.notice).toBeNull();
   expect(latest.bots[0].switchingTo).toBeUndefined();
   expect(requests.mock.calls.some(([path]) => String(path).includes("/messages"))).toBe(false);
 });

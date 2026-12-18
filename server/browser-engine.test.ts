@@ -713,7 +713,7 @@ describe("finding the browser engine", () => {
     const [platform, arch] = target.split("-");
     const env = { AI_BOT_RESOURCES_PATH: join(tmpdir(), "AI Bot resources"), PATH: "" };
     const bundle = browserBundlePaths(join(env.AI_BOT_RESOURCES_PATH, "browser-engine"), target);
-    const files = new Set([bundle.directory, bundle.engine, bundle.chrome, bundle.manifest, bundle.licenses]);
+    const files = new Set([bundle.directory, bundle.engine, bundle.chrome, bundle.launcher, bundle.manifest, bundle.licenses]);
     const options = { env, platform: platform as NodeJS.Platform, arch, exists: (p: string) => files.has(p) };
     expect(resolveAgentBrowserBinary(options)).toBe(bundle.engine);
     expect(browserEngineStatus(options)).toMatchObject({ kind: "ready", binaryPath: bundle.engine });
@@ -721,6 +721,11 @@ describe("finding the browser engine", () => {
     expect(resolveAgentBrowserBinary(options)).toBeNull();
     expect(browserEngineStatus(options)).toMatchObject({ kind: "unavailable", installable: false, reason: expect.stringContaining("Reinstall") });
     files.add(bundle.chrome);
+    if (platform === "win32") {
+      files.delete(bundle.launcher);
+      expect(resolveAgentBrowserBinary(options)).toBeNull();
+      files.add(bundle.launcher);
+    }
     files.delete(bundle.licenses);
     expect(resolveAgentBrowserBinary(options)).toBeNull();
     files.add(bundle.licenses);
@@ -745,6 +750,7 @@ describe("finding the browser engine", () => {
     expect(browserEngineStatus({ env, ...host })).toMatchObject({ kind: "ready", binaryPath: bundle.engine });
     const spec = agentBrowserIntegration({ binaryPath: bundle.engine, session: "isolated", encryptionKey: "key", env, ...host });
     expect(spec.env.AGENT_BROWSER_EXECUTABLE_PATH).toBe(bundle.chrome);
+    expect(spec.env.AGENT_BROWSER_ARGS).not.toContain("--use-angle=");
     expect(spec.env.AGENT_BROWSER_SESSION).toBe("isolated");
     expect(spec.env.AGENT_BROWSER_NO_WEBMCP).toBe("1");
     expect(spec.env).not.toHaveProperty("AI_BOT_RESOURCES_PATH");
@@ -789,7 +795,7 @@ describe("finding the browser engine", () => {
     const env = { AI_BOT_RESOURCES_PATH: resources, PATH: "" };
     const bundle = browserBundlePaths(join(resources, "browser-engine"), "win32-x64");
     mkdirSync(bundle.licenses, { recursive: true });
-    for (const file of [bundle.engine, bundle.chrome, bundle.manifest]) {
+    for (const file of [bundle.engine, bundle.chrome, bundle.launcher, bundle.manifest]) {
       mkdirSync(join(file, ".."), { recursive: true });
       writeFileSync(file, "fixture");
     }
@@ -797,9 +803,19 @@ describe("finding the browser engine", () => {
     const launcher = { AGENT_BROWSER_EXECUTABLE_PATH: "/data/browser/chrome-launcher.sh", AGENT_BROWSER_HIDE_SCROLLBARS: "0" };
     const spec = agentBrowserIntegration({ binaryPath: bundle.engine, session: "bot-1", encryptionKey: "key", env, launcher, ...host });
     expect(spec.env).toMatchObject(launcher);
-    expect(agentBrowserIntegration({ binaryPath: bundle.engine, session: "bot-1", encryptionKey: "key", env, launcher: {}, ...host }).env.AGENT_BROWSER_EXECUTABLE_PATH).toBe(bundle.chrome);
+    expect(spec.env.AGENT_BROWSER_ARGS).not.toContain("--use-angle=");
+    const request = { binaryPath: bundle.engine, session: "bot-1", encryptionKey: "key", env, ...host };
+    const bundled = agentBrowserIntegration(request).env;
+    expect(bundled.AGENT_BROWSER_EXECUTABLE_PATH).toBe(bundle.launcher);
+    expect(bundled.AGENT_BROWSER_ARGS.split("\n")).toContain("--use-angle=default");
+    const explicit = agentBrowserIntegration({ ...request, launcher: { AGENT_BROWSER_ARGS: "--use-angle=d3d11" } });
+    expect(explicit.env.AGENT_BROWSER_ARGS.split("\n").filter(arg => arg.startsWith("--use-angle="))).toEqual(["--use-angle=d3d11"]);
+    const external = "C:\\My Browser\\chrome.exe";
+    const override = agentBrowserIntegration({ ...request, env: { ...env, AGENT_BROWSER_EXECUTABLE_PATH: external } });
+    expect(override.env.AGENT_BROWSER_EXECUTABLE_PATH).toBe(external);
+    expect(override.env.AGENT_BROWSER_ARGS).not.toContain("--use-angle=");
     const mine = agentBrowserIntegration({ binaryPath: bundle.engine, session: "mine", encryptionKey: "key", env, launcher, attach: {}, ...host });
-    expect(mine.env.AGENT_BROWSER_EXECUTABLE_PATH).toBe(bundle.chrome);
+    expect(mine.env.AGENT_BROWSER_EXECUTABLE_PATH).toBe(bundle.launcher);
     expect(mine.env).not.toHaveProperty("AGENT_BROWSER_HIDE_SCROLLBARS");
   });
 

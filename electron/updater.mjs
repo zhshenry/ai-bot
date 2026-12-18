@@ -15,6 +15,7 @@ import { releaseSingleInstanceLock } from "./single-instance.mjs";
 import { openBlankTerminal } from "./terminal-launch.mjs";
 import { UPDATE_TEXT } from "./update-errors.mjs";
 import { createUpdaterCoordinator } from "./updater-coordinator.mjs";
+import { prepareWindowsUpdate } from "./update-stage.mjs";
 import { launchAfter, updateSeen } from "./update-when-quiet.mjs";
 import { updateWords } from "./update-words.mjs";
 import { readUpdatePreferences, saveUpdatePreferences } from "./update-preferences.mjs";
@@ -111,6 +112,10 @@ function relaunchAfterInstall() {
 }
 
 function setState(patch) {
+  if (patch.status && !["downloaded", "installing"].includes(patch.status)) {
+    delete state.tasks;
+    delete state.prepared;
+  }
   const { messageCode: _stale, messageKey: _key, messageParams: _params, ...kept } = state;
   state = { ...(Object.hasOwn(patch, "message") ? kept : state), ...patch };
   try {
@@ -133,7 +138,7 @@ async function askForServerPage(confirmRestart, server) {
   if (state.status !== "downloaded") await updaterCoordinator.check(true);
   if (state.status === "downloaded") {
     if (!(await confirmRestart(state.version ?? "", server))) return "later";
-    updaterCoordinator.install();
+    if (state.tasks?.length || (await updaterCoordinator.install()) === false) return "later";
     return "installing";
   }
   if (state.status === "downloading" || state.status === "preparing" || state.status === "available") return "downloading";
@@ -203,7 +208,7 @@ export function attachUpdaterWindow(mainWindow) {
   win = mainWindow;
 }
 
-export function startUpdater() {
+export function startUpdater(checkWork) {
   const unavailable = !app.isPackaged ? "development"
     : process.platform === "win32" && process.env.PORTABLE_EXECUTABLE_DIR ? "portable"
       : !existsSync(join(process.resourcesPath, "app-update.yml")) ? "unconfigured" : null;
@@ -238,6 +243,10 @@ export function startUpdater() {
   setState({ enabled: true, checked: false, status: "idle", installMode: handOff && !elevated ? "handoff" : "restart" });
   updaterCoordinator = createUpdaterCoordinator(autoUpdater, setState, {
     autoUpdate: preferences.autoUpdate,
+    ...(process.platform === "win32" && typeof checkWork === "function" ? {
+      checkWork,
+      prepare: (info, signal, failed) => prepareWindowsUpdate(info, signal, failed, () => app.quit()),
+    } : {}),
     handOffInstall: handOff ? handOffDownloadedPackage(packageType) : null,
     elevatedInstall: elevated ? installDownloadedPackage : null,
     relaunch: elevated ? relaunchAfterInstall : null,

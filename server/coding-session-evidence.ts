@@ -30,13 +30,21 @@ export function codingSessionEvidence(result: ChatToolResult, application: strin
     value = { error: result.text };
   }
   const saved = { state: "unknown", reason: "This is saved history, not a verified observation of the original running process." };
+  const shared = result.ok && history && (application === "codex" || application === "codex-desktop") &&
+    value.sharedRuntime?.scope === "matching-loaded-threads-only" && Array.isArray(value.sharedRuntime.sessions);
+  const observed = (id: unknown) => {
+    if (!shared || typeof id !== "string" || !id) return;
+    const matches = value.sharedRuntime.sessions.filter((row: any) => row?.id === id);
+    if (matches.length === 1) return { ...execution(matches[0]), source: "shared-local-server" };
+  };
   const current = result.ok ? execution(value.job ?? value) : { state: "unknown", reason: "The runtime query failed. Report the error; do not infer that no task is running." };
   const rows = history ? value.threads : value.sessions ?? value.jobs;
   if (Array.isArray(rows)) {
     const key = history ? "threads" : Array.isArray(value.sessions) ? "sessions" : "jobs";
-    value[key] = rows.map(row => row && typeof row === "object" ? { ...row, execution: history ? { state: "unknown" } : execution(row) } : row);
+    value[key] = rows.map(row => row && typeof row === "object" ? { ...row, execution: history ? observed(row.id) ?? { state: "unknown" } : execution(row) } : row);
   }
-  if (history && value.thread && typeof value.thread === "object") value.thread = { ...value.thread, execution: saved };
+  const threadExecution = observed(value.thread?.id) ?? saved;
+  if (history && value.thread && typeof value.thread === "object") value.thread = { ...value.thread, execution: threadExecution };
   const nextCursor = value.nextCursor ?? value.history?.nextCursor ?? value.history?.nextOffset;
   const observation = { application, source: history ? "saved-history" : "original-runtime", observedAt: new Date().toISOString(),
     scope: "connected-application-and-source", complete: result.ok && !nextCursor && !value.truncated && !value.history?.truncated && !value.unavailable && value.complete !== false };
@@ -46,9 +54,11 @@ export function codingSessionEvidence(result: ChatToolResult, application: strin
     idle: states.filter(row => row?.execution?.state === "idle").length,
     unknown: states.filter(row => !["running", "waiting", "waitingForApproval", "waitingForUser", "idle"].includes(row?.execution?.state)).length } : undefined;
   delete value.observation; delete value.execution; delete value.executionSummary; delete value.guidance;
-  return { ...result, text: JSON.stringify({ observation, ...(history || !Array.isArray(rows) ? { execution: history ? saved : current } : {}),
+  return { ...result, text: JSON.stringify({ observation, ...(history || !Array.isArray(rows) ? { execution: history ? threadExecution : current } : {}),
     ...(activity ? { executionSummary: { ...activity, verdict: !observation.complete || activity.unknown ? "incomplete" : activity.running || activity.waiting ? "activeInQueriedSource" : "idleInQueriedSource" } } : {}),
-    guidance: history
+    guidance: shared
+      ? "Saved history is separate from sharedRuntime. Only sharedRuntime.sessions gives live status for those exact IDs on the matched local service. Other sessions, independent Desktop windows and sidebar refresh are unverified. Reuse known IDs."
+      : history
       ? "Raw saved statuses and timestamps are historical data. They do not prove whether the original process is running. Use an available live status action, or explain why live status is unavailable. Reuse known IDs; never ask the person to copy an ID already identified."
       : "Describe the verified current execution separately from latestTurn or saved outcomes. A loaded session can be idle. Report pagination, unavailable entries and source limits; this is not proof about every terminal. Unknown requires its reason.", ...value }) };
 }

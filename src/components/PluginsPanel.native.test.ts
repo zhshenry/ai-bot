@@ -10,7 +10,7 @@ const fixture = vi.hoisted(() => ({
   state: { pluginsSurface: "apps", bots: [], instances: [] as InstanceInfo[], config: null },
   admin: true, weixin: false, reads: [] as string[],
   connected: {} as Record<string, boolean>, email: false, x: false, postiz: false,
-  office: { welink: false, weclaw: false },
+  office: { welink: false, weclaw: false, tmeet: false },
   refresh: [] as number[], dispatch: vi.fn(), refreshInstances: vi.fn(),
 }));
 vi.mock("@/state/store", () => ({ api: vi.fn(), useStore: () => ({ state: fixture.state, dispatch: fixture.dispatch }) }));
@@ -20,7 +20,7 @@ vi.mock("@/state/api", () => ({ api: vi.fn(async (path: string) => {
   fixture.reads.push(path);
   if (path.endsWith("/login")) return { state: "idle" };
   if (path.endsWith("/feishu") && fixture.connected.feishu) return { enabled: true, state: "connected", appId: "cli_fixture", hasSecret: true,
-    bots: [{ id: "a", name: "Alice" }], accounts: [], pendingPairings: 0 };
+    bots: [{ id: "a", name: "Alice" }], accounts: [{ id: "f", openId: "private", botId: null, routedBotId: "a" }], pendingPairings: 0 };
   if (path.endsWith("/qq") && fixture.connected.qq) return { enabled: true, state: "connected", appId: "100001", bots: [{ id: "a", name: "Alice" }],
     accounts: [{ id: "x", openId: "person", botId: "a" }, { id: "y", openId: "group:test", botId: "a", group: true }], pendingPairings: 0 };
   const enabled = path.endsWith("/weixin") && fixture.weixin;
@@ -38,8 +38,8 @@ vi.mock("./McpServersPanel", () => ({ McpServersPanel: ({ embedded, hostedCards,
     : hostedCards?.renderCatalog ? hostedCards.renderCatalog(cards, [], null) : createElement("div", null, cards.map(card => card.element));
 } }));
 vi.mock("./NativeOfficeCard", () => ({
-  NATIVE_OFFICE_APPS: ["welink", "weclaw"],
-  NativeOfficeCard: ({ id, onConnection }: { id: "welink" | "weclaw"; onConnection(id: string, connected: boolean): void }) => {
+  NATIVE_OFFICE_APPS: ["welink", "weclaw", "tmeet"],
+  NativeOfficeCard: ({ id, onConnection }: { id: "welink" | "weclaw" | "tmeet"; onConnection(id: string, connected: boolean): void }) => {
     useEffect(() => onConnection(id, fixture.office[id]), [id, onConnection]);
     return createElement("button", { "data-office-app": id }, id);
   },
@@ -77,7 +77,7 @@ beforeEach(() => {
   fixture.state = { pluginsSurface: "apps", bots: [], instances: [], config: null };
   fixture.connected = Object.fromEntries(HOSTED_MCP_APPS.map(app => [app.id, false])); fixture.email = false; fixture.x = false; fixture.postiz = false; fixture.refresh = [];
   fixture.admin = true; fixture.weixin = false; fixture.reads = [];
-  fixture.office = { welink: false, weclaw: false };
+  fixture.office = { welink: false, weclaw: false, tmeet: false };
   fixture.dispatch.mockClear(); vi.mocked(api).mockClear();
   fixture.refreshInstances.mockClear();
   host = document.body.appendChild(document.createElement("div")); root = createRoot(host);
@@ -151,6 +151,9 @@ it("keeps table access opt-in and defaults to read-only desktop access", async (
   await draw();
   await click('[data-app-tile="feishu"]');
   const card = host.querySelector("[data-im-channel=feishu]")!;
+  const toggle = card.querySelector<HTMLButtonElement>(`[aria-label="${t("imChannels.qqNotify")} · private"]`)!;
+  expect(toggle.getAttribute("aria-checked")).toBe("false");
+  expect(toggle.disabled).toBe(false);
   const button = (key: "add" | "check") => Array.from(card.querySelectorAll("button")).find(item => item.textContent === t(`imChannels.base.${key}`))!;
   await act(async () => button("add").click());
   expect(button("check").disabled).toBe(true);
@@ -188,7 +191,7 @@ it.each([
   await draw(); await click(`[data-apps-filter="${category}"]`);
   expect(host.querySelector(`[data-apps-filter="${category}"]`)!.getAttribute("aria-pressed")).toBe("true");
   expect(Array.from(host.querySelectorAll("[data-hosted-app]")).map(card => card.getAttribute("data-hosted-app"))).toEqual(hosted);
-  expect(officeShown("welink")).toBe(office); expect(officeShown("weclaw")).toBe(office);
+  expect(officeShown("welink")).toBe(office); expect(officeShown("weclaw")).toBe(office); expect(officeShown("tmeet")).toBe(office);
   expect(nativeShown("email")).toBe(email);
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(0);
   expect(host.querySelector("[data-mcp-servers]")).toBeNull();

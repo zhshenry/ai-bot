@@ -114,6 +114,11 @@ test("an actual Pi Bot binds and continues the original CodeAI chat, relays nati
     expect(messages.some((row: { tool?: { name: string; ok: boolean; output: string } }) => row.tool?.name === "run_cli" && row.tool.ok && row.tool.output.includes("fixture continued answer"))).toBe(true);
     expect(provider.sessions[0].model).toBe("default-model-B");
     provider.state.permission = ""; provider.state.holdChat = true;
+    const target = { botId: bot.id, sessionId: "codeai-fixture-chat", project: "C:/owned/project" };
+    expect(provider.actions.map(row => row.action)).toEqual(["send_resume", "permission_response"]);
+    expect(await request("POST", "/api/codeai/open", { ...target, project: "C:/other" }, 409)).toMatchObject({ problem: "binding" });
+    expect(await request("POST", "/api/codeai/open", target, 409)).toMatchObject({ problem: "window" });
+    expect(provider.actions.map(row => row.action)).toEqual(["send_resume", "permission_response"]);
     plan([{ tool: "run_cli", arguments: { application: "codeai-desktop", threadId: "codeai-fixture-chat", task: "Hold this owned task until stopped." } }]);
     await request("POST", `/api/bots/${bot.id}/messages`, { threadId: bot.threadId, text: "Continue the same chosen chat with a task I will stop." }, 202);
     await expect.poll(() => provider.actions.filter(row => row.action === "send_resume").length, { timeout: 15000 }).toBe(2);

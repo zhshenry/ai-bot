@@ -32,6 +32,7 @@ import { HealthShown, pageHealthLine } from "./health.ts";
 import type { HoldLimits } from "./hold.ts";
 import { errorResult, shapeResult, textResult, withParts, type ToolResult } from "./shape.ts";
 import { TabRegistry, type Tab } from "./tabs.ts";
+import { formWarning, uncheckedFormAction } from "./form-workflow.ts";
 import { parseToolCall, RESTART_TOOL, TOOL_LIST } from "./tools.ts";
 import { ViewerHub, type Viewer, type ViewerOptions, type ViewerOutput } from "./viewers/core.ts";
 
@@ -518,6 +519,7 @@ export class BrowserService {
     const asked = (parsed.call.input as { tab?: string }).tab;
     const paneTab = asked === "new" ? null : asked ? profile.tabs.get(asked) : profile.active();
     if (paneTab && run.opened.personControl?.held(paneTab.page.targetId) && !readsDuringHold(parsed.call)) return errorResult(PERSON_HOLDS_TAB);
+    if (paneTab && uncheckedFormAction(params, parsed.call.name, paneTab.page.url())) return errorResult(formWarning);
     control.call = parsed.call.name;
     try {
       const result = await executeTool(this.#context(profile, run, deadline), parsed.call);

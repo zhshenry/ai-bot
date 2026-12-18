@@ -1,0 +1,148 @@
+{
+  "errors": [],
+  "rows": [
+    {
+      "name": "update",
+      "phase": "closed",
+      "label": "技能已更新",
+      "x": 20,
+      "y": 20,
+      "width": 560,
+      "height": 189
+    },
+    {
+      "name": "update",
+      "phase": "open",
+      "label": "技能已更新",
+      "x": 20,
+      "y": 20,
+      "width": 560,
+      "height": 431.5
+    },
+    {
+      "name": "shared",
+      "phase": "closed",
+      "label": "技能已更新",
+      "x": 20,
+      "y": 20,
+      "width": 560,
+      "height": 189
+    },
+    {
+      "name": "shared",
+      "phase": "open",
+      "label": "技能已更新",
+      "x": 20,
+      "y": 20,
+      "width": 560,
+      "height": 431.5
+    },
+    {
+      "name": "shared",
+      "phase": "sent",
+      "label": "技能已更新",
+      "x": 20,
+      "y": 20,
+      "width": 560,
+      "height": 217
+    },
+    {
+      "name": "shared",
+      "phase": "undone",
+      "label": "已撤销技能更新",
+      "x": 20,
+      "y": 20,
+      "width": 560,
+      "height": 189
+    },
+    {
+      "name": "create",
+      "phase": "closed",
+      "label": "技能已创建",
+      "x": 20,
+      "y": 20,
+      "width": 320,
+      "height": 329
+    },
+    {
+      "name": "create",
+      "phase": "open",
+      "label": "技能已创建",
+      "x": 20,
+      "y": 20,
+      "width": 320,
+      "height": 517.5
+    },
+    {
+      "name": "delete",
+      "phase": "closed",
+      "label": "技能已删除",
+      "x": 20,
+      "y": 20,
+      "width": 560,
+      "height": 189
+    },
+    {
+      "name": "delete",
+      "phase": "open",
+      "label": "技能已删除",
+      "x": 20,
+      "y": 20,
+      "width": 560,
+      "height": 353.5
+    },
+    {
+      "name": "enable",
+      "phase": "closed",
+      "label": "Skill enabled",
+      "x": 20,
+      "y": 20,
+      "width": 350,
+      "height": 229
+    },
+    {
+      "name": "enable",
+      "phase": "open",
+      "label": "Skill enabled",
+      "x": 20,
+      "y": 20,
+      "width": 350,
+      "height": 423.5
+    },
+    {
+      "name": "disable",
+      "phase": "closed",
+      "label": "技能已停用",
+      "x": 20,
+      "y": 20,
+      "width": 350,
+      "height": 189
+    },
+    {
+      "name": "disable",
+      "phase": "open",
+      "label": "技能已停用",
+      "x": 20,
+      "y": 20,
+      "width": 350,
+      "height": 383.5
+    }
+  ],
+  "calls": [
+    [
+      "/api/threads/fixture/share-skill",
+      "POST",
+      {
+        "requestId": "sk1"
+      }
+    ],
+    [
+      "/api/threads/fixture/undo",
+      "POST",
+      {
+        "requestId": "sk1"
+      }
+    ]
+  ],
+  "passed": true
+}

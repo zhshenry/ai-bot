@@ -107,6 +107,9 @@ it("reports a crashed run to the Chief, who retries it from the incidents thread
     expect((await api("POST", "/api/internal/retry-thread", retry, token, 409)).error).toMatch(/finished a run since it was reported/);
     writeFileSync(file(incidents.threadId, "gate"), "finish");
     expect((await control(["wait", "--bot", chief.id, "--task", incidents.threadId, "--timeout", "30"])).status).toBe("settled");
+    const settledChief = (await botsNow()).find((b) => b.id === chief.id);
+    expect(settledChief.tasks.find((t: any) => t.threadId === incidents.threadId).unread).toBe(false);
+    expect(settledChief.unread).toBe(false);
 
     const adaMessages = await messages(ada.activeTaskId);
     const retryLine = adaMessages.find((m) => m.role === "user" && /requested by Clive, your Chief of Staff/.test(m.text ?? ""));
@@ -518,7 +521,8 @@ it("tells the person of a failure whose report waited and was then refused", asy
 }, 150_000);
 
 it("reports a routine that keeps failing the same way once, again when it is spaced out, and again when the failure changes", async () => {
-  const { api, control, messages, setPlan, incidentsThread, close } = await launch();
+  const { api, control, messages, setPlan, incidentsThread, close, pushes } = await launch();
+  const watch = await pushes();
   try {
     const chief = (await control(["new-bot", "--name", "Clive", "--section", "Ops"])).bot;
     await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true });
@@ -532,6 +536,7 @@ it("reports a routine that keeps failing the same way once, again when it is spa
     const runFails = async () => {
       const { id } = (await api("POST", `/api/routines/${routine.id}/run`, undefined, undefined, 201)).run;
       await expect.poll(async () => ((await api("GET", "/api/routines")).runs as any[]).find((run) => run.id === id)?.status, { timeout: 45_000 }).toBe("failed");
+      return id;
     };
     const reports = async (incidents: string) => (await messages(incidents))
       .filter((m) => m.kind === "activity" && (m.tool?.name ?? "").startsWith("Ada hit a problem: its scheduled routine")).map((m) => m.tool.name as string);
@@ -539,18 +544,67 @@ it("reports a routine that keeps failing the same way once, again when it is spa
     await runFails();
     const incidents = (await incidentsThread(chief.id)).threadId;
     await expect.poll(() => reports(incidents), { timeout: 20_000 }).toHaveLength(1);
-    await runFails();
+    expect((await messages(incidents)).some(m => m.role === "user")).toBe(false);
+    expect((await watch.sent(chief.id)).filter((n: any) => n.botId === chief.id)).toEqual([]);
+    const second = await runFails();
+    await expect.poll(async () => (await messages(ada.activeTaskId)).some(m => m.automation?.runId === second && m.automation.failed)).toBe(true);
+    expect((await watch.sent(chief.id)).filter((n: any) => n.kind === "routine-failed" && n.botId === ada.id)).toHaveLength(1);
     await runFails();
     // The third failure in a row spaces the routine out, and says so once.
     await expect.poll(() => reports(incidents), { timeout: 20_000 }).toHaveLength(2);
     setPlan(ada.id, { error: "different provider failure" });
-    await runFails();
+    const last = await runFails();
     await expect.poll(() => reports(incidents), { timeout: 20_000 }).toHaveLength(3);
     const [crashed, spaced, changed] = await reports(incidents);
     expect(crashed).toContain("simulated crash before result");
     expect(spaced).toContain("3 runs in a row failed. It stays on, and tries again less often until a run completes.");
     expect(changed).not.toContain("simulated crash before result");
+    const escalations = (await watch.sent(chief.id)).filter((n: any) => n.botId === chief.id);
+    expect(escalations).toMatchObject([{ kind: "notice", threadId: chief.activeTaskId }]);
+    expect((await messages(chief.activeTaskId)).some(m => m.kind === "text" && m.text?.includes("Inbox brief"))).toBe(true);
+    const retry = `/api/routines/${routine.id}/run?retryOf=${last}&updatedAt=`;
+    await api("POST", retry + "0", undefined, undefined, 409);
+    setPlan(ada.id, { reply: "Recovered" });
+    await api("POST", retry + routine.updatedAt, undefined, undefined, 201);
+    await api("POST", retry + routine.updatedAt, undefined, undefined, 409);
   } finally {
+    watch.stream.close();
     await close();
   }
 }, 240_000);
+
+it("summarizes a shared failure once in the chief's visible chat, excluding silent runs", async () => {
+  const { api, control, messages, setPlan, close, pushes } = await launch();
+  const watch = await pushes();
+  try {
+    const make = async (name: string) => (await control(["new-bot", "--name", name, "--section", "Ops"])).bot;
+    const chief = await make("Clive");
+    await api("PATCH", `/api/bots/${chief.id}`, { chiefOfStaff: true });
+    const fail = async (name: string, resultMode: "chat" | "silent") => {
+      const bot = await make(name);
+      setPlan(bot.id, { error: "shared provider failure" });
+      const { routine } = await api("POST", "/api/routines", {
+        name, resultMode, prompt: "Read status", botId: bot.id, schedule: { type: "cron", expression: "0 7 * * *", timeZone: "Europe/London" },
+      }, undefined, 201);
+      const { run } = await api("POST", `/api/routines/${routine.id}/run`, undefined, undefined, 201);
+      await expect.poll(async () => (await api("GET", "/api/routines")).runs.find((item: any) => item.id === run.id)?.status, { timeout: 50_000 }).toBe("failed");
+      return bot;
+    };
+    const quiet = await fail("Quiet", "silent");
+    const a = await fail("Ada", "chat");
+    expect((await watch.sent(chief.id)).filter((n: any) => [quiet.id, chief.id].includes(n.botId))).toEqual([]);
+    const b = await fail("Bea", "chat");
+    const notifications = await watch.sent(chief.id);
+    expect(notifications.filter((n: any) => n.botId === chief.id)).toMatchObject([{ kind: "notice", threadId: chief.activeTaskId }]);
+    for (const bot of [a, b]) {
+      expect(notifications.filter((n: any) => n.botId === bot.id)).toMatchObject([{ kind: "routine-failed", threadId: bot.activeTaskId }]);
+      expect((await messages(bot.activeTaskId)).some(m => m.automation?.failed && m.text.includes("shared provider failure"))).toBe(true);
+    }
+    const summary = (await messages(chief.activeTaskId)).filter(m => m.text?.includes("Ada and Bea"));
+    expect(summary).toHaveLength(1);
+    expect(summary[0].text).not.toContain("shared provider failure");
+  } finally {
+    watch.stream.close();
+    await close();
+  }
+}, 210_000);

@@ -16,6 +16,7 @@ import { Card, CardLabel, NavRow } from "./rows";
 import { useStoreDispatch } from "@/state/store-select";
 import { allLibraryItems, libraryItems, threadLabel } from "./library-items";
 import { useBotLibrary } from "./use-bot-library";
+import { useLibraryFileActions } from "./use-library-file-actions";
 
 /** Each group shows its newest few; Show all opens the rest in place. */
 export const LIBRARY_SHOWN = 20;
@@ -38,13 +39,18 @@ function MenuRow({ label, items, children }: { label: string; items: readonly Ro
 }
 
 export function LibraryTab({ bot }: { bot: Bot; onOpen: (page: PanelPageId) => void }) {
+  return <LibraryContents key={bot.id} bot={bot} />;
+}
+
+function LibraryContents({ bot }: { bot: Bot }) {
   const dispatch = useStoreDispatch();
   const openPage = usePageOpener();
   const phone = !useMediaQuery(SIDEBAR_INLINE, true);
   const showThreads = useShowThreads();
   const remote = useBotLibrary(bot);
   const local = useMemo(() => libraryItems(bot), [bot]);
-  const { pages, apps, shared, unshared } = useMemo(() => allLibraryItems(bot, local, remote), [bot, local, remote]);
+  const items = useMemo(() => allLibraryItems(bot, local, remote), [bot, local, remote]);
+  const { pages, apps, shared, unshared, actions, dialog, warning } = useLibraryFileActions(bot, items);
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
   const shown = <T,>(group: string, items: T[]) => (open.has(group) ? items : items.slice(0, LIBRARY_SHOWN));
   const more = (group: string, items: readonly unknown[]): ReactNode => !open.has(group) && items.length > LIBRARY_SHOWN
@@ -59,6 +65,7 @@ export function LibraryTab({ bot }: { bot: Bot; onOpen: (page: PanelPageId) => v
   if (pages.length + apps.length + shared.length + unshared.length === 0) {
     return (
       <div data-panel-tabpanel="library">
+        {warning}
         <p data-panel-empty="library" className="px-3 py-7 text-center text-[13px] leading-[18px] text-ink-tertiary">
           {t("botPanel.library.empty")}
         </p>
@@ -67,6 +74,7 @@ export function LibraryTab({ bot }: { bot: Bot; onOpen: (page: PanelPageId) => v
   }
   return (
     <div data-panel-tabpanel="library">
+      {warning}
       {pages.length > 0 && (
         <Card label={t("botPanel.library.pages")} anchor="pages">
           {shown("pages", pages).map((page) => (
@@ -98,20 +106,25 @@ export function LibraryTab({ bot }: { bot: Bot; onOpen: (page: PanelPageId) => v
           <ul className="flex flex-col gap-1.5">
             {shown("files", shared).map((item) => (
               <li key={`${item.threadId}:${item.messageId}:${item.file.path}`} className="min-w-0">
-                <AttachedFileChip file={item.file} message={{ threadId: item.threadId, messageId: item.messageId }} linked={item.file.linked} note={threadLabel(bot, item.threadId, showThreads)} className="w-full max-w-none" menuItems={[locate(item.threadId, item.messageId)]} />
+                <AttachedFileChip file={item.file} message={{ threadId: item.threadId, messageId: item.messageId }} linked={item.file.linked} note={threadLabel(bot, item.threadId, showThreads)} className="w-full max-w-none" menuItems={[locate(item.threadId, item.messageId), ...actions(item)]} />
               </li>
             ))}
             {(open.has("files") ? unshared : unshared.slice(0, Math.max(0, LIBRARY_SHOWN - shared.length))).map((path) => (
-              <li key={path} title={t("computer.files.notSharedHint")} className="flex min-w-0 items-center gap-2 rounded-lg border border-hairline/40 px-2.5 py-2">
-                <FileText size={14} className="shrink-0 text-ink-secondary" aria-hidden="true" />
-                <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{fileName(path)}</span>
-                <span className="shrink-0 text-[11px] text-ink-tertiary">{t("computer.files.notShared")}</span>
+              <li key={path} title={t("computer.files.notSharedHint")}>
+                <MenuRow label={fileName(path)} items={actions(path)}>
+                  <div tabIndex={0} className="flex min-w-0 items-center gap-2 rounded-lg border border-hairline/40 px-2.5 py-2">
+                    <FileText size={14} className="shrink-0 text-ink-secondary" aria-hidden="true" />
+                    <span className="min-w-0 flex-1 truncate text-[13px] text-ink">{fileName(path)}</span>
+                    <span className="shrink-0 text-[11px] text-ink-tertiary">{t("computer.files.notShared")}</span>
+                  </div>
+                </MenuRow>
               </li>
             ))}
           </ul>
           {more("files", [...shared, ...unshared])}
         </section>
       )}
+      {dialog}
     </div>
   );
 }

@@ -393,7 +393,7 @@ export function Composer({
     if (group) dispatch({ type: "interruptGroup", groupId: group.id, threadId });
     else if (bot) dispatch({ type: "interrupt", botId: bot.id, threadId });
   };
-  const queueHeadId = queuedMessages[0]?.queueId;
+  const queueHeadId = queuedMessages.some(item => item.reason === "steering") ? undefined : queuedMessages[0]?.queueId;
   const steerQueued = () => {
     if (!queueHeadId) return;
     setSteering(true);

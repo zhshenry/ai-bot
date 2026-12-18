@@ -6,6 +6,9 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { json, onJsonBody, readBody } from "../harness/http.ts";
 import { ensureWorkspace } from "../workspace.ts";
 import { recordMemoryChange } from "../memory-journal.ts";
+import { reviewMemory } from "../memory-review.ts";
+import { readMemoryDoc, writeMemoryDoc } from "../memory-store.ts";
+import type { MemoryReviewResult } from "../../shared/memory-review.ts";
 import { commitLearned, planLearned } from "../profile-learned.ts";
 import { requiredScope } from "../request-auth.ts";
 import { launchVerificationServer, type VerificationServer } from "../../scripts/control-ai-bot.ts";
@@ -22,7 +25,7 @@ afterEach(async () => {
 async function serve(deps: Partial<BotMemoryRouteDeps> = {}, beforeDispatch?: (res: import("node:http").ServerResponse) => void): Promise<string> {
   const routes = [createBotMemoryRoutes({
     bot: (id) => BOTS[id], taskByThread: () => undefined,
-    upkeep: { status: () => ({ modelSteps: false }), tidy: async () => { throw new Error("unexpected tidy"); } },
+    upkeep: { status: () => ({ modelSteps: false }), review: async () => null, tidy: async () => { throw new Error("unexpected tidy"); } },
     aboutMe: () => "", saveAboutMe: () => { throw new Error("unexpected profile save"); },
     ...deps,
   })];
@@ -102,6 +105,7 @@ describe("the bot-memory module through the route table", () => {
       bot: (id) => ({ id, memoryUpkeep: enabled }),
       upkeep: {
         status: () => ({ modelSteps: false, lastTidy: report }),
+        review: async () => null,
         tidy: async (id) => { tidied.push(id); return report; },
       },
     });
@@ -210,6 +214,61 @@ describe("the bot-memory module through the route table", () => {
   });
 });
 
+describe("manual memory review", () => {
+  it("reviews only eligible notes, checks all hashes before applying and restores the exact originals", async () => {
+    const id = "review-1";
+    const common = "## Bot\r\n- 2026-12-18 · from chat A · renamed\r\n- keep this\r\n";
+    const topic = "---\ntitle: assistants\n---\n- list changed\n";
+    writeMemoryDoc(id, "MEMORY.md", common);
+    writeMemoryDoc(id, "memory/assistants.md", topic);
+    writeMemoryDoc(id, "memory/archive.md", "- excluded archive");
+    writeMemoryDoc(id, "memory/log/2026-12-16.md", "- excluded log");
+    writeMemoryDoc(id, "memory/other.md", "---\n- excluded header\n---\n~~~\n- excluded code\n~~~\n- excluded multiline\n  details\n- 2026-01-01 · excluded · moved 2026-01-02\n");
+    const base = await serve({
+      bot: () => ({ id }),
+      upkeep: {
+        status: () => ({ modelSteps: true }), tidy: async () => { throw new Error("unexpected tidy"); },
+        review: botId => reviewMemory(botId, async prompt => {
+          expect(prompt).not.toContain("excluded");
+          expect(prompt).toContain("list changed");
+          return '{"remove":[{"id":0,"reason":"rename"},{"id":2,"reason":"configuration"}]}';
+        }),
+      },
+    });
+    const post = (suffix = "", data?: unknown) => fetch(base + "/api/bots/" + id + "/memory/review" + suffix, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data),
+    });
+    const { groups } = await (await post()).json() as MemoryReviewResult;
+    expect(groups).toMatchObject([{ items: [{ line: 1, text: "renamed" }] }, { hidesWhenAllSelected: true }]);
+    const picks = groups.map(g => ({ path: g.path, hash: g.hash, lines: g.items.map(item => item.line) }));
+    expect((await post("/apply", [{ ...picks[0], path: "memory/archive.md" }])).status).toBe(409);
+    expect((await post("/apply", [{ ...picks[0], lines: [0] }])).status).toBe(409);
+    expect((await post("/apply", [picks[0], { ...picks[1], hash: "stale" }])).status).toBe(409);
+    expect(readMemoryDoc(id, "MEMORY.md").text).toBe(common);
+    const result = await (await post("/apply", picks)).json() as { changes: string[] };
+    expect(result).toMatchObject({ removed: 2, hidden: 1 });
+    expect(readMemoryDoc(id, "MEMORY.md").text).toBe("## Bot\r\n- keep this\r\n");
+    expect(readMemoryDoc(id, picks[1].path).text).toBe("---\ntitle: assistants\n---\n");
+    expect((await post("/undo", result.changes)).status).toBe(200);
+    expect(readMemoryDoc(id, "MEMORY.md").text).toBe(common);
+    expect(readMemoryDoc(id, picks[1].path).text).toBe(topic);
+    const again = await (await post("/apply", picks)).json() as { changes: string[] };
+    writeMemoryDoc(id, picks[1].path, "new info");
+    expect((await post("/undo", again.changes)).status).toBe(409);
+    expect(readMemoryDoc(id, "MEMORY.md").text).not.toBe(common);
+    expect(readMemoryDoc(id, picks[1].path).text).toBe("new info");
+  });
+
+  it("fails closed for an invalid model reply or an unavailable private scope", async () => {
+    writeMemoryDoc("review-2", "MEMORY.md", "- note");
+    for (const reply of [null, "not json", '{"remove":[{"id":10,"reason":"event"}]}']) {
+      expect(await reviewMemory("review-2", async () => reply)).toBeNull();
+    }
+    const base = await serve({ ownLayer: () => "mine" });
+    expect((await fetch(base + "/api/bots/bot-123/memory/review", { method: "POST" })).status).toBe(403);
+  });
+});
+
 describe("the bot-memory family behind the gate on a real server", () => {
   let fixture: VerificationServer;
   const arms: Array<[string, string, unknown?]> = [
@@ -222,6 +281,9 @@ describe("the bot-memory family behind the gate on a real server", () => {
     ["POST", "/api/bots/b1/memory/journal/e1/revert"],
     ["GET", "/api/bots/b1/memory/upkeep"],
     ["POST", "/api/bots/b1/memory/tidy"],
+    ["POST", "/api/bots/b1/memory/review"],
+    ["POST", "/api/bots/b1/memory/review/apply", []],
+    ["POST", "/api/bots/b1/memory/review/undo", []],
     ["GET", "/api/profile/learned"],
     ["POST", "/api/profile/learned/e1/remove"],
     ["POST", "/api/bots/b1/memory/open", { target: "folder" }],

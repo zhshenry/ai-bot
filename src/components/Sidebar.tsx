@@ -1296,7 +1296,7 @@ export const Sidebar = memo(function Sidebar({ open, onClose, collapseToIcons = 
                 data-sidebar-section-id={id}
                 {...drops.zone(id, layout.zone(id))}
                 className={cn(
-                  "flex flex-col",
+                  "flex flex-col", id === BOTS_SECTION_ID && drops.slot && "order-last",
                   simpleDesk ? "gap-0.5" : "gap-1",
                   density !== "icons" && index > 0 && !simple && "pt-3",
                 )}

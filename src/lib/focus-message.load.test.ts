@@ -38,7 +38,7 @@ describe("landing on a search hit older than the loaded page", () => {
     await landOnSearchHit({ ...hit, botId: "scout", threadId: "old", onActivePath: false }, state, dispatch, true);
     expect(fixture.api.mock.calls.map(([path]) => path)).toEqual(["/api/bots/scout/tasks/old", "/api/bots/scout/tasks/t"]);
     expect(actions.some((action) => action.type === "focusMessage" || action.type === "threadActive")).toBe(false);
-    expect(actions.at(-1)).toMatchObject({ type: "notice", notice: { kind: "note" } });
+    expect(actions).toEqual([{ type: "select", id: bot.id }, { type: "taskSwitched", bot }]);
   });
 
   it.each([false, true])("uses guarded navigation for a known historical search hit (threads shown: %s)", async (shown) => {

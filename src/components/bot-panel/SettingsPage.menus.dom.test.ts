@@ -28,6 +28,7 @@ it("opens model, permissions and reply style on their rows", () => {
   document.body.append(host);
   document.documentElement.dataset.reducedMotion = "true";
   const root = createRoot(host);
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ rules: [] })));
   try {
     flushSync(() => root.render(createElement(BotEditorStore, {
       value: {
@@ -46,7 +47,9 @@ it("opens model, permissions and reply style on their rows", () => {
     expect(approval.textContent).toContain("Ask for approval");
     expect(reply.textContent).toContain("Default");
     expect(host.querySelector('[data-panel-page="model"], [data-panel-page="approvals"], [data-panel-page="reply"]')).toBeNull();
-    expect(host.querySelector('[data-panel-row="always-allow"]')?.textContent).toContain("npm test");
+    const saved = host.querySelector<HTMLButtonElement>('[data-panel-row="always-allow"]')!;
+    expect(saved.textContent).toContain("Always allowed");
+    expect(saved.textContent).not.toContain("npm test");
 
     flushSync(() => approval.click());
     expect(onOpen).not.toHaveBeenCalled();
@@ -63,10 +66,16 @@ it("opens model, permissions and reply style on their rows", () => {
     expect(patch).toHaveBeenCalledWith({ replyStyle: "conversational" });
     expect(reply.getAttribute("aria-expanded")).toBe("false");
 
-    flushSync(() => host.querySelector<HTMLButtonElement>('[data-panel-action="always-allow:npm test"]')!.click());
+    flushSync(() => saved.click());
+    const dialog = document.querySelector('[role="dialog"][aria-label="Always allowed"]')!;
+    expect(dialog.textContent).toContain("npm test");
+    flushSync(() => dialog.querySelector<HTMLButtonElement>('[data-panel-action="always-allow:npm test"]')!.click());
+    expect(patch).not.toHaveBeenCalledWith({ alwaysAllow: [] });
+    flushSync(() => dialog.querySelector<HTMLButtonElement>('[data-confirm-revoke]')!.click());
     expect(patch).toHaveBeenCalledWith({ alwaysAllow: [] });
   } finally {
     flushSync(() => root.unmount());
+    vi.unstubAllGlobals();
     host.remove();
     delete document.documentElement.dataset.reducedMotion;
   }

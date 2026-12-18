@@ -1,6 +1,6 @@
 // Download only reviewed vendor assets. Always extract anew from verified
 // archives: a previous/partial dist-native tree is never a trusted cache.
-import { spawnSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   chmodSync, copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync,
@@ -99,6 +99,13 @@ export function verifyBrowserBundle(directory, target) {
   verifyAssetBytes(engine, spec.engine);
   if (sha256(chrome) !== spec.chrome.executableSha256) throw new Error("Browser executable failed pinned SHA-256 verification");
   if (executableTarget(engine) !== target || executableTarget(chrome) !== target) throw new Error(`Browser executable architecture does not match ${target}`);
+  if (target === "win32-x64") {
+    regularFile(paths.launcher);
+    const launcher = readFileSync(paths.launcher);
+    if (executableTarget(launcher) !== target || launcher.readUInt16LE(launcher.readUInt32LE(0x3c) + 24 + 68) !== 2) {
+      throw new Error("The Windows browser launcher must be an x64 GUI executable");
+    }
+  }
   verifyBundleInventory(directory, files);
   return manifest;
 }
@@ -173,6 +180,11 @@ export async function stageBrowserTarget(root, target, { cacheDirectory = proces
     const archive = join(scratch, spec.chrome.asset);
     writeFileSync(archive, chrome);
     extract(archive, join(stage, "chrome"));
+    if (target === "win32-x64") {
+      const compiler = join(process.env.SystemRoot ?? "C:\\Windows", "Microsoft.NET", "Framework64", "v4.0.30319", "csc.exe");
+      execFileSync(compiler, ["/nologo", "/target:winexe", "/platform:x64", "/optimize+", `/out:${paths.launcher}`,
+        join(sourceRoot, "native", "browser-launcher", "Program.cs")], { stdio: "inherit", windowsHide: true });
+    }
     if (process.platform !== "win32") {
       chmodSync(paths.engine, 0o755);
       chmodSync(paths.chrome, 0o755);

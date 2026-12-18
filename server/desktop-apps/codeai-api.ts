@@ -64,8 +64,9 @@ export class CodeAIApi {
     const runtime = runtimeSchema.parse(await this.get(source.origin, "/api/system/runtime", signal));
     return createHash("sha256").update(JSON.stringify([source.installation, source.profile, runtime.hostname, runtime.agentSdkVersion, auth.authMode])).digest("hex");
   }
-  async sessions(origin: string, signal: AbortSignal): Promise<CodeAISession[]> {
-    return z.object({ success: z.literal(true), sessions: z.array(sessionSchema).max(100000) }).parse(await this.get(origin, "/api/sessions", signal)).sessions
+  async sessions(origin: string, signal: AbortSignal, project?: string): Promise<CodeAISession[]> {
+    const path = project ? "/api/sessions?project=" + encodeURIComponent(project) : "/api/sessions";
+    return z.object({ success: z.literal(true), sessions: z.array(sessionSchema).max(100000) }).parse(await this.get(origin, path, signal)).sessions
       .filter(session => !session.isInternal && !session.isSubAgent && session.projectPath && /^[a-z]:[\\/]/i.test(session.projectPath))
       .sort((a, b) => (b.updatedAt ?? "").localeCompare(a.updatedAt ?? "") || a.id.localeCompare(b.id) || a.projectPath!.localeCompare(b.projectPath!));
   }

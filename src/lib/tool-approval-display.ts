@@ -36,7 +36,7 @@ const fileActions = new Map<string, LocaleKey>([
   ["trash_files", "approval.tool.deleteFile"], ["restore_file_revision", "approval.tool.restoreFile"],
 ]);
 
-function describe(tool: string, detail: string): Display {
+export function describeTool(tool: string, detail: string): Display {
   const parts = /^mcp__(.+?)__(.+)$/.exec(tool);
   const server = parts?.[1], operation = parts?.[2] ?? tool;
   const args = parameters(detail);
@@ -108,7 +108,7 @@ function describe(tool: string, detail: string): Display {
 export function approvalDisplay(card: OptionCardData, detail: string) {
   const display: Display = card.yourComputer
     ? { source: "device", icon: "computer", title: t("toolApproval.origin.computer"), scope: t("toolApproval.once") }
-    : describe(approvalTool(card) ?? "", detail);
+    : describeTool(approvalTool(card) ?? "", detail);
   const held = tFromServer(card.heldCode, card.held);
   const missing = held === en["server.toolReview.missing"] || held === t("server.toolReview.missing");
   return { ...display, scope: missing ? t("toolApproval.origin.unknown") : display.scope,

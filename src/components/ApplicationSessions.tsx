@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "reac
 import { createPortal } from "react-dom";
 import { ArrowUpRight, BriefcaseBusiness, CheckCircle2, ChevronRight, CircleAlert, CircleDashed, CirclePause, Clock3, LoaderCircle, SquareTerminal, X } from "lucide-react";
 import { api } from "@/state/api";
+import type { CodeAIStatus } from "../../shared/codeai";
 
 import { applicationResult, type TaskStatus } from "../../shared/application-task";
 import { applicationTask, sessionGroups, type ApplicationTask } from "@/lib/application-sessions";
@@ -125,28 +126,50 @@ function Detail({ rounds, initialId, threadId, close }: { rounds: ApplicationTas
   </Modal>;
 }
 
+const codeAIOpenHints = {
+  binding: "appTask.codeaiBinding", missing: "appTask.codeaiMissing", window: "appTask.codeaiWindow",
+  notReady: "appTask.codeaiNotReady", unsupported: "appTask.codeaiUnsupported", unconfirmed: "appTask.codeaiUnconfirmed",
+  changed: "codeai.problem.changed", auth: "codeai.problem.auth", offline: "codeai.problem.offline", running: "codeai.problem.running",
+} as const;
+
 function NativeOpen({ task, botId }: { task: ApplicationTask; botId?: string }) {
-  const [state, setState] = useState<"idle" | "opening" | "failed">("idle");
+  const [busy, setBusy] = useState(false);
+  const [hint, setHint] = useState<Parameters<typeof t>[0]>();
   const id = task.sessionId;
   const codeai = task.app === "codeai-desktop";
   if (!id || (codeai ? !botId || window.ogb?.platform !== "win32" : !["codex", "codex-desktop"].includes(task.app) ||
     !window.ogb?.openCodexThread || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id))) return null;
-  async function open() {
-    if (!id || state === "opening") return;
-    setState("opening");
+  async function open(link = false) {
+    if (!id || busy) return;
+    setBusy(true);
     try {
+      if (link) {
+        const status = await api<CodeAIStatus>("/api/codeai/window", { method: "POST", timeoutMs: 52_000 });
+        if (!status.windowCapabilities?.open) {
+          setHint(status.windowCapabilities ? "appTask.codeaiUnsupported" : "appTask.codeaiNotReady");
+          return;
+        }
+      }
       const requested = codeai ? (await api<{ requested: boolean }>("/api/codeai/open", {
         method: "POST", body: JSON.stringify({ botId, sessionId: id, project: task.project }), timeoutMs: 20000,
       })).requested : await window.ogb?.openCodexThread?.(id);
-      setState(requested ? "idle" : "failed");
-    } catch { setState("failed"); }
+      setHint(requested ? undefined : codeai ? "appTask.noCodeAI" : "appTask.noCodex");
+    } catch (error) {
+      const problem = (error as { body?: { problem?: unknown } })?.body?.problem;
+      setHint(!codeai ? "appTask.noCodex" : typeof problem === "string" && Object.hasOwn(codeAIOpenHints, problem)
+        ? codeAIOpenHints[problem as keyof typeof codeAIOpenHints] : "appTask.noCodeAI");
+    } finally { setBusy(false); }
   }
   return <>
-    <button type="button" data-native-open disabled={state === "opening"} onClick={() => void open()}
+    <button type="button" data-native-open disabled={busy} onClick={() => void open()}
       className="inline-flex h-9 items-center gap-1 rounded-full border border-hairline px-3 text-[13px] font-medium hover:bg-control disabled:opacity-60">
-      {t(codeai ? "appTask.openCodeAI" : "appTask.openCodex")}{state === "opening" ? <LoaderCircle size={15} className="motion-safe:animate-spin" /> : <ArrowUpRight size={15} />}
+      {t(codeai ? "appTask.openCodeAI" : "appTask.openCodex")}{busy ? <LoaderCircle size={15} className="motion-safe:animate-spin" /> : <ArrowUpRight size={15} />}
     </button>
-    {state === "failed" && <p role="alert" className="order-last w-full text-[13px] leading-5 text-ink-secondary">{t(codeai ? "appTask.noCodeAI" : "appTask.noCodex")}</p>}
+    {hint && <p role="alert" className="order-last w-full text-[13px] leading-5 text-ink-secondary">
+      {t(hint)}
+      {codeai && (hint === "appTask.codeaiWindow" || hint === "codeai.problem.offline" || hint === "codeai.problem.running") &&
+        <button type="button" disabled={busy} className="ms-1 font-medium text-ink underline underline-offset-2" onClick={() => void open(true)}>{t("appTask.codeaiLinkOpen")}</button>}
+    </p>}
   </>;
 }
 

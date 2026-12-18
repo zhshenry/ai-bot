@@ -15,6 +15,10 @@ import { startCodeAIWindow, type CodeAIWindow } from "./codeai-window.ts";
 
 const bindingSchema = z.object({ revision: z.string().uuid(), host: z.string(), identity: z.string(), origin: z.string(), installation: z.string(), profile: z.string() }).strict();
 type Binding = z.infer<typeof bindingSchema>;
+export class CodeAIOpenError extends Error {
+  readonly problem: "window" | "notReady" | "unsupported" | "missing" | "unconfirmed";
+  constructor(problem: CodeAIOpenError["problem"]) { super("CodeAI: " + problem); this.problem = problem; }
+}
 export class CodeAIConnection {
   private readonly deps: { supported: boolean; dataDir: string; server(): unknown; config: Pick<McpConfig, "add" | "replace" | "remove">; locate?: () => CodeAISource; api?: CodeAIApi; host?: string };
   private readonly file: string;
@@ -36,6 +40,17 @@ export class CodeAIConnection {
   serves(botId: string): boolean {
     const server = this.deps.server();
     return !!server && typeof server === "object" && mcpServerServes(server as { bot?: string }, botId);
+  }
+  async connectDesktop(signal: AbortSignal, start = startCodeAIWindow) {
+    if (this.window?.alive) return this.connect(signal, this.window);
+    const generation = this.generation;
+    try { return await this.linkWindow(signal, start); }
+    catch (error) {
+      if (!(error instanceof CodeAIError && error.problem === "running")) throw error;
+      signal.throwIfAborted();
+      if (generation !== this.generation) throw new CodeAIError("changed");
+      return this.connect(signal, "running");
+    }
   }
   async linkWindow(signal: AbortSignal, start = startCodeAIWindow) {
     if (!this.deps.supported || this.starting || this.window?.alive || this.deps.locate && start === startCodeAIWindow) throw new CodeAIError("conflict");
@@ -71,19 +86,35 @@ export class CodeAIConnection {
     return { revision: binding.revision, source, origin: binding.origin, signal: combined, assert, verify,
       windowAction: async (kind: "sync" | "open", id: string, project: string) => {
         const bridge = this.window;
-        if (!bridge?.alive || bridge.origin !== binding.origin || bridge.installation !== binding.installation) return false;
+        if (!bridge?.alive || bridge.origin !== binding.origin || bridge.installation !== binding.installation) {
+          if (kind === "open") throw new CodeAIOpenError("window");
+          return false;
+        }
         const check = () => {
           combined.throwIfAborted(); assert();
           if (bridge !== this.window || !bridge.alive) throw new CodeAIError("changed");
         };
         check();
         if (kind === "open") {
-          const rows = (await this.api.sessions(binding.origin, combined)).filter(row => row.id === id);
+          const lookup = async (path?: string) => (await this.api.sessions(binding.origin, combined, path)).filter(row => row.id === id);
+          let rows = await lookup();
+          if (!rows.length) { await verify(); rows = await lookup(project); }
+          if (!rows.length) throw new CodeAIOpenError("missing");
           if (rows.length !== 1 || rows[0].projectPath !== project) throw new CodeAIError("changed");
           await verify();
+          const capabilities = await bridge.probe(check).catch(() => undefined);
+          check();
+          if (!capabilities) throw new CodeAIOpenError("notReady");
+          if (!capabilities.open) throw new CodeAIOpenError("unsupported");
+          // CodeAI 1.6.8 can acknowledge IPC but skip a chat missing from both renderer history and its cached list.
+          if (capabilities.sync) {
+            await bridge.request({ kind: "sync", id, project }, check).catch(() => false);
+            await verify();
+          }
         }
-        const result = await bridge.request({ kind, id, project }, check);
+        const result = await bridge.request({ kind, id, project }, check).catch(() => false);
         check();
+        if (!result && kind === "open") throw new CodeAIOpenError("unconfirmed");
         return result;
       },
       models: async () => {
@@ -97,10 +128,11 @@ export class CodeAIConnection {
         const deadline = AbortSignal.timeout(6000);
         const lookup = AbortSignal.any([combined, deadline]);
         try {
-          for (const wait of [0, 400, 1000, 2000]) {
+          // CodeAI 1.6.8 caches the global and project indexes separately.
+          for (const [wait, scope] of [[0], [400, project], [1000], [2000]] as const) {
             if (wait) await delay(wait, undefined, { signal: lookup });
             await verify(lookup);
-            const sessions = await this.api.sessions(binding.origin, lookup).catch(error => {
+            const sessions = await this.api.sessions(binding.origin, lookup, scope).catch(error => {
               if (error instanceof z.ZodError) throw new CodeAIError("protocol");
               throw error;
             });
@@ -152,7 +184,8 @@ export class CodeAIConnection {
     }
     catch (error) { return { ...status, problem: error instanceof CodeAIError ? error.problem : "protocol" }; }
   }
-  async connect(signal: AbortSignal, bridge?: CodeAIWindow): Promise<CodeAIStatus> {
+  async connect(signal: AbortSignal, desktop?: CodeAIWindow | "running"): Promise<CodeAIStatus> {
+    const bridge = desktop === "running" ? undefined : desktop;
     const generation = ++this.generation, combined = AbortSignal.any([signal, this.lifetime.signal]);
     if (!this.deps.supported) throw new CodeAIError("offline");
     const previous = this.binding(), server = this.deps.server();
@@ -162,7 +195,7 @@ export class CodeAIConnection {
     combined.throwIfAborted();
     if (generation !== this.generation || this.binding()?.revision !== previous?.revision || this.deps.server() !== server || JSON.stringify((this.deps.locate ?? codeAISource)()) !== JSON.stringify(source)) throw new CodeAIError("changed");
     const descriptor = server as { args?: string[]; enabled?: boolean; runsOn?: unknown } | undefined;
-    if (bridge && previous && previous.identity === identity && previous.host === this.host &&
+    if (desktop && previous && previous.identity === identity && previous.host === this.host &&
         previous.installation === source.installation && previous.profile === source.profile &&
         descriptor?.enabled === true && descriptor.runsOn === undefined && descriptor.args?.[2] === previous.revision) {
       writeFileAtomic(this.file, JSON.stringify({ ...previous, origin: source.origin }, null, 2));

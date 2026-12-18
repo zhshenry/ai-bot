@@ -33,7 +33,7 @@ export function TableCopyMenu({ columns, rows, order, download, expand }: {
   };
   const feedback = notice === "failed" ? t("table.copyFailed") : notice === "markdown" ? t("table.copiedMarkdown")
     : notice === "plain" ? t("table.copiedPlain") : t("table.copiedTable");
-  return <div className={cn("flex min-w-0 items-center justify-end gap-2", expand && "h-9 px-3 pt-2 touch:h-12")}>
+  return <div className={cn("flex min-w-0 items-center justify-end gap-2", expand && "px-3 pt-2 pb-1")}>
     {notice && <span role={notice === "failed" ? "alert" : "status"} title={feedback} className="truncate text-[12px] text-ink-secondary">{feedback}</span>}
     <div ref={controls} className={cn("flex shrink-0 items-center rounded-[10px] border border-hairline bg-composer text-ink-secondary shadow-sm",
       expand && !notice && "opacity-0 transition-opacity group-hover/table:opacity-100 focus-within:opacity-100 has-[[aria-expanded=true]]:opacity-100 touch:opacity-100")}>

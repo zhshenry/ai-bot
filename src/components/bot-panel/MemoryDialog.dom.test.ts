@@ -125,8 +125,47 @@ it("saves shared edits by revision, with read-only sources and a visible length 
 
 it("retains the existing team boundary without offering account shared memory", async () => {
   fixture.team = true; await mount();
+  expect(document.body.textContent).not.toContain(t("memoryReview.title"));
   expect(document.querySelector('[role="tablist"]')).toBeNull();
   expect(document.querySelector('header [role="tooltip"]')).toBeNull();
   expect(document.querySelector('textarea[aria-label="Private notes"]')).not.toBeNull();
   expect(fixture.request).not.toHaveBeenCalled();
+});
+
+const reviewButton = (name: string) => [...document.querySelectorAll("button")].find(b => b.textContent === name)!;
+const review = { skipped: 0, groups: [{
+  path: "memory/assistants.md", hash: "revision", hidesWhenAllSelected: true,
+  items: [{ line: 4, text: "Bot renamed", reason: "rename" }, { line: 7, text: "Bot list", reason: "configuration" }],
+}] };
+
+it("offers a read-only preview, applies just the checked lines and can undo", async () => {
+  fixture.request.mockResolvedValueOnce(review).mockResolvedValueOnce({ changes: ["journal-id"], removed: 1, hidden: 0 });
+  await mount();
+  await click(reviewButton(t("memoryReview.title")));
+  expect(document.body.textContent).toContain(t("memoryReview.hiddenOne", { topic: "assistants" }));
+  await click(reviewButton(t("memoryReview.clear")));
+  expect(reviewButton(t("memoryReview.apply", { count: 0 })).disabled).toBe(true);
+  await click(reviewButton(t("memoryReview.select")));
+  await click(document.querySelector<HTMLInputElement>('input[type="checkbox"]')!);
+  expect(document.body.textContent).toContain(t("memoryReview.keep"));
+  expect(fixture.request).toHaveBeenCalledTimes(1);
+  await click(reviewButton(t("memoryReview.apply", { count: 1 })));
+  const [url, init] = fixture.request.mock.calls[1];
+  expect(url).toBe("/api/bots/watch/memory/review/apply");
+  expect(JSON.parse(init.body)).toEqual([{ path: "memory/assistants.md", hash: "revision", lines: [7] }]);
+  await click(reviewButton(t("common.undo")));
+  expect(fixture.request.mock.calls[2]).toEqual(["/api/bots/watch/memory/review/undo", { method: "POST", body: '["journal-id"]' }]);
+  expect(reviewButton(t("common.undo"))).toBeUndefined();
+});
+
+it("returns from a failed scan or Escape without saving or closing the memory panel", async () => {
+  fixture.request.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(review);
+  await mount();
+  await click(reviewButton(t("memoryReview.title")));
+  expect(document.querySelector('[role="alert"]')?.textContent).toContain(t("memoryReview.error"));
+  await click(reviewButton(t("chat.retry")));
+  await press(reviewButton(t("common.cancel")), "Escape");
+  expect(tab("This Bot").getAttribute("aria-selected")).toBe("true");
+  expect(close).not.toHaveBeenCalled();
+  expect(fixture.request.mock.calls.map(([url]) => url)).toEqual(Array(2).fill("/api/bots/watch/memory/review"));
 });

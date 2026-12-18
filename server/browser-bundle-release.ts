@@ -1,6 +1,6 @@
 // Reviewed vendor assets hashed on 2026-09-16: update all pins together and run each platform's packaged offline browser
 // smoke test. Chromium's headless shell, not full Chrome (which includes Widevine).
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import {
   agentBrowserReleaseUrl,
   agentBrowserReleaseVersion,
@@ -8,6 +8,7 @@ import {
 } from "./browser-engine-release.ts";
 
 export const CHROME_VERSION = "153.0.8010.47";
+export const WINDOWS_BROWSER_LAUNCHER = "aibot-headless.exe";
 export const SUPPORTED_BROWSER_TARGETS = [ "linux-arm64", "linux-x64", "win32-x64"] as const;
 export type BrowserBundleTarget = typeof SUPPORTED_BROWSER_TARGETS[number];
 
@@ -51,11 +52,13 @@ export function browserBundleSpec(target: string) {
 
 export function browserBundlePaths(bundleDirectory: string, target: string) {
   const spec = browserBundleSpec(target);
+  const chrome = join(bundleDirectory, spec.chrome.executable);
   return {
     directory: bundleDirectory,
     manifest: join(bundleDirectory, "manifest.json"),
     engine: join(bundleDirectory, spec.engine.executable),
-    chrome: join(bundleDirectory, spec.chrome.executable),
+    chrome,
+    launcher: target === "win32-x64" ? join(dirname(chrome), WINDOWS_BROWSER_LAUNCHER) : chrome,
     licenses: join(bundleDirectory, "licenses"),
   };
 }

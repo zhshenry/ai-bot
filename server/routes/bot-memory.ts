@@ -19,15 +19,16 @@ import {
   type MemoryJournalEntry,
 } from "../memory-journal.ts";
 import { upkeepEnabled, type MemoryUpkeep } from "../memory-upkeep.ts";
+import { applyReview, selection, undoReview } from "../memory-review.ts";
 import { listLearnedFacts, removeLearned } from "../profile-learned.ts";
 import type { RequestAuth } from "../request-auth.ts";
 import { isMemorySeed } from "../workspace.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 
 export interface BotMemoryRouteDeps {
-  bot(id: string): { id: string; memoryUpkeep?: boolean } | null | undefined;
+  bot(id: string): { id: string; memoryUpkeep?: boolean; memoryEnabled?: boolean } | null | undefined;
   taskByThread(botId: string, threadId: string): { title?: string } | undefined;
-  upkeep: Pick<MemoryUpkeep, "status" | "tidy">;
+  upkeep: Pick<MemoryUpkeep, "status" | "tidy" | "review">;
   /** The caller's About me: the server's profile's, or on a Team Cloud the signed-in person's own. */
   aboutMe(auth: RequestAuth): string;
   saveAboutMe(text: string, auth: RequestAuth): void;
@@ -184,6 +185,36 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteHandler {
       const bot = deps.bot(m[1]);
       if (!bot) return json(res, 404, { error: "no such bot" });
       return json(res, 200, { enabled: upkeepEnabled(bot), ...deps.upkeep.status(bot.id) });
+    }
+    m = path.match(/^\/api\/bots\/([\w-]+)\/memory\/review(?:\/(apply|undo))?$/);
+    if (m && method === "POST") {
+      const [, id, action] = m;
+      const input = action ? await readBody(req) : null;
+      if (action === "undo") await flushMemoryJournal(id);
+      const bot = deps.bot(id);
+      if (!bot) return json(res, 404, { error: "no such bot" });
+      if (bot.memoryEnabled === false || deps.ownLayer || (deps.lendingReview && !deps.lendingReview.owner(auth))) {
+        return json(res, 403, { error: "Memory review unavailable" });
+      }
+      try {
+        if (!action) {
+          const result = await deps.upkeep.review(id, () => res.destroyed);
+          const current = deps.bot(id);
+          if (!result || !current || current.memoryEnabled === false) return json(res, 503, { error: "Memory review failed" });
+          return json(res, 200, result);
+        }
+        if (action === "apply") {
+          const picks = selection.safeParse(input);
+          if (!picks.success) return json(res, 400, { error: "Invalid memory selection" });
+          return json(res, 200, write(id, () => applyReview(id, picks.data)));
+        }
+        const ids = z.array(z.string().uuid()).min(1).safeParse(input);
+        if (!ids.success) return json(res, 400, { error: "Invalid memory changes" });
+        write(id, () => undoReview(id, ids.data));
+        return json(res, 200, { ok: true });
+      } catch (error) {
+        return replyMemoryError(res, error);
+      }
     }
     m = path.match(/^\/api\/bots\/([\w-]+)\/memory\/tidy$/);
     if (m && method === "POST") {

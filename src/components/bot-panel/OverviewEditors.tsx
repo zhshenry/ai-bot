@@ -11,7 +11,8 @@ import { useBotApproval } from "../bot-approval";
 import { EffortRow, ModelPicker } from "../ModelPicker";
 import { REPLY_STYLE_LABELS } from "../bot-settings/ReplyStyleField";
 import type { PageContext } from "./pages";
-import { Card, RowIcon, rowCls, RowText, TrashButton } from "./rows";
+import { AlwaysAllowRow } from "./AlwaysAllowRow";
+import { Card, RowIcon, rowCls, RowText } from "./rows";
 
 export function ModelSettings({ bot }: PageContext) {
   const state = useStoreSelector(s => ({ newChat: s.newChat, instances: s.instances }), sameFields);
@@ -26,27 +27,15 @@ export function ModelSettings({ bot }: PageContext) {
   </Card>;
 }
 
-export function AlwaysAllowRows({ entries, onRemove }: { entries: readonly string[]; onRemove: (entry: string) => void }) {
-  if (entries.length === 0) return null;
-  return <div data-panel-row="always-allow" className="space-y-2 p-3.5">
-    <span className="text-[13px] text-ink-secondary">{t("botAccess.always.title")}</span>
-    {entries.map(entry => <div key={entry} className="flex min-w-0 items-center gap-2">
-      <span className="min-w-0 flex-1 truncate font-mono text-[12px] text-ink">{entry}</span>
-      <TrashButton data-panel-action={`always-allow:${entry}`} label={t("botAccess.always.remove", { entry })} onClick={() => onRemove(entry)} />
-    </div>)}
-  </div>;
-}
-
 export function ApprovalSettings({ bot, derived }: PageContext) {
   const approval = useBotApproval(bot);
-  const alwaysAllow = bot.alwaysAllow ?? [];
   return <>
     <Card anchor="approval" overflowVisible>
       <div data-panel-approval="" className="p-3.5">
         {approval.choice && <ApprovalModeSelector {...approval.choice} wide menuDirection="down" />}
         {bot.busy && <p role="status" className="mt-2 text-[12px] text-ink-secondary">{t("approvalMode.whileWorking")}</p>}
       </div>
-      <AlwaysAllowRows entries={alwaysAllow} onRemove={(entry) => derived.patch({ alwaysAllow: alwaysAllow.filter(key => key !== entry) })} />
+      <AlwaysAllowRow key={bot.id} bot={bot} patch={derived.patch} commands={!!approval.choice?.onManageCommandAllowlist} />
     </Card>
     {approval.dialogs}
   </>;

@@ -177,6 +177,15 @@ describe("reaction chips under a message", () => {
   ] };
   const chips = () => [...host.querySelectorAll<HTMLElement>('[role="group"] > *')];
 
+  it("aligns the first emoji with the composer in direct chats without shifting the user's reactions", async () => {
+    await render(createElement(ReactionChips, { threadId: "t1", message: reacted, align: "start" }));
+    expect(chips()[0]!.parentElement!.classList.contains("in-[.chat-transcript]:ps-1")).toBe(true);
+    expect(chips()[0]!.firstElementChild!.classList.contains("in-[.chat-transcript]:w-[18px]")).toBe(true);
+    await render(createElement(ReactionChips, { threadId: "t1", message: reacted, align: "end" }));
+    expect(chips()[0]!.parentElement!.className).not.toContain("chat-transcript");
+    expect(chips()[0]!.firstElementChild!.className).not.toContain("chat-transcript");
+  });
+
   it("shows each reaction once, in the offered order, with how many and who chose it", async () => {
     await render(createElement(ReactionChips, { threadId: "t1", message: reacted }));
     expect(host.querySelector('[role="group"]')?.getAttribute("aria-label")).toBe("Reactions");

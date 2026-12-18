@@ -20,7 +20,7 @@ import { PackageProvenance } from "../bot-settings/PackageProvenance";
 import { useChoosesVisibility, visibilityLabel } from "../bot-settings/VisibilitySection";
 import { useSlackManagementUrl } from "../bot-settings/useSlackManagement";
 import type { useBotSettingsDerived } from "../bot-settings/useBotSettingsDerived";
-import { AlwaysAllowRows } from "./OverviewEditors";
+import { AlwaysAllowRow } from "./AlwaysAllowRow";
 import { ReplyStyleMenu } from "./ReplyStyleMenu";
 import type { PanelPageId } from "./page-registry";
 import { Card, MenuRow, NavRow, RowIcon, rowCls, RowText, SwitchRow } from "./rows";
@@ -44,7 +44,6 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
   const approval = useBotApproval(bot);
   const approvalBot = currentTaskBot(bot, bot.mainThreadId ?? bot.threadId);
   const approvalEngine = state.instances.find(instance => instance.instanceId === approvalBot.modelSelection.instanceId);
-  const alwaysAllow = bot.alwaysAllow ?? [];
   const name = bot.name;
 
   const toggleNotifications = () => {
@@ -99,7 +98,7 @@ export function SettingsPage({ bot, derived, onOpen, editingInstructions = false
             <span className="min-w-0 max-w-[45%] truncate text-[13px] text-ink-secondary">{simpleApprovalName(approvalModeFor(approvalBot), approvalEngine?.driverKind)}</span>
           </div>
         )}
-        <AlwaysAllowRows entries={alwaysAllow} onRemove={(entry) => patch({ alwaysAllow: alwaysAllow.filter((key) => key !== entry) })} />
+        <AlwaysAllowRow key={bot.id} bot={bot} patch={patch} commands={!!approval.choice?.onManageCommandAllowlist} />
       </Card>
       {approval.dialogs}
       {instructionsOpen && (

@@ -46,6 +46,7 @@ describe("pinned desktop browser preparation", () => {
       const paths = browserBundlePaths(root, target);
       expect(paths.engine).toBe(join(root, target.startsWith("win32") ? "agent-browser.exe" : "agent-browser"));
       expect(paths.chrome).toBe(join(root, spec.chrome.executable));
+      expect(paths.launcher).toBe(target === "win32-x64" ? join(root, "chrome", "chrome-headless-shell-win64", "aibot-headless.exe") : paths.chrome);
       expect(paths.manifest).toBe(join(root, "manifest.json"));
     }
   });

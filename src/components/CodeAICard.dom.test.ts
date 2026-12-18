@@ -31,20 +31,36 @@ test("compact listing opens details and reports only verified state", async () =
   await act(async () => host.querySelector<HTMLButtonElement>("button")!.click()); expect(open).toHaveBeenCalledOnce();
 });
 
-test("window linking is explicit and a running app does not lose its connection", async () => {
+test.each(["en", "zh"] as const)("one explicit desktop action handles launch, pending, disconnect and reconnect in %s", async locale => {
+  setLocale(locale);
   vi.stubGlobal("ogb", { platform: "win32" });
-  fixture.api.mockResolvedValue({ ...empty, configured: true, connected: true });
+  fixture.api.mockResolvedValueOnce({ ...empty, configured: true, problem: "offline" });
   await act(async () => root.render(createElement(DesktopAppCard, { id: "codeai-desktop" })));
+  const button = host.querySelector<HTMLButtonElement>("[data-app-action]")!;
+  expect(host.querySelectorAll("button")).toHaveLength(1);
+  expect(button.textContent).toBe(t("connectors.action.reconnect"));
   expect(fixture.api.mock.calls.map(c => c[0])).toEqual(["/api/codeai"]);
-  const button = [...host.querySelectorAll("button")].find(b => b.textContent === t("codeai.linkWindow"))!;
-  fixture.api.mockRejectedValueOnce({ body: { problem: "running" } });
-  await act(async () => button.click());
-  expect(host.textContent).toContain(t("codeai.problem.running"));
-  expect(host.textContent).toContain(t("codeai.connected"));
-  fixture.api.mockResolvedValueOnce({ ...empty, configured: true, connected: true, windowLinked: true, windowCapabilities: { open: true, sync: true } });
-  await act(async () => button.click());
-  expect(fixture.api).toHaveBeenLastCalledWith("/api/codeai/window", expect.objectContaining({ method: "POST" }));
+  let finish!: (status: CodeAIStatus) => void;
+  fixture.api.mockReturnValueOnce(new Promise(resolve => { finish = resolve; }));
+  await act(async () => { button.click(); button.click(); });
+  expect(button.disabled).toBe(true);
+  expect(button.textContent).toBe(t("codeai.connecting"));
+  expect(fixture.api).toHaveBeenCalledTimes(2);
+  expect(fixture.api).toHaveBeenLastCalledWith("/api/codeai/connect", expect.objectContaining({ method: "POST" }));
+  await act(async () => finish({ ...empty, configured: true, connected: true, windowLinked: true, windowCapabilities: { open: true, sync: true } }));
   expect(host.textContent).toContain(t("codeai.windowLinked"));
+  expect(button.textContent).toBe(t("connectors.disconnect"));
+  await act(async () => button.click());
+  expect(fixture.api).toHaveBeenLastCalledWith("/api/codeai", expect.objectContaining({ method: "DELETE" }));
+  expect(host.textContent).toContain(t("codeai.autoConnect"));
+  expect(button.textContent).toBe(t("connectors.action.connect"));
+  fixture.api.mockResolvedValueOnce({ ...empty, configured: true, connected: true });
+  await act(async () => button.click());
+  expect(fixture.api).toHaveBeenLastCalledWith("/api/codeai/connect", expect.objectContaining({ method: "POST" }));
+  expect(host.textContent).toContain(t("codeai.connected"));
+  expect(host.textContent).toContain(t("codeai.serviceOnly"));
+  expect(button.textContent).toBe(t("connectors.disconnect"));
+  expect(host.querySelectorAll("button")).toHaveLength(1);
 });
 
 test.each([
@@ -58,10 +74,12 @@ test.each([
   await act(async () => root.render(createElement(DesktopAppCard, { id: "codeai-desktop" })));
   expect(host.textContent).toContain(t("codeai.connected"));
   expect(host.querySelector("[data-codeai-window]")?.textContent).toBe(t(key));
-  expect(host.textContent).not.toContain(t("codeai.linkWindow"));
+  expect(host.querySelectorAll("button")).toHaveLength(1);
+  expect(host.querySelector("button")?.textContent).toBe(t("connectors.disconnect"));
 });
 
 test("connecting and disconnecting uses only the CodeAI endpoint without displaying Bot access", async () => {
+  vi.stubGlobal("ogb", { platform: "win32", remoteClient: { active: true } });
   let connected = false;
   fixture.api.mockImplementation(async (path: string, init: RequestInit) => {
     if (path === "/api/mcp/servers") return { servers: connected ? [{ name: "codeai", enabled: true }] : [] };

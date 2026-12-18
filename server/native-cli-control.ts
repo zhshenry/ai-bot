@@ -11,14 +11,14 @@ import { execCli } from "./procs.ts";
 import { grokControlActions, type GrokCliControl } from "./grok-cli-control.ts";
 import { hermesControlActions, type HermesCliControl } from "./hermes-cli-control.ts";
 import { workbuddyControlActions, workbuddyControlQuery, type WorkBuddySessionControl } from "./desktop-apps/workbuddy-control-query.ts";
-import { peerControlActions, peerControlQuery, type PeerSessionControl } from "./desktop-apps/peer-control-query.ts";
+import { officeControlActions, peerControlActions, peerControlQuery, type PeerSessionControl } from "./desktop-apps/peer-control-query.ts";
 import { isDesktopPeer } from "../shared/desktop-peer.ts";
 import { liveControlActions, parseLiveControl, type LiveControl } from "./native-live-control.ts";
 
 export const CODING_SESSION_CONTROL = "coding_session_control";
 const codexActions = ["active_list", "status", "queue", "queue_status", "steer", "interrupt"] as const;
 const claudeActions = ["background_list", "logs", "stop"] as const;
-export const cliControlActions = { codex: [...codexActions, "rename"] as const, "codex-desktop": ["rename"] as const, "codeai-desktop": ["rename"] as const, claude: claudeActions, grok: grokControlActions, cursor: grokControlActions, hermes: hermesControlActions, pi: liveControlActions, deepseek: liveControlActions, "workbuddy-desktop": workbuddyControlActions, "qoder-cn-desktop": peerControlActions, "trae-cn-desktop": peerControlActions, "officeace-desktop": peerControlActions };
+export const cliControlActions = { codex: [...codexActions, "rename"] as const, "codex-desktop": ["rename"] as const, "codeai-desktop": ["rename"] as const, claude: claudeActions, grok: grokControlActions, cursor: grokControlActions, hermes: hermesControlActions, pi: liveControlActions, deepseek: liveControlActions, "workbuddy-desktop": workbuddyControlActions, "qoder-cn-desktop": peerControlActions, "trae-cn-desktop": peerControlActions, "officeace-desktop": officeControlActions };
 
 type CodexControl = {
   application: "codex"; action: typeof codexActions[number]; threadId?: string;

@@ -30,7 +30,7 @@ import { replyAndCopy, useBotMessageMenu } from "./message-menu";
 import { ForkLinks } from "./ForkMessage";
 import { RawMarkdownView, RawToggleAction } from "./RawMarkdownToggle";
 import { SpeakButton, speakReady } from "./SpeakButton";
-import { SentCitations, citationCommentText } from "./CitationUI";
+import { SentCitations } from "./CitationUI";
 import { ReplyQuote } from "./ReplyQuote";
 import { AttachmentGallery, MessageAttachmentGallery, isGeneratedDocument, replyAttachmentGroup } from "./AttachmentGallery";
 import { VoiceNoteBubble, type VoiceNoteAttachment } from "./VoiceNoteBubble";
@@ -97,7 +97,7 @@ export const RoomTextMessage = memo(function RoomTextMessage({
   const cited = user && m.text ? splitTranscriptCitations(m.text) : null;
   const attachments = user && m.text ? splitTranscriptAttachments(cited?.display ?? m.text) : null;
   const display = attachments?.display ?? rawText;
-  const quoteComment = !display.trim() ? citationCommentText(cited?.citations ?? []) : "";
+  const quoteComment = !display.trim() && cited?.citations.length === 1 ? cited.citations[0].comment?.trim() ?? "" : "";
   const [expanded, setExpanded] = useState(false);
   const [viewRaw, setViewRaw] = useState(false);
   const speech = useSpeech();
@@ -166,24 +166,21 @@ export const RoomTextMessage = memo(function RoomTextMessage({
           {user ? (
             <>
               {attachments && <AttachmentGallery images={attachments.images} files={attachments.files} message={{ threadId, messageId: m.id }} eager={eager} className={!attachments.display ? "mb-0" : undefined} />}
-              {cited && <SentCitations
-                citations={cited.citations}
-                className={display.trim() || quoteComment ? "mb-1.5" : undefined}
-                onNavigate={async (citation: CitationAttachment) => {
-                  const messages = store.state().groups.find((room) => room.id === groupId)?.messages ?? [];
-                  if (citation.source.ownerType !== "group" || !messages.some((candidate) => candidate.id === citation.source.messageId)) return false;
-                  dispatch({ type: "focusMessage", threadId, messageId: citation.source.messageId });
-                  return highlightCitationSource(citation);
-                }}
-              />}
-              <div
-                className={cn(collapsible && "max-h-40 overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)]")}
-                data-citation-source={m.id}
-                data-citation-owner-type="group"
-                data-citation-owner={groupId}
-                data-citation-thread={threadId}
-              >
-                <ThreadRefText text={display || quoteComment} peers={peers} everyone={!dm} />
+              <div data-citation-source={m.id} data-citation-owner-type="group" data-citation-owner={groupId} data-citation-thread={threadId}>
+                {cited && <SentCitations
+                  citations={cited.citations}
+                  className={display.trim() || quoteComment ? "mb-1.5" : undefined}
+                  renderComment={comment => <ThreadRefText text={comment} peers={peers} everyone={!dm} />}
+                  onNavigate={async (citation: CitationAttachment) => {
+                    const messages = store.state().groups.find((room) => room.id === groupId)?.messages ?? [];
+                    if (citation.source.ownerType !== "group" || !messages.some((candidate) => candidate.id === citation.source.messageId)) return false;
+                    dispatch({ type: "focusMessage", threadId, messageId: citation.source.messageId });
+                    return highlightCitationSource(citation);
+                  }}
+                />}
+                {(display || quoteComment) && <div className={cn(collapsible && "max-h-40 overflow-hidden [mask-image:linear-gradient(to_bottom,black_60%,transparent)]")}>
+                  <ThreadRefText text={display || quoteComment} peers={peers} everyone={!dm} />
+                </div>}
               </div>{m.bugReport ? <BugReportNote report={m.bugReport} /> : m.pointed?.length ? <UserLineNote message={m} /> : null}
               {m.via === "api" && (
                 <div className="mt-1 text-[12px] leading-4 text-ink-secondary">{t("room.viaApi")}</div>

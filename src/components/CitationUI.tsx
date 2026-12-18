@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/cn";
 import { Quote, X } from "lucide-react";
@@ -364,11 +364,31 @@ export function CitationBadge({
   );
 }
 
-export function citationCommentText(citations: readonly CitationAttachment[]): string {
-  return citations.map((citation) => citation.comment?.trim() ?? "").filter(Boolean).join("\n\n");
+export function hasCitationPairs(citations: CitationAttachment[]) {
+  return citations.length > 1 && citations.some(citation => citation.comment?.trim());
 }
 
-export function SentCitations({ citations, onNavigate, className }: { citations: CitationAttachment[]; onNavigate: (citation: CitationAttachment) => Promise<boolean>; className?: string }) {
+export function SentCitations({ citations, onNavigate, className, renderComment }: {
+  citations: CitationAttachment[];
+  onNavigate: (citation: CitationAttachment) => Promise<boolean>;
+  className?: string;
+  renderComment?: (text: string) => ReactNode;
+}) {
   if (!citations.length) return null;
-  return <div className={cn("flex flex-wrap gap-1.5", className)}>{citations.map((citation) => <CitationBadge key={citation.id} citation={citation} onNavigate={() => onNavigate(citation)} />)}</div>;
+  const paired = hasCitationPairs(citations);
+  return (
+    <div data-citation-pairs={paired || undefined} className={cn(paired ? "flex flex-col" : "flex flex-wrap gap-1.5", className)}>
+      {citations.map(citation => {
+        const badge = <CitationBadge key={citation.id} citation={citation} onNavigate={() => onNavigate(citation)} />;
+        if (!paired) return badge;
+        const comment = citation.comment?.trim();
+        return (
+          <div key={citation.id} className="flex min-w-0 flex-col items-start gap-1 py-2 first:pt-0 last:pb-0">
+            {badge}
+            {comment && <div className="chat-text w-full whitespace-pre-wrap [overflow-wrap:anywhere]">{renderComment ? renderComment(comment) : comment}</div>}
+          </div>
+        );
+      })}
+    </div>
+  );
 }

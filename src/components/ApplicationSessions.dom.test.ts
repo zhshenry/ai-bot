@@ -49,6 +49,23 @@ test("native navigation happens only by click, using the exact session and no ne
   expect(JSON.parse(api.mock.calls[0][1].body)).toEqual({ botId: "manager", sessionId: id, project: "C:/test" });
   expect(host.textContent).toContain(t("appTask.noCodeAI"));
   expect(host.textContent).not.toContain("private vendor error");
+  const click = async () => act(async () => host.querySelector<HTMLButtonElement>("[data-native-open]")!.click());
+  for (const [problem, key] of [["binding", "appTask.codeaiBinding"], ["missing", "appTask.codeaiMissing"],
+    ["notReady", "appTask.codeaiNotReady"], ["unsupported", "appTask.codeaiUnsupported"], ["unconfirmed", "appTask.codeaiUnconfirmed"]] as const) {
+    api.mockRejectedValueOnce({ body: { problem } });
+    await click();
+    expect(host.textContent).toContain(t(key));
+    expect(host.querySelector('[role="alert"] button')).toBeNull();
+  }
+  api.mockRejectedValueOnce({ body: { problem: "window" } });
+  await click();
+  expect(host.textContent).toContain(t("appTask.codeaiWindow"));
+  expect(api.mock.calls.every(([path]) => path === "/api/codeai/open")).toBe(true);
+  api.mockResolvedValueOnce({ windowCapabilities: { open: true } }).mockResolvedValueOnce({ requested: true });
+  await act(async () => host.querySelector<HTMLButtonElement>('[role="alert"] button')!.click());
+  expect(api.mock.calls.slice(-2).map(([path]) => path)).toEqual(["/api/codeai/window", "/api/codeai/open"]);
+  expect(api.mock.calls.at(-1)?.[1].body).toBe(api.mock.calls[0][1].body);
+  expect(host.querySelector('[role="alert"]')).toBeNull();
 });
 
 test("an RC7 native completion missed by the list shows success without creating a binding", async () => {

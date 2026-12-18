@@ -191,9 +191,9 @@ export function ImChannelCard({ channel }: { channel: ImChannelId }) {
           {bots(account.botId, t("imChannels.accountBot", { account: account.openId }), botId => void change(`/accounts/${account.id}`, "PATCH", { botId }), true, account.group)}
           <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy} onClick={() => void change(`/accounts/${account.id}`, "DELETE")}>{t("imChannels.revoke")}</button>
         </SettingRow>
-          {qq && !account.group && <SettingRow title={t("imChannels.qqNotify")} subtitle={t(account.botId ? "imChannels.qqNotifyHint" : "imChannels.qqChoose")}>
-            <Switch aria-label={t("imChannels.qqNotify") + " · " + account.openId} checked={Boolean(account.notifyBotId)} disabled={busy || !account.botId}
-              onClick={() => void change("/notifications", "PATCH", { accountId: account.id, botId: account.notifyBotId ? null : account.botId })} />
+          {(qq || channel === "feishu") && !account.group && <SettingRow title={t("imChannels.qqNotify")} subtitle={t(!(account.routedBotId ?? account.botId) ? "imChannels.qqChoose" : qq ? "imChannels.qqNotifyHint" : "imChannels.feishuNotifyHint")}>
+            <Switch aria-label={t("imChannels.qqNotify") + " · " + account.openId} checked={Boolean(account.notifyBotId)} disabled={busy || !(account.routedBotId ?? account.botId)}
+              onClick={() => void change("/notifications", "PATCH", { accountId: account.id, botId: account.notifyBotId ? null : account.routedBotId ?? account.botId })} />
           </SettingRow>}
         </Fragment>)}
         {status.accounts.length === 0 && <SettingRow title={t("imChannels.empty")}>{null}</SettingRow>}

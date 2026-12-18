@@ -243,6 +243,8 @@ export interface RoutineRun {
   attentionCode?: string;
   attentionParams?: ServerTextParams;
   error?: string;
+  /** The specific approval that expired, distinct from time spent on earlier questions. */
+  approvalTimeout?: { tool?: string; waitedMs: number };
   /** A failed run whose reply still came back: only a step it ran failed or wasn't allowed. */
   partial?: boolean;
   /** Set when the run used its one automatic second start, and why. */

@@ -1,5 +1,3 @@
-// What failing routines cost in requests to the AI, counted as the turns they start: the routine's own starts and the
-// Chief turns their failures start, wired as the host wires them (a failure the owner was already told of reaches no one).
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -23,7 +21,7 @@ afterEach(() => {
 const deadTool = (at: number) => `MCP server "crm" could not start (pid ${4000 + (at / MINUTE) % 997}) at ${new Date(at).toISOString()}; check its command and installation`;
 const spawnRefused = (at: number) => `spawn /usr/local/bin/claude EAGAIN (pid ${30000 + Math.floor(at / MINUTE) % 997})`;
 
-function world(botCount: number, failure: (at: number) => string, refuseStart = false) {
+function world(botCount: number, failure: (at: number) => string, refuseStart = false, recordRoutine?: () => void) {
   const dir = mkdtempSync(join(tmpdir(), "aibot-chief-incident-spend-"));
   dirs.push(dir);
   let now = START, made = 0;
@@ -73,12 +71,11 @@ function world(botCount: number, failure: (at: number) => string, refuseStart = 
       if (refuseStart) throw new Error(failure(now));
     },
     promptSaid: (threadId, prompt) => store.messagesFor(threadId).some((line) => line.role === "user" && line.text === prompt),
-    // As the host wires it: a failure the owner was already told of (alert null) reaches neither them nor a Chief.
     onRunFailed: (run, alert) => {
       const bot = store.bot(run.botId);
       if (!bot || alert === null) return;
       const said = alert?.detail ?? run.error;
-      notices.reportIncident({ kind: "routine-failed", bot: bot as never, threadId: run.threadId ?? bot.threadId, detail: said ? `${run.routineName}: ${said}` : run.routineName });
+      notices.reportIncident({ kind: "routine-failed", bot: bot as never, threadId: run.threadId ?? bot.threadId, detail: said ? `${run.routineName}: ${said}` : run.routineName, recordRoutine });
     },
   });
   for (const bot of bots.slice(1)) manager.create({ name: `Sync for ${bot.name}`, prompt: "Read new leads from the CRM and file them", botId: bot.id, schedule: { type: "interval", everyMinutes: 5, anchorAt: START } });
@@ -136,7 +133,17 @@ describe("a Chief told of a failure a retry cannot fix", () => {
 });
 
 describe("a routine every 5 minutes whose tool server is dead, for a day", () => {
-  it("starts 9 routine turns and 2 Chief turns: the first failure, and the one that spaces it out", async () => {
+  it("records scheduled incidents without any Chief turns or extra notifications", async () => {
+    const record = vi.fn();
+    const w = world(1, deadTool, false, record);
+    await w.passTo(START + 24 * HOUR);
+    expect(w.routineTurns).toHaveLength(9);
+    expect(record).toHaveBeenCalledTimes(2);
+    expect(w.chiefTurns).toEqual([]);
+    expect(w.notified).toEqual([]);
+  });
+
+  it("retains the two Chief turns for callers requesting an active review", async () => {
     const w = world(1, deadTool);
     await w.passTo(START + 24 * HOUR);
     console.log(`requests in 24 hours: ${w.routineTurns.length} routine turns + ${w.chiefTurns.length} Chief turns`);

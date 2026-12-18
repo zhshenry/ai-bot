@@ -16,7 +16,7 @@ function fixture(over: Partial<PrivateChannelDeps> = {}) {
   if (!over.dataDir) clean.push(() => rmSync(dir, { recursive: true, force: true }));
   const replies: Array<{ id: string; text: string; uuid: string }> = [];
   const run = vi.fn<PrivateChannelDeps["run"]>().mockResolvedValue("fixture answer"), answer = vi.fn<PrivateChannelDeps["answer"]>().mockResolvedValue();
-  const transport = { start: vi.fn(async () => {}), close: vi.fn(), state: () => "connected" as const, reply: vi.fn(async (id: string, text: string, uuid: string) => { replies.push({ id, text, uuid }); }) };
+  const transport = { sendPrivate: vi.fn(async (_id: string, _text: string, _uuid: string) => {}), start: vi.fn(async () => {}), close: vi.fn(), state: () => "connected" as const, reply: vi.fn(async (id: string, text: string, uuid: string) => { replies.push({ id, text, uuid }); }) };
   const openThread = vi.fn((botId: string, openId: string) => `${botId}-${openId}`);
   const credentials = new CredentialStore(new VaultStore({ dataDir: dir }));
   const channel = new PrivateMessageChannel({ channel: "feishu", parse: feishuTextMessage, dataDir: dir, credentials, supported: true, bots: () => [{ id: "main", name: "Main", defaultBot: {} }, { id: "second", name: "Second" }], openThread, threadExists: () => true, run, answer, language: () => "en", transport: () => transport, ...over });
@@ -135,11 +135,56 @@ it.each(["expired_token", "access_denied"])("drops the QR after %s", async error
 
 async function pair(f: ReturnType<typeof fixture>, openId = "ou_fixture", chatId = "oc_fixture") {
   f.channel.receive(feishuFixtureMessage(`pair-${openId}`, "hello", openId, chatId));
-  await vi.waitFor(() => expect(f.replies.some(reply => reply.text.includes("Pairing code:"))).toBe(true));
+  await vi.waitFor(() => expect(f.replies.some(reply => reply.id === `pair-${openId}` && reply.text.includes("Pairing code:"))).toBe(true));
   const code = f.replies.findLast(reply => reply.id === `pair-${openId}`)!.text.match(/\d{6}/)![0]; f.channel.pair(code); return code;
 }
 
 describe("Feishu private messages", () => {
+  it("limits confirmed sends to the selected pair and rechecks after approval", async () => {
+    const f = fixture();
+    await f.channel.configure(appId, "fixture-secret");
+    expect(f.channel.sendTool("main")).toBeUndefined();
+    await pair(f);
+    await pair(f, "ou_second_1234", "oc_second");
+    const signal = new AbortController().signal, approve = vi.fn(async () => true);
+    expect(f.channel.sendTool("second")).toBeUndefined();
+    const send = f.channel.sendTool("main")!;
+    const input = { text: "status", suffix: "_fixture" };
+    for (const request of [{ text: "status" }, { ...input, openId: "forged" }, { ...input, suffix: "unknown" }])
+      expect((await send(request, signal, approve)).ok).toBe(false);
+    expect(approve).not.toHaveBeenCalled();
+    expect((await send(input, signal, async () => false)).ok).toBe(false);
+    const pending = f.channel.sendTool("main")!;
+    expect((await pending(input, signal, async () => { f.channel.setReception("second"); return true; })).ok).toBe(false);
+    expect(f.transport.sendPrivate).not.toHaveBeenCalled();
+    const attempt = f.channel.sendTool("second")!;
+    f.transport.sendPrivate.mockRejectedValueOnce(Error("timeout"));
+    for (let i = 0; i < 2; i++) expect((await attempt(input, signal, approve)).ok).toBe(false);
+    expect(f.transport.sendPrivate).toHaveBeenCalledTimes(1);
+    expect(f.transport.sendPrivate).toHaveBeenCalledWith("ou_fixture", "status", expect.any(String));
+  });
+
+  it("requires a separate per-account scheduled grant, suppresses duplicates and clears it on reroute", async () => {
+    const f = fixture();
+    await f.channel.configure(appId, "fixture-secret");
+    await pair(f);
+    const id = f.channel.status().accounts[0]!.id;
+    const result = { id: "run", routineName: "Digest", botId: "main", triggerSource: "schedule", target: "bot", status: "completed", finishedAt: 42, output: "x".repeat(801) } as import("../routines.ts").RoutineRun;
+    await f.channel.notifyRoutine(result);
+    expect(() => f.channel.notifyAccount(id, "second")).toThrow();
+    f.channel.notifyAccount(id, "main");
+    for (const patch of [{ manual: true }, { resultMode: "silent" }, { botId: "second" }, { triggerSource: "webhook" }] as const)
+      await f.channel.notifyRoutine({ ...result, ...patch });
+    expect(f.transport.sendPrivate).not.toHaveBeenCalled();
+    await Promise.all([f.channel.notifyRoutine(result), f.channel.notifyRoutine(result)]);
+    expect(f.transport.sendPrivate).toHaveBeenCalledTimes(1);
+    expect(f.transport.sendPrivate.mock.calls[0]![1].split("\n").pop()).toHaveLength(800);
+    f.channel.setReception("second");
+    expect(f.channel.status().accounts[0]?.notifyBotId).toBeUndefined();
+    f.channel.setReception("main");
+    await f.channel.notifyRoutine({ ...result, id: "new" });
+    expect(f.transport.sendPrivate).toHaveBeenCalledTimes(1);
+  });
   it("scopes pairing and final reply status to the effective recipient without reading credentials", async () => {
     const f = fixture({ now: () => 900 });
     await f.channel.configure(appId, "fixture-secret");
@@ -156,7 +201,7 @@ describe("Feishu private messages", () => {
     f.channel.retryReplies();
     await vi.waitFor(() => expect(f.channel.botStatus("main")).toEqual({
       channel: "feishu", enabled: true, state: "connected", defaultForNewAccounts: false,
-      pairedPrivateForThisBot: 1, pairedGroupsForThisBot: 0, lastConversation: { receivedAt: 900, reply: "accepted", replyAt: 900 },
+      pairedPrivateForThisBot: 1, pairedGroupsForThisBot: 0, scheduledPrivateForThisBot: 0, lastConversation: { receivedAt: 900, reply: "accepted", replyAt: 900 },
     }));
     expect(read).not.toHaveBeenCalled();
     f.channel.setAccountBot(id, "second");

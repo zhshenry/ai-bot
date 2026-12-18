@@ -143,13 +143,13 @@ async function followNotification() {
 }
 
 describe("following a notification", () => {
-  it.each([false, true])("returns an old notification to the continuous chat without a red error (threads shown: %s)", async (shown) => {
+  it.each([false, true])("silently returns an old notification to the continuous chat (threads shown: %s)", async (shown) => {
     continuousOnly = true;
     await threadsShown(shown);
     await followNotification();
     expect(scoutNow().threadId).toBe("main-chat");
     expect(state.error).toBeNull();
-    expect(state.notice?.kind).toBe("note");
+    expect(state.notice).toBeNull();
     expect(sent().filter((request) => request.startsWith("/api/bots/scout/tasks/"))).toHaveLength(2);
     expect(unread("finished")).toBe(true);
     expect(unread("left-behind")).toBe(true);
@@ -230,6 +230,7 @@ describe("opening a bot with threads hidden", () => {
     expect(unread("finished")).toBe(true);
     expect(unread("left-behind")).toBe(true);
     expect(state.focusMessage).toBeNull();
+    expect(state.notice).toBeNull();
   });
 });
 
@@ -244,7 +245,7 @@ describe("a click on a bot's message", () => {
     await settle();
     expect(scoutNow().threadId).toBe("main-chat");
     expect(state.error).toBeNull();
-    expect(state.notice?.kind).toBe("note");
+    expect(state.notice).toBeNull();
     expect(scoutNow().tasks?.some((task) => task.threadId === "finished")).toBe(true);
   });
   it("opens the continuous chat from a bot row while keeping background replies unread", async () => {

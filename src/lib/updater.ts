@@ -5,6 +5,13 @@ import type { UpdaterState } from "@/types/ogb";
 
 export type { UpdaterState };
 
+export function updateHold(state: UpdaterState) {
+  if (state.status !== "downloaded" || !state.tasks?.length) return;
+  const first = state.tasks[0]!;
+  if (first.kind === "unknown" || first.kind === "checking") return t(`update.work.${first.kind}`);
+  return t("update.work.busy", { count: state.tasks.length });
+}
+
 export function useUpdaterState(): UpdaterState | null {
   const [state, setState] = useState<UpdaterState | null>(null);
   useEffect(() => window.ogb?.updater?.onState(setState), []);

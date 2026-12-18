@@ -175,6 +175,7 @@ export function createChiefNotices(deps: ChiefNoticeDeps) {
   }
 
   function deliver(input: {
+    recordRoutine?: (chief: BotRecord) => void;
     chief: BotRecord | null; title: string; bot: BotRecord; threadId: string; chip: string; text: string; alreadyNotified: boolean;
   }): "chief" | "person" {
     const { chief, bot, threadId } = input;
@@ -198,7 +199,7 @@ export function createChiefNotices(deps: ChiefNoticeDeps) {
         routing && person ? (created) => routing.open(created.threadId, person) : undefined);
     if (!notices || notices.threadId === threadId) return tellThePerson();
     if (routing && person && routing.startedBy(notices.threadId) === undefined) routing.open(notices.threadId, person);
-    const spent = chiefBudget.take(chief.id);
+    const spent = !input.recordRoutine && chiefBudget.take(chief.id);
     if (spent) {
       const title = task?.title ?? (group ? group.name : `${bot.name}'s conversation`);
       fold(chief, notices.threadId, spent.until, { botId: bot.id, threadId, title, name: `${bot.name} · ${title}` });
@@ -211,6 +212,10 @@ export function createChiefNotices(deps: ChiefNoticeDeps) {
       tool: { name: input.chip, ok: false },
       threadRef: { botId: bot.id, threadId, title: task?.title ?? (group ? group.name : `${bot.name}'s conversation`) },
     });
+    if (input.recordRoutine) {
+      input.recordRoutine(chief);
+      return "chief";
+    }
     const peerAsk = { botId: bot.id, name: bot.name, unattended: true,
       incident: { threadId, ...(input.alreadyNotified ? { notified: true } : {}) } };
     const decision = admit("incident", {}, {
@@ -233,7 +238,7 @@ export function createChiefNotices(deps: ChiefNoticeDeps) {
    * from the failure's words and `facts`), a run that answered a retry, and a thread whose asks are not the Chief's person's. */
   /** `notified`: the person already heard of it another way (a usage limit's own notice), so only the Chief is told. */
   /** `failure`: the failure's own words when `detail` adds a name to them; only those are read for the kind of failure. */
-  function reportIncident(input: { kind: IncidentKind; bot: BotRecord; threadId: string; detail: string; failure?: string; facts?: RoutineFailureFacts; notified?: boolean }): void {
+  function reportIncident(input: { kind: IncidentKind; bot: BotRecord; threadId: string; detail: string; failure?: string; facts?: RoutineFailureFacts; notified?: boolean; recordRoutine?: (chief: BotRecord) => void }): void {
     const { bot, threadId } = input;
     if (deps.quietThread?.(bot.id, threadId)) return;
     const task = store.taskByThread(bot.id, threadId);
@@ -254,10 +259,11 @@ export function createChiefNotices(deps: ChiefNoticeDeps) {
     if (count.muted) return;
     const chief = chiefForBot(store.bots, bot);
     const report = (retry?: IncidentRetry): void => void deliver({
-      chief, title: INCIDENTS_THREAD_TITLE, bot, threadId,
+      chief, title: INCIDENTS_THREAD_TITLE, bot, threadId, recordRoutine: input.recordRoutine,
       chip: incidentChip(incident, deps.threadLanguage?.(threadId)), text: incidentText(incident, count, retry),
       alreadyNotified: input.notified === true || input.kind === "could-not-start" || input.kind === "routine-failed",
     });
+    if (input.recordRoutine) return report();
     const chiefRetries = Boolean(chief && !group && reachesChief(chief, bot, threadId));
     // Before any Chief hears: a Chief's turn about it would be a paid one, started on the same full server.
     const noRoom = outOfProcesses(input.detail), stoppedHere = !noRoom && memoryStopped(input.detail) && (deps.selfHosted ?? (() => engineMemory.selfHosted()))();

@@ -98,13 +98,18 @@ try {
   const noteId = await until(() => main.evaluate("window.ogb.island.state().then(state => state.notes.find(note => note.text === " + JSON.stringify(noteText) + ")?.id)"), 15_000, "saved old release note");
   const oldPid = desktop.child.pid;
 
-  await main.evaluate("(() => { window.ogb.updater.onState(({enabled,status,version,messageCode,messageKey}) => { window.upgradeState = {enabled,status,version,messageCode,messageKey}; }); void window.ogb.updater.check(); return true; })()");
+  await main.evaluate("(() => { window.ogb.updater.onState(({enabled,status,version,messageCode,messageKey,prepared,tasks}) => { window.upgradeState = {enabled,status,version,messageCode,messageKey,prepared,busy:tasks?.length}; }); void window.ogb.updater.check(); return true; })()");
   const downloaded = await until(async () => {
     const state = await main.evaluate("window.upgradeState");
     if (state?.enabled === false || state?.status === "error") throw new Error("Installed updater state: " + JSON.stringify(state));
-    return state?.status === "downloaded" ? state : undefined;
+    return state?.status === "downloaded" && !state.busy ? state : undefined;
   }, 300_000, "new release verified and downloaded by the installed updater");
   assert.equal(downloaded.version, version);
+  if (downloaded.prepared !== undefined) {
+    assert.equal(downloaded.prepared, true);
+    assert.equal(downloaded.busy, 0);
+    accept("The installed client prepared the update and reported an idle workspace");
+  }
   accept("In-app GitHub updater downloaded the new release");
   await main.evaluate("(() => { void window.ogb.updater.install(); return true; })()");
   await until(() => desktop.child.exitCode !== null || desktop.child.signalCode !== null, 150_000, "old release exit after Restart and install");

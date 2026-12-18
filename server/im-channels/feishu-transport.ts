@@ -6,6 +6,7 @@ export interface FeishuTransport {
   close(): void;
   state(): ChannelConnectionState;
   feishuIssue(): FeishuIssue | undefined;
+  sendPrivate?(openId: string, text: string, uuid: string): Promise<void>;
   reply(messageId: string, text: string, uuid: string): Promise<void>;
 }
 export type FeishuTransportFactory = (credentials: FeishuCredentials, receive: (event: unknown) => void) => FeishuTransport | Promise<FeishuTransport>;
@@ -36,6 +37,11 @@ export async function createFeishuTransport(credentials: FeishuCredentials, rece
     state: () => {
       const state = socket.getConnectionStatus().state;
       return state === "idle" ? "disconnected" : state;
+    },
+    async sendPrivate(openId, text, uuid) {
+      const result = await client.im.v1.message.create({ params: { receive_id_type: "open_id" },
+        data: { receive_id: openId, msg_type: "text", content: JSON.stringify({ text }), uuid } });
+      if (result.code !== 0 || !result.data?.message_id) throw new Error("Feishu did not confirm the message");
     },
     async reply(messageId, text, uuid) {
       const result = await client.im.v1.message.reply({ path: { message_id: messageId }, data: { msg_type: "text", content: JSON.stringify({ text }), uuid } });

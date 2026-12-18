@@ -5,6 +5,7 @@ import type { MemoryModelStatus } from "../shared/memory-model.ts";
 import { writeFileAtomic } from "./atomic.ts";
 import { DATA_DIR } from "./config.ts";
 import { isTaskCheckpoint, MEMORY_EXCLUSIONS } from "./memory-write-policy.ts";
+import { reviewMemory } from "./memory-review.ts";
 import { CaptureBuffer, captureItemLimit, capturePrompt, captureSize, jsonPayload, newCandidates, parseCandidates, statedInConversation, worthCapturing, type Candidate, type CaptureBatch, type CaptureTurn } from "./memory-capture.ts";
 import { DREAM_FIRST_LOOKBACK_MS, DREAM_MIN_CONVERSATIONS, dreamPrompt, parseDream, type DreamBatch, type DreamConversation, type DreamCursors } from "./memory-dream.ts";
 import { checkDreamFacts } from "./memory-fact-checks.ts";
@@ -224,6 +225,7 @@ export interface MemoryUpkeep {
   forgetBot(botId: string): void;
   capture(batch: CaptureBatch): Promise<CaptureReport>;
   tidy(botId: string): Promise<TidyReport>;
+  review(botId: string, stopped: () => boolean): ReturnType<typeof reviewMemory>;
   dream(botId: string): Promise<DreamReport>;
   /** The last dream's ideas while they are fresh, with how many chats it read. */
   ideas(botId: string): { ideas: string[]; conversations: number };
@@ -902,6 +904,15 @@ export function createMemoryUpkeep(deps: UpkeepDeps): MemoryUpkeep {
     },
     capture: (batch) => new Promise<CaptureReport>((resolve, reject) => enqueue({ batch, done: { resolve, reject } })),
     tidy,
+    review(botId, stopped) {
+      const started = generation;
+      return track(reviewMemory(botId, async prompt => {
+        const bot = deps.bot(botId);
+        if (stopped() || cancelled(started) || !bot || bot.memoryEnabled === false) return null;
+        const engine = deps.engine(botId);
+        return engine ? ask(botId, engine, prompt) : null;
+      }));
+    },
     dream,
     ideas(botId) {
       const last = loaded().bots[botId]?.lastDream;

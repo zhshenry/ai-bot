@@ -12,6 +12,7 @@ import { delegatedStorageRefusal, toolStorageRefusal } from "../internal-storage
 import { DATA_DIR } from "../config.ts";
 import { newEventId, newId, type DriverCreateInput, type ProviderDriver, type ProviderInstance, type RuntimeEvent, type RuntimeEventListener, type SendTurnInput } from "../contracts.ts";
 import { ASK_USER_TOOL, ASK_USER_TOOL_DEFINITION, askQuestionSummary, parseAskQuestions, questionChoices } from "../../shared/ask-question.ts";
+import { sendDefinition } from "../im-channels/feishu-send.ts";
 import { baseDefinition } from "../im-channels/feishu-base-tool.ts";
 import { allowsTool, parseToolScope } from "../../shared/tool-scope.ts";
 import { redactSecretsInText } from "../redact.ts";
@@ -21,6 +22,7 @@ import { KEY_REJECTED_REASON, keyRejected, noteKeyAccepted, noteKeyRejected, rej
 import { httpErrorDetail } from "./openai-chat-refusals.ts";
 import { classifyError } from "./retry.ts";
 import { recoveryPromptFor } from "../resume-recovery.ts";
+import { BrowserProgress } from "./browser-progress.ts";
 import { piVisibleReply, visibleReplyGuidance } from "./pi-visible-reply.ts";
 import { createChatToolApproval, refusal } from "./chat-tool-approval.ts";
 import { mcpConfirmationRequired, piToolDecision } from "./pi-tool-policy.ts";
@@ -289,12 +291,15 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
           },
         });
         for (const message of await tools.join() ?? []) emit({ ...base(), type: "runtime.notice", message: safe(message) });
+        const browserProgress = new BrowserProgress();
         registered = tools.definitions.map(({ function: definition }) => ({
           name: definition.name, label: definition.name, description: definition.description, parameters: definition.parameters, replay: "never",
           execute: async (_id, params) => {
             const args = params as Record<string, unknown>;
             tools!.validate(definition.name, args);
             const shown = tools!.view(definition.name, args), summary = safe(JSON.stringify(shown.input));
+            const progress = shown.kind === "browser" ? browserProgress.check(shown.operation, shown.input, turn.approvalContext?.().at(-1)?.text ?? turn.text) : undefined;
+            if (progress?.reason) return textResult({ ok: false, text: progress.reason });
             const reason = await toolStorageRefusal(shown, turn.cwd, turn.approvalContext);
             if (reason) return textResult({ ok: false, text: reason });
             const full = (turn.approvalModeNow?.() ?? turn.approvalMode) === "full";
@@ -302,9 +307,17 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             const allowed = !blocked && await authorize(shown);
             abort.signal.throwIfAborted();
             if (!allowed) { denials.push(shown.title);return textResult({ ok: false, text: refusal(blocked, (message) => emit({ ...base(), type: "runtime.notice", message })) }); }
-            return textResult(await tools!.execute(definition.name, args, abort.signal, ...shown.welinkRequestId === undefined ? [] : [shown.welinkRequestId]));
+            const result = await tools!.execute(definition.name, args, abort.signal, ...shown.welinkRequestId === undefined ? [] : [shown.welinkRequestId]);
+            progress?.record?.(result);
+            return textResult(result);
           },
         }));
+        const feishuSend = turn.feishuSend;
+        if (feishuSend && allowsTool(parsed.scope, { kind: "native", name: sendDefinition.name })) registered.push({
+          ...sendDefinition, replay: "never",
+          execute: async (_id, params) => textResult(await feishuSend(params, abort.signal, async preview =>
+            safe(preview) === preview && approval.ask(sendDefinition.name, preview, undefined, undefined, true))),
+        });
         const feishuBase = turn.feishuBase;
         if (feishuBase && allowsTool(parsed.scope, { kind: "native", name: baseDefinition.name })) registered.push({
           ...baseDefinition, replay: "never",
@@ -421,7 +434,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             const liveControl = targets.some(id => id === "pi" || id === "deepseek");
             const workbuddyControl = targets.some(id => id === "workbuddy-desktop" || id === "qoder-cn-desktop" || id === "trae-cn-desktop");
             const controlFields = !control ? {} : {
-              ...(targets.includes("codex") || grokControl || hermesControl || liveControl ? { turnId: { type: "string" }, message: { type: "string", maxLength: 4000 } } : {}),
+              ...(targets.includes("codex") || grokControl || hermesControl || liveControl || targets.includes("officeace-desktop") ? { turnId: { type: "string" }, message: { type: "string", maxLength: 4000 } } : {}),
               ...(targets.includes("codex") ? { receiptId: { type: "string" } } : {}),
               ...(canRename ? { title: { type: "string", maxLength: 200 } } : {}),
               ...(targets.includes("claude") ? { jobId: { type: "string" }, jobKey: { type: "string" } } : {}),
@@ -434,7 +447,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
               + (grokControl ? " Grok CLI: active_list/status uses its shared leader. status supplies sessionKey and runtimeKey for rename/delete/steer/interrupt. Controls target that session. Confirm writes; never repeat unknown results." : "")
               + (hermesControl ? " Hermes CLI: active_list/status attaches to its existing local gateway. status supplies sessionKey/runtimeKey for rename/delete/steer/interrupt. Titles use at most 100 characters. Confirm writes; queued is not completed; never repeat unknown results." : "")
               + (liveControl ? " Pi/DSH: enable_control installs an opt-in native bridge; reload Pi or load its patch in the original DSH Web/Remote Host. active_list/status supply sessionKey/runtimeKey for steer/queue/interrupt/rename. Confirm writes; unknown results must not be replayed. Native approvals remain in the original app." : "")
-              + (targets.includes("officeace-desktop") ? " OfficeAce (果办): use status and its sessionKey for confirmed rename. Use run_cli to continue the selected local chat or create one in a project. Queued or accepted is not completed. Read the chat for later replies. Cloud chats returned by Desktop are read-only and may be incomplete. Interrupt only a single verified local agent with fresh status keys and confirmation. Delete only checks impact and is blocked when incomplete. Never replay uncertain writes." : "")
+              + (targets.includes("officeace-desktop") ? " OfficeAce (果办): use status and its sessionKey for confirmed rename. Use run_cli to continue the selected local chat or create one in a project. Queued or accepted is not completed. Read the chat for later replies. Cloud history may be incomplete. Only on explicit cloud requests use cloud_create with title, then status and its sessionKey/runtimeKey for the available cloudAction: cloud_send with message or cloud_stop for the whole cloud chat. Each needs confirmation. Never use run_cli for cloud. Interrupt only a single verified local agent with fresh status keys and confirmation. Delete only checks impact and is blocked when incomplete. Never replay uncertain writes." : "")
               + (workbuddyControl ? " Desktop chats: status supplies sessionKey/runtimeKey for rename/delete/interrupt. Confirm writes. run_cli prepares the association for the selected existing chat or explicitly creates one in a registered native project. Native permissions are confirmed in the original app; never replay unknown results." : "");
             registered.push({ name, label: name === "codex_threads" ? "Codex 会话" : "Coding Agent 会话", replay: "never",
               description: "Page native chats. Resolve this/latest/project from dialogue/list; reuse IDs, clarify ambiguity by title/project/time. Titles are not contents. Reads need no bind; bind/unbind are bookmarks, not grants. Follow observation/execution: saved status or prior turns are not live proof; updatedAt is activity, not creation. State unknown reasons and coverage limits. run_cli prepares association. CLI/Desktop differ. Never guess or replace." + (historyActions.includes("models") ? " models lists Codex or CodeAI choices for run_cli. Report any fallback; CodeAI effort is requested only." : "") + controlHelp,
@@ -597,7 +610,14 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         emit({ ...base(), type: "session.started", sessionId: turn.ephemeral ? null : session, model: model.id, ...(lostSession ? { rebuilt: true } : {}) });
         const content = chatUserContent({ ...turn, text: withContextNote(context?.note ?? "", recovery?.text ?? turn.text), images: rebuilding ? [...turn.transcriptImages ?? [], ...turn.images ?? []] : turn.images });
         if (typeof content !== "string") { if (seesImages) assertImageTransport(config.url);retainImages(content); }
-        requestMessage = { role: "user", content: typeof content === "string" ? content : imageParts(content), timestamp: Date.now() };
+        let userContent = typeof content === "string" ? content : imageParts(content);
+        abort.signal.throwIfAborted();
+        const guidance = turn.takeStartupSteers?.().join("\n\n");
+        if (guidance) {
+          if (typeof userContent === "string") userContent += "\n\n" + guidance;
+          else userContent.push({ type: "text", text: guidance });
+        }
+        requestMessage = { role: "user", content: userContent, timestamp: Date.now() };
         try {
           await agent.prompt(requestMessage);
           const last = agent.state.messages.at(-1);

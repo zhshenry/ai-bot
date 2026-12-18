@@ -1,4 +1,7 @@
 extends: ./electron-builder.yml
+nsis:
+  include: scripts/release/update-stage.nsh
+  preCompressedFileExtensions: []
 publish:
   provider: github
   owner: zhshenry

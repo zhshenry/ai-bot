@@ -84,6 +84,14 @@ beforeEach(() => {
 afterEach(async () => { await Promise.all(instances.splice(0).map((instance) => instance.dispose()));vi.unstubAllGlobals(); });
 
 describe("in-process Pi Agent runtime", () => {
+  it("includes guidance arriving during startup in the first model request exactly once", async () => {
+    const takeStartupSteers = vi.fn(() => ["另外两个自动任务呢？"]);
+    await run(fixture(), { takeStartupSteers });
+    expect(takeStartupSteers).toHaveBeenCalledTimes(1);
+    expect(requests).toHaveLength(1);
+    expect(JSON.stringify(requests[0].messages).split("另外两个自动任务呢？")).toHaveLength(2);
+  });
+
   const plan = "User approved adding the fallback. Update the trigger instructions. Let me update the trigger. Also bump read cap. Let me write.";
   const call = { index: 0, id: "save-once", type: "function", function: { name: "fixture_sum", arguments: '{"x":4}' } };
   const visible = (events: RuntimeEvent[]) => ({

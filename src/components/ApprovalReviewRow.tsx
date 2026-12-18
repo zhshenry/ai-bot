@@ -14,7 +14,7 @@ export function ApprovalReviewRow({ records }: { records: readonly ApprovalRevie
     automatic && t("toolApproval.autoCount", { count: automatic }),
     human && t("toolApproval.humanCount", { count: human }),
   ].filter(Boolean).join(" · ");
-  return <div className="w-full min-w-0 max-w-[560px] text-[14px] leading-5 text-ink-secondary"
+  return <div className="w-full min-w-0 max-w-[560px] ps-[13px] text-[14px] leading-5 text-ink-secondary"
     onKeyDown={event => {
       if (event.key === "Escape" && open) { event.stopPropagation(); setOpen(false); trigger.current?.focus(); }
     }}>

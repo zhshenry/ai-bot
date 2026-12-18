@@ -90,9 +90,81 @@ function dragOnto(moving: string, onto: string, edge: "top" | "bottom") {
 }
 const saved = () => dispatch.mock.calls.map(([action]) => action).filter((action) => action.type === "botsOrdered");
 
+function pointer(target: EventTarget, type: string, clientY: number, button = 0) {
+  const event = new PointerEvent(type, { pointerId: 1, pointerType: "mouse", button, buttons: type === "pointerup" ? 0 : 1, clientY, bubbles: true, cancelable: true });
+  flushSync(() => target.dispatchEvent(event));
+  return event;
+}
+
 for (const advanced of [false, true]) {
   describe(`dragging a bot in ${advanced ? "Advanced" : "Simple"} mode`, () => {
     beforeEach(() => { mode.advanced = advanced; });
+
+    it("drags a bot by name without a native drag session and saves once on release", () => {
+      render([bot("alpha"), bot("bravo"), bot("charlie")]);
+      const from = dragHost("charlie")!, target = dragHost("alpha")!;
+      const hit = vi.spyOn(document, "elementFromPoint").mockReturnValue(target.querySelector("[data-sidebar-bot-row]"));
+      const y = target.getBoundingClientRect().top + 2;
+      pointer(from.querySelector("[data-sidebar-bot-row]")!, "pointerdown", y + 100);
+      pointer(window, "pointermove", y);
+      expect(target.getAttribute("data-bot-drop")).toBe("before");
+      expect(saved()).toEqual([]);
+      hit.mockReturnValue(dragHost("bravo")!.querySelector("[data-sidebar-bot-row]"));
+      pointer(window, "pointerup", y);
+      expect(saved()).toEqual([{ type: "botsOrdered", botIds: ["charlie", "alpha", "bravo"] }]);
+      expect(target.hasAttribute("data-bot-drop")).toBe(false);
+    });
+
+    it("keeps the temporary ungrouping target after the teams during a mouse drag", () => {
+      render([bot("alpha", { section: "Work" }), bot("bravo", { section: "Work" })]);
+      const from = dragHost("bravo")!, target = dragHost("alpha")!;
+      const hit = vi.spyOn(document, "elementFromPoint").mockReturnValue(target.querySelector("[data-sidebar-bot-row]"));
+      const y = target.getBoundingClientRect().top + 2;
+      pointer(from.querySelector("[data-sidebar-bot-row]")!, "pointerdown", y + 50);
+      pointer(window, "pointermove", y);
+      const slot = document.querySelector("[data-bot-drop-slot]")!;
+      expect(slot.closest("[data-sidebar-section-id]")?.classList.contains("order-last")).toBe(true);
+      hit.mockReturnValue(slot);
+      pointer(window, "pointermove", y + 150);
+      pointer(window, "pointerup", y + 150);
+      expect(dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "bravo", patch: { section: "" } });
+      expect(document.querySelector("[data-bot-drop-slot]")).toBeNull();
+    });
+
+    it("does not save a previous target when released outside the sidebar", () => {
+      render([bot("alpha"), bot("bravo")]);
+      const from = dragHost("bravo")!, target = dragHost("alpha")!;
+      const hit = vi.spyOn(document, "elementFromPoint").mockReturnValue(target.querySelector("[data-sidebar-bot-row]"));
+      const y = target.getBoundingClientRect().top + 2;
+      pointer(from.querySelector("[data-sidebar-bot-row]")!, "pointerdown", y + 50);
+      pointer(window, "pointermove", y);
+      expect(target.hasAttribute("data-bot-drop")).toBe(true);
+      hit.mockReturnValue(document.body);
+      pointer(window, "pointerup", y - 100);
+      expect(saved()).toEqual([]);
+    });
+
+    it("ignores small movements and right clicks and cancels an interrupted drag", () => {
+      render([bot("alpha"), bot("bravo")]);
+      const from = dragHost("bravo")!.querySelector("[data-sidebar-bot-row]")!, target = dragHost("alpha")!;
+      vi.spyOn(document, "elementFromPoint").mockReturnValue(target.querySelector("[data-sidebar-bot-row]"));
+      const y = target.getBoundingClientRect().top + 2;
+      expect(pointer(from, "pointerdown", y + 50, 2).defaultPrevented).toBe(false);
+      pointer(window, "pointermove", y);
+      pointer(window, "pointerup", y);
+      pointer(from, "pointerdown", y + 2);
+      pointer(window, "pointermove", y);
+      pointer(window, "pointerup", y);
+      for (const cancel of [new KeyboardEvent("keydown", { key: "Escape" }), new Event("blur"), new PointerEvent("pointercancel", { pointerId: 1 })]) {
+        pointer(from, "pointerdown", y + 50);
+        pointer(window, "pointermove", y);
+        expect(target.hasAttribute("data-bot-drop")).toBe(true);
+        flushSync(() => window.dispatchEvent(cancel));
+        expect(target.hasAttribute("data-bot-drop")).toBe(false);
+        pointer(window, "pointerup", y);
+      }
+      expect(saved()).toEqual([]);
+    });
 
     it("keeps saved positions and mounted rows through status changes", () => {
       const alpha = bot("alpha"), bravo = bot("bravo"), charlie = bot("charlie");

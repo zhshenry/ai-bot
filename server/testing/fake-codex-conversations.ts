@@ -34,13 +34,13 @@ for await (const line of createInterface({ input: process.stdin })) {
     case "initialize": reply({ userAgent: "codex_cli_rs/0.171.0" }); break;
     case "config/read": reply({ config: { developer_instructions: "native instructions must survive", model: "native-model", model_provider: "fixture" } }); break;
     case "model/list": reply(page(stored.models ?? [{ id: "native-model", model: "native-model", displayName: "Native model", isDefault: true, supportedReasoningEfforts: [] }], params)); break;
-    case "account/read": reply({ account: null, requiresOpenaiAuth: false }); break;
+    case "account/read": reply({ account: stored.account ?? null, requiresOpenaiAuth: false }); break;
     case "thread/list": reply(page(stored.threads, params)); break;
     case "thread/name/set":
       if (!thread) { missing(); break; }
       if (!stored.ignoreRename) { thread.name = params.name; writeFileSync(file, JSON.stringify(stored)); }
       reply({}); break;
-    case "thread/read": if (!thread) missing(); else reply({ thread: { ...thread, turns: params.includeTurns ? stored.turns[thread.id] : [] } }); break;
+    case "thread/read": if (!thread || stored.hideHistory) missing(); else reply({ thread: { ...thread, turns: params.includeTurns ? stored.turns[thread.id] : [] } }); break;
     case "thread/turns/list":
       if (stored.legacy) send({ id, error: { code: -32601, message: "method not found" } });
       else if (!thread) missing(); else reply(page([...stored.turns[thread.id]].reverse(), params));

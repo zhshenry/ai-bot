@@ -12,6 +12,7 @@ export interface RowMenuItem {
   icon: LucideIcon;
   onSelect: (opener: HTMLElement | null) => void;
   disabled?: boolean;
+  danger?: boolean;
 }
 
 export function useRowMenu(label: string, items: readonly RowMenuItem[]) {
@@ -71,9 +72,9 @@ export function useRowMenu(label: string, items: readonly RowMenuItem[]) {
           if (next !== null) { event.preventDefault(); buttons[next]?.focus(); }
         }}>
         {items.map(item => (
-          <button key={item.id} type="button" role="menuitem" disabled={item.disabled} className={`${MENU_ITEM} text-ink hover:bg-menu-hover disabled:opacity-50`}
+          <button key={item.id} type="button" role="menuitem" disabled={item.disabled} className={`${MENU_ITEM} ${item.danger ? "text-danger hover:bg-danger/10" : "text-ink hover:bg-menu-hover"} disabled:opacity-50`}
             onClick={() => { setMenu(null); item.onSelect(entry.current); }}>
-            <item.icon size={16} className="text-ink-secondary" aria-hidden="true" />{item.label}
+            <item.icon size={16} className={item.danger ? undefined : "text-ink-secondary"} aria-hidden="true" />{item.label}
           </button>
         ))}
       </div>

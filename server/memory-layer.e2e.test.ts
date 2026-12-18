@@ -21,6 +21,7 @@ it("recalls, captures, suggests, forgets and tidies a bot's memory", async () =>
       { text: "The person loves Irani cafes", kind: "preference", evidence: "I love Irani cafes", topic: "food", topicAliases: ["restaurants", "cafes"], confidence: 0.9 },
     ]),
     [TIDY_MARKER]: '{"pairs": []}',
+    "Review private Bot notes.": '{"remove":[{"id":0,"reason":"rename"}]}',
   }));
   const fixture = await launchVerificationServer({}, undefined, undefined, undefined, undefined, { scripted: true, generateText: prompt => {
     const entries = JSON.parse(readFileSync(routes, "utf8")) as Record<string, string>;
@@ -50,6 +51,17 @@ it("recalls, captures, suggests, forgets and tidies a bot's memory", async () =>
     // upkeep is on for a new bot; switched off here so the read side is tested alone
     expect(await api(`/api/bots/${bot.id}/memory/upkeep`)).toMatchObject({ enabled: true });
     await api(`/api/bots/${bot.id}`, "PATCH", { memoryUpkeep: false });
+
+    const reviewBase = `/api/bots/${bot.id}/memory/review`;
+    const sample = "- 2026-12-18 · from chat Admin · Zephyr was renamed\n- Ask before sending messages\n";
+    await api(`/api/bots/${bot.id}/memory/file`, "PUT", { path: "MEMORY.md", text: sample });
+    const { groups: [group] } = await api(reviewBase, "POST");
+    expect(group.items).toEqual([{ line: 0, text: "Zephyr was renamed", reason: "rename" }]);
+    expect((await memoryFile(bot.id)).text).toBe(sample);
+    const cleaned = await api(reviewBase + "/apply", "POST", [{ path: group.path, hash: group.hash, lines: [0] }]);
+    expect((await memoryFile(bot.id)).text).toBe("- Ask before sending messages\n");
+    await api(reviewBase + "/undo", "POST", cleaned.changes);
+    expect((await memoryFile(bot.id)).text).toBe(sample);
 
     const { bot: scheduled } = await api<{ bot: WireBot }>("/api/bots", "POST", { name: "Scheduled memory" }, 201);
     const { routine } = await api("/api/routines", "POST", {

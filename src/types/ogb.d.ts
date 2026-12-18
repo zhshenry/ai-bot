@@ -549,6 +549,13 @@ export interface LinuxLocalControlStatus {
 export type AppUpdateAnswer = "installing" | "later" | "downloading" | "current" | "failed" | "unavailable";
 
 export interface UpdaterState {
+  prepared?: boolean;
+  tasks?: {
+    id: string;
+    name?: string;
+    color?: import("../../shared/wire").MausColor;
+    kind: "turn" | "routine" | "computer" | "call" | "maintenance" | "room" | "handoff" | "desktop" | "checking" | "unknown";
+  }[];
   enabled?: boolean;
   autoUpdate?: boolean;
   allowPrerelease?: boolean;

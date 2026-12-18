@@ -20,15 +20,22 @@ export interface CodeAIWindow {
   dispose(): void;
 }
 
-// CodeAI rebuilds can change both the asset hash and the minified export names.
+// CodeAI 1.6.8 moves win and the remote connection ID into sessionStorage before replacing the URL with "/".
 export const CODEAI_WINDOW = String.raw`async ({ origin, kind, id, project }) => {
   const url = new URL(location.href);
-  const local = () => location.href === url.href && url.origin === origin && url.pathname === "/" &&
-    url.searchParams.get("win") === "1" && !url.searchParams.get("connectionId") &&
-    window.codeaiElectron?.isElectron === true;
+  const local = () => location.href === url.href && url.origin === origin && url.pathname === "/" && !url.hash &&
+    !url.username && !url.password && window.codeaiElectron?.isElectron === true &&
+    !window.sessionStorage.getItem("codeai_remoteConnectionId") &&
+    !/^ssh:\/\//i.test(url.searchParams.get("project") || window.sessionStorage.getItem("fufan_projectPath") || "") &&
+    (url.search ? url.searchParams.get("win") === "1" && url.searchParams.getAll("win").length === 1 &&
+      [...url.searchParams].every(([key, value]) => key === "win" || key === "project" || key === "connectionId" && !value)
+      : window.sessionStorage.getItem("codeai_windowScoped") === "1");
   if (!local()) return false;
   const open = typeof window.codeaiElectron.multiWindow?.openSession === "function";
-  if (kind === "open") return open && await window.codeaiElectron.multiWindow.openSession(project, "", id) === true;
+  if (kind === "open") {
+    if (!open) return false;
+    return await window.codeaiElectron.multiWindow.openSession(project, "", id) === true ? true : null;
+  }
   const discover = async () => {
     const assets = new Set();
     for (const el of document.head.querySelectorAll('link[rel="modulepreload"],script[type="module"][src]')) {
@@ -57,8 +64,9 @@ export const CODEAI_WINDOW = String.raw`async ({ origin, kind, id, project }) =>
   const { current, history, api } = found;
   const matches = () => local() && current.getState().projectPath === project;
   if (kind !== "sync" || !matches()) return false;
-  const result = await api.getSessions(project, 1800);
-  const rows = result.sessions.filter(row => row.id === id);
+  const lookup = async path => (await api.getSessions(path, 1000)).sessions.filter(row => row.id === id);
+  let rows = await lookup(project);
+  if (rows.length === 0 && matches()) rows = await lookup(undefined);
   if (!matches() || rows.length !== 1) return false;
   const row = rows[0];
   if (row.projectPath !== project || row.isInternal || row.isSubAgent || !(row.name || row.summary || row.messageCount > 0)) return false;
@@ -71,9 +79,9 @@ export const CODEAI_WINDOW = String.raw`async ({ origin, kind, id, project }) =>
 function mainPage(value: string, origin: string) {
   try {
     const url = new URL(value);
-    return url.origin === origin && !url.username && !url.password && url.pathname === "/" &&
-      url.searchParams.get("win") === "1" && !url.searchParams.get("connectionId") &&
-      [...url.searchParams.keys()].every(key => ["win", "project", "connectionId"].includes(key));
+    return url.origin === origin && !url.username && !url.password && url.pathname === "/" && !url.hash &&
+      (!url.search || url.searchParams.get("win") === "1" && url.searchParams.getAll("win").length === 1 &&
+      [...url.searchParams].every(([key, value]) => key === "win" || key === "project" || key === "connectionId" && !value));
   } catch { return false; }
 }
 
@@ -110,7 +118,8 @@ export async function connectCodeAIWindow(signal: AbortSignal, child: ReturnType
         const value = res.result?.value;
         if (action.kind === "probe" && value && typeof value === "object" && typeof value.open === "boolean" && typeof value.sync === "boolean") return value;
         if (value === true) return true;
-        if (action.kind === "open") return false;
+        // Only an explicit pre-dispatch skip permits trying another page. A lost IPC receipt must not replay the open.
+        if (action.kind === "open" && value !== false) return false;
       } finally { await cdp.root.send("Target.detachFromTarget", { sessionId }).catch(() => {}); }
     }
     return false;

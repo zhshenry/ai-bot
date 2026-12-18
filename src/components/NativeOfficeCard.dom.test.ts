@@ -20,6 +20,29 @@ beforeEach(() => {
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 const props = (extra = {}) => ({ id: "welink" as const, refreshKey: 0, onConnection: vi.fn(), ...extra });
 const poll = () => act(async () => { await vi.advanceTimersByTimeAsync(3000); });
+
+test.each(["en", "zh"] as const)("Tencent Meeting uses local device authorization, cancellation and status in %s", async locale => {
+  setLocale(locale);
+  const status: NativeOfficeStatus = { ...bound, id: "tmeet", configured: false, connected: false, account: undefined, auth: undefined };
+  fixture.api.mockImplementation(async (_: string, init: RequestInit) => {
+    if (init?.method === "POST") status.login = { state: "waiting", id: "request", url: "https://meeting.tencent.com/marketplace/tencentmeeting-cli-auth.html?code=fixture", qr: "data:image/gif;base64,R0lGODlh" };
+    if (init?.method === "DELETE") status.login = undefined;
+    return { ...status };
+  });
+  await act(async () => root.render(createElement(NativeOfficeCard, { ...props(), page: true, id: "tmeet" })));
+  expect(host.textContent).toContain(t("nativeOffice.tmeetDescription"));
+  expect(host.querySelector("input")).toBeNull();
+  await act(async () => host.querySelector<HTMLButtonElement>("[data-app-connect]")!.click());
+  expect(host.querySelector("img")?.src).toBe(status.login?.qr);
+  expect(host.textContent).not.toContain("code=fixture");
+  await act(async () => Array.from(host.querySelectorAll("button")).find(button => button.textContent === t("mcp.auth.cancel"))!.click());
+  expect(host.querySelector("img")).toBeNull();
+  expect(fixture.api).toHaveBeenCalledWith("/api/native-office/tmeet/login", expect.objectContaining({ method: "DELETE" }));
+  Object.assign(status, { connected: true, configured: true, account: "Alice_1", auth: { state: "ready" } });
+  await poll();
+  expect(host.textContent).toContain("Alice_1");
+  expect(host.textContent).toContain(t("apps.connected"));
+});
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; }
 
 test.each(["en", "zh"] as const)("keeps saved bindings and shows distinct health states in %s", async locale => {

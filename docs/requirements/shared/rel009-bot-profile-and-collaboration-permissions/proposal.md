@@ -1,5 +1,15 @@
 # REL009 · Bot 资料与协作权限对齐
 
+## 技能操作回执
+
+2026-12-18 · 聊天中自动生效的技能创建、更新、启用、停用和删除由单行回执改为与角色设定一致的卡片。默认显示操作结果、Bot 和技能名。详情按操作展示创建或删除时的内容、更新前后差异或开关状态。缺少旧版本时明确说明。历史摘要保留在「原始记录」，Escape 收起详情并回到触发按钮。
+
+- [x] 保留待审批、手动审批和拒绝流程。按原有记录和配置显示撤销与共享，保留共享对象、跳过名单、失败反馈和已撤销状态。未更改服务端、权限或技能存储。
+- [x] 前端类型与范围 Lint 通过。Vitest 覆盖 SkillReceiptCard、ApprovalCard、中英文审批、资料、共享记忆和例行任务回执，6 文件 96 项通过。旧技能正文及参考文件展示前脱敏，以纯文本呈现。
+- [x] Windows 隔离夹具渲染真实 ApprovalCard，Chrome 验证 360、390 和 600 px，包含中英文、深浅色、长名称、展开及 Escape 收起。[收起](evidence/skill-receipt-20261218/update-closed.png) · [展开](evidence/skill-receipt-20261218/update-open.png) · [窄窗](evidence/skill-receipt-20261218/create-open.png) · [可共享](evidence/skill-receipt-20261218/shared-closed.png) · [撤销后](evidence/skill-receipt-20261218/shared-undone.png) · [测量及请求记录](evidence/skill-receipt-20261218/result.json)。首次请求校验误读方法对象，修正脚本后重新验证。共享和撤销使用模拟响应，仅验证了前端请求和展示，未操作真实技能。
+
+安装和发行另验。
+
 2026-12-16 RC5 发行补记：资料回执执行者去重、移除重复职务及明确角色设定更新已发布，保留实际变更详情和撤销。 [v0.2.4-rc.5 发行与认证](../rel002-release-and-issue-workflow/release-v0.2.4-rc.5-20261216.md#rc-发行结果)。以下带日期开发状态及原始失败保持历史原样。
 
 ## 角色设定更新提示明确化 · 2026-12-15

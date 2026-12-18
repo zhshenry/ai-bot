@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { BriefcaseBusiness, Check, MessageCircle } from "lucide-react";
+import { openExternalLink } from "@/lib/app-links";
+import { BriefcaseBusiness, Check, MessageCircle, Video } from "lucide-react";
 import { NATIVE_OFFICE_APPS, type NativeOfficeApp, type NativeOfficeStatus } from "../../shared/native-office";
 import { api } from "@/state/api";
 import { t } from "@/lib/i18n";
@@ -50,13 +51,14 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
     } catch { if (mounted.current) setFailed(true); }
     finally { pending.current = false; if (mounted.current) setBusy(false); }
   }
-  const Icon = id === "welink" ? MessageCircle : BriefcaseBusiness;
+  const Icon = id === "tmeet" ? Video : id === "welink" ? MessageCircle : BriefcaseBusiness;
+  const access = t(`nativeOffice.${id}Access`);
   const waiting = status?.login?.state === "waiting";
   const configured = status?.configured ?? status?.connected, auth = status?.auth;
   const connected = status?.connected === true && !waiting && !failed;
   const installing = !!status?.cliInstall && ["checking", "downloading", "verifying"].includes(status.cliInstall.phase);
   const state = failed ? "unavailable" : !status ? "checking" : waiting ? "authorizing" : auth?.state ?? "unavailable";
-  const statusLabel = id === "welink" && (!status || configured || waiting) && !connected ? t(`nativeOffice.status.${state}`) : undefined;
+  const statusLabel = id !== "weclaw" && (!status || configured || waiting) && !connected ? t(`nativeOffice.status.${state}`) : undefined;
   const icon = <div className={page ? "flex size-14 shrink-0 items-center justify-center rounded-2xl bg-control text-ink-secondary" : "flex size-10 shrink-0 items-center justify-center rounded-xl bg-control text-ink-secondary"}><Icon size={page ? 28 : 21} /></div>;
   if (onOpen) return <AppCatalogRow id={id} name={label} icon={icon} connected={connected} statusLabel={statusLabel} onOpen={onOpen} />;
   return <div data-app-tile={id} className={page ? "flex min-w-0 flex-col gap-5" : "flex min-w-0 flex-col rounded-xl px-2 py-2 transition-colors hover:bg-raised/40"}>
@@ -75,7 +77,8 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
       {status?.account && <p className="mt-1 break-all">{t("nativeOffice.account", { account: status.account })}</p>}
       {id === "welink" && configured && status?.executable && !status.cliInstall && <p className="mt-1 break-all">{t("welinkCli.bound", { path: status.executable })}</p>}
       {auth && auth.state !== "ready" && <p role={["checking", "renewing"].includes(auth.state) ? "status" : "alert"} className="mt-2">{t(`nativeOffice.auth.${auth.state}`)}</p>}
-      {configured && auth && !waiting && ["needs-login", "account-changed"].includes(auth.state) && <button type="button" className="ui-button ui-button-sm mt-2" disabled={busy || installing} onClick={() => void change("POST", "/login")}>{t("nativeOffice.reauthorize")}</button>}
+      {id === "tmeet" && configured && auth?.state === "needs-login" && !waiting && <button type="button" className="ui-button ui-button-sm mt-2" disabled={busy} onClick={() => void change("POST", "/connect", {})}>{t("nativeOffice.reauthorize")}</button>}
+      {id !== "tmeet" && configured && auth && !waiting && ["needs-login", "account-changed"].includes(auth.state) && <button type="button" className="ui-button ui-button-sm mt-2" disabled={busy || installing} onClick={() => void change("POST", "/login")}>{t("nativeOffice.reauthorize")}</button>}
       {configured && auth && !waiting && ["client-closed", "unavailable"].includes(auth.state) && <button type="button" className="ui-button ui-button-sm mt-2" disabled={busy} onClick={() => void change("POST", "/check")}>{t("nativeCli.rescan")}</button>}
       {(failed || status?.problem) && <p role="alert" className="mt-2 text-danger">{t(status?.problem === "missing" ? "nativeOffice.missing" : status?.problem === "needs-login" ? `nativeOffice.${id}Login` : "nativeOffice.error")}</p>}
       {auth && (auth.lastReadyAt || auth.lastRecovery || auth.nextRetryAt) && <details className="mt-2"><summary className="cursor-pointer">{t("nativeOffice.connectionRecord")}</summary><dl className="mt-2 space-y-1">
@@ -83,9 +86,11 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
         {auth.lastRecovery && <div><dt className="inline">{t("nativeOffice.lastRecovery")} </dt><dd className="inline">{t(`nativeOffice.recovery.${auth.lastRecovery.result}`)} · {new Date(auth.lastRecovery.at).toLocaleString(locale)}</dd></div>}
         {auth.nextRetryAt && <div><dt className="inline">{t("nativeOffice.nextRetry")} </dt><dd className="inline">{new Date(auth.nextRetryAt).toLocaleString(locale)}</dd></div>}
       </dl></details>}
-      {waiting && <div className="mt-2 flex min-w-0 flex-col gap-2"><p>{t("nativeOffice.scan")}</p>{status.login?.qr && <pre aria-label={t("nativeOffice.qr")} className="max-w-full overflow-x-auto rounded-lg bg-white p-2 font-mono text-[8px] leading-[8px] text-black">{status.login.qr}</pre>}<button type="button" className="ui-button ui-button-sm self-start" disabled={busy} onClick={() => void change("DELETE", "/login", { id: status.login!.id })}>{t("mcp.auth.cancel")}</button></div>}
+      {waiting && <div className="mt-2 flex min-w-0 flex-col gap-2"><p>{id === "tmeet" ? t(status.login?.url ? "nativeOffice.tmeetAuthorize" : "nativeOffice.tmeetPreparing") : t("nativeOffice.scan")}</p>
+        {id === "tmeet" && status.login?.url && <button type="button" className="ui-button ui-button-sm self-start" onClick={() => void openExternalLink(status.login!.url!).catch(() => setFailed(true))}>{t("workbuddy.openLogin")}</button>}{id === "tmeet" && status.login?.qr && <img className="size-48 max-w-full object-contain" alt={t("nativeOffice.qr")} src={status.login.qr} />}
+        {id !== "tmeet" && status.login?.qr && <pre aria-label={t("nativeOffice.qr")} className="max-w-full overflow-x-auto rounded-lg bg-white p-2 font-mono text-[8px] leading-[8px] text-black">{status.login.qr}</pre>}<button type="button" className="ui-button ui-button-sm self-start" disabled={busy} onClick={() => void change("DELETE", "/login", { id: status.login!.id })}>{t("mcp.auth.cancel")}</button></div>}
       {status?.login?.state === "failed" && <p role="alert" className="mt-2 text-danger">{t("nativeOffice.loginFailed")}</p>}
-      {status?.supported && !configured && !waiting && <details open={open || undefined} className="mt-2" onToggle={event => setOpen(event.currentTarget.open)}><summary className="cursor-pointer">{t("nativeOffice.component")}</summary><p className="mt-2 leading-relaxed">{t(`nativeOffice.${id}Login`)}</p><input className="mt-2 h-8 w-full min-w-0 rounded-lg bg-inset px-2 text-[13px] text-ink" aria-label={t("nativeOffice.path")} placeholder={status.executable || `${id}-cli.exe`} value={path} disabled={busy || installing} onChange={event => setPath(event.target.value)} autoComplete="off" /></details>}
+      {id !== "tmeet" && status?.supported && !configured && !waiting && <details open={open || undefined} className="mt-2" onToggle={event => setOpen(event.currentTarget.open)}><summary className="cursor-pointer">{t("nativeOffice.component")}</summary><p className="mt-2 leading-relaxed">{t(`nativeOffice.${id}Login`)}</p><input className="mt-2 h-8 w-full min-w-0 rounded-lg bg-inset px-2 text-[13px] text-ink" aria-label={t("nativeOffice.path")} placeholder={status.executable || `${id}-cli.exe`} value={path} disabled={busy || installing} onChange={event => setPath(event.target.value)} autoComplete="off" /></details>}
       {id === "welink" && status?.supported && !waiting && status.cliInstall && <>
         <CompanyCliControls name="WeLink CLI" path={configured ? status.executable : status.cliPath} managed={status.managed}
           state={status.cliInstall} busy={busy} action={(command, expected) => void change("POST", "/" + command, expected ? { expected } : undefined)}>
@@ -94,9 +99,9 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
         </CompanyCliControls>
         {!configured && status.cliSelectedPath && status.cliSelectedPath !== status.cliPath && <p role="alert">{t(status.cliPath ? "welinkCli.fallback" : "welinkCli.invalidSaved")}</p>}
       </>}
-      {!page && <details className="mt-1"><summary className="cursor-pointer">{t("hostedMcp.access")}</summary><p className="mt-2 leading-relaxed">{t(id === "welink" ? "nativeOffice.welinkAccess" : "nativeOffice.weclawAccess")}</p></details>}
+      {!page && <details className="mt-1"><summary className="cursor-pointer">{t("hostedMcp.access")}</summary><p className="mt-2 leading-relaxed">{access}</p></details>}
     </div>
     </AppDetailSection>
-    {page && <AppDetailSection kind="tips"><p>{t(id === "welink" ? "nativeOffice.welinkAccess" : "nativeOffice.weclawAccess")}</p></AppDetailSection>}
+    {page && <AppDetailSection kind="tips"><p>{access}</p></AppDetailSection>}
   </div>;
 }

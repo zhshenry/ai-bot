@@ -11,6 +11,22 @@ test.each(["codex", "claude", "grok", "cursor", "pi", "deepseek", "hermes", "wor
   expect(permitsCliSessionRead({ deny: ["native:coding_threads"] }, application)).toBe(false);
 });
 
+test.each(["codex", "codex-desktop"])("%s limits shared execution evidence to exact loaded IDs", application => {
+  const thread = { id: "known", status: "notLoaded" };
+  const row = { id: thread.id, status: "active", activeFlags: ["waitingOnApproval"] };
+  const sharedRuntime = { scope: "matching-loaded-threads-only", sessions: [row] };
+  const list = result(application, "list", { threads: [thread, { id: "other" }], sharedRuntime });
+  expect(list.threads[0].execution).toEqual({ state: "waitingForApproval", source: "shared-local-server" });
+  expect(list.threads[1].execution.state).toBe("unknown");
+  expect(list.execution.state).toBe("unknown");
+  const read = result(application, "read", { thread, sharedRuntime });
+  expect(read.execution).toEqual(list.threads[0].execution);
+  expect(read.thread.execution).toEqual(read.execution);
+  expect(result("claude", "read", { thread, sharedRuntime }).execution.state).toBe("unknown");
+  sharedRuntime.sessions.push(row);
+  expect(result(application, "read", { thread, sharedRuntime }).execution.state).toBe("unknown");
+});
+
 test("Codex aliases preserve explicit denies and allow a canonical read-only allowlist", () => {
   expect(permitsCliSessionRead({ allow: ["native:coding_threads"] }, "codex")).toBe(true);
   expect(permitsCliSessionRead({ allow: ["native:codex_threads"], deny: ["native:coding_threads"] }, "codex")).toBe(false);

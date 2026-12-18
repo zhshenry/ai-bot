@@ -79,10 +79,11 @@ it("waits for the person, tells them at once, and stops saying nobody answered t
   writeFileSync(join(dataDir, "expire-approvals"), "");
   const stopped = "Stopped: nobody answered the approval to use read_notes";
   await expect.poll(run, { timeout: hostTimeout(15_000) }).toMatchObject({ status: "failed", error: stopped });
-  await expect.poll(notified, { timeout: hostTimeout(15_000) }).toContainEqual(expect.objectContaining({ kind: "routine-failed", body: `Inbox brief: ${stopped}` }));
+  const reason = "Approval expired for read_notes. The operation did not run. Review the operation in run history before starting another run.";
+  await expect.poll(notified, { timeout: hostTimeout(15_000) }).toContainEqual(expect.objectContaining({ kind: "routine-failed", botId: bot.id, threadId: bot.activeTaskId, body: `Inbox brief: ${reason}` }));
   await expect.poll(async () => (await chat()).find((message) => message.id === copy.id)?.card?.answered, { timeout: hostTimeout(15_000) }).toBeTruthy();
   await expect.poll(async () => (await chat()).find((message) => message.automation?.runId === waiting.id && message.kind === "text")?.text, { timeout: hostTimeout(15_000) })
-    .toBe(`This run didn't finish: ${stopped}`);
+    .toBe(`This run didn't finish: ${reason}`);
   await expect.poll(async () => (await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.id === bot.id)?.busy, { timeout: hostTimeout(15_000) }).toBe(false);
   expect(answers.some((answer) => answer.behavior === "deny")).toBe(true);
 }, hostTimeout(90_000));

@@ -1,4 +1,4 @@
-import { isNativeOfficeWrite, nativeOfficeApp } from "../../shared/native-office.ts";
+import { isNativeOfficeWrite, nativeOfficeApp, officeTurnDescriptor } from "../../shared/native-office.ts";
 import { welinkMailTool, type WelinkMailOwner } from "../../shared/welink-mail.ts";
 import { isWelinkSend } from "../../shared/welink-send.ts";
 import { withWelinkTool, type WelinkBinding } from "../native-office/welink-auth.ts";
@@ -802,7 +802,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     if (signal.aborted) throw aborted();
     // Concurrent starts, consumed in config order so names and collision suffixes stay stable.
     const mounts = servers.map(async ([name, configuredDescriptor], index): Promise<Mounted> => {
-      const descriptor = nativeOfficeApp(configuredDescriptor) === "weclaw" ? { ...configuredDescriptor, env: { ...configuredDescriptor.env, AI_BOT_WECLAW_INTERACTIVE: options.nativeOfficeInteractive === true ? "1" : "0" } } : configuredDescriptor;
+      const descriptor = officeTurnDescriptor(configuredDescriptor, options.nativeOfficeInteractive);
       if (signal.aborted || closed) throw aborted();
       const client = new ChatMcpClient(descriptor, computerUse, index >= builtIns, options.elicit, nativeOfficeApp(descriptor) === "welink" ? options.nativeOfficeOwner : undefined);
       clients.push(client);
@@ -882,7 +882,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     if (runs === undefined || tool.agents) return { title, input: args, ask: false };
     const file = tool.hostComputer && HOST_FILE_TOOL_NAMES.has(runs);
     const kind = tool.builtInBrowser && tool.name === runs ? { kind: "browser" as const, operation: runs } : tool.hostComputer ? { kind: file ? "host-file" as const : "host-desktop" as const, operation: runs } : {};
-    const alwaysConfirm = (isRideTransaction(runs) || isNativeOfficeWrite(runs) || file && (["trash_files", "restore_file_revision"].includes(runs)
+    const alwaysConfirm = (tool.builtInBrowser && runs === "agent_browser_click" && args.checkpoint !== undefined || isRideTransaction(runs) || isNativeOfficeWrite(runs) || file && (["trash_files", "restore_file_revision"].includes(runs)
       || runs === "write_file" && args.overwrite === true));
     const grant = !tool.hostComputer && !alwaysConfirm ? JSON.stringify([tool.server, tool.launch, runs]) : undefined, permissionTool = `mcp__${tool.server}__${runs}`;
     const confirmation = { ...kind, ...(tool.client.officeBinding && isWelinkSend(tool.name, args) ? { welinkRequestId: "wim-" + crypto.randomUUID() } : {}), ...(tool.searched && tool.name === CALL_TOOL ? {} : { definition: { name: tool.name, description: tool.description, parameters: tool.schema.schema as Record<string, unknown> } }), ...(alwaysConfirm ? { alwaysConfirm: true as const } : {}) };

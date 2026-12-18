@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import type { UpdaterState } from "@/lib/updater";
 
 const fixture = vi.hoisted(() => ({ state: null as UpdaterState | null }));
-vi.mock("@/lib/updater", () => ({ useUpdaterState: () => fixture.state }));
+vi.mock("@/lib/updater", async original => ({ ...await original<typeof import("@/lib/updater")>(), useUpdaterState: () => fixture.state }));
 import { useUpdateItem } from "./SidebarProfileMenu";
 
 afterEach(() => vi.unstubAllGlobals());
@@ -26,4 +26,7 @@ it("offers the restart once an update has downloaded by itself", () => {
   const ready = entry({ status: "downloaded", version: "0.2.0" });
   expect(ready?.label).toBe("Restart to update to AI Bot 0.2.0");
   expect(ready?.item.attention).toBe(true);
+  const blocked = entry({ status: "downloaded", tasks: [{ id: "a", kind: "turn" }] });
+  expect(blocked?.item.disabled).toBe(true);
+  expect(blocked?.label).toBe("Active tasks: 1");
 });

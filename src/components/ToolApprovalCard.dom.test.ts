@@ -26,6 +26,8 @@ it("keeps review reasons and original tool parameters behind a keyboard disclosu
   const records = [{ id: "auto", tool: "mcp__codeai__session_list", reason: "Read only" }, { id: "ask", approval, reason: "Needs consent" }];
   flushSync(() => root.render(createElement(ApprovalReviewRow, { records })));
   const trigger = button("Auto-approved");
+  expect(trigger.parentElement!.classList.contains("ps-[13px]")).toBe(true);
+  expect(trigger.querySelector("svg")?.getAttribute("width")).toBe("18");
   expect(host.textContent).toBe("Auto-approved 1 · You allowed 1");
   click(trigger);
   expect(host.textContent).toContain("Read only");

@@ -4,7 +4,7 @@ import { api, ApiError, retryRequest, snapshotArrays } from "./api"; import { se
 import { cancelGroupQueued, steerGroupQueued } from "./group-queue-actions";
 import { capHeldInBackground, loadOlderPage, MESSAGE_PAGE_SIZE, olderThanHeld, reduceOlderMessages, reduceTrimHeldMessages } from "./message-history";
 import { readChatSnapshot } from "./chat-snapshot";
-import { returnedToMainNotice, switchBotChat, SWITCH_MESSAGE_COUNT, type BotChatSwitch } from "./switch-bot-chat";
+import { switchBotChat, SWITCH_MESSAGE_COUNT, type BotChatSwitch } from "./switch-bot-chat";
 import { followHeldTails, noteAppPagePatch } from "./held-tails";
 export { MESSAGE_PAGE_SIZE } from "./message-history";
 import { addForkOptimistic, reduceForkPanel, removeForkOptimistic, runForkEffect, type ForkPanelAction, type ForkPanelState } from "./fork-panel";
@@ -2327,7 +2327,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                   threadId: body.threadId,
                   queueId: body.queueId,
                   text: action.text,
-                  reason: body.reason === "capacity" || body.reason === "group-turn" ? body.reason : undefined,
+                  reason: body.reason === "capacity" || body.reason === "group-turn" || body.reason === "steering" ? body.reason : undefined,
                 });
                 if (body.blockedBy === "images") wrapped({ type: "notice", notice: { kind: "steer-images", botName: null, threadId: body.threadId } });
               }
@@ -2404,6 +2404,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
                 });
               }
               const response = await respond();
+              if (action.rememberCommand) window.dispatchEvent(new Event("command-allowlist-changed"));
               if (response?.settlementPending && typeof response.message === "string") {
                 if (!action.inlineError || !action.onError) showError(new Error(response.message));
                 failures.forEach(report => report(response.message));
@@ -2715,7 +2716,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
               const selectsAfterCreation = action.type === "newTask" && action.cwd !== undefined;
               if (selectsAfterCreation && selectionRevision.current !== selectedAtStart) return;
               dispatch({ type: "taskSwitched", bot: r.bot });
-              if (r.returnedToMain && isCurrent()) dispatch(returnedToMainNotice(r.bot));
               if (selectsAfterCreation) rawDispatch({ type: "select", id: action.botId });
             })
             .catch((error) => {

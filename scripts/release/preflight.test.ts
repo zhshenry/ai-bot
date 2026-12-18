@@ -18,6 +18,10 @@ it("uses all critical contracts when a base cannot be read, including deleted an
 });
 
 it.each([
+  ["server/browser/form-workflow.ts", ["server/browser/form-workflow.test.ts", "server/browser/engines.test.ts", "server/drivers/chat-mcp-tools.test.ts"]],
+  ["server/drivers/browser-progress.ts", ["server/drivers/pi-visible-reply.test.ts"]],
+  ["native/browser-launcher/Program.cs", ["scripts/prepare-browser.test.mjs", "scripts/after-pack.test.mjs", "server/browser-engine.test.ts", "server/browser-processes.test.ts"]],
+  ["server/steer-queue.ts", ["server/steer-queue.test.ts", "server/drivers/pi-agent.test.ts", "src/components/ComposerQueuedMessages.test.ts"]],
   ["server/setup-mode.ts", ["server/setup-request.test.ts", "server/routes/setup-request.test.ts", "server/steer-queue.test.ts", "src/components/Composer.simple.test.ts"]],
   ["src/components/SetupOffer.tsx", ["server/index.test.ts", "server/setup-mode.test.ts", "src/components/SetupOffer.test.ts"]],
   ["electron/desktop-notifications.mjs", ["src/components/ApprovalReminders.dom.test.ts", "src/hooks/use-external-chat-links.test.ts"]],
@@ -48,6 +52,8 @@ it.each([
   ["server/host/message-pages.ts", ["server/message-search.e2e.test.ts", "server/team-backup.test.ts"]],
   ["src/lib/bot-button.ts", ["src/components/bot-buttons.test.ts"]],
   ["shared/welink-send.ts", ["server/native-office/welink-send.test.ts", "server/native-office/welink-send.e2e.test.ts", "src/components/WeLinkCommunication.dom.test.ts"]],
+  ["server/im-channels/feishu-send.ts", ["server/feishu-send.e2e.test.ts", "server/im-channels/feishu.test.ts", "src/components/PluginsPanel.native.test.ts"]],
+  ["server/native-office/tmeet-connection.ts", ["server/native-office/tmeet.test.ts", "server/native-office/tmeet.e2e.test.ts", "src/components/NativeOfficeCard.dom.test.ts", "src/components/PluginsPanel.native.test.ts"]],
   ["shared/welink-mail.ts", ["server/native-office/welink-mail-data.test.ts", "server/native-office/welink-mail.e2e.test.ts", "server/email/host.test.ts"]],
   ["server/native-office/welink-bodies.ts", ["server/native-office/welink-messages.e2e.test.ts", "src/components/WeLinkCommunication.dom.test.ts"]],
   ["src/components/WeLinkBody.tsx", ["server/native-office/welink-mail-host.test.ts", "src/lib/communication-card-data.test.ts"]],
@@ -55,6 +61,8 @@ it.each([
   ["server/desktop-apps/codeai-window.ts", ["server/desktop-apps/codeai-window.test.ts", "server/desktop-apps/codeai.test.ts", "src/components/CodeAICard.dom.test.ts"]],
   ["shared/application-task.ts", ["server/codex-conversations.e2e.test.ts", "src/components/ApplicationSessions.dom.test.ts"]],
   ["server/drivers/pi-visible-reply.ts", ["server/drivers/pi-agent.test.ts", "server/pi-empty-reply.e2e.test.ts"]],
+  ["server/routes/bot-library.ts", ["server/routes/bot-library.test.ts", "src/components/bot-panel/LibraryTab.dom.test.ts"]],
+  ["src/components/bot-panel/use-library-file-actions.tsx", ["server/routes/bot-library.test.ts", "src/components/bot-panel/LibraryTab.dom.test.ts"]],
   ["src/components/RoutineRecordAction.ts", ["src/components/ChatView.automation.test.ts", "src/components/QuestionCard.navigation.dom.test.ts", "src/components/ToolApprovalCard.dom.test.ts"]],
   ["src/components/RoutineTimeline.tsx", ["src/components/ChatView.automation.test.ts", "src/components/RoutineRunCard.test.ts", "src/components/inbox/InboxThreadReading.dom.test.ts"]],
   ["shared/routine-run.ts", ["src/components/Sidebar.simple-mode.test.ts", "src/components/ChatView.automation.test.ts", "src/components/inbox/InboxThreadReading.dom.test.ts"]],
@@ -212,6 +220,13 @@ it("fails when a listed test disappears rather than silently letting Vitest matc
   expect(() => runPreflight({ root, reportFile: join(root, "report.json"), files: [], candidate: "a".repeat(40), dirty: false,
     run() { called = true; } })).toThrow(/Preflight test is missing/);
   expect(called).toBe(false);
+});
+
+it("checks both sides of the private update protocol with Windows packaging changes", () => {
+  for (const file of ["electron-builder.release.yml", "scripts/release/update-stage.nsh", "electron/update-work.mjs", "server/update-work.ts"]) {
+    expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args)
+      .toEqual(expect.arrayContaining(["electron/update-stage.test.mjs", "server/update-work.test.ts", "src/components/UpdateIndicator.test.ts"]));
+  }
 });
 
 it("checks the actual update card when release content or publishing changes", () => {

@@ -1,10 +1,10 @@
 import { useContext, useId, useRef, useState, type ReactNode } from "react";
 import { RoutineRecordAction } from "./RoutineRecordAction";
-import { Check, ChevronDown, CircleAlert, Clock3, FolderOpen, Globe, Link2, Monitor, Shield, Terminal, Wrench, X } from "lucide-react";
+import { Check, ChevronDown, CircleAlert, Clock3, Globe, Link2, Monitor, Shield, Wrench, X } from "lucide-react";
 import type { Message } from "@/state/store";
 import type { LocaleKey } from "@/locales";
 import { t } from "@/lib/i18n";
-import { CodexMark } from "./ProviderIcons";
+import { ToolIcon } from "./ToolIcon";
 import { approvalDisplay, approvalTool } from "@/lib/tool-approval-display";
 import { toolLabel } from "@/lib/tool-label";
 import { fileApprovalTargets, toolApprovalState } from "@/lib/tool-approvals";
@@ -25,18 +25,6 @@ const COMPUTER_TITLE: Record<ReturnType<typeof toolApprovalState>, LocaleKey> = 
 };
 const DISCLOSURE = "flex min-h-8 w-full min-w-0 items-center gap-2 rounded-lg text-start text-[13px] text-ink-secondary hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus pointer-coarse:min-h-11";
 type Display = ReturnType<typeof approvalDisplay>;
-
-function ToolIcon({ display, small = false }: { display: Display; small?: boolean }) {
-  const size = small ? 20 : 26;
-  const { icon } = display;
-  const Glyph = { file: FolderOpen, computer: Monitor, browser: Globe, terminal: Terminal, link: Link2, tool: Wrench, codex: CodexMark, github: Link2, gmail: Link2 }[icon];
-  return <span aria-hidden="true" className={cn("grid shrink-0 place-items-center", !small && "size-11 rounded-[14px] bg-ink/[0.04]",
-    icon === "file" && "bg-accent/10 text-accent-text", icon === "computer" && "text-ink-secondary", icon === "browser" && "text-success")}>
-    {icon === "github" || icon === "gmail"
-      ? <img src={`/app-logos/${icon}.png`} alt="" width={size} height={size} className="rounded-md object-contain" />
-      : <Glyph size={size} />}
-  </span>;
-}
 
 const badge = "inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 text-[12px] leading-5";
 

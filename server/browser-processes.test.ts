@@ -387,7 +387,7 @@ describe("a browser on Windows", () => {
     }
   });
 
-  it("keeps a daemon's own Chrome that the launcher batch file runs under cmd.exe, and stops it once that shell or daemon is gone", async () => {
+  it.each(["cmd.exe", "aibot-headless.exe"])("keeps a daemon's Chrome under %s until the launcher or daemon is gone", async (shell) => {
     const root = mkdtempSync(join(tmpdir(), "aibot-win-launcher-"));
     homes.push(root);
     const dir = join(root, "Kept Profile");
@@ -406,12 +406,12 @@ describe("a browser on Windows", () => {
       else if (file === "powershell.exe") {
         stdout = JSON.stringify([{
           ProcessId: browser, ParentProcessId: 4100, CommandLine: `"C:\\Chrome\\chrome.exe" "--user-data-dir=${dir}" --remote-debugging-port=0`,
-          Name: "chrome.exe", Started: started, ParentName: shellRuns ? "cmd.exe" : null, ParentStarted: shellRuns ? "2026-11-03T08:59:59.5000000Z" : null,
+          Name: "chrome.exe", Started: started, ParentName: shellRuns ? shell : null, ParentStarted: shellRuns ? "2026-11-03T08:59:59.5000000Z" : null,
           GrandparentId: daemonRuns ? 4000 : null, GrandparentName: daemonRuns ? "agent-browser.exe" : null,
           GrandparentStarted: daemonRuns ? daemonStarted : null,
         }]);
       } else if (file === "tasklist") {
-        const image = daemonRuns && args[1] === "PID eq 4000" ? "agent-browser.exe" : shellRuns && args[1] === "PID eq 4100" ? "cmd.exe" : null;
+        const image = daemonRuns && args[1] === "PID eq 4000" ? "agent-browser.exe" : shellRuns && args[1] === "PID eq 4100" ? shell : null;
         stdout = image ? `"${image}","${args[1].slice(7)}","Console","1","12,345 K"\r\n` : "INFO: No tasks are running which match the specified criteria.\r\n";
       } else if (file === "taskkill") rmSync(join(dir, "lockfile"), { recursive: true, force: true });
       queueMicrotask(() => done(null, stdout));

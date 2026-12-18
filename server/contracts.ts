@@ -129,6 +129,8 @@ export interface ApprovalInstruction { source: "user-instruction" | "owner-routi
 // Sessions start implicitly on the first turn; resumeCursor carries the provider-native continuation (e.g. a Claude session id).
 export interface SendTurnInput {
   threadId: ThreadId;
+  /** Claim pending text guidance once, synchronously before the first model request. */
+  takeStartupSteers?: () => string[];
   /** Only a direct human continuation may reset an unchanged failed summary's retry allowance. */
   contextRecovery?: "person" | "automatic";
   /** True only while this turn has a saved attachment for its user-visible reply. */
@@ -146,6 +148,7 @@ export interface SendTurnInput {
   outboundNow?: () => import("../shared/outbound.ts").OutboundPolicy | undefined;
   /** Rechecks this run's host-signed grant for the exact built-in check-in server and tool; it grants no file access. */
   automaticCheckin?: (server: string, tool: string) => boolean;
+  feishuSend?: ReturnType<typeof import("./im-channels/feishu-send.ts").sendRunner>;
   /** Scoped to the current direct turn and its authorized Feishu tables. */
   feishuBase?: ReturnType<typeof import("./im-channels/feishu-base-tool.ts").tableRunner>;
   /** Fresh owner selection, independent of execution approval and resume state. */

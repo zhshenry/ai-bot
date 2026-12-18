@@ -168,6 +168,23 @@ it("creates Unicode topics against the missing file hash and refuses existing or
   expect(host.querySelector('[data-memory-scope="memory/版本发布.md"] [data-memory-reading]')).toBeTruthy();
 });
 
+it("hides cleared topics and keeps their aliases when the name is reused", async () => {
+  const header = "---\ntitle: assistants\naliases: [bots]\n---\n";
+  files["memory/assistants.md"] = header;
+  await show(bot("main"));
+  expect(host.textContent).not.toContain("assistants");
+  await click('button[aria-label="Add topic"]');
+  const input = host.querySelector("input")!;
+  act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, "assistants");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  type("new", "Keep this");
+  await save();
+  expect(puts[0].expectedHash).toBe(hash(header));
+  expect(files["memory/assistants.md"]).toBe(header + "Keep this");
+});
+
 it("says memory is off and nothing else when it is off", async () => {
   await show(bot("main", { memoryEnabled: false }));
   expect(host.textContent).toBe("Memory is off for Counsel.");

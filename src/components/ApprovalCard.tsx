@@ -30,6 +30,7 @@ import { ToolApprovalCard } from "./ToolApprovalCard";
 import { BotAvatar } from "./Avatar";
 import { ELEVATED_CARD } from "./elevated";
 import { ChangeReceiptCard } from "./ChangeReceiptCard";
+import { SkillReceiptCard } from "./SkillReceiptCard";
 
 import { toolLabel } from "@/lib/tool-label";
 export { toolLabel } from "@/lib/tool-label";
@@ -214,6 +215,7 @@ function AppliedChangeLine({
   const [undoing, setUndoing] = useState(false);
   const [error, setError] = useState<string>();
   const [sharing, setSharing] = useState(false);
+  const [undoneSkillId, setUndoneSkillId] = useState<string>();
   // Kept until the card's own patch arrives, so the Share button cannot come back in between.
   const [sharedNow, setSharedNow] = useState<{ requestId: string; shared: SkillShareRecord }>();
   const store = useContext(StoreContext);
@@ -222,7 +224,7 @@ function AppliedChangeLine({
   const automationAction = card.routineRequest?.operation.action;
   const reviewsTeamMemory = useOwnerOrAdmin() !== false;
   const canUndo = summary.canUndo && (!card.teamMemoryRequest || reviewsTeamMemory);
-  const undone = card.undone === true;
+  const undone = card.undone === true || Boolean(undoneSkillId && undoneSkillId === card.requestId);
   const cancels = summary.cancels === true;
   const skill = card.skillRequest;
   const shared = skill?.shared ?? (sharedNow && sharedNow.requestId === card.requestId ? sharedNow.shared : undefined);
@@ -240,13 +242,12 @@ function AppliedChangeLine({
       })
       .finally(() => setSharing(false));
   };
-  const sharedNames = shared?.assigned.filter((bot) => bot.botId !== skill?.botId).map((bot) => bot.name) ?? [];
-  const skippedNames = shared?.skipped.map((bot) => bot.name) ?? [];
   const undo = () => {
     if (!threadId || !card.requestId || undoing) return;
     setUndoing(true);
     setError(undefined);
     api(`/api/threads/${threadId}/undo`, { method: "POST", body: JSON.stringify({ requestId: card.requestId }) })
+      .then(() => { if (skill) setUndoneSkillId(card.requestId); })
       .catch((failure: unknown) => {
         // A wait that had already ended answers 409, and its card then says how it ended.
         if (cancels && failure instanceof ApiError && failure.status === 409) return;
@@ -257,6 +258,11 @@ function AppliedChangeLine({
       })
       .finally(() => setUndoing(false));
   };
+  if (skill) {
+    return <SkillReceiptCard key={card.requestId} skill={skill} name={name} summary={summary.line} subtitle={card.subtitle}
+      undone={undone} undoing={undoing} error={error} shared={shared} sharing={sharing}
+      onUndo={!undone && canUndo && threadId && card.requestId ? undo : undefined} onShare={canShare ? share : undefined} />;
+  }
   if (card.teamMemoryRequest || card.webhookRequest && card.webhookRequest.operation.action !== "create") {
     return <ChangeReceiptCard message={message} name={name} threadId={threadId} undoing={undoing} error={error}
       onUndo={!undone && canUndo && threadId ? undo : undefined} />;
@@ -297,30 +303,11 @@ function AppliedChangeLine({
         {undone ? <Undo2 size={13} className="shrink-0 self-center" /> : <Check size={13} className="shrink-0 self-center text-success/80" />}
         <span className="min-w-0 break-words">
           {summary.line}
-          {shared && !undone && (
-            <span> · {sharedNames.length ? t("approval.applied.sharedSkill", { names: sharedNames.join(", ") }) : t("approval.applied.sharedSkillNobody")}</span>
-          )}
           {undone && !cancels && <span> · {t("approval.applied.undone")}</span>}
         </span>
         {undoAction}
-        {canShare && (
-          <button
-            type="button"
-            onClick={share}
-            disabled={sharing}
-            className="rounded-md px-1.5 py-0.5 font-medium text-accent hover:bg-inset disabled:opacity-60"
-          >
-            {sharing ? t("approval.applied.sharingSkill") : t("approval.applied.shareSkill")}
-          </button>
-        )}
         {detailsAction}
       </div>
-      {shared && !undone && skippedNames.length > 0 && (
-        <div className="mt-1 text-[13px] text-ink-tertiary">{t("approval.applied.shareSkipped", { names: skippedNames.join(", ") })}</div>
-      )}
-      {!error && !shared && !undone && skill?.shareError && (
-        <div className="mt-1 text-[13px] text-warning">{t("approval.applied.shareFailed", { error: skill.shareError })}</div>
-      )}
       {error && <div role="alert" className="mt-1 text-[13px] text-warning">{error}</div>}
       {details}
     </div>

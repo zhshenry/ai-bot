@@ -5,7 +5,7 @@ import { api, type ConfigStatus } from "@/state/store";
 import { builtInBrowserEnabled, showToolCallsEnabled, skillAuthoringEnabled } from "@/lib/feature-flags";
 import { offeredLocaleChoices } from "@/locales";
 import { activeLocale, activePackComplete, t } from "@/lib/i18n";
-import { updaterMessage, useUpdaterState } from "@/lib/updater";
+import { updateHold, updaterMessage, useUpdaterState } from "@/lib/updater";
 import { productName } from "../lib/brand";
 import { BrowserProfilesManager } from "./BrowserProfilesManager";
 import { MoreText, SettingRow, SettingsGroup, SettingsRows, Switch } from "./SettingsPrimitives";
@@ -66,7 +66,7 @@ export function UpdatesRow({ title = t("settings.updates.title") }: { title?: st
   };
   return (
     <>
-    <SettingRow title={title} subtitle={label}>
+    <SettingRow title={title} subtitle={updateHold(s) ?? label}>
       <button
         type="button"
         onClick={() => {
@@ -74,7 +74,7 @@ export function UpdatesRow({ title = t("settings.updates.title") }: { title?: st
           void updater.check();
         }}
         disabled={
-          Boolean(saving) || s.changingChannel ||
+          Boolean(saving) || s.changingChannel || Boolean(updateHold(s)) ||
           s.status === "checking" || s.status === "downloading" || s.status === "preparing" ||
           s.status === "installing" || s.retryable === false || s.enabled === false
         }
@@ -85,7 +85,7 @@ export function UpdatesRow({ title = t("settings.updates.title") }: { title?: st
           : s.status === "downloaded"
             ? s.installMode === "handoff"
               ? t("settings.updates.install")
-              : t("settings.updates.restart")
+              : s.prepared ? t("update.work.restart") : t("settings.updates.restart")
             : s.status === "preparing"
               ? t("settings.updates.preparingShort")
               : s.status === "installing"

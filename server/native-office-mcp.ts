@@ -1,3 +1,4 @@
+import { TMEET_TOOLS, callTmeet, validTmeet } from "./native-office/tmeet.ts";
 import { StringDecoder } from "node:string_decoder";
 import { meetingContentQuerySchema, meetingTranscriptQuerySchema } from "../shared/office-meeting.ts";
 import { officeRunner } from "./native-office/cli.ts";
@@ -14,11 +15,12 @@ import { WelinkMailError } from "./native-office/welink-mail-data.ts";
 import { welinkMailFailure } from "./native-office/welink-mail.ts";
 
 const [id, executable, account, fixtureOrigin] = process.argv.slice(2);
-if (!["welink", "weclaw"].includes(id || "") || !executable || !account || !/^[a-z0-9._-]{1,128}$/i.test(account)) throw new Error("Invalid native office connection");
+if (!["welink", "weclaw", "tmeet"].includes(id || "") || !executable || !account || !/^[a-z0-9._-]{1,128}$/i.test(account)) throw new Error("Invalid native office connection");
 const boundEnv = id === "weclaw" ? process.env.WECLAW_BOUND_ENV : undefined;
 if (boundEnv && !/^[a-z0-9._-]{1,32}$/.test(boundEnv)) throw new Error("Invalid employee assistant environment binding");
-const originalRunner = officeRunner(id as "welink" | "weclaw", executable, fixtureOrigin);
+const originalRunner = officeRunner(id as "welink" | "weclaw" | "tmeet", executable, fixtureOrigin);
 const runner = { ...originalRunner, run: async (...args: Parameters<typeof originalRunner.run>) => { const value = await originalRunner.run(...args); if (boundEnv && args[0][0] === "whoami" && weclawIdentity(value).env !== boundEnv) throw new WeclawFailure("Employee Assistant environment changed.", { reason: "account-mismatch" }); return value; } };
+const canWriteMeeting = process.env.AI_BOT_OFFICE_CONFIRMED_CHAT === "1" && process.env.AI_BOT_TMEET_INTERACTIVE === "1";
 let closing = false;
 const welinkAuth = id === "welink" ? new WelinkAuth(runner, account, () => !closing) : undefined;
 const welinkMessages = new WelinkMessages({ account, read: (command, signal) => callWelink(runner, account!, "WELINK_READ", command, signal, welinkAuth), check: signal => checkWelinkAccount(runner, account!, signal, welinkAuth) });
@@ -33,7 +35,10 @@ const weclawTools = [
 async function call(request: { name: string; arguments?: unknown; id?: string | number }, signal: AbortSignal) {
   try {
     let answer: unknown;
-    if (id === "welink") {
+    if (id === "tmeet") {
+      if (!runner.fixture && !await validTmeet(executable!).catch(() => false)) throw Object.assign(new Error("Invalid Tencent Meeting component"), { preflight: true });
+      answer = await callTmeet(runner, account!, request.name, request.arguments, signal, canWriteMeeting);
+    } else if (id === "welink") {
       if (welinkMailTool(request.name, request.arguments)) return welinkMailFailure(new WelinkMailError("host_required"));
       if (request.name === "WELINK_WRITE" && process.env.AI_BOT_OFFICE_CONFIRMED_CHAT !== "1") throw new Error("Office write not permitted outside the main confirmed chat");
       answer = request.name === "WELINK_HELP" ? welinkHelp() : isWelinkMessageRead(request.name, request.arguments) ? await welinkMessages.call(request.arguments, signal) : await callWelink(runner, account!, request.name, request.arguments, signal, welinkAuth);
@@ -76,7 +81,7 @@ process.stdin.on('data', (chunk: Buffer) => {
     const reply = (result: unknown) => send({ jsonrpc: '2.0', id: frame.id, result });
     if (frame.method === 'initialize') reply({ protocolVersion: '2024-11-05', capabilities: { tools: {} }, serverInfo: { name: 'ai-bot-' + id, version: '1.0.0' } });
     else if (frame.method === 'ping') reply({});
-    else if (frame.method === 'tools/list') reply({ tools: id === 'welink' ? [...WELINK_TOOLS, ...WELINK_MAIL_TOOLS] : weclawTools });
+    else if (frame.method === 'tools/list') reply({ tools: id === "tmeet" ? TMEET_TOOLS.filter(tool => canWriteMeeting || tool.name === "TMEET_READ") : id === 'welink' ? [...WELINK_TOOLS, ...WELINK_MAIL_TOOLS] : weclawTools });
     else if (frame.method === 'tools/call' && typeof frame.params?.name === 'string' && pending.size < 16) {
       const key = String(frame.id), controller = new AbortController(); pending.set(key, controller);
       void call({ name: frame.params.name, arguments: frame.params.arguments, id: frame.id }, controller.signal).then(reply).finally(() => pending.delete(key));

@@ -10,6 +10,7 @@ type Resolved = RuntimeEvent & { type: "request.resolved" };
 /** The open request a run waits on, from when it opened. */
 export interface RoutineRunAsk {
   requestId?: string;
+  tool?: string;
   approval: boolean;
   /** "to use COMPOSIO_SEARCH_TOOLS", "to run “ls”", or the question asked. */
   subject: string;
@@ -36,6 +37,7 @@ export function askOf(event: Opened, now: number): RoutineRunAsk {
   const approval = event.requestType === "permission" && !event.questions?.length;
   return {
     ...(event.requestId ? { requestId: event.requestId } : {}),
+    ...(approval ? { tool: plain(event.tool, 100) } : {}),
     approval,
     subject: approval ? approvalSubject(event.tool, event.summary) : plain(event.summary, 500),
     since: now,
@@ -53,7 +55,9 @@ export function settleAsk(run: RoutineRun, event: Resolved | undefined, now: num
   if (!ask || (event && ask.requestId && event.requestId && event.requestId !== ask.requestId)) return null;
   run.waitedMs = (run.waitedMs ?? 0) + Math.max(0, now - ask.since);
   delete run.asked;
-  return ask.approval && event?.source === "timeout" ? `Stopped: nobody answered the approval ${ask.subject}` : null;
+  if (!ask.approval || event?.source !== "timeout") return null;
+  run.approvalTimeout = { tool: ask.tool, waitedMs: Math.max(0, now - ask.since) };
+  return `Stopped: nobody answered the approval ${ask.subject}`;
 }
 
 /** Time the run has worked: waiting on the person never counts toward its limit. */

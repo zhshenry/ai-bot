@@ -22,7 +22,7 @@ import { SIMPLE_ROW_FOCUS } from "./SidebarSimpleTop";
 import { api, useStore, type AppSettingsSection } from "@/state/store";
 import { serverCheckPhase, serverUpdateRow, type ServerUpdateCheck, type ServerUpdatePhase } from "@/lib/server-update";
 
-import { updaterMessage, useUpdaterState, type UpdaterState } from "@/lib/updater";
+import { updateHold, updaterMessage, useUpdaterState, type UpdaterState } from "@/lib/updater";
 import { productName } from "../lib/brand";
 import { cloudColor } from "@/lib/cloud-look";
 import { cn } from "@/lib/cn";
@@ -151,7 +151,7 @@ export function useUpdateItem(): UpdateEntry | null {
   const [checkedAt, setCheckedAt] = useState(0);
   const status = state?.status ?? "idle";
 
-  useEffect(() => setPending(false), [status]);
+  useEffect(() => setPending(false), [status, state?.tasks]);
 
   const upToDate = Boolean(checkedAt) && (!state || state.status === "idle") && Date.now() - checkedAt < 3000;
   useEffect(() => {
@@ -163,7 +163,7 @@ export function useUpdateItem(): UpdateEntry | null {
   if (!updater || !state || state.enabled === false) return null;
 
   const phase = updatePhase(state, upToDate);
-  const label = updateLabel(phase, state);
+  const label = updateHold(state) ?? updateLabel(phase, state);
   return {
     phase,
     pending,
@@ -174,7 +174,7 @@ export function useUpdateItem(): UpdateEntry | null {
       key: "update",
       label,
       icon: <UpdateIcon phase={phase} pending={pending} />,
-      disabled: updateBusy(phase, pending) || state?.retryable === false,
+      disabled: updateBusy(phase, pending) || Boolean(updateHold(state)) || state?.retryable === false,
       keepOpen: true,
       attention: phase === "downloaded" || phase === "error",
       attentionTone: phase === "error" ? "danger" : "accent",
