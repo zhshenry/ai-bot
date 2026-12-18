@@ -1,5 +1,7 @@
 # REL018 · Bot 记忆统一与会话笔记退役
 
+2026-12-18 · [v0.2.4-rc.8](../rel002-release-and-issue-workflow/release-v0.2.4-rc.8-20261218.md#rc-发行结果) 记忆页支持分区阅读和编辑，提供范围说明和离开前的未保存提示。
+
 2026-12-17 · [v0.2.4-rc.7](../rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) 区分内部记忆写入与任务状态，保留记忆读取和主题更新。
 
 ## 记忆阅读与编辑

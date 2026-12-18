@@ -1,5 +1,14 @@
 # AI Bot v0.2.4-rc.8 候选与发行记录
 
+## RC 发行结果
+
+2026-12-18 · [v0.2.4-rc.8](https://github.com/zhshenry/ai-bot/releases/tag/v0.2.4-rc.8) 已公开为 Windows x64 预发布版。候选提交为 `2c4f164b1bcc3157b945fc2ca91a5351a84f9400`。正式版仍为 v0.2.3。
+
+- 整合交接与冻结候选预检通过。[Windows 完整回归](https://github.com/zhshenry/ai-bot/actions/runs/50212861843) 通过八个分片，跳过与待办不计入通过。
+- [草稿安装](https://github.com/zhshenry/ai-bot/actions/runs/50226034634) 和 [公开安装](https://github.com/zhshenry/ai-bot/actions/runs/50226645589) 通过。四项资产、安装和升级回执见[证据清单](evidence/release-v0.2.4-rc.8-20261218/manifest.json)。
+- 0.2.4-rc.7 → 0.2.4-rc.8: https://github.com/zhshenry/ai-bot/actions/runs/50226645854
+- 0.2.3 → 0.2.4-rc.8: https://github.com/zhshenry/ai-bot/actions/runs/50226650449
+
 ## 交付范围
 
 2026-12-18 · 本轮按用户在发布会话中要求的「继续发布」推进 Windows x64 预发布。Coding 应用、公司应用和权限管理已完成开发交接。准备基线为 `457e1899c25214d320176c9dabb6a3dc66f60d42`。对照上一预发布 v0.2.4-rc.7 和正式版 v0.2.3，准确候选和发行结果由公开后的验收记录绑定。

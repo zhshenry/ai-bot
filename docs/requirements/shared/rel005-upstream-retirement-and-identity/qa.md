@@ -1,5 +1,7 @@
 # REL005 清理验收
 
+2026-12-18 · [v0.2.4-rc.8](../rel002-release-and-issue-workflow/release-v0.2.4-rc.8-20261218.md#rc-发行结果) 工作文件夹授权提示、新 Bot 设置引导、审批提醒和简洁模型菜单已随本版交付。
+
 2026-12-17 · [v0.2.4-rc.7](../rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) 聊天表格与附件卡片、流式排版、未读提醒及本地迁移调整已随版本交付。Grok Bot 在线连接迁移已移除。
 
 ## 未读提醒浮条

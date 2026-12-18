@@ -1,5 +1,7 @@
 # REL022 验收与本轮审查记录
 
+2026-12-18 · [v0.2.4-rc.8](../rel002-release-and-issue-workflow/release-v0.2.4-rc.8-20261218.md#rc-发行结果) 远程 MCP 和 GitHub 连接改进了代理选择、网络诊断及结果展示。
+
 2026-12-17 · [v0.2.4-rc.7](../rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) 本地 Git 回执、WeLink 会话查询、邮件和发送回执改进已随版本交付。GitHub 支持 Windows 系统代理和 PAC，网络恢复后可用已保存的密钥重新检测。真实企业账号与远端操作另验。
 
 ## WeLink 邮件卡片

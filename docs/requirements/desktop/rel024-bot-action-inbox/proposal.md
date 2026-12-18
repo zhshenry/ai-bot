@@ -1,5 +1,7 @@
 # REL024 · 跨 Bot 待办与任务通知
 
+2026-12-18 · [v0.2.4-rc.8](../../shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.8-20261218.md#rc-发行结果) 侧栏待办集中呈现提问、审批和任务通知。
+
 已接入开发版源码，未发布 · 2026-12-17 · 桌面右栏与窄窗底部面板。现有功能见 [REL005](../../shared/rel005-upstream-retirement-and-identity/proposal.md) 和 [REL019](../../shared/rel019-tool-approval-and-file-protection/proposal.md)。[实施与验证](qa.md) · [待办列表](evidence/app/list.png) · [提问](evidence/app/question.png) · [审批](evidence/app/approval.png)。
 
 [打开可交互原型](prototype/index.html) · [三种状态](evidence/cards.png) · [整个窗口](evidence/wide-view.png) · [处理后](evidence/resolved.png)

@@ -1,5 +1,7 @@
 # REL023 · CodeHub 隔离验证
 
+2026-12-18 · [v0.2.4-rc.8](../rel002-release-and-issue-workflow/release-v0.2.4-rc.8-20261218.md#rc-发行结果) CodeHub 站点、账号、仓库与授权可分别管理。实际访问依赖公司网络、CLI 和账号。
+
 2026-12-17 · [多站点原型评审记录](prototype/multi-site/design-qa.md)。离线打开 [index.html](prototype/multi-site/index.html) 即可试用，无需安装依赖。地址、账号、权限和 CLI 行为均在本页模拟，刷新后复原。未连接内网，未更改 RC7 的功能。
 
 2026-12-17 · [v0.2.4-rc.7](../rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) CodeHub 连接和只读检视入口已随版本交付。依赖公司网络、官方 CLI 与授权，未验证实际内网站点。

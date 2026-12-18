@@ -1,5 +1,7 @@
 # REL022 · 连接能力与自动任务可靠性
 
+2026-12-18 · [v0.2.4-rc.8](../rel002-release-and-issue-workflow/release-v0.2.4-rc.8-20261218.md#rc-发行结果) 远程 MCP 和 GitHub 连接改进了代理选择、网络诊断及结果展示。
+
 2026-12-17 · [远程 MCP 代理和诊断](mcp-network-20261217.md)覆盖自定义服务与 GitHub。网络恢复仅自动复查连接，业务操作不重放。[GitHub 账号等普通查询](mcp-card-20261217.md)归入执行过程，保留有效页面和操作回执。开发源码已做隔离验证，未发版。
 
 2026-12-17 · [v0.2.4-rc.7](../rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) 本地 Git 回执、WeLink 会话查询、邮件和发送回执改进已随版本交付。GitHub 支持 Windows 系统代理和 PAC，网络恢复后可用已保存的密钥重新检测。真实企业账号与远端操作另验。

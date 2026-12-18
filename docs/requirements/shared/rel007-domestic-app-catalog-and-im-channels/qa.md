@@ -1,5 +1,7 @@
 # REL007 首批应用与 IM 私聊首版验收
 
+2026-12-18 · [v0.2.4-rc.8](../rel002-release-and-issue-workflow/release-v0.2.4-rc.8-20261218.md#rc-发行结果) 微信和飞书扫码配对、QQ 群内配对和飞书多维表格接入仍依赖平台授权。华为云 WeLink 会议仅为原型，未开放。
+
 ## 华为云桌面原型
 
 2026-12-18 在 prototype/huawei-desktop 下运行 .\compare-desktop.ps1，HWWeLink 对应 WeLink.exe 7.59.1.612，SHA-256 为 AC64405AC8FD6CB0C4CFC569B0AE34539CC876F83B9C57E985538C3442DE38BC。welinksoftclient、CloudLink 分别指向 HuaweiMeetingAPP.exe、HuaweiMeeting.exe。PATH 未找到 welink-cli.exe。未调用深链或读取个人数据。
