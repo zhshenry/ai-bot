@@ -3,7 +3,7 @@
 // conversation and an expiry), strips whatever credential header the client sent, adds the real one, and forwards to a
 // FIXED upstream the box cannot choose. A model call, an MCP server with a secret header and a plain API key all ride
 // the same shape. Tokens die with the process they were minted for, or when their conversation's turn ends, or at TTL.
-import { githubMcp, githubRequest, githubRoute, networkProblem } from "../github/mcp-network.ts";
+import { githubMcp, remoteRequest, remoteRoute, networkProblem } from "../github/mcp-network.ts";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { createServer, request as httpRequest, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { request as httpsRequest } from "node:https";
@@ -178,7 +178,8 @@ export function openCredentialBroker(options: CredentialBrokerOptions): Promise<
     headers.host = upstream.host;
     const github = githubMcp(target.url);
     if (github && !githubMcp(upstream.href)) return refuse(403, "bad_upstream");
-    const route = !requestFn && githubRoute(upstream.href);
+    const route = !requestFn && (github || verdict.grant.mcpServer || grant.startsWith("mcp-")) && remoteRoute(upstream.href);
+    if (route) headers["accept-encoding"] = "identity";
     const send = requestFn ?? (upstream.protocol === "https:" ? httpsRequest : httpRequest);
     const relay = (answer: IncomingMessage) => {
       if ((github || target !== configured) && answer.statusCode && answer.statusCode >= 300 && answer.statusCode < 400) {
@@ -205,11 +206,11 @@ export function openCredentialBroker(options: CredentialBrokerOptions): Promise<
     };
     const failed = (error: unknown) => {
       if (res.headersSent) return res.destroy();
-      if (github) return res.writeHead(502, { "x-ai-bot-network": networkProblem(error, Boolean(route && route.proxy)) }).end();
+      if (github || route) return res.writeHead(502, { "x-ai-bot-network": networkProblem(error, Boolean(route && route.proxy)) }).end();
       refuse(502, "upstream_unreachable");
     };
     let forwarded;
-    try { forwarded = route ? githubRequest(route, requestOptions, receive) : send(requestOptions, receive); }
+    try { forwarded = route ? remoteRequest(upstream, route, requestOptions, receive) : send(requestOptions, receive); }
     catch (error) { failed(error); return; }
     stats.forwarded += 1;
     forwarded.on("error", failed);

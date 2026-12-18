@@ -118,13 +118,12 @@ export function readInboxRow(row: Pick<InboxRow, "id" | "unread">): void {
 const marking = store(false);
 export const useInboxMarkingAll = (): boolean => useSyncExternalStore(marking.subscribe, marking.get, marking.get);
 
-/** The person read every line: none is bold, and no ask is answered or moves tab. */
 export async function markAllInboxRead(): Promise<boolean> {
   if (marking.get()) return false;
   const view = list.get();
   const seq = ++sent;
   marking.set(true);
-  return api<InboxView>("/api/inbox/read-all", { method: "POST", body: JSON.stringify({ ids: view?.rows.filter((row) => row.unread).map((row) => row.id) ?? [] }), background: true }).catch(() => null).then((next) => {
+  return api<InboxView>("/api/inbox/read-all", { method: "POST", body: JSON.stringify({ ids: view?.rows.filter((row) => row.tab === "info" && row.unread).map((row) => row.id) ?? [] }), background: true }).catch(() => null).then((next) => {
     marking.set(false);
     if (next && Array.isArray(next.rows)) {
       const stale = seq < shown;
@@ -136,9 +135,6 @@ export async function markAllInboxRead(): Promise<boolean> {
     return false;
   });
 }
-
-/** An ask the person just answered here: it leaves the list at once, before the server's next read says so. */
-export const settleInboxRow = (row: Pick<InboxRow, "id">): void => patchRow(row.id, { tab: "done", unread: false });
 
 /** The person is done with a line of news: it moves to Done. */
 export function doneInboxRow(row: Pick<InboxRow, "id">): void {

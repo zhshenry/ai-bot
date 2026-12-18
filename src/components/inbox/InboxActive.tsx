@@ -1,17 +1,11 @@
-// Under the inbox's lines: what else is going on, each opening where it is. What a team's person has to fix, and the
-// conversations at work, with the pin that keeps them open in the sidebar.
-import { Pin, PinOff } from "lucide-react";
 import type { InboxView } from "../../../shared/inbox";
 import { t } from "@/lib/i18n";
 import { type AppState } from "@/state/store";
 import { sameJson } from "@/state/same-json";
 import { useStoreSelector } from "@/state/store-select";
-import { useTeamPeople } from "@/state/team-people";
+import { useThreadRead } from "./use-thread-read";
+import { FinishedThreads, finishedThreads } from "./FinishedThreads";
 import { AttentionThreadRows, crossBotAttentionThreads, type AttentionThread, type OpenThread } from "../SidebarBotActivity";
-import { NeedsYouLine } from "../TeamOwner";
-import { setAttentionPinned, useAttentionPinned } from "./attention-pinned";
-import { closeInbox } from "@/state/inbox";
-import { inboxFixes } from "./inbox-view";
 import { useInboxJump } from "./use-inbox-actions";
 
 /** The conversations this list shows: the work in progress — at work, waiting on a teammate or on the person, or
@@ -61,37 +55,25 @@ export function unreadConversations(entries: readonly AttentionThread[], view?: 
   return entries.filter((entry) => entry.task.unread === true && !lined.has(entry.task.threadId)).length;
 }
 
-export function InboxActive({ view, current, exclude, onRead, reading }: {
-  view: InboxView | null; current?: OpenThread;
-  /** Conversations the pinned section at the top already shows: these lists leave them out so none appears twice. */
-  exclude?: ReadonlySet<string>;
-  onRead?: (entry: AttentionThread) => void;
-  reading?: ReadonlySet<string>;
+export function InboxArchive({ view, current, exclude, now }: {
+  view: InboxView | null; current?: OpenThread; exclude: ReadonlySet<string>; now: number;
 }) {
   const jump = useInboxJump();
-  const team = useTeamPeople();
-  const pinned = useAttentionPinned();
-  const entries = useStoreSelector((state) => inboxAttentionEntries(state, view).filter((entry) => !exclude?.has(entry.task.threadId)), sameJson);
-  const fixes = inboxFixes(team?.needsYou, view);
-  return (
-    <>
-      {fixes.length > 0 && (
-        <section data-inbox-fixes className="border-t border-hairline/40 px-1.5 py-1.5">
-          {fixes.map((item) => <NeedsYouLine key={`${item.kind}:${item.id}`} item={item} onOpened={closeInbox} />)}
-        </section>
-      )}
-      {(entries.length > 0 || pinned) && (
-        <section data-inbox-active aria-label={t("attention.title")} className="border-t border-hairline/40 px-1.5 py-1.5">
-          <div className="flex items-center gap-1 px-2 py-0.5">
-            <span className="min-w-0 flex-1 truncate text-[12px] font-medium text-ink-secondary">{t("attention.title")}</span>
-            <button type="button" data-inbox-pin onClick={() => setAttentionPinned(!pinned)} aria-label={t(pinned ? "attention.unpin" : "attention.pin")} title={t(pinned ? "attention.unpin" : "attention.pin")}
-              className="flex size-6 items-center justify-center rounded-md text-ink-secondary hover:bg-raised hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus">
-              {pinned ? <PinOff size={14} aria-hidden="true" /> : <Pin size={14} aria-hidden="true" />}
-            </button>
-          </div>
-          <AttentionThreadRows inset entries={entries} unreadDot current={current} onJump={jump} onRead={onRead} reading={reading} />
-        </section>
-      )}
-    </>
-  );
+  const { read, busy, error } = useThreadRead();
+  const { active, idle } = useStoreSelector(state => {
+    const bots = state.bots.filter(bot => bot.mainThreadId).map(bot => ({
+      ...bot, tasks: bot.tasks?.filter(task => task.threadId !== bot.mainThreadId && !exclude.has(task.threadId)),
+    }));
+    return {
+      active: inboxAttentionEntries({ bots, groups: [], pendingQueued: state.pendingQueued }, view).filter(entry => entry.task.unread && !entry.task.busy && entry.task.activity !== "working" && !entry.task.queued),
+      idle: finishedThreads(bots, [], state.pendingQueued, undefined, readNewsThreads(view)),
+    };
+  }, sameJson);
+  if (!active.length && !idle.length) return null;
+  return <details className="mx-4 border-t border-hairline/40 py-3 text-[13px] text-ink-secondary">
+    <summary className="cursor-pointer">{t("inbox.history.older")}</summary>
+    {error && <p role="alert">{error}</p>}
+    <AttentionThreadRows inset entries={active} unreadDot current={current} onJump={jump} onRead={read} reading={busy} />
+    <FinishedThreads rows={idle} now={now} current={current} onOpen={jump} />
+  </details>;
 }

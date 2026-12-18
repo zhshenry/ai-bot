@@ -1,12 +1,12 @@
-import { Check, CornerUpLeft, ExternalLink, Split, X, type LucideIcon } from "lucide-react";
+import { Check, CornerUpLeft, ExternalLink, MessageSquare, Shield, X, type LucideIcon } from "lucide-react";
 import type { InboxRow } from "../../../shared/inbox";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { InboxSender } from "../InboxLine";
 import { threadUpdatedLabel } from "../SidebarThreadRow";
-import { choicesLine, headlineOf, snippetOf } from "./inbox-answer";
-import { placeOf, quickActions, senderLabel, subjectOf, textOf, type QuickAction } from "./inbox-view";
+import { answerKindOf, choicesLine, headlineOf, snippetOf } from "./inbox-answer";
+import { placeOf, quickActions, senderLabel, settledLabel, subjectOf, textOf, type QuickAction } from "./inbox-view";
 
 const ACTION_LOOK: Record<QuickAction, { Icon: LucideIcon; label: LocaleKey }> = {
   allow: { Icon: Check, label: "approval.action.allowOnce" },
@@ -28,25 +28,27 @@ export function InboxRowItem({ row, now, onOpen, onAction, inCard = false }: {
   inCard?: boolean;
 }) {
   const subject = subjectOf(row);
-  const actions = quickActions(row);
+  const actions = inCard || row.tab === "info" && row.unread ? quickActions(row) : [];
   const sender = senderLabel(row);
   const place = placeOf(row);
   const headline = inCard ? "" : headlineOf(row);
   const choices = inCard ? null : choicesLine(row);
   const snippet = inCard || choices ? null : snippetOf(row);
-  const unreadish = row.unread || row.tab === "needs-you";
+  const request = row.tab === "needs-you";
+  const question = request && answerKindOf(row) === "question";
+  const history = row.tab === "done" || (!request && !row.unread);
+  const ActionIcon = question ? MessageSquare : Shield;
   return (
     <div data-inbox-row={row.id} data-tab={row.tab} data-unread={row.unread ? "" : undefined}
       className={cn("group relative flex min-w-0 items-center gap-2 pr-1.5 focus-within:bg-raised/70 hover:bg-raised/70",
         inCard ? (row.unread ? "bg-raised/45" : "bg-transparent") : "rounded-lg")}>
       <button type="button" onClick={() => onOpen(row)} title={[sender, inCard ? subject : headline, place].filter(Boolean).join(" · ")}
-        className={cn("flex min-w-0 flex-1 gap-2 pl-2.5 text-left text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60", inCard ? "items-center py-1.5" : "items-start py-2",
-          row.unread ? "font-semibold text-ink" : "font-normal text-ink-secondary")}>
-        {row.tab === "needs-you" ? <span data-inbox-waits className={cn("size-1.5 shrink-0 rounded-full", inCard ? "bg-warning" : "mt-[7px] bg-accent")} role="img" aria-label={t("inbox.waitsOnYou")} />
-          : !inCard && <span data-inbox-unread-dot={row.unread ? "" : undefined} aria-hidden="true" className={cn("mt-[7px] size-1.5 shrink-0 rounded-full", row.unread ? "bg-accent" : "bg-transparent")} />}
-        <span className={cn("shrink-0", !inCard && "mt-px")} aria-hidden="true"><InboxSender from={row.from} size={inCard ? 20 : 18} /></span>
+        className={cn("flex min-w-0 flex-1 gap-2 text-left text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/60", inCard ? "items-center py-1.5 pl-2.5" : "items-start gap-3 py-4",
+          inCard && row.unread ? "font-semibold text-ink" : "font-normal text-ink-secondary")}>
         {inCard ? (
           <>
+            {request && <span data-inbox-waits className="size-1.5 shrink-0 rounded-full bg-warning" role="img" aria-label={t("inbox.waitsOnYou")} />}
+            <InboxSender from={row.from} size={20} />
             <span className="w-[7.5rem] shrink-0 truncate">{row.from.name}</span>
             <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
               <span className="max-w-[45%] shrink-0 truncate">{subject}</span>
@@ -55,20 +57,25 @@ export function InboxRowItem({ row, now, onOpen, onAction, inCard = false }: {
             <span className="shrink-0 text-[11px] font-normal tabular-nums text-ink-tertiary group-focus-within:invisible group-hover:invisible">{threadUpdatedLabel(row.at, now)}</span>
           </>
         ) : (
-          <span className="min-w-0 flex-1 space-y-px">
-            <span className="flex items-baseline gap-1.5">
-              <span data-inbox-from className="min-w-0 shrink truncate font-semibold">{sender}</span>
-              {place && <span data-inbox-place className="min-w-0 flex-1 truncate text-[12px] font-normal text-ink-tertiary">{place}</span>}
-              <span className="ms-auto shrink-0 ps-1 text-[11px] font-normal tabular-nums text-ink-tertiary group-focus-within:invisible group-hover:invisible">{threadUpdatedLabel(row.at, now)}</span>
-            </span>
-            <span data-inbox-subject className={cn("block truncate text-[13px] font-semibold", unreadish ? "text-ink" : "text-ink-secondary")}>{headline}</span>
-            {choices ? (
-              <span data-inbox-choices className="flex min-w-0 items-center gap-1.5 text-[12px] font-normal text-ink-secondary">
-                <Split size={12} aria-hidden="true" className="shrink-0 rotate-180 text-warning" />
-                <span className="min-w-0 truncate">{choices}</span>
+          <>
+            <InboxSender from={row.from} size={history ? 24 : 36} />
+            <span className="min-w-0 flex-1 text-ink">
+              <span className="flex items-center gap-2">
+                <span data-inbox-from className="min-w-0 truncate font-medium">{sender}</span>
+                <span className="ms-auto shrink-0 text-[12px] font-normal tabular-nums text-ink-secondary">{threadUpdatedLabel(row.at, now)}</span>
+                {!history && !request && <span data-inbox-unread-dot aria-hidden="true" className="size-1.5 rounded-full bg-accent" />}
               </span>
-            ) : snippet && <span className="block truncate text-[12px] font-normal text-ink-tertiary">{snippet}</span>}
-          </span>
+              {place && <span data-inbox-place className="sr-only">{place}</span>}
+              <span data-inbox-subject className={cn("mt-1.5 line-clamp-2 break-words font-medium", history ? "text-[13px]" : "text-[15px] leading-[22px]")}>{headline}</span>
+              {choices && <span data-inbox-choices className="sr-only">{choices}</span>}
+              {history ? <span className="mt-1 block text-[12px] text-ink-secondary">{row.kind === "ask" ? settledLabel(row) : t("inbox.settled.read")}</span> :
+                snippet && <span className="mt-1 line-clamp-2 break-words text-[13px] font-normal text-ink-secondary">{snippet}</span>}
+              {request && <span data-inbox-waits className="mt-3 inline-flex min-h-8 items-center gap-2 rounded-full border border-hairline/70 bg-composer px-3 text-[13px] font-medium">
+                <ActionIcon size={15} className="text-ink-secondary" aria-hidden="true" />{t(question ? "inbox.answer" : "inbox.review")}
+              </span>}
+              {row.kind === "result" && <span className="mt-2 block font-normal text-accent-text">{t("inbox.report")}</span>}
+            </span>
+          </>
         )}
       </button>
       <span className={cn("absolute right-1.5 hidden items-center gap-0.5 rounded-md bg-raised group-focus-within:flex group-hover:flex", inCard ? "top-1/2 -translate-y-1/2" : "top-1.5")}>

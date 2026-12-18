@@ -122,6 +122,12 @@ describe("the row before its frame runs", () => {
     expect(markup).not.toContain("<iframe");
   });
 
+  it("hides old missing MCP pages without rendering the raw tool data", () => {
+    const message = { ...row(mcpPayload({ doc: "", blocked: "unavailable" })), text: '{"login":"fixture"}' };
+    expect(renderToStaticMarkup(view(message))).not.toMatch(/data-app=|fixture/);
+    expect(renderToStaticMarkup(view(message, true))).not.toMatch(/data-app=|fixture/);
+  });
+
   it("names the server an MCP app came from", () => {
     expect(renderToStaticMarkup(view(row(mcpPayload())))).toContain("App from Excalidraw");
   });

@@ -38,7 +38,7 @@ import type {
   TextGenerationOptions,
 } from "../contracts.ts";
 import { appMountFor, customServerGate, gateQueryTools, gateServer, limitUngatedOutput, mcpStdioServer } from "../mcp-gate-config.ts";
-import { githubRoute } from "../github/mcp-network.ts";
+import { githubMcp, remoteRoute } from "../github/mcp-network.ts";
 import { hostedMcpQueryKey } from "../../shared/hosted-mcp.ts";
 import { canUseMcpServer } from "../../shared/tool-scope.ts";
 import { assertToolScopeSupported } from "../../shared/tool-scope-support.ts";
@@ -1043,7 +1043,7 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
       const botOwned = new Set<string>();
       for (const [name, server] of Object.entries(turn.integrations?.custom ?? {})) {
         if (Object.hasOwn(mcpServers, name)) continue;
-        mcpServers[name] = "url" in server && (hostedMcpQueryKey(server.url) || githubRoute(server.url, turnEnvironment))
+        mcpServers[name] = "url" in server && (hostedMcpQueryKey(server.url) || (githubMcp(server.url) && remoteRoute(server.url, turnEnvironment)))
           ? mcpStdioServer(server, { nodeEnv: NODE_ENV_FLAG, sourceEnv: turnEnvironment }) ?? { ...server }
           : { ...server };
         botOwned.add(name);
@@ -1063,6 +1063,12 @@ export const ClaudeDriver: ProviderDriver<ClaudeConfig> = {
         if (gated) mcpServers[name] = { ...gated, ...((mcpServers[name] as { alwaysLoad?: unknown })?.alwaysLoad === true ? { alwaysLoad: true } : {}) };
       }
       allowed.splice(0, allowed.length, ...allowed.filter((name) => Object.hasOwn(mcpServers, name.slice("mcp__".length).split("__")[0]!)));
+      for (const name of botOwned) {
+        const server = turn.integrations?.custom?.[name];
+        if (server && "url" in server && (mcpServers[name] as { url?: unknown } | undefined)?.url === server.url && remoteRoute(server.url, turnEnvironment)) {
+          mcpServers[name] = mcpStdioServer(server, { nodeEnv: NODE_ENV_FLAG, sourceEnv: turnEnvironment }) ?? mcpServers[name]!;
+        }
+      }
       const ownHttp = claudeOwnMcpOverHttp(mcpServers); // AI Bot's own servers by URL where that setting is on: no proxy process each
       // Full access keeps ask_user: native bypass skips permission prompts, not questions.
       let broker: Awaited<ReturnType<typeof createPermissionBroker>> | undefined;

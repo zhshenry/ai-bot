@@ -26,6 +26,7 @@ interface QueueEntry {
     replyToId?: string;
     sendId?: string;
     dataContext?: Message["dataContext"];
+    setup?: "guide" | "explicit";
     reason?: SteerQueueReason;
     blockedBy?: "images";
     /** Queued by a bot running unattended: the drained turn inherits it (a queue is a delay, not a person at the keyboard). */
@@ -111,6 +112,7 @@ export function queueSteeredMessage(
   threadId: string,
   text: string,
   options: { prompt?: string; replyToId?: string; sendId?: string; blockedBy?: "images"; dataContext?: Message["dataContext"]; reason?: SteerQueueReason; unattended?: boolean; peerAsk?: Message["peerAsk"]; origin?: WorkOrigin; sender?: ResolvedSender; trigger?: UsageTrigger; callId?: string; via?: "call"; reaction?: string; fromApp?: Message["fromApp"]; relay?: Message["relay"]; rowId?: string; first?: boolean; queuedAt?: number; mentions?: string[]; aheadOfOthers?: string } = {},
+  setup?: "guide" | "explicit",
 ): QueuedSteer {
   const id = newId();
   const entry = queues.get(threadId) ?? { botId, items: [] };
@@ -122,6 +124,7 @@ export function queueSteeredMessage(
     replyToId: options.replyToId,
     sendId: options.sendId,
     dataContext: options.dataContext,
+    ...(setup ? { setup } : {}),
     reason: options.reason,
     ...(options.blockedBy ? { blockedBy: options.blockedBy } : {}),
     unattended: options.unattended,
@@ -221,6 +224,7 @@ export function drainSteeredMessages(
           replyToId: item.replyToId,
           sendId: item.sendId,
           ...(item.dataContext ? { dataContext: item.dataContext } : {}),
+          ...(item.setup === "guide" ? { setupGuide: true } : item.setup === "explicit" ? { setupRequest: true } : {}),
           queueId: item.messageId,
           peerAsk: item.peerAsk,
           sender: item.sender,
@@ -258,6 +262,7 @@ export function drainSteeredMessages(
 
 /** Who sent it, provenance included: a bot's own work never merges with a person's texts, nor a spoken line with a typed one. */
 function coalesceIdentity(item: QueueEntry["items"][number]): string {
+  if (item.setup) return `setup:${item.messageId}`;
   if (item.peerAsk?.incident) return "incident";
   if (item.peerAsk) return `peer:${item.peerAsk.botId}:${item.unattended === true ? "unattended" : "attended"}:${JSON.stringify(item.origin ?? null)}`;
   if (item.unattended === true) return "unattended";

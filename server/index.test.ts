@@ -8981,7 +8981,7 @@ describe("harness HTTP API", () => {
       }
     });
 
-    it("runs the person's next line as setup while keeping their words and leaving other bots alone", async () => {
+    it("guides just one free-form turn without asserting consent or rewriting the person's words", async () => {
       const bot = await blankBot("Next line");
       const other = await blankBot("Elsewhere");
       try {
@@ -8990,15 +8990,19 @@ describe("harness HTTP API", () => {
         expect(elsewhere.systemPrompt).not.toContain("The user explicitly asked you to set yourself up");
         expect(await task(bot.id, bot.threadId)).toMatchObject({ setupRequest: expect.any(Object) });
 
-        const setup = await turn(bot.id, "sort my inbox every morning", bot.threadId);
-        expect(piInstructions(setup)).toContain("The user explicitly asked you to set yourself up");
-        expect(userText(setup)).toContain("Set yourself up for this job: sort my inbox every morning");
+        const setup = await turn(bot.id, "What is the weather today?", bot.threadId);
+        expect(piInstructions(setup)).toContain("This is not consent to configure anything");
+        expect(piInstructions(setup)).not.toContain("The user explicitly asked you to set yourself up");
+        expect(userText(setup)).toContain("What is the weather today?");
+        expect(userText(setup)).not.toContain("Set yourself up for this job");
         expect(userText(setup)).not.toContain("/setup");
         const line = (await messages(bot.threadId)).find((row) => row.role === "user");
-        expect(line).toMatchObject({ text: "sort my inbox every morning", setupRequest: true });
+        expect(line).toMatchObject({ text: "What is the weather today?", setupGuide: true });
+        expect(line.setupRequest).toBeUndefined();
         expect((await task(bot.id, bot.threadId))?.setupRequest).toBeUndefined();
 
         const after = await turn(bot.id, "thanks", bot.threadId);
+        expect(piInstructions(after)).not.toContain("This is not consent to configure anything");
         expect(after.systemPrompt).not.toContain("The user explicitly asked you to set yourself up");
       } finally {
         await api("POST", `/api/bots/${other.id}/interrupt`);
@@ -9017,6 +9021,26 @@ describe("harness HTTP API", () => {
         const plain = await turn(bot.id, "sort my inbox every morning", bot.threadId);
         expect(plain.systemPrompt).not.toContain("The user explicitly asked you to set yourself up");
         expect(userText(plain)).not.toContain("Set yourself up for this job");
+      } finally {
+        await api("POST", `/api/bots/${bot.id}/interrupt`);
+        await api("DELETE", `/api/bots/${bot.id}`);
+      }
+    });
+
+    it("uses explicit setup when a preset replaces the free-form guide", async () => {
+      const bot = await blankBot("Preset");
+      try {
+        const path = `/api/bots/${bot.id}/setup-request`;
+        const threadId = bot.threadId;
+        expect((await api("POST", path, { threadId })).status).toBe(200);
+        rmSync(piTracePath(threadId), { force: true });
+        const preset = await api("POST", path, { threadId, text: "Email, calendar and messages" });
+        expect(preset.body.message).toMatchObject({ setupRequest: true });
+        const seen = await readJsonFileWhenReady<Seen>(piTracePath(threadId), 15_000);
+        await releaseTurn(bot.id);
+        expect(piInstructions(seen)).toContain("The user explicitly asked you to set yourself up");
+        expect(userText(seen)).toContain("Set yourself up for this job: Email, calendar and messages");
+        expect((await task(bot.id, threadId))?.setupRequest).toBeUndefined();
       } finally {
         await api("POST", `/api/bots/${bot.id}/interrupt`);
         await api("DELETE", `/api/bots/${bot.id}`);
@@ -9100,7 +9124,7 @@ describe("harness HTTP API", () => {
       }
     });
 
-    it("reads the line as a typed /setup would, with the Data tab's context after the words, and an edit of it sets up again", async () => {
+    it("keeps free text and Data context intact through guidance and edits", async () => {
       const bot = await blankBot("Edited setup");
       try {
         expect((await api("POST", `/api/bots/${bot.id}/setup-request`, { threadId: bot.threadId })).status).toBe(200);
@@ -9108,16 +9132,18 @@ describe("harness HTTP API", () => {
         expect((await api("POST", `/api/bots/${bot.id}/messages`, { text: "sort my inbox", threadId: bot.threadId, dataContext: { cardId: "c_1" } })).status).toBe(202);
         const first = await readJsonFileWhenReady<Seen>(piTracePath(bot.threadId), 15_000);
         await releaseTurn(bot.id);
-        expect(userText(first)).toContain("Set yourself up for this job: sort my inbox\n\n<data-context>");
+        expect(userText(first)).toContain("</data-context>\n\nsort my inbox");
+        expect(userText(first)).not.toContain("Set yourself up for this job");
         expect(userText(first)).toContain('"cardId":"c_1"');
         const line = (await messages(bot.threadId)).find((row) => row.role === "user");
         rmSync(piTracePath(bot.threadId), { force: true });
         expect((await api("POST", `/api/bots/${bot.id}/messages/${line.id}/edit`, { text: "sort my inbox and my calendar", threadId: bot.threadId })).status).toBe(202);
         const edited = await readJsonFileWhenReady<Seen>(piTracePath(bot.threadId), 15_000);
         await releaseTurn(bot.id);
-        expect(edited.systemPrompt).toContain("The user explicitly asked you to set yourself up");
-        expect(userText(edited)).toContain("Set yourself up for this job: sort my inbox and my calendar");
-        expect((await messages(bot.threadId)).find((row) => row.role === "user" && row.text === "sort my inbox and my calendar")).toMatchObject({ setupRequest: true });
+        expect(piInstructions(edited)).toContain("This is not consent to configure anything");
+        expect(userText(edited)).toContain("sort my inbox and my calendar");
+        expect(userText(edited)).not.toContain("Set yourself up for this job");
+        expect((await messages(bot.threadId)).find((row) => row.role === "user" && row.text === "sort my inbox and my calendar")).toMatchObject({ setupGuide: true });
       } finally {
         await api("POST", `/api/bots/${bot.id}/interrupt`);
         await api("DELETE", `/api/bots/${bot.id}`);

@@ -2,6 +2,7 @@
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { t } from "@/lib/i18n";
 import type { Bot } from "@/state/store";
 
 const fixture = vi.hoisted(() => ({ team: false, request: vi.fn() }));
@@ -19,9 +20,10 @@ const mount = () => act(async () => root.render(createElement(MemoryDialog, { bo
 const tab = (name: string) => [...host.querySelectorAll<HTMLButtonElement>('[role="tab"]'), ...document.querySelectorAll<HTMLButtonElement>('[role="tab"]')].find((node) => node.textContent === name)!;
 const click = (element: HTMLElement) => act(async () => element.click());
 const press = (element: HTMLElement, key: string, shiftKey = false) => act(async () => { element.dispatchEvent(new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true })); });
+const detail = () => document.querySelector<HTMLTextAreaElement>('textarea[aria-label="Detail"]')!;
 const field = (name: string) => document.querySelector<HTMLInputElement>(`input[aria-label="${name}"]`)!;
-const type = (element: HTMLInputElement, value: string) => act(() => {
-  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(element, value);
+const type = (element: HTMLInputElement | HTMLTextAreaElement, value: string) => act(() => {
+  Object.getOwnPropertyDescriptor(element instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, "value")!.set!.call(element, value);
   element.dispatchEvent(new Event("input", { bubbles: true }));
 });
 
@@ -33,7 +35,21 @@ beforeEach(() => {
 });
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
 
-it("defaults to this Bot, loads shared notes on demand and keeps both drafts in one dialog", async () => {
+it("keeps a single Done button and shows the active scope's help beside the tabs", async () => {
+  await mount();
+  const done = document.querySelector<HTMLButtonElement>("footer button")!;
+  const help = () => document.querySelector('header [role="tooltip"]')?.textContent;
+  expect(help()).toBe(t("memoryPage.description"));
+  expect(done.closest("footer")?.textContent).toBe(t("common.done"));
+  await click(tab("All Bots"));
+  expect(help()).toBe(t("teamMemory.description"));
+  expect(document.querySelector("footer button")).toBe(done);
+  expect(done.closest("footer")?.textContent).toBe(t("common.done"));
+  await click(done);
+  expect(close).toHaveBeenCalledOnce();
+});
+
+it("defaults to this Bot, loads shared notes on demand and protects dirty drafts in one dialog", async () => {
   await mount();
   expect(tab("This Bot").getAttribute("aria-selected")).toBe("true");
   expect(fixture.request).not.toHaveBeenCalled();
@@ -41,12 +57,19 @@ it("defaults to this Bot, loads shared notes on demand and keeps both drafts in 
   privateNotes.value = "Keep my private draft";
   await click(tab("All Bots"));
   const add = [...document.querySelectorAll<HTMLButtonElement>("button")].find((node) => node.textContent?.includes("Add an entry"))!;
-  await click(add); await type(field("Name"), "Shared draft"); await type(field("Detail"), "Keep this shared draft too");
+  await click(add); await type(field("Name"), "Shared draft"); await type(detail(), "Keep this shared draft too");
   await click(tab("This Bot"));
+  expect(document.querySelector('[role="alertdialog"]')).toBeTruthy();
+  expect(tab("All Bots").getAttribute("aria-selected")).toBe("true");
+  await click([...document.querySelectorAll("button")].find(node => node.textContent === "Keep editing")!);
+  expect(field("Name").value).toBe("Shared draft"); expect(detail().value).toBe("Keep this shared draft too");
+  await click(tab("This Bot"));
+  await click([...document.querySelectorAll("button")].find(node => node.textContent === "Discard changes")!);
   expect(privateNotes.value).toBe("Keep my private draft");
   expect(privateNotes.closest("[hidden]")).toBeNull();
   await click(tab("All Bots"));
-  expect(field("Name").value).toBe("Shared draft"); expect(field("Detail").value).toBe("Keep this shared draft too");
+  expect(detail()).toBeNull();
+  expect(document.querySelector("footer button")?.textContent).toBe(t("common.done"));
   expect(fixture.request.mock.calls.map(([path]) => path)).toEqual(["/api/account-memory"]);
   expect(document.querySelectorAll('[aria-modal="true"]')).toHaveLength(1);
 });
@@ -64,18 +87,46 @@ it("supports tab keys, input methods and closing the native kind picker first", 
     await act(async () => { field("Name").dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true, ...ime })); });
     expect(close).not.toHaveBeenCalled();
   }
-  const done = [...document.querySelectorAll<HTMLButtonElement>("button")].find((node) => node.textContent === "Done")!;
+  expect(document.querySelector("footer")).toBeNull();
+  const done = [...document.querySelectorAll<HTMLButtonElement>("button")].find((node) => node.textContent === "Cancel")!;
   const exit = document.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!;
   done.focus(); await press(done, "Tab"); expect(document.activeElement).toBe(exit);
   await press(exit, "Tab", true); expect(document.activeElement).toBe(done);
+  await press(field("Name"), "Escape"); expect(close).not.toHaveBeenCalled();
   await press(tab("All Bots"), "Home"); expect(document.activeElement).toBe(tab("This Bot"));
   await press(tab("This Bot"), "End"); expect(document.activeElement).toBe(tab("All Bots"));
   await press(tab("All Bots"), "Escape"); expect(close).toHaveBeenCalledOnce();
 });
 
+it("saves shared edits by revision, with read-only sources and a visible length limit", async () => {
+  const entry = { id: "e1", name: "CRM", detail: "Sales", kind: "term", status: "accepted", revision: "r1",
+    aliases: [], source: { botName: "Scout", at: 1000 } };
+  fixture.request.mockResolvedValue({ entries: [entry], loadedIds: ["e1"] });
+  await mount();
+  await click(tab("All Bots"));
+  const panel = document.querySelector<HTMLElement>('[role="tabpanel"]:not([hidden])')!;
+  await click(panel.querySelector('button[aria-label="View record details"]')!);
+  expect(panel.textContent).toContain("Scout");
+  await click([...panel.querySelectorAll("button")].find(button => button.textContent === "Edit")!);
+  expect(detail().value).toBe("Sales");
+  await type(field("Name"), "Customer records");
+  await type(detail(), "A".repeat(601));
+  const save = panel.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  expect(save.disabled).toBe(true);
+  expect(panel.querySelector('[role="alert"]')?.textContent).toContain("600");
+  await type(detail(), "B".repeat(600));
+  expect(fixture.request).toHaveBeenCalledTimes(1);
+  await click(save);
+  const [url, init] = fixture.request.mock.calls[1];
+  expect([url, init.method]).toEqual(["/api/account-memory/e1", "PATCH"]);
+  expect(JSON.parse(init.body)).toEqual({ name: "Customer records", detail: "B".repeat(600), expectedRevision: "r1" });
+  expect(detail()).toBeNull();
+});
+
 it("retains the existing team boundary without offering account shared memory", async () => {
   fixture.team = true; await mount();
   expect(document.querySelector('[role="tablist"]')).toBeNull();
+  expect(document.querySelector('header [role="tooltip"]')).toBeNull();
   expect(document.querySelector('textarea[aria-label="Private notes"]')).not.toBeNull();
   expect(fixture.request).not.toHaveBeenCalled();
 });

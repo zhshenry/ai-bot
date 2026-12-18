@@ -68,6 +68,8 @@ it("on a Team Cloud shows the person's own notes, topics included, as text they 
   try {
     await act(async () => root.render(createElement(MemoryPage, { bot, derived: {} as never })));
     await settle();
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-memory-scope="memory/food.md"] button')!.click());
+    await act(async () => host.querySelector<HTMLButtonElement>('[data-memory-scope="memory/food.md"] [data-memory-edit]')!.click());
     expect(field("memory/food.md")?.value).toBe("- Ada's favourite fruit is durian\n");
     expect(host.textContent).toContain("food");
     expect(host.textContent).not.toContain(t("memoryPage.description"));
@@ -79,6 +81,9 @@ it("on a Team Cloud shows the person's own notes, topics included, as text they 
       element.dispatchEvent(new Event("input", { bubbles: true }));
     });
     await act(async () => { vi.advanceTimersByTime(1_000); });
+    await settle();
+    expect(files["memory/food.md"]).toContain("durian");
+    await act(async () => host.querySelector<HTMLButtonElement>('button[type="submit"]')!.click());
     await settle();
     expect(files["memory/food.md"]).toBe("");
     expect(calls).toContainEqual(["PUT", "/api/bots/scout/memory/mine/file"]);

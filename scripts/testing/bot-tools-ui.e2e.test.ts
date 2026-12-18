@@ -27,7 +27,7 @@ describe("bot setup and tools in the real renderer", () => {
     await waitForExit(child, { graceMs: 30_000 });
   });
 
-  (enabled ? it : it.skip)("makes bots at once and configures per-bot MCP access", async () => {
+  (enabled ? it : it.skip)("makes bots at once and keeps MCP restrictions without listing Bot switches", async () => {
     let stdout = "";
     let stderr = "";
     child = spawnUi();
@@ -53,7 +53,6 @@ describe("bot setup and tools in the real renderer", () => {
         await evaluate("document.querySelector('[data-apps-filter=mcp]:not([aria-pressed=true])')?.click(); true");
       }
       await expect.poll(() => evaluate("Boolean(document.querySelector('[data-mcp-servers]'))"), { timeout: 10_000 }).toBe(true);
-      await evaluate("document.querySelector('[data-app-bot-access=fixture]:not([open]) summary')?.click(); true");
     };
     const dialogCount = () => evaluate("document.querySelectorAll('[role=dialog]').length");
     const original = await bots();
@@ -137,16 +136,18 @@ describe("bot setup and tools in the real renderer", () => {
     expect(checked).toMatchObject({ ok: true });
     await click("Refresh MCP servers");
     await press("Escape");
-    const useFixture = `${created[0].name} can use fixture`;
-    const fixtureSwitch = () => evaluate(`document.querySelector(${JSON.stringify(`[aria-label="${useFixture}"]`)})?.getAttribute('aria-checked') ?? null`);
+    const restricted = await fetch(`${info.url}/api/bots/${created[0].id}`, {
+      method: "PATCH", headers: { "content-type": "application/json", origin: info.url }, body: JSON.stringify({ mcpServers: [] }),
+    });
+    expect(restricted.ok).toBe(true);
     await openApps();
-    await expect.poll(fixtureSwitch, { timeout: 10_000 }).toBe("true");
-    await expect.poll(() => evaluate(`document.querySelector(${JSON.stringify(`[aria-label="${useFixture}"]`)})?.disabled`), { timeout: 10_000 }).toBe(false);
-    await click(useFixture);
-    await expect.poll(async () => (await bots()).find((bot) => bot.id === created[0].id)?.mcpServers, { timeout: 10_000 }).toEqual([]);
+    await expect.poll(snapshot, { timeout: 10_000 }).toContain("Turn fixture off");
+    expect(await evaluate("Boolean(document.querySelector('[data-app-bot-access]'))")).toBe(false);
+    expect(await snapshot()).not.toContain(`${created[0].name} can use fixture`);
     await press("Escape");
     await openApps();
-    await expect.poll(fixtureSwitch, { timeout: 10_000 }).toBe("false");
+    await expect.poll(snapshot, { timeout: 10_000 }).toContain("Turn fixture off");
+    expect((await bots()).find(bot => bot.id === created[0].id)?.mcpServers).toEqual([]);
 
     // New bot from above settings puts the new bot's chat in front: no
     // modal is left behind to hold the focus.

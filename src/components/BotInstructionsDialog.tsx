@@ -9,11 +9,13 @@ import { t } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import { imeComposing } from "@/lib/send-key";
 
-export function BotInstructionsDialog({ bot, onClose, inline = false, title, description, headerContent, className, children }: { bot: Bot; onClose: () => void; inline?: boolean; title?: string; description?: string; headerContent?: ReactNode; className?: string; children?: ReactNode }) {
+export function BotInstructionsDialog({ bot, onClose, inline = false, title, description, headerContent, className, children, hideFooter, onEscape }: { onEscape?: () => void; hideFooter?: boolean; bot: Bot; onClose: () => void; inline?: boolean; title?: string; description?: string; headerContent?: ReactNode; className?: string; children?: ReactNode }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
 
+  const escapeRef = useRef(onEscape);
+  escapeRef.current = onEscape;
   const close = useCallback(() => onCloseRef.current(), []);
 
   useEffect(() => {
@@ -24,13 +26,13 @@ export function BotInstructionsDialog({ bot, onClose, inline = false, title, des
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.defaultPrevented || imeComposing(event)) return;
       const nativeSelect = event.target instanceof Element ? event.target.closest("select") : null;
-      if (event.key === "Escape" && (nativeSelect?.matches(":open") || dialogRef.current?.querySelector('[aria-haspopup][aria-expanded="true"]'))) return;
+      if (event.key === "Escape" && (nativeSelect?.matches(":open") || dialogRef.current?.querySelector('[aria-haspopup][aria-expanded="true"], [role="tooltip"]:popover-open'))) return;
       const owner = event.target instanceof Element ? event.target.closest('[role="dialog"], [role="alertdialog"], [role="menu"]') : null;
       if (owner && owner !== dialogRef.current && !dialogRef.current?.contains(owner)) return;
       if (event.key === "Escape") {
         event.preventDefault();
         event.stopPropagation();
-        close();
+        (escapeRef.current ?? close)();
         return;
       }
       if (event.key !== "Tab") return;
@@ -123,12 +125,12 @@ export function BotInstructionsDialog({ bot, onClose, inline = false, title, des
           ))}
         </div>
 
-        <footer className="flex items-center justify-between gap-4 border-t border-hairline/40 px-6 py-4 sm:px-8">
+        {!hideFooter && <footer className="flex items-center justify-between gap-4 border-t border-hairline/40 px-6 py-4 sm:px-8">
           <span className="min-w-0 text-[13px] leading-5 text-ink-secondary">{description ?? (!title && t("botIdentity.dialog.contextHelp"))}</span>
           <button type="button" onClick={close} className="rounded-lg bg-control px-3.5 py-2 text-[13px] font-medium text-ink hover:bg-raised-hover">
             {t("common.done")}
           </button>
-        </footer>
+        </footer>}
       </div>
     </div>
   );

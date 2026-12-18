@@ -1,5 +1,59 @@
 # AI Bot 需求文档规范与总表
 
+2026-12-18 · REL020 [CodeAI 窗口与 Codex 原会话跳转](shared/rel020-desktop-app-connections-and-checkin/codeai-window-20261218.md)已完成开发与隔离验证，CodeAI 窗口按能力适配升级。真实桌面客户端、新版升级及发行待验。
+
+2026-12-18 · REL020 [果办云端只读与本地停止](shared/rel020-desktop-app-connections-and-checkin/qa.md#果办云端只读与本地停止)已在源码实现并通过隔离测试。回收站因关联影响无法确认而拦截。尚未真实联调或发布。
+
+2026-12-18 · REL007 [华为云 WeLink 桌面核查与会议原型](shared/rel007-domestic-app-catalog-and-im-channels/proposal.md#华为云-welink-桌面核查与会议原型)已完成本机协议登记核对及模拟群路由、会议验证，未接入真实服务。
+
+2026-12-18 · REL005 [简洁模型菜单第二次收窄](shared/rel005-upstream-retirement-and-identity/qa-model-menu-compact-20261215.md#第二次收窄)从 288px 调整到 256px。209 项定向测试及五组隔离界面通过，未发布。
+
+2026-12-17 · REL012 [对话创建任务的进度](shared/rel012-routine-scheduling-alignment/proposal.md#对话创建任务的进度)支持保存初始进度，拦截常见的辅助文件写入，任务卡显示存储说明。已在本机隔离环境验证，未发布。
+
+2026-12-17 · REL005 [添加授权草稿](shared/rel005-upstream-retirement-and-identity/qa-working-folder-dialog-20261215.md#添加授权草稿)已在本地实现。工作文件夹可回到当前 Bot 聊天预填只读申请，保留原草稿，用户手动发送。204 项定向测试及三种窗口隔离验证通过，未发布。
+
+2026-12-17 · REL007 [飞书多维表格](shared/rel007-domestic-app-catalog-and-im-channels/proposal.md#飞书多维表格)接入本地 Pi Bot 和指定飞书私聊。隔离验证通过，真实权限、安装和发行待验。
+
+2026-12-17 · REL005 [发送气泡稳定性](shared/rel005-upstream-retirement-and-identity/proposal.md#发送气泡稳定性)已在本地修复。隔离 Chrome 确认单条消息仅播放一次入场动画，未发布。
+
+2026-12-17 · REL005 [新 Bot 设置引导](shared/rel005-upstream-retirement-and-identity/proposal.md#新-bot-设置引导)已区分自由输入和明确设置。专项测试和隔离浏览器验证通过，未安装或发布。
+
+2026-12-17 · REL007 [应用目录标题](shared/rel007-domestic-app-catalog-and-im-channels/proposal.md#应用目录标题)移除重复说明，调整搜索框高度和聚焦外圈，定向测试通过，未发布。
+
+2026-12-17 · REL012 [本机任务的授权来源](shared/rel012-routine-scheduling-alignment/proposal.md#本机任务的授权来源)已在开发环境实现，新建时登记已确认的任务，旧任务可在详情逐项确认。隔离验证通过，未发布。
+
+2026-12-17 · REL020 [果办 OfficeAce 独立连接](shared/rel020-desktop-app-connections-and-checkin/qa.md#果办-officeace-独立连接) 已在开发源码接入本地会话和任务回查，隔离验证通过。真实厂商窗口与发布待验。
+
+REL020 · 2026-12-17 [CodeAI 新会话任务结果与登记](shared/rel020-desktop-app-connections-and-checkin/codeai-outcomes-20261217.md)已实现并隔离验证，待真实客户端与发行验收。
+
+2026-12-17 · REL019 [聊天里的自动审批摘要](shared/rel019-tool-approval-and-file-protection/qa.md#聊天里的自动审批摘要)已在开发环境实现。连续的已处理审批可展开查看，待确认的操作保持单独展示，未发布。
+
+2026-12-17 · REL007 [飞书扫码与本人配对](shared/rel007-domestic-app-catalog-and-im-channels/proposal.md#飞书扫码与本人配对)进入开发源码。飞书保留手动配置，微信与飞书在可核验时配对扫码人。真实平台授权与发行另验。
+
+2026-12-17 · REL005 [新 Bot 设置提示](shared/rel005-upstream-retirement-and-identity/proposal.md#新-bot-设置提示)已更新简体中文标签和输入框提示，隔离验证通过，未发布。
+
+2026-12-17 · REL018 [记忆阅读与编辑](shared/rel018-bot-memory-simplification/memory-editor-20261217.md)已在开发源码实现。常用内容与主题分区阅读，私有文档和共享条目均可直接编辑并确认保存。范围说明移至页签旁的问号，两个阅读页共用「完成」按钮。定向测试和隔离界面验证通过，未安装或发布。
+
+2026-12-17 · REL012 [定时任务回执与回复](shared/rel012-routine-scheduling-alignment/proposal.md#定时任务回执与回复)已在开发源码实现。任务状态和 Bot 回复分开呈现，可在主聊天展开执行时间线。[隔离验证](shared/rel012-routine-scheduling-alignment/qa.md#定时任务回执与回复)已完成，未安装或发布。
+
+2026-12-17 · REL005 [工具来源与授权回执](shared/rel005-upstream-retirement-and-identity/proposal.md#工具来源与授权回执)区分连接器、本机工具及浏览器，单条回执可直接展开。本地实现与隔离验证通过，尚未发布。
+
+2026-12-17 · REL007 [飞书长连接启动](shared/rel007-domestic-app-catalog-and-im-channels/proposal.md#飞书长连接启动)已修复打包产物中的 SDK 加载并细分错误提示。隔离打包验证通过，真实平台与发行另验。
+
+2026-12-17 · REL007 [消息渠道状态查询](shared/rel007-domestic-app-catalog-and-im-channels/proposal.md#消息渠道状态查询)已在开发源码实现。桌面聊天可查询 QQ、微信、飞书的连接及当前 Bot 接待情况。隔离验证通过，真实平台和发版另验。
+
+2026-12-17 · REL005 [跨页面授权提醒](shared/rel005-upstream-retirement-and-identity/proposal.md#跨页面授权提醒)已在本地接入浮窗、离开补提醒、桌面通知与收件箱计数。隔离验证通过，未发布。
+
+2026-12-17 · REL007 [应用详情精简](shared/rel007-domestic-app-catalog-and-im-channels/proposal.md)移除通用 Bot 使用名单，保留 CodeHub 原授权区及已有访问限制。已做隔离验证，尚未发布。
+
+2026-12-17 · REL007 [QQ 消息扩展](shared/rel007-domestic-app-catalog-and-im-channels/proposal.md)已在开发源码接入群聊 @、多媒体及私聊例行结果推送。已做隔离验证，真实平台与发行另验。
+
+2026-12-17 · REL005 [单条工具授权详情](shared/rel005-upstream-retirement-and-identity/proposal.md#单条工具授权详情)已在本地实现。已处理的单条工具回执点一次「详情」即可查看原始记录，保留卡片样式和授权规则。隔离验证通过，尚未发布。
+
+2026-12-17 · REL022 [远程 MCP 网络诊断与恢复](shared/rel022-connector-capabilities-and-automation-reliability/mcp-network-20261217.md)和[工具卡片修复](shared/rel022-connector-capabilities-and-automation-reliability/mcp-card-20261217.md)已做隔离验证，尚未发版。
+
+2026-12-17 · REL002 [发布验证与返工记录](shared/rel002-release-and-issue-workflow/proposal.md#发布验证与返工记录)已在开发工作区接入[并行开发交接](shared/rel002-release-and-issue-workflow/proposal.md#并行开发交接)、推送前核对、CI 并行和耗时记录，补充了[项目规范保护](../standards/README.md#项目规范保护)要求。远端执行与下次实际发布待验。
+
 2026-12-17 · [v0.2.4-rc.7](https://github.com/zhshenry/ai-bot/releases/tag/v0.2.4-rc.7) 已预发布。Git 操作回执、未读提醒、定时任务和连接应用等变更及实测范围见[验收记录](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果)。
 
 2026-12-17 · REL022 [GitHub MCP 网络](shared/rel022-connector-capabilities-and-automation-reliability/github-mcp-network-20261217.md)已在开发源码支持 Windows 系统代理与 PAC、区分认证和网络异常、保留已保存密钥重新检测。已做隔离验证，未发布。
@@ -107,6 +161,8 @@
 2026-12-15：REL005 [记忆说明移至标题区](shared/rel005-upstream-retirement-and-identity/qa-memory-header-20261215.md)将原说明放在 Bot 名称下方并随标题固定，正文去重。37 项定向、完整类型、范围 Lint 及四组中英文宽窄／短窗实测通过；标准交接仍被两处并行 UI 文件的三项公共守卫阻断，未就绪。原件及当前范围以专项最终状态为准，未更新安装版或发布。
 
 2026-12-15：REL022 [WeClaw Desktop 兼容修复](shared/rel022-connector-capabilities-and-automation-reliability/weclaw-desktop-compatibility-20261215.md)已补可信宿主发现、复合分组映射及准确错误；1,038 项相关回归、类型、Lint、独立 bundle 通过，15 文件指纹稳定。标准交接受另外两处 UI 文件的三项公共守卫失败阻塞，未就绪。多组发送与当前厂商原生登记仍待[内网协议核查](shared/rel022-connector-capabilities-and-automation-reliability/weclaw-intranet-check-20261215.md)，未更新安装版或发布。
+
+2026-12-17 · REL005 [工作文件夹弹窗尺寸](shared/rel005-upstream-retirement-and-identity/proposal.md#概览工作文件夹弹窗--2026-12-15)已固定。授权列表展开和收起时外框与按钮不移动，两段说明可悬停或聚焦标题旁的问号查看。四种窗口隔离验证通过，尚未发布。
 
 2026-12-15：REL005 [概览工作文件夹弹窗](shared/rel005-upstream-retirement-and-identity/qa-working-folder-dialog-20261215.md)复用原文件／授权编辑器，保留背景概览、聊天和滚动，修复遮罩关闭的焦点返回。111 项定向及六组实际界面通过；标准交接前置已知桌面消费者仍有一项独立失败，后续必需检查未执行，源码未就绪。后续已修复原型清理 Lint，完整 Lint 与三个清理场景通过，两处并行资料库菜单守卫的只读复核及补充回执见[清理补记](shared/rel005-upstream-retirement-and-identity/evidence/working-folder-dialog-20261215/cleanup-lint-fix-20261215/result.md)。原记录保留；未更新安装版或发布。
 
@@ -366,13 +422,14 @@ proposal.md 是具体需求的唯一入口，README.md 用于总表和分类导�
 | REL016 | 对话压缩的信息保留与成本观测 | [proposal.md](shared/rel016-context-compaction-fidelity/proposal.md) | 🟡 压缩进度与检查点恢复增量随 v0.2.4-rc.1 发布；模型语义质量及真实供应商专项仍待验 | [v0.2.4-rc.1 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.1-20261210.md#rc-发行结果) · [RC4 最终验收](shared/rel002-release-and-issue-workflow/release-v0.2.3-rc.4-20261207.md#最终发行结果)、[任务](shared/rel016-context-compaction-fidelity/tasks.md) · [验收](shared/rel016-context-compaction-fidelity/qa.md) · [摘要分割线设计](shared/rel016-context-compaction-fidelity/design/context-summary-divider-20261205.md) · [分割线验收](shared/rel016-context-compaction-fidelity/qa-context-summary-divider-20261205.md) · [当前请求边界（本地未发布）](shared/rel016-context-compaction-fidelity/current-request-20261207.md) |
 | REL017 | 模型图片理解能力与输入约束 | [proposal.md](shared/rel017-model-image-input/proposal.md) | 🟡 显式配置的远程 HTTP 模型地址可用于图片和电脑工具，外部服务按配置另验。 | [v0.2.4-rc.7 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) · [范围与任务](shared/rel017-model-image-input/proposal.md#交付进展) · [眼睛开关验收](shared/rel017-model-image-input/qa-eye-toggle-20261205.md) · [远程 HTTP 验收](shared/rel017-model-image-input/qa.md#远程-http-模型地址) · [三态历史](shared/rel017-model-image-input/qa.md) |
 | REL018 | Bot 记忆统一与会话笔记退役 | [proposal.md](shared/rel018-bot-memory-simplification/proposal.md) | 🟡 区分内部记忆写入与任务状态，保留记忆读取和主题更新。 | [v0.2.4-rc.7 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) · [v0.2.4-rc.5 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.5-20261216.md#rc-发行结果) · [v0.2.4-rc.4 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.4-20261215.md#rc-发行结果) · [任务](shared/rel018-bot-memory-simplification/tasks.md) · [验收](shared/rel018-bot-memory-simplification/qa.md) · [内部读取](shared/rel018-bot-memory-simplification/internal-read-20261215.md#当前结论) · [归档显示](shared/rel018-bot-memory-simplification/archive-visibility-20261214.md) · [范围标题](shared/rel018-bot-memory-simplification/labels-and-context-view-20261214.md) · [上下文精简](shared/rel018-bot-memory-simplification/context-compaction-20261214.md) |
-| REL019 | 工具审批与文件保护 | [proposal.md](shared/rel019-tool-approval-and-file-protection/proposal.md) | 🟡 定时查询、内网登录与浏览器接管调整已随版本交付。实际企业登录受内网和账号条件限制。 | [v0.2.4-rc.7 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) · [v0.2.4-rc.5 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.5-20261216.md#rc-发行结果) · [任务](shared/rel019-tool-approval-and-file-protection/tasks.md) · [原验收](shared/rel019-tool-approval-and-file-protection/qa.md) · [本次验收](shared/rel019-tool-approval-and-file-protection/qa-outbound-segmented-20261215.md) |
+| REL019 | 工具审批与文件保护 | [proposal.md](shared/rel019-tool-approval-and-file-protection/proposal.md) | 🟡 [远程 MCP 代我批准](shared/rel019-tool-approval-and-file-protection/qa.md#远程-mcp-工具的代我批准)已本地隔离验证，尚未发布。定时查询、内网登录与浏览器接管调整已随版本交付。实际企业登录受内网和账号条件限制。 | [v0.2.4-rc.7 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) · [v0.2.4-rc.5 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.5-20261216.md#rc-发行结果) · [任务](shared/rel019-tool-approval-and-file-protection/tasks.md) · [原验收](shared/rel019-tool-approval-and-file-protection/qa.md) · [本次验收](shared/rel019-tool-approval-and-file-protection/qa-outbound-segmented-20261215.md) |
 | REL020 | Desktop 应用连接、会话管理与 Bot 签到 | [proposal.md](shared/rel020-desktop-app-connections-and-checkin/proposal.md) | 🟡 CodeAI Desktop 的会话改名和选模入口已随版本交付，实际选项取决于供应商。 | [v0.2.4-rc.7 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) · [v0.2.4-rc.6 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.6-20261216.md#rc-发行结果) · [v0.2.4-rc.5 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.5-20261216.md#rc-发行结果) · [独立签到实施](shared/rel020-desktop-app-connections-and-checkin/independent-checkin-implementation-20261215.md) · [本次验收](shared/rel020-desktop-app-connections-and-checkin/qa-independent-checkin-20261215.md) · [WB／Qoder 升级兼容](shared/rel020-desktop-app-connections-and-checkin/wb-qoder-upgrade-compatibility-20261215.md) · [TRAE 升级兼容](shared/rel020-desktop-app-connections-and-checkin/trae-upgrade-compatibility-20261215.md) · [独立签到可行性](shared/rel020-desktop-app-connections-and-checkin/independent-checkin-analysis-20261215.md) · [v0.2.4-rc.4 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.4-20261215.md#rc-发行结果) · [v0.2.4-rc.2 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.2-20261211.md#rc-发行结果) · [CodeAI 格式修复](shared/rel020-desktop-app-connections-and-checkin/codeai-history-format-20261210.md) · [v0.2.4-rc.1 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.1-20261210.md#rc-发行结果) · [v0.2.3 最终验收](shared/rel002-release-and-issue-workflow/release-v0.2.3-20261209.md#正式版发行结果) · [WorkBuddy 会话](shared/rel020-desktop-app-connections-and-checkin/workbuddy-sessions-20261209.md) · [CodeAI 会话](shared/rel020-desktop-app-connections-and-checkin/codeai-20261208.md) · [RC6 最终验收](shared/rel002-release-and-issue-workflow/release-v0.2.3-rc.6-20261208.md#最终发行结果) · [WorkBuddy 实施](shared/rel020-desktop-app-connections-and-checkin/workbuddy-20261208.md) · [规格](shared/rel020-desktop-app-connections-and-checkin/spec.md) · [任务](shared/rel020-desktop-app-connections-and-checkin/tasks.md) · [验收](shared/rel020-desktop-app-connections-and-checkin/qa.md) |
 | REL021 | 逐模型上下文预算 | [proposal.md](shared/rel021-model-context-budget/proposal.md) | 🟡 Pi 操作草稿过滤和授权超时提示已随版本交付。 | [v0.2.4-rc.7 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) · [v0.2.4-rc.2 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.2-20261211.md#rc-发行结果) · [无正文补答](shared/rel021-model-context-budget/empty-reply-recovery-20261210.md) · [v0.2.4-rc.1 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.1-20261210.md#rc-发行结果) · [工具整合与新交接](shared/rel022-connector-capabilities-and-automation-reliability/tool-contracts-20261209.md) · [压缩恢复](shared/rel021-model-context-budget/compaction-recovery-20261209.md) · [原失败状态](shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/final-status.md) · [v0.2.3 最终验收](shared/rel002-release-and-issue-workflow/release-v0.2.3-20261209.md#正式版发行结果) · [RC6 最终验收](shared/rel002-release-and-issue-workflow/release-v0.2.3-rc.6-20261208.md#最终发行结果) · [规格](shared/rel021-model-context-budget/spec.md) · [高保真](shared/rel021-model-context-budget/design/README.md) · [实施验收](shared/rel021-model-context-budget/qa.md) · [单轮续跑](shared/rel021-model-context-budget/context-continuation-20261208.md) · [刷新修复](shared/rel021-model-context-budget/budget-meter-refresh-20261208.md) |
 | REL022 | 连接能力与自动任务可靠性 | [proposal.md](shared/rel022-connector-capabilities-and-automation-reliability/proposal.md) | 🟡 本地 Git 回执、WeLink 会话查询、邮件和发送回执改进已随版本交付。GitHub 支持 Windows 系统代理和 PAC，网络恢复后可用已保存的密钥重新检测。真实企业账号与远端操作另验。 | [v0.2.4-rc.7 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) · [v0.2.4-rc.6 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.6-20261216.md#rc-发行结果) · [v0.2.4-rc.5 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.5-20261216.md#rc-发行结果) · [WeClaw 协议续接](shared/rel022-connector-capabilities-and-automation-reliability/weclaw-protocol-20261215.md) · [UUID 核查](shared/rel022-connector-capabilities-and-automation-reliability/weclaw-uuid-check-20261215.md) · [v0.2.4-rc.4 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.4-20261215.md#rc-发行结果) · [v0.2.4-rc.3 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.3-20261214.md#rc-发行结果) · [v0.2.4-rc.1 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.1-20261210.md#rc-发行结果) · [续接验收](shared/rel022-connector-capabilities-and-automation-reliability/weclaw-remaining-implementation-20261210.md) · [完整方案](shared/rel022-connector-capabilities-and-automation-reliability/weclaw-remaining-plan-20261209.md) · [工具契约](shared/rel022-connector-capabilities-and-automation-reliability/tool-contracts-20261209.md) · [连接器审查](shared/rel022-connector-capabilities-and-automation-reliability/connector-audit.md) · [服务发现](shared/rel022-connector-capabilities-and-automation-reliability/weclaw-discovery-20261209.md) · [任务](shared/rel022-connector-capabilities-and-automation-reliability/tasks.md) · [验收](shared/rel022-connector-capabilities-and-automation-reliability/qa.md) |
-| REL023 | CodeHub 应用连接与合并请求检视 | [proposal.md](shared/rel023-codehub-app-connection/proposal.md) | 🟡 CodeHub 连接和只读检视入口已随版本交付。依赖公司网络、官方 CLI 与授权，未验证实际内网站点。 | [v0.2.4-rc.7 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) · [验证记录](shared/rel023-codehub-app-connection/qa.md) · [任务](shared/rel023-codehub-app-connection/tasks.md) |
+| REL023 | CodeHub 应用连接与合并请求检视 | [proposal.md](shared/rel023-codehub-app-connection/proposal.md) | 🟡 CodeHub 连接和只读检视入口已随版本交付。依赖公司网络、官方 CLI 与授权，未验证实际内网站点。 | [v0.2.4-rc.7 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) · [验证记录](shared/rel023-codehub-app-connection/qa.md) · [任务](shared/rel023-codehub-app-connection/tasks.md) · [多站点原型，已接入开发源码，待内网验收与发布](shared/rel023-codehub-app-connection/prototype/multi-site/index.html) |
+| REL024 | 跨 Bot 待办与任务通知 | [proposal.md](desktop/rel024-bot-action-inbox/proposal.md) | 开发版已接入。按请求计数，通知独立已读，提问及审批复用聊天卡。专项通过，关联回归未通过，未发布。 | [原型](desktop/rel024-bot-action-inbox/prototype/index.html) · [实现与验证](desktop/rel024-bot-action-inbox/qa.md) |
 
-进度：23 项需求。当前发布、分期完成与外部待验收范围按上表及各需求正文分别记录。
+进度：24 项需求。当前发布、分期完成与外部待验收范围按上表及各需求正文分别记录。
 
 REL005 [平台与工具契约回归](shared/rel005-upstream-retirement-and-identity/platform-tools-batch.md)：225 项通过，完整 Windows 与安装门禁继续，WeLink 后补。
 

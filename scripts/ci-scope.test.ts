@@ -197,6 +197,7 @@ describe("CI outputs", () => {
       "server/retired-workspaces.e2e.test.ts",
       "server/legacy-workspace-history.e2e.test.ts",
       "server/continuous-chat-capabilities.test.ts",
+      "server/drivers/pi-tool-review.test.ts",
       "shared/app-protocol.test.ts",
       "server/cloud-connections.e2e.test.ts",
       "server/cloud-lending-browser.e2e.test.ts",

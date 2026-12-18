@@ -13,6 +13,29 @@ const run = (application: string, result: object, ok = true) =>
 const accepted = { status: "accepted", completion: "unverified", agentId: "agent", traceId: "trace" };
 
 describe("application dispatch records", () => {
+  it.each(["trae-cn-desktop", "qoder-cn-desktop"])("matches the native %s creation and its task separately", application => {
+    const create = (sessionId: string) => row("run_cli", { application, task: "review", newConversation: true }, {
+      createdConversation: { id: "abc", persisted: true, scope: "native-desktop" }, sessionId, turnId: "t", status: "completed", response: "done",
+    });
+    expect(applicationTask(create("abc"))).toMatchObject({ status: "completed", sessionId: "abc" });
+    expect(applicationTask(create("other"))?.status).toBe("unknown");
+  });
+
+  it("keeps CodeAI completion separate from discovery without accepting a conflicting receipt", () => {
+    const create = (execution: string, persisted: boolean, ok: boolean) => row("run_cli", { application: "codeai-desktop", task: "hello", newConversation: true }, {
+      createdConversation: { id: "abc", persisted, scope: "native-desktop", execution }, result: "answer",
+    }, ok);
+    const delayed = applicationTask(create("completed", false, true));
+    expect(delayed).toMatchObject({ status: "completed", response: "answer" });
+    expect(delayed?.key).toBeUndefined();
+    expect(applicationTask(create("failed", true, false))).toMatchObject({ status: "failed", sessionId: "abc" });
+    expect(applicationTask(create("unknown", true, false))).toMatchObject({ status: "unknown", sessionId: "abc" });
+    expect(applicationTask(create("completed", true, false))?.status).toBe("unknown");
+    expect(applicationTask(run("codeai-desktop", { sessionId: "abc", execution: "failed" }, false))?.status).toBe("failed");
+    expect(applicationTask(run("codeai-desktop", { sessionId: "other", execution: "failed" }, false))?.status).toBe("unknown");
+    expect(applicationTask(run("codeai-desktop", { sessionId: "abc", execution: "failed" }))?.status).toBe("completed");
+  });
+
   it("keeps the card out of folded tools and visible in quiet chat", () => {
     const task = run("codex", { status: "failed", sessionId: "fake" });
     expect(quietRow(task, false)).toBe(false);

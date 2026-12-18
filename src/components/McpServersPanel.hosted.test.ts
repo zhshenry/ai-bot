@@ -378,13 +378,31 @@ describe.each(HOSTED_MCP_APPS.filter((app) => "key" in app))("The $label key car
     expect(card(app).querySelector('[aria-label="Connected"]')).toBeNull();
   });
 
+  it("only retries the connection on network recovery, then enables the originally requested server once", async () => {
+    await mount();
+    await connectWith("sk-recover");
+    await act(async () => testRequest!.resolve({ ok: false, reason: "proxy", route: "system", error: "private details" }));
+    await settle();
+    expect(card(app).querySelector("[data-mcp-diagnostics]")?.textContent).toContain(t("mcp.network.system"));
+    expect(card(app).textContent).not.toContain("private details");
+    await act(async () => { window.dispatchEvent(new Event("online")); window.dispatchEvent(new Event("online")); });
+    await settle();
+    const probes = fixture.api.mock.calls.filter(([path]) => String(path).endsWith("/test"));
+    expect(probes).toHaveLength(2);
+    expect(probes[1]![1]).toMatchObject({ headers: { "x-mcp-recheck": "1" } });
+    await act(async () => testRequest!.resolve({ ok: true, tools: [] }));
+    await settle();
+    expect(calls("PATCH")).toHaveLength(1);
+    expect(card(app).querySelector("[data-mcp-diagnostics]")).toBeNull();
+  });
+
   it("leaves the server off and gives the reason when its tools fail to load for anything else", async () => {
     await mount();
     await connectWith("sk-live");
     await act(async () => testRequest!.resolve({ ok: false, reason: "timeout", error: "The server did not answer in time." }));
     await settle();
     expect(card(app).querySelector('[role="alert"]')?.textContent).toBe(app.id === "github" ? t("githubMcp.failure.timeout") :
-      `${app.label}’s tools could not be loaded with that key: The server did not answer in time. Connect again to retry.`);
+      t("mcp.network.timeout"));
     expect(calls("PATCH")).toEqual([]);
   });
 
@@ -462,16 +480,11 @@ describe.each(HOSTED_MCP_APPS.filter((app) => "key" in app))("The $label key car
     expect(openExternalLink).toHaveBeenCalledTimes(1);
   });
 
-  it("saves a visible bot's access on the connected app without leaving Apps", async () => {
+  it("keeps connected app details free of Bot switches and permission writes", async () => {
     servers = [listing(app, { enabled: true, auth: "signed-in", headerKeys: ["Authorization"] })];
     await mount();
-    const access = card(app).querySelector<HTMLDetailsElement>("[data-app-bot-access]")!;
-    expect(access.textContent).toContain("Atlas");
-    expect(access.textContent).not.toContain("Ghost");
-    access.open = true;
-    await act(async () => access.querySelector<HTMLButtonElement>('[role="switch"]')!.click());
-    expect(fixture.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "atlas", patch: { mcpServers: [] } });
-    expect(access.textContent).toContain("Saved");
+    expect(card(app).querySelector("[data-app-bot-access]")).toBeNull();
+    expect(fixture.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "updateBot" }));
     expect(fixture.openBotSettings).not.toHaveBeenCalled();
     expect(fixture.dispatch).not.toHaveBeenCalledWith({ type: "togglePlugins", open: false });
   });

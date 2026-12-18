@@ -54,6 +54,9 @@ test("the complete release orders gates and runs all three public verifications 
   const f = fixture(); await runRelease(f);
   assert.equal(f.state.status, "complete");
   assert.deepEqual(Object.keys(f.state.steps), RELEASE_STEPS);
+  assert.ok(f.events.indexOf("windows") < f.events.indexOf("handoffs"));
+  assert.ok(f.events.indexOf("handoffs") < f.events.indexOf("tag"));
+  assert.ok(f.state.elapsedMs >= 0 && Object.values(f.state.steps).every(row => row.durationMs >= 0));
   for (const [before, after] of [["preflight", "windows"], ["windows", "tag"], ["tag", "build"], ["upload", "draft"], ["draft", "publish"], ["public", "close"], ["close", "cleanup"]]) assert.ok(f.events.indexOf(before) < f.events.indexOf(after));
   assert.equal(f.dispatches.length, 4); assert.equal(new Set(f.dispatches).size, 4);
   assert.ok(f.saves.some(saved => saved.requests.draft?.status === "dispatching" && !saved.requests.draft.runId));
@@ -65,6 +68,8 @@ test("receipt failure resumes the same assets and same workflow IDs without anot
   assert.equal(f.events.includes("close"), false); assert.equal(f.state.steps.public.status, "failed");
   const ids = [...f.dispatches]; await runRelease(f);
   assert.equal(f.state.status, "complete"); assert.deepEqual(f.dispatches, ids);
+  assert.equal(f.state.rework[0].reason, "receipt download interrupted");
+  assert.equal(f.state.rework[0].step, "public");
   assert.equal(f.events.filter(event => event === "build").length, 1);
   assert.equal(f.events.filter(event => event === "publish").length, 1);
 });
@@ -95,6 +100,10 @@ test("parallel dispatch failure settles every other state write before the relea
 });
 
 test("a failed CI cannot tag or build, and an interrupted build is not rebuilt automatically", async () => {
+  const stale = fixture();
+  stale.driver.checkHandoffs = async () => { throw new Error("stale handoff"); };
+  await assert.rejects(runRelease(stale), /stale handoff/);
+  assert.equal(stale.events.includes("tag"), false);
   const f = fixture(); f.driver.windows = async () => {throw new Error("full regression failed");};
   await assert.rejects(runRelease(f), /full regression failed/);
   assert.equal(f.events.includes("tag"), false); assert.equal(f.events.includes("build"), false);

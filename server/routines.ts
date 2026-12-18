@@ -478,7 +478,7 @@ export class RoutineManager {
     return cloneRun(run);
   }
 
-  create(input: RoutineInput, request?: RoutineRequestCommitFor<"create">): Routine {
+  create(input: RoutineInput, request?: RoutineRequestCommitFor<"create">, initialStateJson?: string): Routine {
     this.assertWritable();
     if (request) {
       const receipt = this.matchingRoutineRequestReceipt(request);
@@ -512,8 +512,9 @@ export class RoutineManager {
     const discardResults = this.applyResultsInput(routine, input.resultsThreadId);
     this.commitMutation(() => {
       this.routines.unshift(routine);
+      if (initialStateJson !== undefined) this.checkpoints.seed(routine, initialStateJson);
       if (request) this.rememberRoutineRequest(request, routine.id, at);
-    }, discardResults);
+    }, () => { this.checkpoints.forget(routine.id); discardResults?.(); });
     this.emitRoutine(routine);
     return this.routineWithHealth(routine);
   }

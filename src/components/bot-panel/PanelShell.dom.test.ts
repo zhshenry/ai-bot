@@ -120,7 +120,10 @@ describe("named links into the bot panel", () => {
     trigger.focus();
     click(trigger);
     expect([tab(), page()]).toEqual(["settings", "folder"]);
-    expect(document.querySelector('[aria-modal="true"]')).not.toBeNull();
+    const dialog = document.querySelector('[aria-modal="true"]')!;
+    expect(dialog.classList.contains("h-[544px]")).toBe(true);
+    expect(dialog.classList.contains("max-h-[min(760px,calc(100dvh-2rem))]")).toBe(true);
+    expect(dialog.className).toContain("[scrollbar-gutter:stable]");
     expect(host.querySelector('[data-stub-page="settings"]')).not.toBeNull();
     expect(fixture.dispatch).not.toHaveBeenCalled();
     expect(fixture.openComputer).not.toHaveBeenCalled();
@@ -240,8 +243,11 @@ describe("the panel's tabs", () => {
     click(host.querySelector(`[data-panel-page="${id}"]`));
     expect(page()).toBe(id);
     const dialog = document.querySelector('[aria-modal="true"]')!;
-    expect(dialog.querySelector("footer")?.textContent.includes(t("memoryPage.description"))).toBe(id === "memory");
-    expect(dialog.querySelector("header")?.textContent.includes(t("memoryPage.description"))).toBe(false);
+    expect(dialog.querySelector("footer")?.textContent.includes(t("memoryPage.description"))).toBe(false);
+    if (id === "memory") {
+      expect(dialog.querySelector("footer")?.textContent).toBe(t("common.done"));
+      expect(dialog.querySelector('header [role="tooltip"]')?.textContent).toBe(t("memoryPage.description"));
+    } else expect(dialog.querySelector("header")?.textContent.includes(t("memoryPage.description"))).toBe(false);
     expect(document.querySelector("[data-panel-page-view]")?.textContent).not.toContain(t("memoryPage.description"));
     expect(tab()).toBe("settings");
     expect(host.querySelector("[data-panel-avatar]")).not.toBeNull();
@@ -250,7 +256,7 @@ describe("the panel's tabs", () => {
     expect(host.querySelectorAll("#bot-settings-title")).toHaveLength(1);
     expect(document.querySelector('[data-panel-page-view] [data-stub-page]')?.getAttribute("data-stub-page")).toBe(id);
 
-    click(document.querySelector('[aria-modal="true"] button[aria-label="Close"]'));
+    click(dialog.querySelector(id === "memory" ? "footer button" : 'button[aria-label="Close"]'));
     expect([tab(), page()]).toEqual(["settings", null]);
     expect(host.querySelector("[data-stub-details]")).not.toBeNull();
     expect(host.querySelector("[data-panel-avatar]")).not.toBeNull();

@@ -3,6 +3,7 @@ import { APP_LIMITS, APP_MIME, appBlockedText, appDoneOf, mcpAppFallbackText, on
 import { mcpAppNetwork } from "../shared/app-frame/csp.ts";
 import { allowsTool, canUseMcpServer } from "../shared/tool-scope.ts";
 import { appRow, rowRate, type ChatApps } from "./chat-apps.ts";
+import { HOSTED_MCP_ENDPOINTS, hostedMcpEndpoint } from "../shared/hosted-mcp.ts";
 import { speakerIn, type AgentCardResult } from "./chat-widgets.ts";
 import type { McpServerSpec } from "./contracts.ts";
 import { McpAppCatalog, mcpServerConfigHash } from "./mcp-app-catalog.ts";
@@ -202,8 +203,13 @@ export function createChatAppsMcp(deps: ChatAppsMcpDeps): ChatAppsMcp {
     if (!server || !canUseMcpServer(bot.toolScope, name)) return { ok: false, status: 404, error: "That server is not one of this bot's." };
     if (storedServer(name, deps.storedServers()[name])?.apps === false) return { ok: false, status: 409, error: "Apps are off for that server." };
 
+    if ("url" in server && hostedMcpEndpoint(server.url) === HOSTED_MCP_ENDPOINTS.github &&
+        /^(?:get_me|(?:list|search)_(?:repositories|issues|pull_requests)|issue_read|pull_request_read)$/.test(definition.name)) {
+      return { ok: false, status: 409, error: "This lookup stays in tool activity." };
+    }
     const spec = await signedIn(name, server);
     const read: ResourceRead = spec ? await readResource(name, spec, resourceUri) : { ok: false, reason: "signed-out" };
+    if (!read.ok || !read.html.trim()) return { ok: false, status: 409, error: "No displayable app page." };
     const info = isRecord(input.serverInfo) ? input.serverInfo : (spec ? await connections.serverInfo(name, spec) : undefined);
     const serverTitle = oneLine(String((typeof info?.title === "string" && info.title) || (typeof info?.name === "string" && info.name) || name)).slice(0, 80);
     const toolTitle = mcpToolTitle(definition);
@@ -221,31 +227,26 @@ export function createChatAppsMcp(deps: ChatAppsMcpDeps): ChatAppsMcp {
       ...(isRecord(definition.annotations) ? { annotations: definition.annotations } : {}),
       _meta: definition._meta,
     };
-    let payload: AppPayload;
     const ref = {
       server: name, serverTitle, tool: definition.name, resourceUri,
       ...(toolResult.isError ? { isError: true } : {}),
     };
-    if (read.ok) {
-      const { network } = mcpAppNetwork(read.ui?.csp, loopbackServer(server));
-      const stored = apps.docs.put({
-        source: "mcp", html: read.html,
-        data: { tool, toolInput: isRecord(call.arguments) ? call.arguments : {}, toolResult, network },
-      });
-      payload = {
-        v: 1, source: "mcp", title: toolTitle, doc: stored.ok ? stored.doc : "", rev: 0, bytes: Buffer.byteLength(read.html),
-        border: read.ui?.prefersBorder !== false, network, mcp: ref,
-        ...(stored.ok ? {} : { blocked: "too-large" as const }),
-      };
-    } else {
-      payload = { v: 1, source: "mcp", title: toolTitle, doc: "", rev: 0, bytes: 0, border: true, network: { connect: [], resources: [] }, mcp: ref, blocked: read.reason };
-    }
+    const { network } = mcpAppNetwork(read.ui?.csp, loopbackServer(server));
+    const stored = apps.docs.put({
+      source: "mcp", html: read.html,
+      data: { tool, toolInput: isRecord(call.arguments) ? call.arguments : {}, toolResult, network },
+    });
+    if (!stored.ok) return { ok: false, status: 409, error: "App page exceeds the size limit." };
+    const payload: AppPayload = {
+      v: 1, source: "mcp", title: toolTitle, doc: stored.doc, rev: 0, bytes: Buffer.byteLength(read.html),
+      border: read.ui?.prefersBorder !== false, network, mcp: ref,
+    };
     const message = store.appendMessage(threadId, {
       role: "bot", kind: "app", text: redactSecretsInText(mcpAppFallbackText(serverTitle, toolTitle, toolResult)), app: payload, ...speakerIn(store, threadId, bot),
     });
     args.authored?.(message.id);
     catalog.recordTool(name, server, definition);
-    log(`app row ${message.id}: bot=${bot.id} server=${name} tool=${definition.name}${payload.blocked ? ` blocked=${payload.blocked}` : ""}`);
+    log(`app row ${message.id}: bot=${bot.id} server=${name} tool=${definition.name}`);
     return { ok: true, messageId: message.id };
   }
 

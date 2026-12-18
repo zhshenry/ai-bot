@@ -5,12 +5,12 @@ export class PeerBridgeError extends Error {
   constructor(problem: NonNullable<DesktopPeerStatus["problem"]>) { super(`Native desktop connection: ${problem}`); this.problem = problem; }
 }
 
-export type PeerOperation = "probe" | "list" | "read" | "inspect" | "create" | "start" | "poll" | "answer" | "cancel" | "rename" | "delete" | "release" | "campaign" | "checkin-status" | "checkin-claim";
+export type PeerOperation = "probe" | "list" | "read" | "inspect" | "create" | "start" | "poll" | "answer" | "cancel" | "rename" | "trash-impact" | "delete" | "release" | "campaign" | "checkin-status" | "checkin-claim";
 export interface PeerSource { id: DesktopPeerId; executable: string; version: string }
 export interface PeerIdentity { account: string; version: string; authority?: string }
 export interface PeerSession {
   id: string; title: string; project: string; model?: string; status: string; turnId?: string; account: string;
-  updatedAt?: string | number;
+  updatedAt?: string | number; readOnly?: boolean; agentId?: string;
 }
 export interface PeerBridge {
   readonly alive: boolean;

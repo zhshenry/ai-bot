@@ -14,7 +14,7 @@ export const rowsIn = (view: InboxView | null, tab: InboxTab): InboxRow[] => (vi
 
 /** The inbox as one list, newest first: what waits on the person and their news; a settled line is read from where it
  * came, not listed again. */
-export const listedRows = (view: InboxView | null): InboxRow[] => (view?.rows ?? []).filter((row) => row.tab !== "done").sort((a, b) => b.at - a.at);
+export const listedRows = (view: InboxView | null): InboxRow[] => (view?.rows ?? []).filter((row) => row.tab === "needs-you" || (row.tab === "info" && row.unread)).sort((a, b) => b.at - a.at);
 
 export function tabCounts(view: InboxView | null): Record<InboxTab, number> {
   const counts: Record<InboxTab, number> = { "needs-you": 0, info: 0, done: 0 };
@@ -22,8 +22,7 @@ export function tabCounts(view: InboxView | null): Record<InboxTab, number> {
   return counts;
 }
 
-/** What the Inbox row counts: every line waiting on the person, and news they have not read. */
-export const waitingCount = (view: InboxView | null): number => (view?.rows ?? []).filter((row) => row.tab === "needs-you" || (row.tab === "info" && row.unread)).length;
+export const waitingCount = (view: InboxView | null): number => rowsIn(view, "needs-you").length;
 
 /** What a team's person is told needs them beyond the inbox's lines: something to fix, or a question in their own chat. */
 export const inboxFixes = (items: readonly NeedsYouItem[] | undefined, view: InboxView | null): NeedsYouItem[] =>
@@ -32,8 +31,8 @@ export const inboxFixes = (items: readonly NeedsYouItem[] | undefined, view: Inb
 /** The conversation an answer to this line goes to: a team's copy, in the inbox's own, or where it was asked anywhere else. */
 export const answerThread = (view: Pick<InboxView, "threadId"> | null, row: Pick<InboxRow, "origin">): string | null => view?.threadId ?? row.origin?.threadId ?? null;
 
-export const inboxCount = (view: InboxView | null, items: readonly NeedsYouItem[] | undefined, unread: number) =>
-  waitingCount(view) + inboxFixes(items, view).length + unread;
+export const inboxCount = (view: InboxView | null, items: readonly NeedsYouItem[] | undefined) =>
+  waitingCount(view) + inboxFixes(items, view).length;
 
 /** Who a line is from, and for whom when a bot was working for another or a guest asked. */
 export function senderLabel(row: Pick<InboxRow, "from" | "workingFor" | "askedBy">): string {
@@ -88,4 +87,14 @@ export function quickActions(row: InboxRow): QuickAction[] {
   if (row.tab === "needs-you") return [];
   if (row.tab === "info") return ["done", "open"];
   return ["open"];
+}
+
+export function settledLabel(row: InboxRow): string {
+  if (row.kind !== "ask") return t("common.done");
+  const card = row.card;
+  if (card?.stopped) return t("ask.settled.stopped");
+  if (card?.expired) return t(card.tool ? "approval.status.expired" : "ask.settled.expired");
+  if (card?.answered === "allow") return t("approval.status.allowed");
+  if (card?.answered === "deny") return t("approval.status.denied");
+  return card?.answered === "answer" && !card.dismissed ? t("question.status.answered") : t("question.status.closed");
 }

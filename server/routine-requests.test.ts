@@ -131,6 +131,37 @@ describe("RoutineRequestService", () => {
     expect(routines.listRoutines()[0]).toMatchObject({ name: "Safe rename", prompt });
   });
 
+  it("keeps polling checkpoints in task state without blocking requested reports", async () => {
+    const { service, routines, store } = harness();
+    const args = { botId: "bot-a", threadId: "thread-a", userRequest: "每天查两次更新" };
+    const proposal = createProposal({ instructions: "每次先读 freefall-watch-state.json，最后用 computer_write_file 覆盖写入。" });
+    await expect(service.submit({ ...args, proposal })).rejects.toThrow(/routine_state_read/);
+    await expect(service.submitBatch(args, [createProposal(), proposal])).rejects.toThrow(/routine_state_read/);
+    expect(store.messagesFor(args.threadId)).toHaveLength(0);
+    expect(routines.listRoutines()).toHaveLength(0);
+    const report = await service.submit({ ...args, userRequest: "每天把报告保存到桌面的 report.json", proposal: createProposal({ instructions: "每天将报告保存到桌面的 report.json" }) });
+    expect(report.state).toBe("confirmation-required");
+    expect(store.messagesFor(args.threadId)[0]?.card?.routineRequest?.storageNotice).toMatch(/writes files/i);
+  });
+
+  it("only seeds valid progress on an approved create, never on an edit", async () => {
+    const { service, routines, store } = harness();
+    const args = { botId: "bot-a", threadId: "thread-a", userRequest: "定时查更新" };
+    const submit = (initialStateJson: string) => service.submit({ ...args, proposal: createProposal({ initialStateJson }) });
+    for (const value of ["[]", "bad", '{"nested":{"password":"private"}}', JSON.stringify({ cursor: "中".repeat(12000) })]) await expect(submit(value)).rejects.toThrow();
+    const denied = await submit('{"cursor":"old"}');
+    service.resolve({ ...args, requestId: denied.requestId, behavior: "deny" });
+    expect(routines.listRoutines()).toHaveLength(0);
+    const ok = await submit('{"cursor":"first"}');
+    expect(store.messagesFor(args.threadId).at(-1)?.card?.routineRequest?.storageNotice).toMatch(/progress/i);
+    service.resolve({ ...args, requestId: ok.requestId, behavior: "allow" });
+    const task = routines.listRoutines()[0]!;
+    expect(routines.checkpoints.get(task)?.state).toEqual({ cursor: "first" });
+    await expect(service.submit({ ...args, proposal: { action: "update", routineId: task.id, changes: { initialStateJson: "{}" } } })).rejects.toThrow();
+    await expect(service.submit({ ...args, proposal: { action: "update", routineId: task.id, changes: { instructions: "更新状态文件 state.json" } } })).rejects.toThrow(/routine_state_read/);
+    expect(routines.checkpoints.get(task)?.state).toEqual({ cursor: "first" });
+  });
+
   describe("duplicate creation", () => {
     const existingInput: RoutineInput = {
       botId: "bot-a", name: "Already scheduled", prompt: "Summarize the overnight support queue.",

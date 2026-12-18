@@ -38,6 +38,11 @@ test.each(["allow", "deny"])("one review holds a Pi turn and its ordinary change
     await request("POST", root + "/respond", { requestId: card.requestId, behavior });
     await expect.poll(async () => (await messages()).filter(m => m.kind === "text" && m.text === reply).length, { timeout: 15_000 }).toBe(1);
     expect((await request("GET", "/api/routines")).routines).toHaveLength(behavior === "allow" ? 2 : 0);
+    if (behavior === "allow") {
+      const tasks = (await request("GET", "/api/routines")).routines;
+      const ordinary = tasks.find((task: { name: string }) => task.name === "Daily brief");
+      expect((await request("GET", "/api/routines/" + ordinary.id + "/authorization")).authorized).toBe(true);
+    }
     expect(await cards()).toHaveLength(1);
   } finally {
     await fixture.close();

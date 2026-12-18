@@ -43,5 +43,5 @@ export function FolderAccessSettings({ botId, request: api, extraFoldersOnly = f
     {notice && <p role="status" className="text-[13px] text-ink-secondary">{t("folderAccess.revoked")}</p>}
     {error && <p role="alert" className="text-[13px] text-danger">{error}{" "}<button type="button" className="cursor-pointer text-accent-text hover:underline" disabled={saving !== null} onClick={() => void refresh()}>{t("connectors.action.retry")}</button></p>}
   </>;
-  return extraFoldersOnly ? <div className="flex flex-col gap-3"><p className="text-[13px] leading-[18px] text-ink-secondary">{t("folderAccess.settingsHint")}</p>{content}</div> : <SettingsGroup label={t("folderAccess.settingsTitle")} description={t("folderAccess.settingsHint")} block="folder-access">{content}</SettingsGroup>;
+  return extraFoldersOnly ? <div className="flex flex-col gap-3">{content}</div> : <SettingsGroup label={t("folderAccess.settingsTitle")} description={t("folderAccess.settingsHint")} block="folder-access">{content}</SettingsGroup>;
 }

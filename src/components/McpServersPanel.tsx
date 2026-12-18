@@ -29,6 +29,7 @@ import { api, useStore } from "@/state/store";
 import { McpAppsSwitch } from "./McpAppsSwitch";
 import { Switch } from "./SettingsPrimitives";
 import { ClaudeCodeSwitches } from "./ClaudeCodeSwitches";
+import { McpNetworkStatus, networkFailure } from "./McpNetworkStatus";
 import { HostedMcpIcon } from "./HostedMcpIcon";
 import { AppCatalogRow } from "./AppCatalogRow";
 import type { McpMessage } from "./McpResultBudgetField";
@@ -37,7 +38,6 @@ import { isRemoteMcpListing, type McpServerListing } from "./mcp-draft";
 import { HOSTED_KEY_HEADER, HOSTED_MCP_APPS, hostedConnections, hostedMcpApp, hostedServerName, mcpServerConnected, ownMcpServer, type HostedApp, type HostedConnections, type HostedMcpAppId } from "@/lib/hosted-mcp-apps";
 import { isRetiredAppServer } from "../../shared/retired-connected-apps";
 import { CHAT_TOOL_LIMIT, chatToolBudgetFit } from "../../shared/tool-budget";
-import { AppBotAccess } from "./AppBotAccess";
 import { AppDetailSection } from "./AppDetailSection";
 
 export interface ProbeResult {
@@ -49,6 +49,8 @@ export interface ProbeResult {
   /** `keys`: the server refused the headers it was sent; `unreachable` and `timeout` may pass on a second try. */
   reason?: "keys" | "unreachable" | "timeout" | "tls" | "proxy" | "proxy-auth" | "protocol" | "forbidden";
   status?: number;
+  route?: "system" | "environment" | "direct";
+  activate?: boolean;
   /** This panel's own note: the test ran right after the server was saved, so a failure means it was saved but off. */
   saved?: boolean;
 }
@@ -79,6 +81,7 @@ export async function signedInToolsCheck(
 ): Promise<ProbeResult> {
   const tested = await toolsCheck(name, request, signal);
   if (tested.ok) return tested;
+  if (networkFailure(tested)) return { ...tested, error: networkFailure(tested) };
   const reason = (tested.error ?? "").trim();
   return { ...tested, error: t(failed, { service, reason: reason && !/[.!?]$/.test(reason) ? `${reason}.` : reason }) };
 }
@@ -91,6 +94,7 @@ function githubProbe(result: ProbeResult): ProbeResult {
 
 /** Security: names the headers, never their values. */
 function failureReason(server: McpServerListing, result: ProbeResult): string {
+  if (isRemoteMcpListing(server) && networkFailure(result)) return networkFailure(result)!;
   if (result.reason !== "keys" || !isRemoteMcpListing(server)) return result.error ?? "";
   const reason = result.status ? `HTTP ${result.status}` : t("mcp.check.unauthorized");
   if (!server.headerKeys.length) return t("mcp.check.keysNeeded", { reason });
@@ -247,6 +251,7 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
         result = { ok: false, error: cause instanceof Error ? cause.message : String(cause) };
       }
     }
+    if (!result.ok) result.activate = true;
     if (saved) result = { ...result, saved: true };
     if (mounted.current) {
       setProbe((current) => ({ ...current, [name]: result }));
@@ -385,7 +390,7 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
         setSignInFlow({ ...result, flowId: null, authorizationUrl: null });
         const tested = hosted ? await signedInToolsCheck(server.name, api, controller.signal, hosted.label) : await toolsCheck(server.name, api, controller.signal);
         if (controller.signal.aborted || !mounted.current) return;
-        setProbe((current) => ({ ...current, [server.name]: tested }));
+        setProbe((current) => ({ ...current, [server.name]: { ...tested, activate: true } }));
         if (!tested.ok) return;
         const enabled = await api(`/api/mcp/servers/${server.name}`, { method: "PATCH", body: JSON.stringify({ enabled: true }) });
         if (!mounted.current) return;
@@ -518,7 +523,7 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
       const tested = app.id === "github" ? githubProbe(await toolsCheck(name, api))
         : await signedInToolsCheck(name, api, undefined, app.label, "hostedMcp.keyTestFailed");
       if (!mounted.current) return;
-      setProbe((current) => ({ ...current, [name]: tested.reason === "keys" ? { ...tested, error: t("hostedMcp.keyRefused", { service: app.label }) } : tested }));
+      setProbe((current) => ({ ...current, [name]: tested.reason === "keys" ? { ...tested, error: t("hostedMcp.keyRefused", { service: app.label }) } : { ...tested, activate: true } }));
       if (!tested.ok) return;
       listed((await api(`/api/mcp/servers/${name}`, { method: "PATCH", body: JSON.stringify({ enabled: true }) })).servers);
       setKeys((current) => ({ ...current, [app.id]: "" }));
@@ -632,10 +637,24 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
     );
   }
 
+  function diagnostics(server: McpServerListing, result: ProbeResult) {
+    if (!isRemoteMcpListing(server) || !networkFailure(result)) return null;
+    return <McpNetworkStatus server={server} result={result} paused={Boolean(busy || signingIn || editing || server.managedBy || restricted)}
+      onResult={(next, updated) => {
+        if (updated) {
+          listed(updated);
+          setKeySetup(null);
+        }
+        const app = hostedOf(server);
+        const current = app?.id === "github" ? githubProbe(next) : next;
+        setProbe(previous => ({ ...previous, [server.name]: { ...current, activate: result.activate } }));
+      }} />;
+  }
+
   function renderHostedCard(app: HostedApp) {
     const server = servers?.find((listed) => hostedOf(listed) === app);
     const connected = Boolean(connections?.[app.id]);
-    const savedGithub = app.id === "github" && !connected && server && isRemoteMcpListing(server)
+    const savedKey = "key" in app && !connected && server && isRemoteMcpListing(server)
       && server.headerKeys.some(name => name.toLowerCase() === HOSTED_KEY_HEADER.toLowerCase());
     const keySetupOpen = "key" in app && !connected && keySetup === app.id;
     const oauthSetupOpen = Boolean(app.oauth) && !connected && oauthSetup === app.id;
@@ -658,7 +677,7 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
           {!page && <p className="truncate text-[13px] leading-[18px] text-ink-secondary" title={t(app.description)}>{t(app.description)}</p>}
         </div>
         {server && signingIn === server.name ? <button type="button" data-app-action={page || undefined} onClick={() => signInAbort.current?.abort()} className="inline-flex h-7 shrink-0 items-center rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink">{t("mcp.auth.cancel")}</button> :
-          <button type="button" data-app-action={page || undefined} data-app-connect={page && !connected && !setupOpen || undefined} aria-label={page && savedGithub && !setupOpen ? t("githubMcp.changeKey") : t(connected ? "hostedMcp.disconnect" : setupOpen ? "hostedMcp.cancelSetup" : "hostedMcp.connect", { service: app.label })}
+          <button type="button" data-app-action={page || undefined} data-app-connect={page && !connected && !setupOpen || undefined} aria-label={page && savedKey && !setupOpen ? t("githubMcp.changeKey") : t(connected ? "hostedMcp.disconnect" : setupOpen ? "hostedMcp.cancelSetup" : "hostedMcp.connect", { service: app.label })}
             aria-expanded={("key" in app || app.oauth) && !connected ? setupOpen : undefined} aria-controls={setupOpen ? `hosted-${oauthSetupOpen ? "oauth" : "key"}-${app.id}` : undefined}
             disabled={pending || (servers !== null && !connected && blocked)}
             onClick={(event) => {
@@ -666,12 +685,12 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
               void (servers === null ? load() : connected && server ? signOut(server, app) : keySetupOpen ? cancelKeySetup(app) : oauthSetupOpen ? cancelOauthSetup() : connectHosted(app));
             }}
             className={page ? "ui-button shrink-0 rounded-full px-4" : "inline-flex h-7 min-w-[64px] shrink-0 items-center justify-center gap-2 rounded-full bg-control/80 px-3 text-[13px] font-medium leading-5 text-ink hover:bg-raised-hover disabled:opacity-40"}>
-            {pending && (mine || busy === "load") && !setupOpen ? <Loader2 size={14} className="animate-spin" /> : servers === null ? t("connectors.action.retry") : setupOpen ? t("mcp.auth.cancel") : page && savedGithub ? t("githubMcp.changeKey") : t(connected ? "connectors.disconnect" : "connectors.action.connect")}
+            {pending && (mine || busy === "load") && !setupOpen ? <Loader2 size={14} className="animate-spin" /> : servers === null ? t("connectors.action.retry") : setupOpen ? t("mcp.auth.cancel") : page && savedKey ? t("githubMcp.changeKey") : t(connected ? "connectors.disconnect" : "connectors.action.connect")}
           </button>}
       </div>
       {page && <AppDetailSection kind="capabilities"><p>{t(app.description)}</p></AppDetailSection>}
       <AppDetailSection kind="status" page={page}>
-      {page && <p>{servers === null ? t("common.checking") : t(connected ? "apps.connected" : savedGithub ? "githubMcp.saved" : "apps.detail.disconnected")}</p>}
+      {page && <p>{servers === null ? t("common.checking") : t(connected ? "apps.connected" : savedKey ? "githubMcp.saved" : "apps.detail.disconnected")}</p>}
       <div className={page ? "min-w-0" : "ps-[52px]"}>
       {"key" in app && keySetupOpen && servers !== null && <form id={`hosted-key-${app.id}`} noValidate className="mt-2 flex flex-col items-start gap-2"
         onSubmit={(event) => { event.preventDefault(); void connectHosted(app); }}>
@@ -702,17 +721,17 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
         <button type="submit" className="ui-button ui-button-primary self-end" disabled={pending || !oauthClientId.trim() || !oauthClientSecret.trim() && !(server && isRemoteMcpListing(server) && server.oauth?.clientId === oauthClientId.trim() && server.oauth.clientSecretConfigured)}>{t("gmailMcp.authorize")}</button>
       </form>}
       {app.oauth && server && !connected && !setupOpen && signingIn !== server.name && <button type="button" className="mt-1 text-[12px] text-ink-secondary hover:text-ink" onClick={event => { keySetupTrigger.current = event.currentTarget; void connectWithOauth(app, server); }}>{t("gmailMcp.changeSetup")}</button>}
-      {savedGithub && "key" in app && !keys[app.id]?.trim() && !blocked &&
+      {savedKey && "key" in app && !keys[app.id]?.trim() && !blocked &&
         <button type="button" disabled={pending} className="ui-button ui-button-secondary self-start" onClick={() => void connectWithKey(app, server, true)}>
           {t("githubMcp.recheck")}
         </button>}
       {failed && <p id={`hosted-key-error-${app.id}`} role="alert" className="mt-1.5 text-[12px] text-danger">{typeof failed === "string" ? failed : t(failed.key, failed.params)}</p>}
       {server && renderSignIn(server)}
+      {server && result && diagnostics(server, result)}
       {!page && <details className="mt-1 text-[12px] text-ink-secondary">
         <summary className="cursor-pointer">{t("hostedMcp.access")}</summary>
         <p className="mt-2 leading-relaxed">{t(app.notice)}</p>
       </details>}
-      {connected && server && servers && <AppBotAccess app={app.label} access={{ kind: "mcp", server, servers }} disabled={pending} />}
       </div>
       </AppDetailSection>
       {page && <AppDetailSection kind="tips"><p>{t(app.notice)}</p></AppDetailSection>}
@@ -749,9 +768,9 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
       <AppDetailSection kind="status" page={page}>
       {page && <><p>{t(mcpServerConnected(server) ? "apps.connected" : "apps.detail.disconnected")}</p><p className="break-all">{status}</p></>}
       <div className={page ? "rounded-2xl border border-ink/10 p-4" : "ps-[52px]"}>
+        {result && diagnostics(server, result)}
         {failure && <p role="alert" className="mt-1.5 text-[12px] text-danger">{failure}</p>}
         {renderSignIn(server)}
-        {servers && <AppBotAccess app={server.name} access={{ kind: "mcp", server, servers }} disabled={busy !== null || signingIn !== null} />}
       </div>
       </AppDetailSection>
       {page && <AppDetailSection kind="tips"><p>{t("apps.detail.mcpTips")}</p></AppDetailSection>}
@@ -898,13 +917,13 @@ export function McpServersPanel({ embedded = false, hostedCards, hideHosted = fa
                   {hosted && <div className="mt-3 text-[12px] leading-relaxed text-ink-secondary">
                     <p>{t(hosted.notice)}</p>
                   </div>}
-                  {server.enabled && servers && <AppBotAccess app={hosted?.label ?? server.name} access={{ kind: "mcp", server, servers }} disabled={busy !== null || signingIn !== null} />}
                   <McpAppsSwitch<McpServerListing> server={server} disabled={busy !== null || signingIn !== null} onSaved={(next) => { loadGeneration.current += 1; listed(next); }} />{renderSignIn(server)}
                   {connecting === server.name && !server.enabled && !result && (
                     <div role="status" data-mcp-testing className="mt-3 flex items-center gap-2 rounded-lg bg-raised px-3 py-2 text-[12px] text-ink-secondary">
                       <Loader2 size={13} className="animate-spin" aria-hidden="true" /> {t("mcp.check.testingOff")}
                     </div>
                   )}
+                  {result && diagnostics(server, result)}
                   {result && signingIn !== server.name && (
                     <div role="status" className={cn("mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg px-3 py-2 text-[12px]", result.ok ? "bg-success/10 text-success" : result.auth === "required" ? "bg-warning/10 text-warning" : "bg-danger/10 text-danger")}>
                       {result.auth === "required" ? t("mcp.auth.required") : result.ok ? (

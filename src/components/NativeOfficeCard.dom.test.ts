@@ -7,7 +7,6 @@ import { setLocale, t } from "@/lib/i18n";
 
 const fixture = vi.hoisted(() => ({ api: vi.fn() }));
 vi.mock("@/state/api", () => ({ api: fixture.api }));
-vi.mock("./AppBotAccess", () => ({ AppBotAccess: () => createElement("div", { "data-bot-access": "welink" }, "Bot permissions") }));
 import { NativeOfficeCard } from "./NativeOfficeCard";
 
 let host: HTMLDivElement, root: Root;
@@ -45,24 +44,21 @@ test("shows checking before the first response and connect only after an unbound
   expect(host.textContent).toContain(t("connectors.action.connect"));
 });
 
-test("a stalled permissions request does not delay health or its recovery", async () => {
-  const permissions = deferred<typeof servers>(); let status = { ...bound, connected: false, auth: { state: "renewing" as const } } as NativeOfficeStatus;
-  fixture.api.mockImplementation((path: string) => path === "/api/mcp/servers" ? permissions.promise : Promise.resolve(status));
+test("catalog health recovers without requesting Bot access", async () => {
+  let status = { ...bound, connected: false, auth: { state: "renewing" as const } } as NativeOfficeStatus;
+  fixture.api.mockImplementation(async () => status);
   await act(async () => root.render(createElement(NativeOfficeCard, props({ onOpen: vi.fn() }))));
   expect(host.textContent).toContain(t("nativeOffice.status.renewing"));
   status = bound; await poll(); expect(host.textContent).toContain(t("apps.connected"));
+  expect(fixture.api.mock.calls.map(([path]) => path)).toEqual(["/api/native-office/welink", "/api/native-office/welink"]);
 });
 
-test("permissions failure preserves login and clears after a successful permissions refresh", async () => {
-  let permissionsFailed = true;
-  fixture.api.mockImplementation(async (path: string) => { if (path === "/api/mcp/servers") { if (permissionsFailed) throw new Error("owned permissions failure"); return servers; } return bound; });
+test("connected details poll health without requesting or displaying Bot access", async () => {
   await act(async () => root.render(createElement(NativeOfficeCard, props({ page: true }))));
-  expect(host.querySelector('[aria-label="' + t("apps.connected") + '"]')).not.toBeNull();
-  expect(host.textContent).toContain(t("nativeOffice.accessError"));
-  expect(host.textContent).not.toContain(t("nativeOffice.error"));
-  permissionsFailed = false; await poll();
-  expect(host.textContent).not.toContain(t("nativeOffice.accessError")); expect(host.querySelector("[data-bot-access]")).not.toBeNull();
-  permissionsFailed = true; await poll(); expect(host.querySelector("[data-bot-access]")).not.toBeNull();
+  await poll();
+  expect(host.textContent).toContain(t("apps.connected"));
+  expect(host.querySelector("[data-app-bot-access]")).toBeNull();
+  expect(fixture.api.mock.calls.map(([path]) => path)).toEqual(["/api/native-office/welink", "/api/native-office/welink"]);
 });
 
 test("successful health refresh clears an earlier transport error", async () => {
@@ -105,7 +101,7 @@ test("reauthorization and recheck remain distinct actions while a saved connecti
     const buttons = [...host.querySelectorAll<HTMLButtonElement>("button")];
     expect(buttons.some(button => button.textContent === t("connectors.disconnect"))).toBe(true);
     expect(buttons.some(button => button.textContent === t(state === "needs-login" ? "nativeOffice.reauthorize" : "nativeCli.rescan"))).toBe(true);
-    expect(host.querySelector("[data-bot-access]")).not.toBeNull();
+    expect(host.querySelector("[data-app-bot-access]")).toBeNull();
   }
   expect(fixture.api.mock.calls.every(([, init]) => (init.method ?? "GET") === "GET")).toBe(true);
 });

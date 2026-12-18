@@ -7,6 +7,7 @@ import { setTimeout as delay } from "node:timers/promises";
 import { CdpConnection, type CdpSession } from "../browser/cdp/connection.ts";
 import { pipeTransport } from "../browser/cdp/transport.ts";
 import { launchWorkBuddyPipe } from "./workbuddy-bridge.ts";
+import { OFFICEACE_RENDERER } from "./officeace-renderer.ts";
 import { QODER_RENDERER } from "./qoder-renderer.ts";
 import { TRAE_RENDERER, TRAE_OPEN_IDE } from "./trae-renderer.ts";
 import { queryQoderCampaign } from "./qoder-campaign.ts";
@@ -16,7 +17,7 @@ import type { PeerBridge, PeerIdentity, PeerOperation, PeerSource } from "./peer
 export type PeerLaunch = (source: PeerSource) => { child: ChildProcess; pageUrl: string };
 function launch(source: PeerSource) {
   const child = launchWorkBuddyPipe(source.executable, ["--remote-debugging-pipe"]);
-  const pageUrl = source.id === "qoder-cn-desktop" ? "qoder-cn-app://renderer/index.html"
+  const pageUrl = source.id === "officeace-desktop" ? "" : source.id === "qoder-cn-desktop" ? "qoder-cn-app://renderer/index.html"
     : pathToFileURL(join(dirname(source.executable), "resources/app/out/vs/code/electron-browser/workbench/workbench.html")).href;
   return { child, pageUrl };
 }
@@ -24,18 +25,25 @@ function launch(source: PeerSource) {
 export async function connectPeerBridge(source: PeerSource, signal: AbortSignal, start: PeerLaunch = launch): Promise<{ bridge: PeerBridge; identity: PeerIdentity }> {
   signal.throwIfAborted();
   if (!/^\d+\.\d+\.\d+(?:-[\w.-]+)?$/.test(source.version)) throw new PeerBridgeError("version");
+  if (source.id === "officeace-desktop" && source.version !== "1.11.0") throw new PeerBridgeError("version");
   const { child, pageUrl } = start(source), input = child.stdio[3] as Writable, output = child.stdio[4] as Readable;
   if (!input || !output) throw new Error("The app's private desktop pipe is unavailable.");
   const cdp = new CdpConnection(pipeTransport(input, output), { defaultTimeoutMs: 15000 });
   const key = `__aibot_peer_${randomBytes(16).toString("hex")}`;
-  const renderer = source.id === "qoder-cn-desktop" ? QODER_RENDERER : TRAE_RENDERER;
+  const renderer = source.id === "officeace-desktop" ? OFFICEACE_RENDERER : source.id === "qoder-cn-desktop" ? QODER_RENDERER : TRAE_RENDERER;
   let active = true, exited = false, page: CdpSession | undefined, targetId = "", identity: PeerIdentity | undefined;
   const unref = () => { child.unref(); for (const stream of child.stdio) if (stream && "unref" in stream && typeof stream.unref === "function") stream.unref(); };
   child.once("exit", () => { active = false; exited = true; cdp.close(); });
   child.once("error", () => { active = false; exited = true; cdp.close(); });
+  let officeOrigin: string | undefined;
   const samePage = (value: string, expectedPage = pageUrl) => {
     try {
-      let url = new URL(value); const expectedUrl = new URL(expectedPage);
+      let url = new URL(value);
+      if (source.id === "officeace-desktop") {
+        return /^https?:\/\/127\.0\.0\.1:\d+$/.test(url.origin) && !url.username && !url.password
+          && (officeOrigin ? officeOrigin === url.origin : url.pathname === "/");
+      }
+      const expectedUrl = new URL(expectedPage);
       if (expectedUrl.protocol === "qoder-cn-app:") return url.protocol === expectedUrl.protocol && url.host === "renderer" && url.pathname === "/index.html";
       const expected = fileURLToPath(expectedUrl);
       if (url.protocol === "vscode-file:" && url.host === "vscode-app") url = new URL(`file://${url.pathname}`);
@@ -44,7 +52,7 @@ export async function connectPeerBridge(source: PeerSource, signal: AbortSignal,
   };
   const evaluate = async <T>(operation: PeerOperation, args: Record<string, unknown>): Promise<T> => {
     const value = await page!.send<{ result: { value?: T }; exceptionDetails?: { exception?: { description?: string } } }>("Runtime.evaluate", {
-      expression: `(${renderer})(${JSON.stringify({ operation, args, key, version: source.version, account: identity?.account })})`, returnByValue: true, awaitPromise: true,
+      expression: `(${renderer})(${JSON.stringify({ operation, args, key, version: source.version, account: identity?.account, officeOrigin })})`, returnByValue: true, awaitPromise: true,
     }, { pageWorld: true });
     if (value.exceptionDetails) {
       const reason = /AIBOT_PEER_(protocol|login|account|changed)\b/.exec(value.exceptionDetails.exception?.description ?? "")?.[1];
@@ -91,6 +99,7 @@ export async function connectPeerBridge(source: PeerSource, signal: AbortSignal,
         }
         await delay(100, undefined, { signal }); continue;
       }
+      if (source.id === "officeace-desktop") officeOrigin = new URL(target.url).origin;
       const attached = await cdp.root.send<{ sessionId: string }>("Target.attachToTarget", { targetId: target.targetId, flatten: true });
       page = cdp.session(attached.sessionId); targetId = target.targetId;
     }

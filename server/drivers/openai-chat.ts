@@ -831,7 +831,7 @@ export function createOpenAIChatRuntime<Config>(options: RuntimeOptions<Config>)
                 if (refused) { skipRepeatCount = true; throw new Error(refused); }
                 tools.validate(call.function.name, args);
                 const shown = tools.view(call.function.name, args); title = shown.title;
-                const storageBlock = await toolStorageRefusal(shown, turn.cwd);
+                const storageBlock = await toolStorageRefusal(shown, turn.cwd, turn.approvalContext);
                 if (storageBlock) throw new Error(storageBlock);
                 const shownPreview = shown.welinkRequestId ? welinkConfirmation(shown.input, safeText) : shown.input === args ? inputPreview : preview(shown.input);
                 // This runtime has no provider reviewer, so Full access is honoured here.

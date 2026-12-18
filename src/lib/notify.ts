@@ -4,7 +4,7 @@ import { finishedNotificationsEnabled, notificationSoundsEnabled } from "./notif
 
 export type NotifyFrame = Notification;
 
-export type NotificationTarget = Pick<NotifyFrame, "botId" | "threadId">;
+export type NotificationTarget = Pick<NotifyFrame, "botId" | "threadId"> & { approvalMessageId?: string; approvalInbox?: boolean };
 
 /** On a team's page in the desktop app, its name: notifications then say which place they come from ("Acme · Scout"). */
 let placeName: string | null = null;
@@ -36,6 +36,7 @@ export function showNotification(
   onOpen: (target: NotificationTarget) => void,
   avatarUrl?: string | null,
   visibleThreadId?: string | null,
+  approval?: Pick<NotificationTarget, "approvalMessageId" | "approvalInbox">,
 ) {
   if (typeof Notification === "undefined") return;
   if (frame.kind === "done" && !finishedNotificationsEnabled()) return;
@@ -52,15 +53,26 @@ export function showNotification(
     ...(spend ? { tag: "ai-bot:spend", icon: undefined } : {}),
     ...(notificationSoundsEnabled() ? {} : { silent: true }),
   };
+  if (approval) options.tag = "ai-bot:approval";
+  const target = { botId: frame.botId, threadId: frame.threadId, ...approval };
+  let page: InstanceType<typeof Notification> | undefined;
+  let dismissed = false;
   const shownByPage = () => {
-    new Notification(title, options).onclick = () => {
+    if (dismissed) return;
+    page = new Notification(title, options);
+    page.onclick = () => {
       window.focus();
-      onOpen({ botId: frame.botId, threadId: frame.threadId });
+      onOpen(target);
     };
   };
   const desktop = window.ogb?.desktopNotifications;
-  if (!desktop) return shownByPage();
-  void desktop.show({
-    title, body, tag: options.tag, silent: options.silent === true, picture: options.icon, botId: frame.botId, threadId: frame.threadId,
+  if (!desktop) shownByPage();
+  else void desktop.show({
+    title, body, tag: options.tag, silent: options.silent === true, picture: options.icon, ...target,
   }).then((shown) => { if (!shown) shownByPage(); }, shownByPage);
+  if (approval) return () => {
+    dismissed = true;
+    page?.close();
+    desktop?.closeApproval?.();
+  };
 }

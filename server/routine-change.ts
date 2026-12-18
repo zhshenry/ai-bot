@@ -1,12 +1,44 @@
 import { isDeepStrictEqual } from "node:util";
 import type { RoutineRequestDefinition, RoutineRequestOperation } from "../shared/routine-request.ts";
-import { RoutineRequestError, routineProposalSchema } from "./routine-request-schemas.ts";
+import { RoutineRequestError, routineProposalSchema, type RoutineToolDefinitionInput } from "./routine-request-schemas.ts";
 import { scheduleText } from "./routine-card-copy.ts";
-import { redactSecretsInText } from "./redact.ts";
+import { parseRoutineProgress } from "./routine-state.ts";
+import { PROGRESS_GUIDANCE, trackingInstructions } from "./routine-progress.ts";
+import { redactSecrets, redactSecretsInText } from "./redact.ts";
 
 type Definition = RoutineRequestDefinition;
-type Field = keyof Definition;
+type Field = Exclude<keyof Definition, "initialStateJson">;
 export class RoutineUnchanged extends Error {}
+
+export function initialProgress(input: RoutineToolDefinitionInput) {
+  if (input.initialStateJson === undefined) return {};
+  if (input.appAction || input.runOn === "cloud" || input.schedule.type === "limit_reset") throw new RoutineRequestError("Initial progress requires a local Bot schedule.");
+  try {
+    const state = parseRoutineProgress(input.initialStateJson);
+    const initialStateJson = JSON.stringify(state);
+    if (JSON.stringify(redactSecrets(state)) !== initialStateJson) throw new Error("Private data");
+    return { initialStateJson };
+  } catch {
+    throw new RoutineRequestError("Supply a JSON object up to 32 KiB without credentials as initial_state_json.");
+  }
+}
+
+export function routineStorageNotice(operation: RoutineRequestOperation, request: string | undefined, zh: boolean) {
+  const actionDefinition = operation.action === "create" ? operation.routine : operation.action === "update" ? operation.changes : undefined;
+  const instructions = actionDefinition?.instructions;
+  const fileProgress = instructions && trackingInstructions(instructions);
+  if (fileProgress && !trackingInstructions(request ?? "")) throw new RoutineRequestError(PROGRESS_GUIDANCE);
+  if (operation.action === "create" && operation.forBot && operation.routine.initialStateJson) throw new RoutineRequestError("Cannot initialize another bot's progress.");
+  const initial = operation.action === "create" && operation.routine.initialStateJson;
+  const notes: string[] = [];
+  if (initial || instructions && /routine_state_(?:read|update)|routine_log_append/u.test(instructions)) {
+    notes.push(zh ? "进度由 AI Bot 保存，仅供本任务使用。" : "AI Bot saves progress for this task only.");
+  }
+  if (fileProgress || instructions && /computer_write_file|(?:保存|写入|导出|覆盖|\b(?:save|export|write|overwrite)\b).{0,80}(?:文件|表格|excel|csv|file|\.\w{2,5}\b)/iu.test(instructions)) {
+    notes.push(zh ? "此任务会写入文件，执行时仍需检查文件权限。" : "This task writes files. File permissions still apply on each run.");
+  }
+  return notes.join(" ");
+}
 
 export function reserveRoutineChanges(claims: Set<string> | undefined, operations: RoutineRequestOperation[]) {
   if (!claims) return;

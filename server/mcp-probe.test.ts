@@ -182,6 +182,13 @@ describe("remote MCP probe", () => {
     }
   });
 
+  it("does not call any tool during automatic recovery", async () => {
+    const fake = await startFakeHttpMcp();
+    await expect(probeMcpServer({ type: "http", url: fake.url, headers: {}, enabled: true }, 2000, undefined,
+      { handshakeOnly: true, tryReadOnlyTool: true })).resolves.toMatchObject({ ok: true });
+    expect(fake.calls).toEqual([]);
+  });
+
   it("reads a tools list the server streams back as events", async () => {
     const fake = await startFakeHttpMcp({ answer: "event-stream" });
     try {
@@ -198,7 +205,7 @@ describe("remote MCP probe", () => {
     }
   });
 
-  it("says the keys were refused, with the status, on a 401 or 403 that offers no sign-in, never echoing a value", async () => {
+  it("distinguishes refused keys from forbidden access on a 401 or 403 that offers no sign-in, never echoing a value", async () => {
     const fake = await startFakeHttpMcp({ requireHeader: { name: "Authorization", value: "Bearer right" } });
     const gateway = await startFakeHttpMcp({ requireHeaders: { "CF-Access-Client-Id": "id", "CF-Access-Client-Secret": "right" } });
     try {
@@ -206,7 +213,7 @@ describe("remote MCP probe", () => {
       expect(result).toEqual({ ok: false, error: "The server didn't accept the keys (HTTP 401). Check the header values.", reason: "keys", status: 401 });
       expect(JSON.stringify(result)).not.toContain("wrong-token");
       const gated = await probeMcpServer({ type: "http", url: gateway.url, headers: { "CF-Access-Client-Id": "id", "CF-Access-Client-Secret": "wrong-secret" }, enabled: false }, 2_000);
-      expect(gated).toEqual({ ok: false, error: "The server didn't accept the keys (HTTP 403). Check the header values.", reason: "keys", status: 403 });
+      expect(gated).toEqual({ ok: false, error: "The server denied access. Check permissions, organization policy or rate limits.", reason: "forbidden", status: 403 });
       expect(JSON.stringify(gated)).not.toContain("wrong-secret");
     } finally {
       await gateway.close();
@@ -527,7 +534,7 @@ describe("remote MCP probe", () => {
     const fake = await startFakeHttpMcp({ tools: [{ name: "absurd", description: "x".repeat(MAX_REMOTE_MCP_BYTES + 1), inputSchema: { type: "object" } }] });
     try {
       await expect(probeMcpServer({ type: "http", url: fake.url, headers: {}, enabled: false }))
-        .resolves.toEqual({ ok: false, error: "The server did not return a valid MCP tools list." });
+        .resolves.toEqual({ ok: false, reason: "protocol", error: "The server did not return a valid MCP tools list." });
     } finally {
     }
   });

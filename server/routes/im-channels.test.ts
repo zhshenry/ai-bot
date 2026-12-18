@@ -34,11 +34,28 @@ describe("Feishu channel administration", () => {
     expect(result?.[1]).toBe(200); expect(JSON.stringify(result)).not.toContain("fixture-secret"); expect(f.channel.configure).toHaveBeenCalledWith("id", "fixture-secret");
     expect((await f.call(admin))?.[1]).toBe(200);
   });
+  it("limits QQ group pairing and result subscriptions to owner settings", async () => {
+    const channel = { status: () => ({ supported: true }), notifyAccount: vi.fn(), pair: vi.fn() };
+    const route = createImChannelRoutes(channel as unknown as PrivateMessageChannel, "qq");
+    async function request(auth: RequestAuth, path: string, body: unknown) {
+      const json = vi.fn();
+      await route({ path: "/api/im-channels/qq/" + path, method: path === "pair" ? "POST" : "PATCH", auth, req: {}, res: {}, json, readBody: async () => body } as unknown as RouteContext);
+      return json.mock.calls[0]?.[1];
+    }
+    const dto = { accountId: "f4f44646-818d-40f1-97f1-dfdfb061daaf", botId: "bot" };
+    expect(await request({ kind: "loopback", trust: "service", scopes: ["admin"] }, "notifications", dto)).toBe(403);
+    expect(await request(owner, "notifications", { ...dto, openId: "forged" })).toBe(400);
+    expect(channel.notifyAccount).not.toHaveBeenCalled();
+    expect(await request(owner, "notifications", dto)).toBe(200);
+    expect(channel.notifyAccount).toHaveBeenCalledWith(dto.accountId, dto.botId);
+    expect(await request(owner, "pair", { code: "123456", groupBotId: "main" })).toBe(200);
+    expect(channel.pair).toHaveBeenCalledWith("123456", "main");
+  });
   it("refuses unsupported team workspaces before changing credentials", async () => { const f = fixture(false); expect((await f.call(owner, "PUT", undefined, {}))?.[1]).toBe(409); expect(f.channel.configure).not.toHaveBeenCalled(); });
-  it.each(["weixin", "qq"] as const)("protects %s configuration and QR operations from service callers", async id => {
+  it.each(["weixin", "qq", "feishu"] as const)("protects %s configuration and QR operations from service callers", async id => {
     const channel = { status: () => ({ supported: true }), configure: vi.fn(), disconnect: vi.fn() }, login = { start: vi.fn(), status: vi.fn(), pin: vi.fn(), cancel: vi.fn() };
     const route = createImChannelRoutes(channel as unknown as PrivateMessageChannel, id, login as unknown as WeixinLogin), json = vi.fn();
-    for (const path of ["", "/login", "/login/pin", "/pair"]) await route({ path: `/api/im-channels/${id}${path}`, method: "POST", auth: { kind: "loopback", trust: "service", scopes: ["admin"] }, req: {}, res: {}, json } as unknown as RouteContext);
+    for (const path of ["", "/login", "/login/pin", "/pair", "/tables"]) await route({ path: `/api/im-channels/${id}${path}`, method: "POST", auth: { kind: "loopback", trust: "service", scopes: ["admin"] }, req: {}, res: {}, json } as unknown as RouteContext);
     expect(json.mock.calls.every(call => call[1] === 403)).toBe(true); expect(login.start).not.toHaveBeenCalled(); expect(login.pin).not.toHaveBeenCalled();
   });
 });

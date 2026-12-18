@@ -48,8 +48,8 @@ const LINES: Record<string, number> = {
 };
 
 function sourceFiles(): string[] {
-  const out = execFileSync("git", ["ls-files", "server", "shared", "packages", "src", "scripts", "tests/evals", "electron", "companion"], { cwd: ROOT, encoding: "utf8" });
-  return out.split("\n").filter((file) => /\.(ts|tsx|mjs|cjs)$/.test(file))
+  const out = execFileSync("git", ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", "server", "shared", "packages", "src", "scripts", "tests/evals", "electron", "companion"], { cwd: ROOT, encoding: "utf8" });
+  return out.split("\0").filter((file) => /\.(ts|tsx|mjs|cjs)$/.test(file))
     .filter((file) => !file.includes(".test.") && !file.includes("/testing/") && !file.includes("goldens") && !file.startsWith("electron/vendor/") && existsSync(new URL(file, ROOT)));
 }
 

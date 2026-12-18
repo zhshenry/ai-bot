@@ -142,6 +142,17 @@ describe("useDesktopNotificationOpens", () => {
     expect(fixture.link).toBeNull();
   });
 
+  it("opens the exact approval after leaving settings", () => {
+    const dispatch = vi.fn();
+    vi.stubGlobal("window", { ogb: { desktopNotifications: { onOpen: (cb: (target: unknown) => void) => {
+      cb({ botId: "scout", threadId: "scout-work", approvalMessageId: "card-1" });
+    } } } });
+    opens(loading, dispatch);
+    opens({ ...ready, appSettingsOpen: true }, dispatch);
+    expect(dispatch).toHaveBeenCalledWith({ type: "toggleAppSettings", open: false });
+    expect(dispatch).toHaveBeenLastCalledWith({ type: "focusMessage", threadId: "scout-work", messageId: "card-1" });
+  });
+
   it("subscribes to nothing on a browser or an older app", () => {
     vi.stubGlobal("window", {});
     const dispatch = vi.fn();

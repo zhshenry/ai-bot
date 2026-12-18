@@ -7,6 +7,7 @@ import { VaultStore, LOGINS_FILE } from "../vault-store.ts";
 import { feishuFixtureMessage, startFakeFeishu } from "../testing/fake-feishu.ts";
 import { PrivateMessageChannel, type PrivateChannelDeps } from "./private-channel.ts";
 import { createFeishuTransport, feishuTextMessage } from "./feishu-transport.ts";
+import { FeishuLogin } from "./feishu-login.ts";
 
 const clean: Array<() => void | Promise<void>> = [], appId = "cli_0123456789abcdef";
 afterEach(async () => { for (const close of clean.splice(0).reverse()) await close(); });
@@ -20,8 +21,118 @@ function fixture(over: Partial<PrivateChannelDeps> = {}) {
   const credentials = new CredentialStore(new VaultStore({ dataDir: dir }));
   const channel = new PrivateMessageChannel({ channel: "feishu", parse: feishuTextMessage, dataDir: dir, credentials, supported: true, bots: () => [{ id: "main", name: "Main", defaultBot: {} }, { id: "second", name: "Second" }], openThread, threadExists: () => true, run, answer, language: () => "en", transport: () => transport, ...over });
   clean.push(() => channel.close());
-  return { dir, channel, replies, run, answer, transport, openThread };
+  return { dir, channel, replies, run, answer, transport, openThread, credentials };
 }
+it("isolates persisted grants by app, bot, private sender and active inbound turn", async () => {
+  const f = fixture();
+  await f.channel.configureCredentials({ appId, appSecret: "fixture-secret" }, "ou_fixture");
+  const accountId = f.channel.status().accounts[0]!.id;
+  const input = { url: "https://test.feishu.cn/base/fixtureBase?table=tblDemo", botId: "main", name: "Roadmap", accountId, appId, writable: true };
+  const fake = vi.spyOn(globalThis, "fetch").mockImplementation(async url => Response.json(String(url).endsWith("/internal")
+    ? { code: 0, tenant_access_token: "fixture-token" } : { code: 0, data: { has_more: false } }));
+  try {
+    await expect(f.channel.grantTable({ ...input, botId: "second" })).rejects.toThrow();
+    await expect(f.channel.grantTable({ ...input, appId: "other" })).rejects.toThrow();
+    expect(fake).not.toHaveBeenCalled();
+    await f.channel.grantTable(input);
+    const handle = f.channel.status().tables![0]!.id;
+    expect(f.channel.tableTool("main")).toBeDefined();
+    expect(f.channel.tableTool("second")).toBeUndefined();
+    expect(f.channel.tableTool("main", { threadId: "main-ou_fixture", sendId: "feishu:msg" })).toBeUndefined();
+    f.run.mockImplementationOnce(async ({ threadId, sendId }) => {
+      expect(f.channel.tableTool("main", { threadId, sendId })).toBeDefined();
+      expect(f.channel.tableTool("main", { threadId, sendId: "feishu:other" })).toBeUndefined();
+      expect(f.channel.tableTool("main", { threadId: "other", sendId })).toBeUndefined();
+      return "tested";
+    });
+    f.channel.receive(feishuFixtureMessage("msg", "check"));
+    await vi.waitFor(() => expect(f.replies.some(item => item.text === "tested")).toBe(true));
+    f.channel.close();
+    const restored = fixture({ dataDir: f.dir, credentials: f.credentials });
+    expect(restored.channel.status().tables?.[0]?.id).toBe(handle);
+    const old = restored.channel.tableTool("main")!;
+    restored.channel.revokeTable(handle);
+    expect((await old({ action: "query", table: handle }, new AbortController().signal, async () => true)).ok).toBe(false);
+    await restored.channel.grantTable(input);
+    await restored.channel.configure("cli_1234567890abcdef", "different-secret");
+    expect(restored.channel.status().tables).toEqual([]);
+  } finally { fake.mockRestore(); }
+});
+
+async function registrationFixture() {
+  const f = fixture();
+  const login = new FeishuLogin(f.channel);
+  const { defaultHttpInstance } = await import("@larksuiteoapi/node-sdk");
+  const requests = vi.spyOn(defaultHttpInstance, "post").mockRejectedValue(Error("Unexpected registration request"));
+  clean.push(() => { login.cancel(); requests.mockRestore(); });
+  const begin = { device_code: "private-device", verification_uri_complete: "https://accounts.feishu.cn/test", interval: 0.05, expires_in: 30 };
+  const success = { client_id: appId, client_secret: "qr-secret", user_info: { open_id: "ou_fixture" } };
+  return { ...f, login, requests, begin, success };
+}
+
+it("registers via SDK, pairs only the scanner, pins their chat and respects revocation", async () => {
+  const f = await registrationFixture();
+  f.channel.setReception("second");
+  f.requests.mockResolvedValueOnce(f.begin).mockResolvedValueOnce({ error: "authorization_pending" }).mockResolvedValueOnce(f.success);
+  await f.login.start();
+  await vi.waitFor(() => expect(f.login.status().image).toMatch(/^data:image\/gif;base64,/), { interval: 5 });
+  expect(JSON.stringify(f.login.status())).not.toContain("private-device");
+  await vi.waitFor(() => expect(f.login.status().state).toBe("confirmed"));
+  expect(f.login.status().image).toBeUndefined();
+  expect(f.channel.status()).toMatchObject({ state: "connected", accounts: [{ openId: "ou_fixture" }] });
+  expect(JSON.stringify([f.channel.status(), f.login.status(), readFileSync(join(f.dir, "im-feishu.json"), "utf8")])).not.toContain("qr-secret");
+  f.channel.receive(feishuFixtureMessage("stranger", "hello", "ou_other", "oc_other"));
+  await vi.waitFor(() => expect(f.replies[0]?.text).toContain("Pairing code:"));
+  expect(f.run).not.toHaveBeenCalled();
+  f.channel.receive(feishuFixtureMessage("first", "work"));
+  await vi.waitFor(() => expect(f.channel.status().lastConversation?.reply).toBe("accepted"));
+  expect(f.run.mock.calls[0]![0].botId).toBe("second");
+  f.channel.receive(feishuFixtureMessage("wrong-chat", "hello", "ou_fixture", "oc_other"));
+  await vi.waitFor(() => expect(f.channel.status().pendingPairings).toBe(2));
+  f.channel.revoke(f.channel.status().accounts[0]!.id);
+  await vi.waitFor(() => expect(f.channel.status().state).toBe("connected"));
+  f.channel.receive(feishuFixtureMessage("after-revoke", "hello"));
+  await vi.waitFor(() => expect(f.channel.status().pendingPairings).toBe(1));
+  expect(f.run).toHaveBeenCalledTimes(1);
+});
+
+it("keeps the six-digit challenge when the scanner ID is missing", async () => {
+  const f = await registrationFixture();
+  f.requests.mockResolvedValueOnce(f.begin).mockResolvedValueOnce({ ...f.success, user_info: {} });
+  await f.login.start();
+  await vi.waitFor(() => expect(f.login.status().state).toBe("confirmed"));
+  expect(f.channel.status().accounts).toEqual([]);
+  await pair(f);
+  expect(f.channel.status().accounts).toHaveLength(1);
+});
+
+it("ignores late QR approval and refuses to replace a different saved application", async () => {
+  const f = await registrationFixture();
+  let approve!: (value: typeof f.success) => void;
+  f.requests.mockResolvedValueOnce(f.begin).mockReturnValueOnce(new Promise(resolve => { approve = resolve; }));
+  const first = await f.login.start();
+  await vi.waitFor(() => expect(f.requests).toHaveBeenCalledTimes(2));
+  f.login.cancel(first.id);
+  approve(f.success);
+  await new Promise(resolve => setImmediate(resolve));
+  expect(f.channel.status().enabled).toBe(false);
+  await f.channel.configure(appId, "old");
+  f.requests.mockResolvedValueOnce(f.begin).mockResolvedValueOnce({ ...f.success, client_id: "cli_0000000000000000" });
+  await f.login.start();
+  f.login.cancel(first.id);
+  await vi.waitFor(() => expect(f.login.status().state).toBe("failed"));
+  expect(f.channel.status()).toMatchObject({ appId, accounts: [], state: "connected" });
+});
+
+it.each(["expired_token", "access_denied"])("drops the QR after %s", async error => {
+  const f = await registrationFixture();
+  f.requests.mockResolvedValueOnce(f.begin).mockResolvedValueOnce({ error });
+  await f.login.start();
+  await vi.waitFor(() => expect(f.login.status().state).toBe(error === "expired_token" ? "expired" : "failed"));
+  expect(f.login.status().image).toBeUndefined();
+  expect(f.channel.status().enabled).toBe(false);
+});
+
 async function pair(f: ReturnType<typeof fixture>, openId = "ou_fixture", chatId = "oc_fixture") {
   f.channel.receive(feishuFixtureMessage(`pair-${openId}`, "hello", openId, chatId));
   await vi.waitFor(() => expect(f.replies.some(reply => reply.text.includes("Pairing code:"))).toBe(true));
@@ -29,6 +140,59 @@ async function pair(f: ReturnType<typeof fixture>, openId = "ou_fixture", chatId
 }
 
 describe("Feishu private messages", () => {
+  it("scopes pairing and final reply status to the effective recipient without reading credentials", async () => {
+    const f = fixture({ now: () => 900 });
+    await f.channel.configure(appId, "fixture-secret");
+    await pair(f);
+    const id = f.channel.status().accounts[0]!.id;
+    f.channel.setReception("second");
+    expect(f.channel.botStatus("second")).toMatchObject({ pairedPrivateForThisBot: 1, lastConversation: null });
+    f.channel.setAccountBot(id, "main");
+    expect(f.channel.botStatus("second")).toMatchObject({ defaultForNewAccounts: true, pairedPrivateForThisBot: 0 });
+    const read = vi.spyOn(f.credentials, "read");
+    f.transport.reply.mockImplementationOnce(async () => {}).mockRejectedValueOnce(Error("reply rejected"));
+    f.channel.receive(feishuFixtureMessage("task", "private text"));
+    await vi.waitFor(() => expect(f.channel.botStatus("main").lastConversation?.reply).toBe("failed"));
+    f.channel.retryReplies();
+    await vi.waitFor(() => expect(f.channel.botStatus("main")).toEqual({
+      channel: "feishu", enabled: true, state: "connected", defaultForNewAccounts: false,
+      pairedPrivateForThisBot: 1, pairedGroupsForThisBot: 0, lastConversation: { receivedAt: 900, reply: "accepted", replyAt: 900 },
+    }));
+    expect(read).not.toHaveBeenCalled();
+    f.channel.setAccountBot(id, "second");
+    expect(f.channel.botStatus("main").lastConversation).toBeNull();
+    expect(f.channel.botStatus("second").lastConversation).toBeNull();
+    f.channel.disconnect();
+    expect(f.channel.botStatus("second")).toMatchObject({ state: "disconnected", pairedPrivateForThisBot: 0 });
+  });
+
+  it("distinguishes a failed channel from a connected channel with no recorded conversation", async () => {
+    const f = fixture({ transport: () => { throw Error("private cause"); } });
+    await f.channel.configure(appId, "fixture-secret");
+    expect(f.channel.botStatus("main")).toMatchObject({ state: "failed", enabled: true, lastConversation: null });
+    expect(f.channel.status().feishuIssue).toBe("startup");
+    expect(JSON.stringify(f.channel.status())).not.toContain("private cause");
+    f.channel.disconnect();
+    expect(f.channel.status().feishuIssue).toBeUndefined();
+  });
+  it("reports only the SDK failure category and clears it after reconnect with saved credentials", async () => {
+    const gateway = await startFakeFeishu(); clean.push(() => gateway.close());
+    const f = fixture({ transport: (credentials, receive) => {
+      if (!("appId" in credentials)) throw Error("Wrong fixture credentials");
+      return createFeishuTransport(credentials, receive, gateway.origin);
+    } });
+    for (const [code, issue] of [[514, "auth"], [1000040350, "limit"], [403, "rejected"]] as const) {
+      gateway.refuseConnection(code);
+      if (f.channel.status().enabled) await f.channel.reconnect();
+      else await f.channel.configure(appId, "fixture-secret");
+      await vi.waitFor(() => expect(f.channel.status()).toMatchObject({ state: "failed", feishuIssue: issue }));
+      expect(JSON.stringify(f.channel.status())).not.toMatch(/private fixture error|fixture-secret/);
+    }
+    gateway.refuseConnection(0);
+    await f.channel.reconnect();
+    await vi.waitFor(() => expect(f.channel.status().state).toBe("connected"));
+    expect(f.channel.status().feishuIssue).toBeUndefined();
+  });
   it("rejects group, bot, malformed, empty and oversized messages", () => {
     const valid = feishuFixtureMessage("m1", "hello"); expect(feishuTextMessage(valid)?.text).toBe("hello");
     for (const value of [null, {}, { ...valid, sender: { ...valid.sender, sender_type: "app" } }, ...[{ chat_type: "group" }, { message_type: "image" }, { content: "{" }, { content: '{"text":" "}' }, { content: JSON.stringify({ text: "x".repeat(12001) }) }].map(patch => ({ ...valid, message: { ...valid.message, ...patch } }))]) expect(feishuTextMessage(value)).toBeNull();

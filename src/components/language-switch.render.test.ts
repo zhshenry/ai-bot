@@ -120,11 +120,12 @@ async function open(next: typeof surface, action?: Action) {
 }
 
 describe("a language switch", () => {
-  it("draws the Inbox again in the new language", async () => {
+  it("draws To-do again in the new language", async () => {
     await open("inbox");
-    expect(text()).toContain("Inbox");
+    expect(text()).toContain("To-do");
     await speak("zh");
-    expect(text()).toContain(t("inbox.panel.title"));
+    expect(text()).toContain("待办");
+    expect(text()).not.toContain("To-do");
   });
 
   it("draws Settings again in the new language", async () => {

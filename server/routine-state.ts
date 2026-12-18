@@ -13,6 +13,11 @@ export type RoutineSnapshot = z.infer<typeof snapshot>;
 type Draft = { base: string | null; value: RoutineSnapshot; dirty: boolean; invalid?: boolean };
 const bytes = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
 const parse = (raw: string) => object.parse(JSON.parse(raw));
+export function parseRoutineProgress(raw: string) {
+  const state = parse(raw);
+  if (bytes(state) > MAX_STATE) throw new Error("State exceeds 32 KiB.");
+  return state;
+}
 const entry = z.object({ entry_json: z.string(), key: row.shape.key }).strict();
 const update = z.object({ state_json: z.string() }).strict();
 const change = z.discriminatedUnion("action", [
@@ -93,9 +98,7 @@ export class RoutineStates {
     if (draft.invalid) throw new Error("Invalid change. Retry in a fresh run.");
     try {
       if (tool === "routine_state_update") {
-        const state = parse(update.parse(args).state_json);
-        if (bytes(state) > MAX_STATE) throw new Error("State exceeds 32 KiB.");
-        draft.value.state = state;
+        draft.value.state = parseRoutineProgress(update.parse(args).state_json);
       } else if (tool === "routine_log_append") {
         const { key, entry_json } = entry.parse(args);
         const log = draft.value.log;
@@ -114,6 +117,14 @@ export class RoutineStates {
   }
 
   forget(routineId: string) { this.saved.delete(routineId); }
+
+  seed(routine: Routine, raw: string) {
+    if (!routine.botId || routine.target !== "bot" || routine.appAction || routine.checks || routine.runOn !== "maus" || this.saved.has(routine.id)) {
+      throw new Error("Initial progress requires a new local Bot task.");
+    }
+    this.saved.set(routine.id, { routineId: routine.id, botId: routine.botId, revision: randomUUID(), updatedAt: routine.createdAt,
+      state: parseRoutineProgress(raw), log: [] });
+  }
 
   discard(id: string) { this.drafts.delete(id); }
 

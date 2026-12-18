@@ -8,7 +8,6 @@ import { setLocale, t } from "@/lib/i18n";
 const fixture = vi.hoisted(() => ({ api: vi.fn(), open: vi.fn() }));
 vi.mock("@/state/api", () => ({ api: fixture.api }));
 vi.mock("@/lib/app-links", () => ({ openExternalLink: fixture.open }));
-vi.mock("./AppBotAccess", () => ({ AppBotAccess: (props: { access: { server: { name: string } } }) => createElement("div", { "data-bot-access": props.access.server.name }, "Bot permissions") }));
 import { DesktopAppCard } from "./DesktopAppCard";
 let host: HTMLDivElement, root: Root;
 const empty: WorkBuddyStatus = { supported: true, configured: false, connected: false, auth: "needs-login" };
@@ -50,14 +49,15 @@ test("browser login uses an owned ID and closing before its response cancels tha
   expect(fixture.api.mock.calls.some(([path, init]) => path === "/api/workbuddy/login" && init.method === "DELETE" && JSON.parse(init.body).id === id)).toBe(true);
   await act(async () => finish({ ...empty, login: { id, state: "waiting", url: "https://www.workbuddy.cn/authorize" } })); expect(fixture.open).not.toHaveBeenCalled();
 });
-test("connected detail shows Bot permissions and separates check-in from Desktop chats", async () => {
+test("connected detail omits Bot permissions and separates check-in from Desktop chats", async () => {
   fixture.api.mockImplementation(async (path: string) => path === "/api/workbuddy/desktop" ? empty : path === "/api/mcp/servers" ? { servers: [{ name: "workbuddy", enabled: true }] } : { ...empty, connected: true, configured: true, auth: "ready", account: { id: "wb-fixture", name: "Fixture" }, checkin: { status: "ready" } });
   await act(async () => root.render(createElement(DesktopAppCard, { id: "workbuddy-desktop" })));
-  expect(host.textContent).toContain("wb-fixture"); expect(host.textContent).toContain(t("workbuddy.checkin.ready")); expect(host.querySelector("[data-bot-access]")).not.toBeNull();
+  expect(host.textContent).toContain("wb-fixture"); expect(host.textContent).toContain(t("workbuddy.checkin.ready")); expect(host.querySelector("[data-app-bot-access]")).toBeNull();
+  expect(fixture.api.mock.calls.some(([path]) => path === "/api/mcp/servers")).toBe(false);
   expect(host.textContent).toContain(t("workbuddy.control.usage")); expect(host.querySelector("[data-workbuddy-control-action]")).not.toBeNull(); expect(host.textContent).toContain(t("workbuddy.usage"));
 });
 
-test("local history connects without check-in login and exposes independent Bot access", async () => {
+test("local history connects without check-in login without requesting Bot access", async () => {
   let connected = false;
   fixture.api.mockImplementation(async (path: string, init: RequestInit) => {
     if (path === "/api/workbuddy/desktop") { if (init.method === "POST") connected = true; if (init.method === "DELETE") connected = false; return { supported: true, configured: connected, connected, ...(connected ? { account: "local-account" } : {}) }; }
@@ -66,7 +66,7 @@ test("local history connects without check-in login and exposes independent Bot 
   const report = vi.fn(); await act(async () => root.render(createElement(DesktopAppCard, { id: "workbuddy-desktop", onConnection: report })));
   await act(async () => host.querySelector<HTMLButtonElement>("[data-workbuddy-local-action]")!.click());
   expect(host.textContent).toContain("local-account"); expect(report).toHaveBeenLastCalledWith(true);
-  expect(host.querySelector('[data-bot-access="workbuddy-desktop"]')).not.toBeNull(); expect(host.querySelector('[data-bot-access="workbuddy"]')).toBeNull();
+  expect(host.querySelector("[data-app-bot-access]")).toBeNull();
   expect(fixture.api.mock.calls.some(([path]) => path === "/api/workbuddy/login")).toBe(false);
 });
 

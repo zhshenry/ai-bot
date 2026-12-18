@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, readFileSync, unlinkSync } from "node:fs";
 import { hostname } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
-import { isDesktopPeerServer, type DesktopPeerId, type DesktopPeerStatus } from "../../shared/desktop-peer.ts";
+import { DESKTOP_PEERS, isDesktopPeerServer, type DesktopPeerId, type DesktopPeerStatus } from "../../shared/desktop-peer.ts";
 import type { RoutineAppAction } from "../../shared/routine-app-action.ts";
 import type { WorkBuddyCheckin } from "../../shared/workbuddy.ts";
 import { writeFileAtomic } from "../atomic.ts";
@@ -19,7 +19,7 @@ import { PeerCheckinApi } from "./peer-checkin-api.ts";
 import { PeerCheckinConnection } from "./peer-checkin-connection.ts";
 import { WorkBuddyError } from "./workbuddy-api.ts";
 
-const bindingSchema = z.object({ revision: z.string().uuid(), host: z.string(), account: z.string().min(1), source: z.object({ id: z.enum(["qoder-cn-desktop", "trae-cn-desktop"]), executable: z.string(), version: z.string() }).strict().optional() }).strict();
+const bindingSchema = z.object({ revision: z.string().uuid(), host: z.string(), account: z.string().min(1), source: z.object({ id: z.enum(DESKTOP_PEERS), executable: z.string(), version: z.string() }).strict().optional() }).strict();
 export function createPeerConnection(deps: { id: DesktopPeerId; supported: boolean; dataDir: string; server(): unknown; config: Pick<McpConfig, "add" | "replace" | "remove">;
   discover?: () => PeerSource; connect?: typeof connectPeerBridge; vault?: Pick<VaultStore, "credential" | "saveCredential" | "forgetCredentials">; checkinApi?: PeerCheckinApi }) {
   const file = join(deps.dataDir, `${deps.id}.json`), host = createHash("sha256").update(`${process.platform}:${hostname()}`).digest("hex");
@@ -42,7 +42,7 @@ export function createPeerConnection(deps: { id: DesktopPeerId; supported: boole
     if (!saved.source || saved.source.id !== deps.id || JSON.stringify(source()) !== JSON.stringify(saved.source)) throw new Error("Desktop binding changed.");
     return { ...saved, source: saved.source };
   };
-  const signin = deps.supported && deps.vault ? new PeerCheckinConnection({ id: deps.id, dataDir: deps.dataDir, vault: deps.vault, api: deps.checkinApi ?? new PeerCheckinApi(deps.id, source),
+  const signin = deps.id !== "officeace-desktop" && deps.supported && deps.vault ? new PeerCheckinConnection({ id: deps.id, dataDir: deps.dataDir, vault: deps.vault, api: deps.checkinApi ?? new PeerCheckinApi(deps.id, source),
     assert: account => { if (registered().account !== account) throw new WorkBuddyError("account"); },
     register: account => {
       if (closed || !deps.supported) throw new Error("Connection unavailable.");
@@ -138,7 +138,7 @@ export function createPeerConnection(deps: { id: DesktopPeerId; supported: boole
     disconnectSignin: () => { signin?.disconnect(); if (!binding()?.source) { if (deps.server() && (!isDesktopPeerServer(deps.server(), deps.id) || !("body" in deps.config.remove(deps.id)))) throw new Error("Connection configuration changed."); if (existsSync(file)) unlinkSync(file); } return signin?.current(); },
     available: (tool: string) => tool.startsWith("APP_CHECKIN_") ? signin?.configured() === true : status().connected,
     serves: (botId: string) => !!deps.server() && mcpServerServes(deps.server() as { bot?: string }, botId),
-    actionTarget: (): RoutineAppAction => { const saved = registered(); if (!signin?.account()) throw new Error("Connect independent check-in in Apps first."); return { kind: "bot-checkin", connectionId: deps.id, accountRef: createHash("sha256").update(saved.account).digest("hex"), accountName: saved.account.slice(0, 128), connectionRevision: saved.revision, hostRef: saved.host }; },
+    actionTarget: (): RoutineAppAction => { const saved = registered(); if (deps.id === "officeace-desktop" || !signin?.account()) throw new Error("Connect independent check-in in Apps first."); return { kind: "bot-checkin", connectionId: deps.id, accountRef: createHash("sha256").update(saved.account).digest("hex"), accountName: saved.account.slice(0, 128), connectionRevision: saved.revision, hostRef: saved.host }; },
     close: () => { closed = true; pending?.abort.abort(); bridge?.dispose(); signin?.close(); },
   };
 }

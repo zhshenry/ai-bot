@@ -1,6 +1,13 @@
 import { expect, test } from "vitest";
 import { pageMessage, TOOL_OUTPUT_PREVIEW } from "./message-pages.ts";
 
+test("CodeAI completion survives clipping without granting an unverified chat identity", () => {
+  const output = JSON.stringify({ createdConversation: { scope: "native-desktop", id: "abc", execution: "completed", persisted: false }, result: "x".repeat(4000) });
+  const row = pageMessage({ id: "item", role: "bot", kind: "activity", at: 123,
+    tool: { name: "run_cli", input: JSON.stringify({ application: "codeai-desktop", newConversation: true, projectPath: "C:/test", task: "check" }), ok: true, output } });
+  expect(row.tool).toMatchObject({ clipped: true, applicationReceipt: { status: "completed", pendingSessionId: "abc" } });
+});
+
 test("Codex writer conflicts survive output clipping", () => {
   const applicationReceipt = { status: "unsent", reason: "writerBusy", sessionId: "abc" } as const;
   const row = pageMessage({ id: "item", role: "bot", kind: "activity", at: 123,

@@ -1,4 +1,4 @@
-import { desktopPipe, githubMcp } from "./github/mcp-network.ts";
+import { remoteRoute } from "./github/mcp-network.ts";
 import { join } from "node:path";
 import { parseToolScope, type ToolScope } from "../shared/tool-scope.ts";
 
@@ -155,9 +155,10 @@ export function mcpStdioServer(server: unknown, options: StdioServerOptions = {}
     if (!/^[a-z][a-z0-9_-]{0,31}$/.test(options.directory.name) || !scope.ok) throw new Error("Invalid MCP tool search configuration.");
     directory = JSON.stringify({ name: options.directory.name, ...(scope.scope ? { toolScope: scope.scope } : {}) });
   }
+  const pipe = remoteRoute(remote.url, {})?.pipe;
   const settings = {
     AI_BOT_REMOTE_MCP_SERVER: JSON.stringify(remote),
-    ...(desktopPipe && githubMcp(remote.url) ? { AI_BOT_GITHUB_PIPE: desktopPipe } : {}),
+    ...(pipe ? { AI_BOT_GITHUB_PIPE: pipe } : {}),
     ...(directory ? { AI_BOT_REMOTE_MCP_DIRECTORY: directory } : {}),
     ...(options.apps ? { [REMOTE_MCP_APPS_ENV]: JSON.stringify(options.apps) } : {}),
     ...(options.confirmRideTransactions ? { AI_BOT_REMOTE_MCP_RIDE_CONFIRMATION: "caller" } : {}),

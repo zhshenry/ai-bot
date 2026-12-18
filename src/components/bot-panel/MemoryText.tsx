@@ -1,156 +1,122 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useState } from "react";
+import { BookOpen, ChevronDown, ChevronRight, FileText, History, Pencil, Plus } from "lucide-react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-
-import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
-import { type MemoryDoc, type TextSaveResult } from "@/lib/memory";
+import { fetchMemoryDoc, MEMORY_INDEX, saveMemoryDoc, type MemoryDoc } from "@/lib/memory";
+import type { Bot } from "@/state/store";
+import { MemoryEditor, type MemoryGuard } from "./MemoryEditor";
+import { memoryDocument } from "./memory-document";
+import type { MemoryNotesState } from "./use-memory-doc";
 
-/** The notes a person reads. A leading file header stays in the source and is not part of this text. */
-export function memoryReadingText(text: string): string {
-  const normalized = text.replace(/^\uFEFF/, "");
-  const header = normalized.match(/^---\r?\n[\s\S]*?\r?\n---(?:\r?\n)?/);
-  return (header ? normalized.slice(header[0].length) : normalized).replace(/^\s+/, "");
+const heading = "text-[17px] font-semibold leading-[26px] tracking-[-0.01em] text-ink";
+const hint = "text-[13px] leading-5 text-ink-secondary";
+export const memoryEditButton = "inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-control px-3.5 text-[13px] font-medium text-ink hover:bg-raised-hover";
+export const memoryInfoButton = "flex size-8 shrink-0 items-center justify-center rounded-full text-ink-secondary hover:bg-control hover:text-ink";
+
+export function MemoryReading({ text }: { text: string }) {
+  return <div data-memory-reading="" className="break-words text-[15px] leading-[1.76] text-ink [overflow-wrap:anywhere] max-sm:text-[14px] [&_a]:text-accent-text [&_a]:underline [&_code]:rounded [&_code]:bg-ink/5 [&_code]:px-1 [&_code]:text-[13px] [&_li+li]:mt-1 [&_ol]:list-decimal [&_ol]:ps-5 [&_p]:my-1 [&_pre]:whitespace-pre-wrap [&_table]:my-2 [&_td]:border [&_td]:border-hairline [&_td]:px-2 [&_th]:border [&_th]:border-hairline [&_th]:px-2 [&_ul]:list-disc [&_ul]:ps-5 [&_:is(h1,h2,h3,h4,h5,h6)]:mb-1 [&_:is(h1,h2,h3,h4,h5,h6)]:mt-4 [&_:is(h1,h2,h3,h4,h5,h6)]:text-[14px] [&_:is(h1,h2,h3,h4,h5,h6)]:font-semibold [&_:is(h1,h2,h3,h4,h5,h6)]:text-ink-secondary">
+    <Markdown remarkPlugins={[remarkGfm]} components={{ img: ({ alt }) => alt ?? null }}>{text}</Markdown>
+  </div>;
 }
 
-export const AUTOSAVE_MS = 700;
-const SAVED_SHOWN_MS = 1_200;
-
-type Status = "idle" | "saving" | "saved" | "error";
-
-/** One notes file as plain text, saved as the person types. A save carries the hash it was read at; when the file
- * changed underneath (the bot wrote meanwhile), what is on disk wins and replaces the text here. */
-export function MemoryText({ label, doc, placeholder, save, attr }: {
-  label: string;
-  doc: MemoryDoc;
-  placeholder: string;
-  save: (text: string, expectedHash: string) => Promise<TextSaveResult<MemoryDoc>>;
-  attr: string;
-}) {
-  const [text, setText] = useState(doc.text);
-  const [status, setStatus] = useState<Status>("idle");
-  const latest = useRef(doc.text);
-  const onDisk = useRef({ text: doc.text, hash: doc.hash });
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const running = useRef<Promise<void> | null>(null);
-  const saveRef = useRef(save);
-  saveRef.current = save;
-  const field = useRef<HTMLTextAreaElement>(null);
-  const [mode, setMode] = useState<"read" | "source">("read");
-  useLayoutEffect(() => {
-    const element = field.current;
-    if (!element) return;
-    element.style.height = "auto";
-    element.style.height = `${element.scrollHeight}px`;
-  }, [text, mode]);
-  useEffect(() => {
-    if (status !== "saved") return;
-    const fade = setTimeout(() => setStatus((current) => (current === "saved" ? "idle" : current)), SAVED_SHOWN_MS);
-    return () => clearTimeout(fade);
-  }, [status]);
-
-  useEffect(() => {
-    if (latest.current !== onDisk.current.text || running.current) return;
-    latest.current = doc.text;
-    onDisk.current = { text: doc.text, hash: doc.hash };
-    setText(doc.text);
-  }, [doc.text, doc.hash]);
-
-  const persist = async (): Promise<void> => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = null;
-    if (running.current) await running.current;
-    const draft = latest.current;
-    if (draft === onDisk.current.text) return;
-    setStatus("saving");
-    const run = (async () => {
-      try {
-        const result = await saveRef.current(draft, onDisk.current.hash);
-        const kept = result.ok ? result.doc.text : result.current;
-        onDisk.current = { text: kept, hash: result.ok ? result.doc.hash : result.currentHash };
-        if (!result.ok || latest.current === draft) {
-          latest.current = kept;
-          setText(kept);
-        }
-        setStatus(result.ok ? "saved" : "idle");
-      } catch {
-        setStatus("error");
-      }
-    })();
-    running.current = run;
-    await run;
-    running.current = null;
-  };
-  const persistRef = useRef(persist);
-  persistRef.current = persist;
-  useEffect(() => () => void persistRef.current(), []);
-
-  const hint = status === "saving" ? t("common.saving") : status === "saved" ? t("common.saved") : status === "error" ? t("botPanel.library.memoryError") : "";
-  const reading = memoryReadingText(text);
-  const edit = () => {
-    setMode("source");
-    requestAnimationFrame(() => field.current?.focus());
-  };
-  return (
-    <section data-memory-scope={attr} className="group/memory flex flex-col gap-1.5">
-      <div className="flex min-h-5 items-center gap-2 px-3.5">
-        <h3 id={`memory-${attr}`} className="text-[13px] font-bold leading-5 text-ink">{label}</h3>
-        <span role="status" aria-live="polite" className={cn("text-[12px] leading-4 transition-opacity duration-[120ms] motion-reduce:transition-none", status === "error" ? "text-warning" : "text-ink-tertiary", hint ? "opacity-100" : "opacity-0")}>{hint}</span>
-        <div role="group" aria-label={t("memoryPage.view", { name: label })} className="ml-auto flex shrink-0 rounded-full bg-ink/[0.05] p-[2px]">
-          {(["read", "source"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              data-memory-mode={value}
-              aria-pressed={mode === value}
-              onClick={() => {
-                if (value === "read") void persistRef.current();
-                setMode(value);
-                if (value === "source") requestAnimationFrame(() => field.current?.focus());
-              }}
-              className={cn("h-6 rounded-full px-2.5 text-[12px] leading-4", mode === value ? "bg-menu font-medium text-ink shadow-[inset_0_0_0_0.5px_var(--color-edge,var(--color-hairline))]" : "text-ink-secondary hover:text-ink")}
-            >{t(value === "read" ? "memoryPage.rendered" : "memoryPage.source")}</button>
-          ))}
-        </div>
+function Note({ doc, edit }: { doc: MemoryDoc; edit: () => void }) {
+  const [info, setInfo] = useState(false);
+  const common = doc.path === MEMORY_INDEX;
+  const { text, records } = memoryDocument(doc);
+  const lines = text.split("\n");
+  const reading = lines.map((line, i) => {
+    const until = records.get(i)?.until;
+    return until ? line + " " + t("memoryPage.until", { date: until }) : line;
+  }).join("\n");
+  return <div className={common ? "" : "pb-4 pl-6"}>
+    <div className="flex min-h-[34px] items-center gap-2">
+      {common && <h3 className={heading}>{t("memoryPage.common")}</h3>}
+      <div className="ml-auto flex gap-2">
+        {records.size > 0 && <button type="button" aria-label={t("memoryPage.info")} title={t("memoryPage.info")} className={memoryInfoButton}
+          aria-expanded={info} onClick={() => setInfo(!info)}><History size={17} /></button>}
+        <button type="button" data-memory-edit="" className={memoryEditButton} onClick={edit}><Pencil size={14} />{t("memoryPage.edit")}</button>
       </div>
-      {mode === "read" && (
-        reading
-          ? <div
-              data-memory-reading=""
-              className="cursor-text px-3.5 text-ink [&_a]:text-accent-text [&_li+li]:mt-2 [&_ol]:my-1 [&_ol]:list-decimal [&_ol]:ps-5 [&_p]:my-1 [&_p]:text-[15px] [&_p]:leading-6 [&_ul]:my-1 [&_ul]:list-disc [&_ul]:ps-5 [&_ul]:text-[15px] [&_ul]:leading-6"
-              onClick={(event) => { if ((event.target as HTMLElement).closest("a")) return; edit(); }}
-            >
-              <Markdown remarkPlugins={[remarkGfm]} components={{ a: ReadingLink }}>{reading}</Markdown>
-            </div>
-          : <button type="button" data-memory-reading="" onClick={edit} className="px-3.5 py-1.5 text-left text-[15px] leading-6 text-ink-tertiary">{placeholder}</button>
-      )}
-      <textarea
-        ref={field}
-        hidden={mode !== "source"}
-        dir="auto"
-        rows={1}
-        spellCheck
-        aria-labelledby={`memory-${attr}`}
-        className="chat-text block w-full resize-none overflow-hidden rounded-[8px] bg-transparent px-3.5 py-1.5 text-[15px] font-normal text-ink caret-accent outline-none [overflow-wrap:anywhere] whitespace-pre-wrap placeholder:text-ink-tertiary hover:bg-ink/[0.02] focus:bg-ink/[0.03] transition-colors duration-[120ms] motion-reduce:transition-none"
-        value={text}
-        placeholder={placeholder}
-        onChange={(event) => {
-          latest.current = event.target.value;
-          setText(event.target.value);
-          setStatus("idle");
-          if (timer.current) clearTimeout(timer.current);
-          timer.current = setTimeout(() => void persistRef.current(), AUTOSAVE_MS);
-        }}
-        onBlur={(event) => {
-          const next = event.relatedTarget;
-          const stay = next instanceof Node && event.currentTarget.closest("section")?.contains(next);
-          void persistRef.current().then(() => { if (!stay) setMode("read"); });
-        }}
-      />
-    </section>
-  );
+    </div>
+    {common && <p className={hint}>{t("memoryPage.commonHint")}</p>}
+    {info && <ul className="my-2 space-y-1 rounded-lg bg-inset px-3 py-2 text-[12px] text-ink-secondary [overflow-wrap:anywhere]">
+      {[...records].map(([i, record]) => <li key={i}>{record.date}{record.source && " · " + record.source} — {lines[i].slice(2)}</li>)}
+    </ul>}
+    <div className={common ? "mt-3 ps-4" : ""}>
+      {reading.trim() ? <MemoryReading text={reading} /> : <p className={hint}>{t("memoryPage.empty")}</p>}
+    </div>
+  </div>;
 }
 
-function ReadingLink({ href, children }: { href?: string; children?: ReactNode }) {
-  return <a href={href} className="text-accent-text underline">{children}</a>;
+export function MemoryText({ bot, memory, index, guard }: {
+  bot: Bot; memory: MemoryNotesState; index: MemoryDoc; guard?: MemoryGuard;
+}) {
+  const [opened, open] = useState("");
+  const [draft, edit] = useState<MemoryDoc | "new" | null>(null);
+  const topics = memory.docs!.filter(doc => doc.path !== MEMORY_INDEX);
+  const empty = !topics.length && !memoryDocument(index).text.trim();
+  const [conflict, setConflict] = useState(false);
+  function finish() {
+    edit(null);
+    setConflict(false);
+  }
+  if (draft) {
+    const source = draft === "new" ? null : memoryDocument(draft);
+    const scope = draft === "new" ? "new" : draft.path === MEMORY_INDEX ? "bot" : draft.path;
+    const title = draft === "new" ? t("memoryPage.addTopic") : draft.path === MEMORY_INDEX ? t("memoryPage.common") : topicTitle(draft);
+    return <div data-memory-scope={scope} className="min-h-0 flex-1">
+      <MemoryEditor guard={guard} title={title} topic name={source ? undefined : ""} initial={source?.text ?? ""}
+        hint={t("memoryPage.onlyHint", { name: bot.name })} onCancel={finish} save={async (text, name) => {
+          let target = draft;
+          if (target === "new") {
+            const stem = name.replace(/\.md$/i, "");
+            if (!/^[\p{L}\p{N}_][\p{L}\p{N}_ .-]{0,199}$/u.test(stem) || /^archive$/i.test(stem)) throw new Error(t("memory.topicNameError"));
+            const path = "memory/" + stem + ".md";
+            if (topics.some(doc => doc.path.toLowerCase() === path.toLowerCase())) throw new Error(t("memoryPage.duplicate"));
+            target = await fetchMemoryDoc(bot.id, path, memory.mine);
+            if (target.exists) throw new Error(t("memoryPage.duplicate"));
+          }
+          const result = await saveMemoryDoc(bot.id, target.path, source ? source.restore(text) : text, target.hash, memory.mine);
+          if (!result.ok) {
+            setConflict(true);
+            void memory.reload();
+            throw new Error(t("memoryPage.conflict"));
+          }
+          memory.setDoc(result.doc);
+          if (draft === "new") open(result.doc.path);
+          finish();
+        }} blocked={conflict} />
+    </div>;
+  }
+  return <section aria-label={t("memoryPage.onlyBot")} className="flex-1">
+    <div data-memory-scope="bot">
+      {empty ? <div className="flex min-h-60 flex-col items-center justify-center gap-3 py-12 text-center">
+        <BookOpen size={32} className="text-accent-text" />
+        <h3 className={heading}>{t("memoryPage.blank")}</h3>
+        <p className={hint}>{t("memoryPage.blankHint", { name: bot.name })}</p>
+        <button type="button" data-memory-edit="" className={memoryEditButton} onClick={() => edit(index)}><Pencil size={14} />{t("memoryPage.write")}</button>
+      </div> : <Note doc={index} edit={() => edit(index)} />}
+    </div>
+    <div className="mt-5 border-t border-hairline/40 pt-4">
+      <div className="flex items-center justify-between">
+        <h3 className={heading}>{t("memoryPage.topics")}</h3>
+        <button type="button" className={memoryInfoButton} title={t("memoryPage.addTopic")} aria-label={t("memoryPage.addTopic")} onClick={() => edit("new")}><Plus size={19} /></button>
+      </div>
+      <p className={hint}>{t("memoryPage.topicHint")}</p>
+      <div className="mt-1.5 divide-y divide-hairline/40">
+        {topics.map(doc => <div key={doc.path} data-memory-scope={doc.path}>
+          <button type="button" aria-expanded={opened === doc.path} onClick={() => open(opened === doc.path ? "" : doc.path)}
+            className="flex min-h-12 w-full items-center gap-2.5 rounded-lg text-left text-[15px] font-medium text-ink hover:bg-ink/5">
+            <FileText size={17} className="shrink-0 text-ink-secondary" /><span className="min-w-0 flex-1 truncate">{topicTitle(doc)}</span>
+            {opened === doc.path ? <ChevronDown size={16} /> : <ChevronRight size={16} />}
+          </button>
+          {opened === doc.path && <Note doc={doc} edit={() => edit(doc)} />}
+        </div>)}
+      </div>
+    </div>
+  </section>;
+}
+
+function topicTitle(doc: MemoryDoc) {
+  return doc.path.slice("memory/".length, -3);
 }

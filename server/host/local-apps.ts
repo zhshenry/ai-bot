@@ -36,7 +36,7 @@ export function createLocalAppsHost(deps: {
   supported: boolean; dataDir: string; vault: VaultStore; cfg(): AppConfig; config: McpConfig; routes: RouteHandler[];
   bot: Parameters<typeof createWorkBuddyHost>[0]["bot"]; mint: Parameters<typeof createWorkBuddyHost>[0]["mint"]; origin: string;
   canClaim: Parameters<typeof createWorkBuddyHost>[0]["canClaim"];
-  botCheckin?: (turn: Parameters<NonNullable<Parameters<typeof createWorkBuddyHost>[0]["botCheckin"]>>[0], id?: "workbuddy-desktop" | DesktopPeerId) => ReturnType<NonNullable<Parameters<typeof createWorkBuddyHost>[0]["botCheckin"]>>;
+  botCheckin?: (turn: Parameters<NonNullable<Parameters<typeof createWorkBuddyHost>[0]["botCheckin"]>>[0], id?: "workbuddy-desktop" | Exclude<DesktopPeerId, "officeace-desktop">) => ReturnType<NonNullable<Parameters<typeof createWorkBuddyHost>[0]["botCheckin"]>>;
   mintCodeai: Parameters<typeof createCodeAIHost>[0]["mint"];
   mintWorkbuddyLocal: Parameters<typeof createWorkBuddyLocal>[0]["mint"];
   mintDesktop?: Parameters<typeof createPeerHost>[0]["mint"];
@@ -73,6 +73,7 @@ export function createLocalAppsHost(deps: {
       ...(fixture ? { discover: source, connect: async () => { throw new Error("The check-in fixture has no Desktop bridge."); }, checkinApi: new PeerCheckinApi(id, source, { request: peerCheckinRequest(id, fixture), device: () => ({ machineId: "577475ba-2339-435b-a8da-0575d7ee1444", ...(id === "trae-cn-desktop" ? { registeredId: "12345678901234" } : {}) }), native: async () => ({ machineToken: "fixture-machine-token", machineType: "PC", machineCode: "fixture-machine-code" }) }) } : {}) });
   };
   const desktop = createPeerHost({ connections: {
+    "officeace-desktop": createPeerConnection({ id: "officeace-desktop", supported: deps.supported, dataDir: deps.dataDir, server: () => deps.cfg().mcpServers?.["officeace-desktop"], config: deps.config }),
     "qoder-cn-desktop": peerConnection("qoder-cn-desktop"),
     "trae-cn-desktop": peerConnection("trae-cn-desktop"),
   }, bot: deps.bot, origin: deps.origin, mint: deps.mintDesktop ?? (() => { throw new Error("Native desktop token issuer unavailable."); }), canClaim: deps.canClaim, botCheckin: deps.botCheckin });
@@ -84,6 +85,6 @@ export function createLocalAppsHost(deps: {
     run: (...args) => desktopCoding(args[0]).run(...args),
     control: (query, ...args) => desktopCoding(query.application).control!(query, ...args),
   };
-  office.start(); deps.routes.push(nativeOfficeRoutes(office), workBuddyRoutes(connection), codeAIRoutes(codeaiConnection), workbuddyLocal.routes, desktop.routes);
+  office.start(); deps.routes.push(nativeOfficeRoutes(office), workBuddyRoutes(connection), codeAIRoutes(codeaiConnection, codeaiCoding.openChat), workbuddyLocal.routes, desktop.routes);
   return { office, workbuddy, codeai, desktop, coding, kind: localAppMcpKind, mount<T extends Record<string, unknown>>(servers: T, bot: Parameters<typeof workbuddy.mount>[1], turn: Parameters<typeof workbuddy.mount>[2]): T { return desktop.mount(workbuddyLocal.mount(codeai.mount(workbuddy.mount(servers, bot, turn), bot, turn), bot, turn), bot, turn); }, close: () => { office.close(); connection.close(); codeaiConnection.close(); workbuddyLocal.close(); desktop.close(); } };
 }

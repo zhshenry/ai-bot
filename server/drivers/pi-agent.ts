@@ -12,6 +12,7 @@ import { delegatedStorageRefusal, toolStorageRefusal } from "../internal-storage
 import { DATA_DIR } from "../config.ts";
 import { newEventId, newId, type DriverCreateInput, type ProviderDriver, type ProviderInstance, type RuntimeEvent, type RuntimeEventListener, type SendTurnInput } from "../contracts.ts";
 import { ASK_USER_TOOL, ASK_USER_TOOL_DEFINITION, askQuestionSummary, parseAskQuestions, questionChoices } from "../../shared/ask-question.ts";
+import { baseDefinition } from "../im-channels/feishu-base-tool.ts";
 import { allowsTool, parseToolScope } from "../../shared/tool-scope.ts";
 import { redactSecretsInText } from "../redact.ts";
 import { extractMcpImages } from "../mcp-tool-images.ts";
@@ -22,7 +23,8 @@ import { classifyError } from "./retry.ts";
 import { recoveryPromptFor } from "../resume-recovery.ts";
 import { piVisibleReply, visibleReplyGuidance } from "./pi-visible-reply.ts";
 import { createChatToolApproval, refusal } from "./chat-tool-approval.ts";
-import { piToolDecision } from "./pi-tool-policy.ts";
+import { mcpConfirmationRequired, piToolDecision } from "./pi-tool-policy.ts";
+import { conversationLanguage, serverLine } from "../server-lines.ts";
 import { reviewPiTool, toolReviewIdentity } from "./pi-tool-review.ts";
 import { assertImageTransport, chatImageBudget, chatUserContent, type ChatContentPart } from "./chat-images.ts";
 import { mountChatTools, welinkConfirmation, withHostFileTools, type ChatToolResult, type ChatToolSession } from "./chat-mcp-tools.ts";
@@ -216,29 +218,36 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         if (rejectedCalls.has(identity)) return false;
         const mode = turn.guestConfined ? "ask" : turn.approvalModeNow?.() ?? turn.approvalMode;
         const context = mode === "auto" && shown.kind === "browser" ? turn.approvalContext?.() : undefined;
-        const decision = piToolDecision(mode, shown, Boolean(context?.length));
+        const mustConfirm = () => mcpConfirmationRequired(shown, mode, turn.outboundNow?.());
+        const manual = mustConfirm();
+        const decision = manual ? "ask" : piToolDecision(mode, shown, Boolean(context?.length));
         if (decision === "allow") return true;
         const summary = shown.welinkRequestId ? welinkConfirmation(shown.input, safe) : safe(JSON.stringify(shown.input));
         let askSummary = summary, reviewReason: string | undefined;
-        const explicit = shown.alwaysConfirm === true || shown.kind === "host-desktop"
+        const explicit = manual || shown.alwaysConfirm === true || shown.kind === "host-desktop"
           || shown.kind === "host-file" && (["trash_files", "restore_file_revision"].includes(shown.operation ?? "") || shown.operation === "write_file" && shown.input.overwrite === true);
         if (decision === "review") {
           const authorization = context ?? turn.approvalContext?.(), authorizationIdentity = JSON.stringify(authorization);
-          const definition = shown.definition ?? registered.find(tool => tool.name === shown.title);
-          const review = await reviewPiTool({ model, streamFn, key: key ?? "", request: safe(turn.text), tool: shown.permissionTool ?? shown.title,
+          const definition = shown.resolveDefinition ? await shown.resolveDefinition(abort.signal)
+            : shown.definition ?? registered.find(tool => tool.name === shown.title);
+          const language = conversationLanguage(turn.threadId);
+          const review = await reviewPiTool({ model, streamFn, language, key: key ?? "", request: safe(turn.text), tool: shown.permissionTool ?? shown.title,
             authorization: authorization?.map(instruction => ({ ...instruction, text: safe(instruction.text) })), cwd: turn.cwd,
             definition: definition ? JSON.parse(safe(JSON.stringify({ name: definition.name, description: definition.description, parameters: definition.parameters }))) : undefined,
             input: JSON.parse(summary) as Record<string, unknown>, signal: abort.signal,
             onUsage: (count) => { usage.input += count.input;usage.output += count.output;usage.cachedInput += count.cachedInput;compaction.recordUsage("review", { model: model.id, ...count }); } });
           const canApprove = review.decision === "allow" && (turn.approvalModeNow?.() ?? turn.approvalMode) === "auto"
-            && JSON.stringify(turn.approvalContext?.()) === authorizationIdentity;
+            && !mustConfirm() && JSON.stringify(turn.approvalContext?.()) === authorizationIdentity;
+          const reason = safe(!canApprove && review.decision === "allow" ? serverLine(language, "server.toolReview.changed") : review.reason);
           appendDecision(DATA_DIR, { threadId: turn.threadId, botId: turn.botId,
             tool: shown.permissionTool ?? shown.title, decision: canApprove ? "auto-approved" : "card-shown",
-            source: "auto-review", summary: safe(review.reason), rule: identity });
-          emit({ ...base(), type: "runtime.notice", message: safe(`Automatic review: ${review.decision}. ${review.reason}`) });
+            source: "auto-review", summary: reason, rule: identity });
+          const reviewKey = canApprove ? "server.toolReview.allowed" : review.decision === "deny" ? "server.toolReview.deny" : "server.toolReview.ask";
+          emit({ ...base(), type: "runtime.notice", message: serverLine(language, reviewKey, { reason }),
+            text: { key: reviewKey, params: { reason, tool: safe(shown.permissionTool ?? shown.title) } } });
           abort.signal.throwIfAborted();
           if (canApprove) return true;
-          reviewReason = safe(review.decision === "allow" ? "Permissions or instructions changed during automatic review. Your confirmation is required." : review.reason);
+          reviewReason = reason;
           askSummary = `${reviewReason}\n\n${summary}`;
         }
         const allowed = await approval.ask(shown.permissionTool ?? shown.title, askSummary, undefined, shown.welinkRequestId, explicit || decision === "review", { reviewReason });
@@ -286,7 +295,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             const args = params as Record<string, unknown>;
             tools!.validate(definition.name, args);
             const shown = tools!.view(definition.name, args), summary = safe(JSON.stringify(shown.input));
-            const reason = await toolStorageRefusal(shown, turn.cwd);
+            const reason = await toolStorageRefusal(shown, turn.cwd, turn.approvalContext);
             if (reason) return textResult({ ok: false, text: reason });
             const full = (turn.approvalModeNow?.() ?? turn.approvalMode) === "full";
             const blocked = approval.floored({ full, threadId: turn.threadId, botId: turn.botId, shown, summary });
@@ -296,6 +305,12 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
             return textResult(await tools!.execute(definition.name, args, abort.signal, ...shown.welinkRequestId === undefined ? [] : [shown.welinkRequestId]));
           },
         }));
+        const feishuBase = turn.feishuBase;
+        if (feishuBase && allowsTool(parsed.scope, { kind: "native", name: baseDefinition.name })) registered.push({
+          ...baseDefinition, replay: "never",
+          execute: async (_id, params) => textResult(await feishuBase(params, abort.signal, preview =>
+            approval.ask(baseDefinition.name, safe(preview), undefined, undefined, true))),
+        });
         if (allowsTool(parsed.scope, { kind: "native", name: ASK_USER_TOOL })) registered.push({
           name: ASK_USER_TOOL, label: ASK_USER_TOOL, description: ASK_USER_TOOL_DEFINITION.function.description,
           parameters: ASK_USER_TOOL_DEFINITION.function.parameters, replay: "never",
@@ -395,7 +410,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
         ]) {
           if (input.cliApps?.conversations && apps.length && !turn.guestConfined && allowsTool(parsed.scope, { kind: "native", name })) {
             const conversations = input.cliApps.conversations.bind(input.cliApps);
-            const targets = (name === "codex_threads" ? ["codex", "codex-desktop"] : ["codex", "codex-desktop", "codeai-desktop", "claude", "grok", "cursor", "hermes", "pi", "deepseek", "workbuddy-desktop", "qoder-cn-desktop", "trae-cn-desktop"])
+            const targets = (name === "codex_threads" ? ["codex", "codex-desktop"] : ["codex", "codex-desktop", "codeai-desktop", "claude", "grok", "cursor", "hermes", "pi", "deepseek", "workbuddy-desktop", "qoder-cn-desktop", "trae-cn-desktop", "officeace-desktop"])
               .filter(id => turn.botId && apps.some(app => app.id === id) && cliControlActions[id as keyof typeof cliControlActions].some(action => permitsCliSessionAction(parsed.scope, id, action))) as Array<keyof typeof cliControlActions>;
             const control = targets.length ? input.cliApps.control?.bind(input.cliApps) : undefined;
             const historyActions = ["list", "read", "bind", "unbind", "bindings"];
@@ -410,7 +425,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
               ...(targets.includes("codex") ? { receiptId: { type: "string" } } : {}),
               ...(canRename ? { title: { type: "string", maxLength: 200 } } : {}),
               ...(targets.includes("claude") ? { jobId: { type: "string" }, jobKey: { type: "string" } } : {}),
-              ...(grokControl || hermesControl || liveControl || workbuddyControl ? { sessionKey: { type: "string" }, runtimeKey: { type: "string" }, title: { type: "string", maxLength: 200 } } : {}),
+              ...(grokControl || hermesControl || liveControl || workbuddyControl || targets.includes("officeace-desktop") ? { sessionKey: { type: "string" }, runtimeKey: { type: "string" }, title: { type: "string", maxLength: 200 } } : {}),
             };
             const controlHelp = !control ? "" : (targets.includes("codex")
               ? " Codex CLI: active_list/status use the original shared local service without binding or execution grants; loaded is not necessarily running. queue_status checks receiptId. queue does not start a turn. steer/interrupt require the verified active turnId and write permission. Confirm writes; do not infer global idle from history." : "")
@@ -419,6 +434,7 @@ export function createPiAgentRuntime(input: DriverCreateInput<PiAgentConfig>): P
               + (grokControl ? " Grok CLI: active_list/status uses its shared leader. status supplies sessionKey and runtimeKey for rename/delete/steer/interrupt. Controls target that session. Confirm writes; never repeat unknown results." : "")
               + (hermesControl ? " Hermes CLI: active_list/status attaches to its existing local gateway. status supplies sessionKey/runtimeKey for rename/delete/steer/interrupt. Titles use at most 100 characters. Confirm writes; queued is not completed; never repeat unknown results." : "")
               + (liveControl ? " Pi/DSH: enable_control installs an opt-in native bridge; reload Pi or load its patch in the original DSH Web/Remote Host. active_list/status supply sessionKey/runtimeKey for steer/queue/interrupt/rename. Confirm writes; unknown results must not be replayed. Native approvals remain in the original app." : "")
+              + (targets.includes("officeace-desktop") ? " OfficeAce (果办): use status and its sessionKey for confirmed rename. Use run_cli to continue the selected local chat or create one in a project. Queued or accepted is not completed. Read the chat for later replies. Cloud chats returned by Desktop are read-only and may be incomplete. Interrupt only a single verified local agent with fresh status keys and confirmation. Delete only checks impact and is blocked when incomplete. Never replay uncertain writes." : "")
               + (workbuddyControl ? " Desktop chats: status supplies sessionKey/runtimeKey for rename/delete/interrupt. Confirm writes. run_cli prepares the association for the selected existing chat or explicitly creates one in a registered native project. Native permissions are confirmed in the original app; never replay unknown results." : "");
             registered.push({ name, label: name === "codex_threads" ? "Codex 会话" : "Coding Agent 会话", replay: "never",
               description: "Page native chats. Resolve this/latest/project from dialogue/list; reuse IDs, clarify ambiguity by title/project/time. Titles are not contents. Reads need no bind; bind/unbind are bookmarks, not grants. Follow observation/execution: saved status or prior turns are not live proof; updatedAt is activity, not creation. State unknown reasons and coverage limits. run_cli prepares association. CLI/Desktop differ. Never guess or replace." + (historyActions.includes("models") ? " models lists Codex or CodeAI choices for run_cli. Report any fallback; CodeAI effort is requested only." : "") + controlHelp,

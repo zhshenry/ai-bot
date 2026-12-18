@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { GitPullRequest, X } from "lucide-react";
-import { CODEHUB_SITES, type CodeHubReport, type CodeHubStatus } from "../../shared/codehub";
+import { ArrowLeft, ChevronRight, CircleCheck, GitPullRequest, Globe, Plus, RefreshCw, Server, Terminal, Wifi, X } from "lucide-react";
+import { CODEHUB_SITES, codeHubAddress, type CodeHubReport, type CodeHubStatus } from "../../shared/codehub";
 import { t } from "@/lib/i18n";
 import type { LocaleKey } from "@/locales";
 import { api, ApiError } from "@/state/api";
@@ -17,86 +17,188 @@ const field = "min-w-0 w-full rounded-lg border border-hairline bg-inset px-3 py
 const problem = (key: string) => t(("codehub.error." + key) as LocaleKey);
 const failure = (error: unknown) => error instanceof ApiError && typeof error.body?.error === "string" && /^[a-z]+$/.test(error.body.error) ? error.body.error : "unavailable";
 
+const row = "flex w-full min-w-0 items-center gap-3 border-b border-hairline py-4 text-start last:border-b-0";
+const tile = "grid size-10 shrink-0 place-items-center rounded-xl bg-control/60 text-ink-secondary";
+const title = "text-base font-semibold text-ink";
+const muted = "text-[13px] leading-5 text-ink-secondary";
+
+function AddSite({ state, busy, save, back }: { state: CodeHubStatus; busy: boolean; save(site: string): void; back(): void }) {
+  const [address, setAddress] = useState("");
+  const parsed = codeHubAddress(address);
+  const duplicate = state.sites.some(s => s.site === parsed?.site);
+  const options = CODEHUB_SITES.filter(host => !state.sites.some(s => s.site === host));
+  return <form className="space-y-4" onSubmit={e => { e.preventDefault(); if (parsed && !duplicate && !busy) save(parsed.site); }}>
+    <div><h4 className={title}>{t("codehub.addSite")}</h4><p className={muted}>{t("codehub.addHint")}</p></div>
+    <input autoFocus aria-label={t("codehub.address")} placeholder={t("codehub.address")} className={field}
+      value={address} onChange={e => setAddress(e.target.value)} disabled={busy} />
+    {address.trim() && <div role="status" className="flex items-center gap-3 break-all">
+      {parsed ? <><span className={tile}><Globe size={19} /></span><div><strong>{parsed.site}</strong>
+        <p className={muted}>{duplicate ? t("codehub.duplicate") : parsed.name}{!duplicate && (parsed.mr ? " · MR !" + parsed.mr : parsed.issue ? " · Issue #" + parsed.issue : "")}</p>
+      </div></> : <p className="text-danger">{t("codehub.invalid")}</p>}
+    </div>}
+    {options.length > 0 && <Select popup="menu" aria-label={t("codehub.site")} className="w-full" value={options.find(host => host === address) ?? ""} onChange={e => setAddress(e.target.value)} disabled={busy}>
+      <option value="">{t("codehub.quick")}</option>{options.map(host => <option key={host}>{host}</option>)}
+    </Select>}
+    <div className="flex justify-end gap-2">
+      <button type="button" className={button} disabled={busy} onClick={back}>{t("common.cancel")}</button>
+      <button type="submit" className={button + " ui-button-primary"} disabled={busy || !parsed || duplicate}>{t("codehub.saveSite")}</button>
+    </div>
+  </form>;
+}
+
 export function CodeHubCard({ refreshKey, onConnection, onOpen }: { refreshKey: number; onConnection(value: boolean): void; onOpen?(): void }) {
   const bots = useStoreSelector(state => state.bots);
   const [state, setState] = useState<CodeHubStatus>();
-  const [site, setSite] = useState<string>(CODEHUB_SITES[0]);
+  const [page, setPage] = useState("");
+  const [savedSite, setSavedSite] = useState("");
+  const [confirm, setConfirm] = useState(false);
   const [path, setPath] = useState(""), [link, setLink] = useState("");
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const pending = useRef<AbortController | null>(null);
+  const list = !!onOpen;
   useEffect(() => {
     const controller = new AbortController();
-    api<CodeHubStatus>(endpoint, { signal: controller.signal }).then(status => {
+    api<CodeHubStatus>(list ? endpoint : endpoint + "?discover=1", { signal: controller.signal }).then(status => {
       if (controller.signal.aborted) return;
-      setState(status); setSite(status.site); onConnection(status.connected);
-    }).catch(() => { if (!controller.signal.aborted) setError("unavailable"); });
+      setState(status); onConnection(status.connected);
+    }).catch(cause => { if (!controller.signal.aborted) setError(failure(cause)); });
     return () => { controller.abort(); pending.current?.abort(); };
-  }, [refreshKey, onConnection]);
+  }, [refreshKey, onConnection, list]);
+  const show = (next = "") => { setPage(next); setSavedSite(""); setConfirm(false); setLink(""); setError(""); };
+  const icon = <div className={tile + (onOpen ? "" : " sm:size-14")}><GitPullRequest size={onOpen ? 21 : 26} /></div>;
+  if (onOpen) return <AppCatalogRow id="codehub" name="CodeHub" icon={icon} connected={!!state?.connected} onOpen={onOpen} />;
+  const sites = state?.sites ?? [];
+  const current = sites.find(s => s.site === page);
   async function change(action: string, extra = {}) {
     if (pending.current || !state) return;
     const controller = new AbortController();
     pending.current = controller;
     setBusy(true); setError("");
     try {
-      const next = await api<CodeHubStatus>(endpoint, { method: "POST", signal: controller.signal, timeoutMs: ["install", "upgrade"].includes(action) ? 305000 : 155000, body: JSON.stringify({ revision: state.revision, action, ...extra }) });
-      setState(next); onConnection(next.connected);
-      if (action === "add" || action === "disconnect") setLink("");
+      const next = action === "discover"
+        ? await api<CodeHubStatus>(endpoint + "?discover=1", { signal: controller.signal })
+        : await api<CodeHubStatus>(endpoint, { method: "POST", signal: controller.signal, timeoutMs: ["install", "upgrade"].includes(action) ? 305000 : 155000, body: JSON.stringify({ revision: state.revision, action, site: current?.site, ...extra }) });
+      setState({ ...next, discovered: next.discovered ?? state.discovered }); onConnection(next.connected);
+      if (action === "save" || action === "disconnect") show();
+      if (action === "save") setSavedSite(next.sites.at(-1)!.site);
+      if (action === "add") setLink("");
       if (action === "disconnect" || next.cliInstall?.phase === "done" && ["install", "upgrade"].includes(action)) setPath("");
     } catch (cause) {
       if (!controller.signal.aborted) {
         setError(failure(cause));
         const status = await api<CodeHubStatus>(endpoint, { signal: controller.signal }).catch(() => undefined);
-        if (status) { setState(status); onConnection(status.connected); }
+        if (status) { setState({ ...status, discovered: state.discovered }); onConnection(status.connected); }
       }
     } finally { pending.current = null; setBusy(false); }
   }
-  const icon = <div className={`grid shrink-0 place-items-center rounded-xl bg-control text-ink-secondary ${onOpen ? "size-10" : "size-14"}`}><GitPullRequest size={onOpen ? 21 : 28} /></div>;
-  if (onOpen) return <AppCatalogRow id="codehub" name="CodeHub" icon={icon} connected={!!state?.connected} onOpen={onOpen} />;
-  const issue = error || state?.problem;
-  return <div data-app-tile="codehub" className="flex min-w-0 flex-col gap-5">
-    <div className="flex items-center gap-4">{icon}<h3 className="flex-1 text-xl font-semibold">CodeHub</h3>
-      <button type="button" data-app-action disabled={busy || !state?.supported} className={button} onClick={() => void (state?.configured ? change("disconnect") : change("connect", { site, executable: path }))}>{t(state?.configured ? "connectors.disconnect" : "connectors.action.connect")}</button>
+  const discovered = state?.discovered?.filter(item => !sites.some(s => s.site === item.site));
+  const count = sites.filter(s => s.connected).length;
+  const offline = !count && sites.some(s => s.problem === "unavailable");
+  const partial = sites.some(s => s.problem && s.problem !== "check");
+  const issue = error || current?.problem;
+  const notice = offline ? t("codehub.offlineTitle") : partial ? t("codehub.some") : count ? t("codehub.ready", { count }) : state?.configured ? t("codehub.checkTitle") : t("codehub.first");
+  const hint = offline ? t("codehub.retryHint") : partial || count ? t("codehub.someHint") : state?.configured ? t("codehub.checkHint") : t("codehub.firstHint");
+  return <div data-app-tile="codehub" className="flex h-full min-w-0 flex-col gap-4 text-sm text-ink sm:gap-6 [@media(max-height:540px)]:h-auto">
+    <div className="flex shrink-0 items-center gap-3 max-[520px]:grid max-[520px]:grid-cols-[auto_1fr_auto] max-[520px]:gap-y-1">
+      {icon}<div className="min-w-0 flex-1 max-[520px]:contents"><h3 className="text-xl font-semibold">CodeHub</h3><p className={muted + " max-[520px]:col-span-full max-[520px]:row-start-2"}>{t("codehub.about")}</p></div>
+      <button type="button" data-app-action disabled={busy || !state?.supported} className={button + " gap-2"} onClick={e => {
+        if (page === "add") e.currentTarget.closest("[data-app-tile]")?.querySelector("input")?.focus();
+        else show("add");
+      }}><Plus size={17} />{t("codehub.addSite")}</button>
     </div>
-    <AppDetailSection kind="capabilities"><p>{t("codehub.about")}</p></AppDetailSection>
-    <AppDetailSection kind="status">
-      {state && !state.supported ? <p>{t("nativeOffice.windowsOnly")}</p> : state?.configured ? <>
-        <p className="break-all">{state.connected && <span className="text-success">{t("apps.connected")} · </span>}{state.account} · {state.site}</p>
-        {!state.cliInstall && <details><summary className="cursor-pointer">CodeHub CLI · {state.version}</summary><p className="break-all">{state.executable}</p></details>}
-        <button type="button" className={button} disabled={busy} onClick={() => void change("check")}>{t("codehub.check")}</button>
-      </> : <>
-        <Select aria-label={t("codehub.site")} className="w-full" value={site} onChange={e => setSite(e.target.value)} disabled={busy}>{CODEHUB_SITES.map(host => <option key={host}>{host}</option>)}</Select>
-        <p>{t("codehub.login")}</p>
-        <details><summary className="cursor-pointer">{t("codehub.component")}</summary>
-          <input className={field + " my-2"} aria-label={t("codehub.path")} placeholder={t("codehub.path")} value={path} disabled={busy} onChange={e => setPath(e.target.value)} />
-        </details>
-      </>}
-      {state?.supported && state.cliInstall && <CompanyCliControls name="CodeHub CLI" path={state.executable} version={state.version} managed={state.managed}
-        state={state.cliInstall} busy={busy} action={(action, expected) => void change(action, { executable: path.trim(), expected })}>
-        {!state.configured && window.ogb?.pickCodeHubCli && <button type="button" className={button} disabled={busy} onClick={async () => {
-          try {
-            const selected = await window.ogb?.pickCodeHubCli?.();
-            if (selected) { setPath(selected); void change("scan", { executable: selected }); }
-          } catch { setError("component"); }
-        }}>{t("welinkCli.choose")}</button>}
-      </CompanyCliControls>}
-      {busy && <p role="status">{t("common.checking")} <button type="button" className={button} onClick={() => pending.current?.abort()}>{t("common.cancel")}</button></p>}
-      {issue && <p className="text-ink" role="status">{problem(issue)}</p>}
-    </AppDetailSection>
-    {state?.connected && <div className="space-y-3 text-[13px]">
-      <h4 className="text-sm font-semibold">{t("codehub.repos")}</h4>
-      {state.projects.map(name => <div key={name} className="flex items-center gap-2"><span className="flex-1 break-all">{name}</span><button type="button" className={button} disabled={busy} onClick={() => void change("remove", { text: name })}>{t("codehub.remove")}</button></div>)}
-      <div className="flex gap-2"><input className={field} value={link} onChange={e => setLink(e.target.value)} aria-label={t("codehub.link")} placeholder={t("codehub.link")} /><button type="button" className={button} disabled={busy || !link.trim()} onClick={() => void change("add", { text: link })}>{t("codehub.add")}</button></div>
-      <h4 className="text-sm font-semibold">{t("apps.whichBots", { app: "CodeHub" })}</h4>
-      <p className="text-ink-secondary">{t("codehub.scope")}</p>
-      {bots.filter(bot => !bot.hidden).map(bot => {
-        const choice = state.choices.find(c => c.bot === bot.id), grant = state.grants.find(c => c.bot === bot.id);
-        const enabled = !!grant && grant.key === choice?.key;
-        return <div key={bot.id} className="flex items-center gap-3"><div className="min-w-0 flex-1 break-all">{bot.name}<p className="text-xs text-ink-secondary">{choice ? choice.model + " · " + choice.origin : t("codehub.noModel")}</p></div>
-          <BotSwitch color={bot.color} checked={enabled} aria-label={bot.name} disabled={busy || !choice} onClick={() => void change("grant", { bot: bot.id, key: enabled ? undefined : choice?.key })} />
-        </div>;
-      })}
+    {state?.supported && <div role="status" className={"flex shrink-0 items-center gap-3 rounded-xl p-3 sm:p-4 max-[520px]:grid max-[520px]:grid-cols-[auto_1fr_auto] max-[520px]:gap-y-1 " + (offline || partial ? "bg-warning/[0.07]" : "bg-control/40")}>
+      {offline ? <Wifi className="shrink-0 text-warning" size={22} /> : count ? <CircleCheck className="shrink-0 text-success" size={22} /> : <Server className="shrink-0 text-ink-secondary" size={21} />}
+      <div className="min-w-0 flex-1 max-[520px]:contents"><strong>{notice}</strong><p className={muted + " max-[520px]:col-span-full max-[520px]:row-start-2"}>{hint}</p></div>
+      {state.configured && <button className="shrink-0 rounded-full border border-ink-secondary/50 bg-app/70 px-3 py-2 text-[13px] hover:bg-app" disabled={busy} onClick={() => void change("checkAll")}>{t("codehub.check")}</button>}
     </div>}
-    <AppDetailSection kind="tips"><p>{t("codehub.tips")}</p></AppDetailSection>
+    <div key={page} className="min-h-0 flex-1 space-y-5 overflow-y-auto pb-2 [@media(max-height:540px)]:flex-none">
+      {page && <button data-codehub-back className="inline-flex min-h-11 items-center gap-2 rounded-full border border-hairline bg-control/60 px-4 text-sm font-semibold hover:bg-control" disabled={busy} onClick={() => show()}><ArrowLeft size={18} />{t("codehub.back")}</button>}
+      {savedSite && <p role="status" className="break-all text-success">{savedSite} · {t("codehub.savedHint")}</p>}
+      {busy && <p role="status">{t("common.checking")} <button type="button" className={button} onClick={() => pending.current?.abort()}>{t("common.cancel")}</button></p>}
+      {issue && !(current && issue === "unavailable" && offline) && <p role="status" className="text-danger">{problem(issue)}</p>}
+      {state && !state.supported && <p>{t("nativeOffice.windowsOnly")}</p>}
+      {state?.supported && (page === "add" ? <AddSite state={state} busy={busy} save={site => void change("save", { site })} back={() => show()} /> : current ? <>
+        <div className="flex items-center gap-3">
+          <span className={tile}><Server size={20} /></span>
+          <div className="min-w-0 flex-1 break-all"><strong>{current.site}</strong><p className={muted}>{current.account ? current.connected ? current.account : t("codehub.last", { account: current.account }) : t("codehub.pending")}</p></div>
+          {!current.account && <button className={button} disabled={busy} onClick={() => void change("connect", { executable: path })}>{t("connectors.action.connect")}</button>}
+        </div>
+        {current.account && !current.connected && <p className={muted}>{t("codehub.localHint")}</p>}
+        {!current.account && <p className={muted}>{t("codehub.login")}</p>}
+        <section>
+          <h4 className={title}>{t("codehub.repos")}</h4>
+          {!current.projects.length && <p className={muted}>{t("codehub.noRepos")}</p>}
+          {current.projects.map(name => <div key={name} className={row}><span className="flex-1 break-all">{name}</span>
+            {current.connected && <button className={button} disabled={busy} onClick={() => void change("remove", { text: name })}>{t("codehub.remove")}</button>}
+          </div>)}
+          {current.connected && <form className="mt-3 flex gap-2" onSubmit={e => { e.preventDefault(); if (link.trim()) void change("add", { text: link }); }}>
+            <input className={field} disabled={busy} value={link} onChange={e => setLink(e.target.value)} aria-label={t("codehub.link")} placeholder={t("codehub.link")} />
+            <button type="submit" className={button} disabled={busy || !link.trim()}>{t("codehub.add")}</button>
+          </form>}
+        </section>
+        <section>
+          <h4 className={title}>{t("codehub.scopeTitle")}</h4>
+          {current.connected && <p className={muted}>{t("codehub.scope")}</p>}
+          {bots.filter(bot => !bot.hidden).map(bot => {
+            const choice = state.choices.find(c => c.bot === bot.id), grant = current.grants.find(c => c.bot === bot.id);
+            const enabled = !!grant && grant.key === choice?.key;
+            return <div key={bot.id} className={row}><div className="min-w-0 flex-1 break-all">{bot.name}
+              <p className={muted}>{choice ? choice.model + " · " + choice.origin : t("codehub.noModel")}</p></div>
+              <BotSwitch color={bot.color} checked={enabled} aria-label={bot.name} disabled={busy || !choice || !current.connected} onClick={() => void change("grant", { bot: bot.id, key: enabled ? undefined : choice?.key })} />
+            </div>;
+          })}
+        </section>
+        {confirm ? <div className="space-y-3"><p>{t("codehub.confirm")}</p>
+          <div className="flex gap-2"><button className={button} disabled={busy} onClick={() => setConfirm(false)}>{t("common.cancel")}</button>
+            <button className={button + " text-danger"} disabled={busy} onClick={() => void change("disconnect")}>{t("codehub.confirmRemove")}</button>
+          </div></div> : <button className="text-danger" disabled={busy} onClick={() => setConfirm(true)}>{t("codehub.removeSite")}</button>}
+        <AppDetailSection kind="tips"><p>{t("codehub.tips")}</p></AppDetailSection>
+      </> : <>
+        <section>
+          <h4 className={title}>{t("codehub.saved")} <span className="text-ink-secondary">{sites.length}</span></h4>
+          {!sites.length && <p className={muted + " py-4"}>{t("codehub.none")}</p>}
+          {sites.map(item => <button key={item.site} className={row + " hover:bg-raised"} disabled={busy} onClick={() => show(item.site)}>
+            <span className={tile}><Server size={20} /></span>
+            <span className="min-w-0 flex-1 break-all"><strong>{item.site}</strong>
+              <span className={muted + " block"}>{item.account && item.account + " · "}{t("codehub.counts", { repos: item.projects.length, bots: item.grants.filter(g => state.choices.some(c => c.key === g.key)).length })}</span>
+            </span>
+            <span className={"flex shrink-0 items-center gap-1.5 text-xs " + (item.connected ? "text-success" : "text-ink-secondary")}>
+              <span className="size-1.5 rounded-full bg-current" />{t(item.connected ? "apps.connected" : item.problem === "unavailable" ? "codehub.offline" : item.problem ? "codehub.needsCheck" : "codehub.pending")}
+            </span>
+            <span className="hidden sm:inline">{t("codehub.manage")}</span><ChevronRight size={16} />
+          </button>)}
+        </section>
+        <section>
+          <div className="flex items-center justify-between"><h4 className={title}>{t("codehub.found")}</h4>
+            <button className="flex items-center gap-1.5 text-[13px] text-ink-secondary" disabled={busy} onClick={() => void change("discover")}><RefreshCw size={14} />{t("companyCli.scan")}</button>
+          </div>
+          {!discovered?.length && <p className={muted + " py-4"}>{t("codehub.noNew")}</p>}
+          {discovered?.map(item => <div key={item.site} className={row}>
+            <span className={tile}><Globe size={20} /></span>
+            <div className="min-w-0 flex-1 break-all"><strong>{item.site}</strong><p className={muted}>{item.source === "git" ? t("codehub.git") : "CodeHub CLI"}</p></div>
+            <button className={button} disabled={busy} onClick={() => void change("save", { site: item.site })}>{t("codehub.saveSite")}</button>
+          </div>)}
+        </section>
+        <details className="group border-t border-hairline pt-4">
+          <summary className="flex cursor-pointer items-center gap-3"><span className={tile}><Terminal size={20} /></span><strong className="flex-1">CodeHub CLI</strong>
+            <span className={muted}>{state.cliInstall?.current ?? state.version ?? (!state.executable && t("companyCli.missing"))}</span><ChevronRight size={16} className="group-open:rotate-90" />
+          </summary>
+          <p className={muted + " mt-3"}>{t("codehub.login")}</p>
+          {!state.configured && <details className="mt-2"><summary className="cursor-pointer">{t("codehub.component")}</summary>
+            <input className={field + " my-2"} aria-label={t("codehub.path")} placeholder={t("codehub.path")} value={path} disabled={busy} onChange={e => setPath(e.target.value)} />
+          </details>}
+          {state.cliInstall ? <CompanyCliControls name="CodeHub CLI" path={state.executable} version={state.version} managed={state.managed}
+            state={state.cliInstall} busy={busy} action={(action, expected) => void change(action, { executable: path.trim(), expected })}>
+            {!state.configured && window.ogb?.pickCodeHubCli && <button type="button" className={button} disabled={busy} onClick={async () => {
+              try {
+                const selected = await window.ogb?.pickCodeHubCli?.();
+                if (selected) { setPath(selected); void change("scan", { executable: selected }); }
+              } catch { setError("component"); }
+            }}>{t("welinkCli.choose")}</button>}
+          </CompanyCliControls> : <p className="break-all">{state.executable}</p>}
+        </details>
+      </>)}
+    </div>
   </div>;
 }
 

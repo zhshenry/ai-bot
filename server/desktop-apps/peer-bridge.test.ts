@@ -70,3 +70,39 @@ test.each([
   value.bridge.disconnect(); await expect(value.bridge.request("list", {}, AbortSignal.timeout(2000))).rejects.toThrow("offline"); await value.bridge.reconnect(AbortSignal.timeout(8000));
   const before = Number(readFileSync(heartbeat, "utf8")); value.bridge.dispose(); await expect.poll(() => Number(readFileSync(heartbeat, "utf8")), { timeout: 3000 }).toBeGreaterThan(before + 2); expect(entry.child?.exitCode).toBeNull();
 }, 60000);
+
+test("OfficeAce accepts only its supported build and keeps the logged-in window open on disconnect", async () => {
+  const source = { id: "officeace-desktop", version: "1.11.0", executable: "fixture" } as const;
+  const signal = AbortSignal.timeout(30000);
+  await expect(connectPeerBridge({ ...source, version: "1.12.0" }, signal, () => { throw new Error("unexpected launch"); })).rejects.toMatchObject({ problem: "version" });
+  const directory = mkdtempSync(join(tmpdir(), "aibot-peer-pipe-"));
+  const entry: typeof owned[number] = { directory }; owned.push(entry);
+  const main = join(directory, "main.cjs"), preload = join(directory, "preload.cjs");
+  writeFileSync(preload, 'require("electron").contextBridge.exposeInMainWorld("desktopBridge",{platform:"win32",invoke(){}})');
+  writeFileSync(main, `
+    const {app,BrowserWindow}=require("electron");
+    app.setPath("userData",${JSON.stringify(join(directory, "profile"))});
+    app.whenReady().then(()=>{
+      const win=new BrowserWindow({show:false,webPreferences:{preload:${JSON.stringify(preload)}}});
+      const server=require("node:http").createServer((req,res)=>{
+        if(req.url==="/"){res.setHeader("Content-Type","text/html"); res.end("<title>OfficeAce fixture</title>");return;}
+        res.setHeader("Content-Type","application/json");
+        if(req.url==="/api/islogin")res.end(JSON.stringify({islogin:true,userId:"fixture",sessionId:"do-not-export"}));
+        else if(req.url==="/api/threads")res.end(JSON.stringify({threads:[{id:"t1",createdBy:"fixture",title:"My chat"}]}));
+        else {res.statusCode=404;res.end("{}");}
+      }).listen(0,"127.0.0.1",()=>win.loadURL("http://127.0.0.1:"+server.address().port+"/"));
+    });`);
+  const env: NodeJS.ProcessEnv = { ...process.env, APPDATA: directory, LOCALAPPDATA: directory, USERPROFILE: directory, HOME: directory };
+  delete env.ELECTRON_RUN_AS_NODE; delete env.NODE_OPTIONS;
+  const { identity, bridge } = await connectPeerBridge(source, signal, () => {
+    const child = launchWorkBuddyPipe(createRequire(import.meta.url)("electron") as string, [main, "--remote-debugging-pipe"], env);
+    entry.child = child; return { child, pageUrl: "dynamic" };
+  });
+  try {
+    expect(identity).toEqual({ account: "fixture", version: "1.11.0" });
+    expect(await bridge.request("list", {}, signal)).toMatchObject({ threads: [{ id: "t1", title: "My chat" }] });
+    bridge.disconnect();
+    await expect(bridge.request("list", {}, signal)).rejects.toThrow("offline");
+    expect(entry.child?.exitCode).toBeNull();
+  } finally { bridge.dispose(); }
+}, 45000);

@@ -111,6 +111,7 @@ export function createMcpServerRoutes(deps: McpServerRouteDeps): RouteHandler {
       try {
         const name = mcpTest[1]!;
         const result = await config.test(name, {
+          ...(req.headers?.["x-mcp-recheck"] === "1" && { recheck: true }),
           signal: controller.signal,
           person: (url) => {
             const member = auth.kind === "session" ? sessionMember(auth.session) : null;

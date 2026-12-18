@@ -29,7 +29,7 @@ const yamlEsmPlugin = {
 // of "events" is not supported" when it loads).
 // @larksuiteoapi/node-sdk 1.77.0 also reads __dirname when detecting its package version.
 const NODE_REQUIRE = {
-  js: 'import { createRequire as __aibotCreateRequire } from "node:module";\nconst require = __aibotCreateRequire(import.meta.url);',
+  js: 'import { createRequire as __aibotCreateRequire } from "node:module";\nconst require = __aibotCreateRequire(import.meta.url);\nconst __dirname = import.meta.dirname;',
 };
 
 // Every file run as its own process.

@@ -7,7 +7,6 @@ import { setLocale, t } from "@/lib/i18n";
 
 const fixture = vi.hoisted(() => ({ api: vi.fn() }));
 vi.mock("@/state/api", () => ({ api: fixture.api }));
-vi.mock("./AppBotAccess", () => ({ AppBotAccess: () => createElement("div", { "data-bot-access": "codeai" }, "Bot permissions") }));
 import { DesktopAppCard } from "./DesktopAppCard";
 let host: HTMLDivElement, root: Root;
 const empty: CodeAIStatus = { supported: true, configured: false, connected: false };
@@ -32,7 +31,37 @@ test("compact listing opens details and reports only verified state", async () =
   await act(async () => host.querySelector<HTMLButtonElement>("button")!.click()); expect(open).toHaveBeenCalledOnce();
 });
 
-test("connecting and disconnecting refreshes Bot access without exposing session contents", async () => {
+test("window linking is explicit and a running app does not lose its connection", async () => {
+  vi.stubGlobal("ogb", { platform: "win32" });
+  fixture.api.mockResolvedValue({ ...empty, configured: true, connected: true });
+  await act(async () => root.render(createElement(DesktopAppCard, { id: "codeai-desktop" })));
+  expect(fixture.api.mock.calls.map(c => c[0])).toEqual(["/api/codeai"]);
+  const button = [...host.querySelectorAll("button")].find(b => b.textContent === t("codeai.linkWindow"))!;
+  fixture.api.mockRejectedValueOnce({ body: { problem: "running" } });
+  await act(async () => button.click());
+  expect(host.textContent).toContain(t("codeai.problem.running"));
+  expect(host.textContent).toContain(t("codeai.connected"));
+  fixture.api.mockResolvedValueOnce({ ...empty, configured: true, connected: true, windowLinked: true, windowCapabilities: { open: true, sync: true } });
+  await act(async () => button.click());
+  expect(fixture.api).toHaveBeenLastCalledWith("/api/codeai/window", expect.objectContaining({ method: "POST" }));
+  expect(host.textContent).toContain(t("codeai.windowLinked"));
+});
+
+test.each([
+  [{ open: true, sync: false }, "codeai.windowOpenOnly"],
+  [{ open: false, sync: true }, "codeai.windowSyncOnly"],
+  [{ open: false, sync: false }, "codeai.windowUnsupported"],
+  [undefined, "codeai.windowChecking"],
+] as const)("reports partial window support separately from the API connection: %s", async (windowCapabilities, key) => {
+  vi.stubGlobal("ogb", { platform: "win32" });
+  fixture.api.mockResolvedValue({ ...empty, configured: true, connected: true, windowLinked: true, windowCapabilities });
+  await act(async () => root.render(createElement(DesktopAppCard, { id: "codeai-desktop" })));
+  expect(host.textContent).toContain(t("codeai.connected"));
+  expect(host.querySelector("[data-codeai-window]")?.textContent).toBe(t(key));
+  expect(host.textContent).not.toContain(t("codeai.linkWindow"));
+});
+
+test("connecting and disconnecting uses only the CodeAI endpoint without displaying Bot access", async () => {
   let connected = false;
   fixture.api.mockImplementation(async (path: string, init: RequestInit) => {
     if (path === "/api/mcp/servers") return { servers: connected ? [{ name: "codeai", enabled: true }] : [] };
@@ -41,9 +70,9 @@ test("connecting and disconnecting refreshes Bot access without exposing session
   });
   await act(async () => root.render(createElement(DesktopAppCard, { id: "codeai-desktop" })));
   await act(async () => host.querySelector<HTMLButtonElement>("button")!.click());
-  expect(host.querySelector("[data-bot-access]")).not.toBeNull(); expect(host.textContent).toContain(t("codeai.connected"));
-  await act(async () => host.querySelector<HTMLButtonElement>("button")!.click()); expect(host.querySelector("[data-bot-access]")).toBeNull();
-  expect(fixture.api.mock.calls.every(([path]) => !path.includes("sessions"))).toBe(true);
+  expect(host.querySelector("[data-app-bot-access]")).toBeNull(); expect(host.textContent).toContain(t("codeai.connected"));
+  await act(async () => host.querySelector<HTMLButtonElement>("button")!.click()); expect(host.querySelector("[data-app-bot-access]")).toBeNull();
+  expect(fixture.api.mock.calls.map(([path, init]) => [path, init.method ?? "GET"])).toEqual([["/api/codeai", "GET"], ["/api/codeai", "POST"], ["/api/codeai", "DELETE"]]);
 });
 
 test("closing a pending detail aborts its request and ignores a late connection response", async () => {

@@ -24,6 +24,74 @@ function record(id: string, session: string): Message {
     tool: { name: "run_cli", input: JSON.stringify({ application: "codex", threadId: session, task: "Check " + id }), ok: true, output: "Result " + id } };
 }
 
+test("native navigation happens only by click, using the exact session and no new prompt", async () => {
+  const id = "00000000-1234-4567-8000-000000000001", openCodexThread = vi.fn(async () => true);
+  vi.stubGlobal("ogb", { platform: "win32", openCodexThread });
+  const message = record("one", id), bot = { id: "manager", messages: [message] } as Bot;
+  const render = async () => act(async () => root.render(createElement(ApplicationTaskCard, { bot, message, threadId: "chat", live: false })));
+  await render();
+  expect(openCodexThread).not.toHaveBeenCalled();
+  await act(async () => host.querySelector<HTMLButtonElement>("[data-native-open]")!.click());
+  expect(openCodexThread).toHaveBeenCalledExactlyOnceWith(id);
+  message.tool!.input = JSON.stringify({ application: "codeai-desktop", task: "Hello", newConversation: true, projectPath: "C:/test" });
+  const createdConversation = { scope: "native-desktop", persisted: false, execution: "completed", id, projectPath: "C:/test" };
+  message.tool!.output = JSON.stringify({ createdConversation, result: "Hello" });
+  await render();
+  expect(host.querySelector("[data-native-open]")).toBeNull();
+  createdConversation.persisted = true;
+  message.tool!.output = JSON.stringify({ createdConversation, result: "Hello" });
+  await render();
+  expect(api).not.toHaveBeenCalled();
+  api.mockRejectedValueOnce(new Error("private vendor error"));
+  await act(async () => host.querySelector<HTMLButtonElement>("[data-native-open]")!.click());
+  expect(api).toHaveBeenCalledTimes(1);
+  expect(api.mock.calls[0][0]).toBe("/api/codeai/open");
+  expect(JSON.parse(api.mock.calls[0][1].body)).toEqual({ botId: "manager", sessionId: id, project: "C:/test" });
+  expect(host.textContent).toContain(t("appTask.noCodeAI"));
+  expect(host.textContent).not.toContain("private vendor error");
+});
+
+test("an RC7 native completion missed by the list shows success without creating a binding", async () => {
+  setLocale("zh");
+  const message = record("legacy", "native");
+  const projectPath = "C:/example";
+  message.tool = { name: "run_cli", ok: false, input: JSON.stringify({ application: "codeai-desktop", newConversation: true, task: "你好", projectPath }),
+    output: JSON.stringify({ createdConversation: { id: "abc", projectPath, persisted: false, scope: "native-desktop" },
+      result: "收到问候\n\nCreated a native CodeAI chat with its current default model.",
+      instruction: "Native admission was received but persistence is unverified. List native chats before retrying; no replacement was created." }) };
+  await act(async () => root.render(createElement(ApplicationTaskCard, { message, threadId: "chat", live: false })));
+  expect(host.textContent).toContain("已完成");
+  expect(host.textContent).toContain("收到问候");
+  expect(host.textContent).not.toContain("状态未核实");
+  expect(host.textContent).not.toContain("native CodeAI");
+  expect(host.textContent).toContain("查看本次执行");
+  const read: Message = { ...message, id: "read", tool: { name: "codeai_desktop_session_read", ok: true, output: JSON.stringify({ sessionId: "abc", projectPath, messages: [] }) } };
+  message.turnId = "create";
+  const render = async (turnId: string) => {
+    const bot = { threadId: "chat", messages: [message, { ...read, turnId }] } as Bot;
+    await act(async () => root.render(createElement(ApplicationTaskCard, { bot, message, threadId: "chat", live: false })));
+  };
+  await render("other");
+  expect(host.textContent).toContain("查看本次执行");
+  await render("create");
+  expect(host.textContent).toContain("查看会话");
+  await act(async () => host.querySelector("button")!.click());
+  expect(document.querySelector("dialog")!.textContent).toContain("收到问候");
+  expect(api).not.toHaveBeenCalled();
+});
+
+test("a failed CodeAI run shows that the chat was created and never displays raw diagnostics in the preview", async () => {
+  setLocale("zh");
+  const message = record("failed", "native");
+  message.tool = { name: "run_cli", ok: false, input: JSON.stringify({ application: "codeai-desktop", newConversation: true, task: "你好" }),
+    output: JSON.stringify({ createdConversation: { id: "abc", persisted: true, scope: "native-desktop", execution: "failed" }, result: "diagnostic detail" }) };
+  await act(async () => root.render(createElement(ApplicationTaskCard, { message, threadId: "chat", live: false })));
+  expect(host.textContent).toContain("会话已创建");
+  expect(host.textContent).toContain("执行失败");
+  expect(host.textContent).not.toContain("diagnostic detail");
+  expect(api).not.toHaveBeenCalled();
+});
+
 test.each(["invalidArgs", "writerBusy", "busy"] as const)("shows the Codex non-delivery reason %s on the card and in details", async reason => {
   setLocale("zh");
   const message = record("unsent", "native");

@@ -1,8 +1,3 @@
-// The setup card under a new bot's greeting (server/setup-request.ts): "What should I help you with first?" with a few
-// answers, then Something else. A pick sends its words, which the server runs as setup at once; Something else is
-// answered by the bot's own line, and the next thing the person types is what the bot sets itself up for. While it
-// waits, a chip above the message box says so and its x stops it. Once answered, the card stays, quiet, with the answer.
-// While its answers are written, at first or after the bot is renamed, it takes no pick.
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Sparkles, X } from "lucide-react";
 
@@ -151,7 +146,26 @@ export function SetupOffer({ botId, threadId, message, transcript }: { botId: st
  * as the viewer's reactor key ("user" where one person uses the place). */
 function waiting(bot: Bot | undefined, threadId: string, viewer: () => string): boolean {
   const request = bot?.tasks?.find((task) => task.threadId === threadId)?.setupRequest;
-  return Boolean(request && (!request.by || request.by === viewer()));
+  return Boolean(request && !request.picked && (!request.by || request.by === viewer()));
+}
+
+export function useSetupGuideExit(selectedId: string, bots: Bot[]) {
+  const previous = useRef(selectedId);
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = selectedId;
+    if (before === selectedId) return;
+    const bot = bots.find((candidate) => candidate.id === before);
+    if (bot && waiting(bot, bot.threadId, currentReactor)) leaveGuide(bot, bot.threadId);
+  }, [selectedId, bots]);
+}
+
+function leaveGuide(bot: Bot, threadId: string) {
+  const guideAt = bot.tasks?.find((task) => task.threadId === threadId)?.setupRequest?.at;
+  if (guideAt === undefined) return;
+  void api(`/api/bots/${bot.id}/setup-request`, {
+    method: "DELETE", keepalive: true, body: JSON.stringify({ threadId, guideAt }),
+  }).catch(() => undefined);
 }
 
 /** The message box's hint while the bot waits to hear what to set itself up for. Read during the composer's render,
@@ -168,7 +182,14 @@ export function SetupRequestChip({ bot, threadId }: { bot: Bot; threadId: string
 function WaitingChip({ bot, threadId }: { bot: Bot; threadId: string }) {
   const [stopping, setStopping] = useState(false);
   const viewer = useReactor();
-  if (!waiting(bot, threadId, () => viewer)) return null;
+  const visible = waiting(bot, threadId, () => viewer);
+  useEffect(() => {
+    if (!visible) return;
+    const leave = () => leaveGuide(bot, threadId);
+    window.addEventListener("pagehide", leave);
+    return () => window.removeEventListener("pagehide", leave);
+  }, [visible, bot, threadId]);
+  if (!visible) return null;
   const stop = () => {
     if (stopping) return;
     setStopping(true);

@@ -1,7 +1,18 @@
 import type { ApprovalMode } from "../../shared/approval-mode.ts";
+import { effectiveOutboundPolicy, isOutboundTool, isReadOnlyTool, type OutboundPolicy } from "../../shared/outbound.ts";
 import type { ChatToolCallView } from "./chat-mcp-tools.ts";
 
 export type PiToolDecision = "allow" | "ask" | "review";
+
+export function mcpConfirmationRequired(call: ChatToolCallView, mode: ApprovalMode | undefined, outbound?: OutboundPolicy): boolean {
+  const tool = call.permissionTool;
+  if (!call.ask || call.kind || !tool?.startsWith("mcp__") || isReadOnlyTool(tool)) return false;
+  const action = tool.split("__").at(-1)!.replace(/([a-z])([A-Z])/g, "$1_$2").toLowerCase().replaceAll("-", "_");
+  if (/(?:^|_)(?:delete|remove|destroy)_(?:repository|repo)$|(?:^|_)(?:permissions?|collaborators?|access|visibility)(?:_|$)|(?:add|remove|update)_team_(?:to_|from_)?(?:repository|repo)/.test(action)) return true;
+  if (/(?:repository|repo)/.test(action) && ["private", "visibility", "permissions", "access"].some(key => Object.hasOwn(call.input, key))) return true;
+  const send = isOutboundTool(tool) || /(?:^|_)(?:create_issue|issue_write|comment_write|post_comment)$/.test(action);
+  return send && effectiveOutboundPolicy(outbound, mode === "full").policy === "ask";
+}
 
 const FILE_READS = new Set(["list_files", "read_file", "inspect_files", "list_file_revisions"]);
 const DESKTOP_READS = new Set(["screenshot", "get_desktop_state", "get_window_state", "get_window_tree", "list_windows", "get_screen_info", "get_mouse_position", "get_accessibility_tree", "get_cursor_position", "get_screen_size", "list_apps"]);

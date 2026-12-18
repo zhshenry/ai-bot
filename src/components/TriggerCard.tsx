@@ -92,6 +92,7 @@ export function TriggerCard({ card, threadId, grouped }: { card: OptionCardData;
         </h3>
       </header>
       <p className="break-words text-[14px] leading-6 text-ink-secondary">{appAction && automation.schedule ? [plainWhen(automation.schedule), appAction.accountName].filter(Boolean).join(" · ") : sentence}</p>
+      {card.routineRequest?.storageNotice && <p className="mt-1 text-[13px] leading-5 text-ink-secondary">{card.routineRequest.storageNotice}</p>}
       <p className={cn("break-words text-[13px] leading-5", grouped ? "mt-0.5" : "mt-2", status.state === "needs-you" ? "text-warning" : "text-ink-secondary")} title={line}>{line}</p>
       <footer className={cn("flex flex-wrap items-center justify-between gap-2", grouped ? "mt-1" : "mt-4 border-t border-hairline/60 pt-3")}>
         <div className="flex min-w-0 items-center gap-1.5 text-[12px] text-ink-tertiary">

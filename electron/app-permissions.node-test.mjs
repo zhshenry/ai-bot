@@ -130,6 +130,19 @@ test("an Obsidian link opens only a note in a named vault", () => {
     assert.throws(() => externalLinkUrl(link), /Only web/, link);
 });
 
+test("the local Codex action accepts only one native thread identifier and constructs its own URL", async () => {
+  const main = readFileSync(new URL("./main.mjs", import.meta.url), "utf8");
+  const block = main.match(/ipcMain\.handle\("desktop:open-codex-thread", localOnly\("desktop:open-codex-thread",[\s\S]*?\n\}\)\);/)[0];
+  const opened = [];
+  let invoke;
+  const { runInNewContext } = await import("node:vm");
+  runInNewContext(block, { ipcMain: { handle: (_, fn) => { invoke = fn; } }, localOnly: (_, fn) => fn, shell: { openExternal: url => opened.push(url) } });
+  const id = "00000000-0000-0000-0000-000000000001";
+  for (const value of [id + "?prompt=run", id + "/other", "https://example.com", null]) assert.equal(await invoke(null, value), false);
+  assert.equal(await invoke(null, id), true);
+  assert.deepEqual(opened, ["codex://threads/" + id]);
+});
+
 test("both external-link entry points use the policy and IPC retains the local-origin gate", () => {
   const main = readFileSync(new URL("./main.mjs", import.meta.url), "utf8");
   assert.match(main, /ipcMain\.handle\("desktop:open-external", localOnly\("desktop:open-external"/);

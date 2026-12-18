@@ -71,6 +71,20 @@ function fakeStore(bots: BotRecord[]): SteerStore & { messages: Message[] } {
 }
 
 describe("steer-queue module", () => {
+  it.each(["guide", "explicit"] as const)("keeps %s attached to just the first queued line", (mode) => {
+    const bot = fakeBot("bot-" + mode, "thread-" + mode, false);
+    const store = fakeStore([bot]);
+    const run = vi.fn();
+    queueSteeredMessage(bot.id, bot.threadId, "first", {}, mode);
+    queueSteeredMessage(bot.id, bot.threadId, "second");
+    drainSteeredMessages(store, run);
+    drainSteeredMessages(store, run);
+    expect(run.mock.calls.map((call) => call[2])).toEqual(["first", "second"]);
+    expect(store.messages[0]).toMatchObject(mode === "guide" ? { setupGuide: true } : { setupRequest: true });
+    expect(store.messages[1].setupGuide).toBeUndefined();
+    expect(store.messages[1].setupRequest).toBeUndefined();
+  });
+
   it("keeps readable citation prompts byte-for-byte through queue, hold, and drain", () => {
     const bot = fakeBot("bot-citation-queue", "thread-citation-queue", true);
     const store = fakeStore([bot]);

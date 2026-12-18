@@ -331,6 +331,7 @@ const bridge = {
   copyText: (text) => ipcRenderer.invoke("clipboard:write-text", text),
   /** Unlike window.open, this still works after an asynchronous API request. */
   openExternal: (url) => ipcRenderer.invoke("desktop:open-external", url),
+  openCodexThread: (id) => ipcRenderer.invoke("desktop:open-codex-thread", id),
   applySkin: (skin) => ipcRenderer.invoke("desktop:skin", skin),
   windowControls: {
     minimize: () => ipcRenderer.invoke("window:minimize"),
@@ -505,6 +506,7 @@ const bridge = {
   // A bot's notification, shown by main so its click outlives this page; older apps have no such key and the page shows its own.
   desktopNotifications: {
     show: (note) => ipcRenderer.invoke("desktop-notifications:show", note),
+    closeApproval: () => ipcRenderer.send("desktop-notifications:close-approval"),
     onOpen: (cb) => {
       notificationOpenListeners.add(cb);
       if (pendingNotificationOpen) {

@@ -66,6 +66,12 @@ beforeEach(() => {
 });
 
 describe("the chat card a bot-made automation leaves", () => {
+  it("keeps the progress notice visible outside the collapsed instructions", () => {
+    const notice = "AI Bot saves progress for this task only.";
+    const html = render({ ...scheduleCard, card: { ...scheduleCard.card!, subtitle: "Long instructions", routineRequest: { ...scheduleCard.card!.routineRequest!, storageNotice: notice } } });
+    expect(html.split("<details")[0]).toContain(notice);
+  });
+
   it("offers a separate revocation for a signed check-in without offering Undo of a human grant", () => {
     fixture.state.routines = [{ ...routine, appAction: { kind: "app-checkin", connectionId: "workbuddy-desktop", authorization: "a".repeat(64) } }];
     const granted: Message = { ...scheduleCard, card: { ...scheduleCard.card!, autoApplied: false, routineRequest: { ...scheduleCard.card!.routineRequest!, operation: { action: "create" as const, routine: { name: routine.name, instructions: routine.prompt, schedule: { type: "daily", time: "10:00", weekdays: [1] }, runOn: "maus", durationMinutes: 30, appAction: { kind: "app-checkin" as const, connectionId: "workbuddy-desktop" as const } } } } } };

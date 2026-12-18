@@ -14,7 +14,7 @@ const text = (value) => (typeof value === "string" ? value.slice(0, TEXT_LIMIT) 
 const originOf = (url) => { try { return new URL(url).origin; } catch { return null; } };
 
 /**
- * @param {{ ipcMain: { handle(channel: string, handler: (event: any, note: any) => unknown): void },
+ * @param {{ ipcMain: { on(channel: string, handler: (event: any) => void): void, handle(channel: string, handler: (event: any, note: any) => unknown): void },
  *   Notification: { new(options: object): any, isSupported(): boolean },
  *   nativeImage: { createFromBuffer(buffer: Buffer): { isEmpty(): boolean } },
  *   fetch: (url: string, init: { signal: AbortSignal }) => Promise<{ ok: boolean, arrayBuffer(): Promise<ArrayBuffer> }>,
@@ -61,19 +61,28 @@ export function installDesktopNotifications({ ipcMain, Notification, nativeImage
     } catch { return null; }
   };
 
+  ipcMain.on("desktop-notifications:close-approval", (event) => {
+    const origin = askingOrigin(event);
+    if (origin) live.get(`${origin}\nai-bot:approval`)?.close();
+  });
+
   ipcMain.handle("desktop-notifications:show", async (event, note) => {
     const origin = askingOrigin(event);
     if (!origin || !Notification.isSupported() || !note || typeof note !== "object") return false;
     const { title, body, tag, silent, picture, botId, threadId } = note;
     if (!text(title) || !ID.test(String(botId)) || !ID.test(String(threadId))) return false;
     const key = `${origin}\n${text(tag) || threadId}`;
-    const image = await pictureOf(origin, picture);
+    const approval = tag === "ai-bot:approval";
+    const target = { botId, threadId };
+    if (approval && note.approvalInbox === true) target.approvalInbox = true;
+    else if (approval && typeof note.approvalMessageId === "string" && ID.test(note.approvalMessageId)) target.approvalMessageId = note.approvalMessageId;
+    const image = approval ? null : await pictureOf(origin, picture);
     const shown = new Notification({ title: text(title), body: text(body), silent: silent === true, ...(image ? { icon: image } : {}) });
     const replaced = live.get(key);
     live.set(key, shown);
     replaced?.close();
     shown.on("close", () => { if (live.get(key) === shown) live.delete(key); });
-    shown.on("click", () => { if (live.get(key) === shown) live.delete(key); bring(origin, { botId, threadId }); });
+    shown.on("click", () => { if (live.get(key) === shown) live.delete(key); bring(origin, target); });
     shown.show();
     return true;
   });

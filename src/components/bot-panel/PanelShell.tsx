@@ -197,7 +197,8 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
             {tab === "computer" && <ComputerTab bot={bot} />}
           </div>
         )}
-        {page === "memory" ? <MemoryDialog key={bot.id} bot={bot} derived={derived} onClose={back} /> : page && <BotInstructionsDialog key={page} bot={bot} title={t(PAGES[page].title, { name: bot.name })} onClose={back}>
+        {page === "memory" ? <MemoryDialog key={bot.id} bot={bot} derived={derived} onClose={back} /> : page && <BotInstructionsDialog key={page} bot={bot} title={t(PAGES[page].title, { name: bot.name })} onClose={back}
+          className={page === "folder" ? "h-[544px] [&>.overflow-y-auto]:[scrollbar-gutter:stable]" : undefined}>
             <div data-panel-page-view={page} className={pageSurfaceCls}>
               {PAGES[page].intro && <p className="text-[13px] text-ink-secondary">{t(PAGES[page].intro, { name: bot.name })}</p>}
               <PageBody
@@ -205,6 +206,13 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
                 bot={bot}
                 derived={derived}
                 executionTarget={execution ? executionTarget : undefined}
+                onReturnToChat={() => {
+                  setStack([]);
+                  if (layout?.fullScreen) {
+                    dispatch({ type: "toggleComputer", open: false });
+                    onClose();
+                  }
+                }}
                 onOpen={openPage}
                 editingInstructions={editingInstructions}
                 onEditInstructions={setEditingInstructions}

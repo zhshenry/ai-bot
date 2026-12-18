@@ -1,30 +1,30 @@
 
 import { memo, useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { Check, Inbox, Maximize2, Minimize2, Search, X } from "lucide-react";
+import { ChevronDown, CircleCheck, Inbox, Maximize2, Minimize2, Search, X } from "lucide-react";
 import type { InboxRow } from "../../../shared/inbox";
 import { cn } from "@/lib/cn";
 
 import { t } from "@/lib/i18n";
 import { PHONE_LAYOUT, useMediaQuery } from "@/lib/use-media-query";
-import { closeInbox, readInboxLine, readInboxRow, useInboxMarkingAll, useInboxPanel, useInboxView, widenInbox } from "@/state/inbox";
-import { inboxUnreadThreads } from "@/state/inbox-thread-read";
+import { closeInbox, markAllInboxRead, readInboxLine, readInboxRow, useInboxMarkingAll, useInboxPanel, useInboxView, widenInbox } from "@/state/inbox";
+import { pendingApproval } from "@/state/approval-reminders";
+import { NeedsYouLine } from "../TeamOwner";
 import { sameJson } from "@/state/same-json";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { useActiveLocale } from "@/lib/use-active-locale";
-import { InboxActive, inboxAttentionEntries, inboxOpenThread, readNewsThreads, unreadConversations } from "./InboxActive";
+import { InboxArchive, inboxOpenThread } from "./InboxActive";
 import { attentionUnpinAction } from "../SidebarBotActivity";
 import { InboxReading } from "./InboxReading";
 import { InboxRowItem } from "./InboxRow";
-import { FinishedThreads, finishedThreads } from "./FinishedThreads";
 import { PinnedThreads, pinnedThreadRows } from "./PinnedThreads";
-import { matchesSearch, nextAfter } from "./inbox-answer";
-import { listedRows, rowsIn, inboxCount } from "./inbox-view";
+import { matchesSearch } from "./inbox-answer";
+import { listedRows, inboxFixes, inboxCount } from "./inbox-view";
 import { useTeamPeople } from "@/state/team-people";
 import { useInboxActions, useInboxJump } from "./use-inbox-actions";
 import { roundButtonCls } from "../bot-panel/rows";
 import { InboxThreadReading } from "./InboxThreadReading";
-import { useThreadRead } from "./use-thread-read";
+import type { QuestionDraft } from "./InboxQuestionAnswer";
 
 export const InboxPanel = memo(function InboxPanel() {
   const view = useInboxView();
@@ -32,11 +32,12 @@ export const InboxPanel = memo(function InboxPanel() {
   useActiveLocale();
   const panel = useInboxPanel();
   const markingAll = useInboxMarkingAll();
-  const threadRead = useThreadRead();
-  const unreadThreads = useStoreSelector((state) => inboxUnreadThreads(state).length);
+  const [error, setError] = useState("");
+  const [drafts] = useState(() => new Map<string, QuestionDraft>());
+  const team = useTeamPeople();
   const phone = useMediaQuery(PHONE_LAYOUT);
-  
-  const { run, openInChat } = useInboxActions(view), jump = useInboxJump();
+
+  const { run } = useInboxActions(view), jump = useInboxJump();
   const [now, setNow] = useState(() => Date.now());
   const [query, setQuery] = useState("");
   const [showDone, setShowDone] = useState(false);
@@ -51,58 +52,56 @@ export const InboxPanel = memo(function InboxPanel() {
     else closeInbox();
   };
   const reading = panel.reading ? view?.rows.find((row) => row.id === panel.reading) : undefined;
-  /** An ask waits for an answer here and a message waits for a reply, so those open in the panel; finished work opens
-   * the conversation it came from, at the message it is about. */
   const open = (row: InboxRow) => {
+    setError("");
     readInboxRow(row);
-    if (row.tab === "needs-you" || row.replies) { readInboxLine(row.id); return; }
-    openInChat(row);
+    readInboxLine(row.id);
   };
-  // Finished work the person has read leaves the list for the Done line at the foot; its conversation moves to Finished.
+  const markAll = async () => {
+    setError("");
+    if (!await markAllInboxRead()) setError(t("inbox.history.unavailable"));
+  };
   const listed = listedRows(view);
-  const rows = listed.filter((row) => matchesSearch(row, query));
-  const done = rowsIn(view, "done").filter((row) => matchesSearch(row, query)).sort((a, b) => b.at - a.at);
-  const ids = rows.map((row) => row.id);
-  const at = reading ? ids.indexOf(reading.id) : -1;
-
-  const order = useRef<string[]>([]);
-  if (at >= 0) order.current = ids;
-  const waited = useRef<string | null>(null);
-  useEffect(() => {
-    if (!reading) { waited.current = null; return; }
-    if (reading.tab !== "done") { waited.current = reading.id; return; }
-    if (waited.current !== reading.id) return;
-    waited.current = null;
-    const next = nextAfter(order.current.filter((id) => id === reading.id || ids.includes(id)), reading.id);
-    const row = next ? view?.rows.find((one) => one.id === next) : undefined;
-    if (row) readInboxRow(row);
-    readInboxLine(row ? row.id : null);
-  }, [reading, ids, view]);
-
+  const rows = listed.filter(row => matchesSearch(row, query));
+  const asks = rows.filter(row => row.tab === "needs-you");
+  const approvals = asks.filter(pendingApproval);
+  const others = asks.filter(row => !pendingApproval(row));
+  const news = rows.filter(row => row.tab === "info");
+  const done = (view?.rows ?? []).filter(row => (row.tab === "done" || (row.tab === "info" && !row.unread)) && matchesSearch(row, query)).sort((a, b) => b.at - a.at);
+  const ordered = [...approvals, ...others, ...news];
+  const at = ordered.findIndex(row => row.id === panel.reading);
   const step = (by: -1 | 1) => {
-    const row = rows[at + by];
+    const row = ordered[at + by];
     if (row) open(row);
   };
+  const previous = useRef<InboxRow | undefined>(undefined);
+  useEffect(() => {
+    const prior = previous.current;
+    previous.current = reading;
+    if (!prior || prior.id !== panel.reading || !view) return;
+    if (prior.tab === "needs-you" && reading?.tab !== "needs-you") {
+      drafts.delete(prior.id);
+      if (!reading || reading.card?.expired) setError(t("inbox.resolvedElsewhere"));
+      readInboxLine(null);
+    } else if (prior.tab === "info" && reading?.tab === "done" && prior.kind !== "result") {
+      readInboxLine(null);
+    }
+  }, [reading, panel.reading, view, drafts]);
+  const fixes = query.trim() ? [] : inboxFixes(team?.needsYou, view);
+  const count = inboxCount(view, team?.needsYou);
+  const item = (row: InboxRow) => <InboxRowItem key={row.id} row={row} now={now} onOpen={open} onAction={run} />;
+
   const pinnedRows = useStoreSelector((state) => pinnedThreadRows(state.bots, state.groups, state.pendingQueued), sameJson);
   const pinnedThreads = useMemo(() => new Set(pinnedRows.map((row) => row.task.threadId)), [pinnedRows]);
-  const finishedRows = useStoreSelector((state) => finishedThreads(state.bots, state.groups, state.pendingQueued, undefined, readNewsThreads(view), pinnedThreads), sameJson);
-  const unread = useStoreSelector((state) => unreadConversations(inboxAttentionEntries(state, view), view));
-  const count = inboxCount(view, useTeamPeople()?.needsYou, unread);
   const openThread = useStoreSelector((state) => inboxOpenThread(state), sameJson);
   const body = (
     <>
-      <div className="flex h-[50px] shrink-0 items-start gap-2.5 px-[13px] pt-[13px]">
+      <div className="flex h-[58px] border-b border-hairline/40 shrink-0 items-start gap-2.5 px-[13px] pt-[13px]">
         <div data-inbox-tab-chip className="flex h-[34px] min-w-0 flex-1 items-center gap-2 ps-1 text-[14px]">
           <Inbox size={16} aria-hidden="true" className="shrink-0 text-ink-secondary" />
           <span className="min-w-0 truncate font-medium text-ink">{t("inbox.panel.title")}</span>
           {count > 0 && <span data-inbox-tab-count className="shrink-0 tabular-nums text-ink-tertiary">{count}</span>}
         </div>
-        {(view?.rows.some((row) => row.unread) || unreadThreads > 0) && (
-          <button type="button" data-inbox-mark-all onClick={() => void threadRead.markAll()} disabled={markingAll || threadRead.markingAll || threadRead.busy.size > 0}
-            className="mt-[9px] shrink-0 whitespace-nowrap text-[12px] text-accent hover:underline disabled:opacity-50 disabled:hover:no-underline">
-            {t("inbox.markAllRead")}
-          </button>
-        )}
         {!phone && (
           <button type="button" onClick={() => widenInbox(!panel.wide)} aria-pressed={Boolean(panel.wide)} aria-label={t(panel.wide ? "inbox.action.narrow" : "inbox.action.widen")}
             title={t(panel.wide ? "inbox.action.narrow" : "inbox.action.widen")} className={roundButtonCls}>
@@ -113,47 +112,53 @@ export const InboxPanel = memo(function InboxPanel() {
           <X size={16} aria-hidden="true" />
         </button>
       </div>
-      {threadRead.error && <p role="alert" className="px-3.5 pb-2 text-[12px] text-danger">{threadRead.error}</p>}
+      {error && <p role="alert" className="px-3.5 pb-2 text-[12px] text-danger">{error}</p>}
       <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
         {panel.readingThread ? <InboxThreadReading key={panel.readingThread.threadId} target={panel.readingThread} /> : reading && view ? (
-          <InboxReading view={view} row={reading} now={now} position={at >= 0 ? { index: at, count: rows.length } : null} onStep={step} />
+          <InboxReading key={reading.id} drafts={drafts} view={view} row={reading} now={now} position={at >= 0 ? { index: at, count: rows.length } : null} onStep={step} />
         ) : (
           <>
             <div className="min-h-0 flex-1 overflow-y-auto">
-              {/* The conversations each bot and room pinned, at the top of the list. */}
-              {!query.trim() && <PinnedThreads rows={pinnedRows} now={now} current={openThread} onOpen={jump} onUnpin={(row) => dispatch(attentionUnpinAction(row))} />}
-              {listed.length > 0 && <label className="mx-[13px] my-2.5 flex h-8 items-center gap-2 rounded-lg bg-ink/[0.045] px-2.5 ring-[0.5px] ring-ink/[0.12] focus-within:ring-ink/30">
+              {(listed.length + done.length > 5 || query) && <label className="mx-[13px] my-2.5 flex h-8 items-center gap-2 rounded-lg bg-ink/[0.045] px-2.5 ring-[0.5px] ring-ink/[0.12] focus-within:ring-ink/30">
                 <Search size={14} aria-hidden="true" className="shrink-0 text-ink-tertiary" />
-                <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("inbox.search")} aria-label={t("inbox.search")}
+                <input type="search" value={query} onChange={(event) => { setQuery(event.target.value); setShowDone(Boolean(event.target.value.trim())); }} placeholder={t("inbox.search")} aria-label={t("inbox.search")}
                   className="min-w-0 flex-1 bg-transparent text-[13px] text-ink outline-none placeholder:text-ink-tertiary [&::-webkit-search-cancel-button]:hidden" />
               </label>}
-              <div role="list" data-inbox-list aria-label={t("inbox.panel.title")} className="space-y-0.5 px-1.5 pb-1.5">
-                {rows.length === 0
-                  ? query.trim() && listed.length
-                    ? <p className="px-4 py-8 text-center text-[13px] text-ink-secondary">{t("inbox.noMatch")}</p>
-                    : (
-                      <div data-inbox-empty className="mx-auto flex max-w-[16rem] flex-col items-center px-4 py-10 text-center">
-                        <Inbox size={22} aria-hidden="true" className="text-ink-tertiary" />
-                        <p className="mt-3 text-[14px] font-medium text-ink">{t("inbox.empty")}</p>
-                        <p className="mt-1 text-[13px] leading-[18px] text-ink-tertiary">{t("inbox.emptyHint")}</p>
-                      </div>
-                    )
-                  : rows.map((row) => <InboxRowItem key={row.id} row={row} now={now} onOpen={open} onAction={run} />)}
-              </div>
-              {!query.trim() && <InboxActive view={view} current={openThread} exclude={pinnedThreads} onRead={threadRead.read} reading={threadRead.busy} />}
-              {/* The finished, already-read conversations. */}
-              {!query.trim() && <FinishedThreads rows={finishedRows} now={now} current={openThread} onOpen={jump} />}
-              {done.length > 0 && (
-                <section data-inbox-done className="px-1.5 pb-1.5">
+              <div role="list" data-inbox-list aria-label={t("inbox.panel.title")} className="px-4 pb-2">
+                {!rows.length && !fixes.length && (!query.trim() || !done.length) && (
+                  <div data-inbox-empty className="mx-auto flex max-w-[16rem] flex-col items-center px-4 py-10 text-center">
+                    <CircleCheck size={28} aria-hidden="true" className="text-ink-secondary" />
+                    <p className="mt-3 text-[15px] font-medium">{t(query.trim() ? "inbox.noMatch" : "inbox.empty")}</p>
+                    {!query.trim() && <p className="mt-1 text-[13px] text-ink-secondary">{t("inbox.emptyHint")}</p>}
+                  </div>
+                )}
+                {(asks.length > 0 || fixes.length > 0) && <section data-inbox-requests>
+                  <h3 className="pb-1 pt-4 text-[13px] font-medium text-ink-secondary">{t("inbox.waitsOnYou")}　{asks.length + fixes.length}</h3>
+                  {approvals.length > 0 && <div data-inbox-approvals>{approvals.map(item)}</div>}
+                  {others.map(item)}
+                  {fixes.length > 0 && <div data-inbox-fixes>{fixes.map(fix => <NeedsYouLine key={fix.kind + fix.id} item={fix} onOpened={closeInbox} />)}</div>}
+                </section>}
+                {news.length > 0 && <section data-inbox-news className="mt-2 border-t border-hairline/50 pt-4 first:mt-0 first:border-none">
+                  <div className="flex items-center justify-between pb-1 text-[13px]">
+                    <h3 className="font-medium text-ink-secondary">{t("inbox.news")}　{news.length}</h3>
+                    {!query.trim() && <button type="button" data-inbox-mark-all disabled={markingAll} onClick={() => void markAll()} className="text-accent-text hover:underline disabled:opacity-50">{t("inbox.markAllRead")}</button>}
+                  </div>
+                  {news.map(item)}
+                </section>}
+                {done.length > 0 && <section data-inbox-done className="mt-2 border-t border-hairline/50">
                   <button type="button" data-inbox-done-toggle aria-expanded={showDone} onClick={() => setShowDone(!showDone)}
-                    className="flex w-full items-center gap-1.5 rounded-lg px-2 py-1.5 text-[12px] text-ink-tertiary hover:bg-raised/70 hover:text-ink-secondary">
-                    <Check size={13} aria-hidden="true" className="shrink-0" />
-                    <span className="font-medium">{t("common.done")}</span>
-                    <span className="tabular-nums">{done.length}</span>
+                    className="flex w-full items-center gap-2 py-4 text-[14px] font-medium hover:text-accent-text">
+                    <CircleCheck size={16} aria-hidden="true" className="text-ink-secondary" />{t("inbox.handled")}
+                    <span className="tabular-nums text-ink-secondary">{done.length}</span>
+                    <ChevronDown size={16} aria-hidden="true" className={cn("ms-auto text-ink-secondary", showDone && "rotate-180")} />
                   </button>
-                  {showDone && done.map((row) => <InboxRowItem key={row.id} row={row} now={now} onOpen={open} onAction={run} />)}
-                </section>
-              )}
+                  {showDone && done.map(item)}
+                </section>}
+              </div>
+              {!query.trim() && <>
+                <PinnedThreads rows={pinnedRows} now={now} current={openThread} onOpen={jump} onUnpin={(row) => dispatch(attentionUnpinAction(row))} />
+                <InboxArchive view={view} current={openThread} exclude={pinnedThreads} now={now} />
+              </>}
             </div>
           </>
         )}
@@ -175,7 +180,7 @@ export const InboxPanel = memo(function InboxPanel() {
     <aside aria-label={t("inbox.panel.title")} data-inbox-panel="side" data-look="inbox" data-wide={panel.wide ? "" : undefined} onKeyDown={onKeyDown}
       className={cn("animate-panel-in motion-reduce:animate-none flex h-full max-w-full shrink-0 flex-col max-md:absolute max-md:inset-y-0 max-md:right-0 max-md:z-30",
         "border-l-[0.5px] border-ink/[0.06] bg-app",
-        panel.wide ? "w-[min(640px,60vw)]" : "w-[320px]")}>
+        panel.wide ? "w-[min(560px,60vw)]" : "w-[320px] min-[1101px]:w-[344px]")}>
       {body}
     </aside>
   );

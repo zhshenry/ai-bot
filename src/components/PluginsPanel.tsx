@@ -174,7 +174,11 @@ export function PluginsPanel() {
     detailTrigger.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     setDetail(next);
   };
-  const backToList = () => { setDetail(null); setCardsRefresh(value => value + 1); };
+  const backToList = () => {
+    const sites = dialogRef.current?.querySelector<HTMLButtonElement>("[data-codehub-back]");
+    if (sites) { sites.click(); return; }
+    setDetail(null); setCardsRefresh(value => value + 1);
+  };
   const back = useRef(backToList); back.current = backToList;
   useLayoutEffect(() => {
     if (detail) backButtonRef.current?.focus({ preventScroll: true });
@@ -257,30 +261,27 @@ export function PluginsPanel() {
           <button type="button" data-tour="apps-close" onClick={close} aria-label={t("connectors.closeAria")}
             className="flex size-8 items-center justify-center rounded-full text-ink-secondary hover:bg-raised hover:text-ink"><X size={18} /></button>
         </header> : <header className="flex flex-col gap-4 px-5 pb-4 pt-5 sm:px-7 sm:pt-6">
-          <div>
-            <div className="flex items-center justify-between gap-3">
-              <h2 id="plugins-title" className="min-w-0 truncate text-[20px] font-semibold leading-7 tracking-[-0.01em] text-ink">{t("apps.title")}</h2>
-              <div className="flex shrink-0 items-center gap-1">
-                <button type="button" data-apps-filter="connected" aria-pressed={filter === "connected"}
-                  onClick={() => chooseFilter(filter === "connected" ? "all" : "connected")}
-                  className={cn("inline-flex h-8 items-center gap-2 rounded-full ps-1.5 pe-2 text-[13px] font-medium leading-5 transition-colors",
-                    filter === "connected" ? "bg-raised text-ink" : "text-ink-secondary hover:bg-raised/60 hover:text-ink")}>
-                  <span className="whitespace-nowrap">{connectedCount > 0 ? t("apps.connectedCount", { count: connectedCount }) : t("apps.filter.connected")}</span>
-                  <ChevronRight size={14} aria-hidden="true" className="shrink-0 rtl:-scale-x-100" />
-                </button>
-                <button type="button" onClick={() => { setCardsRefresh((value) => value + 1);void refreshInstances(); }}
-                  className="flex size-8 items-center justify-center rounded-full text-ink-secondary hover:bg-raised hover:text-ink"
-                  title={t("connectors.refreshTitle")} aria-label={t("connectors.refreshTitle")}><RefreshCw size={16} /></button>
-                <button type="button" data-tour="apps-close" onClick={close} aria-label={t("connectors.closeAria")}
-                  className="flex size-8 items-center justify-center rounded-full text-ink-secondary hover:bg-raised hover:text-ink"><X size={18} /></button>
-              </div>
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="plugins-title" className="min-w-0 truncate text-[20px] font-semibold leading-7 tracking-[-0.01em] text-ink">{t("apps.title")}</h2>
+            <div className="flex shrink-0 items-center gap-1">
+              <button type="button" data-apps-filter="connected" aria-pressed={filter === "connected"}
+                onClick={() => chooseFilter(filter === "connected" ? "all" : "connected")}
+                className={cn("inline-flex h-8 items-center gap-2 rounded-full ps-1.5 pe-2 text-[13px] font-medium leading-5 transition-colors",
+                  filter === "connected" ? "bg-raised text-ink" : "text-ink-secondary hover:bg-raised/60 hover:text-ink")}>
+                <span className="whitespace-nowrap">{connectedCount > 0 ? t("apps.connectedCount", { count: connectedCount }) : t("apps.filter.connected")}</span>
+                <ChevronRight size={14} aria-hidden="true" className="shrink-0 rtl:-scale-x-100" />
+              </button>
+              <button type="button" onClick={() => { setCardsRefresh((value) => value + 1);void refreshInstances(); }}
+                className="flex size-8 items-center justify-center rounded-full text-ink-secondary hover:bg-raised hover:text-ink"
+                title={t("connectors.refreshTitle")} aria-label={t("connectors.refreshTitle")}><RefreshCw size={16} /></button>
+              <button type="button" data-tour="apps-close" onClick={close} aria-label={t("connectors.closeAria")}
+                className="flex size-8 items-center justify-center rounded-full text-ink-secondary hover:bg-raised hover:text-ink"><X size={18} /></button>
             </div>
-            <p className="mt-0.5 text-[13px] leading-5 text-ink-secondary">{t("apps.subtitle")}</p>
           </div>
-          <label className="flex h-9 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-control/70 px-3.5 focus-within:ring-1 focus-within:ring-accent">
-            <Search size={15} className="shrink-0 text-ink-secondary" />
+          <label className="flex h-8 min-w-0 shrink-0 items-center gap-2 rounded-full border border-hairline/60 bg-composer px-3 focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-accent-border">
+            <Search size={15} className="shrink-0 text-ink-tertiary" />
             <input value={typed} onChange={(event) => setSearch(event.target.value)} placeholder={t("connectors.searchPlaceholder")}
-              aria-label={t("connectors.searchPlaceholder")} className="min-w-0 flex-1 bg-transparent text-[14px] text-ink placeholder:text-ink-secondary focus:outline-none" />
+              aria-label={t("connectors.searchPlaceholder")} className="min-w-0 flex-1 bg-transparent text-[14px] text-ink placeholder:text-ink-tertiary focus:outline-none" />
           </label>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label={t("apps.categoriesAria")}>
             <button type="button" data-apps-filter="all" aria-pressed={filter === "all"} onClick={() => chooseFilter("all")} className={cn(pill, pillTone(filter === "all"))}>{t("apps.filter.all")}</button>

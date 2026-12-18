@@ -1,0 +1,140 @@
+import { execFile } from "node:child_process";
+import { join } from "node:path";
+import type { Readable, Writable } from "node:stream";
+import { setTimeout as delay } from "node:timers/promises";
+import { promisify } from "node:util";
+import type { CodeAIWindowCapabilities } from "../../shared/codeai.ts";
+import { CdpConnection } from "../browser/cdp/connection.ts";
+import { pipeTransport } from "../browser/cdp/transport.ts";
+import { CodeAIError, codeAISource } from "./codeai-api.ts";
+import { discoverDesktopApp } from "./discovery.ts";
+import { launchWorkBuddyPipe } from "./workbuddy-bridge.ts";
+
+export type WindowAction = { kind: "probe" } | { kind: "sync" | "open"; id: string; project: string };
+export interface CodeAIWindow {
+  readonly alive: boolean;
+  readonly origin: string;
+  readonly installation: string;
+  probe(check: () => void): Promise<CodeAIWindowCapabilities | undefined>;
+  request(action: Exclude<WindowAction, { kind: "probe" }>, check: () => void): Promise<boolean>;
+  dispose(): void;
+}
+
+// CodeAI rebuilds can change both the asset hash and the minified export names.
+export const CODEAI_WINDOW = String.raw`async ({ origin, kind, id, project }) => {
+  const url = new URL(location.href);
+  const local = () => location.href === url.href && url.origin === origin && url.pathname === "/" &&
+    url.searchParams.get("win") === "1" && !url.searchParams.get("connectionId") &&
+    window.codeaiElectron?.isElectron === true;
+  if (!local()) return false;
+  const open = typeof window.codeaiElectron.multiWindow?.openSession === "function";
+  if (kind === "open") return open && await window.codeaiElectron.multiWindow.openSession(project, "", id) === true;
+  const discover = async () => {
+    const assets = new Set();
+    for (const el of document.head.querySelectorAll('link[rel="modulepreload"],script[type="module"][src]')) {
+      const href = el.href || el.src;
+      if (href?.startsWith(origin + "/") && /^\/assets\/index-[A-Za-z0-9_-]{1,96}\.js$/.test(href.slice(origin.length)) &&
+          performance.getEntriesByName(href, "resource").length) assets.add(href);
+    }
+    if (assets.size !== 1) return;
+    const [asset] = assets;
+    const exported = [...new Set(Object.values(await import(asset)))];
+    if (!local()) return;
+    const stores = exported.filter(x => typeof x?.getState === "function" && typeof x.subscribe === "function" &&
+      typeof x.getInitialState === "function");
+    const unique = items => items.length === 1 && items[0];
+    const current = unique(stores.filter(x => typeof x.getState()?.setProjectPath === "function" && "projectPath" in x.getState()));
+    const history = unique(stores.filter(x => Array.isArray(x.getState()?.sessions) && typeof x.getState().upsertSession === "function"));
+    const api = unique(exported.filter(x => typeof x?.getSessions === "function" && typeof x.getSessionMessages === "function"));
+    if (current && history && current !== history && api) return { current, history, api };
+  };
+  let timer;
+  const deadline = new Promise(resolve => { timer = setTimeout(resolve, 800); });
+  const found = await Promise.race([discover(), deadline]).catch(() => undefined).finally(() => clearTimeout(timer));
+  if (!local()) return false;
+  if (kind === "probe") return { open, sync: !!found };
+  if (!found) return false;
+  const { current, history, api } = found;
+  const matches = () => local() && current.getState().projectPath === project;
+  if (kind !== "sync" || !matches()) return false;
+  const result = await api.getSessions(project, 1800);
+  const rows = result.sessions.filter(row => row.id === id);
+  if (!matches() || rows.length !== 1) return false;
+  const row = rows[0];
+  if (row.projectPath !== project || row.isInternal || row.isSubAgent || !(row.name || row.summary || row.messageCount > 0)) return false;
+  const existing = history.getState().sessions.find(item => item.id === id);
+  if (existing && existing.projectPath !== project) return false;
+  if (!existing) history.getState().upsertSession(row);
+  return history.getState().sessions.some(item => item.id === id && item.projectPath === project);
+}`;
+
+function mainPage(value: string, origin: string) {
+  try {
+    const url = new URL(value);
+    return url.origin === origin && !url.username && !url.password && url.pathname === "/" &&
+      url.searchParams.get("win") === "1" && !url.searchParams.get("connectionId") &&
+      [...url.searchParams.keys()].every(key => ["win", "project", "connectionId"].includes(key));
+  } catch { return false; }
+}
+
+export async function startCodeAIWindow(signal: AbortSignal): Promise<CodeAIWindow> {
+  const installation = discoverDesktopApp("codeai-desktop").installations[0]?.executable;
+  if (!installation || !process.env.SystemRoot) throw new CodeAIError("offline");
+  const { stdout } = await promisify(execFile)(join(process.env.SystemRoot, "System32", "tasklist.exe"),
+    ["/FI", "IMAGENAME eq CodeAI.exe", "/FO", "CSV", "/NH"], { windowsHide: true, signal, timeout: 5000 });
+  if (/CodeAI\.exe/i.test(stdout)) throw new CodeAIError("running");
+  signal.throwIfAborted();
+  const child = launchWorkBuddyPipe(installation, ["--remote-debugging-pipe"]);
+  return connectCodeAIWindow(signal, child, installation, codeAISource);
+}
+
+export async function connectCodeAIWindow(signal: AbortSignal, child: ReturnType<typeof launchWorkBuddyPipe>, installation: string, locate: typeof codeAISource): Promise<CodeAIWindow> {
+  const cdp = new CdpConnection(pipeTransport(child.stdio[3] as Writable, child.stdio[4] as Readable), { defaultTimeoutMs: 3000 });
+  child.once("exit", () => cdp.close());
+  child.once("error", () => cdp.close());
+  child.unref();
+  for (const stream of child.stdio) if (stream && "unref" in stream && typeof stream.unref === "function") stream.unref();
+  let origin = "";
+  const evaluate = async (action: WindowAction, check: () => void) => {
+    check();
+    const { targetInfos } = await cdp.root.send<{ targetInfos: Array<{ type: string; url: string; targetId: string }> }>("Target.getTargets");
+    for (const target of targetInfos) {
+      check();
+      if (target.type !== "page" || !mainPage(target.url, origin)) continue;
+      const { sessionId } = await cdp.root.send<{ sessionId: string }>("Target.attachToTarget", { targetId: target.targetId, flatten: true });
+      try {
+        check();
+        const res = await cdp.session(sessionId)!.send<{ result: { value?: boolean | CodeAIWindowCapabilities } }>("Runtime.evaluate", {
+          expression: "(" + CODEAI_WINDOW + ")(" + JSON.stringify({ ...action, origin }) + ")", returnByValue: true, awaitPromise: true,
+        }, { pageWorld: true });
+        const value = res.result?.value;
+        if (action.kind === "probe" && value && typeof value === "object" && typeof value.open === "boolean" && typeof value.sync === "boolean") return value;
+        if (value === true) return true;
+        if (action.kind === "open") return false;
+      } finally { await cdp.root.send("Target.detachFromTarget", { sessionId }).catch(() => {}); }
+    }
+    return false;
+  };
+  const probe: CodeAIWindow["probe"] = async check => {
+    const value = await evaluate({ kind: "probe" }, check);
+    return typeof value === "object" ? value : undefined;
+  };
+  try {
+    while (!cdp.closed) {
+      await delay(250, undefined, { signal });
+      try {
+        const source = locate();
+        if (source.installation !== installation) throw new CodeAIError("changed");
+        origin = source.origin;
+        if (await probe(() => signal.throwIfAborted())) {
+          return { get alive() { return !cdp.closed; }, origin, installation, probe,
+            request: async (action, check) => await evaluate(action, check) === true, dispose: () => cdp.close() };
+        }
+      } catch (error) {
+        signal.throwIfAborted();
+        if (error instanceof CodeAIError && error.problem === "changed") throw error;
+      }
+    }
+    throw new CodeAIError("offline");
+  } catch (error) { cdp.close(); throw error; }
+}

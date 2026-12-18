@@ -17,7 +17,7 @@ const viewers = new Map<RequestAuth, InboxViewer>([[OWNER, { kind: "owner" }], [
 const dirs: string[] = [];
 afterEach(() => { for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true }); });
 
-type Said = { id: string; at: number; role: string; peerAsk?: boolean; relayed?: boolean; via?: string; text?: string; inbox?: unknown; replyToId?: string };
+type Said = { id: string; at: number; role: string; kind?: "options"; card?: OptionCardData; peerAsk?: boolean; relayed?: boolean; via?: string; text?: string; inbox?: unknown; replyToId?: string };
 
 function setup(over: Partial<PlaceInboxDeps> = {}, dataDir = mkdtempSync(join(tmpdir(), "place-inbox-"))) {
   dirs.push(dataDir);
@@ -73,6 +73,20 @@ describe("finished work reaches the inbox once", () => {
   const routine = { kind: "done", botId: "eli", botName: "Eli", threadId: "eli-main", title: "Done", body: "Weekly report." } as Notification;
   const failure = (threadId: string) => ({ kind: "turn-failed", botId: "eli", botName: "Eli", threadId, title: "Failed", body: `It stopped in ${threadId}.` }) as Notification;
   const infoRows = (f: ReturnType<typeof setup>) => f.inbox.view(OWNER).rows.filter((row) => row.tab === "info");
+
+  it("limits settled decisions to visible owner threads and drops executable card fields", () => {
+    const f = setup({ sees: (_, thread) => thread !== "eli-launch", guestOf: thread => thread === "eli-pricing" ? "guest" : null,
+      recentDecisions: () => ["eli-main", "eli-pricing", "eli-launch"].map(threadId => ({
+        threadId, id: threadId, at: 900, fromBotId: "eli", card: JSON.stringify({ requestId: "q", title: "Decision", answered: "allow", input: "private" }),
+      })) });
+    const rows = f.inbox.view(OWNER).rows;
+    expect(rows.map(row => row.id)).toEqual(["eli-main"]);
+    expect(rows[0]).toMatchObject({ tab: "done", unread: false, card: { answered: "allow", options: [] } });
+    expect(rows[0]?.card).not.toHaveProperty("requestId");
+    expect(rows[0]?.card).not.toHaveProperty("input");
+    expect(f.inbox.view(GUEST).rows).toEqual([]);
+    expect(f.inbox.view(SHELL).rows).toEqual([]);
+  });
 
   it("files the asking bot's summary and a routine's report, and nothing of its own for work handed on", () => {
     const f = setup();
@@ -243,6 +257,14 @@ describe("the inbox of a place that is no team's", () => {
     f.ask("eli-main", "auto", { autoApplied: true });
     f.ask("eli-main", "answered", { answered: "allow" });
     expect(f.inbox.view(OWNER).rows).toEqual([]);
+  });
+
+  it("counts a request once across live waits and stored cards without merging other questions from the same bot", () => {
+    const f = setup({ waiting: () => [{ kind: "question", threadId: "eli-main", messageId: "mirror", label: "Ask one", at: 21 }] });
+    f.ask("eli-main", "one", {}, 20);
+    f.ask("eli-main", "two", {}, 10);
+    f.said.set("eli-main", [{ id: "mirror", at: 21, role: "bot", kind: "options", card: { requestId: "one", title: "Ask", subtitle: "Ask one", options: ["Yes", "No"] } }]);
+    expect(f.inbox.view(OWNER).rows.map(row => row.id)).toEqual(["card-one", "card-two"]);
   });
 
   it("lists a password, a sign-in and an app to connect the person's conversation rests on, each with the chat's own card", () => {

@@ -1,10 +1,11 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { CompanyCliInstaller } from "../../shared/welink-cli-install.mjs";
 import type { RouteContext } from "../routes/table.ts";
 import * as cli from "./cli.ts";
+import { discoverSites } from "./discovery.ts";
 import { codeHubRoutes } from "./routes.ts";
 
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllEnvs(); });
@@ -28,7 +29,7 @@ test.runIf(process.platform === "win32")("CodeHub only migrates grants and proje
       } catch { return { phase: "error" }; }
     });
     const route = codeHubRoutes({ dir, personal: true, bots: () => [], selection: () => undefined });
-    const post = (companion = false) => route({
+    const post = (companion = false, handle = route) => handle({
       path: "/api/codehub", method: "POST", auth: { kind: "loopback", trust: "owner" },
       req: { headers: companion ? { "x-ai-bot-companion": "1" } : {} },
       res: { once: vi.fn(), setHeader: vi.fn() }, json: vi.fn(),
@@ -39,8 +40,38 @@ test.runIf(process.platform === "win32")("CodeHub only migrates grants and proje
     await post();
     expect(JSON.parse(readFileSync(file, "utf8"))).toEqual(saved);
     await post();
-    expect(JSON.parse(readFileSync(file, "utf8"))).toMatchObject({ ...saved, revision: expect.not.stringMatching(/^first$/), executable: managed, version: "1.1.0" });
+    expect(JSON.parse(readFileSync(file, "utf8"))).toMatchObject({
+      revision: expect.not.stringMatching(/^first$/), executable: managed, version: "1.1.0",
+      sites: [{ site: saved.site, binding: { account: saved.account, user: saved.user, projects: saved.projects, grants: saved.grants } }]
+    });
     expect(read.mock.calls).toEqual([["user"], ["user"]]);
     expect(readFileSync(saved.executable, "utf8")).toBe("external");
+    const migrated = JSON.parse(readFileSync(file, "utf8"));
+    const multiple = { ...migrated, revision: "first", executable: saved.executable, version: saved.version,
+      sites: [...migrated.sites, { site: "open.codehub.huawei.com", binding: { user: 4, account: "second", projects: [], grants: [] } }] };
+    writeFileSync(file, JSON.stringify(multiple));
+    const restart = codeHubRoutes({ dir, personal: true, bots: () => [], selection: () => undefined });
+    await post(false, restart);
+    expect(JSON.parse(readFileSync(file, "utf8"))).toEqual(multiple);
+    read.mockResolvedValueOnce({ username: "owner", id: 1 }).mockResolvedValueOnce({ username: "second", id: 4 });
+    await post(false, restart);
+    expect(JSON.parse(readFileSync(file, "utf8"))).toMatchObject({ executable: managed, version: "1.1.0", sites: multiple.sites });
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test("local discovery returns only unique company hosts from CLI and approved Git remotes", async () => {
+  const home = mkdtempSync(join(tmpdir(), "codehub-discovery-"));
+  try {
+    const cli = join(home, ".config", "codehub-cli"), project = join(home, "repo");
+    mkdirSync(cli, { recursive: true });
+    mkdirSync(join(project, ".git"), { recursive: true });
+    writeFileSync(join(cli, "config.yml"), "hosts:\n  https://codehub-g.huawei.com:\n    token: SECRET\n  host: https://open.codehub.huawei.com\n  url: https://codehub.evil.com\n");
+    writeFileSync(join(project, ".git", "config"), '[remote "origin"]\n url = git@codehub-eu.huawei.com:private/repo.git\n url = https://codehub-g.huawei.com/team/demo\n[other]\n url = https://codehub-test.huawei.com/other');
+    const folders = { list: () => [{ path: project, id: "id", access: "read" as const, createdAt: 1 }], assert: vi.fn().mockResolvedValue(undefined) };
+    const candidates = [{ site: "codehub-g.huawei.com", source: "cli" }, { site: "open.codehub.huawei.com", source: "cli" }];
+    expect(await discoverSites(home, ["bot"], folders)).toEqual([...candidates, { site: "codehub-eu.huawei.com", source: "git" }]);
+    expect(folders.assert).toHaveBeenCalledWith("bot", join(project, ".git", "config"), false);
+    folders.assert.mockRejectedValue(new Error("revoked"));
+    expect(await discoverSites(home, ["bot"], folders)).toEqual(candidates);
+  } finally { rmSync(home, { recursive: true, force: true }); }
 });

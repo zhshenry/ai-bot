@@ -13,6 +13,7 @@ export const SOURCE_GUARDS = [
   "server/turn-prompt-budget.test.ts", "src/lib/random-uuid.test.ts", "server/testing/http-listen.test.ts",
 ];
 export const CI_CONTRACTS = [
+  "scripts/testing/regression-summary.test.ts",
   "scripts/ci-scope.test.ts", "scripts/ci-workflow.test.ts", "scripts/release-ci.test.ts",
   "scripts/release/windows-regression.test.ts", "scripts/testing/verification-docs.test.ts", "scripts/release/preflight.test.ts", "scripts/release/preflight-vitest.test.ts",
 ];
@@ -20,6 +21,10 @@ export const RELEASE_TOOL_TESTS = ["scripts/release/notes.node-test.mjs", "scrip
   "scripts/release/close-release.node-test.mjs", "scripts/release/readiness.node-test.mjs", "scripts/release/run-release.node-test.mjs", "scripts/release/evidence.node-test.mjs"];
 const FEEDBACK_TESTS = ["electron/welink-cli-install.node-test.mjs", "electron/welink-cli-ipc.node-test.mjs", "electron/feedback.node-test.mjs", "electron/feedback-images.node-test.mjs", "scripts/feedback-receiver/server.test.mjs", "scripts/feedback-receiver/images.node-test.mjs"];
 export const CONTRACTS = {
+  release: {
+    source: /^scripts\/(?:release\/(?:run-actions|run-release|handoff(?:-queue|-shared|-snapshot)?|status|preflight|runner-io|preflight-vitest|notes)|testing\/regression-summary|pre-push-check)\.mjs$/,
+    files: ["scripts/pre-push-check.test.ts", ...CI_CONTRACTS],
+  },
   feedback: {
     source: /^(?:src\/components\/(?:feedback\/|WelinkCliControls\.)|shared\/(?:feedback|welink-cli)(?:[-.]|$)|electron\/(?:feedback|welink-cli)[-.]|scripts\/feedback-receiver\/)/,
     files: ["src/components/feedback/FeedbackDialog.dom.test.ts"],
@@ -47,7 +52,40 @@ export const CONTRACTS = {
 const routinePermissions = ["server/peer-checkin.e2e.test.ts", "server/native-office/welink-mail.e2e.test.ts",
   "server/native-office/weclaw-permissions.e2e.test.ts", "server/routine-unattended-approval.e2e.test.ts"];
 
+const priorityFlows = [
+  { source: /^(?:server\/(?:(?:routes\/)?setup-request|setup-mode|initial-greeting)|src\/components\/SetupOffer)\.tsx?$/,
+    files: ["server/setup-request.test.ts", "server/routes/setup-request.test.ts", "server/setup-mode.test.ts", "server/initial-greeting.test.ts",
+      "server/steer-queue.test.ts", "src/components/SetupOffer.test.ts", "src/components/Composer.simple.test.ts", "server/index.test.ts"] },
+  { source: /^(?:server\/(?:index|routine-requests|routine-change|direct-apply|routes\/limit-resets|limit-reset-requests|drivers\/agents-call-triggers)|shared\/(?:routine-request|approval-mode|new-bot-defaults))\.ts$/,
+    files: ["server/limit-reset-requests.test.ts", "server/limit-reset.e2e.test.ts", "server/bot-capabilities.e2e.test.ts", "server/trigger-instructions.e2e.test.ts", "server/index.test.ts"] },
+  { source: /^server\/(?:index|routine-unanswered-wait|runtime-roots|routes\/(?:threads|routines)|phone-shared-vm|agents-turn)\.ts$/,
+    files: ["server/runtime-roots.e2e.test.ts", "server/routine-unanswered-wait.e2e.test.ts", "server/phone-shared-vm.e2e.test.ts"] },
+  { source: /^src\/(?:components\/(?:GroupView|ChatView|ChatRows)|lib\/(?:store|chat-stream))\.tsx?$/,
+    files: ["src/components/GroupView.render-count.test.ts"] },
+  { source: /^(?:server\/(?:desktop-apps\/(?:officeace-renderer|peer-bridge|peer-host|peer-coding|peer-connection|peer-control-query|discovery)|host\/local-apps)|shared\/desktop-(?:apps|peer)|src\/components\/(?:DesktopPeerCard|DesktopAppCard))\.tsx?$/,
+    files: ["server/desktop-apps/officeace.test.ts", "server/desktop-apps/peer-bridge.test.ts", "server/desktop-apps/discovery.e2e.test.ts", "src/components/DesktopAppCard.dom.test.ts"] },
+  { source: /^server\/(?:desktop-apps\/peer-checkin[^/]*|testing\/fake-peer-checkin)\.ts$/,
+    files: ["server/desktop-apps/peer-checkin.test.ts"] },
+];
+
 const impactChecks = [
+  ...priorityFlows,
+  { source: /^server\/(?:routine-(?:progress|requests|request-schemas|state)|internal-storage-guard|profile-requests|system-prompt|drivers\/(?:agents-call-triggers|agents-catalog|pi-agent|openai-chat))\.ts$/,
+    files: ["server/routine-progress.test.ts", "server/routine-requests.test.ts", "server/routine-authorization.e2e.test.ts", "server/routine-state.e2e.test.ts", "server/profile-requests.test.ts"] },
+  { source: /^(?:server\/(?:index|routine-requests|routes\/(?:bot-messages|routine-state))\.ts|src\/components\/(?:RoutineCalendarPage|routines\/RoutineAuthorization)\.tsx)$/,
+    files: ["server/routine-authorization.e2e.test.ts", "server/routine-batch.e2e.test.ts", "server/routine-change.e2e.test.ts", "server/pi-tool-review.e2e.test.ts", "src/components/routines/RoutineAuthorization.dom.test.ts"] },
+  { source: /^(?:server\/drivers\/pi-agent\.ts|src\/(?:components\/ApprovalReviewRow\.tsx|lib\/approval-reviews\.ts))$/,
+    files: ["src/lib/approval-reviews.test.ts", "src/components/ToolApprovalCard.dom.test.ts", "server/pi-tool-review.e2e.test.ts"] },
+  { source: /^(?:server\/(?:mcp-(?:remote-proxy|directory)|drivers\/(?:chat-mcp-tools|pi-agent|pi-tool-policy|pi-tool-review|remote-tool-review))|shared\/outbound)\.ts$/,
+    files: ["server/pi-tool-review.e2e.test.ts", "server/drivers/pi-tool-review.test.ts", "server/drivers/pi-tool-policy.test.ts", "server/drivers/chat-mcp-tools.test.ts", "server/mcp-remote-proxy.test.ts", "shared/outbound.test.ts"] },
+  { source: /^(?:src\/(?:components\/(?:SidebarInboxRow|inbox\/[^/]+)|state\/inbox)|server\/(?:host\/place-inbox|message-db))\./,
+    files: ["src/components/inbox/InboxEverywhere.dom.test.ts", "src/components/inbox/InboxPanel.dom.test.ts", "src/components/inbox/InboxReading.dom.test.ts",
+      "src/components/inbox/InboxThreadReading.dom.test.ts", "src/components/ApprovalReminders.dom.test.ts", "src/state/inbox.test.ts",
+      "src/components/Sidebar.header.test.ts", "src/components/language-switch.render.test.ts",
+      "server/host/place-inbox.test.ts", "server/routes/inbox.test.ts", "server/place-inbox.e2e.test.ts"] },
+  { source: /^(?:electron\/(?:desktop-notifications|preload)\.|src\/(?:components\/(?:ApprovalReminders|SidebarInboxRow|inbox\/InboxPanel)|state\/approval-reminders|lib\/notify|hooks\/use-external-chat-links)\.)/,
+    files: ["src/components/ApprovalReminders.dom.test.ts", "src/hooks/use-external-chat-links.test.ts", "src/lib/notify.test.ts",
+      "src/components/inbox/InboxEverywhere.dom.test.ts", "server/place-inbox.e2e.test.ts"] },
   { source: /^server\/drivers\/pi-(?:agent|visible-reply)\.ts$/,
     files: ["server/drivers/pi-agent.test.ts", "server/pi-empty-reply.e2e.test.ts"] },
   { source: /^server\/(?:application-private-files|internal-storage-guard|memory-(?:write-policy|forget|upkeep|capture|organize)|workspace|host-file-tools|local-computer-proxy|mcp-bridge|native-cli-apps|host\/outside-writes|drivers\/(?:agents-(?:catalog|call)|pi-agent|openai-chat))\.ts$/,
@@ -60,18 +98,21 @@ const impactChecks = [
     files: ["server/codehub/component.test.ts", "server/codehub/connection.e2e.test.ts", "server/native-office/welink-cli-selection.test.ts", "src/components/CodeHub.dom.test.ts", "src/components/NativeOfficeCard.dom.test.ts"] },
   { source: /^(?:server\/(?:(?:routes\/)?routine-state|routines|routine-file|workspace-backup-team-private|agents-turn|drivers\/agents-(?:routine-state|catalog-profile|catalog|bridge|call|mcp-env))|src\/components\/(?:RoutineCalendarPage|routines\/RoutineStatePanel))\.tsx?$/,
     files: ["server/workspace-backup-team-private.test.ts", "server/routine-state.test.ts", "server/routine-state.e2e.test.ts", "server/routines.test.ts", "server/drivers/agents-bridge.test.ts", "server/drivers/agents-tool-groups.test.ts", "src/components/routines/RoutineStatePanel.dom.test.ts"] },
+  { source: /^(?:server\/(?:desktop-apps\/codeai-(?:chat|connection|coding|window)|testing\/fake-codeai|routes\/codeai)|shared\/(?:application-task|codeai)|src\/lib\/application-sessions)\.ts$/,
+    files: ["server/desktop-apps/codeai.test.ts", "server/desktop-apps/codeai-window.test.ts", "server/codeai.e2e.test.ts", "server/host/application-task.test.ts", "src/lib/application-sessions.test.ts", "src/components/ApplicationSessions.dom.test.ts", "src/components/CodeAICard.dom.test.ts"] },
   { source: /^(?:shared\/application-task|server\/(?:codex-conversations|native-cli-apps|drivers\/(?:codex|pi-agent)|testing\/fake-codex-conversations)|src\/components\/ApplicationSessions)\.tsx?$/,
     files: ["server/codex-conversations.test.ts", "server/codex-conversations.e2e.test.ts", "server/host/application-task.test.ts", "src/components/ApplicationSessions.dom.test.ts"] },
-  { source: /^(?:src\/components\/(?:Sidebar|SidebarTiles|SidebarBotActivity|sidebar-thread-labels|ChatView|RoutineRunCard|inbox\/InboxThreadReading)|server\/(?:automation-reports|routine-run-card)|shared\/routine-run)\.tsx?$/,
+  { source: /^(?:src\/components\/(?:Sidebar|SidebarTiles|SidebarBotActivity|sidebar-thread-labels|ChatView|RoutineRunCard|RoutineTimeline|inbox\/InboxThreadReading)|server\/(?:automation-reports|routine-run-card)|shared\/routine-run)\.tsx?$/,
     files: ["src/components/Sidebar.simple-mode.test.ts", "src/components/SidebarTiles.test.ts", "src/components/sidebar-thread-labels.test.ts",
       "src/components/ChatView.automation.test.ts", "src/components/RoutineRunCard.test.ts", "src/components/inbox/InboxThreadReading.dom.test.ts"] },
-  { source: /^(?:electron\/(?:main|github-mcp-network)\.mjs|server\/(?:github\/mcp-network|mcp-(?:http|probe|proxy-bypass|gate-config|remote-proxy)|host\/mcp-(?:config|url-checks)|bot-box\/broker|drivers\/claude)\.ts|src\/components\/McpServersPanel\.tsx)$/,
+  { source: /^(?:electron\/(?:main|github-mcp-network)\.mjs|server\/(?:github\/mcp-network|mcp-(?:http|probe|proxy-bypass|gate-config|remote-proxy)|host\/mcp-(?:config|url-checks)|routes\/mcp-servers|bot-box\/broker|drivers\/claude)\.ts|src\/components\/(?:McpServersPanel|McpNetworkStatus)\.tsx)$/,
     files: ["server/github/mcp-network.test.ts", "server/mcp-http.test.ts", "server/mcp-gate-config.test.ts", "server/mcp-remote-proxy.test.ts",
-      "server/mcp-probe.test.ts", "server/host/mcp-url-checks.test.ts", "server/bot-box/broker-probe.test.ts", "server/bot-box/broker.test.ts", "src/components/McpServersPanel.hosted.test.ts"] },
+      "server/mcp-probe.test.ts", "server/host/mcp-url-checks.test.ts", "server/bot-box/broker-probe.test.ts", "server/bot-box/broker.test.ts", "server/bot-box/broker-mcp.test.ts", "server/routes/mcp-servers.test.ts", "src/components/McpServersPanel.hosted.test.ts", "src/components/McpServersPanel.add.test.ts"] },
   { source: /^(?:server\/(?:git\/operation-receipt|host\/message-pages|index)|shared\/(?:git-receipt|wire-tool)|src\/(?:components\/(?:GitReceiptCard|ChatView|chat-bubble)|lib\/activity-runs))\.tsx?$/,
     files: ["server/git/operation-receipt.test.ts", "server/host/message-pages.test.ts", "src/components/GitReceiptCard.dom.test.ts", "src/lib/activity-runs.test.ts", "src/components/chat-bubble.test.ts"] },
   { source: /^(?:server\/codehub\/|shared\/codehub\.|src\/components\/(?:CodeHub|Composer|PluginsPanel)\.)/,
-    files: ["server/codehub/read.test.ts", "server/codehub/component.test.ts", "server/codehub/connection.e2e.test.ts", "src/components/CodeHub.dom.test.ts"] },
+    files: ["server/codehub/read.test.ts", "server/codehub/component.test.ts", "server/codehub/connection.e2e.test.ts", "src/components/CodeHub.dom.test.ts", "src/components/PluginsPanel.native.test.ts"] },
+  { source: /^server\/(?:host\/)?folder-access\.ts$/, files: ["server/codehub/component.test.ts"] },
   { source: /^server\/drivers\/chat-images\.ts$/,
     files: ["server/drivers/chat-images.test.ts", "server/drivers/openai-compat.test.ts", "server/drivers/ollama.test.ts",
       "server/drivers/pi-agent.test.ts", "server/drivers/openai-chat-tools.test.ts"] },
@@ -89,8 +130,10 @@ const impactChecks = [
     files: ["server/native-office/welink-send.test.ts", "server/native-office/welink-send.e2e.test.ts", "src/components/WeLinkCommunication.dom.test.ts"] },
   { source: /^(?:src\/(?:components\/UpdateIndicator|lib\/release-highlights)|scripts\/release\/(?:notes|publish)|announcements\/releases\.json|shared\/release-notes)/,
     files: ["src/components/UpdateIndicator.test.ts", "src/lib/release-highlights.test.ts", "src/components/announcements/AnnouncementsPage.test.ts"] },
-  { source: /^src\/components\/(?:PluginsPanel|ImChannelCard)\.tsx$/,
-    files: ["src/components/PluginsPanel.native.test.ts", "server/routes/im-channels.test.ts", "server/im-channels/native-channels.test.ts", "server/im-channels/feishu.test.ts", "server/im-channels/turns.test.ts"] },
+  { source: /^server\/(?:im-channels\/private-channel|drivers\/agents-catalog|routes\/internal-mcp|index)\.ts$/,
+    files: ["server/im-channel-status.e2e.test.ts"] },
+  { source: /^(?:src\/components\/(?:PluginsPanel|ImChannelCard|FeishuTables)\.tsx|server\/im-channels\/(?:feishu-base(?:-tool)?|feishu-login|feishu-transport|weixin-login|weixin|private-channel|transport)\.ts|server\/(?:routes\/im-channels|testing\/fake-im-channels)\.ts|shared\/im-channels\.ts|scripts\/(?:bundle-server|smoke-packaged-server)\.mjs)$/,
+    files: ["src/components/PluginsPanel.native.test.ts", "server/routes/im-channels.test.ts", "server/im-channels/native-channels.test.ts", "server/im-channels/feishu.test.ts", "server/im-channels/feishu-base.test.ts", "server/feishu-base.e2e.test.ts", "server/im-channels/turns.test.ts"] },
   { source: /^(?:src\/(?:styles\.css|onosan-appearance\.css|lib\/skins\.ts)|electron\/skin-overlay\.cjs)$/,
     files: ["electron/skin-overlay.test.mjs", "src/lib/skins.test.ts"] },
   { source: /^server\/(?:env-path|mcp-health|mcp-probe|host\/mcp-servers-host|harness-mcp-proxy|harness-mcp-request)\.ts$/,
@@ -141,7 +184,7 @@ export function preflightSteps(files, base, platform = process.platform, changed
   const impact = impactChecks.filter(rule => files === null || files.some(file => rule.source.test(file)));
   const affected = [...new Set([...groups.flatMap(name => CONTRACTS[name].files), ...impact.flatMap(rule => rule.files),
     ...(changedFiles ?? []).filter(file => testFile.test(file) && !file.endsWith(".node-test.mjs")), ...relatedTests])]
-    .filter(file => !CI_CONTRACTS.includes(file) && !SOURCE_GUARDS.includes(file));
+    .filter(file => !CI_CONTRACTS.includes(file) && !SOURCE_GUARDS.some(guard => guard === file || (guard.endsWith("/") && file.startsWith(guard))));
   const nodeTests = (changedFiles ?? []).filter(file => file.endsWith(".node-test.mjs") && !RELEASE_TOOL_TESTS.includes(file) && !(groups.includes("feedback") && FEEDBACK_TESTS.includes(file)));
   const delegatedBudget = groups.includes("budget")
     ? ["server/direct-coordination.e2e.test.ts", "server/comms.test.ts"].filter(file => !affected.includes(file)) : [];
@@ -169,13 +212,36 @@ export function fullWindowsMatrix(matrix) {
     matrix.include.some(entry => entry.os === "windows-2022" && entry.shard === shard && entry.shards === 8 && entry.files === ""));
 }
 
-export function runPreflight({ files, changedFiles = files, base, fallback, candidate, dirty, root, reportFile, run, discover, platform = process.platform, matrix }) {
-  const report = { candidate, base: base ?? null, fallback, dirty, platform, node: process.version, arch: process.arch, groups: selectedContracts(files),
+export function requiredConsumers(relatedTests, matrix) {
+  if (!fullWindowsMatrix(matrix)) return relatedTests;
+  const priority = new Set(priorityFlows.flatMap(rule => rule.files));
+  return relatedTests.filter(file => priority.has(file));
+}
+
+export function phaseSteps(steps, phase, migration) {
+  if (phase === "full") return steps;
+  if (phase !== "quick" && phase !== "contracts") throw new Error("Unknown preflight phase.");
+  const boundary = steps.findIndex(step => step.name === "source-guards");
+  if (boundary < 0) throw new Error("Missing source guards.");
+  if (phase === "quick") return steps.slice(0, boundary + 1);
+  const contracts = steps.slice(boundary + 1);
+  if (migration) {
+    const [node, flag, ...files] = migration.split(/\s+/);
+    if (node !== "node" || flag !== "--test" || !files.length || files.some(file => !/^[\w./-]+\.mjs$/.test(file))) throw new Error("Unexpected test:migration command.");
+    const covered = new Set(contracts.flatMap(step => step.command === "node" ? step.args : []));
+    const remaining = files.filter(file => !covered.has(file));
+    if (remaining.length) contracts.push({name: "migration", command: "node", args: ["--test", ...remaining]});
+  }
+  return contracts;
+}
+
+export function runPreflight({ files, changedFiles = files, base, fallback, candidate, dirty, root, reportFile, run, discover, platform = process.platform, matrix, phase = "full", migration }) {
+  const report = { candidate, base: base ?? null, fallback, dirty, phase, platform, node: process.version, arch: process.arch, groups: selectedContracts(files),
     changedFiles, unclassifiedSources: unclassifiedSources(files), relatedTests: [], relatedInWindowsMatrix: fullWindowsMatrix(matrix), workers: Number(process.env.AI_BOT_VITEST_WORKERS) || 1, startedAt: new Date().toISOString(), status: "running", steps: [] };
   mkdirSync(dirname(reportFile), { recursive: true });
   const save = () => writeFileSync(reportFile, JSON.stringify(report, null, 2) + "\n");
   try {
-    if (base && needsDependencyDiscovery(changedFiles)) {
+    if (phase !== "quick" && base && needsDependencyDiscovery(changedFiles)) {
       if (!discover) throw new Error("Dependency test discovery is required for source changes.");
       report.relatedTests = discover(base);
       if (!Array.isArray(report.relatedTests) || report.relatedTests.some(file => typeof file !== "string" || !testFile.test(file) || file.split("/").includes("..") || file.startsWith("/"))) {
@@ -183,7 +249,8 @@ export function runPreflight({ files, changedFiles = files, base, fallback, cand
       }
     }
     const existingChanges = changedFiles?.filter(file => existsSync(resolve(root, file))) ?? null;
-    for (const step of preflightSteps(files, base, platform, existingChanges, report.relatedInWindowsMatrix ? [] : report.relatedTests)) {
+    const steps = preflightSteps(files, base, platform, existingChanges, requiredConsumers(report.relatedTests, matrix));
+    for (const step of phaseSteps(steps, phase, migration)) {
       for (const file of step.args.filter(arg => /\.test\.[cm]?[jt]sx?$|\.node-test\.mjs$/.test(arg))) {
         if (!existsSync(resolve(root, file))) throw new Error(`Preflight test is missing: ${file}`);
       }
@@ -193,12 +260,28 @@ export function runPreflight({ files, changedFiles = files, base, fallback, cand
       console.log(`PREFLIGHT ${step.name}`);
       try { run(step.command, step.args); entry.status = "passed"; }
       catch (error) { entry.status = "failed"; entry.error = error.message; throw error; }
-      finally { entry.finishedAt = new Date().toISOString(); save(); }
+      finally {
+        entry.finishedAt = new Date().toISOString();
+        entry.durationMs = Date.parse(entry.finishedAt) - Date.parse(entry.startedAt);
+        save();
+      }
     }
-    report.status = "passed";
+    report.status = phase === "full" ? "passed" : "phase-passed";
     return report;
   } catch (error) { report.status = "failed"; report.error = error.message; throw error; }
-  finally { report.finishedAt = new Date().toISOString(); save(); }
+  finally {
+    report.finishedAt = new Date().toISOString();
+    report.elapsedMs = Date.parse(report.finishedAt) - Date.parse(report.startedAt);
+    save();
+    const history = resolve(dirname(reportFile), "history");
+    mkdirSync(history, {recursive: true});
+    const name = [candidate, phase, Date.parse(report.startedAt)].join("-");
+    writeFileSync(resolve(history, name + ".json"), JSON.stringify({
+      candidate, phase, startedAt: report.startedAt, elapsedMs: report.elapsedMs, status: report.status,
+      run: process.env.GITHUB_RUN_ID, attempt: process.env.GITHUB_RUN_ATTEMPT,
+      steps: report.steps.map(({name, status, durationMs}) => ({name, status, durationMs})), error: report.error,
+    }, null, 2) + "\n", {flag: "wx"});
+  }
 }
 
 export function discoverRelatedTests({root, base, reportFile, files}) {
@@ -213,8 +296,10 @@ export function discoverRelatedTests({root, base, reportFile, files}) {
     .map(file => relative(root, resolve(root, file)).replaceAll("\\", "/"));
 }
 
-function main() {
-  const { values } = parseArgs({ options: { base: { type: "string" }, all: { type: "boolean" }, report: { type: "string" }, "windows-matrix": {type: "string"} } });
+async function main() {
+  const { values } = parseArgs({ options: { base: { type: "string" }, all: { type: "boolean" }, report: { type: "string" }, "windows-matrix": {type: "string"},
+    phase: {type: "string"}, input: {type: "string"}, "before-push": {type: "boolean"} } });
+  const phase = values.phase || process.env.AI_BOT_PREFLIGHT_PHASE || "full";
   const root = resolve(import.meta.dirname, "../..");
   const git = args => {
     const result = spawnSync("git", args, { cwd: root, encoding: "utf8" });
@@ -223,12 +308,29 @@ function main() {
   };
   const candidate = git(["rev-parse", "HEAD"]).trim();
   const dirty = git(["status", "--porcelain"]).trim() !== "";
+  if (values.input) {
+    if (dirty) throw new Error("Check the reviewed handoffs on a clean candidate.");
+    const {inspectHandoffs} = await import("./handoff.mjs");
+    const {verifyNotes} = await import("./notes.mjs");
+    const input = resolve(root, values.input);
+    const receipts = JSON.parse(readFileSync(input, "utf8")).handoffs.map(file => resolve(dirname(input), file));
+    const {version} = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"));
+    await verifyNotes(root, version, receipts);
+    const reviewed = JSON.parse(readFileSync(resolve(root, "docs/operations/release-notes.json"), "utf8"));
+    await inspectHandoffs({root, candidate, base: reviewed.base, receipts});
+    console.log("Reviewed release notes and handoff files match. Windows proof remains required.");
+  }
   let base = values.base || process.env.AI_BOT_PREFLIGHT_BASE;
+  if (values["before-push"] && !values.base) {
+    base = git(["ls-remote", "--exit-code", "origin", "refs/heads/main"]).split(/\s/)[0];
+    if (!/^[a-f0-9]{40}$/.test(base)) throw new Error("Cannot identify the push baseline.");
+  }
   if (base && /^0+$/.test(base)) base = undefined;
   if (!base && !process.env.CI) {
     try { base = git(["describe", "--tags", "--match", "v*", "--abbrev=0", "HEAD"]).trim(); } catch { base = undefined; }
   }
   const changes = preflightChanges(git, base, values.all || process.env.AI_BOT_PREFLIGHT_ALL === "true");
+  if (values["before-push"] && !changes.base) throw new Error("Fetch the actual main baseline before checking a release push.");
   if (changes.fallback) console.warn(`Preflight could not resolve the base; running all critical contracts: ${changes.fallback}`);
   const run = (command, args) => {
     if (command === "pnpm" && !process.env.npm_execpath) throw new Error("Run this entry through pnpm release:preflight.");
@@ -243,14 +345,16 @@ function main() {
     });
     if (result.status !== 0) throw new Error(`${command} ${args.join(" ")} failed (${result.status}): ${result.error?.message ?? "see output"}`);
   };
-  const reportFile = resolve(root, values.report || ".aibot-scratch/verify-evidence/release-preflight/report.json");
+  const reportFile = resolve(root, values.report || ".aibot-scratch/verify-evidence/release-preflight/" + (phase === "full" ? "report" : phase) + ".json");
   const discover = changedBase => discoverRelatedTests({root, base: changedBase, reportFile});
   const matrixText = values["windows-matrix"] || process.env.AI_BOT_PREFLIGHT_MATRIX;
   const matrix = matrixText ? JSON.parse(matrixText) : undefined;
   if (values["windows-matrix"] && !fullWindowsMatrix(matrix)) throw new Error("A complete eight-shard Windows matrix is required.");
-  runPreflight({ ...changes, candidate, dirty, root, run, discover, reportFile, matrix });
+  const migration = phase === "contracts" ? JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")).scripts["test:migration"] : undefined;
+  if (phase === "contracts" && !migration) throw new Error("Missing migration suite.");
+  runPreflight({ ...changes, candidate, dirty, root, run, discover, reportFile, matrix, phase, migration });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  try { main(); } catch (error) { console.error(error.message); process.exitCode = 1; }
+  main().catch(error => { console.error(error.message); process.exitCode = 1; });
 }

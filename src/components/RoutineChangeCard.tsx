@@ -60,6 +60,7 @@ function ChangeRow({ request, detail, shared }: { request: RoutineRequestCardDat
       {!shared && proposed && <div className="mt-1 text-sm">{original && original !== proposed && <span className="text-ink-secondary">{original} → </span>}{proposed}</div>}
       {timing?.type === "flexible" && <p className="mt-1 text-[13px] text-ink-secondary">{t("server.routines.card.flexible", { early: timing.earlyMinutes, late: timing.lateMinutes })}</p>}
       {grant && <p className="mt-1 text-[13px] text-ink-secondary">{grant}</p>}
+      {request.storageNotice && <p className="mt-1 text-[13px] leading-5 text-ink-secondary">{request.storageNotice}</p>}
       {request.reviewDetails && <p className="mt-1 max-h-40 overflow-auto whitespace-pre-wrap text-[13px] text-ink-secondary">{request.reviewDetails}</p>}
       {!request.reviewDetails && !app && fields?.instructions && <p className="mt-1 line-clamp-2 whitespace-pre-wrap text-[13px] text-ink-secondary">{fields.instructions}</p>}
     </div>

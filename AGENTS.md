@@ -1,5 +1,13 @@
 # AI Bot agent notes
 
+## Protect project rules
+
+Read and reuse existing instructions before setup or development. Follow the
+[project rules policy](docs/standards/README.md#项目规范保护). Explain the reason
+and impact before changing project rules. Creating, editing, replacing or
+deleting them requires explicit user authorization. Never weaken tests,
+handoff checks or release requirements to pass a task.
+
 ## Branches and worktrees
 
 Develop in the project root on local `dev`, tracking `origin/dev`. Keep only
@@ -76,6 +84,10 @@ Every development handoff must include classified user-facing changes in
 Before handing off completed development, record the scoped file hashes,
 actual checks and remaining work with `pnpm release:handoff`; follow the
 [checked handoff rules](docs/operations/release.md#开发交接与自动接续).
+Use one checklist per independent change, including when another agent
+developed it. Check the selected downstream tests before declaring it done.
+Before pushing a frozen RC to main, run `pnpm release:quick --input <notes-input.json>`
+against the receiving branch. Keep the full Windows and installation gates.
 
 ## Comments
 

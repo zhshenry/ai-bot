@@ -21,7 +21,9 @@ it("reviews only the current request, asks on denial, and refuses a scheduled se
     if (last.role === "tool") results.push(JSON.stringify(last.content));
     const direct = names.find(n => n === "agents_trigger");
     const tool = !review && last.role !== "tool" && (direct ?? names.find(n => n === "agents_use_tool"));
-    const args = { action: "update", trigger_id: routineId, name };
+    const args = name === "Public updates"
+      ? { action: "create", when: "schedule", name, instructions: "Check the public repository", initial_state_json: '{"last_commit_sha":"abc"}', schedule: { type: "daily", time: "10:30" } }
+      : { action: "update", trigger_id: routineId, name };
     const delta = review ? { content: JSON.stringify({ decision, reason: "Independent fixture review" }) }
       : tool ? { tool_calls: [{ index: 0, id: "task-call-" + ++count, type: "function", function: { name: tool, arguments: JSON.stringify(direct ? args : { name: "trigger", arguments: args }) } }] }
       : { content: "Done with " + name };
@@ -76,6 +78,13 @@ it("reviews only the current request, asks on denial, and refuses a scheduled se
     expect(results.at(-1)).toContain("Automated runs cannot change automations");
     expect((await task()).updatedAt).toBe(revision);
     expect(reviews).toHaveLength(2);
+    name = "Public updates"; decision = "allow";
+    await api("POST", "/api/bots/" + bot.id + "/messages", { text: "Create a daily 10:30 check of the public repository." }, 202);
+    await done();
+    expect(reviews).toHaveLength(3);
+    const created = (await api("GET", "/api/routines")).routines.find((r: any) => r.name === name);
+    expect((await api("GET", "/api/routines/" + created.id + "/authorization")).authorized).toBe(true);
+    expect((await api("GET", "/api/routines/" + created.id + "/state")).checkpoint.state).toEqual({ last_commit_sha: "abc" });
   } finally {
     await fixture.close();
     model.closeAllConnections();

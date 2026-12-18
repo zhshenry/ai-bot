@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN" data-skin="daylight">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Bot · 待办交互原型（模拟数据）</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="layout.css">
+<link rel="stylesheet" href="../../../../../src/components/answer-card.css">
+<body>
+<nav aria-label="机器人">
+  <div class="bar">
+    <button data-action="rail" title="收起侧栏" data-icon="PanelLeftClose"></button>
+    <span class="spacer"></span>
+    <button class="round" data-action="reset" title="重置演示" data-icon="RotateCcw"></button>
+    <button class="round" data-action="theme" title="切换外观" data-icon="Moon"></button>
+  </div>
+  <div id="roster"></div>
+  <div id="foot"></div>
+  <div class="account"><span data-icon="UserRound"></span>你<span class="spacer"></span><span data-icon="LayoutGrid"></span></div>
+</nav>
+<main>
+  <div class="bar">
+    <button id="showRail" data-action="rail" title="显示侧栏" data-icon="PanelLeftOpen"></button>
+    <div id="current"></div>
+    <span class="spacer"></span>
+    <button id="smallTheme" data-action="theme" title="切换外观" data-icon="Moon"></button>
+    <div class="model">DeepSeek V4 Flash <span data-icon="ChevronDown"></span></div>
+    <span class="round" data-icon="Monitor"></span>
+    <button id="quick" class="round" data-action="open" title="打开待办" data-icon="Inbox"></button>
+  </div>
+  <div id="conversation"></div>
+  <div class="composer">
+    <textarea id="draft" rows="2" placeholder="发消息" aria-label="聊天草稿（仅演示）"></textarea>
+    <div class="tools"><span data-icon="Plus"></span><span class="spacer"></span><span data-icon="Mic"></span><span class="voice" data-icon="AudioLines"></span></div>
+  </div>
+</main>
+<button id="veil" data-action="dismiss" aria-label="收起"></button>
+<aside aria-label="待办"></aside>
+<div role="status" id="status"></div>
+<script src="assets.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

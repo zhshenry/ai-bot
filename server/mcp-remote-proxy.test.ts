@@ -149,14 +149,15 @@ describe("scoped remote MCP subprocess", () => {
     scratch = undefined;
   });
 
-  it.skipIf(process.platform !== "win32")("runs GitHub tools through the private desktop pipe with the Codex child settings", async () => {
+  it.skipIf(process.platform !== "win32").each(["https://api.githubcopilot.com/mcp/", "https://example.invalid:8080/mcp?x=1"])("runs tools through the private desktop pipe for %s", async target => {
+    const { desktopGrant } = await import("./github/mcp-network.ts");
     const bridge = await import(pathToFileURL(join(SERVER_ROOT, "../electron/github-mcp-network.mjs")).href);
     const seen: string[] = [];
     const network = await bridge.startGithubMcpNetwork({
       fetch: async (url: string, init: RequestInit) => {
         const headers = new Headers(init.headers);
         const frame = JSON.parse(String(init.body));
-        if (url !== "https://api.githubcopilot.com/mcp/" || headers.has("x-ai-bot-pipe") || headers.has("cookie") ||
+        if (url !== target || headers.has("x-ai-bot-pipe") || headers.has("cookie") ||
             headers.get("authorization") !== "Bearer " + TOKEN) return new Response(null, { status: 400 });
         seen.push(frame.method);
         if (!frame.id) return new Response(null, { status: 202 });
@@ -168,11 +169,11 @@ describe("scoped remote MCP subprocess", () => {
     });
     try {
       const key = "AI_BOT_REMOTE_MCP_CONFIG_" + "a".repeat(64);
-      const descriptor = mcpStdioServer({ type: "http", url: "https://api.githubcopilot.com/mcp/", headers: { Authorization: "Bearer " + TOKEN, cookie: "private" } },
+      const descriptor = mcpStdioServer({ type: "http", url: target, headers: { Authorization: "Bearer " + TOKEN, cookie: "private" } },
         { configEnvName: key, sourceEnv: {} })!;
       const env = descriptor.env!;
       for (const name of ["HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "https_proxy", "http_proxy", "no_proxy"]) env[name] = "";
-      env[key] = JSON.stringify({ ...JSON.parse(env[key]!), AI_BOT_GITHUB_PIPE: network.id });
+      env[key] = JSON.stringify({ ...JSON.parse(env[key]!), AI_BOT_GITHUB_PIPE: desktopGrant(target, network.id) });
       start(descriptor);
       await initialize();
       send({ id: 2, method: "tools/list", params: {} });

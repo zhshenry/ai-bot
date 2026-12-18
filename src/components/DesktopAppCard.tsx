@@ -4,6 +4,7 @@ import { CodeAICard } from "./CodeAICard";
 import { DesktopPeerCard } from "./DesktopPeerCard";
 
 const ICONS: Record<DesktopAppId, string> = {
+  "officeace-desktop": "/app-logos/officeace.png",
   "codeai-desktop": "/app-logos/codeai.svg",
   "workbuddy-desktop": "/app-logos/workbuddy.png",
   "trae-cn-desktop": "/app-logos/trae-cn.png",

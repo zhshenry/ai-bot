@@ -1,25 +1,17 @@
 import { z } from "zod";
 import { CodeHubError, type ReadCodeHub } from "./cli.ts";
-import type { CodeHubReport, CodeHubSite } from "../../shared/codehub.ts";
+import { codeHubAddress, codeHubLinks, type CodeHubReport, type CodeHubSite } from "../../shared/codehub.ts";
 
 const id = z.number().int().positive();
 const sha = z.string().regex(/^[a-f0-9]{40,64}$/i);
 const user = z.object({ id, username: z.string().min(1).max(128) });
 export const identity = async (read: ReadCodeHub) => user.parse(await read("user"));
 export function target(text: string, site: CodeHubSite) {
-  const links = text.match(/https?:\/\/[^\s<>"，。！？）)\]]+/gi) ?? [];
+  const links = codeHubLinks(text);
   if (!links.length) return;
-  if (links.length !== 1 || !links[0]!.toLowerCase().startsWith("https://" + site + "/")) throw new CodeHubError("link");
-  const parts = links[0]!.split(/[?#]/)[0]!.split("/").slice(3);
-  if (parts.at(-1) === "") parts.pop();
-  if (parts.some(part => !/^[\w.-]+$/.test(part) || part === ".." || part === ".")) throw new CodeHubError("link");
-  const index = parts.findIndex((part, i) => i >= 2 && /^(merge[_-]?requests?|issues?|files|tree|blob|commits|branches|tags)$/i.test(part));
-  const name = (index < 0 ? parts : parts.slice(0, index)).filter((part, i) => !(i === index - 1 && part === "-")).join("/").replace(/\.git$/, "");
-  if (!name.includes("/")) throw new CodeHubError("link");
-  const kind = index < 0 ? "" : parts[index]!.toLowerCase();
-  const number = parts[index + 1];
-  if (/^(merge|issue)/.test(kind) && !/^[1-9]\d{0,9}$/.test(number ?? "")) throw new CodeHubError("link");
-  return { name, url: links[0]!, mr: kind.startsWith("merge") ? number : undefined, issue: kind.startsWith("issue") ? number : undefined };
+  const link = codeHubAddress(links[0]!);
+  if (links.length !== 1 || !link?.name || link.site !== site) throw new CodeHubError("link");
+  return link;
 }
 export async function project(read: ReadCodeHub, name: string, site: CodeHubSite) {
   const value = z.object({ id, path_with_namespace: z.string(), web_url: z.string().optional(), default_branch: z.string().nullish() }).parse(await read("projects/" + encodeURIComponent(name)));

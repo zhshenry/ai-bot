@@ -1,10 +1,11 @@
-import type { ChannelConnectionState } from "../../shared/im-channels.ts";
+import type { ChannelConnectionState, FeishuIssue } from "../../shared/im-channels.ts";
 
 export interface FeishuCredentials { appId: string; appSecret: string }
 export interface FeishuTransport {
   start(): Promise<void>;
   close(): void;
   state(): ChannelConnectionState;
+  feishuIssue(): FeishuIssue | undefined;
   reply(messageId: string, text: string, uuid: string): Promise<void>;
 }
 export type FeishuTransportFactory = (credentials: FeishuCredentials, receive: (event: unknown) => void) => FeishuTransport | Promise<FeishuTransport>;
@@ -14,11 +15,24 @@ export async function createFeishuTransport(credentials: FeishuCredentials, rece
   const { Client, Domain, EventDispatcher, LoggerLevel, WSClient } = await import("@larksuiteoapi/node-sdk");
   const logger = { debug() {}, error() {}, warn() {}, info() {}, trace() {} };
   const config = { ...credentials, domain: fixtureOrigin ?? Domain.Feishu, loggerLevel: LoggerLevel.error, logger };
-  const client = new Client(config), socket = new WSClient(config);
+  let failure: FeishuIssue = "connection";
+  const client = new Client(config), socket = new WSClient({
+    ...config, handshakeTimeoutMs: 15_000,
+    onError: error => {
+      // SDK 1.77.0 embeds the endpoint code in the error text. Never forward its message or URL.
+      const code = /^pullConnectConfig failed: code=(\d+),/.exec(error.message)?.[1];
+      failure = code === "514" ? "auth" : code === "1000040350" ? "limit" : code ? "rejected" : "connection";
+    },
+  });
   const dispatcher = new EventDispatcher({ logger }).register({ "im.message.receive_v1": event => { receive(event); } });
   return {
     start: () => socket.start({ eventDispatcher: dispatcher }),
     close: () => socket.close({ force: true }),
+    feishuIssue() {
+      const { state, reconnectAttempts } = socket.getConnectionStatus();
+      if (state === "failed") return failure;
+      if (state === "reconnecting" || (state === "connecting" && reconnectAttempts > 0)) return "retrying";
+    },
     state: () => {
       const state = socket.getConnectionStatus().state;
       return state === "idle" ? "disconnected" : state;

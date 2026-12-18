@@ -18,7 +18,7 @@ import { liveControlActions, parseLiveControl, type LiveControl } from "./native
 export const CODING_SESSION_CONTROL = "coding_session_control";
 const codexActions = ["active_list", "status", "queue", "queue_status", "steer", "interrupt"] as const;
 const claudeActions = ["background_list", "logs", "stop"] as const;
-export const cliControlActions = { codex: [...codexActions, "rename"] as const, "codex-desktop": ["rename"] as const, "codeai-desktop": ["rename"] as const, claude: claudeActions, grok: grokControlActions, cursor: grokControlActions, hermes: hermesControlActions, pi: liveControlActions, deepseek: liveControlActions, "workbuddy-desktop": workbuddyControlActions, "qoder-cn-desktop": peerControlActions, "trae-cn-desktop": peerControlActions };
+export const cliControlActions = { codex: [...codexActions, "rename"] as const, "codex-desktop": ["rename"] as const, "codeai-desktop": ["rename"] as const, claude: claudeActions, grok: grokControlActions, cursor: grokControlActions, hermes: hermesControlActions, pi: liveControlActions, deepseek: liveControlActions, "workbuddy-desktop": workbuddyControlActions, "qoder-cn-desktop": peerControlActions, "trae-cn-desktop": peerControlActions, "officeace-desktop": peerControlActions };
 
 type CodexControl = {
   application: "codex"; action: typeof codexActions[number]; threadId?: string;

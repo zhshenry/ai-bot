@@ -106,6 +106,8 @@ describe("the trigger tool's actions", () => {
     expect(calls[0]!.body).toEqual({ fromBotId: "scout", fromThreadId: "thread-1", action: "update", triggerId: "t-1", changes: { name: "Inbox", payloadFilter: { action: "opened" } } });
     const refused = context();
     const text = async (args: Record<string, unknown>) => (await callTool("trigger", args, refused.context)).text;
+    expect((await callTool("trigger_info", {}, context().context)).text).toContain("initial_state_json");
+    expect(await text({ action: "update", trigger_id: "t-1", initial_state_json: "{}" })).toContain("requires a new scheduled task");
     expect(await text({ action: "update", trigger_id: "t-1" })).toMatch(/^The update action needs at least one supported field to change\. trigger takes action, trigger_id, when, name, instructions, schedule, .*\.$/);
     expect(await text({ action: "update", trigger_id: "t-1", when: "schedule", name: "A" })).toBe("when applies only to action=create.");
     expect(await text({ action: "pause", trigger_id: "t-1", name: "A" })).toBe("The pause action changes no fields; send them with action=update.");

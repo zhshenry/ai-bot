@@ -68,6 +68,7 @@ export interface PlaceInboxDeps {
   dataDir: string;
   store: Pick<Store, "bot" | "botByThread" | "taskByThread" | "groupByThread" | "appendMessage" | "patchTask" | "patchGroup" | "messagesFor" | "activePath" | "onChange">;
   openCards(): OpenCardRow[];
+  recentDecisions?(since: number, limit: number): OpenCardRow[];
   /** A running turn waits on this card's answer. */
   live(threadId: string, requestId: string): boolean;
   viewer(auth: RequestAuth): InboxViewer;
@@ -182,7 +183,9 @@ export function createPlaceInbox(deps: PlaceInboxDeps) {
       if (card && !(card.requestId && deps.mayAnswer(auth, wait.threadId, card.requestId))) continue;
       const group = store.groupByThread(wait.threadId);
       const handed = workingFor(wait.threadId);
-      rows.set(wait.messageId, {
+      const key = card ? `${wait.threadId}\u0000${card.requestId}` : wait.messageId;
+      if (rows.has(key)) continue;
+      rows.set(key, {
         id: wait.messageId, kind: "ask", tab: "needs-you", from: { name: bot.name, botId: bot.id }, ...(handed ? { workingFor: handed } : {}),
         origin: { botId: bot.id, threadId: wait.threadId, title: titleOf(bot.id, wait.threadId), ...(group ? { groupId: group.id } : {}), messageId: wait.messageId },
         text: clip(wait.label, ROW_TEXT_MAX), at: wait.at, unread: !seenAsks.has(wait.messageId),
@@ -205,10 +208,30 @@ export function createPlaceInbox(deps: PlaceInboxDeps) {
     };
   };
 
+  function decisionHistory(auth: RequestAuth): InboxRow[] {
+    if (deps.viewer(auth).kind !== "owner" || !deps.recentDecisions) return [];
+    const history: InboxRow[] = [];
+    for (const { threadId, id, at, fromBotId, card } of deps.recentDecisions(now() - KEEP_MS, VIEW_ROWS)) {
+      if (!card || !deps.sees(auth, threadId) || deps.guestOf(threadId) !== null) continue;
+      const bot = (fromBotId && store.bot(fromBotId)) || store.botByThread(threadId);
+      if (!bot) continue;
+      const { title, subtitle, answered, answeredText, dismissed, stopped, expired, tool, requestType } = JSON.parse(card) as OptionCardData;
+      const group = store.groupByThread(threadId);
+      history.push({
+        id, at, kind: "ask", tab: "done", unread: false, from: { botId: bot.id, name: bot.name },
+        origin: { botId: bot.id, threadId, messageId: id, title: titleOf(bot.id, threadId), ...(group ? { groupId: group.id } : {}) },
+        text: clip(subtitle || title || "", ROW_TEXT_MAX),
+        card: { title, subtitle, options: [], answered, dismissed, stopped, expired, tool, requestType },
+        ...(answered === "answer" && answeredText && !dismissed ? { answers: [{ by: "person", text: clip(answeredText, ROW_TEXT_MAX), at }] } : {}),
+      });
+    }
+    return history;
+  }
+
   function view(auth: RequestAuth): InboxView {
-    const visible: AskRow[] = [...askRows(auth), ...lines.filter((line) => lineFor(auth, line)).map(lineRow)].sort((a, b) => b.at - a.at);
-    // What is still active comes first, so settled lines never push it out of the view; settled ones fill the rest.
-    const kept = [...visible.filter((row) => row.tab !== "done"), ...visible.filter((row) => row.tab === "done")].slice(0, VIEW_ROWS);
+    const visible: AskRow[] = [...askRows(auth), ...decisionHistory(auth), ...lines.filter((line) => lineFor(auth, line)).map(lineRow)].sort((a, b) => b.at - a.at);
+    const kept = [...visible.filter(row => row.tab === "needs-you"), ...visible.filter(row => row.tab === "info" && row.unread),
+      ...visible.filter(row => row.tab === "done" || (row.tab === "info" && !row.unread))].slice(0, VIEW_ROWS);
     // An automation's question shows once: its Results-chat copy drops out when the original made it into the view.
     const shown = new Set(kept.map((row) => row.id));
     const rows = kept.filter((row) => !(row.copyOf && shown.has(row.copyOf))).map(({ copyOf: _copyOf, ...row }) => row);

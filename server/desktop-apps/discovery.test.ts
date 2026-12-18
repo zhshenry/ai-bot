@@ -94,3 +94,14 @@ it("ignores pending Qoder updates and incomplete Desktop packages until the real
   put(join(base, "resources", "app.asar"));
   expect(discoverDesktopApp("qoder-cn-desktop", env, "win32").installations).toHaveLength(1);
 });
+
+it("checks the OfficeAce release manifest and companion service before exposing the installation", () => {
+  const folder = join(programs(), "OfficeAce"), executable = install(join(folder, "OfficeAce.exe"));
+  const find = () => discoverDesktopApp("officeace-desktop", env, "win32").installations;
+  put(join(folder, ".office-claw-release.json"), JSON.stringify({ name: "OfficeAce", version: "1.11.0" }));
+  expect(find()).toEqual([]);
+  put(join(folder, "OfficeAceServiceHost.exe"));
+  expect(find()).toEqual([{ executable, version: "1.11.0", versionSource: "product" }]);
+  put(join(folder, ".office-claw-release.json"), JSON.stringify({ name: "WeClaw", version: "1.11.0" }));
+  expect(find()).toEqual([]);
+});

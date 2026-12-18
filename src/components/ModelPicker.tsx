@@ -198,7 +198,7 @@ export function ModelVariantRow({ bot, threadId, updateBotDefault, className, la
 
 const POPOVER_WIDTH = 420;
 const POPOVER_HEIGHT = 600;
-export const SIMPLE_POPOVER_WIDTH = 288;
+export const SIMPLE_POPOVER_WIDTH = 256;
 const MENU_ITSELF = ":scope";
 
 export function ModelPicker({

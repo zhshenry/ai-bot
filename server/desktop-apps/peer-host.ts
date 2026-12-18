@@ -17,11 +17,11 @@ const page = z.object({ cursor: z.string().max(4096).optional(), limit: z.number
 const read = page.extend({ sessionId: z.string().min(1).max(2048), messageId: z.string().min(1).max(2048).optional(), textOffset: z.number().int().min(0).max(1000000).optional() }).refine(value => value.textOffset === undefined || !!value.messageId);
 export function createPeerHost(deps: { connections: Record<DesktopPeerId, PeerConnection>; bot(id: string): Bot | null | undefined; origin: string;
   mint(botId: string, turn: Turn, revision: string, id: DesktopPeerId): string; canClaim(turn: Capability): boolean;
-  botCheckin?(turn: Capability, id: DesktopPeerId): { period?: string; record(value: WorkBuddyCheckin): void } | undefined }) {
+  botCheckin?(turn: Capability, id: Exclude<DesktopPeerId, "officeace-desktop">): { period?: string; record(value: WorkBuddyCheckin): void } | undefined }) {
   const connection = (id: DesktopPeerId) => deps.connections[id];
   const allowed = (id: DesktopPeerId, bot: Bot | null | undefined, name: string) => !!bot && connection(id).serves(bot.id) && (!bot.mcpServers || bot.mcpServers.includes(id)) && canUseMcpServer(bot.toolScope, id) && allowsTool(bot.toolScope, { kind: "mcp", server: id, name });
   const routes: RouteHandler = async ({ path, method, auth, req, res, readBody, json }) => {
-    const match = /^\/api\/desktop-peers\/(qoder-cn-desktop|trae-cn-desktop)(\/checkin(?:\/login)?)?$/.exec(path); if (!match) return PASS;
+    const match = /^\/api\/desktop-peers\/(qoder-cn-desktop|trae-cn-desktop|officeace-desktop)(\/checkin(?:\/login)?)?$/.exec(path); if (!match) return PASS;
     res.setHeader("Cache-Control", "no-store");
     if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner or administrator can manage native desktop connections." });
     const use = connection(match[1] as DesktopPeerId);
@@ -58,7 +58,7 @@ export function createPeerHost(deps: { connections: Record<DesktopPeerId, PeerCo
     async handle(body: unknown, capability: Capability, assertActive: () => void, signal: AbortSignal) {
       try {
         const id = capability.desktopAppId; if (!id || !connection(id)) throw new Error("Missing native app identity.");
-        const use = connection(id), direct = () => deps.canClaim(capability), grant = () => deps.botCheckin?.(capability, id);
+        const use = connection(id), direct = () => deps.canClaim(capability), grant = () => id === "officeace-desktop" ? undefined : deps.botCheckin?.(capability, id);
         const check = (name: string, period?: string) => {
           assertActive();
           if (!allowed(id, deps.bot(capability.botId), name) || !capability.desktopRevision || use.revision() !== capability.desktopRevision) throw new Error("Bot or connection permission changed.");
@@ -72,6 +72,7 @@ export function createPeerHost(deps: { connections: Record<DesktopPeerId, PeerCo
         const call = z.object({ name: z.enum(["DESKTOP_SESSION_LIST", "DESKTOP_SESSION_READ", "APP_CHECKIN_STATUS", "APP_CHECKIN_CLAIM"]), arguments: z.unknown().optional() }).strict().parse(rpc.params);
         let value: unknown;
         if (call.name.startsWith("APP_CHECKIN_")) {
+          if (id === "officeace-desktop") throw new Error("Unsupported operation.");
           const args = call.name === "APP_CHECKIN_CLAIM" ? z.object({ expectedPeriod: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict().parse(call.arguments) : (z.object({}).strict().parse(call.arguments ?? {}), undefined);
           const assert = () => check(call.name, args?.expectedPeriod); assert();
           const result = await use.checkin(args?.expectedPeriod, signal, assert); assert();

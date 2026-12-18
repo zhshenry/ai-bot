@@ -121,6 +121,49 @@ describe("an automation's line in the chat", () => {
     expect(caption("run-1")).not.toBeNull();
   });
 
+  it.each(["schedule", "manual", "startup"] as const)("keeps the %s receipt separate from an ordinary reply", async trigger => {
+    await draw(transcript([{ id: "receipt", parentId: "m2", role: "bot", kind: "text", at: at(3),
+      text: "No check-in was submitted.", automation: line("run-1", { trigger, name: "Daily 09:00" }) }]));
+    const group = document.querySelector('[data-routine-report="run-1"]')!;
+    const receipt = group.querySelector("[data-run-receipt]")!;
+    expect(receipt.textContent).toContain(t("routines.goal.completed"));
+    expect(receipt.textContent?.match(/09:00/g)).toHaveLength(1);
+    expect(receipt.textContent).not.toContain("No check-in");
+    expect(group.querySelector('[data-look="bot-bubble"]')?.textContent).toContain("No check-in was submitted.");
+    expect(group.querySelector('[data-look="bot-bubble"]')?.className).toEqual(document.querySelector('[data-mid="m2"] [data-look="bot-bubble"]')?.className);
+    expect(group.querySelectorAll("[data-run-record]")).toHaveLength(1);
+  });
+
+  it("groups only adjacent identical operations and keeps each attempt inspectable", async () => {
+    await draw(transcript([{ id: "log", parentId: "m2", role: "bot", kind: "text", text: "All done.", at: at(3), automation: line("run-1") }]));
+    const steps = ["one", "one", "two", "one"].map((input, i) => ({
+      id: "s" + i, role: "bot", kind: "activity", at: at(i),
+      tool: { name: "qoder_cn_app_checkin_status", input, output: i === 0 ? "unavailable" : "result-" + i, ok: i !== 0 },
+    }));
+    const fetch = vi.fn(async () => Response.json({ messages: steps, hasMore: true }));
+    vi.stubGlobal("fetch", fetch);
+    try {
+      flushSync(() => document.querySelector<HTMLButtonElement>("[data-run-record]")!.click());
+      await settle();
+      const groups = document.querySelectorAll<HTMLElement>("[data-run-step]");
+      expect(groups).toHaveLength(3);
+      expect(groups[0]?.querySelector("summary")?.textContent).toContain("2");
+      expect(groups[0]?.querySelector("[data-run-warning]")).not.toBeNull();
+      expect(groups[0]?.querySelectorAll("[data-run-attempt]")).toHaveLength(0);
+      const details = groups[0]!.querySelector("details")!;
+      details.open = true;
+      flushSync(() => { details.dispatchEvent(new Event("toggle")); });
+      expect(groups[0]?.querySelectorAll("[data-run-attempt]")).toHaveLength(2);
+      expect(groups[0]?.textContent).toContain("unavailable");
+      expect(groups[0]?.textContent).toContain("result-1");
+      expect(document.querySelector("[data-inbox-history-body]")).toBeNull();
+      expect(fetch).toHaveBeenCalledTimes(1);
+      flushSync(() => document.querySelector<HTMLButtonElement>("[data-full-run]")!.click());
+      expect(document.querySelector("[data-inbox-history-body]")?.textContent).toContain(t("chat.loadEarlier"));
+      expect(fetch).toHaveBeenCalledTimes(1);
+    } finally { vi.stubGlobal("fetch", () => new Promise(() => {})); }
+  });
+
   it("opens the execution record in the report card without switching chats or writing read state", async () => {
     await draw(transcript([{ id: "r1", parentId: "m2", role: "bot", kind: "text", text: "Acme replied about the order.", at: at(3), automation: line("run-1") }]));
     const label = caption("run-1");
@@ -128,7 +171,7 @@ describe("an automation's line in the chat", () => {
     expect(label?.querySelector("time")?.getAttribute("datetime")).toBe(new Date(at(0)).toISOString());
     expect(document.querySelector('[data-mid="r1"]')?.textContent).toContain("Acme replied about the order.");
     const open = document.querySelector<HTMLButtonElement>('[data-routine-report="run-1"] [data-run-record]');
-    expect(open?.textContent).toBe(t("chat.automation.openRun"));
+    expect(open?.textContent).toBe(t("chat.automation.record"));
     dispatch.mockClear();
     const fetch = vi.fn(async () => Response.json({ messages: [
       { id: "start", role: "user", kind: "text", text: '[Scheduled routine "Inbox brief" — do this now:]\nTrigger id: inbox\nCheck email', at: at(1) },
@@ -140,6 +183,8 @@ describe("an automation's line in the chat", () => {
       flushSync(() => open!.click());
       await settle();
       expect(document.querySelector('[data-routine-report="run-1"]')?.textContent).toContain("Checked mail.");
+      expect(document.querySelector("[data-run-timeline]")).not.toBeNull();
+      flushSync(() => document.querySelector<HTMLButtonElement>("[data-full-run]")!.click());
       const history = document.querySelector("[data-inbox-history-body]")?.textContent;
       expect(history).toContain("Check email");
       expect(history).not.toMatch(/Trigger id|do this now|\[digest\]/);

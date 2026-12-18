@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Brain, Check, Loader2, Pin, Plus, Trash2, X } from "lucide-react";
+import { Brain, Check, History, Pencil, Loader2, Pin, Plus, Trash2, X } from "lucide-react";
 
 
 import { api } from "@/state/store";
@@ -8,6 +8,8 @@ import { imeComposing } from "@/lib/send-key";
 import type { LocaleKey } from "@/locales";
 import { cn } from "@/lib/cn";
 import { Select } from "./Select";
+import { MemoryEditor, type MemoryGuard } from "./bot-panel/MemoryEditor";
+import { memoryEditButton, memoryInfoButton, MemoryReading } from "./bot-panel/MemoryText";
 import { Layer } from "./Layer";
 
 type Kind = "person" | "place" | "decision" | "term";
@@ -34,7 +36,9 @@ const KINDS: Array<{ kind: Kind; titleKey: LocaleKey; hintKey: LocaleKey }> = [
   { kind: "term", titleKey: "teamMemory.kind.terms", hintKey: "teamMemory.kind.termsHint" },
 ];
 
-export function AccountMemoryPanel() {
+export function AccountMemoryPanel({ guard }: { guard?: MemoryGuard }) {
+  const [editing, setEditing] = useState<Entry | "new" | null>(null);
+  const [info, setInfo] = useState("");
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [loadedIds, setLoadedIds] = useState<string[]>([]);
   const [unsaved, setUnsaved] = useState<Record<string, { name: string; text: string }>>({});
@@ -66,7 +70,7 @@ export function AccountMemoryPanel() {
     return () => { generation.current += 1; };
   }, [load]);
 
-  const run = async (id: string | null, request: () => Promise<{ entries: Entry[]; loadedIds?: string[] }>) => {
+  const run = async (id: string | null, request: () => Promise<{ entries: Entry[]; loadedIds?: string[] }>, reportToEditor = false) => {
     if (busy.current) return false;
     busy.current = true;
     const requestGeneration = ++generation.current;
@@ -81,6 +85,7 @@ export function AccountMemoryPanel() {
       return true;
     } catch (cause) {
       if (generation.current === requestGeneration) setError(cause instanceof Error ? cause.message : String(cause));
+      if (reportToEditor) throw cause;
       return false;
     } finally {
       busy.current = false;
@@ -109,6 +114,24 @@ export function AccountMemoryPanel() {
   };
 
   const proposed = (entries ?? []).filter((entry) => entry.status === "proposed");
+
+  if (editing) {
+    const entry = editing === "new" ? null : editing;
+    return <MemoryEditor shared guard={guard} name={entry?.name ?? ""} initial={entry?.detail ?? ""}
+      title={t(entry ? "memoryPage.sharedEdit" : "teamMemory.addEntry")} hint={t("memoryPage.sharedHint")}
+      onCancel={() => { setEditing(null); if (error) void load(); }}
+      save={async (detail, name) => {
+        const saved = await run(entry?.id ?? null, () => entry
+          ? api(`/api/account-memory/${entry.id}`, { method: "PATCH", body: JSON.stringify({ name, detail, expectedRevision: entry.revision }) })
+          : api("/api/account-memory", { method: "POST", body: JSON.stringify({ kind: draft.kind, name, detail }) }), true);
+        if (saved) { setEditing(null); setDraft({ kind: "term", name: "", detail: "" }); }
+      }}>
+      {!entry && <Select size="sm" popup="menu" aria-label={t("teamMemory.kindLabel")} value={draft.kind}
+        onChange={event => setDraft({ ...draft, kind: event.target.value as Kind })}>
+        {KINDS.map(({ kind }) => <option key={kind} value={kind}>{t(`teamMemory.kind.${kind}`)}</option>)}
+      </Select>}
+    </MemoryEditor>;
+  }
 
   return <div data-account-memory="">
           {entries === null && !error && (
@@ -159,7 +182,28 @@ export function AccountMemoryPanel() {
             </div>
           )}
 
-          {KINDS.map(({ kind, titleKey, hintKey }) => {
+          {guard && <div className="mb-4 divide-y divide-hairline/40">
+            {(entries ?? []).filter(entry => entry.status === "accepted").map(entry => <section key={entry.id} className="py-4 first:pt-1">
+              <div className="flex flex-wrap items-center gap-1">
+                <h3 className="mr-auto min-w-0 break-words text-[16px] font-semibold text-ink">{entry.name}</h3>
+                <button type="button" className={memoryInfoButton} aria-label={t("memoryPage.info")} aria-expanded={info === entry.id}
+                  onClick={() => setInfo(info === entry.id ? "" : entry.id)}><History size={17} /></button>
+                <button type="button" className={memoryEditButton} disabled={busyId !== null} onClick={() => setEditing(entry)}><Pencil size={14} />{t("memoryPage.edit")}</button>
+              </div>
+              {info === entry.id && <div className="my-2 rounded-lg bg-inset p-3 text-[12px] text-ink-secondary [overflow-wrap:anywhere]">
+                <div className="flex items-center gap-1">
+                  <span className="mr-auto">{entry.source.botName || t("teamMemory.you")} · {new Date(entry.source.at).toLocaleDateString(intlLocale())} · {t(`teamMemory.kind.${entry.kind}`)} · {t(loadedIds.includes(entry.id) ? "teamMemory.loaded" : "teamMemory.searchable")}</span>
+                  <button type="button" aria-label={t(entry.pinned ? "teamMemory.unpin" : "teamMemory.pin", { name: entry.name })} aria-pressed={!!entry.pinned} disabled={busyId !== null}
+                    className={cn(memoryInfoButton, entry.pinned && "text-accent-text")} onClick={() => void run(entry.id, () => api(`/api/account-memory/${entry.id}`, { method: "PATCH", body: JSON.stringify({ pinned: !entry.pinned, expectedRevision: entry.revision }) }))}><Pin size={15} /></button>
+                  <button type="button" aria-label={t("teamMemory.remove", { name: entry.name })} disabled={busyId !== null} className={memoryInfoButton} onClick={() => void remove(entry)}><Trash2 size={15} /></button>
+                </div>
+                {entry.aliases.length > 0 && <p>{t("teamMemory.also")} {entry.aliases.join(", ")}</p>}
+                {!!entry.history?.length && <details><summary>{t("teamMemory.history")}</summary>{entry.history.map((version, index) => <p key={index}>{new Date(version.at).toLocaleDateString(intlLocale())} · {version.name} — {version.detail} <button disabled={busyId !== null} className="underline" onClick={() => editDetail(entry, version.detail, version.name)}>{t("teamMemory.restore")}</button></p>)}</details>}
+              </div>}
+              <MemoryReading text={entry.detail} />
+            </section>)}
+          </div>}
+          {!guard && KINDS.map(({ kind, titleKey, hintKey }) => {
             const rows = (entries ?? []).filter((entry) => entry.status === "accepted" && entry.kind === kind);
             if (rows.length === 0) return null;
             return (
@@ -254,7 +298,7 @@ export function AccountMemoryPanel() {
             </div>
           ) : (
             <button
-              onClick={() => setAdding(true)}
+              disabled={busyId !== null} onClick={() => guard ? setEditing("new") : setAdding(true)}
               className={cn("flex items-center gap-1.5 text-[13px] text-ink-secondary hover:text-ink", entries === null && "hidden")}
             >
               <Plus size={13} /> {t("teamMemory.addEntry")}

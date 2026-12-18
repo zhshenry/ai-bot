@@ -10,7 +10,10 @@ vi.mock("@/state/store", () => ({
   useStore: () => ({ state: { pluginsSurface: "apps", bots: [], instances: [] }, dispatch: vi.fn() }),
 }));
 vi.mock("./McpServersPanel", () => ({ McpServersPanel: ({ hostedCards }: { hostedCards?: HostedCardsProps }) => hostedCards?.renderCatalog?.([], [], null) ?? null }));
-vi.mock("@/state/api", () => ({ api: vi.fn(() => Promise.reject(refused)) }));
+vi.mock("@/state/api", async (original) => ({
+  ...(await original<typeof import("@/state/api")>()),
+  api: vi.fn(() => Promise.reject(refused)),
+}));
 vi.mock("./XCard", () => ({ X_CARD_SEARCH: "x", XCard: () => null }));
 
 const { PluginsPanel } = await import("./PluginsPanel");
@@ -19,9 +22,10 @@ const { PluginsPanel } = await import("./PluginsPanel");
 let host: HTMLDivElement;
 let root: Root;
 beforeEach(() => { host = document.createElement("div"); document.body.append(host); root = createRoot(host); });
-afterEach(() => { act(() => root.unmount()); host.remove(); });
+afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
 
 it("keeps email retryable without exposing forbidden-request internals or loading a retired catalog", async () => {
+  vi.stubGlobal("fetch", vi.fn(() => Promise.reject(refused)));
   await act(async () => root.render(createElement(PluginsPanel)));
   await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
   const text = host.textContent ?? "";

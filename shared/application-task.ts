@@ -6,6 +6,7 @@ export interface ApplicationReceipt {
   status: TaskStatus;
   reason?: "invalidArgs" | "writerBusy" | "busy";
   sessionId?: string;
+  pendingSessionId?: string;
 }
 type Step = { name: string; input?: string; output?: string; ok?: boolean; partial?: boolean; clipped?: boolean; applicationReceipt?: ApplicationReceipt };
 type Row = { kind?: string; tool?: Step; relay?: unknown; comm?: unknown; threadRef?: unknown; roomRequest?: unknown; checkBack?: unknown; dataResult?: unknown };
@@ -78,6 +79,27 @@ export function applicationResult(request: Request, tool: Step): ApplicationRece
   const engine = !!nativeApp(app);
   const persisted = engine ? created?.scope === "native-engine" : created?.scope === "native-desktop" && created.persisted === true;
   const id = creating ? persisted ? identifier(created?.id) : undefined : target;
+  if (app === "codeai-desktop" && creating && created?.scope === "native-desktop" &&
+      identifier(created.id) && typeof created.persisted === "boolean" && typeof output?.result === "string") {
+    // RC7 marked native success as a tool error if the first index lookup missed the new chat.
+    const suffix = "Created a native CodeAI chat with its current default model.";
+    const text = output.result;
+    const defaultSuccess = text === suffix || text.endsWith("\n\n" + suffix);
+    const legacySuccess = !tool.ok && created.execution === undefined && !created.persisted && defaultSuccess &&
+      request.project && created.projectPath === request.project &&
+      output.instruction === "Native admission was received but persistence is unverified. List native chats before retrying; no replacement was created.";
+    const identity = id ? { sessionId: id } : { pendingSessionId: identifier(created.id) };
+    if (legacySuccess || tool.ok && created.execution === "completed") {
+      const response = defaultSuccess ? text.slice(0, -suffix.length).trimEnd() : text;
+      return { status: "completed", ...identity, response };
+    }
+    if (!tool.ok && (created.execution === "failed" || created.execution === "stopped" || created.execution === "unknown")) {
+      return { status: created.execution, ...identity };
+    }
+    if (created.execution !== undefined) return unknown;
+  }
+  if (app === "codeai-desktop" && !creating && !tool.ok && target && output?.sessionId === target &&
+      (output.execution === "failed" || output.execution === "stopped")) return { status: output.execution, sessionId: target };
   if (engine || app === "codeai-desktop") {
     const response = creating ? output?.result : tool.output;
     if (!tool.ok || creating && (!id || typeof response !== "string")) return unknown;

@@ -802,6 +802,7 @@ export function Composer({
             </div>
           )}
           <MentionTextarea
+          data-composer-draft={draftId}
           wrapperClassName={stacked ? "basis-full" : undefined}
           inputRef={inputRef}
           peers={[...(group ? members ?? [] : bots.filter((member) => member.id !== bot?.id)), ...teammates.peers]}

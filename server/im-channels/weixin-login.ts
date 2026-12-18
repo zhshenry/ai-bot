@@ -8,8 +8,8 @@ import { WeixinClient } from "./weixin.ts";
 export class WeixinLogin {
   private current: { abort: AbortController; view: ChannelLoginStatus; pin?: string } | null = null;
   private readonly client: WeixinClient;
-  private readonly connect: (credentials: unknown) => Promise<void>;
-  constructor(connect: (credentials: unknown) => Promise<void>, fixtureOrigin?: string) { this.connect = connect; this.client = new WeixinClient(fixtureOrigin); }
+  private readonly connect: (credentials: unknown, scanOwner?: string) => Promise<void>;
+  constructor(connect: (credentials: unknown, scanOwner?: string) => Promise<void>, fixtureOrigin?: string) { this.connect = connect; this.client = new WeixinClient(fixtureOrigin); }
   status(): ChannelLoginStatus { return this.current?.view ?? { state: "idle" }; }
   cancel(id?: string): void { if (id && this.current?.view.id !== id) return; if (this.current) { this.current.pin = undefined; this.current.abort.abort(); } this.current = null; }
   pin(id: string, pin: string): void {
@@ -44,9 +44,11 @@ export class WeixinLogin {
       else if (status === "scaned") { current.pin = undefined; current.view = { ...current.view, state: "scanned" }; }
       else if (status === "scaned_but_redirect" && typeof result.redirect_host === "string") origin = weixinOrigin("https://" + result.redirect_host);
       else if (status === "confirmed") {
-        const credentials = channelCredentials("weixin", { botId: result.ilink_bot_id, botToken: result.bot_token, userId: result.ilink_user_id, baseUrl: result.baseurl });
+        const userId = result.ilink_user_id;
+        const owner = typeof userId === "string" && /^[a-zA-Z0-9_.@-]{1,200}$/.test(userId) ? userId : undefined;
+        const credentials = channelCredentials("weixin", { botId: result.ilink_bot_id, botToken: result.bot_token, userId: owner, baseUrl: result.baseurl });
         if (signal.aborted) break;
-        await this.connect(credentials); current.pin = undefined; current.view = { id: current.view.id, state: "confirmed" }; return;
+        await this.connect(credentials, owner); current.pin = undefined; current.view = { id: current.view.id, state: "confirmed" }; return;
       } else if (status === "expired" || status === "verify_code_blocked" || status === "binded_redirect") { current.pin = undefined; current.view = { id: current.view.id, state: status === "expired" ? "expired" : "failed" }; return; }
       await delay(1000, undefined, { signal }).catch(() => {});
     }

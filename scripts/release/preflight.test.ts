@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, expect, it } from "vitest";
-import { CONTRACTS, fullWindowsMatrix, preflightChanges, preflightSteps, runPreflight, selectedContracts, SOURCE_GUARDS } from "./preflight.mjs";
+import { CONTRACTS, fullWindowsMatrix, phaseSteps, preflightChanges, preflightSteps, requiredConsumers, runPreflight, selectedContracts, SOURCE_GUARDS } from "./preflight.mjs";
 
 const roots: string[] = [];
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
@@ -18,11 +18,27 @@ it("uses all critical contracts when a base cannot be read, including deleted an
 });
 
 it.each([
+  ["server/setup-mode.ts", ["server/setup-request.test.ts", "server/routes/setup-request.test.ts", "server/steer-queue.test.ts", "src/components/Composer.simple.test.ts"]],
+  ["src/components/SetupOffer.tsx", ["server/index.test.ts", "server/setup-mode.test.ts", "src/components/SetupOffer.test.ts"]],
+  ["electron/desktop-notifications.mjs", ["src/components/ApprovalReminders.dom.test.ts", "src/hooks/use-external-chat-links.test.ts"]],
+  ["src/components/SidebarInboxRow.tsx", ["src/components/Sidebar.header.test.ts", "src/components/language-switch.render.test.ts", "server/place-inbox.e2e.test.ts"]],
+  ["server/host/place-inbox.ts", ["src/components/inbox/InboxReading.dom.test.ts", "src/state/inbox.test.ts", "server/host/place-inbox.test.ts"]],
+  ["src/state/approval-reminders.ts", ["server/place-inbox.e2e.test.ts", "src/components/inbox/InboxEverywhere.dom.test.ts"]],
+  ["server/routine-requests.ts", ["server/index.test.ts", "server/bot-capabilities.e2e.test.ts", "server/limit-reset-requests.test.ts", "server/limit-reset.e2e.test.ts", "server/trigger-instructions.e2e.test.ts"]],
+  ["server/index.ts", ["server/runtime-roots.e2e.test.ts", "server/routine-unanswered-wait.e2e.test.ts", "server/phone-shared-vm.e2e.test.ts"]],
+  ["src/components/GroupView.tsx", ["src/components/GroupView.render-count.test.ts"]],
+  ["server/desktop-apps/officeace-renderer.ts", ["server/desktop-apps/officeace.test.ts", "server/desktop-apps/peer-bridge.test.ts", "src/components/DesktopAppCard.dom.test.ts"]],
+  ["server/desktop-apps/peer-checkin-auth.ts", ["server/desktop-apps/peer-checkin.test.ts"]],
+  ["scripts/release/notes.mjs", ["scripts/pre-push-check.test.ts", "src/components/UpdateIndicator.test.ts"]],
   ["server/internal-storage-guard.ts", ["server/memory-internal-read.e2e.test.ts", "server/memory-boundary.test.ts", "server/host-file-recovery.test.ts", "server/routine-state.e2e.test.ts"]],
+  ["server/routine-progress.ts", ["server/routine-progress.test.ts", "server/routine-authorization.e2e.test.ts", "server/profile-requests.test.ts", "server/routine-state.e2e.test.ts"]],
+  ["src/components/routines/RoutineAuthorization.tsx", ["server/routine-authorization.e2e.test.ts", "server/pi-tool-review.e2e.test.ts", "src/components/routines/RoutineAuthorization.dom.test.ts"]],
   ["src/components/RoutineChangeCard.tsx", ["server/routine-batch.e2e.test.ts", "server/routine-app-actions.test.ts", "src/components/TriggerCard.test.ts"]],
   ["src/components/ImChannelCard.tsx", ["src/components/PluginsPanel.native.test.ts", "server/routes/im-channels.test.ts", "server/im-channels/turns.test.ts"]],
   ["server/env-path.ts", ["server/env-path.test.ts", "server/harness-mcp-proxy.test.ts", "server/peer-checkin.e2e.test.ts"]],
   ["server/mcp-health.ts", ["server/mcp-health.test.ts", "server/host/mcp-servers-host.test.ts", "server/peer-checkin.e2e.test.ts"]],
+  ["server/drivers/remote-tool-review.ts", ["server/pi-tool-review.e2e.test.ts", "server/drivers/pi-tool-policy.test.ts", "server/mcp-remote-proxy.test.ts", "shared/outbound.test.ts"]],
+  ["src/lib/approval-reviews.ts", ["src/lib/approval-reviews.test.ts", "src/components/ToolApprovalCard.dom.test.ts", "server/pi-tool-review.e2e.test.ts"]],
   ["src/onosan-appearance.css", ["electron/skin-overlay.test.mjs", "src/lib/skins.test.ts"]],
   ["electron/skin-overlay.cjs", ["electron/skin-overlay.test.mjs", "src/lib/skins.test.ts"]],
   ["shared/approval-mode.ts", ["server/new-bot-defaults.e2e.test.ts", "server/peer-checkin.e2e.test.ts", "server/native-office/welink-mail.e2e.test.ts",
@@ -35,9 +51,12 @@ it.each([
   ["shared/welink-mail.ts", ["server/native-office/welink-mail-data.test.ts", "server/native-office/welink-mail.e2e.test.ts", "server/email/host.test.ts"]],
   ["server/native-office/welink-bodies.ts", ["server/native-office/welink-messages.e2e.test.ts", "src/components/WeLinkCommunication.dom.test.ts"]],
   ["src/components/WeLinkBody.tsx", ["server/native-office/welink-mail-host.test.ts", "src/lib/communication-card-data.test.ts"]],
+  ["server/desktop-apps/codeai-coding.ts", ["server/codeai.e2e.test.ts", "src/lib/application-sessions.test.ts", "src/components/ApplicationSessions.dom.test.ts"]],
+  ["server/desktop-apps/codeai-window.ts", ["server/desktop-apps/codeai-window.test.ts", "server/desktop-apps/codeai.test.ts", "src/components/CodeAICard.dom.test.ts"]],
   ["shared/application-task.ts", ["server/codex-conversations.e2e.test.ts", "src/components/ApplicationSessions.dom.test.ts"]],
   ["server/drivers/pi-visible-reply.ts", ["server/drivers/pi-agent.test.ts", "server/pi-empty-reply.e2e.test.ts"]],
   ["src/components/RoutineRecordAction.ts", ["src/components/ChatView.automation.test.ts", "src/components/QuestionCard.navigation.dom.test.ts", "src/components/ToolApprovalCard.dom.test.ts"]],
+  ["src/components/RoutineTimeline.tsx", ["src/components/ChatView.automation.test.ts", "src/components/RoutineRunCard.test.ts", "src/components/inbox/InboxThreadReading.dom.test.ts"]],
   ["shared/routine-run.ts", ["src/components/Sidebar.simple-mode.test.ts", "src/components/ChatView.automation.test.ts", "src/components/inbox/InboxThreadReading.dom.test.ts"]],
   ["server/drivers/chat-images.ts", ["server/drivers/chat-images.test.ts", "server/drivers/openai-compat.test.ts", "server/drivers/ollama.test.ts", "server/drivers/pi-agent.test.ts"]],
   ["server/native-office/connections.ts", ["server/native-office/connections.test.ts", "server/native-office/weclaw-permissions.e2e.test.ts"]],
@@ -84,15 +103,22 @@ it.each(["shared/welink-cli.mjs", "shared/welink-cli-install.mjs"])("keeps feedb
   expect(steps.find(step => step.name === "affected-contracts")!.args).toContain("server/native-office/connections.test.ts");
 });
 
+it("covers CodeHub navigation and approved-folder discovery across module boundaries", () => {
+  expect(preflightSteps(["server/codehub/discovery.ts"]).flatMap(step => step.args)).toEqual(expect.arrayContaining([
+    "server/codehub/connection.e2e.test.ts", "src/components/CodeHub.dom.test.ts", "src/components/PluginsPanel.native.test.ts"
+  ]));
+  expect(preflightSteps(["server/folder-access.ts"]).flatMap(step => step.args)).toContain("server/codehub/component.test.ts");
+});
+
 it.each(["shared/welink-cli-install.mjs", "src/components/CompanyCliControls.tsx"])("checks both company apps for %s", file => {
   const commands = preflightSteps([file]).flatMap(step => step.args);
   expect(commands).toEqual(expect.arrayContaining(["server/codehub/component.test.ts", "server/native-office/welink-cli-selection.test.ts",
     "src/components/CodeHub.dom.test.ts", "src/components/NativeOfficeCard.dom.test.ts"]));
 });
 
-it.each(["electron/github-mcp-network.mjs", "server/github/mcp-network.ts", "server/bot-box/broker.ts", "src/components/McpServersPanel.tsx"])("checks GitHub MCP network and retry paths for %s", file => {
+it.each(["electron/github-mcp-network.mjs", "server/github/mcp-network.ts", "server/bot-box/broker.ts", "src/components/McpServersPanel.tsx", "src/components/McpNetworkStatus.tsx", "server/routes/mcp-servers.ts"])("checks remote MCP network and retry paths for %s", file => {
   const args = preflightSteps([file]).flatMap(step => step.args);
-  expect(args).toEqual(expect.arrayContaining(["server/github/mcp-network.test.ts", "server/mcp-remote-proxy.test.ts", "src/components/McpServersPanel.hosted.test.ts"]));
+  expect(args).toEqual(expect.arrayContaining(["server/github/mcp-network.test.ts", "server/mcp-remote-proxy.test.ts", "src/components/McpServersPanel.hosted.test.ts", "src/components/McpServersPanel.add.test.ts"]));
 });
 
 it.each(["server/git/operation-receipt.ts", "shared/wire-tool.ts", "src/components/GitReceiptCard.tsx"])("checks both ends of Git receipts for %s", file => {
@@ -124,7 +150,21 @@ it("prepares the Windows helper before file contracts, and includes all budget s
     "server/direct-coordination.e2e.test.ts", "server/comms.test.ts", "--testNamePattern", "step cap|follow-up sent",
   ]));
   expect(preflightSteps(["docs/guide.md"]).some(step => step.name === "affected-contracts")).toBe(false);
-  expect(selectedContracts(null)).toEqual(["feedback", "permissions", "files", "budget"]);
+  expect(selectedContracts(null)).toEqual(["release", "feedback", "permissions", "files", "budget"]);
+});
+
+it("splits the same required checks once and keeps the entire migration suite", () => {
+  const migration = JSON.parse(readFileSync(new URL("../../package.json", import.meta.url), "utf8")).scripts["test:migration"];
+  for (const files of [null, ["scripts/release/notes.mjs"], ["docs/guide.md"]]) {
+    const all = preflightSteps(files, "abc", "win32");
+    const quick = phaseSteps(all, "quick"), contracts = phaseSteps(all, "contracts");
+    expect(quick.at(-1)?.name).toBe("source-guards");
+    expect([...quick, ...contracts]).toEqual(all);
+    const tests = phaseSteps(all, "contracts", migration).flatMap(step => step.args).filter(arg => arg.endsWith(".mjs"));
+    for (const file of migration.split(" ").slice(2)) expect(tests.filter(test => test === file), file).toHaveLength(1);
+  }
+  expect(() => phaseSteps([], "unknown")).toThrow(/phase/);
+  expect(() => phaseSteps(preflightSteps([]), "contracts", "node --test")).toThrow(/migration/);
 });
 
 it("skips delegated budget subsets already covered by whole-file checks", () => {
@@ -160,6 +200,9 @@ it.each(["scripts/testing/store-read-ratchet.test.ts", "server/turn-prompt-budge
   const report = JSON.parse(readFileSync(reportFile, "utf8"));
   expect(report).toMatchObject({ status: "failed", candidate: "a".repeat(40), dirty: true });
   expect(report.steps.at(-1)).toMatchObject({ name: "source-guards", status: "failed", error: `contract failed: ${guard}` });
+  const history = JSON.parse(readFileSync(join(root, "history", `${report.candidate}-full-${Date.parse(report.startedAt)}.json`), "utf8"));
+  expect(history.steps.at(-1)).toMatchObject({name: "source-guards", status: "failed", durationMs: expect.any(Number)});
+  expect(history.error).toContain(guard);
   expect(SOURCE_GUARDS).toContain(guard);
 });
 
@@ -205,6 +248,9 @@ it("includes changed tests and dependency consumers once, including in all-contr
 it("delegates dependency-only consumers only to a complete full Windows matrix, retaining changed and critical tests", () => {
   const matrix = {include: Array.from({length: 8}, (_, i) => ({os: "windows-2022", shard: i + 1, shards: 8, files: ""}))};
   expect(fullWindowsMatrix(matrix)).toBe(true);
+  const consumers = ["server/phone-shared-vm.e2e.test.ts", "server/index.test.ts", "server/dependency-consumer.test.ts"];
+  expect(requiredConsumers(consumers, matrix)).toEqual(consumers.slice(0, 2));
+  expect(requiredConsumers(consumers, {include: matrix.include.slice(1)})).toEqual(consumers);
   expect(fullWindowsMatrix({include: matrix.include.slice(1)})).toBe(false);
   expect(fullWindowsMatrix({include: matrix.include.map(entry => ({...entry, files: "src/"}))})).toBe(false);
   const root = mkdtempSync(join(tmpdir(), "aibot-preflight-matrix-")); roots.push(root);

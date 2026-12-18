@@ -1,8 +1,7 @@
-import { mergeRoutineUpdates, reserveRoutineChanges, routineDiff, routineGrant, RoutineUnchanged, type RoutineReview } from "./routine-change.ts";
+import { initialProgress, routineStorageNotice, mergeRoutineUpdates, reserveRoutineChanges, routineDiff, routineGrant, RoutineUnchanged, type RoutineReview } from "./routine-change.ts";
 import { cardCopy } from "./routine-card-copy.ts";
 export { scheduleText } from "./routine-card-copy.ts";
 export { consequenceLine } from "./routine-request-consequence.ts";
-import { rfc3339Instant, RoutineRequestError } from "./routine-request-schemas.ts";
 export { RoutineRequestError } from "./routine-request-schemas.ts";
 import { instructionsUpdateRefusal } from "./automation-instructions.ts";
 import { routineAppActionTarget } from "./routine-app-action-schema.ts";
@@ -20,7 +19,7 @@ import { parseJson, schemaIssue, type JsonObject, type JsonValue } from "./schem
 import {
   ENGINE_ID, intervalWindowMinutes, jsonObjectSchema, MAX_DATE_MS, ROUTINE_ID, routineProposalSchema, routineRequestCardDataSchema, storedScheduleSchema,
   storedSnapshotSchema, storedUndoSchema, TIME, type ParsedRoutineProposal, type RoutineToolChangesInput, type RoutineToolDefinitionInput,
-  type RoutineToolScheduleInput,
+  type RoutineToolScheduleInput, rfc3339Instant, RoutineRequestError,
 } from "./routine-request-schemas.ts";
 import { runsOnce } from "../shared/limit-reset.ts";
 import { limitResetOccurrence, noFutureResumeMessage } from "./routine-schedules.ts";
@@ -119,6 +118,7 @@ export interface RoutineRequestServiceOptions {
 }
 
 export interface ProposeRoutineRequestArgs {
+  onCreated?: (routine: Routine) => void;
   botId: string;
   threadId: string;
   /** Untrusted model output; normalized by routineProposalSchema in propose(). */
@@ -321,6 +321,7 @@ function normalizeScheduleChanges(
 function normalizeDefinition(input: RoutineToolDefinitionInput, now: number, ownEngine?: string): RoutineRequestDefinition {
   const timeoutMinutes = timeout(input.timeoutMinutes);
   return {
+    ...initialProgress(input),
     ...(input.appAction ? { appAction: input.appAction } : {}),
     name: text(input.name, "name", 80),
     instructions: text(input.instructions, "instructions", 20_000),
@@ -844,13 +845,13 @@ export class RoutineRequestService {
       routineRequest: { ...payload, requestId, ...(!automatic ? { reviewRequired: true } : {}), batch } };
     const message = this.store.appendMessage(threadId, messageInput);
     if (automatic) {
-      const result = this.resolve({ botId, threadId, requestId, behavior: "allow" });
+      const result = this.resolve({ botId, threadId, requestId, behavior: "allow", onCreated: drafts.every(d => d.grant === "auto-review") ? args.onCreated : undefined });
       if (result.state !== "reviewed") throw new RoutineRequestError(result.state === "invalid" ? result.error : "Check the routine results before proceeding.", 409);
     }
     return { requestId, messageId: message.id, detail, appliedBy: drafts[0].grant, state: automatic ? "reviewed" as const : "confirmation-required" as const };
   }
 
-  private resolveBatch(args: { botId: string; threadId: string; requestId: string; behavior?: string },
+  private resolveBatch(args: { botId: string; threadId: string; requestId: string; behavior?: string; onCreated?: ProposeRoutineRequestArgs["onCreated"] },
     messageId: string, card: RoutineRequestOptionCard, group: RoutineRequestCardData): ResolveRoutineRequestResult {
     const { threadId, botId } = args;
     const invalid = (error: string): ResolveRoutineRequestResult => ({ claimed: true, state: "invalid", status: 409, error });
@@ -897,7 +898,7 @@ export class RoutineRequestService {
         const previous = committed.get(req.requestId);
         if (committed.size && !previous) throw new RoutineRequestError("Interrupted. Verify the saved schedule before retrying.");
         const before = !previous && op.action === "update" ? this.snapshotOf(op.routineId, botId) : undefined;
-        const id = previous ?? this.apply(req, messageId, routineRequestFingerprint(req, messageId));
+        const id = previous ?? this.apply(req, messageId, routineRequestFingerprint(req, messageId), args.onCreated);
         req.resultId = id;
         req.appliedAt = this.now();
         const after = ownedRoutine(this.routines, id, botId);
@@ -963,6 +964,8 @@ export class RoutineRequestService {
     const prior = current ? savedDefinition(current) : null;
     const diff = prior && definition && operation.action === "update" ? routineDiff(prior, definition, timeZone, conversationLanguage(threadId) === "zh") : null;
     if (diff?.details) payload.reviewDetails = diff.details;
+    const storageNotice = routineStorageNotice(operation, args.userRequest, conversationLanguage(threadId) === "zh");
+    if (storageNotice) { payload.storageNotice = storageNotice; copy.summary += " · " + storageNotice; }
     if (diff?.text) copy.detail = copy.detail + "\n\n" + diff.text;
     const needsGrant = !!actionDefinition?.appAction && !current?.appAction?.authorization;
     const unchanged = submitted && (!needsGrant && diff?.fields.length === 0 || operation.action === "pause" && !current?.enabled || operation.action === "resume" && !!current?.enabled);
@@ -1022,7 +1025,7 @@ export class RoutineRequestService {
     if (!automatic) return proposal;
     let result: ResolveRoutineRequestResult;
     try {
-      result = this.resolve({ botId, threadId, requestId, behavior: "allow" });
+      result = this.resolve({ botId, threadId, requestId, behavior: "allow", onCreated: grant === "auto-review" ? args.onCreated : undefined });
     } catch (error) {
       result = { claimed: true, state: "invalid", error: error instanceof Error ? error.message : String(error), status: error instanceof RoutineRequestError ? error.status : 400 };
     }
@@ -1188,6 +1191,7 @@ export class RoutineRequestService {
 
   /** Claims a card even after it settled: a duplicate click must never fall through to a provider that did not create the request id. */
   resolve(args: {
+    onCreated?: ProposeRoutineRequestArgs["onCreated"];
     botId: string;
     threadId: string;
     requestId: string;
@@ -1290,7 +1294,7 @@ export class RoutineRequestService {
       }
       const manual = !card.dismissed && payload.reviewRequired && !payload.operation.forBot && payload.operation.action !== "run_now";
       const before = manual && (payload.operation.action === "update" || payload.operation.action === "delete") ? this.snapshotOf(payload.operation.routineId, args.botId) : undefined;
-      const resultId = this.apply(payload, message.id, fingerprint);
+      const resultId = this.apply(payload, message.id, fingerprint, args.onCreated);
       const after = manual && ownedRoutine(this.routines, resultId, args.botId);
       if (manual && before && !before.appAction && payload.operation.action === "delete") payload.undo = { name: before.name, before };
       if (after) payload.undo = { name: after.name, appliedUpdatedAt: after.updatedAt, ...(before ? { before } : {}) };
@@ -1378,25 +1382,23 @@ export class RoutineRequestService {
     }
   }
 
-  private apply(payload: RoutineRequestCardData, messageId: string, fingerprint: string): string {
+  private apply(payload: RoutineRequestCardData, messageId: string, fingerprint: string, onCreated?: ProposeRoutineRequestArgs["onCreated"]): string {
     const operation = payload.operation;
     const confirmationAt = this.now();
     switch (operation.action) {
-      case "create":
-        return this.routines.create(inputFromDefinition(
-          operation.routine,
-          operation.forBot?.botId ?? payload.botId,
-          confirmationAt,
-        ), {
+      case "create": {
+        const routine = this.routines.create(inputFromDefinition(operation.routine, operation.forBot?.botId ?? payload.botId, confirmationAt), {
           requestId: payload.requestId,
           messageId,
           botId: payload.botId,
           threadId: payload.threadId,
           action: "create",
           ...(operation.routine.appAction ? { appActionConfirmed: true as const } : {}),
-          fingerprintVersion: ROUTINE_REQUEST_FINGERPRINT_VERSION,
-          fingerprint,
-        }).id;
+          fingerprintVersion: ROUTINE_REQUEST_FINGERPRINT_VERSION, fingerprint,
+        }, operation.routine.initialStateJson);
+        if (!operation.forBot) onCreated?.(routine);
+        return routine.id;
+      }
       case "update": {
         const current = verifyManageSnapshot(operation, this.routines, operation.forBot?.botId ?? payload.botId);
         const updated = this.routines.update(

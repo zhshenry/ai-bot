@@ -51,6 +51,8 @@ export type RoutineRequestScheduleChanges =
   };
 
 export interface RoutineRequestDefinition {
+  /** Initial task progress for a new local schedule only. */
+  initialStateJson?: string;
   appAction?: Pick<RoutineAppAction, "kind" | "connectionId"> & Partial<RoutineAppAction>;
   name: string;
   instructions: string;
@@ -134,6 +136,8 @@ export interface RoutineRequestCardData {
   operation: RoutineRequestOperation;
   reviewRequired?: true;
   reviewDetails?: string;
+  /** Host-provided summary of progress storage and requested file access. */
+  storageNotice?: string;
   /** Written after a successful confirmation. */
   appliedAt?: number;
   resultId?: string;

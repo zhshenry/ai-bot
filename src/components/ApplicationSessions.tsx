@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { BriefcaseBusiness, CheckCircle2, ChevronRight, CircleAlert, CircleDashed, CirclePause, Clock3, LoaderCircle, SquareTerminal, X } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness, CheckCircle2, ChevronRight, CircleAlert, CircleDashed, CirclePause, Clock3, LoaderCircle, SquareTerminal, X } from "lucide-react";
+import { api } from "@/state/api";
 
 import { applicationResult, type TaskStatus } from "../../shared/application-task";
 import { applicationTask, sessionGroups, type ApplicationTask } from "@/lib/application-sessions";
@@ -14,7 +15,7 @@ import { useFullOutput } from "./ToolActivity";
 
 const logos: Record<string, string> = {
   "workbuddy-desktop": "workbuddy.png", "trae-cn-desktop": "trae-cn.png",
-  "codeai-desktop": "codeai.svg", "qoder-cn-desktop": "qoder-cn.png",
+  "officeace-desktop": "officeace.png", "codeai-desktop": "codeai.svg", "qoder-cn-desktop": "qoder-cn.png",
 };
 
 function Logo({ app }: { app: string }) {
@@ -37,7 +38,12 @@ function Status({ status }: { status: TaskStatus }) {
 }
 
 const title = (task: ApplicationTask) => task.task.split("\n", 1)[0];
-const hint = (task: ApplicationTask) => task.reason ? t(`appTask.reason.${task.reason}`) : t(`appTask.hint.${task.status}`);
+function hint(task: ApplicationTask) {
+  const outcome = task.reason ? t(`appTask.reason.${task.reason}`) : t(`appTask.hint.${task.status}`);
+  if (task.app !== "codeai-desktop" || !task.creating) return outcome;
+  if (task.pendingSessionId) return outcome + " " + t("appTask.codeaiIndex");
+  return task.sessionId ? t("appTask.codeaiSaved") + " " + outcome : outcome;
+}
 const appName = (task: ApplicationTask) => task.label ?? t("appTask.employee");
 const date = (task: ApplicationTask) => new Date(task.message.at).toLocaleString(intlLocale(), { dateStyle: "short", timeStyle: "short" });
 
@@ -119,19 +125,45 @@ function Detail({ rounds, initialId, threadId, close }: { rounds: ApplicationTas
   </Modal>;
 }
 
+function NativeOpen({ task, botId }: { task: ApplicationTask; botId?: string }) {
+  const [state, setState] = useState<"idle" | "opening" | "failed">("idle");
+  const id = task.sessionId;
+  const codeai = task.app === "codeai-desktop";
+  if (!id || (codeai ? !botId || window.ogb?.platform !== "win32" : !["codex", "codex-desktop"].includes(task.app) ||
+    !window.ogb?.openCodexThread || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id))) return null;
+  async function open() {
+    if (!id || state === "opening") return;
+    setState("opening");
+    try {
+      const requested = codeai ? (await api<{ requested: boolean }>("/api/codeai/open", {
+        method: "POST", body: JSON.stringify({ botId, sessionId: id, project: task.project }), timeoutMs: 20000,
+      })).requested : await window.ogb?.openCodexThread?.(id);
+      setState(requested ? "idle" : "failed");
+    } catch { setState("failed"); }
+  }
+  return <>
+    <button type="button" data-native-open disabled={state === "opening"} onClick={() => void open()}
+      className="inline-flex h-9 items-center gap-1 rounded-full border border-hairline px-3 text-[13px] font-medium hover:bg-control disabled:opacity-60">
+      {t(codeai ? "appTask.openCodeAI" : "appTask.openCodex")}{state === "opening" ? <LoaderCircle size={15} className="motion-safe:animate-spin" /> : <ArrowUpRight size={15} />}
+    </button>
+    {state === "failed" && <p role="alert" className="order-last w-full text-[13px] leading-5 text-ink-secondary">{t(codeai ? "appTask.noCodeAI" : "appTask.noCodex")}</p>}
+  </>;
+}
+
 export function ApplicationTaskCard({ message, bot, threadId, live }: { message: Message; bot?: Bot; threadId: string; live: boolean }) {
   const [open, setOpen] = useState(false);
-  const task = applicationTask(message, live);
+  const task = applicationTask(message, live, bot);
   if (!task) return null;
   const rounds = open && task.key ? sessionGroups(bot).get(task.key) : undefined;
   return <article data-application-task={task.app} className="w-full min-w-0 max-w-[540px] rounded-[18px] border border-hairline/70 bg-composer px-4 py-4 text-ink shadow-sm sm:px-5">
     <div className="flex items-center gap-3"><Heading task={task} /><Status status={task.status} /></div>
     <p className="my-3 line-clamp-2 text-[14px] leading-[22px] [overflow-wrap:anywhere]">{task.status === "completed" && task.response?.trim() || hint(task)}</p>
-    <div className="flex items-center justify-between border-t border-hairline/70 pt-3">
+    <div className="flex flex-wrap items-center gap-2 border-t border-hairline/70 pt-3">
       <button type="button" onClick={() => setOpen(true)} className="inline-flex h-9 items-center gap-1 rounded-full bg-ink px-4 text-[13px] font-medium text-app hover:opacity-85">
         {task.sessionId ? t("appTask.view") : task.key ? t("appTask.viewRequest") : t("appTask.execution")}<ChevronRight size={14} />
       </button>
-      <time className="text-xs text-ink-secondary" title={date(task)}>{formatTime(message.at)}</time>
+      <NativeOpen key={task.sessionId} task={task} botId={bot?.id} />
+      <time className="ms-auto text-xs text-ink-secondary" title={date(task)}>{formatTime(message.at)}</time>
     </div>
     {open && <Detail threadId={threadId} rounds={rounds ?? [task]} initialId={message.id} close={() => setOpen(false)} />}
   </article>;

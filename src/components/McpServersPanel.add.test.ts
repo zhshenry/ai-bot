@@ -139,7 +139,7 @@ describe("Adding an MCP server from one paste box", () => {
     await click("Add");
     expect(calls("POST", "/api/mcp/servers")[0]?.body).toEqual({ name: "acme", type: "http", url: "https://mcp.acme.example/mcp", headers: {} });
     expect(calls("PATCH")).toEqual([]);
-    expect(host.textContent).toContain("Saved, but off: the test failed. Could not reach this address. Check the URL and your network. Your bots can use it once it's on.");
+    expect(host.textContent).toContain("Saved, but off: the test failed. Cannot reach the server. Check your network and proxy. Your bots can use it once it's on.");
     expect(host.querySelector('[role="switch"][aria-label="Turn acme on"]')?.getAttribute("aria-checked")).toBe("false");
     expect(button("Fix the keys")).toBeUndefined();
 

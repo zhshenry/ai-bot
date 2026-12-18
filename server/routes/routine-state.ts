@@ -1,6 +1,7 @@
 import type { Routine, RoutineManager, RoutineRun } from "../routines.ts";
 import { supportsRoutineState } from "../routine-state.ts";
 import { ownerOrAdmin } from "../request-auth.ts";
+import { routineFingerprint, type createCloudRoutineAuthors } from "../cloud-lending.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 
 export function createRoutineStateTools(manager: RoutineManager, body: () => Promise<unknown>, active: () => RoutineRun | null): RouteHandler {
@@ -19,14 +20,27 @@ export function createRoutineStateTools(manager: RoutineManager, body: () => Pro
   };
 }
 
-export function createRoutineStateRoutes(manager: RoutineManager, visible: (routine: Routine) => boolean): RouteHandler {
+export function createRoutineStateRoutes(manager: RoutineManager, visible: (routine: Routine) => boolean, authors: ReturnType<typeof createCloudRoutineAuthors> | null): RouteHandler {
   return async ({ method, path, auth, json, res, req, readBody }) => {
-    const match = /^\/api\/routines\/([\w-]+)\/state$/u.exec(path);
+    const match = /^\/api\/routines\/([\w-]+)\/(state|authorization)$/u.exec(path);
     if (!match || (method !== "GET" && method !== "POST")) return PASS;
-    if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner can manage task progress." });
+    if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner can manage this task." });
     const body = method === "POST" ? await readBody(req, 512_000) : undefined;
     const routine = manager.listRoutines().find(item => item.id === match[1]);
     if (!routine || !visible(routine) || routine.target !== "bot" || routine.checks || routine.appAction) return json(res, 404, { error: "No such task." });
+    if (match[2] === "authorization") {
+      if (!authors || routine.runOn !== "maus") return json(res, 404, { error: "No such local task." });
+      const fingerprint = routineFingerprint(routine);
+      if (method === "POST") {
+        if (!body || typeof body !== "object" || !("fingerprint" in body) || body.fingerprint !== fingerprint ||
+          !("updatedAt" in body) || body.updatedAt !== routine.updatedAt) return json(res, 409, { error: "Review the current task before confirming." });
+        if (manager.listRuns().some(run => run.routineId === routine.id && ["queued", "running", "waiting"].includes(run.status))) {
+          return json(res, 409, { error: "The task is active." });
+        }
+        authors.record(routine.id, routine);
+      }
+      return json(res, 200, { authorized: authors.authored(routine.id, routine), fingerprint, updatedAt: routine.updatedAt });
+    }
     if (method === "POST") {
       if (manager.listRuns().some(run => run.routineId === routine.id && ["queued", "running", "waiting"].includes(run.status))) {
         return json(res, 409, { error: "The task is active." });

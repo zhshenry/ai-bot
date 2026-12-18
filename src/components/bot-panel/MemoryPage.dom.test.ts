@@ -11,7 +11,6 @@ vi.mock("@/state/store", async (importOriginal) => {
 });
 
 const { MemoryPage } = await import("./pages");
-const { AUTOSAVE_MS } = await import("./MemoryText");
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 const bot = (threadId: string, extra: Partial<Bot> = {}) => ({ id: "counsel", threadId, name: "Counsel", title: "", description: "", notifications: true, color: "green",
@@ -70,69 +69,103 @@ const type = (scope: string, text: string) => act(() => {
   Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value")!.set!.call(element, text);
   element.dispatchEvent(new Event("input", { bubbles: true }));
 });
-const autosave = async () => {
-  await act(async () => { vi.advanceTimersByTime(AUTOSAVE_MS + 10); });
+const click = async (selector: string) => {
+  const button = host.querySelector<HTMLButtonElement>(selector);
+  expect(button, selector).toBeTruthy();
+  await act(async () => button!.click());
   await settle();
 };
+const save = () => click('button[type="submit"]');
+const edit = () => click('[data-memory-scope="bot"] [data-memory-edit]');
 
-it("reads a topic without its file header and keeps that header in the source", async () => {
-  files["memory/project.md"] = "---\ntitle: workbuddy\naliases: [打卡]\n---\n\n- Claimed with reward 100\n";
+it("reads and edits the whole topic while keeping its protected header, dates and source", async () => {
+  const header = "---\ntitle: workbuddy\naliases: [打卡]\n---\n\n";
+  const line = '- 2026-12-04 · from chat "Check" (noticed) · Claimed with reward 100 · until 2032-01-02\n';
+  files["memory/project.md"] = header + line;
   await show(bot("acme"));
-  const block = host.querySelector('[data-memory-scope="memory/project.md"]')!;
-  const reading = block.querySelector("[data-memory-reading]")!;
+  const selector = '[data-memory-scope="memory/project.md"]';
+  expect(host.querySelector(selector + " [data-memory-reading]")).toBeNull();
+  await click(selector + " button");
+  const reading = host.querySelector(selector + " [data-memory-reading]")!;
   expect(reading.textContent).toContain("Claimed with reward 100");
-  expect(reading.textContent).not.toContain("aliases");
-  expect(block.querySelector("textarea")?.hidden).toBe(true);
-  await act(async () => block.querySelector<HTMLButtonElement>('[data-memory-mode="source"]')!.click());
-  expect(block.querySelector("textarea")?.hidden).toBe(false);
-  expect(block.querySelector("textarea")?.value).toContain("aliases: [打卡]");
+  expect(reading.textContent).toContain("2032-01-02");
+  expect(reading.textContent).not.toMatch(/aliases|noticed|from chat/);
+  expect(host.querySelector("textarea")).toBeNull();
+  await click(selector + ' button[aria-label="View record details"]');
+  expect(host.textContent).toContain('chat "Check" (noticed)');
+  await click(selector + ' [data-memory-edit]');
+  expect(field("memory/project.md")?.value).toBe("\n- Claimed with reward 100\n");
+  type("memory/project.md", "\n- Claimed with reward 200\n");
+  await save();
+  expect(files["memory/project.md"]).toBe(header + line.replace("100", "200"));
 });
 
-it("shows this Bot's memory, as plain text that saves itself", async () => {
+it("saves the complete Markdown only on explicit save, never on blur or timeout", async () => {
   await show(bot("main"));
   expect(field("thread")).toBeNull();
-  expect(field("bot")?.value).toBe("- Prefers short replies.\n");
   expect(host.querySelector('[data-memory-scope="bot"] h3')?.textContent).toBe("Common notes");
   expect(host.textContent).not.toContain("All Bots");
-  await type("bot", "- Prefers short replies.\n- Works from Pune.\n");
+  await edit();
+  expect(field("bot")?.value).toBe("- Prefers short replies.\n");
+  const text = "## Style\n\n- Prefers short replies.\n- Works from Pune.\n";
+  type("bot", text);
+  await act(async () => { field("bot")!.blur(); vi.advanceTimersByTime(2000); });
   expect(puts).toEqual([]);
-  await autosave();
-  expect(puts).toEqual([{ url: "/api/bots/counsel/memory/file", text: "- Prefers short replies.\n- Works from Pune.\n", expectedHash: hash("- Prefers short replies.\n") }]);
-  expect(host.textContent).toContain("Saved");
+  await save();
+  expect(puts).toEqual([{ url: "/api/bots/counsel/memory/file", text, expectedHash: hash("- Prefers short replies.\n") }]);
+  expect(host.querySelector("textarea")).toBeNull();
+  expect(host.querySelector("[data-memory-reading] h2")?.textContent).toBe("Style");
 });
 
-it("shows current topic details without loading archive or old conversation notes", async () => {
+it("shows current topics without loading archive or old conversation notes", async () => {
   files["memory/threads/acme.md"] = "Old private conversation note";
   files["memory/archive.md"] = "Expired historical memory";
   files["memory/project.md"] = "Project owner: Ada";
   await show(bot("acme"));
-  expect(field("thread")).toBeNull();
-  expect(field("memory/archive.md")).toBeNull();
+  const privateMemory = host.querySelector('section[aria-label="Only this Bot"]')!;
+  expect(privateMemory.textContent).toContain("Topics");
+  expect(privateMemory.textContent).not.toMatch(/All Bots|Only this Bot|This thread|archive|Expired historical|Old private/);
+  await click('[data-memory-scope="memory/project.md"] button');
+  await click('[data-memory-scope="memory/project.md"] [data-memory-edit]');
   expect(field("memory/project.md")?.value).toBe("Project owner: Ada");
-  const privateMemory = host.querySelector('section[aria-label="Only this Bot"]');
-  expect(privateMemory?.querySelector("h2")).toBeNull();
-  expect(privateMemory?.contains(field("bot"))).toBe(true);
-  expect(privateMemory?.contains(field("memory/project.md"))).toBe(true);
-  expect(privateMemory?.textContent).not.toContain("All Bots");
-  expect(vi.mocked(fetch).mock.calls.some(([url]) => new URL(String(url), "http://x").searchParams.get("path") === "memory/archive.md")).toBe(false);
-  expect(host.textContent).not.toContain("Only this Bot");
-  expect(host.textContent).not.toContain("This thread");
-  await type("memory/project.md", "Project owner: Ada; deadline Friday");
-  await autosave();
+  type("memory/project.md", "Project owner: Ada; deadline Friday");
+  await save();
   expect(files["memory/project.md"]).toContain("deadline Friday");
   expect(files["memory/archive.md"]).toBe("Expired historical memory");
   expect(files["memory/threads/acme.md"]).toBe("Old private conversation note");
-  expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes("/memory/thread/"))).toBe(false);
+  expect(vi.mocked(fetch).mock.calls.some(([url]) => /archive|threads?\//.test(decodeURIComponent(String(url))))).toBe(false);
 });
 
-it("lets what is on disk win when the bot wrote meanwhile", async () => {
+it("retains both the draft and the bot's newer disk copy after a conflict", async () => {
   await show(bot("main"));
+  await edit();
   files["MEMORY.md"] = "- Counterparty is Supermouse Ltd";
-  await type("bot", "- Signing on Friday");
-  await autosave();
+  type("bot", "- Signing on Friday");
+  await save();
   expect(puts).toHaveLength(1);
-  expect(field("bot")?.value).toBe("- Counterparty is Supermouse Ltd");
+  expect(field("bot")?.value).toBe("- Signing on Friday");
   expect(files["MEMORY.md"]).toBe("- Counterparty is Supermouse Ltd");
+  expect(host.querySelector('[role="alert"]')?.textContent).toContain("draft");
+  expect(host.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
+});
+
+it("creates Unicode topics against the missing file hash and refuses existing or reserved names", async () => {
+  files["memory/owner.md"] = "Ada";
+  await show(bot("main"));
+  await click('button[aria-label="Add topic"]');
+  type("new", "## 分支\n\n使用 dev");
+  for (const name of ["../other", "archive", "Owner", "版本发布"]) {
+    const input = host.querySelector("input")!;
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, name);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    });
+    await save();
+    if (name !== "版本发布") expect(puts).toHaveLength(0);
+  }
+  expect(puts[0].expectedHash).toBe(hash(""));
+  expect(files["memory/版本发布.md"]).toContain("使用 dev");
+  expect(host.querySelector('[data-memory-scope="memory/版本发布.md"] [data-memory-reading]')).toBeTruthy();
 });
 
 it("says memory is off and nothing else when it is off", async () => {

@@ -1950,7 +1950,13 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     expect(JSON.stringify(seen.argv)).not.toContain("fixture-travel-key");
   });
 
-  it("mounts a url server in the CLI's own shape, header values in the private file", async () => {
+  function noProxyEnvironment() {
+    for (const key of ["HTTPS_PROXY", "https_proxy", "HTTP_PROXY", "http_proxy", "no_proxy", "NO_PROXY"]) vi.stubEnv(key, undefined);
+  }
+
+  it.each([false, true])("mounts a url server with private headers, explicit network proxy %s", async proxy => {
+    noProxyEnvironment();
+    if (proxy) vi.stubEnv("HTTPS_PROXY", "http://proxy.invalid:3128");
     await create();
     const dump = join(scratch, "remote-mcp.json");
     process.env.FAKE_CLAUDE_DUMP = dump;
@@ -1966,6 +1972,13 @@ describe("ClaudeDriver turns (fake CLI)", () => {
     await recorder.until((e) => e.type === "turn.completed");
 
     const seen = JSON.parse(readFileSync(dump, "utf8"));
+    if (proxy) {
+      expect(seen.mcpConfig.mcpServers.docs.args[0]).toContain("mcp-remote-proxy");
+      expect(seen.mcpConfig.mcpServers.docs.env.HTTPS_PROXY).toBe("http://proxy.invalid:3128");
+      expect(seen.mcpConfig.mcpServers.legacy.args[0]).toContain("mcp-remote-proxy");
+      expect(JSON.stringify(seen.argv)).not.toContain("tok-docs");
+      return;
+    }
     expect(seen.mcpConfig.mcpServers.docs).toEqual({ type: "http", url: "https://docs.example/mcp", headers: { Authorization: "Bearer tok-docs" } });
     expect(seen.mcpConfig.mcpServers.legacy).toEqual({ type: "sse", url: "https://old.example/sse", headers: {} });
     expect(JSON.stringify(seen.mcpConfig)).not.toContain("mcp-remote-proxy");
@@ -1997,6 +2010,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
   // Claude Code advertises no MCP Apps UI extension and keeps tool results to itself, so only AI Bot's
   // remote proxy can observe a URL app server.
   it("mounts a url app server through the proxy and a url server without apps natively, unchanged", async () => {
+    noProxyEnvironment();
     await create();
     const dump = join(scratch, "app-mcp.json");
     process.env.FAKE_CLAUDE_DUMP = dump;
@@ -2023,6 +2037,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
   });
 
   it("observes nothing on a turn that cannot report: no agents capability", async () => {
+    noProxyEnvironment();
     await create();
     const dump = join(scratch, "app-mcp-no-agents.json");
     process.env.FAKE_CLAUDE_DUMP = dump;
@@ -2678,6 +2693,7 @@ describe("ClaudeDriver turns (fake CLI)", () => {
   });
 
   it("gates a URL server with its own result limit; other URL servers keep their native connection", async () => {
+    noProxyEnvironment();
     const dump = join(scratch, "gate-own-url.json");
     await create(undefined, { FAKE_CLAUDE_DUMP: dump });
 

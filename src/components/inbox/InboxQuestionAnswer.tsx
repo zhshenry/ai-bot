@@ -5,7 +5,7 @@ import type { InboxRow } from "../../../shared/inbox";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
 import type { CardResponse } from "@/lib/card-answer";
-import { AskCard, AskError, ASK_DARK_PRIMARY, ASK_SECONDARY_BUTTON, type Asker } from "../AskCard";
+import { AskCard, AskHeader, AskError, ASK_DARK_PRIMARY, ASK_SECONDARY_BUTTON, type Asker } from "../AskCard";
 import { AnswerLetter, AnswerTextInput } from "../AnswerCard";
 import { cardAnswerFor } from "../bot-access/access-card";
 import { recommendedOf } from "./inbox-answer";
@@ -26,15 +26,21 @@ export function questionResponse(row: InboxRow, question: AskQuestion, picked: r
 
 const editable = (target: EventTarget | null) => target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
-export function InboxQuestionAnswer({ row, question, asker, onAnswer }: {
+export type QuestionDraft = { picked: string[]; note: string };
+
+export function InboxQuestionAnswer({ row, question, asker, drafts, onAnswer }: {
+  drafts?: Map<string, QuestionDraft>;
   row: InboxRow;
   question: AskQuestion;
   asker?: Asker;
   /** Sends the answer; `failed` runs when it didn't reach the card. */
   onAnswer(response: CardResponse, failed: () => void): void;
 }) {
-  const [picked, setPicked] = useState<string[]>([]);
-  const [note, setNote] = useState("");
+  const [{ picked, note }, setDraft] = useState<QuestionDraft>(() => drafts?.get(row.id) ?? { picked: [], note: "" });
+  const update = (draft: QuestionDraft) => {
+    drafts?.set(row.id, draft);
+    setDraft(draft);
+  };
   const [sending, setSending] = useState(false);
   const [failed, setFailed] = useState(false);
   const sendingNow = useRef(false);
@@ -44,7 +50,7 @@ export function InboxQuestionAnswer({ row, question, asker, onAnswer }: {
 
   const toggle = (label: string) => {
     if (sendingNow.current) return;
-    setPicked((now) => (now.includes(label) ? now.filter((one) => one !== label) : multi ? [...now, label] : [label]));
+    update({ note, picked: picked.includes(label) ? picked.filter(one => one !== label) : multi ? [...picked, label] : [label] });
   };
   const send = (answer: CardResponse | null = response) => {
     if (!answer || sendingNow.current) return;
@@ -56,7 +62,7 @@ export function InboxQuestionAnswer({ row, question, asker, onAnswer }: {
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || editable(event.target)) return;
+      if (event.isComposing || event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey || editable(event.target)) return;
       const index = Number(event.key) - 1;
       const option = Number.isInteger(index) && index >= 0 && index < KEYED_CHOICES ? question.options[index] : undefined;
       if (!option) return;
@@ -69,7 +75,7 @@ export function InboxQuestionAnswer({ row, question, asker, onAnswer }: {
 
   return (
     <div data-inbox-answer="question" className="w-full">
-      <AskCard title={null} ariaLabel={question.question} surface={question.options.length ? "question" : "input"} contentSized choiceColor={asker?.color}
+      <AskCard title={drafts ? question.question : null} header={drafts && asker ? <AskHeader asker={asker} line={asker.name} /> : undefined} ariaLabel={question.question} surface={question.options.length ? "question" : "input"} contentSized choiceColor={asker?.color}
         footer={<>
           <button type="button" data-inbox-action="close" onClick={() => send(closeResponse(row))} disabled={sending}
             aria-label={t("inbox.action.closeQuestion")} className={ASK_SECONDARY_BUTTON}>{t("question.skip")}</button>
@@ -108,7 +114,7 @@ export function InboxQuestionAnswer({ row, question, asker, onAnswer }: {
           <AnswerTextInput dir="auto" value={note} maxLength={MAX_CUSTOM_ANSWER} disabled={sending}
             aria-label={question.options.length ? t("inbox.note") : question.question}
             placeholder={question.options.length ? t("inbox.note") : t("question.answerPlaceholder")}
-            onChange={(event) => setNote(event.target.value)}
+            onChange={(event) => update({ picked, note: event.target.value })}
             className={cn("answer-textarea max-h-32", question.options.length > 0 && "mt-2")} />
         )}
         {failed && <AskError>{t("ask.error")}</AskError>}

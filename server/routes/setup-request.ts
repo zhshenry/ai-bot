@@ -41,7 +41,7 @@ export function createSetupRequestRoutes(deps: SetupRequestRouteDeps): RouteHand
     if (refused) return json(res, 403, { error: refused });
     if (method === "DELETE") {
       // An owner or admin may clear someone else's, so one never strands the chat.
-      const outcome = cancelSetupRequest(deps.store, botId, threadId, deps.presser(auth), { admin: ownerOrAdmin(auth) });
+      const outcome = cancelSetupRequest(deps.store, botId, threadId, deps.presser(auth), { admin: ownerOrAdmin(auth), guideAt: body?.guideAt });
       if (outcome === "unknown") return json(res, 404, userError("serverError.setup.missingConversation"));
       if (outcome === "refused") return json(res, 403, userError("serverError.setup.stopOwner"));
       return json(res, 200, { ok: true });
@@ -53,9 +53,10 @@ export function createSetupRequestRoutes(deps: SetupRequestRouteDeps): RouteHand
     if (deps.store.taskByThread(botId, threadId) && !deps.canSetUp(botId, threadId)) return json(res, 409, userError("serverError.setup.noTools"));
     const key = `${botId}:${threadId}`;
     if (picking.has(key)) return json(res, 409, { ...userError("serverError.chat.answerSent") });
+    const previous = deps.store.taskByThread(botId, threadId)?.setupRequest;
     const asked = askForSetup(deps.store, botId, threadId, deps.language(), deps.presser(auth), picked !== undefined);
     if (!asked.ok) return json(res, asked.status, refusalBody(asked));
-    if (picked === undefined) return json(res, 200, asked);
+    if (picked === undefined || "already" in asked) return json(res, 200, asked);
     picking.add(key);
     try {
       const sent = await deps.send(auth, botId, threadId, picked);
@@ -63,7 +64,7 @@ export function createSetupRequestRoutes(deps: SetupRequestRouteDeps): RouteHand
     } catch (error) {
       const status = (error as { status?: unknown } | null)?.status;
       if (typeof status !== "number") throw error;
-      deps.store.patchTask(botId, threadId, { setupRequest: undefined });
+      deps.store.patchTask(botId, threadId, { setupRequest: previous });
       return json(res, status, { error: error instanceof Error ? error.message : String(error) });
     } finally {
       picking.delete(key);

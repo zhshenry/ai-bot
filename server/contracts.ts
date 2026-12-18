@@ -143,8 +143,11 @@ export interface SendTurnInput {
   /** The conversation's level right now, which the person may change while the turn runs. A driver that gates its own
    * tool calls reads it before each one; a native engine keeps `approvalMode` until its next turn. */
   approvalModeNow?: () => ApprovalMode;
+  outboundNow?: () => import("../shared/outbound.ts").OutboundPolicy | undefined;
   /** Rechecks this run's host-signed grant for the exact built-in check-in server and tool; it grants no file access. */
   automaticCheckin?: (server: string, tool: string) => boolean;
+  /** Scoped to the current direct turn and its authorized Feishu tables. */
+  feishuBase?: ReturnType<typeof import("./im-channels/feishu-base-tool.ts").tableRunner>;
   /** Fresh owner selection, independent of execution approval and resume state. */
   toolScope?: ToolScope;
   /** A guest turn: no shell or command execution, no reads outside its folder. Sent only to drivers whose guestTurns is "confined". */

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Plus } from "lucide-react";
 
 import { t } from "@/lib/i18n";
-import { fetchMemoryOverview, markMemoryReviewed, MEMORY_INDEX, saveMemoryDoc, type LendingReview } from "@/lib/memory";
+import { fetchMemoryOverview, markMemoryReviewed, MEMORY_INDEX, type LendingReview } from "@/lib/memory";
 import type { Routine } from "@/lib/routines";
 import { ApiError, type AppState, type Bot } from "@/state/store";
 import { ActivityPanel as ExecutionRecords } from "../lazy-screens";
@@ -21,6 +21,7 @@ import { useOpenComputer, WherePage } from "./ComputerTab";
 import { SettingsPage } from "./SettingsPage";
 import { ApprovalSettings, ModelSettings, ReplySettings } from "./OverviewEditors";
 import { MoreBotSettings } from "./MoreBotSettings";
+import type { MemoryGuard } from "./MemoryEditor";
 import { MemoryText } from "./MemoryText";
 import { LendingReviewNotice } from "../bot-settings/MemorySection";
 import { useTeamMemoryEntries } from "../conversation-share/conversation-share";
@@ -77,7 +78,7 @@ export function RoutinesPage({ bot, derived }: PageContext) {
   );
 }
 
-export function MemoryPage({ bot }: PageContext) {
+export function MemoryPage({ bot, guard }: PageContext & { guard?: MemoryGuard }) {
   const memory = useMemoryDoc(bot, true);
   const memoryOn = bot.memoryEnabled !== false;
   const teamSaved = useTeamMemoryEntries(bot.id, memory.mine && memoryOn && !bot.defaultBot?.person, memory.docs);
@@ -85,18 +86,10 @@ export function MemoryPage({ bot }: PageContext) {
   if (memory.error) return <Card><NoteRow tone="warn">{t("botPanel.library.memoryError")}</NoteRow></Card>;
   const index = memory.docs?.find((doc) => doc.path === MEMORY_INDEX);
   if (!index) return <Card><NoteRow>{t("common.checking")}</NoteRow></Card>;
-  const topics = memory.docs!.filter((doc) => doc.path !== MEMORY_INDEX);
   return (
-    <div key={bot.id} data-panel-memory="" className="flex flex-col gap-4 px-1 pt-2">
+    <div key={bot.id} data-panel-memory="" className="flex h-full flex-col gap-4 px-1">
       {!memory.mine && <MemoryReviewNotice bot={bot} />}
-      <section aria-label={t("memoryPage.onlyBot")} className="flex flex-col gap-4">
-        <MemoryText attr="bot" label={t("memoryPage.common")} doc={index} placeholder={t("memoryPage.empty")}
-          save={(text, hash) => saveMemoryDoc(bot.id, MEMORY_INDEX, text, hash, memory.mine)} />
-        {topics.map((doc) => (
-          <MemoryText key={doc.path} attr={doc.path} label={doc.path.replace(/^memory\//, "").replace(/\.md$/, "")} doc={doc} placeholder={t("memoryPage.empty")}
-            save={(text, hash) => saveMemoryDoc(bot.id, doc.path, text, hash, memory.mine)} />
-        ))}
-      </section>
+      <MemoryText bot={bot} memory={memory} index={index} guard={guard} />
       {teamSaved.entries.length > 0 && (
         <Card>
           {teamSaved.entries.map((entry) => (
@@ -216,9 +209,10 @@ function VisibilityPage({ bot }: PageContext) {
   return useChoosesVisibility() ? <VisibilitySection bot={bot} /> : null;
 }
 
-export function PageBody({ page, onOpen, editingInstructions, onEditInstructions, executionTarget, ...context }: PageContext & {
+export function PageBody({ page, onOpen, onReturnToChat, editingInstructions, onEditInstructions, executionTarget, ...context }: PageContext & {
   page: PanelPageId;
   onOpen?: (page: PanelPageId) => void;
+  onReturnToChat?: () => void;
   editingInstructions?: boolean;
   onEditInstructions?: (open: boolean) => void;
   executionTarget?: NonNullable<AppState["executionTarget"]>;
@@ -237,7 +231,7 @@ export function PageBody({ page, onOpen, editingInstructions, onEditInstructions
     case "where":
       return <WherePage {...context} />;
     case "folder":
-      return <ComputerFilesPane bot={context.bot} />;
+      return <ComputerFilesPane bot={context.bot} onReturnToChat={onReturnToChat} />;
     case "routines":
       return <RoutinesPage {...context} />;
     case "visibility":

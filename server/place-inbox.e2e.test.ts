@@ -7,7 +7,7 @@ import { piTaskFixture } from "./testing/pi-task-fixture.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 
 type Card = { requestId?: string; tool?: string; answered?: string };
-type Row = { id: string; kind: string; tab: string; unread: boolean; replies?: true; text: string; from: { name: string; botId?: string }; workingFor?: { name: string }; askedBy?: { name: string };
+type Row = { answers?: Array<{ text: string }>; id: string; kind: string; tab: string; unread: boolean; replies?: true; text: string; from: { name: string; botId?: string }; workingFor?: { name: string }; askedBy?: { name: string };
   origin?: { botId: string; threadId: string; title: string }; card?: Card };
 type Note = { kind: string; botId: string; threadId: string; title: string; body: string };
 type Bot = { id: string; name: string; threadId: string; busy?: boolean; activity?: string };
@@ -111,6 +111,12 @@ describe("the local workspace inbox", () => {
     await until(async () => (await h.messages(launch)).some((line) => line.text === "Q1: going with Pricing"), "the answered turn to go on");
     expect(await h.count()).toBe(0);
     expect(await h.listed()).toEqual([]);
+
+    const history = (await h.inbox()).rows.filter(row => row.tab === "done");
+    expect(history.find(row => row.id === approval.id)?.card?.answered).toBe("allow");
+    const decision = history.find(row => row.id === question.id);
+    expect(decision?.answers?.[0]?.text).toContain("Pricing");
+    expect(decision?.card?.requestId).toBeUndefined();
 
     const again = await call("POST", `/api/threads/${question.origin!.threadId}/respond`, { requestId: question.card!.requestId, behavior: "answer", message: "Home" });
     expect(again.status, "no answer is sent twice").toBeGreaterThanOrEqual(400);

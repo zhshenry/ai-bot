@@ -60,7 +60,7 @@ export function createWeixinTransport(credentials: WeixinCredentials, receive: (
   try {
     if (existsSync(file)) {
       cursorRef = JSON.parse(readFileSync(file, "utf8")).credential;
-      if (cursorRef) { const saved = JSON.parse(deps.credentials.read(cursorRef, scope)); if (saved.botId === credentials.botId && saved.userId === credentials.userId && typeof saved.cursor === "string") cursor = saved.cursor; }
+      if (cursorRef && credentials.userId) { const saved = JSON.parse(deps.credentials.read(cursorRef, scope)); if (saved.botId === credentials.botId && saved.userId === credentials.userId && typeof saved.cursor === "string") cursor = saved.cursor; }
     }
   } catch { cursor = ""; }
   const poll = async () => {

@@ -1,5 +1,3 @@
-// The setup card: a pick or the person's first line runs as setup; Something else is answered by the server alone, and
-// then only the person's next line in that conversation runs as setup.
 import { rmSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -12,7 +10,7 @@ import { askForSetup, cancelSetupRequest, forgetSetupPresser, openSetupOffer, se
 import { Store, type Message } from "./store.ts";
 
 const selection = (): ModelSelection => ({ instanceId: "claude", model: "claude-sonnet-5" });
-const LINE = "Great. Tell me what you'd like help with, in your own words, and I'll set myself up for it. For example: \"sort my inbox every morning\" or \"research our competitors every week\".";
+const LINE = "Great. Tell me what you'd like help with. You can give me an ongoing role or just ask a question.";
 
 function setup() {
   const store = new Store(selection, undefined, undefined, "en");
@@ -122,13 +120,13 @@ describe("pressing Set me up", () => {
     expect(s.waiting()).toEqual({ at: expect.any(Number), by: "member-a" });
   });
 
-  it("is kept across a restart, and a second press adds nothing", () => {
+  it("ignores a double press and drops an unsent guide on restart without losing messages", () => {
     const s = setup();
     askForSetup(s.store, s.bot.id, s.threadId, "en");
+    expect(askForSetup(s.store, s.bot.id, s.threadId, "en")).toEqual({ ok: true, already: true });
     const reloaded = new Store(selection, undefined, undefined, "en");
-    expect(reloaded.taskByThread(s.bot.id, s.threadId)?.setupRequest).toEqual(expect.objectContaining({ at: expect.any(Number) }));
+    expect(reloaded.taskByThread(s.bot.id, s.threadId)?.setupRequest).toBeUndefined();
     expect(reloaded.messagesFor(s.threadId)[0]?.setupOffer).toBe(true);
-    expect(askForSetup(reloaded, s.bot.id, s.threadId, "en")).toEqual({ ok: true, already: true });
     expect(reloaded.messagesFor(s.threadId)).toHaveLength(2);
   });
 
@@ -149,7 +147,7 @@ describe("pressing Set me up", () => {
     const s = setup();
     expect(askForSetup(s.store, s.bot.id, s.threadId, "en", "member-a", true)).toEqual({ ok: true, picked: true });
     expect(s.store.messagesFor(s.threadId)).toHaveLength(1);
-    expect(s.waiting()).toEqual({ at: expect.any(Number), by: "member-a" });
+    expect(s.waiting()).toEqual({ at: expect.any(Number), by: "member-a", picked: true });
   });
 
   it("uses English when a saved app language has been retired", () => {
@@ -160,9 +158,20 @@ describe("pressing Set me up", () => {
 });
 
 describe("the line after the press", () => {
-  it("runs as a setup request and is marked so, while showing the person's own words; the mark clears", () => {
+  it.each(["你好", "今天天气怎么样？", "帮我看看今天的日程", "帮我管理日程", "以后你负责管理我的日程", "算了，先不设置"])("preserves free text without forcing /setup: %s", (text) => {
+    const s = setup();
+    askForSetup(s.store, s.bot.id, s.threadId, "zh");
+    const line = s.turn(s.say(text));
+    expect(line).toMatchObject({ text, setupGuide: true });
+    expect(line?.setupRequest).toBeUndefined();
+    expect(s.waiting()).toBeUndefined();
+    expect(s.turn(s.say("下一条"))).toBeNull();
+  });
+
+  it("marks only a preset as explicit, even after opening the guide", () => {
     const s = setup();
     askForSetup(s.store, s.bot.id, s.threadId, "en");
+    askForSetup(s.store, s.bot.id, s.threadId, "en", undefined, true);
     const line = s.say("sort my inbox every morning");
     const marked = s.turn(line);
     // The caller keeps this copy for a retry on the backup AI: it must carry the mark, not be the copy it passed in.
@@ -263,16 +272,18 @@ describe("the line after the press", () => {
     expect(t.store.messagesFor(t.threadId).find((message) => message.id === line.id)?.setupRequest).toBeUndefined();
   });
 
-  it("stays a setup request when it runs again: a retry on another model, a computer pick, or the person's edit", () => {
+  it.each([true, false])("preserves the original setup intent on retry and edit (preset %s)", (picked) => {
     const s = setup();
-    askForSetup(s.store, s.bot.id, s.threadId, "en");
+    askForSetup(s.store, s.bot.id, s.threadId, "en", undefined, picked);
     const line = s.say("sort my inbox");
     s.take(line);
     const stored = s.store.messagesFor(s.threadId).find((message) => message.id === line.id)!;
     expect(s.take(stored, { person: false })).toBe(true);
     const edited = s.store.branchMessage(s.threadId, line.id, "sort my inbox and my calendar")!;
     expect(s.take(edited, { person: false, editedFrom: line.id })).toBe(true);
-    expect(s.store.messagesFor(s.threadId).find((message) => message.id === edited.id)?.setupRequest).toBe(true);
+    const saved = s.store.messagesFor(s.threadId).find((message) => message.id === edited.id);
+    expect(saved?.setupGuide).toBe(picked ? undefined : true);
+    expect(saved?.setupRequest).toBe(picked ? true : undefined);
     const plain = s.say("thanks");
     s.take(plain);
     const editedPlain = s.store.branchMessage(s.threadId, plain.id, "thank you")!;

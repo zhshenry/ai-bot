@@ -13,16 +13,18 @@ export function feishuFixtureMessage(id: string, text: string, openId = "ou_fixt
   return { sender: { sender_type: "user", sender_id: { open_id: openId } }, message: { message_id: id, chat_id: chatId, chat_type: "p2p", message_type: "text", content: JSON.stringify({ text }) } };
 }
 
-export async function startFakeFeishu() {
+export async function startFakeFeishu(base?: (path: string, body: Record<string, unknown>) => unknown) {
   const replies: Array<{ messageId: string; text: string; uuid: string }> = [], credentials: unknown[] = [];
-  let origin = "", failReplies = false, seq = 0;
+  let origin = "", failReplies = false, seq = 0, endpointCode = 0;
   const server = createServer(async (req, res) => {
     const chunks: Buffer[] = []; for await (const chunk of req) chunks.push(chunk);
     const body = JSON.parse(Buffer.concat(chunks).toString() || "{}");
     res.setHeader("content-type", "application/json");
     const json = (value: unknown) => res.end(JSON.stringify(value));
+    if (base && req.url?.startsWith("/open-apis/bitable/") && req.headers.authorization === "Bearer fixture-tenant-token" && req.method === "POST") return json(base(req.url, body));
     if (req.url === "/callback/ws/endpoint") {
       credentials.push(body);
+      if (endpointCode) return json({ code: endpointCode, msg: "private fixture error", data: {} });
       return json({ code: 0, data: { URL: origin.replace("http:", "ws:") + "/ws?device_id=fixture&service_id=1", ClientConfig: { PingInterval: 60, ReconnectCount: -1, ReconnectInterval: 1, ReconnectNonce: 0 } } });
     }
     if (req.url === "/open-apis/auth/v3/tenant_access_token/internal") return json({ code: 0, tenant_access_token: "fixture-tenant-token", expire: 7200 });
@@ -45,6 +47,7 @@ export async function startFakeFeishu() {
   return {
     origin, replies, credentials, get connections() { return socket.clients.size; },
     failReplies(value: boolean) { failReplies = value; },
+    refuseConnection(code: number) { endpointCode = code; },
     drop() { for (const ws of socket.clients) ws.terminate(); },
     emit(event: unknown, id = `fixture-event-${++seq}`) {
       const payload = Buffer.from(JSON.stringify({ schema: "2.0", header: { event_id: id, event_type: "im.message.receive_v1" }, event }));

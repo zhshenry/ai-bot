@@ -7,7 +7,7 @@ import { compareReleaseVersions, releaseTag, releaseVersion } from "./release-ve
 import { hash, readJson, writeJson } from "./runner-io.mjs";
 import { releaseDriver } from "./run-actions.mjs";
 
-export const RELEASE_STEPS = ["handoffs", "preflight", "windows", "tag", "build", "upload", "draft", "publish", "public", "close", "cleanup"];
+export const RELEASE_STEPS = ["preflight", "windows", "handoffs", "tag", "build", "upload", "draft", "publish", "public", "close", "cleanup"];
 
 export function validatePlan(plan) {
   const version = releaseTag(plan.tag);
@@ -30,20 +30,33 @@ export async function runRelease({ plan, state, driver, save }) {
   state.steps ??= {};
   state.requests ??= {};
   if (state.status === "complete" && state.steps.cleanup?.status === "passed") return state;
-  const checkpoint = () => save(state);
+  state.startedAt ??= Object.values(state.steps)[0]?.startedAt ?? new Date().toISOString();
+  const checkpoint = () => {
+    state.elapsedMs = Date.now() - Date.parse(state.startedAt);
+    save(state);
+  };
+  let active;
   const step = async (name, action) => {
+    active = name;
     const entry = state.steps[name];
     if (entry?.status === "passed") return entry.result;
     if (name === "build" && entry) throw new Error("The build was interrupted. Preserve and reconcile its assets before continuing; do not rebuild this version automatically.");
+    if (entry) (state.rework ??= []).push({step: name, ...entry, reason: entry.error ?? "interrupted"});
     state.steps[name] = { status: "running", startedAt: new Date().toISOString() }; checkpoint();
     console.log(`RELEASE ${name}`);
     try {
       const result = await action();
-      Object.assign(state.steps[name], { status: "passed", result, finishedAt: new Date().toISOString() }); checkpoint();
+      Object.assign(state.steps[name], { status: "passed", result });
       return result;
     } catch (error) {
-      Object.assign(state.steps[name], { status: "failed", error: error.message, finishedAt: new Date().toISOString() }); checkpoint();
+      Object.assign(state.steps[name], { status: "failed", error: error.message });
       throw error;
+    } finally {
+      const end = new Date(), step = state.steps[name];
+      step.finishedAt = end.toISOString();
+      step.durationMs = end.getTime() - Date.parse(step.startedAt);
+      console.log(`RELEASE ${name} ${step.status} ${step.durationMs}ms`);
+      checkpoint();
     }
   };
   const verification = async (name, inputs) => {
@@ -72,10 +85,10 @@ export async function runRelease({ plan, state, driver, save }) {
   try {
     if (state.steps.close?.status === "passed") return await finish();
     if (!state.steps.cleanup || state.steps.cleanup.status !== "passed") await driver.authorize({ closing: Boolean(state.steps.publish?.status === "passed" && state.steps.close) });
-    await step("handoffs", () => driver.handoffs());
-    await driver.checkHandoffs(state.steps.handoffs.result);
     await step("preflight", () => driver.preflight());
     const ci = await step("windows", () => driver.windows());
+    await step("handoffs", () => driver.handoffs());
+    await driver.checkHandoffs(state.steps.handoffs.result);
     await driver.checkWindows(ci);
     await step("tag", () => driver.tag());
     await step("build", () => driver.build());
@@ -97,7 +110,12 @@ export async function runRelease({ plan, state, driver, save }) {
     });
     await step("close", () => driver.close(state));
     return await finish();
-  } catch (error) { state.status = "failed"; state.error = error.message; checkpoint(); throw error; }
+  } catch (error) {
+    if (!active || state.steps[active]?.status === "passed") {
+      (state.rework ??= []).push({step: active ?? "authorization", reason: error.message, at: new Date().toISOString()});
+    }
+    state.status = "failed"; state.error = error.message; checkpoint(); throw error;
+  }
 }
 
 function lock(file) {

@@ -205,10 +205,8 @@ Whop, Agentcard, AgentMail, Vapi, Telnyx,
 AgentPhone, BubblaV, Higgsfield, X/treg and Postiz are retired: no app tiles,
 search matches, connected counts, key setup or bot research controls. Saved
 connections stay on disk but cannot mount tools, sign in, test or reconnect.
-Bot access is managed within each connected app's card through an initially
-collapsed Which bots can use this app disclosure, shared by Email, hosted MCP
-apps and custom MCP servers. Use the existing Bot avatar, switch, typography
-and theme tokens; save each change with pending, success and error feedback.
+App details omit per-Bot access lists and preserve existing restrictions.
+CodeHub retains its inline Bot and model controls for explicit source code access.
 Bot settings has no separate Available apps page. Legacy app and MCP links
 open the unified Apps window.
 Apps uses wrapping filter pills in this order: All, Company, Messaging, Travel, Food &
@@ -829,7 +827,7 @@ and use it everywhere, rather than styling a one-off.
 
 Settings popups keep the trigger's width when it is at least 200px; shorter controls open a 200px menu so labels have room beside the checkmark. Align to the trigger's inline-start edge, allowing viewport collision handling to shift or open upward. Cap width at the viewport minus 16px and height at the smaller of 320px and 60dvh; long labels wrap and long lists scroll. Trigger dimensions keep their existing settings rhythm. Closed settings selects use inline flex with centered alignment, zero vertical padding and a 20px line height; the selected label and chevron share the control's vertical center in enabled, disabled and narrow layouts. Verify both the closed trigger and open picker.
 
-Styled menus use `appearance: base-select` on the shared native control and its top-layer picker. The browser retains form values, label association, typeahead, disabled options, focus and keyboard navigation. Escape closes the picker before an owning editor or dialog. Browsers without this capability retain the native picker. Settings selects use this menu automatically; the Bot selector in New automation uses `Select popup="menu"` to share the same popup rules while retaining its existing closed-control dimensions. Other selects outside Settings keep their existing appearance.
+Styled menus use `appearance: base-select` on the shared native control and its top-layer picker. The browser retains form values, label association, typeahead, disabled options, focus and keyboard navigation. Escape closes the picker before an owning editor or dialog. Browsers without this capability retain the native picker. Settings selects use this menu automatically. The Bot selector in New automation and the CodeHub site picker use `Select popup="menu"` to share the same popup rules while retaining their existing closed-control dimensions. Other selects outside Settings keep their existing appearance.
 
 ## 10. Motion
 

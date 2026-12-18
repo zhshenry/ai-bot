@@ -55,20 +55,20 @@ afterEach(() => {
 });
 
 describe("sidebar header", () => {
-  it.each(["comfortable", "icons"] as const)("keeps Inbox and add at %s density", (density) => {
+  it.each(["comfortable", "icons"] as const)("keeps To-do and add at %s density", (density) => {
     fixture.density = density;
     const html = render();
-    expect(html).toContain('aria-label="Inbox"');
+    expect(html).toContain('aria-label="To-do"');
     expect(html).not.toContain('aria-label="Active Threads"');
     expect(html).toContain('aria-label="New or share"');
     expect(html).not.toContain("data-sidebar-toggle");
   });
 
-  it.each(["comfortable", "icons"] as const)("keeps Inbox, add and the resize edge at %s density", (density) => {
+  it.each(["comfortable", "icons"] as const)("keeps To-do, add and the resize edge at %s density", (density) => {
     fixture.advanced = false;
     fixture.density = density;
     const html = render();
-    expect(html).toContain('aria-label="Inbox"');
+    expect(html).toContain('aria-label="To-do"');
     expect(html).not.toContain('aria-label="Active Threads"');
     expect(html).toContain('aria-label="New or share"');
     expect(html).not.toContain("data-sidebar-toggle");

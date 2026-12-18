@@ -17,21 +17,43 @@ test.each(["zh", "en"] as const)("CodeHub shows connection and explicit model gr
   document.body.append(host);
   const root = createRoot(host), onConnection = vi.fn();
   const choice = { bot: "owner", model: "test-model", origin: "https://model.example", key: "selection" };
-  const base = { site: "codehub-g.huawei.com", supported: true, connected: false, revision: "", configured: false, projects: [], grants: [], choices: [] };
-  const connected = { ...base, connected: true, configured: true, revision: "connected", choices: [choice], account: "test-user" };
-  call.mockReset().mockResolvedValueOnce(base).mockResolvedValueOnce(connected).mockResolvedValueOnce({ ...connected, grants: [choice] }).mockResolvedValueOnce(base);
+  const site = "codehub-g.huawei.com";
+  const base = { sites: [], discovered: [{ site, source: "cli" }], supported: true, connected: false, revision: "", configured: false, choices: [] };
+  const entry = { site, connected: false, projects: [], grants: [] };
+  const saved = { ...base, revision: "saved", sites: [entry] };
+  const bound = { ...entry, connected: true, account: "test-user" };
+  const connected = { ...base, sites: [bound], connected: true, configured: true, revision: "connected", choices: [choice] };
+  call.mockReset().mockResolvedValueOnce(base).mockResolvedValueOnce(saved).mockResolvedValueOnce(connected)
+    .mockResolvedValueOnce({ ...connected, sites: [{ ...bound, grants: [choice] }] }).mockResolvedValueOnce(base);
   try {
     await act(async () => root.render(createElement(CodeHubCard, { refreshKey: 0, onConnection })));
     expect(call).toHaveBeenCalledTimes(1);
     expect(host.textContent).toContain(t("codehub.login"));
     const click = (selector: string) => act(async () => { host.querySelector<HTMLButtonElement>(selector)!.click(); });
+    const press = (label: string) => act(async () => { [...host.querySelectorAll("button")].find(b => b.textContent?.includes(label))!.click(); });
+    const header = host.querySelector("[data-app-action]"), notice = host.querySelector('[role="status"]');
     await click("[data-app-action]");
+    expect(host.querySelector(`select[aria-label="${t("codehub.site")}"]`)?.parentElement?.hasAttribute("data-select-menu")).toBe(true);
+    expect(host.querySelector("[data-app-action]")).toBe(header);
+    expect(host.querySelector('[role="status"]')).toBe(notice);
+    await click("[data-codehub-back]");
+    await press(t("codehub.saveSite"));
+    expect(JSON.parse(call.mock.calls[1]![1].body)).toEqual({ action: "save", site, revision: "" });
+    await press(site);
+    expect(host.querySelector("[data-app-action]")).toBe(header);
+    expect(host.querySelector('[role="status"]')).toBe(notice);
+    expect(host.querySelector("button[role=switch]")?.hasAttribute("disabled")).toBe(true);
+    await press(t("connectors.action.connect"));
+    expect(JSON.parse(call.mock.calls[2]![1].body)).toMatchObject({ action: "connect", site, revision: "saved" });
     expect(host.textContent).toContain("test-model · https://model.example");
     expect(host.querySelector("[role=switch]")?.getAttribute("aria-checked")).toBe("false");
     await click("[role=switch]");
-    expect(JSON.parse(call.mock.calls[2]![1].body)).toEqual({ action: "grant", bot: "owner", key: "selection", revision: "connected" });
+    expect(JSON.parse(call.mock.calls[3]![1].body)).toEqual({ action: "grant", site, bot: "owner", key: "selection", revision: "connected" });
     expect(host.querySelector("[role=switch]")?.getAttribute("aria-checked")).toBe("true");
-    await click("[data-app-action]");
+    await press(t("codehub.removeSite"));
+    expect(call).toHaveBeenCalledTimes(4);
+    await press(t("codehub.confirmRemove"));
+    expect(JSON.parse(call.mock.calls[4]![1].body)).toMatchObject({ action: "disconnect", site });
     expect(onConnection).toHaveBeenLastCalledWith(false);
     expect(host.textContent).not.toContain("test-user");
   } finally { await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals(); }
@@ -39,6 +61,7 @@ test.each(["zh", "en"] as const)("CodeHub shows connection and explicit model gr
 
 test("route only explicit CodeHub requests or recognized site links", () => {
   expect(codeHubQuery("看一下 https://codehub-g.huawei.com/team/project/merge_requests/7")).toBe(true);
+  expect(codeHubQuery("https://codehub-region.huawei.com/team/demo/issues/2")).toBe(true);
   expect(codeHubQuery("CodeHub 待我检视的 MR")).toBe(true);
   expect(codeHubQuery("https://github.com/org/project")).toBe(false);
   expect(codeHubQuery("Explain CodeHub and GitHub")).toBe(false);
@@ -47,7 +70,7 @@ test("route only explicit CodeHub requests or recognized site links", () => {
 test("CodeHub only checks and installs after separate explicit actions", async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const host = document.body.appendChild(document.createElement("div")), root = createRoot(host);
-  const base = { site: "codehub-g.huawei.com", supported: true, revision: "", cliInstall: { phase: "idle" } };
+  const base = { sites: [], supported: true, revision: "", cliInstall: { phase: "idle" } };
   const executable = "C:/managed/codehub-cli.exe";
   const ready = { ...base, executable, managed: true };
   call.mockReset().mockResolvedValueOnce(base).mockResolvedValueOnce(ready).mockResolvedValueOnce({

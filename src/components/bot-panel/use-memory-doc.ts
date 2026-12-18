@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { fetchMemoryDoc, fetchMemoryOverview, MEMORY_INDEX, type MemoryDoc } from "@/lib/memory";
 import type { Bot } from "@/state/store";
@@ -21,15 +21,17 @@ async function readDocs(botId: string, mine: boolean, includeTopics: boolean): P
 
 export function useMemoryDoc(bot: Pick<Bot, "id" | "memoryEnabled" | "busy">, includeTopics = false): MemoryNotesState {
   const mine = useStoreSelector((state) => Boolean(state.config?.team));
-  const [state, setState] = useState<{ botId: string; docs: MemoryDoc[] | null; error: boolean }>({ botId: bot.id, docs: null, error: false });
+  const [state, setState] = useState<{ botId: string; mine: boolean; docs: MemoryDoc[] | null; error: boolean }>({ botId: bot.id, mine, docs: null, error: false });
+  const version = useRef(0);
   const memoryOn = bot.memoryEnabled !== false;
 
   const read = async (botId: string, cancelled?: () => boolean) => {
+    const request = ++version.current;
     try {
       const docs = await readDocs(botId, mine, includeTopics);
-      if (!cancelled?.()) setState({ botId, docs, error: false });
+      if (request === version.current && !cancelled?.()) setState({ botId, mine, docs, error: false });
     } catch {
-      if (!cancelled?.()) setState({ botId, docs: null, error: true });
+      if (request === version.current && !cancelled?.()) setState((previous) => previous.botId === botId && previous.mine === mine && previous.docs ? previous : { botId, mine, docs: null, error: true });
     }
   };
 
@@ -41,17 +43,22 @@ export function useMemoryDoc(bot: Pick<Bot, "id" | "memoryEnabled" | "busy">, in
     return () => { cancelled = true; };
   }, [bot.id, memoryOn, busy, mine, includeTopics]);
 
-  const own = state.botId === bot.id;
+  const own = state.botId === bot.id && state.mine === mine;
   return {
     docs: own ? state.docs : null,
     error: own && state.error,
     mine,
-    setDoc: (doc) => setState((current) => ({
-      ...current,
-      botId: bot.id,
-      docs: (current.botId === bot.id ? current.docs ?? [] : []).map((existing) => existing.path === doc.path ? doc : existing),
-      error: false,
-    })),
+    setDoc: (doc) => {
+      ++version.current;
+      setState((current) => {
+        if (current.botId !== bot.id || current.mine !== mine) return current;
+        const docs = [...(current.docs ?? [])];
+        const index = docs.findIndex((item) => item.path === doc.path);
+        if (index < 0) docs.push(doc);
+        else docs[index] = doc;
+        return { ...current, docs, error: false };
+      });
+    },
     reload: () => read(bot.id),
   };
 }

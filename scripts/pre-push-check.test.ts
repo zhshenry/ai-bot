@@ -12,6 +12,11 @@ const names = (files: string[]) => checksFor(files).map((check: { name: string }
 const guards = (files: string[]) => checksFor(files).find((check: { name: string }) => check.name === "source guards")?.guards ?? [];
 
 describe("what a push's changed files call for", () => {
+  it("checks the incoming announcement against the receiving branch and includes new UI subscriptions", () => {
+    const before = "b".repeat(40);
+    expect(checksFor(["announcements/releases.json"], before)[0].args).toEqual(["scripts/check-announcements.mjs", "--against", before]);
+    expect(guards(["src/components/NewCard.tsx"])).toContain("scripts/testing/store-read-ratchet.test.ts");
+  });
   it("lints only the changed code", () => {
     const [lint] = checksFor(["server/a.ts", "docs/a.md", "src/b.tsx", "electron/c.mjs"]);
     expect(lint.command).toBe(process.execPath);

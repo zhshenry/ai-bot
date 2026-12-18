@@ -119,12 +119,12 @@ describe("Your MCP servers inside the Apps pop-up", () => {
     expect(render(true, true)).not.toContain("admin access across businesses");
   });
 
-  it.each(HOSTED_MCP_APPS)("recognizes an existing $label URL under any name and exposes access and disconnect", (app) => {
+  it.each(HOSTED_MCP_APPS)("recognizes an existing $label URL under any name and exposes disconnect without a Bot roster", (app) => {
     fixture.servers = [{ name: "business", type: "http", url: app.url, headerKeys: "key" in app ? ["Authorization"] : [], enabled: true, auth: "signed-in" }];
     const html = render(true);
     expect(html).toContain(`data-hosted-server="${app.id}"`);
     expect(html).toContain(`Disconnect ${app.label.replaceAll("'", "&#x27;")}`);
-    expect(html).toContain("Which bots can use");
+    expect(html).not.toContain("Which bots can use");
   });
 
   it.each(HOSTED_MCP_APPS)("does not brand an unrelated endpoint just because its name is $id", (app) => {

@@ -3,7 +3,10 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import test from "node:test";
-import { createHandoff, checkHandoffs } from "./handoff.mjs";
+import { createHandoff, checkHandoffs, handoffBatch, inspectHandoffs } from "./handoff.mjs";
+import { releaseStatus } from "./status.mjs";
+import { withQueue } from "./handoff-queue.mjs";
+import { sharedChanges, sharedConflicts, splitShared } from "./handoff-shared.mjs";
 import { command, git, hash, readJson, readTogether, writeJson } from "./runner-io.mjs";
 import { copyOriginals, releaseDriver, renderDocuments, requestedRun, syncDevelopment, waitForWorkflow } from "./run-actions.mjs";
 import { discoverRelatedTests, preflightSteps } from "./preflight.mjs";
@@ -12,7 +15,7 @@ const project = resolve(import.meta.dirname, "../.."), candidate = "a".repeat(40
 function directory(t) {
   const parent = join(project, ".aibot-scratch/verify-evidence"); mkdirSync(parent, {recursive: true});
   const root = mkdtempSync(join(parent, "readiness-test-"));
-  t.after(() => rmSync(root, {recursive: true, force: true}));
+  t.after(() => rmSync(root, {recursive: true, force: true, maxRetries: 4, retryDelay: 150}));
   return root;
 }
 async function fixture(t) {
@@ -44,6 +47,94 @@ async function fixture(t) {
   };
   return {root, base, input, output: join(root, ".receipts/receipt.json"), discover: () => [], run};
 }
+
+test("a failed queue owner releases the next check without sharing partial evidence", async t => {
+  const root = directory(t);
+  await assert.rejects(withQueue(root, "discovery", () => { throw new Error("selection failed"); }), /selection failed/);
+  await withQueue(root, "discovery", receipts => assert.deepEqual(receipts, []));
+});
+
+test("snapshot discovery and affected suites use the verification directory's own queue", async t => {
+  const f = await fixture(t), workspace = directory(t);
+  writeFileSync(join(f.root, ".git/info/exclude"), ".aibot-scratch/\n", {flag: "a"});
+  const result = await createHandoff({...f, workspace, coordinate: true, output: join(workspace, "receipt.json")});
+  assert.equal(result.status, "passed");
+  for (const group of ["discovery", "affected-contracts"]) {
+    const lock = join(".aibot-scratch/verify-evidence/handoff-queue", hash(group) + ".sqlite");
+    assert.ok(existsSync(join(f.root, lock)), group);
+    assert.ok(!existsSync(join(workspace, lock)), group);
+  }
+});
+
+test("a different required suite can finish while the first handoff is still awaiting a check", async t => {
+  const f = await fixture(t);
+  writeFileSync(join(f.root, ".git/info/exclude"), ".aibot-scratch/\n", {flag: "a"});
+  let second;
+  await createHandoff({...f, coordinate: true, run: async (root, argv, log) => {
+    if (!second) {
+      second = await createHandoff({...f, coordinate: true, output: join(root, ".receipts/other/receipt.json"),
+        input: {...f.input, files: ["docs/notes.md"], checks: []}});
+    }
+    return f.run(root, argv, log);
+  }});
+  assert.equal(second.status, "passed");
+});
+
+test("concurrent handoffs share completed identical checks and keep explicit checks independent", async t => {
+  const f = await fixture(t);
+  writeFileSync(join(f.root, ".git/info/exclude"), ".aibot-scratch/\n", {flag: "a"});
+  const outputs = ["one", "two"].map(name => join(f.root, ".receipts", name, "receipt.json"));
+  const reports = await Promise.all(outputs.map(output => createHandoff({...f, output, coordinate: true})));
+  assert.ok(reports.every(r => r.status === "passed" && !r.checks[0].reused));
+  assert.equal(reports.filter(r => r.checks.find(c => c.argv.includes("src/lib/random-uuid.test.ts")).reused).length, 1);
+  const current = await releaseStatus(f.root, f.base, outputs);
+  assert.ok(current.rows.every(row => row.status === "matched"));
+  assert.deepEqual(current.uncovered, []);
+  writeFileSync(join(f.root, "server/source.js"), "export const value = 3;\n");
+  const stale = await releaseStatus(f.root, f.base, outputs);
+  assert.deepEqual(stale.uncovered.sort(), [...f.input.files].sort());
+  assert.deepEqual(stale.rows[0].changed.map(entry => entry.file), ["server/source.js"]);
+  assert.ok(stale.rows.every(row => row.status === "changed"));
+  writeFileSync(join(outputs[0], "..", reports[0].checks[0].log), "edited");
+  assert.equal((await releaseStatus(f.root, f.base, [outputs[0]])).rows[0].status, "invalid");
+});
+
+test("shared entries distinguish unrelated edits from overwritten keys without dropping the final whole-file check", async t => {
+  const f = await fixture(t), file = "src/locales/en.json", path = join(f.root, file);
+  mkdirSync(join(path, ".."), {recursive: true});
+  writeFileSync(path, JSON.stringify({old: "removed", one: "before"}));
+  await git(f.root, ["add", file]);
+  await git(f.root, ["commit", "-qm", "language baseline"]);
+  writeFileSync(path, JSON.stringify({one: "after"}));
+  const changes = (await sharedChanges(f.root, "HEAD", [file]))[file];
+  writeFileSync(path, JSON.stringify({one: "after", unrelated: "ok"}));
+  assert.deepEqual(sharedConflicts(f.root, file, changes), []);
+  writeFileSync(path, JSON.stringify({one: "conflict", old: "back"}));
+  assert.deepEqual(sharedConflicts(f.root, file, changes).sort(), ["old", "one"]);
+  const [own, shared] = splitShared([{...f.input, files: [...f.input.files, file]}]);
+  assert.deepEqual(own.files, f.input.files);
+  assert.deepEqual(shared.files, [file]);
+  assert.deepEqual(shared.checks, [["pnpm", "i18n:check"]]);
+});
+
+test("independent handoffs share identical checks but never reuse explicit checks, changed sources or invalid logs", async t => {
+  const f = await fixture(t);
+  const [first, second] = await handoffBatch({...f, output: join(f.root, ".receipts/batch"), inputs: [
+    {...f.input, files: ["server/source.js"]}, {...f.input, files: ["server/source.test.js"], requirement: "REL012"},
+  ]});
+  const a = readJson(first), b = readJson(second);
+  assert.notEqual(a.requirement, b.requirement);
+  assert.equal(b.checks[0].reused, undefined);
+  const guards = b.checks.find(row => row.argv.includes("src/lib/random-uuid.test.ts"));
+  assert.equal(guards.reused.receiptSha256, hash(readFileSync(first)));
+  assert.equal(guards.reused.sha256, guards.sha256);
+  const next = name => createHandoff({...f, output: join(f.root, ".receipts", name, "receipt.json"), reuse: [first]});
+  writeFileSync(join(f.root, "pnpm-lock.yaml"), "changed");
+  assert.ok((await next("dependency")).checks.every(row => !row.reused));
+  rmSync(join(f.root, "pnpm-lock.yaml"));
+  writeFileSync(join(first, "..", a.checks[0].log), "tampered");
+  await assert.rejects(next("invalid"), /log changed/);
+});
 
 test("actual checks create a receipt that survives Git CRLF normalization and preserves scope boundaries", async t => {
   const f = await fixture(t); f.input.files.push("package.json");
@@ -178,6 +269,7 @@ test("a deferred handoff needs authenticated full Windows proof for its exact ca
   report.schema = 3; report.selection.windowsMatrix = completeWindowsMatrix; writeJson(f.output, report);
   await git(f.root, ["add", "."]); await git(f.root, ["commit", "--quiet", "-m", "candidate"]);
   const candidate = await git(f.root, ["rev-parse", "HEAD"]), options = {...f, candidate, receipts: [f.output]};
+  assert.equal((await inspectHandoffs(options))[0].needsWindows, true);
   await assert.rejects(checkHandoffs(options), /full Windows proof/);
   await assert.rejects(checkHandoffs({...options, verifyWindows: async () => {throw new Error("CI is not green");}}), /not green/);
   await assert.rejects(checkHandoffs({...options, verifyWindows: async () => ({candidate})}), /full Windows proof/);

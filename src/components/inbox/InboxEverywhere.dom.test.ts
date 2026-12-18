@@ -55,7 +55,7 @@ const mount = (child: ReactElement, bots: Bot[] = []) => act(async () => {
     { value: { state: { ...initialState, bots } as AppState, dispatch, flushBotPatches: vi.fn(), refreshInstances: vi.fn(), refreshModels: vi.fn() } as never }, child));
 });
 const click = (selector: string) => act(async () => { document.querySelector<HTMLElement>(selector)!.click(); });
-const row = (props: Partial<Parameters<typeof SidebarInboxRow>[0]> = {}) => createElement(SidebarInboxRow, { icons: false, large: false, running: false, ...props });
+const row = (props: Partial<Parameters<typeof SidebarInboxRow>[0]> = {}) => createElement(SidebarInboxRow, { icons: false, large: false, ...props });
 const inboxButton = () => document.querySelector<HTMLElement>("[data-sidebar-inbox]");
 
 beforeEach(() => {
@@ -80,31 +80,35 @@ describe("the Inbox row", () => {
   it("counts what waits on the person, not news they read or anything settled", async () => {
     setInboxView(placeView([approval, question, news, read, settled]));
     await mount(row());
-    expect(document.querySelector("[data-inbox-count]")?.textContent).toBe("3");
-    expect(inboxButton()!.getAttribute("aria-label")).toBe("Inbox, 3 waiting");
-    expect(waitingCount(placeView([approval, question, news, read, settled]))).toBe(3);
+    expect(document.querySelector("[data-inbox-count]")?.textContent).toBe("2");
+    expect(inboxButton()!.getAttribute("aria-label")).toBe("To-do, 2 waiting");
+    expect(inboxButton()!.title).toContain("1 to approve");
+    expect(document.querySelector("[data-inbox-news-dot]")).toBeNull();
+    expect(waitingCount(placeView([approval, question, news, read, settled]))).toBe(2);
   });
 
   it("stays with no count when nothing waits, and before the list arrives", async () => {
     await mount(row());
-    expect(inboxButton()!.textContent).toContain("Inbox");
+    expect(inboxButton()!.textContent).toContain("To-do");
     expect(document.querySelector("[data-inbox-count]")).toBeNull();
     setInboxView(placeView([read, settled]));
     await mount(row());
-    expect(inboxButton()!.getAttribute("aria-label")).toBe("Inbox");
+    expect(inboxButton()!.getAttribute("aria-label")).toBe("To-do");
     expect(document.querySelector("[data-inbox-count]")).toBeNull();
   });
 
-  it("opens and closes the inbox, and shows a dot while a bot is at work", async () => {
-    setInboxView(placeView([]));
-    await mount(row({ running: true }));
-    expect(document.querySelector("[data-inbox-running]")).not.toBeNull();
+  it("shows a dot only for unread task news and toggles the panel", async () => {
+    setInboxView(placeView([news]));
+    await mount(row());
+    expect(document.querySelector("[data-inbox-news-dot]")).not.toBeNull();
+    expect(document.querySelector("[data-inbox-count]")).toBeNull();
     await click("[data-sidebar-inbox]");
     expect(currentInboxPanel().open).toBe(true);
     await click("[data-sidebar-inbox]");
     expect(currentInboxPanel().open).toBe(false);
-    await mount(row({ running: false }));
-    expect(document.querySelector("[data-inbox-running]")).toBeNull();
+    setInboxView(placeView([]));
+    await mount(row(), [bot({ busy: true, unread: true })]);
+    expect(document.querySelector("[data-inbox-news-dot], [data-inbox-running], [data-inbox-count]")).toBeNull();
   });
 
   it("is a tile with the same count among the avatars", async () => {
@@ -168,6 +172,8 @@ describe("a place's inbox in the panel", () => {
 
   it("labels who a line is from, who that bot worked for, and which conversation it came from", async () => {
     await panel([approval, question, news]);
+    expect(document.querySelector("[data-inbox-approvals] [data-inbox-row]")?.getAttribute("data-inbox-row")).toBe("card-a");
+    expect(document.querySelectorAll("[data-inbox-approvals] [data-inbox-row]")).toHaveLength(1);
     const line = (id: string) => document.querySelector(`[data-inbox-row="${id}"]`)!;
     expect(line("card-a").querySelector("[data-inbox-from]")!.textContent).toBe("Eli, working for Mira");
     expect(line("card-a").querySelector("[data-inbox-place]")!.textContent).toContain("in Pricing work");
@@ -182,11 +188,15 @@ describe("a place's inbox in the panel", () => {
     expect([...document.querySelectorAll("[data-inbox-waits]")].map((dot) => dot.closest<HTMLElement>("[data-inbox-row]")!.dataset.inboxRow)).toEqual(["card-a"]);
   });
 
-  it("answers an ask from its row where it was asked, since there is no copy", async () => {
+  it("reviews an ask before acting where it was asked, since there is no copy", async () => {
     await panel([approval, question]);
-    await click('[data-inbox-row="card-a"] [data-inbox-action="allow"]');
+    expect(document.querySelector('[data-inbox-row] [data-inbox-action="allow"]')).toBeNull();
+    await click('[data-inbox-row="card-a"] > button');
+    await click('[data-inbox-reading] [data-inbox-action="allow"]');
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "decideRequest", threadId: "eli-pricing", requestId: "req-a", behavior: "allow" }));
-    await click('[data-inbox-row="card-q"] [data-inbox-action="close"]');
+    await click('[aria-label="Back to the list"]');
+    await click('[data-inbox-row="card-q"] > button');
+    await click('[data-inbox-answer="question"] [data-inbox-action="close"]');
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "decideRequest", threadId: "eli-launch", requestId: "req-q", behavior: "answer" }));
   });
 
@@ -270,22 +280,17 @@ describe("a place's inbox in the panel", () => {
     expect(dispatch.mock.calls.map(([action]) => action.threadId).filter(Boolean).every((threadId) => threadId === "eli-launch"), "nothing opens another of the bot's threads").toBe(true);
   });
 
-  it("lists the conversations at work with a jump to each and the pin, leaving out what the inbox already asks", async () => {
+  it("keeps activity and ordinary unread conversations out of the action list", async () => {
     const working = { threadId: "eli-work", title: "Writing the page", createdAt: 1, busy: true, activity: "working" as const };
     const asking = { threadId: "eli-pricing", title: "Pricing work", createdAt: 2, activity: "waiting-on-you" as const };
     const told = { threadId: "noa-main", title: "Told already", createdAt: 3, unread: true };
     const toldAndWorking = { threadId: "line-thread", title: "Told and still working", createdAt: 4, unread: true, busy: true };
     const lineThere = { ...news, id: "line-t", origin: { botId: "eli", threadId: "line-thread", title: "Told and still working" } };
     await panel([approval, news, lineThere], [bot({ tasks: [working, asking, told, toldAndWorking] as Bot["tasks"] })]);
-    const section = document.querySelector<HTMLElement>("[data-inbox-active]")!;
-    expect(section.textContent).toContain("Writing the page");
-    expect(section.textContent).not.toContain("Pricing work");
-    expect(section.textContent, "an unread conversation stays until it is read").toContain("Told already");
-    expect(section.querySelector("[data-attention-unread-dot]"), "marked as unread").not.toBeNull();
-    expect(section.textContent, "work still going stays reachable").toContain("Told and still working");
-    await act(async () => { [...section.querySelectorAll<HTMLElement>("button")].find((one) => one.textContent?.includes("Writing the page"))!.click(); });
-    expect(dispatch).toHaveBeenCalledWith({ type: "switchTask", botId: "eli", threadId: "eli-work" });
-    await click("[data-inbox-pin]");
-    expect(document.querySelector("[data-inbox-pin]")!.getAttribute("aria-label")).toBe("Unpin");
+    expect(document.querySelector("[data-inbox-active], [data-inbox-finished], [data-inbox-pin]")).toBeNull();
+    expect(document.querySelector("[data-inbox-tab-count]")?.textContent).toBe("1");
+    expect(document.querySelectorAll("[data-inbox-news] [data-inbox-row]")).toHaveLength(2);
+    expect(document.body.textContent).not.toContain("Writing the page");
+    expect(document.body.textContent).not.toContain("Told already");
   });
 });

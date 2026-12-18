@@ -35,6 +35,7 @@ export interface MemoryOverview {
 }
 
 export interface MemoryDoc {
+  seed?: boolean;
   path: string;
   text: string;
   hash: string;

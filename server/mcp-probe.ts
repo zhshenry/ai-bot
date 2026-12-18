@@ -53,6 +53,7 @@ export interface McpProbeOptions {
   /** Someone asked for this test: a server that answers the unknown tool may be asked once more with a real read-only tool.
    * Background checks never call a real tool. */
   tryReadOnlyTool?: boolean;
+  handshakeOnly?: boolean;
 }
 
 const MAX_STDOUT_BYTES = MAX_REMOTE_MCP_BYTES;
@@ -201,9 +202,9 @@ async function probeRemoteMcpServer(
     await client.initialize("AI Bot", combined, options.extension ? { extensions: { [APP_EXTENSION_KEY]: UI_EXTENSION } } : {});
     const result = await client.request("tools/list", {}, combined);
     const tools = result && typeof result === "object" ? (result as { tools?: unknown }).tools : undefined;
-    if (!Array.isArray(tools)) return { ok: false, ...(githubMcp(server.url) && { reason: "protocol" as const }), error: "The server did not return a valid MCP tools list." };
+    if (!Array.isArray(tools)) return { ok: false, reason: "protocol", error: "The server did not return a valid MCP tools list." };
     observeProbe(options, tools, client.extensions ?? "unknown");
-    if (!sendsCredentials(server) && await callsNeedSignIn(client, server.url, tools, combined, options.tryReadOnlyTool === true)) {
+    if (!options.handshakeOnly && !sendsCredentials(server) && await callsNeedSignIn(client, server.url, tools, combined, options.tryReadOnlyTool === true)) {
       return { ok: false, auth: "required", error: SIGN_IN_REQUIRED };
     }
     const secrets = server.oauth?.clientSecret ? { ...server.headers, "oauth.clientSecret": server.oauth.clientSecret } : server.headers;
@@ -211,16 +212,15 @@ async function probeRemoteMcpServer(
   } catch (error) {
     if (signal?.aborted) return { ok: false, error: publicProbeError("cancelled") };
     if (timeout.signal.aborted) return { ok: false, error: publicProbeError("timeout"), reason: "timeout" };
-    if (githubMcp(server.url) && error instanceof McpHttpError) {
-      if (error.network) return { ok: false, reason: error.network, error: networkMessages[error.network] };
+    if (error instanceof McpHttpError) {
+      if (error.network && error.network !== "unreachable") return { ok: false, reason: error.network, error: networkMessages[error.network] };
       if (error.status === 407) return { ok: false, reason: "proxy-auth", status: 407, error: networkMessages["proxy-auth"] };
-      if (error.status === 403) return { ok: false, reason: "forbidden", status: 403, error: "GitHub denied access. Check permissions, organization policy or rate limits." };
-      if (error.kind === "protocol") return { ok: false, reason: "protocol", error: "Invalid GitHub MCP response." };
+      if (error.status === 403) return { ok: false, reason: "forbidden", status: 403, error: "The server denied access. Check permissions, organization policy or rate limits." };
     }
     if (error instanceof McpHttpError && error.status === 401 && !(githubMcp(server.url) && sendsCredentials(server)) && await asksForSignIn(server.url, error, "connect", signal)) {
       return { ok: false, auth: "required", error: SIGN_IN_REQUIRED };
     }
-    if (error instanceof McpHttpError && error.kind === "status" && (error.status === 401 || error.status === 403)) {
+    if (error instanceof McpHttpError && error.kind === "status" && error.status === 401) {
       return { ok: false, error: `The server didn't accept the keys (HTTP ${error.status}). Check the header values.`, reason: "keys", status: error.status };
     }
     if (error instanceof McpRpcError && UNAUTHORIZED.test(error.detail)) {
@@ -229,9 +229,7 @@ async function probeRemoteMcpServer(
     if (error instanceof McpHttpError && error.kind === "status") {
       return { ok: false, error: `The server answered HTTP ${error.status}. Check the address and headers.`, ...(error.status !== undefined && error.status >= 500 ? { reason: "unreachable" as const } : {}) };
     }
-    if (error instanceof McpHttpError && error.kind === "protocol") {
-      return { ok: false, error: "The server did not return a valid MCP tools list." };
-    }
+    if (error instanceof McpHttpError && error.kind === "protocol") return { ok: false, reason: "protocol", error: "The server did not return a valid MCP tools list." };
     return { ok: false, error: "Could not reach this address. Check the URL and your network.", reason: "unreachable" };
   } finally {
     clearTimeout(timer);

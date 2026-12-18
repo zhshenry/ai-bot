@@ -12,9 +12,10 @@ vi.mock("../../state/api", () => ({
     if (path === "/api/bots/helper/read") return {};
     const done = /^\/api\/inbox\/([\w-]+)\/done$/.exec(path);
     if (done && server.view) server.view = { ...server.view, rows: server.view.rows.map((row) => (row.id === done[1] ? { ...row, tab: "done", unread: false } : row)) };
-    if (path === "/api/inbox/read-all" && server.view) server.view = { ...server.view, rows: server.view.rows.map((row) => (row.unread && row.kind === "result"
+    if (path === "/api/inbox/read-all" && server.view) server.view = { ...server.view, rows: server.view.rows.map((row) => (row.tab !== "info" ? row : row.unread && row.kind === "result"
       ? { ...row, unread: false, tab: "done" }
       : { ...row, unread: false })) };
+    if (path.endsWith("/read") && server.view) server.view = { ...server.view, rows: server.view.rows.map(row => path === "/api/inbox/" + row.id + "/read" ? { ...row, unread: false } : row) };
     return server.view;
   }),
 }));
@@ -68,22 +69,28 @@ describe("the inbox panel", () => {
     expect(server.calls).toContainEqual({ path: `/api/inbox/${messageRow.id}/read`, method: "POST" });
     expect(document.querySelector("textarea"), "a message that waits on an answer takes a reply").not.toBeNull();
     await click('[aria-label="Back to the list"]');
-    expect(listed()).toEqual([approvalRow.id, questionRow.id, messageRow.id, reportRow.id]);
+    expect(listed()).toEqual([approvalRow.id, questionRow.id, reportRow.id]);
+    await click("[data-inbox-done-toggle]");
+    expect(listed()).toContain(messageRow.id);
   });
 
   it("answers an ask from its row through the copy's own card, as the chat's buttons do, and marks news done", async () => {
     openInbox();
     await mount(createElement(InboxPanel));
-    await click(`[data-inbox-row="${approvalRow.id}"] [data-inbox-action="allow"]`);
+    await click(`[data-inbox-row="${approvalRow.id}"] > button`);
+    await click('[data-inbox-reading] [data-inbox-action="allow"]');
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "decideRequest", threadId: "inbox", requestId: "req-approval", behavior: "allow" }));
-    await click(`[data-inbox-row="${questionRow.id}"] [data-inbox-action="close"]`);
+    await click('[aria-label="Back to the list"]');
+    await click('[data-inbox-row="line-question"] > button');
+    await click('[data-inbox-answer="question"] [data-inbox-action="close"]');
+    await click('[aria-label="Back to the list"]');
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "decideRequest", threadId: "inbox", requestId: "req-question", behavior: "answer" }));
     await click(`[data-inbox-row="${reportRow.id}"] [data-inbox-action="done"]`);
     expect(server.calls).toContainEqual({ path: `/api/inbox/${reportRow.id}/done`, method: "POST" });
     expect(document.querySelector(`[data-inbox-row="${reportRow.id}"]`), "it leaves the list at once").toBeNull();
   });
 
-  it("marks every unread line read from one control that only shows while something is unread, and answers no ask", async () => {
+  it("marks only unread notifications read from one control that only shows while something is unread, and answers no ask", async () => {
     openInbox();
     await mount(createElement(InboxPanel));
     const rowIds = () => [...document.querySelectorAll<HTMLElement>("[data-inbox-row]")].map((row) => row.dataset.inboxRow);
@@ -91,10 +98,10 @@ describe("the inbox panel", () => {
     expect(unreadIds()).toEqual([approvalRow.id, messageRow.id, reportRow.id]);
     expect(document.querySelector("[data-inbox-mark-all]")!.textContent).toBe("Mark all as read");
     await click("[data-inbox-mark-all]");
-    expect(server.calls).toContainEqual({ path: "/api/inbox/read-all", method: "POST", body: { ids: [approvalRow.id, messageRow.id, reportRow.id] } });
-    expect(unreadIds()).toEqual([]);
-    expect(rowIds(), "the finished work leaves the list, the rest stays").toEqual([approvalRow.id, questionRow.id, messageRow.id]);
-    expect(document.querySelector(`[data-inbox-row="${approvalRow.id}"] [data-inbox-action="allow"]`), "the ask still waits on its answer").not.toBeNull();
+    expect(server.calls).toContainEqual({ path: "/api/inbox/read-all", method: "POST", body: { ids: [messageRow.id, reportRow.id] } });
+    expect(unreadIds()).toEqual([approvalRow.id]);
+    expect(rowIds()).toEqual([approvalRow.id, questionRow.id]);
+    expect(document.querySelector(`[data-inbox-row="${approvalRow.id}"] [data-inbox-waits]`), "the ask still waits on its answer").not.toBeNull();
     expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "decideRequest" }));
     expect(server.calls.filter((call) => /\/(done)$/.test(call.path))).toEqual([]);
     expect(currentInbox()!.rows.map((row) => [row.id, row.tab])).toEqual(server.view!.rows.map((row) => [row.id, row.tab]));
@@ -114,10 +121,10 @@ describe("the inbox panel", () => {
     openInbox();
     await mount(createElement(InboxPanel), [{ id: "helper", name: "Helper", threadId: "main", mainThreadId: "main", unread: true,
       tasks: [{ threadId: "main", title: "Main", createdAt: 1 }, { threadId: "old", title: "Problems to look at", createdAt: 1, updatedAt: 2, unread: true }] } as Bot]);
-    expect(document.querySelector("[data-inbox-tab-count]")?.textContent).toBe("1");
-    expect(document.querySelector("[data-inbox-mark-all]")).not.toBeNull();
+    expect(document.querySelector("[data-inbox-tab-count], [data-inbox-mark-all]")).toBeNull();
+    await click("details summary");
     expect(document.querySelector('[data-inbox-read-thread="old"]')).not.toBeNull();
-    await click('[data-inbox-active] button[title*="Problems to look at"]');
+    await click('details button[title*="Problems to look at"]');
     expect(currentInboxPanel()).toMatchObject({ readingThread: { kind: "bot", ownerId: "helper", threadId: "old" } });
     expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "switchTask" }));
   });
@@ -128,9 +135,12 @@ describe("the inbox panel", () => {
     openInbox();
     await mount(createElement(InboxPanel), [{ id: "reporter", name: "Reporter", color: "orange" } as Bot]);
     await click(`[data-inbox-row="${notice.id}"] button`);
+    expect(dispatch).not.toHaveBeenCalled();
+    expect(document.querySelector("[data-inbox-words]")?.textContent).toContain(notice.text);
+    await click('[data-inbox-reading] [data-inbox-action="open"]');
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "revealThread", threadId: "rep-daily" }));
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "focusMessage", threadId: "rep-daily", messageId: "m-report" }));
-    expect(document.querySelector(`[data-inbox-reading="${notice.id}"]`), "it is not read in the panel").toBeNull();
+    expect(document.querySelector(`[data-inbox-reading="${notice.id}"]`), "the report stays available in the panel").not.toBeNull();
   });
 
   it("keeps what it took out of the list where the person can find it again", async () => {
@@ -166,7 +176,8 @@ describe("the inbox panel", () => {
     expect(active, "the pinned section already shows it").not.toContain("Daily digest");
     const finished = [...document.querySelectorAll("[data-inbox-finished] button")].map((button) => button.textContent).join(" ");
     expect(finished).not.toContain("Older digest");
-    expect(document.querySelector("[data-inbox-tab-count]")?.textContent, "one line plus the same conversation is one").toBe("1");
+    expect(document.querySelector("[data-inbox-tab-count]")).toBeNull();
+    expect(document.querySelectorAll("[data-inbox-news] [data-inbox-row]")).toHaveLength(1);
   });
 });
 

@@ -9,11 +9,13 @@ import { markInboxThreadRead, type InboxThread } from "@/state/inbox-thread-read
 import { useStoreDispatch } from "@/state/store-select";
 import type { Message } from "@/state/store";
 import { InboxHistoryMessage } from "./InboxHistoryMessage";
+import { RoutineTimeline, type RunOrigin } from "../RoutineTimeline";
 
 type Page = { messages: Message[]; hasMore?: boolean; readVersion?: ThreadReadVersion };
 const BUTTON = "flex size-7 shrink-0 items-center justify-center rounded-md text-ink-secondary hover:bg-raised hover:text-ink disabled:opacity-40 pointer-coarse:size-9";
 
-export function InboxThreadReading({ target, embedded = false }: { target: InboxThread; embedded?: boolean }) {
+export function InboxThreadReading({ target, embedded = false, timeline }: { target: InboxThread; embedded?: boolean; timeline?: RunOrigin }) {
+  const [full, setFull] = useState(false);
   const dispatch = useStoreDispatch();
   const phone = useMediaQuery(PHONE_LAYOUT);
   const [page, setPage] = useState<Page | null>(null);
@@ -33,8 +35,8 @@ export function InboxThreadReading({ target, embedded = false }: { target: Inbox
     return () => { controller.abort(); generation.current++; };
   }, [target.threadId, revision, embedded]);
   useEffect(() => {
-    if (embedded && page) body.current?.scrollTo?.({ top: body.current.scrollHeight });
-  }, [embedded, page?.messages.at(-1)?.id]);
+    if (embedded && page && !timeline) body.current?.scrollTo?.({ top: body.current.scrollHeight });
+  }, [embedded, timeline, page?.messages.at(-1)?.id]);
   useEffect(() => {
     if (embedded || !page?.readVersion || acknowledged.current === page.readVersion) return;
     const requested = generation.current;
@@ -61,13 +63,20 @@ export function InboxThreadReading({ target, embedded = false }: { target: Inbox
     readInboxLine(null);
     requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-inbox-thread="${target.threadId}"]`)?.focus());
   };
+  const refresh = <button type="button" onClick={() => setRevision(value => value + 1)} aria-label={t("inbox.history.refresh")} title={t("inbox.history.refresh")} className={BUTTON}><RotateCw size={15} aria-hidden="true" /></button>;
+  if (timeline && !full) return <div className="mt-2 border-t border-ink/10">
+    {error ? <div role="alert" className="flex items-center gap-2 py-2 text-[13px] text-danger">{t("inbox.history.unavailable")}{refresh}</div>
+      : page ? <RoutineTimeline origin={timeline} threadId={target.threadId} messages={page.messages} refresh={refresh} onFull={() => setFull(true)} />
+      : <p role="status" className="py-2 text-[13px] text-ink-secondary">{t("chat.loadingFork")}</p>}
+  </div>;
   return <article data-inbox-thread-reading={target.threadId} aria-label={target.title} className={embedded ? "mt-2 flex max-h-80 min-w-0 flex-col rounded-xl bg-inset" : "flex min-h-0 flex-1 flex-col"}>
     <header className="flex items-center gap-1 px-2 py-1.5">
+      {timeline && <button type="button" onClick={() => setFull(false)} className="flex items-center text-[13px] hover:text-accent-text"><ChevronLeft size={15} aria-hidden />{t("chat.automation.backTimeline")}</button>}
       {embedded ? <span className="truncate px-1.5 text-[12px] text-ink-secondary">{t("routines.logs")} · {t("inbox.history.readOnly")}</span> : <button type="button" onClick={back} aria-label={t("inbox.action.back")} className="flex h-7 items-center gap-0.5 rounded-md pe-2 ps-1 text-[13px] font-medium text-ink hover:bg-raised pointer-coarse:h-9">
         <ChevronLeft size={16} aria-hidden="true" className="rtl:rotate-180" />{t("inbox.panel.title")}
       </button>}
       <span className="flex-1" />
-      <button type="button" onClick={() => setRevision((value) => value + 1)} aria-label={t("inbox.history.refresh")} title={t("inbox.history.refresh")} className={BUTTON}><RotateCw size={15} aria-hidden="true" /></button>
+      {refresh}
     </header>
     {!embedded && <div className="space-y-1 border-b border-hairline/40 px-3.5 pb-3">
       <h2 className="break-words text-[14px] font-semibold text-ink">{target.title}</h2>

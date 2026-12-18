@@ -6,6 +6,7 @@ import { t } from "@/lib/i18n";
 import { useOwnerOrAdmin } from "@/lib/use-owner-or-admin";
 import type { Bot } from "@/state/store";
 import { useWorkingFolder } from "./bot-settings/AccessSection";
+import { HelpTip } from "./bot-settings/HelpTip";
 
 export function WorkingFolderSettings({ bot, home }: { bot: Bot; home?: string }) {
   const owner = useOwnerOrAdmin();
@@ -26,8 +27,11 @@ export function WorkingFolderSettings({ bot, home }: { bot: Bot; home?: string }
   });
 
   return <div className="mt-4 rounded-xl border border-hairline/50 p-4" data-testid="working-folder">
-    <div className="flex items-center justify-between gap-3">
-      <div className="text-[13px] font-medium text-ink">{t("computer.files.folder")}</div>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex items-center gap-1.5">
+        <h3 className="text-[15px] font-semibold text-ink">{t("computer.files.currentFolder")}</h3>
+        <HelpTip text={t("computer.files.folderHint")} />
+      </div>
       {owner === true && <button ref={trigger} type="button" disabled={disabled} onClick={() => {
         if (canPick) void pick();
         else { setDraft(cwd ?? ""); setEditing(true); }
@@ -39,7 +43,6 @@ export function WorkingFolderSettings({ bot, home }: { bot: Bot; home?: string }
         {cwd ? shortPath(cwd, home) : cwd === null ? t("computer.files.homeFolder") : t("computer.files.privateFolder", { name: bot.name })}
       </span>
     </div>
-    <p className="mt-2 text-[12px] leading-5 text-ink-secondary">{t("computer.files.folderHint")}</p>
     {editing && <form noValidate className="mt-3 flex flex-col gap-2" onSubmit={async (event) => {
       event.preventDefault();
       const path = draft?.trim();

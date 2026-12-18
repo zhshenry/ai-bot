@@ -24,10 +24,10 @@ function world({ shown = CLOUD, supported = true, mayNotify = true, picture = as
     mainFrame, isLoadingMainFrame: () => at.shown === null, getURL: () => `${at.shown}/somewhere`,
     send: (channel, target) => { assert.equal(channel, "desktop-notifications:open"); log.push(`open ${target.botId}/${target.threadId}`); },
   };
-  let handler = null;
+  let handler = null, closeApproval;
   const asked = [];
   const installed = installDesktopNotifications({
-    ipcMain: { handle: (channel, run) => { assert.equal(channel, "desktop-notifications:show"); handler = run; } },
+    ipcMain: { on: (channel, run) => { assert.equal(channel, "desktop-notifications:close-approval"); closeApproval = run; }, handle: (channel, run) => { assert.equal(channel, "desktop-notifications:show"); handler = run; } },
     Notification: Banner,
     nativeImage: { createFromBuffer: (buffer) => ({ isEmpty: () => buffer.length === 0, bytes: buffer.length }) },
     fetch: async (url) => { asked.push(url); const body = await picture(url); return { ok: body !== null, arrayBuffer: async () => new TextEncoder().encode(body ?? "").buffer }; },
@@ -35,8 +35,28 @@ function world({ shown = CLOUD, supported = true, mayNotify = true, picture = as
     reveal: () => log.push("reveal"), openPlace: (origin) => log.push(`place ${origin}`), now: () => at.now,
   });
   const fromPage = { sender: webContents, senderFrame: mainFrame };
-  return { ...installed, at, banners, log, asked, fromPage, webContents, show: (note = NOTE, event = fromPage) => handler(event, note) };
+  return { ...installed, closeApproval: () => closeApproval(fromPage), at, banners, log, asked, fromPage, webContents, show: (note = NOTE, event = fromPage) => handler(event, note) };
 }
+
+test("approval clicks carry one message or the inbox and a withdrawal only closes the approval", async () => {
+  const w = world();
+  const opened = [];
+  w.webContents.send = (_, target) => opened.push(target);
+  const tag = "ai-bot:approval";
+  await w.show({ ...NOTE, tag, approvalMessageId: "card-1" });
+  w.banners[0].emit("click");
+  await w.show({ ...NOTE, tag, approvalInbox: true });
+  w.banners[1].emit("click");
+  assert.deepEqual(opened, [
+    { botId: NOTE.botId, threadId: NOTE.threadId, approvalMessageId: "card-1" },
+    { botId: NOTE.botId, threadId: NOTE.threadId, approvalInbox: true },
+  ]);
+  await w.show();
+  await w.show({ ...NOTE, tag });
+  w.closeApproval();
+  assert.equal(w.banners[2].closed, false);
+  assert.equal(w.banners[3].closed, true);
+});
 
 test("a click with the place on screen raises the window and opens the thread", async () => {
   const w = world();

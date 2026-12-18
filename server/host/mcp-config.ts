@@ -1,7 +1,7 @@
 import { isRetiredAppServer, RETIRED_APP_MESSAGE } from "../../shared/retired-connected-apps.ts";
 import { userError, type UserError } from "../user-errors.ts";
 import { withMcpSignIn, type McpOAuthManager } from "../mcp-oauth.ts";
-import { githubMcp } from "../github/mcp-network.ts";
+import { githubMcp, remoteRoute } from "../github/mcp-network.ts";
 import { brokeredServer, type BrokerPath } from "../bot-box/broker-probe.ts";
 import { probeMcpServer, sendsCredentials, type McpProbeOptions, type McpProbeResult } from "../mcp-probe.ts";
 import { isRemoteMcpServer, mcpServerLimitError, mcpServerNotFound, parseStoredMcpServer, type McpRunsOn, type StoredMcpServer, type StoredRemoteMcpServer } from "../mcp-registry.ts";
@@ -60,6 +60,7 @@ export interface McpConfig {
   remove(name: string): McpConfigResult;
   /** A 200 carries the probe result as its body, failures included: only a refusal to probe is an error. */
   test(name: string, options: {
+    recheck?: boolean;
     asBot?: { id: string; cwd: string };
     signal: AbortSignal;
     /** A person's own connection, asked for only when the server is theirs; null when there is no one to answer for it. */
@@ -81,7 +82,7 @@ async function probeAsBots(path: BrokerPath, name: string, target: StoredRemoteM
   } finally {
     await brokered.done();
   }
-  if (result.ok || result.auth === "required" || signal.aborted || githubMcp(target.url)) return result;
+  if (result.ok || result.auth === "required" || signal.aborted || githubMcp(target.url) || options.handshakeOnly || (result.reason && result.reason !== "unreachable")) return result;
   const direct = await probeMcpServer(target, undefined, signal);
   return direct.ok
     ? { ok: false, reason: "unreachable", error: `Your bots can't reach this server: ${result.error.replace(/ Check [^.]*\.$/, "")} It answers when tested directly, so the fault is on our side, not in your settings: tell us with @devs in any chat.` }
@@ -241,7 +242,7 @@ export function createMcpConfig(deps: McpConfigDeps & { changed(): void }): McpC
       deps.connectionsChanged?.("removed");
       return saved(200);
     }),
-    test: async (name, { signal, person, asBot, lender }) => {
+    test: async (name, { signal, person, asBot, lender, recheck }) => {
       const raw = cfg.mcpServers?.[name];
       if (raw === undefined) return { status: 404, error: mcpServerNotFound(name) };
       const parsed = parseStoredMcpServer(name, raw);
@@ -279,7 +280,7 @@ export function createMcpConfig(deps: McpConfigDeps & { changed(): void }): McpC
             sentSignIn = true;
           }
         }
-        const options = { tryReadOnlyTool: true, ...(personal ? {} : appCatalog?.probeOptions(name, cataloged) ?? {}), ...(asBot ? { asBot } : isRemoteMcpServer(target) ? {} : { asBot: deps.probeAs?.(target) ?? {} }) };
+        const options = { tryReadOnlyTool: !recheck, ...(recheck && { handshakeOnly: true }), ...(personal ? {} : appCatalog?.probeOptions(name, cataloged) ?? {}), ...(asBot ? { asBot } : isRemoteMcpServer(target) ? {} : { asBot: deps.probeAs?.(target) ?? {} }) };
         const viaBots = isRemoteMcpServer(target) ? deps.botsPath?.() ?? null : null;
         const result = viaBots && isRemoteMcpServer(target)
           ? await probeAsBots(viaBots, name, target, signal, options)
@@ -288,6 +289,10 @@ export function createMcpConfig(deps: McpConfigDeps & { changed(): void }): McpC
           // Only a Bearer we sent and the server refused drops the sign-in; a probe that sent none must not sign anyone out.
           if (sentSignIn) oauth.markNeedsSignIn(name, target.url);
           else oauth.requireSignIn(name, target.url);
+        }
+        if (!result.ok && result.reason && isRemoteMcpServer(target)) {
+          const route = remoteRoute(target.url);
+          if (route) return { status: 200, body: { ...result, route: route.pipe ? "system" : route.proxy ? "environment" : "direct" } };
         }
         return { status: 200, body: result };
       } finally {

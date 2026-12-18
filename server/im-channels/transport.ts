@@ -1,12 +1,14 @@
 import { z } from "zod";
-import type { ChannelConnectionState, ImChannelId } from "../../shared/im-channels.ts";
+import type { ChannelConnectionState, FeishuIssue, ImChannelId } from "../../shared/im-channels.ts";
 
 export interface AppCredentials { appId: string; appSecret: string }
-export interface WeixinCredentials { botId: string; botToken: string; userId: string; baseUrl: string }
+export interface WeixinCredentials { botId: string; botToken: string; userId?: string; baseUrl: string }
 export type ChannelCredentials = AppCredentials | WeixinCredentials;
-export interface ReplyTarget { openId: string; contextToken?: string; sequence?: number }
-export interface PrivateTextMessage { messageId: string; chatId: string; openId: string; text: string; contextToken?: string }
+export interface ReplyTarget { group?: boolean; openId: string; contextToken?: string; sequence?: number }
+export interface PrivateTextMessage { group?: boolean; media?: import("./qq-content.ts").QqMedia[]; quote?: string; messageId: string; chatId: string; openId: string; text: string; contextToken?: string }
 export interface ChannelTransport {
+  qq?: import("./qq.ts").QqActions;
+  feishuIssue?(): FeishuIssue | undefined;
   start(): Promise<void>;
   close(): void;
   state(): ChannelConnectionState;
@@ -25,7 +27,7 @@ export function weixinOrigin(value: string): string {
   return url.origin;
 }
 export function channelCredentials(channel: ImChannelId, value: unknown): ChannelCredentials {
-  if (channel === "weixin") return z.object({ botId: z.string().min(1).max(200), botToken: z.string().min(1).max(4096), userId: z.string().min(1).max(200), baseUrl: z.string().transform(weixinOrigin) }).strict().parse(value);
+  if (channel === "weixin") return z.object({ botId: z.string().min(1).max(200), botToken: z.string().min(1).max(4096), userId: z.string().min(1).max(200).optional(), baseUrl: z.string().transform(weixinOrigin) }).strict().parse(value);
   return z.object({ appId: z.string().regex(channel === "feishu" ? /^cli_[0-9a-fA-F]{16}$/ : /^\d{5,30}$/), appSecret: z.string().min(1).max(2000) }).strict().parse(value);
 }
-export const channelIdentity = (credentials: ChannelCredentials): string => "appId" in credentials ? credentials.appId : `${credentials.botId}:${credentials.userId}`;
+export const channelIdentity = (credentials: ChannelCredentials): string | undefined => "appId" in credentials ? credentials.appId : credentials.userId && JSON.stringify([credentials.botId, credentials.userId]);

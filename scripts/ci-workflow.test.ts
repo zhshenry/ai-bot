@@ -193,6 +193,15 @@ describe("CI concurrency", () => {
     const guards = steps.find((step) => step.name === "Release preflight")!;
     expect(guards.if).toBeUndefined();
     expect(guards.run).toBe("pnpm release:preflight");
+    expect(guards.env?.AI_BOT_PREFLIGHT_PHASE).toBe("${{ contains(steps.scope.outputs.jobs, '\"release-verification\"') && 'quick' || 'full' }}");
+    const job = workflow.jobs["release-verification"];
+    const contracts = job.steps.find((step: {run?: string}) => step.run === "pnpm release:preflight --phase contracts");
+    expect(job.needs).toBe("static");
+    expect(job.steps[0].with["fetch-depth"]).toBe(0);
+    expect(workflow.jobs.gate.needs).toContain("release-verification");
+    for (const key of ["AI_BOT_PREFLIGHT_MATRIX", "AI_BOT_PREFLIGHT_ALL", "AI_BOT_PREFLIGHT_BASE"]) {
+      expect(contracts.env[key]).toBe(guards.env?.[key]?.replaceAll("steps.scope.", "needs.static."));
+    }
     expect(guards.env?.AI_BOT_PREFLIGHT_MATRIX).toBe("${{ contains(steps.scope.outputs.jobs, '\"vitest\"') && steps.scope.outputs.vitest_matrix || '' }}");
     const named = SOURCE_GUARDS;
     // A name vitest cannot match would silently drop that guard.

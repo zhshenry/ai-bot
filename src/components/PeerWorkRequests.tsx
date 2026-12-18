@@ -1,5 +1,6 @@
 import { useInboxPanel, useInboxView } from "@/state/inbox";
 import type { Bot } from "@/state/store";
+import { approvalRows } from "@/state/approval-reminders";
 import { workAsks } from "@/lib/peer-work";
 import { QuestionCard } from "./QuestionCard";
 import { InboxAnswer } from "./inbox/InboxAnswer";
@@ -9,7 +10,9 @@ import { optionsCardRow } from "./OptionsCardRow";
 import { isToolApproval } from "@/lib/tool-approvals";
 
 export function WorkWaitingPreview({ bot, fallback }: { bot: Bot; fallback: string }) {
-  const asks = workAsks(bot, useInboxView());
+  const view = useInboxView();
+  if (approvalRows(view).some(row => row.origin?.botId === bot.id && !row.origin.groupId)) return t("approval.reminder.waiting");
+  const asks = workAsks(bot, view);
   if (!asks.length) return fallback;
   if (asks.length > 1 || asks[0].secret || asks[0].card?.tool) return t("sidebar.attention.waiting", { count: asks.length });
   return t("sidebar.preview.waitingFor", { what: headlineOf(asks[0]) });

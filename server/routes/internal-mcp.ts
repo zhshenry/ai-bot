@@ -212,7 +212,7 @@ function list(deps: Deps): Outcome {
     })];
   });
   say(deps, { action: "list" }, ["server.mcp.listed"]);
-  return { status: 200, text: `MCP servers you can see (${rows.length}):\n${JSON.stringify(rows)}` };
+  return { status: 200, text: `MCP servers you can see (${rows.length}) (excludes QQ, WeChat and Feishu; use connection_info for messaging status):\n${JSON.stringify(rows)}` };
 }
 
 async function add(deps: Deps, name: string, fields: Record<string, unknown>, signal: AbortSignal, computer?: string): Promise<Outcome> {

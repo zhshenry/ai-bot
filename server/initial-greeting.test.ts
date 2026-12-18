@@ -5,7 +5,7 @@ import { initialGreeting, initialGreetingMessage, setupChoices, setupRequestLine
 describe("the line after Set me up", () => {
   it("is written in the app's language, by region, with English for any other", () => {
     expect(setupRequestLine("en")).toBe(
-      "Great. Tell me what you'd like help with, in your own words, and I'll set myself up for it. For example: \"sort my inbox every morning\" or \"research our competitors every week\".",
+      "Great. Tell me what you'd like help with. You can give me an ongoing role or just ask a question.",
     );
     expect(setupRequestLine("es-MX")).toBe(setupRequestLine("en"));
     expect(setupRequestLine("pt-BR")).toBe(setupRequestLine("en"));

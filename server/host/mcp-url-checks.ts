@@ -7,7 +7,7 @@
 // refuses the POST but answers a GET with an event stream speaks MCP's older HTTP+SSE transport and stays in too. Where
 // bots' turns are boxed the check goes through the credential broker, as their turns do, so the egress rules apply; it
 // never follows a redirect, so a server's keys never reach another address.
-import { githubFetch, githubRoute } from "../github/mcp-network.ts";
+import { remoteFetch, remoteRoute } from "../github/mcp-network.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -55,8 +55,8 @@ async function speaksSse(server: UrlServer, fetchImpl: typeof fetch, signal: Abo
 /** MCP's first request and nothing more: no tool list and no sign-in discovery, so a check reads nothing and costs the
  * server a request or two. `fetch`: how to reach it (a bot's broker); never one that follows redirects. */
 export async function initializeAnswer(server: RemoteMcpSpec, options: { fetch?: typeof fetch; timeoutMs?: number } = {}): Promise<UrlAnswer> {
-  const route = githubRoute(server.url);
-  const fetchImpl = options.fetch ?? withoutRedirects(route ? githubFetch(route) : fetch);
+  const route = remoteRoute(server.url);
+  const fetchImpl = options.fetch ?? withoutRedirects(route ? remoteFetch(server.url, route) : fetch);
   const signal = AbortSignal.timeout(options.timeoutMs ?? REMOTE_MCP_STARTUP_MS);
   const client = new RemoteMcpClient(server, { maxBytes: MAX_REMOTE_MCP_BYTES, fetch: fetchImpl });
   try {

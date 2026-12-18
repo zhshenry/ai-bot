@@ -1150,7 +1150,7 @@
     },
     {
       "name": "connection_info",
-      "description": "Check this Bot application and file limits before diagnosing tools or scheduling. Reports known reasons, not business success. Discover tools through MCP; never invent startup jitter or self-healing.",
+      "description": "Check this Bot's app and file limits before diagnosis or scheduling. For QQ, 微信 WeChat and 飞书 Feishu use messagingChannels for status, pairing and replies. Missing means unknown. Never infer disconnection from MCP lists or invent success or recovery.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -1317,6 +1317,10 @@
             "required": [
               "type"
             ]
+          },
+          "initial_state_json": {
+            "type": "string",
+            "description": "New schedule progress. No secrets."
           },
           "webhook_event_types": {
             "type": "array",

@@ -561,6 +561,20 @@ export function openCardRows(): Array<{ threadId: string; id: string; at: number
   ).all() as Array<{ threadId: string; id: string; at: number; card: string | null; fromBotId: string | null; copyOf: string | null }>;
 }
 
+export function recentInboxDecisions(since: number, limit: number) {
+  return db().prepare(
+    `SELECT thread_id AS threadId, id, at, json_extract(json, '$.from.botId') AS fromBotId,
+      json_extract(json, '$.card') AS card
+      FROM messages INDEXED BY messages_work_at WHERE ${WORK_KINDS} AND kind = 'options' AND at >= ?
+      AND json_extract(json, '$.card.requestId') IS NOT NULL
+      AND json_extract(json, '$.card.answered') IN ('allow', 'deny', 'answer')
+      AND coalesce(json_extract(json, '$.card.answeredBy.kind'), 'session') IN ('session', 'loopback')
+      AND coalesce(json_extract(json, '$.card.autoApplied'), 0) = 0
+      AND json_extract(json, '$.automation.copyOf') IS NULL AND json_extract(json, '$.helperIntro') IS NULL
+      AND json_extract(json, '$.inbox') IS NULL ORDER BY at DESC LIMIT ?`,
+  ).all(since, limit) as Array<{ threadId: string; id: string; at: number; card: string; fromBotId: string | null }>;
+}
+
 /** The conversations with a card asked since `since` that has not been answered, oldest first; the caller reads each card. */
 export function threadsWithCardsSince(since: number): string[] {
   const rows = db().prepare(

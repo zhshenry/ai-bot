@@ -364,6 +364,9 @@ export async function callTriggerTool(name: string, args: Json, context: ToolCal
 }
 
 async function changeTrigger(name: string, args: Json, context: ToolCallContext, submit: typeof request): Promise<ToolCallResult> {
+  if (args.initial_state_json != null && (args.action !== "create" || args.when !== "schedule" || typeof args.initial_state_json !== "string")) {
+    return { text: "initial_state_json requires a new scheduled task and a JSON string.", isError: true };
+  }
   const forBotId = typeof args.for_bot_id === "string" && args.for_bot_id.trim() ? args.for_bot_id.trim() : undefined;
   if (name === "trigger_info") {
     if (args.action !== undefined && args.action !== null && args.action !== "list") return { text: "trigger_info action is list.", isError: true };
@@ -414,8 +417,9 @@ async function listTriggers(args: Json, forBotId: string | undefined, context: T
   }
   if (r.trigger) return { ...grantedBearer(r.address ?? (jsonRecord(r.trigger) ? r.trigger.address : undefined)), text: `Trigger (${clock}):\n${JSON.stringify(r.trigger, null, 2)}${r.address ? `\nPrivate address: ${JSON.stringify(r.address)}` : ""}${r.addressRefused ? `\n${String(r.addressRefused)}` : ""}` };
   const triggers = Array.isArray(r.triggers) ? r.triggers : [];
-  if (!triggers.length) return { text: `This bot has no triggers. Current time: ${now}. Timezone: ${timeZone}.` };
-  return { text: `This bot's triggers (${clock}):\n${JSON.stringify(triggers, null, 2)}` };
+  const progress = forBotId ? "" : " For recurring checks, pass a known non-secret baseline in initial_state_json (JSON object up to 32 KiB) only when creating a local schedule. Instruct runs to use routine_state_read then routine_state_update after a complete check. With no baseline, initialize on first success. Explain storage and requested outputs. Never create tracking files or edit the role.";
+  if (!triggers.length) return { text: `This bot has no triggers. Current time: ${now}. Timezone: ${timeZone}.${progress}` };
+  return { text: `This bot's triggers (${clock}):${progress}\n${JSON.stringify(triggers, null, 2)}` };
 }
 
 async function createTrigger(args: Json, forBotId: string | undefined, context: ToolCallContext, submit: typeof request): Promise<ToolCallResult> {
@@ -451,7 +455,8 @@ async function createTrigger(args: Json, forBotId: string | undefined, context: 
     if (fields.eventTypes) return { text: "webhook_event_types applies only to when=webhook.", isError: true };
     if (fields.payloadFilter) return { text: "webhook_payload_filter applies only to when=webhook.", isError: true };
     const { eventTypes: _unused, payloadFilter: _unusedFilter, ...routine } = fields;
-    return submit({ action: "create", kind: "schedule", routine, ...(forBotId ? { forBotId } : {}) }, context, `Created ${label}`);
+    const initial = args.initial_state_json == null ? {} : { initialStateJson: args.initial_state_json };
+    return submit({ action: "create", kind: "schedule", routine: { ...routine, ...initial }, ...(forBotId ? { forBotId } : {}) }, context, `Created ${label}`);
   }
   const misplaced = SCHEDULE_ONLY.find((key) => args[key] !== undefined && args[key] !== null);
   if (misplaced) return { text: `A webhook trigger fires when its link is called, so it takes no ${misplaced}.`, isError: true };

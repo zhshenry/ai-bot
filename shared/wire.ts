@@ -192,10 +192,8 @@ export interface WireTask extends InboxTask, HandoffStatusField {
   cacheKeepWarm?: CacheKeepWarmStatus;
   /** the folder this task's turns run in, pinned on its first turn; one in its own folder moves to its bot's working folder. */
   cwd?: string | null;
-  /** Set me up was pressed here (server/setup-request.ts): the person's next line in this conversation runs as a
-   * setup request. Server-owned; a client only shows it. `by`: who pressed, where several people share the place (their
-   * reactor key); only their next line takes it, and only they see its chip. */
-  setupRequest?: { at: number; by?: string };
+  /** A welcome-card choice awaiting its sender's message. Only a preset is an explicit setup request. */
+  setupRequest?: { at: number; by?: string; picked?: true };
 }
 
 /** One thread's keep-warm window as a client shows it. Times are epoch ms. */
@@ -478,6 +476,8 @@ export interface WireMessage extends ServerTextLine, HelperIntroField, SetupCard
   settingsCard?: import("./app-settings.ts").SettingsCardData;
   /** A person's line Set me up turned into a setup request: the bot reads it as `/setup <text>`; the chat shows `text`. */
   setupRequest?: true;
+  /** Free-form answer to the welcome card. Its words alone determine intent. */
+  setupGuide?: true;
   /** app rows (kind "app"): bot HTML or an MCP server's UI. `text` is always the readable fallback. */
   app?: AppPayload;
   /** user rows sent by an app's ui/message: the app row that sent them. Every client draws "Sent from <title>". */

@@ -53,6 +53,14 @@ describe("setupModeActive", () => {
 });
 
 describe("setupSystemPrompt", () => {
+  it("treats free text as a question, a one-off task or a role according to the person's words", () => {
+    const guide = setupSystemPrompt(false, { guide: { askTool: "ask_user" }, chief: true });
+    expect(guide).not.toContain("explicitly asked you to set yourself up");
+    for (const phrase of ["greetings and questions", "one-off tasks just once", "Respect cancellation", "ask once using ask_user",
+      "Wait for their answer", "Only for an explicit lasting request", "Chief of Staff"]) expect(guide).toContain(phrase);
+    expect(setupSystemPrompt(false, { guide: {} })).toContain("ask once in chat");
+    expect(setupSystemPrompt(true, { guide: {} })).toContain("explicitly asked you to set yourself up");
+  });
   it("is empty when not active, regardless of the skills option", () => {
     expect(setupSystemPrompt(false, {})).toBe("");
     expect(setupSystemPrompt(false, { skills: true })).toBe("");

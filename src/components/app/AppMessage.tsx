@@ -78,6 +78,7 @@ export function AppMessage({ botId, botName, threadId, message, pool, room }: {
   room?: boolean;
 }) {
   const payload = message.app;
+  if (payload?.source === "mcp" && !payload.doc && !payload.done) return null;
   if (!isAppPayload(payload) || !threadId) {
     return message.text
       ? <div className="chat-text w-fit max-w-[min(42rem,78%)] rounded-2xl bg-card px-4 py-2.5 text-[15px] leading-relaxed whitespace-pre-wrap text-ink">{message.text}</div>
@@ -277,6 +278,7 @@ function AppRow({ botId, botName, threadId, message, payload, pool, room }: {
   // The compact card clips the page at its natural size, so it reads as a preview of the real thing.
   const previewHeight = height + (titled ? CARD_TITLE_HEIGHT : 0);
   const boxHeight = compact ? Math.min(previewHeight, PAGE_PREVIEW_HEIGHT) : height;
+  if (payload.source === "mcp" && noPage && !payload.done) return null;
   const body = collapsed ? null : fullScreen && current ? (
     <div data-app-box className={cn("relative w-full", bordered && !compact && "border-t border-ink/[0.08]")} style={{ height: boxHeight }}>
       {compact
@@ -284,7 +286,7 @@ function AppRow({ botId, botName, threadId, message, payload, pool, room }: {
         : <AppPlaceholder height={boxHeight} open={() => setFullScreen(false)} label={t("chat.preview.exitFullScreen")} />}
     </div>
   ) : noPage ? (
-    message.text ? <div dir="auto" className={cn("line-clamp-6 whitespace-pre-wrap text-[13px] leading-[18px] text-ink-secondary", compact ? "px-4 pt-3" : bordered ? "px-4 pb-3" : "pb-2")}>{message.text}</div> : null
+    payload.source !== "mcp" && message.text ? <div dir="auto" className={cn("line-clamp-6 whitespace-pre-wrap text-[13px] leading-[18px] text-ink-secondary", compact ? "px-4 pt-3" : bordered ? "px-4 pb-3" : "pb-2")}>{message.text}</div> : null
   ) : (
     <div data-app-box className={cn("relative w-full", compact && "overflow-hidden", bordered && !compact && "border-t border-ink/[0.08]", point.pointing && "ring-2 ring-inset ring-accent/60")}
       // The whole card opens the page, so the keyboard must not reach what the preview shows underneath it.

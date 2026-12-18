@@ -155,4 +155,21 @@ describe("a long chat on screen", () => {
     expect(rows).toEqual(new Set(["live:live-item", "b-saved"]));
     expect(renderedSince(mark).filter((entry) => entry.component === "TurnNarrationRun"), "a folded turn above").toEqual([]);
   });
+
+  it("keeps each outgoing bubble mounted when the server confirms identical sends", async () => {
+    const text = "Same question";
+    let parentId: string | null = null;
+    for (const sendId of ["first", "second"]) {
+      flushSync(() => dispatch({ type: "send", botId: "b", threadId: "b-thread", text, sendId }));
+      const bubble = document.querySelector(`[data-mid="optimistic-${sendId}"] [data-look="message-user"]`);
+      expect(bubble?.textContent).toContain(text);
+      await send({ kind: "message", threadId: "b-thread", message: {
+        id: `saved-${sendId}`, parentId, sendId, role: "user", kind: "text", at: Date.now(), text,
+      } });
+      const saved = document.querySelector(`[data-mid="saved-${sendId}"] [data-look="message-user"]`);
+      expect(saved).toBe(bubble);
+      parentId = `saved-${sendId}`;
+    }
+    expect(document.querySelectorAll('[data-mid^="saved-"] [data-look="message-user"]')).toHaveLength(2);
+  });
 });

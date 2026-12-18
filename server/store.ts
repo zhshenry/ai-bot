@@ -468,6 +468,7 @@ export class Store {
           delete task.approvalMode;
           botsMigrated = true;
         }
+        if (task.setupRequest) { delete task.setupRequest; botsMigrated = true; }
         if (task.busy !== undefined || task.activity !== undefined || task.turnStartedAt !== undefined) botsMigrated = true;
         task.busy = false;
         task.activity = "idle";

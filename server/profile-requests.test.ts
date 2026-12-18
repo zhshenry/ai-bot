@@ -106,6 +106,14 @@ function harness(options: { name: string; chiefOfStaff?: boolean }) {
 }
 
 describe("ProfileRequestService", () => {
+  it("requires separate confirmation before adding a task tracking file to the role", () => {
+    const { store, bot } = harness({ name: "Scout" });
+    const service = new ProfileRequestService({ store, autoApply: () => "full-access" });
+    const proposal = service.submit({ botId: bot.id, threadId: bot.threadId, changes: { soul: "上次看到的状态记在工作区的 freefall-watch-state.json。" }, reason: "巡检" });
+    expect(bot.soul).toBe("");
+    expect(proposal.state).toBe("pending");
+    expect(store.messagesFor(bot.threadId)[0]?.card?.requestId).toBe(proposal.requestId);
+  });
   it("limits new public descriptions to 140 characters while keeping standing instructions unchanged", () => {
     const { store, bot } = harness({ name: "Scout" });
     store.patchBot(bot.id, { soul: "Keep this role." });

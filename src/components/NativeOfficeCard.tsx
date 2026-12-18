@@ -4,8 +4,6 @@ import { NATIVE_OFFICE_APPS, type NativeOfficeApp, type NativeOfficeStatus } fro
 import { api } from "@/state/api";
 import { t } from "@/lib/i18n";
 import { useActiveLocale } from "@/lib/use-active-locale";
-import { AppBotAccess } from "./AppBotAccess";
-import type { McpServerListing } from "./mcp-draft";
 import { AppCatalogRow } from "./AppCatalogRow";
 import { AppDetailSection } from "./AppDetailSection";
 import { CompanyCliControls } from "./CompanyCliControls";
@@ -14,14 +12,13 @@ export { NATIVE_OFFICE_APPS };
 export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = false }: { id: NativeOfficeApp; refreshKey: number; onConnection(id: NativeOfficeApp, connected: boolean): void; onOpen?(): void; page?: boolean }) {
   const locale = useActiveLocale();
   const endpoint = `/api/native-office/${id}`, label = t(`nativeOffice.${id}`);
-  const [status, setStatus] = useState<NativeOfficeStatus | null>(null), [servers, setServers] = useState<McpServerListing[]>([]);
+  const [status, setStatus] = useState<NativeOfficeStatus | null>(null);
   const [open, setOpen] = useState(false), [path, setPath] = useState(""), [busy, setBusy] = useState(false), [failed, setFailed] = useState(false);
-  const [accessFailed, setAccessFailed] = useState(false);
   const mounted = useRef(false), pending = useRef(false), version = useRef(0), login = useRef<string | undefined>(undefined);
   const active = useRef<AbortController | null>(null);
   const report = useRef(onConnection); report.current = onConnection;
   useEffect(() => {
-    mounted.current = true; const controller = new AbortController(); active.current = controller; let timer: ReturnType<typeof setTimeout>, accessTimer: ReturnType<typeof setTimeout>;
+    mounted.current = true; const controller = new AbortController(); active.current = controller; let timer: ReturnType<typeof setTimeout>;
     const poll = async () => {
       const generation = version.current;
       try {
@@ -32,18 +29,8 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
       } catch { if (!controller.signal.aborted && generation === version.current) setFailed(true); }
       finally { if (!controller.signal.aborted) timer = setTimeout(poll, 3000); }
     };
-    const pollAccess = async () => {
-      const generation = version.current;
-      try {
-        if (!pending.current) {
-          const listed = await api<{ servers: McpServerListing[] }>("/api/mcp/servers", { signal: controller.signal, timeoutMs: 15_000, background: true });
-          if (!controller.signal.aborted && generation === version.current) { setServers(listed.servers); setAccessFailed(false); }
-        }
-      } catch { if (!controller.signal.aborted && generation === version.current) setAccessFailed(true); }
-      finally { if (!controller.signal.aborted) accessTimer = setTimeout(pollAccess, 3000); }
-    };
-    void poll(); void pollAccess();
-    return () => { mounted.current = false; controller.abort(); clearTimeout(timer); clearTimeout(accessTimer); if (login.current) void api(endpoint + "/login", { method: "DELETE", body: JSON.stringify({ id: login.current }), timeoutMs: 5000 }).catch(() => {}); };
+    void poll();
+    return () => { mounted.current = false; controller.abort(); clearTimeout(timer); if (login.current) void api(endpoint + "/login", { method: "DELETE", body: JSON.stringify({ id: login.current }), timeoutMs: 5000 }).catch(() => {}); };
   }, [endpoint, id, refreshKey]);
   async function change(method: string, suffix = "", body?: unknown, choose = false) {
     if (pending.current || !active.current) return;
@@ -64,7 +51,7 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
     finally { pending.current = false; if (mounted.current) setBusy(false); }
   }
   const Icon = id === "welink" ? MessageCircle : BriefcaseBusiness;
-  const server = servers.find(server => server.name === id), waiting = status?.login?.state === "waiting";
+  const waiting = status?.login?.state === "waiting";
   const configured = status?.configured ?? status?.connected, auth = status?.auth;
   const connected = status?.connected === true && !waiting && !failed;
   const installing = !!status?.cliInstall && ["checking", "downloading", "verifying"].includes(status.cliInstall.phase);
@@ -91,7 +78,6 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
       {configured && auth && !waiting && ["needs-login", "account-changed"].includes(auth.state) && <button type="button" className="ui-button ui-button-sm mt-2" disabled={busy || installing} onClick={() => void change("POST", "/login")}>{t("nativeOffice.reauthorize")}</button>}
       {configured && auth && !waiting && ["client-closed", "unavailable"].includes(auth.state) && <button type="button" className="ui-button ui-button-sm mt-2" disabled={busy} onClick={() => void change("POST", "/check")}>{t("nativeCli.rescan")}</button>}
       {(failed || status?.problem) && <p role="alert" className="mt-2 text-danger">{t(status?.problem === "missing" ? "nativeOffice.missing" : status?.problem === "needs-login" ? `nativeOffice.${id}Login` : "nativeOffice.error")}</p>}
-      {accessFailed && configured && <p role="alert" className="mt-2 text-danger">{t("nativeOffice.accessError")}</p>}
       {auth && (auth.lastReadyAt || auth.lastRecovery || auth.nextRetryAt) && <details className="mt-2"><summary className="cursor-pointer">{t("nativeOffice.connectionRecord")}</summary><dl className="mt-2 space-y-1">
         {auth.lastReadyAt && <div><dt className="inline">{t("nativeOffice.lastReady")} </dt><dd className="inline">{new Date(auth.lastReadyAt).toLocaleString(locale)}</dd></div>}
         {auth.lastRecovery && <div><dt className="inline">{t("nativeOffice.lastRecovery")} </dt><dd className="inline">{t(`nativeOffice.recovery.${auth.lastRecovery.result}`)} · {new Date(auth.lastRecovery.at).toLocaleString(locale)}</dd></div>}
@@ -109,7 +95,6 @@ export function NativeOfficeCard({ id, refreshKey, onConnection, onOpen, page = 
         {!configured && status.cliSelectedPath && status.cliSelectedPath !== status.cliPath && <p role="alert">{t(status.cliPath ? "welinkCli.fallback" : "welinkCli.invalidSaved")}</p>}
       </>}
       {!page && <details className="mt-1"><summary className="cursor-pointer">{t("hostedMcp.access")}</summary><p className="mt-2 leading-relaxed">{t(id === "welink" ? "nativeOffice.welinkAccess" : "nativeOffice.weclawAccess")}</p></details>}
-      {configured && server && <AppBotAccess app={label} access={{ kind: "mcp", server, servers }} disabled={busy} />}
     </div>
     </AppDetailSection>
     {page && <AppDetailSection kind="tips"><p>{t(id === "welink" ? "nativeOffice.welinkAccess" : "nativeOffice.weclawAccess")}</p></AppDetailSection>}

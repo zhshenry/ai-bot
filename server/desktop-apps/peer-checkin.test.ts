@@ -16,6 +16,13 @@ import { WORKBUDDY_MCP_TOOLS } from "../../shared/workbuddy.ts";
 import { DESKTOP_PEER_READ_TOOLS } from "../../shared/desktop-peer.ts";
 import { peerCredential } from "./peer-checkin-auth.ts";
 
+const poll = vi.hoisted(() => ({ wait: undefined as undefined | (() => Promise<void>) }));
+vi.mock("node:timers/promises", async importOriginal => {
+  const timers = await importOriginal<typeof import("node:timers/promises")>();
+  return { ...timers, setTimeout: (...args: Parameters<typeof timers.setTimeout>) =>
+    poll.wait && args[0] === 1500 ? poll.wait() : timers.setTimeout(...args) };
+});
+
 const cleanup: Array<() => Promise<void>> = [];
 afterEach(async () => { vi.restoreAllMocks(); for (const close of cleanup.splice(0)) await close(); });
 async function fixture(id: DesktopPeerId = "trae-cn-desktop", authorize = true) {
@@ -163,10 +170,22 @@ test("status explicitly reports a Bot's read-only scope instead of promising an 
 
 test("an empty successful Qoder poll remains waiting instead of failing the browser login", async () => {
   const f = await fixture("qoder-cn-desktop", false); f.provider.state.approved = false; f.provider.state.pending200 = true;
-  await f.use.signin!.start(randomUUID());
-  await vi.waitFor(() => expect(f.provider.calls.some(call => call.path.endsWith("/deviceToken/poll"))).toBe(true));
-  expect(f.use.signin!.current().login?.state).toBe("waiting"); f.provider.state.approved = true;
+  let resume!: () => void;
+  const next = new Promise<void>(resolve => { resume = resolve; });
+  const waiting = vi.fn(() => next);
+  poll.wait = waiting;
+  try {
+    await f.use.signin!.start(randomUUID());
+    await vi.waitFor(() => expect(waiting).toHaveBeenCalledOnce());
+    expect(f.provider.calls.filter(call => call.path.endsWith("/deviceToken/poll"))).toHaveLength(1);
+    expect(f.use.signin!.current().login?.state).toBe("waiting");
+    f.provider.state.approved = true;
+  } finally {
+    poll.wait = undefined;
+    resume();
+  }
   await vi.waitFor(() => expect(f.use.signin!.current().connected).toBe(true), { timeout: 4000 });
+  expect(f.provider.calls.filter(call => call.path.endsWith("/deviceToken/poll"))).toHaveLength(2);
 });
 
 test("TRAE accepts an escaped authCodeInfo while retaining its exact trace check", async () => {

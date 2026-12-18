@@ -33,7 +33,7 @@ import { activateExistingWindow, releaseSingleInstanceLock } from "./single-inst
 import { bootFailureMessage, listeningSignal, pollServerIdentity, SERVER_BOOT_TIMEOUT_MS, SERVER_LISTENING_GRACE_MS } from "./server-boot-probe.mjs";
 import { createServerSupervisor } from "./server-supervisor.mjs";
 import { createNetworkEnvironment } from "./network-environment.mjs";
-import { startGithubMcpNetwork } from "./github-mcp-network.mjs";
+import { gitFallback, startGithubMcpNetwork } from "./github-mcp-network.mjs";
 import { installDesktopIsland } from "./desktop-island.mjs";
 import { installFeedback } from "./feedback-ipc.mjs";
 import { serverChildLaunch } from "./server-child-launch.mjs";
@@ -553,7 +553,7 @@ async function startServerOn(port, dataDir = runningDataDir ?? startupEnvironmen
   delete childEnv.AI_BOT_SERVER_COMPILE_CACHE;
   if (compileCacheDir) childEnv.AI_BOT_SERVER_COMPILE_CACHE = compileCacheDir;
   const githubNetwork = process.platform === "win32"
-    ? await startGithubMcpNetwork(session.fromPartition("ai-bot-github-mcp", { cache: false })).catch(() => null) : null;
+    ? await startGithubMcpNetwork(session.fromPartition("ai-bot-github-mcp", { cache: false }), gitFallback(session)).catch(() => null) : null;
   delete childEnv.AI_BOT_GITHUB_PIPE;
   if (process.platform === "win32") childEnv.AI_BOT_GITHUB_PIPE = githubNetwork?.id ?? "unavailable";
   slog(`fork ${entry} port=${port}`); launchRecord.mark("serverForked");
@@ -1566,6 +1566,11 @@ ipcMain.handle("window:state", (event) => {
   return { maximized: Boolean(win && !win.isDestroyed() && win.isMaximized()) };
 });
 
+ipcMain.handle("desktop:open-codex-thread", localOnly("desktop:open-codex-thread", async (_event, id) => {
+  if (typeof id !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) return false;
+  await shell.openExternal(`codex://threads/${id}`);
+  return true;
+}));
 // Links resolved after Chromium's click gesture ended would be blocked as popups via window.open.
 ipcMain.handle("desktop:open-external", localOnly("desktop:open-external", async (_event, rawUrl) => {
   await shell.openExternal(externalLinkUrl(rawUrl));

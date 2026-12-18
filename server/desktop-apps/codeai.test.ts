@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -50,6 +50,68 @@ test("a lost native CodeAI creation keeps its admitted ID and never sends a repl
   await expect(f.apps.run("codeai-desktop", "Invalid", f.parent, signal(), async () => ({ behavior: "deny" }), undefined, undefined, { create: true, threadId: target.sessionId, projectPath: f.dir })).rejects.toThrow(/existing/);
 });
 
+async function createChat(f: Awaited<ReturnType<typeof codingFixture>>, abort = signal()) {
+  return f.apps.run("codeai-desktop", "Hello", f.parent, abort, async () => ({ behavior: "deny" }), undefined, undefined, { create: true, projectPath: f.dir });
+}
+
+test("late CodeAI indexing retries only the list, then binds the exact chat", async () => {
+  const f = await codingFixture(); f.provider.state.hideCreated = 2; f.provider.state.closeAfterResult = true;
+  const result = await createChat(f);
+  expect(result.ok).toBe(true);
+  expect(JSON.parse(result.text)).toMatchObject({ createdConversation: { execution: "completed", persisted: true, id: "codeai-created-chat" } });
+  expect(JSON.parse((await f.query("bindings")).text).threads).toHaveLength(1);
+  expect(f.provider.actions.map(row => row.action)).toEqual(["send_message"]);
+  expect(f.provider.calls.some(c => c.path.endsWith("/messages"))).toBe(false);
+});
+
+test("a malformed index cannot erase the native result or grant a binding", async () => {
+  const f = await codingFixture(); f.provider.sessions[0].id = "";
+  const result = await createChat(f);
+  expect(result.ok).toBe(true);
+  expect(JSON.parse(result.text).createdConversation).toMatchObject({ execution: "completed", persisted: false });
+  expect(JSON.parse((await f.query("bindings")).text).threads).toEqual([]);
+  expect(f.provider.actions).toHaveLength(1);
+});
+
+test("an unindexed CodeAI success is still complete, with no auto-binding or resubmission", async () => {
+  const f = await codingFixture(); f.provider.state.hideCreated = 20;
+  const result = await createChat(f);
+  expect(result.ok).toBe(true);
+  expect(JSON.parse(result.text)).toMatchObject({ createdConversation: { execution: "completed", persisted: false } });
+  expect(JSON.parse((await f.query("bindings")).text).threads).toEqual([]);
+  expect(f.provider.actions).toHaveLength(1);
+  expect(f.provider.calls.filter(c => c.path === "/api/sessions")).toHaveLength(4);
+}, 12000);
+
+test.each([["taskError", "failed"], ["reset", "unknown"], ["dropChat", "unknown"]] as const)("CodeAI %s has a distinct outcome", async (flag, execution) => {
+  const f = await codingFixture(); f.provider.state[flag] = true;
+  const result = await createChat(f);
+  expect(result.ok).toBe(false);
+  expect(JSON.parse(result.text)).toMatchObject({ createdConversation: { execution, persisted: true } });
+  expect(result.text).not.toContain("PRIVATE_DIAGNOSTICS");
+  if (flag === "taskError") expect(result.text).toContain("PROCESS_ERROR");
+  expect(f.provider.actions).toHaveLength(1);
+});
+
+test("revoking access during index propagation prevents binding and any further checks", async () => {
+  const f = await codingFixture(); f.provider.state.hideCreated = 10;
+  const result = createChat(f);
+  await expect.poll(() => f.provider.state.hideCreated).toBe(9);
+  f.bot.mcpServers = [];
+  await expect(result).rejects.toThrow(/cannot use/);
+  f.bot.mcpServers = ["codeai"];
+  expect(JSON.parse((await f.query("bindings")).text).threads).toEqual([]);
+  expect(f.provider.state.hideCreated).toBe(9);
+  expect(f.provider.actions).toHaveLength(1);
+});
+
+test("a failing process overrides an earlier completion notification", async () => {
+  const f = await codingFixture(); f.provider.state.exitCode = 1;
+  const result = await createChat(f);
+  expect(JSON.parse(result.text).createdConversation.execution).toBe("failed");
+  expect(result.ok).toBe(false);
+});
+
 async function codingFixture() {
   const f = await fixture(); await f.connection.connect(signal());
   const bot = { id: "codeai-manager", mcpServers: ["codeai"], toolScope: {} as unknown };
@@ -58,8 +120,89 @@ async function codingFixture() {
   const parent: SendTurnInput = { botId: bot.id, threadId: "owned-parent-chat", text: "Continue my chosen CodeAI chat" };
   const query = (action: "bind" | "unbind" | "read" | "bindings") => apps.conversations!({ application: "codeai-desktop", action, threadId: target.sessionId }, parent, signal());
   const run = (abort = signal(), answer: Parameters<typeof apps.run>[4] = async () => ({ behavior: "deny" })) => apps.run("codeai-desktop", "owned continuation task", parent, abort, answer, undefined, undefined, { threadId: target.sessionId });
-  return { ...f, apps, bot, parent, query, run };
+  return { ...f, coding, apps, bot, parent, query, run };
 }
+
+test("a linked CodeAI window quietly indexes a confirmed creation and opens only a bound, matching, authorized chat", async () => {
+  const f = await codingFixture(), events: unknown[] = [], revision = f.connection.revision();
+  const state = await f.connection.linkWindow(signal(), async () => ({
+    ...f.source, alive: true, dispose() { events.push("disposed"); },
+    async probe() { return { open: true, sync: true }; },
+    async request(event, check) { check(); events.push(event); return true; },
+  }));
+  expect(state.windowLinked).toBe(true);
+  expect(state.windowCapabilities).toEqual({ open: true, sync: true });
+  expect(f.connection.revision()).toBe(revision);
+  const result = await f.apps.run("codeai-desktop", "Hello", f.parent, signal(), async () => ({ behavior: "deny" }), undefined, undefined, { create: true, projectPath: f.dir });
+  const id = "codeai-created-chat";
+  expect(JSON.parse(result.text)).toMatchObject({ desktopHistory: "indexed", createdConversation: { id, persisted: true } });
+  expect(events).toEqual([{ kind: "sync", project: f.dir, id }]);
+  const open = (bot = f.bot.id, project = f.dir) => f.coding.openChat(bot, id, project, signal());
+  expect(await open("someone-else")).toBe(false);
+  expect(await open(f.bot.id, "C:/another")).toBe(false);
+  expect(await open()).toBe(true);
+  f.bot.mcpServers = [];
+  await expect(open()).rejects.toThrow("cannot use");
+  f.bot.mcpServers = ["codeai"];
+  f.provider.sessions.find(row => row.id === id)!.projectPath = "C:/changed";
+  await expect(open()).rejects.toThrow("changed");
+  expect(events).toHaveLength(2);
+  expect(events[1]).toEqual({ kind: "open", id, project: f.dir });
+  await f.connection.disconnect();
+  expect(events.at(-1)).toBe("disposed");
+  expect(f.provider.actions).toHaveLength(1);
+});
+
+test("a failed CodeAI history refresh cannot downgrade completion, retry submission or open a window", async () => {
+  const f = await codingFixture(), events: string[] = [];
+  await f.connection.linkWindow(signal(), async () => ({
+    ...f.source, alive: true, dispose() {},
+    async probe() { return { open: true, sync: false }; },
+    async request(event) { events.push(event.kind); throw new Error("closed"); },
+  }));
+  const result = await f.apps.run("codeai-desktop", "Hello", f.parent, signal(), async () => ({ behavior: "deny" }), undefined, undefined, { create: true, projectPath: f.dir });
+  expect(result.ok).toBe(true);
+  expect(JSON.parse(result.text)).toMatchObject({ desktopHistory: "unverified", createdConversation: { persisted: true, execution: "completed" } });
+  expect(events).toEqual(["sync"]);
+  expect(f.provider.actions).toHaveLength(1);
+});
+
+test("window capabilities follow renderer upgrades, probe errors and restarts independently of the ordinary connection", async () => {
+  const f = await codingFixture(), revision = f.connection.revision();
+  let alive = true, sync = false;
+  const probe = vi.fn(async () => ({ open: true, sync }));
+  const state = await f.connection.linkWindow(signal(), async () => ({
+    ...f.source, get alive() { return alive; }, dispose() {}, probe,
+    async request() { throw new Error("status must not dispatch actions"); },
+  }));
+  expect(state.windowCapabilities).toEqual({ open: true, sync: false });
+  sync = true;
+  expect((await f.connection.status()).windowCapabilities).toEqual({ open: true, sync: true });
+  probe.mockRejectedValueOnce(new Error("navigation"));
+  expect(await f.connection.status()).toMatchObject({ connected: true, windowLinked: true, windowCapabilities: undefined });
+  alive = false;
+  expect(await f.connection.status()).toEqual({ supported: true, configured: true, connected: true });
+  expect(f.connection.revision()).toBe(revision);
+});
+
+test("CodeAI window routes reject remote and service requests and refuse arbitrary launch parameters", async () => {
+  const f = await fixture(), calls: string[] = [];
+  const route = codeAIRoutes(f.connection, async (_bot, id) => { calls.push(id); return true; });
+  const invoke = async (options: Record<string, unknown>) => {
+    let status = 0;
+    await route({ method: "POST", path: "/api/codeai/open", auth: { kind: "loopback" },
+      req: { headers: { host: "localhost", origin: "http://localhost" } }, res: { setHeader() {}, once() {}, off() {} },
+      readBody: async () => ({ botId: "bot", sessionId: "selected" }), json: (_: unknown, code: number) => { status = code; }, ...options } as never);
+    return status;
+  };
+  expect(await invoke({ auth: { kind: "session", scopes: ["admin"] } })).toBe(403);
+  expect(await invoke({ path: "/api/codeai/window", auth: { kind: "loopback", trust: "service" } })).toBe(403);
+  expect(await invoke({ req: { headers: { host: "localhost", origin: "http://other" } } })).toBe(403);
+  expect(await invoke({ req: { headers: { "x-ai-bot-companion": "1", "sec-fetch-site": "same-origin" } } })).toBe(403);
+  expect(await invoke({ readBody: async () => ({ botId: "bot", sessionId: "x", executable: "unexpected" }) })).toBe(400);
+  expect(await invoke({})).toBe(200);
+  expect(calls).toEqual(["selected"]);
+});
 
 const rename = { application: "codeai-desktop", action: "rename", threadId: target.sessionId, title: "原生标题" } as const;
 test("CodeAI verifies the renamed summary after confirmation and rejects revoked or stale targets", async () => {

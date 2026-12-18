@@ -70,6 +70,7 @@ const TRIGGER_FIELDS_SCHEMA = {
       "Complete steps for each run, which does NOT see this conversation, in the person's plain words (\"draft a reply\"), never \"event data\", \"payload\", \"webhook\" or \"trigger\". Put judgement here, e.g. \"if it is not about an order, stop\". At most 20000 characters.",
   },
   schedule: { ...ROUTINE_SCHEDULE_SCHEMA, description: `when=schedule: ${ROUTINE_SCHEDULE_SCHEMA.description}` },
+  initial_state_json: { type: "string", description: "New schedule progress. No secrets." },
   webhook_event_types: {
     type: "array",
     maxItems: 20,
@@ -582,7 +583,7 @@ const TOOL_DEFINITIONS = [
   },
   {
     name: "connection_info",
-    description: "Check this Bot application and file limits before diagnosing tools or scheduling. Reports known reasons, not business success. Discover tools through MCP; never invent startup jitter or self-healing.",
+    description: "Check this Bot's app and file limits before diagnosis or scheduling. For QQ, 微信 WeChat and 飞书 Feishu use messagingChannels for status, pairing and replies. Missing means unknown. Never infer disconnection from MCP lists or invent success or recovery.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
   {

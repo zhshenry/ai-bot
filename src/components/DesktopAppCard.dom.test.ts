@@ -8,7 +8,6 @@ import type { DesktopPeerStatus } from "../../shared/desktop-peer";
 
 const fixture = vi.hoisted(() => ({ api: vi.fn() }));
 vi.mock("@/state/api", () => ({ api: fixture.api }));
-vi.mock("./AppBotAccess", () => ({ AppBotAccess: () => null }));
 import { DesktopAppCard } from "./DesktopAppCard";
 
 let host: HTMLDivElement, root: Root;
@@ -94,4 +93,20 @@ it("aborts a pending connection-state read when details close", async () => {
   await act(async () => root.render(createElement(DesktopAppCard, { id: "trae-cn-desktop" })));
   const signal = fixture.api.mock.calls[0][1].signal as AbortSignal;
   await act(async () => root.render(null)); expect(signal.aborted).toBe(true);
+});
+
+it.each(["zh", "en"] as const)("connects OfficeAce separately without check-in or employee assistant access in %s", async locale => {
+  setLocale(locale);
+  await act(async () => root.render(createElement(DesktopAppCard, { id: "officeace-desktop" })));
+  expect(host.textContent).toContain(t("officeAce.name"));
+  expect(host.textContent).toContain(t("officeAce.tips"));
+  expect(host.textContent).toContain("1.11.0");
+  expect(host.querySelector("[data-peer-checkin-status]")).toBeNull();
+  expect(host.querySelectorAll("button")).toHaveLength(1);
+  fixture.api.mockResolvedValueOnce({ ...disconnected, connected: true, state: "ready", account: "owner", version: "1.11.0" });
+  await act(async () => host.querySelector<HTMLButtonElement>("[data-app-action]")!.click());
+  expect(fixture.api).toHaveBeenLastCalledWith("/api/desktop-peers/officeace-desktop", expect.objectContaining({ method: "POST" }));
+  expect(host.textContent).toContain(t("connectors.disconnect"));
+  await act(async () => host.querySelector<HTMLButtonElement>("[data-app-action]")!.click());
+  expect(fixture.api).toHaveBeenLastCalledWith("/api/desktop-peers/officeace-desktop", expect.objectContaining({ method: "DELETE" }));
 });

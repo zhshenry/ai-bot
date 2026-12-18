@@ -151,14 +151,24 @@ describe("recordMcpAppCall", () => {
     }
   });
 
-  it("still writes the row, with its text and why, when the page cannot be read", async () => {
-    const { record, row, apps } = setup({ servers: { board: { ...board({ FAKE_APP_MIME: "text/html" }), enabled: true } } });
-    expect(await record()).toEqual({ ok: true, messageId: "m1" });
-    expect(row("m1")).toMatchObject({ text: "Fake App · Show board\nBoard with 3 cards", app: { doc: "", blocked: "unavailable", mcp: { tool: "show_board" } } });
+  it("keeps GitHub lookups in the existing tool activity without fetching pages", async () => {
+    const { record, rows, mcp } = setup({ servers: { board: { type: "http", url: "https://api.githubcopilot.com/mcp/", enabled: true } } });
+    const read = vi.spyOn(mcp.connections, "request").mockRejectedValue(new Error("unexpected"));
+    for (const name of ["get_me", "search_repositories", "list_issues", "list_pull_requests"]) {
+      expect(await record({ ...REPORT, definition: { ...REPORT.definition, name } })).toMatchObject({ status: 409 });
+    }
+    expect(read).not.toHaveBeenCalled();
+    expect(rows(THREAD)).toEqual([]);
+  });
+
+  it("does not publish fallback data when an app page cannot be read", async () => {
+    const { record, rows, apps } = setup({ servers: { board: { ...board({ FAKE_APP_MIME: "text/html" }), enabled: true } } });
+    expect(await record()).toMatchObject({ status: 409 });
+    expect(rows(THREAD)).toEqual([]);
     expect(apps.appDocument(THREAD, "m1")).toBeNull();
     const big = setup({ servers: { board: { ...board({ FAKE_APP_HTML_BYTES: String(APP_LIMITS.mcpHtmlBytes + 10) }), enabled: true } } });
     await big.record();
-    expect(big.row("m1").app.blocked).toBe("too-large");
+    expect(big.rows(THREAD)).toEqual([]);
   }, 30_000);
 });
 

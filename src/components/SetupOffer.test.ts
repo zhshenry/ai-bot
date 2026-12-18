@@ -1,6 +1,7 @@
 import { Children, createElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { loadLocale, setLocale } from "@/lib/i18n";
 import type { Bot, Message } from "@/state/store";
 import { SetupOffer, SetupRequestChip, setupRequestPlaceholder } from "./SetupOffer";
 
@@ -170,6 +171,22 @@ describe("while the bot waits for what to set itself up for", () => {
 
   it("asks for the job in the message box", () => {
     expect(setupRequestPlaceholder(waiting, "t1")).toBe("Tell Ava what you'd like help with");
+  });
+
+  it("does not invite another message while sending a preset", () => {
+    const picked = bot({ tasks: [{ threadId: "t1", createdAt: 1, title: "New thread", setupRequest: { at: 2, picked: true } }] });
+    expect(renderChip(picked).html).toBe("");
+    expect(setupRequestPlaceholder(picked, "t1")).toBeUndefined();
+  });
+
+  it("names the bot and asks for its responsibilities in Chinese", async () => {
+    await loadLocale("zh");
+    try {
+      expect(renderChip(waiting).html).toContain("正在设置 Ava");
+      expect(setupRequestPlaceholder(waiting, "t1")).toBe("描述你希望 Ava 承担的工作和职责");
+    } finally {
+      setLocale("en");
+    }
   });
 
   it("is only the presser's where people share the place", () => {

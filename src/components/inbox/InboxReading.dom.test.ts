@@ -42,7 +42,7 @@ const why: InboxRow = {
   card: { title: "A question", subtitle: "Why are we doing it?", options: ["Trust and data control", "Open-source adoption"], requestId: "req-q2", requestType: "question" },
 };
 const news: InboxRow = {
-  id: "n1", kind: "result", tab: "info", unread: false, at: AT - 2, from: { name: "Reporter", botId: "reporter" },
+  id: "n1", kind: "result", tab: "info", unread: true, at: AT - 2, from: { name: "Reporter", botId: "reporter" },
   origin: { botId: "reporter", threadId: "rep-daily", title: "Daily digest", messageId: "n1" }, text: "Daily digest: 3 new leads.",
 };
 const placeView = (rows: InboxRow[]): InboxView => ({ botId: null, threadId: null, rows, anchor: null });
@@ -107,9 +107,10 @@ describe("the inbox's words", () => {
 
 describe("the inbox tab", () => {
   it("is a tab with its count that closes, and lists three-line rows a search filters", async () => {
+    setInboxView(placeView([hoster, why, news, ...[1,2,3].map(i => ({...news, id: "old"+i, text: "Earlier", tab: "done" as const, unread: false, origin: undefined}))]));
     await mount();
     const chip = document.querySelector("[data-inbox-tab-chip]")!;
-    expect(chip.textContent).toContain("Inbox");
+    expect(chip.textContent).toContain("To-do");
     expect(chip.querySelector("[data-inbox-tab-count]")!.textContent).toBe("2");
     expect(listed()).toEqual(["q1", "q2", "n1"]);
     const first = document.querySelector('[data-inbox-row="q1"]')!;
@@ -121,8 +122,8 @@ describe("the inbox tab", () => {
     expect(listed()).toEqual(["n1"]);
     await type(document.querySelector<HTMLInputElement>('input[type="search"]')!, "nothing like it");
     expect(listed()).toEqual([]);
-    expect(document.body.textContent).toContain("Nothing in the inbox matches.");
-    await click('[aria-label="Close inbox"]');
+    expect(document.body.textContent).toContain("No matching items.");
+    await click('[aria-label="Close to-do"]');
     expect(currentInboxPanel().open).toBe(false);
   });
 });
@@ -152,7 +153,7 @@ describe("a line read in full", () => {
     expect(currentInboxPanel().reading).toBeNull();
   });
 
-  it("answers a question with its choices as cards, a number key and a note, where it was asked, then moves to the next line", async () => {
+  it("answers a question with its choices as cards, a number key and a note, where it was asked, then waits for confirmation before returning to the list", async () => {
     await mount();
     await click('[data-inbox-row="q1"] > button');
     const options = [...document.querySelectorAll<HTMLElement>("[data-inbox-option]")];
@@ -167,9 +168,18 @@ describe("a line read in full", () => {
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "decideRequest", threadId: "plan-thread", requestId: "req-q1", behavior: "answer" }));
     const sent = dispatch.mock.calls.find(([action]) => action.type === "decideRequest")![0].message as string;
     expect(sent).toContain("Q: Who is the self-hoster?\nA: Enterprise, Mostly agencies");
-    expect(currentInbox()!.rows.find((row) => row.id === "q1")!.tab, "it leaves the list at once").toBe("done");
-    expect(currentInboxPanel().reading, "the next line opens").toBe("q2");
-    expect(document.querySelector('[data-inbox-reading="q2"]')).not.toBeNull();
+    expect(currentInbox()!.rows.find((row) => row.id === "q1")!.tab).toBe("needs-you");
+    expect(currentInboxPanel().reading).toBe("q1");
+    await act(async () => { dispatch.mock.calls.find(([action]) => action.type === "decideRequest")![0].onError("retry"); });
+    expect(document.querySelector<HTMLTextAreaElement>("textarea")?.value).toBe("Mostly agencies");
+    await click('[aria-label="Back to the list"]');
+    await click('[data-inbox-row="q1"] > button');
+    expect(document.querySelector<HTMLTextAreaElement>("textarea")?.value).toBe("Mostly agencies");
+    expect(document.querySelector('[data-inbox-option="Enterprise"]')?.getAttribute("aria-checked")).toBe("true");
+    await click("[data-inbox-send]");
+    await act(async () => setInboxView(placeView([why, news])));
+    expect(currentInboxPanel().reading).toBeNull();
+    expect(document.querySelector('[data-inbox-reading="q2"]')).toBeNull();
   });
 
   it("goes back to the list once the last line waiting is answered, and × closes a question unanswered", async () => {
@@ -179,6 +189,7 @@ describe("a line read in full", () => {
     await click('[data-inbox-option="Trust and data control"]');
     await click("[data-inbox-send]");
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "decideRequest", threadId: "plan-other", requestId: "req-q2", behavior: "answer", message: "Trust and data control" }));
+    await act(async () => setInboxView(placeView([])));
     expect(currentInboxPanel().reading).toBeNull();
     expect(document.querySelector("[data-inbox-list]")).not.toBeNull();
 
@@ -187,6 +198,7 @@ describe("a line read in full", () => {
     await act(async () => { readInboxLine("q1"); });
     await click('[data-inbox-answer="question"] [data-inbox-action="close"]');
     expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ type: "decideRequest", threadId: "plan-thread", requestId: "req-q1", behavior: "answer" }));
+    await act(async () => setInboxView(placeView([])));
     expect(currentInboxPanel().reading).toBeNull();
   });
 
@@ -207,13 +219,13 @@ describe("a line read in full", () => {
     }
   });
 
-  it("reads news with Done, which moves on to what is left", async () => {
+  it("returns to the list when marking news done", async () => {
     await act(async () => { readInboxLine("n1"); });
     await mount();
     expect(document.querySelector("[data-inbox-answer-kind]")!.getAttribute("data-inbox-answer-kind")).toBe("none");
     expect(document.querySelector("[data-inbox-words]")!.textContent).toContain("Daily digest: 3 new leads.");
     await click('[data-inbox-reading] [data-inbox-action="done"]');
     expect(server.calls).toContainEqual({ path: "/api/inbox/n1/done", method: "POST" });
-    expect(currentInboxPanel().reading, "news was last in the list: the line above it opens").toBe("q2");
+    expect(currentInboxPanel().reading).toBeNull();
   });
 });

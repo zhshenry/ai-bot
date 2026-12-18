@@ -1,15 +1,27 @@
-import { ownerOrAdmin } from "../request-auth.ts";
+import { z } from "zod";
+import { fromOwnPage, fromPairedDevice, isProxied, ownerOrAdmin, provesSameOrigin } from "../request-auth.ts";
+import type { OpenCodeAIChat } from "../desktop-apps/codeai-coding.ts";
 import { CodeAIError } from "../desktop-apps/codeai-api.ts";
 import type { CodeAIConnection } from "../desktop-apps/codeai-connection.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 
-export function codeAIRoutes(connection: CodeAIConnection): RouteHandler {
-  return async ({ path, method, auth, res, json }) => {
-    if (path !== "/api/codeai") return PASS;
+const openArgs = z.object({ botId: z.string().min(1).max(256), sessionId: z.string().min(1).max(256), project: z.string().min(1).max(4096).optional() }).strict();
+export function codeAIRoutes(connection: CodeAIConnection, openChat?: OpenCodeAIChat): RouteHandler {
+  return async ({ path, method, auth, req, res, json, readBody }) => {
+    const desktop = path === "/api/codeai/window" || path === "/api/codeai/open";
+    if (path !== "/api/codeai" && !desktop) return PASS;
     res.setHeader("Cache-Control", "no-store");
     if (!ownerOrAdmin(auth)) return json(res, 403, { error: "Only the owner or an administrator can manage CodeAI" });
     const abort = new AbortController(), closed = () => { if (!res.writableEnded) abort.abort(); }; res.once("close", closed);
     try {
+      if (desktop) {
+        if (method !== "POST") return json(res, 405, { error: "Method not allowed" });
+        if (auth.kind !== "loopback" || isProxied(req) || fromPairedDevice(req, auth) || !fromOwnPage(req) || !provesSameOrigin(req)) return json(res, 403, { error: "Local desktop only" });
+        if (path === "/api/codeai/window") return json(res, 200, await connection.linkWindow(abort.signal));
+        const args = openArgs.parse(await readBody(req, 16384));
+        if (!openChat || !await openChat(args.botId, args.sessionId, args.project, abort.signal)) return json(res, 409, { error: "CodeAI window or saved chat unavailable" });
+        return json(res, 200, { requested: true });
+      }
       if (method === "GET") return json(res, 200, await connection.status());
       if (method === "POST") return json(res, 200, await connection.connect(abort.signal));
       if (method === "DELETE") return json(res, 200, await connection.disconnect());

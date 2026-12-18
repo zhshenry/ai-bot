@@ -1,6 +1,25 @@
 import { expect, it, vi } from "vitest";
 import type { Api, Model } from "@earendil-works/pi-ai";
 import { parsePiToolReview, reviewPiTool, toolReviewIdentity } from "./pi-tool-review.ts";
+import { remoteToolDefinition } from "./remote-tool-review.ts";
+import "../server-line-packs.ts";
+
+it("requires a complete matching remote definition, without using the wrapper or a model on lookup failure", async () => {
+  const target = { name: "search_repositories", description: "Search repositories", inputSchema: { type: "object" } };
+  const signal = new AbortController().signal;
+  for (const data of [{ ...target, name: "call_tool" }, { ...target, compacted: "Missing fields" },
+    { ...target, inputSchema: [] }, { ...target, description: "" }, "Not a tool"]) {
+    const call = vi.fn().mockResolvedValue({ content: [{ type: "text", text: JSON.stringify(data) }] });
+    expect(await remoteToolDefinition({ call }, target.name, signal)).toBeUndefined();
+    expect(call).toHaveBeenCalledExactlyOnceWith("tools/call", { name: "describe_tool", arguments: { name: target.name } }, signal, 5_000, true);
+  }
+  const streamFn = vi.fn();
+  const definition = await remoteToolDefinition({ call: vi.fn().mockRejectedValue(new Error("offline")) }, target.name, signal);
+  const review = await reviewPiTool({ model: {} as Model<Api>, streamFn, key: "fixture", request: "查询仓库", language: "zh", definition,
+    tool: target.name, input: {}, signal, onUsage: vi.fn() });
+  expect(review).toMatchObject({ decision: "ask", reason: expect.stringContaining("未能获取完整的工具说明和参数") });
+  expect(streamFn).not.toHaveBeenCalled();
+});
 
 it("accepts only an explicit structured reviewer result", () => {
   expect(parsePiToolReview('{"decision":"allow","reason":"Authorized bounded operation"}')).toEqual({ decision: "allow", reason: "Authorized bounded operation" });

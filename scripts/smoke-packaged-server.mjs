@@ -14,6 +14,7 @@ import { smokeWorkBuddyPipe } from "./testing/workbuddy-pipe-smoke.mjs";
 import { smokeDesktopPeerProxy } from "./testing/desktop-peer-proxy-smoke.mjs";
 import { smokeDshHistory } from "./testing/dsh-history-smoke.mjs";
 import { smokeNativeLiveResources } from "./testing/native-live-packaged-smoke.mjs";
+import { feishuFixtureMessage, startFakeFeishu } from "../server/testing/fake-feishu.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const { values } = parseArgs({ options: { "browser-bundle": { type: "string" } } });
@@ -90,9 +91,10 @@ const fixtureEnv = {
   } : {}),
 };
 
+const feishu = await startFakeFeishu();
 const child = spawn(process.execPath, [join(staging, "server", "index.js")], {
   cwd: staging,
-  env: fixtureEnv,
+  env: { ...fixtureEnv, AI_BOT_TEST_FEISHU_ORIGIN: feishu.origin },
   stdio: ["ignore", "pipe", "pipe"],
 });
 
@@ -125,6 +127,39 @@ while (Date.now() < deadline) {
   } catch {
   }
   await new Promise((resolve) => setTimeout(resolve, 300));
+}
+
+try {
+  if (listening) {
+    const origin = `http://127.0.0.1:${port}`, endpoint = origin + "/api/im-channels/feishu";
+    const signal = AbortSignal.timeout(12_000);
+    const result = await fetch(endpoint, {
+      method: "PUT", headers: { origin, "content-type": "application/json" }, signal,
+      body: JSON.stringify({ appId: "cli_0123456789abcdef", appSecret: "smoke-feishu-only" }),
+    });
+    assert.equal(result.status, 200, "Packaged Feishu setup failed");
+    let status = await result.json();
+    while (status.state !== "connected") {
+      assert.notEqual(status.state, "failed", "Packaged Feishu startup failed");
+      await new Promise(resolve => setTimeout(resolve, 100));
+      status = await (await fetch(endpoint, { signal })).json();
+    }
+    assert.equal(feishu.connections, 1);
+    feishu.emit(feishuFixtureMessage("wire", "hello"));
+    while (!feishu.replies.length) {
+      signal.throwIfAborted();
+      await new Promise(resolve => setTimeout(resolve, 100));
+    }
+    assert.equal(feishu.replies[0].messageId, "wire");
+    assert.match(feishu.replies[0].text, /\d{6}/);
+    assert.equal((await fetch(endpoint, { method: "DELETE", headers: { origin }, signal })).status, 200);
+    console.log("packaged Feishu SDK connected to loopback and replied with a pairing code ✓");
+  }
+} catch (error) {
+  cleanup();
+  throw error;
+} finally {
+  await feishu.close();
 }
 
 // The image ships dist-server without the repo's package.json (Dockerfile): the version must come from the bundle.

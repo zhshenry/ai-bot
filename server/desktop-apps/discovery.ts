@@ -10,13 +10,14 @@ function versions(root: string): string[] {
   try { return readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory() && VERSION.test(entry.name)).map(entry => entry.name).sort((a, b) => b.localeCompare(a, undefined, { numeric: true })); }
   catch { return []; }
 }
-function productVersion(root: string): string | undefined {
-  const path = join(root, "resources", "app", "product.json");
+function productVersion(root: string, officeAce = false): string | undefined {
+  const path = officeAce ? join(root, ".office-claw-release.json") : join(root, "resources", "app", "product.json");
   try {
     if (statSync(path).size > 1024 * 1024) return;
     const value: unknown = JSON.parse(readFileSync(path, "utf8"));
     if (!value || typeof value !== "object") return;
-    const version = (value as { appVersion?: unknown }).appVersion;
+    const product = value as { name?: string; version?: unknown; appVersion?: unknown };
+    const version = officeAce ? product.name === "OfficeAce" && product.version : product.appVersion;
     return typeof version === "string" && VERSION.test(version) ? version : undefined;
   } catch { return; }
 }
@@ -45,7 +46,10 @@ export function discoverDesktopApp(id: DesktopAppId, env: NodeJS.ProcessEnv = pr
       for (const version of versions(directory)) append(join(directory, version), "Qoder CN.exe", version, "directory");
       append(base, "Qoder CN.exe");
     } else if (id === "codeai-desktop") append(base, "CodeAI.exe");
-    else append(base, "Trae CN.exe", productVersion(base), "product");
+    else if (id === "officeace-desktop") {
+      const version = productVersion(base, true);
+      if (version && file(join(base, "OfficeAceServiceHost.exe"))) append(base, "OfficeAce.exe", version, "product");
+    } else append(base, "Trae CN.exe", productVersion(base), "product");
   }
   return out;
 }

@@ -3,6 +3,7 @@ import { welinkMailTool, type WelinkMailOwner } from "../../shared/welink-mail.t
 import { isWelinkSend } from "../../shared/welink-send.ts";
 import { withWelinkTool, type WelinkBinding } from "../native-office/welink-auth.ts";
 import { WelinkReadBudget } from "./welink-read-budget.ts";
+import { remoteToolDefinition } from "./remote-tool-review.ts";
 import type { ChatToolMountOptions } from "./chat-mcp-options.ts";
 export type { ChatToolMountOptions } from "./chat-mcp-options.ts";
 // Per-turn MCP transport for the Chat Completions runtime: approval is the caller's, and only
@@ -51,7 +52,8 @@ export interface ChatToolDefinition {
 export interface ChatToolResult { text: string; ok: boolean; images?: ChatImagePart[]; privateWebhookBearer?: string }
 /** How a call is shown and granted. A grant names the exact tool on the server as launched; the
  * person's own computer never gets a session-wide one. */
-export interface ChatToolCallView { welinkRequestId?: string; title: string; /** mcp__<server>__<tool>: the name a saved grant knows it by. */ permissionTool?: string; input: Record<string, unknown>; ask: boolean; grant?: string; alwaysConfirm?: true; kind?: "host-file" | "host-desktop" | "browser"; operation?: string; definition?: ChatToolDefinition["function"] }
+export interface ChatToolCallView { welinkRequestId?: string; title: string; /** mcp__<server>__<tool>: the name a saved grant knows it by. */ permissionTool?: string; input: Record<string, unknown>; ask: boolean; grant?: string; alwaysConfirm?: true; kind?: "host-file" | "host-desktop" | "browser"; operation?: string; definition?: ChatToolDefinition["function"];
+  resolveDefinition?: (signal: AbortSignal) => Promise<ChatToolDefinition["function"] | undefined> }
 /** A dispatched operation may already have taken effect: never retry it through a new round. */
 export function welinkConfirmation(input: Record<string, unknown>, redact: (text: string) => string) {
   const text = JSON.stringify(input);
@@ -886,7 +888,8 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     const confirmation = { ...kind, ...(tool.client.officeBinding && isWelinkSend(tool.name, args) ? { welinkRequestId: "wim-" + crypto.randomUUID() } : {}), ...(tool.searched && tool.name === CALL_TOOL ? {} : { definition: { name: tool.name, description: tool.description, parameters: tool.schema.schema as Record<string, unknown> } }), ...(alwaysConfirm ? { alwaysConfirm: true as const } : {}) };
     const ask = alwaysConfirm || tool.hostComputer || !["workbuddy", "qoder-cn-desktop", "trae-cn-desktop"].includes(tool.server) || !["APP_CHECKIN_STATUS", "APP_CHECKIN_CLAIM"].includes(runs) || options.automaticCheckin?.(tool.server, runs) !== true;
     if (!tool.searched || tool.name !== CALL_TOOL) return { title, permissionTool, input: args, ask, ...(grant ? { grant } : {}), ...confirmation };
-    return { title: chatToolName(tool.server, runs), permissionTool, input: object(args.arguments) ? args.arguments : {}, ask, ...(grant ? { grant } : {}), ...confirmation };
+    return { title: chatToolName(tool.server, runs), permissionTool, input: object(args.arguments) ? args.arguments : {}, ask, ...(grant ? { grant } : {}), ...confirmation,
+      resolveDefinition: callSignal => remoteToolDefinition(tool.client, runs, AbortSignal.any([signal, callSignal])) };
   };
   const view = (name: string, args: Record<string, unknown>): ChatToolCallView => {
     if (name === standIn?.definition.function.name) return { title: name, input: args, ask: false };

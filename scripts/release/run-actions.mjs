@@ -191,7 +191,7 @@ export function releaseDriver({root, plan, planRoot}) {
     async checkHandoffs(expected) { if (JSON.stringify(await handoffs()) !== JSON.stringify(expected)) throw new Error("Handoff receipts changed after acceptance."); },
     async preflight() {
       const matrix = {include: Array.from({length: 8}, (_, i) => ({os: "windows-2022", shard: i + 1, shards: 8, files: ""}))};
-      await run(["release:preflight", "--base", plan.base, "--windows-matrix", JSON.stringify(matrix)], "preflight");
+      await run(["release:preflight", "--phase", "full", "--base", plan.base, "--windows-matrix", JSON.stringify(matrix)], "preflight");
       const report = readJson(join(root, ".aibot-scratch/verify-evidence/release-preflight/report.json"));
       if (report.status !== "passed" || report.candidate !== plan.candidate || report.dirty || report.base !== plan.base) throw new Error("Preflight did not verify this clean frozen candidate.");
       return {candidate: report.candidate, finishedAt: report.finishedAt};

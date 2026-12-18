@@ -3,8 +3,9 @@ import { Check, ExternalLink } from "lucide-react";
 import type { InboxRow, InboxView } from "../../../shared/inbox";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
+import { useStoreDispatch } from "@/state/store-select";
 import type { Bot } from "@/state/store";
-import { replyToInboxRow, settleInboxRow } from "@/state/inbox";
+import { readInboxLine, replyToInboxRow } from "@/state/inbox";
 import { ASK_QUIET_ANSWER, AskReply } from "../AskCard";
 import { ELEVATED_CARD } from "../elevated";
 import { pendingApprovals, PendingApprovalActions, PendingApprovalPanel } from "../PendingApproval";
@@ -13,7 +14,7 @@ import { QuestionCard } from "../QuestionCard";
 import { SecretRequestCard } from "../SecretRequestCard";
 import { SignInRequestCard } from "../SignInRequestCard";
 import { asMessage, singleQuestion, type InboxAnswerKind } from "./inbox-answer";
-import { InboxQuestionAnswer } from "./InboxQuestionAnswer";
+import { InboxQuestionAnswer, type QuestionDraft } from "./InboxQuestionAnswer";
 import { answerThread } from "./inbox-view";
 import { useInboxActions } from "./use-inbox-actions";
 import { isToolApproval } from "@/lib/tool-approvals";
@@ -21,26 +22,34 @@ import { RoutineChangeCard } from "../RoutineChangeCard";
 import { communicationDraft } from "@/lib/communication-card-data";
 import { WeLinkDraftCard } from "../WeLinkCommunication";
 
-interface AnswerProps { view: InboxView; row: InboxRow; threadId: string | null; asker?: Bot }
+interface AnswerProps { view: InboxView; row: InboxRow; threadId: string | null; asker?: Bot; drafts?: Map<string, QuestionDraft> }
 
-function QuestionAnswer({ view, row, threadId, asker }: AnswerProps) {
+function QuestionAnswer({ view, row, threadId, asker, drafts }: AnswerProps) {
   const { answer } = useInboxActions(view);
   const question = singleQuestion(row);
   if (!threadId) return null;
   if (!question) return <QuestionCard threadId={threadId} asker={asker} message={asMessage(row)} />;
   return <InboxQuestionAnswer row={row} question={question} asker={asker}
-    onAnswer={(response, failed) => { answer(row, response, failed); settleInboxRow(row); }} />;
+    drafts={drafts} onAnswer={(response, failed) => answer(row, response, failed)} />;
 }
 
 function ApprovalAnswer({ row, threadId, asker, view }: AnswerProps) {
+  const dispatch = useStoreDispatch();
   const approval = threadId ? pendingApprovals([asMessage(row)])[0] : undefined;
   if (!approval || !threadId) return null;
+  const origin = row.origin;
+  const cancel = () => {
+    if (!origin || view.threadId) return;
+    if (origin.groupId) dispatch({ type: "interruptGroup", groupId: origin.groupId, threadId });
+    else dispatch({ type: "interrupt", botId: origin.botId, threadId });
+  };
   const draft = !view.threadId && communicationDraft(approval.message);
-  if (draft) return <WeLinkDraftCard message={approval.message} pending={approval} draft={draft} threadId={threadId} bot={asker} />;
+  if (draft) return <WeLinkDraftCard message={approval.message} pending={approval} draft={draft} onCancelTurn={cancel} threadId={threadId} bot={asker} />;
   return (
     <div className={isToolApproval(approval.message) ? undefined : cn("rounded-[18px]", ELEVATED_CARD)}>
       <PendingApprovalPanel pending={approval} count={1} index={0} botName={asker?.name ?? row.from.name} asker={asker}
-        actions={<PendingApprovalActions part="primary" tag="inbox" pending={approval} threadId={threadId} bot={asker} onCancelTurn={() => {}} />} />
+        more={origin && !view.threadId && isToolApproval(approval.message) && <PendingApprovalActions part="more" pending={approval} threadId={threadId} bot={asker} onCancelTurn={cancel} />}
+        actions={<PendingApprovalActions part="primary" tag="inbox" pending={approval} threadId={threadId} bot={asker} onCancelTurn={cancel} />} />
     </div>
   );
 }
@@ -79,7 +88,7 @@ function SignInAnswer({ row, threadId, asker }: AnswerProps) {
 function DoneButton({ view, row }: AnswerProps) {
   const { run } = useInboxActions(view);
   if (row.tab !== "info") return null;
-  return <button type="button" data-inbox-action="done" onClick={() => run(row, "done")} className={ASK_QUIET_ANSWER}><Check size={15} aria-hidden="true" />{t("common.done")}</button>;
+  return <button type="button" data-inbox-action="done" onClick={() => { run(row, "done"); readInboxLine(null); }} className={ASK_QUIET_ANSWER}><Check size={15} aria-hidden="true" />{t("common.done")}</button>;
 }
 
 function ReplyAnswer(props: AnswerProps) {
@@ -116,7 +125,7 @@ const ANSWERS: Record<InboxAnswerKind, (props: AnswerProps) => ReactNode> = {
   none: DoneButton,
 };
 
-export function InboxAnswer({ kind, view, row, asker }: { kind: InboxAnswerKind; view: InboxView; row: InboxRow; asker?: Bot }) {
+export function InboxAnswer({ kind, view, row, asker, drafts }: Omit<AnswerProps, "threadId"> & { kind: InboxAnswerKind }) {
   const Answer = ANSWERS[kind];
-  return <div data-inbox-answer-kind={kind}><Answer view={view} row={row} threadId={answerThread(view, row)} asker={asker} /></div>;
+  return <div data-inbox-answer-kind={kind}><Answer drafts={drafts} view={view} row={row} threadId={answerThread(view, row)} asker={asker} /></div>;
 }

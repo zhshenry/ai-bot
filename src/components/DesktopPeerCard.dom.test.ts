@@ -8,7 +8,6 @@ import type { DesktopPeerStatus } from "../../shared/desktop-peer";
 const fixture = vi.hoisted(() => ({ api: vi.fn(), open: vi.fn(async () => {}) }));
 vi.mock("@/state/api", () => ({ api: fixture.api }));
 vi.mock("@/lib/app-links", () => ({ openExternalLink: fixture.open }));
-vi.mock("./AppBotAccess", () => ({ AppBotAccess: (props: { access: { server: { name: string } } }) => createElement("div", { "data-bot-access": props.access.server.name }, "Bot permissions") }));
 import { DesktopAppCard } from "./DesktopAppCard";
 let host: HTMLDivElement, root: Root;
 const empty: DesktopPeerStatus = { supported: true, configured: false, connected: false, state: "disconnected" };
@@ -27,12 +26,13 @@ test.each(["qoder-cn-desktop", "trae-cn-desktop"] as const)("%s opens a concise 
   expect(host.querySelector("img")?.getAttribute("src")).toBe(`/app-logos/${id === "qoder-cn-desktop" ? "qoder-cn" : "trae-cn"}.png`);
   expect(fixture.api.mock.calls.every(([, init]) => (init.method ?? "GET") === "GET")).toBe(true);
 });
-test.each(["en", "zh"] as const)("connected detail shows account and Bot permission in %s", async language => {
+test.each(["en", "zh"] as const)("connected detail shows account without a Bot list in %s", async language => {
   setLocale(language); fixture.api.mockImplementation(async (path: string) => path === "/api/mcp/servers" ? { servers: [{ name: "qoder-cn-desktop", enabled: true }] } : { ...empty, state: "ready", configured: true, connected: true, account: "native-account", version: "0.6.9" });
   await act(async () => root.render(createElement(DesktopAppCard, { id: "qoder-cn-desktop" })));
   expect(host.textContent).toContain("native-account"); expect(host.textContent).toContain(t("desktopPeer.state.ready"));
   expect(host.querySelector("[data-connection-tone]")?.getAttribute("data-connection-tone")).toBe("ready");
-  expect(host.querySelector('[data-bot-access="qoder-cn-desktop"]')).not.toBeNull();
+  expect(host.querySelector("[data-app-bot-access]")).toBeNull();
+  expect(fixture.api.mock.calls.some(([path]) => path === "/api/mcp/servers")).toBe(false);
 });
 test("compact connected row stays one action and opens the existing detail", async () => {
   fixture.api.mockResolvedValue({ ...empty, configured: true, connected: true, state: "ready" }); const open = vi.fn(), report = vi.fn();
@@ -47,7 +47,7 @@ test.each(["en", "zh"] as const)("native compatibility and login problems explai
     await act(async () => root.render(createElement(DesktopAppCard, { key: problem, id: "trae-cn-desktop" })));
     expect(host.textContent).toContain(t(`desktopPeer.problem.${problem}`, { version: "3.4.33" }));
     expect(host.querySelector("[data-connection-tone]")?.getAttribute("data-connection-tone")).toBe("attention");
-    expect(host.querySelector('[data-bot-access="trae-cn-desktop"]')).toBeNull();
+    expect(host.querySelector("[data-app-bot-access]")).toBeNull();
   }
   expect(fixture.api.mock.calls.every(([, init]) => (init.method ?? "GET") === "GET")).toBe(true);
 });
@@ -68,7 +68,7 @@ test.each(["en", "zh"] as const)("check-in remains connected with Desktop closed
     : { ...empty, configured: true, checkin: { supported: true, configured: true, connected: true, auth: "ready", account: { id: "owner", name: "Check-in account" } } });
   await act(async () => root.render(createElement(DesktopAppCard, { id: "trae-cn-desktop" })));
   expect(host.textContent).toContain(t("desktopPeer.signin.ready")); expect(host.textContent).toContain(t("desktopPeer.signin.desktop"));
-  expect(host.textContent).not.toMatch(/CSV/); expect(host.querySelector('[data-bot-access="trae-cn-desktop"]')).not.toBeNull();
+  expect(host.textContent).not.toMatch(/CSV/); expect(host.querySelector("[data-app-bot-access]")).toBeNull();
   await act(async () => host.querySelector<HTMLButtonElement>("[data-app-action]")!.click());
   fixture.api.mockImplementation(async (_path: string, init: any) => ({ supported: true, configured: false, connected: false, auth: "needs-login", login: { id: JSON.parse(init.body).id, state: "waiting", url: "https://www.trae.cn/authorization" } }));
   await act(async () => host.querySelector<HTMLButtonElement>("[data-app-action]")!.click());

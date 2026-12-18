@@ -21,6 +21,7 @@ import {
 import { upkeepEnabled, type MemoryUpkeep } from "../memory-upkeep.ts";
 import { listLearnedFacts, removeLearned } from "../profile-learned.ts";
 import type { RequestAuth } from "../request-auth.ts";
+import { isMemorySeed } from "../workspace.ts";
 import { PASS, type RouteHandler } from "./table.ts";
 
 export interface BotMemoryRouteDeps {
@@ -64,7 +65,8 @@ export function createBotMemoryRoutes(deps: BotMemoryRouteDeps): RouteHandler {
     const serveFile = async (id: string, guarded: <T>(change: () => T) => T) => {
       if (method === "GET") {
         try {
-          return json(res, 200, readMemoryDoc(id, url.searchParams.get("path") ?? MEMORY_INDEX));
+          const doc = readMemoryDoc(id, url.searchParams.get("path") ?? MEMORY_INDEX);
+          return json(res, 200, doc.path === MEMORY_INDEX && isMemorySeed(doc.text) ? { ...doc, seed: true } : doc);
         } catch (error) {
           return replyMemoryError(res, error);
         }

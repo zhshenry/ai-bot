@@ -1,27 +1,34 @@
 import { randomUUID } from "node:crypto";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
+import { pathToFileURL } from "node:url";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, it, vi } from "vitest";
 import { HOSTED_MCP_ENDPOINTS } from "../../shared/hosted-mcp.ts";
 import { openCredentialBroker } from "../bot-box/broker.ts";
+import { SERVER_ROOT } from "../proxy-paths.ts";
 import { brokeredServer } from "../bot-box/broker-probe.ts";
 import { probeMcpServer } from "../mcp-probe.ts";
-import { githubFetch, githubRoute, networkProblem } from "./mcp-network.ts";
+import { desktopGrant, remoteFetch, remoteRoute, networkProblem } from "./mcp-network.ts";
 
 const url = HOSTED_MCP_ENDPOINTS.github;
 const server = { url, headers: { Authorization: "Bearer disposable" }, type: "http" as const, enabled: true };
 afterEach(() => vi.unstubAllEnvs());
 
-it("limits desktop routing to the official endpoint, respecting explicit proxy and bypass settings", () => {
+it("routes remote MCP endpoints, respecting explicit proxy and bypass settings", () => {
   const env = { HTTPS_PROXY: "http://proxy.invalid:3128" };
-  expect(githubRoute(url, {}, "desktop")).toEqual({ pipe: "desktop" });
-  expect(githubRoute(url, env, "desktop")).toEqual({ proxy: env.HTTPS_PROXY });
-  expect(githubRoute(url, { ...env, no_proxy: ".githubcopilot.com:443" }, "desktop")).toEqual({ direct: true });
-  for (const other of [url + "foo", url + "?target=other", "http://127.0.0.1", "https://api.githubcopilot.com.invalid/mcp/", HOSTED_MCP_ENDPOINTS.gmail]) {
-    expect(githubRoute(other, env, "desktop")).toBeUndefined();
+  expect(remoteRoute(url, {}, "desktop")).toEqual({ pipe: "desktop" });
+  expect(remoteRoute(url, env, "desktop")).toEqual({ proxy: env.HTTPS_PROXY });
+  expect(remoteRoute(url, { ...env, no_proxy: ".githubcopilot.com:443" }, "desktop")).toEqual({ direct: true });
+  for (const other of ["http://127.0.0.1", "http://localhost:8080", "file:///etc", "https://user:pass@example.invalid/"]) {
+    expect(remoteRoute(other, env, "desktop")).toBeUndefined();
   }
+  for (const other of [...Object.values(HOSTED_MCP_ENDPOINTS), "https://example.invalid/api", "http://example.invalid:8080/mcp"]) {
+    expect(remoteRoute(other, {}, "desktop")).toEqual({ pipe: "desktop" });
+    expect(remoteRoute(other, { HTTP_PROXY: env.HTTPS_PROXY })).toEqual({ proxy: env.HTTPS_PROXY });
+  }
+  expect(desktopGrant(url, "a".repeat(64))).not.toEqual(desktopGrant(HOSTED_MCP_ENDPOINTS.gmail, "a".repeat(64)));
   expect(networkProblem({ code: "UNABLE_TO_VERIFY_LEAF_SIGNATURE" }, true)).toBe("tls");
   expect(networkProblem({ code: "ECONNREFUSED" }, true)).toBe("proxy");
   expect(networkProblem({ code: "ETIMEDOUT" }, false)).toBe("timeout");
@@ -63,8 +70,42 @@ it("routes direct probes and boxed probes through a local CONNECT proxy without 
   }
 });
 
+it("preserves the target path and query through a plain HTTP proxy and refuses a cross-origin endpoint", async () => {
+  const proxy = createServer((req, res) => res.end(req.url));
+  await new Promise<void>(resolve => proxy.listen(0, "127.0.0.1", resolve));
+  try {
+    const target = "http://custom.invalid:8080/mcp?key=fixture";
+    const send = remoteFetch(target, { proxy: "http://127.0.0.1:" + (proxy.address() as AddressInfo).port });
+    expect(await (await send(target, { method: "POST", body: "{}" })).text()).toBe(target);
+    await expect(send("https://other.invalid/mcp")).rejects.toThrow("Invalid remote MCP request");
+  } finally {
+    proxy.closeAllConnections();
+    proxy.close();
+  }
+});
+
+it("only selects Git after failure and a DIRECT decision, without accepting credentials or changing system settings", async () => {
+  const { gitFallback } = await import(pathToFileURL(join(SERVER_ROOT, "../electron/github-mcp-network.mjs")).href);
+  const git = { setProxy: vi.fn() };
+  const sessions = { fromPartition: vi.fn(() => git) };
+  const system = { resolveProxy: vi.fn(async () => "PROXY proxy.invalid:8080") };
+  const read = vi.fn(async () => "proxy.invalid:9090");
+  const select = gitFallback(sessions, read);
+  expect(await select(system, url)).toBe(system);
+  select.failed();
+  expect(await select(system, url)).toBe(system);
+  expect(read).not.toHaveBeenCalled();
+  system.resolveProxy.mockResolvedValue("DIRECT");
+  expect(await select(system, url)).toBe(git);
+  expect(git.setProxy).toHaveBeenCalledWith({ mode: "fixed_servers", proxyRules: "http://proxy.invalid:9090" });
+  const unsafe = gitFallback(sessions, async () => "http://user:dummy@proxy.invalid");
+  unsafe.failed();
+  expect(await unsafe(system, url)).toBe(system);
+  expect(sessions.fromPartition).toHaveBeenCalledTimes(1);
+});
+
 it("fails closed when the desktop bridge is unavailable or the caller changes the URL", async () => {
-  const fetch = githubFetch({ pipe: "unavailable" });
+  const fetch = remoteFetch(url, { pipe: "unavailable" });
   await expect(fetch(url)).rejects.toThrow("Desktop network unavailable");
-  await expect(fetch("https://example.invalid")).rejects.toThrow("Invalid GitHub MCP request");
+  await expect(fetch("https://example.invalid")).rejects.toThrow("Invalid remote MCP request");
 });

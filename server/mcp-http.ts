@@ -1,7 +1,7 @@
 // This client never logs a header value.
 import { request as httpRequest, type IncomingMessage } from "node:http";
 import { request as httpsRequest } from "node:https";
-import { githubFetch, githubMcp, githubRoute, networkMessages, networkProblem, type NetworkProblem } from "./github/mcp-network.ts";
+import { remoteFetch, githubMcp, remoteRoute, networkMessages, networkProblem, type NetworkProblem } from "./github/mcp-network.ts";
 import { bypassesProxy } from "./mcp-proxy-bypass.ts";
 export { bypassesProxy } from "./mcp-proxy-bypass.ts";
 import { Readable } from "node:stream";
@@ -231,8 +231,8 @@ export class RemoteMcpClient {
     this.target = hostedMcpTransport(target);
     this.redirect = this.target === target && !githubMcp(target.url) ? undefined : "error";
     this.allowRideTransactions = options.allowRideTransactions === true;
-    const route = githubRoute(target.url, process.env, options.githubPipe);
-    this.fetchImpl = options.fetch ?? (route ? githubFetch(route) : fetch);
+    const route = remoteRoute(target.url, process.env, options.githubPipe);
+    this.fetchImpl = options.fetch ?? (route ? remoteFetch(target.url, route) : fetch);
     this.maxBytes = options.maxBytes ?? MAX_REMOTE_MCP_BYTES;
     this.onNotification = options.onNotification;
     this.elicit = options.elicit;
@@ -360,7 +360,7 @@ export class RemoteMcpClient {
     } catch (error) {
       if (signal.aborted) throw error;
       const failure = new McpHttpError("network", "request failed");
-      if (githubMcp(url)) failure.network = networkProblem((error as Error)?.cause ?? error, Boolean(githubRoute(url)?.proxy));
+      failure.network = networkProblem((error as Error)?.cause ?? error, Boolean(remoteRoute(url)?.proxy));
       throw failure;
     }
     if (response.status === 502) {

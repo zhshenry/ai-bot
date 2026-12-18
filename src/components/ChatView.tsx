@@ -62,6 +62,8 @@ import { ThreadRefText } from "./ThreadRefs"; import { WatchScreenButton } from 
 import { optionsCardRow } from "./OptionsCardRow";
 import { groupOperationReceipts } from "@/lib/operation-receipts";
 import { groupToolApprovals } from "@/lib/tool-approvals";
+import { groupApprovalReviews } from "@/lib/approval-reviews";
+import { ApprovalReviewRow } from "./ApprovalReviewRow";
 import { MessageBoundary } from "./MessageBoundary";
 import { RichMessageRow, UserLineNote, richRowKind } from "./RichMessageRow"; import { SetupOffer } from "./SetupOffer"; import { SavedStepsChip } from "./SavedStepsChip";
 import { Composer } from "./Composer";
@@ -75,7 +77,7 @@ import { SecretRequestCard } from "./SecretRequestCard";
 import { SignInRequestCard } from "./SignInRequestCard";
 import { isPinnedSignIn, NO_PINNED_SIGN_INS, PinnedSignInSlot } from "./PinnedSignInSlot";
 import { ActivityChip, ChatRowsContext, useChatRows, type ChatRows } from "./ChatRows"; import { useMotionBeat } from "./mascot-beat";
-import { AutomationCaption, isRoutineReport, RoutineProgress, RoutineRunRow } from "./RoutineRunCard"; import { InboxAnswers, InboxCaption, RelayLabel } from "./InboxLine"; import { InboxCardSlot } from "./inbox/InboxCard";
+import { AutomationCaption, RoutineProgress, RoutineRunRow } from "./RoutineRunCard"; import { InboxAnswers, InboxCaption, RelayLabel } from "./InboxLine"; import { InboxCardSlot } from "./inbox/InboxCard";
 import { CallRecordRow } from "./CallRecordRow";
 import { AttachmentGallery, collectMessageFiles, isGeneratedDocument, replyAttachmentGroup, splitMessageAttachments } from "./AttachmentGallery";
 import { ScreenFrame } from "./ScreenFrame";
@@ -407,11 +409,11 @@ const Bubble = memo(function Bubble({
           data-chat-bubble={simple ? "simple" : ""} data-look={user ? "user-bubble" : "bot-bubble"}
           className={cn(
             tabled ? "w-full" : "w-fit",
-            isRoutineReport(message) ? "min-w-0 max-w-full" : simple ? !tabled && SIMPLE_BUBBLE_MAX : "max-w-[min(var(--chat-bubble-max),var(--chat-bubble-pct))] rounded-2xl text-[15px] leading-relaxed",
+            simple ? !tabled && SIMPLE_BUBBLE_MAX : "max-w-[min(var(--chat-bubble-max),var(--chat-bubble-pct))] rounded-2xl text-[15px] leading-relaxed",
             emerging && !streamedReply(message.id) && "turn-answer",
             user && webhookView
               ? cn("overflow-hidden border border-accent/25 bg-card text-ink", simple ? cn("rounded-[18px]", SIMPLE_BUBBLE_TEXT) : "shadow-[0_10px_30px_rgba(0,0,0,0.18)]")
-              : attachmentsOnly || split || tabled || separateFiles || isRoutineReport(message)
+              : attachmentsOnly || split || tabled || separateFiles
                 ? cn("text-ink", simple && SIMPLE_BUBBLE_TEXT)
                 : user
                   ? cn("whitespace-pre-wrap [overflow-wrap:anywhere] text-ink", simple ? SIMPLE_USER_BUBBLE : "bg-bubble-user px-4 py-2.5", ownBubbleStyle && "user-bubble-colored", simple && ownBubbleStyle && "antialiased")
@@ -594,6 +596,7 @@ const MessagesList = memo(function MessagesList({
   const exchanges = useMemo(() => groupBotExchanges(messages, { id: botId, name: botName, color: botColor, threadId }, bots), [messages, botId, botName, botColor, threadId, bots]);
   const receipts = useMemo(() => groupOperationReceipts(messages, threadId, showToolCalls, [drawFrom, unreadDividerId], liveMessages), [messages, threadId, showToolCalls, drawFrom, unreadDividerId, liveMessages]);
   const approvals = useMemo(() => groupToolApprovals(messages, showToolCalls, [drawFrom, unreadDividerId], liveMessages), [messages, showToolCalls, drawFrom, unreadDividerId, liveMessages]);
+  const reviews = useMemo(() => groupApprovalReviews(messages, showToolCalls, [drawFrom, unreadDividerId]), [messages, showToolCalls, drawFrom, unreadDividerId]);
   // A finished turn keeps the bot's progress lines and folds only its tool steps under "Worked for", in both modes.
   const items = useMemo(() => groupTranscript(messages), [messages, locale]);
   const drawnFrom = useMemo(() => drawFrom ? Math.max(0, items.findIndex((item) => item.kind === "message" ? item.message.id === drawFrom || item.queries?.some(row => row.id === drawFrom) : item.messages.some((row) => row.id === drawFrom))) : 0, [items, drawFrom]);
@@ -637,6 +640,8 @@ const MessagesList = memo(function MessagesList({
         }
         const m = item.message;
         const row = (() => {
+          const records = reviews.get(m.id);
+          if (records !== undefined) return records && <ApprovalReviewRow records={records} />;
           if (exchanges.has(m.id)) {
             const group = exchanges.get(m.id);
             return group ? <BotExchangeRow group={group} botId={botId} bots={bots} /> : null;
@@ -721,7 +726,7 @@ const MessagesList = memo(function MessagesList({
         if (!row) return divider && <div key={m.id} className="contents">{divider}</div>;
         const content = isLiveReply(m) ? <StreamingReplyContext value>{row}</StreamingReplyContext> : row;
         return (
-          <div key={m.id} className="contents" data-mid={m.id} data-tuck={layout?.tucks[i] ? "" : undefined}>
+          <div key={m.role === "user" && m.sendId ? `send:${m.sendId}` : m.id} className="contents" data-mid={m.id} data-tuck={layout?.tucks[i] ? "" : undefined}>
             {newDay && <DaySeparator at={m.at} today={today} simple={simple} />}
             {divider}
             {m.inbox && <InboxCaption message={m} />}

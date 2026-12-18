@@ -1,9 +1,3 @@
-// The setup card under a new bot's greeting: "What should I help you with first?" with a few answers. Picking one
-// marks the conversation and sends its words, which run exactly as `/setup <words>` would (server/setup-mode.ts) while
-// the chat shows the words. "Something else" is answered here, with no model: the bot's own line, and the
-// conversation marked as waiting (on its task, so a reload or another device sees it); the person's next line there
-// then runs as setup. Anything else the person writes runs as typed, and the card settles. Setup stays explicit: only
-// a pick, the line after Something else, or a typed /setup ever starts it.
 import { dataContextPrompt } from "../shared/data-context.ts";
 import type { ResolvedSender } from "../shared/wire.ts";
 import { linePersonKey } from "./host/thread-person.ts";
@@ -53,12 +47,13 @@ export function askForSetup(store: SetupRequestStore, botId: string, threadId: s
   const task = bot ? store.taskByThread(botId, threadId) : null;
   if (!bot || !task) return { ok: false, status: 404, ...userError("serverError.setup.missingConversation") };
   if (task.setupRequest) {
-    return task.setupRequest.by && task.setupRequest.by !== by ? { ok: false, status: 409, ...userError("serverError.setup.someoneElse") } : { ok: true, already: true };
+    if (task.setupRequest.by && task.setupRequest.by !== by) return { ok: false, status: 409, ...userError("serverError.setup.someoneElse") };
+    if (!picked || task.setupRequest.picked) return { ok: true, already: true };
   }
   const offer = openSetupOffer(store, botId, threadId);
   if (!offer) return { ok: false, status: 409, ...userError(blankBot(bot) ? "serverError.setup.started" : "serverError.setup.hasInstructions") };
   if (picked) {
-    store.patchTask(botId, threadId, { setupRequest: { at: Date.now(), ...(by ? { by } : {}) } });
+    store.patchTask(botId, threadId, { setupRequest: { at: Date.now(), picked: true, ...(by ? { by } : {}) } });
     return { ok: true, picked: true };
   }
   const message = store.appendMessage(threadId, { role: "bot", kind: "text", text: setupRequestLine(language) });
@@ -69,9 +64,10 @@ export function askForSetup(store: SetupRequestStore, botId: string, threadId: s
 /** The x on the chip or on the card: the conversation stops waiting and the card closes, so lines run as typed. Where
  * a presser is recorded, only they or an owner or admin may. */
 export function cancelSetupRequest(store: SetupRequestStore, botId: string, threadId: string, by?: string,
-  options: { admin?: boolean } = {}): "cleared" | "refused" | "unknown" {
+  options: { admin?: boolean; guideAt?: number } = {}): "cleared" | "refused" | "unknown" {
   const task = store.bot(botId) ? store.taskByThread(botId, threadId) : null;
   if (!task) return "unknown";
+  if (options.guideAt !== undefined && (task.setupRequest?.at !== options.guideAt || task.setupRequest.picked)) return "cleared";
   if (task.setupRequest?.by && task.setupRequest.by !== by && !options.admin) return "refused";
   if (task.setupRequest) store.patchTask(botId, threadId, { setupRequest: undefined });
   const greeting = store.messagesFor(threadId)[0];
@@ -107,25 +103,22 @@ export interface SetupTurn {
 
 const command = (line: Message): boolean => (line.text ?? "").trimStart().startsWith("/");
 
-/** The stored line, marked, when this turn is a setup request; null when it runs as typed. Called by startTurn once the
- * line is stored, which keeps the returned copy: a retry on the backup AI, a computer pick or an edit of it then stays
- * a setup request. */
 export function takeSetupRequest(store: SetupRequestStore, turn: SetupTurn): Message | null {
   const { botId, threadId, line } = turn;
-  if (line.role !== "user" || line.peerAsk) return null;
-  if (line.setupRequest) return turn.mounted ? line : null;
-  if (turn.person && !line.relayed && parseSetupCommand(line.text ?? "")) {
+  if (line.role !== "user" || line.peerAsk || line.relayed || line.relay || line.fromApp) return null;
+  if (line.setupRequest || line.setupGuide) return turn.mounted ? line : null;
+  if (turn.person && parseSetupCommand(line.text ?? "")) {
     const waiting = store.taskByThread(botId, threadId)?.setupRequest;
     if (waiting && (!waiting.by || linePersonKey(line) === waiting.by)) store.patchTask(botId, threadId, { setupRequest: undefined });
     return mark(store, threadId, line, turn.mounted);
   }
   const edited = turn.editedFrom ? store.messagesFor(threadId).find((message) => message.id === turn.editedFrom) : undefined;
-  if (edited?.setupRequest) {
+  if (edited?.setupRequest || edited?.setupGuide) {
     // Someone else's edit of the presser's line (a Team Cloud stores both senders) runs as typed.
     const author = linePersonKey(edited), editor = linePersonKey(line);
-    return command(line) || (author && editor && author !== editor) ? null : mark(store, threadId, line, turn.mounted);
+    return command(line) || (author && editor && author !== editor) ? null : mark(store, threadId, line, turn.mounted, edited.setupGuide);
   }
-  if (!turn.person || line.relayed) return null;
+  if (!turn.person) return null;
   const waiting = store.taskByThread(botId, threadId)?.setupRequest;
   if (!waiting) return null;
   // Someone else in a shared place: their line runs as typed and the presser's request keeps waiting.
@@ -133,12 +126,13 @@ export function takeSetupRequest(store: SetupRequestStore, turn: SetupTurn): Mes
   store.patchTask(botId, threadId, { setupRequest: undefined });
   const bot = store.bot(botId);
   if (command(line) || !bot || !blankBot(bot)) return null;
-  return mark(store, threadId, line, turn.mounted);
+  return mark(store, threadId, line, turn.mounted, !waiting.picked);
 }
 
-function mark(store: SetupRequestStore, threadId: string, line: Message, mounted: boolean): Message | null {
+function mark(store: SetupRequestStore, threadId: string, line: Message, mounted: boolean, guide = false): Message | null {
   if (!mounted) return null;
-  return store.patchMessage(threadId, line.id, { setupRequest: true }) ?? { ...line, setupRequest: true };
+  const patch = guide ? { setupGuide: true as const } : { setupRequest: true as const };
+  return store.patchMessage(threadId, line.id, patch) ?? { ...line, ...patch };
 }
 
 /** The person's words as a typed /setup. */

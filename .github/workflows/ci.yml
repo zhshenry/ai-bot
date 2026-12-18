@@ -86,6 +86,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Release preflight
         env:
+          AI_BOT_PREFLIGHT_PHASE: ${{ contains(steps.scope.outputs.jobs, '"release-verification"') && 'quick' || 'full' }}
           AI_BOT_PREFLIGHT_BASE: ${{ github.event.pull_request.base.sha ||
             github.event.merge_group.base_sha || github.event.before }}
           AI_BOT_PREFLIGHT_ALL: ${{ contains(steps.scope.outputs.jobs, '"packaged-server"') }}
@@ -200,10 +201,12 @@ jobs:
     needs: static
     if: contains(needs.static.outputs.jobs, '"release-verification"')
     runs-on: windows-2022
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
+          fetch-depth: 0
+          filter: blob:none
           persist-credentials: false
       - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
@@ -211,8 +214,20 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec vitest run scripts/release/windows-regression.test.ts scripts/testing/regression-summary.test.ts
-      - run: pnpm test:migration
+      - name: Release contracts and migration
+        env:
+          AI_BOT_PREFLIGHT_BASE: ${{ github.event.pull_request.base.sha ||
+            github.event.merge_group.base_sha || github.event.before }}
+          AI_BOT_PREFLIGHT_ALL: ${{ contains(needs.static.outputs.jobs, '"packaged-server"') }}
+          AI_BOT_PREFLIGHT_MATRIX: ${{ contains(needs.static.outputs.jobs, '"vitest"') && needs.static.outputs.vitest_matrix || '' }}
+        run: pnpm release:preflight --phase contracts
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: release-contracts-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .aibot-scratch/verify-evidence/release-preflight
+          if-no-files-found: error
+          retention-days: 3
 
   behavior-evals:
     needs: static

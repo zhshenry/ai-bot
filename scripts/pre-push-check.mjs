@@ -22,8 +22,11 @@ export function pushedCommits(stdin) {
 }
 
 /** The commands these files call for; none for a push that changes nothing they read. */
-export function checksFor(files) {
+export function checksFor(files, base = "") {
   const checks = [];
+  if (base && files.some(file => file === "announcements/releases.json" || file === "announcements/announcements.json")) {
+    checks.push({name: "announcement baseline", command: process.execPath, args: ["scripts/check-announcements.mjs", "--against", base]});
+  }
   const code = files.filter((file) => CODE.test(file));
   const chunks = [];
   let paths = [], characters = 0;
@@ -38,6 +41,7 @@ export function checksFor(files) {
   for (const chunk of chunks) checks.push({ name: "lint", command: process.execPath, args: [fileURLToPath(new URL("../node_modules/oxlint/bin/oxlint", import.meta.url)), "--deny-warnings", ...chunk] });
   if (files.some((file) => file.startsWith("src/locales/"))) checks.push({ name: "locale catalogs", command: process.execPath, args: ["scripts/generate-locale.mjs", "--check"] });
   const guards = [
+    ...(files.some(file => file.startsWith("src/") && !isTest(file) && /\.tsx?$/.test(file)) ? ["scripts/testing/store-read-ratchet.test.ts"] : []),
     ...(files.some((file) => RATCHETED.test(file) && !isTest(file)) ? ["scripts/testing/file-size-ratchet.test.ts"] : []),
     ...(files.some((file) => WORDED.test(file) && !isTest(file)) ? ["src/locales/vocabulary.test.ts"] : []),
   ];
@@ -75,17 +79,20 @@ function main() {
   const started = Date.now();
   const head = git("rev-parse", "HEAD").trim();
   let files = [];
-  for (const sha of pushedCommits(readFileSync(0, "utf8"))) {
+  const stdin = readFileSync(0, "utf8");
+  const before = stdin.split("\n").map(line => line.trim().split(/\s+/))
+    .find(([, sha, ref, old]) => sha === head && ref === "refs/heads/main" && /^[a-f0-9]{40}$/.test(old) && !/^0+$/.test(old))?.[3];
+  for (const sha of pushedCommits(stdin)) {
     // The checks read the working tree, so they can only speak for what is checked out.
     if (sha !== head) {
       console.log(`pre-push: ${sha.slice(0, 9)} is not checked out here, so CI will check it`);
       continue;
     }
-    const base = git("merge-base", "origin/main", sha).trim();
+    const base = before || git("merge-base", "origin/main", sha).trim();
     files = git("diff", "--name-only", "--no-renames", "--diff-filter=d", "-z", base, sha).split("\0").filter(Boolean);
   }
   const present = files.filter((file) => existsSync(file));
-  for (const { name, command, args, guards } of checksFor(present)) {
+  for (const { name, command, args, guards } of checksFor(present, before)) {
     const left = BUDGET_MS - (Date.now() - started);
     if (left <= 0) {
       console.log(`pre-push: out of time before ${name}, so CI will check it`);

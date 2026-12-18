@@ -1036,7 +1036,12 @@ describe("Chat MCP tool directory", () => {
       expect(JSON.parse(search.text).matches[0].name).toBe("payments_list");
       expect(session.view("whop_search_tools", { query: "list payments" })).toEqual({ title: "whop_search_tools", input: { query: "list payments" }, ask: false });
       const args = { name: "payments_list", arguments: { company_id: "biz_1" } };
-      expect(session.view("whop_call_tool", args)).toEqual({ title: "whop_payments_list", permissionTool: "mcp__whop__payments_list", input: { company_id: "biz_1" }, ask: true, grant: grantFor("whop", "payments_list") });
+      const view = session.view("whop_call_tool", args);
+      expect(view).toEqual({ title: "whop_payments_list", permissionTool: "mcp__whop__payments_list", input: { company_id: "biz_1" }, ask: true, grant: grantFor("whop", "payments_list"), resolveDefinition: expect.any(Function) });
+      const original = catalog.find(tool => tool.name === "payments_list")!;
+      expect(await view.resolveDefinition!(controller.signal)).toEqual({ name: original.name, description: original.description, parameters: original.inputSchema });
+      expect(await session.view("whop_call_tool", { name: "payments_teleport" }).resolveDefinition!(controller.signal)).toBeUndefined();
+      expect(remote.calls).toEqual([]);
       await expect(session.execute("whop_call_tool", args, controller.signal)).resolves.toMatchObject({ ok: true, text: "remote execution recorded" });
       expect(remote.calls).toEqual([{ name: "payments_list", arguments: { company_id: "biz_1" } }]);
       const nameless = await session.execute("whop_call_tool", { arguments: {} }, controller.signal);

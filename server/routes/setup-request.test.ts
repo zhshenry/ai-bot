@@ -61,6 +61,19 @@ describe("the Set me up route", () => {
     });
   });
 
+  it("restores the guide on rejected send and ignores a stale navigation close", async () => {
+    const s = setup(null, { sendFails: true });
+    const threadId = s.bot.threadId;
+    await s.call("POST", { threadId });
+    const at = s.waiting()!.at;
+    expect(await s.call("POST", { threadId, text: "Research" })).toMatchObject({ status: 409 });
+    expect(s.waiting()).toEqual({ at });
+    await s.call("DELETE", { threadId, guideAt: at - 1 });
+    expect(s.waiting()).toEqual({ at });
+    await s.call("DELETE", { threadId, guideAt: at });
+    expect(s.waiting()).toBeUndefined();
+  });
+
   it("clears the mark on DELETE, and closes the card", async () => {
     const s = setup();
     await s.call("POST", { threadId: s.bot.threadId });

@@ -4,8 +4,11 @@ import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Bot, Message } from "@/state/store";
+import { t } from "@/lib/i18n";
+import { getDraft, setDraft, useDraft } from "@/lib/drafts";
 
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
+vi.mock("@/lib/cloud-guest", () => ({ useCanWriteIn: (_id: string, access?: string) => access !== "view" }));
 
 vi.mock("@/state/store", async (original) => ({
   ...await original<typeof import("@/state/store")>(),
@@ -221,11 +224,52 @@ describe("unified working folder", () => {
   it("shows the actual directory and leaves extra permissions closed without fetching", () => {
     render(bot([reply("shared", "[report](/actual/project/report.md)"), digest(["/actual/project/report.md"])], { tasks: [{ threadId: "thread-1", cwd: "/actual/project" }] as Bot["tasks"] }));
     expect(container.querySelector('[data-testid="working-folder"]')?.textContent).toContain("/actual/project");
-    expect(container.querySelector("details")?.open).toBe(false);
+    expect(container.querySelector("h3")?.textContent).toBe("Current working folder");
+    expect(container.querySelector('h3 + button')?.getAttribute("aria-label")).toBe(t("computer.files.folderHint"));
+    expect(container.querySelectorAll('h3 + span button')[0]?.getAttribute("aria-label")).toBe(t("folderAccess.settingsHint"));
+    expect([...container.querySelectorAll('[role="tooltip"]')].map(tip => tip.textContent)).toEqual([t("computer.files.folderHint"), t("folderAccess.settingsHint")]);
+    expect(button(t("folderAccess.settingsTitle")).getAttribute("aria-expanded")).toBe("false");
     expect(fetch).not.toHaveBeenCalled();
     expect(container.textContent).not.toContain("Change default");
     expect(container.textContent).not.toContain("report.md");
     expect(container.querySelector('button[aria-label="Save a copy of report.md"]')).toBeNull();
+  });
+
+  it("prepares only the current chat's draft while folded and selects the path without sending", async () => {
+    const id = "bot:scout:thread-1";
+    const prior = "Original draft [Fill in]";
+    const onReturnToChat = vi.fn();
+    const Composer = () => {
+      const [value] = useDraft(id);
+      return createElement("textarea", { "data-composer-draft": id, value, readOnly: true });
+    };
+    setDraft(localStorage, id, prior);
+    try {
+      flushSync(() => root.render(createElement("div", null,
+        createElement("textarea", { "data-composer-draft": "bot:other:thread-2" }),
+        createElement(Composer),
+        createElement(ComputerFilesPane, { bot: bot([]), onReturnToChat }),
+      )));
+      const input = container.querySelectorAll("textarea")[1]!;
+      click("Add access");
+      await vi.waitFor(() => expect(document.activeElement).toBe(input));
+      expect(input.value).toBe(prior + "\n\nPlease request access to the following folder:\n\nFolder path: [Fill in]\nAccess: Read only\nPurpose: [Fill in]");
+      expect(input.value.slice(input.selectionStart, input.selectionEnd)).toBe("[Fill in]");
+      expect(input.value.slice(0, input.selectionStart)).toMatch(/Folder path: $/);
+      expect(onReturnToChat).toHaveBeenCalledOnce();
+      expect(button(t("folderAccess.settingsTitle")).getAttribute("aria-expanded")).toBe("false");
+      click("Add access");
+      expect(getDraft(localStorage, id)).toBe(input.value);
+      expect(input.value.split("Folder path:")).toHaveLength(2);
+      expect(fetch).not.toHaveBeenCalled();
+    } finally {
+      setDraft(localStorage, id, "");
+    }
+  });
+
+  it("keeps the request shortcut out of view-only chats", () => {
+    render(bot([], { yourAccess: "view" }));
+    expect(button("Add access")).toBeUndefined();
   });
 
   it("keeps rejected paths editable and submits only cwd with main-chat synchronization", async () => {
@@ -270,8 +314,10 @@ describe("unified working folder", () => {
       .mockResolvedValueOnce(response({ error: "no" }, 500)).mockResolvedValueOnce(response({ workspace: "/memory-workspace", grants: [grant] }))
       .mockResolvedValueOnce(response({})).mockResolvedValueOnce(response({ workspace: "/memory-workspace", grants: [] }));
     render();
-    flushSync(() => { container.querySelector("details")!.open = true; container.querySelector("details")!.dispatchEvent(new Event("toggle")); });
+    click(t("folderAccess.settingsTitle"));
     await vi.waitFor(() => expect(container.textContent).toContain("/shared"));
+    expect(button("Add access").disabled).toBe(false);
+    expect(container.textContent?.split(t("folderAccess.settingsHint"))).toHaveLength(2);
     expect(container.textContent).not.toContain("/memory-workspace");
     click("Revoke"); await vi.waitFor(() => expect(container.querySelector('[role="alert"]')).not.toBeNull());
     click("Retry"); await vi.waitFor(() => expect(container.querySelector('[role="alert"]')).toBeNull());

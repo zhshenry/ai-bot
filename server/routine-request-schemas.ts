@@ -45,6 +45,7 @@ export const routineToolScheduleSchema = z.discriminatedUnion("type", [
 ]);
 
 export const routineToolDefinitionSchema = z.object({
+  initialStateJson: z.string().max(32_768).optional(),
   appAction: routineAppActionInput.optional(),
   name: z.string().max(80),
   instructions: z.string().max(20_000),
@@ -61,7 +62,7 @@ export const routineToolDefinitionSchema = z.object({
 }).strict();
 
 export const routineToolChangesSchema = routineToolDefinitionSchema
-  .omit({ timeoutMinutes: true })
+  .omit({ timeoutMinutes: true, initialStateJson: true })
   .partial()
   .extend({ timeoutMinutes: z.number().nullable().optional() })
   .strict()
@@ -182,6 +183,7 @@ export const storedScheduleChangesSchema = z.discriminatedUnion("type", [
   }
 });
 export const storedDefinitionSchema = z.object({
+  initialStateJson: z.string().max(32_768).optional(),
   appAction: routineAppActionTarget.optional(),
   name: z.string().trim().min(1).max(80),
   instructions: z.string().trim().min(1).max(20_000),
@@ -197,7 +199,7 @@ export const storedDefinitionSchema = z.object({
   runOnStartup: z.boolean().optional(),
 }).strict();
 export const storedChangesSchema = storedDefinitionSchema
-  .omit({ schedule: true, timeoutMinutes: true })
+  .omit({ schedule: true, timeoutMinutes: true, initialStateJson: true })
   .partial()
   .extend({
     schedule: storedScheduleChangesSchema.optional(),
@@ -238,6 +240,7 @@ export const routineRequestCardDataSchema = z.object({
   version: z.literal(1),
   reviewRequired: z.literal(true).optional(),
   reviewDetails: z.string().optional(),
+  storageNotice: z.string().max(512).optional(),
   requestId: z.string().min(1).max(128),
   botId: z.string().min(1).max(128),
   threadId: z.string().min(1).max(128),

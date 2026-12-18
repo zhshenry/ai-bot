@@ -11,8 +11,8 @@ const GREETINGS: { en: Greeting } & Record<string, Greeting> = {
 
 /** What the bot says the moment Set me up is pressed: no model is asked, so it is written here. */
 const SETUP_REQUEST_LINES: { en: string } & Record<string, string> = {
-  en: "Great. Tell me what you'd like help with, in your own words, and I'll set myself up for it. For example: \"sort my inbox every morning\" or \"research our competitors every week\".",
-  zh: "好的。用你自己的话告诉我需要帮忙的事，我会照此设置好自己。例如：“每天早上整理我的收件箱”或“每周调研我们的竞争对手”。",
+  en: "Great. Tell me what you'd like help with. You can give me an ongoing role or just ask a question.",
+  zh: "好的。用你自己的话告诉我，你希望我长期负责什么工作。也可以直接问我问题，或者让我临时帮个忙。",
 };
 
 /** The answers a blank bot's greeting offers on its setup card. Picking one sets the bot up for its words, as

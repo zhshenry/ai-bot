@@ -1,7 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { piToolDecision } from "./pi-tool-policy.ts";
+import { mcpConfirmationRequired, piToolDecision } from "./pi-tool-policy.ts";
 
 describe("Pi tool decisions", () => {
+  it("keeps repository permissions separate from outbound messages and reads", () => {
+    const call = (name: string, input = {}) => ({ title: name, input, permissionTool: "mcp__github__" + name, ask: true });
+    for (const name of ["delete_repository", "update_repository_permissions", "add_collaborator", "remove_team_from_repository"]) {
+      expect(mcpConfirmationRequired(call(name), "full", { policy: "allow" })).toBe(true);
+    }
+    for (const name of ["create_issue", "issue_write", "add_issue_comment", "create_pull_request_review_comment"]) {
+      expect(mcpConfirmationRequired(call(name), "auto", { policy: "ask" })).toBe(true);
+      expect(mcpConfirmationRequired(call(name), "full", { policy: "ask" })).toBe(true);
+      expect(mcpConfirmationRequired(call(name), "auto", { policy: "allow" })).toBe(false);
+    }
+    for (const name of ["list_releases", "get_collaborator_permission", "search_repositories", "create_or_update_file"]) {
+      expect(mcpConfirmationRequired(call(name), "auto", { policy: "ask" })).toBe(false);
+      expect(piToolDecision("auto", call(name))).toBe("review");
+    }
+  });
   it.each(["snapshot", "get_text", "read", "status", "screenshot", "scroll"])("bounds built-in browser %s to task reads", op => {
     const operation = "agent_browser_" + op;
     const call = { kind: "browser" as const, operation, title: operation, input: {}, ask: true };

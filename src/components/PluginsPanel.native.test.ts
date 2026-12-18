@@ -19,6 +19,10 @@ vi.mock("@/state/api", () => ({ api: vi.fn(async (path: string) => {
   if (!path.startsWith("/api/im-channels/")) return { supported: true, configured: false, connected: false, auth: "needs-login" };
   fixture.reads.push(path);
   if (path.endsWith("/login")) return { state: "idle" };
+  if (path.endsWith("/feishu") && fixture.connected.feishu) return { enabled: true, state: "connected", appId: "cli_fixture", hasSecret: true,
+    bots: [{ id: "a", name: "Alice" }], accounts: [], pendingPairings: 0 };
+  if (path.endsWith("/qq") && fixture.connected.qq) return { enabled: true, state: "connected", appId: "100001", bots: [{ id: "a", name: "Alice" }],
+    accounts: [{ id: "x", openId: "person", botId: "a" }, { id: "y", openId: "group:test", botId: "a", group: true }], pendingPairings: 0 };
   const enabled = path.endsWith("/weixin") && fixture.weixin;
   return { enabled, state: enabled ? "connected" : "disconnected", appId: "", bots: [], accounts: [], pendingPairings: 0 };
 }) }));
@@ -82,6 +86,9 @@ afterEach(async () => { await act(async () => root.unmount()); host.remove(); })
 
 it("opens native and direct MCP apps without requesting the Composio catalog, inventory or suggestions", async () => {
   await draw();
+  const header = host.querySelector("#plugins-title")!.closest("header")!;
+  expect(header.querySelector("p")).toBeNull();
+  expect(header.querySelector("input")?.placeholder).toBe(t("connectors.searchPlaceholder"));
   expect(host.querySelectorAll("[data-hosted-app]").length).toBe(HOSTED_MCP_APPS.length);
   expect(fixture.refresh).toEqual([0]);
   expect(nativeShown("email")).toBe(true); expect(host.querySelector('[data-native-card="x"]')).toBeNull(); expect(host.querySelector('[data-native-card="postiz"]')).toBeNull();
@@ -123,6 +130,44 @@ it("shows private chats in Apps with searchable detail, refreshed status and con
   await search("");
   await click("[data-apps-filter=connected]");
   expect(tiles()).toEqual(["weixin"]);
+});
+
+it("defaults Feishu to QR setup with a reception Bot and keeps manual credentials available", async () => {
+  await draw();
+  expect(fixture.reads).not.toContain("/api/im-channels/feishu/login");
+  await click('[data-app-tile="feishu"]');
+  const card = host.querySelector("[data-im-channel=feishu]")!;
+  expect(card.textContent).toContain(t("imChannels.getQr"));
+  expect(card.textContent).toContain(t("imChannels.reception"));
+  expect(card.querySelector('input[type="password"]')).toBeNull();
+  await click('[data-im-channel=feishu] button[aria-pressed=false]');
+  expect(card.querySelector('input[type="password"]')).not.toBeNull();
+  expect(card.textContent).toContain(t("imChannels.connect"));
+  expect(card.textContent).not.toContain(t("imChannels.getQr"));
+});
+
+it("keeps table access opt-in and defaults to read-only desktop access", async () => {
+  fixture.connected.feishu = true;
+  await draw();
+  await click('[data-app-tile="feishu"]');
+  const card = host.querySelector("[data-im-channel=feishu]")!;
+  const button = (key: "add" | "check") => Array.from(card.querySelectorAll("button")).find(item => item.textContent === t(`imChannels.base.${key}`))!;
+  await act(async () => button("add").click());
+  expect(button("check").disabled).toBe(true);
+  expect(card.querySelector(`[aria-label="${t("imChannels.base.write")}"]`)?.getAttribute("aria-checked")).toBe("false");
+  expect(card.querySelector<HTMLSelectElement>(`select[aria-label="${t("imChannels.base.account")}"]`)?.disabled).toBe(true);
+});
+
+it("offers QQ group pairing, private-only result notifications and no personal access", async () => {
+  fixture.connected.qq = true;
+  await draw();
+  await click('[data-app-tile="qq"]');
+  const card = host.querySelector("[data-im-channel=qq]")!;
+  expect(card.textContent).toContain(t("imChannels.qqPair"));
+  expect(card.textContent).toContain(t("imChannels.qqPrivacy"));
+  expect(card.querySelectorAll('[role="switch"]')).toHaveLength(1);
+  expect(card.querySelector('[role="switch"]')?.getAttribute("aria-checked")).toBe("false");
+  expect(card.textContent).toContain(t("imChannels.qqGroup", { name: "Alice" }));
 });
 
 it("hides messaging apps and never fetches private configuration without access", async () => {

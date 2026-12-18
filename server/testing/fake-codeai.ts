@@ -4,6 +4,7 @@ import { listenForFetch } from "./http-listen.ts";
 
 export async function startFakeCodeAI() {
   const state = { authMode: "none", hostname: "owned-codeai-fixture", sdk: "fixture-1", redirect: false, oversized: false, holdMessages: false,
+    hideCreated: 0, closeAfterResult: false, taskError: false, reset: false, exitCode: 0,
     engine: "codeai", ignoreRename: false, fallback: false, holdChat: false, holdClose: false, ignoreAbort: false, wrongSession: false, busy: false, dropChat: false, duplicateReady: false, duplicatePermission: false, permission: "", permissionInput: {} as Record<string, unknown>, defaultModel: "default-model-B" };
   const sessions = [
     { id: "codeai-fixture-chat", name: "Owned CodeAI chat", summary: null as string | null, projectPath: "C:/owned/project", model: "original-model", agentProvider: "codeai", updatedAt: "2026-12-08T12:00:00Z" },
@@ -39,7 +40,13 @@ export async function startFakeCodeAI() {
       { id: "fixture:active", apiKey: "PRIVATE_PROVIDER_KEY", modelAlias: { sonnet: "model-B", opus: "model-C" } },
       { id: "other", modelAlias: { opus: "OTHER_MODEL" } },
     ] } });
-    if (url.pathname === "/api/sessions") return answer({ success: true, sessions });
+    if (url.pathname === "/api/sessions") {
+      if (state.hideCreated > 0 && sessions[0].id === "codeai-created-chat") {
+        state.hideCreated--;
+        return answer({ success: true, sessions: sessions.slice(1) });
+      }
+      return answer({ success: true, sessions });
+    }
     if (url.pathname === "/api/sessions/codeai-fixture-chat/messages") {
       if (url.searchParams.get("project") !== sessions[0].projectPath) return answer({ success: false }, 400);
       if (state.holdMessages) await new Promise<void>(resolve => { release = resolve; });
@@ -62,7 +69,7 @@ export async function startFakeCodeAI() {
       messages.push({ role: "user", content: task, timestamp: new Date().toISOString() }, { role: "assistant", content: "fixture continued answer", timestamp: new Date().toISOString() });
       sessions[0].model = actual;
       emit(ws, "assistant_text", { sessionId, text: "fixture continued answer", isPartial: false });
-      emit(ws, "task_complete", { sessionId }); setTimeout(() => { if (ws.readyState === ws.OPEN) emit(ws, "process_close", { sessionId, code: 0 }); }, 25);
+      emit(ws, "task_complete", { sessionId }); setTimeout(() => { if (ws.readyState === ws.OPEN) { emit(ws, "process_close", { sessionId, code: state.exitCode }); if (state.closeAfterResult) ws.close(); } }, 25);
     };
     ws.on("message", raw => {
       const frame = JSON.parse(raw.toString()); actions.push(frame);
@@ -81,6 +88,9 @@ export async function startFakeCodeAI() {
       actual = frame.payload.modelId || state.defaultModel;
       emit(ws, "session_init", { sessionId: state.wrongSession ? "unexpected-chat" : sessionId, model: actual });
       if (state.fallback) { actual = "model-B"; emit(ws, "model_fallback", { sessionId, toModel: actual, reason: "PRIVATE_DIAGNOSTICS" }); }
+      if (state.taskError || state.reset) {
+        emit(ws, state.reset ? "engine_session_reset" : "error", { sessionId, code: "PROCESS_ERROR", message: "PRIVATE_DIAGNOSTICS" }); return;
+      }
       if (state.dropChat) { ws.close(); return; }
       if (state.permission) {
         emit(ws, "permission_request", { sessionId, requestId: "native-permission", toolName: state.permission, toolInput: state.permissionInput });
