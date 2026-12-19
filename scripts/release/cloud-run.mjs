@@ -59,24 +59,31 @@ async function main() {
   await git(root, ["config", "--local", "user.name", "github-actions[bot]"]);
   await git(root, ["config", "--local", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"]);
   await git(root, ["worktree", "add", "-b", "dev", dev, candidate]);
+  let restoreOriginals = true;
   if (mode === "publish" && attempt > 1) {
     const previous = join(folder, "previous");
     await downloadCheckpoint(run, attempt - 1, previous);
     restoreCheckpoint(previous, files, key, identity(attempt - 1));
     if (existsSync(files.get("close.json"))) {
-      const {commit} = readJson(files.get("close.json"));
-      requireCheck(/^[a-f0-9]{40}$/.test(commit), "Invalid closing commit.");
+      const {commit, ci, candidate: savedCandidate} = readJson(files.get("close.json"));
+      requireCheck(savedCandidate === candidate && /^[a-f0-9]{40}$/.test(commit), "Invalid closing commit.");
       await git(dev, ["fetch", "origin", "main", "dev"]);
-      await git(dev, ["merge", "--ff-only", commit]);
+      const main = await git(dev, ["rev-parse", "origin/main"]);
+      if (main === commit) {
+        await git(dev, ["merge", "--ff-only", commit]);
+        restoreOriginals = false;
+      } else {
+        requireCheck(main === candidate && ci?.status === "prepared", "Remote main differs from the closing checkpoint.");
+      }
     }
   }
-  if (!existsSync(files.get("close.json"))) for (const {path, checkout, original} of closingOriginals(dev, plan, folder)) {
+  if (restoreOriginals) for (const {path, checkout, original} of closingOriginals(dev, plan, folder)) {
     const target = inside(dev, path);
     requireCheck(readFileSync(target).equals(checkout), "Closing checkout changed: " + path);
     writeFileSync(target, original);
   }
   const state = existsSync(stateFile) ? readJson(stateFile) : {};
-  const driver = releaseDriver({root, plan, planRoot: folder});
+  const driver = releaseDriver({root, plan, planRoot: folder, parallel: true});
   if (mode === "rehearse") {
     const assets = await rehearse(driver);
     console.log("Verified rehearsal assets. No tag, upload or publication.", assets);

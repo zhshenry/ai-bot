@@ -6,7 +6,7 @@ import { parseArgs } from "node:util";
 import { bundleKey, checkInputs, packagePlan, repo, seal, unpackPlan, workflow } from "./cloud-input.mjs";
 import { checkpointFiles, downloadCheckpoint, restoreCheckpoint } from "./cloud-checkpoint.mjs";
 import { inspectReleaseFiles, requireCheck } from "./release-assets.mjs";
-import { copyOriginals, releaseDriver } from "./run-actions.mjs";
+import { closingVerified, copyOriginals, releaseDriver } from "./run-actions.mjs";
 import { lock, validatePlan } from "./run-release.mjs";
 import { command, git, hash, readJson, writeJson } from "./runner-io.mjs";
 
@@ -31,14 +31,14 @@ async function collect(root, plan, state, id, key) {
   restoreCheckpoint(folder, files, key, [repo, inputs.candidate, inputs.mode, inputs.request, inputs.blob, id, attempt].join("/"));
   const saved = readJson(files.get("run.json")), closed = readJson(files.get("close.json"));
   requireCheck(saved.tag === plan.tag && saved.candidate === plan.candidate && saved.status === "complete" &&
-    saved.steps.cleanup.status === "passed" && closed.ci.status === "passed" && closed.ci.sha === closed.commit &&
+    saved.steps.cleanup.status === "passed" && closingVerified(closed) &&
     closed.candidate === plan.candidate, "Release closing was not verified.");
   const assets = await inspectReleaseFiles(join(restored, "release"), plan.tag.slice(1));
   requireCheck(assets.every(asset => saved.steps.build.result.some(item => item.name === asset.name &&
     item.sha256 === asset.sha256 && item.size === asset.size)), "Archived assets differ from the original build.");
   const archive = resolve(plan.closing.root, ".aibot-scratch/archive", plan.tag);
   for (const path of ["release", ".aibot-scratch/verify-evidence"]) copyOriginals(restored, path, archive);
-  return {archive, candidate: saved.candidate, commit: closed.commit};
+  return {archive, candidate: saved.candidate, commit: closed.commit, developmentCommit: closed.developmentCommit ?? closed.commit};
 }
 
 async function submit({root, folder, mode, candidate, bytes, key, state}) {
@@ -60,6 +60,25 @@ async function submit({root, folder, mode, candidate, bytes, key, state}) {
   return inputs;
 }
 
+export async function frozenInputs({root, source, planFile, state, folder, driver, check = checkInputs}) {
+  const path = state + "." + source.candidate + ".frozen";
+  const fingerprint = hash(JSON.stringify(source));
+  const saved = existsSync(path) ? readJson(path) : null;
+  if (saved) {
+    requireCheck(saved.fingerprint === fingerprint, "Release plan changed after freeze.");
+    await driver.authorizeFrozen();
+  } else {
+    await driver.authorize();
+  }
+  const bytes = saved ? Buffer.from(saved.packet, "base64") : packagePlan(planFile);
+  requireCheck(!saved || hash(bytes) === saved.digest, "Damaged release snapshot.");
+  const plan = unpackPlan(bytes, folder, source.candidate);
+  requireCheck(JSON.stringify(readJson(planFile)) === JSON.stringify(source), "Release plan changed during dispatch.");
+  await check(root, plan, folder);
+  if (!saved) writeJson(path, {fingerprint, digest: hash(bytes), packet: bytes.toString("base64")});
+  return bytes;
+}
+
 async function dispatch({root, planFile, mode, run}) {
   if (mode === "probe") {
     requireCheck(!planFile && !run, "The environment probe accepts no release plan or run.");
@@ -78,18 +97,14 @@ async function dispatch({root, planFile, mode, run}) {
   const state = resolve(source.closing.root, ".aibot-scratch/verify-evidence/release-progress", source.tag, "run.json");
   if (mode === "collect") return collect(root, source, state, run, key);
   const driver = releaseDriver({root, plan: source, planRoot: dirname(planFile)});
-  await driver.authorize();
   const unlock = lock(state + ".lock");
   try {
     requireCheck(!existsSync(state) && !existsSync(state + ".cloud"), "Preserve the existing local or cloud release and reconcile before dispatch.");
     const folder = mkdtempSync(join(dirname(state), "dispatch-"));
-    const bytes = packagePlan(planFile);
-    const plan = unpackPlan(bytes, folder, source.candidate);
-    requireCheck(JSON.stringify(readJson(planFile)) === JSON.stringify(source), "Release plan changed during dispatch.");
-    await checkInputs(root, plan, folder);
-    const identity = {candidate: plan.candidate, tag: plan.tag, mode, digest: hash(bytes)};
+    const bytes = await frozenInputs({root, source, planFile, state, folder, driver});
+    const identity = {candidate: source.candidate, tag: source.tag, mode, digest: hash(bytes)};
     if (!key) return identity;
-    return {...identity, ...await submit({root, folder, mode, candidate: plan.candidate, bytes, key, state})};
+    return {...identity, ...await submit({root, folder, mode, candidate: source.candidate, bytes, key, state})};
   } finally { unlock(); }
 }
 

@@ -1,6 +1,6 @@
 # AI Bot 需求文档规范与总表
 
-2026-12-19 · REL002 [云端 RC 与发布提速](shared/rel002-release-and-issue-workflow/cloud-rc-20261219.md)已回放 RC9 数据，创建仅限 main 的 GitHub 演练环境。完整候选演练、真实安装升级及发版耗时待验。未开放跨 SHA 放行。
+2026-12-19 · REL002 [云端 RC 与发布提速](shared/rel002-release-and-issue-workflow/cloud-rc-20261219.md)已通过只读环境检查。[冻结后并行开发](shared/rel002-release-and-issue-workflow/cloud-rc-20261219.md#何时可以开发下一版)已隔离验证，完整候选演练、真实安装升级及并行收尾仍待发版验收。未开放跨 SHA 放行。
 
 2026-12-19 · [v0.2.4-rc.9](https://github.com/zhshenry/ai-bot/releases/tag/v0.2.4-rc.9) 已预发布。后台更新、记忆整理、飞书私聊、腾讯会议和桌面交互等变更及实测范围见[验收记录](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.9-20261219.md#rc-发行结果)。
 

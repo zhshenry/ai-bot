@@ -20,10 +20,15 @@ export function requestedRun(runs, requestId, candidate) {
   return matches[0]?.id;
 }
 
-export async function syncDevelopment({candidate, ciRun, runGit, read, cancel, checkpoint, sleep = delay}) {
+export async function syncDevelopment({candidate, ciRun, runGit, read, cancel, checkpoint, parallel = false, sleep = delay}) {
   const keep = await read(`/actions/runs/${ciRun}`);
   if (keep.head_sha !== candidate || keep.status !== "completed" || keep.conclusion !== "success" || keep.repository?.full_name !== repo) throw new Error("Synchronize development only after the candidate verification has passed.");
   const developmentHead = async () => (await runGit(["ls-remote", "origin", "refs/heads/dev"])).split(/\s/)[0];
+  const advanced = async sha => {
+    if (!parallel || sha === candidate || !/^[a-f0-9]{40}$/.test(sha)) return false;
+    await retryTransient(() => runGit(["fetch", "--no-tags", "origin", "dev"]), sleep);
+    return await runGit(["merge-base", candidate, sha]) === candidate;
+  };
   const previous = await retryTransient(developmentHead, sleep);
   if (!/^[a-f0-9]{40}$/.test(previous)) throw new Error("Remote development branch is missing.");
   if (checkpoint && previous === checkpoint.commit) {
@@ -32,11 +37,12 @@ export async function syncDevelopment({candidate, ciRun, runGit, read, cancel, c
     await runGit(["merge-base", "--is-ancestor", candidate, previous]);
     return { previous, candidate, cancelled: [], resumed: true };
   }
+  if (await advanced(previous)) return {previous, candidate, cancelled: []};
   if (previous !== candidate) {
     await runGit(["merge-base", "--is-ancestor", previous, candidate]);
     await retryTransient(async () => {
       const current = await developmentHead();
-      if (current === candidate) return;
+      if (current === candidate || await advanced(current)) return;
       if (current !== previous) throw new Error("Remote development changed before synchronization.");
       await runGit(["push", "origin", `${candidate}:refs/heads/dev`]);
     }, sleep);
@@ -53,7 +59,7 @@ export async function syncDevelopment({candidate, ciRun, runGit, read, cancel, c
     await sleep(1_000);
   }
   const current = await retryTransient(developmentHead, sleep);
-  if (current !== candidate) throw new Error("Remote development changed while synchronizing.");
+  if (current !== candidate && !await advanced(current)) throw new Error("Remote development changed while synchronizing.");
   return {previous, candidate, cancelled};
 }
 
@@ -114,7 +120,12 @@ export function copyOriginals(sourceRoot, sourceRelative, targetRoot, targetRela
   if (hash(readFileSync(target)) !== hash(bytes)) throw new Error(`Archived bytes differ: ${target}`);
 }
 
-export function releaseDriver({root, plan, planRoot}) {
+export function closingVerified({ci, commit, developmentCommit}) {
+  return ci?.status === "passed" && ci.sha === commit &&
+    (!developmentCommit || developmentCommit === commit || ci.development?.sha === developmentCommit);
+}
+
+export function releaseDriver({root, plan, planRoot, parallel = false}) {
   const version = plan.tag.slice(1), devRoot = resolve(plan.closing.root);
   const progressFile = join(root, ".aibot-scratch/verify-evidence/release-progress", plan.tag, "progress.json");
   const logRoot = join(devRoot, ".aibot-scratch/verify-evidence/release-progress", plan.tag, "logs");
@@ -167,17 +178,21 @@ export function releaseDriver({root, plan, planRoot}) {
     publicUrl: `https://github.com/${repo}/actions/runs/${state.requests.published.runId}`,
     upgrades: plan.fromVersions.map(from => `- ${from} → ${version}: https://github.com/${repo}/actions/runs/${state.requests[`upgrade-${from}`].runId}`).join("\n"),
     scopes: state.steps.handoffs.result.map(item => `- ${item.requirement}: ${item.scope}${item.remaining.length ? `；遗留：${item.remaining.join("；")}` : ""}`).join("\n")});
+  const authorizeCandidate = async (closing = false) => {
+    if (process.env.AI_BOT_RELEASE_APPROVED_SHA !== plan.candidate || !originPattern.test(await git(root, ["remote", "get-url", "origin"])) ||
+        await git(root, ["branch", "--show-current"]) !== "main" || await git(root, ["rev-parse", "HEAD"]) !== plan.candidate || await git(root, ["status", "--porcelain"])) throw new Error("Execute only the already authorized exact clean main candidate.");
+    const main = (await git(root, ["ls-remote", "origin", "refs/heads/main"])).split(/\s/)[0];
+    if (main !== plan.candidate) {
+      if (!closing) throw new Error("Remote main changed before release.");
+      await sourceUnchanged(devRoot);
+      if (main !== await git(devRoot, ["rev-parse", "HEAD"])) throw new Error("Closing main differs from development.");
+    }
+    if (readJson(join(root, "package.json")).version !== version) throw new Error("Package version differs from the plan.");
+  };
   return {
+    authorizeFrozen: () => authorizeCandidate(),
     async authorize({closing = false} = {}) {
-      if (process.env.AI_BOT_RELEASE_APPROVED_SHA !== plan.candidate || !originPattern.test(await git(root, ["remote", "get-url", "origin"])) ||
-          await git(root, ["branch", "--show-current"]) !== "main" || await git(root, ["rev-parse", "HEAD"]) !== plan.candidate || await git(root, ["status", "--porcelain"])) throw new Error("Execute only the already authorized exact clean main candidate.");
-      const main = (await git(root, ["ls-remote", "origin", "refs/heads/main"])).split(/\s/)[0];
-      if (main !== plan.candidate) {
-        if (!closing) throw new Error("Remote main changed before release.");
-        await sourceUnchanged(devRoot);
-        if (main !== await git(devRoot, ["rev-parse", "HEAD"])) throw new Error("Closing main differs from development.");
-      }
-      if (readJson(join(root, "package.json")).version !== version) throw new Error("Package version differs from the plan.");
+      await authorizeCandidate(closing);
       await closingScope();
       for (const document of plan.closing.documents) {
         const text = readFileSync(inside(planRoot, document.template));
@@ -249,23 +264,24 @@ export function releaseDriver({root, plan, planRoot}) {
       const checkpoint = existsSync(stateFile) ? readJson(stateFile) : undefined;
       if (checkpoint && (checkpoint.tag !== plan.tag || checkpoint.candidate !== plan.candidate || checkpoint.releaseId !== progress().releaseId))
         throw new Error("Closing checkpoint belongs to another release.");
-      const sourceSync = await syncDevelopment({candidate: plan.candidate, ciRun: plan.ciRun, checkpoint,
+      const sourceSync = await syncDevelopment({candidate: plan.candidate, ciRun: plan.ciRun, checkpoint, parallel,
         runGit: args => git(devRoot, args), read,
         cancel: (id, keep) => run(["release:close", "--cancel-run", String(id), "--keep-run", String(keep)], `cancel-ci-${id}`, devRoot)});
-      const documents = renderDocuments({plan, planRoot, variables: variables(state), apply: !checkpoint});
+      const rebuilding = parallel && checkpoint?.ci?.status === "prepared" && await git(devRoot, ["rev-parse", "HEAD"]) === plan.candidate;
+      const documents = renderDocuments({plan, planRoot, variables: variables(state), apply: !checkpoint || rebuilding});
       const reviewed = join(dirname(logRoot), "reviewed-documents.json");
       const files = documents.map(({bytes}, index) => ({path: plan.closing.documents[index].path, sha256: hash(bytes)}));
       writeJson(reviewed, files);
       const digest = hash(JSON.stringify(files, null, 2) + "\n");
       copyOriginals(root, ".aibot-scratch/verify-evidence/release-actions/cache", devRoot);
-      await run(["release:close", "--tag", plan.tag, "--progress", progressFile, "--documents", reviewed, "--documents-sha256", digest, ...plan.fromVersions.flatMap(from => ["--from-version", from]), "--submit"], "close", devRoot);
+      await run(["release:close", "--tag", plan.tag, "--progress", progressFile, "--documents", reviewed, "--documents-sha256", digest, ...plan.fromVersions.flatMap(from => ["--from-version", from]), ...(parallel ? ["--parallel-dev"] : []), "--submit"], "close", devRoot);
       return {...readJson(stateFile), sourceSync};
     },
     async authorizeCleanup() {
       if (process.env.AI_BOT_RELEASE_APPROVED_SHA !== plan.candidate || !originPattern.test(await git(devRoot, ["remote", "get-url", "origin"])) ||
           await git(devRoot, ["branch", "--show-current"]) !== "dev") throw new Error("Cleanup requires the authorized candidate and product development checkout.");
       const closed = readJson(join(devRoot, ".aibot-scratch/verify-evidence/release-progress", plan.tag, "close.json"));
-      if (closed.ci?.status !== "passed" || closed.ci.sha !== closed.commit) throw new Error("Closing CI has not passed.");
+      if (!closingVerified(closed)) throw new Error("Closing CI has not passed.");
       await git(devRoot, ["merge-base", "--is-ancestor", plan.candidate, closed.commit]);
       await git(devRoot, ["merge-base", "--is-ancestor", closed.commit, "HEAD"]);
     },

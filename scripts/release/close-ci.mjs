@@ -14,15 +14,17 @@ export async function retryTransient(action, sleep = delay) {
   }
 }
 
-export async function waitForPreviousCi({ sha, read, sleep = delay, onWait = console.log }) {
+export async function waitForPreviousCi({ sha, read, sleep = delay, onWait = console.log, isCurrent }) {
   requireCheck(/^[a-f0-9]{40}$/.test(sha), "Expected an exact predecessor SHA.");
   while (!(await previousCommitGreen(sha, read))) {
+    if (isCurrent && !await isCurrent()) return false;
     const { workflow_runs: runs } = await read(`/actions/workflows/ci.yml/runs?head_sha=${sha}&per_page=100`);
     requireCheck(runs.some(run => run.head_sha === sha && run.path === ".github/workflows/ci.yml" && run.status !== "completed"),
       `Predecessor ${sha} has no green or active CI; restore its CI before closing.`);
     onWait(`Waiting for predecessor CI: ${sha}`);
     await sleep(15_000);
   }
+  return true;
 }
 
 export async function cancelRedundantCi({ runId, keepId, repo, read, cancel }) {
@@ -39,11 +41,11 @@ export async function cancelRedundantCi({ runId, keepId, repo, read, cancel }) {
   await cancel(runId);
 }
 
-export async function waitForDocumentationCi({ sha, read, sleep = delay, onWait = console.log }) {
+export async function waitForDocumentationCi({ sha, branch, read, sleep = delay, onWait = console.log }) {
   let missing = 0;
   for (;;) {
     const { workflow_runs: all } = await read(`/actions/workflows/ci.yml/runs?head_sha=${sha}&per_page=100`);
-    const runs = all.filter(run => run.head_sha === sha && run.event === "push" && run.path === ".github/workflows/ci.yml");
+    const runs = all.filter(run => run.head_sha === sha && (!branch || run.head_branch === branch) && run.event === "push" && run.path === ".github/workflows/ci.yml");
     const passed = runs.find(run => run.status === "completed" && run.conclusion === "success");
     if (passed) {
       const { jobs } = await read(`/actions/runs/${passed.id}/attempts/${passed.run_attempt}/jobs?per_page=100`);
@@ -52,7 +54,8 @@ export async function waitForDocumentationCi({ sha, read, sleep = delay, onWait 
         !jobs.some(job => /^vitest .*shard \d\/8/.test(job.name) || /^build(?:\s|$)/.test(job.name) && job.conclusion !== "skipped"),
       "Closing CI did not use the required documentation-only scope; inspect its predecessor before proceeding.");
       const current = await read(`/actions/runs/${passed.id}`);
-      requireCheck(current.run_attempt === passed.run_attempt && current.conclusion === "success", "Closing CI attempt changed.");
+      requireCheck(current.run_attempt === passed.run_attempt && current.conclusion === "success" &&
+        (!branch || current.head_branch === branch && current.head_sha === sha), "Closing CI attempt changed.");
       return { runId: passed.id, attempt: passed.run_attempt, sha, url: passed.html_url };
     }
     requireCheck(!runs.length ? ++missing <= 3 : runs.some(run => run.status !== "completed"), "Closing CI is missing or failed; its commit and evidence are preserved.");

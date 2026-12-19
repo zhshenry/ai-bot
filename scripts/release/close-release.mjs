@@ -90,11 +90,67 @@ export function closingFiles(root, record, documents) {
   return scope;
 }
 
-export async function submitClose({ root, git, record, read, remote = "origin", scope, state, sleep, onWait, measure = (_name, action) => action() }) {
+function fetchDevelopment(git, remote) {
+  git(["fetch", "--no-tags", remote, "refs/heads/dev"]);
+  return git(["rev-parse", "FETCH_HEAD"]);
+}
+
+function mergeClosingDocs(git, dev, result) {
+  if (dev === result.candidate) return result.commit;
+  let tree;
+  try {
+    tree = git(["merge-tree", "--write-tree", dev, result.commit]);
+  } catch (cause) {
+    throw new Error("Closing documents conflict with development. Preserve both branches and reconcile on dev.", {cause});
+  }
+  const changed = git(["diff", "--name-only", "--no-renames", "-z", dev, tree]).split("\0").filter(Boolean);
+  const approved = new Set(result.files);
+  requireCheck(changed.every(path => approved.has(path) && path.startsWith("docs/")), "Closing merge changed an unreviewed development path.");
+  if (result.evidence) git(["diff", "--quiet", result.commit, tree, "--", result.evidence, EVIDENCE + "/.gitattributes"]);
+  return git(["commit-tree", tree, "-p", dev, "-p", result.commit, "-m", "docs: integrate " + result.tag + " release evidence"]);
+}
+
+async function pushParallelClose({git, remote, remoteHead, result, state, read, sleep, onWait}) {
+  let previous = result.predecessors.dev ?? result.candidate;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const dev = await retryTransient(() => fetchDevelopment(git, remote), sleep);
+    git(["merge-base", "--is-ancestor", previous, dev]);
+    if (dev !== result.candidate && !await waitForPreviousCi({sha: dev, read, sleep, onWait,
+      isCurrent: async () => await retryTransient(() => remoteHead("dev"), sleep) === dev})) {
+      previous = dev;
+      continue;
+    }
+    const developmentCommit = mergeClosingDocs(git, dev, result);
+    const prepared = {...result, developmentCommit, predecessors: {main: result.candidate, dev}};
+    writeJson(state, {...prepared, ci: {status: "prepared"}});
+    const pushed = await retryTransient(() => {
+      const main = remoteHead("main");
+      if (main === result.commit) {
+        git(["merge-base", "--is-ancestor", developmentCommit, fetchDevelopment(git, remote)]);
+        return true;
+      }
+      requireCheck(main === result.candidate && git(["rev-parse", "HEAD"]) === result.commit, "Production changed while closing.");
+      if (remoteHead("dev") !== dev) return false;
+      try {
+        git(["push", "--atomic", remote, developmentCommit + ":refs/heads/dev", result.commit + ":refs/heads/main"]);
+        return true;
+      } catch (error) {
+        if (remoteHead("main") === result.candidate && remoteHead("dev") !== dev) return false;
+        throw error;
+      }
+    }, sleep);
+    if (pushed) return prepared;
+    previous = dev;
+  }
+  throw new Error("Development kept moving. Resume closing from the saved checkpoint.");
+}
+
+export async function submitClose({ root, git, record, read, remote = "origin", scope, state, parallel = false, sleep, onWait, measure = (_name, action) => action() }) {
   requireCheck(git(["branch", "--show-current"]) === "dev", "Close from the root development branch dev.");
+  requireCheck(!parallel || (scope?.size && state), "Parallel closing requires reviewed files and a checkpoint.");
   const head = git(["rev-parse", "HEAD"]), remotes = {};
   const remoteHead = branch => git(["ls-remote", remote, `refs/heads/${branch}`]).split(/\s/)[0];
-  for (const branch of ["dev", "main"]) {
+  for (const branch of parallel ? ["main"] : ["dev", "main"]) {
     const sha = await measure(`close:remote:${branch}`, () => retryTransient(() => remoteHead(branch), sleep));
     requireCheck(/^[a-f0-9]{40}$/.test(sha), `Missing remote ${branch}.`);
     git(["merge-base", "--is-ancestor", sha, head]);
@@ -113,15 +169,27 @@ export async function submitClose({ root, git, record, read, remote = "origin", 
   }
   const identity = { tag: record.tag, candidate: record.candidate, releaseId: record.releaseId, evidence: record.directory,
     scopeHash: hashBytes(JSON.stringify(scope ? [...scope] : null)) };
-  const saved = state && existsSync(state) ? readJson(state) : null;
+  let saved = state && existsSync(state) ? readJson(state) : null;
+  if (parallel && saved?.ci?.status === "prepared" && head === record.candidate && remotes.main === head) {
+    requireCheck(Object.entries(identity).every(([key, value]) => saved[key] === value) &&
+      JSON.stringify(saved.files) === JSON.stringify(snapshot.map(item => item.file)), "Prepared closing inputs changed.");
+    remotes.dev = saved.predecessors.dev;
+    saved = null;
+  }
   if (saved) {
     requireCheck(Object.entries(identity).every(([key, value]) => saved[key] === value) && saved.commit === head && !snapshot.length,
       "Closing checkpoint differs from the approved release or local documents.");
+    if (parallel && remotes.main === head) {
+      git(["merge-base", "--is-ancestor", saved.developmentCommit ?? head, fetchDevelopment(git, remote)]);
+      return saved;
+    }
     if (remotes.dev === head && remotes.main === head) return saved;
-    requireCheck(saved.ci?.status === "prepared" && saved.predecessors.dev === remotes.dev && saved.predecessors.main === remotes.main,
+    requireCheck(saved.ci?.status === "prepared" && (parallel || saved.predecessors.dev === remotes.dev) && saved.predecessors.main === remotes.main,
       "Remote changed after closing checkpoint.");
   }
-  for (const sha of new Set(Object.values(remotes))) await measure(`close:predecessor-ci:${sha}`, () => waitForPreviousCi({ sha, read, sleep, onWait }));
+  requireCheck(!parallel || (remotes.main === record.candidate && (saved || head === record.candidate && snapshot.length)),
+    "Parallel closing requires the exact production candidate.");
+  for (const sha of new Set(parallel ? [remotes.main] : Object.values(remotes))) await measure(`close:predecessor-ci:${sha}`, () => waitForPreviousCi({ sha, read, sleep, onWait }));
   requireCheck(git(["rev-parse", "HEAD"]) === head && JSON.stringify(pendingDocs(root, git, scope)) === JSON.stringify(snapshot), "Working files changed while waiting for CI; review them before retrying.");
   await measure("close:commit", () => {
     if (snapshot.length) {
@@ -140,6 +208,7 @@ export async function submitClose({ root, git, record, read, remote = "origin", 
   });
   const commit = git(["rev-parse", "HEAD"]);
   const result = saved ?? { ...identity, commit, predecessors: remotes, files: snapshot.map(item => item.file) };
+  if (parallel) return measure("close:push", () => pushParallelClose({git, remote, remoteHead, result, state, read, sleep, onWait}));
   if (state) writeJson(state, { ...result, ci: { status: "prepared" } });
   await measure("close:push", () => retryTransient(async () => {
     const dev = remoteHead("dev"), main = remoteHead("main");
@@ -153,7 +222,8 @@ export async function submitClose({ root, git, record, read, remote = "origin", 
 
 async function main() {
   const { values } = parseArgs({ options: { tag: { type: "string" }, progress: { type: "string" }, "from-version": { type: "string", multiple: true },
-    documents: { type: "string" }, "documents-sha256": { type: "string" }, submit: { type: "boolean" }, "cancel-run": { type: "string" }, "keep-run": { type: "string" } } });
+    documents: { type: "string" }, "documents-sha256": { type: "string" }, "parallel-dev": { type: "boolean" },
+    submit: { type: "boolean" }, "cancel-run": { type: "string" }, "keep-run": { type: "string" } } });
   const root = resolve(import.meta.dirname, "../.."), repo = "zhshenry/ai-bot", git = gitAt(root);
   const api = endpoint => retryTransient(async () => JSON.parse(await command(root, ["gh", "api", endpoint])));
   const read = endpoint => api(`repos/${repo}${endpoint}`);
@@ -183,14 +253,27 @@ async function main() {
   const reviewed = values.documents ? readFileSync(values.documents) : undefined;
   requireCheck((reviewed && hashBytes(reviewed)) === values["documents-sha256"], "Reviewed document list changed.");
   const scope = closingFiles(root, record, reviewed ? JSON.parse(reviewed.toString("utf8")) : undefined);
-  const result = await submitClose({ root, git, record, read, measure, state, scope });
+  const parallel = values["parallel-dev"];
+  const result = await submitClose({ root, git, record, read, measure, state, scope, parallel });
   const save = ci => writeJson(state, { ...result, ci });
   save({ status: "waiting" });
-  const ci = await measure("close:documentation-ci", () => waitForDocumentationCi({ sha: result.commit, read }));
-  for (const branch of ["dev", "main"]) requireCheck((await retryTransient(() => git(["ls-remote", "origin", `refs/heads/${branch}`]))).split(/\s/)[0] === result.commit,
-    "Remote changed during documentation CI.");
+  const ci = await measure("close:documentation-ci", () => closingCi(result, read));
+  requireCheck((await retryTransient(() => git(["ls-remote", "origin", "refs/heads/main"]))).split(/\s/)[0] === result.commit,
+    "Production changed during documentation CI.");
+  const dev = await retryTransient(() => fetchDevelopment(git, "origin"));
+  if (parallel) git(["merge-base", "--is-ancestor", result.developmentCommit ?? result.commit, dev]);
+  else requireCheck(dev === result.commit, "Development changed during documentation CI.");
   save({ status: "passed", ...ci });
-  console.log(`One documentation commit and its documentation-only CI passed: ${result.commit}.`);
+  console.log(`Documentation-only CI passed: ${result.commit}.`);
+}
+
+export async function closingCi({commit, developmentCommit}, read) {
+  if (!developmentCommit || developmentCommit === commit) return waitForDocumentationCi({sha: commit, read});
+  const [main, development] = await Promise.all([
+    waitForDocumentationCi({sha: commit, branch: "main", read}),
+    waitForDocumentationCi({sha: developmentCommit, branch: "dev", read}),
+  ]);
+  return {...main, development};
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) main().catch(error => { console.error(error.message); process.exitCode = 1; });

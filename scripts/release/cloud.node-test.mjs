@@ -7,7 +7,7 @@ import { parse } from "yaml";
 import { closingOriginals, packagePlan, repo, seal, unseal, unpackPlan, workflow } from "./cloud-input.mjs";
 import { checkpointFiles, restoreCheckpoint, saveCheckpoint } from "./cloud-checkpoint.mjs";
 import { cloudRequest, rehearse } from "./cloud-run.mjs";
-import { completedAttempt } from "./cloud-dispatch.mjs";
+import { completedAttempt, frozenInputs } from "./cloud-dispatch.mjs";
 import { hash, readJson, writeJson } from "./runner-io.mjs";
 
 const candidate = "a".repeat(40);
@@ -86,6 +86,34 @@ test("only Git line endings can differ before restoring the exact reviewed Markd
   writeFileSync(join(dir, "current.md"), bytes);
   writeFileSync(join(dir, "originals/0.md"), "甲\n乙\n");
   assert.throws(() => closingOriginals(dir, plan, dir), /changed/);
+});
+
+test("the checked packet survives development edits, but not a changed plan or damaged snapshot", async t => {
+  const dir = directory(t), file = join(dir, "plan.json"), state = join(dir, "run.json");
+  mkdirSync(join(dir, "docs"));
+  writeFileSync(join(dir, "docs/qa.md"), "candidate");
+  writeFileSync(join(dir, "template.md"), "reviewed");
+  writeJson(join(dir, "receipt.json"), {checks: []});
+  const source = {tag, candidate, base: "b".repeat(40), ciRun: 11, fromVersions: ["1.2.2"],
+    handoffs: ["receipt.json"], closing: {root: dir, documents: [{template: "template.md", templateSha256: hash("reviewed"),
+      expectedSha256: hash("candidate"), path: "docs/qa.md"}]}};
+  writeJson(file, source);
+  const approvals = [], driver = {authorize: async () => approvals.push("freeze"), authorizeFrozen: async () => approvals.push("dispatch")};
+  const check = async (_root, plan, folder) => {
+    assert.equal(readFileSync(join(folder, "originals/0.md"), "utf8"), "candidate");
+    assert.equal(readFileSync(join(folder, plan.closing.documents[0].template), "utf8"), "reviewed");
+  };
+  const input = () => frozenInputs({root: dir, source: readJson(file), planFile: file, state, folder: directory(t), driver, check});
+  const first = await input();
+  for (const path of ["docs/qa.md", "template.md", "receipt.json"]) writeFileSync(join(dir, path), "next RC");
+  assert.deepEqual(await input(), first);
+  assert.deepEqual(approvals, ["freeze", "dispatch"]);
+  writeJson(file, {...source, ciRun: 22});
+  await assert.rejects(input(), /plan changed/i);
+  writeJson(file, source);
+  const frozen = state + "." + candidate + ".frozen";
+  writeJson(frozen, {...readJson(frozen), packet: "changed"});
+  await assert.rejects(input(), /snapshot/i);
 });
 
 test("a failed attempt resumes only its authenticated original build and state", t => {

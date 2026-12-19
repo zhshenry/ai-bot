@@ -7,7 +7,8 @@ import test from "node:test";
 import { ciOutputs, selectPushScope, WINDOWS_OS } from "../ci-scope.mjs";
 import { cancelRedundantCi, retryTransient, waitForDocumentationCi, waitForPreviousCi } from "./close-ci.mjs";
 import { EVIDENCE, hashBytes, prepareCloseEvidence } from "./close-evidence.mjs";
-import { closingFiles, gitAt, pendingDocs, submitClose, verifyStagedDocs } from "./close-release.mjs";
+import { closingCi, closingFiles, gitAt, pendingDocs, submitClose, verifyStagedDocs } from "./close-release.mjs";
+import { closingVerified, syncDevelopment } from "./run-actions.mjs";
 import { openProgress, releaseStage } from "./release-progress.mjs";
 
 const repo = "zhshenry/ai-bot", candidate = "a".repeat(40), tag = "v1.2.3-rc.2";
@@ -137,6 +138,145 @@ test("a scoped close stages 500 literal long paths, keeps concurrent notes and r
   await assert.rejects(submitClose({...options, record: {...record, releaseId: 10}}), /checkpoint/);
   writeFileSync(join(f.root, "docs/proposal.md"), "changed");
   await assert.rejects(submitClose(options), /input changed/);
+});
+
+function parallelFixture(t) {
+  const f = fixture(t), next = join(directory(t), "next"), dev = gitAt(next);
+  f.git(["clone", "--quiet", "--branch", "dev", f.remote, next]);
+  dev(["config", "user.name", "Developer"]); dev(["config", "user.email", "dev@example.invalid"]);
+  dev(["config", "commit.gpgsign", "false"]);
+  const advance = (path, content) => {
+    writeFileSync(join(next, path), content);
+    dev(["add", path]); dev(["commit", "-qm", "next release"]); dev(["push", "-q", "origin", "dev"]);
+    return dev(["rev-parse", "HEAD"]);
+  };
+  const file = "docs/proposal.md";
+  writeFileSync(join(f.root, file), "closed\n");
+  const scope = new Map([[file, hashBytes(readFileSync(join(f.root, file)))]]);
+  const predecessors = [];
+  const options = {...f, record: {tag, candidate: f.base, releaseId: 31}, parallel: true, scope,
+    state: join(f.root, ".aibot-scratch/close.json"), sleep: async () => {}, read: async path => {
+      const sha = new URL("https://example.invalid" + path).searchParams.get("head_sha");
+      predecessors.push(sha);
+      return {workflow_runs: [ciRun(sha)]};
+    }};
+  return {f, options, advance, predecessors, tip: branch => f.git(["ls-remote", "origin", "refs/heads/" + branch]).split(/\s/)[0]};
+}
+
+test("parallel closing merges only reviewed docs into a moving dev and never ships its source", async t => {
+  const {f, options, advance, predecessors, tip} = parallelFixture(t);
+  const first = advance("source.ts", "next\n");
+  let latest;
+  const result = await submitClose({...options, git(args, ...rest) {
+    if (args[0] === "push" && !latest) latest = advance("docs/parallel.md", "concurrent\n");
+    return f.git(args, ...rest);
+  }});
+  assert.ok(predecessors.includes(f.base) && predecessors.includes(first) && predecessors.includes(latest));
+  assert.equal(tip("main"), result.commit);
+  assert.equal(f.git(["rev-parse", result.commit + "^"]), f.base);
+  assert.equal(f.git(["show", result.commit + ":source.ts"]), "source");
+  const merged = tip("dev");
+  assert.equal(merged, result.developmentCommit);
+  assert.equal(f.git(["rev-parse", merged + "^1"]), latest);
+  assert.equal(f.git(["rev-parse", merged + "^2"]), result.commit);
+  assert.equal(f.git(["show", merged + ":source.ts"]), "next");
+  assert.equal(f.git(["show", merged + ":docs/parallel.md"]), "concurrent");
+  assert.equal(f.git(["show", merged + ":docs/proposal.md"]), "closed");
+  const again = f.git(["commit-tree", merged + "^{tree}", "-p", merged, "-m", "later work"]);
+  f.git(["push", "-q", "origin", again + ":refs/heads/dev"]);
+  assert.equal((await submitClose(options)).commit, result.commit);
+  assert.equal(tip("dev"), again);
+});
+
+test("conflicting development edits leave both remote branches untouched", async t => {
+  const {f, options, advance, tip} = parallelFixture(t);
+  const next = advance("docs/proposal.md", "next docs\n");
+  await assert.rejects(submitClose(options), /conflict/i);
+  assert.equal(tip("main"), f.base);
+  assert.equal(tip("dev"), next);
+});
+
+test("parallel cloud handoff leaves a verified candidate's descendants and their CI alone", async t => {
+  const {f, advance, tip} = parallelFixture(t);
+  const next = advance("source.ts", "concurrent\n");
+  const options = {candidate: f.base, ciRun: 42, parallel: true, read: async () => ciRun(f.base),
+    cancel: () => assert.fail("developer CI is independent"), runGit: async args => f.git(args)};
+  assert.equal((await syncDevelopment(options)).previous, next);
+  assert.equal(tip("dev"), next);
+  assert.equal(tip("main"), f.base);
+  await assert.rejects(syncDevelopment({...options, parallel: false}));
+});
+
+test("a development predecessor needs its own green CI before either branch is pushed", async t => {
+  const {f, options, advance, tip} = parallelFixture(t);
+  const next = advance("source.ts", "next\n");
+  await assert.rejects(submitClose({...options, read: async path => path.includes(next)
+    ? {workflow_runs: []} : options.read(path)}), /no green or active/);
+  assert.equal(tip("main"), f.base);
+  assert.equal(tip("dev"), next);
+});
+
+test("a superseded development predecessor is replaced with a fresh CI check on its successor", async t => {
+  const {f, options, advance, tip, predecessors} = parallelFixture(t);
+  const previous = advance("source.ts", "work in progress\n");
+  let next;
+  const result = await submitClose({...options, read: async path => {
+    if (!path.includes(previous)) return options.read(path);
+    next ??= advance("source.ts", "ready\n");
+    return {workflow_runs: []};
+  }});
+  assert.ok(next && predecessors.includes(next));
+  assert.equal(result.predecessors.dev, next);
+  assert.equal(f.git(["show", tip("dev") + ":source.ts"]), "ready");
+  assert.equal(f.git(["show", tip("main") + ":source.ts"]), "source");
+});
+
+test("changing main while closing cannot push release records to either branch", async t => {
+  const {f, options, tip} = parallelFixture(t);
+  const other = f.git(["commit-tree", f.base + "^{tree}", "-p", f.base, "-m", "another release"]);
+  await assert.rejects(submitClose({...options, read: async path => {
+    f.git(["push", "-q", "origin", other + ":refs/heads/main"]);
+    return options.read(path);
+  }}), /Production changed/);
+  assert.equal(tip("dev"), f.base);
+  assert.equal(tip("main"), other);
+});
+
+test("a fresh runner restores the frozen documents after an interrupted atomic push", async t => {
+  const {f, options, advance, tip} = parallelFixture(t);
+  const next = advance("source.ts", "next\n");
+  await assert.rejects(submitClose({...options, git(args, ...rest) {
+    if (args[0] === "push") throw new Error("push interrupted");
+    return f.git(args, ...rest);
+  }}), /push interrupted/);
+  assert.equal(tip("main"), f.base);
+  assert.equal(tip("dev"), next);
+  const fresh = join(directory(t), "fresh");
+  f.git(["clone", "-q", "-b", "main", f.remote, fresh]);
+  const git = gitAt(fresh);
+  git(["switch", "-qc", "dev"]); git(["config", "user.name", "New runner"]);
+  git(["config", "user.email", "new@example.invalid"]); git(["config", "commit.gpgsign", "false"]);
+  writeFileSync(join(fresh, "docs/proposal.md"), "closed\n");
+  const restored = await submitClose({...options, root: fresh, git});
+  assert.equal(tip("main"), restored.commit);
+  assert.equal(tip("dev"), restored.developmentCommit);
+  assert.equal(git(["show", restored.developmentCommit + ":source.ts"]), "next");
+});
+
+test("branch-specific CI checks bind both closing commits to the correct branch", async () => {
+  const dev = "b".repeat(40), result = {commit: candidate, developmentCommit: dev};
+  const mainRun = {...ciRun(candidate), head_branch: "main"}, devRun = {...ciRun(dev, 43), head_branch: "dev"};
+  const jobs = [{name: "CI", conclusion: "success"}, {name: "vitest (windows-2022, docs tests)", conclusion: "success",
+    steps: [{name: "Run tests", conclusion: "success"}]}];
+  const read = async path => path.includes("/workflows/") ? {workflow_runs: [mainRun, devRun]}
+    : path.includes("/jobs?") ? {jobs} : path.endsWith("/43") ? devRun : mainRun;
+  const ci = {...await closingCi(result, read), status: "passed"};
+  assert.equal(ci.development.runId, 43);
+  assert.ok(closingVerified({...result, ci}));
+  assert.equal(closingVerified({...result, ci: {...ci, development: undefined}}), false);
+  assert.equal(closingVerified({...result, ci: {...ci, development: {sha: candidate}}}), false);
+  await assert.rejects(waitForDocumentationCi({sha: dev, branch: "dev", sleep: async () => {}, onWait: () => {},
+    read: async () => ({workflow_runs: [{...devRun, head_branch: "main"}]})}), /missing or failed/);
 });
 
 test("staged parallel work is preserved and a stale index is normalized without changing evidence", async t => {
