@@ -1,5 +1,7 @@
 # REL020 设计核查与产品验收清单
 
+2026-12-19 · [v0.2.4-rc.9](../rel002-release-and-issue-workflow/release-v0.2.4-rc.9-20261219.md#rc-发行结果) CodeAI 连接与重连共用一个入口，果办云端会话操作保留确认。厂商客户端和真实账号需现场验证。
+
 ## 果办云端会话操作
 
 2026-12-18 · 本机果办 1.11.0.294 安装包的 packages/api/dist/index.js 静态核查。通过模拟窗口和隔离连接测试云端不可用、创建回查、拒绝、状态变更、排队、受理、回执丢失、撤权和取消后核对。脚本范围为 server/desktop-apps、DesktopAppCard.dom.test.ts 和 coding-session-evidence.test.ts。中英文 390 和 1150 像素宽度下使用隔离服务和模拟账号验证连接、断开、无签到入口及横向溢出检查，4 组通过。未操作真实果办账号，未验证实际云端请求、安装或发布。

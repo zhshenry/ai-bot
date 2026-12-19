@@ -1,5 +1,7 @@
 # REL020 · Desktop 应用连接、会话管理与 Bot 签到
 
+2026-12-19 · [v0.2.4-rc.9](../rel002-release-and-issue-workflow/release-v0.2.4-rc.9-20261219.md#rc-发行结果) CodeAI 连接与重连共用一个入口，果办云端会话操作保留确认。厂商客户端和真实账号需现场验证。
+
 ## CodeAI 原会话定位
 
 CodeAI 连接详情保留[一个主按钮](codeai-window-20261218.md#详情页单按钮连接)。本机 Windows 桌面端按需启动或连接现有服务。原生窗口功能受限时保留会话管理，提示恢复方法。
