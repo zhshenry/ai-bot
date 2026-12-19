@@ -2,10 +2,36 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { afterEach, expect, it } from "vitest";
+import { splitContracts } from "./contract-shards.mjs";
 import { CONTRACTS, fullWindowsMatrix, phaseSteps, preflightChanges, preflightSteps, requiredConsumers, runPreflight, selectedContracts, SOURCE_GUARDS } from "./preflight.mjs";
 
 const roots: string[] = [];
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
+
+it.each(["server/routine-failure-report.ts", "server/routine-waits.ts", "server/host/chief-notices.ts", "server/automation-reports.ts"])(
+  "checks incident readership and repeated failure delivery before the broad contracts for %s", file => {
+    const critical = ["server/automation-reports.e2e.test.ts", "server/main-thread.e2e.test.ts"];
+    const steps = preflightSteps([file], undefined, "win32", [file], critical);
+    const first = steps.findIndex(step => step.name === "routine-contracts");
+    expect(first).toBeGreaterThan(-1);
+    expect(first).toBeLessThan(steps.findIndex(step => step.name === "affected-contracts"));
+    for (const test of critical) {
+      expect(steps[first].args).toContain(test);
+      expect(steps.flatMap(step => step.args).filter(arg => arg === test)).toHaveLength(1);
+    }
+  },
+);
+
+it("partitions the full affected set once, preserving migration, flags and every required file guard", () => {
+  const checks = phaseSteps(preflightSteps(null, undefined, "win32"), "contracts", "node --test one.mjs");
+  const partitions = [1, 2, 3].map(i => splitContracts(checks, process.cwd(), i));
+  const affected = (steps: typeof checks) => steps.filter(step => step.name === "affected-contracts").flatMap(step => step.args.slice(3));
+  expect(partitions.flatMap(affected).sort()).toEqual(affected(checks).sort());
+  expect(partitions.every(part => part.some(step => step.name === "file-guard") && affected(part).length)).toBe(true);
+  expect(partitions.flat().filter(step => step.name === "migration")).toHaveLength(1);
+  expect(splitContracts([{name: "affected-contracts", command: "pnpm", args: ["exec", "vitest", "run", "only.test.ts", "--reporter=default"]}], process.cwd(), 2)).toEqual([]);
+  expect(() => splitContracts(checks, process.cwd(), 4)).toThrow(/shard/);
+});
 
 it("uses all critical contracts when a base cannot be read, including deleted and untracked paths otherwise", () => {
   const missing = preflightChanges(() => { throw new Error("missing commit"); }, "missing", false);

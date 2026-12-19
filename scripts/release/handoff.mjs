@@ -5,16 +5,24 @@ import { dirname, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
 import { command, git, hash, inside, readJson, snapshot, versionFiles, versionlessHash, writeJson } from "./runner-io.mjs";
-import { discoverRelatedTests, fullWindowsMatrix, needsDependencyDiscovery, preflightSteps, requiredConsumers } from "./preflight.mjs";
+import { CONTRACTS, discoverRelatedTests, fullWindowsMatrix, needsDependencyDiscovery, preflightSteps, requiredConsumers } from "./preflight.mjs";
 import { withQueue } from "./handoff-queue.mjs";
 import { withSnapshot } from "./handoff-snapshot.mjs";
 import { sharedChanges, splitShared } from "./handoff-shared.mjs";
+
+const commonTests = new Set(Object.values(CONTRACTS).flatMap(group => group.files));
 
 function requiredChecks(files, selection) {
   return preflightSteps(files.map(item => item.file), selection.base, selection.platform,
     files.filter(item => item.object !== null).map(item => item.file), requiredConsumers(selection.relatedTests, selection.windowsMatrix))
     .filter(step => step.name === "file-guard" || step.args.includes("vitest") || step.args[0] === "--test")
-    .map(step => ({name: step.name, argv: [step.command, ...step.args.filter(arg => !arg.startsWith("--reporter="))]}));
+    .flatMap(step => {
+      const argv = [step.command, ...step.args.filter(arg => !arg.startsWith("--reporter="))];
+      if (!selection.groupContracts || step.name !== "affected-contracts") return [{name: step.name, argv}];
+      const tests = argv.slice(4);
+      return [tests.filter(file => !commonTests.has(file)), tests.filter(file => commonTests.has(file))]
+        .filter(group => group.length).map(group => ({name: step.name, argv: [...argv.slice(0, 4), ...group.sort()]}));
+    });
 }
 
 async function validationKey(root, report, workspace = root) {
@@ -40,7 +48,8 @@ function matchingChecks(receipts, key) {
       if (check.status !== "passed" || check.reused) continue;
       const path = inside(dirname(receipt), check.log);
       if (hash(readFileSync(path)) !== check.sha256) throw new Error("Prior handoff log changed: " + check.log);
-      saved.set(JSON.stringify(check.argv), { path, receiptSha256: hash(bytes), sha256: check.sha256 });
+      if (!check.automatic) continue;
+      saved.set(JSON.stringify(check.argv), { path, receiptSha256: hash(bytes), sha256: check.sha256, durationMs: check.durationMs });
     }
   }
   return saved;
@@ -76,7 +85,7 @@ export async function createHandoff({ root, input, output, run = command, discov
       : await (coordinate ? withQueue(root, "discovery", findTests) : findTests());
     if (!Array.isArray(relatedTests) || relatedTests.some(file => typeof file !== "string" || !/\.test\.[cm]?[jt]sx?$/.test(file))) throw new Error("Invalid dependency test selection.");
     for (const file of relatedTests) inside(root, file);
-    report.selection = {base, platform: process.platform, relatedTests, ...(deferred ? {windowsMatrix: input.windowsMatrix} : {})};
+    report.selection = {base, platform: process.platform, relatedTests, groupContracts: true, ...(deferred ? {windowsMatrix: input.windowsMatrix} : {})};
     report.environment = {node: process.version, arch: process.arch, workers: Number(process.env.AI_BOT_VITEST_WORKERS) || 1};
     report.requiredChecks = requiredChecks(files, report.selection);
     const key = await validationKey(root, report, workspace);
@@ -105,11 +114,12 @@ export async function createHandoff({ root, input, output, run = command, discov
           writeFileSync(resolve(dirname(output), log), "", {flag: "wx"});
           const prior = saved.get(JSON.stringify(argv));
           const automatic = report.requiredChecks.find(item => JSON.stringify(item.argv) === JSON.stringify(argv));
-          if (prior && automatic && automatic.name !== "file-guard" && !input.checks.includes(argv)) {
+          check.automatic = Boolean(automatic && !input.checks.includes(argv));
+          if (prior && check.automatic && automatic.name !== "file-guard") {
             const bytes = readFileSync(prior.path);
             if (hash(bytes) !== prior.sha256) throw new Error("Prior handoff changed during verification.");
             writeFileSync(resolve(dirname(output), log), bytes);
-            check.reused = {receiptSha256: prior.receiptSha256, sha256: prior.sha256};
+            check.reused = {receiptSha256: prior.receiptSha256, sha256: prior.sha256, originalMs: prior.durationMs};
           } else if (coordinate && automatic?.name === "affected-contracts" &&
               (argv.filter(arg => /\.test\.[cm]?[jt]sx?$/.test(arg)).length > 1 || argv.some(arg => arg.includes(".e2e.")))) {
             await withQueue(root, "affected-contracts", () => run(root, argv, resolve(dirname(output), log)));
@@ -136,6 +146,8 @@ export async function createHandoff({ root, input, output, run = command, discov
   function finish() {
     report.finishedAt = new Date().toISOString();
     report.elapsedMs = Date.parse(report.finishedAt) - Date.parse(report.startedAt);
+    const reused = report.checks.filter(check => check.reused);
+    report.reuse = {count: reused.length, originalMs: reused.reduce((sum, check) => sum + check.reused.originalMs, 0)};
     writeJson(output, report);
   }
 }

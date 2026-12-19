@@ -119,8 +119,10 @@ export function releaseDriver({root, plan, planRoot}) {
   const progressFile = join(root, ".aibot-scratch/verify-evidence/release-progress", plan.tag, "progress.json");
   const logRoot = join(devRoot, ".aibot-scratch/verify-evidence/release-progress", plan.tag, "logs");
   const read = endpoint => retryTransient(async () => JSON.parse(await command(root, ["gh", "api", `repos/${repo}${endpoint}`])));
-  const run = (args, name, cwd = root) => command(cwd, ["pnpm", ...args], join(logRoot, name + ".log"),
-    args[0] === "release:preflight" ? {AI_BOT_VITEST_WORKERS: "1"} : undefined);
+  const run = (args, name, cwd = root) => command(cwd, ["pnpm", ...args], join(logRoot, name + ".log"), {
+    ...(args[0] === "release:preflight" ? {AI_BOT_VITEST_WORKERS: "1"} : {}),
+    ...(["preflight", "build", "asset-check"].includes(name) ? {GH_TOKEN: undefined, GITHUB_TOKEN: undefined} : {}),
+  });
   const progress = () => readJson(progressFile);
   const handoffs = async () => {
     const receipts = plan.handoffs.map(file => resolve(planRoot, file));

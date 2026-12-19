@@ -68,7 +68,8 @@ export async function startFakeQq() {
   });
   const sockets = new WebSocketServer({ server, path: "/ws" });
   sockets.on("connection", ws => {
-    connections++; ws.send(JSON.stringify({ op: 10, d: { heartbeat_interval: 1000 } }));
+    // qqbot-nodejs 1.0.6 schedules both a jittered beat and a fixed beat from HELLO.
+    connections++; ws.send(JSON.stringify({ op: 10, d: { heartbeat_interval: 45_000 } }));
     ws.on("message", raw => {
       const data = JSON.parse(raw.toString());
       if (data.op === 2) { authorizations.push(data.d); ws.send(JSON.stringify({ op: 0, t: "READY", s: ++seq, d: { session_id: "fixture-session", version: 1, user: { id: "qq-bot" } } })); }

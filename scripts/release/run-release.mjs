@@ -118,7 +118,7 @@ export async function runRelease({ plan, state, driver, save }) {
   }
 }
 
-function lock(file) {
+export function lock(file) {
   mkdirSync(dirname(file), {recursive: true});
   if (existsSync(file)) {
     const previous = readJson(file);
@@ -146,6 +146,7 @@ async function main() {
   else await driver.authorize({closing: Boolean(previous.steps?.publish?.status === "passed" && previous.steps?.close)});
   const unlock = lock(stateFile + ".lock");
   try {
+    if (existsSync(stateFile + ".cloud")) throw new Error("Cloud dispatch owns this RC. Reconcile its run before local execution.");
     const state = existsSync(stateFile) ? readJson(stateFile) : {};
     state.worktree ??= root;
     await runRelease({plan, state, driver, save: value => writeJson(stateFile, value)});

@@ -1,0 +1,78 @@
+name: AI Bot cloud RC
+run-name: RC ${{ inputs.mode }} ${{ inputs.request }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Approved main commit
+        type: string
+        required: true
+      request:
+        description: Unique dispatch ID
+        type: string
+        required: true
+      blob:
+        description: Encrypted reviewed plan and handoff receipts
+        type: string
+        required: true
+      mode:
+        type: choice
+        options: [rehearse, publish, probe]
+        default: rehearse
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: ai-bot-cloud-rc
+  cancel-in-progress: false
+
+jobs:
+  rc:
+    if: github.repository == 'zhshenry/ai-bot' && github.ref == 'refs/heads/main' && inputs.candidate == github.sha
+    environment: ai-bot-release
+    runs-on: windows-2022
+    timeout-minutes: 180
+    env:
+      RC_CANDIDATE: ${{ inputs.candidate }}
+      RC_REQUEST: ${{ inputs.request }}
+      RC_BLOB: ${{ inputs.blob }}
+      RC_MODE: ${{ inputs.mode }}
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      AI_BOT_VITEST_E2E: all
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: pnpm/action-setup@ff378ebe6b225b0680b81c1ad4498ae0d1d3a5e3
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020
+        with:
+          node-version: 24.22.3
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Prepare Electron
+        run: node --input-type=commonjs -e "require('electron')"
+      - name: Probe the environment or rehearse with read-only permissions
+        if: inputs.mode == 'rehearse' || inputs.mode == 'probe'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AI_BOT_CLOUD_KEY: ${{ secrets.AI_BOT_CLOUD_KEY }}
+        run: pnpm release:cloud:run
+      - name: Execute the approved RC and verify the published bytes
+        if: inputs.mode == 'publish'
+        env:
+          GH_TOKEN: ${{ secrets.AI_BOT_RELEASE_TOKEN }}
+          AI_BOT_CLOUD_KEY: ${{ secrets.AI_BOT_CLOUD_KEY }}
+        run: pnpm release:cloud:run
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always() && inputs.mode == 'publish'
+        with:
+          name: rc-state-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .aibot-scratch/verify-evidence/cloud-state
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7

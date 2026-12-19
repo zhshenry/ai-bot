@@ -18,11 +18,11 @@ export const CI_CONTRACTS = [
   "scripts/release/windows-regression.test.ts", "scripts/testing/verification-docs.test.ts", "scripts/release/preflight.test.ts", "scripts/release/preflight-vitest.test.ts",
 ];
 export const RELEASE_TOOL_TESTS = ["scripts/release/notes.node-test.mjs", "scripts/release/promote-release.node-test.mjs", "scripts/release/release.node-test.mjs", "scripts/release/release-progress.node-test.mjs", "scripts/release/actions-artifact.node-test.mjs",
-  "scripts/release/close-release.node-test.mjs", "scripts/release/readiness.node-test.mjs", "scripts/release/run-release.node-test.mjs", "scripts/release/evidence.node-test.mjs"];
+  "scripts/release/close-release.node-test.mjs", "scripts/release/readiness.node-test.mjs", "scripts/release/run-release.node-test.mjs", "scripts/release/cloud.node-test.mjs", "scripts/release/evidence.node-test.mjs"];
 const FEEDBACK_TESTS = ["electron/welink-cli-install.node-test.mjs", "electron/welink-cli-ipc.node-test.mjs", "electron/feedback.node-test.mjs", "electron/feedback-images.node-test.mjs", "scripts/feedback-receiver/server.test.mjs", "scripts/feedback-receiver/images.node-test.mjs"];
 export const CONTRACTS = {
   release: {
-    source: /^scripts\/(?:release\/(?:run-actions|run-release|handoff(?:-queue|-shared|-snapshot)?|status|preflight|runner-io|preflight-vitest|notes)|testing\/regression-summary|pre-push-check)\.mjs$/,
+    source: /^scripts\/(?:release\/(?:run-actions|run-release|cloud-(?:checkpoint|dispatch|input|run)|contract-shards|handoff(?:-queue|-shared|-snapshot)?|status|preflight|runner-io|preflight-vitest|notes)|testing\/regression-summary|pre-push-check)\.mjs$/,
     files: ["scripts/pre-push-check.test.ts", ...CI_CONTRACTS],
   },
   feedback: {
@@ -53,6 +53,10 @@ const routinePermissions = ["server/peer-checkin.e2e.test.ts", "server/native-of
   "server/native-office/weclaw-permissions.e2e.test.ts", "server/routine-unattended-approval.e2e.test.ts"];
 
 const priorityFlows = [
+  { source: /^server\/(?:automation-reports|routine-failure-report|routine-waits|host\/chief-notices|incidents)\.ts$/,
+    files: ["server/automation-reports.e2e.test.ts", "server/main-thread.e2e.test.ts"] },
+  { source: /^server\/(?:testing\/fake-im-channels|im-channels\/qq)\.ts$/,
+    files: ["server/im-channel-status.e2e.test.ts", "server/im-channels/native-channels.test.ts"] },
   { source: /^server\/(?:browser\/(?:form-observation|form-workflow|engines|service|prompt)|browser-runtime|browser-engine|drivers\/chat-mcp-tools)\.ts$/,
     files: ["server/browser/form-workflow.test.ts", "server/browser/engines.test.ts", "server/drivers/chat-mcp-tools.test.ts"] },
   { source: /^server\/(?:skill-request-card|drivers\/(?:browser-progress|pi-visible-reply|pi-agent|pi-tool-policy))\.ts$/,
@@ -200,9 +204,11 @@ export function preflightChanges(git, base, all) {
 export function preflightSteps(files, base, platform = process.platform, changedFiles = files, relatedTests = []) {
   const groups = selectedContracts(files);
   const impact = impactChecks.filter(rule => files === null || files.some(file => rule.source.test(file)));
-  const affected = [...new Set([...groups.flatMap(name => CONTRACTS[name].files), ...impact.flatMap(rule => rule.files),
+  const selected = [...new Set([...groups.flatMap(name => CONTRACTS[name].files), ...impact.flatMap(rule => rule.files),
     ...(changedFiles ?? []).filter(file => testFile.test(file) && !file.endsWith(".node-test.mjs")), ...relatedTests])]
     .filter(file => !CI_CONTRACTS.includes(file) && !SOURCE_GUARDS.some(guard => guard === file || (guard.endsWith("/") && file.startsWith(guard))));
+  const routine = selected.filter(file => file === "server/automation-reports.e2e.test.ts" || file === "server/main-thread.e2e.test.ts");
+  const affected = selected.filter(file => !routine.includes(file));
   const nodeTests = (changedFiles ?? []).filter(file => file.endsWith(".node-test.mjs") && !RELEASE_TOOL_TESTS.includes(file) && !(groups.includes("feedback") && FEEDBACK_TESTS.includes(file)));
   const delegatedBudget = groups.includes("budget")
     ? ["server/direct-coordination.e2e.test.ts", "server/comms.test.ts"].filter(file => !affected.includes(file)) : [];
@@ -215,6 +221,7 @@ export function preflightSteps(files, base, platform = process.platform, changed
     { name: "announcements", command: "node", args: ["scripts/check-announcements.mjs", ...(base ? ["--against", base] : [])] },
     { name: "source-guards", command: "pnpm", args: ["exec", "vitest", "run", ...SOURCE_GUARDS] },
     ...((groups.includes("files") || affected.includes("server/host-files.e2e.test.ts")) && platform === "win32" ? [{ name: "file-guard", command: "pnpm", args: ["build:file-guard"] }] : []),
+    ...(routine.length ? [{ name: "routine-contracts", command: "pnpm", args: ["exec", "vitest", "run", ...routine] }] : []),
     ...(affected.length ? [{ name: "affected-contracts", command: "pnpm", args: ["exec", "vitest", "run", ...affected] }] : []),
     ...(delegatedBudget.length ? [{name: "delegated-budget", command: "pnpm", args: ["exec", "vitest", "run",
       ...delegatedBudget, "--testNamePattern", "step cap|follow-up sent"]}] : []),
@@ -253,7 +260,7 @@ export function phaseSteps(steps, phase, migration) {
   return contracts;
 }
 
-export function runPreflight({ files, changedFiles = files, base, fallback, candidate, dirty, root, reportFile, run, discover, platform = process.platform, matrix, phase = "full", migration }) {
+export function runPreflight({ files, changedFiles = files, base, fallback, candidate, dirty, root, reportFile, run, discover, platform = process.platform, matrix, phase = "full", migration, partition }) {
   const report = { candidate, base: base ?? null, fallback, dirty, phase, platform, node: process.version, arch: process.arch, groups: selectedContracts(files),
     changedFiles, unclassifiedSources: unclassifiedSources(files), relatedTests: [], relatedInWindowsMatrix: fullWindowsMatrix(matrix), workers: Number(process.env.AI_BOT_VITEST_WORKERS) || 1, startedAt: new Date().toISOString(), status: "running", steps: [] };
   mkdirSync(dirname(reportFile), { recursive: true });
@@ -268,7 +275,9 @@ export function runPreflight({ files, changedFiles = files, base, fallback, cand
     }
     const existingChanges = changedFiles?.filter(file => existsSync(resolve(root, file))) ?? null;
     const steps = preflightSteps(files, base, platform, existingChanges, requiredConsumers(report.relatedTests, matrix));
-    for (const step of phaseSteps(steps, phase, migration)) {
+    const checks = phaseSteps(steps, phase, migration);
+    if (partition && phase !== "contracts") throw new Error("Only the CI contracts phase may be partitioned.");
+    for (const step of partition ? partition(checks) : checks) {
       for (const file of step.args.filter(arg => /\.test\.[cm]?[jt]sx?$|\.node-test\.mjs$/.test(arg))) {
         if (!existsSync(resolve(root, file))) throw new Error(`Preflight test is missing: ${file}`);
       }
@@ -311,7 +320,7 @@ export function discoverRelatedTests({root, base, reportFile, files}) {
     {cwd: root, stdio: "inherit", env: {...process.env, AI_BOT_VITEST_E2E: "all"}});
   if (result.status !== 0) throw new Error("Dependency test discovery failed; the full matrix has not started.");
   return JSON.parse(readFileSync(selectionFile, "utf8")).map(file => typeof file === "string" ? file : file.file)
-    .map(file => relative(root, resolve(root, file)).replaceAll("\\", "/"));
+    .map(file => relative(root, resolve(root, file)).replaceAll("\\", "/")).sort();
 }
 
 async function main() {
@@ -370,7 +379,12 @@ async function main() {
   if (values["windows-matrix"] && !fullWindowsMatrix(matrix)) throw new Error("A complete eight-shard Windows matrix is required.");
   const migration = phase === "contracts" ? JSON.parse(readFileSync(resolve(root, "package.json"), "utf8")).scripts["test:migration"] : undefined;
   if (phase === "contracts" && !migration) throw new Error("Missing migration suite.");
-  runPreflight({ ...changes, candidate, dirty, root, run, discover, reportFile, matrix, phase, migration });
+  let partition;
+  if (phase === "contracts" && process.env.AI_BOT_CONTRACT_SHARD) {
+    const {splitContracts} = await import("./contract-shards.mjs");
+    partition = steps => splitContracts(steps, root, Number(process.env.AI_BOT_CONTRACT_SHARD), process.env.GITHUB_OUTPUT);
+  }
+  runPreflight({ ...changes, candidate, dirty, root, run, discover, reportFile, matrix, phase, migration, partition });
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

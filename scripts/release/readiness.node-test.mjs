@@ -117,6 +117,19 @@ test("shared entries distinguish unrelated edits from overwritten keys without d
   assert.deepEqual(shared.checks, [["pnpm", "i18n:check"]]);
 });
 
+test("partially overlapping contracts reuse only the identical group and record the original cost", async t => {
+  const f = await fixture(t);
+  for (const name of ["one", "two"]) writeFileSync(join(f.root, "server", name + ".test.js"), "");
+  const run = name => createHandoff({...f, discover: () => ["server/" + name + ".test.js"],
+    output: join(f.root, ".receipts", name, "receipt.json"), reuse: name === "two" ? [join(f.root, ".receipts/one/receipt.json")] : []});
+  const first = await run("one"), second = await run("two");
+  const common = report => report.checks.find(c => c.argv.includes("server/context-budget.e2e.test.ts"));
+  assert.equal(common(second).reused.originalMs, common(first).durationMs);
+  assert.equal(second.checks.find(c => c.argv.includes("server/two.test.js")).reused, undefined);
+  assert.ok(second.reuse.count > 0);
+  assert.ok(second.reuse.originalMs >= common(first).durationMs);
+});
+
 test("independent handoffs share identical checks but never reuse explicit checks, changed sources or invalid logs", async t => {
   const f = await fixture(t);
   const [first, second] = await handoffBatch({...f, output: join(f.root, ".receipts/batch"), inputs: [

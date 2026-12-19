@@ -200,6 +200,14 @@ jobs:
   release-verification:
     needs: static
     if: contains(needs.static.outputs.jobs, '"release-verification"')
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    outputs:
+      plan1: ${{ steps.contracts.outputs.plan1 }}
+      plan2: ${{ steps.contracts.outputs.plan2 }}
+      plan3: ${{ steps.contracts.outputs.plan3 }}
     runs-on: windows-2022
     timeout-minutes: 45
     steps:
@@ -215,7 +223,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - name: Release contracts and migration
+        id: contracts
         env:
+          AI_BOT_CONTRACT_SHARD: ${{ matrix.shard }}
           AI_BOT_PREFLIGHT_BASE: ${{ github.event.pull_request.base.sha ||
             github.event.merge_group.base_sha || github.event.before }}
           AI_BOT_PREFLIGHT_ALL: ${{ contains(needs.static.outputs.jobs, '"packaged-server"') }}
@@ -224,7 +234,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
-          name: release-contracts-${{ github.run_id }}-${{ github.run_attempt }}
+          name: release-contracts-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: .aibot-scratch/verify-evidence/release-preflight
           if-no-files-found: error
           retention-days: 3
@@ -333,6 +343,10 @@ jobs:
             let selected;
             try { selected = JSON.parse(needs.static.outputs.jobs); } catch { selected = null; }
             if (!Array.isArray(selected) || !selected.every((job) => typeof job === "string")) throw new Error("Missing CI selection");
+            if (selected.includes("release-verification")) {
+              const {plan1, plan2, plan3} = needs["release-verification"].outputs;
+              if (!plan1 || plan1 !== plan2 || plan1 !== plan3) throw new Error("Inconsistent release contract shards");
+            }
             const bad = Object.entries(needs).filter(([job, { result }]) => {
               const expected = job === "static" || selected.includes(job) ? "success" : "skipped";
               return result !== expected;

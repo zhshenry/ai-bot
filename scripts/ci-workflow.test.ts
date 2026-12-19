@@ -27,11 +27,18 @@ function runGate(needs: Record<string, unknown>) {
 function gateNeeds(selected: string[]) {
   return {
     static: { result: "success", outputs: { jobs: JSON.stringify(selected) } },
-    ...Object.fromEntries(requiredRuntimeJobs.map((job) => [job, { result: selected.includes(job) ? "success" : "skipped" }])),
+    ...Object.fromEntries(requiredRuntimeJobs.map((job) => [job, { result: selected.includes(job) ? "success" : "skipped",
+      ...(job === "release-verification" && selected.includes(job) ? {outputs: {plan1: "same", plan2: "same", plan3: "same"}} : {}) }])),
   };
 }
 
 describe("CI concurrency", () => {
+  it("rejects a missing or divergent contract plan even if all jobs report success", () => {
+    for (const plan3 of [undefined, "other"]) {
+      expect(runGate({...gateNeeds(["release-verification"]),
+        "release-verification": {result: "success", outputs: {plan1: "same", plan2: "same", plan3}}}).status).toBe(1);
+    }
+  });
   it("runs eval tests once in the full matrix and bounds the separate CLI checks", () => {
     const root = new URL("../", import.meta.url);
     const config = rootConfig as { test: { include: string[]; exclude: string[] } };
@@ -183,7 +190,8 @@ describe("CI concurrency", () => {
 
   it.each(requiredRuntimeJobs)("fails closed for every required %s outcome when selected", (job) => {
     for (const result of ["success", "failure", "cancelled", "skipped"]) {
-      const check = runGate({ ...gateNeeds(SELECTABLE_JOBS), [job]: { result } });
+      const needs: Record<string, object> = gateNeeds(SELECTABLE_JOBS);
+      const check = runGate({ ...needs, [job]: { ...needs[job], result } });
       expect(check.status, check.stderr).toBe(result === "success" ? 0 : 1);
     }
   });
@@ -197,6 +205,10 @@ describe("CI concurrency", () => {
     const job = workflow.jobs["release-verification"];
     const contracts = job.steps.find((step: {run?: string}) => step.run === "pnpm release:preflight --phase contracts");
     expect(job.needs).toBe("static");
+    expect(job.strategy).toEqual({ "fail-fast": false, matrix: { shard: [1, 2, 3] } });
+    expect(contracts.env.AI_BOT_CONTRACT_SHARD).toBe("${{ matrix.shard }}");
+    expect(Object.keys(job.outputs)).toEqual(["plan1", "plan2", "plan3"]);
+    expect(workflow.jobs.gate.steps[0].run).toContain("plan1 !== plan2 || plan1 !== plan3");
     expect(job.steps[0].with["fetch-depth"]).toBe(0);
     expect(workflow.jobs.gate.needs).toContain("release-verification");
     for (const key of ["AI_BOT_PREFLIGHT_MATRIX", "AI_BOT_PREFLIGHT_ALL", "AI_BOT_PREFLIGHT_BASE"]) {

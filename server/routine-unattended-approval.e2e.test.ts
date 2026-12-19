@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { connect, type Socket } from "node:net";
 import { join } from "node:path";
+import { createInterface } from "node:readline";
 import { afterEach, expect, it } from "vitest";
 
 import { launchVerificationServer, runControlAiBot, type VerificationServer } from "../scripts/control-ai-bot.ts";
@@ -42,7 +43,7 @@ it("waits for the person, tells them at once, and stops saying nobody answered t
   await api("PATCH", `/api/bots/${bot.id}`, { approvalMode: "ask" });
   const { routine } = await api("POST", "/api/routines", {
     name: "Inbox brief", prompt: "Search my inbox and summarise it.", botId: bot.id, timeoutMinutes: 5,
-    schedule: { type: "cron", expression: "0 7 * * *", timeZone: "Europe/London" },
+    schedule: { type: "cron", expression: `0 ${(new Date().getUTCHours() + 6) % 24} * * *`, timeZone: "UTC" },
   });
   events = await openSse(`${url}/api/events`, { origin: url });
   const notified = () => events!.frames.filter((frame) => frame.kind === "notify").map((frame) => frame.notification as { kind: string; title: string; body: string });
@@ -63,8 +64,9 @@ it("waits for the person, tells them at once, and stops saying nobody answered t
   socket = connect(launch.mcpConfig.mcpServers.ogb.args.at(-1));
   await new Promise<void>((resolve, reject) => { socket!.once("connect", resolve); socket!.once("error", reject); });
   const answers: any[] = [];
-  socket.on("data", (chunk) => { for (const line of String(chunk).split("\n").filter(Boolean)) answers.push(JSON.parse(line)); });
-  socket.write(`${JSON.stringify({ t: "ask", id: randomUUID(), tool: "mcp__notes__read_notes", input: { queries: [{ use_case: "read my inbox" }] } })}\n`);
+  const askId = randomUUID();
+  createInterface({ input: socket }).on("line", line => answers.push(JSON.parse(line)));
+  socket.write(`${JSON.stringify({ t: "ask", id: askId, tool: "mcp__notes__read_notes", input: { queries: [{ use_case: "read my inbox" }] } })}\n`);
 
   await expect.poll(run, { timeout: hostTimeout(15_000) }).toMatchObject({ status: "waiting", attention: "Waiting for your approval to use read_notes" });
   await expect.poll(notified, { timeout: hostTimeout(15_000) }).toContainEqual(expect.objectContaining({
@@ -85,5 +87,5 @@ it("waits for the person, tells them at once, and stops saying nobody answered t
   await expect.poll(async () => (await chat()).find((message) => message.automation?.runId === waiting.id && message.kind === "text")?.text, { timeout: hostTimeout(15_000) })
     .toBe(`This run didn't finish: ${reason}`);
   await expect.poll(async () => (await api("GET", "/api/bots")).bots.find((candidate: any) => candidate.id === bot.id)?.busy, { timeout: hostTimeout(15_000) }).toBe(false);
-  expect(answers.some((answer) => answer.behavior === "deny")).toBe(true);
+  expect(answers).toContainEqual(expect.objectContaining({ id: askId, behavior: "deny" }));
 }, hostTimeout(90_000));

@@ -55,7 +55,8 @@ it("reviews only the current request, asks on denial, and refuses a scheduled se
     const messages = async () => (await api("GET", path + "/messages")).messages as any[];
     const task = async () => (await api("GET", "/api/routines")).routines.find((r: any) => r.id === routine.id);
     const send = async () => api("POST", "/api/bots/" + bot.id + "/messages", { text: "Rename the routine to " + name }, 202);
-    const done = () => expect.poll(async () => (await messages()).some(m => m.text === "Done with " + name), { timeout: hostTimeout(25000) }).toBe(true);
+    const idle = async () => (await api("GET", "/api/bots")).bots.find((b: any) => b.id === bot.id)?.busy === false;
+    const done = () => expect.poll(async () => (await messages()).some(m => m.text === "Done with " + name) && await idle(), { timeout: hostTimeout(25000) }).toBe(true);
     await send();
     await done();
     expect((await task()).name).toBe("First");
@@ -74,7 +75,10 @@ it("reviews only the current request, asks on denial, and refuses a scheduled se
     expect(results.at(-1)).toContain("cancelled");
     name = "Unrequested";
     await api("POST", "/api/routines/" + routineId + "/run", undefined, 201);
-    await expect.poll(async () => (await api("GET", "/api/routines")).runs[0]?.status, { timeout: hostTimeout(25000) }).toMatch(/failed|completed/);
+    await expect.poll(async () => {
+      const run = (await api("GET", "/api/routines")).runs.find((r: any) => r.routineId === routineId);
+      return run && await idle() ? run.status : "running";
+    }, { timeout: hostTimeout(25000) }).toMatch(/failed|completed/);
     expect(results.at(-1)).toContain("Automated runs cannot change automations");
     expect((await task()).updatedAt).toBe(revision);
     expect(reviews).toHaveLength(2);
