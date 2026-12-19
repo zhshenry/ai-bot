@@ -12,7 +12,8 @@ export const sendDefinition = {
 };
 
 const request = z.object({
-  text: z.string().trim().min(1).max(1500).regex(/^[^\x00-\x08\x0b-\x1f\u202a-\u202e\u2066-\u2069]+$/),
+  text: z.string().trim().min(1).max(1500).regex(/^[^\u202a-\u202e\u2066-\u2069]+$/)
+    .refine(text => Array.from(text).every(char => char >= " " || char === "\t" || char === "\n")),
   suffix: z.string().min(1).max(8).optional(),
 }).strict();
 

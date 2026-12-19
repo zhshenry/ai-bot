@@ -112,7 +112,7 @@ export function createPeerCoding(deps: { host: ReturnType<typeof createPeerHost>
       };
       const before = await snapshot();
       if (use.action === "status") {
-        const { cloudTarget, ...status } = before;
+        const { cloudTarget: _cloudTarget, ...status } = before;
         return reply(status);
       }
       if (cloudWrite) {

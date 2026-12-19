@@ -8,7 +8,7 @@
     {
       "requirement": "REL019",
       "scope": "内置浏览器缺陷单字段、查重、提交与单号验证，审批、停手和技能检查。共享文件只涉及上述逻辑。（RC9 服务端、权限与应用联动补验）",
-      "receiptSha256": "8e36cf07a210162adbe4946f0ceaa7b334ff8fd9855fe00205037edef6a6e293",
+      "receiptSha256": "529a18fb4e0dcb7904617a388dbdd04292c39e78fb44b2f0a0c6e5658e31494b",
       "files": [
         "server/browser/form-observation.ts",
         "server/browser/form-workflow.ts",
@@ -136,7 +136,7 @@
     {
       "requirement": "REL005",
       "scope": "主管内部异常报告不再造成头像常驻蓝点，启动清理历史报告未读，保留主聊、手动未读和待办（RC9 服务端、权限与应用联动补验）",
-      "receiptSha256": "44a571518c1cd506c87b03ce7c1eb78f64d13b7ddcaa093639f9bfb9a64efe42",
+      "receiptSha256": "166e53d1a8058c00c2a479166d5be3c71e2c31de3bead4d54a25666a28782aaf",
       "files": [
         "server/browser/form-observation.ts",
         "server/browser/form-workflow.ts",
@@ -264,7 +264,7 @@
     {
       "requirement": "REL012",
       "scope": "例行任务失败由执行 Bot 汇报，后台记录、持续及跨 Bot 故障汇总、审批超时解释与手动重跑。共享文件仅涉及本需求相关部分。（RC9 服务端、权限与应用联动补验）",
-      "receiptSha256": "3c184be920dee8c80a537b038b42bec6798018056197d40b5f76436e3238051b",
+      "receiptSha256": "02dd590450f806c6d81a7f08ddcb725cd8226a76cff1d150662b7cb4cf39b0a1",
       "files": [
         "server/browser/form-observation.ts",
         "server/browser/form-workflow.ts",
@@ -392,7 +392,7 @@
     {
       "requirement": "REL018",
       "scope": "本 Bot 整理记忆的私有预览、逐项确认、版本保护与撤销。共享语言和总表仅涉及 memoryReview 文案与 REL018 记录。（RC9 服务端、权限与应用联动补验）",
-      "receiptSha256": "8a814333fcfaf6bf356233347fc10c8958b95d4de704dd9a1a86dc8a5b2dc1f2",
+      "receiptSha256": "75eaa5155bf1b652083426a78d8d72a91782e230f3c0cdd7b44617f6b818e98f",
       "files": [
         "server/browser/form-observation.ts",
         "server/browser/form-workflow.ts",
@@ -521,7 +521,7 @@
     {
       "requirement": "REL007",
       "scope": "飞书主动私聊及定时通知，含共用文件当前合并状态，其余任务独立验收（RC9 服务端、权限与应用联动补验）",
-      "receiptSha256": "73aef5a7c7a9fb9b938997d23a47965fbd555d181f3cc64a94671690e9ec103c",
+      "receiptSha256": "e06cb801c928816690ffeb205dcbf7c0680045dc88a234b85d4a14f1b027e31f",
       "files": [
         "server/browser/form-observation.ts",
         "server/browser/form-workflow.ts",
@@ -650,7 +650,7 @@
     {
       "requirement": "REL007",
       "scope": "腾讯会议个人 Windows 应用连接，OAuth、Bot 权限及会议管理、会后资料、限时事件、例行读取。实时转写及独立入会为隔离原型。共享文件按当前合并内容核验。 另含只读依赖华为云入会模拟模块的当前快照，该模块由并行任务维护。（RC9 服务端、权限与应用联动补验）",
-      "receiptSha256": "f994b359c369356358968812940a4831969cdacc9331209006e454e9a9176de2",
+      "receiptSha256": "ae836a21ef43214bc258211c434f41c3ecd919555a640acd54622a044b5e1e6f",
       "files": [
         "server/browser/form-observation.ts",
         "server/browser/form-workflow.ts",
@@ -779,7 +779,7 @@
     {
       "requirement": "REL020",
       "scope": "果办云端新建、发送及按会话停止。共享 Pi 驱动限果办工具入参与说明。（RC9 服务端、权限与应用联动补验）",
-      "receiptSha256": "d34901a0126b2fe89aa427717dc65b0b63ec3eabc3a4979c8a077997f9e2e283",
+      "receiptSha256": "33a64140a3c12f27546ca2b8d60954619bb188e63815a450eb2b94ea1b383f6e",
       "files": [
         "server/browser/form-observation.ts",
         "server/browser/form-workflow.ts",
@@ -2782,5 +2782,5 @@
     "REL023": "本轮差异仅为 RC8 发行验收的文档收尾，没有新增功能。"
   },
   "cumulativeSha256": "cbd3aec2f84f3708ee65d7dc3c6f6842b357d20a09344385d110c0a83a857a80",
-  "reviewed": "1d44c4433288448a145791bd0e87f032ce74fe8e5e90ce136102ed2b26766f8a"
+  "reviewed": "74610f8a1e5c6b6c2ad4c2b814f38603b532f6fb49f629c07424544cdfebf428"
 }
