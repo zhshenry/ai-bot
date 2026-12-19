@@ -365,7 +365,7 @@ it("does not take a person's failed turn in a run's conversation for the run's o
   expect((await s.lines()).map((line) => line.text)).toEqual(["We have 42 boxes in stock."]);
 }, 120_000);
 
-it("says in the main chat, once per run of failures, that an automation could not finish", async () => {
+it("keeps a result for each failed run in the main chat but notifies only once for repeated failures", async () => {
   const s = await server();
   // The automatic second start does not repeat the routine's header; it fails the same way, so both runs end on one error.
   s.script([
@@ -381,9 +381,15 @@ it("says in the main chat, once per run of failures, that an automation could no
   })]);
   const second = await s.runNow(routineId);
   await s.settled(second, "failed");
+  await s.reported(second, "posted");
   expect((await s.run(first)).error).toContain("Scripted addressed agent failure");
   expect((await s.run(second)).error).toBe((await s.run(first)).error);
-  expect(await s.lines()).toHaveLength(1);
+  expect(await s.lines()).toEqual([first, second].map(runId => expect.objectContaining({
+    text: expect.stringMatching(/^This run didn't finish: /), automation: expect.objectContaining({ failed: true, runId }),
+  })));
+  expect(s.notified().filter(notification => notification.kind === "routine-failed")).toEqual([
+    expect.objectContaining({ body: expect.stringContaining("Inbox watch") }),
+  ]);
 }, 120_000);
 
 it("tells the main chat about a run missed while the computer was off, which has no conversation of its own", async () => {

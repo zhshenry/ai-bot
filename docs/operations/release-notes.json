@@ -2767,6 +2767,28 @@
       "releaseNotes": {
         "internalReason": "仅统一发布授权与补验流程文档，不改变客户端行为。"
       }
+    },
+    {
+      "requirement": "REL012",
+      "scope": "核验每次失败可查、连续相同失败仅提醒一次。",
+      "receiptSha256": "a546f083e8ced1dbe74a061694e32579a8ea000d23e8b12e3430f8b7ce180902",
+      "files": [
+        "server/automation-reports.e2e.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "仅同步已交付行为的回归断言，不改变产品行为。"
+      }
+    },
+    {
+      "requirement": "REL005",
+      "scope": "核验大总管已处理事件不增加未读，主聊天及委派结果仍保持原位。",
+      "receiptSha256": "1a617eb545a0988a3056c7176956955f08aa5e5959f6acc241a06afae1d62916",
+      "files": [
+        "server/main-thread.e2e.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "仅同步已交付行为的回归断言，不改变产品行为。"
+      }
     }
   ],
   "previous": [
@@ -2781,6 +2803,6 @@
     "REL022": "本轮差异仅为 RC8 发行验收的文档收尾，没有新增功能。",
     "REL023": "本轮差异仅为 RC8 发行验收的文档收尾，没有新增功能。"
   },
-  "cumulativeSha256": "cbd3aec2f84f3708ee65d7dc3c6f6842b357d20a09344385d110c0a83a857a80",
-  "reviewed": "74610f8a1e5c6b6c2ad4c2b814f38603b532f6fb49f629c07424544cdfebf428"
+  "cumulativeSha256": "ddf53f45f050f0d3d0d24fa434f728c214c6b98d66b3d556d84ea8b01e07d9a2",
+  "reviewed": "4e48e6470ab52dc5c0a954f0081941db4e9d82a5ba57751d4ad6d77e54a9965b"
 }

@@ -111,7 +111,7 @@ it("stamps askedAt where a person writes, never for a routine, a webhook, start_
   }
 }, 120_000);
 
-it("moves no main thread for a teammate's work or results or a team incident; results and incidents are news where they land", async () => {
+it("keeps main threads in place for teammate work, results and incidents without marking handled incidents unread", async () => {
   const { fixture, dataDir, api, cli, wire, tasks, stamps, thread, idle, said, replied, finished } = await launch();
   try {
     await api("PUT", "/api/config", { threads: { maxConcurrentPerBot: 1 } });
@@ -155,7 +155,8 @@ it("moves no main thread for a teammate's work or results or a team incident; re
     expect((await wire(chief.id)).mainThreadId).toBe(chief.activeTaskId);
     expect(run.resultsThreadId).toBe(asker.activeTaskId);
     expect((await said(run.resultsThreadId)).some(message => String(message).includes("books balance"))).toBe(true);
-    expect((await tasks(chief.id)).find((task) => task.threadId === incidents.threadId).unread).toBe(true);
+    expect((await tasks(chief.id)).find((task) => task.threadId === incidents.threadId).unread).toBe(false);
+    expect((await wire(chief.id)).unread).toBe(false);
   } finally {
     await fixture.close();
   }
