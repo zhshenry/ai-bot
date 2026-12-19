@@ -1,11 +1,12 @@
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import { splitContracts } from "./contract-shards.mjs";
 import { CONTRACTS, fullWindowsMatrix, phaseSteps, preflightChanges, preflightSteps, requiredConsumers, runPreflight, selectedContracts, SOURCE_GUARDS } from "./preflight.mjs";
 
 const roots: string[] = [];
+afterEach(() => { vi.unstubAllEnvs(); });
 afterEach(() => { for (const root of roots.splice(0)) rmSync(root, { recursive: true, force: true }); });
 
 it.each(["server/routine-failure-report.ts", "server/routine-waits.ts", "server/host/chief-notices.ts", "server/automation-reports.ts"])(
@@ -22,12 +23,19 @@ it.each(["server/routine-failure-report.ts", "server/routine-waits.ts", "server/
   },
 );
 
-it("partitions the full affected set once, preserving migration, flags and every required file guard", () => {
+it.each(["false", "true"])("partitions the full affected set once, preserving migration, flags and every required file guard (GITHUB_ACTIONS=%s)", actions => {
+  vi.stubEnv("GITHUB_ACTIONS", actions);
   const checks = phaseSteps(preflightSteps(null, undefined, "win32"), "contracts", "node --test one.mjs");
   const partitions = [1, 2, 3].map(i => splitContracts(checks, process.cwd(), i));
-  const affected = (steps: typeof checks) => steps.filter(step => step.name === "affected-contracts").flatMap(step => step.args.slice(3));
-  expect(partitions.flatMap(affected).sort()).toEqual(affected(checks).sort());
-  expect(partitions.every(part => part.some(step => step.name === "file-guard") && affected(part).length)).toBe(true);
+  const affected = (steps: typeof checks): string[] => steps.filter(step => step.name === "affected-contracts").flatMap(step => step.args.slice(3));
+  const files = (steps: typeof checks) => affected(steps).filter(arg => !arg.startsWith("--"));
+  const flags = actions === "true" ? ["--reporter=default", "--reporter=github-actions"] : [];
+  expect(partitions.flatMap(files).sort()).toEqual(files(checks).sort());
+  for (const part of partitions) {
+    expect(files(part).length).toBeGreaterThan(0);
+    expect(affected(part).filter(arg => arg.startsWith("--"))).toEqual(flags);
+    expect(part.some(step => step.name === "file-guard")).toBe(true);
+  }
   expect(partitions.flat().filter(step => step.name === "migration")).toHaveLength(1);
   expect(splitContracts([{name: "affected-contracts", command: "pnpm", args: ["exec", "vitest", "run", "only.test.ts", "--reporter=default"]}], process.cwd(), 2)).toEqual([]);
   expect(() => splitContracts(checks, process.cwd(), 4)).toThrow(/shard/);
