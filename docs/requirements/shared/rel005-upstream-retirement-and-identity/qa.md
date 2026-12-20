@@ -1,7 +1,5 @@
 # REL005 清理验收
 
-2026-12-21 · [v0.2.4-rc.12](../rel002-release-and-issue-workflow/release-v0.2.4-rc.12-20261221.md#rc-发行结果) 全局搜索窗口和结果更紧凑，Bot 名称与头像尺寸和侧栏一致。
-
 2026-12-20 · [v0.2.4-rc.11](../rel002-release-and-issue-workflow/release-v0.2.4-rc.11-20261220.md#rc-发行结果) 切换 Bot 时保持右侧栏展开，直接切换内容。
 
 2026-12-20 · [v0.2.4-rc.10](../rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果) 改进保险库登录范围、联系信息逐次授权、聊天引导、图片与表格预览、字体选择和 Bot 侧栏。
