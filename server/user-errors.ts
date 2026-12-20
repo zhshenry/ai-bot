@@ -44,6 +44,7 @@ export const USER_ERROR = {
   "serverError.chat.questionGone": "this question is no longer available",
   "serverError.chat.askerGone": "the bot that asked this question is no longer available",
   "serverError.chat.routineElsewhere": "this bot is running a routine in another conversation",
+  "serverError.chat.routineUnavailable": "The referenced routine is unavailable. Remove it or reopen the editor.",
   "serverError.chat.busyInRoom": "this bot is working in channel {room}",
   "serverError.chat.answerSent": "That answer is already on its way.",
   "serverError.chat.savingCredential": "this task is securely saving a credential — try again when it finishes",

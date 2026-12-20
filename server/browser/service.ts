@@ -658,6 +658,8 @@ export class BrowserService {
     const profile = this.#bySession(session);
     const tab = profile?.run ? profile.active() : null;
     if (!profile || !tab) throw new Error("the browser has no open page to picture");
+    const url = tab.page.frames.get(tab.page.frames.mainFrameId)?.url;
+    if (!url || /^(?:chrome-error:|about:blank|data:,$)/i.test(url)) throw new Error("No usable page preview.");
     if (profile.control.agents > 0 || this.#lanes.held(profile.key)) throw new Error("The browser is busy with an agent action.");
     if (profile.control.owner !== null) throw new Error("a person holds the browser");
     // A page under a dialog answers no screencast pause or capture, and the bot's next call would wait behind this one.

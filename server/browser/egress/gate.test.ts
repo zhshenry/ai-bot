@@ -3,6 +3,8 @@
 // and refusals are reported.
 import * as NodeNet from "node:net";
 import * as NodeOS from "node:os";
+import { createServer } from "node:http";
+import { browserProxy } from "./desktop-proxy.ts";
 import type { NetworkInterfaceInfo } from "node:os";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -196,6 +198,30 @@ describe("egress gate", () => {
     expect(code).toBe(2);
     expect(lookups).toBe(1);
     expect(refusals).toEqual([[{ host: "rebind.example", port: 8799 }, "rebinding" satisfies Refusal]]);
+  });
+
+  it("uses a checked IP over HTTP CONNECT and reports proxy authentication separately", async () => {
+    const seen: string[] = [], errors: string[] = [];
+    const proxy = createServer();
+    proxy.on("connect", (request, socket) => {
+      seen.push(request.url!);
+      socket.end("HTTP/1.1 407 Proxy Authentication Required\r\n\r\n");
+    });
+    await new Promise<void>(done => proxy.listen(0, "127.0.0.1", done));
+    try {
+      const env = { HTTPS_PROXY: "http://127.0.0.1:" + (proxy.address() as NodeNet.AddressInfo).port };
+      const opened = await openGate({
+        decide: async () => null, resolve: async () => [{ address: "93.184.215.14", family: 4 }],
+        upstreamProxy: target => browserProxy(target, env), onNetworkFailure: reason => errors.push(reason),
+      });
+      gates.push(opened);
+      const { code, socket } = await connectThrough(opened.port, domainTarget("example.com", 443));
+      socket.destroy();
+      expect(code).not.toBe(0);
+      expect(seen).toEqual(["93.184.215.14:443"]);
+      expect(errors).toEqual(["proxy-auth"]);
+      expect(await browserProxy({ host: "example.com", port: 443 }, { ...env, NO_PROXY: "example.com" })).toBeNull();
+    } finally { proxy.close(); }
   });
 
   it("routes allowed public destinations through the configured SOCKS5 upstream using the checked IP", async () => {

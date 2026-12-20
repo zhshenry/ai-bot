@@ -236,6 +236,11 @@ lines.on('line', line => {
   else if (m.params.name === 'agent_browser_eval' && process.env.FAIL_EVAL === '1') result = { isError:true, content:[{type:'text',text:'Evaluation failed'}] };
   else if (m.params.name === 'agent_browser_eval') result = { content:[{type:'text',text:JSON.stringify(JSON.stringify({ url:'http://fixture.test/', title:'Fixture', text:pageText + '\\nSay hello' }))}] };
   else if (m.params.name === 'agent_browser_click' && m.params.arguments.selector === '#missing') result = { isError:true, content:[{type:'text',text:'Element not found: #missing'}] };
+  else if (m.params.name === 'agent_browser_click' && m.params.arguments.observe) {
+    pageText = 'Hello, Ada';
+    const observation = process.env.NO_DELTA ? {error:'timeout'} : {snapshot:{kind:'delta',revision:2,baseRevision:1}};
+    result = {content:[{type:'text',text:process.env.NO_DELTA ? 'Clicked' : 'Clicked\\n\\nobservation r2 delta\\n- button "Next" [ref=e2]'}],structuredContent:{response:{success:true,data:{observation}}}};
+  }
   else if (m.params.name === 'agent_browser_click') { pageText = 'Hello, Ada'; result = { content:[{type:'text',text:JSON.stringify({ data:{ clicked:m.params.arguments.selector, lifecycle:{ launched:false, relaunchedBrowser:false, launchHash:1 } }, error:null, success:true }, null, 2)}] }; }
   else result = { content:[{type:'text',text:JSON.stringify(m.params)}],pid:process.pid };
   process.stdout.write(JSON.stringify({jsonrpc:'2.0',id:m.id,result})+'\\n');
@@ -400,6 +405,19 @@ describe("server-owned browser MCP runtime", () => {
     expect(result.isError).toBeUndefined();
     expect(JSON.parse(result.content[0].text)).toEqual({ data: { clicked: "@e5" }, error: null, success: true });
     expect(result.content[1].text).toBe('Text that appeared on the page: "Hello, Ada". Text that disappeared: "Ready".');
+  });
+  it.each([false, true])("keeps static text alongside observed controls without repeating the click (timeout %s)", async (timeout) => {
+    const daemon = daemonSpec();
+    if (timeout) daemon.spec.env.NO_DELTA = "1";
+    try {
+      const result = await runtime().agentRpc("delta", daemon.spec, "tools/call", {
+        name: "agent_browser_click", arguments: { selector: "#ok", observe: true },
+      });
+      expect(daemon.calls()).toEqual(["agent_browser_eval", "agent_browser_click", "agent_browser_eval"]);
+      expect(JSON.stringify(result).includes("observation r2 delta")).toBe(!timeout);
+      expect(JSON.stringify(result).match(/Hello, Ada/g)).toHaveLength(1);
+      expect(result).not.toHaveProperty("structuredContent");
+    } finally { daemon.cleanup(); }
   });
   it("still returns the action when reading the page fails, and does not read after a refused action", async () => {
     const failing = spec();

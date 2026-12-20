@@ -34,6 +34,99 @@ test.each(["en", "zh"] as const)("connected detail shows account without a Bot l
   expect(host.querySelector("[data-app-bot-access]")).toBeNull();
   expect(fixture.api.mock.calls.some(([path]) => path === "/api/mcp/servers")).toBe(false);
 });
+const qoder = {
+  ...empty, installed: true, configured: true, onDemand: true, desktopConfigured: true, account: "desktop-account", version: "0.6.11",
+  checkin: { supported: true, configured: true, connected: true, auth: "ready", account: { id: "owner", name: "OnOSaN" } },
+} satisfies DesktopPeerStatus;
+
+test.each(["zh", "en"] as const)("Qoder separates daily check-in and desktop status and folds technical details in %s", async language => {
+  setLocale(language);
+  fixture.api.mockResolvedValue(qoder);
+  await act(async () => root.render(createElement(DesktopAppCard, { id: "qoder-cn-desktop" })));
+  expect([...host.querySelectorAll("h4")].map(el => el.textContent)).toEqual([t("apps.detail.capabilities"), t("apps.detail.status"), t("apps.detail.tips")]);
+  const rows = host.querySelectorAll<HTMLDetailsElement>('[data-app-detail-section="status"] details');
+  expect(rows).toHaveLength(2);
+  const [checkin, desktop] = [...rows].map(row => row.querySelector("summary")!.textContent!);
+  expect(checkin).toContain("OnOSaN");
+  expect(checkin).toContain(t("apps.connected"));
+  expect(desktop).toContain(t("desktopDetail.authorized"));
+  expect(desktop).toContain(t("desktopDetail.onDemand"));
+  expect(desktop).not.toContain("desktop-account");
+  expect(rows[1]!.open).toBe(false);
+  expect(rows[1]!.textContent).toContain("desktop-account");
+  expect(rows[1]!.textContent).toContain("0.6.11");
+  expect(rows[1]!.textContent).toContain("0.6.9");
+  expect(host.textContent).not.toMatch(/TRAE/i);
+  const tips = host.querySelector('[data-app-detail-section="tips"]')!;
+  expect(tips.querySelectorAll("li")).toHaveLength(2);
+  await act(async () => tips.querySelector("button")!.click());
+  expect(tips.textContent).toContain(t("desktopPeer.permission"));
+  await act(async () => tips.querySelector("button")!.click());
+  expect(tips.querySelectorAll("li")).toHaveLength(2);
+  expect(fixture.api.mock.calls.every(([, init]) => !init.method || init.method === "GET")).toBe(true);
+});
+
+test.each(["zh", "en"] as const)("TRAE folds its own connection info and keeps IDE guidance in %s", async language => {
+  setLocale(language);
+  fixture.api.mockResolvedValue({ ...qoder, version: "3.4.33" });
+  await act(async () => root.render(createElement(DesktopAppCard, { id: "trae-cn-desktop" })));
+  const rows = host.querySelectorAll("details");
+  expect(rows).toHaveLength(2);
+  expect(rows[0]!.querySelector("summary")!.textContent).toContain("OnOSaN");
+  expect(rows[1]!.querySelector("summary")!.textContent).not.toContain("desktop-account");
+  expect(rows[1]!.textContent).toContain("3.4.33");
+  const tips = host.querySelector('[data-app-detail-section="tips"]')!;
+  expect(tips.querySelectorAll("li")).toHaveLength(2);
+  expect(tips.textContent).toContain("IDE");
+  await act(async () => tips.querySelector("button")!.click());
+  expect(tips.textContent).toContain(t("desktopPeer.permission"));
+  expect(host.textContent).not.toMatch(/Qoder|0\.6\.9/i);
+});
+
+for (const id of ["qoder-cn-desktop", "trae-cn-desktop"] as const) {
+  test.each(["checkin", "desktop", "all"])(id + " confirms before disconnecting %s and confines deletion to the selected scope", async target => {
+    fixture.api.mockResolvedValue(qoder);
+    await act(async () => root.render(createElement(DesktopAppCard, { id })));
+    const row = host.querySelectorAll("details")[target === "desktop" ? 1 : 0]!;
+    const button = target === "all" ? host.querySelector<HTMLButtonElement>("[data-app-action]")! : row.querySelector("button")!;
+    const requests = () => fixture.api.mock.calls.filter(([, init]) => init.method === "DELETE").map(([path]) => path);
+    const actions = () => document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button');
+    await act(async () => button.click());
+    expect(actions()).toHaveLength(2);
+    if (id === "trae-cn-desktop") expect(document.body.textContent).not.toMatch(/Qoder/i);
+    await act(async () => actions()[0]!.click());
+    expect(requests()).toEqual([]);
+    await act(async () => button.click());
+    await act(async () => actions()[1]!.click());
+    const path = "/api/desktop-peers/" + id;
+    expect(requests()).toEqual(target === "all" ? [path + "/checkin", path] : [target === "checkin" ? path + "/checkin" : path]);
+  });
+}
+
+test("Qoder keeps login problems visible above the folded controls", async () => {
+  fixture.api.mockResolvedValue({ ...qoder, problem: "restart", checkin: { ...qoder.checkin, connected: false, problem: "auth" } });
+  await act(async () => root.render(createElement(DesktopAppCard, { id: "qoder-cn-desktop" })));
+  const alerts = [...host.querySelectorAll('[role="alert"]')].filter(el => !el.closest("details")).map(el => el.textContent);
+  expect(alerts).toContain(t("desktopPeer.signin.problem.auth"));
+  expect(alerts).toContain(t("desktopPeer.problem.restart"));
+});
+
+test("Qoder keeps the browser login link visible and cancels only the pending sign-in", async () => {
+  const login = { id: "web-login", state: "waiting", url: "https://example.invalid/authorize" };
+  fixture.api.mockResolvedValue({ ...qoder, checkin: { ...qoder.checkin, connected: false, login } });
+  await act(async () => root.render(createElement(DesktopAppCard, { id: "qoder-cn-desktop" })));
+  const link = host.querySelector<HTMLButtonElement>("[data-peer-checkin-status] [role=status] button")!;
+  expect(link.closest("details")).toBeNull();
+  await act(async () => link.click());
+  expect(fixture.open).toHaveBeenCalledWith(login.url);
+  await act(async () => host.querySelector<HTMLButtonElement>("[data-app-action]")!.click());
+  expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+  const requests = fixture.api.mock.calls.filter(([, init]) => init.method === "DELETE");
+  expect(requests).toHaveLength(1);
+  expect(requests[0]![0]).toBe("/api/desktop-peers/qoder-cn-desktop/checkin/login");
+  expect(JSON.parse(requests[0]![1].body)).toEqual({ id: login.id });
+});
+
 test("compact connected row stays one action and opens the existing detail", async () => {
   fixture.api.mockResolvedValue({ ...empty, configured: true, connected: true, state: "ready" }); const open = vi.fn(), report = vi.fn();
   await act(async () => root.render(createElement(DesktopAppCard, { id: "trae-cn-desktop", onOpen: open, onConnection: report })));
@@ -70,6 +163,7 @@ test.each(["en", "zh"] as const)("check-in remains connected with Desktop closed
   expect(host.textContent).toContain(t("desktopPeer.signin.ready")); expect(host.textContent).toContain(t("desktopPeer.signin.desktop"));
   expect(host.textContent).not.toMatch(/CSV/); expect(host.querySelector("[data-app-bot-access]")).toBeNull();
   await act(async () => host.querySelector<HTMLButtonElement>("[data-app-action]")!.click());
+  await act(async () => document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')[1]!.click());
   fixture.api.mockImplementation(async (_path: string, init: any) => ({ supported: true, configured: false, connected: false, auth: "needs-login", login: { id: JSON.parse(init.body).id, state: "waiting", url: "https://www.trae.cn/authorization" } }));
   await act(async () => host.querySelector<HTMLButtonElement>("[data-app-action]")!.click());
   expect(fixture.api.mock.calls.some(([path, init]) => init.method === "POST" && path === "/api/desktop-peers/trae-cn-desktop/checkin/login")).toBe(true);

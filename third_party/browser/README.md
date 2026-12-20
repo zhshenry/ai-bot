@@ -7,12 +7,12 @@ The desktop application ships two separate components:
   Its Apache-2.0 license is included as `agent-browser-LICENSE.txt`.
   The bundled axe-core code's upstream license and third-party notices are
   included as `LICENSE-axe-core.txt` and `LICENSE-axe-core-THIRD-PARTY.txt`.
-  These files match both the `v0.37.0` and `v0.45.0` source tags.
+  These files match both the `v0.37.0` and `v0.45.1` source tags.
   There is no root-level NOTICE in the `v0.37.0` tag. All six official macOS/Linux binaries
   were downloaded and their SHA-256 digests checked against GitHub's release
   metadata on 2026-09-08.
-- **agent-browser 0.45.0 on Windows**, the official Vercel executable from
-  <https://github.com/vercel-labs/agent-browser/releases/tag/v0.45.0>.
+- **agent-browser 0.45.1 on Windows**, the official Vercel executable from
+  <https://github.com/vercel-labs/agent-browser/releases/tag/v0.45.1>.
   The asset size and SHA-256 are pinned in the release resolver and checked
   against the downloaded executable. The official release includes the Windows
   detached-daemon output-pipe fix in

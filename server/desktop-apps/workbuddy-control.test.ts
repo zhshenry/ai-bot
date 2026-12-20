@@ -14,6 +14,21 @@ function fixture() {
   const manager = createWorkBuddyControl({ current: () => saved });
   return { manager, change: (patch: Partial<typeof saved>) => { saved = { ...saved, ...patch }; } };
 }
+test("a cold timeout keeps only the owned pipe and rechecks it on the next request", async () => {
+  const f = fixture(), client = Object.assign(bridge(), { request: vi.fn() }), signal = new AbortController().signal;
+  client.disconnect();
+  f.change({ onDemand: true });
+  mock.connect.mockRejectedValueOnce(new WorkBuddyBridgeError("timeout", client));
+  await expect(f.manager.ensure(signal, () => {})).rejects.toMatchObject({ problem: "timeout" });
+  expect(f.manager.state()).toMatchObject({ connected: false, problem: "timeout" });
+  expect(() => f.manager.access(signal, () => {})).toThrow();
+  await f.manager.ensure(signal, () => {});
+  expect(f.manager.state().connected).toBe(true);
+  expect(mock.connect).toHaveBeenCalledOnce();
+  expect(client.reconnect).toHaveBeenCalledOnce();
+  expect(client.request).not.toHaveBeenCalled();
+  f.manager.close();
+});
 test("private startup is shared, creates no duplicate process and can reconnect its owned bridge", async () => {
   const f = fixture(), client = bridge(); mock.connect.mockResolvedValue(client);
   f.manager.start("first"); expect(() => f.manager.start("other")).toThrow("already");

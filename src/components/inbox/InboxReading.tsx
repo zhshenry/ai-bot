@@ -26,7 +26,8 @@ function ownWords(row: InboxRow): string | null {
   return question ? accessRequestWords(row.card)?.question ?? question.question : row.card?.questionRequest ? null : row.card?.subtitle || row.text;
 }
 
-export function InboxReading({ view, row, now, position, onStep, drafts }: {
+export function InboxReading({ view, row, now, position, onStep, drafts, onBack }: {
+  onBack?: () => void;
   drafts: Map<string, QuestionDraft>;
   view: InboxView;
   row: InboxRow;
@@ -52,7 +53,7 @@ export function InboxReading({ view, row, now, position, onStep, drafts }: {
   return (
     <article data-inbox-reading={row.id} aria-label={`${senderLabel(row)} · ${headline}`} className="flex min-h-0 flex-1 flex-col">
       <header className="flex items-center gap-1 border-b border-hairline/40 px-2 py-1.5">
-        <button type="button" onClick={() => readInboxLine(null)} aria-label={t("inbox.action.back")} title={t("inbox.action.back")}
+        <button type="button" onClick={onBack ?? (() => readInboxLine(null))} aria-label={t("inbox.action.back")} title={t("inbox.action.back")}
           className={NAV_BUTTON}>
           <ChevronLeft size={16} aria-hidden="true" className="rtl:rotate-180" />
         </button>

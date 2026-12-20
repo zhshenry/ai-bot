@@ -77,6 +77,16 @@ afterEach(() => {
 });
 
 describe("the Inbox row", () => {
+  it("opens Tasks from its name and the quick panel from the count", async () => {
+    setInboxView(placeView([approval, news]));
+    await mount(row());
+    await click("[data-inbox-count]");
+    expect(currentInboxPanel().open).toBe(true);
+    expect(dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "showRoutines" }));
+    await click("[data-task-center]");
+    expect(dispatch).toHaveBeenCalledWith({ type: "showRoutines", section: "inbox" });
+    expect(currentInboxPanel().open).toBe(false);
+  });
   it("counts what waits on the person, not news they read or anything settled", async () => {
     setInboxView(placeView([approval, question, news, read, settled]));
     await mount(row());

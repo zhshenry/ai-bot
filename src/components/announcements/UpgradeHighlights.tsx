@@ -1,11 +1,13 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { ArrowRight, BookOpen, BookOpenCheck, Cable, CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, FileClock, History, ListChecks, ListFilter, ShieldCheck, Sparkles, SquareTerminal, X } from "lucide-react";
+import { ArrowRight, BookOpen, BookOpenCheck, Cable, CalendarClock, CalendarDays, Check, ChevronDown, ChevronRight, FileClock, GitBranch, History, ListChecks, ListFilter, ShieldCheck, SlidersHorizontal, Sparkles, SquareTerminal, X } from "lucide-react";
 import type { DesktopNoticesState, HighlightItem } from "../../../electron/desktop-prefs.mjs";
 import memory from "@/assets/whats-new/memory.webp";
 import routines from "@/assets/whats-new/routine.webp";
 import vault from "@/assets/whats-new/vault.webp";
 import calendar from "@/assets/whats-new/calendar.webp";
 import connections from "@/assets/whats-new/connections.webp";
+import management from "@/assets/whats-new/management.webp";
+import github from "@/assets/whats-new/github.webp";
 import codex from "@/assets/whats-new/codex-status.webp";
 import filter from "@/assets/whats-new/memory-filter.webp";
 import { useModalDialog } from "@/hooks/use-modal-dialog";
@@ -23,6 +25,8 @@ const pages = {
   vault: { image: vault, icon: ShieldCheck, label: "settings.section.vault", short: "settings.section.vault", title: "highlights.vaultTitle", body: "highlights.vaultBody", note: "highlights.vaultReview", action: "highlights.openVault" },
   calendar: { image: calendar, icon: CalendarDays, label: "highlights.calendar", short: "highlights.shortCalendar", title: "highlights.calendarTitle", body: "highlights.calendarBody", note: "highlights.calendarGroup", action: "highlights.openCalendar" },
   connections: { image: connections, icon: Cable, label: "highlights.connections", short: "highlights.shortConnections", title: "highlights.connectionsTitle", body: "highlights.connectionsBody", note: "highlights.connectionsNote", action: "highlights.openConnections" },
+  management: { image: management, icon: SlidersHorizontal, label: "highlights.management", short: "highlights.shortManagement", title: "highlights.managementTitle", body: "highlights.managementBody", note: "highlights.managementNote", action: "highlights.openConnections" },
+  github: { image: github, icon: GitBranch, label: "highlights.github", short: "highlights.github", title: "highlights.githubTitle", body: "highlights.githubBody", note: "highlights.githubNote", action: "highlights.openGithub" },
   codex: { image: codex, icon: SquareTerminal, label: "highlights.codex", short: "highlights.shortCodex", title: "highlights.codexTitle", body: "highlights.codexBody", note: "highlights.codexNote", action: "highlights.openCodex" },
   filter: { image: filter, icon: ListFilter, label: "highlights.filter", short: "highlights.shortFilter", title: "highlights.filterTitle", body: "highlights.filterBody", note: "highlights.filterNote", action: "highlights.openFilter" },
 } as const;
@@ -61,6 +65,8 @@ export function UpgradeHighlights({ items: approved, version, previous = [], pre
     switch (item) {
       case "vault": return dispatch({ type: "toggleAppSettings", open: true, section: "vault" });
       case "calendar": return dispatch({ type: "showRoutines", view: "calendar" });
+      case "management": return dispatch({ type: "togglePlugins", open: true, surface: "apps" });
+      case "github": return dispatch({ type: "togglePlugins", open: true, surface: "apps", detail: "github" });
       case "connections": return dispatch({ type: "togglePlugins", open: true, surface: "local-ai" });
       case "codex": return dispatch({ type: "togglePlugins", open: true, surface: "local-ai", detail: cliOnly ? "codex" : "codex-desktop" });
       case "filter": return dispatch({ type: "toggleSettings", open: true, section: "memory", botId });
@@ -74,7 +80,8 @@ export function UpgradeHighlights({ items: approved, version, previous = [], pre
   const limit = menu ? compact ? 3 : 4 : items.length;
   const extra = index >= limit;
   const current = items[index]!;
-  const short = compact || !activeLocale().startsWith("zh");
+  const pair = items.length === 2 && !menu;
+  const short = compact && !pair || !activeLocale().startsWith("zh");
   const label = (key: HighlightItem) => t(short ? pages[key].short : pages[key].label);
   const dot = (key: HighlightItem) => key === "routines" && count > 0 ? <span className="size-1.5 shrink-0 rounded-full bg-warning" /> : null;
   const group = (older: boolean) => items.filter(key => previous.includes(key) === older).map((key, i) => {
@@ -114,12 +121,12 @@ export function UpgradeHighlights({ items: approved, version, previous = [], pre
         </div>
         <div className="min-h-0 overflow-y-auto px-5 pt-5 sm:px-8">
           {multiple && <div className="mb-4 flex items-center justify-between gap-2 sm:mb-5">
-            <div className="flex min-w-0 flex-1 items-center rounded-full bg-ink/[0.055] p-[3px]">
+            <div className={cn("flex min-w-0 items-center rounded-full bg-ink/[0.055] p-[3px]", !pair && "flex-1")}>
               <div role="tablist" aria-label={title} className="flex min-w-0 flex-1 gap-px">
                 {items.slice(0, limit).map((item, i) => <button key={item} type="button" role="tab" id={`highlight-${item}`} aria-controls="highlight-detail"
                   aria-label={t(pages[item].label)} aria-description={item === "routines" && count > 0 ? t("highlights.pending", { count }) : undefined}
                   aria-selected={index === i} tabIndex={index === i ? 0 : -1} onClick={() => select(i)}
-                  className={cn("flex h-[30px] min-w-0 flex-1 items-center justify-center gap-1 rounded-full text-[13px] font-medium text-ink-secondary hover:bg-ink/5 aria-selected:bg-composer aria-selected:font-semibold aria-selected:text-ink aria-selected:shadow-sm",
+                  className={cn(pair ? "w-[88px]" : "flex-1", "flex h-[30px] min-w-0 items-center justify-center gap-1 rounded-full text-[13px] font-medium text-ink-secondary hover:bg-ink/5 aria-selected:bg-composer aria-selected:font-semibold aria-selected:text-ink aria-selected:shadow-sm",
                     !compact && (item === "calendar" || item === "codex" || item === "routines" && count > 0) && "grow-[1.2]")}>
                   <span className="truncate">{label(item)}</span>{dot(item)}
                 </button>)}
@@ -148,6 +155,7 @@ export function UpgradeHighlights({ items: approved, version, previous = [], pre
                 className="col-start-1 row-start-1 min-w-0 aria-hidden:invisible">
                 <h2 className="text-[22px] leading-[1.36] font-semibold tracking-tight text-balance sm:text-[25px]">{t(pages[item].title)}</h2>
                 <p className="mt-2.5 text-[14px] leading-[1.7] text-pretty text-ink-secondary sm:text-[15px]">{emphasis(t(pages[item].body))}
+                  {item === "management" && <span className="block">{t("highlights.managementExample")}</span>}
                   {item === "vault" && <span className="block text-[13px]">{t("highlights.vaultScope")}</span>}
                 </p>
                 {item === "routines" && count > 0 ? (

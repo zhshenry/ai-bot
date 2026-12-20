@@ -71,9 +71,13 @@ describe("failures on the Automations page", () => {
     expect(markup).not.toMatch(/Open problem run logs|Mark all as read|Run logs/);
   });
 
-  it("lands a 'problems' link from a chat or notice on the list, needs-you first, instead of a separate log", () => {
-    fixture.state = { ...initialState, bots: [bot], routines: [routine("broken", "Broken report")], routineRuns: [failed, { ...failed, id: "f0", scheduledFor: 50, createdAt: 50 }],
+  it("opens a problems link on execution history, filtering out successful runs", () => {
+    fixture.state = { ...initialState, bots: [bot], routines: [routine("broken", "Broken report")], routineRuns: [failed, { ...failed, id: "f0", scheduledFor: 50, createdAt: 50 }, completed],
       routinesFocus: { section: "logs", runStatus: "problems", nonce: 1 } };
-    expect(markupOf()).toContain("Needs you: It didn&#x27;t finish the last 2 times.");
+    const markup = markupOf();
+    expect(markup).toContain('data-task-tab="logs"');
+    expect(markup).toContain('data-task-run="failed-run"');
+    expect(markup).toContain('data-task-run="f0"');
+    expect(markup).not.toContain('data-task-run="fine-run"');
   });
 });

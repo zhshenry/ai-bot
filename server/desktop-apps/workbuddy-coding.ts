@@ -9,6 +9,7 @@ import type { NativeCliApps } from "../native-cli-apps.ts";
 import type { SendTurnInput } from "../contracts.ts";
 import type { createWorkBuddyLocal } from "./workbuddy-local.ts";
 import { continueWorkBuddyChat } from "./workbuddy-chat.ts";
+import { WorkBuddyBridgeError } from "./workbuddy-bridge.ts";
 
 const schema = z.array(z.object({ bot: z.string(), revision: z.string(), id: z.string(), project: z.string() }).strict());
 export function createWorkBuddyCoding(deps: { local: ReturnType<typeof createWorkBuddyLocal>; dataDir: string; bot(id: string): { id: string; mcpServers?: string[]; toolScope?: unknown } | null | undefined }): NativeCliApps {
@@ -55,7 +56,15 @@ export function createWorkBuddyCoding(deps: { local: ReturnType<typeof createWor
     },
     async run(id, task, parent, signal, answer, settled, activity, conversation) {
       if (id !== "workbuddy-desktop" || !conversation || !task.trim() || task.length > 100000) throw new Error("Choose a WorkBuddy project chat or create a native chat with an absolute project path.");
-      await deps.local.control.ensure(signal, () => check(parent, true));
+      try { await deps.local.control.ensure(signal, () => check(parent, true)); }
+      catch (error) {
+        if (!(error instanceof WorkBuddyBridgeError)) throw error;
+        const instruction = error.problem === "timeout" ? "WorkBuddy did not finish connecting in 60 seconds. Wait for the desktop to finish starting before a new request."
+          : error.problem === "restart" ? "Save work and quit WorkBuddy normally before a new request."
+          : "Check the reported WorkBuddy desktop connection problem in Apps.";
+        return reply({ status: "not-sent", stage: "desktop-connect", problem: error.problem,
+          instruction: instruction + " No conversation was created or message sent. Do not retry or switch to computer control automatically." }, false);
+      }
       const access = deps.local.control.access(signal, () => check(parent, true));
       let row: ReturnType<typeof selected>, created = false;
       if (conversation.create) {

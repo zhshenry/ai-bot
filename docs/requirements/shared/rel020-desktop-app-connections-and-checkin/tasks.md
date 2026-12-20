@@ -1,5 +1,12 @@
 # REL020 任务与阶段门禁
 
+- [x] 2026-12-20 · [WorkBuddy 与 TRAE CN 连接详情](proposal.md#workbuddy-与-trae-cn-连接详情)完成逐项展开、断开确认、提示精简和中英文宽窄布局[隔离验证](qa.md#workbuddy-与-trae-cn-连接详情)。
+
+- [x] 2026-12-20 · [WorkBuddy 冷启动与未执行提示](proposal.md#workbuddy-冷启动与未执行提示)完成连接等待、超时后复用、发出前失败分类和中英文卡片[隔离验证](qa.md#workbuddy-冷启动与未执行提示)。
+- [ ] 真实 WorkBuddy 登录、已打开窗口与冷启动验收，完整 Windows 回归、安装及发布。
+
+- [x] 2026-12-20 · [Qoder CN 详情按项展开](proposal.md#qoder-cn-详情按项展开)完成双通道状态、单项操作、断开确认、中英文和窄屏验证，见[验收记录](qa.md#qoder-cn-详情按项展开)。
+
 2026-12-20 · [v0.2.4-rc.10](../rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果) 改进 WorkBuddy、TRAE CN、Qoder CN 授权与按需启动，CodeAI 可加密缓存部分会话供离线回看。真实厂商账号另验。
 
 - [x] 2026-12-20 · [首次授权与按需恢复](proposal.md#首次授权与按需恢复)支持手动连接单独开启按需启动、核实 WorkBuddy 同账号、暂停异常重连并保留签到和 Bot 范围。真实客户端待验。

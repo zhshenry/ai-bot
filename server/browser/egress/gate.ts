@@ -12,6 +12,7 @@ import { connect, createServer, isIP, type BlockList, type Socket } from "node:n
 
 import type { LinkOpened } from "../../../electron/device-link-protocol.mjs";
 import { addressClass, namesThisMachine, ownAddresses } from "./policy.ts";
+import { connectHttpProxy, type BrowserProxy } from "./desktop-proxy.ts";
 
 export interface ResolvedAddress { address: string; family: number }
 export interface GateTarget { host: string; port: number }
@@ -29,8 +30,8 @@ export interface GateOptions {
   /** Decided per connection, after the name check, for a public destination only; one that ends before it answers
    * goes the gate's own way. */
   upstream?(target: GateTarget): GateUpstream | null;
-  /** A configured unauthenticated SOCKS5 proxy for public destinations after the local destination policy passes. */
-  upstreamProxy?: () => { host: string; port: number } | null;
+  upstreamProxy?: (target: GateTarget) => BrowserProxy | null | Promise<BrowserProxy | null>;
+  onNetworkFailure?(reason: "dns" | "proxy" | "proxy-auth" | "timeout" | "tls"): void;
   /** This machine's own addresses, which never go upstream: its interfaces unless a test passes them. */
   own?(): BlockList;
   /** The loopback port to listen on where it is free (the one an earlier gate of the same session had), else any. */
@@ -309,12 +310,20 @@ export function openGate(options: GateOptions): Promise<EgressGate> {
           return refuse(client, NOT_ALLOWED);
         }
         if (!addresses.length) {
+          options.onNetworkFailure?.("dns");
           client.off("data", holdEarly);
           return refuse(client, HOST_UNREACHABLE);
         }
         const own = options.own?.();
-        const configuredProxy = options.upstreamProxy?.() ?? null;
-        const proxy = configuredProxy && !staysHere(target.host, own) ? configuredProxy : null;
+        let proxy: BrowserProxy | null = null;
+        if (!staysHere(target.host, own) && addresses.some(({ address }) => addressClass(address, own) === "public")) {
+          try { proxy = await options.upstreamProxy?.(target) ?? null; }
+          catch {
+            options.onNetworkFailure?.("proxy");
+            client.off("data", holdEarly);
+            return refuse(client, HOST_UNREACHABLE);
+          }
+        }
         if (proxy) {
           let tunnel: Socket | null = null;
           let lastError: unknown;
@@ -323,7 +332,7 @@ export function openGate(options: GateOptions): Promise<EgressGate> {
             if (client.destroyed) return;
             try {
               // The proxy receives only the checked IPs above, not a hostname it could resolve differently.
-              tunnel = await connectSocks5(proxy, { host: address, port: target.port });
+              tunnel = await (proxy.protocol ? connectHttpProxy : connectSocks5)(proxy, { host: address, port: target.port });
               break;
             } catch (error) {
               lastError = error;
@@ -346,6 +355,8 @@ export function openGate(options: GateOptions): Promise<EgressGate> {
           if (!tunnel) {
             client.off("data", holdEarly);
             const code = (lastError as NodeJS.ErrnoException | undefined)?.code;
+            options.onNetworkFailure?.(code === "PROXY_AUTH" ? "proxy-auth" : code === "ETIMEDOUT" ? "timeout"
+              : /CERT|TLS|SSL|SELF_SIGNED|UNABLE_TO_VERIFY/.test(code ?? "") ? "tls" : "proxy");
             return refuse(client, code === "ECONNREFUSED" || lastError === undefined ? CONNECTION_REFUSED : HOST_UNREACHABLE);
           }
           if (client.destroyed) return void tunnel.destroy();

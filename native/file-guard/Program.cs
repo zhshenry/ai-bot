@@ -56,9 +56,48 @@ internal static class Program
 
     static void Require(bool result) { if (!result) throw new Win32Exception(Marshal.GetLastWin32Error()); }
 
+    [DllImport("ntdll.dll")] static extern int NtQueryInformationFile(SafeFileHandle handle, out IoStatus status, IntPtr buffer, int length, int informationClass);
+    [StructLayout(LayoutKind.Sequential)] struct IoStatus { public IntPtr Status, Information; }
+
+    static int CheckUpdateDirectory()
+    {
+        var directory = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "..", ".."));
+        int error;
+        // DELETE access is required for a Windows rename. OPEN_EXISTING without DELETE_ON_CLOSE never changes the directory.
+        using (var handle = CreateFile(directory, 0x10000, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero))
+            error = handle.IsInvalid ? Marshal.GetLastWin32Error() : 0;
+        var users = new Dictionary<string, string>();
+        if (error == 32) using (var handle = CreateFile(directory, 0x80, 7, IntPtr.Zero, 3, 0x02000000, IntPtr.Zero))
+        {
+            const int bytes = 65536;
+            var buffer = Marshal.AllocHGlobal(bytes);
+            try
+            {
+                IoStatus status;
+                // FileProcessIdsUsingFileInformation contains a count followed by pointer-aligned process IDs.
+                if (!handle.IsInvalid && NtQueryInformationFile(handle, out status, buffer, bytes, 47) == 0)
+                {
+                    int count = Marshal.ReadInt32(buffer);
+                    for (int i = 1; i <= count && i < bytes / IntPtr.Size; i++)
+                    {
+                        int pid = Marshal.ReadIntPtr(buffer, i * IntPtr.Size).ToInt32();
+                        try { using (var process = System.Diagnostics.Process.GetProcessById(pid)) users[pid.ToString()] = process.ProcessName; }
+                        catch (ArgumentException) { }
+                        catch (InvalidOperationException) { }
+                        catch (Win32Exception) { }
+                    }
+                }
+            }
+            finally { Marshal.FreeHGlobal(buffer); }
+        }
+        Console.WriteLine(new JavaScriptSerializer().Serialize(new { error, users }));
+        return 0;
+    }
+
     static int Main(string[] args)
     {
         Console.OutputEncoding = new UTF8Encoding(false);
+        if (args.Length == 1 && args[0] == "--update-locks") return CheckUpdateDirectory();
         if (args.Length != 2 || args[0] != "--file-action") { Console.Error.WriteLine("A private file action manifest is required."); return 125; }
         return FileAction(args[1]);
     }

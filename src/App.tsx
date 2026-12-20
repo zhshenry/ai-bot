@@ -518,7 +518,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
       {state.settingsOpen && bot && (
         remoteClient
           ? <RemoteAgentSettingsPanel bot={bot} overlay={state.computerOpen && !twoSidePanelsFit} />
-          : <BotSettingsDialog key={`settings:${bot.id}`} bot={bot} hidden={!botComputerLayout.botVisible} />
+          : <BotSettingsDialog key="settings" bot={bot} hidden={!botComputerLayout.botVisible} />
       )}
       {state.computerOpen && bot && (
         remoteClient ? (
@@ -539,7 +539,7 @@ function Shell({ viewer }: { viewer: WelcomeViewer | null }) {
         <RoomPanel key={`room:${group.id}`} group={group} />
       )}
       {executionOpen && (bot || state.executionTarget) && (executionBot ? <BotSettingsDialog
-        key={`execution:${executionBot.id}`}
+        key="execution:bot"
         bot={executionBot}
         execution
         hidden={!botComputerLayout.botVisible}

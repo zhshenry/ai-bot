@@ -88,10 +88,17 @@ function privateSettings(): Record<string, string | undefined> {
 }
 
 const settings = privateSettings();
-let spec;
-try { spec = remoteMcpSpec(JSON.parse(settings.AI_BOT_REMOTE_MCP_SERVER ?? "")); } catch {}
+let spec, repositoryPipe: string | undefined;
+try {
+  const config = JSON.parse(settings.AI_BOT_REMOTE_MCP_SERVER ?? "");
+  spec = remoteMcpSpec(config);
+  repositoryPipe = config.repositoryPipe;
+} catch {}
 if (!spec) fail("invalid remote MCP configuration");
 const remoteUrl = spec.url;
+const repositoryAccess = spec.githubRepositories ? {
+  authorization: spec.headers.Authorization ?? "", pipe: repositoryPipe,
+} : undefined;
 
 /** A selection that cannot be read must never widen to all tools. */
 function directorySettings(raw: string | undefined): { server: string; scope: ToolScope | undefined } | undefined {
@@ -321,7 +328,8 @@ async function callTool(params: unknown, signal: AbortSignal): Promise<unknown> 
     if ("answer" in call) return call.answer;
     if (!allowed(call.name)) return { content: [{ type: "text", text: SELECTION_EXCLUDES }], isError: true };
     if (current.ownedLookup === call.name) {
-      return listMyRepositories(call.arguments, current.tools, (name, args) => upstream("tools/call", { name, arguments: args }, signal));
+      return listMyRepositories(call.arguments, current.tools, (name, args) => upstream("tools/call", { name, arguments: args }, signal),
+        repositoryAccess && { ...repositoryAccess, signal });
     }
     return upstream("tools/call", { ...(isRecord(params._meta) ? { _meta: params._meta } : {}), name: call.name, arguments: call.arguments }, signal);
   }

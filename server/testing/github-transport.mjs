@@ -8,5 +8,11 @@ if (!process.env.NODE_OPTIONS?.includes(preload)) process.env.NODE_OPTIONS = `${
 const live = globalThis.fetch;
 globalThis.fetch = (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input);
+  if (url.origin === "https://api.github.com") {
+    if (url.pathname !== "/user/repos" || init?.method !== "GET" || new Headers(init.headers).get("authorization") !== "Bearer fixture-read") {
+      throw Error("Unexpected GitHub fixture request");
+    }
+    return Promise.resolve(Response.json([{ owner: { login: "sample" }, name: "fixture-repo", private: true, fork: false, created_at: "2026-12-20T00:00:00Z", pushed_at: null }]));
+  }
   return live(url.origin === "https://api.githubcopilot.com" ? `${origin}${url.pathname}${url.search}` : input, init);
 };

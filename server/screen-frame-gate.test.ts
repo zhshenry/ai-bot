@@ -2,7 +2,14 @@ import { createHash } from "node:crypto";
 
 import { describe, expect, it } from "vitest";
 
-import { screenFrameHash, screenSurfaceForTool, screenTouchingTool, settledFrameIsNews } from "./screen-frame-gate.ts";
+import { browserNavigationFailed, screenFrameHash, screenSurfaceForTool, screenTouchingTool, settledFrameIsNews } from "./screen-frame-gate.ts";
+
+it("suppresses failed navigation until a successful new page, even after reading the error", () => {
+  expect(browserNavigationFailed(false, "browser_agent_browser_open", false)).toBe(true);
+  expect(browserNavigationFailed(true, "agent_browser_snapshot", true)).toBe(true);
+  expect(browserNavigationFailed(true, "agent_browser_tabs", true)).toBe(true);
+  expect(browserNavigationFailed(true, "mcp__browser__agent_browser_open", true)).toBe(false);
+});
 
 describe("screenTouchingTool", () => {
   it("strips the Claude driver's mcp__<server>__ prefix", () => {

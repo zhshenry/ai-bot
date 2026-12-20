@@ -1,5 +1,17 @@
 # REL024 待办 · 开发版验证
 
+## 任务中心
+
+2026-12-20 · 本地开发版，未发版。[高保真原型](prototype/task-center/index.html)与下列实际页面截图分开保存。
+
+使用独立的 AI Bot 测试实例和临时数据，Chrome 加载正式 App 组件。待办与定时任务接口使用模拟响应，未触发真实提交、重试或外部通知。桌面视口 1440 × 900，窄窗 390 × 844。
+
+- [聊天快捷面板](evidence/task-center-app/quick.png)开关前后输入框内容一致。点侧栏「任务」进入完整视图。
+- [待我处理](evidence/task-center-app/question.png)中审批、提问及可处理的失败共三项，另有一条报告。相同执行会话的失败通知去重。数字键可选择答案。[窄窗列表](evidence/task-center-app/narrow.png)可进入[单项详情](evidence/task-center-app/small.png)。
+- [自动化](evidence/task-center-app/list.png)可打开计划详情。[日历](evidence/task-center-app/event.png)打开等待中的执行可见对应的授权卡，切换到另一天的计划不会带出该次审批或取消按钮。桌面右栏展开时周视图未横向溢出。
+- [执行记录](evidence/task-center-app/history.png)可选中失败的运行查看详情。执行记录沿用现有历史接口。机器人设置等入口可指定机器人、任务和状态。
+- 关联回归结果以开发交接回执为准。真实账号、完整 Windows 回归和安装升级另验。
+
 2026-12-19 · [v0.2.4-rc.9](../../shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.9-20261219.md#rc-发行结果) 待办搜索及展开已处理内容时保持列表位置稳定。
 
 ## 待办列表滚动条占位

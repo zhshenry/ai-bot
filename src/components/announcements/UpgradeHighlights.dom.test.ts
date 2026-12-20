@@ -34,10 +34,10 @@ const render = (quiet = false, instances: object[] = []) => act(async () => {
   root.render(createElement(BotEditorStore, { value: { state, dispatch }, children: createElement(AppNotices, { quiet, viewer: LOCAL_VIEWER }) } as never));
 });
 
-function setHighlights(items: string[], previous: string[] = []) {
+function setHighlights(items: string[], previous: string[] = [], version = previous.length ? "0.2.5" : "0.2.4", previousVersion = previous.length ? "0.2.4" : undefined) {
   Object.defineProperty(window, "ogb", { configurable: true, value: {
     remoteClient: { active: false }, desktopNotices: { state: async () => ({ seen: [], cloud: false, highlights: {
-      ...highlights, items, previous, version: previous.length ? "0.2.5" : "0.2.4", previousVersion: previous.length ? "0.2.4" : undefined,
+      ...highlights, items, previous, version, previousVersion,
     } }), seen },
   } });
 }
@@ -121,7 +121,7 @@ it("opens the pending automation filter directly without opening the inbox, auth
   await render();
   await act(async () => button("例行任务").click());
   expect(dialog()?.textContent).toContain("1 个例行任务需要升级确认");
-  expect(dialog()?.textContent).toContain("请确认原有授权或历史进度，完成后将恢复自动运行。");
+  expect(dialog()?.textContent).toContain("请核对旧指令或选择进度起点。确认前不执行下一轮。");
   expect(dialog()?.textContent).toContain("去确认");
   await act(async () => dialog()!.querySelector<HTMLElement>('section[aria-hidden="false"] strong')!.click());
   expect(dialog()).toBeNull();
@@ -201,7 +201,39 @@ it("prioritizes pending reviews on a merged upgrade and groups menu entries by t
   expect(dialog()).toBeNull();
 });
 
+it("shows only two new pages for returning RC10 users and opens GitHub with no grant", async () => {
+  setHighlights(["management", "github"]);
+  await render();
+  expect(tabs()).toEqual(["应用管理", "GitHub"]);
+  expect(menuTrigger()).toBeNull();
+  expect(dialog()!.querySelector('section[aria-hidden="false"] strong')?.textContent).toBe("连接状态和已授权功能");
+  await act(async () => button("下一项").click());
+  expect(dialog()!.querySelector('section[aria-hidden="false"] strong')?.textContent).toBe("只读查询你拥有的仓库");
+  expect(dialog()!.textContent).toContain("默认关闭。填写密钥时，由你决定是否开启。");
+  await act(async () => button("查看 GitHub 连接").click());
+  expect(dispatch).toHaveBeenCalledWith({ type: "togglePlugins", open: true, surface: "apps", detail: "github" });
+  expect(api.mock.calls.every(([, init]) => !init?.method || init.method === "GET")).toBe(true);
+});
+
+it("groups both RC batches, prioritizes pending tasks and keeps the same four tabs across all eight pages", async () => {
+  const previous = ["memory", "routines", "vault", "calendar", "codex", "filter"];
+  setHighlights(["management", "github", ...previous], previous, "0.2.4-rc.11", "0.2.4-rc.10");
+  await render();
+  const fixed = ["例行任务", "应用管理", "GitHub", "记忆整理"];
+  expect(tabs()).toEqual(fixed);
+  await act(async () => menuTrigger().click());
+  const menu = document.querySelector('[role="menu"]')!;
+  expect(menu.textContent).toMatch(/0.2.4-rc.11.*应用管理.*GitHub.*0.2.4-rc.10.*例行任务/);
+  expect(menu.querySelectorAll('[role="menuitemradio"]')).toHaveLength(8);
+  await act(async () => menu.querySelector<HTMLButtonElement>('[data-menu-key="filter"]')!.click());
+  expect(tabs()).toEqual(fixed);
+  expect(menuTrigger().textContent).toBe("记忆筛选");
+  expect(dialog()!.textContent).toContain("8 / 8");
+  expect(seen).toHaveBeenCalledTimes(1);
+});
+
 it.each([
+  ["management", "管理应用连接", { type: "togglePlugins", open: true, surface: "apps" }],
   ["connections", "管理应用连接", { type: "togglePlugins", open: true, surface: "local-ai" }],
   ["codex", "查看 Codex 连接", { type: "togglePlugins", open: true, surface: "local-ai", detail: "codex-desktop" }],
   ["filter", "查看本 Bot 的记忆", { type: "toggleSettings", open: true, section: "memory", botId: "active" }],

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowDown, ArrowDownToLine, ExternalLink, Loader2, PackageOpen, RefreshCw, X } from "lucide-react";
+import { ArrowDown, ArrowDownToLine, Check, ExternalLink, Loader2, PackageOpen, RefreshCw, X } from "lucide-react";
 
 import { updaterMessage, useUpdaterState, type UpdaterState } from "@/lib/updater";
 import { UpdateWork } from "./UpdateWork";
@@ -17,6 +17,12 @@ export function updateIndicatorShown(state: UpdaterState | null): boolean {
   return Boolean(state && ["downloading", "preparing", "downloaded", "installing"].includes(state.status));
 }
 
+function downloadPercent(state: UpdaterState) {
+  return state.status === "downloading" && state.percent != null && Number.isFinite(state.percent)
+    ? Math.max(0, Math.min(100, Math.round(state.percent)))
+    : null;
+}
+
 export function updateIndicatorLabel(state: UpdaterState): string {
   const app = productName();
   const version = state.version ?? "";
@@ -24,9 +30,10 @@ export function updateIndicatorLabel(state: UpdaterState): string {
     return t("update.button.ready", { app, version }).replace("  ", " ").trim();
   }
   if (state.status === "preparing") return t("update.button.preparing");
-  return state.percent == null
+  const percent = downloadPercent(state);
+  return percent == null
     ? t("update.button.downloadingStart")
-    : t("update.button.downloading", { percent: Math.round(state.percent) });
+    : t("update.button.downloading", { percent });
 }
 
 /** `bar`: in the window frame's top bar, a download arrow in that bar's button look (the class given). In Advanced, a
@@ -65,20 +72,38 @@ export function UpdateIndicator({ className, bar }: { className?: string; bar?: 
       {open && <UpdateCard state={state} onClose={() => setOpen(false)} returnFocusRef={buttonRef} />}
     </>
   );
+  const percent = downloadPercent(state);
+  const sidebarLabel = state.status === "downloading" && state.version
+    ? `${productName()} ${state.version} · ${label}`
+    : label;
   return (
     <>
       <button
         ref={buttonRef}
         type="button"
         data-update-indicator={state.status}
-        aria-label={label}
+        aria-label={sidebarLabel}
         aria-haspopup="dialog"
-        title={label}
+        title={sidebarLabel}
         onClick={() => setOpen(true)}
         style={botButtonStyle("blue")}
-        className={cn(BOT_BUTTON, "flex size-9 shrink-0 items-center justify-center rounded-full shadow-sm transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus", !ready && "animate-pulse motion-reduce:animate-none")}
+        className={cn(BOT_BUTTON, "relative flex size-9 shrink-0 items-center justify-center rounded-full shadow-sm transition-colors motion-reduce:transition-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus", !ready && percent == null && "animate-pulse motion-reduce:animate-none")}
       >
-        <ArrowDown size={18} strokeWidth={2.25} aria-hidden />
+        {ready ? <Check size={20} strokeWidth={2.4} aria-hidden /> : percent == null ? (
+          <ArrowDown size={18} strokeWidth={2.25} aria-hidden />
+        ) : (
+          <>
+            <svg aria-hidden viewBox="0 0 36 36" className="absolute inset-0 size-full -rotate-90" fill="none" stroke="currentColor" strokeWidth={2.1}>
+              <circle cx={18} cy={18} r={14.6} opacity={0.3} />
+              <circle cx={18} cy={18} r={14.6} pathLength={100} strokeDasharray={100} strokeDashoffset={100 - percent}
+                strokeLinecap={percent ? "round" : "butt"}
+                className="transition-[stroke-dashoffset] duration-[220ms] motion-reduce:transition-none [[data-reduced-motion=true]_&]:transition-none" />
+            </svg>
+            <span aria-hidden className={cn("font-semibold leading-none tracking-[-0.035em] tabular-nums", percent === 100 ? "text-[9px]" : "text-[11px]")}>
+              {percent}<span className="text-[8.4px]">%</span>
+            </span>
+          </>
+        )}
       </button>
       {open && <UpdateCard state={state} onClose={() => setOpen(false)} returnFocusRef={buttonRef} />}
     </>
@@ -144,7 +169,7 @@ export function UpdateCard({
   const sections = expanded ? all : summary;
   const canExpand = all.flatMap(group => group.items).length > summary.flatMap(group => group.items).length;
   const downloading = status === "downloading" || status === "preparing";
-  const percent = status === "downloading" && state.percent != null ? Math.max(0, Math.min(100, Math.round(state.percent))) : null;
+  const percent = downloadPercent(state);
   const installing = status === "installing" || pending;
   const failed = status === "error";
 
@@ -196,7 +221,7 @@ export function UpdateCard({
         aria-labelledby="update-card-title"
         aria-describedby="update-card-note"
         data-update-card
-        className="animate-pop-in relative flex max-h-[calc(100dvh-2rem)] w-full max-w-[420px] flex-col overflow-y-auto rounded-2xl border border-hairline/50 bg-panel p-6 shadow-2xl shadow-black/50"
+        className="animate-pop-in relative flex h-[560px] max-h-[calc(100dvh-2rem)] w-full max-w-[420px] flex-col overflow-y-auto rounded-2xl border border-hairline/50 bg-panel p-6 shadow-2xl shadow-black/50"
       >
         <button
           type="button"
@@ -223,7 +248,7 @@ export function UpdateCard({
         {sections.length > 0 && (
           <>
             <h3 className="mt-5 text-[14px] font-semibold text-ink">{t("update.card.whatsNew")}</h3>
-            <div id="update-sections" tabIndex={0} key={String(expanded)} className="mt-2 min-h-16 space-y-4 overflow-y-auto overscroll-contain pe-2">
+            <div id="update-sections" tabIndex={0} key={String(expanded)} className="mt-2 min-h-16 flex-1 space-y-4 overflow-y-auto overscroll-contain pe-2">
               {sections.map(({ title, items }) => (
                 <section key={title}>
                   {title && <h4 className="mb-1.5 text-[13px] font-medium text-ink-secondary">{title}</h4>}
@@ -240,7 +265,7 @@ export function UpdateCard({
             </div>
           </>
         )}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[13px] font-medium leading-5 text-accent">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-3 text-[13px] font-medium leading-5 text-accent">
           {canExpand && (
             <button type="button" aria-controls="update-sections" aria-expanded={expanded}
               className="hover:underline" onClick={() => setExpanded(!expanded)}>

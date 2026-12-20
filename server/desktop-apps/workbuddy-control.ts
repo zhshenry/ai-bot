@@ -37,14 +37,21 @@ export function createWorkBuddyControl(deps: { current(): WorkBuddyBoundSource; 
           if (bridge && !bridge.closed && bound?.identity === saved.identity && bound.source.installation === saved.source.installation) { candidate = bridge; await candidate.reconnect(controller.signal); }
           else candidate = await connectWorkBuddyBridge(saved.source, saved.account, controller.signal, deps.launch);
           controller.signal.throwIfAborted();
-          if (closed || pending?.id !== id || !same(saved, deps.current())) throw new Error("WorkBuddy connection changed during startup.");
+          if (closed || pending?.id !== id || !same(saved, deps.current())) throw new WorkBuddyBridgeError("changed");
           if (bridge && bridge !== candidate) bridge.dispose();
           bridge = candidate; bound = saved;
         } catch (error) {
+          if (error instanceof WorkBuddyBridgeError && error.retryBridge) {
+            candidate = error.retryBridge;
+            if (pending?.controller === controller && !controller.signal.aborted) {
+              if (bridge && bridge !== candidate) bridge.dispose();
+              bridge = candidate; bound = saved;
+            }
+          }
           if (candidate && candidate !== bridge) candidate.dispose();
-          if (pending?.id === id) failed(controller.signal.aborted ? undefined : error instanceof WorkBuddyBridgeError ? error.problem : "protocol", saved);
+          if (pending?.controller === controller) failed(error instanceof WorkBuddyBridgeError ? error.problem : "protocol", saved);
         }
-        finally { if (pending?.id === id) pending = undefined; }
+        finally { if (pending?.controller === controller) pending = undefined; }
       })();
       return state();
     },
@@ -57,7 +64,7 @@ export function createWorkBuddyControl(deps: { current(): WorkBuddyBoundSource; 
       await startup;
       signal.throwIfAborted(); check();
       const current = deps.current(), result = state();
-      if (!current.onDemand || !same(saved, current) || !result.connected) throw new Error(result.problem === "restart" ? "Save work and quit WorkBuddy normally, then retry." : "WorkBuddy desktop unavailable: " + (result.problem ?? "changed"));
+      if (!current.onDemand || !same(saved, current) || !result.connected) throw new WorkBuddyBridgeError(result.problem ?? "changed");
     },
     disconnect(id?: string) {
       if (id) { cancelled.add(id); if (cancelled.size > 128) cancelled.delete(cancelled.values().next().value!); }

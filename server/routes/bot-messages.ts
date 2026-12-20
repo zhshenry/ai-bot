@@ -26,7 +26,7 @@ import { stopReachesLiveTurn } from "../person-stops.ts";
 
 import type { ReplyTarget } from "../replies.ts";
 import { ownerOrAdmin, type RequestAuth } from "../request-auth.ts";
-import type { RoutineManager } from "../routines.ts";
+import type { Routine, RoutineManager } from "../routines.ts";
 import { acceptedSendMatch, parseSendId } from "../send-idempotency.ts";
 import type { DirectSendInput, DirectSendReceipt } from "../direct-send.ts";
 import { cancelSteeredMessage, holdSteeredQueue, queuedSteerSender, queuedSteeredMessage, restoreHeldSteeredQueue, settleHeldSteeredQueue } from "../steer-queue.ts";
@@ -63,6 +63,7 @@ export interface BotMessageRouteDeps {
   /** On a team: the words for a turn with no AI to answer with, having told who can connect one. */
   noAiRefusal?(threadId: string, sender: ResolvedSender | undefined, instanceId?: string): Error | null;
   routines(): RoutineManager | null;
+  routineVisible(auth: RequestAuth, routine: Routine): boolean;
   handoffs: Pick<Handoffs, "current" | "steered">;
   /** The turn running in a thread now, as its runtime events name it. */
   liveTurn(threadId: string): string | undefined;
@@ -206,6 +207,8 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       const pointing = body.pointed !== undefined && body.pointed !== null;
       if (pointing && (guarded || pressed || fromAnApp)) return json(res, 400, { error: "only a typed message can carry what the person pointed at" });
       const pageOpen = body.openPage !== undefined && body.openPage !== null;
+      const referencing = body.routineRef !== undefined;
+      if (referencing && (guarded || pressed || fromAnApp || body.mode === "goal")) return json(res, 400, { error: "only a typed chat message can reference a routine" });
       if (pageOpen && (guarded || pressed || fromAnApp)) return json(res, 400, { error: "only a typed message can carry the page the person has open" });
       const followUp = parseFollowUp(body.followUp);
       if (followUp === null) return json(res, 400, { error: "followUp must be steer, queue or restart" });
@@ -273,6 +276,14 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       // acceptDirectSend checks these again; nothing awaits between.
       const refused = directSendRefusal(bot.id, threadId);
       if (refused) return json(res, refused.status, refused.body);
+      let routineContext = "";
+      if (referencing) {
+        const routine = routines?.listRoutines().find(item => item.id === body.routineRef);
+        if (!routine || routine.target !== "bot" || routine.botId !== bot.id || !/^[\w-]+$/.test(routine.id) || !deps.routineVisible(auth, routine)) {
+          return json(res, 404, userError("serverError.chat.routineUnavailable"));
+        }
+        routineContext = `Referenced schedule: trigger_id="${routine.id}". Read it with trigger_info before editing. Only update this existing schedule as explicitly requested by the person. The reference itself grants no permission.\n\n`;
+      }
       const appSent = fromAnApp ? prepareAppMessage(store, threadId, body.appMessage) : null;
       if (appSent && !appSent.ok) return json(res, appSent.status, { error: appSent.error });
       const pointed = pointing ? preparePointed(store, threadId, body.pointed) : null;
@@ -282,9 +293,9 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       const text = press ? press.text : appSent ? appSent.text : typed;
       const target = resolveReplyTarget(threadId, press ? press.messageId : appSent ? appSent.messageId : body.replyToId);
       if (relayed && target?.role !== "bot") return json(res, 400, { error: "a relayed reaction answers a bot's message" });
-      const passedBack = !guarded && !press && !appSent && !pointed && target ? deps.inboxReply?.(auth, threadId, target.id, text, { sendId, sender: messageSender(auth) }) : null;
+      const passedBack = !referencing && !guarded && !press && !appSent && !pointed && target ? deps.inboxReply?.(auth, threadId, target.id, text, { sendId, sender: messageSender(auth) }) : null;
       const queuedAgain = Boolean(sendId && queuedSteeredMessage(bot.id, threadId, sendId));
-      const typedAnswer = passedBack || guarded || press || appSent || pointed || queuedAgain ? null : await deps.typedCardAnswer?.(auth, threadId, text, target, { sendId, sender: messageSender(auth) });
+      const typedAnswer = referencing || passedBack || guarded || press || appSent || pointed || queuedAgain ? null : await deps.typedCardAnswer?.(auth, threadId, text, target, { sendId, sender: messageSender(auth) });
       const answeredBack = passedBack ?? typedAnswer;
       if (answeredBack) return json(res, answeredBack.status, answeredBack.message ? { ok: true, threadId, message: answeredBack.message } : refusalText(answeredBack.error ?? ""));
       // Only a real press or reaction, or an app's own words, marks the reply; a typed reply to the same row never does, whatever its words.
@@ -302,7 +313,7 @@ export function createBotMessageRoutes(deps: BotMessageRouteDeps): RouteHandler 
       if (appSent && !slot) return json(res, 429, { error: "This app has sent too many messages. Wait a while, or type your message." });
       // A relay is not the person at this screen: it never carries what their apps last showed.
       const appContext = guarded || retried ? null : appContextBlock(store, threadId);
-      const context = `${appContext?.block ?? ""}${openPage ?? ""}${pointed?.block ?? ""}`;
+      const context = `${appContext?.block ?? ""}${openPage ?? ""}${pointed?.block ?? ""}${routineContext}`;
       const app = context || appSent || pointed
         ? {
             ...(context ? { context } : {}),

@@ -308,7 +308,8 @@ try {
   const [alpha, beta] = clients;
   assert.equal((await alpha.tool("agent_browser_get_title")).data.title, title);
   await alpha.tool("agent_browser_fill", { selector: "#message", text: "Bundled browser works" });
-  await alpha.tool("agent_browser_click", { selector: "#submit" });
+  const click = await alpha.tool("agent_browser_click", { selector: "#submit", ...(target === "win32-x64" ? { observe: true } : {}) });
+  if (target === "win32-x64") assert.ok(click.data.observation.snapshot.kind);
   assert.equal((await alpha.tool("agent_browser_get_text", { selector: "#result" })).data.text, "Bundled browser works");
   // The harness reads, sizes and pictures a bot's browser over the engine's own
   // loopback relay: page health, step evidence, preview frames and login typing.

@@ -3,6 +3,7 @@ import { CalendarClock, Zap } from "lucide-react";
 import { activeLocale, t } from "@/lib/i18n";
 import { plainTimeZone } from "../../shared/plain-time-zone";
 import { plainWhen } from "@/lib/automations";
+import { cronPresetText } from "@/lib/cron-text";
 import type { OptionCardData } from "@/state/store";
 import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import type { RoutineRequestCardData, RoutineRequestScheduleChanges } from "../../shared/routine-request";
@@ -23,7 +24,7 @@ const apps = {
 
 function when(schedule?: RoutineRequestScheduleChanges, showZone = true) {
   if (!schedule) return "";
-  const text = plainWhen(schedule.type === "limit_reset" ? { ...schedule, at: null } : schedule.type === "interval" ? {
+  const text = schedule.type === "cron" ? cronPresetText(schedule) ?? plainWhen(schedule) : plainWhen(schedule.type === "limit_reset" ? { ...schedule, at: null } : schedule.type === "interval" ? {
     ...schedule, anchorAt: schedule.anchorAt ?? 0, window: schedule.window ?? undefined,
     weekdays: schedule.weekdays ?? undefined, endsAt: schedule.endsAt ?? undefined,
   } : schedule);

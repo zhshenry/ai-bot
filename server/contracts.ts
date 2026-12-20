@@ -271,6 +271,8 @@ export interface StdioMcpSpec {
 export interface RemoteMcpSpec {
   type: "http" | "sse";
   url: string;
+  /** Explicitly authorize this GitHub PAT for GET https://api.github.com/user/repos. */
+  githubRepositories?: true;
   headers: Record<string, string>;
 }
 

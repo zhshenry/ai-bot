@@ -337,7 +337,7 @@ import { browserEngineStatus } from "./browser-engine.ts";
 import { chromeLauncher } from "./browser/chrome/launcher.ts";
 import { botThreadLimitText, botThreadsHost, maxConcurrentBotThreads, maxConcurrentChildThreads } from "./bot-thread-limits.ts"; import { createBrowserSeats } from "./host/browser-seats.ts"; import { createBrowserHost } from "./host/browser.ts"; import { createCloudPlanTier } from "./host/cloud-plan-tier.ts";
 import { createScreenFrameSource, rememberTurnFrame, type ScreenCapture } from "./screen-frame-source.ts";
-import { screenFrameHash, screenSurfaceForTool, screenTouchingTool, settledFrameIsNews } from "./screen-frame-gate.ts";
+import { browserNavigationFailed, screenFrameHash, screenSurfaceForTool, screenTouchingTool, settledFrameIsNews } from "./screen-frame-gate.ts";
 import { RoutineRequestError, RoutineRequestService } from "./routine-requests.ts"; import { ownerSpokeOnly } from "./cloud-routine-level.ts"; import { routineRunCard, routineRunFallbackText } from "./routine-run-card.ts";
 import { activeRoutinesContext } from "./active-routines-context.ts";
 import { createRefusedHandoffs } from "./host/refused-handoffs.ts"; import { createRefusedLending } from "./host/refused-lending.ts"; import { automationContextText, createAutomationReports, newestAutomationLines, routineRunNeedsReview } from "./automation-reports.ts"; import { createAutomationDestinations } from "./automation-destinations.ts"; import { createTeamRoutines } from "./host/team-routines.ts"; import { botOwner } from "../shared/bot-owner.ts"; import { forgetMember } from "./bot-owners.ts"; import { createProactive } from "./host/proactive.ts"; import { createFirstHourHooks, startFirstHour, welcomeDonePatch } from "./host/first-hour-host.ts"; import { greetingMessage } from "./host/first-hour.ts"; import { READ_AND_DRAFT_PARTS, READ_AND_DRAFT_REFUSAL, READ_AND_DRAFT_TOOLS } from "./read-and-draft.ts"; import { createPresenceRoutes } from "./routes/presence.ts"; import { needsYouNow } from "./today.ts"; import { createTeamPresenceHost } from "./host/team-presence-host.ts";
@@ -6133,7 +6133,7 @@ bus.subscribe((event: RuntimeEvent) => {
           const touches = screenTouchingTool(toolName);
           const surface = screenSurfaceForTool(toolName);
           if (touches || /computer|screenshot|click|type_text|press_key|scroll|open_url|wait_for|browser_/i.test(toolName)) {
-            pokeScreenPoller(event.threadId, touches, surface);
+            pokeScreenPoller(event.threadId, touches, surface, toolName, event.ok);
           }
         }
       }
@@ -7047,6 +7047,7 @@ const screenPollers = new Map<
     surface: "browser" | "computer";
     last: Frame | null;
     touched: boolean;
+    failedNavigation: boolean;
   }
 >();
 
@@ -7091,14 +7092,16 @@ function startScreenPoller(
     timer: null as ReturnType<typeof setInterval> | null,
     botId,
     touched: screenIsTheWork,
+    failedNavigation: false,
   });
   entry.timer = setInterval(() => void entry.capture(), SCREEN_POLL_MS);
   screenPollers.set(threadId, entry);
 }
 
-function pokeScreenPoller(threadId: string, touches: boolean, surface?: "browser" | "computer") {
+function pokeScreenPoller(threadId: string, touches: boolean, surface: "browser" | "computer" | undefined, toolName: string, ok: boolean) {
   const entry = screenPollers.get(threadId);
   if (!entry) return;
+  if (surface === "browser") entry.failedNavigation = browserNavigationFailed(entry.failedNavigation, toolName, ok);
   // Every completed computer tool refreshes; only one that acted on or looked at the screen marks the turn touched (under Claude every computer tool is mcp__computer__*).
   if (touches) entry.touched = true;
   // Only a touching tool moves the picture: a status read must not redirect it from the page still shown.
@@ -7129,7 +7132,7 @@ async function finalScreenFrame(_botId: string, threadId: string): Promise<Frame
   if (!entry) return null;
   if (entry.timer) clearInterval(entry.timer);
   screenPollers.delete(threadId);
-  if (!entry.touched) return null;
+  if (!entry.touched || entry.surface === "browser" && entry.failedNavigation) return null;
   await entry.capture(true);
   if (!owner || turnResourceOwners.get(threadId)?.generation !== owner.generation ||
       !store.taskByThread(_botId, threadId)) return null;
@@ -11762,7 +11765,7 @@ ROUTES.push(createSharedComputerRoutes({ enabled: (auth) => lendingEnabled() || 
 ROUTES.push(createBotMessageRoutes({
   store, registry, handoffs, liveTurn: (threadId) => liveTurns.running(threadId), directTurnDispatchClaims, groupSpeakers,
   routines: () => routines,
-  
+  routineVisible: (auth, routine) => routineVisible(routine, visibleTo(viewerFor(auth))),
   desktopManaged: DESKTOP_MANAGED, cloudHome: Boolean(CLOUD_HOME), DirectSendRefused,
   acceptDirectSend, directSendRefusal, startTurn, botApiRetry: botApi.retry, usageTriggerFor, messageSender, cloudGuestSendRefusal, cloudThreadRefusal, runOwners, runActor, resolveAccessRequest: (threadId, requestId, behavior, message) => lendingLifts?.resolve(threadId, requestId, behavior) ?? accessRequests.resolve(threadId, requestId, behavior, message), relayRefusal: CLOUD_TEAM ? (bot, email) => relayedSendRefusal(bot, email, Boolean(email && teamOwners.people?.list().some((one) => one.email === email && one.role !== "member"))) : undefined,
   noAiRefusal: noAiNotice.refusal, cardAnswerRefusal, commandRememberRefusal, requestBehavior, requestedTaskBot, botForThread, threadBusy,

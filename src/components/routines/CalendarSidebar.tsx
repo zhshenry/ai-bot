@@ -2,12 +2,14 @@ import { useRef, useState } from "react";
 import { Check, ChevronDown, Search, UsersRound } from "lucide-react";
 import { BotAvatar } from "@/components/Avatar";
 import { usePopoverDismiss } from "@/hooks/use-popover-dismiss";
+import { GENERAL_DEPARTMENT } from "@/lib/department-filter";
 import { t } from "@/lib/i18n";
 import type { BotApartFromTurns } from "@/state/apart-from-turns";
 import { BOT_DRAG_TYPE } from "./LimitResetMarkers";
 
-export function AutomationBotFilter({ bots, value, onChange }: {
+export function AutomationBotFilter({ bots, teamNames, value, onChange }: {
   bots: readonly BotApartFromTurns[];
+  teamNames?: readonly string[];
   value: string;
   onChange: (id: string) => void;
 }) {
@@ -16,7 +18,7 @@ export function AutomationBotFilter({ bots, value, onChange }: {
   const [query, setQuery] = useState("");
   const selected = bots.find((bot) => bot.id === value);
   const normalized = query.trim().toLocaleLowerCase();
-  const matches = bots.filter((bot) => !normalized || [bot.name, bot.title, bot.description].join(" ").toLocaleLowerCase().includes(normalized));
+  const matches = open ? bots.filter((bot) => !normalized || [bot.name, bot.title, bot.description].join(" ").toLocaleLowerCase().includes(normalized)) : [];
   const close = () => { setOpen(false); setQuery(""); };
   usePopoverDismiss(open, root, close);
   const choose = (id: string) => {
@@ -25,6 +27,13 @@ export function AutomationBotFilter({ bots, value, onChange }: {
     root.current?.querySelector("button")?.focus();
   };
   const row = "flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-[13px] text-ink hover:bg-raised";
+  const botRow = (bot: BotApartFromTurns) => (
+    <button type="button" key={bot.id} className={row} aria-pressed={bot.id === value} onClick={() => choose(bot.id)}
+      draggable onDragStart={(event) => { event.dataTransfer.effectAllowed = "copy"; event.dataTransfer.setData(BOT_DRAG_TYPE, bot.id); }} onDragEnd={close}>
+      <BotAvatar bot={bot} size={24} animated={false} /><span className="truncate">{bot.name}</span>
+      {bot.id === value && <Check size={15} className="ml-auto shrink-0 text-accent" />}
+    </button>
+  );
   return (
     <div ref={root} className="relative min-w-0">
       <button type="button" data-automation-bot-filter="" aria-expanded={open} onClick={() => open ? close() : setOpen(true)}
@@ -42,11 +51,17 @@ export function AutomationBotFilter({ bots, value, onChange }: {
           {!normalized && <button type="button" className={row} aria-pressed={!selected} onClick={() => choose("all")}>
             <UsersRound size={18} />{t("automations.allBots")}{!selected && <Check className="ml-auto text-accent" size={15} />}
           </button>}
-          {matches.map((bot) => <button type="button" key={bot.id} className={row} aria-pressed={bot.id === value} onClick={() => choose(bot.id)}
-            draggable onDragStart={(event) => { event.dataTransfer.effectAllowed = "copy"; event.dataTransfer.setData(BOT_DRAG_TYPE, bot.id); }} onDragEnd={close}>
-            <BotAvatar bot={bot} size={24} animated={false} /><span className="truncate">{bot.name}</span>
-            {bot.id === value && <Check size={15} className="ml-auto shrink-0 text-accent" />}
-          </button>)}
+          {teamNames ? [...teamNames, GENERAL_DEPARTMENT].map(team => {
+            const members = matches.filter(bot => (bot.section || GENERAL_DEPARTMENT) === team);
+            if (!members.length) return null;
+            const name = team === GENERAL_DEPARTMENT ? t("automations.generalDepartment") : team;
+            return (
+              <div key={team} role="group" aria-label={name} className="mt-1 border-t border-hairline/50 pt-1 first:mt-0 first:border-0">
+                <div title={name} className="truncate px-2 py-1 text-[12px] font-medium text-ink-secondary">{name}</div>
+                {members.map(botRow)}
+              </div>
+            );
+          }) : matches.map(botRow)}
           {!matches.length && <p className="p-3 text-center text-[13px] text-ink-secondary">{t(bots.length ? "routines.sidebar.noMatch" : "routines.sidebar.noBots")}</p>}
         </div>
       </div>}

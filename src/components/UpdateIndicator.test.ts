@@ -89,23 +89,50 @@ describe("the update button", () => {
     expect(updateHasButton("handed-off")).toBe(false);
   });
 
-  it("in Simple is a round blue button the height of the Connect apps pill, its white arrow pulsing while it downloads", async () => {
+  it("keeps the round blue button and pulses the arrow until progress is known, then checks only when ready", async () => {
     expect(botButtonTone("blue").ink, "white on a blue bot's own send-button fill").toBe("#ffffff");
     await act(async () => undefined);
     expect(button(), "nothing while there is no update").toBeNull();
-    await emit({ status: "downloading", version: "0.2.0", percent: 10 });
+    await emit({ status: "downloading", version: "0.2.0" });
     const classes = () => button()!.className.split(" ");
     expect(classes()).toEqual(expect.arrayContaining(["bot-button", "size-9", "rounded-full", "animate-pulse", "motion-reduce:animate-none"]));
     expect(classes()).not.toContain("bg-white");
     expect(button()!.style.getPropertyValue("--bot-button")).toBe(botButtonTone("blue").fill);
     expect(button()!.style.getPropertyValue("--bot-button-ink")).toBe("#ffffff");
+    expect(button()!.querySelector(".lucide-arrow-down")).not.toBeNull();
+    expect(button()!.textContent).toBe("");
+    await emit({ status: "downloading", version: "0.2.0", percent: 100 });
+    expect(button()!.textContent).toBe("100%");
+    await emit({ status: "preparing", version: "0.2.0", percent: 100 });
+    expect(button()!.textContent).toBe("");
+    expect(button()!.querySelector(".lucide-check")).toBeNull();
     await emit({ status: "downloaded", version: "0.2.0" });
+    expect(button()!.querySelector(".lucide-check")).not.toBeNull();
     expect(classes(), "still once it is ready").not.toContain("animate-pulse");
     await act(async () => button()!.click());
     expect(card(), "it opens the update card").not.toBeNull();
     await emit({ status: "idle" });
     expect(button(), "gone once the app has updated").toBeNull();
     expect(card()).toBeNull();
+  });
+
+  it("keeps the sidebar ring, tooltip and open detail in sync without starting an install", async () => {
+    const download = { status: "downloading", version: "0.2.0" } as const;
+    await emit({ ...download, percent: 0 });
+    const trigger = button()!;
+    expect(trigger.textContent).toBe("0%");
+    expect(trigger.classList.contains("animate-pulse")).toBe(false);
+    await act(async () => trigger.click());
+    for (const [percent, shown] of [[67.8, 68], [101, 100], [-1, 0]] as const) {
+      await emit({ ...download, percent });
+      expect(button()).toBe(trigger);
+      expect(trigger.textContent).toBe(`${shown}%`);
+      expect(trigger.title).toContain("AI Bot 0.2.0");
+      expect(trigger.getAttribute("aria-label")).toContain(`${shown}%`);
+      expect(trigger.querySelector("circle[stroke-dashoffset]")?.getAttribute("stroke-dashoffset")).toBe(String(100 - shown));
+      expect(card()?.querySelector("[role=progressbar]")?.getAttribute("aria-valuenow")).toBe(String(shown));
+    }
+    expect(install).not.toHaveBeenCalled();
   });
 
   it("appears when an update arrives and goes when there is none", async () => {
@@ -131,11 +158,14 @@ describe("the update card", () => {
     await act(async () => button()!.click());
     const dialog = card()!;
     const toggle = dialog.querySelector<HTMLButtonElement>("[aria-expanded]")!;
+    expect(dialog.classList).toContain("h-[560px]");
+    expect(dialog.classList).toContain("max-h-[calc(100dvh-2rem)]");
     expect(dialog.querySelectorAll("li")).toHaveLength(1);
     expect(dialog.textContent).toContain("修复签到工具无法加载。");
     await act(async () => toggle.click());
     await emit({...state, percent: 50});
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
+    expect([...dialog.querySelector("#update-sections")!.classList]).toEqual(expect.arrayContaining(["flex-1", "overflow-y-auto"]));
     expect([...dialog.querySelectorAll("h4")].map(node => node.textContent)).toEqual(["问题修复", "新增功能", "体验优化"]);
     expect(dialog.querySelectorAll("li")).toHaveLength(6);
     expect(dialog.textContent).toContain("修复网络识别错误。");

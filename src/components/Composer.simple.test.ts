@@ -27,7 +27,7 @@ const ENGINE = "claude-3f0c2b1e-9d1a-4c55-8a51-0a3a6f1e2b7c";
 vi.mock("@/state/store", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/state/store")>();
   return { ...original, useStore: () => ({
-    state: { ...original.initialState, config: fixture.config ?? original.initialState.config, bots: [bot, peer], liveCall: fixture.liveCall, instances: fixture.instances ?? [{
+    state: { ...original.initialState, routines: [{ id: "check", botId: bot.id, target: "bot", name: "Daily check", schedule: { type: "daily", weekdays: [0,1,2,3,4,5,6], time: "10:30" } }], config: fixture.config ?? original.initialState.config, bots: [bot, peer], liveCall: fixture.liveCall, instances: fixture.instances ?? [{
       instanceId: ENGINE, driverKind: "claudeAgent", displayName: "Claude", capabilities: { agentsMcp: fixture.agentsMcp },
     }] },
     dispatch: fixture.dispatch,
@@ -112,6 +112,24 @@ afterEach(() => {
 });
 
 describe("the Simple composer in a bot chat", () => {
+  it("requires a request, sends the task id separately and restores the reference on failure", () => {
+    const id = `bot:${bot.id}:${bot.threadId}`;
+    const attachments = [{ kind: "routine" as const, id: "check" }];
+    restoreComposerDraft(id, { text: "", attachments });
+    render({ bot });
+    expect(container.querySelector("[data-routine-reference]")?.textContent).toContain("Daily check");
+    expect(sendButton()).toBeNull();
+    flushSync(() => restoreComposerDraft(id, { text: "Move it to 9", attachments }));
+    click(sendButton()!);
+    const action = fixture.dispatch.mock.calls.find(([a]) => a.type === "send")![0];
+    expect(action).toMatchObject({ text: "Move it to 9", routineRef: "check", botId: bot.id, threadId: bot.threadId });
+    expect(container.querySelector("[data-routine-reference]")).toBeNull();
+    flushSync(() => action.onError());
+    click(container.querySelector<HTMLButtonElement>("[data-routine-reference] button")!);
+    expect(container.querySelector("[data-routine-reference]")).toBeNull();
+    click(sendButton()!);
+    expect(fixture.dispatch.mock.calls.at(-1)![0].routineRef).toBeUndefined();
+  });
   it("keeps image previews inside the composer and sends only the remaining image without a caption", () => {
     fixture.instances = [{ instanceId: ENGINE, driverKind: "claudeAgent", displayName: "Claude", snapshot: { state: "available" },
       capabilities: { images: true }, models: { default: "fake", options: [{ id: "fake", label: "Model" }] } }];

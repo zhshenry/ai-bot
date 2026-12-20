@@ -7,11 +7,6 @@
   border-top: none;
   padding-top: 0;
 }
-[data-approval-run] [data-run-result] [data-look="bot-bubble"] {
-  background: none;
-  box-shadow: none;
-  padding: 0;
-}
 [data-routine-interaction] [data-run-content] > :is([data-ask-card], [data-tool-approval], [data-routine-change], [data-automation-change]) {
   min-height: 0;
   padding: 0;

@@ -1,6 +1,6 @@
 export { DESKTOP_PORTS } from "./desktop-ports.mjs";
 export declare const DESKTOP_NOTICES: readonly string[];
-export type HighlightItem = "memory" | "routines" | "vault" | "calendar" | "connections" | "codex" | "filter";
+export type HighlightItem = "memory" | "routines" | "vault" | "calendar" | "connections" | "codex" | "filter" | "management" | "github";
 export interface DesktopNoticesState {
   highlights?: { id: string; version: string; items: HighlightItem[]; previous: HighlightItem[]; previousVersion?: string };
   /** Notices this desktop has shown and someone closed, on whichever page of its window; This computer's own workspace

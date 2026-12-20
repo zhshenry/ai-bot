@@ -3,6 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, expect, test, vi } from "vitest";
 import { createWorkBuddyCoding } from "./workbuddy-coding.ts";
+import { WorkBuddyBridgeError } from "./workbuddy-bridge.ts";
 import { createPeerCoding } from "./peer-coding.ts";
 import { removeTempDir } from "../testing/cleanup.ts";
 
@@ -10,6 +11,18 @@ const directories: string[] = [];
 afterEach(async () => { for (const directory of directories.splice(0)) await removeTempDir(directory); });
 const directory = () => { const value = mkdtempSync(join(tmpdir(), "aibot-coding-read-")); directories.push(value); return value; };
 const toolScope = { deny: ["native:run_cli", "native:coding_session_control"] };
+
+test.each(["timeout", "restart", "login", "protocol"] as const)("WorkBuddy %s before creation is explicitly not sent", async problem => {
+  const control = { ensure: vi.fn().mockRejectedValue(new WorkBuddyBridgeError(problem)), access: vi.fn() };
+  const dataDir = directory(), local: any = { allowed: () => true, control };
+  const app = createWorkBuddyCoding({ local, dataDir, bot: id => ({ id }) });
+  const result = await app.run("workbuddy-desktop", "Hello", { botId: "reader" } as any, new AbortController().signal,
+    vi.fn(), undefined, undefined, { create: true, projectPath: dataDir });
+  expect(result.ok).toBe(false);
+  expect(JSON.parse(result.text)).toMatchObject({ status: "not-sent", stage: "desktop-connect", problem });
+  expect(control.ensure).toHaveBeenCalledOnce();
+  expect(control.access).not.toHaveBeenCalled();
+});
 
 test("WorkBuddy original status needs read access but no binding or run permission", async () => {
   const requests: string[] = [], approve = vi.fn(); let readable = true;

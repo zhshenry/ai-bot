@@ -14,7 +14,7 @@ import { buildErrorPage, desktopViewerErrorPage, showBootFailure } from "./error
 import { startCua, stopCua, registerCuaIpc, requestComputerUse, setCuaStateListener, grantLocalComputer } from "./cua.mjs";
 import { finishSpeech, speechBusy, startSpeech, stopSpeech } from "./speech.mjs";
 import { checkUpdateWork } from "./update-work.mjs";
-import { confirmUpdateStart } from "./update-stage.mjs";
+import { confirmUpdateStart, updateDirectoryBlock } from "./update-stage.mjs";
 import { installTalk } from "./talk-main.mjs";
 import { openBlankTerminal } from "./terminal-launch.mjs";
 
@@ -2106,8 +2106,18 @@ app.whenReady().then(async () => { launchRecord.mark("ready");
   if (credentialStoreUnavailable) {
     slog("skipping connected-apps registration: the credential store was unreadable this launch");
   }
+  async function canSwitchDirectory() {
+    if (process.platform !== "win32" || !app.isPackaged) return true;
+    const block = await updateDirectoryBlock(process.resourcesPath, new Set(app.getAppMetrics().map(item => item.pid)))
+      .catch(() => ({ key: "native.update.directoryCheckFailed" }));
+    if (!block) return true;
+    const options = { type: "warning", message: nativeT("native.update.restartBlocked"), detail: nativeT(block.key, { apps: block.apps }) };
+    if (mainWindow && !mainWindow.isDestroyed()) await dialog.showMessageBox(mainWindow, options);
+    else await dialog.showMessageBox(options);
+    return false;
+  }
   startUpdater(lock => checkUpdateWork(() => serverReady ? serverProc : null,
-    () => desktopShutdownStarted || localSwitchInFlight || speechBusy(), lock));
+    () => desktopShutdownStarted || localSwitchInFlight || speechBusy(), lock, canSwitchDirectory));
   if (app.isPackaged && serverReady && mainWindow) {
     if (mainWindow.webContents.isLoadingMainFrame()) mainWindow.webContents.once("did-finish-load", confirmUpdateStart);
     else confirmUpdateStart();

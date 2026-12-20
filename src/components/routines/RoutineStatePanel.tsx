@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronRight, RefreshCw, Upload } from "lucide-react";
+import { CalendarDays, ChevronRight, History, RefreshCw, Upload } from "lucide-react";
 import { intlLocale, t } from "@/lib/i18n";
 import { api } from "@/state/api";
 
@@ -8,6 +8,7 @@ const action = "inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[12px
 
 export function RoutineStatePanel({ id, legacyFiles = [], upgrade }: { id: string; legacyFiles?: string[]; upgrade?: number }) {
   const [open, setOpen] = useState(false);
+  const [choice, setChoice] = useState<"import" | "initialize">();
   const reviewing = upgrade !== undefined;
   const [saved, setSaved] = useState<Checkpoint | null | undefined>(reviewing ? null : undefined);
   const [busy, setBusy] = useState(false);
@@ -39,13 +40,30 @@ export function RoutineStatePanel({ id, legacyFiles = [], upgrade }: { id: strin
     } finally { setBusy(false); }
   };
 
+  if (reviewing && !choice) return <div className="divide-y divide-hairline/40 overflow-hidden rounded-2xl border border-hairline/50">
+    {([
+      ["import", History, t("routines.upgrade.reuse"), t("routines.upgrade.reuseHint")],
+      ["initialize", CalendarDays, t("routines.upgrade.initialize"), t("routines.upgrade.risk")],
+    ] as const).map(([kind, Icon, label, hint]) => (
+      <button key={kind} type="button" onClick={() => setChoice(kind)}
+        className="flex w-full items-center gap-3 px-4 py-2.5 text-start hover:bg-raised focus-visible:-outline-offset-2">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent/10 text-accent-text"><Icon size={18} /></span>
+        <span className="flex-1">
+          <span className="block text-[14px] font-semibold">{label}</span>
+          <span className="mt-0.5 block text-[12px] leading-relaxed text-ink-secondary">{hint}</span>
+        </span>
+        <ChevronRight size={16} className="shrink-0 text-ink-secondary" />
+      </button>
+    ))}
+  </div>;
+
   const controls = <>
     {error && <p role="alert" className="text-[12px] text-danger">{error}</p>}
     <div className="flex flex-wrap items-center gap-1">
-      {reset || files.length ? <>
-        <button type="button" className={action} disabled={busy} onClick={() => { setFiles([]); setReset(false); setError(""); }}>{t("common.cancel")}</button>
-        <button type="button" className={action + (reset ? " text-danger" : "")} disabled={busy} onClick={() => void request(reset ? "reset" : "import")}>
-          {reset ? t("routines.state.confirm") : t("routines.state.import", { count: files.length })}
+      {reset || files.length || choice === "initialize" ? <>
+        <button type="button" className={action} disabled={busy} onClick={() => { setFiles([]); setReset(false); setChoice(undefined); setError(""); }}>{t("common.cancel")}</button>
+        <button type="button" className={action + (reset ? " text-danger" : "")} disabled={busy} onClick={() => void request(reset ? "reset" : choice ?? "import")}>
+          {reset ? t("routines.state.confirm") : choice === "initialize" ? t("routines.upgrade.start") : t("routines.state.import", { count: files.length })}
         </button>
       </> : <>
         {!reviewing && <button type="button" className={action} disabled={busy} onClick={() => void request("read")}><RefreshCw size={13} className={busy ? "animate-spin" : ""}/>{t("routines.state.refresh")}</button>}
@@ -53,13 +71,17 @@ export function RoutineStatePanel({ id, legacyFiles = [], upgrade }: { id: strin
           <Upload size={13}/>{t("routines.state.select")}
           <input className="sr-only" type="file" multiple accept=".json,.jsonl" disabled={busy} onChange={event => { setFiles(Array.from(event.target.files ?? [])); setError(""); }} />
         </label>}
-        {saved === null && legacyFiles.length > 0 && <button type="button" className={action} disabled={busy} onClick={() => void request("initialize")}>{t("routines.upgrade.initialize")}</button>}
+        {reviewing && <button type="button" className={action} disabled={busy} onClick={() => setChoice(undefined)}>{t("common.cancel")}</button>}
         {!reviewing && saved && <button type="button" disabled={busy} onClick={() => setReset(true)} className="ml-auto rounded-lg px-2 py-1.5 text-[12px] text-danger hover:bg-danger/10">{t("routines.state.reset")}</button>}
       </>}
     </div>
   </>;
 
-  if (reviewing) return <div className="space-y-2">
+  if (reviewing) return <div className="space-y-2 rounded-xl bg-inset p-3">
+    <p className="font-semibold">{choice === "import" ? t("routines.upgrade.reuse") : t("routines.upgrade.initialize")}</p>
+    <p className="leading-relaxed text-ink-secondary [overflow-wrap:anywhere]">
+      {choice === "import" ? t("routines.upgrade.import", { files: legacyFiles.join(", ") }) : t("routines.upgrade.risk")}
+    </p>
     {files.length > 0 && <p className="[overflow-wrap:anywhere]">{files.map(file => file.name).join(", ")}</p>}
     {controls}
   </div>;

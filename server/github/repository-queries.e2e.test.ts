@@ -86,6 +86,11 @@ it("runs the real Pi and GitHub directory with a single review per bounded read 
       arguments: { query: "user:sample fork:true created:>=2026-12-19T16:00:00Z", page: 1, perPage: 50 } }]);
     expect(second.notices).toHaveLength(1);
     expect(second.outcomes).toEqual([["lookup-0", false], ["lookup-1", true]]);
+    await api("PUT", "/api/mcp/servers/github", { type: "http", url: HOSTED_MCP_ENDPOINTS.github, enabled: true,
+      headers: { Authorization: "Bearer fixture-read" }, githubRepositories: true });
+    const owned = await run("List my private and public repositories.", [{ name: "list_my_repositories", arguments: {} }]);
+    expect(owned.calls).toEqual([{ name: "get_me", arguments: {} }]);
+    expect(owned.outcomes).toEqual([["lookup-0", true]]);
   } finally {
     await fixture.close();
     await mcp.close();

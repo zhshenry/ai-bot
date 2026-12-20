@@ -99,14 +99,15 @@ export function createTeamConnectionsHost(deps: TeamConnectionsHostDeps) {
   };
 
   const personSpec = async (person: string, name: string, spec: Extract<McpServerSpec, { url: string }>): Promise<McpServerSpec | null> => {
+    const { githubRepositories: _permission, ...personal } = spec;
     const manager = people.oauth(person);
     if (manager.authState(name, spec.url) === "signed-in") {
       const token = await manager.accessToken(name, spec.url);
-      if (token) return { ...spec, headers: { Authorization: `Bearer ${token}` } };
+      if (token) return { ...personal, headers: { Authorization: `Bearer ${token}` } };
     }
     const key = people.key(person, name, spec.url);
     // The team's own headers never ride along: only this person's.
-    return key ? { ...spec, headers: { [key.header]: key.value } } : null;
+    return key ? { ...personal, headers: { [key.header]: key.value } } : null;
   };
 
   return {

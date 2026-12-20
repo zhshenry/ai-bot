@@ -1,4 +1,7 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Bell, MessageCircle, UsersRound } from "lucide-react";
+import { AppDetailSection } from "./AppDetailSection";
+import { AppDisconnect, CapabilityLine, ConnectionList, ConnectionRow, ConnectionTips } from "./DesktopConnections";
+import { useEffect, useRef, useState } from "react";
 import type { ChannelConnectionState, ChannelLoginStatus, ChannelStatus, ImChannelId } from "../../shared/im-channels";
 import { openExternalLink } from "@/lib/app-links";
 import { t } from "@/lib/i18n";
@@ -39,7 +42,7 @@ function ChannelIcon({ channel, size }: { channel: ImChannelId; size: number }) 
 
 export function ImChannelRow({ channel, state, onOpen }: { channel: ImChannelId; state?: ChannelConnectionState; onOpen(): void }) {
   return <AppCatalogRow id={channel} name={t(`imChannels.${channel}`)} icon={<ChannelIcon channel={channel} size={40} />}
-    connected={state === "connected"} onOpen={onOpen}
+    externalState={state === "failed" ? "attention" : undefined} connected={state === "connected"} onOpen={onOpen}
     statusLabel={!state ? t("imChannels.loading") : state === "disconnected" || state === "connected" ? undefined : t(`imChannels.${state}`)} />;
 }
 
@@ -111,96 +114,125 @@ export function ImChannelCard({ channel }: { channel: ImChannelId }) {
   const last = status?.lastConversation;
   const feishuIssue = channel === "feishu" && manual && failed && appId.trim() && !/^cli_[0-9a-fA-F]{16}$/.test(appId.trim())
     ? "invalidId" : status?.feishuIssue;
-  return <SettingsLook.Provider value={true}><div className="flex flex-col gap-6" data-im-channel={channel}>
+  const [disconnect, setDisconnect] = useState<string>();
+  const notifications = (qq || channel === "feishu") && status?.accounts.filter(a => !a.group);
+  const issue = !!(feishuIssue || failed || status?.error || status?.state === "failed");
+  const setup = t(qq ? "imChannels.qqSetup" : qr ? "appDetails.scan" : "imChannels.setup");
+  const privacy = t(qq ? "imChannels.qqPrivacy" : channel === "feishu" ? "imChannels.base.privacy" : "imChannels.privacy");
+  return <SettingsLook.Provider value={true}><div className="flex flex-col gap-5" data-im-channel={channel}>
     <div className="flex flex-wrap items-center gap-3">
       <ChannelIcon channel={channel} size={56} />
-      <div className="min-w-36 flex-1">
-        <h2 className="text-[20px] font-semibold text-ink">{name}</h2>
-        <p className="mt-1 text-[13px] text-ink-secondary">{qq ? t("imChannels.qqScope") : channel === "feishu" ? t("imChannels.base.scope") : t("imChannels.scopeFor", { name })}</p>
+      <div className="min-w-0 flex-1">
+        <h2 className="max-sm:text-[16px] text-[20px] font-semibold text-ink">{name}</h2>
       </div>
       {channel !== "weixin" && <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" onClick={() => void openExternalLink(channel === "qq" ? "https://q.qq.com" : "https://open.feishu.cn/app")}>{t("imChannels.console")}</button>}
     </div>
-    <SettingsGroup footnote={t(qq ? "imChannels.qqSetup" : qr ? "imChannels.scanHint" : "imChannels.setup")}>
-      <SettingsRows>
-        {channel === "feishu" && <div className="flex gap-1 px-4 py-3">
-          {([false, true] as const).map(mode => <button type="button" key={String(mode)} aria-pressed={manual === mode}
-            className={`ui-button ui-button-sm rounded-full ${manual === mode ? "ui-button-primary" : ""}`}
-            disabled={busy || !status} onClick={async () => {
-              if (manual === mode) return;
-              if (pendingLogin && !await change("/login", "DELETE", { id: login.id })) return;
-              setSecret(""); setAppId(status?.appId ?? ""); setFailed(false); setManual(mode);
-            }}>{t(mode ? "imChannels.manual" : "imChannels.scan")}</button>)}
-        </div>}
-        {!qq && status && <SettingRow title={t("imChannels.reception")} subtitle={t("imChannels.receptionHint")}>
-          {bots(status.receptionBotId, t("imChannels.reception"), botId => void change("/reception", "PATCH", { botId }))}
-        </SettingRow>}
-        {!qr && <><SettingRow title={t("imChannels.appId")}><input className={`${SETTINGS_INPUT} max-w-[260px]`} aria-label={t("imChannels.appId")} value={appId} onChange={event => setAppId(event.target.value)} disabled={busy || !status} maxLength={200} autoComplete="off" /></SettingRow>
-        <SettingRow title={t("imChannels.secret")} subtitle={status?.hasSecret ? t("imChannels.savedSecret") : undefined}>
-          <input className={`${SETTINGS_INPUT} max-w-[260px]`} type="password" aria-label={t("imChannels.secret")} value={secret} onChange={event => setSecret(event.target.value)} disabled={busy || !status} autoComplete="new-password" maxLength={2000} />
-        </SettingRow>
+    <AppDetailSection kind="capabilities">
+      <CapabilityLine title={t("appDetails.messages")} line={qq ? t("imChannels.qqScope") : channel === "feishu" ? t("imChannels.base.scope") : t("imChannels.scopeFor", { name })} />
+    </AppDetailSection>
+    <AppDetailSection kind="status">
+      <ConnectionList>
+        <ConnectionRow icon={MessageCircle} title={t("appDetails.channel")}
+          expanded={!status?.enabled || !!pendingLogin || issue || login.state === "failed" || login.state === "expired"}
+          label={status ? t(`imChannels.${status.state}`) : t(failed ? "desktopDetail.attention" : "common.checking")}
+          tone={issue ? "attention" : status?.state === "connected" ? "ready" : status?.enabled || !status ? "progress" : "neutral"}>
+          <SettingsGroup>
+            <SettingsRows>
+              {channel === "feishu" && <div className="flex gap-1 px-4 py-3">
+                {([false, true] as const).map(mode => <button type="button" key={String(mode)} aria-pressed={manual === mode}
+                  className={`ui-button ui-button-sm rounded-full ${manual === mode ? "ui-button-primary" : ""}`}
+                  disabled={busy || !status} onClick={async () => {
+                    if (manual === mode) return;
+                    if (pendingLogin && !await change("/login", "DELETE", { id: login.id })) return;
+                    setSecret(""); setAppId(status?.appId ?? ""); setFailed(false); setManual(mode);
+                  }}>{t(mode ? "imChannels.manual" : "imChannels.scan")}</button>)}
+              </div>}
+              {!qq && status && !status.enabled && <SettingRow title={t("imChannels.reception")} subtitle={t("imChannels.receptionHint")}>
+                {bots(status.receptionBotId, t("imChannels.reception"), botId => void change("/reception", "PATCH", { botId }))}
+              </SettingRow>}
+              {!qr && <><SettingRow title={t("imChannels.appId")}><input className={`${SETTINGS_INPUT} max-w-[260px]`} aria-label={t("imChannels.appId")} value={appId} onChange={event => setAppId(event.target.value)} disabled={busy || !status} maxLength={200} autoComplete="off" /></SettingRow>
+              <SettingRow title={t("imChannels.secret")} subtitle={status?.hasSecret ? t("imChannels.savedSecret") : undefined}>
+                <input className={`${SETTINGS_INPUT} max-w-[260px]`} type="password" aria-label={t("imChannels.secret")} value={secret} onChange={event => setSecret(event.target.value)} disabled={busy || !status} autoComplete="new-password" maxLength={2000} />
+              </SettingRow>
+              </>}
+              {qr && <>
+                <SettingRow title={t(channel === "feishu" ? "imChannels.feishuLogin" : "imChannels.weixinLogin")} subtitle={t(channel === "feishu" ? "imChannels.feishuLoginHint" : "imChannels.weixinLoginHint")}>
+                  <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !status} onClick={() => { setPin(""); void change("/login", "POST"); }}>{t(login.image ? "imChannels.newQr" : "imChannels.getQr")}</button>
+                </SettingRow>
+                {login.state !== "idle" && <div className="flex flex-col items-center gap-3 p-4" aria-live="polite">
+                  {login.image && <img src={login.image} alt={t(channel === "feishu" ? "imChannels.feishuQrAlt" : "imChannels.qrAlt")} width={224} height={224} className="max-w-full rounded-lg bg-white" />}
+                  <p className="text-[13px] text-ink-secondary">{channel === "feishu" && login.state === "waiting" ? t(login.image ? "imChannels.feishuWait" : "imChannels.generating") : t(`imChannels.login.${login.state}`)}</p>
+                  {login.state === "need-pin" && <div className="flex max-w-full items-center gap-2">
+                    <input type="password" className={SETTINGS_INLINE_INPUT} aria-label={t("imChannels.phonePin")} inputMode="numeric" maxLength={12} autoComplete="off" value={pin} onChange={event => setPin(event.target.value.replace(/\D/g, ""))} disabled={busy} />
+                    <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !/^\d{4,12}$/.test(pin)} onClick={() => void change("/login/pin", "POST", { id: login.id, pin }).then(ok => { if (ok) setPin(""); })}>{t("imChannels.submitPin")}</button>
+                  </div>}
+                  {pendingLogin && <button type="button" className="ui-button ui-button-sm rounded-full" disabled={busy} onClick={() => void change("/login", "DELETE", { id: login.id })}>{t("imChannels.cancelLogin")}</button>}
+                </div>}
+              </>}
+              <SettingRow title={t("imChannels.connection")} subtitle={t(`imChannels.${status?.state ?? "disconnected"}`)}>
+                <div data-settings-drop="" className="flex flex-wrap gap-2">
+                  {!qr && <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !status || !appId.trim() || (!secret && !(status.hasSecret && status.appId === appId.trim()))}
+                    onClick={() => void change("", "PUT", { appId, ...(secret ? { appSecret: secret } : {}) }).then(ok => { if (ok) setSecret(""); })}>{t("imChannels.connect")}</button>}
+                  {status?.enabled && <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy} onClick={() => void change("/reconnect", "POST")}>{t("imChannels.reconnect")}</button>}
+                  {status?.enabled && <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy} onClick={() => setDisconnect(status.appId)}>{t("imChannels.disconnect")}</button>}
+                </div>
+              </SettingRow>
+              {status?.enabled && !qq && <SettingRow title={t("imChannels.lastExchange")} subtitle={last ? t(`imChannels.reply.${last.reply}`, { time: new Date(last.receivedAt).toLocaleString() }) : t("imChannels.noExchange")}>{null}</SettingRow>}
+            </SettingsRows>
+          </SettingsGroup>
+        </ConnectionRow>
+        {status?.enabled && <>
+          <ConnectionRow icon={UsersRound} title={t("imChannels.accounts")}
+            tone={status.pendingPairings ? "attention" : status.accounts.length ? "ready" : "neutral"}
+            label={status.pendingPairings ? t("imChannels.pending", { count: status.pendingPairings }) : status.accounts.length ? t("appDetails.paired", { count: status.accounts.length }) : t("imChannels.notPaired")}
+            expanded={!!status.pendingPairings || !status.accounts.length}>
+            <SettingsGroup description={t(qq ? "imChannels.qqPair" : status.accounts.length ? "imChannels.extraPair" : "imChannels.pairHint")}>
+              <SettingsRows>
+                <SettingRow title={t("imChannels.reception")} subtitle={t("imChannels.receptionHint")}>
+                  {bots(status.receptionBotId, t("imChannels.reception"), botId => void change("/reception", "PATCH", { botId }))}
+                </SettingRow>
+                {qq && <SettingRow title={t("imChannels.qqTarget")}>
+                  <Select aria-label={t("imChannels.qqTarget")} className="max-w-[220px]" disabled={busy} value={groupBot ?? ""} onChange={event => setGroupBot(event.target.value || null)}>
+                    <option value="">{t("imChannels.qqPrivate")}</option>
+                    {status.bots.map(bot => <option value={bot.id} key={bot.id}>{t("imChannels.qqGroup", { name: bot.name })}</option>)}
+                  </Select>
+                </SettingRow>}
+                <SettingRow title={t("imChannels.pairCode")} subtitle={t("imChannels.pending", { count: status.pendingPairings })}>
+                  <input className={SETTINGS_INLINE_INPUT} aria-label={t("imChannels.pairCode")} value={code} inputMode="numeric" maxLength={6} autoComplete="off" disabled={busy} onChange={event => setCode(event.target.value.replace(/\D/g, ""))} />
+                  <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !/^\d{6}$/.test(code)} onClick={() => void change("/pair", "POST", { code, ...(qq && groupBot ? { groupBotId: groupBot } : {}) }).then(ok => { if (ok) { setCode(""); setGroupBot(null); } })}>{t("imChannels.pair")}</button>
+                </SettingRow>
+                {status.accounts.map(account => <SettingRow key={account.id} title={account.group ? t("imChannels.qqGroup", { name: account.openId.replace(/^group:/, "").slice(-12) }) : account.openId} className="break-all">
+                  {bots(account.botId, t("imChannels.accountBot", { account: account.openId }), botId => void change(`/accounts/${account.id}`, "PATCH", { botId }), true, account.group)}
+                  <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy} onClick={() => void change(`/accounts/${account.id}`, "DELETE")}>{t("imChannels.revoke")}</button>
+                </SettingRow>)}
+                {status.accounts.length === 0 && <SettingRow title={t("imChannels.empty")}>{null}</SettingRow>}
+              </SettingsRows>
+            </SettingsGroup>
+          </ConnectionRow>
+          {channel === "feishu" && <FeishuTables key={status.appId} status={status} busy={busy} change={change} />}
+          {notifications && notifications.length > 0 && <ConnectionRow icon={Bell} title={t("appDetails.notifyTitle")}
+            tone={notifications.some(a => a.notifyBotId) ? "ready" : "neutral"}
+            label={t("appDetails.notify", { count: notifications.filter(a => a.notifyBotId).length })}>
+            <SettingsRows>
+              {notifications.map(account => <SettingRow key={account.id} title={account.openId} subtitle={t(!(account.routedBotId ?? account.botId) ? "imChannels.qqChoose" : qq ? "imChannels.qqNotifyHint" : "imChannels.feishuNotifyHint")}>
+                <Switch aria-label={t("imChannels.qqNotify") + " · " + account.openId} checked={Boolean(account.notifyBotId)} disabled={busy || !(account.routedBotId ?? account.botId)}
+                  onClick={() => void change("/notifications", "PATCH", { accountId: account.id, botId: account.notifyBotId ? null : account.routedBotId ?? account.botId })} />
+              </SettingRow>)}
+            </SettingsRows>
+          </ConnectionRow>}
         </>}
-        {qr && <>
-          <SettingRow title={t(channel === "feishu" ? "imChannels.feishuLogin" : "imChannels.weixinLogin")} subtitle={t(channel === "feishu" ? "imChannels.feishuLoginHint" : "imChannels.weixinLoginHint")}>
-            <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !status} onClick={() => { setPin(""); void change("/login", "POST"); }}>{t(login.image ? "imChannels.newQr" : "imChannels.getQr")}</button>
-          </SettingRow>
-          {login.state !== "idle" && <div className="flex flex-col items-center gap-3 p-4" aria-live="polite">
-            {login.image && <img src={login.image} alt={t(channel === "feishu" ? "imChannels.feishuQrAlt" : "imChannels.qrAlt")} width={224} height={224} className="max-w-full rounded-lg bg-white" />}
-            <p className="text-[13px] text-ink-secondary">{channel === "feishu" && login.state === "waiting" ? t(login.image ? "imChannels.feishuWait" : "imChannels.generating") : t(`imChannels.login.${login.state}`)}</p>
-            {login.state === "need-pin" && <div className="flex max-w-full items-center gap-2">
-              <input type="password" className={SETTINGS_INLINE_INPUT} aria-label={t("imChannels.phonePin")} inputMode="numeric" maxLength={12} autoComplete="off" value={pin} onChange={event => setPin(event.target.value.replace(/\D/g, ""))} disabled={busy} />
-              <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !/^\d{4,12}$/.test(pin)} onClick={() => void change("/login/pin", "POST", { id: login.id, pin }).then(ok => { if (ok) setPin(""); })}>{t("imChannels.submitPin")}</button>
-            </div>}
-            {pendingLogin && <button type="button" className="ui-button ui-button-sm rounded-full" disabled={busy} onClick={() => void change("/login", "DELETE", { id: login.id })}>{t("imChannels.cancelLogin")}</button>}
-          </div>}
-        </>}
-        <SettingRow title={t("imChannels.connection")} subtitle={t(`imChannels.${status?.state ?? "disconnected"}`)}>
-          <div data-settings-drop="" className="flex flex-wrap gap-2">
-          {!qr && <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !status || !appId.trim() || (!secret && !(status.hasSecret && status.appId === appId.trim()))}
-            onClick={() => void change("", "PUT", { appId, ...(secret ? { appSecret: secret } : {}) }).then(ok => { if (ok) setSecret(""); })}>{t("imChannels.connect")}</button>}
-          {status?.enabled && <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy} onClick={() => void change("/reconnect", "POST")}>{t("imChannels.reconnect")}</button>}
-          {status?.enabled && <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy} onClick={() => void change("", "DELETE").then(ok => { if (ok) setSecret(""); })}>{t("imChannels.disconnect")}</button>}
-          </div>
-        </SettingRow>
-        {status?.enabled && !qq && <>
-          <SettingRow title={t("imChannels.pairStatus")} subtitle={status.accounts.length ? t("imChannels.pairedCount", { count: status.accounts.length }) : t("imChannels.notPaired")}>{null}</SettingRow>
-          <SettingRow title={t("imChannels.lastExchange")} subtitle={last ? t(`imChannels.reply.${last.reply}`, { time: new Date(last.receivedAt).toLocaleString() }) : t("imChannels.noExchange")}>{null}</SettingRow>
-        </>}
-        {status?.enabled && qq && <SettingRow title={t("imChannels.reception")} subtitle={t("imChannels.receptionHint")}>
-          {bots(status.receptionBotId, t("imChannels.reception"), botId => void change("/reception", "PATCH", { botId }))}
-        </SettingRow>}
-      </SettingsRows>
-      {(feishuIssue || failed || status?.error || status?.state === "failed") && <p role={feishuIssue === "retrying" ? "status" : "alert"} className="px-4 text-[12px] leading-4 text-ink-secondary">
+      </ConnectionList>
+      {issue && <p role={feishuIssue === "retrying" ? "status" : "alert"} className="px-4 text-[12px] leading-4 text-ink-secondary">
         {feishuIssue ? t(`imChannels.feishu.${feishuIssue}`) : t("imChannels.error")}
       </p>}
       {!status && !failed && <p role="status" className="px-4 text-[12px] text-ink-secondary">{t("imChannels.loading")}</p>}
-    </SettingsGroup>
-    {status?.enabled && channel === "feishu" && <FeishuTables key={status.appId} status={status} busy={busy} change={change} />}
-    {status?.enabled && <SettingsGroup label={`${t(`imChannels.${channel}`)} · ${t("imChannels.accounts")}`} description={t(qq ? "imChannels.qqPair" : status.accounts.length ? "imChannels.extraPair" : "imChannels.pairHint")} footnote={t(qq ? "imChannels.qqPrivacy" : channel === "feishu" ? "imChannels.base.privacy" : "imChannels.privacy")}>
-      <SettingsRows>
-        {qq && <SettingRow title={t("imChannels.qqTarget")}>
-          <Select aria-label={t("imChannels.qqTarget")} className="max-w-[220px]" disabled={busy} value={groupBot ?? ""} onChange={event => setGroupBot(event.target.value || null)}>
-            <option value="">{t("imChannels.qqPrivate")}</option>
-            {status.bots.map(bot => <option value={bot.id} key={bot.id}>{t("imChannels.qqGroup", { name: bot.name })}</option>)}
-          </Select>
-        </SettingRow>}
-        <SettingRow title={t("imChannels.pairCode")} subtitle={t("imChannels.pending", { count: status.pendingPairings })}>
-          <input className={SETTINGS_INLINE_INPUT} aria-label={t("imChannels.pairCode")} value={code} inputMode="numeric" maxLength={6} autoComplete="off" disabled={busy} onChange={event => setCode(event.target.value.replace(/\D/g, ""))} />
-          <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy || !/^\d{6}$/.test(code)} onClick={() => void change("/pair", "POST", { code, ...(qq && groupBot ? { groupBotId: groupBot } : {}) }).then(ok => { if (ok) { setCode(""); setGroupBot(null); } })}>{t("imChannels.pair")}</button>
-        </SettingRow>
-        {status.accounts.map(account => <Fragment key={account.id}><SettingRow title={account.group ? t("imChannels.qqGroup", { name: account.openId.replace(/^group:/, "").slice(-12) }) : account.openId} className="break-all">
-          {bots(account.botId, t("imChannels.accountBot", { account: account.openId }), botId => void change(`/accounts/${account.id}`, "PATCH", { botId }), true, account.group)}
-          <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy} onClick={() => void change(`/accounts/${account.id}`, "DELETE")}>{t("imChannels.revoke")}</button>
-        </SettingRow>
-          {(qq || channel === "feishu") && !account.group && <SettingRow title={t("imChannels.qqNotify")} subtitle={t(!(account.routedBotId ?? account.botId) ? "imChannels.qqChoose" : qq ? "imChannels.qqNotifyHint" : "imChannels.feishuNotifyHint")}>
-            <Switch aria-label={t("imChannels.qqNotify") + " · " + account.openId} checked={Boolean(account.notifyBotId)} disabled={busy || !(account.routedBotId ?? account.botId)}
-              onClick={() => void change("/notifications", "PATCH", { accountId: account.id, botId: account.notifyBotId ? null : account.routedBotId ?? account.botId })} />
-          </SettingRow>}
-        </Fragment>)}
-        {status.accounts.length === 0 && <SettingRow title={t("imChannels.empty")}>{null}</SettingRow>}
-        {status.pendingReplies > 0 && <SettingRow title={t("imChannels.replies", { count: status.pendingReplies })}>
-          <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy} onClick={() => void change("/retry-replies", "POST")}>{t("imChannels.retryReplies")}</button>
-        </SettingRow>}
-      </SettingsRows>
-    </SettingsGroup>}
+      {status && status.pendingReplies > 0 && <SettingRow title={t("imChannels.replies", { count: status.pendingReplies })}>
+        <button type="button" className="ui-button ui-button-sm shrink-0 whitespace-nowrap rounded-full" disabled={busy} onClick={() => void change("/retry-replies", "POST")}>{t("imChannels.retryReplies")}</button>
+      </SettingRow>}
+    </AppDetailSection>
+    <AppDetailSection kind="tips"><ConnectionTips items={status?.enabled ? [privacy, setup] : [setup, privacy]} /></AppDetailSection>
+    {disconnect !== undefined && status?.enabled && <AppDisconnect name={name} disabled={busy || disconnect !== status.appId}
+      body={channel === "feishu" ? t("appDetails.feishuDisconnect") : t("appDetails.channelDisconnect", { name })} onCancel={() => setDisconnect(undefined)}
+      onConfirm={() => { setDisconnect(undefined); void change("", "DELETE").then(ok => { if (ok) setSecret(""); }); }} />}
   </div></SettingsLook.Provider>;
 }

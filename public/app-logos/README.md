@@ -14,6 +14,12 @@ SHA-256：
 - `amap.jpg`：`bb851cc9b8bf1db49db96e54cd68ae9793a9e5657eb061b9162b71e82d74dbb9`
 - `didi.jpg`：`ca7403e943b9a25ff7712d5b501b604d37846a4d1e484137b20cf155de8016f7`
 
+## 腾讯会议
+
+2026-12-20 通过 [Apple Lookup](https://itunes.apple.com/lookup?id=1484048379&country=cn) 核实[腾讯会议](https://apps.apple.com/cn/app/id1484048379)发布者为 Tencent Technology (Shanghai) Company Limited。`tmeet.jpg` 使用 [512 × 512 官方原图](https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ad/ee/5b/adee5b6e-755a-83be-2a58-fe0877852894/AppIcon-Release-0-0-1x_U007epad-0-9-0-85-220.png/512x512bb.jpg)，随应用本地打包。
+
+SHA-256：`b3ccc138f4275180907eaf91a580c7ef8cd64be0c77f4fb6e5be9d60a3694f49`。
+
 ## Gmail
 
 2026-12-02 的 `gmail.png` 使用本机 OpenAI 官方 Gmail 插件 `gmail@openai-curated-remote` 0.1.10 自带的 Google 品牌图标，原文件为 `assets/gmail.png`，未裁剪或重绘。与上方经 Apple 下载的两张出行图片来源不同；图片随应用本地打包，仅用于标识 Gmail 连接。

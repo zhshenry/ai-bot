@@ -76,7 +76,8 @@ export function remoteMcpSpec(value: unknown): RemoteMcpSpec | undefined {
     const headers = value.headers ?? {};
     if (!isRecord(headers) || !Object.values(headers).every((header) => typeof header === "string")) return;
     new Headers(headers as Record<string, string>);
-    return { type: value.type, url: value.url, headers: headers as Record<string, string> };
+    return { type: value.type, url: value.url, headers: headers as Record<string, string>,
+      ...(value.githubRepositories === true && githubMcp(value.url) && value.type === "http" && { githubRepositories: true }) };
   } catch { return; }
 }
 
@@ -186,7 +187,7 @@ async function readSse(
   }
 }
 
-async function readBounded(response: Response, maxBytes = MAX_REMOTE_MCP_BYTES): Promise<string> {
+export async function readBounded(response: Response, maxBytes = MAX_REMOTE_MCP_BYTES): Promise<string> {
   const reader = response.body?.getReader();
   if (!reader) return "";
   const decoder = new TextDecoder();

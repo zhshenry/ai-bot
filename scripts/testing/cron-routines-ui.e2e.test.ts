@@ -22,9 +22,10 @@ afterAll(() => waitForExit(child, { signal: "SIGINT", graceMs: 30_000 }));
   child.stderr!.on("data", chunk => { stderr += String(chunk); });
   let fixture: { ui: string; url: string; botId: string; logPath: string };
   await expect.poll(() => {
-    if (child!.exitCode !== null) throw new Error(stderr);
-    try { fixture = JSON.parse(output); return Boolean(fixture.ui); } catch { return false; }
-  }, { timeout: 600_000 }).toBe(true);
+    if (child!.exitCode !== null) return "exited";
+    try { fixture = JSON.parse(output); return fixture.ui ? "ready" : "starting"; } catch { return "starting"; }
+  }, { timeout: 600_000 }).not.toBe("starting");
+  if (child!.exitCode !== null) throw new Error(stderr);
   const ui = (verb: string, ...args: string[]) => runControlAiBot(["ui", verb, "--ui", fixture.ui, ...args]) as Promise<Record<string, any>>;
   await ui("eval", "--js", ENABLE_ADVANCED_UI);
   const evaluate = async (js: string) => (await ui("eval", "--js", js)).result;
@@ -38,50 +39,42 @@ afterAll(() => waitForExit(child, { signal: "SIGINT", graceMs: 30_000 }));
   const select = (label: string, value: string) => evaluate(`(() => { const field = document.querySelector('select[aria-label=${JSON.stringify(label)}]') ?? [...document.querySelectorAll('label')].find(label => label.firstElementChild?.textContent === ${JSON.stringify(label)})?.control; field.value = ${JSON.stringify(value)}; field.dispatchEvent(new Event('change', { bubbles: true })); return field.value; })()`);
   const routines = async (): Promise<Routine[]> => (await fetch(`${fixture.url}/api/routines`).then(response => response.json())).routines;
   const repeatOptions = () => evaluate("[...document.querySelector('select[aria-label=Repeat]').options].map(option => option.value)");
-  const openOverlap = () => evaluate(`(() => {
-    const field = document.querySelector('select[aria-label="If the previous run is still working"]');
-    const details = field.closest('details');
-    if (!details.open) details.querySelector('summary').click();
-    field.scrollIntoView({ block: 'center' });
-    return field.getBoundingClientRect().height > 0;
-  })()`);
-
-  const startupBox = `document.querySelector('input[aria-label="Also run when MausBot starts"]')`;
+  const retiredControls = () => evaluate(`document.querySelectorAll('input[aria-label^="Also run when"],select[aria-label="If the previous run is still working"]').length`);
 
   const title = 'input[placeholder="What should happen?"]';
   const newButton = "[...document.querySelectorAll('main header button')].find(button => button.textContent === 'New')";
-  await click("Automations");
+  await evaluate(`document.querySelector('button[aria-label="Open bot list"]')?.click(); true`);
+  await expect.poll(() => evaluate(`(() => {
+    const entry = [...document.querySelectorAll("nav button, [role=menuitem]")].find((button) => button.textContent.trim() === "Automations");
+    if (entry) { entry.click(); return true; }
+    const account = document.querySelector("[data-sidebar-account]")?.closest("button");
+    if (account?.getAttribute("aria-expanded") !== "true") account?.click();
+    return false;
+  })()`)).toBe(true);
   await expect.poll(() => evaluate(`Boolean(${newButton})`)).toBe(true);
   await evaluate(`${newButton}.click()`);
   await click("Set it up yourself"); await click("On a schedule"); await click("Continue");
   await fill(title, "Monthly close");
   await fill('textarea[placeholder="Tell the bot what to do each time"]', "Summarize this fixture only.");
-  await click("More options");
+  expect(await evaluate("document.querySelector('[role=dialog]').innerText")).not.toContain("More options");
   expect(await evaluate(`document.querySelector('${title}').value`)).toBe("Monthly close");
   await click("Call");
   const callOptions = await repeatOptions();
   for (const choice of ["monthly", "yearly", "cron"]) expect(callOptions).not.toContain(choice);
   await click("Routine");
-  expect(await evaluate("document.body.innerText")).toContain("Bot’s current setup");
-  expect(await evaluate("document.body.innerText")).toContain("Runs the whole job on the bot's cloud desktop");
-  expect(await evaluate("document.body.innerText")).toContain("including a self-hosted VPS");
+  const editor = await evaluate("document.querySelector('[role=dialog]').innerText");
+  for (const label of ["Bot’s current setup", "Runs the whole job on the bot's cloud desktop", "including a self-hosted VPS", "Post results to"]) expect(editor).not.toContain(label);
   expect(await repeatOptions()).toEqual(expect.arrayContaining(["monthly", "yearly", "cron"]));
-  // A one-time routine has no schedule to run beside, so it isn't offered.
-  expect(await evaluate(`${startupBox} === null`)).toBe(true);
+  expect(await retiredControls()).toBe(0);
   await select("Repeat", "monthly");
-  expect(await openOverlap()).toBe(true);
-  expect(await evaluate(`${startupBox}.checked`)).toBe(false);
-  expect(await evaluate(`(() => { ${startupBox}.click(); return ${startupBox}.checked; })()`)).toBe(true);
-  expect(await evaluate('document.querySelector(\'select[aria-label="If the previous run is still working"]\').value')).toBe("skip");
-  await select("If the previous run is still working", "queue");
+  expect(await retiredControls()).toBe(0);
   await select("Day of month", "L");
   await fill('input[type="time"]', "09:00");
   await fill('input[list="routine-time-zones"]', "UTC");
   await expect.poll(() => evaluate('document.querySelectorAll(\'[aria-label="Next scheduled runs"] time\').length')).toBe(3);
   await evaluate('document.querySelector(\'[aria-label="Next scheduled runs"]\').scrollIntoView({ block: "center" })');
   await ui("screenshot", "--out", `${fixture!.logPath}.cron-monthly.png`);
-  expect(await openOverlap()).toBe(true);
-  await ui("screenshot", "--out", `${fixture!.logPath}.routine-overlap.png`);
+  expect(await retiredControls()).toBe(0);
   await select("Repeat", "cron");
   expect(await evaluate('document.querySelector(\'input[placeholder="0 9 1 * *"]\').value')).toBe("0 9 L * *");
   await fill('input[placeholder="0 9 1 * *"]', "0 9 31 2 *");
@@ -91,19 +84,19 @@ afterAll(() => waitForExit(child, { signal: "SIGINT", graceMs: 30_000 }));
   await click("Save");
   await expect.poll(routines).toHaveLength(1);
   const monthly = (await routines())[0];
-  expect(monthly).toMatchObject({ name: "Monthly close", overlap: "queue", runOnStartup: true, prompt: "Summarize this fixture only.", schedule: { type: "cron", expression: "0 9 L * *", timeZone: "UTC" } });
+  expect(monthly).toMatchObject({ name: "Monthly close", prompt: "Summarize this fixture only.", schedule: { type: "cron", expression: "0 9 L * *", timeZone: "UTC" } });
+  const legacy = await fetch(`${fixture.url}/api/routines/${monthly.id}`, { method: "PATCH", headers: { "content-type": "application/json", origin: fixture.url }, body: JSON.stringify({ overlap: "queue", runOnStartup: true }) });
+  expect(legacy.ok).toBe(true);
+  expect((await legacy.json()).routine).toMatchObject({ overlap: "queue", runOnStartup: true });
   await click("Monthly close");
   await click("Edit");
   expect(await evaluate("document.querySelector('select[aria-label=Repeat]').value")).toBe("monthly");
-  expect(await evaluate('document.querySelector(\'select[aria-label="If the previous run is still working"]\').value')).toBe("queue");
-  expect(await openOverlap()).toBe(true);
-  expect(await evaluate(`${startupBox}.checked`)).toBe(true);
-  await select("If the previous run is still working", "skip");
+  expect(await retiredControls()).toBe(0);
   await select("Repeat", "yearly");
   await select("Month", "2"); await select("Day of month", "29");
   await click("Save");
   await expect.poll(async () => (await routines()).find(routine => routine.id === monthly.id)?.schedule).toEqual({ type: "cron", expression: "0 9 29 2 *", timeZone: "UTC" });
-  expect((await routines()).find(routine => routine.id === monthly.id)?.overlap).toBeUndefined();
+  expect((await routines()).find(routine => routine.id === monthly.id)?.overlap).toBe("queue");
   expect((await routines()).find(routine => routine.id === monthly.id)?.runOnStartup).toBe(true);
 
   // The API models a bot-created arbitrary schedule. Editing only its title

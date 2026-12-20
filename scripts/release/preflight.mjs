@@ -65,7 +65,7 @@ const priorityFlows = [
     files: ["server/browser/form-workflow.test.ts", "server/browser/engines.test.ts", "server/drivers/chat-mcp-tools.test.ts"] },
   { source: /^server\/(?:skill-request-card|drivers\/(?:browser-progress|pi-visible-reply|pi-agent|pi-tool-policy))\.ts$/,
     files: ["server/drivers/pi-visible-reply.test.ts"] },
-  { source: /^(?:electron\/(?:updater(?:-coordinator)?|update-(?:stage|ready|work))\.mjs|server\/update-work\.ts|electron-builder\.release\.yml|scripts\/release\/(?:update-stage\.nsh|(?:stage-manifest|stage-receipt|prepare-release|verify-upgrade)\.mjs))$/,
+  { source: /^(?:electron\/(?:updater(?:-coordinator)?|update-(?:stage|ready|work))\.mjs|server\/update-work\.ts|electron-builder\.release\.yml|scripts\/release\/(?:update-stage\.nsh|(?:stage-manifest|stage-receipt|prepare-release|verify-upgrade|upgrade-companion)\.mjs))$/,
     files: ["electron/updater.test.mjs", "electron/update-stage.test.mjs", "server/update-work.test.ts", "src/components/UpdateIndicator.test.ts", "src/components/AppSettingsRows.updates.dom.test.ts", "src/components/UpdateBanner.test.ts", "src/components/SidebarProfileMenu.updates.test.ts"] },
   { source: /^(?:server\/(?:native-office-mcp|native-office\/(?:tmeet(?:-connection)?|cli|connections)|routes\/native-office|drivers\/chat-mcp-tools|connector-capabilities)|shared\/native-office|src\/components\/NativeOfficeCard)\.tsx?$/,
     files: ["server/native-office/tmeet.test.ts", "server/native-office/tmeet.e2e.test.ts", "src/components/NativeOfficeCard.dom.test.ts", "src/components/PluginsPanel.native.test.ts"] },
@@ -74,6 +74,10 @@ const priorityFlows = [
   { source: /^(?:server\/(?:(?:routes\/)?setup-request|setup-mode|initial-greeting)|src\/components\/SetupOffer)\.tsx?$/,
     files: ["server/setup-request.test.ts", "server/routes/setup-request.test.ts", "server/setup-mode.test.ts", "server/initial-greeting.test.ts",
       "server/steer-queue.test.ts", "src/components/SetupOffer.test.ts", "src/components/Composer.simple.test.ts", "server/index.test.ts"] },
+  { source: /^src\/components\/(?:RoutineCalendarPage\.tsx|routines\/(?:cron-editor\.ts|CronScheduleFields\.tsx))$/,
+    files: ["src/components/RoutineCalendarPage.simple.test.ts", "src/components/routines/cron-editor.test.ts", "scripts/testing/cron-routines-ui.e2e.test.ts", "src/components/bot-panel/OverviewRoutines.dom.test.ts"] },
+  { source: /^(?:src\/(?:components\/(?:RoutineCalendarPage|Composer|ComposerAttachments)|state\/store)\.tsx|src\/lib\/(?:drafts|composer-attachments)\.ts|server\/routes\/bot-messages\.ts)$/,
+    files: ["src/components/RoutineCalendarPage.simple.test.ts", "src/components/Composer.simple.test.ts", "server/routes/bot-messages-apps.test.ts", "server/routine-change.e2e.test.ts"] },
   { source: /^(?:server\/(?:index|routine-requests|routine-change|direct-apply|routes\/limit-resets|limit-reset-requests|drivers\/agents-call-triggers)|shared\/(?:routine-request|approval-mode|new-bot-defaults))\.ts$/,
     files: ["server/limit-reset-requests.test.ts", "server/limit-reset.e2e.test.ts", "server/bot-capabilities.e2e.test.ts", "server/trigger-instructions.e2e.test.ts", "server/index.test.ts"] },
   { source: /^server\/(?:index|routine-unanswered-wait|runtime-roots|routes\/(?:threads|routines)|phone-shared-vm|agents-turn)\.ts$/,
@@ -82,6 +86,8 @@ const priorityFlows = [
     files: ["src/components/GroupView.render-count.test.ts"] },
   { source: /^(?:server\/(?:desktop-apps\/(?:officeace-renderer|peer-bridge|peer-host|peer-coding|peer-connection|peer-control-query|discovery)|host\/local-apps)|shared\/desktop-(?:apps|peer)|src\/components\/(?:DesktopPeerCard|DesktopAppCard))\.tsx?$/,
     files: ["server/desktop-apps/officeace.test.ts", "server/desktop-apps/peer-bridge.test.ts", "server/desktop-apps/discovery.e2e.test.ts", "src/components/DesktopAppCard.dom.test.ts"] },
+  { source: /^server\/desktop-apps\/workbuddy-(?:bridge|renderer|control|coding)\.ts$/,
+    files: ["server/desktop-apps/workbuddy-bridge.test.ts", "server/desktop-apps/workbuddy-control.test.ts", "server/desktop-apps/coding-read-access.test.ts", "src/components/WorkBuddyCard.dom.test.ts", "src/lib/application-sessions.test.ts", "src/components/ApplicationSessions.dom.test.ts"] },
   { source: /^(?:server\/(?:desktop-apps\/(?:workbuddy-local|workbuddy-control|workbuddy-coding|peer-host|peer-connection|peer-coding|peer-checkin-connection)|host\/local-apps|connector-capabilities|drivers\/pi-agent)|shared\/(?:workbuddy-local|desktop-peer)|src\/components\/(?:WorkBuddyCard|DesktopPeerCard|DesktopConnectionScope))\.tsx?$/,
     files: ["server/workbuddy-local.e2e.test.ts", "server/peer-checkin.e2e.test.ts", "server/desktop-apps/peer-connection.test.ts", "server/desktop-apps/workbuddy-control.test.ts", "server/desktop-apps/workbuddy-local.test.ts", "server/desktop-apps/coding-read-access.test.ts", "server/connector-capabilities.test.ts", "src/components/WorkBuddyCard.dom.test.ts", "src/components/DesktopPeerCard.dom.test.ts"] },
   { source: /^server\/(?:desktop-apps\/peer-checkin[^/]*|testing\/fake-peer-checkin)\.ts$/,
@@ -104,7 +110,9 @@ const impactChecks = [
     files: ["server/routine-authorization.e2e.test.ts", "server/routine-batch.e2e.test.ts", "server/routine-change.e2e.test.ts", "server/pi-tool-review.e2e.test.ts", "src/components/routines/RoutineAuthorization.dom.test.ts"] },
   { source: /^(?:server\/drivers\/pi-agent\.ts|src\/(?:components\/ApprovalReviewRow\.tsx|lib\/approval-reviews\.ts))$/,
     files: ["src/lib/approval-reviews.test.ts", "src/components/ToolApprovalCard.dom.test.ts", "server/pi-tool-review.e2e.test.ts"] },
-  { source: /^server\/(?:github\/repository-queries|drivers\/(?:github-read-plan|pi-agent|pi-tool-review|chat-mcp-tools)|mcp-remote-proxy)\.ts$/,
+  { source: /^(?:electron\/github-mcp-network\.mjs|server\/browser\/egress\/(?:desktop-proxy|gate|registry)\.ts)$/,
+    files: ["server/github/mcp-network.test.ts", "server/browser/egress/gate.test.ts", "server/browser/egress/registry.test.ts"] },
+  { source: /^server\/(?:(?:github\/(?:repository-queries|owned-repositories)|drivers\/(?:github-read-plan|pi-agent|pi-tool-review|chat-mcp-tools)|mcp-remote-proxy)\.ts|testing\/github-transport\.mjs)$/,
     files: ["server/github/repository-queries.test.ts", "server/github/repository-queries.e2e.test.ts", "server/drivers/github-read-plan.test.ts",
       "server/drivers/pi-agent.test.ts", "src/lib/approval-reviews.test.ts", "src/components/ToolApprovalCard.dom.test.ts"] },
   { source: /^(?:server\/(?:mcp-(?:remote-proxy|directory)|drivers\/(?:chat-mcp-tools|chat-mcp-options|pi-agent|pi-tool-policy|pi-tool-review|remote-tool-review))|shared\/outbound)\.ts$/,
@@ -112,9 +120,9 @@ const impactChecks = [
   { source: /^src\/components\/(?:TriggersPage|automations\/RoutineUpgradeList|announcements\/UpgradeHighlights|inbox\/InboxPanel|routines\/Routine(?:UpgradeNotice|StatePanel|Authorization))\.tsx$/,
     files: ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
       "src/components/RoutineCalendarPage.simple.test.ts", "src/components/routines/RoutineStatePanel.dom.test.ts", "src/components/routines/RoutineAuthorization.dom.test.ts"] },
-  { source: /^(?:electron\/desktop-prefs\.(?:mjs|d\.mts)|src\/components\/announcements\/UpgradeHighlights\.tsx|src\/assets\/whats-new\/(?:memory|routine|vault|calendar|connections|codex-status|memory-filter)\.webp)$/,
+  { source: /^(?:electron\/desktop-prefs\.(?:mjs|d\.mts)|src\/components\/announcements\/UpgradeHighlights\.tsx|src\/assets\/whats-new\/(?:memory|routine|vault|calendar|connections|codex-status|memory-filter|management|github)\.webp)$/,
     files: ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/VaultSettings.test.ts", "src/components/RoutineCalendarPage.simple.test.ts",
-      "src/components/PluginsPanel.native.test.ts", "src/components/bot-panel/MemoryPage.dom.test.ts", "src/components/SidebarPopoverMenu.anchored.test.ts"] },
+      "src/components/PluginsPanel.native.test.ts", "src/components/McpServersPanel.hosted.test.ts", "src/components/bot-panel/MemoryPage.dom.test.ts", "src/components/SidebarPopoverMenu.anchored.test.ts"] },
   { source: /^(?:electron\/(?:desktop-prefs|startup-cache-eviction|main)\.mjs|src\/components\/(?:AppNotices|announcements\/UpgradeHighlights|routines\/RoutineUpgradeNotice)\.tsx)$/,
     files: ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/announcements/AnnouncementsPage.test.ts",
       "src/components/notice-dialogs.test.ts", "src/lib/corner-popup.test.ts", "src/components/UpdateBanner.updated.test.ts",
@@ -237,6 +245,9 @@ export function preflightSteps(files, base, platform = process.platform, changed
   const routine = selected.filter(file => file === "server/automation-reports.e2e.test.ts" || file === "server/main-thread.e2e.test.ts");
   const affected = selected.filter(file => !routine.includes(file));
   const nodeTests = (changedFiles ?? []).filter(file => file.endsWith(".node-test.mjs") && !RELEASE_TOOL_TESTS.includes(file) && !(groups.includes("feedback") && FEEDBACK_TESTS.includes(file)));
+  const updateLocks = "electron/update-locks.node-test.mjs";
+  if (platform === "win32" && !nodeTests.includes(updateLocks) && (!files || files.some(file =>
+    /^(?:server\/desktop-apps\/workbuddy-(?:bridge|pipe-worker)\.ts|native\/file-guard\/Program\.cs|electron\/(?:main|update-stage|update-ready)\.mjs|scripts\/release\/(?:update-stage\.nsh|(?:verify-upgrade|upgrade-companion)\.mjs))$/.test(file)))) nodeTests.push(updateLocks);
   const delegatedBudget = groups.includes("budget")
     ? ["server/direct-coordination.e2e.test.ts", "server/comms.test.ts"].filter(file => !affected.includes(file)) : [];
   return [

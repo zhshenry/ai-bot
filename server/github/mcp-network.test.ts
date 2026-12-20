@@ -11,6 +11,22 @@ import { SERVER_ROOT } from "../proxy-paths.ts";
 import { brokeredServer } from "../bot-box/broker-probe.ts";
 import { probeMcpServer } from "../mcp-probe.ts";
 import { desktopGrant, remoteFetch, remoteRoute, networkProblem } from "./mcp-network.ts";
+import { browserProxy } from "../browser/egress/desktop-proxy.ts";
+
+it("resolves browser proxy decisions over a dedicated grant without fetching the page", async () => {
+  const { startGithubMcpNetwork } = await import(pathToFileURL(join(SERVER_ROOT, "../electron/github-mcp-network.mjs")).href);
+  const network = { fetch: vi.fn(), resolveProxy: vi.fn(async () => "PROXY corp.invalid:3128; DIRECT") };
+  const pipe = await startGithubMcpNetwork(network);
+  try {
+    const target = { host: "github.com", port: 443 };
+    expect(await browserProxy(target, {}, pipe.id)).toEqual({ host: "corp.invalid", port: 3128, protocol: "http:" });
+    network.resolveProxy.mockResolvedValue("DIRECT");
+    expect(await browserProxy(target, {}, pipe.id)).toBeNull();
+    network.resolveProxy.mockResolvedValue("PROXY user:secret@host:999");
+    await expect(browserProxy(target, {}, pipe.id)).rejects.toThrow("No proxy decision");
+    expect(network.fetch).not.toHaveBeenCalled();
+  } finally { pipe.close(); }
+});
 
 const url = HOSTED_MCP_ENDPOINTS.github;
 const server = { url, headers: { Authorization: "Bearer disposable" }, type: "http" as const, enabled: true };

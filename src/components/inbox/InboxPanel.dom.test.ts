@@ -12,7 +12,7 @@ vi.mock("../../state/api", () => ({
     if (path === "/api/bots/helper/read") return {};
     const done = /^\/api\/inbox\/([\w-]+)\/done$/.exec(path);
     if (done && server.view) server.view = { ...server.view, rows: server.view.rows.map((row) => (row.id === done[1] ? { ...row, tab: "done", unread: false } : row)) };
-    if (path === "/api/inbox/read-all" && server.view) server.view = { ...server.view, rows: server.view.rows.map((row) => (row.tab !== "info" ? row : row.unread && row.kind === "result"
+    if (path === "/api/inbox/read-all" && server.view) server.view = { ...server.view, rows: server.view.rows.map((row) => (row.tab !== "info" || !JSON.parse(String(init?.body)).ids.includes(row.id) ? row : row.unread && row.kind === "result"
       ? { ...row, unread: false, tab: "done" }
       : { ...row, unread: false })) };
     if (path.endsWith("/read") && server.view) server.view = { ...server.view, rows: server.view.rows.map(row => path === "/api/inbox/" + row.id + "/read" ? { ...row, unread: false } : row) };
@@ -55,6 +55,21 @@ afterEach(() => {
 });
 
 describe("the inbox panel", () => {
+  it("keeps the center list in place while reading and marks only the selected bot's news", async () => {
+    const center = { query: "", matches: (id?: string) => id === "reporter", routineIds: new Set<string>() };
+    await mount(createElement(InboxPanel, { center }));
+    expect(document.querySelector("[data-inbox-row=line-question]")).toBeNull();
+    await click("[data-inbox-row=line-approval] button");
+    expect(document.querySelector("[data-task-detail] [data-inbox-reading=line-approval]")).not.toBeNull();
+    expect(document.querySelector("[data-inbox-row=line-approval][data-selected]")).not.toBeNull();
+    expect(currentInboxPanel().open).toBe(false);
+    await click("[data-inbox-mark-all]");
+    expect(server.calls.find(call => call.path === "/api/inbox/read-all")?.body).toEqual({ ids: [reportRow.id] });
+    expect(currentInbox()?.rows.find(row => row.id === messageRow.id)?.unread).toBe(true);
+    expect(currentInbox()?.rows.find(row => row.id === approvalRow.id)?.tab).toBe("needs-you");
+    await act(async () => shown(inboxView([messageRow])));
+    expect(document.querySelector("[data-task-detail]")).toBeNull();
+  });
   it("is one list, newest first, with a dot on what waits on the person and no tabs, and reads one line in full", async () => {
     openInbox();
     await mount(createElement(InboxPanel));

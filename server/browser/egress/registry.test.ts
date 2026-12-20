@@ -107,6 +107,16 @@ describe("one gate per browser session", () => {
     expect(egress({ localNetwork: true }).rules().localNetwork).toBe(true);
   });
 
+  it("reports desktop DNS failure once, without identifying the requested host", async () => {
+    const desktop = new BrowserEgress();
+    desktop.configure({ host: "desktop", config: () => undefined, resolve: async () => [] });
+    try {
+      expect(await socksCode(await desktop.open("browser"), "hidden.invalid", 443)).toBe(4);
+      expect(desktop.takeNotice("browser")).toBe("Browser DNS lookup failed.");
+      expect(desktop.takeNotice("browser")).toBeNull();
+    } finally { await desktop.close(); }
+  });
+
   it("turns a session's refusals into one page-health line, once", async () => {
     const value = egress();
     const port = await value.open("bot-1");

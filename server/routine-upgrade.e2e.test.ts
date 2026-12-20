@@ -63,5 +63,18 @@ it("upgrades only prior local schedules, keeps newer progress and waits once for
     const input = lines.find((line: any) => line.role === "user").text;
     expect(input).toContain("routine_state_read");
     expect(input).not.toContain("repo-watch-state.json");
+    const second = "/api/routines/" + other.id;
+    const proof = await request("GET", second + "/authorization");
+    const edit = { updatedAt: proof.updatedAt, fingerprint: proof.fingerprint, prompt: proof.effective + " 只查公开提交。" };
+    await request("PATCH", second + "/authorization", edit, 409);
+    const imported = await request("POST", second + "/state?upgrade=" + other.updatedAt, { action: "import", revision: null, state: '{"cursor":7}', alerts: "" });
+    await request("PATCH", second + "/authorization", { ...edit, updatedAt: 0 }, 409);
+    await request("PATCH", second + "/authorization", { ...edit, prompt: " " }, 400);
+    expect((await request("GET", second + "/authorization")).authorized).toBe(false);
+    expect((await request("PATCH", second + "/authorization", edit)).authorized).toBe(true);
+    const updated = (await request("GET", "/api/routines")).routines.find((row: any) => row.id === other.id);
+    expect(updated).toMatchObject({ prompt: edit.prompt, schedule: other.schedule, enabled: other.enabled });
+    expect(await request("GET", second + "/state")).toEqual(imported);
+    await request("PATCH", second + "/authorization", edit, 409);
   } finally { await fixture.close(); }
 }, hostTimeout(150000));

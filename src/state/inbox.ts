@@ -118,12 +118,12 @@ export function readInboxRow(row: Pick<InboxRow, "id" | "unread">): void {
 const marking = store(false);
 export const useInboxMarkingAll = (): boolean => useSyncExternalStore(marking.subscribe, marking.get, marking.get);
 
-export async function markAllInboxRead(): Promise<boolean> {
+export async function markAllInboxRead(ids?: readonly string[]): Promise<boolean> {
   if (marking.get()) return false;
   const view = list.get();
   const seq = ++sent;
   marking.set(true);
-  return api<InboxView>("/api/inbox/read-all", { method: "POST", body: JSON.stringify({ ids: view?.rows.filter((row) => row.tab === "info" && row.unread).map((row) => row.id) ?? [] }), background: true }).catch(() => null).then((next) => {
+  return api<InboxView>("/api/inbox/read-all", { method: "POST", body: JSON.stringify({ ids: ids ?? view?.rows.filter((row) => row.tab === "info" && row.unread).map((row) => row.id) ?? [] }), background: true }).catch(() => null).then((next) => {
     marking.set(false);
     if (next && Array.isArray(next.rows)) {
       const stale = seq < shown;

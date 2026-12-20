@@ -23,9 +23,11 @@ const NO_BOTS: Bot[] = [];
 
 /** The schedules (and scheduled calls) on a week or day grid. An automation opens the same panel as the list; a call
  * keeps its own details. */
-export function AutomationsCalendar({ botFilter, department = "all", selectedAutomationId, onOpenAutomation, onOpenRoom }: {
+export function AutomationsCalendar({ botFilter, department = "all", selectedAutomationId, query = "", onOpenOccurrence, onOpenAutomation, onOpenRoom }: {
   botFilter: string;
   department?: string;
+  query?: string;
+  onOpenOccurrence?: (id: string, runId?: string) => void;
   selectedAutomationId?: string | null;
   onOpenAutomation: (id: string) => void;
   onOpenRoom: (id: string) => void;
@@ -67,20 +69,28 @@ export function AutomationsCalendar({ botFilter, department = "all", selectedAut
         ? item.call.botIds.some((id) => botInDepartment(botOf(id), department))
         : botInDepartment(botOf(item.routine?.botId ?? item.run?.botId), department))
       .filter((item) => botFilter === "all" || (item.kind === "call" ? item.call.botIds.includes(botFilter) : (item.routine?.botId ?? item.run?.botId) === botFilter))
+      .filter(item => !query || (item.kind === "call"
+        ? [item.call.name, ...item.call.botIds.map(id => botOf(id)?.name)]
+        : [item.routine?.name, item.run?.routineName, botOf(item.routine?.botId ?? item.run?.botId)?.name]).join(" ").toLowerCase().includes(query))
       .sort((left, right) => left.at - right.at);
-  }, [routines, routineRuns, bots, calls, rangeStart, rangeEnd, botFilter, department]);
+  }, [routines, routineRuns, bots, calls, rangeStart, rangeEnd, botFilter, department, query]);
 
+  const [occurrence, chooseOccurrence] = useState<string>();
   const liveSelected = selected?.kind === "call"
     ? (() => { const call = calls.find((candidate) => candidate.id === selected.call.id); return call ? { ...selected, call } : null; })()
     : null;
   const openItem = (item: CalendarEventItem) => {
-    if (item.kind === "call") { setSelected(item); return; }
+    if (item.kind === "call") { setSelected(item); onOpenOccurrence?.(""); return; }
     setSelected(null);
     const id = item.routine?.id ?? item.run?.routineId;
-    if (id) onOpenAutomation(id);
+    chooseOccurrence(item.id);
+    if (id) {
+      if (onOpenOccurrence) onOpenOccurrence(id, item.run?.id);
+      else onOpenAutomation(id);
+    }
   };
   const openRun = (run: RoutineRun) => onOpenAutomation(run.routineId);
-  const selectedId = liveSelected?.id ?? items.find((item) => item.kind === "routine" && (item.routine?.id ?? item.run?.routineId) === selectedAutomationId)?.id;
+  const selectedId = liveSelected?.id ?? items.find(item => item.id === occurrence && item.kind === "routine" && (item.routine?.id ?? item.run?.routineId) === selectedAutomationId)?.id ?? items.find((item) => item.kind === "routine" && (item.routine?.id ?? item.run?.routineId) === selectedAutomationId)?.id;
   const upsertCall = (call: CalendarCall) => setCalls((current) => current.some((candidate) => candidate.id === call.id) ? current.map((candidate) => candidate.id === call.id ? call : candidate) : [call, ...current]);
   const moveEvent = async (dragged: { kind: EventKind; id: string; at: number }, nextAt: number) => {
     if (nextAt === dragged.at) return;

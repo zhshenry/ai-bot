@@ -18,6 +18,9 @@ const approvedHighlights = [{
   id: "memory-routines-v1", first: "0.2.4-rc.10", version: "0.2.4", through: "0.2.5",
   items: ["memory", "routines", "vault", "calendar", "connections", "codex", "filter"],
   carry: ["memory", "routines", "vault", "connections"],
+}, {
+  id: "apps-github-v1", first: "0.2.4-rc.11", version: "0.2.4",
+  items: ["management", "github"],
 }];
 const releaseVersion = /^\d+\.\d+\.\d+(?:-rc\.[1-9]\d*)?$/;
 
@@ -30,21 +33,25 @@ export function selectHighlights(batches, history, from, to) {
   const eligible = batches.filter(group => !isNewerVersion(group.first, to)
     && (group.version === version || group.through === version));
   eligible.sort((a, b) => isNewerVersion(a.first, b.first) ? -1 : isNewerVersion(b.first, a.first) ? 1 : 0);
+  const splitRC = eligible.filter(group => group.version === version).length > 1;
+  const currentVersion = splitRC ? eligible[0].first : version;
   for (const group of eligible) {
-    const older = group.version !== version;
-    if (older && previousVersion && previousVersion !== group.version) continue;
-    if (older) previousVersion = group.version;
+    const label = splitRC ? group.first : group.version;
+    const older = label !== currentVersion;
+    if (older && previousVersion && previousVersion !== label) continue;
+    if (older) previousVersion = label;
     const due = history[group.id] === false || (history[group.id] === undefined && isNewerVersion(group.first, from));
     for (const key of group.items) {
-      if (claimed.has(key)) continue;
-      claimed.add(key);
-      if (!due || (older && !group.carry?.includes(key))) continue;
+      const feature = key === "management" ? "connections" : key;
+      if (claimed.has(feature)) continue;
+      claimed.add(feature);
+      if (!due || (group.version !== version && !group.carry?.includes(key))) continue;
       items.push(key);
       if (older) previous.push(key);
     }
     if (due) ids.push(group.id);
   }
-  if (items.length) return { id: ids.join("+"), version, items, previous, ...(previous.length ? { previousVersion } : {}) };
+  if (items.length) return { id: ids.join("+"), version: currentVersion, items, previous, ...(previous.length ? { previousVersion } : {}) };
 }
 
 /** A card from the project's announcements file someone closed (src/lib/announcements.ts), and the last day a sponsor's

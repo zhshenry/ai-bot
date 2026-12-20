@@ -1,7 +1,8 @@
+import { RunContent } from "./TaskRuns";
 import { useState } from "react";
 import { Check, Copy, Pause, Pencil, Play, RotateCw, Trash2, X } from "lucide-react";
 
-import { automationStatus, automationSubtitle, capital, lastReceived, lastWhen, runLine, STATUS_WORD, webhookCalls, type Automation } from "@/lib/automations";
+import { automationStatus, automationSubtitle, capital, lastReceived, lastWhen, runAwaitingAnswer, runLine, STATUS_WORD, webhookCalls, type Automation } from "@/lib/automations";
 import { cn } from "@/lib/cn";
 import { copyText } from "@/lib/copy-text";
 import { t } from "@/lib/i18n";
@@ -15,7 +16,9 @@ import { useMinuteTick } from "@/lib/minute-tick";
 const RECENT = 5;
 const BUTTON = "flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-medium disabled:opacity-50";
 
-export function AutomationPanel({ automation, sentence, onClose, onEdit, onDeleted }: {
+export function AutomationPanel({ automation, sentence, onClose, onEdit, onDeleted, occurrence, onLogs }: {
+  occurrence?: string | null;
+  onLogs?: () => void;
   automation: Automation;
   sentence: string;
   onClose: () => void;
@@ -26,7 +29,10 @@ export function AutomationPanel({ automation, sentence, onClose, onEdit, onDelet
   const state = useStoreSelector((s) => ({ bots: s.bots, config: s.config, webhookAttempts: s.webhookAttempts, webhookIngress: s.webhookIngress, webhooks: s.webhooks }), sameFields);
   const visibleRuns = automation.runs.filter((run, index) => index < RECENT || (isRoutineProblemRun(run) && !isCountedSkip(run)));
   const actions = useAllAutomationActions();
+  const waiting = runAwaitingAnswer(automation.runs);
+  const selectedRun = occurrence === undefined ? waiting : automation.runs.find(run => run.id === occurrence);
   const status = automationStatus(automation);
+  const fix = <FixButton automation={automation} status={status} actions={actions} onEdit={onEdit} />;
   const webhook = automation.kind === "webhook" ? state.webhooks.find((candidate) => candidate.id === automation.id) : undefined;
   const credential = webhook ? loadWebhookCredentials(webhookCredentialStore())[webhook.id] : undefined;
   const receiving = state.webhookIngress?.available !== false;
@@ -58,13 +64,14 @@ export function AutomationPanel({ automation, sentence, onClose, onEdit, onDelet
       </div>
 
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-4">
-        <div className="flex flex-wrap items-center gap-2 text-[13px]" data-automation-status={status.state}>
+        {status.fix !== "answer" && <div className="flex flex-wrap items-center gap-2 text-[13px]" data-automation-status={status.state}>
           <StatusMark status={status} />
           <span className={cn("font-medium", status.state === "needs-you" ? "text-warning" : "text-ink")}>{statusWord}</span>
           {reason && <span className="min-w-0 text-ink-secondary">{reason}</span>}
-          <FixButton automation={automation} status={status} actions={actions} onEdit={onEdit} />
-        </div>
+          {fix}
+        </div>}
 
+        {selectedRun && <section className="space-y-3 rounded-xl border border-hairline/50 bg-app p-3"><RunContent key={selectedRun.id} run={selectedRun} waitingActions={status.fix === "answer" && selectedRun.id === waiting?.id && fix} onClose={onClose} /></section>}
         {webhook && (
           <section className="rounded-xl border border-hairline/45 bg-inset/50 p-3.5">
             <h3 className="text-[13px] font-medium text-ink">{t("automations.address.title")}</h3>
@@ -118,7 +125,7 @@ export function AutomationPanel({ automation, sentence, onClose, onEdit, onDelet
 
 
         <section>
-          <h3 className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-ink-tertiary">{t("automations.panel.recent")}</h3>
+          <h3 className="mb-2 text-[12px] font-semibold uppercase tracking-wider text-ink-tertiary">{t("automations.panel.recent")}{onLogs && <button type="button" className="float-end font-normal text-accent-text" onClick={onLogs}>{t("routines.drawer.allRuns")}</button>}</h3>
           {automation.runs.length === 0
             ? <p className="text-[13px] text-ink-secondary">{t("automations.panel.noRuns")}</p>
             : <ul className="space-y-1">{visibleRuns.map((run) => {

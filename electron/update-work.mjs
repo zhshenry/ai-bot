@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 
-export function checkUpdateWork(server, busy, lock) {
+export async function checkUpdateWork(server, busy, lock, canSwitchDirectory) {
+  if (lock && canSwitchDirectory && !await canSwitchDirectory()) return { tasks: [], installBlocked: true };
   const child = server();
   if (busy()) return Promise.resolve({ tasks: [{ id: "desktop", kind: "desktop" }] });
   if (!child) return Promise.reject(new Error("Local service unavailable"));

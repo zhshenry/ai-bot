@@ -18,7 +18,7 @@ export function storedGrantSpec(name: string, raw: unknown): McpServerSpec | nul
   const parsed = parseStoredMcpServer(name, raw);
   if (!parsed.ok) return null;
   return isRemoteMcpServer(parsed.server)
-    ? { type: parsed.server.type, url: parsed.server.url, headers: parsed.server.headers }
+    ? { type: parsed.server.type, url: parsed.server.url, headers: parsed.server.headers, ...(parsed.server.githubRepositories && { githubRepositories: true }) }
     : { command: parsed.server.command, args: parsed.server.args, env: parsed.server.env };
 }
 

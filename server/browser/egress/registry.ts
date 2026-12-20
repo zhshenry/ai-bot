@@ -8,6 +8,7 @@ import { FLEET_FIRST_PORT, FLEET_PORT_STRIDE } from "../../fleet.ts";
 import { botEngineSessions } from "../../procs.ts";
 import { openGate, resolveTarget, type EgressGate, type GateTarget, type GateUpstream, type ResolvedAddress } from "./gate.ts";
 import { opensFromHome } from "./home-sites.ts";
+import { browserProxy } from "./desktop-proxy.ts";
 import { ListenerOwnership } from "./ownership.ts";
 import { allowList, parseSocks5Proxy, REFUSAL_TEXT, refusalFor, type BrowserEgressConfig, type EgressHost, type EgressRules, type Refusal } from "./policy.ts";
 import { opensReddit, REDDIT_REFUSAL, refusesReddit } from "./reddit.ts";
@@ -114,6 +115,7 @@ export class BrowserEgress {
   private readonly gates = new Map<string, Promise<EgressGate>>();
   private readonly ports = new Map<string, number>();
   private readonly blocked = new Map<string, Blocked[]>();
+  private readonly failures = new Map<string, string>();
   /** Sessions told those sites load from My Cloud's own connection, until the computer is back. */
   private readonly toldAway = new Map<string, { kind: "away" | "unshared"; text: string }>();
 
@@ -172,7 +174,14 @@ export class BrowserEgress {
         decide: (target, addresses) => refusalFor(target, addresses, this.rules()),
         onRefusal: (target, reason) => this.note(session, target, reason as Refusal),
         resolve: this.setup.resolve,
-        upstreamProxy: () => parseSocks5Proxy(this.setup?.config()?.proxy),
+        upstreamProxy: target => parseSocks5Proxy(this.setup?.config()?.proxy) ?? (this.setup?.host === "desktop" ? browserProxy(target) : null),
+        onNetworkFailure: this.setup.host !== "desktop" ? undefined : reason => this.failures.set(session, {
+          dns: "Browser DNS lookup failed.",
+          timeout: "Browser proxy connection timed out.",
+          tls: "Browser proxy TLS certificate verification failed.",
+          proxy: "Browser proxy lookup or tunnel failed.",
+          "proxy-auth": "The browser proxy requires authentication (407).",
+        }[reason]),
         upstream: (target) => !this.setup?.config()?.proxy && opensFromHome(target.host) ? this.through(session) : null,
         port: this.ports.get(session),
       });
@@ -187,6 +196,7 @@ export class BrowserEgress {
 
   /** Closes `session`'s listener: its browser has ended, so nothing connects through it until the next open. */
   async release(session: string): Promise<void> {
+    this.failures.delete(session);
     const gate = this.gates.get(session);
     if (!gate) return;
     this.gates.delete(session);
@@ -212,6 +222,9 @@ export class BrowserEgress {
     const away = told?.text;
     if (told) told.text = "";
     const lines = away ? [away] : [];
+    const failure = this.failures.get(session);
+    this.failures.delete(session);
+    if (failure) lines.push(failure);
     if (list?.length) {
       const shown = list.slice(0, NOTICE_SHOWN).map((entry) => `${JSON.stringify(entry.target)} (blocked: ${REFUSAL_TEXT[entry.reason] ?? "not allowed"})`);
       const more = list.length > NOTICE_SHOWN ? ` and ${list.length - NOTICE_SHOWN} more` : "";
@@ -225,6 +238,7 @@ export class BrowserEgress {
     const gates = [...this.gates.values()];
     this.gates.clear();
     this.toldAway.clear();
+    this.failures.clear();
     await Promise.all(gates.map((gate) => gate.then((opened) => opened.close(), () => undefined)));
   }
 }

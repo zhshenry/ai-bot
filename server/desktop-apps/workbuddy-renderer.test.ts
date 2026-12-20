@@ -59,6 +59,7 @@ test("rejects another account, project, session, unknown operation and malformed
 test.each(["5.12.2", "5.12.3", "5.13.1", "5.13.2"])("WorkBuddy %s accepts the verified named bridge without a version whitelist", async version => {
   const f = fixture(); f.page.workbuddyDesktop.appVersion = version;
   expect(await f.call("probe")).toEqual({ account: "fixture-user", version });
+  expect(f.native).toHaveBeenCalledOnce();
   expect(await f.call("inspect")).toMatchObject({ sessionId: "native-chat", model: "original" });
   expect(f.native.mock.calls.every(([channel]) => ["auth:getAccount", "session:get"].includes(channel))).toBe(true);
 });

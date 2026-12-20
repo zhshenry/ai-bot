@@ -50,7 +50,7 @@ export function updateReady({ prepare, checkWork, publish, failed }) {
     locked = () => {};
     const result = await checkWork(true).catch(unknown);
     if (signal.aborted) { result.release?.(); return false; }
-    if (result.tasks.length) {
+    if (result.installBlocked || result.tasks.length) {
       locked = undefined;
       tasks = result.tasks;
       blocked(tasks);

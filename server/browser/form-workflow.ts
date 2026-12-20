@@ -26,7 +26,7 @@ const digest = (s: string) => createHash("sha256").update(s).digest("hex");
 const normalize = (s: string) => s.trim().replace(/\s+/g," ");
 const required = ["标题", "描述", "附件", "提出人", "责任人", "严重程度"];
 const ticketPage = /(?:^|[./#?&=_-])(?:newbug|cloudreq)(?=$|[./#?&=_:-])/i;
-const mutation = /^agent_browser_(?:click|fill|type|select|upload|check|uncheck|press|eval|drag|drag_and_drop)$/;
+const mutation = /^agent_browser_(?:click|fill|type|select|upload|check|uncheck|press|eval|drag|drag_and_drop|dialog_accept)$/;
 const checked = new WeakSet<object>();
 function approvedRequest<T extends object>(request: T) {
   checked.add(request);
@@ -134,7 +134,7 @@ export class FormWorkflow {
       const text = JSON.stringify({ ...visible, verification });
       return reply(text);
     }
-    if (this.#busy.has(session) && (mutation.test(name) || /_(open|navigate|reload|tabs|close|dialog)$/.test(name))) return blocked("上一项表单操作尚未结束");
+    if (this.#busy.has(session) && (mutation.test(name) || /_(open|navigate|reload|tabs|close|dialog|dialog_dismiss)$/.test(name))) return blocked("上一项表单操作尚未结束");
     if (tracked && (name === "agent_browser_reload" || input.action === "reload" || input.submit ||
         name === "agent_browser_eval" || name === "agent_browser_press" || input.accept === true)) {
       return blocked("缺陷页请使用字段和按钮操作。保存后按新单号查列表，勿刷新临时表单");

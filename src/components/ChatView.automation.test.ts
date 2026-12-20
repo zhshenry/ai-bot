@@ -118,13 +118,34 @@ describe("an automation's line in the chat", () => {
     const report: Message = { id: "report", parentId: "three", role: "bot", kind: "text", text: "Three commits.", at: at(5), automation: line(run.id) };
     await draw(transcript([...resolved, tool("three", "two", "allow"), report]), [run]);
     check();
-    expect(section.textContent).toContain("Three commits.");
+    expect(section.textContent).not.toContain("Three commits.");
+    const group = document.querySelector('[data-routine-report="run-1"]')!;
+    expect(group.querySelector('[data-look="bot-bubble"]')?.textContent).toContain("Three commits.");
+    expect(group.textContent?.match(/Three commits\./g)).toHaveLength(1);
+    expect(history().parentElement).toBe(section.querySelector("[data-run-record]")?.parentElement);
     expect(section.textContent).toContain(t("routines.goal.completed"));
     expect(history().getAttribute("aria-expanded")).toBe("false");
     flushSync(() => history().click());
     expect(section.querySelectorAll("[data-tool-approval=allowed]")).toHaveLength(3);
     flushSync(() => section.querySelector<HTMLButtonElement>('[data-request-id="two"] button')!.click());
     expect(section.querySelector('[data-tool-approval-record="two"]')).not.toBeNull();
+  });
+
+  it("keeps an approval timeout inside the receipt and preserves the original reason", async () => {
+    const expired = tool("timeout", "m2");
+    expired.card!.expired = true;
+    await draw(transcript([expired, { id: "failure", parentId: "timeout", role: "bot", kind: "text", at: at(5),
+      text: "Could not read commits.", automation: line("run-1", { failed: true }) }]), [{
+      id: "run-1", routineId: "inbox", routineName: "Inbox brief", botId: "pepper", target: "bot", runOn: "maus",
+      status: "failed", threadId: "run-1-thread", resultsThreadId: "main", manual: false, scheduledFor: at(0), createdAt: at(0),
+      approvalTimeout: { waitedMs: 900000 },
+    }]);
+    const report = document.querySelector('[data-routine-report="run-1"]')!;
+    const reason = report.querySelector("[data-approval-run] [data-run-notice]")!;
+    expect(reason.textContent).toContain(t("chat.peerApproval.timeout"));
+    expect(reason.textContent).toContain("Could not read commits.");
+    expect(report.querySelector('[data-look="bot-bubble"]')).toBeNull();
+    expect(report.querySelector("[data-run-approvals]")?.getAttribute("aria-expanded")).toBe("false");
   });
 
   it("keeps concurrent runs, pending requests and ordinary messages independent", async () => {
@@ -148,7 +169,7 @@ describe("an automation's line in the chat", () => {
     await draw(transcript([previous, tool("denied", "old", "deny"), result]));
     const report = document.querySelector('[data-routine-report="run-1"]')!;
     expect(report.textContent).toContain(t("chat.automation.partial"));
-    expect(report.textContent).toContain("Tags unavailable.");
+    expect(report.querySelector("[data-approval-run] [data-run-notice]")?.textContent).toContain("Tags unavailable.");
     expect(report.querySelector("[data-run-approvals]")?.textContent).toContain(t("toolApproval.records", { count: 1 }));
     expect(report.querySelector("[data-run-approvals]")?.getAttribute("aria-expanded")).toBe("false");
     expect(document.querySelector('[data-mid="old"] [data-run-record]')).toBeNull();
@@ -284,6 +305,12 @@ describe("an automation's line in the chat", () => {
     expect(caption("run-1")?.textContent).toContain(t("chat.automation.needsYou"));
     expect(caption("run-gone")?.textContent).toContain(t("chat.automation.failed"));
     expect(caption("run-gone")?.querySelector("button")).toBeNull();
+    expect(document.querySelector('[data-mid="r2"] [data-run-receipt] [data-run-notice]')?.textContent).toContain("signed out.");
+    expect(document.querySelector('[data-mid="r1"] [data-look="bot-bubble"]')?.textContent).toContain("Should I send it?");
+    await draw(transcript([{ id: "back", parentId: "m2", role: "bot", kind: "text", text: "Recovered.", at: at(3),
+      automation: line("run-1", { recovered: true }) }]));
+    expect(document.querySelector('[data-mid="back"] [data-run-notice]')?.textContent).toContain("Recovered.");
+    expect(document.querySelector('[data-mid="back"] [data-look="bot-bubble"]')).toBeNull();
   });
 
   it("never offers Regenerate on a report, which would branch the person's chat away from it", async () => {

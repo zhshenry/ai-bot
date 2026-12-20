@@ -223,6 +223,21 @@ describe("the Automations list switch", () => {
       flushSync(() => root!.render(createElement(TriggersPage, { onBack: vi.fn(), onOpenRoom: vi.fn() })));
     });
   }
+  it("opens the requested run history with a status filter and retains runs of deleted tasks", () => {
+    fixture.state.routinesFocus = { section: "logs", routineId: "old", runStatus: "problems", nonce: 1 };
+    fixture.state.routineRuns = ["completed", "failed", "missed"].map((status, i) => ({
+      id: "item-" + i, routineId: i === 2 ? "different" : "old", routineName: "Old schedule", botId: botA.id,
+      createdAt: now - i, scheduledFor: now - i, status, error: i === 1 ? "Timed out" : undefined,
+    }));
+    mountPage();
+    expect(container.querySelectorAll("[data-task-run]")).toHaveLength(1);
+    flushSync(() => container.querySelector<HTMLButtonElement>('[data-task-run="item-1"]')!.click());
+    expect(container.querySelector("aside")?.textContent).toContain("Timed out");
+    expect(fixture.dispatch).not.toHaveBeenCalledWith(expect.objectContaining({ type: "markRoutineRunSeen" }));
+    flushSync(() => container.querySelector<HTMLButtonElement>('[data-task-tab="inbox"]')!.click());
+    expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "showRoutines", section: "inbox", botId: undefined });
+  });
+
   const toggle = (name: string) => container.querySelector<HTMLButtonElement>(`[role=switch][aria-label="Turn “${name}” on or off"]`)!;
   const row = (id: string) => container.querySelector<HTMLElement>(`[data-automation="${id}"]`)!;
 
@@ -350,6 +365,30 @@ describe("the Automations list switch", () => {
       expect(row("general-routine")).not.toBeNull();
     });
 
+    it("groups visible bots in team order and hides empty groups when searching the calendar", () => {
+      fixture.state.routinesFocus = { view: "calendar" };
+      fixture.state.sections = ["Empty", "Dev", "Social"];
+      fixture.state.bots = [...sectioned, { ...botA, id: "hidden", hidden: true, section: "Empty" },
+        { ...botA, id: "second", name: "Ada", section: "Dev" }];
+      mountPage();
+      flushSync(() => container.querySelector<HTMLButtonElement>("[data-automation-bot-filter]")!.click());
+      const groups = () => [...container.querySelectorAll('[aria-label="My bots"] [role="group"]')].map(group =>
+        [group.getAttribute("aria-label"), ...[...group.querySelectorAll("button")].map(item => item.textContent)]);
+      expect(groups()).toEqual([["Dev", "Ledger", "Ada"], ["Social", "Scout"], ["General", "Atlas"]]);
+      const search = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+      const type = (value: string) => flushSync(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(search, value);
+        search.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      type("scout");
+      expect(groups()).toEqual([["Social", "Scout"]]);
+      type("missing");
+      expect(groups()).toEqual([]);
+      expect(container.querySelector('[aria-label="My bots"] p')).not.toBeNull();
+      type("");
+      expect(groups()).toHaveLength(3);
+    });
+
     it("narrows the bot question to that department's bots and clears a bot picked before", () => {
       fixture.state.bots = sectioned;
       fixture.state.sections = ["Dev", "Social"];
@@ -359,13 +398,14 @@ describe("the Automations list switch", () => {
       const filter = () => container.querySelector<HTMLButtonElement>("[data-automation-bot-filter]")!;
       const choices = () => [...container.querySelectorAll('[aria-label="My bots"] button')].map((option) => option.textContent);
       flushSync(() => filter().click());
-      expect(choices()).toEqual(["All bots", "Scout", "Ledger", "Atlas"]);
+      expect(choices()).toEqual(["All bots", "Ledger", "Scout", "Atlas"]);
       flushSync(() => button(container, "Scout").click());
       expect(container.querySelectorAll("[data-automation]")).toHaveLength(5);
       flushSync(() => pick("Dev"));
       expect(filter().textContent).toBe("All bots");
       flushSync(() => filter().click());
       expect(choices()).toEqual(["All bots", "Ledger"]);
+      expect(container.querySelector('[aria-label="My bots"] [role="group"]')).toBeNull();
       expect(container.querySelectorAll("[data-automation]")).toHaveLength(4);
     });
 

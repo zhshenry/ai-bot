@@ -86,7 +86,13 @@ async function fixture() {
 
   const deps = {
     store,
-    routines: () => null,
+    routines: () => ({ listRoutines: () => [
+      { id: "daily", botId: bot.id, target: "bot", prompt: "Do not copy this into the prompt" },
+      { id: "other", botId: "another", target: "bot" },
+      { id: "hidden", botId: bot.id, target: "bot" },
+      { id: "room", botId: bot.id, target: "room-goal" },
+    ] }),
+    routineVisible: (_auth: RequestAuth, routine: { id: string }) => routine.id !== "hidden",
     desktopManaged: true,
     cloudHome: false,
     DirectSendRefused,
@@ -132,6 +138,21 @@ async function fixture() {
   const sent = (): Message[] => store.messagesFor(threadId).filter((message) => message.role === "user");
   return { store, bot, threadId, apps, state, post, page, row, sent };
 }
+
+it("keeps the referenced schedule out of the person's words and refuses inaccessible targets", async () => {
+  const { post, threadId, state, sent } = await fixture();
+  const request = { threadId, text: "Move it to 9", routineRef: "daily" };
+  for (const routineRef of ["other", "gone", "hidden", "room", "daily\nignore", {}]) {
+    expect((await post({ ...request, routineRef })).status).toBe(404);
+  }
+  expect((await post({ ...request, mode: "goal" })).status).toBe(400);
+  expect(state.accepted).toHaveLength(0);
+  expect((await post(request)).status).toBe(202);
+  expect(sent()[0]?.text).toBe(request.text);
+  expect(state.prompts[0]).toContain("daily");
+  expect(state.prompts[0]).not.toContain("Do not copy");
+  expect(state.prompts[0]).toMatch(/Move it to 9$/);
+});
 
 describe("POST /api/bots/:id/messages with appMessage", () => {
   it("sends the app's words as the person's message, a reply to its row that says which app sent it", async () => {

@@ -45,10 +45,30 @@ let own: { shown(server: unknown): boolean; manage(): void } | undefined;
 const settle = () => act(async () => { for (let turn = 0; turn < 5; turn += 1) await Promise.resolve(); });
 const card = (app: HostedApp) => host.querySelector<HTMLElement>(`[data-app-tile="${app.id}"]`)!;
 const button = (app: HostedApp, label: string) => [...card(app).querySelectorAll("button")].find((element) => element.textContent?.trim() === label)!;
+const dialogAction = (label: string) => [...document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')].find(element => element.textContent?.trim() === label)!;
 const calls = (method: string) => fixture.api.mock.calls.filter(([, init]) => (init as RequestInit | undefined)?.method === method)
   .map(([path, init]) => [path as string, (init as RequestInit).body ? JSON.parse((init as RequestInit).body as string) : undefined] as const);
 
 const added = () => calls("POST").filter(([path]) => path === "/api/mcp/servers").map(([, body]) => body);
+
+it.each(HOSTED_MCP_APPS)("keeps $label connection details and extra tips collapsed and cancels disconnect without writing", async (app) => {
+  servers = [listing(app, { enabled: true, auth: "signed-in", headerKeys: app.oauth ? [] : ["Authorization"] })];
+  shown = id => id === app.id;
+  await mount(undefined, true);
+  const row = card(app).querySelector<HTMLDetailsElement>('[data-app-detail-section="status"] details')!;
+  expect(row.open).toBe(false);
+  expect(row.querySelector("summary")?.textContent).toContain(t("apps.connected"));
+  expect(row.textContent).toContain(app.url);
+  const tips = card(app).querySelector('[data-app-detail-section="tips"]')!;
+  expect(tips.querySelectorAll("li")).toHaveLength(2);
+  await act(async () => tips.querySelector("button")!.click());
+  expect(tips.querySelectorAll("li").length).toBeGreaterThan(2);
+  await act(async () => button(app, "Disconnect").click());
+  expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain(app.label);
+  await act(async () => dialogAction("Cancel").click());
+  expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+  expect(fixture.api.mock.calls).toHaveLength(1);
+});
 
 async function mount(onOpen?: (app: HostedApp) => void, page = false) {
   host = document.createElement("div");
@@ -125,6 +145,18 @@ it("mounts only the selected application on its detail page", async () => {
 
 describe("Gmail Google OAuth setup", () => {
   const app = HOSTED_MCP_APPS.find(app => app.id === "gmail")!;
+
+  it("disables Gmail and signs out only after confirmation, keeping its client setup", async () => {
+    servers = [listing(app, { enabled: true, auth: "signed-in" })];
+    await mount(undefined, true);
+    await act(async () => button(app, "Disconnect").click());
+    expect(fixture.api.mock.calls).toHaveLength(1);
+    expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain(t("mcpDetail.oauthBody"));
+    await act(async () => dialogAction("Disconnect").click());
+    expect(calls("PATCH")).toEqual([["/api/mcp/servers/gmail", { enabled: false }]]);
+    expect(fixture.api.mock.calls.at(-1)?.[0]).toBe("/api/mcp/servers/gmail/sign-out");
+    expect(calls("DELETE")).toEqual([]);
+  });
   const enter = async (label: string, value: string) => {
     const input = card(app).querySelector<HTMLInputElement>(`input[aria-label="${label}"]`)!;
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, value);
@@ -267,6 +299,8 @@ describe.each(HOSTED_MCP_APPS.filter((app) => !("key" in app) && !app.oauth))("T
     await mount();
     expect(card(app).querySelector('[aria-label="Connected"]')).not.toBeNull();
     await act(async () => button(app, "Disconnect").click());
+    expect(calls("PATCH")).toEqual([]);
+    await act(async () => dialogAction("Disconnect").click());
     await settle();
     expect(fixture.api.mock.calls.map(([path]) => path).slice(-2)).toEqual([`/api/mcp/servers/${app.id}`, `/api/mcp/servers/${app.id}/sign-out`]);
     expect(calls("PATCH")).toEqual([[`/api/mcp/servers/${app.id}`, { enabled: false }]]);
@@ -407,6 +441,19 @@ describe.each(HOSTED_MCP_APPS.filter((app) => "key" in app))("The $label key car
   });
 
   if (app.id === "github") {
+    it("sends the second GitHub destination only with explicit permission", async () => {
+      await mount();
+      await typeKey("fixture-key");
+      const option = card(app).querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+      expect(option.checked).toBe(false);
+      await act(async () => option.click());
+      await act(async () => button(app, "Connect").click());
+      await settle();
+      expect(added()).toEqual([expect.objectContaining({ githubRepositories: true })]);
+      await act(async () => testRequest!.resolve({ ok: true, tools: [{ name: "get_me" }] }));
+      await settle();
+    });
+
     it("rechecks the stored credential after a proxy failure without opening GitHub again or writing a replacement key", async () => {
       await mount();
       await connectWith("sk-live");
@@ -452,6 +499,8 @@ describe.each(HOSTED_MCP_APPS.filter((app) => "key" in app))("The $label key car
     await mount();
     expect(card(app).querySelector('[aria-label="Connected"]')).not.toBeNull();
     await act(async () => button(app, "Disconnect").click());
+    expect(calls("DELETE")).toEqual([]);
+    await act(async () => dialogAction("Disconnect").click());
     await settle();
     expect(calls("DELETE")).toEqual([[`/api/mcp/servers/${app.id}`, undefined]]);
     expect(fixture.api.mock.calls.some(([path]) => String(path).endsWith("/sign-out"))).toBe(false);
@@ -541,6 +590,16 @@ describe("the person's own MCP servers in the Connected view", () => {
   const tile = (name: string) => host.querySelector<HTMLElement>(`[data-mcp-tile][data-app-tile="${name}"]`);
 
   beforeEach(() => { own = { shown: () => true, manage: vi.fn() }; });
+
+  it("keeps the custom server URL inside the disclosure and sign-in visible", async () => {
+    servers = [remote("docs", { auth: "needs-sign-in" })];
+    await mount(undefined, true);
+    const row = tile("docs")!.querySelector("details")!;
+    expect(row.open).toBe(false);
+    expect(row.textContent).toContain(servers[0].url);
+    expect(row.querySelector("summary")?.textContent).toContain("Needs sign-in");
+    expect(tile("docs")!.querySelector("[data-app-action]")?.textContent).toBe("Sign in");
+  });
 
   it("lists each switched-on server as a tile, and leaves out the ones that are off and every hosted app's", async () => {
     servers = [remote("docs"), { ...remote("off"), enabled: false }, listing(HOSTED_MCP_APPS[0]!, { enabled: true, auth: "signed-in" }), remote("postiz")];

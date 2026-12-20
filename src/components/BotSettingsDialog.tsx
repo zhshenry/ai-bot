@@ -45,6 +45,6 @@ export function BotSettingsDialog({ bot, overlay = false, execution = false, hid
     };
   }, [close]);
   return <aside ref={dialogRef} id={BOT_PANEL_ID} role="dialog" aria-labelledby="bot-settings-title" hidden={hidden} inert={hidden} aria-hidden={hidden || undefined} tabIndex={-1} className={sidePanelCls(overlay, true) + (hidden ? " hidden!" : "")}>
-    <BotPanel bot={bot} derived={derived} linkedSection={linkedSection} execution={execution} executionTarget={execution ? state.executionTarget ?? undefined : undefined} onClose={close} />
+    <BotPanel key={bot.id} bot={bot} derived={derived} linkedSection={linkedSection} execution={execution} executionTarget={execution ? state.executionTarget ?? undefined : undefined} onClose={close} />
   </aside>;
 }

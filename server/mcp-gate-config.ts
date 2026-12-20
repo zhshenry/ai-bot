@@ -157,7 +157,8 @@ export function mcpStdioServer(server: unknown, options: StdioServerOptions = {}
   }
   const pipe = remoteRoute(remote.url, {})?.pipe;
   const settings = {
-    AI_BOT_REMOTE_MCP_SERVER: JSON.stringify(remote),
+    AI_BOT_REMOTE_MCP_SERVER: JSON.stringify(remote.githubRepositories
+      ? { ...remote, repositoryPipe: remoteRoute("https://api.github.com/user/repos", {})?.pipe } : remote),
     ...(pipe ? { AI_BOT_GITHUB_PIPE: pipe } : {}),
     ...(directory ? { AI_BOT_REMOTE_MCP_DIRECTORY: directory } : {}),
     ...(options.apps ? { [REMOTE_MCP_APPS_ENV]: JSON.stringify(options.apps) } : {}),

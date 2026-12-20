@@ -14,12 +14,12 @@ export function UpdateWork({ state }: { state: UpdaterState }) {
   const ready = !tasks.length;
   const hold = updateHold(state);
   return (
-    <div className="mt-4 shrink-0 border-t border-hairline pt-4">
+    <div className="mt-4 flex min-h-16 flex-col overflow-y-auto border-t border-hairline pt-4">
       <div role="status" className="flex items-center gap-2 text-[14px] font-semibold text-ink">
         {ready ? <CircleCheck size={18} className="text-success" /> : <Clock size={18} className="text-warning" />}
         {hold ?? t(seen.length ? "update.work.done" : "update.work.clear")}
       </div>
-      {!checking && seen.length > 0 && <ul className="mt-2 max-h-36 overflow-y-auto divide-y divide-hairline">
+      {!checking && seen.length > 0 && <ul className="mt-2 min-h-10 max-h-36 overflow-y-auto divide-y divide-hairline">
         {seen.map(task => {
           const active = tasks.some(row => row.id === task.id);
           const label = t(`update.work.${task.kind}`);

@@ -1,4 +1,4 @@
-import { ArrowRight, ChevronDown, CircleCheck, Loader2, ShieldCheck, Zap } from "lucide-react";
+import { ArrowRight, ChevronDown, CircleAlert, CircleCheck, Loader2, ShieldCheck, Zap } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import { RoutineRecordAction } from "./RoutineRecordAction";
@@ -46,7 +46,7 @@ function RecordButton({ name, toggle, expanded, compact }: { name: string; toggl
   return <button data-run-record="" type="button" onClick={toggle} aria-expanded={expanded}
     aria-label={expanded ? t("chat.automation.hideRun") : t("chat.automation.openRunFor", { name })}
     className="inline-flex min-h-7 items-center gap-1 rounded text-[13px] text-ink-secondary hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
-    <span className={compact ? "@max-[380px]/transcript:sr-only" : undefined}>{t(compact ? "chat.automation.record" : expanded ? "chat.automation.hideRun" : "chat.automation.openRun")}</span>
+    <span className={compact ? "@max-[380px]/transcript:in-[header]:sr-only" : undefined}>{t(compact ? "chat.automation.record" : expanded ? "chat.automation.hideRun" : "chat.automation.openRun")}</span>
     <ChevronDown aria-hidden="true" size={14} className={expanded ? "rotate-180" : undefined} />
   </button>;
 }
@@ -204,18 +204,34 @@ export function RoutineProgress({ bot, messages }: { bot: Bot; messages: Message
   });
 }
 
-function ApprovalHistory({ records, expanded, children }: { records: Message[]; expanded: boolean; children: ReactNode }) {
+function RunNotice({ message }: { message: Message }) {
+  const line = message.automation!;
+  const timeout = useStoreSelector(state => state.routineRuns.some(run => run.id === line.runId &&
+    run.threadId === line.executionThreadId && run.approvalTimeout));
+  return <div data-run-notice="" className={cn("mt-3 rounded-xl px-3.5 py-3 text-[14px] leading-[22px] whitespace-pre-wrap [overflow-wrap:anywhere]",
+    line.partial ? "bg-warning/5" : line.failed ? "bg-danger/5" : "bg-inset text-ink-secondary")}>
+    {line.failed && timeout && <div className="mb-1 flex items-center gap-1.5 font-semibold text-danger">
+      <CircleAlert size={16} aria-hidden="true" />{t("chat.peerApproval.timeout")}
+    </div>}
+    {message.text}
+  </div>;
+}
+
+function ApprovalHistory({ records, expanded, children, action }: { records: Message[]; expanded: boolean; children: ReactNode; action?: ReactNode }) {
   const [open, setOpen] = useState(expanded);
   const allowed = records.every(m => toolApprovalState(m.card!) === "allowed");
-  return <div className="mt-3 min-w-0">
-    <button type="button" data-run-approvals="" aria-expanded={open} onClick={() => setOpen(!open)}
-      className="inline-flex min-h-7 items-center gap-1.5 rounded-lg px-1 text-[13px] text-ink-secondary hover:bg-inset hover:text-ink focus-visible:outline-2 focus-visible:outline-accent pointer-coarse:min-h-11">
-      <ShieldCheck size={16} aria-hidden="true" className={allowed ? "text-success" : undefined} />
-      {t(allowed ? "chat.automation.allowedActions" : "toolApproval.records", { count: records.length })}
-      <ChevronDown size={14} aria-hidden="true" className={open ? "rotate-180" : undefined} />
-    </button>
+  return <>
+    <div className={action ? "mt-3 flex flex-wrap items-center justify-between gap-1 border-t border-ink/10 pt-2" : "mt-3"}>
+      <button type="button" data-run-approvals="" aria-expanded={open} onClick={() => setOpen(!open)}
+        className="inline-flex min-h-7 items-center gap-1.5 rounded-lg px-1 text-[13px] text-ink-secondary hover:bg-inset hover:text-ink focus-visible:outline-2 focus-visible:outline-accent pointer-coarse:min-h-11">
+        <ShieldCheck size={16} aria-hidden="true" className={allowed ? "text-success" : undefined} />
+        {t(allowed ? "chat.automation.allowedActions" : "toolApproval.records", { count: records.length })}
+        <ChevronDown size={14} aria-hidden="true" className={open ? "rotate-180" : undefined} />
+      </button>
+      {action}
+    </div>
     {open && children}
-  </div>;
+  </>;
 }
 
 export function RoutineApprovalRun({ message, tools, botId, threadId, focusedId, renderTool, children }: {
@@ -239,16 +255,21 @@ export function RoutineApprovalRun({ message, tools, botId, threadId, focusedId,
     <RoutineRecordAction.Provider value={null}>{renderTool(tool)}</RoutineRecordAction.Provider>
   </div>;
   const focus = past.some(tool => tool.id === focusedId);
-  return <section data-routine-interaction={line.runId} data-routine-report={report ? line.runId : undefined} data-approval-run="" className={CARD}>
-    <RunHeader name={line.name} at={line.scheduledFor} status={status} runId={line.runId} />
-    {past.length > 0 && <ApprovalHistory key={focus ? focusedId : finished ? "finished" : "active"} records={past}
-      expanded={focus || !finished}>{past.map(item)}</ApprovalHistory>}
-    {pending.map(item)}
-    {report && <div data-run-result="" className="mt-3 min-w-0 border-t border-ink/10 pt-3">{children}</div>}
-    {report && line.failed && !line.partial && <RoutineFailureActions botId={botId} runId={line.runId} />}
-    {toggle && <div className={FOOTER}><RecordButton name={line.name} toggle={toggle} expanded={Boolean(details)} /></div>}
-    {details}
-  </section>;
+  const notice = report && (line.failed || line.recovered);
+  const action = toggle && <RecordButton compact={report} name={line.name} toggle={toggle} expanded={Boolean(details)} />;
+  return <div data-routine-report={report ? line.runId : undefined} className="flex min-w-0 flex-col gap-3">
+    <section data-routine-interaction={line.runId} data-approval-run="" className={cn(CARD, report && "pb-3")}>
+      <RunHeader compact={report} name={line.name} at={line.scheduledFor} status={status} runId={line.runId} />
+      {notice && <RunNotice message={message} />}
+      {report && line.failed && !line.partial && <RoutineFailureActions botId={botId} runId={line.runId} />}
+      {past.length > 0 && <ApprovalHistory key={focus ? focusedId : finished ? "finished" : "active"} records={past}
+        action={report && action} expanded={focus || !finished}>{past.map(item)}</ApprovalHistory>}
+      {pending.map(item)}
+      {action && (!report || !past.length) && <div className={FOOTER}>{action}</div>}
+      {details}
+    </section>
+    {report && !notice && children}
+  </div>;
 }
 
 export function AutomationCaption({ message, line, botId, children }: { message: Message; line: AutomationLine; botId: string; children: ReactNode }) {
@@ -265,13 +286,15 @@ export function AutomationCaption({ message, line, botId, children }: { message:
   const inline = active && !message.inbox && (question || (approval && !communicationDraft(message)));
   const action = toggle && <RecordButton compact={report} name={line.name} toggle={toggle} expanded={Boolean(details)} />;
   const status = automationStatus(message, line, asking, Boolean(report));
+  const notice = line.failed || line.recovered;
   if (report) return <div data-routine-report={line.runId} className="flex min-w-0 flex-col gap-3">
     <section data-run-receipt="" className={RECEIPT}>
       <RunHeader compact name={line.name} at={line.scheduledFor} status={status} runId={line.runId} action={action} />
+      {notice && <RunNotice message={message} />}
       {line.failed && !line.partial && <RoutineFailureActions key={line.runId} botId={botId} runId={line.runId} />}
       {details}
     </section>
-    {children}
+    {!notice && children}
   </div>;
   const header = <RunHeader name={line.name} at={line.scheduledFor} status={status} runId={line.runId} />;
   const footer = action && <div className={FOOTER}>{action}</div>;

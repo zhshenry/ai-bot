@@ -103,6 +103,23 @@ it("reading, resizing and background updates do not dismiss Inbox", async () => 
   expect(currentInboxPanel()).toMatchObject({ open: true, reading: "item", wide: true });
 });
 
+it("keeps the open Bot sidebar in place but resets editing when switching Bots", async () => {
+  await (await import("./components/lazy-screens")).BotSettingsDialog.preload();
+  const next = {
+    ...bot, id: "second", name: "Second", threadId: "second-thread",
+    tasks: bot.tasks?.map((task) => ({ ...task, threadId: "second-thread" })),
+  };
+  await mount({ settingsOpen: true, bots: [bot, next] });
+  const panel = host.querySelector("#bot-panel")!;
+  expect(panel.querySelector("#bot-settings-title")?.textContent).toContain(bot.name);
+  await act(async () => panel.querySelector<HTMLButtonElement>("[data-panel-rename]")!.click());
+  expect(panel.querySelector("[data-panel-rename-input]")).not.toBeNull();
+  await act(async () => scene.dispatch({ type: "select", id: next.id }));
+  expect(host.querySelector("#bot-panel") === panel).toBe(true);
+  expect(panel.querySelector("[data-panel-rename-input]")).toBeNull();
+  expect(panel.querySelector("#bot-settings-title")?.textContent).toContain(next.name);
+});
+
 it("keeps existing panel combinations when Inbox is closed", async () => {
   await mount({ settingsOpen: true, computerOpen: true });
   expect(scene.state?.settingsOpen).toBe(true);

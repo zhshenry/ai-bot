@@ -24,6 +24,22 @@ function record(id: string, session: string): Message {
     tool: { name: "run_cli", input: JSON.stringify({ application: "codex", threadId: session, task: "Check " + id }), ok: true, output: "Result " + id } };
 }
 
+test("a live WorkBuddy task shows startup, then the exact pre-dispatch failure", async () => {
+  api.mockResolvedValue({ control: { starting: true } });
+  const message = record("startup", "abc");
+  message.tool = { name: "run_cli", input: JSON.stringify({ application: "workbuddy-desktop", task: "Hello", newConversation: true }) };
+  const render = async () => act(async () => root.render(createElement(ApplicationTaskCard, { message, threadId: "chat", live: true })));
+  await render();
+  expect(host.textContent).toContain(t("workbuddy.control.starting"));
+  message.tool.ok = false;
+  message.tool.output = JSON.stringify({ status: "not-sent", stage: "desktop-connect", problem: "timeout" });
+  await render();
+  expect(host.textContent).toContain(t("server.appActions.notExecuted"));
+  expect(host.textContent).toContain(t("workbuddy.control.problem.timeout"));
+  expect(host.textContent).not.toContain(t("appTask.unknown"));
+  expect(api).toHaveBeenCalledOnce();
+});
+
 test("native navigation happens only by click, using the exact session and no new prompt", async () => {
   const id = "00000000-1234-4567-8000-000000000001", openCodexThread = vi.fn(async () => true);
   vi.stubGlobal("ogb", { platform: "win32", openCodexThread });

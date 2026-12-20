@@ -7,6 +7,7 @@ import { useActiveLocale } from "@/lib/use-active-locale";
 import { DesktopConnectionScope, connectionSummary, type ConnectionScope } from "./DesktopConnectionScope";
 import { AppCatalogRow } from "./AppCatalogRow";
 import { AppDetailSection } from "./AppDetailSection";
+import { AppDisconnect, ConnectionList, ConnectionRow, CapabilityLine, ConnectionHeader, ConnectionTips, DisconnectDialog, PeerConnections } from "./DesktopConnections";
 import type { WorkBuddyStatus } from "../../shared/workbuddy";
 import { openExternalLink } from "@/lib/app-links";
 
@@ -19,19 +20,6 @@ const TONE_CLASS = {
   danger: "bg-danger/15 text-danger",
 } as const;
 type ConnectionTone = keyof typeof TONE_CLASS;
-
-function capabilityParts(line: string): { name: string; actions: string } {
-  const mark = line.indexOf(" · ");
-  return mark < 0 ? { name: line, actions: "" } : { name: line.slice(0, mark), actions: line.slice(mark + 3) };
-}
-
-function CapabilityLine({ line }: { line: string }) {
-  const { name, actions } = capabilityParts(line);
-  return <p className="flex flex-wrap items-center gap-x-2.5 gap-y-2">
-    <span data-capability-name="" className={`${CAPSULE} bg-ink/[0.06] text-ink`}>{name}</span>
-    {actions && <span className="min-w-0 text-[13px] leading-5 text-ink-secondary">{actions}</span>}
-  </p>;
-}
 
 function connectionTone(failed: boolean, status: DesktopPeerStatus | null): ConnectionTone {
   if (failed) return "danger";
@@ -49,11 +37,12 @@ export function DesktopPeerCard({ id, icon, onOpen, onConnection, refreshKey = 0
   const report = useRef(onConnection); report.current = onConnection;
   const active = useRef<AbortController | null>(null), connecting = useRef<string | undefined>(undefined), pending = useRef(false), generation = useRef(0);
   const [scope, setScope] = useState<ConnectionScope>("all");
+  const [disconnectTarget, setDisconnectTarget] = useState<"all" | "checkin" | "desktop" | null>(null);
   const ownedLogin = useRef<string | undefined>(undefined);
   const endpoint = `/api/desktop-peers/${id}`, detail = !onOpen;
   useEffect(() => {
     const controller = new AbortController(); active.current = controller; generation.current++; let timer: ReturnType<typeof setTimeout>;
-    setScope("all"); setStatus(null); setFailed(false); setBusy(false); pending.current = false;
+    setScope("all"); setDisconnectTarget(null); setStatus(null); setFailed(false); setBusy(false); pending.current = false;
     const poll = async () => {
       const version = generation.current;
       try {
@@ -101,44 +90,60 @@ export function DesktopPeerCard({ id, icon, onOpen, onConnection, refreshKey = 0
     finally { if (active.current === controller) { pending.current = false; if (!controller.signal.aborted) setBusy(false); } }
   }
   const officeAce = id === "officeace-desktop";
+  const qoder = id === "qoder-cn-desktop";
   const name = officeAce ? t("officeAce.name") : desktopPeerName(id);
   const tone = connectionTone(failed, status);
   const signin = status?.checkin, signinWaiting = signin?.login?.state === "waiting";
   const detected = status?.installed ?? !!status?.version, choice = detected ? scope : "checkin";
   const desktop = !!(status?.onDemand || status?.connected), configured = status?.configured || signin?.configured;
   const connectingNow = status?.state === "connecting";
+  const disconnectAll = !officeAce && !!configured && !signinWaiting && !connectingNow;
+  const removeAll = () => status?.desktopConfigured || desktop || status?.configured && !signin?.configured ? change(true, false, true) : changeSignin(true);
   const primary = () => {
+    if (officeAce && status?.connected && !connectingNow) return setDisconnectTarget("desktop");
     if (officeAce || connectingNow) return change();
     if (signinWaiting) return changeSignin();
-    if (configured) return status?.desktopConfigured || desktop || status?.configured && !signin?.configured ? change(true, false, true) : changeSignin(true);
+    if (disconnectAll) return setDisconnectTarget("all");
     return choice === "desktop" ? change(false, true) : changeSignin(false, choice === "all");
   };
-  if (onOpen) return <AppCatalogRow id={id} name={name} icon={icon} connected={desktop || signin?.connected === true} statusLabel={status?.state === "connecting" || signinWaiting ? t("desktopPeer.connecting") : officeAce ? undefined : connectionSummary(!!signin?.connected, desktop, desktop)} onOpen={onOpen} />;
+  if (onOpen) return <AppCatalogRow attention={!!configured && !connectingNow && !signinWaiting && !!(status?.problem || signin?.problem)} partial={!officeAce && !connectingNow && !signinWaiting && desktop !== !!signin?.connected} id={id} name={name} icon={icon} connected={desktop || signin?.connected === true} statusLabel={status?.state === "connecting" || signinWaiting ? t("desktopPeer.connecting") : officeAce ? undefined : connectionSummary(!!signin?.connected, desktop, desktop)} onOpen={onOpen} />;
+  const loginLink = signinWaiting && signin?.login?.url && <button type="button" className="mt-2 text-accent-text underline" onClick={() => void openExternalLink(signin.login!.url!).catch(() => setFailed(true))}>{t("workbuddy.openLogin")}</button>;
   return <div data-app-tile={id} className="flex min-w-0 flex-col gap-5">
-    <div className="flex items-center gap-4">{icon}<h3 className="min-w-0 flex-1 break-words text-[20px] font-semibold leading-7 text-ink">{name}</h3>
-      <button type="button" data-app-action className="ui-button ui-button-sm shrink-0 rounded-full" disabled={busy || !status?.supported} onClick={() => void primary()}>{t(connectingNow || signinWaiting ? "desktopPeer.cancel" : officeAce ? status?.connected ? "connectors.disconnect" : "connectors.action.connect" : configured ? "desktopScope.disconnect" : "connectors.action.connect")}</button>
-    </div>
+    <ConnectionHeader name={name} icon={icon} disconnect={officeAce ? !!status?.connected && !connectingNow : disconnectAll}
+      disabled={busy || !status?.supported} onClick={() => void primary()}
+      label={t(connectingNow || signinWaiting ? "desktopPeer.cancel" : officeAce && status?.connected ? "connectors.disconnect" : disconnectAll ? "desktopScope.disconnect" : "connectors.action.connect")} />
     <AppDetailSection kind="capabilities"><CapabilityLine line={t(officeAce ? "officeAce.sessions" : "desktopPeer.sessions")} />{!officeAce && <CapabilityLine line={t("desktopPeer.checkin")} />}</AppDetailSection>
     <AppDetailSection kind="status">
     {!officeAce && status?.supported && !failed && !configured && !signinWaiting && !connectingNow && <DesktopConnectionScope value={choice} select={setScope} detected={detected} disabled={busy || !status?.supported} />}
-    {!officeAce && configured && !connectingNow && !signinWaiting && (!signin?.connected || !status?.onDemand) && <div className="flex flex-wrap items-center gap-3">
-      {!signin?.connected && <button type="button" className="ui-button ui-button-sm rounded-full" disabled={busy} onClick={() => void changeSignin()}>{t(signin?.configured ? "workbuddy.reauthorize" : "desktopScope.enableCheckin")}</button>}
-      {!status?.onDemand && <><button type="button" data-enable-chats className="ui-button ui-button-sm rounded-full" disabled={busy || !detected} onClick={() => void change(false, true)}>{t(status?.connected ? "desktopScope.control" : "desktopScope.enable")}</button><span className="text-[13px] text-ink-secondary">{t(detected ? "desktopScope.enableHint" : "desktopScope.missing")}</span></>}
-    </div>}
-    {!officeAce && <><div hidden={!configured && !signinWaiting && !signin?.problem} data-peer-checkin-status role={signin?.problem ? "alert" : "status"} className="text-[13px] leading-5 text-ink-secondary">
-      <p className="font-medium text-ink">{t("desktopPeer.signin.label")}</p>
-      <p className="mt-1">{t(signinWaiting ? "workbuddy.waiting" : signin?.problem ? `desktopPeer.signin.problem.${signin.problem}` : signin?.connected ? "desktopPeer.signin.ready" : "desktopPeer.signin.connect")}</p>
-      {signin?.account && <p className="mt-1 break-all">{signin.account.name}</p>}
-      {signinWaiting && signin?.login?.url && <button type="button" className="mt-2 text-accent-text underline" onClick={() => void openExternalLink(signin.login!.url!).catch(() => setFailed(true))}>{t("workbuddy.openLogin")}</button>}
-    </div>
-    <details><summary className="cursor-pointer text-[13px] font-medium text-ink">{t("desktopScope.advanced")}</summary>
-    {signin?.configured && <div className="flex flex-wrap items-center justify-between gap-2 pt-3"><span className="text-[13px] font-medium">{t("desktopPeer.signin.label")}</span><button type="button" className="ui-button ui-button-sm rounded-full" disabled={busy || signinWaiting} onClick={() => void changeSignin(true)}>{t("connectors.disconnect")}</button></div>}
-    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ink/10 pt-4"><span className="text-[13px] font-medium">{t("desktopPeer.signin.desktop")}</span><button type="button" data-peer-desktop-action className="ui-button ui-button-sm rounded-full" disabled={busy || !status?.supported} onClick={() => void change(!!status?.onDemand && !connectingNow)}>{t(connectingNow ? "desktopPeer.cancel" : desktop ? "connectors.disconnect" : "desktopScope.now")}</button></div></details></>}
-    <div role={failed || status?.problem ? "alert" : "status"} aria-live="polite">
-      {!officeAce && configured && !failed && !status?.problem && <span className="me-2 text-[13px] font-medium">{t("desktopPeer.signin.desktop")}</span>}<span data-connection-tone={tone} className={`${CAPSULE} ${TONE_CLASS[tone]}`}>{failed ? t("desktopPeer.error") : !status ? t("desktopApps.checking") : !status.supported ? t("nativeOffice.windowsOnly") : status.problem ? t(`desktopPeer.problem.${status.problem}`, { version: status.version ?? "" }) : !officeAce && status.onDemand && !status.connected && !connectingNow ? t("desktopScope.ready") : !officeAce && configured && !desktop && !connectingNow ? t("desktopScope.inactive") : t(`desktopPeer.state.${status.state}`)}</span>
+    {!officeAce && status?.supported ? <>
+      {failed && <p role="alert" className="text-danger">{t("desktopPeer.error")}</p>}
+      <PeerConnections protocol={qoder ? "0.6.9" : "3.4.25 / 3.4.33"} status={status} busy={busy} loginLink={loginLink} onCheckin={() => void changeSignin()}
+        onDesktop={onDemand => void change(false, onDemand)} onDisconnect={setDisconnectTarget} />
+    </> : <>
+      {officeAce && status?.supported && !failed && !status.problem ? <ConnectionList>
+        <ConnectionRow title={t("desktopPeer.signin.desktop")} caption={status.account}
+          tone={status.connected ? "ready" : connectingNow ? "progress" : "neutral"} label={t(`desktopPeer.state.${status.state}`)}>
+          {status.account && <p>{t("desktopPeer.account", { account: status.account, version: status.version ?? "" })}</p>}
+          <p>{t("desktopPeer.version", { version: "1.11.0" })}</p>
+        </ConnectionRow>
+      </ConnectionList> : <div role={failed || status?.problem ? "alert" : "status"} aria-live="polite">
+      <span data-connection-tone={tone} className={`${CAPSULE} ${TONE_CLASS[tone]}`}>{failed ? t("desktopPeer.error") : !status ? t("desktopApps.checking") : !status.supported ? t("nativeOffice.windowsOnly") : status.problem ? t(`desktopPeer.problem.${status.problem}`, { version: status.version ?? "" }) : t(`desktopPeer.state.${status.state}`)}</span>
       {status?.account && <p className="mt-2 break-all text-[13px] leading-5 text-ink-secondary">{t("desktopPeer.account", { account: status.account, version: status.version ?? "" })}</p>}
-    </div>
-    {officeAce && (status?.desktopConfigured ?? (status?.configured && !signin?.configured)) && !status?.connected && status?.state !== "connecting" && <button type="button" className="ui-button ui-button-sm self-start rounded-full" disabled={busy} onClick={() => void change(true)}>{t("connectors.disconnect")}</button>}</AppDetailSection>
-    <AppDetailSection kind="tips"><ul className="list-disc space-y-2 ps-4">{officeAce ? <><li>{t("officeAce.launch")}</li><li>{t("officeAce.tips")}</li></> : <><li>{t("desktopPeer.signin.usage")}</li><li>{t("desktopPeer.launch")}</li><li>{t("desktopPeer.project")}</li><li>{t("desktopPeer.permission")}</li><li>{t("desktopPeer.schedule")}</li></>}<li>{t("desktopPeer.version", { version: officeAce ? "1.11.0" : id === "qoder-cn-desktop" ? "0.6.9" : "3.4.25 / 3.4.33" })}</li></ul></AppDetailSection>
+    </div>}
+    {officeAce && (status?.desktopConfigured ?? (status?.configured && !signin?.configured)) && !status?.connected && status?.state !== "connecting" && <button type="button" className="ui-button ui-button-sm self-start rounded-full" disabled={busy} onClick={() => setDisconnectTarget("desktop")}>{t("connectors.disconnect")}</button>}
+    </>}
+    </AppDetailSection>
+    <AppDetailSection kind="tips"><ConnectionTips key={id} items={officeAce ? [t("officeAce.launch"), t("officeAce.tips")] : qoder
+      ? [t("qoder.tips.daily"), t("qoder.tips.chat"), t("desktopDetail.tips.eligibility"), t("qoder.tips.launch"), t("desktopPeer.permission")]
+      : [t("trae.tips.daily"), t("trae.tips.chat"), t("desktopDetail.tips.eligibility"), t("desktopPeer.signin.usage"), t("desktopPeer.launch"), t("desktopPeer.permission")]} /></AppDetailSection>
+    {officeAce && disconnectTarget && <AppDisconnect name={name} disabled={busy || !status?.supported || connectingNow || !(configured || desktop)}
+      onCancel={() => setDisconnectTarget(null)} onConfirm={() => { setDisconnectTarget(null); void change(true); }} />}
+    {!officeAce && disconnectTarget && <DisconnectDialog name={name} target={disconnectTarget} disabled={busy || !status?.supported || signinWaiting || connectingNow || !configured}
+      onCancel={() => setDisconnectTarget(null)} onConfirm={() => {
+        setDisconnectTarget(null);
+        if (disconnectTarget === "all") void removeAll();
+        else if (disconnectTarget === "checkin") void changeSignin(true);
+        else void change(true);
+      }} />}
   </div>;
 }

@@ -14,6 +14,7 @@ export const WORKBUDDY_RENDERER = String.raw`async function ({ operation, args, 
     if (account && uid !== account) throw Error("AIBOT_WORKBUDDY_account");
     return { account: uid, version };
   };
+  if (operation === "probe") return identity();
   await identity();
   const call = (channel, ...values) => wb(channel, undefined, ...values);
   const view = value => {
@@ -44,7 +45,6 @@ export const WORKBUDDY_RENDERER = String.raw`async function ({ operation, args, 
     return value;
   };
   let result;
-  if (operation === "probe") return identity();
   if (operation === "inspect") result = await inspect();
   else if (operation === "create") result = view(await call("session:create", { cwd: args.project }));
   else if (operation === "load") {

@@ -55,10 +55,12 @@ test("a saved connection stays in the catalog while stopped and can be removed w
   expect(host.textContent).toContain(t("apps.connected"));
   await act(async () => root.render(createElement(DesktopAppCard, { id: "codeai-desktop", key: "detail" })));
   expect(host.textContent).toContain(t("codeai.standby"));
-  expect(host.querySelectorAll("button")).toHaveLength(1);
+  expect(host.querySelectorAll("[data-app-action]")).toHaveLength(1);
   const button = host.querySelector<HTMLButtonElement>("button")!;
   expect(button.textContent).toBe(t("connectors.disconnect"));
   await act(async () => button.click());
+  expect(fixture.api.mock.calls.some(([, init]) => init?.method === "DELETE")).toBe(false);
+  await act(async () => document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')[1]!.click());
   expect(fixture.api.mock.calls.map(([, init]) => init.method ?? "GET")).toEqual(["GET", "GET", "DELETE"]);
   expect(button.textContent).toBe(t("connectors.action.connect"));
 });
@@ -69,7 +71,7 @@ test.each(["en", "zh"] as const)("one explicit desktop action handles launch, pe
   fixture.api.mockResolvedValueOnce({ ...empty, configured: true, problem: "offline" });
   await act(async () => root.render(createElement(DesktopAppCard, { id: "codeai-desktop" })));
   const button = host.querySelector<HTMLButtonElement>("[data-app-action]")!;
-  expect(host.querySelectorAll("button")).toHaveLength(1);
+  expect(host.querySelectorAll("[data-app-action]")).toHaveLength(1);
   expect(button.textContent).toBe(t("connectors.action.reconnect"));
   expect(fixture.api.mock.calls.map(c => c[0])).toEqual(["/api/codeai"]);
   let finish!: (status: CodeAIStatus) => void;
@@ -83,6 +85,8 @@ test.each(["en", "zh"] as const)("one explicit desktop action handles launch, pe
   expect(host.textContent).toContain(t("codeai.windowLinked"));
   expect(button.textContent).toBe(t("connectors.disconnect"));
   await act(async () => button.click());
+  expect(fixture.api.mock.calls.some(([, init]) => init?.method === "DELETE")).toBe(false);
+  await act(async () => document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')[1]!.click());
   expect(fixture.api).toHaveBeenLastCalledWith("/api/codeai", expect.objectContaining({ method: "DELETE" }));
   expect(host.textContent).toContain(t("codeai.autoConnect"));
   expect(button.textContent).toBe(t("connectors.action.connect"));
@@ -92,7 +96,7 @@ test.each(["en", "zh"] as const)("one explicit desktop action handles launch, pe
   expect(host.textContent).toContain(t("codeai.connected"));
   expect(host.textContent).toContain(t("codeai.serviceOnly"));
   expect(button.textContent).toBe(t("connectors.disconnect"));
-  expect(host.querySelectorAll("button")).toHaveLength(1);
+  expect(host.querySelectorAll("[data-app-action]")).toHaveLength(1);
 });
 
 test.each([
@@ -105,8 +109,9 @@ test.each([
   fixture.api.mockResolvedValue({ ...empty, configured: true, connected: true, windowLinked: true, windowCapabilities });
   await act(async () => root.render(createElement(DesktopAppCard, { id: "codeai-desktop" })));
   expect(host.textContent).toContain(t("codeai.connected"));
+  expect(host.querySelectorAll("details:not([open])")).toHaveLength(2);
   expect(host.querySelector("[data-codeai-window]")?.textContent).toBe(t(key));
-  expect(host.querySelectorAll("button")).toHaveLength(1);
+  expect(host.querySelectorAll("[data-app-action]")).toHaveLength(1);
   expect(host.querySelector("button")?.textContent).toBe(t("connectors.disconnect"));
 });
 
@@ -122,6 +127,8 @@ test("connecting and disconnecting uses only the CodeAI endpoint without display
   await act(async () => host.querySelector<HTMLButtonElement>("button")!.click());
   expect(host.querySelector("[data-app-bot-access]")).toBeNull(); expect(host.textContent).toContain(t("codeai.connected"));
   await act(async () => host.querySelector<HTMLButtonElement>("button")!.click()); expect(host.querySelector("[data-app-bot-access]")).toBeNull();
+  expect(fixture.api.mock.calls.some(([, init]) => init?.method === "DELETE")).toBe(false);
+  await act(async () => document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')[1]!.click());
   expect(fixture.api.mock.calls.map(([path, init]) => [path, init.method ?? "GET"])).toEqual([["/api/codeai", "GET"], ["/api/codeai", "POST"], ["/api/codeai", "DELETE"]]);
 });
 

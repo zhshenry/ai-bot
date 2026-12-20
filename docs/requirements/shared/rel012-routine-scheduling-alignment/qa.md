@@ -1,6 +1,41 @@
 # REL012 · 实际验收
 
+## 例行任务编辑页精简
+
+### 让 Bot 修改
+
+2026-12-20，Windows 隔离服务、完整应用、无头 Chrome 与本地模拟模型。通过编辑页打开负责该任务的聊天，保留草稿，点击 × 只移除引用，未填写要求时回车不发送。未保存的手动编辑会禁用入口。发送「改成每周一到周五早上九点执行」一次，模型收到目标 ID，审批原话不含任务指令。批准前仍为每天 10:30，批准后原任务变为工作日 09:00，保留 Asia/Shanghai、前后各 15 分钟以及暂停状态。未调用真实签到服务。
+
+首轮发现窄窗截断名称与时区重复，修正后在 1280 × 800 和 430 × 800 复验。见[入口](evidence/ask-bot-20261220/dialog.png)、[引用](evidence/ask-bot-20261220/composer.png)、[确认](evidence/ask-bot-20261220/card.png)、[窄窗入口](evidence/ask-bot-20261220/narrow.png)、[窄窗聊天](evidence/ask-bot-20261220/narrow-chat.png)。
+
+定向回归 28 个文件，422 项通过，3 项已有待办。覆盖主聊天定位、草稿恢复、移除、错误归属、不可见任务、审批拒绝、时间对比及选测。前后端 TypeScript、语言包和相关文件 Lint 通过。真实模型、完整 Windows、安装和发布另验。
+
+### 编辑器与静默运行
+
+2026-12-20，静默运行移至左下角。更新前两项交互断言失败，更新后同组 35 项通过，复跑下列 10 个文件共 205 项通过，前端 TypeScript 检查通过。覆盖新建默认回报、旧任务勾选状态、取消静默恢复原聊天目标、通话和群组目标隐藏复选框。
+
+隔离服务与无头 Chrome 实测点击文字、空格切换、Esc 放弃、保存后重新打开仍勾选、取消勾选保存后回读为 chat。1280 × 800 和 430 × 800 均无溢出，窄窗展开弹性时间后无需滚动。截图见[桌面](evidence/editor-silent-20261220/desktop.png)、[窄窗](evidence/editor-silent-20261220/narrow.png)、[勾选静默](evidence/editor-silent-20261220/expanded.png)和[英文深色](evidence/editor-silent-20261220/english.png)。
+
+2026-12-20，Windows，Node 24.16.0。范围为编辑器及其重复规则、执行方式、结果回报和只读 Bot 归属。普通任务移除更多设置与环境、目标选择。团队保留可见范围，日历通话继续独立处理。对普通任务的验收使用临时服务、暂停的模拟任务、真实编辑器及隔离的 HTTP 路由，未访问真实账号或运行签到。
+
+- `node node_modules/vitest/vitest.mjs run src/components/RoutineCalendarPage src/components/routines/cron-editor.test.ts src/components/bot-panel/OverviewRoutines.dom.test.ts src/components/routines/ResultsDestination.test.ts scripts/release/preflight.test.ts scripts/testing/file-size-ratchet.test.ts src/components/Select.guard.test.ts` 通过 10 个文件、203 项。覆盖旧云端任务、原结果目标、单边弹性、团队私有范围、目标与通话入口。选测补入重复规则和界面用例。
+- 使用 `launchVerificationServer` 和 `mountPreview`，无头 Chrome 加载 RoutineEditor。测试任务 10:30 的时区是 Asia/Shanghai；桌面和窄窗常用字段无横纵溢出，展开后只滚动正文，操作栏保持可见。Esc 后回读指令未变，运行记录回调可达。保存 11:20、提前 0 分钟、延后 7 分钟、静默，回读为 `20 11 * * *`，原时区和暂停状态保留。
+- 月末 09:00 转为 `0 9 L * *`，2 月 31 日禁止保存。复杂工作时段计划仅改指令，回读原式、UTC、旧排队和启动执行值均保留。
+- 另以本地已核验版本的 agent-browser 0.45.1 与 Chrome 运行 `node node_modules/vitest/vitest.mjs run scripts/testing/cron-routines-ui.e2e.test.ts`。初次驱动下载与 Chrome 启动超时，随后发现旧用例未打开账号菜单。按当前导航修正后，完整应用隔离用例 1/1 通过，覆盖日历通话排除 Cron、月末和闰日保存、旧设置保留、非法日期与跨时区表达式回读。前端 TypeScript 和两份语言包检查通过。
+- [桌面](evidence/editor-20261220/desktop.png) · [窄窗](evidence/editor-20261220/narrow.png) · [展开](evidence/editor-20261220/expanded.png) · [英文深色](evidence/editor-20261220/english.png)。真实业务、完整 Windows、安装和发布另验。
+
+
 2026-12-20 · [v0.2.4-rc.10](../rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果) 本机旧任务核对授权与进度，在待办处理例外。自动化日历展示执行 Bot，任务审批、进度和结果集中显示。
+
+## 旧任务升级确认
+
+2026-12-20，开发源码，使用临时目录、模拟执行器、本地可重启服务和 Chrome，未使用真实账户。桌面更新提示由隔离的偏好记录模拟。未安装或发布。
+
+- [升级确认页](evidence/upgrade-confirm-20261220/review-tasks.png)和[深色窄屏](evidence/upgrade-confirm-20261220/review-narrow.png)分别在 1400 × 900、390 × 800 下核对。两张卡片无横向溢出，普通任务不出现在升级列表。
+- 更新提示和待办都能进入。选择重新开始再取消，[稍后处理](evidence/upgrade-confirm-20261220/later.png)回到列表，可继续确认。这些操作没有写入请求。
+- [选择旧文件](evidence/upgrade-confirm-20261220/import-confirm.png)不写进度，确认导入后核实 cursor 为 7，仍待指令授权。完成后只移除当前卡片。
+- [修改并返回核对](evidence/upgrade-confirm-20261220/draft.png)不写指令，单独确认后服务端返回新指令，未处理数归零。完成后仍能切换列表和日历。
+- RoutineUpgradeNotice、RoutineStatePanel、RoutineAuthorization、RoutineCalendarPage.simple、InboxPanel、UpgradeHighlights 共 73 项通过。routine-upgrade 单元和端到端、routine-authorization 端到端共 7 项通过，验证过期版本、未选进度、空指令及重复提交被拒绝，修改指令保留计划、启用状态与已导入进度。另通过类型检查、语言检查和 Vite 构建。
 
 ## 在自动化处理旧任务
 
@@ -19,6 +54,12 @@
 2026-12-20 · 四项更新弹窗接入后复验。生产构建与 13 个文件共 469 项定向测试通过。Chrome 在 1400 × 900、1280 × 800 和深色 390 × 800 下通过弹窗、窄屏、待办与导入检查。进入页面和浏览均未写入任务，导入进度后仍需单独确认旧指令。
 
 功能和文档快照的交接检查通过。共享文件的集成检查仍有独立问题。以 `108c50db7` 为基线运行 `src/components/lazy-screens.test.ts`，原分支和包含任务入口的界面分别通过 22 项。仅加入并行变更中的 `LoginForm.tsx` 和 `shared/logins.ts` 后，登录模块在启动时加载，触发第 339 行的断言。另一次隔离验证混用了旧保险库界面与新文案，导致主机范围文案断言失败。使用配套的当前保险库界面复测，保险库与任务用例均通过，启动包检查仍失败。保留相关断言，合入前需解决启动依赖并按最终文件重新验证共享资源。完整 Windows 和安装包升级待验。
+
+## 机器人筛选按团队分组
+
+2026-12-20 · 开发版，未安装或发布。先在旧界面复现平铺与顺序错误。改动后自动化、日历和团队筛选 3 个测试文件共 72 项通过，覆盖团队排序、隐藏成员、空分组、搜索恢复、选定团队后清空原 Bot 及筛选联动。TypeScript、范围内 oxlint 与空白检查通过。DOM 测试输出含本地测试地址连接被拒绝提示。
+
+隔离服务中挂载实际侧栏与日历，使用示例数据。在 1440 × 900 的 Chrome 窗口打开[分组菜单](evidence/team-filter-20261220/teams.png)，[搜索「遥控」](evidence/team-filter-20261220/search.png)只显示参谋室的两台机器人。选中后重开，选中标记正确。空结果无残留标题。清空搜索并缩至 1280 × 660，滚动选中「通用」下的大总管。无页面异常。未触碰用户数据。
 
 ## 自动化列表与日历
 
@@ -41,6 +82,12 @@ Windows、Node 24.16.0，临时目录和隔离服务。沙箱内回环连接报 
 2026-12-19 · Windows 本机开发环境，用临时数据的可重启服务及脚本模型运行 routine-upgrade、routine-authorization 与 routine-state 相关测试。验证创建确认恢复、无凭据暂缓、手动确认后重启、跳过新任务、保留系统进度。模拟时钟连续调度两次无失败，授权后只派发一次。未连接真实 GitHub，未更改日常使用数据。
 
 无头 Chrome 用临时服务加载待办组件，在 320 和 560 像素宽度核对旧 JSON 导入、授权、完成回执、重载及关闭，无横向溢出。屏幕证据留在本地 .aibot-scratch/verify-evidence/rel012-upgrade/。尚未安装或发布。
+
+## 任务回执与聊天回复
+
+2026-12-20 · 在隔离服务中用模拟消息渲染真实 ChatView，覆盖中文浅色和深色、360 像素中文深色、390 像素英文。每种布局逐次处理两项待审批，检查执行中的操作入口、已完成的独立回复、展开执行记录和五条审批，再切换到审批超时。确认同一次执行只有一个标题和执行记录入口，超时提示在卡内显示，普通回复只出现一次。未连接真实 GitHub，未改变实际授权或任务，未安装或发布。
+
+[正常回复](evidence/routine-results-20261220/chat-reply.png) · [超时](evidence/routine-results-20261220/chat-failed.png) · [深色](evidence/routine-results-20261220/dark-reply.png) · [窄窗](evidence/routine-results-20261220/narrow-failed.png) · [检查数据](evidence/routine-results-20261220/result.json)
 
 ## 单次执行的工具审批
 

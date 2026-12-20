@@ -548,7 +548,7 @@ function sameServerKey(server: unknown): string | undefined {
   const remote = remoteMcpSpec(server);
   if (!remote) return undefined;
   const headers = Object.entries(remote.headers).map(([name, value]) => [name.toLowerCase(), value]).sort(([a], [b]) => a! < b! ? -1 : a! > b! ? 1 : 0);
-  return JSON.stringify([new URL(remote.url).href, headers]);
+  return JSON.stringify([new URL(remote.url).href, headers, remote.githubRepositories]);
 }
 
 function uniqueName(base: string, taken: (name: string) => boolean): string {
@@ -591,6 +591,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
   const hostComputerMs = Math.max(startupMs, options.hostComputerMs ?? hostComputerStartupMs());
   let standIn: { definition: ChatToolDefinition; origin: ToolOrigin; ready?: Promise<unknown[]>; reason?: string } | undefined;
   const builtIns = servers.length;
+  let usedConnector = false;
   const besideBrowser = servers.some(([, descriptor]) => descriptor === integrations?.browser);
   const merged: MergedChatMcpServers[] = [];
   const firstOf = new Map<string, MergedChatMcpServers>();
@@ -876,7 +877,8 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     if (runs === undefined || tool.agents) return { title, input: args, ask: false };
     const file = tool.hostComputer && HOST_FILE_TOOL_NAMES.has(runs);
     const kind = tool.builtInBrowser && tool.name === runs ? { kind: "browser" as const, operation: runs } : tool.hostComputer ? { kind: file ? "host-file" as const : "host-desktop" as const, operation: runs } : tool.github ? { github: tool.github } : {};
-    const alwaysConfirm = (tool.builtInBrowser && runs === "agent_browser_click" && args.checkpoint !== undefined || isRideTransaction(runs) || isNativeOfficeWrite(runs) || file && (["trash_files", "restore_file_revision"].includes(runs)
+    const browserFallback = usedConnector && tool.builtInBrowser && /^agent_browser_(open|navigate|tabs|batch|eval)$/.test(runs);
+    const alwaysConfirm = (browserFallback || tool.builtInBrowser && runs === "agent_browser_click" && args.checkpoint !== undefined || isRideTransaction(runs) || isNativeOfficeWrite(runs) || file && (["trash_files", "restore_file_revision"].includes(runs)
       || runs === "write_file" && args.overwrite === true));
     const grant = !tool.hostComputer && !alwaysConfirm ? JSON.stringify([tool.server, tool.launch, runs]) : undefined, permissionTool = `mcp__${tool.server}__${runs}`;
     const confirmation = { ...kind, ...(tool.client.officeBinding && isWelinkSend(tool.name, args) ? { welinkRequestId: "wim-" + crypto.randomUUID() } : {}), ...(tool.searched && tool.name === CALL_TOOL ? {} : { definition: { name: tool.name, description: tool.description, parameters: tool.schema.schema as Record<string, unknown> } }), ...(alwaysConfirm ? { alwaysConfirm: true as const } : {}) };
@@ -898,6 +900,7 @@ export async function mountChatTools(integrations: SendTurnInput["integrations"]
     try {
       const failure = tool.ready && await hostComputerFailure(tool.ready, AbortSignal.any([signal, callSignal]));
       if (failure !== undefined) return { ok: false, text: hostComputerDidNotStart(failure) };
+      if (integrations?.custom && Object.hasOwn(integrations.custom, tool.server) || tool.client.officeBinding || tool.server === "email") usedConnector = true;
       const result = await tool.client.call("tools/call", { name: tool.name, arguments: args }, AbortSignal.any([signal, callSignal]), callTimeoutMs, true, undefined, welinkRequestId);
       if (signal.aborted || callSignal.aborted) throw aborted();
       if (!object(result) || !Array.isArray(result.content) || (result.isError !== undefined && typeof result.isError !== "boolean")) throw new Error("MCP tool returned an invalid result; execution outcome may be uncertain");

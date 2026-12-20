@@ -24,7 +24,7 @@ import { draftRevision, appendDraftAttachments, changeDraftAttachmentPending, fo
 import { MentionMenu, teammateChoices, type MentionChoice } from "./MentionMenu"; import { useTeammates } from "@/state/team-people"; import { hiddenFromSidebar, useViewerEmail } from "@/lib/default-bot"; import { useMayAct } from "./SharedQueueLine";
 import { SlashCommandMenu } from "./SlashCommandMenu"; import { ComposerFailedSends } from "./ComposerFailedSends";
 import { MentionTextarea } from "./MentionTextarea";
-import { ComposerAttachments, ComposerImages, PastedTextAttachment, pathForFile } from "./ComposerAttachments";
+import { ComposerAttachments, ComposerImages, PastedTextAttachment, RoutineReference, pathForFile } from "./ComposerAttachments";
 import { useCodeHubReview } from "./CodeHub";
 import { codeHubQuery } from "../../shared/codehub";
 import { PointedChips } from "./app/PointedChips"; import { SetupRequestChip, setupRequestPlaceholder } from "./SetupOffer";
@@ -202,12 +202,19 @@ export function Composer({
   const tall = useTallPill(shellRef, simpleDock);
   const pastedText = attachments.filter((item): item is PasteAttachment => item.kind === "paste");
   const images = attachments.filter(item => item.kind === "image");
-  const withImages = images.length > 0;
+  const routineRef = group ? undefined : attachments.find(item => item.kind === "routine")?.id;
+  const separateInput = images.length > 0 || Boolean(routineRef && simpleDock);
+  const routine = useStoreSelector(s => routineRef ? s.routines.find(item => item.id === routineRef && item.botId === bot?.id && item.target === "bot") : undefined);
   const multiline = simpleDock && (tall || text.includes("\n"));
   const [highlight, setHighlight] = useState(0);
   const [dismissedAt, setDismissedAt] = useState<number | null>(null);
   const [dismissedSlashAt, setDismissedSlashAt] = useState<number | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (!routineRef || locked || window.matchMedia?.("(pointer: coarse)").matches) return;
+    const frame = requestAnimationFrame(() => inputRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, [routineRef, locked]);
   const draftIdRef = useRef(draftId);
   draftIdRef.current = draftId;
   const caretRef = useRef(0);
@@ -264,9 +271,9 @@ export function Composer({
     const route = roomRouteForComposer(message, members ?? [], group, picks.ids(message));
     return route.ambiguous || (route.responders.length > 0 && route.responders.every(botSupportsImages));
   };
-  const typedGoalText = !group?.dm ? goalTextFromComposer(text) : null;
+  const typedGoalText = !group?.dm && !routineRef ? goalTextFromComposer(text) : null;
   const effectiveText = typedGoalText ?? text;
-  const effectiveChannelMode = typedGoalText !== null ? "goal" : channelMode;
+  const effectiveChannelMode = routineRef ? "chat" : typedGoalText !== null ? "goal" : channelMode;
   const engineSupportsImages = imageTargetsSupport(effectiveText, effectiveChannelMode);
 
   const slash = composerSlashTrigger(text, caret);
@@ -487,7 +494,7 @@ export function Composer({
     refocusInput(escapesBefore);
   };
 
-  const hasContent = Boolean(effectiveText.trim()) || attachments.length > 0;
+  const hasContent = routineRef ? Boolean(routine && effectiveText.trim()) : Boolean(effectiveText.trim()) || attachments.length > 0;
   const onCall = useOnCall();
   const media = useLiveMedia();
   const callTarget = group?.id ?? bot?.id;
@@ -514,6 +521,7 @@ export function Composer({
     const retry = {
       sendId: failed.sendId,
       text: failed.requestText,
+      routineRef: failed.routineRef,
       replyToId: failed.replyToId,
       threadId: failed.threadId, mentions: failed.mentions,
       onError: () => {
@@ -521,6 +529,7 @@ export function Composer({
           sendId: failed.sendId,
           text: failed.text,
           requestText: failed.requestText,
+          routineRef: failed.routineRef,
           replyToId: failed.replyToId,
           threadId: failed.threadId, mentions: failed.mentions,
           channelMode: failed.channelMode,
@@ -538,7 +547,7 @@ export function Composer({
   const [normalDraft, setNormalDraft] = useState<string>();
   const codeHub = !group && bot && !remoteClient && !state.config?.team && !attachments.length && !replyTo && codeHubQuery(text) && normalDraft !== draftId + text;
   const send = (followUp: FollowUp | undefined = followUpFor(false)) => {
-    if (locked || attachmentPending) return;
+    if (locked || attachmentPending || (routineRef && !hasContent)) return;
     if (codeHub) {
       stopDictation();
       const revision = draftRevision(draftId);
@@ -570,6 +579,7 @@ export function Composer({
       sendId: restoredSendId(draftId) ?? randomUuid(),
       text,
       requestText: body,
+      routineRef,
       attachments: [...attachments],
       reply: replyTo ?? null,
       replyToId: replyTo?.id,
@@ -593,7 +603,7 @@ export function Composer({
       const points = effectiveChannelMode === "goal" ? null : takePointedChips(threadId);
       const page = effectiveChannelMode === "goal" ? undefined : openPageFor(threadId);
       dispatch({
-        type: "send", botId: bot.id, text: body, sendId: sentDraft.sendId, replyToId: replyTo?.id, threadId, dataContext, mode: effectiveChannelMode, mentions: sentDraft.mentions,
+        type: "send", botId: bot.id, text: body, sendId: sentDraft.sendId, replyToId: replyTo?.id, threadId, dataContext, mode: effectiveChannelMode, mentions: sentDraft.mentions, routineRef,
         ...(points ? { pointed: points.pointed } : {}), ...(page ? { openPage: page } : {}), ...(followUp ? { followUp } : {}),
         onError: () => { points?.restore(); restoreDraft(sentDraft); },
       });
@@ -687,7 +697,7 @@ export function Composer({
     }
     setChannelMode((current) => current === "goal" ? "chat" : "goal");
   };
-  const goal = !group?.dm ? { on: effectiveChannelMode === "goal", onToggle: toggleGoal, solo: !group } : undefined;
+  const goal = !group?.dm && !routineRef ? { on: effectiveChannelMode === "goal", onToggle: toggleGoal, solo: !group } : undefined;
 
   return (
     <div className={cn("pointer-events-none relative px-4", simpleDock ? "pb-4" : "pb-3")}>
@@ -766,7 +776,7 @@ export function Composer({
             data-composer-backdrop
             className={cn("pointer-events-none absolute -left-4 -right-4 bg-app", cn("top-0", simpleDock ? "-bottom-4" : "-bottom-3"))}
           />
-        <div ref={shellRef} data-tour="composer" data-look="composer" data-multiline={multiline ? "" : undefined} className={cn("@container/composer relative z-[1]", singleRow ? "flex items-end gap-2" : simpleDock ? cn(SIMPLE_COMPOSER, pastedText.length ? "rounded-[24px] p-3.5" : withImages ? "rounded-[20px]" : multiline ? "rounded-[18px]" : "rounded-[22px]") : cn("rounded-[18px] px-2 pb-2 pt-2.5", ELEVATED_COMPOSER))}>
+        <div ref={shellRef} data-tour="composer" data-look="composer" data-multiline={multiline ? "" : undefined} className={cn("@container/composer relative z-[1]", singleRow ? "flex items-end gap-2" : simpleDock ? cn(SIMPLE_COMPOSER, pastedText.length ? "rounded-[24px] p-3.5" : separateInput ? "rounded-[20px]" : multiline ? "rounded-[18px]" : "rounded-[22px]") : cn("rounded-[18px] px-2 pb-2 pt-2.5", ELEVATED_COMPOSER))}>
         {singleRow && !locked && (
           <div className="flex shrink-0 items-center">
             <PhonePlus
@@ -779,7 +789,7 @@ export function Composer({
           </div>
         )}
         <div className={singleRow ? cn("min-w-0 flex-1 rounded-[26px] px-3 py-1.5", ELEVATED_FLOAT) : "contents"}>
-        {withImages && <ComposerImages images={images} onRemove={removeAttachment} />}
+        {images.length > 0 && <ComposerImages images={images} onRemove={removeAttachment} />}
         {pastedText.length > 0 && <div data-composer-pastes className={cn("flex min-w-0 flex-wrap gap-2", simpleDock ? "mb-6" : "mb-3")}>
           {pastedText.map((attachment) => <PastedTextAttachment key={attachment.id} attachment={attachment}
             onRemove={() => removeAttachment(attachment.id)} onDisplayInChatBox={displayPasteInChatBox} />)}
@@ -797,7 +807,8 @@ export function Composer({
           </div>
         )}
         {replyTo && <ComposerReplyStrip message={replyTo} fallbackName={bot?.name} onClear={onClearReply} />}
-        <div data-composer-row className={cn("flex items-end", withImages ? "flex-wrap gap-y-1" : simpleDock ? "gap-1.5" : stacked ? "flex-wrap gap-x-1 gap-y-1.5" : "gap-1", simpleDock && pastedText.length > 0 && "min-h-10")}>
+        {routineRef && <RoutineReference routine={routine} onRemove={() => removeAttachment(routineRef)} />}
+        <div data-composer-row className={cn("flex items-end", separateInput ? "flex-wrap gap-y-1" : simpleDock ? "gap-1.5" : stacked ? "flex-wrap gap-x-1 gap-y-1.5" : "gap-1", simpleDock && pastedText.length > 0 && "min-h-10")}>
           <input
             ref={fileInput}
             type="file"
@@ -818,7 +829,7 @@ export function Composer({
           )}
           <MentionTextarea
           data-composer-draft={draftId}
-          wrapperClassName={withImages ? "order-first basis-full" : stacked ? "basis-full" : undefined}
+          wrapperClassName={separateInput ? "order-first basis-full" : stacked ? "basis-full" : undefined}
           inputRef={inputRef}
           peers={[...(group ? members ?? [] : bots.filter((member) => member.id !== bot?.id)), ...teammates.peers]}
           everyone={Boolean(group && !group.dm)}
@@ -887,13 +898,14 @@ export function Composer({
               onClearReply();
               return;
             }
-            if (e.key === "ArrowUp" && !hasContent && onEditLast) {
+            if (e.key === "ArrowUp" && !hasContent && !routineRef && onEditLast) {
               e.preventDefault();
               onEditLast();
               return;
             }
             if (sendsMessage(e.nativeEvent, sendKey)) {
               e.preventDefault();
+              if (routineRef && !hasContent) return;
               if (
                 (group ? roomSteers : canSteer) &&
                 doubleEnterSteersQueue(steerAgainUntilRef.current, Date.now(), pendingCount, hasContent)
@@ -916,7 +928,7 @@ export function Composer({
           disabled={blocking || locked}
           aria-busy={bot?.awaitingThreadSnapshot || undefined}
           placeholder={composerPlaceholder({
-            simple: true, locked: setupLocked, approval: blocking, attaching: attachmentPending, listening: recording, withImages,
+            simple: true, locked: setupLocked, approval: blocking, attaching: attachmentPending, listening: recording, withImages: images.length > 0,
             replying: Boolean(replyTo), busy, canSteer: steersNow, queued: pendingCount > 0, busyName, sendLabel, group, members: members ?? [],
             jevOn: jevRoomRoutingOn(state.config), goal: channelMode === "goal", botName: bot?.name ?? "",
             setupHint: group ? null : setupRequestPlaceholder(bot, threadId), startsThread: Boolean(onSendGroup),
@@ -925,7 +937,7 @@ export function Composer({
             className={cn(
               "block max-h-[9rem] w-full resize-none overflow-y-auto bg-transparent placeholder:text-ink-tertiary focus:outline-none",
               !simpleDock && cn(stacked ? "px-2" : "px-1", "text-[15px]"),
-              simpleDock ? cn("min-h-7 py-1 text-[14px] leading-5", withImages ? "px-1" : "px-0.5") : "min-h-6 py-1 leading-6",
+              simpleDock ? cn("min-h-7 py-1 text-[14px] leading-5", separateInput ? "px-1" : "px-0.5") : "min-h-6 py-1 leading-6",
             )}
           />
           {stacked && (
@@ -934,7 +946,7 @@ export function Composer({
               callBotId={callShown && bot && !group ? bot.id : undefined}
               onPin={pinPlace} />
           )}
-          <div data-composer-actions className={cn("flex items-center", simpleDock ? "gap-2" : "gap-1", (stacked || withImages) && "ms-auto")}>
+          <div data-composer-actions className={cn("flex items-center", simpleDock ? "gap-2" : "gap-1", (stacked || separateInput) && "ms-auto")}>
           {(simpleDock ? stoppable : busy && mayStop) && !locked && (
           <button
             onClick={interruptTurn}

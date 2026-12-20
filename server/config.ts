@@ -1165,7 +1165,7 @@ export function customMcpServers(cfg: AppConfig, only?: string[], botId?: string
     }
     if (!parsed.server.enabled || parsed.server.runsOn || !mcpServerServes(parsed.server, botId)) continue; // another computer's or bot's own
     out[name] = isRemoteMcpServer(parsed.server)
-      ? { type: parsed.server.type, url: parsed.server.url, headers: { ...parsed.server.headers } }
+      ? { type: parsed.server.type, url: parsed.server.url, headers: { ...parsed.server.headers }, ...(parsed.server.githubRepositories && { githubRepositories: true as const }) }
       : { command: parsed.server.command, args: parsed.server.args, env: parsed.server.env };
   }
   return out;

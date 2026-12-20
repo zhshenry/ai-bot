@@ -17,6 +17,29 @@ it("refuses a changed cached installer before launching it", async () => {
   await expect(prepareWindowsUpdate({ downloadedFile: new URL("./update-stage.mjs", import.meta.url), sha512: "invalid" }, new AbortController().signal)).rejects.toThrow("checksum");
 });
 
+it("checks the directory only on restart and before taking a task lock", async () => {
+  const allow = vi.fn(async () => false), busy = () => true;
+  expect(await checkUpdateWork(() => null, busy, false, allow)).toMatchObject({ tasks: [{ kind: "desktop" }] });
+  expect(allow).not.toHaveBeenCalled();
+  expect(await checkUpdateWork(() => null, busy, true, allow)).toEqual({ tasks: [], installBlocked: true });
+  expect(allow).toHaveBeenCalledOnce();
+});
+
+it("keeps the prepared installer available when another application blocks the directory", async () => {
+  const commit = vi.fn(), release = vi.fn();
+  let occupied = true;
+  const h = harness({ prepare: async () => commit, checkWork: async lock =>
+    lock && occupied ? { tasks: [], installBlocked: true } : { tasks: [], release } });
+  await receive(h);
+  expect(await h.coordinator.install()).toBe(false);
+  expect(commit).not.toHaveBeenCalled();
+  expect(h.getState()).toMatchObject({ status: "downloaded", prepared: true });
+  occupied = false;
+  await h.coordinator.install();
+  expect(commit).toHaveBeenCalledOnce();
+  expect(() => h.coordinator.setAutomaticUpdates(false)).toThrow(/already running/);
+});
+
 it("prepares once and commits only after the exclusive check", async () => {
   const commit = vi.fn(), legacy = vi.fn();
   const checkWork = vi.fn(async () => ({ tasks: [], release: vi.fn() }));

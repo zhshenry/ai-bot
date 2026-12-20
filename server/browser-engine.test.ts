@@ -673,12 +673,12 @@ describe("finding the browser engine", () => {
   it("pins the native-verified Windows revision in both download and desktop manifests", () => {
     const asset = resolveAgentBrowserReleaseAsset("win32", "x64")!;
     expect(asset).toEqual({
-      target: "win32-x64", version: "0.45.0",
+      target: "win32-x64", version: "0.45.1",
       asset: "agent-browser-win32-x64.exe",
-      url: "https://github.com/vercel-labs/agent-browser/releases/download/v0.45.0/agent-browser-win32-x64.exe",
-      bytes: 22651904, sha256: "191a4a04bed6fbecc0260eb0fe73f1ab3779a9595bb74e414606b4f57a0ff120",
+      url: "https://github.com/vercel-labs/agent-browser/releases/download/v0.45.1/agent-browser-win32-x64.exe",
+      bytes: 25354752, sha256: "a90d64f8b010b0fcba570b4835ccbf8e5b6ca3b0ac9bc325ecb03fa96b19fa29",
     });
-    expect(agentBrowserReleaseVersion(asset)).toBe("0.45.0");
+    expect(agentBrowserReleaseVersion(asset)).toBe("0.45.1");
     expect(browserBundleSpec("win32-x64").engine).toEqual({
       version: asset.version, asset: asset.asset, url: asset.url,
       bytes: asset.bytes, sha256: asset.sha256, executable: "agent-browser.exe",
@@ -690,14 +690,14 @@ describe("finding the browser engine", () => {
 
   it("does not reuse a pre-fix Windows managed install for a revised release", () => {
     const dataDir = join(tmpdir(), "aibot-versioned-browser-fixture");
-    const old = join(dataDir, "tools", "agent-browser", "0.36.0", "agent-browser.exe");
+    const old = join(dataDir, "tools", "agent-browser", "0.45.0", "agent-browser.exe");
     const revised = pinnedBinaryPath(dataDir, "win32", "x64");
-    expect(revised).toBe(join(dataDir, "tools", "agent-browser", "0.45.0", "agent-browser.exe"));
+    expect(revised).toBe(join(dataDir, "tools", "agent-browser", "0.45.1", "agent-browser.exe"));
     const files = new Set([old]);
     const options = { dataDir, platform: "win32" as const, arch: "x64", env: { PATH: "" }, exists: (file: string) => files.has(file) };
     expect(resolveAgentBrowserBinary(options)).toBeNull();
     files.add(revised);
-    expect(browserEngineStatus(options)).toMatchObject({ kind: "ready", binaryPath: revised, version: "0.45.0" });
+    expect(browserEngineStatus(options)).toMatchObject({ kind: "ready", binaryPath: revised, version: "0.45.1" });
     expect(resolveAgentBrowserBinary({ ...options, env: { PATH: "", AI_BOT_AGENT_BROWSER_PATH: old } })).toBe(old);
   });
 
@@ -826,6 +826,7 @@ describe("finding the browser engine", () => {
   });
 
   it("reports an unmanaged agent-browser's real version and warns when it is not the pin", () => {
+    const pin = agentBrowserReleaseVersion(resolveAgentBrowserReleaseAsset());
     const dataDir = mkdtempSync(join(tmpdir(), "aibot-engine-unmanaged-"));
     scratch.push(dataDir);
     const name = process.platform === "win32" ? "agent-browser.exe" : "agent-browser";
@@ -839,14 +840,14 @@ describe("finding the browser engine", () => {
         kind: "ready",
         binaryPath: binary,
         version: "0.38.1",
-        warning: expect.stringContaining(AGENT_BROWSER_VERSION),
+        warning: expect.stringContaining(pin),
       });
       expect(describeBrowserEngine(mismatched)).toContain("0.38.1");
-      expect(describeBrowserEngine(mismatched)).toContain(AGENT_BROWSER_VERSION);
+      expect(describeBrowserEngine(mismatched)).toContain(pin);
       expect(warn).toHaveBeenCalledOnce();
       warn.mockClear();
-      const matched = browserEngineStatus({ dataDir, env, exists, versionOf: () => AGENT_BROWSER_VERSION });
-      expect(matched).toEqual({ kind: "ready", binaryPath: binary, version: AGENT_BROWSER_VERSION, managed: false });
+      const matched = browserEngineStatus({ dataDir, env, exists, versionOf: () => pin });
+      expect(matched).toEqual({ kind: "ready", binaryPath: binary, version: pin, managed: false });
       expect(warn).not.toHaveBeenCalled();
       const unknown = browserEngineStatus({ dataDir, env, exists, versionOf: () => null });
       expect(unknown).toMatchObject({ kind: "ready", version: "unknown", warning: expect.stringContaining("unknown") });

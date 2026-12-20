@@ -83,6 +83,7 @@ it.each([
   ["server/routine-requests.ts", ["server/index.test.ts", "server/bot-capabilities.e2e.test.ts", "server/limit-reset-requests.test.ts", "server/limit-reset.e2e.test.ts", "server/trigger-instructions.e2e.test.ts"]],
   ["server/index.ts", ["server/runtime-roots.e2e.test.ts", "server/routine-unanswered-wait.e2e.test.ts", "server/phone-shared-vm.e2e.test.ts"]],
   ["src/components/GroupView.tsx", ["src/components/GroupView.render-count.test.ts"]],
+  ["server/desktop-apps/workbuddy-bridge.ts", ["server/desktop-apps/workbuddy-control.test.ts", "server/desktop-apps/coding-read-access.test.ts", "src/components/WorkBuddyCard.dom.test.ts", "src/lib/application-sessions.test.ts", "src/components/ApplicationSessions.dom.test.ts"]],
   ["src/components/DesktopConnectionScope.tsx", ["server/workbuddy-local.e2e.test.ts", "server/peer-checkin.e2e.test.ts", "src/components/WorkBuddyCard.dom.test.ts", "src/components/DesktopPeerCard.dom.test.ts"]],
   ["server/desktop-apps/officeace-renderer.ts", ["server/desktop-apps/officeace.test.ts", "server/desktop-apps/peer-bridge.test.ts", "src/components/DesktopAppCard.dom.test.ts"]],
   ["server/desktop-apps/peer-checkin-auth.ts", ["server/desktop-apps/peer-checkin.test.ts"]],
@@ -93,11 +94,15 @@ it.each([
   ["server/local-upgrades.ts", ["server/routine-upgrade.e2e.test.ts", "src/components/routines/RoutineUpgradeNotice.dom.test.ts", "server/memory-upgrade.test.ts", "server/routes/bot-memory.test.ts", "src/components/bot-panel/MemoryPage.dom.test.ts"]],
   ["electron/desktop-prefs.mjs", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/announcements/AnnouncementsPage.test.ts", "src/components/inbox/InboxPanel.dom.test.ts"]],
   ["src/components/announcements/UpgradeHighlights.tsx", ["src/components/VaultSettings.test.ts", "src/components/RoutineCalendarPage.simple.test.ts"]],
+  ["src/assets/whats-new/management.webp", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/PluginsPanel.native.test.ts"]],
+  ["src/assets/whats-new/github.webp", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/McpServersPanel.hosted.test.ts"]],
   ["src/assets/whats-new/codex-status.webp", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/PluginsPanel.native.test.ts"]],
   ["electron/desktop-prefs.d.mts", ["src/components/bot-panel/MemoryPage.dom.test.ts", "src/components/SidebarPopoverMenu.anchored.test.ts"]],
   ["src/assets/whats-new/calendar.webp", ["src/components/announcements/UpgradeHighlights.dom.test.ts"]],
   ["src/components/AppNotices.tsx", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/lib/corner-popup.test.ts", "src/components/UpdateBanner.updated.test.ts"]],
   ["src/components/automations/RoutineUpgradeList.tsx", ["src/components/announcements/UpgradeHighlights.dom.test.ts", "src/components/routines/RoutineUpgradeNotice.dom.test.ts", "src/components/RoutineCalendarPage.simple.test.ts", "src/components/routines/RoutineStatePanel.dom.test.ts", "src/components/routines/RoutineAuthorization.dom.test.ts"]],
+  ["src/components/RoutineCalendarPage.tsx", ["src/components/RoutineCalendarPage.simple.test.ts", "src/components/routines/cron-editor.test.ts", "scripts/testing/cron-routines-ui.e2e.test.ts", "src/components/bot-panel/OverviewRoutines.dom.test.ts"]],
+  ["src/lib/drafts.ts", ["src/components/RoutineCalendarPage.simple.test.ts", "src/components/Composer.simple.test.ts", "server/routes/bot-messages-apps.test.ts", "server/routine-change.e2e.test.ts"]],
   ["src/components/routines/RoutineAuthorization.tsx", ["server/routine-authorization.e2e.test.ts", "server/pi-tool-review.e2e.test.ts", "src/components/routines/RoutineAuthorization.dom.test.ts"]],
   ["src/components/RoutineChangeCard.tsx", ["server/routine-batch.e2e.test.ts", "server/routine-app-actions.test.ts", "src/components/TriggerCard.test.ts"]],
   ["src/components/ImChannelCard.tsx", ["src/components/PluginsPanel.native.test.ts", "server/routes/im-channels.test.ts", "server/im-channels/turns.test.ts"]],
@@ -284,6 +289,13 @@ it("fails when a listed test disappears rather than silently letting Vitest matc
   expect(() => runPreflight({ root, reportFile: join(root, "report.json"), files: [], candidate: "a".repeat(40), dirty: false,
     run() { called = true; } })).toThrow(/Preflight test is missing/);
   expect(called).toBe(false);
+});
+
+it("includes the Windows directory lock regression when launch or upgrade changes", () => {
+  for (const file of ["server/desktop-apps/workbuddy-bridge.ts", "native/file-guard/Program.cs", "scripts/release/verify-upgrade.mjs", "scripts/release/update-stage.nsh", "electron/update-ready.mjs"]) {
+    const tests = preflightSteps([file], undefined, "win32").find(step => step.name === "changed-node-tests");
+    expect(tests?.args).toContain("electron/update-locks.node-test.mjs");
+  }
 });
 
 it("checks both sides of the private update protocol with Windows packaging changes", () => {

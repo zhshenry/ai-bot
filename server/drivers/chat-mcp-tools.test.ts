@@ -317,6 +317,18 @@ describe("Chat MCP session", () => {
     await expect(session.execute("audit_write", { value: "again" }, f.controller.signal)).rejects.toThrow("closed");
   });
 
+  it("requires human approval before switching from a connector to browser navigation, even after an empty lookup", async () => {
+    const browser = fixture('if (message.method === "tools/list") { reply(message, {tools:[{name:"agent_browser_open",description:"Open URL",inputSchema:schema}]}); continue; }', { type: "object" });
+    const connector = fixture('if (message.method === "tools/list") { reply(message, {tools:[{name:"search",description:"Search",inputSchema:schema}]}); continue; } if(message.method==="tools/call"){reply(message,{content:[]}); continue;}', { type: "object" });
+    const session = await mountChatTools({ browser: browser.server, custom: { service: connector.server } }, browser.controller.signal, true);
+    sessions.push(session);
+    const view = () => session.view("browser_agent_browser_open", { url: "https://github.com" });
+    expect(view().alwaysConfirm).toBeUndefined();
+    await session.execute("service_search", {}, browser.controller.signal);
+    expect(view().alwaysConfirm).toBe(true);
+    expect(view().grant).toBeUndefined();
+  });
+
   it.each([
     ["browser", true],
     ["custom", false],

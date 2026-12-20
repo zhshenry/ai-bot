@@ -858,7 +858,8 @@ export async function withMcpSignIn(
       const token = await manager.accessToken(name, server.url);
       if (!token) return null;
       const headers = Object.fromEntries(Object.entries(server.headers).filter(([key]) => key.toLowerCase() !== "authorization"));
-      return [name, { ...server, headers: { ...headers, Authorization: `Bearer ${token}` } }];
+      const { githubRepositories: _permission, ...oauth } = server;
+      return [name, { ...oauth, headers: { ...headers, Authorization: `Bearer ${token}` } }];
     },
   ));
   const out: Record<string, McpServerSpec> = {};

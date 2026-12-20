@@ -21,6 +21,7 @@ export interface FailedComposerSend {
   sendId: string;
   text: string;
   requestText: string;
+  routineRef?: string;
   replyToId?: string;
   threadId: string;
   channelMode?: "chat" | "goal";
@@ -340,6 +341,13 @@ export function appendDraftAttachments(id: string, additions: Attachment[]): voi
   for (const listener of restoreListeners.get(id) ?? []) listener(draft);
 }
 
+export function referenceRoutine(id: string, routineId: string): void {
+  const store = getStore();
+  const attachments = getDraftAttachments(store, id).filter(item => item.kind !== "routine");
+  markDraftEdited(id);
+  restoreComposerDraft(id, { text: getDraft(store, id), attachments: [...attachments, { kind: "routine", id: routineId }] });
+}
+
 export function replaceDraftAttachment(
   id: string,
   attachmentId: string,
@@ -425,6 +433,7 @@ export function recoverFailedComposerSend(sent: ComposerSendSnapshot): "restored
       sendId: sent.sendId,
       text: sent.text,
       requestText: sent.requestText,
+      routineRef: sent.routineRef,
       replyToId: sent.replyToId,
       threadId: sent.threadId,
       channelMode: sent.channelMode,

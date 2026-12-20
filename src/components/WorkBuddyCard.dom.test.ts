@@ -19,12 +19,13 @@ beforeEach(() => {
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
 test.each(["en", "zh"] as const)("shows an account connection rather than installation-only status in %s", async locale => {
   setLocale(locale); await act(async () => root.render(createElement(DesktopAppCard, { id: "workbuddy-desktop" })));
-  expect(host.textContent).toContain(t("workbuddy.description")); expect(host.textContent).toContain(t("workbuddy.local.read")); expect(host.textContent).not.toContain(t("desktopApps.discoveryOnly"));
+  expect([...host.querySelectorAll("[data-capability-name]")].map(n => n.textContent)).toEqual([t("desktopPeer.sessions"), t("desktopPeer.checkin")].map(line => line.split(" · ")[0]));
+  expect(host.textContent).toContain(t("workbuddy.local.read")); expect(host.textContent).not.toContain(t("desktopApps.discoveryOnly"));
   expect(host.querySelector("img")?.getAttribute("src")).toBe("/app-logos/workbuddy.png"); expect(fixture.api.mock.calls.every(([, init]) => (init.method ?? "GET") === "GET")).toBe(true);
 });
 test.each(["en", "zh"] as const)("shows distinct WorkBuddy control failure reasons in %s while preserving history and check-in", async locale => {
   setLocale(locale);
-  for (const problem of ["version", "protocol", "login", "account", "restart", "changed", "offline"] as const) {
+  for (const problem of ["version", "protocol", "timeout", "login", "account", "restart", "changed", "offline"] as const) {
     fixture.api.mockImplementation(async (path: string) => path === "/api/workbuddy/desktop" ? { supported: true, configured: true, connected: true, account: "fixture-user", control: { connected: false, problem } } : path === "/api/mcp/servers" ? { servers: [] } : { ...empty, connected: true, account: { id: "checkin-account" } });
     await act(async () => root.render(createElement(DesktopAppCard, { id: "workbuddy-desktop", key: problem })));
     expect(host.querySelector("[data-workbuddy-control-status]")?.textContent).toBe(t(`workbuddy.control.problem.${problem}`));
@@ -54,7 +55,14 @@ test("connected detail omits Bot permissions and separates check-in from Desktop
   await act(async () => root.render(createElement(DesktopAppCard, { id: "workbuddy-desktop" })));
   expect(host.textContent).toContain("wb-fixture"); expect(host.textContent).toContain(t("workbuddy.checkin.ready")); expect(host.querySelector("[data-app-bot-access]")).toBeNull();
   expect(fixture.api.mock.calls.some(([path]) => path === "/api/mcp/servers")).toBe(false);
-  expect(host.textContent).toContain(t("workbuddy.control.usage")); expect(host.querySelector("[data-workbuddy-control-action]")).not.toBeNull(); expect(host.textContent).toContain(t("workbuddy.usage"));
+  expect(host.textContent).toContain(t("workbuddy.control.usage")); expect(host.querySelector("[data-workbuddy-control-action]")).not.toBeNull();
+  const tips = host.querySelector('[data-app-detail-section="tips"]')!;
+  expect(tips.querySelectorAll("li")).toHaveLength(2);
+  expect(tips.textContent).toContain(t("workbuddy.tips.daily"));
+  expect(tips.textContent).toContain(t("workbuddy.tips.chat"));
+  await act(async () => tips.querySelector("button")!.click());
+  expect(tips.textContent).toContain(t("workbuddy.tips.busy"));
+  expect(tips.textContent).toContain(t("workbuddy.tips.restart"));
 });
 
 test("local history connects without check-in login without requesting Bot access", async () => {
@@ -105,9 +113,36 @@ test("disconnecting desktop control preserves account and local-history access",
   await act(async () => root.render(createElement(DesktopAppCard, { id: "workbuddy-desktop" })));
   expect(host.textContent).toContain(t("workbuddy.control.connected"));
   await act(async () => host.querySelector<HTMLButtonElement>("[data-workbuddy-control-action]")!.click());
+  expect(fixture.api.mock.calls.some(([, init]) => init.method === "DELETE")).toBe(false);
+  await act(async () => document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')[1]!.click());
   expect(host.textContent).toContain("local-account"); expect(host.textContent).toContain(t("workbuddy.local.connected"));
   expect(fixture.api.mock.calls.some(([path, init]) => path.endsWith("/control") && init.method === "DELETE" && init.body === "{}")).toBe(true);
   expect(fixture.api.mock.calls.some(([path, init]) => path === "/api/workbuddy/desktop" && init.method === "DELETE")).toBe(false);
+});
+
+test.each(["checkin", "history", "control", "all"])("WorkBuddy confirms %s disconnect without changing unrelated access", async target => {
+  fixture.api.mockImplementation(async (path: string, init: RequestInit) => path.startsWith("/api/workbuddy/desktop")
+    ? { supported: true, configured: true, connected: true, account: "local-account", onDemand: init.method !== "DELETE" }
+    : { ...empty, configured: true, connected: true, account: { id: "web-id", name: "Owner" } });
+  await act(async () => root.render(createElement(DesktopAppCard, { id: "workbuddy-desktop" })));
+  const rows = host.querySelectorAll("details");
+  expect(rows).toHaveLength(3);
+  expect([...rows].every(row => !row.open)).toBe(true);
+  expect(rows[0]!.querySelector("summary")!.textContent).toContain("Owner");
+  expect(rows[1]!.querySelector("summary")!.textContent).not.toContain("local-account");
+  const row = rows[["checkin", "history", "control"].indexOf(target)];
+  const button = row ? [...row.querySelectorAll("button")].find(b => b.textContent === t("connectors.disconnect"))! : host.querySelector<HTMLButtonElement>("[data-app-action]")!;
+  const actions = () => document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button');
+  const writes = () => fixture.api.mock.calls.filter(([, init]) => init.method === "DELETE" || init.method === "POST").map(([path]) => path);
+  await act(async () => button.click());
+  expect(actions()).toHaveLength(2);
+  expect(document.body.textContent).not.toMatch(/Qoder|TRAE/i);
+  await act(async () => actions()[0]!.click());
+  expect(writes()).toEqual([]);
+  await act(async () => button.click());
+  await act(async () => actions()[1]!.click());
+  const web = "/api/workbuddy", desktop = web + "/desktop";
+  expect(writes()).toEqual(target === "all" ? [desktop, web] : [target === "checkin" ? web : target === "history" ? desktop : desktop + "/control"]);
 });
 
 test("WorkBuddy connects history after browser login without launching Desktop", async () => {
@@ -129,7 +164,9 @@ test("WorkBuddy connects history after browser login without launching Desktop",
     const posts = fixture.api.mock.calls.filter(([, init]) => init.method === "POST");
     expect(posts.map(([path]) => path)).toEqual(["/api/workbuddy/login", "/api/workbuddy/desktop"]);
     expect(JSON.parse(posts[1][1].body)).toEqual({ onDemand: true, expectedAccount: "web" });
-    expect(host.textContent).toContain(t("desktopScope.ready"));
+    const control = host.querySelectorAll("summary")[2]!;
+    expect(control.textContent).toContain(t("desktopDetail.onDemand"));
+    expect(control.querySelector("[role=status]")!.textContent).toBe(t("desktopDetail.authorized"));
   } finally { vi.useRealTimers(); }
 });
 

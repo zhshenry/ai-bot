@@ -1,10 +1,12 @@
 import { DESKTOP_APPS } from "./desktop-apps.ts";
 import { nativeApp } from "./native-cli.ts";
+import { WORKBUDDY_CONTROL_PROBLEMS, type WorkBuddyControlProblem } from "./workbuddy-local.ts";
 
 export type TaskStatus = "created" | "pending" | "accepted" | "queued" | "waiting" | "completed" | "failed" | "stopped" | "unsent" | "unknown";
 export interface ApplicationReceipt {
   status: TaskStatus;
   reason?: "invalidArgs" | "writerBusy" | "busy";
+  workbuddyProblem?: WorkBuddyControlProblem;
   sessionId?: string;
   pendingSessionId?: string;
 }
@@ -53,6 +55,12 @@ export function applicationResult(request: Request, tool: Step): ApplicationRece
   const envelope = fields(tool.output);
   const body = envelope?.ok === tool.ok && typeof envelope?.result === "string" ? envelope.result : tool.output;
   const output = body === tool.output ? envelope : fields(body);
+  if (app === "workbuddy-desktop" && !tool.ok) {
+    const problem = WORKBUDDY_CONTROL_PROBLEMS.find(value => output?.stage === "desktop-connect" && output.status === "not-sent" && output.problem === value
+      || body === "WorkBuddy desktop unavailable: " + value
+      || value === "restart" && body === "Save work and quit WorkBuddy normally, then retry.");
+    if (problem) return { status: "unsent", workbuddyProblem: problem };
+  }
   if (app === "weclaw") {
     let receipt = output;
     for (let i = 0; i < 4 && receipt && !receipt.status; i++) {

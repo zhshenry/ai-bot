@@ -2,7 +2,24 @@ import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { createServer } from "node:net";
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
+import { promisify } from "node:util";
+
+export async function updateDirectoryBlock(resources, ownPids) {
+  const guard = join(resources, "file-guard", "aibot-file-guard.exe");
+  const { stdout } = await promisify(execFile)(guard, ["--update-locks"], {
+    cwd: dirname(dirname(resources)), windowsHide: true, timeout: 5000,
+  });
+  const { error, users } = JSON.parse(stdout);
+  if (error === 0) return null;
+  if (error !== 32) return { key: "native.update.directoryAccess" };
+  const entries = Object.entries(users);
+  const others = entries.filter(([pid]) => !ownPids.has(Number(pid)));
+  if (entries.length && !others.length) return null;
+  const names = [...new Set(others.map(([, name]) => name.replace(/[\r\n\u202a-\u202e\u2066-\u2069]/gu, "").trim())
+    .filter(name => name && name !== "AI Bot"))].slice(0, 5);
+  return names.length ? { key: "native.update.closeApps", apps: names.join(", ") } : { key: "native.update.directoryBusy" };
+}
 
 export function confirmUpdateStart() {
   const token = process.argv.find(arg => /^--ai-bot-updated=\{[0-9a-f-]{36}\}$/i.test(arg))?.split("=")[1];

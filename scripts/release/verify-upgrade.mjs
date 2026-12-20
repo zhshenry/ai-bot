@@ -7,6 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { promisify } from "node:util";
 import { connectPage, launchDesktop, until } from "./desktop-verification.mjs";
 import { releaseVersion } from "./release-version.mjs";
+import { launchUpgradeCompanion } from "./upgrade-companion.mjs";
 
 const run = promisify(execFile);
 const oldVersion = process.env.AI_BOT_UPGRADE_FROM_TAG?.slice(1);
@@ -64,7 +65,7 @@ const windowsInstallDetails = async () => {
   return JSON.parse(stdout);
 };
 
-let desktop, main;
+let desktop, main, companion;
 async function start() {
   desktop = await launchDesktop({ executable, profile, env: {} });
   main = await connectPage(desktop.port, localPage);
@@ -111,6 +112,8 @@ try {
     accept("The installed client prepared the update and reported an idle workspace");
   }
   accept("In-app GitHub updater downloaded the new release");
+  companion = await launchUpgradeCompanion(dirname(executable));
+  companion.verify();
   await main.evaluate("(() => { void window.ogb.updater.install(); return true; })()");
   await until(() => desktop.child.exitCode !== null || desktop.child.signalCode !== null, 150_000, "old release exit after Restart and install");
   main.close();
@@ -145,6 +148,10 @@ try {
   if (restarted) {
     assert.equal(restarted.version, version);
     await until(hasWorkspace, 90_000, "workspace after the automatic restart");
+    companion.verify();
+    accept("An external app launched from the installation directory stayed running across the upgrade");
+    await companion.close();
+    companion = undefined;
     report.automaticRestart = restarted;
     accept("The updater automatically started the new release");
     try {
@@ -175,6 +182,7 @@ try {
   }
   throw error;
 } finally {
+  if (companion) await companion.close().catch(error => { report.companionCleanupError = String(error); });
   main?.close();
   await desktop?.close();
   writeFileSync(reportFile, JSON.stringify(report, null, 2) + "\n");

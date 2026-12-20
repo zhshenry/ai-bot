@@ -108,5 +108,7 @@ it.each(["zh", "en"] as const)("connects OfficeAce separately without check-in o
   expect(fixture.api).toHaveBeenLastCalledWith("/api/desktop-peers/officeace-desktop", expect.objectContaining({ method: "POST" }));
   expect(host.textContent).toContain(t("connectors.disconnect"));
   await act(async () => host.querySelector<HTMLButtonElement>("[data-app-action]")!.click());
+  expect(fixture.api.mock.calls.some(([, init]) => init?.method === "DELETE")).toBe(false);
+  await act(async () => document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')[1]!.click());
   expect(fixture.api).toHaveBeenLastCalledWith("/api/desktop-peers/officeace-desktop", expect.objectContaining({ method: "DELETE" }));
 });

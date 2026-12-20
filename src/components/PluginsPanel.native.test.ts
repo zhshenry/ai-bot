@@ -88,7 +88,7 @@ it("opens native and direct MCP apps without requesting the Composio catalog, in
   await draw();
   const header = host.querySelector("#plugins-title")!.closest("header")!;
   expect(header.querySelector("p")).toBeNull();
-  expect(header.querySelector("input")?.placeholder).toBe(t("connectors.searchPlaceholder"));
+  expect(header.querySelector("input")?.placeholder).toBe(t("hub.search"));
   expect(host.querySelectorAll("[data-hosted-app]").length).toBe(HOSTED_MCP_APPS.length);
   expect(fixture.refresh).toEqual([0]);
   expect(nativeShown("email")).toBe(true); expect(host.querySelector('[data-native-card="x"]')).toBeNull(); expect(host.querySelector('[data-native-card="postiz"]')).toBeNull();
@@ -97,16 +97,17 @@ it("opens native and direct MCP apps without requesting the Composio catalog, in
   expect(host.textContent).not.toMatch(/Composio|Slack|Notion|Google Calendar/);
   expect(host.textContent).toContain("GitHub");
   expect(host.textContent).not.toContain(t("connectors.setupNeeded"));
-  expect(Array.from(host.querySelectorAll("[data-apps-category]")).map(button => button.getAttribute("data-apps-category"))).toEqual(["company", "messaging", "travel", "food", "email", "developer-tools"]);
+  expect(Array.from(host.querySelectorAll("[data-apps-category]")).map(button => button.getAttribute("data-apps-category"))).toEqual(["all", "messaging", "email", "local-ai", "developer-tools", "company", "meetings", "travel", "food"]);
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(10);
   expect(host.querySelectorAll('[data-native-app-group="cli"] [data-native-cli]')).toHaveLength(6);
   expect(host.querySelectorAll('[data-native-app-group="desktop"] [data-native-cli]')).toHaveLength(4);
   expect([...host.querySelectorAll('[data-apps-grid] h2, [data-apps-grid] h3')].map(heading => heading.textContent)).toEqual([
-    t("apps.filter.company"), t("imChannels.title"), t("apps.filter.travel"), t("apps.filter.food"), t("apps.filter.email"), t("apps.category.developerTools"),
-    t("piAgent.cliApps"), t("nativeCli.cliGroup"), t("desktopApps.group"),
+    t("imChannels.title"), t("apps.filter.email"), t("piAgent.cliApps"), t("desktopApps.group"), t("nativeCli.cliGroup"),
+    t("apps.category.developerTools"), t("apps.filter.company"), t("apps.filter.meetings"), t("apps.filter.travel"), t("apps.filter.food"),
   ]);
   expect(host.querySelector('[data-office-app="welink"]')?.closest("section")?.getAttribute("aria-labelledby")).toBe("apps-category-company-title");
   expect(host.querySelector('[data-office-app="weclaw"]')?.closest("section")?.getAttribute("aria-labelledby")).toBe("apps-category-company-title");
+  expect(host.querySelector('[data-office-app="tmeet"]')?.closest("section")?.getAttribute("aria-labelledby")).toBe("apps-category-meetings-title");
   expect(host.querySelector('[data-hosted-app="gmail"]')?.closest("section")?.getAttribute("aria-labelledby")).toBe("apps-category-email-title");
   expect(host.querySelector('[data-native-card="email"]')?.closest("section")?.getAttribute("aria-labelledby")).toBe("apps-category-email-title");
   expect(host.querySelector('[data-hosted-app="github"]')?.closest("section")?.getAttribute("aria-labelledby")).toBe("apps-category-developer-tools-title");
@@ -137,6 +138,7 @@ it("defaults Feishu to QR setup with a reception Bot and keeps manual credential
   expect(fixture.reads).not.toContain("/api/im-channels/feishu/login");
   await click('[data-app-tile="feishu"]');
   const card = host.querySelector("[data-im-channel=feishu]")!;
+  expect(card.querySelector("details")?.open).toBe(true);
   expect(card.textContent).toContain(t("imChannels.getQr"));
   expect(card.textContent).toContain(t("imChannels.reception"));
   expect(card.querySelector('input[type="password"]')).toBeNull();
@@ -151,6 +153,12 @@ it("keeps table access opt-in and defaults to read-only desktop access", async (
   await draw();
   await click('[data-app-tile="feishu"]');
   const card = host.querySelector("[data-im-channel=feishu]")!;
+  expect(card.querySelectorAll('details:not([open])')).toHaveLength(4);
+  const disconnect = Array.from(card.querySelectorAll("button")).find(item => item.textContent === t("imChannels.disconnect"))!;
+  await act(async () => disconnect.click());
+  expect(document.querySelector('[role="alertdialog"]')?.textContent).toContain(t("appDetails.feishuDisconnect"));
+  await act(async () => document.querySelector<HTMLButtonElement>('[role="alertdialog"] button')!.click());
+  expect(card.isConnected).toBe(true);
   const toggle = card.querySelector<HTMLButtonElement>(`[aria-label="${t("imChannels.qqNotify")} · private"]`)!;
   expect(toggle.getAttribute("aria-checked")).toBe("false");
   expect(toggle.disabled).toBe(false);
@@ -183,6 +191,7 @@ it("hides messaging apps and never fetches private configuration without access"
 it.each([
   ["company", [], true, false],
   ["messaging", [], false, false],
+  ["meetings", [], false, false],
   ["travel", ["amap", "amap-ride", "didi"], false, false],
   ["food", ["mcd", "luckin"], false, false],
   ["email", ["gmail"], false, true],
@@ -191,11 +200,23 @@ it.each([
   await draw(); await click(`[data-apps-filter="${category}"]`);
   expect(host.querySelector(`[data-apps-filter="${category}"]`)!.getAttribute("aria-pressed")).toBe("true");
   expect(Array.from(host.querySelectorAll("[data-hosted-app]")).map(card => card.getAttribute("data-hosted-app"))).toEqual(hosted);
-  expect(officeShown("welink")).toBe(office); expect(officeShown("weclaw")).toBe(office); expect(officeShown("tmeet")).toBe(office);
+  expect(officeShown("welink")).toBe(office); expect(officeShown("weclaw")).toBe(office); expect(officeShown("tmeet")).toBe(category === "meetings");
   expect(nativeShown("email")).toBe(email);
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(0);
   expect(host.querySelector("[data-mcp-servers]")).toBeNull();
   expect([...host.querySelectorAll('[id^="apps-category-"]')].filter(heading => !heading.closest(".hidden")).map(heading => heading.id)).toEqual([`apps-category-${category}-title`]);
+});
+
+it("finds Tencent Meeting once outside company even without messaging access", async () => {
+  fixture.admin = false;
+  fixture.office.tmeet = true;
+  await draw(); await search(t("nativeOffice.tmeet"));
+  expect(host.querySelectorAll('[data-office-app="tmeet"]')).toHaveLength(1);
+  expect(officeShown("tmeet")).toBe(true);
+  expect(host.querySelector("#apps-category-company-title")?.closest(".hidden")).toBeTruthy();
+  await click('[data-apps-filter="connected"]');
+  expect(officeShown("tmeet")).toBe(true);
+  expect(host.querySelector('[data-apps-filter="connected"]')!.textContent).toContain(t("apps.connectedCount", { count: 1 }));
 });
 
 it("keeps search inside its category and restores that category when cleared", async () => {
@@ -265,6 +286,8 @@ it("merges Grok CLI sources, keeps their settings separate, and disconnects the 
   expect(host.querySelector('[data-app-detail]')!.textContent).toContain("C:/fixture/.cursor");
   expect(api).not.toHaveBeenCalled();
   await click("[data-cli-connect]");
+  expect(api).not.toHaveBeenCalled();
+  await act(async () => document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"] button')[1]!.click());
   expect(vi.mocked(api).mock.calls.filter(([path]) => String(path).startsWith("/api/instances/"))).toEqual([
     ["/api/instances/grok", { method: "PATCH", body: JSON.stringify({ cliConnected: false }) }],
     ["/api/instances/cursor", { method: "PATCH", body: JSON.stringify({ cliConnected: false }) }],
@@ -294,9 +317,14 @@ it("shows the connected empty state independently of any Composio configuration"
   expect(api).not.toHaveBeenCalled();
 });
 
-it("searches all remaining apps while Connected is selected", async () => {
-  await draw(); await click('[data-apps-filter="connected"]'); await search("Whop");
-  expect(host.querySelector('[data-hosted-app="whop"]')).toBeNull();
+it("keeps search within the connected inventory and restores it on clear", async () => {
+  fixture.connected.gmail = true;
+  await draw(); await click('[data-apps-filter="connected"]'); await search("GitHub");
+  expect(host.querySelector("[data-hosted-app]")).toBeNull();
+  expect(host.textContent).toContain(t("connectors.noAppsFound"));
+  await search("");
+  expect(host.querySelector("[data-hosted-app=gmail]")).not.toBeNull();
+  expect(host.querySelector("[data-hosted-app=github]")).toBeNull();
 });
 
 it("filters only local AI applications and keeps search inside that category", async () => {
@@ -317,13 +345,32 @@ it("filters only local AI applications and keeps search inside that category", a
   expect(nativeShown("email")).toBe(true);
 });
 
+it("matches descriptions and restores the search, category and focus from MCP", async () => {
+  await draw();
+  await click("[data-apps-more]");
+  await click("[data-apps-filter=food]");
+  await search(t("hub.luckin"));
+  expect(host.querySelector("[data-hosted-app=luckin]")).not.toBeNull();
+  expect(host.querySelector("[data-hosted-app=mcd]")).toBeNull();
+  await click("[data-apps-filter=mcp]");
+  fixture.state = { ...fixture.state, pluginsSurface: "mcp" }; await draw();
+  expect(document.activeElement).toBe(host.querySelector("[data-mcp-back]"));
+  await click("[data-mcp-back]");
+  fixture.state = { ...fixture.state, pluginsSurface: "apps" }; await draw();
+  expect(host.querySelector("input")!.value).toBe(t("hub.luckin"));
+  expect(host.querySelector("[data-apps-filter=food]")!.getAttribute("aria-pressed")).toBe("true");
+  expect(document.activeElement).toBe(host.querySelector("[data-apps-filter=mcp]"));
+});
+
 it("keeps the MCP filter on the shared store surface", async () => {
   await draw(); await click('[data-apps-filter="mcp"]');
   expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "togglePlugins", open: true, surface: "mcp" });
   fixture.state = { ...fixture.state, pluginsSurface: "mcp" }; await draw();
-  expect(host.querySelector('[data-apps-filter="mcp"]')!.getAttribute("aria-pressed")).toBe("true");
+  expect(host.querySelector("[data-mcp-back]")).not.toBeNull();
+  expect(host.querySelector("#plugins-title")?.textContent).toBe(t("mcp.title"));
   expect(host.querySelector("[data-apps-grid]")).toBeNull(); expect(host.querySelector("[data-mcp-servers]")).not.toBeNull();
-  await click('[data-apps-filter="all"]');
+  await click("[data-mcp-back]");
+  expect(fixture.dispatch).toHaveBeenLastCalledWith({ type: "togglePlugins", open: true, surface: "apps" });
   fixture.state = { ...fixture.state, pluginsSurface: "apps" };await draw();
   expect(host.querySelector("[data-mcp-servers]")).toBeNull();
 });
@@ -349,6 +396,16 @@ it("finds desktop-capable applications without duplicating their cards", async (
   expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(4);
   await search("Claude Code");expect(host.querySelectorAll("[data-native-cli]")).toHaveLength(2);
   expect(host.querySelector('[data-native-cli="claudeAgent"]')).not.toBeNull();
+});
+
+it("opens the hosted GitHub detail from highlights without connecting", async () => {
+  Object.assign(fixture.state, { pluginsDetail: "github" });
+  await draw();
+  expect(host.querySelector('[data-app-detail="hosted"] [data-hosted-app="github"]')).not.toBeNull();
+  expect(host.querySelector("#plugins-title")?.textContent).toContain("GitHub");
+  expect(api).not.toHaveBeenCalled();
+  await click("[data-apps-back]");
+  expect(host.querySelector<HTMLElement>("[data-apps-list]")!.hidden).toBe(false);
 });
 
 it.each(["codex", "codex-desktop"])("opens %s from highlights without starting a connection", async pluginsDetail => {
@@ -382,6 +439,7 @@ it("keeps the catalog compact and opens native setup in a separate page without 
   const capabilities = detail.querySelector("[data-native-cli-capabilities]")!;
   expect([...detail.querySelectorAll("[data-app-detail-section] > h4")].map(heading => heading.textContent)).toEqual([t("apps.detail.capabilities"), t("apps.detail.status"), t("apps.detail.tips")]);
   expect(capabilities.textContent).toContain(t("nativeCli.details.capability.codex"));
+  await click('[data-app-detail-section="tips"] button');
   expect(detail.querySelector('[data-app-detail-section="tips"]')!.textContent).toContain(t("nativeCli.details.desktopConnection"));
   expect(host.querySelector("[data-apps-back]")).toBe(document.activeElement);
   expect(api).not.toHaveBeenCalled();
@@ -421,6 +479,7 @@ it.each(["en", "zh"])("describes live and background controls on the CLI pages i
       await click("[data-apps-back]");
       await click(`[data-app-tile="cli-${app}-desktop"]`);
       detail = host.querySelector("[data-app-detail]")!;
+      await click('[data-app-detail-section="tips"] button');
       expect(detail.textContent).toContain(t("nativeCli.details.desktopConnection"));
       expect(detail.textContent).not.toContain(t(capability));
       await click("[data-apps-back]");

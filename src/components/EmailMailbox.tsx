@@ -74,10 +74,11 @@ export function EmailSignInNote({ hint }: { hint: EmailSignInHint }) {
 
 /** One connected mailbox, the same in Apps and in a chat: whether it reads and sends, a test to itself, and its outgoing
  * server, open by itself while sending doesn't work. `compact`: Apps' short button names, with the address on top. */
-export function EmailMailbox({ account, onChanged, compact = false, fieldClassName = EMAIL_FIELD }: {
+export function EmailMailbox({ account, onChanged, compact = false, onDisconnect, fieldClassName = EMAIL_FIELD }: {
   account: EmailAccountView;
   onChanged: (account: EmailAccountView | null) => void | Promise<void>;
   compact?: boolean;
+  onDisconnect?: () => void;
   fieldClassName?: string;
 }) {
   const failing = Boolean(account.sendingProblem);
@@ -117,10 +118,11 @@ export function EmailMailbox({ account, onChanged, compact = false, fieldClassNa
     } catch (cause) { setError(message(cause)); } finally { setBusy(null); }
   };
 
+  const disconnect = onDisconnect && <button type="button" data-email-disconnect className={EMAIL_PILL + " ms-auto"} disabled={busy !== null} onClick={onDisconnect}>{t("connectors.disconnect")}</button>;
   const sending: EmailCheck = account.sendingProblem ? { state: "failed", problem: account.sendingProblem } : { state: "done", host: account.smtpHost };
   return (
     <div data-email-mailbox={account.address} className="flex min-w-0 flex-col gap-1.5">
-      {compact && <p dir="ltr" className="truncate text-start text-[13px] font-medium leading-5 text-ink">{account.address}</p>}
+      {compact && !onDisconnect && <p dir="ltr" className="truncate text-start text-[13px] font-medium leading-5 text-ink">{account.address}</p>}
       {!compact && !failing && <p role="status" className="text-[13px] font-medium leading-5 text-ink">{t("email.connectedDone")}</p>}
       <EmailCheckLines reading={account.problem ? { state: "failed", problem: account.problem } : { state: "done", host: account.imapHost }} sending={sending} />
       {!editing && (
@@ -133,15 +135,17 @@ export function EmailMailbox({ account, onChanged, compact = false, fieldClassNa
           <button type="button" disabled={busy !== null} onClick={() => { setEditing(true); setError(null); setDone(null); }} className={failing ? EMAIL_PILL : EMAIL_LINK}>
             {t(failing ? "email.outgoing" : "email.edit")}
           </button>
+          {disconnect}
         </div>
       )}
       {editing && (
         <form data-email-outgoing className="flex flex-col gap-2" onSubmit={(event) => { event.preventDefault(); void check(); }}>
           <p className="text-[12px] font-medium text-ink">{t("email.outgoing")}</p>
           <OutgoingServerInputs value={fields} onChange={setFields} className={fieldClassName} disabled={busy !== null} />
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <button type="submit" disabled={busy !== null} className={EMAIL_PILL}>{busy === "check" ? <Loader2 size={14} className="animate-spin" /> : t("common.tryAgain")}</button>
             {!failing && <button type="button" disabled={busy !== null} onClick={() => { setEditing(false); setFields(outgoingFieldsOf(account)); setError(null); }} className={EMAIL_LINK}>{t("common.cancel")}</button>}
+            {disconnect}
           </div>
         </form>
       )}

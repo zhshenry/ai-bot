@@ -574,7 +574,7 @@ export class BrowserRuntime {
           before = await observePage(); beforeDispatch?.();
           if (this.gate(session).owner !== null) throw new Error(BROWSER_CONTROL_REFUSAL);
         }
-        if (toolName && uncheckedFormAction(params, toolName, before?.url ?? (["agent_browser_eval", "agent_browser_navigate", "agent_browser_reload", "agent_browser_dialog"].includes(toolName) ? await pageUrl() : ""))) return { isError: true, content: [{ type: "text", text: formWarning }] };
+        if (toolName && uncheckedFormAction(params, toolName, before?.url ?? (["agent_browser_eval", "agent_browser_navigate", "agent_browser_reload", "agent_browser_dialog", "agent_browser_dialog_accept"].includes(toolName) ? await pageUrl() : ""))) return { isError: true, content: [{ type: "text", text: formWarning }] };
         const engineStarted = performance.now();
         if (method === "tools/call") { dispatched = true; gate.dispatched++; }
         const engineTimeoutMs = Math.max(1, Math.min(this.options.requestTimeoutMs, deadline - Date.now() - this.options.followUpReserveMs));

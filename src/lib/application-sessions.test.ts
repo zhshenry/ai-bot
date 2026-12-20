@@ -13,6 +13,13 @@ const run = (application: string, result: object, ok = true) =>
 const accepted = { status: "accepted", completion: "unverified", agentId: "agent", traceId: "trace" };
 
 describe("application dispatch records", () => {
+  it("only identifies pre-dispatch WorkBuddy failures and leaves lost write receipts unknown", () => {
+    const failed = (result: string, app = "workbuddy-desktop") => applicationTask(run(app, { ok: false, result }, false));
+    expect(failed("WorkBuddy desktop unavailable: protocol")).toMatchObject({ status: "unsent", workbuddyProblem: "protocol" });
+    expect(failed("Save work and quit WorkBuddy normally, then retry.")).toMatchObject({ status: "unsent", workbuddyProblem: "restart" });
+    expect(failed("Runtime.evaluate got no answer within 8000 ms")?.status).toBe("unknown");
+    expect(failed("WorkBuddy desktop unavailable: protocol", "qoder-cn-desktop")?.status).toBe("unknown");
+  });
   it.each(["trae-cn-desktop", "qoder-cn-desktop"])("matches the native %s creation and its task separately", application => {
     const create = (sessionId: string) => row("run_cli", { application, task: "review", newConversation: true }, {
       createdConversation: { id: "abc", persisted: true, scope: "native-desktop" }, sessionId, turnId: "t", status: "completed", response: "done",

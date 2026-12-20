@@ -148,7 +148,7 @@ test("only an approved desktop upgrade queues highlights, surviving a hidden lau
   const launch = (from, to, record) => desktopMain({ upgrade: { from, to }, record });
   const shown = async (main, page = "local") => (await main.ask("desktop-notices:state", page)).highlights;
   const rc = "0.2.4-rc.10", stable = "0.2.4", old = "0.2.4-rc.9";
-  for (const [from, to] of [[null, rc], ["bad", rc], [rc, rc], [old, old], [rc, stable], [stable, rc], [old, "0.2.6-rc.1"], ["0.2.5", "0.2.4"], [stable, "0.2.5"]]) {
+  for (const [from, to] of [[null, rc], ["bad", rc], [rc, rc], [old, old], [stable, rc], [old, "0.2.6-rc.1"], ["0.2.5", "0.2.4"], [stable, "0.2.5"]]) {
     assert.equal(await shown(launch(from, to)), undefined, `${from} -> ${to}`);
   }
   const pending = launch(old, rc);
@@ -156,11 +156,28 @@ test("only an approved desktop upgrade queues highlights, surviving a hidden lau
   const carry = { ...expected, version: "0.2.5", previousVersion: stable, items: ["memory", "routines", "vault", "connections"] };
   carry.previous = carry.items;
   assert.deepEqual(await shown(launch("0.2.3", "0.2.5")), carry);
-  assert.deepEqual(await shown(launch(old, "0.2.4-rc.11")), expected);
+  const next = "0.2.4-rc.11";
+  const fresh = { id: "apps-github-v1", version: next, items: ["management", "github"], previous: [] };
+  const previous = expected.items.filter(key => key !== "connections");
+  const merged = { ...fresh, id: fresh.id + "+" + expected.id, items: [...fresh.items, ...previous], previous, previousVersion: rc };
+  assert.deepEqual(await shown(launch(old, next)), merged);
+  assert.deepEqual(await shown(launch(rc, next)), fresh);
+  assert.deepEqual(await shown(launch(rc, stable)), fresh);
+  assert.deepEqual(await shown(launch(rc, next, { highlightHistory: { [expected.id]: true } })), fresh);
+  assert.deepEqual(await shown(launch(rc, next, pending.saved())), merged);
+  for (const from of [null, next, stable, "0.2.4-rc.12"]) assert.equal(await shown(launch(from, next)), undefined);
+  const combined = launch(old, next);
+  await combined.ask("desktop-notices:seen", "local", expected.id);
+  await combined.ask("desktop-notices:seen", "cloud", merged.id);
+  assert.deepEqual(await shown(combined), merged);
+  const resumed = launch(next, next, combined.saved());
+  assert.deepEqual(await shown(resumed), merged);
+  await resumed.ask("desktop-notices:seen", "local", merged.id);
+  for (const to of [next, "0.2.4-rc.12", stable, "0.2.5"]) assert.equal(await shown(launch(next, to, resumed.saved())), undefined);
   assert.equal(await shown(launch(old, rc, { highlights: { id: expected.id, seen: true } })), undefined);
-  assert.deepEqual(await shown(launch(rc, stable, { highlights: { id: expected.id, seen: false } })), expected);
+  assert.deepEqual(await shown(launch(rc, stable, { highlights: { id: expected.id, seen: false } })), merged);
   assert.deepEqual(await shown(pending), expected);
-  assert.deepEqual(await shown(launch("0.2.2", stable)), expected);
+  assert.deepEqual(await shown(launch("0.2.2", stable)), merged);
   assert.equal(await shown(pending, "cloud"), undefined);
   assert.equal(await shown(pending, "server"), undefined);
   assert.deepEqual(await shown(launch(rc, "0.2.5-rc.1", pending.saved())), carry);
@@ -174,8 +191,10 @@ test("only an approved desktop upgrade queues highlights, surviving a hidden lau
   await retry.ask("desktop-notices:seen", "local", expected.id);
   assert.equal(await shown(retry), undefined);
   assert.equal(await shown(launch(rc, rc, retry.saved())), undefined);
-  assert.equal(await shown(launch(rc, stable, retry.saved())), undefined);
-  assert.equal(await shown(launch(old, stable, retry.saved())), undefined);
+  const newOnly = launch(rc, stable, retry.saved());
+  assert.deepEqual(await shown(newOnly), fresh);
+  await newOnly.ask("desktop-notices:seen", "local", fresh.id);
+  assert.equal(await shown(launch(old, stable, newOnly.saved())), undefined);
   assert.equal(await shown(launch(old, "0.2.5", retry.saved())), undefined);
 });
 

@@ -7,7 +7,8 @@ import { trimResultText } from "./mcp-trim.ts";
  * change the launch (`headed` overrides AGENT_BROWSER_HEADED), `all` on close closes every bot's browser, and a
  * screenshot's `path`/`screenshotDir` writes anywhere the server can. */
 export const HARNESS_OWNED_BROWSER_PARAMS: ReadonlySet<string> = new Set([
-  "all", "allowedDomains", "caCert", "clearCaCert", "extraArgs", "headed", "idleTimeout", "namespace", "path",
+  "all", "allowedDomains", "caCert", "capture", "clearCaCert", "extraArgs", "headed", "idleTimeout", "namespace", "path",
+  "relaunch", "smoothScrolling", "useSystemCa",
   "restore", "restoreCheckFn", "restoreCheckText", "restoreCheckUrl", "restoreSave", "screenshotDir", "session", "timeoutMs", "webgpu", "webmcp",
 ]);
 
@@ -62,12 +63,16 @@ export function aroundBrowserRefusal(params: unknown): string | null {
   return FLOW_TOOL.test(toolNameOf(params) ?? "") ? FLOWS_UNAVAILABLE : null;
 }
 
+function harnessOwned(tool: unknown, name: string): boolean {
+  return HARNESS_OWNED_BROWSER_PARAMS.has(name) || (tool === "agent_browser_open" && name === "observe");
+}
+
 export function slimBrowserToolList(result: unknown): unknown {
   if (!isRecord(result) || !Array.isArray(result.tools)) return result;
   const tools = (result.tools as unknown[]).filter((tool) => !FLOW_TOOL.test(toolNameOf(tool) ?? "")).map((tool) => {
     if (!isRecord(tool) || !isRecord(tool.inputSchema)) return tool;
     const schema = tool.inputSchema as NonNullable<Tool["inputSchema"]>;
-    const hidden = (name: string) => HARNESS_OWNED_BROWSER_PARAMS.has(name) || (tool.name === READ_TOOL && name === "url");
+    const hidden = (name: string) => harnessOwned(tool.name, name) || (tool.name === READ_TOOL && name === "url");
     const properties = isRecord(schema.properties)
       ? Object.fromEntries(Object.entries(schema.properties).filter(([name]) => !hidden(name)))
       : schema.properties;
@@ -82,18 +87,20 @@ export function slimBrowserToolList(result: unknown): unknown {
 
 export function stripHarnessOwnedArguments(params: unknown): unknown {
   if (!isRecord(params) || !isRecord(params.arguments)) return params;
-  const kept = Object.entries(params.arguments).filter(([name]) => !HARNESS_OWNED_BROWSER_PARAMS.has(name));
+  const kept = Object.entries(params.arguments).filter(([name]) => !harnessOwned(params.name, name));
   return kept.length === Object.keys(params.arguments).length ? params : { ...params, arguments: Object.fromEntries(kept) };
 }
 
 /** agent-browser's `lifecycle` block is ~330 of a click's 420 characters; only a relaunch (pages and refs gone) is kept. */
 export function withoutLifecycle(text: string): string {
+  // agent-browser 0.45.1 appends an observation outside the action's JSON.
+  const boundary = text.indexOf("\n\nobservation ");
   let parsed: unknown;
-  try { parsed = JSON.parse(text); } catch { return text; }
+  try { parsed = JSON.parse(boundary < 0 ? text : text.slice(0, boundary)); } catch { return text; }
   if (!isRecord(parsed) || !isRecord(parsed.data) || !isRecord(parsed.data.lifecycle)) return text;
   const { lifecycle, ...data } = parsed.data;
   if (lifecycle.relaunchedBrowser === true) data.browserRelaunched = true;
-  return JSON.stringify({ ...parsed, data });
+  return JSON.stringify({ ...parsed, data }) + (boundary < 0 ? "" : text.slice(boundary));
 }
 
 export interface PageState { url: string; title: string; text: string }

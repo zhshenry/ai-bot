@@ -75,7 +75,7 @@ describe("record workflow",()=>{
   it("does not allow bypass via ordinary click, script, keyboard, refresh or a missing field",async()=>{
     const {call,send,document}=fixture();
     await call("agent_browser_open");
-    for (const name of [click,"agent_browser_eval","agent_browser_press","agent_browser_navigate","agent_browser_fill"]) {
+    for (const name of [click,"agent_browser_eval","agent_browser_press","agent_browser_navigate","agent_browser_fill","agent_browser_dialog_accept"]) {
       expect(await call(name,{selector:"#save",key:"Enter",action:name==="agent_browser_navigate"?"reload":undefined})).toMatchObject({isError:true});
     }
     expect(await call(click,{selector:"#save",checkpoint:{...checkpoint,fields:fields.slice(1)}})).toMatchObject({isError:true});
@@ -125,6 +125,7 @@ describe("record workflow",()=>{
   });
   it("rejects direct raw calls on a live ticket URL regardless of forged inputs",()=>{
     expect(uncheckedFormAction({arguments:{checkpoint}},click,"https://example.invalid/newbug")).toBe(true);
+    expect(uncheckedFormAction({arguments:{}},"agent_browser_dialog_accept","https://example.invalid/newbug")).toBe(true);
     expect(uncheckedFormAction({arguments:{}},click,"https://example.invalid/home")).toBe(false);
   });
 });

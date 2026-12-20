@@ -1,5 +1,6 @@
 import { isRetiredAppServer, RETIRED_APP_MESSAGE, withoutRetiredAppServers } from "../shared/retired-connected-apps.ts";
 import { z } from "zod";
+import { HOSTED_MCP_ENDPOINTS } from "../shared/hosted-mcp.ts";
 
 import { RESERVED_MCP_NAMES, slugMcpName } from "../shared/mcp-name.ts";
 import type { McpServerSpec, RemoteMcpSpec, StdioMcpSpec } from "./contracts.ts";
@@ -255,6 +256,7 @@ const oauthClientSchema = z.object({
 }).strict();
 
 const remoteEntrySchema = z.object({
+  githubRepositories: z.literal(true).optional(),
   /** Streamable HTTP unless the entry says the older SSE transport. */
   type: z.enum(["http", "sse"]).optional(),
   url: z.string().trim().min(1).max(2_048),
@@ -390,6 +392,11 @@ function parseRemote(raw: unknown, mutation: boolean, existing?: StoredMcpServer
   }
   const headers = resolveSecrets(incoming, existing && isRemoteMcpServer(existing) ? existing.headers : undefined);
   if (!headers.ok) return headers;
+  if (parsed.data.githubRepositories && (parsed.data.url !== HOSTED_MCP_ENDPOINTS.github || parsed.data.oauth || parsed.data.type === "sse"
+    || Object.keys(headers.values).length !== 1 || !/^Bearer [\w.-]+$|^credential:[a-f0-9-]{36}$/u.test(headers.values.Authorization ?? "")
+    || mutation && typeof incoming.Authorization === "string" && incoming.Authorization.startsWith("credential:"))) {
+    return { ok: false, error: "Repository listing requires an explicitly supplied GitHub personal access token." };
+  }
   if (existing && (Object.values(incoming).includes(true) || parsed.data.oauth?.clientSecret === true) && mcpCredentialTarget(existing) !== mcpCredentialTarget(parsed.data)) {
     return { ok: false, error: "The connection destination changed. Re-enter its saved credentials." };
   }
@@ -403,6 +410,7 @@ function parseRemote(raw: unknown, mutation: boolean, existing?: StoredMcpServer
       type: parsed.data.type ?? "http",
       url: parsed.data.url,
       headers: headers.values,
+      ...(parsed.data.githubRepositories && { githubRepositories: true as const }),
       ...(oauth.value ? { oauth: oauth.value } : {}),
       enabled: enabledFor(parsed.data.enabled, mutation, existing),
       ...(parsed.data.resultBudget !== undefined ? { resultBudget: parsed.data.resultBudget } : {}),
@@ -459,7 +467,7 @@ export function mcpServerBody(body: unknown): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   if (!body || typeof body !== "object") return out;
   const record = body as Record<string, unknown>;
-  for (const key of ["command", "args", "env", "type", "url", "headers", "oauth", "enabled", "resultBudget", "runsOn"]) {
+  for (const key of ["command", "args", "env", "type", "url", "headers", "oauth", "enabled", "resultBudget", "runsOn", "githubRepositories"]) {
     if (record[key] !== undefined) out[key] = record[key];
   }
   return out;

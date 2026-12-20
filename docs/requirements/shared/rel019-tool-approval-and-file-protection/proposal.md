@@ -2,6 +2,10 @@
 
 2026-12-20 · [v0.2.4-rc.10](../rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果) 改进 GitHub 仓库查询、同批只读审批、提交反馈和浏览器连续操作。真实站点及企业环境另验。
 
+## Windows 浏览器引擎 0.45.1
+
+Windows x64 默认控制引擎使用 [Vercel agent-browser 0.45.1](https://github.com/vercel-labs/agent-browser/releases/tag/v0.45.1)。点击等操作可按需请求 `observe` 获取控件及其新编号，同时保留可见文字变化。打开页面继续由宿主检查导航结果。启动配置、表单检查、用户接管和弹窗审批仍由 AI Bot 管理。Chromium、Linux 引擎与 Chrome 控制引擎开关不变。见[验收](qa.md#windows-浏览器引擎-0451)。
+
 ## 允许一次的提交反馈
 
 工具审批卡点击「允许一次」后，原按钮在提交期间显示「正在提交…」，不额外增加提示行。提交失败时原位恢复操作，保留错误提示和重试。其他决定的反馈及授权范围不变。见[验收](qa.md#允许一次的提交反馈)。

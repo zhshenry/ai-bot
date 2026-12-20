@@ -56,7 +56,7 @@ export function CalendarGrid({
   useMinuteTick();
   const today = startOfDay(Date.now());
   const starts = Array.from({ length: days }, (_, index) => addDays(anchor, index));
-  const minDayWidth = days === 7 ? 134 : days === 3 ? 180 : 280;
+  const minDayWidth = days === 7 ? 78 : days === 3 ? 180 : 280;
   const gridTemplateColumns = `64px repeat(${days}, minmax(${minDayWidth}px, 1fr))`;
   const minWidth = 64 + days * minDayWidth;
 

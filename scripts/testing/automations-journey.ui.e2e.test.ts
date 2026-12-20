@@ -146,7 +146,8 @@ async function openApp(server: { url: string; port: number; dataDir: string; log
       if (account?.getAttribute("aria-expanded") !== "true") account?.click();
       return false;
     })()`)).toBe(true);
-    await expect.poll(() => text("main h1"), { timeout: 15_000 }).toBe("Automations");
+    await expect.poll(() => text("main h1"), { timeout: 15_000 }).toBe("Tasks");
+    await expect.poll(() => evaluate('document.querySelector(\'[data-task-tab="list"]\')?.getAttribute("aria-pressed")')).toBe("true");
   };
   /** Opens a bot's chat; with `thread`, that conversation, as a person would from the bot's thread list. */
   const openChat = async (bot: string, thread?: string) => {
@@ -323,7 +324,7 @@ async function openApp(server: { url: string; port: number; dataDir: string; log
     await expect.poll(panel).toContain(EDITED);
     await screenshot("calendar-event-panel");
     await click("Close");
-    await click("List");
+    await click("Automations");
 
     // 6. A run that fails because the bot is signed out puts it first under Needs you, with the one button that fixes it,
     // and its future days on the calendar say so too.
@@ -345,7 +346,7 @@ async function openApp(server: { url: string; port: number; dataDir: string; log
     expect(await evaluate(`[...document.querySelectorAll('[data-event-card][aria-label^="Morning inbox summary"] [data-event-status]')].map((dot) => dot.dataset.eventStatus).filter((status) => status !== "working")`)).toEqual([]);
     await evaluate(`[...document.querySelectorAll('[data-event-card][aria-label^="Sales inbox check"]')].find((card) => card.querySelector('[data-event-status="needs-you"]') && !card.getAttribute("aria-label").includes("Failed")).scrollIntoView({ block: "center" }); true`);
     await screenshot("calendar-needs-you");
-    await click("List");
+    await click("Automations");
 
     // 7. Delete one from its panel; Undo one a bot just made from its card.
     await openRow(FAILING);
@@ -383,7 +384,7 @@ async function openApp(server: { url: string; port: number; dataDir: string; log
     await screenshot("bot-deleted-list");
     await click("Calendar");
     expect(await evaluate(`[...document.querySelectorAll("[data-event-card]")].filter((item) => item.innerText.includes("Ledger")).length`)).toBe(0);
-    await click("List");
+    await click("Automations");
     const afterDelete = await state();
     expect(afterDelete.routines.filter((routine) => routine.botId === ledger)).toEqual([]);
     expect(afterDelete.webhooks.filter((webhook) => webhook.botId === ledger)).toEqual([]);
@@ -429,7 +430,7 @@ async function openApp(server: { url: string; port: number; dataDir: string; log
     await noOverflow("the narrow calendar");
     expect(await evaluate(`[...document.querySelectorAll("[aria-pressed=true]")].map((button) => button.textContent.trim())`)).toContain("Day");
     await screenshot("narrow-calendar");
-    await click("List");
+    await click("Automations");
     await evaluate(`localStorage.setItem("aibot-advanced-mode", "0"); true`);
     await reload();
     await openChat("Scout", MAIN);

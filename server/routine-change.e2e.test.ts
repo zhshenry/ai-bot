@@ -4,7 +4,7 @@ import { launchVerificationServer } from "../scripts/control-ai-bot.ts";
 import { hostTimeout } from "./testing/host-timeout.ts";
 
 it("reviews only the current request, asks on denial, and refuses a scheduled self-edit", async () => {
-  const reviews: any[] = [], results: string[] = [];
+  const reviews: any[] = [], results: string[] = [], requests: string[] = [];
   let routineId = "", name = "First", decision = "allow", count = 0;
   const model = createServer(async (request, response) => {
     if (request.method !== "POST") { response.writeHead(200, { "content-type": "application/json" }).end('{"data":[]}'); return; }
@@ -18,6 +18,7 @@ it("reviews only the current request, asks on denial, and refuses a scheduled se
       reviews.push(JSON.parse(typeof input === "string" ? input : input[0].text));
     }
     const last = body.messages.at(-1);
+    if (!review && last.role === "user") requests.push(JSON.stringify(last.content));
     if (last.role === "tool") results.push(JSON.stringify(last.content));
     const direct = names.find(n => n === "agents_trigger");
     const tool = !review && last.role !== "tool" && (direct ?? names.find(n => n === "agents_use_tool"));
@@ -54,7 +55,7 @@ it("reviews only the current request, asks on denial, and refuses a scheduled se
     const path = "/api/threads/" + bot.threadId;
     const messages = async () => (await api("GET", path + "/messages")).messages as any[];
     const task = async () => (await api("GET", "/api/routines")).routines.find((r: any) => r.id === routine.id);
-    const send = async () => api("POST", "/api/bots/" + bot.id + "/messages", { text: "Rename the routine to " + name }, 202);
+    const send = async (routineRef?: string) => api("POST", "/api/bots/" + bot.id + "/messages", { text: "Rename the routine to " + name, routineRef }, 202);
     const idle = async () => (await api("GET", "/api/bots")).bots.find((b: any) => b.id === bot.id)?.busy === false;
     const done = () => expect.poll(async () => (await messages()).some(m => m.text === "Done with " + name) && await idle(), { timeout: hostTimeout(25000) }).toBe(true);
     await send();
@@ -63,11 +64,13 @@ it("reviews only the current request, asks on denial, and refuses a scheduled se
     expect(reviews[0].operation.arguments.before.name).toBe("Original");
     const revision = (await task()).updatedAt;
     name = "Second"; decision = "deny";
-    await send();
+    await send(routineId);
     const pending = async () => (await messages()).find(m => m.card?.routineRequest?.reviewRequired && !m.card.answered)?.card;
     await expect.poll(pending, { timeout: hostTimeout(20000) }).toBeTruthy();
     expect((await task()).updatedAt).toBe(revision);
     expect(reviews[1].authorization.map((r: any) => r.text)).toEqual(["Rename the routine to Second"]);
+    expect(requests.at(-1)).toContain("Referenced schedule:");
+    expect(requests.at(-1)).toContain(routineId);
     const card = await pending();
     expect(card.subtitle).toContain("First → Second");
     await api("POST", path + "/respond", { requestId: card.requestId, behavior: "deny" });

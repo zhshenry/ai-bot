@@ -1,8 +1,44 @@
 # AI Bot 需求文档规范与总表
 
+2026-12-20 · REL007 [应用中心首页与 MCP 管理](shared/rel007-domestic-app-catalog-and-im-channels/proposal.md#应用中心首页与-mcp-管理)支持按功能和连接状态查找应用，已在隔离环境验证。真实账号、安装和发布另验。
+
+2026-12-20 · REL007 [MCP 应用详情分项展示](shared/rel007-domestic-app-catalog-and-im-channels/proposal.md#mcp-应用详情分项展示)覆盖七个内置服务和自定义 MCP，已完成隔离验证。真实账号、安装和发布另验。
+
+2026-12-20 · REL005 [切换 Bot 时保持右侧栏展开](shared/rel005-upstream-retirement-and-identity/proposal.md#切换-bot-时保持右侧栏展开)已通过隔离验证，手动开合保留动效。安装与发布另验。
+
+2026-12-20 · REL002 [RC11 应用管理与 GitHub](shared/rel002-release-and-issue-workflow/proposal.md#rc11-应用管理与-github)已在开发版接入两页更新亮点，跳过 RC10 时合并八项，旧任务待确认时优先。隔离验证通过，候选安装与发行另验。
+
+2026-12-20 · REL012 [例行任务编辑页精简](shared/rel012-routine-scheduling-alignment/proposal.md#例行任务编辑页精简)在首屏编辑指令和时间，左下角可勾选静默运行。已有任务可点「让 Bot 修改」，带着引用到聊天中说明要求。已完成[隔离验证](shared/rel012-routine-scheduling-alignment/qa.md#让-bot-修改)，安装与发布另验。
+
+2026-12-20 · REL012 [自动化机器人筛选](shared/rel012-routine-scheduling-alignment/proposal.md#自动化列表与日历)在列表和日历中按团队显示机器人。已完成[专项验证](shared/rel012-routine-scheduling-alignment/qa.md#机器人筛选按团队分组)，未发布。
+
+2026-12-20 · REL007 [应用详情分项展示](shared/rel007-domestic-app-catalog-and-im-channels/proposal.md#应用详情分项展示)覆盖两批连接器与本机应用。已完成[隔离验证](shared/rel007-domestic-app-catalog-and-im-channels/qa.md#应用详情分项展示)，真实账号与安装发行另验。
+
+2026-12-20 · REL012 [任务回执与聊天回复](shared/rel012-routine-scheduling-alignment/proposal.md#单次执行的工具审批)将 Bot 回复放在卡片下方，系统提示留在卡内。[隔离验证](shared/rel012-routine-scheduling-alignment/qa.md#任务回执与聊天回复)通过，安装与发布待验。
+
+2026-12-20 · REL020 [WorkBuddy 与 TRAE CN 连接详情](shared/rel020-desktop-app-connections-and-checkin/proposal.md#workbuddy-与-trae-cn-连接详情)沿用 Qoder CN 的按项展开布局，保留独立权限和断开确认。[隔离验证](shared/rel020-desktop-app-connections-and-checkin/qa.md#workbuddy-与-trae-cn-连接详情)已通过，真实账号、安装与发行待验。
+
+2026-12-20 · REL020 [WorkBuddy 冷启动与未执行提示](shared/rel020-desktop-app-connections-and-checkin/proposal.md#workbuddy-冷启动与未执行提示)已延长桌面就绪等待并区分未执行和回执丢失。[隔离验证](shared/rel020-desktop-app-connections-and-checkin/qa.md#workbuddy-冷启动与未执行提示)已通过，真实客户端和发行待验。
+
+2026-12-20 · REL020 [Qoder CN 详情按项展开](shared/rel020-desktop-app-connections-and-checkin/proposal.md#qoder-cn-详情按项展开)分别显示签到和桌面会话，精简提示并增加断开确认。[隔离验证](shared/rel020-desktop-app-connections-and-checkin/qa.md#qoder-cn-详情按项展开)已通过，真实账号、安装和发布待验。
+
+2026-12-20 · REL002 [Windows 更新时安装目录被占用](shared/rel002-release-and-issue-workflow/proposal.md#windows-更新时安装目录被占用)已在开发源码修正外部应用的工作目录，增加重启前检查和更新失败提示。隔离回归通过，实际新版本安装升级待验。
+
 2026-12-20 · REL002 [后续 RC 交接与发版](shared/rel002-release-and-issue-workflow/cloud-rc-20261219.md#范围和等待条件)已调整增量补验、发布分流及后台归档。新流程线上耗时与安装验收待验证。
 
 2026-12-20 · [v0.2.4-rc.10](https://github.com/zhshenry/ai-bot/releases/tag/v0.2.4-rc.10) 已预发布。保险库、旧任务、记忆整理、应用连接、审批和浏览器等变更及实测范围见[验收记录](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果)。
+
+2026-12-20 · REL019 [Windows 浏览器引擎 0.45.1](shared/rel019-tool-approval-and-file-protection/qa.md#windows-浏览器引擎-0451)已在开发包验证控件观察、可见文字反馈与会话隔离，未发布。
+
+2026-12-20 · REL002 [侧栏更新下载进度](shared/rel002-release-and-issue-workflow/proposal.md#侧栏更新下载进度)已在开发源码中显示进度环、百分比和就绪对勾，隔离界面已验证，安装与发布待验。
+
+2026-12-20 · REL002 [更新弹框固定尺寸](shared/rel002-release-and-issue-workflow/proposal.md#发布说明与更新弹窗)已在开发版实现。说明与运行中任务可独立滚动，三种窗口下的隔离验证通过，未发布。
+
+2026-12-20 · REL007 [腾讯会议目录分类](shared/rel007-domestic-app-catalog-and-im-channels/proposal.md#腾讯会议目录分类)已在开发版将腾讯会议从「公司」移到「会议」，列表和详情使用官方图标。[隔离验证](shared/rel007-domestic-app-catalog-and-im-channels/qa.md#腾讯会议目录分类)，未发布。
+
+2026-12-20 · REL022 [GitHub 仓库可见范围与浏览器切换](shared/rel022-connector-capabilities-and-automation-reliability/proposal.md#github-仓库可见范围与浏览器切换)已做源码调整和[隔离验证](shared/rel022-connector-capabilities-and-automation-reliability/qa.md#github-仓库可见范围与浏览器切换)，真实账号、公司代理和安装版待验。
+
+2026-12-20 · REL012 [旧任务升级确认](shared/rel012-routine-scheduling-alignment/proposal.md#旧任务升级确认)已在开发源码区分进度选择和本人授权。修改指令可先核对，待办与任务列表均可继续确认。[验收记录](shared/rel012-routine-scheduling-alignment/qa.md#旧任务升级确认)，未发布。
 
 2026-12-20 · REL019 [允许一次的提交反馈](shared/rel019-tool-approval-and-file-protection/qa.md#允许一次的提交反馈)已在开发源码改为原按钮内显示，未发布。
 
@@ -529,7 +565,7 @@ proposal.md 是具体需求的唯一入口，README.md 用于总表和分类导�
 | REL021 | 逐模型上下文预算 | [proposal.md](shared/rel021-model-context-budget/proposal.md) | 🟡 减少中文工具操作笔记出现在聊天正文中的情况。 | [v0.2.4-rc.9 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.9-20261219.md#rc-发行结果) · [v0.2.4-rc.7 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) · [v0.2.4-rc.2 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.2-20261211.md#rc-发行结果) · [无正文补答](shared/rel021-model-context-budget/empty-reply-recovery-20261210.md) · [v0.2.4-rc.1 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.1-20261210.md#rc-发行结果) · [工具整合与新交接](shared/rel022-connector-capabilities-and-automation-reliability/tool-contracts-20261209.md) · [压缩恢复](shared/rel021-model-context-budget/compaction-recovery-20261209.md) · [原失败状态](shared/rel021-model-context-budget/evidence/compaction-recovery-final-20261209/final-status.md) · [v0.2.3 最终验收](shared/rel002-release-and-issue-workflow/release-v0.2.3-20261209.md#正式版发行结果) · [RC6 最终验收](shared/rel002-release-and-issue-workflow/release-v0.2.3-rc.6-20261208.md#最终发行结果) · [规格](shared/rel021-model-context-budget/spec.md) · [高保真](shared/rel021-model-context-budget/design/README.md) · [实施验收](shared/rel021-model-context-budget/qa.md) · [单轮续跑](shared/rel021-model-context-budget/context-continuation-20261208.md) · [刷新修复](shared/rel021-model-context-budget/budget-meter-refresh-20261208.md) |
 | REL022 | 连接能力与自动任务可靠性 | [proposal.md](shared/rel022-connector-capabilities-and-automation-reliability/proposal.md) | 🟡 远程 MCP 和 GitHub 连接改进了代理选择、网络诊断及结果展示。 | [v0.2.4-rc.8 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.8-20261218.md#rc-发行结果) · [v0.2.4-rc.7 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) · [v0.2.4-rc.6 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.6-20261216.md#rc-发行结果) · [v0.2.4-rc.5 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.5-20261216.md#rc-发行结果) · [WeClaw 协议续接](shared/rel022-connector-capabilities-and-automation-reliability/weclaw-protocol-20261215.md) · [UUID 核查](shared/rel022-connector-capabilities-and-automation-reliability/weclaw-uuid-check-20261215.md) · [v0.2.4-rc.4 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.4-20261215.md#rc-发行结果) · [v0.2.4-rc.3 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.3-20261214.md#rc-发行结果) · [v0.2.4-rc.1 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.1-20261210.md#rc-发行结果) · [续接验收](shared/rel022-connector-capabilities-and-automation-reliability/weclaw-remaining-implementation-20261210.md) · [完整方案](shared/rel022-connector-capabilities-and-automation-reliability/weclaw-remaining-plan-20261209.md) · [工具契约](shared/rel022-connector-capabilities-and-automation-reliability/tool-contracts-20261209.md) · [连接器审查](shared/rel022-connector-capabilities-and-automation-reliability/connector-audit.md) · [服务发现](shared/rel022-connector-capabilities-and-automation-reliability/weclaw-discovery-20261209.md) · [任务](shared/rel022-connector-capabilities-and-automation-reliability/tasks.md) · [验收](shared/rel022-connector-capabilities-and-automation-reliability/qa.md) |
 | REL023 | CodeHub 应用连接与合并请求检视 | [proposal.md](shared/rel023-codehub-app-connection/proposal.md) | 🟡 CodeHub 站点、账号、仓库与授权可分别管理。实际访问依赖公司网络、CLI 和账号。 | [v0.2.4-rc.8 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.8-20261218.md#rc-发行结果) · [v0.2.4-rc.7 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) · [验证记录](shared/rel023-codehub-app-connection/qa.md) · [任务](shared/rel023-codehub-app-connection/tasks.md) · [多站点原型，已接入开发源码，待内网验收与发布](shared/rel023-codehub-app-connection/prototype/multi-site/index.html) |
-| REL024 | 跨 Bot 待办与任务通知 | [proposal.md](desktop/rel024-bot-action-inbox/proposal.md) | 🟡 待办搜索及展开已处理内容时保持列表位置稳定。 | [v0.2.4-rc.9 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.9-20261219.md#rc-发行结果) · [v0.2.4-rc.8 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.8-20261218.md#rc-发行结果) · [原型](desktop/rel024-bot-action-inbox/prototype/index.html) · [实现与验证](desktop/rel024-bot-action-inbox/qa.md) |
+| REL024 | 跨 Bot 待办与任务通知 | [proposal.md](desktop/rel024-bot-action-inbox/proposal.md) | 🟡 [任务中心](desktop/rel024-bot-action-inbox/qa.md#任务中心)已接入开发版，未发布。已发布的待办支持搜索及展开已处理内容时保持列表位置稳定。 | [v0.2.4-rc.9 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.9-20261219.md#rc-发行结果) · [v0.2.4-rc.8 验收](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.8-20261218.md#rc-发行结果) · [原型](desktop/rel024-bot-action-inbox/prototype/index.html) · [实现与验证](desktop/rel024-bot-action-inbox/qa.md) |
 
 进度：24 项需求。当前发布、分期完成与外部待验收范围按上表及各需求正文分别记录。
 

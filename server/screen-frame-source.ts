@@ -41,6 +41,7 @@ export function createScreenFrameSource(input: {
     },
     async capture(fresh = false): Promise<void> {
       while (current) await current;
+      if (fresh && selectedSurface() === "browser") last = null;
       if (input.control().held) return;
       const surface = selectedSurface();
       if (!fresh && attemptedSurface === surface && Date.now() - lastAt < input.minGapMs) return;

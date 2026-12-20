@@ -1,10 +1,11 @@
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUpRight, BriefcaseBusiness, CheckCircle2, ChevronRight, CircleAlert, CircleDashed, CirclePause, Clock3, LoaderCircle, SquareTerminal, X } from "lucide-react";
 import { api } from "@/state/api";
 import type { CodeAIStatus } from "../../shared/codeai";
 
-import { applicationResult, type TaskStatus } from "../../shared/application-task";
+import type { WorkBuddyLocalStatus } from "../../shared/workbuddy-local";
+import { applicationResult } from "../../shared/application-task";
 import { applicationTask, sessionGroups, type ApplicationTask } from "@/lib/application-sessions";
 import { formatTime } from "@/lib/clock-time";
 import { t, intlLocale } from "@/lib/i18n";
@@ -25,7 +26,8 @@ function Logo({ app }: { app: string }) {
     : <Icon size={26} className="shrink-0 text-ink" />;
 }
 
-function Status({ status }: { status: TaskStatus }) {
+function Status({ task }: { task: ApplicationTask }) {
+  const { status } = task;
   const [Icon, tone] = status === "completed" || status === "created" ? [CheckCircle2, "text-success"] as const
     : status === "failed" ? [CircleAlert, "text-danger"] as const
     : status === "unsent" ? [CircleAlert, "text-warning"] as const
@@ -34,12 +36,30 @@ function Status({ status }: { status: TaskStatus }) {
     : status === "queued" || status === "accepted" ? [Clock3, "text-accent"] as const
     : [CircleDashed, "text-ink-secondary"] as const;
   return <span className={`inline-flex shrink-0 items-center gap-1 text-xs font-medium ${tone}`}>
-    <Icon size={14} className={status === "pending" ? "motion-safe:animate-spin" : ""} />{t(`appTask.${status}`)}
+    <Icon size={14} className={status === "pending" ? "motion-safe:animate-spin" : ""} />{task.workbuddyProblem ? t("server.appActions.notExecuted") : t(`appTask.${status}`)}
   </span>;
 }
 
 const title = (task: ApplicationTask) => task.task.split("\n", 1)[0];
+function WorkBuddyPendingHint() {
+  const [starting, setStarting] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    async function refresh() {
+      const status = await api<WorkBuddyLocalStatus>("/api/workbuddy/desktop", { signal: controller.signal, background: true }).catch(() => undefined);
+      if (controller.signal.aborted) return;
+      setStarting(!!status?.control?.starting);
+      if (status?.control?.starting) timer = setTimeout(refresh, 1500);
+    }
+    void refresh();
+    return () => { controller.abort(); clearTimeout(timer); };
+  }, []);
+  return t(starting ? "workbuddy.control.starting" : "appTask.hint.pending");
+}
+
 function hint(task: ApplicationTask) {
+  if (task.workbuddyProblem) return t(`workbuddy.control.problem.${task.workbuddyProblem}`);
   const outcome = task.reason ? t(`appTask.reason.${task.reason}`) : t(`appTask.hint.${task.status}`);
   if (task.app !== "codeai-desktop" || !task.creating) return outcome;
   if (task.pendingSessionId) return outcome + " " + t("appTask.codeaiIndex");
@@ -93,7 +113,7 @@ function Detail({ rounds, initialId, threadId, close }: { rounds: ApplicationTas
   return <Modal header={<Heading task={{ ...task, project }} />} close={close}>
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable] md:flex-row-reverse md:overflow-hidden md:[scrollbar-gutter:auto]">
       <aside className="shrink-0 border-b border-hairline p-5 md:w-[30%] md:overflow-y-auto md:border-s md:border-b-0 md:p-6">
-        <div className="mb-4 flex items-center justify-between gap-2 font-semibold">{task.key && !task.sessionId ? t("appTask.single") : t("appTask.task")}<Status status={task.status} /></div>
+        <div className="mb-4 flex items-center justify-between gap-2 font-semibold">{task.key && !task.sessionId ? t("appTask.single") : t("appTask.task")}<Status task={task} /></div>
         <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 text-[13px] [overflow-wrap:anywhere] [&>dt]:text-ink-secondary">
           <dt>{t("appTask.application")}</dt><dd>{appName(task)}</dd>
           {project && <><dt>{t("appTask.project")}</dt><dd>{project}</dd></>}
@@ -179,8 +199,10 @@ export function ApplicationTaskCard({ message, bot, threadId, live }: { message:
   if (!task) return null;
   const rounds = open && task.key ? sessionGroups(bot).get(task.key) : undefined;
   return <article data-application-task={task.app} className="w-full min-w-0 max-w-[540px] rounded-[18px] border border-hairline/70 bg-composer px-4 py-4 text-ink shadow-sm sm:px-5">
-    <div className="flex items-center gap-3"><Heading task={task} /><Status status={task.status} /></div>
-    <p className="my-3 line-clamp-2 text-[14px] leading-[22px] [overflow-wrap:anywhere]">{task.status === "completed" && task.response?.trim() || hint(task)}</p>
+    <div className="flex items-center gap-3"><Heading task={task} /><Status task={task} /></div>
+    <p className={`my-3 text-[14px] leading-[22px] [overflow-wrap:anywhere] ${task.workbuddyProblem ? "" : "line-clamp-2"}`}>
+      {task.app === "workbuddy-desktop" && task.status === "pending" ? <WorkBuddyPendingHint /> : task.status === "completed" && task.response?.trim() || hint(task)}
+    </p>
     <div className="flex flex-wrap items-center gap-2 border-t border-hairline/70 pt-3">
       <button type="button" onClick={() => setOpen(true)} className="inline-flex h-9 items-center gap-1 rounded-full bg-ink px-4 text-[13px] font-medium text-app hover:opacity-85">
         {task.sessionId ? t("appTask.view") : task.key ? t("appTask.viewRequest") : t("appTask.execution")}<ChevronRight size={14} />
@@ -204,7 +226,7 @@ export function ApplicationSessions({ bot }: { bot: Bot }) {
       <Logo app={task.app} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium text-ink" title={title(task)}>{title(task)}</span>
-        <span className="mt-1 flex items-center gap-1 text-xs text-ink-secondary"><span className="truncate">{appName(task)}{!task.sessionId && " · " + t("appTask.single")}</span> · <Status status={task.status} /></span>
+        <span className="mt-1 flex items-center gap-1 text-xs text-ink-secondary"><span className="truncate">{appName(task)}{!task.sessionId && " · " + t("appTask.single")}</span> · <Status task={task} /></span>
       </span>
       <ChevronRight size={15} className="shrink-0 text-ink-secondary" />
     </button>;

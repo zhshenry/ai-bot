@@ -31,12 +31,13 @@ export type ImageAttachment = {
   uploading?: boolean;
 };
 
-export type Attachment = PasteAttachment | FileAttachment | ImageAttachment | CitationAttachment;
+export type Attachment = PasteAttachment | FileAttachment | ImageAttachment | CitationAttachment | { kind: "routine"; id: string };
 
 export function isAttachment(value: unknown): value is Attachment {
   if (!value || typeof value !== "object") return false;
   const attachment = value as Record<string, unknown>;
   if (attachment.kind === "citation") return isCitationAttachment(value);
+  if (attachment.kind === "routine") return typeof attachment.id === "string" && /^[\w-]+$/.test(attachment.id);
   if (typeof attachment.id !== "string" || !validSize(attachment.size)) return false;
   if (attachment.kind === "paste") {
     return (
@@ -467,6 +468,7 @@ export function byteLength(text: string): number {
 export function composeMessage(text: string, attachments: Attachment[]): string {
   const parts = [text.trim()];
   attachments.forEach((a, i) => {
+    if (a.kind === "routine") return;
     if (a.kind === "citation") {
       parts.push(serializeCitation(a));
     } else if (a.kind === "paste") {

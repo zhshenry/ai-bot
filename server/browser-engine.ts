@@ -17,7 +17,6 @@ import { SIGN_IN_PROMPT } from "./system-prompt.ts";
 import { devShmIsSmall } from "./browser/chrome/shm.ts";
 import { gateChromeSettings } from "./browser/egress/gate.ts";
 import {
-  AGENT_BROWSER_VERSION,
   agentBrowserReleaseUrl,
   agentBrowserReleaseVersion,
   resolveAgentBrowserReleaseAsset,
@@ -312,14 +311,14 @@ const runVersion: AgentBrowserVersionRunner = (binaryPath) => new Promise((resol
 const probedVersions = new Map<string, { mtimeMs: number; version?: string | null; pending?: Promise<string | null> }>();
 const warnedBrowserVersions = new Set<string>();
 
-function versionWarning(version: string): string | undefined {
-  return version === AGENT_BROWSER_VERSION ? undefined : `installed agent-browser ${version} is not the pinned ${AGENT_BROWSER_VERSION}`;
+function versionWarning(version: string, pin = agentBrowserReleaseVersion(resolveAgentBrowserReleaseAsset())): string | undefined {
+  return version === pin ? undefined : `installed agent-browser ${version} is not the pinned ${pin}`;
 }
 
 function warnVersionOnce(binaryPath: string, version: string, warning: string | undefined): void {
   if (!warning || warnedBrowserVersions.has(`${binaryPath}\0${version}`)) return;
   warnedBrowserVersions.add(`${binaryPath}\0${version}`);
-  console.warn(`browser engine: ${warning} at ${binaryPath}. A different build can stall browser tools; install ${AGENT_BROWSER_VERSION}.`);
+  console.warn(`browser engine: ${warning} at ${binaryPath}. A different build can stall browser tools. Install the pinned version.`);
 }
 
 /** A string once read, null if unreadable, undefined while the first probe for this mtime runs; never blocks. */
@@ -540,14 +539,12 @@ export function browserEngineStatus(options: BrowserLookupOptions = {}): Browser
   if (binaryPath) {
     const platform = options.platform ?? process.platform;
     const managed = binaryPath === bundle?.engine || binaryPath === pinnedBinaryPath(options.dataDir, platform, options.arch);
-    if (managed) {
-      const version = agentBrowserReleaseVersion(resolveAgentBrowserReleaseAsset(platform, options.arch));
-      return { kind: "ready", binaryPath, version, managed };
-    }
+    const pin = agentBrowserReleaseVersion(resolveAgentBrowserReleaseAsset(platform, options.arch));
+    if (managed) return { kind: "ready", binaryPath, version: pin, managed };
     const actual = options.versionOf ? options.versionOf(binaryPath) : cachedAgentBrowserVersion(binaryPath);
     if (actual === undefined) return { kind: "ready", binaryPath, version: "unknown", managed };
     const version = actual ?? "unknown";
-    const warning = versionWarning(version);
+    const warning = versionWarning(version, pin);
     warnVersionOnce(binaryPath, version, warning);
     return { kind: "ready", binaryPath, version, managed, ...(warning ? { warning } : {}) };
   }

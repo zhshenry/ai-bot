@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
-import { File as FileIcon, FileText, LoaderCircle, X } from "lucide-react";
+import { CalendarClock, File as FileIcon, FileText, LoaderCircle, X } from "lucide-react";
+import type { Routine } from "@/lib/routines";
+import { scheduleLabel } from "@/lib/schedule-label";
+import { cronPresetText } from "@/lib/cron-text";
 import { cn } from "@/lib/cn";
 import {
   attachmentImageUrl,
@@ -45,7 +48,7 @@ export function ComposerAttachments({
   uploadImage: (file: File) => Promise<Attachment | null>;
 }) {
   const [dragging, setDragging] = useState(false);
-  const chips = items.filter(item => item.kind !== "image");
+  const chips = items.filter(item => item.kind !== "image" && item.kind !== "routine");
   // dragenter/dragleave fire once per element crossed, so the overlay tracks depth.
   const depth = useRef(0);
   // A drop past the images the message can still take is left out with a notice.
@@ -165,6 +168,19 @@ export function ComposerAttachments({
       )}
     </>
   );
+}
+
+export function RoutineReference({ routine, onRemove }: { routine?: Routine; onRemove: () => void }) {
+  const schedule = routine && scheduleLabel(routine.schedule);
+  const summary = routine?.schedule.type === "cron" ? cronPresetText(routine.schedule) ?? schedule : schedule;
+  return <div data-routine-reference className="mx-1 my-2 flex min-w-0 items-center gap-2 rounded-xl bg-accent/10 py-1 pl-3 pr-1 text-[13px]">
+    <CalendarClock size={17} className="shrink-0 text-accent" />
+    <div className="flex min-w-0 flex-col @min-[24rem]/composer:flex-row @min-[24rem]/composer:gap-3">
+      <span className="truncate font-semibold text-ink" title={routine?.name}>{routine?.name ?? t("routines.editor.unavailable")}</span>
+      {summary && <span className="truncate text-ink-secondary" title={schedule}>{summary}</span>}
+    </div>
+    <button type="button" aria-label={t("routines.editor.removeRef")} onClick={onRemove} className="ml-auto shrink-0 rounded-lg p-1.5 text-ink-secondary hover:bg-raised hover:text-ink"><X size={16} /></button>
+  </div>;
 }
 
 export function ComposerImages({ images, onRemove }: { images: ImageAttachment[]; onRemove: (id: string) => void }) {

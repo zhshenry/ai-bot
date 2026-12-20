@@ -10,6 +10,7 @@ const snapshotTool = {
     type: "object", additionalProperties: false,
     properties: {
       interactive: { type: "boolean", default: true }, compact: { type: "boolean", default: false }, depth: { type: "integer" }, selector: { type: "string" },
+      capture: {}, relaunch: {}, smoothScrolling: {}, useSystemCa: {},
       session: { type: "string" }, namespace: { type: "string" }, extraArgs: { type: "array" }, caCert: { type: "string" }, clearCaCert: { type: "boolean" },
       allowedDomains: { type: "array" }, headed: { type: "boolean" }, idleTimeout: { type: "string" }, timeoutMs: { type: "integer" }, restore: { type: "boolean" },
       restoreCheckFn: { type: "string" }, restoreCheckText: { type: "string" }, restoreCheckUrl: { type: "string" }, restoreSave: { type: "string" },
@@ -30,6 +31,15 @@ describe("browser tool shaping", () => {
     // the fixture covers the whole set, so a new owned parameter cannot slip past this test
     for (const name of HARNESS_OWNED_BROWSER_PARAMS) expect(snapshotTool.inputSchema.properties).toHaveProperty(name);
     expect(snapshotTool.inputSchema.properties).toHaveProperty("session");
+  });
+
+  it("keeps opt-in observation on actions and uses the host snapshot on open", () => {
+    const tools = ["agent_browser_open", "agent_browser_click"].map(name => ({ name, inputSchema: { properties: { observe: {} } } }));
+    const listed = slimBrowserToolList({ tools }) as { tools: typeof tools };
+    expect(listed.tools.map(tool => tool.inputSchema.properties)).toEqual([{}, { observe: {} }]);
+    const args = { observe: true, capture: true, relaunch: true, smoothScrolling: true, useSystemCa: true };
+    expect(stripHarnessOwnedArguments({ name: "agent_browser_open", arguments: args })).toHaveProperty("arguments", {});
+    expect(stripHarnessOwnedArguments({ name: "agent_browser_click", arguments: args })).toHaveProperty("arguments", { observe: true });
   });
 
   it("offers agent_browser_read only for the open page, which went through the egress gate, never an address it would fetch itself", () => {
@@ -172,6 +182,8 @@ describe("browser tool shaping", () => {
     expect(JSON.parse(withoutLifecycle(action(false)))).toEqual({ data: { filled: "@e4" }, error: null, success: true });
     expect(JSON.parse(withoutLifecycle(action(true))).data).toEqual({ filled: "@e4", browserRelaunched: true });
     expect(withoutLifecycle(action(false)).length).toBeLessThan(80);
+    const observation = "\n\nobservation r1 full\n- button \"Find\" [ref=e2]";
+    expect(withoutLifecycle(action(true) + observation)).toBe(withoutLifecycle(action(true)) + observation);
     for (const text of ["- button \"Say hello\" [ref=e5]", "Element not found", "{\"data\":{\"title\":\"x\"}}"]) expect(withoutLifecycle(text)).toBe(text);
     const shaped = shapeBrowserToolResult({ content: [{ type: "text", text: action(false) }] }) as { content: Array<{ text: string }> };
     expect(shaped.content[0].text).not.toContain("lifecycle");

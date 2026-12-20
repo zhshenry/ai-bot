@@ -24,6 +24,15 @@ function fixture(captures?: { computer?: ScreenCapture; browser?: ScreenCapture 
 }
 
 describe("screen frame source", () => {
+  it("never falls back to a stale preview when the browser cannot supply a final frame", async () => {
+    const { source, browser } = fixture();
+    source.surface = "browser";
+    await source.capture();
+    expect(source.last).toBeTruthy();
+    browser.mockRejectedValueOnce(new Error("No usable page preview"));
+    await source.capture(true);
+    expect(source.last).toBeNull();
+  });
   it("throttles previews on one surface, but takes a fresh settled frame", async () => {
     const { source, computer, advance } = fixture();
     await source.capture();

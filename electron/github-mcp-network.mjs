@@ -59,6 +59,18 @@ export async function startGithubMcpNetwork(network, githubFallback) {
     const encoded = req.headers["x-ai-bot-target"];
     const url = typeof encoded === "string" && URL.parse(Buffer.from(encoded, "base64url").toString());
     const github = url && !url.search && url.href.replace(/\/$/, "") === githubTarget.slice(0, -1);
+    if (req.url === "/browser-route/") {
+      req.resume();
+      if (req.method !== "GET" || !url || !["https:", "http:"].includes(url.protocol) || url.href !== url.origin + "/" || url.port ||
+          req.headers["x-ai-bot-pipe"] !== createHmac("sha256", id.slice(32)).update("browser-route:" + url.origin).digest("hex")) {
+        return res.writeHead(403).end();
+      }
+      try {
+        const first = (await network.resolveProxy(url.href)).split(";")[0].trim();
+        if (!/^(?:DIRECT|(?:PROXY|HTTPS|SOCKS5) [\w.[\]:-]+:\d{1,5})$/.test(first)) return res.writeHead(502).end();
+        return res.writeHead(200, { "x-ai-bot-route": first }).end();
+      } catch { return res.writeHead(502).end(); }
+    }
     if (!url || !["https:", "http:"].includes(url.protocol) || url.username || url.password ||
         req.headers["x-ai-bot-pipe"] !== createHmac("sha256", id.slice(32)).update(github ? "github" : url.origin).digest("hex")) {
       req.resume();

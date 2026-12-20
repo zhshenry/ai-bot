@@ -1,4 +1,4 @@
-// Linux asset digests were checked on 2026-09-08; the official Windows 0.45.0 asset on 2026-11-28.
+// Linux asset digests were checked on 2026-09-08; the official Windows 0.45.1 asset on 2026-12-20.
 // Windows includes vercel-labs/agent-browser#2160's detached-daemon stdio fix.
 export const AGENT_BROWSER_VERSION = "0.37.0";
 
@@ -34,10 +34,10 @@ const RELEASES = new Map<string, AgentBrowserReleaseAsset>([
   [
     "win32-x64",
     {
-      target: "win32-x64", version: "0.45.0",
+      target: "win32-x64", version: "0.45.1",
       asset: "agent-browser-win32-x64.exe",
-      url: "https://github.com/vercel-labs/agent-browser/releases/download/v0.45.0/agent-browser-win32-x64.exe",
-      sha256: "191a4a04bed6fbecc0260eb0fe73f1ab3779a9595bb74e414606b4f57a0ff120", bytes: 22651904,
+      url: "https://github.com/vercel-labs/agent-browser/releases/download/v0.45.1/agent-browser-win32-x64.exe",
+      sha256: "a90d64f8b010b0fcba570b4835ccbf8e5b6ca3b0ac9bc325ecb03fa96b19fa29", bytes: 25354752,
     },
   ],
 ]);
