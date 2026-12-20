@@ -1,5 +1,7 @@
 # REL020 设计核查与产品验收清单
 
+2026-12-20 · [v0.2.4-rc.11](../rel002-release-and-issue-workflow/release-v0.2.4-rc.11-20261220.md#rc-发行结果) 签到与桌面会话分开管理，改进 WorkBuddy 启动等待和失败提示。真实厂商账号另验。
+
 ## WorkBuddy 与 TRAE CN 连接详情
 
 2026-12-20 · 隔离 Chrome 挂载实际 DesktopAppCard，使用模拟接口。覆盖中文浅色和英文深色、320 / 375 / 780 / 965 像素窗口。

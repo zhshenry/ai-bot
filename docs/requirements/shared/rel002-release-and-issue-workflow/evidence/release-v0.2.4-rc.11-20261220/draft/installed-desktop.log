@@ -1,0 +1,9 @@
+
+
+DevTools listening on ws://127.0.0.1:42858/devtools/browser/ec5328e1-6fa7-4fbf-940c-a1b5fc5ab0ec
+
+✨ cua-driver v0.79.3 is available (you have v0.45.4).
+   Update with: cua-driver update
+   Release notes: https://github.com/trycua/cua/releases/tag/cua-driver-rs-v0.79.3
+
+Cua Driver daemon listening on \\.\pipe\cua-aibot-7172

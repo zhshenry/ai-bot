@@ -1,5 +1,7 @@
 # REL020 任务与阶段门禁
 
+2026-12-20 · [v0.2.4-rc.11](../rel002-release-and-issue-workflow/release-v0.2.4-rc.11-20261220.md#rc-发行结果) 签到与桌面会话分开管理，改进 WorkBuddy 启动等待和失败提示。真实厂商账号另验。
+
 - [x] 2026-12-20 · [WorkBuddy 与 TRAE CN 连接详情](proposal.md#workbuddy-与-trae-cn-连接详情)完成逐项展开、断开确认、提示精简和中英文宽窄布局[隔离验证](qa.md#workbuddy-与-trae-cn-连接详情)。
 
 - [x] 2026-12-20 · [WorkBuddy 冷启动与未执行提示](proposal.md#workbuddy-冷启动与未执行提示)完成连接等待、超时后复用、发出前失败分类和中英文卡片[隔离验证](qa.md#workbuddy-冷启动与未执行提示)。

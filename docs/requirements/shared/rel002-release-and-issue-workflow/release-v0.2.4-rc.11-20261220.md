@@ -1,5 +1,14 @@
 # AI Bot v0.2.4-rc.11 预发布验收
 
+## RC 发行结果
+
+2026-12-20 · [v0.2.4-rc.11](https://github.com/zhshenry/ai-bot/releases/tag/v0.2.4-rc.11) 已公开为 Windows x64 预发布版。候选提交为 `b827f8fb054fe32af41c9c6e63f47bbc2234563b`。正式版仍为 v0.2.3。
+
+- 交接与冻结候选预检通过。[Windows 完整回归](https://github.com/zhshenry/ai-bot/actions/runs/50630174011) 八个分片均通过，跳过与待办不计入通过。
+- [草稿安装](https://github.com/zhshenry/ai-bot/actions/runs/50638802692) 和 [公开安装](https://github.com/zhshenry/ai-bot/actions/runs/50639185116) 通过。四项资产、安装和升级回执见[证据清单](evidence/release-v0.2.4-rc.11-20261220/manifest.json)。
+- 0.2.4-rc.10 → 0.2.4-rc.11: https://github.com/zhshenry/ai-bot/actions/runs/50639185173
+- 0.2.3 → 0.2.4-rc.11: https://github.com/zhshenry/ai-bot/actions/runs/50639185207
+
 ## 范围与验收条件
 
 2026-12-20 收到下一版 RC 发布请求。UI 及设计、自动化任务、收件箱与待办三项开发均已交接。以 v0.2.4-rc.10 为对照，在 main 整合用户授权范围内的变更。仅发布 Windows x64 安装版，正式通道不变。

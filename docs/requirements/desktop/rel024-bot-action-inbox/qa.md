@@ -1,5 +1,7 @@
 # REL024 待办 · 开发版验证
 
+2026-12-20 · [v0.2.4-rc.11](../../shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.11-20261220.md#rc-发行结果) 任务中心集中展示待办、自动化、日历与执行记录，聊天内保留快捷待办。
+
 ## 任务中心
 
 2026-12-20 · 本地开发版，未发版。[高保真原型](prototype/task-center/index.html)与下列实际页面截图分开保存。

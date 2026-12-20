@@ -1,5 +1,7 @@
 # REL024 · 跨 Bot 待办与任务通知
 
+2026-12-20 · [v0.2.4-rc.11](../../shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.11-20261220.md#rc-发行结果) 任务中心集中展示待办、自动化、日历与执行记录，聊天内保留快捷待办。
+
 2026-12-20 · 侧栏「任务」统一待我处理、自动化、日历和执行记录。聊天可点数字或收件箱图标打开快捷待办。[交互原型](prototype/task-center/index.html) · [开发版验证](qa.md#任务中心)。未发布。
 
 2026-12-19 · [v0.2.4-rc.9](../../shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.9-20261219.md#rc-发行结果) 待办搜索及展开已处理内容时保持列表位置稳定。

@@ -1,5 +1,7 @@
 # REL001–006 收尾任务 · 2026-11-30
 
+2026-12-20 · [v0.2.4-rc.11](../rel002-release-and-issue-workflow/release-v0.2.4-rc.11-20261220.md#rc-发行结果) 切换 Bot 时保持右侧栏展开，直接切换内容。
+
 - [x] 2026-12-20 · [切换 Bot 时保持右侧栏展开](proposal.md#切换-bot-时保持右侧栏展开)完成编辑状态隔离和[浏览器验证](qa-bot-overview-20261215.md#切换-bot-时保持右侧栏展开)。Windows 候选与安装另验。
 
 2026-12-20 · [v0.2.4-rc.10](../rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果) 改进保险库登录范围、联系信息逐次授权、聊天引导、图片与表格预览、字体选择和 Bot 侧栏。

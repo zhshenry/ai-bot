@@ -1,5 +1,7 @@
 # REL019 验收
 
+2026-12-20 · [v0.2.4-rc.11](../rel002-release-and-issue-workflow/release-v0.2.4-rc.11-20261220.md#rc-发行结果) 改进 Windows 内置浏览器对页面变化和进度询问的处理。真实站点另验。
+
 2026-12-20 · [v0.2.4-rc.10](../rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果) 改进 GitHub 仓库查询、同批只读审批、提交反馈和浏览器连续操作。真实站点及企业环境另验。
 
 ## Windows 浏览器引擎 0.45.1

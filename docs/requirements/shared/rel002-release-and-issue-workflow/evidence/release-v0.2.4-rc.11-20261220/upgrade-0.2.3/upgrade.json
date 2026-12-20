@@ -1,0 +1,27 @@
+{
+  "candidate": "b827f8fb054fe32af41c9c6e63f47bbc2234563b",
+  "verifier": "b827f8fb054fe32af41c9c6e63f47bbc2234563b",
+  "oldVersion": "0.2.3",
+  "version": "0.2.4-rc.11",
+  "allowPrerelease": true,
+  "status": "passed",
+  "checks": [
+    "The old app bundle differs from the accepted new bundle",
+    "Official old release installed and running",
+    "The original installed updater opted in through its native preference API",
+    "In-app GitHub updater downloaded the new release",
+    "The in-app updater installed the published app bundle",
+    "An external app launched from the installation directory stayed running across the upgrade",
+    "The updater automatically started the new release",
+    "The isolated post-update process and workspace exited",
+    "The new release reads the original note and ID from the same profile"
+  ],
+  "oldInstallerSha256": "f05c927feb500a547ac48ef2afac8e213952ae6e573815b910cab4a390e9c28c",
+  "oldBundleSha256": "20be3858f9f44d90618b558b1deafb69ada98eb9f9a73bee545de6d06d805348",
+  "installedBundleSha256": "110c950df7c3a3a3cdea29bdf0c771561e08144eeb8e5391659e0d9e5ffd2f8e",
+  "automaticRestart": {
+    "pid": 2544,
+    "version": "0.2.4-rc.11"
+  },
+  "cleanupWarning": "Error: Command failed: taskkill /PID 2544 /T /F\nERROR: The process with PID 3512 (child process of PID 3808) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\nERROR: The process with PID 1480 (child process of PID 3808) could not be terminated.\r\nReason: The operation attempted is not supported.\r\r\nERROR: The process with PID 892 (child process of PID 3808) could not be terminated.\r\nReason: The operation attempted is not supported.\r\r\nERROR: The process with PID 2704 (child process of PID 3808) could not be terminated.\r\nReason: The operation attempted is not supported.\r\r\nERROR: The process with PID 6496 (child process of PID 3808) could not be terminated.\r\nReason: The operation attempted is not supported.\r\r\nERROR: The process with PID 1096 (child process of PID 3808) could not be terminated.\r\nReason: The operation attempted is not supported.\r\r\nERROR: The process with PID 2848 (child process of PID 3808) could not be terminated.\r\nReason: The operation attempted is not supported.\r\r\nERROR: The process with PID 4424 (child process of PID 3808) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\nERROR: The process with PID 8228 (child process of PID 3808) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\nERROR: The process with PID 8236 (child process of PID 3808) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\nERROR: The process with PID 8628 (child process of PID 8616) could not be terminated.\r\nReason: The operation attempted is not supported.\r\r\nERROR: The process with PID 8616 (child process of PID 5676) could not be terminated.\r\nReason: The operation attempted is not supported.\r\r\n"
+}
