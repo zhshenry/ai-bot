@@ -346,13 +346,15 @@ it("selects session, panel and shared menu consumers without unrelated fallback 
   expect(selectedContracts(files, false)).toEqual(Object.keys(CONTRACTS));
 });
 
-it("keeps language guards and undeferred consumers, with fallback for other locale inputs", () => {
+it.each(["false", "true"])("keeps language guards and undeferred consumers, with fallback for other locale inputs (GITHUB_ACTIONS=%s)", actions => {
+  vi.stubEnv("GITHUB_ACTIONS", actions);
   const files = ["src/locales/en.json", "src/locales/zh.json", "src/locales/source-hashes.json"];
   const steps = preflightSteps(files, "abc", "win32", files, ["src/unrelated.test.ts"]);
   expect(steps.find(step => step.name === "source-guards")!.args).toContain("src/locales/");
   expect(steps.find(step => step.name === "locales")!.args).toContain("i18n:check");
-  expect(steps.find(step => step.name === "affected-contracts")!.args.slice(3).sort()).toEqual(
-    ["src/lib/locale-memo.test.ts", "src/unrelated.test.ts"]);
+  const flags = actions === "true" ? ["--reporter=default", "--reporter=github-actions"] : [];
+  expect(steps.find(step => step.name === "affected-contracts")!.args).toEqual(
+    ["exec", "vitest", "run", "src/lib/locale-memo.test.ts", "src/unrelated.test.ts", ...flags]);
   expect(selectedContracts(["src/locales/loader.ts"])).toEqual(Object.keys(CONTRACTS));
 });
 

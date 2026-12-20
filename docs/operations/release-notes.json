@@ -53,7 +53,7 @@
     {
       "requirement": "REL019",
       "scope": "浏览器点击、滚动和按钮接管后保持人工控制，底栏统一交还，空闲提醒与断线回收分离。",
-      "receiptSha256": "b45f5cedb3e1af72b0f63bde2986e1c09f54f7c6074d5bfcd9a53fddbd9eeed3",
+      "receiptSha256": "93c92e77f4b9faffbacd88b592062c1a9a4bedc6f14da4ac0e7789f6c734614d",
       "files": [
         "server/browser-live.test.ts",
         "server/browser-live.ts",
@@ -204,7 +204,7 @@
     {
       "requirement": "REL018",
       "scope": "第一阶段，在长对话压缩和失败时后台补提取本人原话，重启恢复排队与处理中来源，重新检查权限并去重。 快照包含已在开发中的 REL018 记忆过滤与整理依赖。",
-      "receiptSha256": "3818c05cf38f2b80499141b7b9aa601cb3b3c19e6730749428ab7724c03f0808",
+      "receiptSha256": "33d41176bacddf767137426ad09ed8e5536d10b16473c38a9a620239b1568f15",
       "files": [
         "server/index.ts",
         "server/host/conversation-compaction.ts",
@@ -244,7 +244,7 @@
     {
       "requirement": "REL018",
       "scope": "第二阶段，核对原话和操作记录后更新 Bot 自动偏好，支持撤销，过滤已替代的条目并为历史原话留出回忆空间。 快照包含已在开发中的 REL018 记忆升级依赖。 验证依赖包括既有 REL018 整理页与 memoryReview 词条，其他共享语言变更由对应需求说明。",
-      "receiptSha256": "c8f299d13601d771f3c4474cb8e67644667c718cd8cd920f2c09b0c0e23c4c58",
+      "receiptSha256": "f39f36b62d790264715c3e016c85725b5d57c27a9e5ee3bdc2a57f41be7d3f94",
       "files": [
         "server/memory-learning.ts",
         "server/memory-upkeep.ts",
@@ -419,7 +419,7 @@
     {
       "requirement": "REL002",
       "scope": "开发交接按文件去重、默认分担至完整八片、隔离调度和大范围诊断",
-      "receiptSha256": "b26ecdd1f54690c31670781c0e39c67c46c2a5a8ddc6da063a5d1a124007c351",
+      "receiptSha256": "874c7c7ce7d0e93fbd543c77687c28f9d92a003ea3fcdc63c8f37261a6027917",
       "files": [
         "scripts/release/handoff.mjs",
         "scripts/release/handoff-reuse.mjs",
@@ -501,5 +501,5 @@
     "REL024": "仅含 RC11 收尾文档。"
   },
   "cumulativeSha256": "846c3b3714e820a9e7246bf6d23688472d9a1770c6fa8c7708a99b48c2b3fc65",
-  "reviewed": "1fc0b96a2ef02cf00128b902d5026902da1e1546e114f4b43942b74ede6a718f"
+  "reviewed": "4b65adc84734598ac788d8ef79b190ec05b22cfdaef091a35f7e0bf2b33dd6d8"
 }
