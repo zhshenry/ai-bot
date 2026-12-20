@@ -1,5 +1,9 @@
 # REL016 验收记录
 
+2026-12-21 · [v0.2.4 正式版](../rel002-release-and-issue-workflow/release-v0.2.4-20261221.md) 已发布，沿用 RC12 已验收的功能范围。
+
+2026-12-21 · [v0.2.4-rc.12](../rel002-release-and-issue-workflow/release-v0.2.4-rc.12-20261221.md#rc-发行结果) 改进对话摘要合并、来源摘录和展开收起，保留旧摘要显示。
+
 ## 上下文摘要展开与收起
 
 2026-12-20 · 新增测试复现收起时立即移除正文的问题。修改后 CompactionChip、DigestChip 和 ToolApprovalCard 共 53 项测试通过，覆盖收起期间禁止交互、反向展开、Escape 还焦及无过渡时立即关闭。

@@ -1,0 +1,27 @@
+{
+  "candidate": "a5b7893f6466be42f06633af78807b0b006a3cfe",
+  "verifier": "a5b7893f6466be42f06633af78807b0b006a3cfe",
+  "oldVersion": "0.2.4-rc.12",
+  "version": "0.2.4",
+  "allowPrerelease": false,
+  "status": "passed",
+  "checks": [
+    "The old app bundle differs from the accepted new bundle",
+    "Official old release installed and running",
+    "The installed client prepared the update and reported an idle workspace",
+    "In-app GitHub updater downloaded the new release",
+    "The in-app updater installed the published app bundle",
+    "An external app launched from the installation directory stayed running across the upgrade",
+    "The updater automatically started the new release",
+    "The isolated post-update process and workspace exited",
+    "The new release reads the original note and ID from the same profile"
+  ],
+  "oldInstallerSha256": "db927d776e9838319fd4751d08e054b5e786c9fe05a13176cff4079d2671fbf6",
+  "oldBundleSha256": "072e1fe51e6dc9ac05f597cbdb30d2718efe615494ae5e64f04134a4fe7f63cb",
+  "installedBundleSha256": "364093dd77c45d404953ac23a3c343b219f7cb8f615ea870f17396b6e346c5ff",
+  "automaticRestart": {
+    "pid": 2604,
+    "version": "0.2.4"
+  },
+  "cleanupWarning": "Error: Command failed: taskkill /PID 2604 /T /F\nERROR: The process with PID 2104 (child process of PID 4632) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\n"
+}
