@@ -1,5 +1,9 @@
 # REL012 · 定时任务调度与配置精简
 
+2026-12-21 · [v0.2.4 正式版](../rel002-release-and-issue-workflow/release-v0.2.4-20261221.md) 已发布，沿用 RC12 已验收的功能范围。
+
+2026-12-21 · [v0.2.4-rc.12](../rel002-release-and-issue-workflow/release-v0.2.4-rc.12-20261221.md#rc-发行结果) 已保存的单项例行任务可直接通过编辑查看配置，待确认任务保留详情。
+
 2026-12-20 · [v0.2.4-rc.11](../rel002-release-and-issue-workflow/release-v0.2.4-rc.11-20261220.md#rc-发行结果) 例行任务可交给 Bot 起草修改，批准后生效。日历、执行反馈和旧任务确认流程同步调整。
 
 ## 例行任务编辑页精简
