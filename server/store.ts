@@ -19,7 +19,7 @@ import { ensureTaskWorkspace, workspaceDir } from "./workspace.ts";
 import type { Destination } from "./surface.ts";
 import { newId, type ModelSelection } from "./contracts.ts";
 import { pickBotName } from "./names.ts";
-import { rotationColor } from "./bot-look.ts";
+import { freshBody, rotationColor } from "./bot-look.ts";
 import { redactBotAuthored } from "./message-redaction.ts";
 import { AVATAR_FOCUS_CENTER, AVATAR_ZOOM_MIN, botAvatarProfile, clampAvatarFocus, clampAvatarZoom } from "../shared/bot-avatar.ts";
 import { approvalModeFor, isApprovalMode, modelSwitchNeedsAsk, threadApproval, type ApprovalMode } from "../shared/approval-mode.ts";
@@ -1291,7 +1291,7 @@ export class Store {
         const createdAt = Date.now();
         const modelSelection = this.newBotSelection(operation.fields.modelSelection);
         next = { id: operation.botId, threadId: operation.threadId, name: operation.fields.name,
-          title: "", description: "", soul: "", notifications: true, color: rotationColor(nextBots.length), unread: false,
+          title: "", description: "", soul: "", notifications: true, color: rotationColor(nextBots.length), mascotBody: freshBody(nextBots), unread: false,
           resumeCursors: {}, createdAt, ...operation.fields, modelSelection,
           approvalMode: newBotApproval ?? "ask", autoApprove: newBotApproval === "auto",
           outbound: { ...DEFAULT_OUTBOUND_POLICY },

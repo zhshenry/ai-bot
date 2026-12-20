@@ -138,6 +138,31 @@ const review = { skipped: 0, groups: [{
   items: [{ line: 4, text: "Bot renamed", reason: "rename" }, { line: 7, text: "Bot list", reason: "configuration" }],
 }] };
 
+it("shows the originals and result, requires opting in to edits, and opens the applied changes without inference", async () => {
+  const edit = { kind: "merge", lines: [1, 2], after: "One ledger", proof: "server-proof" };
+  fixture.request.mockResolvedValueOnce({ groups: [{ path: "memory/ledger.md", hash: "source",
+    items: [{ line: 1, text: "One ledger", others: ["共用一个台账"], edit, reason: "merge" }] }], skipped: 0 })
+    .mockResolvedValueOnce({ changes: ["reviewed"], removed: 0, edited: 1, hidden: 0, remaining: 1 });
+  await mount();
+  await click(reviewButton(t("memoryReview.title")));
+  expect(document.body.textContent).toContain("共用一个台账");
+  expect(document.body.textContent).toContain(t("memoryReview.after"));
+  const checkbox = document.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+  expect(checkbox.checked).toBe(false);
+  expect(reviewButton(t("memoryReview.confirm", { count: 0 })).disabled).toBe(true);
+  await click(checkbox);
+  await click(reviewButton(t("memoryReview.confirm", { count: 1 })));
+  expect(JSON.parse(fixture.request.mock.calls[1][1].body)).toEqual([{ path: "memory/ledger.md", hash: "source", lines: [], edits: [edit] }]);
+  expect(document.body.textContent).toContain(t("memoryReview.remaining", { count: 1 }));
+  await click(reviewButton(t("memoryReview.details")));
+  expect(document.body.textContent).toContain("共用一个台账");
+  expect(document.querySelector('input[type="checkbox"]')).toBeNull();
+  await click(reviewButton(t("memoryReview.back")));
+  expect(fixture.request).toHaveBeenCalledTimes(2);
+  await click(reviewButton(t("common.undo")));
+  expect(reviewButton(t("memoryReview.details"))).toBeUndefined();
+});
+
 it("offers a read-only preview, applies just the checked lines and can undo", async () => {
   fixture.request.mockResolvedValueOnce(review).mockResolvedValueOnce({ changes: ["journal-id"], removed: 1, hidden: 0 });
   await mount();

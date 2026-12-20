@@ -172,12 +172,12 @@ export function createLiveInputQueue(send: (body: Body, requestId: number) => Pr
 }
 
 /** v1's {held, owned, controlling, dialog} in v2's words. */
-export function liveControl(value: { held?: unknown; owned?: unknown; controlling?: unknown; dialog?: unknown }, generation: number): PreviewStreamControl {
+export function liveControl(value: { held?: unknown; owned?: unknown; controlling?: unknown; idleReminder?: unknown; dialog?: unknown }, generation: number): PreviewStreamControl {
   const controller = value.owned === true ? (value.controlling === true ? "you" : "agent") : value.held === true ? "another-viewer" : "unclaimed";
   const dialog = value.dialog as { type?: unknown; message?: unknown; defaultValue?: unknown } | null | undefined;
   const shown = dialog && typeof dialog.type === "string" && typeof dialog.message === "string" && typeof dialog.defaultValue === "string"
     ? { type: dialog.type, message: dialog.message, defaultValue: dialog.defaultValue } : null;
-  return { canOperate: true, controller, generation, dialog: shown, ...(value.owned === true ? { owned: true } : {}) };
+  return { canOperate: true, controller, generation, dialog: shown, ...(controller === "you" && value.idleReminder === true ? { idleReminder: true } : {}), ...(value.owned === true ? { owned: true } : {}) };
 }
 
 /**
@@ -313,7 +313,7 @@ export function createLiveStreamClient(botId: string, events: PreviewStreamEvent
     });
     listen("control", (data) => {
       const next = liveControl(data, generation);
-      if (control && next.controller === control.controller && next.owned === control.owned && JSON.stringify(next.dialog) === JSON.stringify(control.dialog)) return;
+      if (control && next.controller === control.controller && next.owned === control.owned && next.idleReminder === control.idleReminder && JSON.stringify(next.dialog) === JSON.stringify(control.dialog)) return;
       const regained = next.controller === "you" && control?.controller !== "you";
       control = next.controller === control?.controller ? next : liveControl(data, ++generation);
       if (regained) queue.resume();
@@ -361,6 +361,10 @@ export function createLiveStreamClient(botId: string, events: PreviewStreamEvent
     }
     if (!viewerId || !control?.canOperate) return false;
     if (!["takeControl", "restart"].includes(input.type) && control.controller !== "you") return false;
+    if (input.type === "takeControl" && input.keep && control.controller === "you") {
+      void postTo({ type: "take" }, viewerId).catch((cause: unknown) => notice(cause instanceof Error ? cause.message : String(cause)));
+      return true;
+    }
     const action = liveAction(input);
     if (!action) return false;
     // The page's question holds the input queued behind it, so its answer goes straight to the server.

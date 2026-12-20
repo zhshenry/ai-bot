@@ -1,9 +1,3 @@
-// How long a person's hold on a bot's browser lasts without a hand-back, the same on both engines. The hold is the
-// person's, not one view's: any of their views may hand it back or take it over, and their next view carries on with
-// it when the one they used went. It ends `graceMs` after the last of their views went (a dropped stream or a phone in
-// the background gets that long to come back), and `idleMs` after they last took control or sent input, kept or not,
-// so a held browser never outlives the person. Every key they type starts the idle time again: the bots stay paused
-// while they really type.
 export interface HoldLimits {
   readonly graceMs: number;
   readonly idleMs: number;
@@ -11,7 +5,7 @@ export interface HoldLimits {
 
 const IDLE_MS = { default: 5 * 60_000, min: 60_000, max: 60 * 60_000 };
 
-/** AI_BOT_BROWSER_HOLD_IDLE_MS sets the idle limit, from one minute to an hour; anything else keeps five minutes. */
+/** AI_BOT_BROWSER_HOLD_IDLE_MS sets the idle reminder, from one minute to an hour; anything else keeps five minutes. */
 export function holdLimits(env: NodeJS.ProcessEnv = process.env): HoldLimits {
   const idle = Number(env.AI_BOT_BROWSER_HOLD_IDLE_MS);
   return { graceMs: 2 * 60_000, idleMs: Number.isFinite(idle) && idle >= IDLE_MS.min && idle <= IDLE_MS.max ? idle : IDLE_MS.default };
@@ -19,30 +13,34 @@ export function holdLimits(env: NodeJS.ProcessEnv = process.env): HoldLimits {
 
 export const HOLD_LIMITS: HoldLimits = holdLimits();
 
-/** One browser's two hold timers. `end` runs when either passes, and checks that the hold is still the one timed. */
+/** An open view retains control. Only losing the last view starts the release grace period. */
 export class HoldClock {
-  #warning: ReturnType<typeof setTimeout> | undefined;
-  #warn: (() => void) | undefined;
+  #reminding = false;
+  readonly #changed: () => void;
   #idle: ReturnType<typeof setTimeout> | undefined;
   #grace: ReturnType<typeof setTimeout> | undefined;
   readonly #end: () => void;
   readonly #limits: HoldLimits;
 
-  constructor(end: () => void, limits: HoldLimits = HOLD_LIMITS, warn?: () => void) {
-    this.#warn = warn;
+  constructor(end: () => void, limits: HoldLimits | undefined, changed: () => void) {
+    this.#changed = changed;
     this.#end = end;
-    this.#limits = limits;
+    this.#limits = limits ?? HOLD_LIMITS;
   }
 
-  /** The person took control or sent input. */
+  get reminding(): boolean { return this.#reminding; }
+
   used(): void {
     clearTimeout(this.#idle);
-    clearTimeout(this.#warning);
-    if (this.#warn && this.#limits.idleMs > 15_000) {
-      this.#warning = setTimeout(this.#warn, this.#limits.idleMs - 15_000);
-      this.#warning.unref?.();
+    this.#idle = setTimeout(() => {
+      this.#reminding = true;
+      this.#changed();
+    }, this.#limits.idleMs);
+    this.#idle.unref?.();
+    if (this.#reminding) {
+      this.#reminding = false;
+      this.#changed();
     }
-    this.#idle = this.#after(this.#limits.idleMs);
   }
 
   /** Whether one of the person's views of the browser is open; with none, the grace runs. */
@@ -56,7 +54,7 @@ export class HoldClock {
   }
 
   stop(): void {
-    clearTimeout(this.#warning);
+    this.#reminding = false;
     clearTimeout(this.#idle);
     clearTimeout(this.#grace);
     this.#idle = undefined;

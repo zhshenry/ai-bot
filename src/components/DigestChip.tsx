@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useDisclosureMotion } from "@/hooks/use-disclosure-motion";
 import { ChevronDown, ClipboardList } from "lucide-react";
 
 import { t } from "@/lib/i18n";
@@ -9,7 +9,7 @@ import type { Message } from "@/state/store";
 import { traceRootId } from "../../shared/usage-trace";
 import { useStoreDispatch } from "@/state/store-select";
 import { EXCERPT_SUMMARY_HEADER } from "../../shared/wire";
-import { ChatMarkdown } from "./ChatMarkdown";
+import { CompactionSummary } from "./CompactionSummary";
 
 const WORK_KEY: Record<"noFiles" | "oneFile" | "files", Record<"oneTool" | "tools", LocaleKey>> = {
   noFiles: { oneTool: "chat.digestChipNoFilesOne", tools: "chat.digestChipNoFiles" },
@@ -47,9 +47,8 @@ export const DigestChip = memoInLocale(function DigestChip({ message }: { messag
 });
 
 export function CompactionChip({ message }: { message: Message }) {
-  const [open, setOpen] = useState(false);
-  const id = useId();
-  const trigger = useRef<HTMLButtonElement>(null);
+  const { open, mounted, onKeyDown, triggerProps, arrowClass, panelProps } = useDisclosureMotion();
+  const triggerId = `${panelProps.id}-trigger`;
   if (message.compaction?.fresh) {
     return (
       <div role="separator" data-testid="fresh-start-divider" className="flex w-full items-center gap-3 py-1 text-[12px] text-ink-secondary">
@@ -65,20 +64,24 @@ export function CompactionChip({ message }: { message: Message }) {
   const title = t(engine ? "chat.engineCompactionTitle" : excerpts ? "chat.compactionExcerptTitle" : "chat.compactionTitle");
   return (
     <div className="w-full py-1 text-[13px] text-ink-secondary" data-testid={engine ? "engine-compaction-chip" : "compaction-chip"}
-      onKeyDown={(event) => { if (open && event.key === "Escape") { event.stopPropagation(); setOpen(false); trigger.current?.focus(); } }}>
+      onKeyDown={onKeyDown}>
       <div className="flex w-full items-center gap-3" data-context-divider>
         <span aria-hidden="true" className="h-px min-w-3 flex-1 bg-hairline" />
-        <button ref={trigger} id={`${id}-trigger`} type="button" aria-expanded={open} aria-controls={`${id}-content`} onClick={() => setOpen((value) => !value)}
+        <button {...triggerProps} id={triggerId} type="button"
           className="flex min-h-8 max-w-[80%] items-center gap-1.5 rounded-md px-1 text-center hover:bg-inset hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus pointer-coarse:min-h-10">
-          <span>{title}</span><ChevronDown size={14} aria-hidden="true" className={open ? "shrink-0 rotate-180" : "shrink-0"} />
+          <span>{title}</span><ChevronDown size={14} aria-hidden="true" className={`${arrowClass} ${open ? "rotate-180" : ""}`} />
         </button>
         <span aria-hidden="true" className="h-px min-w-3 flex-1 bg-hairline" />
       </div>
-      {open && <div id={`${id}-content`} role="region" aria-labelledby={`${id}-trigger`} tabIndex={0}
-        className="mt-3 max-h-[min(320px,50dvh)] max-w-[600px] overflow-auto rounded-xl bg-inset p-4 text-[14px] leading-6 text-ink outline-none focus-visible:ring-2 focus-visible:ring-focus">
-        <p className="text-[13px] leading-5 text-ink-secondary">{t(engine ? "chat.engineCompactionHint" : excerpts ? "chat.compactionExcerptHint" : "chat.compactionHint")}</p>
-        {message.compaction && <div className="mt-3 break-words"><ChatMarkdown text={message.compaction.summary} /></div>}
-      </div>}
+      <div {...panelProps}>
+        {mounted && <div className="min-h-0 min-w-0">
+          <div role="region" aria-labelledby={triggerId} tabIndex={0}
+            className="mx-auto mt-3 max-h-[min(460px,60dvh)] max-w-[600px] overflow-auto rounded-[20px] border border-ink/10 bg-composer text-[14px] leading-6 text-ink outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus">
+            {message.compaction ? <CompactionSummary summary={message.compaction.summary} /> :
+              <p className="p-4 text-[13px] leading-5 text-ink-secondary">{t("chat.engineCompactionHint")}</p>}
+          </div>
+        </div>}
+      </div>
     </div>
   );
 }

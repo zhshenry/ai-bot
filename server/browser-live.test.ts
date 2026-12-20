@@ -1224,7 +1224,7 @@ describe("one person's hold, across their views and devices", () => {
     expect(runtime.interrupted("profile-a")).toBe(false);
   });
 
-  it("ends a hold its person stopped using, kept or not, while every key they type keeps it", async () => {
+  it("reminds an idle driver and keeps the bot paused until hand-back", async () => {
     vi.useFakeTimers();
     // A view the person left open, whose stream the server never sees end.
     const phone = await open(); await phone.action({ type: "take" });
@@ -1234,6 +1234,11 @@ describe("one person's hold, across their views and devices", () => {
     expect(runtime.heldBy("profile-a")).toBe("admin-a");
     await expect(botWorks()).rejects.toThrow("paused while a person controls");
     await vi.advanceTimersByTimeAsync(20_000);
+    expect(control(phone)).toMatchObject({ controlling: true, idleReminder: true });
+    await expect(botWorks()).rejects.toThrow("paused while a person controls");
+    await phone.action({ type: "take" });
+    expect(control(phone)).not.toHaveProperty("idleReminder");
+    await phone.action({ type: "release" });
     expect(runtime.heldBy("profile-a")).toBeNull();
     expect(control(phone)).toEqual({ held: false, owned: false, controlling: false });
     await expect(botWorks()).resolves.toBe(true);

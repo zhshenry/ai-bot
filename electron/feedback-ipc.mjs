@@ -12,7 +12,7 @@ export function feedbackChannel(mode, network) {
   if (!["auto", "online", "intranet"].includes(mode)) throw new Error("feedback.invalidMode");
   return mode === "intranet" ? "welink" : mode === "online" ? network.online ? "online" : "unavailable" : network.company ? "welink" : network.online ? "online" : "unavailable";
 }
-export function installFeedback({ app, ipcMain, clipboard, dialog, shell, request, network, allowed, owner, cli: suppliedCli, installer: suppliedInstaller, loginOptions, welink: suppliedWelink }) {
+export function installFeedback({ app, ipcMain, clipboard, dialog, shell, request, network, allowed, owner, cli: suppliedCli, installer: suppliedInstaller, loginOptions, logTails, welink: suppliedWelink }) {
   let service;
   const directory = () => join(app.getPath("userData"), "feedback");
   const get = () => service ??= new FeedbackService(directory(), "ai_bot", app.getVersion(), request);
@@ -41,14 +41,23 @@ export function installFeedback({ app, ipcMain, clipboard, dialog, shell, reques
     return mode;
   };
   async function delivery(force = false) {
-    const [, value] = await Promise.all([cli.refresh(force), network.read(force)]), mode = readMode(), cliPath = cli.resolve();
+    const [, value] = await Promise.all([cli.refresh(force), network.read(force)]), mode = value.company ? "auto" : readMode(), cliPath = cli.resolve();
     return { mode, channel: feedbackChannel(mode, value), company: value.company, online: value.online, checkedAt: new Date(value.checkedAt).toISOString(), receiver: FEEDBACK_MAINTAINER, cliAvailable: Boolean(cliPath), cliPath, cliSelectedPath: cli.selectedPath, cliInstall: installer.snapshot(), login: login.snapshot() };
   }
   const handle = (channel, action) => ipcMain.handle("feedback:" + channel, async (event, ...args) => {
     if (!allowed(event)) throw new Error("Feedback is only available in this app's local window.");
     return action(event, ...args);
   });
-  handle("prepare", (_event, description, page, images) => get().prepare(description, page, images));
+  handle("prepare", async (_event, description, page, images, options) => {
+    const target = await delivery().catch(() => null);
+    const detailed = options?.detailed === true;
+    return get().prepare(description, page, images, {
+      internalOnly: options?.internalOnly === true || !target || target.channel === "welink",
+      events: options?.events, detailed, logTails: detailed ? logTails?.() : undefined
+    });
+  });
+  handle("remove", (_event, id) => get().remove(id));
+  handle("clear-expired", () => get().clearExpired());
   handle("images", (_event, id) => get().images(id));
   handle("list", () => get().list());
   handle("delivery", (_event, force) => delivery(force === true));
@@ -89,15 +98,22 @@ export function installFeedback({ app, ipcMain, clipboard, dialog, shell, reques
     return delivery();
   });
   handle("send", async (event, id, channel) => {
-    const target = await delivery();
-    if (channel === "unavailable" || channel !== target.channel) throw new Error("feedback.networkChanged");
-    if (channel !== "welink") return get().send(id);
+    const target = await delivery(true);
+    if (channel === "unavailable" || channel !== target.channel && !(channel === "welink" && get().get(id).internalOnly)) throw new Error("feedback.networkChanged");
+    if (channel !== "welink") {
+      const record = get().get(id);
+      if (record.internalOnly || record.status === "local" && record.handoff) throw new Error("feedback.networkChanged");
+      return get().send(id);
+    }
     needIdleLogin(); claimLogin(event);
     const result = await get().handoff(id, app.getPath("downloads"), target.receiver, welink);
     if (result.handoff?.state === "saved" && result.handoff.error) await login.check();
     return result;
   });
-  handle("refresh", (_event, id) => get().refresh(id));
+  handle("refresh", async (_event, id) => {
+    if ((await delivery()).channel !== "online") throw new Error("feedback.networkChanged");
+    return get().refresh(id);
+  });
   handle("copy", (_event, id) => { clipboard.writeText(get().payload(id)); });
   handle("export", async (event, id) => {
     const file = get().packageFile(id);

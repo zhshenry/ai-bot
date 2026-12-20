@@ -1,4 +1,4 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useDisclosureMotion } from "@/hooks/use-disclosure-motion";
 import { ChevronRight, Github, Globe, ShieldCheck } from "lucide-react";
 import type { LocaleKey } from "@/locales";
 import type { ApprovalReview } from "@/lib/approval-reviews";
@@ -52,22 +52,7 @@ function ReviewDetails({ records }: { records: readonly ApprovalReview[] }) {
 }
 
 export function ApprovalReviewRow({ records }: { records: readonly ApprovalReview[] }) {
-  const [phase, setPhase] = useState<"closed" | "open" | "closing">("closed");
-  const open = phase === "open";
-  const panel = useRef<HTMLDivElement>(null);
-  const motion = "duration-200 ease-[cubic-bezier(0.32,0,0.2,1)] motion-reduce:transition-none [[data-reduced-motion=true]_&]:transition-none";
-  useLayoutEffect(() => {
-    if (phase !== "closing") return;
-    const transitions = panel.current!.getAnimations();
-    if (!transitions.length) { setPhase("closed"); return; }
-    let cancelled = false;
-    void Promise.allSettled(transitions.map(item => item.finished)).then(() => {
-      if (!cancelled) setPhase("closed");
-    });
-    return () => { cancelled = true; };
-  }, [phase]);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const id = useId();
+  const { open, mounted, onKeyDown, triggerProps, arrowClass, panelProps } = useDisclosureMotion();
   const human = records.filter(row => row.approval).length, automatic = records.length - human;
   const failures = records.filter(row => row.failed).length;
   const reused = records.filter(row => row.reused).length;
@@ -77,18 +62,15 @@ export function ApprovalReviewRow({ records }: { records: readonly ApprovalRevie
     human && t("toolApproval.humanCount", { count: human }),
   ].filter(Boolean).join(" · ");
   return <div className="w-full min-w-0 max-w-[560px] ps-[13px] text-[14px] leading-5 text-ink-secondary"
-    onKeyDown={event => {
-      if (event.key === "Escape" && open) { event.stopPropagation(); setPhase("closing"); trigger.current?.focus(); }
-    }}>
-    <button type="button" ref={trigger} aria-expanded={open} aria-controls={id} onClick={() => setPhase(open ? "closing" : "open")}
+    onKeyDown={onKeyDown}>
+    <button type="button" {...triggerProps}
       className="flex min-h-9 max-w-full items-center gap-1.5 rounded-md text-start hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus">
       <ShieldCheck size={18} strokeWidth={1.65} aria-hidden="true" className="shrink-0" />
       <span>{label}{failures > 0 && <span className="text-warning"> · {t("toolApproval.failedCount", { count: failures })}</span>}</span>
-      <ChevronRight size={15} aria-hidden="true" className={`shrink-0 transition-transform ${motion} ${open ? "rotate-90" : ""}`} />
+      <ChevronRight size={15} aria-hidden="true" className={`${arrowClass} ${open ? "rotate-90" : ""}`} />
     </button>
-    <div id={id} ref={panel} inert={!open}
-      className={`grid overflow-clip transition-[grid-template-rows,opacity] ${motion} ${open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
-      {phase !== "closed" && <ol aria-label={label} className="min-h-0 ms-2 border-s border-ink/10 ps-4 text-[13px] [overflow-wrap:anywhere]">
+    <div {...panelProps}>
+      {mounted && <ol aria-label={label} className="min-h-0 ms-2 border-s border-ink/10 ps-4 text-[13px] [overflow-wrap:anywhere]">
         {reused > 0 && <li className="pb-1">{t("toolApproval.reuseCount", { reviewed: automatic - reused, reused })}</li>}
         {grouped ? [...new Set(records.map(row => row.service))].map(service => {
           const rows = records.filter(row => row.service === service);

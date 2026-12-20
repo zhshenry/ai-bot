@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { DATA_DIR } from "./config.ts";
@@ -79,6 +79,70 @@ it("cleans eligible legacy Bots on their first idle tick even across skipped rel
   await loop.tick();
   expect(read()).toContain(rename);
   expect(memoryUpgradeStatus(bot.id)).toBeUndefined();
+});
+
+it("runs the second cleanup independently for existing installations and never repeats an undo", async () => {
+  const event = line("已创建 Bot「看守」。");
+  const keepRules = line("用户要求每次创建 Bot 前先确认。") + line("请记住已创建 Bot「小林」。")
+    + line("创建了 Bot「看守」，以后只做查询。") + line("用户批准了今天的文件删除操作。");
+  capture(bot.id, common, event + keepRules);
+  capture(bot.id, topic, line("已删除 Bot「演示」。"));
+  journalMemoryWrite(bot.id, topic, read(topic) + "- handwritten\n", { actor: "person", via: "ui" });
+  capture(other.id, common, line("已创建 Bot「测试」。"));
+  busy.add(other.id);
+  await start();
+  await loop.tick();
+  expect(read()).toBe(keepRules);
+  expect(read(topic)).toContain("已删除");
+  const saved = memoryUpgradeStatus(bot.id)!;
+  expect(saved.removed).toBe(1);
+  expect(saved.expires).toBe(Date.now() + 30 * 86_400_000);
+  undoMemoryUpgrade(bot.id, saved.id);
+  busy.clear();
+  await start();
+  await loop.tick();
+  expect(read()).toBe(event + keepRules);
+  expect(read(common, other.id)).toBe("");
+  expect(model).not.toHaveBeenCalled();
+});
+
+it("accepts an already completed v1 and checks only provable automatic notes for v2", async () => {
+  const dir = join(JOURNAL_DIR, "private-cleanup-v1");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "cohort.json"), JSON.stringify({ cutoff: Date.now() - 1000, ids: [bot.id] }));
+  writeFileSync(path, "null");
+  const event = line("WorkBuddy 今天签到成功，奖励 100 积分。");
+  const decision = line("项目决定统一使用一个签到台账。");
+  const mixed = line("母鸡BOT 创建了职务为「Codex 任务看守」的 Bot，其职责是不批准操作。");
+  const original = event + keep + keep + decision + decision + mixed;
+  capture(bot.id, common, original);
+  await start();
+  await loop.tick();
+  expect(read()).toBe(keep + decision + decision + mixed);
+  const saved = memoryUpgradeStatus(bot.id)!;
+  expect(saved.removed).toBe(2);
+  expect(readFileSync(path, "utf8")).toBe("null");
+  await start();
+  await loop.tick();
+  expect(memoryUpgradeStatus(bot.id)).toEqual(saved);
+  undoMemoryUpgrade(bot.id, saved.id);
+  expect(read()).toBe(original);
+  expect(model).not.toHaveBeenCalled();
+});
+
+it("keeps both undo snapshots when the same file qualifies in both batches", async () => {
+  const event = line("已创建 Bot「看守」。");
+  capture(bot.id, common, rename + event + keep);
+  await start();
+  await loop.tick();
+  expect(read()).toBe(keep);
+  const latest = memoryUpgradeStatus(bot.id)!;
+  undoMemoryUpgrade(bot.id, latest.id);
+  expect(read()).toBe(event + keep);
+  const first = memoryUpgradeStatus(bot.id)!;
+  expect(first.id).not.toBe(latest.id);
+  undoMemoryUpgrade(bot.id, first.id);
+  expect(read()).toBe(rename + event + keep);
 });
 
 it("preserves unverified, manually edited, ambiguous, expired, protected and non-private content", async () => {

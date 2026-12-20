@@ -49,4 +49,5 @@ export const localUpgrades = {
     (data, pending) => { for (const row of data.tasks) row.deferred = pending.has(row.id); }),
   // Per-Bot receipts also hold the undo snapshots. They remain the durable completion records.
   memoryV1: defineUpgrade("private-cleanup-v1", z.object({ cutoff: z.number(), ids: z.array(z.string()) }), data => data.ids),
+  memoryV2: defineUpgrade("private-cleanup-v2", z.object({ cutoff: z.number(), ids: z.array(z.string()) }), data => data.ids),
 };

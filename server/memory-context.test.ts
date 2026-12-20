@@ -36,7 +36,7 @@ it("uses compact record dates in every automatic prompt while preserving the edi
   expect(() => writeMemoryDoc(BOT, "MEMORY.md", "Stale edit", { expectedHash: before.hash })).toThrow(/changed since/);
 });
 
-it("retains dates and strike-through status and does not load expired entries", () => {
+it("keeps dates but excludes superseded and expired entries from automatic prompts only", () => {
   const original = [
     SOURCE + "Long-expired agreement · until 2000-01-01",
     SOURCE + "~~Previous agreement~~ · superseded 2026-12-14",
@@ -45,7 +45,7 @@ it("retains dates and strike-through status and does not load expired entries", 
   writeMemoryFile(BOT, original);
   const prompt = memoryNotesPrompt(BOT);
   expect(prompt).not.toContain("Long-expired agreement");
-  expect(prompt).toContain("~~Previous agreement~~ · superseded 2026-12-14");
+  expect(prompt).not.toContain("Previous agreement");
   expect(prompt).toContain("Deliver on 2026-12-20");
   expect(prompt).toContain("until 2099-12-31");
   expect(readMemoryFile(BOT).text).toBe(original);

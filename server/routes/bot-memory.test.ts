@@ -283,6 +283,74 @@ describe("manual memory review", () => {
     expect(readMemoryDoc(id, picks[1].path).text).toBe("new info");
   });
 
+  it("preserves initial template notes while reviewing later additions independently", async () => {
+    for (const via of ["api", "ui"]) {
+      const id = "review-seed-" + via;
+      const seed = "# Designer\n- Bot 创建成功。\n- 从模板创建。\n";
+      journalMemoryWrite(id, "MEMORY.md", seed, { actor: "person", via });
+      journalMemoryWrite(id, "MEMORY.md", seed + "- 已创建 Bot「看守」。\n", { actor: "upkeep", via: "capture" });
+      const result = await reviewMemory(id, async prompt => {
+        expect(prompt).not.toContain("从模板创建");
+        return '{"remove":[]}';
+      });
+      expect(result?.groups[0].items.map(i => i.text)).toEqual(["已创建 Bot「看守」。"]);
+    }
+  });
+
+  it("ignores proposals that invert a rule, cross topics or lack a newer dated fact", async () => {
+    const id = "review-unsafe";
+    writeMemoryDoc(id, "MEMORY.md", "- 必须先确认，才能发送。\n- 由小杨负责。\n- 由小陈负责。\n- 一份清单。\n");
+    writeMemoryDoc(id, "memory/list.md", "- 一份清单。\n");
+    const result = await reviewMemory(id, async () => JSON.stringify({ remove: [], edits: [
+      { kind: "shorten", ids: [0], after: "才能发送。" },
+      { kind: "update", ids: [2, 1], after: "由小陈负责。" },
+      { kind: "merge", ids: [3, 4], after: "一份清单。" },
+    ] }));
+    expect(result?.groups).toEqual([]);
+  });
+
+  it("previews bounded rewrites, preserves sources, rejects tampering and undoes an entire selection", async () => {
+    const id = "review-edit", path = "memory/ledger.md";
+    const text = [
+      "---", "title: Ledger", "---", "- 2026-12-10 · from chat A · 签到共用一个台账。",
+      "- All check-ins share a ledger.", "- 合并了 18 份文件，状态缺失时填写 unavailable。",
+      "- 2026-12-11 · from chat B · 由小杨负责台账。", "- 2026-12-15 · from chat C · 现由小李负责台账。",
+      "- Bot 创建成功。", "- 每次发送前必须请用户确认。", "",
+    ].join("\r\n");
+    writeMemoryDoc(id, path, text);
+    const review = async () => reviewMemory(id, async () => JSON.stringify({ remove: [], edits: [
+      { kind: "merge", ids: [0, 1], after: "签到共用一个台账。" },
+      { kind: "shorten", ids: [2], after: "状态缺失时填写 unavailable。" },
+      { kind: "update", ids: [4, 3], after: "现由小李负责台账。" },
+      { kind: "shorten", ids: [6], after: "直接发送" },
+    ] }));
+    const base = await serve({ bot: () => ({ id }), upkeep: {
+      review, status: () => ({ modelSteps: true }), tidy: async () => { throw new Error("unexpected tidy"); },
+    } });
+    const post = (action: string, data?: unknown) => fetch(base + "/api/bots/" + id + "/memory/review" + action, {
+      method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(data),
+    });
+    const [group] = ((await (await post("")).json()) as MemoryReviewResult).groups;
+    const edits = group.items.flatMap(row => row.edit ? [row.edit] : []);
+    expect(edits.map(e => e.kind)).toEqual(["merge", "shorten", "update"]);
+    expect(group.items.find(item => item.reason === "merge")?.others).toEqual(["All check-ins share a ledger."]);
+    const pick = { path, hash: group.hash, lines: [8], edits };
+    for (const invalid of [{ ...edits[0], after: "changed" }, { ...edits[0], lines: [3, 9] }]) {
+      expect((await post("/apply", [{ ...pick, edits: [invalid] }])).status).toBe(409);
+    }
+    expect((await post("/apply", [{ ...pick, lines: [3] }])).status).toBe(409);
+    expect(readMemoryDoc(id, path).text).toBe(text);
+    const result = await (await post("/apply", [pick])).json() as { changes: string[] };
+    expect(result).toMatchObject({ removed: 1, edited: 3, remaining: 4, hidden: 0 });
+    expect(readMemoryDoc(id, path).text).toBe([
+      "---", "title: Ledger", "---", "- 2026-12-10 · from chat A · 签到共用一个台账。",
+      "- 状态缺失时填写 unavailable。", "- 2026-12-15 · from chat C · 现由小李负责台账。", "- 每次发送前必须请用户确认。", "",
+    ].join("\r\n"));
+    expect((await post("/apply", [pick])).status).toBe(409);
+    expect((await post("/undo", result.changes)).status).toBe(200);
+    expect(readMemoryDoc(id, path).text).toBe(text);
+  });
+
   it("fails closed for an invalid model reply or an unavailable private scope", async () => {
     writeMemoryDoc("review-2", "MEMORY.md", "- note");
     for (const reply of [null, "not json", '{"remove":[{"id":10,"reason":"event"}]}']) {

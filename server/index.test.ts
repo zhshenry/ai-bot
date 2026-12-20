@@ -23,7 +23,7 @@ import { freePortBlock, withFreeSignInPort } from "./testing/ports.ts";
 import { openSse } from "./testing/sse.ts";
 import { STARTER_COLORS } from "./bot-look.ts";
 import { createTeamManifest } from "./team-manifest.ts";
-import { DEFAULT_MASCOT_BODY } from "../shared/mascot-bodies.ts";
+import { botAvatarCharacters } from "../shared/ono-avatar.ts";
 import { readHandoffs } from "./testing/handoff-rows.ts";
 import { FILE_MAX_BYTES, IMAGE_MAX_BYTES } from "./attachments.ts";
 import { computerPrompt, SIGN_IN_PROMPT } from "./system-prompt.ts";
@@ -7543,8 +7543,12 @@ describe("harness HTTP API", () => {
       const plain = (await api("POST", "/api/bots", { name: "Wren", useDefaults: false })).body.bot;
       await api("DELETE", `/api/bots/${plain.id}`);
       const fresh = (await stream.until((frame) => frame.kind === "bot" && frame.bot?.id === plain.id)).bot;
-      expect(fresh.mascotBody).toBe(DEFAULT_MASCOT_BODY);
+      expect(botAvatarCharacters.map(({ id }) => `ono-${id}`)).toContain(fresh.mascotBody);
+      expect(fresh.mascotBody).toBe(plain.mascotBody);
       expect(STARTER_COLORS).toContain(fresh.color);
+      const tinted = (await api("POST", "/api/bots", { name: "Sky", useDefaults: false, settings: { color: "cyan" } })).body.bot;
+      await api("DELETE", `/api/bots/${tinted.id}`);
+      expect(tinted).toMatchObject({ color: "cyan", mascotBody: expect.stringMatching(/^ono-/) });
     } finally {
       stream.close();
       if (id) await api("DELETE", `/api/bots/${id}`);

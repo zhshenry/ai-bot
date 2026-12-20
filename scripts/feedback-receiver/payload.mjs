@@ -20,15 +20,19 @@ export const productId = value => value === 'onosan' ? 'onosan_workbench' : valu
 
 export function redact(value) {
   return value
-    .replace(/-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)/g, '[private key removed]')
+    .replace(/-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z0-9 ]*PRIVATE KEY-----|$)/gi, '[private key removed]')
     .replace(/\b(?:github_pat_[A-Za-z0-9_]{20,}|gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{16,}|LTAI[A-Za-z0-9]{12,})\b/g, '[credential removed]')
     .replace(/\beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b/g, '[token removed]')
-    .replace(/\b(authorization|cookie|set-cookie)\s*:\s*[^\r\n]*/gi, '$1: [credential removed]')
-    .replace(/(["']?(?:password|passwd|token|secret|api[_-]?key|access[_-]?key(?:[_-]?(?:id|secret))?)["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;}\]]+)/gi, '$1[credential removed]')
-    .replace(/\b[A-Z]:\\Users\\[^\\\s"'<>]+/gi, 'C:\\Users\\[user]')
-    .replace(/\/(?:home|Users)\/[^/\s"'<>]+/g, '/home/[user]')
+    .replace(/\b(authorization|cookie|set-cookie)["']?\s*[:=]\s*[^\r\n]*/gi, '$1: [credential removed]')
+    .replace(/\b(?:bearer|basic)\s+[a-z0-9_.+~/-]+=*/gi, '[credential removed]')
+    .replace(/(["']?(?:password|passwd|token|secret|api[_-]?key|access[_-]?key(?:[_-]?(?:id|secret))?|密码|口令|密钥|验证码|工号)["']?\s*(?:[:=：]|是|为)\s*|--(?:token|password|api-key)\s+)(?:\[credential removed\]|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|[^\s,;}\]，。；]+)/gi, '$1[credential removed]')
+    .replace(/\b(?:https?|wss?|file):\/\/[^\s"'<>，。；]+/gi, '[url removed]')
+    .replace(/(?:\b[A-Z]:[\\/]|\\\\|\/(?:home|Users|private|var|tmp|mnt|opt|etc)\/)[^"'<>\r\n，。；]*/gi, '[path removed]')
     .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, '[email removed]')
-    .replaceAll('@', '@\u200b')
+    .replace(/(?<!\d)(?:\+?86[ -]?)?1[3-9]\d[ -]?\d{4}[ -]?\d{4}(?!\d)|(?<!\d)\d{17}[\dX](?!\d)|\b[a-z]\d{8}\b/gi, '[id removed]')
+    .replace(/\b(?:25[0-5]|2[0-4]\d|1?\d?\d)(?:\.(?:25[0-5]|2[0-4]\d|1?\d?\d)){3}\b/g, '[ip removed]')
+    .replace(/(?<![\w:])(?:[a-f\d]{1,4}:){7}[a-f\d]{1,4}\b|(?<![\w:])(?:[a-f\d]{1,4}:)*[a-f\d]{0,4}::(?:[a-f\d]{1,4}:)*[a-f\d]{1,4}(?![\w:])/gi, '[ip removed]')
+    .replace(/@(?!\u200b)/g, '@\u200b')
 }
 
 function text(value, max, required = false) {
@@ -89,7 +93,7 @@ export function formatIssue(payload) {
   const id = productId(payload.product)
   const product = PRODUCTS[id]
   return {
-    title: '[' + product.name + ' ' + payload.appVersion.replace(/[\r\n]/g, ' ') + '] ' + payload.description.split(/\r?\n/)[0].slice(0, 100),
+    title: '[' + product.name + ' ' + payload.appVersion.replace(/[\r\n]/g, ' ') + '] ' + (payload.product === 'ai_bot' ? payload.feedbackId : payload.description.split(/\r?\n/)[0].slice(0, 100)),
     labels: ['product:' + id, 'status:received'],
     body: [
       issueMarker(payload.feedbackId),

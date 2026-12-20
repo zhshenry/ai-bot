@@ -1,5 +1,12 @@
 # REL009 · Bot 资料与协作权限对齐
 
+## 新建 Bot 的默认头像
+
+2026-12-20 · 普通新建和通过团队配置创建 Bot 时，在 12 种角色造型中随机选择，优先使用当前工作区尚未用过的造型。全部用过后允许重复。头像随 Bot 保存。
+
+- [x] 识别旧版圆环等造型，同一批新建的 Bot 也参与去重。保留指定颜色、头像、迁入资料、默认主管及已有 Bot。
+- [x] 本地 Vitest 验证 bot-look、new-bot-sharing、default-bot、Avatar、OnoAvatar、NewBotDialog 共 88 项通过。隔离服务运行 server/index.test.ts 的 a new bot greets 用例通过，验证手选造型、仅指定颜色及默认头像与首次推送一致。未安装或发布。
+
 2026-12-19 · [v0.2.4-rc.9](../rel002-release-and-issue-workflow/release-v0.2.4-rc.9-20261219.md#rc-发行结果) 技能操作回执可展开查看状态并按权限共享或撤销。
 
 ## 技能操作回执

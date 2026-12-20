@@ -100,9 +100,17 @@ export function renderRecall(passages: readonly RecallPassage[], maxChars = RECA
   let length = lines.join("\n").length + RECALL_CLOSE.length + 1;
   let notes = 0;
   let conversations = 0;
+  const available = maxChars - length;
+  const mixed = passages.some(p => p.source === "memory") && passages.some(p => p.source === "conversation");
+  const remaining = { memory: mixed ? Math.ceil(available * 0.6) : available, conversation: mixed ? Math.floor(available * 0.4) : available };
+  const seen = new Set<string>();
   for (const passage of passages) {
-    const line = `[${notes + conversations + 1}] ${passage.label} (${day(passage.at)}): ${clean(passage.snippet)}`;
-    if (length + line.length + 1 > maxChars) continue;
+    const snippet = clean(passage.snippet);
+    if (!snippet || seen.has(snippet)) continue;
+    const line = `[${notes + conversations + 1}] ${passage.label} (${day(passage.at)}): ${snippet}`;
+    if (length + line.length + 1 > maxChars || line.length + 1 > remaining[passage.source]) continue;
+    remaining[passage.source] -= line.length + 1;
+    seen.add(snippet);
     lines.push(line);
     length += line.length + 1;
     if (passage.source === "memory") notes += 1;

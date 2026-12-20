@@ -15,7 +15,8 @@ it("sends compact memory through the real Pi SDK while the memory API retains th
     const { bot } = await api.request("POST", "/api/bots", { name: "Context verification" }, 201) as { bot: WireBot };
     await api.request("PATCH", "/api/bots/" + bot.id, { memoryUpkeep: false, computer: "off" });
     const prefix = '- 2026-12-13 · from chat "Context verification and repeated WorkBuddy provenance" (noticed) · ';
-    const original = Array.from({ length: 12 }, (_, index) => prefix + "Warehouse item " + index + " is verified for 2026-12-20. · until 2099-12-31").join("\n");
+    const original = prefix + "~~Old warehouse setting~~ · superseded 2026-12-14\n" +
+      Array.from({ length: 12 }, (_, index) => prefix + "Warehouse item " + index + " is verified for 2026-12-20. · until 2099-12-31").join("\n");
     await api.request("PUT", "/api/bots/" + bot.id + "/memory/file", { path: "MEMORY.md", text: original });
     const before = await api.request("GET", "/api/bots/" + bot.id + "/memory/file?path=MEMORY.md");
     const preview = JSON.stringify(await api.request("GET", "/api/bots/" + bot.id + "/system-prompt"));
@@ -31,6 +32,7 @@ it("sends compact memory through the real Pi SDK while the memory API retains th
     expect(sent).toContain("until 2099-12-31");
     expect(sent).not.toContain("repeated WorkBuddy provenance");
     expect(sent).not.toContain("(noticed)");
+    expect(sent).not.toContain("Old warehouse setting");
     const after = await api.request("GET", "/api/bots/" + bot.id + "/memory/file?path=MEMORY.md");
     expect(after.text).toBe(original);
     expect(after.hash).toBe(before.hash);

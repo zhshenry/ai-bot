@@ -7,6 +7,7 @@ import { noteRefusedRequest } from "../lib/session-ended";
 import { forgetSharedSession } from "../lib/session-reuse";
 import { serverErrorText } from "../lib/server-error";
 import { serverFetch } from "../lib/relay-server";
+import { trackFeedbackRequest } from "../lib/feedback-events";
 
 export class ApiError extends Error {
   readonly status: number;
@@ -40,6 +41,7 @@ export async function api<T = any>(path: string, init?: ApiInit): Promise<T> {
   // answer from before it is served again.
   const writes = (rest.method ?? "GET").toUpperCase() !== "GET";
   if (writes) forgetSharedSession();
+  const started = Date.now();
   const res = await serverFetch(path, {
     ...rest,
     headers: sent,
@@ -48,10 +50,14 @@ export async function api<T = any>(path: string, init?: ApiInit): Promise<T> {
       : signal
         ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)])
         : AbortSignal.timeout(timeoutMs),
+  }).catch(error => {
+    if (error?.name !== "AbortError") trackFeedbackRequest(path, started, error?.name === "TimeoutError" ? -2 : -1);
+    throw error;
   }).finally(() => { if (writes) forgetSharedSession(); });
   if (res.status === 401 || res.status === 403) forgetSharedSession();
   if (asleepAnswer(res)) markCloudAsleep();
   const body = await res.json().catch(() => ({}));
+  if (!background || !res.ok) trackFeedbackRequest(path, started, res.status, body?.auth?.state);
   if (!res.ok) {
     const error = body?.error;
     const message = typeof error === "string" ? error : typeof error?.message === "string" ? error.message : `${res.status} ${res.statusText}`;

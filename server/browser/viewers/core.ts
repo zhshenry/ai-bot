@@ -49,7 +49,7 @@ export type Controller = "agent" | "you" | "another-viewer" | "unclaimed";
 export type ViewerOutput =
   | { type: "frame"; data: Buffer; metadata: FrameMetadata; still: boolean; ack: () => void }
   | { type: "viewport"; width: number; height: number; setting: ViewportSetting; zoom: number }
-  | { type: "control"; canOperate: boolean; controller: Controller; idleDeadline?: number; held: boolean; owned: boolean; controlling: boolean; stale: boolean; generation: number; dialog: { type: string; message: string; defaultValue: string } | null }
+  | { type: "control"; canOperate: boolean; controller: Controller; idleReminder?: boolean; held: boolean; owned: boolean; controlling: boolean; stale: boolean; generation: number; dialog: { type: string; message: string; defaultValue: string } | null }
   | { type: "tabs"; tabs: Array<{ tabId: string; title: string; url: string; active: boolean }> }
   | { type: "url"; url: string }
   | { type: "nav"; tabId: string; url: string; loading: boolean; canGoBack: boolean; canGoForward: boolean }
@@ -580,7 +580,7 @@ export class ViewerHub {
       canOperate: viewer.options.canOperate,
       // "you" means this viewer's input runs now: while a takeover waits for the bot's work, the bot still has it.
       controller: controlling ? "you" : owned ? "agent" : owner !== null ? "another-viewer" : control.agents > 0 ? "agent" : "unclaimed",
-      ...(controlling && this.#hold.idleDeadline ? { idleDeadline: this.#hold.idleDeadline } : {}),
+      ...(controlling && this.#hold.idleReminder ? { idleReminder: true } : {}),
       held: owner !== null,
       owned,
       controlling,

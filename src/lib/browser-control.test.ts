@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BROWSER_HAND_BACK_MS, BROWSER_TAKE_NOTICE_MS, createBrowserControl, streamTransport } from "./browser-control";
+import { BROWSER_TAKE_NOTICE_MS, createBrowserControl, streamTransport } from "./browser-control";
 import type { PreviewStreamControl, PreviewStreamInput } from "./browser-stream-client";
 
 const deferred = () => {
@@ -195,32 +195,40 @@ describe("taking browser control implicitly", () => {
 });
 
 describe("handing browser control back", () => {
-  it("hands back after 8 idle seconds, once releases are confirmed, and any input restarts the wait", async () => {
+  it.each(["click", "wheel", "button", "reconnect"])("keeps control after %s until explicit return", async (source) => {
     vi.useFakeTimers();
     const h = harness();
-    h.interact(press, lift); await settle();
-    vi.advanceTimersByTime(BROWSER_HAND_BACK_MS - 1); await settle();
-    h.interact(hover);
-    vi.advanceTimersByTime(BROWSER_HAND_BACK_MS - 1); await settle();
+    if (source === "click") h.interact(press, lift);
+    if (source === "wheel") h.interact({ type: "wheel", x: 1, y: 1, deltaX: 0, deltaY: 10, modifiers: 0 });
+    if (source === "button") h.control.takeControl();
+    await settle();
+    h.server.owned = true;
+    h.control.observe();
+    vi.advanceTimersByTime(8_000); await settle();
     expect(h.transport.release).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1); await settle();
+    vi.advanceTimersByTime(600_000); await settle();
+    expect(h.transport.release).not.toHaveBeenCalled();
+    h.control.handBack();
+    vi.advanceTimersByTime(0); await settle();
     expect(h.transport.release).toHaveBeenCalledOnce();
     expect(h.transport.drain.mock.invocationCallOrder[0]).toBeLessThan(h.transport.release.mock.invocationCallOrder[0]!);
     h.interact(press); await settle();
-    expect(h.transport.take).toHaveBeenCalledTimes(2);
+    expect(h.transport.take).toHaveBeenCalledTimes(source === "reconnect" ? 1 : 2);
   });
 
   it("never hands back while a mouse button or key is held down", async () => {
     vi.useFakeTimers();
     const h = harness();
     h.interact(press); await settle();
+    h.control.handBack();
     vi.advanceTimersByTime(60_000); await settle();
     expect(h.transport.release).not.toHaveBeenCalled();
     h.interact(key("keyDown"), lift);
+    h.control.handBack();
     vi.advanceTimersByTime(60_000); await settle();
     expect(h.transport.release).not.toHaveBeenCalled();
     h.interact(key("keyUp"));
-    vi.advanceTimersByTime(BROWSER_HAND_BACK_MS); await settle();
+    vi.advanceTimersByTime(0); await settle();
     expect(h.transport.release).toHaveBeenCalledOnce();
   });
 
@@ -230,12 +238,14 @@ describe("handing browser control back", () => {
     h.interact(press, lift); await settle();
     const drain = deferred();
     h.transport.drain.mockImplementationOnce(() => drain.promise);
-    vi.advanceTimersByTime(BROWSER_HAND_BACK_MS); await settle();
+    h.control.handBack();
+    vi.advanceTimersByTime(0); await settle();
     expect(h.transport.drain).toHaveBeenCalledOnce();
-    h.interact(hover);
+    h.interact(press, lift);
     drain.resolve(); await settle();
     expect(h.transport.release).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(BROWSER_HAND_BACK_MS); await settle();
+    h.control.handBack();
+    vi.advanceTimersByTime(0); await settle();
     expect(h.transport.release).toHaveBeenCalledOnce();
   });
 
@@ -246,19 +256,21 @@ describe("handing browser control back", () => {
     const reload = deferred();
     h.transport.drain.mockImplementationOnce(() => reload.promise);
     h.interact({ type: "reload" });
-    vi.advanceTimersByTime(BROWSER_HAND_BACK_MS); await settle();
+    h.control.handBack();
+    vi.advanceTimersByTime(0); await settle();
     expect(h.transport.release).not.toHaveBeenCalled();
     reload.resolve(); await settle();
     expect(h.transport.release).toHaveBeenCalledOnce();
   });
 
-  it("sends the next take only after an idle hand-back has finished", async () => {
+  it("sends the next take only after an explicit hand-back has finished", async () => {
     vi.useFakeTimers();
     const h = harness();
     h.interact(press, lift); await settle();
     const release = deferred();
     h.transport.release.mockImplementationOnce(() => release.promise);
-    vi.advanceTimersByTime(BROWSER_HAND_BACK_MS); await settle();
+    h.control.handBack();
+    vi.advanceTimersByTime(0); await settle();
     expect(h.transport.release).toHaveBeenCalledOnce();
     h.interact(hover, press, lift);
     await settle();
@@ -279,30 +291,13 @@ describe("handing browser control back", () => {
     kept.interact(press); await settle();
     vi.advanceTimersByTime(15_000); await settle();
     expect(kept.options.onError).toHaveBeenLastCalledWith(refused);
-    expect(kept.transport.release).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(BROWSER_HAND_BACK_MS); await settle();
+    vi.advanceTimersByTime(0); await settle();
     expect(kept.transport.release).toHaveBeenCalledOnce();
     const other = harness();
     other.transport.take.mockImplementationOnce(timedOut);
     other.interact(press); await settle();
-    vi.advanceTimersByTime(15_000 + BROWSER_HAND_BACK_MS); await settle();
+    vi.advanceTimersByTime(15_000 + 8_000); await settle();
     expect(other.transport.release).not.toHaveBeenCalled();
-  });
-
-  it("hands back an unused hold the server reports, without postponing an armed hand-back", async () => {
-    vi.useFakeTimers();
-    const unused = harness();
-    unused.server.owned = true;
-    unused.control.observe();
-    vi.advanceTimersByTime(BROWSER_HAND_BACK_MS); await settle();
-    expect(unused.transport.release).toHaveBeenCalledOnce();
-    const h = harness();
-    h.interact(press, lift); await settle();
-    h.server.owned = true;
-    vi.advanceTimersByTime(5_000);
-    h.control.observe();
-    vi.advanceTimersByTime(BROWSER_HAND_BACK_MS - 5_000); await settle();
-    expect(h.transport.release).toHaveBeenCalledOnce();
   });
 
   it("hands back when the panel closes only if nothing is held, unsent or running", async () => {
@@ -332,7 +327,8 @@ describe("handing browser control back", () => {
     const h = harness();
     for (const input of inputs) h.interact(input);
     await settle();
-    vi.advanceTimersByTime(BROWSER_HAND_BACK_MS); await settle();
+    h.control.handBack();
+    vi.advanceTimersByTime(0); await settle();
     expect(h.transport.release).toHaveBeenCalledOnce();
   });
 
@@ -354,12 +350,12 @@ describe("handing browser control back", () => {
     reload.resolve(); await settle();
     expect(busy.transport.release).toHaveBeenCalledOnce();
     busy.interact(press, lift); await settle();
-    vi.advanceTimersByTime(BROWSER_HAND_BACK_MS - 1); await settle();
+    vi.advanceTimersByTime(8_000); await settle();
     expect(busy.transport.take).toHaveBeenCalledTimes(2);
     expect(busy.transport.release).toHaveBeenCalledOnce();
   });
 
-  it("keeps control while the typing dialog is open, then waits the usual idle time", async () => {
+  it("keeps control after closing the typing dialog until hand-back", async () => {
     vi.useFakeTimers();
     const h = harness();
     h.interact(press, lift); await settle();
@@ -367,9 +363,10 @@ describe("handing browser control back", () => {
     vi.advanceTimersByTime(60_000); await settle();
     expect(h.transport.release).not.toHaveBeenCalled();
     h.control.hold(false);
-    vi.advanceTimersByTime(BROWSER_HAND_BACK_MS - 1); await settle();
+    vi.advanceTimersByTime(60_000); await settle();
     expect(h.transport.release).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(1); await settle();
+    h.control.handBack();
+    vi.advanceTimersByTime(0); await settle();
     expect(h.transport.release).toHaveBeenCalledOnce();
   });
 
@@ -402,24 +399,9 @@ describe("holding the browser on purpose", () => {
     expect(h.transport.take).toHaveBeenCalledOnce();
   });
 
-  it("keeps a hold past idle time until it is let go, then the idle wait starts again", async () => {
+  it("hands back at once on an explicit hand back after a button take", async () => {
     vi.useFakeTimers();
     const h = harness();
-    h.control.keep(true);
-    h.interact(press, lift);
-    await settle();
-    h.server.owned = true;
-    vi.advanceTimersByTime(10 * BROWSER_HAND_BACK_MS); await settle();
-    expect(h.transport.release).not.toHaveBeenCalled();
-    h.control.keep(false);
-    vi.advanceTimersByTime(BROWSER_HAND_BACK_MS); await settle();
-    expect(h.transport.release).toHaveBeenCalledOnce();
-  });
-
-  it("hands back at once on an explicit hand back, even while kept", async () => {
-    vi.useFakeTimers();
-    const h = harness();
-    h.control.keep(true);
     h.control.takeControl();
     await settle();
     h.control.handBack();

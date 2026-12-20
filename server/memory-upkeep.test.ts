@@ -8,7 +8,7 @@ import { passageMatcher } from "./memory-entries.ts";
 import { botMemoryUpdate } from "./memory-forget.ts";
 import { mergeTopicText, parseTopicHeader } from "./memory-topics.ts";
 import { applyMoves, MAX_MOVES, organizeCandidates, ORGANIZE_MARKER, organizePrompt, parseMoves } from "./memory-organize.ts";
-import { flushMemoryJournal, readMemoryJournal, revertMemoryChange } from "./memory-journal.ts";
+import { flushMemoryJournal, journalMemoryWrite, readMemoryJournal, revertMemoryChange } from "./memory-journal.ts";
 import { applyTidy, contradictionBudget, contradictionCandidates, contradictionPrompt, parseContradictions, planTidy } from "./memory-tidy.ts";
 import { createMemoryUpkeep, MAX_PENDING_THREADS, NO_TEXT_ENGINE, type UpkeepBot, type UpkeepEngine } from "./memory-upkeep.ts";
 import { closeMessageDb } from "./message-db.ts";
@@ -378,6 +378,46 @@ describe("the upkeep loop", () => {
     expect(prompts[0]).toContain(probe.description);
     expect(prompts[0]).toContain("one-off receipts like renames");
     expect(readMemoryTopic(BOT.id, "probe.md")).toBe(text);
+  });
+
+  it("distinguishes another Bot's creation receipt from standing rules even with approval words", async () => {
+    ensureWorkspace(BOT.id);
+    const events = [
+      "设计助手创建了职务为「Codex 任务看守」的 Bot，其职责是检查状态，不批准操作、不设定时巡检，并读回验证了名称、职务和模型。",
+      "用户决定将助手的名称改为「母鸡BOT」。",
+      "用户批准了今天的文件删除操作。",
+      "截至 2026-12-16，三条定时签到任务均已启用、授权已确认。",
+      "Created the Watcher Bot and verified the model.",
+      "WorkBuddy 今天签到成功，奖励 100 积分。",
+    ];
+    const rules = ["用户要求以后创建的 Bot 默认不开启自动巡检。", "用户要求每次删除文件前必须确认。", "项目决定统一使用一个签到台账。"];
+    const write = (text: string) => botMemoryUpdate(BOT.id, { action: "append", text }, { source: "chat", aboutMe: null, bot: probe });
+    for (const text of events) expect(write(text).ok, text).toBe(false);
+    for (const text of rules) expect(write(text).ok, text).toBe(true);
+    answers.push(JSON.stringify(events.map(text => ({ text, kind: "outcome", topic: "created" }))));
+    const worker = upkeep(probe);
+    expect(await worker.capture({ botId: BOT.id, threadId: "events", turns: [{ person: "看一下情况", bot: events.join(" ") }] })).toMatchObject({ added: 0, topics: 0 });
+    writeMemoryFile(BOT.id, events.concat(rules).map(text => "- " + text).join("\n"));
+    answers.push(JSON.stringify({ remove: rules.map((_, i) => ({ id: events.length + i, reason: "event" })) }));
+    expect((await worker.review(BOT.id, () => false))?.groups[0].items.map(item => item.text)).toEqual(events);
+  });
+
+  it("does not recapture a recently reviewed note in another topic and respects undo", async () => {
+    ensureWorkspace(BOT.id);
+    const text = "The project notes are in the blue binder";
+    writeMemoryFile(BOT.id, "- " + text + "\n");
+    journalMemoryWrite(BOT.id, "MEMORY.md", "", { actor: "person", via: "review" });
+    await flushMemoryJournal(BOT.id);
+    const worker = upkeep();
+    const capture = () => {
+      answers.push(JSON.stringify([{ text, kind: "decision", topic: "binder" }]));
+      return worker.capture({ botId: BOT.id, threadId: "binder", turns: [{ person: text, bot: "OK" }] });
+    };
+    expect(await capture()).toMatchObject({ topics: 0 });
+    journalMemoryWrite(BOT.id, "MEMORY.md", "- " + text + "\n", { actor: "person", via: "review-undo" });
+    await flushMemoryJournal(BOT.id);
+    writeMemoryFile(BOT.id, "");
+    expect(await capture()).toMatchObject({ topics: 1 });
   });
 
   it("reviews multiple batches on explicit request without running automatic upkeep or writing notes", async () => {
@@ -917,13 +957,14 @@ describe("the upkeep loop", () => {
     answers.push(JSON.stringify([{ text: "Likes jazz", kind: "preference", evidence: "I like jazz" }]));
     const second = upkeep();
     second.start();
-    expect(existsSync(pending)).toBe(false);
+    expect(JSON.parse(readFileSync(pending, "utf8")).batches).toEqual([{ botId: BOT.id, threadId: "t1", turnIds: ["turn-1"] }]);
     second.flushThread("t1");
     second.flushThread("t3");
     await second.idle();
     expect(prompts).toHaveLength(1);
     expect(prompts[0]).toContain("Person: I like jazz");
     expect(memory()).toContain("Likes jazz");
+    expect(existsSync(pending)).toBe(false);
     second.stop();
     expect(existsSync(pending)).toBe(false);
   });

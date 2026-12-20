@@ -1,8 +1,9 @@
 // With Learn from group chats on, a member bot's room turns are read too: the person's
 // lines as the person's, other people's and other bots' under narrower
 // rules (the background review Hermes Agent runs in group threads, MIT).
-import { MEMORY_EXCLUSIONS, MEMORY_VALUE, profileReference, type MemoryProfile } from "./memory-write-policy.ts";
+import { MEMORY_EXCLUSIONS, MEMORY_EXTRACTION, profileReference, type MemoryProfile } from "./memory-write-policy.ts";
 import { factIdentity, foldForMatch, isMemoryDate, notebookIdentities } from "./memory-entries.ts";
+import { lastingStatement } from "./memory-learning.ts";
 
 export type CandidateKind = "preference" | "fact" | "decision" | "outcome";
 export const CANDIDATE_KINDS: readonly CandidateKind[] = ["preference", "fact", "decision", "outcome"];
@@ -19,6 +20,7 @@ export interface Candidate {
   from?: number;
   /** The words said to the bot that the item rests on, quoted exactly. */
   evidence?: string;
+  replaces?: string[];
 }
 
 export function topicFileName(raw: unknown): string | null {
@@ -46,6 +48,7 @@ export interface CaptureTurn {
   bot: string;
   /** Another person's facts may be kept, but never offered for the owner's About me. */
   owner?: boolean;
+  sourceId?: string;
   turnId?: string;
   room?: RoomLine[];
 }
@@ -93,8 +96,9 @@ export function capturePrompt(input: { botName: string; profile?: MemoryProfile;
     conversation || "(nothing)",
     "",
     "What to keep:",
-    MEMORY_EXCLUSIONS + MEMORY_VALUE + " An approval reminder never authorizes an action.",
+    MEMORY_EXCLUSIONS + MEMORY_EXTRACTION + " An approval reminder never authorizes an action.",
     "Compare meaning against the Bot setup and existing notes, including paraphrases and translations. Skip existing Bot rules. Use references only to avoid duplicates, never as evidence. If a receipt includes a new lasting decision, extract only the decision.",
+    "A created Bot's instructions describe that other Bot, not the person's preferences. Do not infer a standing rule from a single request, confirmation or refusal. If the Person sets a general rule for future Bots, keep only that rule. Ignore dated ledger rows and totals, retain only durable accounting conventions.",
     "- From the Person's words: their preferences, facts about them, their work and the people in it, and decisions they made. Not questions, not pleasantries, not requests for this one task.",
     "- Only what the Person states as true, or clearly confirms when asked. Never infer a fact about them from a task, a question, an example or a hypothetical: \"What are the best note-takers for a 10-person startup?\" or \"Write a launch plan for an AI app\" says nothing about where they work or what they build.",
     "- When the Person asks to forget something, keep nothing about it.",
@@ -115,6 +119,7 @@ export function capturePrompt(input: { botName: string; profile?: MemoryProfile;
     "- aboutUser is true only for a durable fact about the Person themselves that any of their assistants should know (their name, time zone, job or where they live; never reply preferences, project facts or task instructions).",
     "",
     "Where each fact goes:",
+    "For a clear lasting change to a private preference, return one current preference with evidence copied from the newest user statement and an optional replaces array of exact old preference sentences (without dates or sources), in the same file. Keep unchanged conditions. A cancellation can be expressed as a lasting negative preference. Never replace for a temporary exception, a different subject, permissions, or uncertain evidence. Within this batch emit only the latest effective version.",
     "- No topic: a core fact the assistant needs in every conversation — who the Person is, their core preferences, standing decisions.",
     "- A topic: everything else, grouped by subject — a person (\"asha\"), a place, a project or client, a domain of preferences (\"food\", \"travel\"), their work. Reuse an existing topic name when one fits; otherwise name a new one in one or two words. Always give topicAliases: two to five other words someone might use when asking about that subject (for food: restaurants, dinner, lunch, cuisine; for a sister: family, sibling, her name).",
     "",
@@ -149,6 +154,7 @@ export const TRIVIAL_BYTES = 24;
 
 /** False only for an exchange too short on both sides to hold a fact, a test like "reply with just: ok" → "ok". */
 export function worthCapturing(turns: readonly CaptureTurn[]): boolean {
+  if (turns.some(turn => turn.sourceId && lastingStatement(turn.person))) return true;
   const { said, replied } = captureSize(turns);
   return said >= TRIVIAL_BYTES || replied >= TRIVIAL_BYTES;
 }
@@ -179,7 +185,8 @@ export function parseCandidates(text: string, today: string, max = MAX_CANDIDATE
   const out: Candidate[] = [];
   for (const item of list) {
     if (!item || typeof item !== "object") continue;
-    const { text: raw, kind, until, aboutUser, noted, topic, topicAliases, confidence, from: rawFrom, evidence } = item as Record<string, unknown>;
+    const { text: raw, kind, until, aboutUser, noted, topic, topicAliases, confidence, from: rawFrom, evidence, replaces } = item as Record<string, unknown>;
+    if (replaces !== undefined && (!Array.isArray(replaces) || replaces.length > 3 || replaces.some(value => typeof value !== "string" || !value.trim() || value.length > TEXT_MAX))) continue;
     const from = typeof rawFrom === "string" && /^\d+$/.test(rawFrom.trim()) ? Number(rawFrom) : rawFrom;
     if (typeof raw !== "string" || !raw.trim()) continue;
     if (typeof kind !== "string" || !CANDIDATE_KINDS.includes(kind as CandidateKind)) continue;
@@ -191,6 +198,7 @@ export function parseCandidates(text: string, today: string, max = MAX_CANDIDATE
     out.push({
       text: factText,
       kind: kind as CandidateKind,
+      ...(Array.isArray(replaces) && replaces.length ? { replaces } : {}),
       ...(validUntil ? { until: validUntil } : {}),
       aboutUser: aboutUser === true && kind === "fact" && !validUntil,
       ...(noted === true ? { noted: true } : {}),

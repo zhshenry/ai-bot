@@ -29,6 +29,21 @@ class FeedbackWelink {
     }
     return { state: "required", message: "WeLink \u547D\u4EE4\u884C\u5C1A\u672A\u767B\u5F55\u6216\u767B\u5F55\u72B6\u6001\u672A\u786E\u8BA4\u3002\u53EF\u626B\u7801\u767B\u5F55\uFF0C\u6216\u590D\u5236\u6458\u8981\u540E\u624B\u52A8\u53D1\u9001\u3002" };
   }
+  session() {
+    const exe = this.executable();
+    return new FeedbackWelink(() => exe, this.runner);
+  }
+  async supportsFile() {
+    try {
+      const result = await this.runner(this.executable(), ["im", "send-to-user", "--help"], 10000);
+      return result.code === 0 && /(?:^|\s)--file(?=[\s=:]|$)/m.test(stripVTControlCharacters(result.stdout));
+    } catch {
+      return false;
+    }
+  }
+  sendFile(receiver, path) {
+    return this.sendPart(this.executable(), receiver, path, "--file");
+  }
   async check() {
     const status = await this.auth();
     return status.state === "ready" ? void 0 : status.message;
@@ -48,9 +63,9 @@ class FeedbackWelink {
     }
     return { state: "sent", sentParts: parts.length, totalParts: parts.length };
   }
-  async sendPart(exe, receiver, text) {
+  async sendPart(exe, receiver, value, flag = "--text") {
     try {
-      const result = await this.runner(exe, ["im", "send-to-user", "--receiver", receiver, "--text", text], 3e4);
+      const result = await this.runner(exe, ["im", "send-to-user", "--receiver", receiver, flag, value], flag === "--file" ? 120000 : 30000);
       if (result.code !== 0) {
         if (/sign\/nonce\/timestamp|用户未登录|cannot connect to WeLink PC|not allow to send messages to self|proxy failed/i.test(result.stdout + result.stderr))
           return { state: "failed", error: "WeLink \u672A\u63A5\u6536\u6458\u8981\uFF0C\u8BF7\u786E\u8BA4\u5BA2\u6237\u7AEF\u548C\u547D\u4EE4\u884C\u767B\u5F55\u7684\u662F\u540C\u4E00\u4E2A\u8D26\u53F7\uFF0C\u6216\u624B\u52A8\u53D1\u9001\u7ED9\u7EF4\u62A4\u4EBA\u3002" };

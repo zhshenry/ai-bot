@@ -300,7 +300,8 @@ export class BrowserLive {
       }
       // Like its frames, the page's question is withheld from views while another person holds the browser.
       const dialog = hidden ? null : this.dialogs.get(session)?.watch.dialog ?? null;
-      this.send(viewer, { type: "control", held: holder !== null, owned: holder !== null && !hidden, controlling: this.controlling(viewer), ...(dialog ? { dialog } : {}) });
+      const controlling = this.controlling(viewer);
+      this.send(viewer, { type: "control", held: holder !== null, owned: holder !== null && !hidden, controlling, ...(controlling && this.clocks.get(session)?.reminding ? { idleReminder: true } : {}), ...(dialog ? { dialog } : {}) });
       if (!hidden && viewer.hiddenFrame) {
         const frame = viewer.hiddenFrame; viewer.hiddenFrame = undefined;
         this.frame(viewer, frame);
@@ -398,7 +399,7 @@ export class BrowserLive {
       clock = new HoldClock(() => {
         const person = this.runtime.heldBy(session);
         if (person) this.end(session, person);
-      }, this.holdLimits);
+      }, this.holdLimits, () => this.control(session));
       this.clocks.set(session, clock);
     }
     return clock;

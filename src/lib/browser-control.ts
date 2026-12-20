@@ -20,7 +20,6 @@ export interface ControlTransport {
   dropped?(reason: InputDropReason): void;
 }
 
-export const BROWSER_HAND_BACK_MS = 8_000;
 export const BROWSER_TAKE_NOTICE_MS = 300;
 /** The server drains bot work for up to 15 s before a person's takeover. */
 const TAKE_TIMEOUT_MS = 20_000;
@@ -51,10 +50,7 @@ function heldUntilReleased(input: PreviewStreamInput): boolean {
   return !input.modifiers || (input.modifiers === 8 && [...input.key].length === 1);
 }
 
-/**
- * A person's input takes the browser on its first press and hands it back after a few idle seconds, unless they keep
- * it. Never hands back while a key or button is held down: the server would then need a browser restart.
- */
+/** Takes on the first interaction. An explicit release waits for held keys and queued input. */
 export function createBrowserControl(options: {
   transport: ControlTransport;
   /** This view's input runs now. */
@@ -71,12 +67,11 @@ export function createBrowserControl(options: {
   let flushing = false;
   let closed = false;
   let pinned = false;
-  let kept = false;
-  let soon = false;
+  let returnRequested = false;
   let ownedBefore = false;
   let activity = 0;
   let chain: Promise<unknown> = Promise.resolve();
-  let idle: ReturnType<typeof setTimeout> | undefined;
+  let returnTimer: ReturnType<typeof setTimeout> | undefined;
   let notice: ReturnType<typeof setTimeout> | undefined;
   const held = new Set<string>();
   const dropped = new Set<string>();
@@ -86,19 +81,20 @@ export function createBrowserControl(options: {
     if (isPress(input) && heldUntilReleased(input)) held.add(inputId(input));
     else if (isRelease(input)) held.delete(inputId(input));
   };
-  const quiet = () => !closed && !pinned && (soon || !kept) && !flushing && !held.size
+  const quiet = () => !closed && !pinned && !flushing && !held.size
     && (state === "held" || (state === "bot" && options.owned()));
-  const arm = () => {
-    clearTimeout(idle);
-    idle = closed ? undefined : setTimeout(() => { idle = undefined; void idleHandBack(); }, soon ? 0 : BROWSER_HAND_BACK_MS);
+  const scheduleHandBack = () => {
+    clearTimeout(returnTimer);
+    returnTimer = closed || !returnRequested ? undefined : setTimeout(() => { returnTimer = undefined; void finishHandBack(); }, 0);
   };
   const release = () => {
+    returnRequested = false;
     state = "releasing";
     if (status === "stale") report("");
     chain = chain.then(() => closed ? undefined : transport.release()).catch(() => {})
       .then(() => { if (state === "releasing") state = "bot"; });
   };
-  const idleHandBack = async () => {
+  const finishHandBack = async () => {
     if (!quiet()) return;
     const seen = activity;
     await transport.drain();
@@ -145,8 +141,9 @@ export function createBrowserControl(options: {
       } else {
         if (buffer.length) transport.dropped?.("take_failed");
         report(""); state = "bot"; buffer = []; held.clear();
+        if (options.owned()) returnRequested = true;
       }
-      arm();
+      scheduleHandBack();
     }).catch(() => {});
   };
 
@@ -161,12 +158,12 @@ export function createBrowserControl(options: {
       if (state !== "held" && !waiting && !startsInteraction(input)) return;
       if (COMMANDS.has(input.type) && waiting && buffer.some((queued) => COMMANDS.has(queued.type))) return;
       if (startsInteraction(input)) {
-        soon = false;
+        returnRequested = false;
         if (status === "stale") report("");
       }
       track(input);
       activity++;
-      arm();
+      scheduleHandBack();
       if (state === "held" && !waiting) {
         transport.send(input);
         return;
@@ -178,39 +175,33 @@ export function createBrowserControl(options: {
       if (closed) return;
       const owned = options.owned();
       if (ownedBefore && !owned && state === "held" && !flushing) {
-        state = "bot"; held.clear(); dropped.clear(); clearTimeout(idle); idle = undefined;
+        state = "bot"; returnRequested = false; held.clear(); dropped.clear(); clearTimeout(returnTimer); returnTimer = undefined;
       }
       ownedBefore = owned;
-      if (idle === undefined && owned) arm();
     },
     takeControl() {
       if (closed || state === "held" || state === "taking" || flushing) return;
-      soon = false;
+      returnRequested = false;
       take();
-    },
-    keep(on: boolean) {
-      if (closed || kept === on) return;
-      kept = on;
-      if (!on) arm();
     },
     handBack() {
       if (closed) return;
       // Their hold is used from another view of theirs: this one has nothing of its own to send first.
       if (state === "bot" && !options.owned() && options.mine?.()) { release(); return; }
-      soon = true;
-      arm();
+      returnRequested = true;
+      scheduleHandBack();
     },
     hold(on: boolean) {
       if (closed || pinned === on) return;
       pinned = on;
-      if (!on) arm();
+      if (!on) scheduleHandBack();
     },
     leave() {
       if (!quiet() || transport.size()) return;
       state = "releasing";
       void transport.release().catch(() => {});
     },
-    close() { closed = true; clearTimeout(idle); clearTimeout(notice); buffer = []; held.clear(); dropped.clear(); },
+    close() { closed = true; clearTimeout(returnTimer); clearTimeout(notice); buffer = []; held.clear(); dropped.clear(); },
   };
 }
 

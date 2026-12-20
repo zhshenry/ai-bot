@@ -5,7 +5,7 @@ import { HoldClock } from "../hold.ts";
 import type { HubHost, Viewer } from "./core.ts";
 
 export class ViewerHold {
-  idleDeadline?: number;
+  get idleReminder(): boolean { return this.#clock.reminding; }
   readonly #host: HubHost;
   readonly #viewers: ReadonlySet<Viewer>;
   readonly #changed: () => void;
@@ -19,15 +19,11 @@ export class ViewerHold {
     this.#host = host;
     this.#viewers = viewers;
     this.#changed = changed;
-    this.#clock = new HoldClock(() => void this.handBack(), host.holdLimits, () => {
-      this.idleDeadline = Date.now() + 15_000;
-      this.#changed();
-    });
+    this.#clock = new HoldClock(() => void this.handBack(), host.holdLimits, changed);
     // A hold that ended, whichever way, leaves nothing behind for the next one.
     host.control.onChange(() => {
       if (host.control.owner !== null) return;
       this.#driver = null;
-      this.idleDeadline = undefined;
       this.#clock.stop();
     });
   }
@@ -62,7 +58,6 @@ export class ViewerHold {
 
   /** The person took control or sent input. */
   used(): void {
-    if (this.idleDeadline) { this.idleDeadline = undefined; this.#changed(); }
     this.#clock.used();
   }
 
@@ -114,7 +109,7 @@ export class ViewerHold {
     else await this.#end(person).catch(() => undefined);
   }
 
-  /** Done on a sign-in card, from any window or device, or when a limit passed: whoever holds the browser hands it back. */
+  /** Done on a sign-in card, from any window or device, or after disconnect grace: whoever holds the browser hands it back. */
   async handBack(): Promise<void> {
     const person = this.#host.control.owner;
     if (person !== null) await this.#end(person).catch(() => undefined);

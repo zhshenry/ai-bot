@@ -6,6 +6,13 @@ import { splitContracts } from "./contract-shards.mjs";
 import { CONTRACTS, fullWindowsMatrix, phaseSteps, preflightChanges, preflightSteps, requiredConsumers, runPreflight, selectedContracts, SOURCE_GUARDS } from "./preflight.mjs";
 
 const roots: string[] = [];
+it("checks the browser control hand-off across both transports and the login watcher", () => {
+  for (const file of ["server/browser/hold.ts", "server/browser/viewers/core.ts", "src/lib/browser-stream-v1.ts", "src/components/browser/ChromeRow.tsx"]) {
+    expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args)
+      .toEqual(expect.arrayContaining(["src/lib/browser-control.test.ts", "src/components/BrowserPanel.test.ts", "server/browser-live.test.ts", "server/browser/viewers/core.test.ts", "server/host/login-watch.test.ts"]));
+  }
+});
+
 it("checks per-use contact permission from the dialog through the driver", () => {
   for (const file of ["shared/vault-contact.ts", "server/drivers/pi-agent.ts", "src/components/VaultContactDialog.tsx", "server/vault/contact-use.ts"]) {
     expect(preflightSteps([file]).find(step => step.name === "affected-contracts")!.args)
@@ -89,6 +96,7 @@ it.each([
   ["server/desktop-apps/peer-checkin-auth.ts", ["server/desktop-apps/peer-checkin.test.ts"]],
   ["scripts/release/notes.mjs", ["scripts/pre-push-check.test.ts", "src/components/UpdateIndicator.test.ts"]],
   ["server/internal-storage-guard.ts", ["server/memory-internal-read.e2e.test.ts", "server/memory-boundary.test.ts", "server/host-file-recovery.test.ts", "server/routine-state.e2e.test.ts"]],
+  ["server/memory-capture-queue.ts", ["server/memory-continuity.test.ts", "server/memory-capture-restart.e2e.test.ts", "server/memory-context.e2e.test.ts", "server/context-compaction.e2e.test.ts"]],
   ["server/memory-write-policy.ts", ["server/memory-layer.e2e.test.ts", "server/memory-upkeep.test.ts", "server/memory-boundary.test.ts", "server/routes/bot-memory.test.ts"]],
   ["server/routine-progress.ts", ["server/routine-progress.test.ts", "server/routine-authorization.e2e.test.ts", "server/profile-requests.test.ts", "server/routine-state.e2e.test.ts"]],
   ["server/local-upgrades.ts", ["server/routine-upgrade.e2e.test.ts", "src/components/routines/RoutineUpgradeNotice.dom.test.ts", "server/memory-upgrade.test.ts", "server/routes/bot-memory.test.ts", "src/components/bot-panel/MemoryPage.dom.test.ts"]],
@@ -311,6 +319,41 @@ it("checks the actual update card when release content or publishing changes", (
     expect(steps.find(step => step.name === "affected-contracts")!.args).toContain("src/components/UpdateIndicator.test.ts");
     expect(steps.find(step => step.name === "release-tools")!.args).toContain("scripts/release/notes.node-test.mjs");
   }
+});
+
+it("maps the handoff planner to release checks and receipt validation", () => {
+  const files = ["scripts/release/handoff-batch.mjs"];
+  expect(selectedContracts(files)).toEqual(["release"]);
+  const steps = preflightSteps(files);
+  expect(steps.find(step => step.name === "affected-contracts")!.args).toContain("scripts/pre-push-check.test.ts");
+  expect(steps.find(step => step.name === "release-tools")!.args).toContain("scripts/release/readiness.node-test.mjs");
+});
+
+it("selects session, panel and shared menu consumers without unrelated fallback suites", () => {
+  const files = ["src/components/ApplicationSessions.tsx", "src/components/use-row-menu.tsx",
+    "src/components/bot-panel/PanelShell.tsx", "src/components/ApplicationSessions.dom.test.ts"];
+  const steps = preflightSteps(files, "abc", "win32");
+  const affected = steps.find(step => step.name === "affected-contracts")!.args;
+  expect(affected).toEqual(expect.arrayContaining([
+    "src/components/ApplicationSessions.dom.test.ts", "src/lib/application-sessions.test.ts",
+    "src/components/bot-panel/PanelShell.dom.test.ts", "src/components/bot-panel/LibraryTab.dom.test.ts",
+    "src/components/AttachmentPreview.test.ts", "src/components/BotSettingsDialog.escape.test.ts",
+    "src/components/bot-panel/SettingsPage.approval.dom.test.ts", "server/codex-conversations.e2e.test.ts",
+  ]));
+  expect(affected).not.toContain("server/context-budget.e2e.test.ts");
+  expect(selectedContracts([...files, "src/components/Unmapped.tsx"])).toEqual(Object.keys(CONTRACTS));
+  expect(selectedContracts([...files, "server/folder-access.ts"])).toContain("files");
+  expect(selectedContracts(files, false)).toEqual(Object.keys(CONTRACTS));
+});
+
+it("keeps language guards and undeferred consumers, with fallback for other locale inputs", () => {
+  const files = ["src/locales/en.json", "src/locales/zh.json", "src/locales/source-hashes.json"];
+  const steps = preflightSteps(files, "abc", "win32", files, ["src/unrelated.test.ts"]);
+  expect(steps.find(step => step.name === "source-guards")!.args).toContain("src/locales/");
+  expect(steps.find(step => step.name === "locales")!.args).toContain("i18n:check");
+  expect(steps.find(step => step.name === "affected-contracts")!.args.slice(3).sort()).toEqual(
+    ["src/lib/locale-memo.test.ts", "src/unrelated.test.ts"]);
+  expect(selectedContracts(["src/locales/loader.ts"])).toEqual(Object.keys(CONTRACTS));
 });
 
 it("always runs receipt recovery and close handoff regressions, even for documentation changes", () => {

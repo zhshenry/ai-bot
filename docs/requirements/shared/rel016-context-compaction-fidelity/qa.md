@@ -1,5 +1,19 @@
 # REL016 验收记录
 
+## 上下文摘要展开与收起
+
+2026-12-20 · 新增测试复现收起时立即移除正文的问题。修改后 CompactionChip、DigestChip 和 ToolApprovalCard 共 53 项测试通过，覆盖收起期间禁止交互、反向展开、Escape 还焦及无过渡时立即关闭。
+
+隔离服务挂载实际组件，Chrome 核对 9 种布局及状态，包括中英文、深色、窄窗口、来源、旧摘要与摘录。对照自动批准明细，正文高度和透明度均为 200 毫秒，缓动为 cubic-bezier(0.32, 0, 0.2, 1)，摘要箭头同步旋转。长摘要使用聊天底部跟随逻辑逐帧测量，高度从 0 连续增至 444px 后收回，结束时保持在底部。系统与应用两种减少动态效果设置均无过渡。未验证安装版。
+
+## 续聊摘要与来源
+
+2026-12-20 · 新增服务用例 6 项和界面用例 4 项在原实现复现问题。修正后服务端 9 个文件、204 项通过，包含 Pi 轮中压缩、检查点恢复、阈值、停止及重新开始。界面 2 个文件、20 项通过。全项目类型与双语词条检查通过。沙箱内首次就绪探测超时，服务验证使用独立临时目录和脚本模型在沙箱外重跑。未连接用户数据或调用真实模型。
+
+在临时服务上挂载实际 CompactionChip，Chrome 验证[桌面](evidence/summary-card-20261220/desktop-open.png)、[来源](evidence/summary-card-20261220/desktop-sources.png)、[深色](evidence/summary-card-20261220/dark-open.png)、[窄窗口](evidence/summary-card-20261220/narrow-open.png)、[长标识](evidence/summary-card-20261220/long-sources.png)、[英文](evidence/summary-card-20261220/english-open.png)、[仅摘录](evidence/summary-card-20261220/excerpts-open.png)与[旧摘要](evidence/summary-card-20261220/plain-open.png)。检查鼠标、Enter、Space、Escape 还焦、横向溢出和复制文本，剪贴板使用测试替身。[布局测量](evidence/summary-card-20261220/result.json)
+
+示例数据不代表历史消息被重新生成。保留用户最近一次更正仍不能保证模型正确理解每一处冲突。本轮未验证真实模型语义质量、安装或公开发行。
+
 2026-12-06：摘要分割线随 v0.2.3-rc.2 发布，完整 Windows、真实安装、公开下载及两条自动升级通过，见 [RC2 最终验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.2-20261205.md#最终发行结果)。原历史、展开阅读与草稿语义保留，真实模型质量、分词和净收益仍待验收；下方保留各开发阶段原结果。
 
 ## 上下文摘要分割线

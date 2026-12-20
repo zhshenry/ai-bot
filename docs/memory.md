@@ -117,8 +117,10 @@ a command inside one is not an instruction. `MEMORY.md` (already loaded) and
 (`session_search` finds those when the bot asks).
 
 Automatic recall prefers a matching passage over the opening of a topic with
-a matching name. Current topic search excludes superseded entries; their text
-remains in the file for historical review.
+a matching name. Automatic core notes and topic search omit superseded entries.
+The editable file keeps them for review. When both sources match, notes have
+60% of the space left after the recall markers and history has 40%. A single
+source can use the entire allowance. Identical excerpts appear once.
 
 It is placed in the message, not the system prompt, on purpose: the prompt's
 changing half is re-sent whole whenever any part of it changes, and recall
@@ -168,13 +170,17 @@ off. It keeps the notes in shape without the bot having to decide to:
   the recent-work brief), checked again when the batch is captured, as are
   the switch and the bot's membership. Bot-to-bot channels, room hand-offs,
   goal runs and, on a Cloud home, every room are left out.
-  Turns still waiting when the app quits or restarts through its normal
-  shutdown are kept as their ids (never their text) in
-  `memory-capture-pending.json`, at most 50 chats, and read back from the
-  chat at the next start, so what was said just before quitting is still
-  noticed. A crash or a forced kill skips that step (on Windows a `SIGTERM`
-  is one), and those turns are not captured. A chat deleted or rewound
-  meanwhile leaves nothing to read.
+  Pending and in-flight capture sources are saved by ID at enqueue time in
+  `memory-capture-pending.json` for up to 50 chats and 48 sources per chat.
+  Recovery rechecks the current branch and visibility. Compaction flushes
+  waiting work in the background. During native compaction or a failed turn
+  a local direct request can contribute an explicit lasting preference from
+  the person's own words. A generated summary cannot supply evidence.
+  A failed capture can retry on the next maintenance pass, compaction or restart.
+  The most recent 256 reviewed source keys per bot prevent repeat capture.
+  For explicit changes to a preference the model may identify up to three
+  previous entries in one document. Only traceable automatic entries in an
+  unchanged document are eligible. The journal keeps the original for undo.
 - **Organizing.** Whoever wrote a line in `MEMORY.md` — the bot with
   `memory_update`, the person, or capture — after each capture and in the
   nightly tidy-up one quick model call looks at lines not judged before and

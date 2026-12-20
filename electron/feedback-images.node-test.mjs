@@ -1,6 +1,8 @@
 import test from "node:test";
+import { FeedbackWelink } from "./feedback-welink.mjs";
+import { stripImageMetadata } from "./feedback-files.mjs";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, matchesGlob, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -170,4 +172,97 @@ test("real multipart, receiver queue and original bytes share one issue and expi
     assert.equal((await service.refresh(id)).images.status, "expired");
     assert.deepEqual(service.images(id)[0].data, png);
   } finally { await receiver.close(); }
+});
+
+test("metadata is removed before persistence, same-size attachment replacement is rejected, local deletion leaves exports intact", t => {
+  const directory = fixture(t), service = new FeedbackService(directory, "ai_bot", "test");
+  const text = Buffer.from("00000007744558745345435245542100000000", "hex");
+  const input = Buffer.concat([png.subarray(0, 33), text, png.subarray(33)]);
+  const id = service.prepare("screenshot", "files", [{ ...image(), data: input }]).payload.feedbackId;
+  assert.deepEqual(service.images(id)[0].data, png);
+  const exported = join(directory, "export.zip");
+  writeFileSync(exported, service.packageFile(id).data);
+  const changed = Buffer.from(png);
+  changed[40] ^= 1;
+  writeFileSync(join(directory, "attachments", id, "01.png"), changed);
+  assert.throws(() => service.packageFile(id), /imageInvalid/);
+  assert.throws(() => service.remove("../"), /编号/);
+  service.remove(id);
+  assert.equal(existsSync(join(directory, "attachments", id)), false);
+  assert.ok(existsSync(exported));
+  assert.deepEqual(new FeedbackService(directory, "ai_bot", "test").list(), []);
+  const jpeg = Buffer.from("ffd8ffe10008534543524554ffda0002ffd9", "hex");
+  assert.equal(stripImageMetadata(jpeg, "image/jpeg").toString("hex"), "ffd8ffda0002ffd9");
+  const webp = Buffer.from("5249464612000000574542504558494606000000534543524554", "hex");
+  assert.equal(stripImageMetadata(webp, "image/webp").toString("hex"), "524946460400000057454250");
+  const gif = Buffer.from("4749463839610100010000000021fe06534543524554003b", "hex");
+  assert.equal(stripImageMetadata(gif, "image/gif").toString("hex"), "474946383961010001000000003b");
+});
+
+for (const scenario of ["json", "zip", "rejected", "unknown", "legacy", "partial"]) {
+  test("WeLink summary and exact frozen report, " + scenario, async t => {
+    const directory = fixture(t), downloads = join(directory, "downloads");
+    let calls = 0, filePath, texts = 0, online = 0;
+    const service = new FeedbackService(directory, "ai_bot", "test", async () => { online++; });
+    const record = service.prepare("请求超时 ".repeat(470), "chat", scenario === "json" ? [] : [image()], { internalOnly: true, detailed: true });
+    const id = record.payload.feedbackId, expected = service.packageFile(id);
+    const adapter = new FeedbackWelink(() => "fixture.exe", async (_exe, args) => {
+      let stdout = '{"ok":true}';
+      if (args[0] === "auth") stdout = "Status: authenticated";
+      else if (args.includes("--help")) stdout = scenario === "legacy" ? " --file-id string" : " --file path";
+      else if (args.includes("--text")) {
+        if (++texts === 2 && scenario === "partial") stdout = "no receipt";
+      } else {
+        calls++; filePath = args.at(-1);
+        assert.deepEqual(args.slice(0, -1), ["im", "send-to-user", "--receiver", "maintainer", "--file"]);
+        assert.deepEqual(readFileSync(filePath), expected.data);
+        assert.equal(readFeedbackPackage(expected.data).payload.description, record.payload.description);
+        if (scenario === "rejected") stdout = '{"success":false}';
+        if (scenario === "unknown") stdout = "ok";
+      }
+      return { code: 0, stdout, stderr: "" };
+    });
+    const action = () => service.handoff(id, downloads, "maintainer", adapter);
+    const [first] = await Promise.all([action(), action()]);
+    assert.equal(first.handoff.state, scenario === "partial" ? "unconfirmed" : "sent");
+    const state = { legacy: "manual", rejected: "failed", unknown: "unconfirmed", json: "sent", zip: "sent" }[scenario];
+    assert.equal(first.handoff.fileState, state);
+    if (state === "sent") assert.equal(existsSync(downloads), false);
+    else assert.deepEqual(readFileSync(first.handoff.packagePath), expected.data);
+    if (filePath) assert.equal(existsSync(filePath), false);
+    await new FeedbackService(directory, "ai_bot", "test").handoff(id, downloads, "maintainer", adapter);
+    assert.equal(texts, 2);
+    assert.equal(calls, ["legacy", "partial"].includes(scenario) ? 0 : 1);
+    await service.send(id); await service.refresh(id);
+    assert.equal(online, 0);
+  });
+}
+
+test("IPC enforces company routing even after a saved online preference, logs require opt-in and changing networks cannot leak a saved report", async t => {
+  const directory = fixture(t), handlers = new Map();
+  let company = false, reads = 0, posts = 0;
+  installFeedback({
+    app: { getPath: () => directory, getAppPath: () => directory, getVersion: () => "test" },
+    ipcMain: { handle: (name, action) => handlers.set(name, action) },
+    network: { read: async () => ({ company, online: true, checkedAt: Date.now() }) },
+    cli: { resolve: () => "fixture", refresh: async () => {} },
+    installer: { snapshot: () => ({ phase: "idle" }) },
+    request: async () => { posts++; }, allowed: event => event.trusted,
+    logTails: () => { reads++; return {}; }
+  });
+  const invoke = (name, ...args) => handlers.get("feedback:" + name)({ trusted: true }, ...args);
+  await invoke("mode", "online");
+  const before = await invoke("prepare", "example", "files");
+  assert.equal(reads, 0);
+  company = true;
+  assert.equal((await invoke("delivery")).channel, "welink");
+  await assert.rejects(invoke("send", before.payload.feedbackId, "online"), /networkChanged/);
+  const record = await invoke("prepare", "example", "chat", [], { detailed: true });
+  assert.equal(reads, 1);
+  assert.equal(record.internalOnly, true);
+  company = false;
+  await assert.rejects(invoke("send", record.payload.feedbackId, "online"), /networkChanged/);
+  await invoke("refresh", record.payload.feedbackId);
+  assert.equal(posts, 0);
+  for (const name of ["clear-expired", "remove"]) await assert.rejects(handlers.get("feedback:" + name)({}, record.payload.feedbackId), /local window/);
 });

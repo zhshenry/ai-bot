@@ -159,7 +159,7 @@ test("chat opens its own round, loads clipped output only for that round and nev
 });
 
 test("the overview hides empty groups, limits rows, then opens the latest loaded round", async () => {
-  const render = async (messages: Message[]) => act(async () => root.render(createElement(ApplicationSessions, { bot: { messages, threadId: "chat" } as Bot })));
+  const render = async (messages: Message[]) => act(async () => root.render(createElement(ApplicationSessions, { bot: { messages, threadId: "chat" } as Bot, onLocate: vi.fn() })));
   await render([]);
   expect(host.textContent).toBe("");
   await render([record("one", "a"), record("two", "a"), record("3", "b"), record("4", "c"), record("5", "d")]);
@@ -172,4 +172,69 @@ test("the overview hides empty groups, limits rows, then opens the latest loaded
   await act(async () => rows.find(button => button.textContent?.includes("Check two"))!.click());
   expect(document.querySelector("dialog")!.textContent).toContain("Result two");
   expect(api).not.toHaveBeenCalled();
+});
+
+async function menuFor(row: HTMLButtonElement, keyboard = false) {
+  await act(async () => {
+    row.dispatchEvent(keyboard ? new KeyboardEvent("keydown", { key: "F10", shiftKey: true, bubbles: true })
+      : new MouseEvent("contextmenu", { bubbles: true, cancelable: true }));
+  });
+  return [...document.querySelectorAll<HTMLButtonElement>('[role="menu"]:not([inert]) [role="menuitem"]')];
+}
+
+test("the session menu opens the exact native thread, copies its ID and locates the latest request", async () => {
+  const id = "00000000-1234-4567-8000-000000000002", openCodexThread = vi.fn(async () => true);
+  vi.stubGlobal("ogb", { platform: "win32", openCodexThread });
+  const onLocate = vi.fn(), bot = { id: "bot", threadId: "chat", messages: [record("one", id), record("two", id)] } as Bot;
+  await act(async () => root.render(createElement(ApplicationSessions, { bot, onLocate })));
+  const row = host.querySelector("button")!;
+  const items = await menuFor(row, true);
+  expect(items.map(item => item.textContent)).toEqual([t("appTask.view"), t("appTask.openCodex"), t("execution.locate"), t("appTask.copyId"), t("appTask.remove")]);
+  expect(document.activeElement).toBe(items[0]);
+  await act(async () => items[1].click());
+  expect(openCodexThread).toHaveBeenCalledExactlyOnceWith(id);
+  const copy = (await menuFor(row))[3];
+  await act(async () => copy.click());
+  expect(await navigator.clipboard.readText()).toBe(id);
+  const locate = (await menuFor(row))[2];
+  await act(async () => locate.click());
+  expect(onLocate).toHaveBeenCalledExactlyOnceWith("two");
+  expect(api).not.toHaveBeenCalled();
+});
+
+test("all sessions keeps its menu inside the dialog and removal only hides the current entry", async () => {
+  const messages = ["a", "b", "c", "d"].map(id => record(id, id));
+  const render = async (id: string, rows = messages) => act(async () => root.render(createElement(ApplicationSessions, {
+    bot: { id, messages: rows, threadId: "chat" } as Bot, onLocate: vi.fn(),
+  })));
+  await render("first");
+  await act(async () => host.querySelector("button")!.click());
+  const row = document.querySelector<HTMLButtonElement>("dialog button[aria-haspopup=menu]")!;
+  const items = await menuFor(row);
+  expect(items[0].closest("dialog")).toBe(document.querySelector("dialog"));
+  expect(items.map(item => item.textContent)).not.toContain(t("appTask.openCodex"));
+  await act(async () => items.at(-1)!.click());
+  expect(document.querySelector("dialog")!.textContent).not.toContain("Check d");
+  expect(host.textContent).not.toContain("Check d");
+  expect(host.textContent).toContain("Check a");
+  await render("second");
+  expect(host.textContent).toContain("Check d");
+  await render("first");
+  expect(host.textContent).not.toContain("Check d");
+  await render("first", [...messages, record("next", "d")]);
+  expect(host.textContent).toContain("Check next");
+  expect(messages).toHaveLength(4);
+  expect(api).not.toHaveBeenCalled();
+});
+
+test("single requests cannot open a native app or copy a trace as a session ID", async () => {
+  const message = record("trace", "");
+  message.tool = { name: "mcp__weclaw__WECLAW_AGENT_TASK", ok: true, input: JSON.stringify({ task: "summary" }),
+    output: JSON.stringify({ status: "accepted", completion: "unverified", agentId: "agent", traceId: "trace" }) };
+  const bot = { id: "employee", threadId: "chat", messages: [message] } as Bot;
+  await act(async () => root.render(createElement(ApplicationSessions, { bot, onLocate: vi.fn() })));
+  const items = await menuFor(host.querySelector("button")!);
+  expect(items.map(item => item.textContent)).toEqual([t("appTask.viewRequest"), t("execution.locate"), t("appTask.remove")]);
+  await act(async () => items[0].click());
+  expect(document.querySelector("dialog")!.textContent).toContain("summary");
 });

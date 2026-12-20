@@ -694,7 +694,7 @@ export class BrowserService {
     if (!profile || !tab || profile.control.agents || this.#lanes.held(profile.key)) return null;
     const view = await observeLogin(tab.page);
     if (!view || profile.active() !== tab || profile.control.agents) return null;
-    return { ...view, inputAt: profile.hub.lastPersonInput, extendedAt: profile.hub.extendedAt };
+    return { ...view, held: profile.control.owner !== null, inputAt: profile.hub.lastPersonInput, extendedAt: profile.hub.extendedAt };
   }
 
   /** fill_login's reads and typing, on the tab in front. */

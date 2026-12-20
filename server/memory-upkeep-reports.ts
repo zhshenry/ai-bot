@@ -36,6 +36,7 @@ export interface UpkeepState {
   bots: Record<string, {
     lastTidy?: TidyReport;
     lastCapture?: CaptureReport;
+    reviewedSources?: string[];
     core?: string[];
     topicCursor?: string;
     lastDream?: DreamReport;

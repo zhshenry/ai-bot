@@ -6,7 +6,7 @@ afterEach(() => { vi.useRealTimers(); });
 function fixture() {
   vi.useFakeTimers();
   const card: SignInRequestCardData = { url: "https://example.test/login", site: "example.test", place: "browser", instruction: "Sign in", need: "sign_in" };
-  const view = { origin: "https://example.test", tab: "one", state: "form" as "form" | "account" | "unknown", inputAt: 0, extendedAt: 0 };
+  const view = { origin: "https://example.test", tab: "one", state: "form" as "form" | "account" | "unknown", inputAt: 0, held: false, extendedAt: 0 };
   const resume = vi.fn(), countdown = vi.fn();
   watchLogin(card, { current: () => card, observe: async () => ({ ...view }), countdown, resume });
   return { view, card, resume, countdown };
@@ -22,6 +22,19 @@ it("resumes once after a stable transition and restarts the countdown on input",
   expect(resume).not.toHaveBeenCalled();
   expect(countdown).toHaveBeenCalledWith();
   await vi.advanceTimersByTimeAsync(30000);
+  expect(resume).toHaveBeenCalledOnce();
+});
+
+it("waits for hand-back before resuming after account detection", async () => {
+  const { view, resume, countdown } = fixture();
+  view.state = "account";
+  await vi.advanceTimersByTimeAsync(4000);
+  view.held = true;
+  await vi.advanceTimersByTimeAsync(30000);
+  expect(countdown).toHaveBeenLastCalledWith();
+  expect(resume).not.toHaveBeenCalled();
+  view.held = false;
+  await vi.advanceTimersByTimeAsync(14000);
   expect(resume).toHaveBeenCalledOnce();
 });
 

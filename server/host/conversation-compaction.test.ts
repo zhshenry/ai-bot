@@ -161,7 +161,10 @@ describe("compactConversation", () => {
 
   it("Compact now asks the engine first and writes no fold of its own when the engine did it", async () => {
     const done = setup({ tokens: 50_000, engineCompact: true });
+    const captured: string[] = [];
+    done.deps.compacted = id => captured.push(id);
     await done.run(true);
+    expect(captured).toEqual([thread]);
     expect(done.asked).toEqual(["engine"]);
     expect(done.folds()).toHaveLength(0);
     expect(done.deps.controllers.size).toBe(0);
@@ -169,7 +172,10 @@ describe("compactConversation", () => {
 
   it("Compact now falls back to the fold when the engine has no compaction to offer, and never asks an engine without one", async () => {
     const refused = setup({ tokens: 50_000, engineCompact: false });
+    const captured: string[] = [];
+    refused.deps.compacted = id => captured.push(id);
     await refused.run(true);
+    expect(captured).toEqual([thread]);
     expect(refused.asked).toEqual(["engine"]);
     expect(refused.folds()).toHaveLength(1);
     expect(refused.folds()[0]!.compaction).toMatchObject({ by: "person" });
@@ -180,7 +186,10 @@ describe("compactConversation", () => {
   });
   it("asks the engine with what its compaction is checked against, and folds nothing when the engine compacted but the conversation moved on", async () => {
     const stale = setup({ tokens: 50_000, engineCompact: "stale", resumes: false });
+    const captured: string[] = [];
+    stale.deps.compacted = id => captured.push(id);
     await stale.run(true);
+    expect(captured).toEqual([]);
     expect(stale.asked).toEqual(["engine"]);
     expect(stale.checks).toEqual([{ model: "model", compactAtSet: false, resumes: false, current: true, selection: { instanceId: "engine", model: "model" } }]);
     expect(stale.folds()).toHaveLength(0);

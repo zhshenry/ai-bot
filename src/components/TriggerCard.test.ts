@@ -70,18 +70,22 @@ describe("the chat card a bot-made automation leaves", () => {
   it("shows the original and proposed times with their shared time zone only once", () => {
     const schedule = { type: "cron" as const, expression: "30 10 * * *", timeZone: "UTC" };
     fixture.state.routines = [{ ...routine, schedule }];
-    const pending = card({ answered: undefined, routineRequest: { ...base, operation: {
+    const pending = card({ answered: undefined, subtitle: "Proposed instructions", routineRequest: { ...base, operation: {
       action: "update", routineId: routine.id, expectedUpdatedAt: routine.updatedAt, changes: { schedule: { ...schedule, expression: "0 9 * * 1-5" } },
     } } });
     const html = renderToStaticMarkup(createElement(RoutineChangeCard, { card: pending.card! }));
     expect(html).toContain("10:30");
     expect(html).toContain("9:00");
     expect(html.match(/UTC/g)).toHaveLength(1);
+    expect(html).toContain("<details");
+    expect(html).toContain("Proposed instructions");
   });
-  it("keeps the progress notice visible outside the collapsed instructions", () => {
+  it("keeps the progress notice visible without repeating the original request on a saved card", () => {
     const notice = "AI Bot saves progress for this task only.";
     const html = render({ ...scheduleCard, card: { ...scheduleCard.card!, subtitle: "Long instructions", routineRequest: { ...scheduleCard.card!.routineRequest!, storageNotice: notice } } });
-    expect(html.split("<details")[0]).toContain(notice);
+    expect(html).toContain(notice);
+    expect(html).not.toContain("<details");
+    expect(html).not.toContain("Long instructions");
   });
 
   it("offers a separate revocation for a signed check-in without offering Undo of a human grant", () => {

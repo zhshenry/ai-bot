@@ -74,6 +74,7 @@ export interface ConversationCompactionDeps {
   idleFraction: number;
   /** Told true when a summary of a conversation someone is waiting on starts, and false once it is written, failed or stopped. */
   summarizing?(threadId: string, active: boolean): void;
+  compacted?(threadId: string): void;
 }
 
 export function createConversationCompaction(deps: ConversationCompactionDeps) {
@@ -127,6 +128,7 @@ export function createConversationCompaction(deps: ConversationCompactionDeps) {
         current: () => deps.claimIsCurrent(bot.id, generation, threadId),
       }) : "skipped";
       controller.signal.throwIfAborted();
+      if (engine === "done") deps.compacted?.(threadId);
       if (engine !== "skipped") return;
       if (seededFloor && manual) store.patchTask(bot.id, threadId, { contextFloor: floor });
       if (!idle && deps.summarizing) { shown = true; deps.summarizing(threadId, true); }
@@ -162,6 +164,7 @@ export function createConversationCompaction(deps: ConversationCompactionDeps) {
           tokensBefore: measurement?.tokens ?? Math.ceil(bytes / 4), by: manual ? "person" : "harness",
           ...(stats ? { stats: { ...stats, tokensBeforeSource: measurement?.tokens ? "provider" : "bytes/4" } } : {}) },
       }, { kind: "compaction.append", key: `${threadId}:${messages.at(-1)?.id}:${fold.firstKeptId}` });
+      deps.compacted?.(threadId);
     } finally {
       if (shown) deps.summarizing?.(threadId, false);
       if (deps.controllers.get(threadId)?.generation === generation) deps.controllers.delete(threadId);

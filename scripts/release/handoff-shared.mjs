@@ -1,20 +1,26 @@
 import { existsSync, readFileSync } from "node:fs";
 import { git, hash, inside } from "./runner-io.mjs";
+import { fullWindowsMatrix } from "./preflight.mjs";
 
 const register = "docs/requirements/README.md";
 const shared = new Set([register, "src/locales/en.json", "src/locales/zh.json", "src/locales/source-hashes.json"]);
 
 export function splitShared(inputs) {
-  const result = [], files = new Set();
+  const result = [], batches = new Map();
   for (const input of inputs) {
     const own = input.files.filter(file => !shared.has(file));
     if (!own.length || own.length === input.files.length) result.push(input);
     else {
       result.push({...input, files: own});
-      for (const file of input.files) if (shared.has(file)) files.add(file);
+      if (!batches.has(input.base)) batches.set(input.base, {files: new Set(), windowsMatrix: input.windowsMatrix});
+      const batch = batches.get(input.base);
+      if (!fullWindowsMatrix(input.windowsMatrix)) batch.windowsMatrix = undefined;
+      for (const file of input.files) if (shared.has(file)) batch.files.add(file);
     }
   }
-  if (files.size) result.push({requirement: "REL002", scope: "本批共享语言资源与需求总表", files: [...files], checks: [["pnpm", "i18n:check"]],
+  for (const [base, {files, windowsMatrix}] of batches) result.push({
+    requirement: "REL002", scope: "本批共享语言资源与需求总表", files: [...files], checks: [["pnpm", "i18n:check"]],
+    ...(base !== undefined ? {base} : {}), ...(fullWindowsMatrix(windowsMatrix) ? {windowsMatrix} : {}),
     releaseNotes: {internalReason: "汇总共享文件，功能说明保留在各需求交接。"}});
   return result;
 }

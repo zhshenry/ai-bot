@@ -113,7 +113,7 @@ export class LiveV1 {
   #control(viewer: V1Viewer): void {
     const state = viewer.core?.controlState();
     if (!state) return;
-    this.#send(viewer, { type: "control", held: state.held, owned: state.owned, controlling: state.controlling });
+    this.#send(viewer, { type: "control", held: state.held, owned: state.owned, controlling: state.controlling, ...(state.idleReminder ? { idleReminder: true } : {}) });
   }
 
   #controlAll(session: string): void {

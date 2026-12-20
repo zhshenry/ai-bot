@@ -1,0 +1,132 @@
+{
+  "errors": [],
+  "rows": [
+    {
+      "name": "desktop",
+      "phase": "open",
+      "x": 110,
+      "y": 68,
+      "width": 600,
+      "height": 270,
+      "content": [
+        598,
+        598,
+        268,
+        268
+      ]
+    },
+    {
+      "name": "desktop",
+      "phase": "sources",
+      "x": 110,
+      "y": 68,
+      "width": 600,
+      "height": 354,
+      "content": [
+        598,
+        598,
+        352,
+        352
+      ]
+    },
+    {
+      "name": "dark",
+      "phase": "open",
+      "x": 50,
+      "y": 68,
+      "width": 600,
+      "height": 270,
+      "content": [
+        598,
+        598,
+        268,
+        268
+      ]
+    },
+    {
+      "name": "narrow",
+      "phase": "open",
+      "x": 16,
+      "y": 68,
+      "width": 328,
+      "height": 418,
+      "content": [
+        326,
+        326,
+        416,
+        416
+      ]
+    },
+    {
+      "name": "english",
+      "phase": "open",
+      "x": 40,
+      "y": 68,
+      "width": 600,
+      "height": 289,
+      "content": [
+        598,
+        598,
+        287,
+        287
+      ]
+    },
+    {
+      "name": "long",
+      "phase": "open",
+      "x": 16,
+      "y": 68,
+      "width": 328,
+      "height": 460,
+      "content": [
+        326,
+        326,
+        458,
+        700
+      ]
+    },
+    {
+      "name": "long",
+      "phase": "sources",
+      "x": 16,
+      "y": 68,
+      "width": 328,
+      "height": 460,
+      "content": [
+        326,
+        326,
+        458,
+        844
+      ]
+    },
+    {
+      "name": "excerpts",
+      "phase": "open",
+      "x": 40,
+      "y": 68,
+      "width": 600,
+      "height": 199,
+      "content": [
+        598,
+        598,
+        197,
+        197
+      ]
+    },
+    {
+      "name": "plain",
+      "phase": "open",
+      "x": 16,
+      "y": 68,
+      "width": 468,
+      "height": 145,
+      "content": [
+        466,
+        466,
+        143,
+        143
+      ]
+    }
+  ],
+  "passed": true
+}

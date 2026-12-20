@@ -82,6 +82,21 @@ describe("how a new bot is shared", () => {
     expect(memberLevel(store.bots[0]!, MARTA)).toBe("chat");
   });
 
+  it("gives each new specialist a distinct character in the same setup", () => {
+    const store = teamStore();
+    const chief = store.createBot({ name: "Chief" });
+    store.patchBot(chief.id, { chiefOfStaff: true });
+    const request = setup(chief, "first");
+    request.operations.push(...setup(chief, "second").operations);
+    store.applyTeamSetup(request);
+    const bodies = ["first", "second"].map(id => store.bot(id)?.mascotBody);
+    for (const body of bodies) {
+      expect(body).toMatch(/^ono-/);
+      expect(body).not.toBe("ono-ring");
+    }
+    expect(new Set(bodies).size).toBe(2);
+  });
+
   it("a bot a Chief makes is shared exactly as the Chief is, so the two can reach each other", () => {
     const store = teamStore();
     const mine = store.createBot({ name: "Ada's Chief", section: "Sales", createdBy: ADA });

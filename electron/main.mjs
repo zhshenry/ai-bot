@@ -1638,10 +1638,16 @@ const desktopIsland = installDesktopIsland({ app, BrowserWindow, ipcMain, screen
   rendererArguments: () => [...desktopCompanionRendererArguments(rendererOrigin(), desktopRemoteAccess), ...(app.isPackaged && !desktopRemoteAccess ? ["--aibot-company-desktop=1"] : []), "--ai-bot-island=1", "--aibot-app-version=" + app.getVersion()],
 });
 const feedback = installFeedback({ app, ipcMain, clipboard, dialog, shell, network: networkEnvironment,
+  logTails: () => ({
+    server: readSafeLogTail(path.join(LOG_DIR, "server.log"), 65536),
+    desktop: readSafeLogTail(DESKTOP_CRASH_LOG, 65536),
+    updater: readSafeLogTail(path.join(LOG_DIR, "updater.log"), 65536),
+  }),
   request: (url, options) => net.fetch(url, options),
   allowed: event => desktopIsland.allowed(event), owner: event => BrowserWindow.fromWebContents(event.sender),
 });
 app.on("render-process-gone", (_event, _contents, details) => feedback.event({ stage: "renderer-process", status: details.reason, errorCode: String(details.exitCode) }));
+app.on("child-process-gone", (_event, details) => feedback.event({ stage: "child-process", status: details.reason, errorCode: String(details.exitCode) }));
 installRetiredPhoneAccess({ ipcMain, localOnly });
 ipcMain.handle("routines:wake-state", localOnly("routines:wake-state", () => routineWake.poll()));
 ipcMain.handle("routines:keep-awake", localOnly("routines:keep-awake", async (_event, enabled) => {
