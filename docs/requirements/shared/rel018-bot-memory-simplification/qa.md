@@ -1,5 +1,7 @@
 # REL018 验收 · 2026-12-05
 
+2026-12-20 · [v0.2.4-rc.10](../rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果) 新增本机存量记忆整理和撤销，优化长期记忆筛选。实际模型质量仍需持续核验。
+
 2026-12-19 · [v0.2.4-rc.9](../rel002-release-and-issue-workflow/release-v0.2.4-rc.9-20261219.md#rc-发行结果) 本 Bot 记忆页支持使用已配置的模型整理、预览和撤销移除。
 
 2026-12-18 · [v0.2.4-rc.8](../rel002-release-and-issue-workflow/release-v0.2.4-rc.8-20261218.md#rc-发行结果) 记忆页支持分区阅读和编辑，提供范围说明和离开前的未保存提示。

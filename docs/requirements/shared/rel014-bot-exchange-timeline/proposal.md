@@ -1,5 +1,7 @@
 # REL014 · 主聊天中的 Bot 往来与双方对话
 
+2026-12-20 · [v0.2.4-rc.10](../rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果) 发起方聊天更新跨 Bot 审批状态，合并重复的超时提醒。
+
 2026-12-17 · [v0.2.4-rc.7](../rel002-release-and-issue-workflow/release-v0.2.4-rc.7-20261217.md#rc-发行结果) Bot 协作双方可在主聊天查看往来，提问与审批复用同一事项。
 
 2026-12-05 发行状态：当前实现已随 v0.2.3-rc.1 发布为 RC；准确候选完整 Windows、真实 NSIS 安装、公开下载，以及旧正式版／RC 的内置 updater 升级与原数据保留均通过。应用源码、验证器、原始报告与未覆盖范围见 [v0.2.3-rc.1 发行验收](../rel002-release-and-issue-workflow/release-v0.2.3-rc.1-20261205.md#最终发行结果)。

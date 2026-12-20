@@ -1,5 +1,7 @@
 # REL005 清理验收
 
+2026-12-20 · [v0.2.4-rc.10](../rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果) 改进保险库登录范围、联系信息逐次授权、聊天引导、图片与表格预览、字体选择和 Bot 侧栏。
+
 2026-12-19 · [v0.2.4-rc.9](../rel002-release-and-issue-workflow/release-v0.2.4-rc.9-20261219.md#rc-发行结果) 改进了聊天引导、引用、未读提醒、Bot 排序、授权查看与资料库清理，删除例行任务前可核对影响。
 
 2026-12-18 · [v0.2.4-rc.8](../rel002-release-and-issue-workflow/release-v0.2.4-rc.8-20261218.md#rc-发行结果) 工作文件夹授权提示、新 Bot 设置引导、审批提醒和简洁模型菜单已随本版交付。

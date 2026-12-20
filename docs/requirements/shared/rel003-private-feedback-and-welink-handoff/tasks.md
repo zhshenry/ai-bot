@@ -1,5 +1,7 @@
 # REL003 · 任务与交付边界
 
+2026-12-20 · [v0.2.4-rc.10](../rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果) 反馈对话框支持图文一起编辑和发送前预览，记录入口移到标题栏。真实企业网络和扫码登录另验。
+
 ## 2026-12-20 反馈对话框高保真
 
 - [x] 对照 EchoBuddy 的通道状态表达，完成[填写、确认、转交、不可用和记录方案](design/feedback-20261220.md)及[可交互原型](prototype/feedback-20261220/index.html)。

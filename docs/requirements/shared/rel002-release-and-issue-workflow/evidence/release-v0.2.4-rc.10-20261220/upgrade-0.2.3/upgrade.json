@@ -1,0 +1,26 @@
+{
+  "candidate": "4fb7adabe927c027e51e492120f2c5984bbe0149",
+  "verifier": "4fb7adabe927c027e51e492120f2c5984bbe0149",
+  "oldVersion": "0.2.3",
+  "version": "0.2.4-rc.10",
+  "allowPrerelease": true,
+  "status": "passed",
+  "checks": [
+    "The old app bundle differs from the accepted new bundle",
+    "Official old release installed and running",
+    "The original installed updater opted in through its native preference API",
+    "In-app GitHub updater downloaded the new release",
+    "The in-app updater installed the published app bundle",
+    "The updater automatically started the new release",
+    "The isolated post-update process and workspace exited",
+    "The new release reads the original note and ID from the same profile"
+  ],
+  "oldInstallerSha256": "f05c927feb500a547ac48ef2afac8e213952ae6e573815b910cab4a390e9c28c",
+  "oldBundleSha256": "20be3858f9f44d90618b558b1deafb69ada98eb9f9a73bee545de6d06d805348",
+  "installedBundleSha256": "5d7fde463e1280578ed002b54f5f7ff97ba61ca44a37ae6b90601811b57b9200",
+  "automaticRestart": {
+    "version": "0.2.4-rc.10",
+    "pid": 6220
+  },
+  "cleanupWarning": "Error: Command failed: taskkill /PID 6220 /T /F\nERROR: The process with PID 4740 (child process of PID 3800) could not be terminated.\r\nReason: The operation attempted is not supported.\r\r\nERROR: The process with PID 2448 (child process of PID 6772) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\nERROR: The process with PID 8124 (child process of PID 6772) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\nERROR: The process with PID 6972 (child process of PID 6772) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\nERROR: The process with PID 8120 (child process of PID 6772) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\nERROR: The process with PID 8088 (child process of PID 6772) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\nERROR: The process with PID 2900 (child process of PID 6772) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\nERROR: The process with PID 7684 (child process of PID 6772) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\nERROR: The process with PID 6404 (child process of PID 6772) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\nERROR: The process with PID 8348 (child process of PID 6772) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\nERROR: The process with PID 8356 (child process of PID 6772) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\nERROR: The process with PID 8508 (child process of PID 6772) could not be terminated.\r\nReason: There is no running instance of the task.\r\r\nERROR: The process with PID 3800 (child process of PID 5592) could not be terminated.\r\nReason: The operation attempted is not supported.\r\r\n"
+}

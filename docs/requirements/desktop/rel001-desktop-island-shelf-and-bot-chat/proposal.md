@@ -1,5 +1,7 @@
 # REL001 · 桌面灵动岛的置物架与主 Bot 对话
 
+2026-12-20 · [v0.2.4-rc.10](../../shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果) 调整灵动岛设置的显示器型号字号。
+
 2026-12-03 发布状态：当前 Windows 范围已随 v0.2.1 发布，完整 Windows、18 组隔离实窗、真实安装及便利贴跨版本持久化通过。真实厂商模型、其他系统和硬件边界沿用原专项记录。见 [v0.2.1 最终发行结果](../../shared/rel002-release-and-issue-workflow/release-v0.2.1-20261202.md#v021-最终发行结果2026-12-03)。
 
 [2026-11-30 收尾复核](../../shared/rel005-upstream-retirement-and-identity/closure-20261130.md)：以本轮记录区分源码、隔离验收、真实账号、平台、交接和发布。

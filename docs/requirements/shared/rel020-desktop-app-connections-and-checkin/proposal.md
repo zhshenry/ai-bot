@@ -1,5 +1,7 @@
 # REL020 · Desktop 应用连接、会话管理与 Bot 签到
 
+2026-12-20 · [v0.2.4-rc.10](../rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果) 改进 WorkBuddy、TRAE CN、Qoder CN 授权与按需启动，CodeAI 可加密缓存部分会话供离线回看。真实厂商账号另验。
+
 ## 首次授权与按需恢复
 
 WorkBuddy、TRAE CN 和 Qoder CN 自动识别安装。询问连接状态与功能时，Bot 读取本机已知状态，无需审批或唤起原应用。首次选择范围后，同一台电脑、同一账号按需恢复已授权的会话访问。仅签到与 WorkBuddy 只读历史不会自动扩大范围，已有手动连接可点「开启按需控制」。原有 Bot 限制及具体操作的审批继续生效。

@@ -1,5 +1,7 @@
 # REL003 · 私有反馈与 WeLink 人工转交
 
+2026-12-20 · [v0.2.4-rc.10](../rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果) 反馈对话框支持图文一起编辑和发送前预览，记录入口移到标题栏。真实企业网络和扫码登录另验。
+
 2026-12-20 · [问题反馈对话框方案与验证](design/feedback-20261220.md) · [交互高保真](prototype/feedback-20261220/index.html)。填写时在同一框内写字和附图，反馈记录收进标题栏。预览时再核对去向，只展示反馈通道可用性。已按确认方案接入正式界面并完成[隔离验证](feedback-product-20261220.md)，未发布。
 
 2026-12-16 · [v0.2.4-rc.6](../rel002-release-and-issue-workflow/release-v0.2.4-rc.6-20261216.md#rc-发行结果) 已发布反馈网络判断改进。真实内网及 VPN 切换仍待实测。
