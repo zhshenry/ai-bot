@@ -108,6 +108,9 @@ test("Pi queues only the confirmed native Codex message and controls the exact s
   try {
     fixture = await nativeAppFixture("codex", dataDir => {
       path = dataDir;
+      const control = join(dataDir, ".codex", "app-server-control");
+      mkdirSync(control, { recursive: true });
+      writeFileSync(join(control, "app-server-control.sock"), "fixture");
       const store = join(dataDir, "native-history.json");
       writeFileSync(store, JSON.stringify({ threads: [{ id: threadId, cwd: dataDir, name: "Existing fixture", modelProvider: "fixture", model: "native-model", status: { type: "notLoaded" } }], turns: { [threadId]: [] } }));
       const address = http.address();

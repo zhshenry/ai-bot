@@ -235,12 +235,12 @@ if (listening) {
     for (const id of ["qoder-cn-desktop", "trae-cn-desktop"]) {
       const response = await fetch(`http://127.0.0.1:${port}/api/desktop-peers/${id}`, { signal: AbortSignal.timeout(5000) });
       assert.equal(response.status, 200); assert.equal(response.headers.get("cache-control"), "no-store");
-      assert.deepEqual(await response.json(), { supported: process.platform === "win32", configured: false, connected: false, desktopConfigured: false, state: "disconnected",
+      assert.deepEqual(await response.json(), { supported: process.platform === "win32", configured: false, connected: false, installed: false, desktopConfigured: false, state: "disconnected",
         ...(process.platform === "win32" ? { checkin: { supported: true, configured: false, connected: false, auth: "unavailable" } } : {}) });
     }
     const workbuddyLocal = await fetch(`http://127.0.0.1:${port}/api/workbuddy/desktop`, { signal: AbortSignal.timeout(5_000) });
     assert.equal(workbuddyLocal.status, 200); assert.equal(workbuddyLocal.headers.get("cache-control"), "no-store");
-    assert.deepEqual(await workbuddyLocal.json(), { supported: process.platform === "win32", configured: false, connected: false });
+    assert.deepEqual(await workbuddyLocal.json(), { supported: process.platform === "win32", installed: false, configured: false, connected: false });
     const workbuddyControl = await fetch(`http://127.0.0.1:${port}/api/workbuddy/desktop/control`, { method: "POST", headers: { origin: `http://127.0.0.1:${port}`, "content-type": "application/json" }, body: JSON.stringify({ id: "1339ed3f-4f52-4fcb-8d83-d954655bb2df" }), signal: AbortSignal.timeout(5_000) });
     assert.equal(workbuddyControl.status, 400); assert.deepEqual(await workbuddyControl.json(), { problem: "changed" });
     desktopAppsReport = { ok: true, workbuddy: "unconfigured; no provider request", workbuddyLocal: "unconfigured; no account or history read", workbuddyControl: "unconfigured; refuses launch", codeai: "unconfigured; no provider request" };

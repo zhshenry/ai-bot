@@ -5,7 +5,7 @@
 // (agent-browser installs nothing where it finds one, as on GitHub's Windows runners).
 import { mkdtempSync } from "node:fs";
 import { tmpdir, userInfo } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { resolveAgentBrowserBinary } from "../../server/browser-engine.ts";
@@ -29,7 +29,7 @@ const machineEnv = { ...process.env, HOME: home, USERPROFILE: home };
 /** What AI Bot would run here for its own engine, read without starting anything. */
 function chromeOmbPicks(): string | null {
   const plan = new ChromeLauncher({ dataDir: out, env: machineEnv, engine: () => ({ managed: true }), log: () => {} }).plan();
-  return plan.kind === "chrome" ? plan.chrome.path : null;
+  return plan.kind === "chrome" && basename(plan.chrome.path).toLowerCase() !== "msedge.exe" ? plan.chrome.path : null;
 }
 
 /** The agent-browser and the full Chrome this machine would use. */

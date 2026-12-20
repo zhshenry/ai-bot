@@ -144,7 +144,7 @@ export function VaultSettings() {
   const empty = logins !== null && !logins.length && !secrets.length && !contacts.length;
   const contactRow = (contact: ContactSummary) => {
     const title = contact.name || contact.label || t("contact.filter");
-    return <li key={contact.id} data-contact-row="" className="flex min-w-0 items-start gap-2 py-2.5">
+    return <li key={contact.id} data-contact-row="" className="flex min-w-0 items-start gap-2 py-2">
       <ContactRound size={14} className="mt-[3px] shrink-0 text-ink-tertiary" />
       <div className="min-w-0 flex-1">
         <div className="truncate text-[13px] font-medium">{title}</div>

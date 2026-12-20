@@ -119,7 +119,7 @@ export function UpgradeHighlights({ items: approved, version, previous = [], pre
                 {items.slice(0, limit).map((item, i) => <button key={item} type="button" role="tab" id={`highlight-${item}`} aria-controls="highlight-detail"
                   aria-label={t(pages[item].label)} aria-description={item === "routines" && count > 0 ? t("highlights.pending", { count }) : undefined}
                   aria-selected={index === i} tabIndex={index === i ? 0 : -1} onClick={() => select(i)}
-                  className={cn("flex h-[30px] min-w-0 flex-1 items-center justify-center gap-1 rounded-full text-[13.5px] font-medium text-ink-secondary hover:bg-ink/5 aria-selected:bg-composer aria-selected:font-semibold aria-selected:text-ink aria-selected:shadow-sm",
+                  className={cn("flex h-[30px] min-w-0 flex-1 items-center justify-center gap-1 rounded-full text-[13px] font-medium text-ink-secondary hover:bg-ink/5 aria-selected:bg-composer aria-selected:font-semibold aria-selected:text-ink aria-selected:shadow-sm",
                     !compact && (item === "calendar" || item === "codex" || item === "routines" && count > 0) && "grow-[1.2]")}>
                   <span className="truncate">{label(item)}</span>{dot(item)}
                 </button>)}
@@ -129,7 +129,7 @@ export function UpgradeHighlights({ items: approved, version, previous = [], pre
                 <SidebarPopoverMenu align="end" width={218} ariaLabel={t("highlights.more")}
                   triggerLabel={extra ? t(pages[current].label) : t("highlights.more")}
                   items={[...group(false), ...group(true)]}
-                  triggerClassName={cn("flex h-[30px] w-[98px] items-center justify-center gap-1 rounded-full text-[13.5px] max-[521px]:w-[78px] max-[370px]:w-[70px]",
+                  triggerClassName={cn("flex h-[30px] w-[98px] items-center justify-center gap-1 rounded-full text-[13px] max-[521px]:w-[78px] max-[370px]:w-[70px]",
                     extra ? "bg-composer font-semibold text-ink shadow-sm" : "text-ink-secondary hover:bg-ink/5 aria-expanded:bg-ink/5")}
                   renderTrigger={({ open }) => <><span className="truncate">{extra ? label(current) : t("highlights.more")}</span>
                     {extra && dot(current)}<ChevronDown size={14} className={cn("shrink-0", open && "rotate-180")} /></>} />
@@ -167,7 +167,7 @@ export function UpgradeHighlights({ items: approved, version, previous = [], pre
                     <Icon size={21} className="shrink-0 text-accent-text" />
                     <span className="min-w-0 flex-1">
                       <strong className="block text-[14px] leading-[21px] font-semibold">{action}</strong>
-                      <span id={`highlight-note-${item}`} className="mt-0.5 block text-[12.5px] leading-[19px] text-ink-secondary max-[430px]:text-[12px] max-[430px]:text-balance">{emphasis(t(pages[item].note))}</span>
+                      <span id={`highlight-note-${item}`} className="mt-0.5 block text-[13px] leading-[19px] text-ink-secondary max-[430px]:text-[12px] max-[430px]:text-balance">{emphasis(t(pages[item].note))}</span>
                     </span>
                     <ChevronRight size={17} className="shrink-0 text-ink-secondary" />
                   </button>
@@ -182,7 +182,7 @@ export function UpgradeHighlights({ items: approved, version, previous = [], pre
           </div>
         </div>
         <footer className="flex shrink-0 items-center justify-between gap-2 px-5 py-5 sm:px-8 sm:py-7">
-          <button type="button" onClick={onUpdates} className="-ms-2 flex min-h-9 items-center gap-1.5 rounded-full px-2 text-[13.5px] font-medium text-ink-secondary hover:bg-ink/5 hover:text-ink">
+          <button type="button" onClick={onUpdates} className="-ms-2 flex min-h-9 items-center gap-1.5 rounded-full px-2 text-[13px] font-medium text-ink-secondary hover:bg-ink/5 hover:text-ink">
             <History size={16} />{t("highlights.all")}
           </button>
           <button type="button" onClick={last ? onClose : () => select(index + 1)}

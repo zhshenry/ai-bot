@@ -106,7 +106,7 @@ export function createNativeCliApps(configs: () => InstanceConfigMap, driverFor:
           if (codexConversationSource(current()) !== source) throw new Error("Codex source changed. Select the conversation again.");
         };
         const live = query.application === "codex" && sharedHome(input.environment)
-          ? await controlCodexCli({ ...base, assertCurrent }, query, undefined, approve).catch(() => undefined) : undefined;
+          ? await controlCodexCli({ ...base, assertCurrent }, query, undefined, approve) : undefined;
         assertCurrent();
         result = live && "activeTurnId" in live && live.status !== "notLoaded" ? live
           : await readCodexConversations(base.cli, base.environment, { action: "status", threadId: query.threadId }, signal);

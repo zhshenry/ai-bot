@@ -8,7 +8,7 @@
     {
       "requirement": "REL005",
       "scope": "保险库登录名称、主机匹配和登录页按需加载修复（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "22616f7225521e150c788b6e8a2752f407fd9e468a9637ff16d373ed00426dcd",
+      "receiptSha256": "3a001ad12b5b459dbbfe847e9dd16b3b7f0d68db7d37b5ab4924ca7e129894cd",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -82,6 +82,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -186,7 +187,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -220,7 +223,7 @@
     {
       "requirement": "REL005",
       "scope": "保险库联系信息和逐次授权（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "0808e2e4e268d4df08f74e8076b412da9aa0d0c954a266a1932dc6a7e0454950",
+      "receiptSha256": "7e37012882d5bc37dd0b669484ba5b0d209b4f9b77bb64ab9f38cd01bf722132",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -294,6 +297,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -398,7 +402,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -432,7 +438,7 @@
     {
       "requirement": "REL012",
       "scope": "旧定时任务的授权核对、进度保留与恢复（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "8f13dbf63a5e14830095d12e0a6357ec56850f3db9a036a92d7d66d3ebb711ea",
+      "receiptSha256": "1dd8b2238e5128d65d9501271454783eed7832c68dbe6027a23476ff4c3a9db5",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -506,6 +512,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -610,7 +617,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -640,7 +649,7 @@
     {
       "requirement": "REL018",
       "scope": "本机存量记忆整理、备份和撤销（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "05ce2d04e8e299d517f3403b2ff1d69fdcb8ed882d68242ad6d220c2d4fa6ccd",
+      "receiptSha256": "3b0d9d7b6530bdfd5db2e9c3b8c134cca5a31fe9646bb090e008da96f2b73f87",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -714,6 +723,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -818,7 +828,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -848,7 +860,7 @@
     {
       "requirement": "REL012",
       "scope": "自动化旧任务待处理列表及更新提示入口（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "f0dd6dbd486369a5abc0057e2550845694265c4dc8b74286b484eea827a4e426",
+      "receiptSha256": "5dcbb13f9c12ddbb141930a038845bfa98914e181b1097490382586d25712bd8",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -922,6 +934,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -1026,7 +1039,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -1054,7 +1069,7 @@
     {
       "requirement": "REL012",
       "scope": "日历侧栏、执行 Bot 和异常状态（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "5c103cc437c377fa5545364832c5b3ce168a6d2641068d5e251a77a0ea8bc48c",
+      "receiptSha256": "3aab43364129feb5540dd59314ff081d312384d28e03e448852783f64b213ea9",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -1128,6 +1143,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -1232,7 +1248,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -1265,7 +1283,7 @@
     {
       "requirement": "REL002",
       "scope": "本机升级七项亮点、跨版展示与跳转（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "a93aa6c167963aa7684e979e0893cedc5172e27fe78f014c0207fee1fd6ab467",
+      "receiptSha256": "9523286faafc1ac98633d6829c1962fc4a2090fb260f0dace03d6ffc2b8ab343",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -1339,6 +1357,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -1443,7 +1462,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -1471,7 +1492,7 @@
     {
       "requirement": "REL018",
       "scope": "长期记忆筛选与手动复核（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "70395f4dcf81b070e46ebb716c57b744596f957ba789c5a72432d1e12c3ab331",
+      "receiptSha256": "e8818376f52d839922e8c1bc5d1900c7b713e36f9e0ab78f95559ae69608a48a",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -1545,6 +1566,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -1649,7 +1671,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -1677,7 +1701,7 @@
     {
       "requirement": "REL019",
       "scope": "GitHub 查询、同批读取审批与聊天明细（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "a474579193c67ab78aff59a99ab820c9c4149a11e0bbc0c56d681114061c0a9d",
+      "receiptSha256": "a7536e7c7822e6cd96e2c6dcee72dfe299a32b9b21120eb73660a26dae68d8c4",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -1751,6 +1775,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -1855,7 +1880,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -1887,7 +1914,7 @@
     {
       "requirement": "REL005",
       "scope": "聊天启动阶段的引导和远程工具加载（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "59e3aef370e0ff53c99b6cb68293d2e1d55766d2bce73e7358b7acbc437fb8c2",
+      "receiptSha256": "f4786018de911492e0e7394793cb5b90df5bba694eb04e1e4b67afb833f33e88",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -1961,6 +1988,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -2065,7 +2093,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -2097,7 +2127,7 @@
     {
       "requirement": "REL012",
       "scope": "主聊例行任务审批与进度归并（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "99e02ca193f029ba2a711c3615f904e56631ce236b966da819f7b465876ab541",
+      "receiptSha256": "d65861791522412b9d854e57019faba8b6c12e8d2bc079a6cb1a515628cf623c",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -2171,6 +2201,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -2275,7 +2306,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -2303,7 +2336,7 @@
     {
       "requirement": "REL014",
       "scope": "跨 Bot 审批结果和重试提醒（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "cbdf251f707d2383c7484d21d7af5bc3fd3c50b4540d575cac290c7cad0e20b6",
+      "receiptSha256": "86349a00246d235d294a7d34ca0d01d7cd91cd951b0357913f882a0353bcca5e",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -2377,6 +2410,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -2481,7 +2515,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -2509,7 +2545,7 @@
     {
       "requirement": "REL006",
       "scope": "Codex 最近轮次和可选状态插件（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "0010d3c2108f0ee759b4bdf9924a532a7a9fc2bd78d5f1297d0f802d6c8cba08",
+      "receiptSha256": "55337f7141f0b0c80827d0cb71a2d0471866571a5cbd263af2e43cfe54263397",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -2583,6 +2619,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -2687,7 +2724,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -2719,7 +2758,7 @@
     {
       "requirement": "REL020",
       "scope": "三款应用连接范围、按需控制和历史读取（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "a21c34832a5b07eb201cd018d90153e22569af7f9b37166add9812bf841d5db1",
+      "receiptSha256": "6e0d16e91ae51845ae951056a43c5616484066a1549c4d8fe310a21024baccad",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -2793,6 +2832,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -2897,7 +2937,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -2934,7 +2976,7 @@
     {
       "requirement": "REL020",
       "scope": "连接诊断和签到审批目标识别（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "984d723b43c29085f4f8886741be37a0c772db9664f2c02e29afab9453dbd13f",
+      "receiptSha256": "b33fd378bdfefd07d2ae6c2c067d9e5d58dd7656106b7a780392640096a4ee13",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -3008,6 +3050,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -3112,7 +3155,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -3140,7 +3185,7 @@
     {
       "requirement": "REL019",
       "scope": "自动审批摘要展开收起动效（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "38b6d35dc25c93190feb737002fd46fc0e68e017e9ecce864f1fbc20ca1a1ce4",
+      "receiptSha256": "bc2b21febf12161d8f69ec2fe4f80c7d6f489ae128f13ac4233f3bbadad870c8",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -3214,6 +3259,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -3318,7 +3364,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -3346,7 +3394,7 @@
     {
       "requirement": "REL019",
       "scope": "工具审批允许一次按钮状态及失败重试（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "4eb2270b52a5bb4ffe44aef11e466884a82a48583a70538bf22468dff6cf00cf",
+      "receiptSha256": "d5e1ceb7859e37cd4e67e1aff9016cd81d39322d28efe01f0f8c3df5678b4a17",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -3420,6 +3468,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -3524,7 +3573,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -3552,7 +3603,7 @@
     {
       "requirement": "REL020",
       "scope": "TRAE 桌面登录回调端口、登录取消与换号（工具审批、启动迁移和应用权限联动补验，关联文件仅用于核验共同依赖）",
-      "receiptSha256": "e8bc3653436decf08a7e90d01594d1d7ec0dc8dd01dd53dae8a2bf0181fa73c5",
+      "receiptSha256": "6294f5a324262fb13babbfc88e700f3fc7a6a0de5e0e6c2e723f282b413fd0a8",
       "files": [
         "electron/desktop-prefs.d.mts",
         "electron/desktop-prefs.mjs",
@@ -3626,6 +3677,7 @@
         "server/memory-upkeep.ts",
         "server/memory-write-policy.ts",
         "server/native-cli-apps.ts",
+        "server/native-cli-control.e2e.test.ts",
         "server/native-cli-control.ts",
         "server/native-live-install.ts",
         "server/peer-checkin.e2e.test.ts",
@@ -3730,7 +3782,9 @@
         "src/components/routines/RoutineStatePanel.tsx",
         "src/components/routines/RoutineUpgradeNotice.dom.test.ts",
         "src/components/routines/RoutineUpgradeNotice.tsx",
+        "src/components/settings/closed-scale.test.ts",
         "src/components/touch-actions.test.ts",
+        "src/components/type-scale.test.ts",
         "src/components/vault-contact.css",
         "src/lib/activity-runs.test.ts",
         "src/lib/activity-runs.ts",
@@ -4301,6 +4355,30 @@
       "releaseNotes": {
         "internalReason": "仅发布工具、流水线及隔离测试变更，用户功能保持不变。"
       }
+    },
+    {
+      "requirement": "REL019",
+      "scope": "Chrome 专项使用真实 Chrome，避免将 Windows 默认的 Edge 后备浏览器当作 Chrome。保留全部身份与窗口断言。（浏览器与打包专项联动补验）",
+      "receiptSha256": "ecb6c4ecbbfb315e3472c870ca96d66d78fc7bdb8439a2c2d2c3acd035fad210",
+      "files": [
+        "scripts/smoke-packaged-server.mjs",
+        "scripts/testing/browser-identity.e2e.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "Chrome 专项使用真实 Chrome，避免将 Windows 默认的 Edge 后备浏览器当作 Chrome。保留全部身份与窗口断言。"
+      }
+    },
+    {
+      "requirement": "REL020",
+      "scope": "打包服务的桌面发现检查精确核对隔离账号下的安装标志，保留原有权限、状态和拒绝写入检查。（浏览器与打包专项联动补验）",
+      "receiptSha256": "1be4d99739832f889effdc70d2a5fd2ea84ff200884a95edd00fbfba2f65bf63",
+      "files": [
+        "scripts/smoke-packaged-server.mjs",
+        "scripts/testing/browser-identity.e2e.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "打包服务的桌面发现检查精确核对隔离账号下的安装标志，保留原有权限、状态和拒绝写入检查。"
+      }
     }
   ],
   "previous": [
@@ -4320,6 +4398,6 @@
     "REL021": "仅上次 RC9 的文档收尾，无独立产品增量。",
     "REL024": "仅上次 RC9 的文档收尾，无独立产品增量。"
   },
-  "cumulativeSha256": "bef58172b426f586fe6a82e6a5e6ff9ecff701a6154dfc1251bf9d26e809098d",
-  "reviewed": "15022cbbebdc615570ab52fc91c55ecfb49207f0393d51c2b6dfc59ab79237f4"
+  "cumulativeSha256": "68c546594ddcb7fa313cb28f38ee0f5a155029ec331ed0ce71f50193cf0a8070",
+  "reviewed": "197f8e20ae04a2810044962d468685c6d4e0d4084251f44fd8aa9b8e3935db22"
 }
