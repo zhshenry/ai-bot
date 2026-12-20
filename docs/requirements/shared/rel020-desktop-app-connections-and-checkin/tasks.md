@@ -1,5 +1,10 @@
 # REL020 任务与阶段门禁
 
+2026-12-21 · [v0.2.4-rc.12](../rel002-release-and-issue-workflow/release-v0.2.4-rc.12-20261221.md#rc-发行结果) 应用会话支持右键操作和本机移除，打开原应用等依赖对应应用能力。
+
+- [x] 2026-12-20 · [应用会话右键菜单](proposal.md#应用会话右键菜单)已支持侧栏和全部列表，完成[组件及隔离窗口验证](qa.md#应用会话右键菜单)。
+- [ ] 在候选安装版验证菜单跳转真实原应用，完成 Windows 全量回归和发布。
+
 2026-12-20 · [v0.2.4-rc.11](../rel002-release-and-issue-workflow/release-v0.2.4-rc.11-20261220.md#rc-发行结果) 签到与桌面会话分开管理，改进 WorkBuddy 启动等待和失败提示。真实厂商账号另验。
 
 - [x] 2026-12-20 · [WorkBuddy 与 TRAE CN 连接详情](proposal.md#workbuddy-与-trae-cn-连接详情)完成逐项展开、断开确认、提示精简和中英文宽窄布局[隔离验证](qa.md#workbuddy-与-trae-cn-连接详情)。

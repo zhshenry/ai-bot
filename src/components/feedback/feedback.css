@@ -12,6 +12,7 @@
 .feedback-history-back { order: -1; margin-inline-start: -8px; }
 .feedback-privacy { margin-inline-start: -6px; padding-inline: 6px; font-size: 12px; text-align: start; border-radius: 8px; }
 .feedback-privacy svg, .feedback-reminder svg { flex: none; }
+.feedback-log-option { display: flex; gap: 8px; margin-top: 8px; align-items: center; color: var(--color-ink); cursor: pointer; }
 .feedback-privacy[aria-expanded=true] svg:last-child { transform: rotate(180deg); }
 .feedback-panel { min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; outline: none; scrollbar-width: thin; }
 .feedback-panel > * { flex: none; min-width: 0; }
@@ -84,7 +85,10 @@
 .feedback-record-state { font-size: 13px; line-height: 21px; }
 .feedback-delivery { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; }
 .feedback-delivery > p { width: 100%; }
-.feedback-viewer img { display: block; width: 100%; max-height: 60vh; object-fit: contain; }
+.feedback-mask { position: relative; width: fit-content; max-width: 100%; margin-inline: auto; }
+.feedback-mask[data-edit=true] { touch-action: none; cursor: crosshair; user-select: none; }
+.feedback-mask img { display: block; max-width: 100%; max-height: 52vh; width: auto; height: auto; }
+.feedback-mask span { position: absolute; pointer-events: none; background: #161616; }
 .feedback-viewer p { margin-top: 10px; overflow-wrap: anywhere; }
 @media (max-width: 500px) {
   [data-settings-dialog]:has(.feedback-panel) { --feedback-pad: 16px; }

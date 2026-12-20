@@ -177,7 +177,10 @@ export function BotPanel({ bot, derived, linkedSection, execution = false, execu
             {tab === "activity" && (
               <div data-panel-tabpanel="activity" className="flex flex-col gap-1 [&>section:first-of-type>[data-panel-group-label]]:mt-0">
                 <OverviewRoutines bot={bot} routines={derived.botRoutines} />
-                <ApplicationSessions key={bot.threadId} bot={bot} />
+                <ApplicationSessions bot={bot} onLocate={messageId => {
+                  dispatch({ type: "focusMessage", threadId: bot.threadId, messageId });
+                  if (layout?.fullScreen) onClose();
+                }} />
               </div>
             )}
             {tab === "settings" && (

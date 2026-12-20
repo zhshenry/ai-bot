@@ -52,6 +52,15 @@ function press(key: string, init: KeyboardEventInit = {}) {
 }
 async function settle() { await vi.advanceTimersByTimeAsync(200); flushSync(() => {}); }
 
+it("uses the compact sidebar type scale and avatar size in search results", () => {
+  const row = dialog().querySelector<HTMLElement>('[data-palette-bot="main"]')!;
+  const label = [...row.querySelectorAll("span")].find(span => span.textContent === "main")!;
+  expect(input().classList.contains("text-[16px]")).toBe(true);
+  expect(label.className.split(" ")).toEqual(expect.arrayContaining(["text-[14px]", "font-medium"]));
+  expect(label.nextElementSibling?.classList.contains("text-[13px]")).toBe(true);
+  expect(row.querySelector<HTMLElement>(".ono-avatar")?.style.getPropertyValue("--ono-size")).toBe("42px");
+});
+
 it("opens the Bot directory in saved section order without changing Bot order during work", () => {
   expect(rows()).toEqual(["main", "developer", "advisor"]);
   expect(dialog().querySelector('[data-palette-filter="bot"]')?.getAttribute("aria-pressed")).toBe("true");

@@ -1,5 +1,13 @@
 # REL020 设计核查与产品验收清单
 
+2026-12-21 · [v0.2.4-rc.12](../rel002-release-and-issue-workflow/release-v0.2.4-rc.12-20261221.md#rc-发行结果) 应用会话支持右键操作和本机移除，打开原应用等依赖对应应用能力。
+
+## 应用会话右键菜单
+
+2026-12-20 在开发工作区运行 ApplicationSessions、application-sessions、CodeAICard、OverviewRoutines、LibraryTab、AttachmentPreview（含 refusal）和 MenuMotion 共 8 个测试文件，92 项通过。覆盖原会话 ID、定位最新一轮、单次请求菜单、跨 Bot 隔离、列表补位及有新请求时重现。中英文词表检查通过。
+
+隔离服务及 Chrome 加载实际组件，1150 × 700 中文浅色和 390 × 700 英文深色均通过。右键及 Shift+F10 可打开菜单，边缘可点击，Esc 收起菜单后原弹窗保留。定位回调收到目标消息 ID，移除后刷新仍隐藏，聊天卡片保留。CodeAI 打开请求核对了 Bot、项目和会话参数，使用模拟响应，未实际连接原应用。完整 Windows 回归、安装验证与发布另验。
+
 2026-12-20 · [v0.2.4-rc.11](../rel002-release-and-issue-workflow/release-v0.2.4-rc.11-20261220.md#rc-发行结果) 签到与桌面会话分开管理，改进 WorkBuddy 启动等待和失败提示。真实厂商账号另验。
 
 ## WorkBuddy 与 TRAE CN 连接详情

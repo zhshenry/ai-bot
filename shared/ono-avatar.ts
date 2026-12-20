@@ -32,3 +32,13 @@ export type OnoBodyId = (typeof ONO_BODY_IDS)[number];
 export function isOnoBody(value: unknown): value is OnoBodyId {
   return (ONO_BODY_IDS as readonly unknown[]).includes(value);
 }
+
+const LEGACY_BODIES: Record<string, OnoBodyId> = {
+  cursor: "ono-ring", blob: "ono-orb", circle: "ono-orb", squircle: "ono-square", capsule: "ono-pill",
+  drop: "ono-drop", shield: "ono-square", hexagon: "ono-hex", diamond: "ono-diamond", star: "ono-star",
+};
+
+export function onoBody(id?: string | null): OnoBodyId | null {
+  if (!id) return "ono-ring";
+  return isOnoBody(id) ? id : LEGACY_BODIES[id] ?? null;
+}

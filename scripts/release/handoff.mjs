@@ -4,9 +4,11 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
+import { ciOutputs, MAIN_SCOPE, WINDOWS_OS } from "../ci-scope.mjs";
 import { command, git, hash, inside, readJson, snapshot, versionFiles, versionlessHash, writeJson } from "./runner-io.mjs";
 import { CONTRACTS, discoverRelatedTests, fullWindowsMatrix, needsDependencyDiscovery, preflightSteps, requiredConsumers } from "./preflight.mjs";
-import { withCapacity, withQueue } from "./handoff-queue.mjs";
+import { contractBatch, suite } from "./handoff-batch.mjs";
+import { checkWeight, withCapacity, withQueue } from "./handoff-queue.mjs";
 import { matchingChecks, reuseCheck, validationInputs, verifyCoverage } from "./handoff-reuse.mjs";
 import { withSnapshot } from "./handoff-snapshot.mjs";
 import { sharedChanges, splitShared } from "./handoff-shared.mjs";
@@ -15,10 +17,14 @@ const commonTests = new Set(Object.values(CONTRACTS).flatMap(group => group.file
 
 function requiredChecks(files, selection) {
   return preflightSteps(files.map(item => item.file), selection.base, selection.platform,
-    files.filter(item => item.object !== null).map(item => item.file), requiredConsumers(selection.relatedTests, selection.windowsMatrix))
+    files.filter(item => item.object !== null).map(item => item.file), requiredConsumers(selection.relatedTests, selection.windowsMatrix),
+    selection.scopedChecks === true)
     .filter(step => step.name === "file-guard" || step.args.includes("vitest") || step.args[0] === "--test")
     .flatMap(step => {
       const argv = [step.command, ...step.args.filter(arg => !arg.startsWith("--reporter="))];
+      if (selection.scopedChecks && argv[0] === "node" && argv[1] === "--test" && argv.length > 3) {
+        argv.splice(2, 0, "--test-concurrency=1");
+      }
       if (!selection.groupContracts || step.name !== "affected-contracts") return [{name: step.name, argv}];
       const tests = argv.slice(4);
       return [tests.filter(file => !commonTests.has(file)), tests.filter(file => commonTests.has(file))]
@@ -26,8 +32,12 @@ function requiredChecks(files, selection) {
     });
 }
 
+export async function createHandoff(options) {
+  const task = await prepareHandoff(options);
+  return task.runChecks(options.reuse ?? []);
+}
 
-export async function createHandoff({ root, input, output, run = command, discover = discoverRelatedTests, reuse = [], workspace = root, coordinate = false }) {
+async function prepareHandoff({ root, input, output, run = command, discover = discoverRelatedTests, workspace = root, coordinate = false, review }) {
   const deferred = input.windowsMatrix !== undefined;
   if (deferred && !fullWindowsMatrix(input.windowsMatrix)) throw new Error("A full Windows matrix is required to defer dependency consumers.");
   if (!/^REL\d{3}$/.test(input.requirement) || !input.scope?.trim() || !Array.isArray(input.files) || !input.files.length ||
@@ -54,28 +64,40 @@ export async function createHandoff({ root, input, output, run = command, discov
     report.shared = await sharedChanges(root, base, input.files);
     const findTests = files => {
       const action = () => discover({root, base, files, reportFile: output});
-      return coordinate ? withQueue(root, "discovery", action) : action();
+      return coordinate ? withQueue(root, "discovery", () => withCapacity(workspace, "medium", action)) : action();
     };
     const relatedTests = !needsDependencyDiscovery(input.files) ? [] : await findTests(input.files);
     if (!Array.isArray(relatedTests) || relatedTests.some(file => typeof file !== "string" || !/\.test\.[cm]?[jt]sx?$/.test(file))) throw new Error("Invalid dependency test selection.");
     for (const file of relatedTests) inside(root, file);
-    report.selection = {base, platform: process.platform, relatedTests, groupContracts: true, ...(deferred ? {windowsMatrix: input.windowsMatrix} : {})};
+    report.selection = {base, platform: process.platform, relatedTests, groupContracts: true, scopedChecks: true,
+      ...(deferred ? {windowsMatrix: input.windowsMatrix} : {})};
     report.environment = {node: process.version, arch: process.arch, workers: Number(process.env.AI_BOT_VITEST_WORKERS) || 1};
     report.requiredChecks = requiredChecks(files, report.selection);
+    review?.(report, input.checks);
     const inputs = await validationInputs(root, report, workspace);
     const {key, family} = inputs;
-    if (coordinate) {
-      const group = hash(JSON.stringify([key, report.requiredChecks]));
-      return await withQueue(workspace, group, async () => {
-        const prior = await withQueue(workspace, family, receipts => receipts);
-        const result = await verify([...reuse, ...prior]);
-        finish();
-        if (result.validationKey) await withQueue(workspace, family, (_, remember) => remember(output));
-        return result;
-      });
+    const contracts = report.requiredChecks.filter(({name, argv}) => name === "affected-contracts" && suite(argv) &&
+      !input.checks.some(check => JSON.stringify(check) === JSON.stringify(argv))).map(row => row.argv);
+    const guard = report.requiredChecks.some(row => row.name === "file-guard");
+    return {key, output, contracts, guard, runChecks, fail};
+
+    async function runChecks(reuse, batch) {
+      try {
+        if (!coordinate) return await verify(reuse, batch);
+        const group = hash(JSON.stringify([key, report.requiredChecks]));
+        return await withQueue(workspace, group, async () => {
+          const prior = await withQueue(workspace, family, receipts => receipts);
+          const result = await verify([...reuse, ...prior], batch);
+          finish();
+          if (result.validationKey) await withQueue(workspace, family, (_, remember) => remember(output));
+          return result;
+        });
+      } catch (error) { fail(error); throw error; }
+      finally { if (!report.finishedAt) finish(); }
     }
-    return await verify(reuse);
-    async function verify(receipts) {
+
+    async function verify(receipts, batch) {
+      if (batch && key !== (await validationInputs(root, report, workspace)).key) throw new Error("Validation inputs changed before batch execution.");
       const saved = await matchingChecks(receipts, inputs, findTests);
       const checks = [...input.checks];
       for (const {argv} of report.requiredChecks) if (!checks.some(check => JSON.stringify(check) === JSON.stringify(argv))) checks.push(argv);
@@ -89,16 +111,21 @@ export async function createHandoff({ root, input, output, run = command, discov
           writeFileSync(resolve(dirname(output), log), "", {flag: "wx"});
           const automatic = report.requiredChecks.find(item => JSON.stringify(item.argv) === JSON.stringify(argv));
           check.automatic = Boolean(automatic && !input.checks.includes(argv));
-          const prior = check.automatic && automatic.name !== "file-guard" && saved(argv, automatic.name);
+          const planned = batch && check.automatic && automatic.name === "affected-contracts" && suite(argv);
+          const prior = !planned && check.automatic && automatic.name !== "file-guard" && saved(argv, automatic.name);
           const execute = (args, target) => {
-            const action = () => run(root, args, target);
-            const heavy = args.some(arg => arg.includes(".e2e.")) || args.filter(arg => /\.(?:test|node-test)\.[cm]?[jt]sx?$/.test(arg)).length > 1;
-            if (!coordinate || !heavy) return action();
-            const reserve = () => withCapacity(workspace, "heavy", action);
+            if (!coordinate) return run(root, args, target);
+            const group = checkWeight(args), queued = Date.now();
+            const reserve = () => withCapacity(workspace, group, () => {
+              (check.scheduling ??= []).push({group, waitMs: Date.now() - queued});
+              return run(root, args, target);
+            });
             return automatic?.name === "affected-contracts" ? withCapacity(root, "affected-contracts", reserve) : reserve();
           };
           const target = resolve(dirname(output), log);
-          if (prior) await reuseCheck(check, prior, target, execute);
+          if (planned) await batch(check, target, execute, saved);
+          else if (prior?.parts) await contractBatch(root, [argv], false)(check, target, execute, saved);
+          else if (prior) await reuseCheck(check, prior, target, execute);
           else await execute(argv, target);
           check.status = "passed";
         }
@@ -116,17 +143,26 @@ export async function createHandoff({ root, input, output, run = command, discov
         report.inputs = inputs;
         report.validationKey = key;
       }
-      else if (report.checks.some(check => check.reused)) throw new Error("Validation inputs changed while reusing checks.");
+      else if (batch || report.checks.some(check => check.reused || check.coverage)) throw new Error("Validation inputs changed while reusing checks.");
       report.status = "passed";
       return report;
     }
-  } catch (error) { report.status = "failed"; report.error = error.message; throw error; }
-  finally { if (!report.finishedAt || report.status === "failed") finish(); }
+  } catch (error) { fail(error); throw error; }
+  function fail(error) {
+    if (report.status === "failed") return;
+    report.status = "failed";
+    report.error = error.message;
+    finish();
+  }
   function finish() {
     report.finishedAt = new Date().toISOString();
     report.elapsedMs = Date.parse(report.finishedAt) - Date.parse(report.startedAt);
     const reused = report.checks.filter(check => check.reused);
     report.reuse = {count: reused.length, originalMs: reused.reduce((sum, check) => sum + check.reused.originalMs, 0)};
+    report.avoided = {files: 0, timed: 0, testMs: 0};
+    for (const check of report.checks) if (check.avoided) {
+      for (const field of Object.keys(report.avoided)) report.avoided[field] += check.avoided[field];
+    }
     writeJson(output, report);
   }
 }
@@ -196,37 +232,85 @@ export async function checkHandoffs({ root, candidate, base, receipts, verifyWin
 
 export async function handoffBatch({root, inputs, output, reuse = [], ...options}) {
   if (!inputs.length) throw new Error("No handoffs to check.");
-  const receipts = [];
-  for (const [index, input] of inputs.entries()) {
-    const receipt = resolve(output, String(index + 1), "receipt.json");
-    await createHandoff({...options, root, input, output: receipt, reuse: [...reuse, ...receipts]});
-    receipts.push(receipt);
+  const tasks = [], completed = [];
+  try {
+    for (const [index, input] of inputs.entries()) {
+      const receipt = resolve(output, String(index + 1), "receipt.json");
+      tasks.push(await prepareHandoff({...options, root, input, output: receipt}));
+    }
+    for (const group of Map.groupBy(tasks, task => task.key).values()) {
+      const requests = group.flatMap(task => task.contracts);
+      const batch = group.length > 1 && requests.length ? contractBatch(root, requests, options.coordinate) : undefined;
+      for (const task of group.sort((a, b) => Number(b.guard) - Number(a.guard))) {
+        await task.runChecks([...reuse, ...completed], batch);
+        completed.push(task.output);
+      }
+    }
+    return tasks.map(task => task.output);
+  } catch (error) {
+    for (const task of tasks) if (!completed.includes(task.output)) task.fail(error);
+    throw error;
   }
-  return receipts;
+}
+
+export function cloudRegression(input) {
+  const {jobs, vitest_matrix: matrix} = ciOutputs(MAIN_SCOPE, WINDOWS_OS);
+  if (!jobs.includes("vitest") || !fullWindowsMatrix(matrix)) throw new Error("Development CI requires a full Windows matrix.");
+  if (input.windowsMatrix !== undefined && !fullWindowsMatrix(input.windowsMatrix)) throw new Error("Invalid Windows matrix.");
+  return {...input, windowsMatrix: input.windowsMatrix ?? matrix};
+}
+
+export function handoffInput(source, flags) {
+  const inputs = [source].flat();
+  const local = flags["local-regression"];
+  if (local && (flags["cloud-regression"] || inputs.some(item => item.windowsMatrix !== undefined))) {
+    throw new Error("--local-regression conflicts with --cloud-regression or windowsMatrix.");
+  }
+  const planned = local ? inputs : inputs.map(cloudRegression);
+  if (flags["split-shared"]) return splitShared(planned);
+  return Array.isArray(source) ? planned : planned[0];
+}
+
+export function localTestReview(allowLarge) {
+  const selected = new Map();
+  return ({requirement, requiredChecks, selection}, extra) => {
+    const add = (name, argv) => {
+      for (const file of argv) {
+        if (/\.(?:test|spec|node-test)\.[cm]?[jt]sx?$/.test(file) && !selected.has(file)) selected.set(file, name);
+      }
+    };
+    for (const {name, argv} of requiredChecks) add(name, argv);
+    for (const argv of extra) add("additional", argv);
+    if (selected.size <= 200) return;
+    const counts = [...Map.groupBy(selected.values(), name => name)].map(([name, files]) => name + "=" + files.length);
+    const mode = selection.windowsMatrix ? "已启用八片，核对必查项与追加检查" : "全本地模式，优先移除 --local-regression";
+    const message = `${requirement} 本批本地选中 ${selected.size} 个唯一测试文件，超过 200（复用前）。${counts.join("，")}。本项发现 ${selection.relatedTests.length} 个关联文件。另见回执 requiredChecks。${mode}。`;
+    if (!allowLarge) throw new Error(message + "确认范围后用新回执路径和 --allow-large-local 继续。");
+    console.warn(message);
+  };
 }
 
 async function main() {
   const { values } = parseArgs({ options: { input: {type: "string"}, report: {type: "string"}, reuse: {type: "string", multiple: true},
-    snapshot: {type: "boolean"}, "split-shared": {type: "boolean"} } });
+    snapshot: {type: "boolean"}, "split-shared": {type: "boolean"}, "cloud-regression": {type: "boolean"},
+    "local-regression": {type: "boolean"}, "allow-large-local": {type: "boolean"} } });
   if (!values.input) throw new Error("Use pnpm release:handoff --input <checklist.json>.");
   const root = resolve(import.meta.dirname, "../..");
   const {developmentStatus} = await import("./status.mjs");
   console.log(await developmentStatus(root));
   const output = resolve(root, values.report ?? `.aibot-scratch/verify-evidence/handoffs/${randomUUID()}/receipt.json`);
   inside(root, relative(root, output).replaceAll("\\", "/"));
-  const source = readJson(resolve(root, values.input));
-  const input = values["split-shared"] ? splitShared(Array.isArray(source) ? source : [source]) : source;
+  const input = handoffInput(readJson(resolve(root, values.input)), values);
   const reuse = (values.reuse ?? []).map(file => inside(root, relative(root, resolve(root, file)).replaceAll("\\", "/")));
   async function verify(directory) {
-    const options = {root: directory, workspace: root, reuse, coordinate: true};
+    const options = {root: directory, workspace: root, reuse, coordinate: true, review: localTestReview(values["allow-large-local"])};
     if (Array.isArray(input)) {
       if (existsSync(output)) throw new Error("Preserve the existing batch.");
       const receipts = await handoffBatch({...options, inputs: input, output: output + ".parts"});
       writeJson(output, {handoffs: receipts.map(file => relative(dirname(output), file).replaceAll("\\", "/"))});
     } else await createHandoff({ ...options, input, output });
   }
-  if (values.snapshot) await withCapacity(root, "snapshot", () =>
-    withSnapshot(root, [...new Set([input].flat().flatMap(item => item.files))], verify));
+  if (values.snapshot) await withSnapshot(root, [...new Set([input].flat().flatMap(item => item.files))], verify);
   else await verify(root);
   console.log(`Checked handoff: ${output}`);
 }

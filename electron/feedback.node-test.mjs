@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FeedbackService } from "./feedback-service.mjs";
 import { FeedbackWelink } from "./feedback-welink.mjs";
+import { formatIssue, redact } from "../scripts/feedback-receiver/payload.mjs";
 import { feedbackChannel } from "./feedback-ipc.mjs";
 import { redactFeedback, feedbackSummary } from "../shared/feedback.mjs";
 import { createReceiver } from "../scripts/feedback-receiver/server.mjs";
@@ -141,4 +142,50 @@ test("AI Bot's real client and local HTTP receiver preserve one UUID and create 
     assert.equal(created, 1); assert.equal(received.product, "ai_bot"); assert.equal(received.feedbackId, id);
     assert.doesNotMatch(JSON.stringify(received), /doNotSend/);
   } finally { await receiver.close(); }
+});
+
+test("desktop and receiver mask identifiers and credentials consistently, including repeated processing", t => {
+  const input = '故障详情 密码：secret 验证码为123456 工号=z12345678 13812345678 192.168.1.2 2001:db8::1234 https://private.example/x?ref=private Bearer key-payload @group \\n C:\\Users\\user name\\private.txt';
+  const clean = redactFeedback(input);
+  assert.doesNotMatch(clean, /secret|123456|138123|192\.168|db8|private|key-payload|user name/);
+  assert.equal(redactFeedback(clean), clean);
+  assert.equal(redact(input), clean);
+  const service = new FeedbackService(fixture(t), "ai_bot", "0.2.4-rc.11");
+  const record = service.prepare(input, "files");
+  assert.doesNotMatch(formatIssue(record.payload).title, /故障详情/);
+  assert.equal(record.payload.diagnostics.logs, undefined);
+});
+
+test("recent diagnostics include only bounded structured fields, with log categories explicitly enabled", t => {
+  const service = new FeedbackService(fixture(t), "ai_bot", "test");
+  const time = new Date().toISOString(), old = new Date(Date.now() - 3600000).toISOString();
+  const events = [
+    { stage: "connector", status: "failed/41ms", tool: "welink", errorCode: "HTTP_503", messageId: "private", time },
+    { stage: "tool-call", status: "completed", tool: "private", errorCode: "private", time },
+    { stage: "ai-request", status: "private", time }, { stage: "routine", status: "queued", time: old }
+  ];
+  const logTails = { server: { tail: `[${time}] timeout private prompt /home/name\n[${old}] crash private\nerror token` } };
+  const basic = service.prepare("test", "chat", [], { events, logTails });
+  assert.equal(basic.payload.diagnostics.logs, undefined);
+  const record = service.prepare("test", "chat", [], { events, logTails, detailed: true });
+  const info = record.payload.diagnostics;
+  assert.equal(info.page, "chat");
+  assert.equal(info.events.at(-2).tool, "welink");
+  assert.match(info.logs, /server .* timeout/);
+  assert.doesNotMatch(JSON.stringify(info), /private|queued|crash|prompt|token/);
+  assert.deepEqual(JSON.parse(service.packageFile(record.payload.feedbackId).data).diagnostics, info);
+  assert.match(service.summary(record.payload.feedbackId, "fixture"), /welink.*HTTP_503/);
+  info.events.push({ ...events[0], status: "failed/12ms" });
+  assert.match(feedbackSummary(record.payload, "fixture"), /HTTP_503 ×2/);
+});
+
+test("expiry cleanup preserves drafts, partial image delivery and uncertain WeLink files", t => {
+  const service = new FeedbackService(fixture(t), "ai_bot", "test");
+  for (const changes of [{}, { status: "submitted" }, { status: "submitted", attachments: [{}] }, { handoff: { fileState: "unconfirmed" } }, { handoff: { fileState: "sent" } }]) {
+    service.save({ ...service.prepare("test", "chat"), createdAt: "2000-01-01T00:00:00Z", ...changes });
+  }
+  service.save({ ...service.prepare("new", "files"), status: "submitted" });
+  assert.equal(service.clearExpired().length, 4);
+  assert.ok(service.list().some(item => item.handoff?.fileState === "unconfirmed"));
+  assert.ok(service.list().some(item => item.payload.description === "new"));
 });

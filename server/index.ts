@@ -220,7 +220,7 @@ import { acceptedSendMatch, sendFingerprint, SendSequencer } from "./send-idempo
 import { EventBus } from "./harness/bus.ts"; import { publicReplyEvent } from "./harness/public-reply.ts";
 import { ENGINE_LIST_REUSE_MS, engineMemory, enginesByUse, ProviderRegistry } from "./harness/registry.ts"; import { afterFirstEngineRead, holdUntilFirstEngineRead } from "./first-engine-read.ts"; import { HANDOFF_BROWSER_NOTE, HANDOFF_BROWSER_ONLY, handoffSurface, StoppedHandoffs, stoppedHandoffResult } from "./host/handoff-browser.ts";
 import { ManagedDesktopProviders } from "./managed-desktop.ts";
-import { mainThread, mainThreadToKeep, wasOldestThread } from "./main-thread.ts"; import { reachThreads } from "./conversation-history.ts"; import { memoryLearningAllowed } from "./memory-learning.ts";
+import { mainThread, mainThreadToKeep, wasOldestThread } from "./main-thread.ts"; import { reachThreads } from "./conversation-history.ts"; import { directCapture, memoryLearningAllowed } from "./memory-learning.ts";
 import { computerKindForResource, ManagedDesktopPolicy, type ComputerKind } from "./managed-policy.ts"; import { nudgeCloudTeamPolicy, remoteAccessPaths, startCloudTeamPolicy, stopCloudTeamPolicy } from "./cloud-team-policy.ts"; import { startCloudTeamRoster, stopCloudTeamRoster } from "./cloud-team-roster.ts"; import { createTeamWelcomeStore } from "./team-welcome.ts"; import { teamOnboarding, teamSignInFor } from "./host/team-join-host.ts";
 import { hostedModelPolicy, HOSTED_MODEL_POLICY_HEADER } from "./hosted-models.ts"; import { directLocalModels, localModelsOnce } from "./local-models-once.ts";
 import { CLOUD_HOME_SECRET_KEYS, CLOUD_IGNORED_KEYS, cloudHomeConfiguration, cloudHomeOffersPlace, cloudHomePlaceRefusal, firstCloudTurnPatch } from "./cloud-home.ts";
@@ -4835,15 +4835,18 @@ const memoryUpkeep = createMemoryUpkeep({
   mayCapture: (botId, threadId) => {
     const room = store.groupByThread(threadId);
     if (cloudGuestDriven(threadId) || historicalWorkspace.thread(threadId)) return false;
-    return !room || roomCaptureAllowed(room, store.bot(teamHost.baseBotId(botId)));
+    if (room) return roomCaptureAllowed(room, store.bot(teamHost.baseBotId(botId)));
+    const base = teamHost.baseBotId(botId);
+    return store.botByThread(threadId)?.id === base && !routines?.runForThread(threadId) && memoryLearningThread(base, threadId)
+      && (!CLOUD_PERSONAL || cloudOwnerOnlyThread(threadId));
   },
-  restoreTurn: (botId, threadId, turnId) => {
+  restoreTurn: (botId, threadId, turnId, sourceId) => {
     if (routines?.runForThread(threadId)) return null;
     const room = store.groupByThread(threadId);
     if (room) return roomCaptureAllowed(room, store.bot(botId)) ? captureRoomTurnFor(threadId, botId, turnId) : null;
     if (store.botByThread(threadId)?.id !== botId) return null;
     if (CLOUD_PERSONAL && !cloudOwnerOnlyThread(threadId)) return null;
-    return captureTurnFor(threadId, turnId);
+    return CLOUD_HOME ? captureTurnFor(threadId, turnId) : directCapture(store.activePath(threadId), turnId, sourceId);
   },
   ...(lendingMemory ? { writing: <T>(botId: string, write: () => T): T => lendingMemory.trustedWrite(botId, write) } : {}),
   conversations: (botId, since, until, cursors) => CLOUD_TEAM ? [] : dreamBatch(store, teamHost.baseBotId(botId), since, (threadId) => !historicalWorkspace.thread(threadId) && !routines?.runForThread(threadId) && memoryLearningThread(teamHost.baseBotId(botId), threadId) && (!CLOUD_PERSONAL || cloudOwnerOnlyThread(threadId)), CLOUD_PERSONAL ? (sender) => cloudProvenOwnerPerson(sender?.id) : undefined, until, cursors),
@@ -4976,10 +4979,11 @@ function captureRoomTurnFor(threadId: string, botId: string, turnId: string): Ca
 
 bus.subscribe((event: RuntimeEvent) => {
   if (shouldIgnoreProviderEvent(event)) return;
-  if (event.type !== "turn.completed" || !event.turnId || !event.ok) return;
+  if (event.type !== "turn.completed" && event.type !== "context.compacted") return;
   try {
     const room = store.groupByThread(event.threadId);
     if (room) {
+      if (event.type !== "turn.completed" || !event.turnId || !event.ok) return;
       if (!roomMemoryCaptureEnabled(cfg) || isInternalTurn(event.threadId) || routines?.runForThread(event.threadId)
         || goalTurns.count(event.threadId)) return;
       const reply = store.activePath(event.threadId).findLast((message) => message.role === "bot" && message.kind === "text" && message.turnId === event.turnId);
@@ -4993,6 +4997,22 @@ bus.subscribe((event: RuntimeEvent) => {
     if (!bot || !upkeepEnabled(bot) || isInternalTurn(event.threadId)
       || isUnattended(bot.id, event.threadId) || routines?.runForThread(event.threadId) || !memoryLearningThread(bot.id, event.threadId)) return;
     if (CLOUD_PERSONAL && !cloudOwnerOnlyThread(event.threadId)) return;
+    if (!CLOUD_HOME) {
+      const owner = directRequestOwners.get(event.threadId);
+      const active = owner?.personLine && !owner.stopped && !owner.automation && owner.generation === directTurnGenerationByThread.get(event.threadId)
+        && (!event.turnId || owner.turnId === event.turnId) ? owner.messageId : undefined;
+      const complete = event.type === "turn.completed" && event.ok;
+      if (event.type === "turn.completed" && (event.stopReason === "interrupted" || personStops.stopped(event.threadId, event.turnId))) return;
+      if (active || (complete && event.turnId)) {
+        const path = store.activePath(event.threadId);
+        const turn = (complete && event.turnId ? directCapture(path, event.turnId, active) : null)
+          ?? (active ? directCapture(path, "", active) : null);
+        if (turn) memoryUpkeep.noteTurn(bot.id, event.threadId, turn);
+      }
+      if (event.type === "context.compacted") memoryUpkeep.compacted(event.threadId);
+      return;
+    }
+    if (event.type !== "turn.completed" || !event.turnId || !event.ok) return;
     const turn = captureTurnFor(event.threadId, event.turnId);
     if (turn) memoryUpkeep.noteTurn(teamHost.layer(bot.id, event.threadId), event.threadId, teamHost.ownTurn(event.threadId) ? { ...turn, owner: true } : turn);
   } catch (error) {
@@ -6696,6 +6716,10 @@ const { replayInputs, sessionConfigFor, nextTurnResumes } = createResumeCheck({ 
   externalMarker: (lastInstanceId) => isExternalContextMarker(lastInstanceId) ? lastInstanceId : undefined, strictResume: (instanceId) => registry.get(instanceId)?.adapter.capabilities.strictResume === true, currentBot: (botId, threadId) => store.projectBotForTask(botId, threadId) });
 const compactConversation = createConversationCompaction({
   store, context: () => cfg.context, directContext, latestCompaction,
+  compacted: threadId => {
+    try { memoryUpkeep.compacted(threadId); }
+    catch (error) { console.warn(`memory upkeep: could not resume pending capture: ${(error as Error).message}`); }
+  },
   nativeCompactTokens: (instance, model) => nativeCompactTokens(instance, model),
   engineCompactionOn: (instance) => instance.driverKind !== "claudeAgent" || !claudeCompactionDisabled({ ...process.env, ...cfg.instances?.[instance.instanceId]?.environment }),
   engineCompact: (target, signal, check) => warmSummaries.compactNow(target, signal, check),

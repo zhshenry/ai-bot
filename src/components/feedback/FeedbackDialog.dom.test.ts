@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import { feedbackSnapshot, trackFeedbackFrame, trackFeedbackRequest } from "../../lib/feedback-events";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -31,6 +32,8 @@ beforeEach(() => {
   vi.stubGlobal("URL", class extends URL { static createObjectURL = vi.fn(() => "blob:fixture"); static revokeObjectURL = vi.fn(); });
   setLocale("en"); closed.mockReset(); send.mockReset(); images.mockReset(); files = []; saved = undefined; sequence = 0;
   bridge = {
+    remove: vi.fn(async () => {}),
+    clearExpired: vi.fn(async () => []),
     checkLogin: vi.fn(async (): Promise<FeedbackLoginState> => ({ phase: "ready", message: "fixture ready" })),
     login: vi.fn(async (): Promise<FeedbackLoginState> => ({ phase: "waiting", message: "fixture waiting" })),
     cancelLogin: vi.fn(async (): Promise<FeedbackLoginState> => ({ phase: "cancelled", message: "fixture cancelled" })),
@@ -347,4 +350,35 @@ it("allows preview again after deleting one of 100 local records", async () => {
   expect(records).toHaveLength(99);
   await click(t("feedback.new")); await click(t("feedback.preview"));
   expect(bridge.prepare).toHaveBeenCalledTimes(2);
+});
+
+it("captures AI and connector outcomes without identifiers, model output, query strings or tool input", () => {
+  const base = { eventId: "private-event", threadId: "private-thread", provider: "codex", turnId: "private-turn", createdAt: new Date().toISOString() };
+  trackFeedbackFrame({ kind: "runtime", event: { ...base, type: "turn.started" } });
+  trackFeedbackFrame({ kind: "runtime", event: { ...base, type: "item.started", itemType: "tool", itemId: "private-id", title: "WeLink private", input: "private" } });
+  trackFeedbackFrame({ kind: "runtime", event: { ...base, type: "item.completed", itemType: "tool", itemId: "private-id", ok: false, output: "private" } });
+  trackFeedbackFrame({ kind: "runtime", event: { ...base, type: "runtime.error", message: "private" } });
+  trackFeedbackRequest("/api/native-office/welink?private", Date.now(), 503);
+  const result = JSON.stringify(feedbackSnapshot());
+  expect(result).not.toContain("private");
+  for (const label of ["ai-request", "tool-call", "RUNTIME", "welink", "HTTP_503"]) expect(result).toContain(label);
+  for (let i = 0; i < 110; i++) trackFeedbackRequest("/api/private", Date.now(), 500);
+  expect(feedbackSnapshot()).toHaveLength(100);
+});
+
+it("only includes optional diagnostics when selected and never queries an online receipt for a WeLink delivery", async () => {
+  vi.mocked(bridge.delivery).mockResolvedValue({ ...online, channel: "welink", company: true, cliAvailable: true, cliPath: "D:/fixture/welink-cli.exe" });
+  await render(); await type("Fixture");
+  await click(t("feedback.privacyShort"));
+  const checkbox = document.querySelector<HTMLInputElement>(".feedback-log-option input")!;
+  expect(checkbox.checked).toBe(false);
+  await act(async () => checkbox.click());
+  await click(t("feedback.preview"));
+  expect(vi.mocked(bridge.prepare).mock.calls[0][3]).toMatchObject({ detailed: true, internalOnly: true });
+  send.mockImplementation(async () => ({ ...saved!, handoff: { state: "sent", fileState: "sent", receiver: "fixture", packagePath: "" } }));
+  await click(t("feedback.send"));
+  expect(document.body.textContent).toContain(t("feedback.fullSent"));
+  expect(button(t("feedback.refresh"))).toBeUndefined();
+  await click(t("feedback.done"));
+  expect(bridge.refresh).not.toHaveBeenCalled();
 });

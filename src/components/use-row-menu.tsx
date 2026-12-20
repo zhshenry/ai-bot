@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import type { LucideIcon } from "lucide-react";
+import { createPortal } from "react-dom";
 import { usePopoverDismiss } from "@/hooks/use-popover-dismiss";
 import { Layer } from "./Layer";
 import { useHeldMenuMotion } from "./MenuMotion";
@@ -16,7 +17,7 @@ export interface RowMenuItem {
 }
 
 export function useRowMenu(label: string, items: readonly RowMenuItem[]) {
-  const [menu, setMenu] = useState<{ left: number; top: number } | null>(null);
+  const [menu, setMenu] = useState<{ left: number; top: number; dialog: HTMLDialogElement | null } | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const entry = useRef<HTMLElement | null>(null);
   const motion = useHeldMenuMotion(menu);
@@ -24,7 +25,7 @@ export function useRowMenu(label: string, items: readonly RowMenuItem[]) {
   const show = (row: HTMLElement, left: number, top: number) => {
     if (items.length === 0) return;
     entry.current = row.querySelector("button");
-    setMenu({ left, top });
+    setMenu({ left, top, dialog: row.closest("dialog") });
   };
   usePopoverDismiss(menu !== null, menuRef, closeToEntry);
   useLayoutEffect(() => {
@@ -60,8 +61,7 @@ export function useRowMenu(label: string, items: readonly RowMenuItem[]) {
     },
   };
 
-  const node = motion.shown && motion.value ? (
-    <Layer>
+  const content = motion.shown && motion.value ? (
       <div ref={menuRef} role="menu" aria-label={label} {...motion.exitProps}
         style={{ left: motion.value.left, top: motion.value.top }} className={`fixed z-50 w-[200px] max-w-[calc(100vw-16px)] ${MENU_SHEET} ${motion.className}`}
         onContextMenu={event => { event.preventDefault(); event.stopPropagation(); }}
@@ -78,8 +78,8 @@ export function useRowMenu(label: string, items: readonly RowMenuItem[]) {
           </button>
         ))}
       </div>
-    </Layer>
   ) : null;
 
+  const node = content && (motion.value?.dialog ? createPortal(content, motion.value.dialog) : <Layer>{content}</Layer>);
   return { trigger, node };
 }

@@ -208,7 +208,7 @@ export function createBotCreateRoutes(deps: BotCreateRouteDeps): RouteHandler {
       // Checked again beside the synchronous write: an await above let another request take the same id.
       if (kept.id && "error" in keptBotIds(kept, store)) return json(res, 409, { error: "a bot with this id already exists here" });
       // A bot moved in from another computer keeps its own look; a new one named no look starts in a fresh one.
-      const look = kept.id || settings.color || settings.mascotBody ? undefined : freshLook(store.bots);
+      const look = kept.id || settings.avatarUrl || settings.mascotBody !== undefined ? undefined : freshLook(store.bots);
       const bot = store.createBot({ ...profile.patch, soul: settings.soul, section, modelSelection: selection,
         toolScope: settings.toolScope ?? undefined, color: settings.color ?? look?.color, mascotBody: settings.mascotBody ?? look?.mascotBody,
         ...(deps.team && creator ? { createdBy: creator } : {}), ...(reportsTo ? { reportsTo } : {}),

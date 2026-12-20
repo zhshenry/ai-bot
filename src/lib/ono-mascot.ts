@@ -1,15 +1,6 @@
 import type { MausColor, MausState, MausMotion } from "./mascot";
-import { botAvatarColors, isOnoBody, type OnoBodyId } from "../../shared/ono-avatar";
-
-const LEGACY_BODIES: Record<string, OnoBodyId> = {
-  cursor: "ono-ring", blob: "ono-orb", circle: "ono-orb", squircle: "ono-square", capsule: "ono-pill",
-  drop: "ono-drop", shield: "ono-square", hexagon: "ono-hex", diamond: "ono-diamond", star: "ono-star",
-};
-
-export function onoBody(id?: string | null): OnoBodyId | null {
-  if (!id) return "ono-ring";
-  return isOnoBody(id) ? id : LEGACY_BODIES[id] ?? null;
-}
+import { botAvatarColors } from "../../shared/ono-avatar";
+export { onoBody } from "../../shared/ono-avatar";
 
 export const ONO_COLORS = ["blue", "cyan", "teal", "green", "yellow", "orange", "coral", "pink", "purple", "silver"] as const satisfies readonly MausColor[];
 

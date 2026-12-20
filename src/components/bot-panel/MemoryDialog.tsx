@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from "react";
 import { BrushCleaning, CheckCircle2, Undo2 } from "lucide-react";
-import type { MemoryCleanup } from "../../../shared/memory-review";
+import type { MemoryCleanup, MemoryReviewGroup } from "../../../shared/memory-review";
 import { api, ApiError } from "@/state/store";
 import { cn } from "@/lib/cn";
 import { t } from "@/lib/i18n";
@@ -24,8 +24,8 @@ function BotMemoryDialog({ bot, derived, onClose }: PageContext & { onClose: () 
   const active = sharedAvailable ? scope : "bot";
   const scopes = ["bot", "all"] as const;
   const [editing, setEditing] = useState(false);
-  const [reviewing, setReviewing] = useState(false);
-  const [cleanup, setCleanup] = useState<MemoryCleanup | null>(null);
+  const [reviewing, setReviewing] = useState<boolean | "details">(false);
+  const [cleanup, setCleanup] = useState<(MemoryCleanup & { groups: MemoryReviewGroup[] }) | null>(null);
   const [undoing, setUndoing] = useState(false);
   const [error, setError] = useState("");
   const canReview = sharedAvailable && bot.memoryEnabled !== false && active === "bot" && !editing;
@@ -54,7 +54,7 @@ function BotMemoryDialog({ bot, derived, onClose }: PageContext & { onClose: () 
     }
   }
 
-  if (reviewing && canReview) return <MemoryReview bot={bot} onClose={onClose} finish={result => {
+  if (reviewing && canReview) return <MemoryReview bot={bot} details={reviewing === "details" ? cleanup?.groups : undefined} onClose={onClose} finish={result => {
     if (result) setCleanup(result);
     setError("");
     setReviewing(false);
@@ -63,7 +63,10 @@ function BotMemoryDialog({ bot, derived, onClose }: PageContext & { onClose: () 
   return <BotInstructionsDialog bot={bot} title={t("botPanel.memoryRow")} onClose={() => leave(onClose)} onEscape={() => guard.leave ? guard.leave() : onClose()} hideFooter={editing}
     description={canReview && cleanup && <span role="status" className="flex flex-wrap items-center gap-2">
       <CheckCircle2 size={16} className="text-accent-text" />
-      {error || t(cleanup.hidden ? "memoryReview.doneHidden" : "memoryReview.done", { count: cleanup.removed })}
+      {error || (cleanup.edited ? t("memoryReview.edited", { count: cleanup.edited, removed: cleanup.removed })
+        : t(cleanup.hidden ? "memoryReview.doneHidden" : "memoryReview.done", { count: cleanup.removed }))}
+      {!error && cleanup.remaining != null && <span>{t("memoryReview.remaining", { count: cleanup.remaining })}</span>}
+      <button type="button" className="text-accent-text hover:underline" disabled={undoing} onClick={() => setReviewing("details")}>{t("memoryReview.details")}</button>
       <button type="button" className="inline-flex items-center gap-1 text-accent-text hover:underline" disabled={undoing} onClick={undo}><Undo2 size={15} />{t("common.undo")}</button>
     </span>}
     className="h-[min(760px,calc(100dvh-2rem))]"

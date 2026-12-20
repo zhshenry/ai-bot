@@ -112,10 +112,6 @@ export function TriggerCard({ card, threadId, grouped }: { card: OptionCardData;
           </details> : undoButton}
         </div>
       </footer>
-      {!grouped && card.routineRequest && card.subtitle && <details className="mt-2 text-[13px] text-ink-secondary">
-        <summary className="cursor-pointer">{t("approval.applied.details")}</summary>
-        <p className="mt-1 whitespace-pre-wrap break-words">{card.subtitle}</p>
-      </details>}
       {(error || actions.error) && <div role="alert" className="mt-2 text-[13px] leading-5 text-warning">{error ?? actions.error}</div>}
       {/* On the page, not in the transcript: the transcript's scroller would clip it and the composer would cover Save. */}
       {editing && createPortal(

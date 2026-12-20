@@ -104,6 +104,22 @@ describe("the v1 live client", () => {
     return { client, post, handlers, source };
   }
 
+  it("delivers idle reminders without an ownership change and renews only this viewer's hold", () => {
+    const { client, post, handlers, source } = open();
+    source.emit("ready", { viewerId: "v1" });
+    const held = { held: true, owned: true, controlling: true };
+    source.emit("control", held);
+    source.emit("control", { ...held, idleReminder: true });
+    expect(handlers.onControl).toHaveBeenLastCalledWith(expect.objectContaining({ controller: "you", idleReminder: true }));
+    expect(client.send({ type: "takeControl", keep: true })).toBe(true);
+    expect(post).toHaveBeenCalledWith({ type: "take" }, "v1");
+    source.emit("control", held);
+    expect(handlers.onControl).toHaveBeenCalledTimes(3);
+    source.emit("control", { ...held, owned: false, controlling: false, idleReminder: true });
+    expect(handlers.onControl).toHaveBeenLastCalledWith(expect.not.objectContaining({ idleReminder: true }));
+    expect(client.send({ type: "takeControl", keep: true })).toBe(false);
+  });
+
   it("connects to the bot's live view, shows its frames and acknowledges each one", () => {
     const { post, handlers, source } = open();
     expect(source.url).toBe("/api/bots/pepper/browser/live?selects=1");

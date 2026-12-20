@@ -32,7 +32,7 @@ export interface FeedbackPayload {
   product: FeedbackProduct;
   appVersion: string;
   description: string;
-  diagnostics: { platform: string; arch: string; osVersion: string; electronVersion: string; nodeVersion: string; page: string; events: FeedbackEvent[] };
+  diagnostics: { platform: string; arch: string; osVersion: string; electronVersion: string; nodeVersion: string; page: string; events: FeedbackEvent[]; logs?: string };
 }
 export type FeedbackRecord = {
   payload: FeedbackPayload;
@@ -43,10 +43,13 @@ export type FeedbackRecord = {
   error?: string;
   attachments?: FeedbackAttachment[];
   images?: { count: number; status: 'pending' | 'submitted' | 'failed' | 'expired'; expiresAt: string };
-  handoff?: { state: 'saved' | 'sending' | 'sent' | 'unconfirmed'; receiver: string; packagePath: string; error?: string; sentParts?: number; totalParts?: number };
+  internalOnly?: boolean;
+  handoff?: { fileState?: 'sending' | 'sent' | 'failed' | 'unconfirmed' | 'manual'; state: 'saved' | 'sending' | 'sent' | 'unconfirmed'; receiver: string; packagePath: string; error?: string; sentParts?: number; totalParts?: number };
 };
 export interface FeedbackBridge {
-  prepare(description: string, page: string, images?: FeedbackImageUpload[]): Promise<FeedbackRecord>;
+  prepare(description: string, page: string, images?: FeedbackImageUpload[], options?: { events: FeedbackEvent[]; detailed: boolean; internalOnly?: boolean }): Promise<FeedbackRecord>;
+  remove(id: string): Promise<void>;
+  clearExpired(): Promise<FeedbackRecord[]>;
   images(id: string): Promise<FeedbackImageContent[]>;
   list(): Promise<FeedbackRecord[]>;
   delete(id: string): Promise<FeedbackRecord[]>;
@@ -71,5 +74,5 @@ export interface FeedbackBridge {
 export function feedbackStatus(record: FeedbackRecord): string;
 export function redactFeedback(value: string): string;
 export function feedbackEvents(events: FeedbackEvent[]): FeedbackEvent[];
-export function feedbackSummary(payload: FeedbackPayload, receiver: string, attachments?: readonly { name: string }[]): string;
+export function feedbackSummary(payload: FeedbackPayload, receiver: string, attachments?: readonly { name: string }[], autoFile?: boolean): string;
 export function feedbackMessageParts(summary: string): string[];

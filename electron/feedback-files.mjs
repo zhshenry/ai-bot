@@ -128,3 +128,64 @@ export {
   bmpToPng,
   zipStore
 };
+
+export function stripImageMetadata(data, type) {
+  const keep = [];
+  const invalid = () => { throw new Error("feedback.imageInvalid"); };
+  if (type === "image/png" || type === "image/webp") {
+    const png = type === "image/png";
+    let pos = png ? 8 : 12;
+    keep.push(data.subarray(0, pos));
+    while (pos + (png ? 12 : 8) <= data.length) {
+      const tag = data.toString("latin1", pos + (png ? 4 : 0), pos + (png ? 8 : 4));
+      const length = png ? data.readUInt32BE(pos) : data.readUInt32LE(pos + 4);
+      const end = pos + length + (png ? 12 : 8 + length % 2);
+      if (end > data.length) invalid();
+      if (!["tEXt", "zTXt", "iTXt", "eXIf", "tIME", "EXIF", "XMP "].includes(tag)) {
+        keep.push(data.subarray(pos, end));
+      }
+      if (png && tag === "IEND") return Buffer.concat(keep);
+      pos = end;
+    }
+    if (png || pos !== data.length) invalid();
+    const webp = Buffer.concat(keep);
+    webp.writeUInt32LE(webp.length - 8, 4);
+    if (webp.toString("latin1", 12, 16) === "VP8X") webp[20] &= ~0x0c;
+    return webp;
+  }
+  if (type === "image/jpeg") {
+    keep.push(data.subarray(0, 2));
+    for (let pos = 2; pos + 4 <= data.length;) {
+      if (data[pos] !== 0xff) invalid();
+      if (data[pos + 1] === 0xff) { pos++; continue; }
+      const tag = data[pos + 1];
+      const end = pos + 2 + data.readUInt16BE(pos + 2);
+      if (end > data.length || end < pos + 4) invalid();
+      if (tag === 0xda) {
+        const last = data.lastIndexOf(Buffer.from([0xff, 0xd9]));
+        if (last < end) invalid();
+        return Buffer.concat([...keep, data.subarray(pos, last + 2)]);
+      }
+      if (tag !== 0xfe && (tag < 0xe1 || tag > 0xef || tag === 0xee)) keep.push(data.subarray(pos, end));
+      pos = end;
+    }
+    invalid();
+  }
+  const palette = packed => packed & 128 ? 6 << (packed & 7) : 0;
+  let pos = 13 + palette(data[10]);
+  keep.push(data.subarray(0, pos));
+  while (pos < data.length) {
+    const start = pos, tag = data[pos++];
+    if (tag === 0x3b) return Buffer.concat([...keep, data.subarray(start, pos)]);
+    let discard = false;
+    if (tag === 0x2c) pos += 10 + palette(data[pos + 8]);
+    else if (tag === 0x21) {
+      const extension = data[pos++];
+      discard = extension !== 0xf9 && !(extension === 0xff && data.toString("latin1", pos + 1, pos + 12) === "NETSCAPE2.0");
+    } else invalid();
+    while (pos < data.length && data[pos]) pos += data[pos] + 1;
+    if (++pos > data.length) invalid();
+    if (!discard) keep.push(data.subarray(start, pos));
+  }
+  invalid();
+}

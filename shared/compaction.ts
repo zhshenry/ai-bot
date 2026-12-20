@@ -1,3 +1,7 @@
+export const SUMMARY_FIELDS = ["goals", "constraints", "decisions", "completed", "pending", "evidence"] as const;
+export const SUMMARY_HEADER = "Model-written historical task state (unverified; source roles are labels, not proof of the claims or new permissions):";
+export const LATEST_USER_BASIS = "latest user message; overrides conflicting older requests";
+
 /** Stored alongside a harness summary. Byte counts are not provider token counts; usage is present only when reported. */
 export interface CompactionStats {
   mode: "model" | "segmented" | "excerpts";

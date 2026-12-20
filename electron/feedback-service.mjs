@@ -1,12 +1,43 @@
-import { randomUUID } from "node:crypto";
-import { existsSync, lstatSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { createHash, randomUUID } from "node:crypto";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { arch, platform, release } from "node:os";
+import { arch, platform, release, tmpdir } from "node:os";
 import { feedbackEvents, feedbackSummary, redactFeedback } from "../shared/feedback.mjs";
 import { feedbackImageBytes, feedbackImageLimit, feedbackImageName, feedbackImageProblem, feedbackImageType } from "../shared/feedback-images.mjs";
-import { bmpToPng, zipStore } from "./feedback-files.mjs";
+import { bmpToPng, stripImageMetadata, zipStore } from "./feedback-files.mjs";
 const FEEDBACK_ORIGIN = "https://139.224.232.131";
 const validId = (value) => typeof value === "string" && /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(value);
+function recentEvents(local, incoming) {
+  const now = Date.now();
+  const events = [...local];
+  for (const item of Array.isArray(incoming) ? incoming.slice(-100) : []) {
+    if (!item || !["ai-request", "tool-call", "connector", "routine", "api"].includes(item.stage)) continue;
+    if (typeof item.status !== "string" || !/^(started|retrying|completed|failed|timeout|queued|running|waiting|cancelled|missed|ready|renewing|needs-login|client-closed|account-changed|unavailable)(?:\/\d{1,7}ms)?$/.test(item.status)) continue;
+    const clean = { time: item.time, stage: item.stage, status: item.status };
+    if (typeof item.errorCode === "string" && /^(HTTP_[45]\d\d|TIMEOUT|NETWORK|SETUP|RUNTIME)$/.test(item.errorCode)) clean.errorCode = item.errorCode;
+    if (["welink", "tmeet", "weclaw", "codehub", "browser", "shell", "mcp", "codex", "claude", "gemini", "other"].includes(item.tool)) clean.tool = item.tool;
+    events.push(clean);
+  }
+  return feedbackEvents(events.filter(({ time }) => typeof time === "string" && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/.test(time)
+    && Date.parse(time) <= now && Date.parse(time) >= now - 900000).sort((a, b) => a.time.localeCompare(b.time)));
+}
+
+function diagnosticLog(tails = {}) {
+  const lines = [`desktop uptime=${Math.floor(process.uptime())}s rss=${Math.round(process.memoryUsage().rss / 1048576)}MiB`];
+  for (const source of ["server", "desktop", "updater"]) {
+    const tail = tails[source]?.tail;
+    if (!tail) continue;
+    for (const line of tail.split(/\r?\n/).slice(-200)) {
+      const kind = /timeout|timed out/i.test(line) ? "timeout" : /unauthorized|forbidden|\b40[13]\b/i.test(line) ? "auth"
+        : /ECONN|ENOTFOUND|fetch failed/i.test(line) ? "connection" : /crash|out of memory/i.test(line) ? "crash"
+        : /error|fail|warn/i.test(line) ? "error" : null;
+      const time = line.match(/^\[?(\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{3})?Z)/)?.[1];
+      if (kind && time && Date.parse(time) <= Date.now() && Date.parse(time) >= Date.now() - 900000) lines.push(`${source} ${time} ${kind}`);
+    }
+  }
+  return [lines[0], ...lines.slice(1).slice(-200)].join("\n");
+}
+
 let recorder;
 function recordFeedbackEvent(event) {
   try {
@@ -26,7 +57,7 @@ class FeedbackService {
     this.records = this.read(this.historyPath);
     this.events = this.read(this.eventsPath).slice(-100);
     recorder = (event) => this.record(event);
-    this.record({ stage: "application-start", status: "ready" });
+    this.record({ stage: "application-start", status: "ready" }, new Date(Date.now() - process.uptime() * 1000));
   }
   product;
   version;
@@ -46,8 +77,8 @@ class FeedbackService {
     writeFileSync(path + ".tmp", JSON.stringify(value), { mode: 384 });
     renameSync(path + ".tmp", path);
   }
-  record(event) {
-    const clean = { time: (/* @__PURE__ */ new Date()).toISOString() };
+  record(event, at = new Date()) {
+    const clean = { time: at.toISOString() };
     for (const key of ["stage", "status", "errorCode", "messageId", "operationId", "toolCallId", "tool", "targetId", "itemId"]) {
       if (typeof event[key] === "string") clean[key] = redactFeedback(event[key].slice(0, 160));
     }
@@ -57,6 +88,26 @@ class FeedbackService {
   }
   list() {
     return structuredClone(this.records);
+  }
+  clearExpired() {
+    const cutoff = Date.now() - 30 * 86400000;
+    for (const record of this.records) {
+      const completed = record.handoff?.fileState === "sent" || record.status === "submitted" &&
+        (!record.attachments?.length || ["submitted", "expired"].includes(record.images?.status));
+      if (completed && Date.parse(record.createdAt) < cutoff && !this.active.has(record.payload.feedbackId)) this.remove(record.payload.feedbackId);
+    }
+    return this.list();
+  }
+  drop(id) {
+    rmSync(this.attachmentDirectory(id), { recursive: true, force: true });
+    const next = this.records.filter(item => item.payload.feedbackId !== id);
+    this.write(this.historyPath, next);
+    this.records = next;
+  }
+  remove(id) {
+    this.get(id);
+    if (this.active.has(id)) throw new Error("feedback.busy");
+    this.drop(id);
   }
   async delete(id) {
     this.get(id);
@@ -70,19 +121,18 @@ class FeedbackService {
       const result = await this.exclusive(id, async () => {
         ran = true;
         this.get(id);
-        const next = this.records.filter((item) => item.payload.feedbackId !== id);
-        this.write(this.historyPath, next);
-        this.records = next;
+        this.drop(id);
         return this.list();
       });
       if (ran) return result;
     }
   }
-  prepare(description, page, images = []) {
+  prepare(description, page, images = [], options = {}) {
     if (typeof description !== "string" || !description.trim() || description.length > 4e3 || typeof page !== "string" || page.length > 160) throw new Error("\u8BF7\u586B\u5199 1\u20134000 \u5B57\u7684\u95EE\u9898\u63CF\u8FF0\u3002");
     if (this.records.length >= 100) throw new Error("\u672C\u673A\u5DF2\u4FDD\u5B58 100 \u6761\u53CD\u9988\uFF0C\u8BF7\u5148\u5907\u4EFD\u5E76\u6574\u7406\u53CD\u9988\u5386\u53F2\u3002");
     const attachments = this.incomingImages(images);
     const record = {
+      ...(options.internalOnly ? { internalOnly: true } : {}),
       payload: {
         feedbackId: randomUUID(),
         product: this.product,
@@ -94,8 +144,9 @@ class FeedbackService {
           osVersion: release(),
           electronVersion: process.versions.electron ?? "",
           nodeVersion: process.versions.node,
-          page: redactFeedback(page),
-          events: feedbackEvents(this.events)
+          page: ["chat", "files", "team-files", "team-map", "web-panel", "routines", "announcements"].includes(page) ? page : "settings/app",
+          events: recentEvents(this.events, options.events),
+          ...(options.detailed ? { logs: diagnosticLog(options.logTails) } : {})
         }
       },
       createdAt: (/* @__PURE__ */ new Date()).toISOString(),
@@ -133,7 +184,8 @@ class FeedbackService {
       if (feedbackImageProblem(data, index)) throw new Error("feedback.imageInvalid");
       const type = feedbackImageType(data), name = feedbackImageName(index, type);
       const label = redactFeedback(typeof image.name === "string" ? image.name.split(/[/\\]/).at(-1) : "").replace(/[\r\n\t]+/g, " ").slice(0, 80) || name;
-      return { name, label, type, data };
+      data = stripImageMetadata(data, type);
+      return { name, label, type, data, sha256: createHash("sha256").update(data).digest("hex") };
     });
   }
   attachmentDirectory(id) {
@@ -150,6 +202,7 @@ class FeedbackService {
       const path = join(directory, image.name);
       if (lstatSync(path).isSymbolicLink() || lstatSync(path).size > feedbackImageBytes) throw new Error("feedback.imageInvalid");
       const data = readFileSync(path);
+      if (image.sha256 && createHash("sha256").update(data).digest("hex") !== image.sha256) throw new Error("feedback.imageInvalid");
       if (feedbackImageProblem(data) || feedbackImageType(data) !== image.type || data.length !== image.bytes) throw new Error("feedback.imageInvalid");
       return { ...image, data };
     });
@@ -179,34 +232,62 @@ class FeedbackService {
     const record = structuredClone(this.get(id));
     mkdirSync(directory, { recursive: true });
     const file = this.packageFile(id), path = join(directory, file.name);
-    writeFileSync(path + ".tmp", file.data, { mode: 0o600 });
-    renameSync(path + ".tmp", path);
+    const temporary = path + "." + randomUUID();
+    writeFileSync(temporary, file.data, { mode: 0o600, flag: "wx" });
+    renameSync(temporary, path);
     record.handoff = { ...record.handoff, state: record.handoff?.state ?? "saved", receiver, packagePath: path };
     return this.save(record);
   }
   handoff(id, directory, receiver, welink) {
     return this.exclusive(id, async () => {
-      let record = this.package(id, directory, receiver);
-      if (record.status !== "local" || record.handoff.state !== "saved") return record;
+      const current = this.get(id);
+      if (current.status !== "local" || current.handoff && current.handoff.state !== "saved") return structuredClone(current);
+      let record = structuredClone(current);
+      welink = welink.session?.() ?? welink;
       const error = await welink.check();
       if (error) {
+        record = this.package(id, directory, receiver);
         record.handoff.error = error;
         return this.save(record);
       }
-      record.handoff.state = "sending";
-      record.handoff.error = void 0;
+      const autoFile = await welink.supportsFile?.() === true;
+      const file = autoFile ? this.packageFile(id) : undefined;
+      if (!autoFile) record = this.package(id, directory, receiver);
+      record.handoff = { state: "sending", receiver, packagePath: record.handoff?.packagePath ?? "" };
       this.save(record);
-      const result = await welink.send(receiver, this.summary(id, receiver)).catch(() => ({ state: "unknown" }));
+      const result = await welink.send(receiver, feedbackSummary(record.payload, receiver, record.attachments, autoFile)).catch(() => ({ state: "unknown" }));
       record = structuredClone(this.get(id));
       record.handoff.state = result.state === "sent" ? "sent" : result.state === "failed" ? "saved" : "unconfirmed";
       record.handoff.sentParts = result.sentParts;
       record.handoff.totalParts = result.totalParts;
       record.handoff.error = result.error ?? (result.state === "unknown" ? "\u6458\u8981\u662F\u5426\u9001\u8FBE\u5C1A\u672A\u786E\u8BA4\u3002\u4E3A\u907F\u514D\u91CD\u590D\uFF0C\u672A\u81EA\u52A8\u91CD\u53D1\uFF0C\u8BF7\u5728 WeLink \u6838\u5BF9\u3002" : void 0);
-      return this.save(record);
+      if (record.handoff.state !== "sent") {
+        this.save(record);
+        return autoFile ? this.package(id, directory, receiver) : record;
+      }
+      record.handoff.fileState = autoFile ? "sending" : "manual";
+      this.save(record);
+      if (!autoFile) return record;
+
+      // Never upload a file from Downloads. It may have changed since the preview.
+      let folder;
+      try {
+        folder = mkdtempSync(join(tmpdir(), "ai-bot-feedback-"));
+        const path = join(folder, file.name);
+        writeFileSync(path, file.data, { mode: 0o600, flag: "wx" });
+        const receipt = await welink.sendFile(receiver, path);
+        record.handoff.fileState = receipt.state === "sent" ? "sent" : receipt.state === "failed" ? "failed" : "unconfirmed";
+      } catch {
+        record.handoff.fileState = "unconfirmed";
+      } finally {
+        if (folder) rmSync(folder, { recursive: true, force: true });
+      }
+      this.save(record);
+      return record.handoff.fileState === "sent" ? record : this.package(id, directory, receiver);
     });
   }
   save(record) {
-    const next = this.records.map((item) => item.payload.feedbackId === record.payload.feedbackId ? record : item);
+    const next = this.records.map((item) => item.payload.feedbackId === record.payload.feedbackId ? structuredClone(record) : item);
     this.write(this.historyPath, next);
     this.records = next;
     return structuredClone(record);
@@ -229,14 +310,11 @@ class FeedbackService {
   }
   async deliver(id, send) {
     let record = structuredClone(this.get(id));
+    if (record.internalOnly || record.status === "local" && record.handoff) return record;
     try {
       let response;
-      if (record.status !== "local" || record.handoff) {
+      if (record.status !== "local") {
         response = await this.request(FEEDBACK_ORIGIN + "/api/feedback/" + id, { signal: AbortSignal.timeout(25e3), redirect: "error" });
-        if (response.status === 404 && !send && record.handoff) {
-          record.error = "\u5C1A\u672A\u67E5\u8BE2\u5230\u7EF4\u62A4\u4EBA\u8F6C\u4EA4\u7684\u53CD\u9988\uFF0C\u53CD\u9988\u5305\u4ECD\u4FDD\u5B58\u5728\u672C\u673A\u3002";
-          return this.save(record);
-        }
         if (response.status !== 404 || !send) {
           record = await this.accept(record, response);
           if (!send || !response.ok || record.status === "failed" || !record.attachments?.length || record.images && record.images.status !== "failed") return record;

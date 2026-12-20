@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowUpRight, BriefcaseBusiness, CheckCircle2, ChevronRight, CircleAlert, CircleDashed, CirclePause, Clock3, LoaderCircle, SquareTerminal, X } from "lucide-react";
+import { ArrowUpRight, BriefcaseBusiness, CheckCircle2, ChevronRight, CircleAlert, CircleDashed, CirclePause, Clock3, Copy, EyeOff, LoaderCircle, MessageCircle, MessageSquareText, SquareTerminal, X } from "lucide-react";
+import { useCopyFeedback } from "@/lib/copy-text";
+import { useRowMenu, type RowMenuItem } from "./use-row-menu";
 import { api } from "@/state/api";
 import type { CodeAIStatus } from "../../shared/codeai";
 
@@ -152,7 +154,7 @@ const codeAIOpenHints = {
   changed: "codeai.problem.changed", auth: "codeai.problem.auth", offline: "codeai.problem.offline", running: "codeai.problem.running",
 } as const;
 
-function NativeOpen({ task, botId }: { task: ApplicationTask; botId?: string }) {
+function useNativeOpen(task: ApplicationTask, botId?: string) {
   const [busy, setBusy] = useState(false);
   const [hint, setHint] = useState<Parameters<typeof t>[0]>();
   const id = task.sessionId;
@@ -180,16 +182,22 @@ function NativeOpen({ task, botId }: { task: ApplicationTask; botId?: string }) 
         ? codeAIOpenHints[problem as keyof typeof codeAIOpenHints] : "appTask.noCodeAI");
     } finally { setBusy(false); }
   }
-  return <>
-    <button type="button" data-native-open disabled={busy} onClick={() => void open()}
-      className="inline-flex h-9 items-center gap-1 rounded-full border border-hairline px-3 text-[13px] font-medium hover:bg-control disabled:opacity-60">
-      {t(codeai ? "appTask.openCodeAI" : "appTask.openCodex")}{busy ? <LoaderCircle size={15} className="motion-safe:animate-spin" /> : <ArrowUpRight size={15} />}
-    </button>
-    {hint && <p role="alert" className="order-last w-full text-[13px] leading-5 text-ink-secondary">
+  const warning = hint && <p role="alert" className="order-last w-full text-[13px] leading-5 text-ink-secondary">
       {t(hint)}
       {codeai && (hint === "appTask.codeaiWindow" || hint === "codeai.problem.offline" || hint === "codeai.problem.running") &&
         <button type="button" disabled={busy} className="ms-1 font-medium text-ink underline underline-offset-2" onClick={() => void open(true)}>{t("appTask.codeaiLinkOpen")}</button>}
-    </p>}
+    </p>;
+  return { busy, warning, label: t(codeai ? "appTask.openCodeAI" : "appTask.openCodex"), open: () => void open() };
+}
+
+function NativeOpen({ task, botId }: { task: ApplicationTask; botId?: string }) {
+  const native = useNativeOpen(task, botId);
+  return native && <>
+    <button type="button" data-native-open disabled={native.busy} onClick={native.open}
+      className="inline-flex h-9 items-center gap-1 rounded-full border border-hairline px-3 text-[13px] font-medium hover:bg-control disabled:opacity-60">
+      {native.label}{native.busy ? <LoaderCircle size={15} className="motion-safe:animate-spin" /> : <ArrowUpRight size={15} />}
+    </button>
+    {native.warning}
   </>;
 }
 
@@ -214,28 +222,76 @@ export function ApplicationTaskCard({ message, bot, threadId, live }: { message:
   </article>;
 }
 
-export function ApplicationSessions({ bot }: { bot: Bot }) {
-  const [selection, setSelection] = useState<string>();
-  const groups = useMemo(() => sessionGroups(bot), [bot.messages, bot.activeLeafId]);
-  if (!groups.size) return null;
-  const selected = selection && groups.get(selection);
-  const all = selection === "all";
-  const rows = Array.from(groups.values()).reverse().slice(0, all ? undefined : 3).map(rounds => {
-    const task = rounds.at(-1)!;
-    return <button type="button" key={task.key} className={`${rowCls} min-h-[70px] w-full text-left hover:bg-ink/[0.03]`} onClick={() => setSelection(task.key)}>
+function SessionRow({ task, botId, view, locate, remove }: {
+  task: ApplicationTask; botId: string; view: () => void; locate: () => void; remove: () => void;
+}) {
+  const native = useNativeOpen(task, botId);
+  const copy = useCopyFeedback(task.sessionId ?? "");
+  const items: RowMenuItem[] = [
+    { id: "view", label: t(task.sessionId ? "appTask.view" : "appTask.viewRequest"), icon: MessageCircle, onSelect: view },
+  ];
+  if (native) items.push({ id: "open", label: native.label, icon: ArrowUpRight, disabled: native.busy, onSelect: native.open });
+  items.push({ id: "locate", label: t("execution.locate"), icon: MessageSquareText, onSelect: locate });
+  if (task.sessionId) items.push({ id: "copy", label: t("appTask.copyId"), icon: Copy, onSelect: opener => { opener?.focus(); copy.copy(); } });
+  items.push({ id: "remove", label: t("appTask.remove"), icon: EyeOff, danger: true, onSelect: remove });
+  const menu = useRowMenu(title(task), items);
+  return <div {...menu.trigger}>
+    <button type="button" aria-haspopup="menu" className={`${rowCls} min-h-[70px] w-full text-left hover:bg-ink/[0.03]`} onClick={view}>
       <Logo app={task.app} />
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium text-ink" title={title(task)}>{title(task)}</span>
         <span className="mt-1 flex items-center gap-1 text-xs text-ink-secondary"><span className="truncate">{appName(task)}{!task.sessionId && " · " + t("appTask.single")}</span> · <Status task={task} /></span>
       </span>
-      <ChevronRight size={15} className="shrink-0 text-ink-secondary" />
-    </button>;
-  });
+      {native?.busy ? <LoaderCircle size={15} className="shrink-0 motion-safe:animate-spin" /> :
+        copy.state !== "idle" ? <span role="status" className="shrink-0 text-xs text-ink-secondary">{t(copy.state === "copied" ? "chat.copyMessageDone" : "chat.copyMessageFailed")}</span> :
+        <ChevronRight size={15} className="shrink-0 text-ink-secondary" />}
+    </button>
+    {native?.warning && <div className="px-3.5 pb-3">{native.warning}</div>}
+    {menu.node}
+  </div>;
+}
+
+function readRemoved(key: string): Set<string> {
+  try {
+    const saved = JSON.parse(localStorage.getItem(key) ?? "[]");
+    return new Set(Array.isArray(saved) ? saved : []);
+  } catch { return new Set(); }
+}
+
+type SessionsProps = { bot: Bot; onLocate: (messageId: string) => void };
+
+export function ApplicationSessions({ bot, onLocate }: SessionsProps) {
+  const storageKey = "aibot.sessions.hidden.v1." + JSON.stringify([bot.id, bot.threadId]);
+  return <SessionList key={storageKey} storageKey={storageKey} bot={bot} onLocate={onLocate} />;
+}
+
+function SessionList({ bot, onLocate, storageKey }: SessionsProps & { storageKey: string }) {
+  const [selection, setSelection] = useState<string>();
+  const [removed, setRemoved] = useState(() => readRemoved(storageKey));
+  const [saveFailed, setSaveFailed] = useState(false);
+  const groups = useMemo(() => sessionGroups(bot), [bot.messages, bot.activeLeafId]);
+  const latest = Array.from(groups.values(), rounds => rounds.at(-1)!).reverse().filter(task => !removed.has(task.message.id));
+  const selected = selection && groups.get(selection);
+  const all = selection === "all";
+  const warning = saveFailed && <p role="alert" className="px-3 text-[13px] text-warning">{t("botPanel.library.saveFailed")}</p>;
+  if (!latest.length) return warning;
+  const remove = (messageId: string) => {
+    const next = new Set([...removed, ...readRemoved(storageKey), messageId]);
+    setRemoved(next);
+    if (latest.length === 1) setSelection(undefined);
+    try { localStorage.setItem(storageKey, JSON.stringify([...next])); setSaveFailed(false); }
+    catch { setSaveFailed(true); }
+  };
+  const rows = latest.slice(0, all ? undefined : 3).map(task =>
+    <SessionRow key={task.message.id} task={task} botId={bot.id} view={() => setSelection(task.key)}
+      locate={() => { setSelection(undefined); onLocate(task.message.id); }} remove={() => remove(task.message.id)} />);
   return <>
-    <Card anchor="application-sessions" label={t("appTask.sessions")} action={groups.size > 3 && <button type="button" onClick={() => setSelection("all")} className="hover:text-ink">{t("botOverview.viewAll")}</button>}>
+    <Card anchor="application-sessions" label={t("appTask.sessions")} action={latest.length > 3 && <button type="button" onClick={() => setSelection("all")} className="hover:text-ink">{t("botOverview.viewAll")}</button>}>
       {rows.slice(0, 3)}
     </Card>
+    {!all && warning}
     {all && <Modal header={<h3 className="flex-1 font-semibold">{t("appTask.recent")}</h3>} close={() => setSelection(undefined)}>
+      {warning}
       <div className="min-h-0 flex-1 divide-y divide-hairline overflow-y-auto px-3">{rows}</div>
     </Modal>}
     {selected && <Detail threadId={bot.threadId} rounds={selected} initialId={selected.at(-1)!.message.id} close={() => setSelection(undefined)} />}

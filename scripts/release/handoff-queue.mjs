@@ -6,11 +6,28 @@ import { hash, inside } from "./runner-io.mjs";
 
 const occupied = Symbol("busy");
 
-export function capacity(cpu = availableParallelism(), memory = freemem()) {
-  return Math.max(1, Math.min(3, Math.floor(cpu / 4), Math.floor(memory / (4 * 1024 ** 3))));
+const limits = {
+  prepare: {max: 4, cpu: 4, gib: 0.75},
+  light: {max: 4, cpu: 2, gib: 1},
+  medium: {max: 2, cpu: 4, gib: 3},
+  heavy: {max: 3, cpu: 4, gib: 4},
+};
+
+export function capacity(cpu = availableParallelism(), memory = freemem(), group = "heavy") {
+  const limit = limits[group] ?? limits.heavy;
+  return Math.max(1, Math.min(limit.max, Math.floor(cpu / limit.cpu), Math.floor(memory / (limit.gib * 1024 ** 3))));
 }
 
-export async function withCapacity(root, group, action, slots = capacity) {
+export function checkWeight(argv) {
+  const tests = argv.filter(file => /\.(?:test|node-test)\.[cm]?[jt]sx?$/.test(file));
+  if (argv.some(arg => arg.includes(".e2e.")) || tests.length > 16 || argv.includes("server/index.test.ts") ||
+      (argv.includes("--test") && tests.length > 1 && !argv.includes("--test-concurrency=1")) ||
+      argv.some(arg => ["typecheck", "lint", "build", "test"].includes(arg))) return "heavy";
+  if (argv.includes("--check") || argv.includes("i18n:check") || tests.length === 1 && !argv.some(arg => arg.endsWith("/"))) return "light";
+  return "medium";
+}
+
+export async function withCapacity(root, group, action, slots = () => capacity(undefined, undefined, group)) {
   for (;;) {
     const count = slots();
     for (let index = 0; index < count; index++) {

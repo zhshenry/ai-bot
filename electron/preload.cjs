@@ -123,7 +123,9 @@ const bridge = {
     noteRemove: id => invokeWithPlainError("island:note-remove", id),
   },
   feedback: {
-    prepare: (description, page, images) => invokeWithPlainError("feedback:prepare", description, page, images),
+    prepare: (description, page, images, options) => invokeWithPlainError("feedback:prepare", description, page, images, options),
+    remove: (id) => invokeWithPlainError("feedback:remove", id),
+    clearExpired: () => invokeWithPlainError("feedback:clear-expired"),
     images: id => invokeWithPlainError("feedback:images", id),
     list: () => invokeWithPlainError("feedback:list"),
     delete: id => invokeWithPlainError("feedback:delete", id),

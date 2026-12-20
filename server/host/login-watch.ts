@@ -1,7 +1,7 @@
 import { signInWaits, HANDOFF_EXPIRY_MS } from "../../shared/sign-in-request.ts";
 import type { SignInRequestCardData } from "../../shared/wire.ts";
 
-type View = { origin: string; tab: string; state: "form" | "account" | "unknown"; inputAt: number; extendedAt?: number };
+type View = { origin: string; tab: string; state: "form" | "account" | "unknown"; inputAt: number; held?: boolean; extendedAt?: number };
 
 export function watchLogin(card: SignInRequestCardData, deps: {
   current(): SignInRequestCardData | undefined;
@@ -27,7 +27,7 @@ export function watchLogin(card: SignInRequestCardData, deps: {
     }
     if (view && (view.tab !== tab || view.origin !== origin)) tab = undefined;
     if (view?.origin === origin && view.state === "form") tab = view.tab;
-    if (!view || !tab || view.tab !== tab || view.origin !== origin || view.state !== "account" || view.inputAt !== inputAt) {
+    if (!view || !tab || view.tab !== tab || view.origin !== origin || view.state !== "account" || view.held || view.inputAt !== inputAt) {
       if (deadline) deps.countdown();
       deadline = 0;
       inputAt = view?.inputAt ?? 0;

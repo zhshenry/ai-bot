@@ -3,10 +3,11 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import test from "node:test";
-import { createHandoff, checkHandoffs, handoffBatch, inspectHandoffs, verifiedHandoff } from "./handoff.mjs";
+import { parse } from "yaml";
+import { cloudRegression, createHandoff, checkHandoffs, handoffBatch, handoffInput, inspectHandoffs, localTestReview, verifiedHandoff } from "./handoff.mjs";
 import { developmentStatus, releaseStatus } from "./status.mjs";
 import { frozenInputs } from "./cloud-dispatch.mjs";
-import { capacity, withCapacity, withQueue } from "./handoff-queue.mjs";
+import { capacity, checkWeight, withCapacity, withQueue } from "./handoff-queue.mjs";
 import { sharedChanges, sharedConflicts, splitShared } from "./handoff-shared.mjs";
 import { command, git, hash, readJson, readTogether, writeJson } from "./runner-io.mjs";
 import { copyOriginals, releaseDriver, renderDocuments, requestedRun, syncDevelopment, waitForWorkflow } from "./run-actions.mjs";
@@ -110,6 +111,26 @@ test("a failed queue owner releases the next check without sharing partial evide
   await withQueue(root, "discovery", receipts => assert.deepEqual(receipts, []));
 });
 
+test("light checks and snapshot preparation can run while a heavy test owns its only slot", async t => {
+  const root = directory(t), gib = 1024 ** 3;
+  for (const [group, low, high] of [["prepare", 3, 4], ["light", 2, 4], ["medium", 1, 2], ["heavy", 1, 3]]) {
+    assert.equal(capacity(16, 2.5 * gib, group), low);
+    assert.equal(capacity(16, 16 * gib, group), high);
+    assert.equal(capacity(2, gib / 2, group), 1);
+  }
+  assert.equal(checkWeight(["pnpm", "exec", "vitest", "run", "src/a.test.ts"]), "light");
+  assert.equal(checkWeight(["pnpm", "exec", "vitest", "run", "src/a.test.ts", "src/b.test.ts"]), "medium");
+  assert.equal(checkWeight(["pnpm", "exec", "vitest", "run", "server/a.e2e.test.ts"]), "heavy");
+  assert.equal(checkWeight(["pnpm", "exec", "vitest", "run", "server/index.test.ts"]), "heavy");
+  assert.equal(checkWeight(["node", "--test", "a.node-test.mjs", "b.node-test.mjs"]), "heavy");
+  assert.equal(checkWeight(["node", "--test", "--test-concurrency=1", "a.node-test.mjs", "b.node-test.mjs"]), "medium");
+  const done = [];
+  await withCapacity(root, "heavy", async () => {
+    await Promise.all(["prepare", "light", "medium"].map(group => withCapacity(root, group, () => done.push(group))));
+    assert.deepEqual(done.sort(), ["light", "medium", "prepare"]);
+  }, () => 1);
+});
+
 test("snapshot discovery and affected suites use the verification directory's own queue", async t => {
   const f = await fixture(t), workspace = directory(t);
   writeFileSync(join(f.root, ".git/info/exclude"), ".aibot-scratch/\n", {flag: "a"});
@@ -173,15 +194,24 @@ test("shared entries distinguish unrelated edits from overwritten keys without d
   assert.deepEqual(shared.checks, [["pnpm", "i18n:check"]]);
 });
 
-test("partially overlapping contracts reuse only the identical group and record the original cost", async t => {
+test("partially overlapping contracts execute only missing files and preserve their original evidence", async t => {
   const f = await fixture(t);
+  const ran = [];
   for (const name of ["one", "two"]) writeFileSync(join(f.root, "server", name + ".test.js"), "");
   const run = name => createHandoff({...f, discover: () => ["server/" + name + ".test.js"],
+    run: (root, argv, log) => {
+      if (name === "two" && argv.includes("vitest")) ran.push(...argv.slice(4));
+      return f.run(root, argv, log);
+    },
     output: join(f.root, ".receipts", name, "receipt.json"), reuse: name === "two" ? [join(f.root, ".receipts/one/receipt.json")] : []});
   const first = await run("one"), second = await run("two");
   const common = report => report.checks.find(c => c.argv.includes("server/context-budget.e2e.test.ts"));
   assert.equal(common(second).reused.originalMs, common(first).durationMs);
   assert.equal(second.checks.find(c => c.argv.includes("server/two.test.js")).reused, undefined);
+  assert.deepEqual(ran, ["server/two.test.js"]);
+  const parts = second.checks.find(c => c.argv.includes("server/two.test.js")).coverage;
+  assert.deepEqual(parts.map(p => p.selected), [["server/source.test.js"], ["server/two.test.js"]]);
+  assert.equal(parts[0].sha256, first.checks.find(c => c.argv.includes("server/one.test.js")).sha256);
   assert.ok(second.reuse.count > 0);
   assert.ok(second.reuse.originalMs >= common(first).durationMs);
 });
@@ -203,6 +233,105 @@ test("independent handoffs share identical checks but never reuse explicit check
   rmSync(join(f.root, "pnpm-lock.yaml"));
   writeFileSync(join(first, "..", a.checks[0].log), "tampered");
   await assert.rejects(next("invalid"), /log changed/);
+});
+
+test("batch plans every demand before executing, partitions the union and verifies independent receipts", async t => {
+  const f = await fixture(t), runs = [];
+  const names = ["server/one.test.js", "server/two.test.js", "server/three.test.js"];
+  for (const file of names) writeFileSync(join(f.root, file), "");
+  const inputs = ["REL002", "REL012", "REL024"].map(requirement => ({...f.input, requirement}));
+  let planned = 0;
+  const run = async (root, argv, log) => {
+    assert.equal(planned, inputs.length);
+    runs.push(argv);
+    if (argv.some(arg => names.includes(arg))) {
+      writeFileSync(log, argv.slice(4).map(file => " ✓ " + file + " (1 test) 100ms\n").join(""));
+    } else await f.run(root, argv, log);
+  };
+  const receipts = await handoffBatch({...f, inputs, run, output: join(f.root, ".receipts/planned"),
+    discover: () => {
+      const index = planned++;
+      return names.filter((_, i) => i !== index);
+    }});
+  assert.equal(planned, inputs.length);
+  for (const file of names) assert.equal(runs.filter(argv => argv.includes(file)).length, 1);
+  assert.equal(runs.filter(argv => argv.includes("--test-reporter=tap")).length, inputs.length);
+  const reports = receipts.map(file => verifiedHandoff(f.root, file));
+  for (const [index, report] of reports.entries()) {
+    assert.equal(report.requirement, inputs[index].requirement);
+    const check = report.checks.find(row => row.argv.some(file => names.includes(file)));
+    assert.deepEqual(check.coverage.flatMap(part => part.selected).filter(file => names.includes(file)).sort(),
+      names.filter((_, i) => i !== index).sort());
+  }
+  assert.ok(reports[2].avoided.testMs >= 200);
+  const next = await createHandoff({...f, reuse: receipts, discover: () => names,
+    run: (root, argv, log) => { assert.ok(!argv.some(file => names.includes(file))); return f.run(root, argv, log); }});
+  assert.ok(next.avoided.files >= 3);
+  const check = reports[0].checks.find(row => row.coverage);
+  check.coverage[0].selected.pop();
+  writeJson(receipts[0], reports[0]);
+  assert.throws(() => verifiedHandoff(f.root, receipts[0]), /coverage/);
+  await assert.rejects(createHandoff({...f, output: join(f.root, ".receipts/stale/r.json"), reuse: [receipts[0]]}), /coverage/);
+  verifiedHandoff(f.root, receipts[1]);
+});
+
+test("different original groups supply disjoint files and only missing files execute", async t => {
+  const f = await fixture(t), runs = [];
+  const names = ["server/one.test.js", "server/two.test.js", "server/three.test.js", "server/four.test.js"];
+  for (const file of names) writeFileSync(join(f.root, file), "");
+  const originals = [];
+  for (const [index, related] of [[0, 1], [1, 2]].entries()) {
+    const output = join(f.root, ".receipts", String(index), "receipt.json");
+    await createHandoff({...f, output, discover: () => related.map(i => names[i])});
+    originals.push(output);
+  }
+  const report = await createHandoff({...f, reuse: originals, discover: () => [names[0], names[2], names[3]],
+    run: (root, argv, log) => { runs.push(...argv.filter(file => names.includes(file))); return f.run(root, argv, log); }});
+  assert.deepEqual(runs, [names[3]]);
+  verifiedHandoff(f.root, f.output);
+  const check = report.checks.find(row => row.argv.includes(names[3]));
+  assert.equal(check.coverage.length, 3);
+  assert.equal(new Set(check.coverage.map(part => part.receiptSha256).filter(Boolean)).size, 2);
+  writeFileSync(join(f.root, ".receipts", check.log), "tampered");
+  assert.throws(() => verifiedHandoff(f.root, f.output), /changed/);
+});
+
+test("a failed test in the union cannot supply any passing batch receipt", async t => {
+  const f = await fixture(t), output = join(f.root, ".receipts/failed");
+  const name = "server/fail.test.js";
+  writeFileSync(join(f.root, name), "");
+  await assert.rejects(handoffBatch({...f, output, inputs: [f.input, f.input], discover: () => [name],
+    run: (root, argv, log) => {
+      if (argv.includes(name)) throw new Error("failed shard");
+      return f.run(root, argv, log);
+    }}), /failed shard/);
+  for (const index of ["1", "2"]) {
+    const receipt = join(output, index, "receipt.json");
+    assert.equal(readJson(receipt).status, "failed");
+    assert.throws(() => verifiedHandoff(f.root, receipt), /incomplete/);
+  }
+});
+
+test("historical timing balances heavy files and a single slot never splits the work", async t => {
+  const {partition} = await import("./handoff-batch.mjs");
+  const root = directory(t), files = ["server/a.test.ts", "server/b.test.ts", "server/c.test.ts"];
+  mkdirSync(join(root, "scripts/testing"), {recursive: true});
+  const weights = {[files[0]]: 200, [files[1]]: 150, [files[2]]: 50};
+  writeJson(join(root, "scripts/testing/vitest-shard-weights.json"), {win32: weights, linux: weights});
+  assert.deepEqual(await partition(root, files, 2), [[files[0]], files.slice(1)]);
+  assert.deepEqual(await partition(root, files, 1), [files]);
+});
+
+test("changes during batch execution invalidate shared evidence", async t => {
+  const f = await fixture(t);
+  const name = "server/one.test.js", output = join(f.root, ".receipts/drift");
+  writeFileSync(join(f.root, name), "");
+  await assert.rejects(handoffBatch({...f, output, inputs: [f.input, f.input], discover: () => [name],
+    run: (root, argv, log) => {
+      if (argv.includes(name)) writeFileSync(join(root, "pnpm-lock.yaml"), "dependency drift");
+      return f.run(root, argv, log);
+    }}), /Validation inputs changed/);
+  for (const index of ["1", "2"]) assert.equal(readJson(join(output, index, "receipt.json")).status, "failed");
 });
 
 test("independent snapshots use available slots without exceeding the resource limit", async t => {
@@ -250,6 +379,17 @@ test("a new consumer only runs the missing tests while global inputs and explici
   const receipt = join(f.root, ".receipts/more/receipt.json");
   const partial = second.checks.find(check => check.reused?.remaining);
   assert.deepEqual(partial.reused.remaining, [names[2]]);
+  const next = join(f.root, ".receipts/fresh/receipt.json");
+  const executed = [];
+  await createHandoff({...f, reuse: [receipt], output: next, discover: () => names,
+    run: (root, argv, log) => {
+      executed.push(...argv.filter(file => names.includes(file)));
+      return f.run(root, argv, log);
+    }});
+  assert.deepEqual(executed, names.slice(0, 2));
+  const fresh = verifiedHandoff(f.root, next).checks.find(row => row.argv.includes(names[2]));
+  assert.deepEqual(fresh.coverage[0].selected, [names[2]]);
+  assert.equal(fresh.coverage[0].sha256, partial.reused.extraSha256);
   partial.reused.remaining = [];
   writeJson(receipt, second);
   assert.throws(() => verifiedHandoff(f.root, receipt), /coverage/);
@@ -370,6 +510,108 @@ test("failed dependency discovery cannot be replaced by a passing unrelated test
 });
 
 const completeWindowsMatrix = {include: Array.from({length: 8}, (_, index) => ({os: "windows-2022", shard: index + 1, shards: 8, files: ""}))};
+
+test("development Actions prepares a valid read-only handoff for dev's eight Windows shards", async t => {
+  const f = await fixture(t);
+  await git(f.root, ["commit", "-qam", "development change"]);
+  const workflow = file => parse(readFileSync(join(project, ".github/workflows", file), "utf8"));
+  const yaml = workflow("ai-bot-development-handoff.yml"), steps = yaml.jobs.handoff.steps;
+  assert.deepEqual(yaml.permissions, {contents: "read"});
+  assert.ok(workflow("ci.yml").on.push.branches.includes("dev"));
+  const source = steps.find(step => step.name === "Prepare scoped checklist").run;
+  const script = source.match(/@'\r?\n([\s\S]+?)\r?\n'@ \| node --input-type=module/);
+  assert.ok(script);
+  execFileSync(process.execPath, ["--input-type=module"], {
+    cwd: f.root, input: script[1], env: {...process.env, HANDOFF_BASE: f.base}, windowsHide: true,
+  });
+  assert.match(steps.find(step => step.name === "Run checked handoff").run, /release:handoff --cloud-regression /);
+  const input = cloudRegression(readJson(join(f.root, ".aibot-scratch/verify-evidence/development-handoff/input.json")));
+  assert.deepEqual(input.files.sort(), f.input.files);
+  assert.ok(input.releaseNotes.internalReason);
+  assert.equal((await createHandoff({...f, input})).schema, 3);
+});
+
+test("handoff CLI defaults to all eight shards before splitting single and batch inputs", () => {
+  const input = {files: ["src/components/ApplicationSessions.tsx", "src/locales/en.json"]};
+  const planned = cloudRegression(input);
+  assert.deepEqual(handoffInput(input, {}), planned);
+  assert.deepEqual(handoffInput([input], {"cloud-regression": true}), [planned]);
+  assert.deepEqual(handoffInput([input], {"split-shared": true}), splitShared([planned]));
+  const local = {"local-regression": true};
+  assert.deepEqual(handoffInput(input, local), input);
+  assert.throws(() => handoffInput(planned, local), /conflicts/);
+  assert.throws(() => handoffInput(input, {...local, "cloud-regression": true}), /conflicts/);
+  assert.throws(() => handoffInput([{...input, windowsMatrix: {include: []}}], {}), /Invalid Windows/);
+});
+
+test("local scope counts unique planned tests across groups, extras and batch entries", t => {
+  const tests = Array.from({length: 200}, (_, i) => `src/item-${i}.test.ts`);
+  const report = {requirement: "REL002", selection: {relatedTests: [...tests, "server/other.test.js"]},
+    requiredChecks: [{name: "affected-contracts", argv: ["pnpm", "exec", "vitest", "run", ...tests]}]};
+  const review = localTestReview(false);
+  review(report, [["node", "--test", tests[0]]]);
+  const extra = [["node", "--test", "scripts/other.node-test.mjs"]];
+  assert.throws(() => review({...report, requiredChecks: []}, extra), /201.*affected-contracts=200.*additional=1.*--allow-large-local/);
+  const warn = t.mock.method(console, "warn", () => {});
+  localTestReview(true)(report, extra);
+  assert.match(warn.mock.calls[0].arguments[0], /201.*全本地模式/);
+});
+
+test("oversized local plans fail before execution and leave diagnostics, cloud keeps mandatory checks", async t => {
+  const f = await fixture(t);
+  const discover = () => Array.from({length: 220}, (_, i) => `server/consumer-${i}.test.ts`);
+  let ran = false;
+  await assert.rejects(createHandoff({...f, discover, review: localTestReview(false), run: () => { ran = true; }}), /超过 200/);
+  assert.equal(ran, false);
+  const failed = readJson(f.output);
+  assert.equal(failed.status, "failed");
+  assert.match(failed.error, /220 个关联文件/);
+  assert.ok(failed.requiredChecks.some(row => row.argv.includes("server/consumer-219.test.ts")));
+  const result = await createHandoff({...f, output: f.output + ".cloud", discover, review: localTestReview(false), input: handoffInput(f.input, {})});
+  assert.equal(result.schema, 3);
+  assert.ok(result.checks.some(row => row.argv.includes("server/source.test.js")));
+  assert.ok(!result.checks.some(row => row.argv.includes("server/consumer-219.test.ts")));
+});
+
+test("split shared files inherit a complete plan only from every contributor on the same base", () => {
+  const input = {files: ["src/components/ApplicationSessions.tsx", "src/locales/en.json"], base: "a".repeat(40)};
+  const planned = cloudRegression(input);
+  const [own, shared] = splitShared([planned]);
+  assert.equal(shared.base, input.base);
+  assert.equal(own.windowsMatrix.include.length, 8);
+  assert.deepEqual(shared.windowsMatrix, own.windowsMatrix);
+  assert.deepEqual(shared.checks, [["pnpm", "i18n:check"]]);
+  assert.equal(splitShared([input]).at(-1).windowsMatrix, undefined);
+  for (const mixed of [[planned, input], [input, planned]]) assert.equal(splitShared(mixed).at(-1).windowsMatrix, undefined);
+  const different = splitShared([planned, {...input, base: "b".repeat(40)}]).slice(2);
+  assert.deepEqual(different.map(entry => entry.base), [input.base, "b".repeat(40)]);
+  assert.ok(different[0].windowsMatrix && !different[1].windowsMatrix);
+  assert.throws(() => cloudRegression({...input, windowsMatrix: {include: []}}), /Invalid Windows/);
+});
+
+test("split locale handoff keeps modified tests and requires exact Windows proof for deferred consumers", async t => {
+  const f = await fixture(t);
+  const locale = "src/locales/en.json", changed = "src/components/ApplicationSessions.dom.test.ts";
+  const files = [locale, changed], consumer = "src/other.test.ts";
+  for (const file of [locale, changed, consumer, "src/lib/locale-memo.test.ts"]) {
+    mkdirSync(join(f.root, file, ".."), {recursive: true});
+    writeFileSync(join(f.root, file), file === locale ? "{}" : "");
+  }
+  await git(f.root, ["add", "."]);
+  await git(f.root, ["commit", "-qm", "language fixture"]);
+  const inputs = splitShared([cloudRegression({...f.input, files, checks: []})]);
+  const ran = [];
+  const receipts = await handoffBatch({...f, inputs, output: join(f.root, ".receipts/matrix"),
+    discover: () => [consumer, changed], run: (root, argv, log) => {
+      ran.push(...argv);
+      return f.run(root, argv, log);
+    }});
+  assert.ok(ran.includes("i18n:check") && ran.includes(changed) && ran.includes("src/lib/locale-memo.test.ts"));
+  assert.ok(!ran.includes(consumer));
+  for (const receipt of receipts) assert.equal(verifiedHandoff(f.root, receipt).schema, 3);
+  const head = await git(f.root, ["rev-parse", "HEAD"]);
+  await assert.rejects(checkHandoffs({root: f.root, base: head, candidate: head, receipts}), /full Windows proof/);
+});
 
 test("a complete Windows plan defers unchanged consumers but keeps changed tests and mandatory checks", async t => {
   const f = await fixture(t), consumer = "server/old-consumer.test.js";

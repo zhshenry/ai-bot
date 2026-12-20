@@ -6,12 +6,15 @@ import { z } from "zod";
 import { writeFileAtomic } from "./atomic.ts";
 import { localUpgrades } from "./local-upgrades.ts";
 import { isMemoryDate, parseMemoryEntries } from "./memory-entries.ts";
-import { JOURNAL_DIR, readMemoryJournal, type MemoryJournalEntry } from "./memory-journal.ts";
+import { flushMemoryJournal, JOURNAL_DIR, readMemoryJournal, type MemoryJournalEntry } from "./memory-journal.ts";
+import { automaticReceipt, protectedRule } from "./memory-write-policy.ts";
 import { commitReview, reviewCandidates, reviewPaths, safeReviewDoc, without } from "./memory-review.ts";
 import { hashMemoryText, MemoryStoreError, readMemoryDoc, type MemoryDoc } from "./memory-store.ts";
 
-const dir = join(JOURNAL_DIR, "private-cleanup-v1");
-const cohort = join(dir, "cohort.json");
+const batches = [
+  { dir: join(JOURNAL_DIR, "private-cleanup-v1"), load: localUpgrades.memoryV1, second: false },
+  { dir: join(JOURNAL_DIR, "private-cleanup-v2"), load: localUpgrades.memoryV2, second: true },
+];
 const retention = 30 * 86_400_000;
 const receipt = z.object({
   id: z.string().uuid(), expires: z.number(),
@@ -20,7 +23,7 @@ const receipt = z.object({
 });
 type Bot = { id: string; name: string };
 
-function file(id: string) {
+function file(dir: string, id: string) {
   if (!/^[\w-]{1,128}$/.test(id)) throw new Error("Invalid Bot id");
   return join(dir, "bot-" + id + ".json");
 }
@@ -42,15 +45,17 @@ function snapshot(body: string, bot: Bot, bots: readonly Bot[]) {
 }
 
 // A dated prefix survives hand edits. Only trust additions proven by an unbroken chain of capture snapshots.
-function captured(doc: MemoryDoc, journal: MemoryJournalEntry[], cutoff: number) {
+export function captured(doc: MemoryDoc, journal: MemoryJournalEntry[], cutoff: number, second: boolean) {
   const raw = new Set<string>();
   let after = doc.text;
   for (const row of journal) {
     if (row.path !== doc.path) continue;
-    if (!row.canRevert || row.actor !== "upkeep" || row.via !== "capture" || row.afterHash !== hashMemoryText(after)) break;
+    const capture = row.actor === "upkeep" && row.via === "capture";
+    const cleanup = second && row.actor === "upkeep" && row.via === "upgrade" && !row.added;
+    if (!row.canRevert || !(capture || cleanup) || row.afterHash !== hashMemoryText(after)) break;
     const before = row.before ?? "";
     if (row.beforeHash !== (row.before === null ? null : hashMemoryText(before))) break;
-    if (row.at <= cutoff) {
+    if (capture && row.at <= cutoff) {
       const previous = new Set(before.split(/\r?\n/));
       for (const line of after.split(/\r?\n/)) if (!previous.has(line)) raw.add(line);
     }
@@ -59,7 +64,7 @@ function captured(doc: MemoryDoc, journal: MemoryJournalEntry[], cutoff: number)
   return raw;
 }
 
-function plan(bot: Bot, bots: readonly Bot[], cutoff: number) {
+function plan(bot: Bot, bots: readonly Bot[], cutoff: number, second: boolean) {
   const journal = readMemoryJournal(bot.id, 500).filter(row => row.botId === bot.id);
   const files: z.infer<typeof receipt>["files"] = [];
   let bytes = 0;
@@ -68,7 +73,7 @@ function plan(bot: Bot, bots: readonly Bot[], cutoff: number) {
     if (!available.has(path)) continue;
     const doc = readMemoryDoc(bot.id, path);
     if (!doc.exists || !safeReviewDoc(doc)) continue;
-    const auto = captured(doc, journal, cutoff);
+    const auto = captured(doc, journal, cutoff, second);
     if (!auto.size) continue;
     const allowed = reviewCandidates(doc.text);
     const seen = new Set<string>();
@@ -76,7 +81,11 @@ function plan(bot: Bot, bots: readonly Bot[], cutoff: number) {
     for (const entry of parseMemoryEntries(doc.text)) {
       if (!allowed.has(entry.line) || !auto.has(entry.raw) || !isMemoryDate(entry.date) ||
           !entry.prefix.includes(" · from ") || entry.until || entry.raw !== entry.prefix + entry.body) continue;
-      if (seen.has(entry.raw) || snapshot(entry.body, bot, bots)) lines.push(entry.line);
+      const duplicate = seen.has(entry.raw);
+      const remove = second
+        ? automaticReceipt(entry.body) || (duplicate && !protectedRule(entry.body))
+        : duplicate || snapshot(entry.body, bot, bots);
+      if (remove) lines.push(entry.line);
       seen.add(entry.raw);
     }
     if (!lines.length) continue;
@@ -94,8 +103,7 @@ function change({ path, before, lines }: z.infer<typeof receipt>["files"][number
   return { doc, next };
 }
 
-function readReceipt(id: string, now: number) {
-  const path = file(id);
+function readReceipt(id: string, path: string, now: number) {
   if (!existsSync(path)) return;
   const data: unknown = JSON.parse(readFileSync(path, "utf8"));
   if (!data) return;
@@ -108,17 +116,26 @@ function readReceipt(id: string, now: number) {
   return saved;
 }
 
+function latestReceipt(id: string) {
+  for (const { dir } of [...batches].reverse()) {
+    const path = file(dir, id);
+    const saved = readReceipt(id, path, Date.now());
+    if (saved) return { path, saved };
+  }
+}
+
 export function memoryUpgradeStatus(id: string) {
   try {
-    const saved = readReceipt(id, Date.now());
+    const saved = latestReceipt(id)?.saved;
     if (saved) return { id: saved.id, expires: saved.expires, removed: saved.files.reduce((n, f) => n + f.lines.length, 0) };
   } catch {}
 }
 
 export function undoMemoryUpgrade(id: string, token: string) {
-  const saved = readReceipt(id, Date.now());
+  const latest = latestReceipt(id);
   const conflict = () => new MemoryStoreError("conflict", 409, "Memory changed since upgrade");
-  if (!saved || saved.id !== token) throw conflict();
+  if (!latest || latest.saved.id !== token) throw conflict();
+  const { saved, path } = latest;
   const available = reviewPaths(id);
   const changes = saved.files.flatMap(f => {
     if (!available.delete(f.path)) throw conflict();
@@ -134,21 +151,21 @@ export function undoMemoryUpgrade(id: string, token: string) {
     return [{ doc, next: restored }];
   });
   commitReview(id, changes, "upgrade-undo");
-  save(file(id), null);
+  save(path, null);
 }
 
 export function forgetMemoryUpgrade(id: string) {
-  rmSync(file(id), { force: true });
+  for (const { dir } of batches) rmSync(file(dir, id), { force: true });
 }
 
-export function startMemoryUpgrade(bots: readonly Bot[], now: number, log: (line: string) => void) {
+function startBatch({ dir, load, second }: typeof batches[number], bots: readonly Bot[], now: number, log: (line: string) => void) {
   mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const batch = localUpgrades.memoryV1(cohort, () => ({ cutoff: now, ids: bots.map(bot => bot.id) }), log);
+  const batch = load(join(dir, "cohort.json"), () => ({ cutoff: now, ids: bots.map(bot => bot.id) }), log);
   const expires = new Map<string, number>();
   function processBot(bot: Bot, roster: readonly Bot[], time: number, eligible: (bot: Bot) => boolean) {
-    const path = file(bot.id);
+    const path = file(dir, bot.id);
     if (existsSync(path)) {
-      const saved = readReceipt(bot.id, time);
+      const saved = readReceipt(bot.id, path, time);
       if (saved) expires.set(bot.id, saved.expires);
       else {
         if (saved === null) save(path, null);
@@ -156,7 +173,7 @@ export function startMemoryUpgrade(bots: readonly Bot[], now: number, log: (line
       }
     } else {
       if (!eligible(bot)) return false;
-      const files = plan(bot, roster, batch.data.cutoff);
+      const files = plan(bot, roster, batch.data.cutoff, second);
       const changes = files.map(change);
       if (files.length) {
         const saved = { id: randomUUID(), expires: time + retention, files, pending: true };
@@ -168,20 +185,32 @@ export function startMemoryUpgrade(bots: readonly Bot[], now: number, log: (line
     }
     return true;
   }
-  return async (roster: readonly Bot[], time: number, eligible: (bot: Bot) => boolean, cancelled: () => boolean) => {
+  const run = async (roster: readonly Bot[], time: number, eligible: (bot: Bot) => boolean, cancelled: () => boolean) => {
     if (!batch.pending.size && !expires.size) return;
     for (const bot of roster) {
+      if (cancelled()) return;
+      if (batch.pending.has(bot.id)) await flushMemoryJournal(bot.id);
       if (cancelled()) return;
       if (batch.attempt(bot.id, () => processBot(bot, roster, time, eligible))) {
         await new Promise<void>(resolve => setImmediate(resolve));
       } else if ((expires.get(bot.id) ?? Infinity) <= time) {
         try {
-          if (readReceipt(bot.id, time) === null) save(file(bot.id), null);
+          const path = file(dir, bot.id);
+          if (readReceipt(bot.id, path, time) === null) save(path, null);
           expires.delete(bot.id);
         } catch (error) {
           log(`memory backup expiry deferred for ${bot.id}: ${(error as Error).message}`);
         }
       }
     }
+  };
+  return { run, pending: batch.pending };
+}
+
+export function startMemoryUpgrade(bots: readonly Bot[], now: number, log: (line: string) => void) {
+  const [first, second] = batches.map(batch => startBatch(batch, bots, now, log));
+  return async (roster: readonly Bot[], time: number, eligible: (bot: Bot) => boolean, cancelled: () => boolean) => {
+    await first.run(roster, time, eligible, cancelled);
+    await second.run(roster, time, bot => !first.pending.has(bot.id) && eligible(bot), cancelled);
   };
 }

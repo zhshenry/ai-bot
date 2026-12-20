@@ -1,5 +1,6 @@
 // EventSource hides SSE comment keepalives, so liveness comes from the server's visible `ping` frame.
 import type { ServerFrame } from "../../shared/wire";
+import { trackFeedbackFrame } from "./feedback-events";
 import { cloudAsleep, markCloudAsleep, onCloudPower, sleepingFrame } from "./cloud-power";
 import type { LiveEventSourceLike } from "./relay-server";
 import { recordBotTextMessage, recordRuntimeEvent } from "./voice-latency-probe";
@@ -91,6 +92,7 @@ export function withoutScreenPixels(frame: ServerFrame): ServerFrame {
 }
 
 export function publishLiveFrame(frame: ServerFrame): void {
+  trackFeedbackFrame(frame);
   for (const listener of liveFrameListeners) listener.onFrame(frame);
 }
 

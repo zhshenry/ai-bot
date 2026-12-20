@@ -34,9 +34,13 @@ it("persists partial Pi summaries through failure and continues without replayin
     const seeded = Array.from({ length: 8 }, (_, index) => ({ role: "user", content: `Synthetic old observation ${index}: ` + "Historical fixture data. ".repeat(2_200), timestamp: Date.now() - 1_000_000 + index }));
     writeFileSync(sessionFile, JSON.stringify([...seeded, ...original]));
     writeFileSync(plan, JSON.stringify({ [bot.id]: { reply: "Recovered original fixture task." } }));
-    await send("Continue the fixture task; preserve the earlier completed tool result.", "failed");
+    await send("Continue the fixture task; preserve the earlier completed tool result. I prefer short reports from now on.", "failed");
     const failed = await messages();
     expect(failed.some(message => message.tool?.nameCode === "serverError.model.contextSummaryInvalid")).toBe(true);
+    const source = failed.findLast(message => message.role === "user");
+    const pending = readFileSync(join(fixture.info.dataDir, "memory-capture-pending.json"), "utf8");
+    expect(JSON.parse(pending).batches[0].sources).toContainEqual({ sourceId: source.id });
+    expect(pending).not.toContain("short reports");
     const checkpoint = join(fixture.info.dataDir, "pi-agent-compactions", `${session}.json`);
     expect(Object.keys(JSON.parse(readFileSync(checkpoint, "utf8")).states)).toHaveLength(1);
     const beforeResume = summaryCalls;fail = false;

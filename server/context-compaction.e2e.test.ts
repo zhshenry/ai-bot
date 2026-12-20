@@ -7,6 +7,7 @@ import { request } from "../scripts/mcp-server.ts";
 import { waitForExit } from "./testing/cleanup.ts";
 import { readRegistry } from "./testing/registry.ts";
 import { MAX_SUMMARY_BYTES } from "./context-rebuild.ts";
+import { CAPTURE_MARKER } from "./memory-capture.ts";
 import { DatabaseSync } from "node:sqlite";
 
 async function fixture(test: (f: Awaited<ReturnType<typeof setup>>) => Promise<void>, hang = false) {
@@ -17,10 +18,15 @@ async function fixture(test: (f: Awaited<ReturnType<typeof setup>>) => Promise<v
 async function setup(hang: boolean) {
   const env = process.env;
   const summaryRequests: string[] = [];
+  const captures: string[] = [];
   let releaseSummary: () => void = () => {};
   const heldSummary = hang ? new Promise<void>(resolve => { releaseSummary = resolve; }) : undefined;
   const session = await launchVerificationServer(env, undefined, undefined, undefined, undefined, { scripted: true,
     generateText: async (prompt) => {
+      if (prompt.includes(CAPTURE_MARKER)) {
+        captures.push(prompt);
+        return "[]";
+      }
       if (!prompt.includes("Summarize this conversation")) return "Context probe";
       summaryRequests.push(prompt);
       await heldSummary;
@@ -66,7 +72,7 @@ async function setup(hang: boolean) {
     const reportUsage = (tokens: number) => writeFileSync(plan, JSON.stringify({ [bot.id]: {
       reply: "Acknowledged", usage: { prompt_tokens: tokens - 3, completion_tokens: 3, total_tokens: tokens },
     } }));
-    return { session, api, cli, bot, thread, messages, task, idle, send, turns, summarizing, summaryRequests, releaseSummary, reportUsage,
+    return { session, api, cli, bot, thread, messages, task, idle, send, turns, summarizing, summaryRequests, captures, releaseSummary, reportUsage,
       compact: () => api(`/api/bots/${bot.id}/compact`, { threadId: thread }),
       restart: async (beforeLaunch?: () => void) => {
         await waitForExit(restarted ?? session.child, { signal: "SIGTERM" });
@@ -92,6 +98,20 @@ async function setup(hang: boolean) {
     };
   } finally { if (!ready) await session.close(); }
 }
+
+it("flushes the pending owner words once on compaction without learning from the summary", () => fixture(async f => {
+  await f.api("/api/config", { memory: { captureQuietMs: 600_000 } }, "PUT");
+  await f.send("以后每周报告都使用北京时间。");
+  expect(f.captures).toHaveLength(0);
+  await f.compact();
+  await f.idle();
+  await expect.poll(() => f.captures.length, { timeout: 15_000 }).toBe(1);
+  expect(f.captures[0]).toContain("Person: 以后每周报告都使用北京时间。");
+  expect(f.captures[0]).not.toContain('"decisions"');
+  await f.compact();
+  await f.idle();
+  expect(f.captures).toHaveLength(1);
+}), 60_000);
 
 it("compacts durably, keeps corrections and starts a fresh native session without deleting any chats", () => fixture(async f => {
   await f.send("OLDER_REQUEST use port 9000");

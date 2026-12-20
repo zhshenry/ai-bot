@@ -16,11 +16,11 @@ export const DESKTOP_NOTICES = Object.freeze(["whats-new-2026-11", "grok-move-20
 const WHATS_NEW = DESKTOP_NOTICES[0];
 const approvedHighlights = [{
   id: "memory-routines-v1", first: "0.2.4-rc.10", version: "0.2.4", through: "0.2.5",
-  items: ["memory", "routines", "vault", "calendar", "connections", "codex", "filter"],
-  carry: ["memory", "routines", "vault", "connections"],
+  items: ["memory", "routines", "vault", "calendar", "filter"],
+  carry: ["memory", "routines", "vault"],
 }, {
   id: "apps-github-v1", first: "0.2.4-rc.11", version: "0.2.4",
-  items: ["management", "github"],
+  items: ["management"],
 }];
 const releaseVersion = /^\d+\.\d+\.\d+(?:-rc\.[1-9]\d*)?$/;
 

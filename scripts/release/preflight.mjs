@@ -22,7 +22,7 @@ export const RELEASE_TOOL_TESTS = ["scripts/release/notes.node-test.mjs", "scrip
 const FEEDBACK_TESTS = ["electron/welink-cli-install.node-test.mjs", "electron/welink-cli-ipc.node-test.mjs", "electron/feedback.node-test.mjs", "electron/feedback-images.node-test.mjs", "scripts/feedback-receiver/server.test.mjs", "scripts/feedback-receiver/images.node-test.mjs"];
 export const CONTRACTS = {
   release: {
-    source: /^scripts\/(?:release\/(?:run-actions|run-release|cloud-(?:archive|checkpoint|dispatch|input|run)|contract-shards|handoff(?:-reuse|-queue|-shared|-snapshot)?|status|preflight|runner-io|preflight-vitest|notes)|testing\/regression-summary|pre-push-check)\.mjs$/,
+    source: /^scripts\/(?:release\/(?:run-actions|run-release|cloud-(?:archive|checkpoint|dispatch|input|run)|contract-shards|handoff(?:-batch|-reuse|-queue|-shared|-snapshot)?|status|preflight|runner-io|preflight-vitest|notes)|testing\/regression-summary|pre-push-check)\.mjs$/,
     files: ["scripts/pre-push-check.test.ts", ...CI_CONTRACTS],
   },
   feedback: {
@@ -135,6 +135,8 @@ const impactChecks = [
   { source: /^(?:electron\/(?:desktop-notifications|preload)\.|src\/(?:components\/(?:ApprovalReminders|SidebarInboxRow|inbox\/InboxPanel)|state\/approval-reminders|lib\/notify|hooks\/use-external-chat-links)\.)/,
     files: ["src/components/ApprovalReminders.dom.test.ts", "src/hooks/use-external-chat-links.test.ts", "src/lib/notify.test.ts",
       "src/components/inbox/InboxEverywhere.dom.test.ts", "server/place-inbox.e2e.test.ts"] },
+  { source: /^server\/(?:memory-(?:capture(?:-queue)?|learning|upkeep(?:-reports)?|preference|fact-checks)|host\/conversation-compaction|recall|workspace)\.ts$/,
+    files: ["server/memory-continuity.test.ts", "server/memory-capture-restart.e2e.test.ts", "server/memory-context.e2e.test.ts", "server/context-compaction.e2e.test.ts"] },
   { source: /^(?:server\/(?:memory-(?:upgrade|review|upkeep|write-policy|capture|forget)|local-upgrades|routes\/bot-memory)|src\/components\/bot-panel\/(?:MemoryText|use-memory-doc))\.tsx?$/,
     files: ["server/memory-upgrade.test.ts", "server/routes/bot-memory.test.ts", "server/memory-upkeep-lifecycle.test.ts", "server/memory-layer.e2e.test.ts", "src/components/bot-panel/MemoryPage.dom.test.ts"] },
   { source: /^server\/drivers\/pi-(?:agent|visible-reply)\.ts$/,
@@ -171,6 +173,10 @@ const impactChecks = [
   { source: /^server\/drivers\/chat-images\.ts$/,
     files: ["server/drivers/chat-images.test.ts", "server/drivers/openai-compat.test.ts", "server/drivers/ollama.test.ts",
       "server/drivers/pi-agent.test.ts", "server/drivers/openai-chat-tools.test.ts"] },
+  { source: /^(?:server\/(?:browser-live|browser\/(?:hold|viewers\/(?:hold|core|live-v1)))|src\/(?:lib\/browser-(?:control|stream-client|stream-v1)|components\/(?:BrowserPanel|browser\/(?:ChromeRow|StreamSurface))))\.tsx?$/,
+    files: ["src/lib/browser-control.test.ts", "src/lib/browser-stream-client.test.ts", "src/lib/browser-stream-v1.test.ts", "src/components/browser/ChromeRow.test.ts",
+      "src/components/browser/StreamSurface.test.ts", "src/components/BrowserPanel.test.ts", "server/browser/hold.test.ts", "server/browser-live.test.ts",
+      "server/browser/viewers/core.test.ts", "server/browser/viewers/live-v1.test.ts", "server/host/login-watch.test.ts"] },
   { source: /^(?:server\/(?:tool-approval-context|drivers\/(?:pi-tool-policy|pi-tool-review)|host\/(?:login-watch|sign-in-settle|handoff-requests)|lan-login|login-fill|browser\/(?:login-observation|hold))|shared\/sign-in-request|src\/components\/(?:BrowserPanel|HandoffCard))\./,
     files: ["server/pi-tool-review.e2e.test.ts", "server/host/login-watch.test.ts", "server/host/handoff-requests.test.ts", "server/host/sign-in-settle.test.ts",
       "server/login-fill.test.ts", "server/vault/choices.test.ts", "server/browser/hold.test.ts", "src/components/BrowserPanel.test.ts", "src/components/BrowserPanel.pane.dom.test.ts"] },
@@ -209,9 +215,19 @@ const impactChecks = [
     files: [...routinePermissions, "server/native-office/connections.test.ts", "server/desktop-apps/workbuddy-bridge.test.ts"] },
 ];
 
-export function selectedContracts(files) {
+const scopedChecks = [
+  { source: /^src\/components\/(?:ApplicationSessions|use-row-menu|bot-panel\/PanelShell)\.tsx$/,
+    files: ["src/components/ApplicationSessions.dom.test.ts", "src/lib/application-sessions.test.ts", "src/components/bot-panel/PanelShell.dom.test.ts"] },
+  { source: /^src\/components\/use-row-menu\.tsx$/,
+    files: ["src/components/bot-panel/LibraryTab.dom.test.ts", "src/components/AttachmentPreview.test.ts", "src/components/AttachmentPreview.refusal.test.ts"] },
+  { source: /^src\/components\/bot-panel\/PanelShell\.tsx$/,
+    files: ["src/components/BotSettingsDialog.escape.test.ts", "src/components/BotSettingsDialog.library.test.ts", "src/components/bot-panel/SettingsPage.approval.dom.test.ts"] },
+  { source: /^src\/locales\/(?:en|zh|source-hashes)\.json$/, files: ["src/lib/locale-memo.test.ts"] },
+];
+
+export function selectedContracts(files, scoped = true) {
   if (files === null) return Object.keys(CONTRACTS);
-  if (unclassifiedSources(files).length) return Object.keys(CONTRACTS);
+  if (unclassifiedSources(files, scoped).length) return Object.keys(CONTRACTS);
   return Object.entries(CONTRACTS).filter(([, group]) => files.some(file => group.source.test(file) || group.files.includes(file))).map(([name]) => name);
 }
 
@@ -220,8 +236,9 @@ const sourceFile = /^(?:(?:src|server|shared|electron|native|scripts)\/|(?:packa
 
 export const needsDependencyDiscovery = files => (files ?? []).some(file => sourceFile.test(file));
 
-export function unclassifiedSources(files) {
+export function unclassifiedSources(files, scoped = true) {
   return (files ?? []).filter(file => sourceFile.test(file) && !testFile.test(file) &&
+    !(scoped && scopedChecks.some(rule => rule.source.test(file))) &&
     !SOURCE_GUARDS.includes(file) && !Object.values(CONTRACTS).some(group => group.source.test(file)));
 }
 
@@ -236,9 +253,10 @@ export function preflightChanges(git, base, all) {
   } catch (error) { return { base: undefined, files: null, changedFiles: null, fallback: error.message }; }
 }
 
-export function preflightSteps(files, base, platform = process.platform, changedFiles = files, relatedTests = []) {
-  const groups = selectedContracts(files);
-  const impact = impactChecks.filter(rule => files === null || files.some(file => rule.source.test(file)));
+export function preflightSteps(files, base, platform = process.platform, changedFiles = files, relatedTests = [], scoped = true) {
+  const groups = selectedContracts(files, scoped);
+  const rules = scoped ? [...impactChecks, ...scopedChecks] : impactChecks;
+  const impact = rules.filter(rule => files === null || files.some(file => rule.source.test(file)));
   const selected = [...new Set([...groups.flatMap(name => CONTRACTS[name].files), ...impact.flatMap(rule => rule.files),
     ...(changedFiles ?? []).filter(file => testFile.test(file) && !file.endsWith(".node-test.mjs")), ...relatedTests])]
     .filter(file => !CI_CONTRACTS.includes(file) && !SOURCE_GUARDS.some(guard => guard === file || (guard.endsWith("/") && file.startsWith(guard))));

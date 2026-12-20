@@ -382,7 +382,7 @@ describe("capture calls", () => {
     expect(memory(LEAD.id)).toContain("The person likes jazz");
   });
 
-  it("keeps chats still queued behind a call at shutdown as ids, and reads them together after the next start", async () => {
+  it("keeps in-flight and queued ids until reviewed, dropping missing turns on restart", async () => {
     const pending = join(DATA_DIR, "memory-capture-pending.json");
     const held = gate();
     answer = async () => {
@@ -406,6 +406,7 @@ describe("capture calls", () => {
     await first.idle();
     expect(captures).toHaveLength(1);
     expect(JSON.parse(readFileSync(pending, "utf8"))).toEqual({ batches: [
+      { botId: HELPER.id, threadId: "t1", turnIds: ["turn-1"] },
       { botId: LEAD.id, threadId: "t2", turnIds: ["turn-2"] },
       { botId: LEAD.id, threadId: "t3", turnIds: ["turn-3"] },
     ] });
@@ -413,7 +414,7 @@ describe("capture calls", () => {
     answer = () => JSON.stringify([{ from: 1, text: "Fact two", kind: "fact", evidence: "keeps bees on the roof" }, { from: 2, text: "Fact three", kind: "fact", evidence: "keeps bees on the roof" }]);
     const second = loop();
     second.start();
-    expect(existsSync(pending)).toBe(false);
+    expect(JSON.parse(readFileSync(pending, "utf8")).batches.map((b: { threadId: string }) => b.threadId)).toEqual(["t2", "t3"]);
     second.flushThread("t2");
     second.flushThread("t3");
     await second.idle();

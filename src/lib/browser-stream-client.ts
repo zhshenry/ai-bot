@@ -76,8 +76,8 @@ export interface PreviewStreamControl {
   /** The bot's work outlasted the person's takeover and was cut off. */
   readonly stale?: boolean;
   /** The person watching holds the browser, from this view or another of theirs: they may hand it back from here. */
-  readonly idleDeadline?: number;
   readonly owned?: boolean;
+  readonly idleReminder?: boolean;
 }
 
 /** Status line shown above a viewer; `null` control means the socket is not connected. */
@@ -365,7 +365,7 @@ export function createPreviewStreamClient(
         dialog,
         stale,
         owned,
-        idleDeadline,
+        idleReminder,
         text,
         id,
         fileName,
@@ -443,7 +443,7 @@ export function createPreviewStreamClient(
           generation,
           dialog,
           ...(stale === true ? { stale: true } : {}),
-          ...(typeof idleDeadline === "number" ? { idleDeadline } : {}),
+          ...(idleReminder === true ? { idleReminder: true } : {}),
           ...(owned === true ? { owned: true } : {}),
         };
         const first = control === null;

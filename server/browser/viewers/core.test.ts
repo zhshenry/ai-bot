@@ -518,7 +518,7 @@ describe("one person's hold, across their views", () => {
     expect(service.heldBy(target.session)).toBeNull();
   });
 
-  it("ends a kept hold its person stopped using, while every key they type keeps it", async () => {
+  it("reminds the active viewer after inactivity and only returns control on request", async () => {
     const { service, target, watch } = await setup({ holdLimits: { graceMs: 60_000, idleMs: 250 } });
     const { viewer } = await watch();
     await viewer.input({ type: "takeControl" });
@@ -527,7 +527,12 @@ describe("one person's hold, across their views", () => {
     await viewer.input({ type: "key", action: "up", key: "a", code: "KeyA", modifiers: 0 });
     await sleep(150);
     expect(service.heldBy(target.session)).toBe("local-owner");
-    await until(() => service.heldBy(target.session), (owner) => owner === null);
+    expect(viewer.controlState().idleReminder).toBeUndefined();
+    await until(() => viewer.controlState().idleReminder, Boolean);
+    expect(viewer.controlState()).toMatchObject({ controller: "you", held: true });
+    await viewer.input({ type: "takeControl", keep: true });
+    expect(viewer.controlState().idleReminder).toBeUndefined();
+    await viewer.input({ type: "releaseControl" });
     expect(viewer.controlState()).toMatchObject({ controller: "unclaimed", held: false });
   });
 });

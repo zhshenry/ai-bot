@@ -6,6 +6,10 @@ const LOCATION = /https?:\/\/[^\s<>[\]()]+|(?:~\/|(?<![\p{L}\p{N}])\/[\p{L}_.]|[
 const NUMBER = /\p{N}+(?:[.,:/-]\p{N}+)*%?/gu;
 const matches = (text: string, pattern: RegExp) => [...text.matchAll(pattern)].map((m) => m[0].toLowerCase().replace(/[.,:;!?'"]+$/u, ""));
 
+export function groundedDetails(text: string, source: string) {
+  return [NUMBER, LOCATION].every((pattern) => matches(text, pattern).every((value) => matches(source, pattern).includes(value)));
+}
+
 export function checkDreamFacts(text: string, from: readonly number[], evidence: readonly string[] | undefined, chats: readonly DreamConversation[]): boolean {
   if (!evidence || evidence.length !== from.length || redactSecretsInText(text) !== text) return false;
   const citedMessages = new Set<string>();
@@ -24,6 +28,5 @@ export function checkDreamFacts(text: string, from: readonly number[], evidence:
       citedMessages.add(source);
     }
   }
-  const source = evidence.join("\n");
-  return [NUMBER, LOCATION].every((pattern) => matches(text, pattern).every((value) => matches(source, pattern).includes(value)));
+  return groundedDetails(text, evidence.join("\n"));
 }

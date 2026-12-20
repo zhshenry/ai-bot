@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { git, hash, inside } from "./runner-io.mjs";
+import { avoidedTime, coverageParts, selectCoverage, suite } from "./handoff-batch.mjs";
 import { preflightSteps, unclassifiedSources } from "./preflight.mjs";
 
 const testFile = /^(?:server|src)\/.*\.test\.[cm]?[jt]sx?$/;
@@ -26,9 +27,6 @@ export async function validationInputs(root, report, workspace) {
   const family = hash(JSON.stringify([workspace, head, report.selection.base, report.selection.platform, report.environment, index, globalInputs, flags]));
   return {family, files, key: hash(JSON.stringify([family, files]))};
 }
-
-const suite = argv => argv.slice(0, 4).join(" ") === "pnpm exec vitest run" && argv.length > 4 &&
-  argv.slice(4).every(file => /^(?:scripts|src|server|shared)\/.*\.test\.[cm]?[jt]sx?$/.test(file));
 
 export async function matchingChecks(receipts, inputs, findTests) {
   const saved = new Map(), groups = [], impacts = new Map();
@@ -58,30 +56,40 @@ export async function matchingChecks(receipts, inputs, findTests) {
       impacts.set(report.validationKey, impacted);
     }
     for (const check of report.checks) {
-      if (check.status !== "passed" || check.reused) continue;
+      if (check.status !== "passed" || (check.reused && !check.reused.remaining?.length)) continue;
       const path = inside(dirname(receipt), check.log);
-      if (hash(readFileSync(path)) !== check.sha256) throw new Error("Prior handoff log changed: " + check.log);
+      const log = readFileSync(path);
+      if (hash(log) !== check.sha256) throw new Error("Prior handoff log changed: " + check.log);
       if (!check.automatic) continue;
       const prior = {path, receiptSha256: hash(bytes), sha256: check.sha256, durationMs: check.durationMs};
-      if (exact) saved.set(JSON.stringify(check.argv), prior);
+      const fresh = coverageParts(check, log);
+      if (exact && !check.coverage && !check.reused) saved.set(JSON.stringify(check.argv), prior);
       if (suite(check.argv) && report.requiredChecks.some(row => row.name === "affected-contracts" &&
           JSON.stringify(row.argv) === JSON.stringify(check.argv))) {
-        groups.push({...prior, tests: check.argv.slice(4), impacted, changed});
+        if (check.reused) {
+          verifyCoverage(receipt, check);
+          const {remaining, bytes: start, extraSha256} = check.reused;
+          groups.push({...prior, tests: remaining, eligible: remaining, start, sha256: extraSha256, impacted, changed});
+        } else if (check.coverage) {
+          for (const part of fresh) groups.push({...prior, ...part, impacted, changed});
+        } else groups.push({...prior, tests: check.argv.slice(4), impacted, changed});
       }
     }
   }
-  return (argv, name) => {
+  return (argv, name, plan = false) => {
+    if (plan) return selectCoverage(argv.slice(4), groups);
     const match = saved.get(JSON.stringify(argv));
     if (match || name !== "affected-contracts" || !suite(argv)) return match;
     const tests = argv.slice(4);
     let best;
     for (const group of groups) {
-      if (!group.tests.every(file => tests.includes(file))) continue;
+      if (group.eligible || !group.tests.every(file => tests.includes(file))) continue;
       const remaining = tests.filter(file => !group.tests.includes(file) || group.impacted.has(file) ||
         (group.changed.length && !testFile.test(file)));
       if (remaining.length < (best?.remaining.length ?? tests.length)) best = {...group, remaining};
     }
-    return best;
+    const union = selectCoverage(tests, groups);
+    return union.remaining.length < (best?.remaining.length ?? tests.length) ? union : best;
   };
 }
 
@@ -99,17 +107,19 @@ export async function reuseCheck(check, prior, path, run) {
       writeFileSync(path, Buffer.concat([original, extra]));
     } else writeFileSync(path, original);
   } else writeFileSync(path, original);
+  if (suite(check.argv)) check.avoided = avoidedTime(check.argv.slice(4).filter(file => !prior.remaining?.includes(file)), original);
   check.reused = reused;
 }
 
 export function verifyCoverage(receipt, check) {
+  const bytes = readFileSync(inside(dirname(receipt), check.log));
+  coverageParts(check, bytes);
   const prior = check.reused;
   if (!prior) return;
   if (!prior.tests) {
     if (prior.sha256 !== check.sha256) throw new Error("Incomplete handoff coverage.");
     return;
   }
-  const bytes = readFileSync(inside(dirname(receipt), check.log));
   const required = check.argv.slice(4);
   const expected = required.filter(file => !prior.tests.includes(file) || prior.impacted.includes(file) ||
     (prior.changed.length && !testFile.test(file)));

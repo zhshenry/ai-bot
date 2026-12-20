@@ -278,23 +278,27 @@ describe("a v1 live view whose stream dropped", () => {
 describe("who holds the browser", () => {
   it("can extend a confirmed hold from the idle warning", async () => {
     const socket = await streaming("you");
-    await act(async () => socket.control("you", { idleDeadline: Date.now() + 15000 }));
+    await act(async () => socket.control("you", { idleReminder: true }));
     const keep = Array.from(host.querySelectorAll("button")).find(el => el.textContent === "Keep control");
     expect(keep).toBeDefined();
+    expect(host.textContent).toContain(t("browser.control.idle"));
+    expect(pill().textContent).toBe(t("browser.control.handBack"));
     await act(async () => keep!.click());
     expect(socket.sent).toContainEqual({ type: "takeControl", keep: true });
   });
 
   it("says the bot has it, takes it on Take control, and hands it back", async () => {
     const socket = await streaming("agent");
-    expect(pill().textContent).toContain("Pepper has control");
+    expect(host.querySelector('[role="status"]')?.textContent).toContain("Pepper has control");
     await act(async () => pill().click());
     await flush();
     expect(socket.sent).toContainEqual({ type: "takeControl" });
     expect(pill().dataset.pill).toBe("taking");
+    expect(pill().disabled).toBe(true);
+    expect(pill().textContent).toBe(t("browser.control.pending"));
     await act(async () => socket.control("you"));
     await flush();
-    expect(pill().textContent).toContain("You have control");
+    expect(host.querySelector('[role="status"]')?.textContent).toContain("You have control");
     await act(async () => pill().click());
     await flush();
     expect(socket.sent.at(-1)).toEqual({ type: "releaseControl" });
@@ -306,7 +310,7 @@ describe("who holds the browser", () => {
     await act(async () => socket.control("you"));
     await flush();
     expect(pill().title).toBe(t("browser.control.keptHint", { name: "Pepper" }));
-    expect(pill().title).toContain("5 minutes");
+    expect(pill().title).toContain("until you hand back");
   });
 
   it("shows the person their hold from another of their views, and hands it back from here", async () => {
@@ -314,13 +318,36 @@ describe("who holds the browser", () => {
     await act(async () => socket.control("agent", { owned: true }));
     await flush();
     expect(pill().dataset.pill).toBe("held");
-    expect(pill().textContent).toContain("Pepper is paused for you");
+    expect(host.querySelector('[role="status"]')?.textContent).toContain("Pepper is paused for you");
     expect(pill().textContent).toContain(t("browser.control.handBack"));
     expect(pill().disabled).toBe(false);
     expect(host.textContent).not.toContain(BROWSER_HELD_ELSEWHERE);
     await act(async () => pill().click());
     await flush();
     expect(socket.sent).toEqual([{ type: "releaseControl" }]);
+  });
+
+  it("shows the action below the page and requests control on wheel, never on hover", async () => {
+    const socket = await streaming("unclaimed");
+    const canvas = host.querySelector("canvas")!;
+    expect(host.textContent).toContain(t("browser.control.available"));
+    expect(canvas.compareDocumentPosition(pill()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(pill().textContent).toBe(t("browser.control.take"));
+    await act(async () => {
+      canvas.dispatchEvent(new PointerEvent("pointermove", { clientX: 400, clientY: 250, pointerType: "mouse", bubbles: true }));
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    });
+    expect(socket.sent).toEqual([]);
+    await act(async () => {
+      // happy-dom WheelEvent omits MouseEvent coordinates.
+      canvas.dispatchEvent(Object.assign(new WheelEvent("wheel", { deltaY: 90, bubbles: true }), { clientX: 400, clientY: 250 }));
+      await new Promise(resolve => requestAnimationFrame(resolve));
+    });
+    await flush();
+    expect(socket.sent).toEqual([{ type: "takeControl" }]);
+    await act(async () => socket.control("you"));
+    await flush();
+    expect(socket.sent.at(-1)).toMatchObject({ type: "wheel", deltaY: 90 });
   });
 
   it("takes the browser on the first click and then sends that click, once", async () => {
