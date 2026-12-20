@@ -100,7 +100,7 @@ export function UpdateIndicator({ className, bar }: { className?: string; bar?: 
                 className="transition-[stroke-dashoffset] duration-[220ms] motion-reduce:transition-none [[data-reduced-motion=true]_&]:transition-none" />
             </svg>
             <span aria-hidden className={cn("font-semibold leading-none tracking-[-0.035em] tabular-nums", percent === 100 ? "text-[9px]" : "text-[11px]")}>
-              {percent}<span className="text-[8.4px]">%</span>
+              {percent}<span className="text-[8px]">%</span>
             </span>
           </>
         )}

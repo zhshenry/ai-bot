@@ -134,19 +134,24 @@ describe("bot setup and tools in the real renderer", () => {
     expect(repaired.status).toBe(200);
     const checked = await fetch(`${info.url}/api/mcp/servers/fixture/test`, { method: "POST" }).then(response => response.json());
     expect(checked).toMatchObject({ ok: true });
-    await click("Refresh MCP servers");
+    await click("Refresh connection status");
+    const checkEnabledServer = async () => {
+      await expect.poll(() => evaluate('document.querySelector("[data-mcp-state]")?.dataset.mcpState'), { timeout: 10_000 }).toBe("connected");
+      await evaluate('document.querySelector("[data-mcp-state]:not([open]) > summary")?.click(); true');
+      await expect.poll(snapshot, { timeout: 10_000 }).toContain("Turn fixture off");
+    };
     await press("Escape");
     const restricted = await fetch(`${info.url}/api/bots/${created[0].id}`, {
       method: "PATCH", headers: { "content-type": "application/json", origin: info.url }, body: JSON.stringify({ mcpServers: [] }),
     });
     expect(restricted.ok).toBe(true);
     await openApps();
-    await expect.poll(snapshot, { timeout: 10_000 }).toContain("Turn fixture off");
+    await checkEnabledServer();
     expect(await evaluate("Boolean(document.querySelector('[data-app-bot-access]'))")).toBe(false);
     expect(await snapshot()).not.toContain(`${created[0].name} can use fixture`);
     await press("Escape");
     await openApps();
-    await expect.poll(snapshot, { timeout: 10_000 }).toContain("Turn fixture off");
+    await checkEnabledServer();
     expect((await bots()).find(bot => bot.id === created[0].id)?.mcpServers).toEqual([]);
 
     // New bot from above settings puts the new bot's chat in front: no

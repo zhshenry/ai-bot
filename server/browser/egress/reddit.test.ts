@@ -148,6 +148,7 @@ describe("the egress gate on MausBot Cloud", () => {
         expect(looked, host).toEqual(["www.reddit.com", "i.redd.it"]);
         expect(egress.nameRefusal("www.reddit.com"), host).toBeNull();
         expect(egress.callRefusal({ name: "agent_browser_open", arguments: { url: "https://www.reddit.com/" } }), host).toBeNull();
+        if (host === "desktop") expect(egress.takeNotice("bot-1"), host).toBe("Browser DNS lookup failed.");
         expect(egress.takeNotice("bot-1"), host).toBeNull();
       } finally {
         await egress.close();

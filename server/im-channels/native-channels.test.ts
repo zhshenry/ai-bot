@@ -65,13 +65,23 @@ it("requires a pairing code on each new WeChat authorization without scanner ide
 it("logs in by QR and PIN, seals reply context and cursor, deduplicates, and restores without replay", async () => {
   const gateway = await startFakeWeixin(); cleanup.push(() => gateway.close()); const f = await weixinHost(gateway);
   await loginWeixin(f.instance, gateway, "123456");
-  gateway.emit(weixinFixtureMessage("102", "work")); await vi.waitFor(() => expect(gateway.replies.some(reply => reply.text === "native fixture answer")).toBe(true)); await vi.waitFor(() => expect(f.instance.status().pendingReplies).toBe(0));
+  gateway.emit(weixinFixtureMessage("102", "work"));
+  await vi.waitFor(() => expect(f.run).toHaveBeenCalledTimes(1), { timeout: 5000 });
+  await vi.waitFor(() => expect(gateway.replies.some(reply => reply.text === "native fixture answer")).toBe(true), { timeout: 5000 });
+  await vi.waitFor(() => expect(f.instance.status().pendingReplies).toBe(0), { timeout: 5000 });
   expect(gateway.replies.find(reply => reply.text === "native fixture answer")).toMatchObject({ user: "wx_fixture", context: "fixture-private-context" });
   expect(f.run).toHaveBeenCalledTimes(1); expect(f.run.mock.calls[0]![0].sendId).toBe("weixin:102");
   for (const file of ["im-weixin.json", "im-weixin-sync.json", LOGINS_FILE]) { const raw = readFileSync(join(f.dir, file), "utf8"); for (const secret of ["fixture-weixin-token", "fixture-private-context", "cursor-"]) expect(raw).not.toContain(secret); }
   f.instance.close(); const restored = await weixinHost(gateway, f.dir); await restored.instance.start(); await vi.waitFor(() => expect(restored.instance.status().state).toBe("connected"));
   expect(restored.instance.botStatus("main")).toMatchObject({ channel: "weixin", pairedPrivateForThisBot: 1, lastConversation: { reply: "accepted" } });
-  gateway.emit(weixinFixtureMessage("102", "work")); await vi.waitFor(() => expect(gateway.requests.some(request => typeof request.body.get_updates_buf === "string" && request.body.get_updates_buf.startsWith("cursor-"))).toBe(true)); expect(restored.run).not.toHaveBeenCalled();
+  const start = gateway.requests.length;
+  gateway.emit(weixinFixtureMessage("102", "work"));
+  await vi.waitFor(() => {
+    const cursors = gateway.requests.slice(start).map(request => request.body.get_updates_buf);
+    expect(cursors[0]).toMatch(/^cursor-/);
+    expect(cursors.some(cursor => typeof cursor === "string" && cursor.startsWith("cursor-") && cursor !== cursors[0])).toBe(true);
+  }, { timeout: 5000 });
+  expect(restored.run).not.toHaveBeenCalled();
   restored.instance.disconnect(); expect(restored.instance.status()).toMatchObject({ hasSecret: false, accounts: [] });
 });
 it("cancels pending QR authorization and rejects credentials from an untrusted redirected origin", async () => {

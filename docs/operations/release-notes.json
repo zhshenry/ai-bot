@@ -497,7 +497,7 @@
     {
       "requirement": "REL002",
       "scope": "更新弹窗和侧栏下载进度",
-      "receiptSha256": "de1af05f4919e8215cc67ad719eeacf99112f3c820dd1bc880445fc6bbf1e30f",
+      "receiptSha256": "c52b58327790e23dac149785de924d3541f3757022a363253dd1ab7fc8db7e79",
       "files": [
         "src/components/UpdateIndicator.test.ts",
         "src/components/UpdateIndicator.tsx",
@@ -575,6 +575,50 @@
       "releaseNotes": {
         "internalReason": "RC11 共用语言资源、需求登记与选测规则"
       }
+    },
+    {
+      "requirement": "REL007",
+      "scope": "应用内 MCP 管理页的刷新、连接状态和 Bot 授权限制回归",
+      "receiptSha256": "47e60070b758d28d822ac9bbfcc3fe94526ece7e4b1f7b81f4dbe7d99692b06f",
+      "files": [
+        "scripts/testing/bot-tools-ui.e2e.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "适配统一的连接状态刷新入口和连接后折叠的服务器行，验证真实操作及原有 Bot 权限边界。"
+      }
+    },
+    {
+      "requirement": "REL019",
+      "scope": "核对桌面 DNS 失败的一次性提示，以及云端与自托管访问策略",
+      "receiptSha256": "0056d245f8db0ef8babee4ade09201c388335116058bad90dab37ab365b6d0f4",
+      "files": [
+        "server/browser/egress/reddit.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "核对桌面 DNS 失败的一次性提示，以及云端与自托管访问策略"
+      }
+    },
+    {
+      "requirement": "REL007",
+      "scope": "分步核对微信测试消息处理、回复确认和恢复后游标推进，验证重复消息不重放",
+      "receiptSha256": "21a33e50a7fb2cf5c4a0f1808bf302c0627af968f0a7305df8838906c7f0b7ca",
+      "files": [
+        "server/im-channels/native-channels.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "分步核对微信测试消息处理、回复确认和恢复后游标推进，验证重复消息不重放"
+      }
+    },
+    {
+      "requirement": "REL007",
+      "scope": "核对应用弹窗的新间距、容器响应式布局与 MCP 操作换行",
+      "receiptSha256": "93db577bb47c9a421fb3db8aa3bef1374f6d045e57e26fb7607a079eadc867f4",
+      "files": [
+        "src/lib/glass-surface.test.ts"
+      ],
+      "releaseNotes": {
+        "internalReason": "核对应用弹窗的新间距、容器响应式布局与 MCP 操作换行"
+      }
     }
   ],
   "previous": [
@@ -596,6 +640,6 @@
     "REL014": "仅 RC10 发布记录收尾，本轮无独立功能变化。",
     "REL018": "仅 RC10 发布记录收尾，本轮无独立功能变化。"
   },
-  "cumulativeSha256": "fcb3e085f2f5a5c79bbc5646ea77425c437f92e96b4e5cedfe396a087b29f6c5",
-  "reviewed": "4a0cc75527c9301dfe668bd18f1293dba9c2c345b00178b00b6be29e5b267c41"
+  "cumulativeSha256": "d44f7fdbd3d57cf8751712ae980f1d0b8fcf10ea484ead70a20129fcb7520a5d",
+  "reviewed": "c2a98ee7f4a416d4f9e53a2d9761a04be8b55314d02532ae804f89847b58f079"
 }
