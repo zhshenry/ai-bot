@@ -68,7 +68,9 @@ jobs:
           GH_TOKEN: ${{ secrets.AI_BOT_RELEASE_TOKEN }}
           AI_BOT_CLOUD_KEY: ${{ secrets.AI_BOT_CLOUD_KEY }}
         run: pnpm release:cloud:run
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+      - name: Preserve authenticated RC state for resumable collection
+        id: checkpoint
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always() && inputs.mode == 'publish'
         with:
           name: rc-state-${{ github.run_id }}-${{ github.run_attempt }}
@@ -76,3 +78,9 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 7
+      - name: Report the cloud checkpoint separately from local archival
+        if: success() && inputs.mode == 'publish'
+        env:
+          CHECKPOINT_DIGEST: ${{ steps.checkpoint.outputs.artifact-digest }}
+        run: |
+          "Cloud closing complete. Local collection pending. Archive SHA256 $env:CHECKPOINT_DIGEST" >> $env:GITHUB_STEP_SUMMARY

@@ -24,6 +24,10 @@ Once the release session confirms the frozen SHA, develop, test, commit and
 push the next version on `dev`, including during rehearsal. Leave `main`,
 release worktrees, frozen inputs and tags to the release session. Never merge
 next-version changes into the active RC. Hand off each requirement separately.
+Keep the agreed RC scope and explicit wait instructions. Check the handoff
+list with `pnpm release:status --scope <scope.json>`. Follow the cloud plan
+check's `next` result before an authorized release. Report verified public
+installation and upgrades separately from completed local archival.
 
 Coordinate active writers before switching branches or removing worktrees.
 Preserve uncommitted work, unique commits and original evidence before cleanup.

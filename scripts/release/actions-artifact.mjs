@@ -54,7 +54,7 @@ async function sha256(file) {
   return hash.digest("hex");
 }
 
-export async function extractArtifact(zip, parent) {
+export async function extractArtifact(zip, parent, limit = LIMIT) {
   const unzipper = createRequire(import.meta.resolve("electron/package.json"))("unzipper");
   const archive = await unzipper.Open.file(zip), names = new Set();
   let total = 0;
@@ -65,7 +65,7 @@ export async function extractArtifact(zip, parent) {
       !/^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\.|$)/i.test(part) && [...part].every(character => character.charCodeAt(0) >= 32)) &&
       !names.has(name.toLowerCase()) && [0, 0x4000, 0x8000].includes(mode), "Unsafe or duplicate artifact path.");
     names.add(name.toLowerCase()); total += entry.uncompressedSize;
-    requireCheck(total <= LIMIT && entry.uncompressedSize <= LIMIT, "Artifact contents exceed the evidence limit.");
+    requireCheck(total <= limit && entry.uncompressedSize <= limit, "Artifact contents exceed the evidence limit.");
   }
   mkdirSync(parent, { recursive: true });
   const directory = mkdtempSync(join(parent, "artifact-"));

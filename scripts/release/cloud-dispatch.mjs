@@ -1,10 +1,12 @@
+import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { bundleKey, checkInputs, packagePlan, repo, seal, unpackPlan, workflow } from "./cloud-input.mjs";
-import { checkpointFiles, downloadCheckpoint, restoreCheckpoint } from "./cloud-checkpoint.mjs";
+import { checkpointFiles, restoreCheckpoint } from "./cloud-checkpoint.mjs";
+import { collectCheckpoint } from "./cloud-archive.mjs";
 import { inspectReleaseFiles, requireCheck } from "./release-assets.mjs";
 import { closingVerified, copyOriginals, releaseDriver } from "./run-actions.mjs";
 import { lock, validatePlan } from "./run-release.mjs";
@@ -23,12 +25,14 @@ async function collect(root, plan, state, id, key) {
   requireCheck(/^[1-9]\d*$/.test(id), "Provide the completed --run ID.");
   const inputs = readJson(state + ".cloud");
   requireCheck(plan.candidate === inputs.candidate, "Local candidate differs from dispatch.");
-  const run = JSON.parse(await command(root, ["gh", "api", "repos/" + repo + "/actions/runs/" + id]));
+  const current = async () => JSON.parse(await command(root, ["gh", "api", "repos/" + repo + "/actions/runs/" + id]));
+  const run = await current();
   const attempt = completedAttempt(run, inputs, id);
   const folder = mkdtempSync(join(dirname(state), "collect-"));
   const restored = join(folder, "restored"), files = checkpointFiles(restored, restored, plan.tag);
-  await downloadCheckpoint(id, attempt, folder);
-  restoreCheckpoint(folder, files, key, [repo, inputs.candidate, inputs.mode, inputs.request, inputs.blob, id, attempt].join("/"));
+  const checkpoint = await collectCheckpoint(resolve(plan.closing.root), run, folder);
+  requireCheck(completedAttempt(await current(), inputs, id) === attempt, "Cloud release attempt changed during collection.");
+  restoreCheckpoint(checkpoint, files, key, [repo, inputs.candidate, inputs.mode, inputs.request, inputs.blob, id, attempt].join("/"));
   const saved = readJson(files.get("run.json")), closed = readJson(files.get("close.json"));
   requireCheck(saved.tag === plan.tag && saved.candidate === plan.candidate && saved.status === "complete" &&
     saved.steps.cleanup.status === "passed" && closingVerified(closed) &&
@@ -79,7 +83,41 @@ export async function frozenInputs({root, source, planFile, state, folder, drive
   return bytes;
 }
 
-async function dispatch({root, planFile, mode, run}) {
+export function releaseRoute(changes, special = false) {
+  return special || changes === null || changes.some(file =>
+    /^(?:\.github\/workflows\/|scripts\/(?:release\/|release[^/]*\.|ci-scope\.|after-pack\.|prepare-|build-)|electron-builder|pnpm-lock\.yaml$|pnpm-workspace\.yaml$)/.test(file))
+    ? "rehearse" : "publish";
+}
+
+async function nextMode(root, plan) {
+  const previous = readJson(join(root, "docs/operations/release-notes.json"));
+  if (plan.rehearse || !/^v[\d.]+(?:-rc\.\d+)?$/.test(previous.tag)) return "rehearse";
+  try {
+    const base = await git(root, ["rev-parse", previous.tag + "^{commit}"]);
+    if (base !== previous.base) return "rehearse";
+    await git(root, ["merge-base", "--is-ancestor", base, plan.candidate]);
+    await git(root, ["cat-file", "-e", base + ":.github/workflows/" + workflow]);
+    const changed = await git(root, ["diff", "--name-only", "--no-renames", "-z", base, plan.candidate]);
+    const manifest = JSON.parse(await git(root, ["show", base + ":package.json"]));
+    const current = readJson(join(root, "package.json"));
+    delete manifest.version;
+    delete current.version;
+    if (JSON.stringify(manifest) !== JSON.stringify(current)) return "rehearse";
+    return releaseRoute(changed.split("\0"));
+  } catch { return "rehearse"; }
+}
+
+export function verifyRehearsal(runs, saved, identity) {
+  const matches = runs.filter(row => row.display_title === "RC rehearse " + saved.request &&
+    row.repository?.full_name === repo && row.head_branch === "main" && row.event === "workflow_dispatch" &&
+    row.head_sha === identity.candidate && row.path === ".github/workflows/" + workflow);
+  requireCheck(saved.digest === identity.digest && saved.candidate === identity.candidate &&
+    matches.length === 1 && matches[0].status === "completed" && matches[0].conclusion === "success",
+    "A successful read-only rehearsal of this exact release input is required.");
+}
+
+async function dispatch({root, planFile, mode, run, background}) {
+  requireCheck(!background || mode === "collect", "Only archive collection may run in the background.");
   if (mode === "probe") {
     requireCheck(!planFile && !run, "The environment probe accepts no release plan or run.");
     const key = bundleKey();
@@ -93,9 +131,29 @@ async function dispatch({root, planFile, mode, run}) {
   requireCheck(mode === "collect" || !run, "Use --run only to collect a completed cloud release.");
   const source = readJson(planFile);
   validatePlan(source);
-  const key = mode === "check" ? undefined : bundleKey();
   const state = resolve(source.closing.root, ".aibot-scratch/verify-evidence/release-progress", source.tag, "run.json");
-  if (mode === "collect") return collect(root, source, state, run, key);
+  if (mode === "collect") {
+    requireCheck(/^[1-9]\d*$/.test(run) && process.env.AI_BOT_CLOUD_KEY, "Collection requires the original run and key.");
+    const report = state + ".collect-" + run;
+    if (background) {
+      const child = spawn(process.execPath, [process.argv[1], "--mode", "collect", "--plan", planFile, "--run", run],
+        {cwd: root, detached: true, windowsHide: true, stdio: "ignore"});
+      await new Promise((ready, fail) => { child.once("error", fail); child.once("spawn", ready); });
+      child.unref();
+      return {pid: child.pid, report};
+    }
+    const unlock = lock(report + ".lock");
+    try {
+      writeJson(report, {status: "collecting", run, pid: process.pid});
+      const result = await collect(root, source, state, run, bundleKey());
+      writeJson(report, {status: "verified", run, ...result});
+      return result;
+    } catch (error) {
+      writeJson(report, {status: "failed", run, message: error.message.replace(/https?:\/\/\S+/g, "[URL]")});
+      throw error;
+    } finally { unlock(); }
+  }
+  const key = mode === "check" ? undefined : bundleKey();
   const driver = releaseDriver({root, plan: source, planRoot: dirname(planFile)});
   const unlock = lock(state + ".lock");
   try {
@@ -103,13 +161,22 @@ async function dispatch({root, planFile, mode, run}) {
     const folder = mkdtempSync(join(dirname(state), "dispatch-"));
     const bytes = await frozenInputs({root, source, planFile, state, folder, driver});
     const identity = {candidate: source.candidate, tag: source.tag, mode, digest: hash(bytes)};
-    if (!key) return identity;
-    return {...identity, ...await submit({root, folder, mode, candidate: source.candidate, bytes, key, state})};
+    const next = await nextMode(root, source);
+    if (!key) return {...identity, next};
+    const receipt = state + "." + source.candidate + ".rehearsal";
+    if (mode === "publish" && next === "rehearse") {
+      requireCheck(existsSync(receipt), "Rehearse this candidate before publication.");
+      const endpoint = "repos/" + repo + "/actions/workflows/" + workflow + "/runs?event=workflow_dispatch&head_sha=" + source.candidate + "&per_page=100";
+      verifyRehearsal(JSON.parse(await command(root, ["gh", "api", endpoint])).workflow_runs, readJson(receipt), identity);
+    }
+    const request = await submit({root, folder, mode, candidate: source.candidate, bytes, key, state});
+    if (mode === "rehearse") writeJson(receipt, {...identity, request: request.request});
+    return {...identity, ...request};
   } finally { unlock(); }
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
-  const {values} = parseArgs({options: {plan: {type: "string"}, mode: {type: "string", default: "check"}, run: {type: "string"}}});
+  const {values} = parseArgs({options: {plan: {type: "string"}, mode: {type: "string", default: "check"}, run: {type: "string"}, background: {type: "boolean"}}});
   if (!values.plan && values.mode !== "probe") throw new Error("Use --mode probe or provide --plan <approved RC plan> [--mode check|rehearse|publish|collect] [--run ID].");
-  console.log(await dispatch({root: process.cwd(), planFile: values.plan && resolve(values.plan), mode: values.mode, run: values.run}));
+  console.log(await dispatch({root: process.cwd(), planFile: values.plan && resolve(values.plan), mode: values.mode, run: values.run, background: values.background}));
 }

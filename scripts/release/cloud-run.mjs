@@ -95,6 +95,12 @@ async function main() {
     requireCheck(!existing, "Existing tag without a completed tag checkpoint. Reconcile before continuing.");
     return tag();
   };
+  const close = driver.close;
+  driver.close = async progress => {
+    requireCheck(progress.steps.public?.status === "passed", "Verify all published installation paths before notifying.");
+    console.log("::notice title=RC available::" + plan.tag + " 已发布，公开安装和全部升级验收已通过。发布记录与原件归档待完成。");
+    return close(progress);
+  };
   driver.cleanup = async expected => {
     await driver.checkAssets(expected);
     return {checkpoint: checkpoint(attempt)};

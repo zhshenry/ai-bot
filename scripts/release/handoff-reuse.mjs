@@ -1,0 +1,121 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { git, hash, inside } from "./runner-io.mjs";
+import { preflightSteps, unclassifiedSources } from "./preflight.mjs";
+
+const testFile = /^(?:server|src)\/.*\.test\.[cm]?[jt]sx?$/;
+const localChange = file => /^docs\/.*\.md$/.test(file) || testFile.test(file) ||
+  /^(?:src\/components\/(?:VaultSettings|announcements\/UpgradeHighlights)\.tsx|server\/native-cli-apps\.ts)$/.test(file) ||
+  (/^src\/components\/feedback\/.*\.tsx$/.test(file) && !unclassifiedSources([file]).length);
+
+export async function validationInputs(root, report, workspace) {
+  const [index, changed, head] = await Promise.all([
+    git(root, ["ls-files", "-s", "-z"]),
+    git(root, ["ls-files", "-z", "--modified", "--others", "--exclude-standard"]),
+    git(root, ["rev-parse", "HEAD"]),
+  ]);
+  const files = {}, globalInputs = [];
+  for (const file of changed.split("\0").filter(Boolean).sort()) {
+    const path = inside(root, file);
+    const digest = existsSync(path) ? hash(readFileSync(path)) : null;
+    if (digest && localChange(file)) files[file] = digest;
+    else globalInputs.push([file, digest]);
+  }
+  const flags = Object.keys(process.env).filter(key => /^(AI_BOT_|VITEST|NODE_|CI$|GITHUB_ACTIONS$|npm_execpath$)/.test(key))
+    .sort().map(key => [key, process.env[key]]);
+  const family = hash(JSON.stringify([workspace, head, report.selection.base, report.selection.platform, report.environment, index, globalInputs, flags]));
+  return {family, files, key: hash(JSON.stringify([family, files]))};
+}
+
+const suite = argv => argv.slice(0, 4).join(" ") === "pnpm exec vitest run" && argv.length > 4 &&
+  argv.slice(4).every(file => /^(?:scripts|src|server|shared)\/.*\.test\.[cm]?[jt]sx?$/.test(file));
+
+export async function matchingChecks(receipts, inputs, findTests) {
+  const saved = new Map(), groups = [], impacts = new Map();
+  for (const receipt of [...new Set(receipts)].reverse()) {
+    const bytes = readFileSync(receipt), report = JSON.parse(bytes);
+    if (report.status !== "passed" || report.blockers?.length || report.inputs?.family !== inputs.family ||
+        report.validationKey !== hash(JSON.stringify([inputs.family, report.inputs.files]))) continue;
+    const changed = [...new Set([...Object.keys(inputs.files), ...Object.keys(report.inputs.files)])]
+      .filter(file => inputs.files[file] !== report.inputs.files[file]);
+    const exact = !changed.length;
+    const sources = changed.filter(file => !file.startsWith("docs/"));
+    if (sources.some(file => !inputs.files[file] || !localChange(file))) continue;
+    let impacted = impacts.get(report.validationKey);
+    if (!impacted) {
+      const consumers = [];
+      let unknown = false;
+      for (const file of sources) {
+        const found = await findTests([file]);
+        if (!Array.isArray(found) || !found.length && !testFile.test(file)) { unknown = true; break; }
+        consumers.push(...found);
+      }
+      if (unknown) continue;
+      impacted = new Set([...sources, ...consumers]);
+      if (sources.length) for (const step of preflightSteps(sources, report.selection.base, report.selection.platform)) {
+        for (const arg of step.args) if (arg.includes(".test.")) impacted.add(arg);
+      }
+      impacts.set(report.validationKey, impacted);
+    }
+    for (const check of report.checks) {
+      if (check.status !== "passed" || check.reused) continue;
+      const path = inside(dirname(receipt), check.log);
+      if (hash(readFileSync(path)) !== check.sha256) throw new Error("Prior handoff log changed: " + check.log);
+      if (!check.automatic) continue;
+      const prior = {path, receiptSha256: hash(bytes), sha256: check.sha256, durationMs: check.durationMs};
+      if (exact) saved.set(JSON.stringify(check.argv), prior);
+      if (suite(check.argv) && report.requiredChecks.some(row => row.name === "affected-contracts" &&
+          JSON.stringify(row.argv) === JSON.stringify(check.argv))) {
+        groups.push({...prior, tests: check.argv.slice(4), impacted, changed});
+      }
+    }
+  }
+  return (argv, name) => {
+    const match = saved.get(JSON.stringify(argv));
+    if (match || name !== "affected-contracts" || !suite(argv)) return match;
+    const tests = argv.slice(4);
+    let best;
+    for (const group of groups) {
+      if (!group.tests.every(file => tests.includes(file))) continue;
+      const remaining = tests.filter(file => !group.tests.includes(file) || group.impacted.has(file) ||
+        (group.changed.length && !testFile.test(file)));
+      if (remaining.length < (best?.remaining.length ?? tests.length)) best = {...group, remaining};
+    }
+    return best;
+  };
+}
+
+export async function reuseCheck(check, prior, path, run) {
+  const original = readFileSync(prior.path);
+  if (hash(original) !== prior.sha256) throw new Error("Prior handoff changed during verification.");
+  const reused = {receiptSha256: prior.receiptSha256, sha256: prior.sha256, originalMs: prior.durationMs};
+  if (prior.remaining) {
+    const {tests, remaining, changed, impacted} = prior;
+    Object.assign(reused, {tests, remaining, changed, impacted: [...impacted], bytes: original.length});
+    if (remaining.length) {
+      await run([...check.argv.slice(0, 4), ...remaining], path);
+      const extra = readFileSync(path);
+      reused.extraSha256 = hash(extra);
+      writeFileSync(path, Buffer.concat([original, extra]));
+    } else writeFileSync(path, original);
+  } else writeFileSync(path, original);
+  check.reused = reused;
+}
+
+export function verifyCoverage(receipt, check) {
+  const prior = check.reused;
+  if (!prior) return;
+  if (!prior.tests) {
+    if (prior.sha256 !== check.sha256) throw new Error("Incomplete handoff coverage.");
+    return;
+  }
+  const bytes = readFileSync(inside(dirname(receipt), check.log));
+  const required = check.argv.slice(4);
+  const expected = required.filter(file => !prior.tests.includes(file) || prior.impacted.includes(file) ||
+    (prior.changed.length && !testFile.test(file)));
+  if (!suite(check.argv) || !check.automatic || !prior.tests.every(file => required.includes(file)) ||
+      JSON.stringify(expected) !== JSON.stringify(prior.remaining) ||
+      hash(bytes.subarray(0, prior.bytes)) !== prior.sha256 ||
+      (expected.length ? hash(bytes.subarray(prior.bytes)) !== prior.extraSha256 : prior.bytes !== bytes.length))
+    throw new Error("Incomplete handoff coverage.");
+}

@@ -1,5 +1,7 @@
 # AI Bot 需求文档规范与总表
 
+2026-12-20 · REL002 [后续 RC 交接与发版](shared/rel002-release-and-issue-workflow/cloud-rc-20261219.md#范围和等待条件)已调整增量补验、发布分流及后台归档。新流程线上耗时与安装验收待验证。
+
 2026-12-20 · [v0.2.4-rc.10](https://github.com/zhshenry/ai-bot/releases/tag/v0.2.4-rc.10) 已预发布。保险库、旧任务、记忆整理、应用连接、审批和浏览器等变更及实测范围见[验收记录](shared/rel002-release-and-issue-workflow/release-v0.2.4-rc.10-20261220.md#rc-发行结果)。
 
 2026-12-20 · REL019 [允许一次的提交反馈](shared/rel019-tool-approval-and-file-protection/qa.md#允许一次的提交反馈)已在开发源码改为原按钮内显示，未发布。

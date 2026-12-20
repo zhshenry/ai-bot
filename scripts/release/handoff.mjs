@@ -6,7 +6,8 @@ import { parseArgs } from "node:util";
 import { pathToFileURL } from "node:url";
 import { command, git, hash, inside, readJson, snapshot, versionFiles, versionlessHash, writeJson } from "./runner-io.mjs";
 import { CONTRACTS, discoverRelatedTests, fullWindowsMatrix, needsDependencyDiscovery, preflightSteps, requiredConsumers } from "./preflight.mjs";
-import { withQueue } from "./handoff-queue.mjs";
+import { withCapacity, withQueue } from "./handoff-queue.mjs";
+import { matchingChecks, reuseCheck, validationInputs, verifyCoverage } from "./handoff-reuse.mjs";
 import { withSnapshot } from "./handoff-snapshot.mjs";
 import { sharedChanges, splitShared } from "./handoff-shared.mjs";
 
@@ -25,35 +26,6 @@ function requiredChecks(files, selection) {
     });
 }
 
-async function validationKey(root, report, workspace = root) {
-  const [index, changed] = await Promise.all([
-    git(root, ["ls-files", "-s", "-z"]),
-    git(root, ["ls-files", "-z", "--modified", "--others", "--exclude-standard"]),
-  ]);
-  const paths = changed.split("\0").filter(Boolean).map(file => {
-    const path = inside(root, file);
-    return [file, existsSync(path) ? hash(readFileSync(path)) : null];
-  });
-  const flags = Object.keys(process.env).filter(key => /^(AI_BOT_|VITEST|NODE_|CI$|GITHUB_ACTIONS$|npm_execpath$)/.test(key))
-    .sort().map(key => [key, process.env[key]]);
-  return hash(JSON.stringify([workspace, report.head, report.selection.base, report.selection.platform, report.environment, index, paths, flags]));
-}
-
-function matchingChecks(receipts, key) {
-  const saved = new Map();
-  for (const receipt of receipts) {
-    const bytes = readFileSync(receipt), report = JSON.parse(bytes);
-    if (report.validationKey !== key || report.status !== "passed" || report.blockers?.length) continue;
-    for (const check of report.checks) {
-      if (check.status !== "passed" || check.reused) continue;
-      const path = inside(dirname(receipt), check.log);
-      if (hash(readFileSync(path)) !== check.sha256) throw new Error("Prior handoff log changed: " + check.log);
-      if (!check.automatic) continue;
-      saved.set(JSON.stringify(check.argv), { path, receiptSha256: hash(bytes), sha256: check.sha256, durationMs: check.durationMs });
-    }
-  }
-  return saved;
-}
 
 export async function createHandoff({ root, input, output, run = command, discover = discoverRelatedTests, reuse = [], workspace = root, coordinate = false }) {
   const deferred = input.windowsMatrix !== undefined;
@@ -80,28 +52,31 @@ export async function createHandoff({ root, input, output, run = command, discov
   try {
     const base = await git(root, ["rev-parse", "--verify", `${input.base ?? report.head}^{commit}`]);
     report.shared = await sharedChanges(root, base, input.files);
-    const findTests = () => discover({root, base, files: input.files, reportFile: output});
-    const relatedTests = !needsDependencyDiscovery(input.files) ? []
-      : await (coordinate ? withQueue(root, "discovery", findTests) : findTests());
+    const findTests = files => {
+      const action = () => discover({root, base, files, reportFile: output});
+      return coordinate ? withQueue(root, "discovery", action) : action();
+    };
+    const relatedTests = !needsDependencyDiscovery(input.files) ? [] : await findTests(input.files);
     if (!Array.isArray(relatedTests) || relatedTests.some(file => typeof file !== "string" || !/\.test\.[cm]?[jt]sx?$/.test(file))) throw new Error("Invalid dependency test selection.");
     for (const file of relatedTests) inside(root, file);
     report.selection = {base, platform: process.platform, relatedTests, groupContracts: true, ...(deferred ? {windowsMatrix: input.windowsMatrix} : {})};
     report.environment = {node: process.version, arch: process.arch, workers: Number(process.env.AI_BOT_VITEST_WORKERS) || 1};
     report.requiredChecks = requiredChecks(files, report.selection);
-    const key = await validationKey(root, report, workspace);
+    const inputs = await validationInputs(root, report, workspace);
+    const {key, family} = inputs;
     if (coordinate) {
       const group = hash(JSON.stringify([key, report.requiredChecks]));
       return await withQueue(workspace, group, async () => {
-        const prior = await withQueue(workspace, key, receipts => receipts);
+        const prior = await withQueue(workspace, family, receipts => receipts);
         const result = await verify([...reuse, ...prior]);
         finish();
-        if (result.validationKey) await withQueue(workspace, key, (_, remember) => remember(output));
+        if (result.validationKey) await withQueue(workspace, family, (_, remember) => remember(output));
         return result;
       });
     }
     return await verify(reuse);
     async function verify(receipts) {
-      const saved = matchingChecks(receipts, key);
+      const saved = await matchingChecks(receipts, inputs, findTests);
       const checks = [...input.checks];
       for (const {argv} of report.requiredChecks) if (!checks.some(check => JSON.stringify(check) === JSON.stringify(argv))) checks.push(argv);
       for (const {argv} of report.requiredChecks) for (const file of argv.filter(arg => /\.test\.[cm]?[jt]sx?$|\.node-test\.mjs$/.test(arg))) {
@@ -112,18 +87,19 @@ export async function createHandoff({ root, input, output, run = command, discov
         report.checks.push(check); writeJson(output, report);
         try {
           writeFileSync(resolve(dirname(output), log), "", {flag: "wx"});
-          const prior = saved.get(JSON.stringify(argv));
           const automatic = report.requiredChecks.find(item => JSON.stringify(item.argv) === JSON.stringify(argv));
           check.automatic = Boolean(automatic && !input.checks.includes(argv));
-          if (prior && check.automatic && automatic.name !== "file-guard") {
-            const bytes = readFileSync(prior.path);
-            if (hash(bytes) !== prior.sha256) throw new Error("Prior handoff changed during verification.");
-            writeFileSync(resolve(dirname(output), log), bytes);
-            check.reused = {receiptSha256: prior.receiptSha256, sha256: prior.sha256, originalMs: prior.durationMs};
-          } else if (coordinate && automatic?.name === "affected-contracts" &&
-              (argv.filter(arg => /\.test\.[cm]?[jt]sx?$/.test(arg)).length > 1 || argv.some(arg => arg.includes(".e2e.")))) {
-            await withQueue(root, "affected-contracts", () => run(root, argv, resolve(dirname(output), log)));
-          } else await run(root, argv, resolve(dirname(output), log));
+          const prior = check.automatic && automatic.name !== "file-guard" && saved(argv, automatic.name);
+          const execute = (args, target) => {
+            const action = () => run(root, args, target);
+            const heavy = args.some(arg => arg.includes(".e2e.")) || args.filter(arg => /\.(?:test|node-test)\.[cm]?[jt]sx?$/.test(arg)).length > 1;
+            if (!coordinate || !heavy) return action();
+            const reserve = () => withCapacity(workspace, "heavy", action);
+            return automatic?.name === "affected-contracts" ? withCapacity(root, "affected-contracts", reserve) : reserve();
+          };
+          const target = resolve(dirname(output), log);
+          if (prior) await reuseCheck(check, prior, target, execute);
+          else await execute(argv, target);
           check.status = "passed";
         }
         catch (error) { check.status = "failed"; throw error; }
@@ -136,7 +112,10 @@ export async function createHandoff({ root, input, output, run = command, discov
       }
       if (JSON.stringify(files) !== JSON.stringify(await snapshot(root, input.files))) throw new Error("Files changed while checks were running; create a fresh handoff.");
       if (report.blockers.length) throw new Error("Handoff still has blocking work.");
-      if (key === await validationKey(root, report, workspace)) report.validationKey = key;
+      if (key === (await validationInputs(root, report, workspace)).key) {
+        report.inputs = inputs;
+        report.validationKey = key;
+      }
       else if (report.checks.some(check => check.reused)) throw new Error("Validation inputs changed while reusing checks.");
       report.status = "passed";
       return report;
@@ -162,6 +141,7 @@ export function verifiedHandoff(root, receipt) {
       !Array.isArray(report.selection?.relatedTests)) throw new Error(`Handoff required checks are missing: ${receipt}`);
   for (const file of report.selection.relatedTests) inside(root, file);
   releaseNotes.parse(report.releaseNotes);
+  for (const check of report.checks) verifyCoverage(receipt, check);
   const required = requiredChecks(report.files, report.selection);
   if (!Array.isArray(report.requiredChecks) || !required.every(check =>
       report.requiredChecks.some(saved => JSON.stringify(saved) === JSON.stringify(check))) || !report.requiredChecks.every(({argv}) =>
@@ -245,7 +225,7 @@ async function main() {
       writeJson(output, {handoffs: receipts.map(file => relative(dirname(output), file).replaceAll("\\", "/"))});
     } else await createHandoff({ ...options, input, output });
   }
-  if (values.snapshot) await withQueue(root, "snapshot", () =>
+  if (values.snapshot) await withCapacity(root, "snapshot", () =>
     withSnapshot(root, [...new Set([input].flat().flatMap(item => item.files))], verify));
   else await verify(root);
   console.log(`Checked handoff: ${output}`);

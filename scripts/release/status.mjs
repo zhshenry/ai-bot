@@ -4,7 +4,7 @@ import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
 import { verifiedHandoff } from "./handoff.mjs";
 import { sharedConflicts } from "./handoff-shared.mjs";
-import { readPacket } from "./cloud-input.mjs";
+import { readPacket, scopeStatus } from "./cloud-input.mjs";
 import { releaseVersion } from "./release-version.mjs";
 import { git, hash, inside, readJson, writeJson } from "./runner-io.mjs";
 
@@ -80,7 +80,7 @@ export async function releaseStatus(root, base, receipts) {
 }
 
 async function main() {
-  const {values} = parseArgs({options: {base: {type: "string"}, report: {type: "string"}, development: {type: "boolean"}}});
+  const {values} = parseArgs({options: {base: {type: "string"}, report: {type: "string"}, scope: {type: "string"}, development: {type: "boolean"}}});
   const root = resolve(import.meta.dirname, "../..");
   const development = await developmentStatus(root);
   if (values.development) return console.log(JSON.stringify(development));
@@ -91,6 +91,12 @@ async function main() {
     {cwd: root, exclude: ["**/node_modules/**", "**/.git/**", "**/readiness-test-*/**"]});
   const receipts = paths.map(file => inside(root, file.replaceAll("\\", "/"))).filter(file => statSync(file).mtimeMs >= since);
   const status = await releaseStatus(root, base, receipts);
+  if (values.scope) {
+    const scope = readJson(resolve(root, values.scope));
+    status.scope = {wait: scope.wait, ...scopeStatus(scope, status.rows.filter(row => row.status === "matched"))};
+    for (const item of status.scope.waiting) console.log("Waiting:", item.requirement, item.scope);
+    for (const item of status.scope.outside) console.log("Outside scope:", item.requirement, item.scope);
+  }
   const file = inside(root, values.report ?? ".aibot-scratch/verify-evidence/release-status.json");
   if (!file.startsWith(resolve(root, ".aibot-scratch/verify-evidence") + sep) ||
       !file.endsWith(".json") || file.toLowerCase().endsWith("receipt.json") ||

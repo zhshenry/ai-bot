@@ -97,10 +97,28 @@ export function closingOriginals(root, plan, directory) {
   return originals;
 }
 
+export function scopeStatus(scope, rows) {
+  requireCheck(["listed", "all"].includes(scope?.wait) && Array.isArray(scope.items) && scope.items.length > 0 &&
+    scope.items.every(item => /^REL\d{3}$/.test(item?.requirement) && typeof item.scope === "string" && item.scope.trim()),
+    "Record the agreed RC scope and wait condition first.");
+  const key = item => JSON.stringify([item.requirement, item.scope]);
+  const requested = new Set(scope.items.map(key));
+  requireCheck(requested.size === scope.items.length, "Use one unique scope per independent change.");
+  const ready = new Set(rows.map(key));
+  return {waiting: scope.items.filter(item => !ready.has(key(item))), outside: rows.filter(row => !requested.has(key(row)))};
+}
+
+export function verifyScope(scope, rows) {
+  const {waiting, outside} = scopeStatus(scope, rows);
+  requireCheck(!waiting.length && !outside.length && rows.length === scope.items.length,
+    "Candidate handoffs differ from the reviewed RC scope.");
+}
+
 export async function checkInputs(root, plan, directory) {
   const receipts = plan.handoffs.map(file => inside(directory, file));
   await verifyNotes(root, plan.tag.slice(1), receipts);
-  await inspectHandoffs({root, candidate: plan.candidate, base: plan.base, receipts});
+  const rows = await inspectHandoffs({root, candidate: plan.candidate, base: plan.base, receipts});
+  verifyScope(plan.releaseScope, rows);
   const reviewed = readJson(join(root, "docs/operations/release-notes.json"));
   for (const tag of new Set([reviewed.stable, reviewed.tag])) {
     requireCheck(plan.fromVersions.includes(tag.slice(1)), "Missing upgrade source: " + tag);

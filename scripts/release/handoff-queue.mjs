@@ -1,9 +1,27 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { availableParallelism, freemem } from "node:os";
 import { relative, resolve } from "node:path";
 import { setTimeout as pause } from "node:timers/promises";
 import { hash, inside } from "./runner-io.mjs";
 
-export async function withQueue(root, group, action) {
+const occupied = Symbol("busy");
+
+export function capacity(cpu = availableParallelism(), memory = freemem()) {
+  return Math.max(1, Math.min(3, Math.floor(cpu / 4), Math.floor(memory / (4 * 1024 ** 3))));
+}
+
+export async function withCapacity(root, group, action, slots = capacity) {
+  for (;;) {
+    const count = slots();
+    for (let index = 0; index < count; index++) {
+      const result = await withQueue(root, index ? group + "-" + index : group, action, true);
+      if (result !== occupied) return result;
+    }
+    await pause(500);
+  }
+}
+
+export async function withQueue(root, group, action, tryOnce = false) {
   const { DatabaseSync } = await import("node:sqlite");
   const directory = inside(root, ".aibot-scratch/verify-evidence/handoff-queue");
   mkdirSync(directory, {recursive: true});
@@ -13,6 +31,7 @@ export async function withQueue(root, group, action) {
       try { db.exec("BEGIN IMMEDIATE"); break; }
       catch (error) {
         if (error.errcode !== 5) throw error;
+        if (tryOnce) return occupied;
         await pause(500);
       }
     }

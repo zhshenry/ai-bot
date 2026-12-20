@@ -3,10 +3,10 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import test from "node:test";
-import { createHandoff, checkHandoffs, handoffBatch, inspectHandoffs } from "./handoff.mjs";
+import { createHandoff, checkHandoffs, handoffBatch, inspectHandoffs, verifiedHandoff } from "./handoff.mjs";
 import { developmentStatus, releaseStatus } from "./status.mjs";
 import { frozenInputs } from "./cloud-dispatch.mjs";
-import { withQueue } from "./handoff-queue.mjs";
+import { capacity, withCapacity, withQueue } from "./handoff-queue.mjs";
 import { sharedChanges, sharedConflicts, splitShared } from "./handoff-shared.mjs";
 import { command, git, hash, readJson, readTogether, writeJson } from "./runner-io.mjs";
 import { copyOriginals, releaseDriver, renderDocuments, requestedRun, syncDevelopment, waitForWorkflow } from "./run-actions.mjs";
@@ -203,6 +203,60 @@ test("independent handoffs share identical checks but never reuse explicit check
   rmSync(join(f.root, "pnpm-lock.yaml"));
   writeFileSync(join(first, "..", a.checks[0].log), "tampered");
   await assert.rejects(next("invalid"), /log changed/);
+});
+
+test("independent snapshots use available slots without exceeding the resource limit", async t => {
+  const root = directory(t);
+  assert.equal(capacity(2, 1024 ** 3), 1);
+  assert.equal(capacity(16, 8 * 1024 ** 3), 2);
+  assert.equal(capacity(32, 64 * 1024 ** 3), 3);
+  let peak = 0, active = 0;
+  await Promise.all([1, 2, 3].map(() => withCapacity(root, "heavy", async () => {
+    peak = Math.max(peak, ++active);
+    await new Promise(done => setTimeout(done, 40));
+    active--;
+  }, () => 2)));
+  assert.equal(peak, 2);
+});
+
+test("component edits invalidate dependency consumers but unrelated tests still use the original evidence", async t => {
+  const f = await fixture(t), component = "src/components/VaultSettings.tsx";
+  mkdirSync(join(f.root, "src/components"), {recursive: true});
+  writeFileSync(join(f.root, component), "export const label = 1;");
+  const names = ["server/one.test.js", "server/two.test.js"];
+  for (const file of names) writeFileSync(join(f.root, file), "");
+  const discover = ({files}) => files.includes(component) ? [names[0]] : names;
+  await createHandoff({...f, discover});
+  writeFileSync(join(f.root, component), "export const label = 2;");
+  const result = await createHandoff({...f, discover, output: join(f.root, ".receipts/changed/receipt.json"), reuse: [f.output]});
+  const proof = result.checks.find(row => row.argv.includes(names[0])).reused;
+  assert.deepEqual(proof.remaining, [names[0]]);
+  assert.deepEqual(proof.changed, [component]);
+});
+
+test("a new consumer only runs the missing tests while global inputs and explicit checks stay strict", async t => {
+  const f = await fixture(t);
+  const names = ["server/one.test.js", "server/two.test.js", "server/three.test.js"];
+  for (const file of names) writeFileSync(join(f.root, file), "");
+  const first = f.output, ran = [];
+  const verify = (name, related) => createHandoff({...f, discover: () => related,
+    output: name ? join(f.root, ".receipts", name, "receipt.json") : first, reuse: name ? [first] : [],
+    run: (root, argv, log) => { ran.push(argv); return f.run(root, argv, log); }});
+  await verify("", names.slice(0, 2));
+  ran.length = 0;
+  const second = await verify("more", names);
+  assert.ok(!second.checks[0].reused);
+  assert.deepEqual(ran.filter(argv => argv.some(arg => names.includes(arg))), [["pnpm", "exec", "vitest", "run", names[2]]]);
+  const receipt = join(f.root, ".receipts/more/receipt.json");
+  const partial = second.checks.find(check => check.reused?.remaining);
+  assert.deepEqual(partial.reused.remaining, [names[2]]);
+  partial.reused.remaining = [];
+  writeJson(receipt, second);
+  assert.throws(() => verifiedHandoff(f.root, receipt), /coverage/);
+  writeFileSync(join(f.root, "docs/notes.md"), "description");
+  assert.ok((await verify("notes", names)).checks.some(row => row.reused?.remaining));
+  writeFileSync(join(f.root, "server/unknown.js"), "unknown");
+  assert.ok((await verify("unknown", names)).checks.every(row => !row.reused));
 });
 
 test("actual checks create a receipt that survives Git CRLF normalization and preserves scope boundaries", async t => {

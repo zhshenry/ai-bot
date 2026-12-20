@@ -22,7 +22,7 @@ export const RELEASE_TOOL_TESTS = ["scripts/release/notes.node-test.mjs", "scrip
 const FEEDBACK_TESTS = ["electron/welink-cli-install.node-test.mjs", "electron/welink-cli-ipc.node-test.mjs", "electron/feedback.node-test.mjs", "electron/feedback-images.node-test.mjs", "scripts/feedback-receiver/server.test.mjs", "scripts/feedback-receiver/images.node-test.mjs"];
 export const CONTRACTS = {
   release: {
-    source: /^scripts\/(?:release\/(?:run-actions|run-release|cloud-(?:checkpoint|dispatch|input|run)|contract-shards|handoff(?:-queue|-shared|-snapshot)?|status|preflight|runner-io|preflight-vitest|notes)|testing\/regression-summary|pre-push-check)\.mjs$/,
+    source: /^scripts\/(?:release\/(?:run-actions|run-release|cloud-(?:archive|checkpoint|dispatch|input|run)|contract-shards|handoff(?:-reuse|-queue|-shared|-snapshot)?|status|preflight|runner-io|preflight-vitest|notes)|testing\/regression-summary|pre-push-check)\.mjs$/,
     files: ["scripts/pre-push-check.test.ts", ...CI_CONTRACTS],
   },
   feedback: {

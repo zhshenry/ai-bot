@@ -4,10 +4,11 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { parse } from "yaml";
-import { closingOriginals, packagePlan, repo, seal, unseal, unpackPlan, workflow } from "./cloud-input.mjs";
+import { closingOriginals, packagePlan, repo, scopeStatus, seal, unseal, unpackPlan, verifyScope, workflow } from "./cloud-input.mjs";
 import { checkpointFiles, restoreCheckpoint, saveCheckpoint } from "./cloud-checkpoint.mjs";
 import { cloudRequest, rehearse } from "./cloud-run.mjs";
-import { completedAttempt, frozenInputs } from "./cloud-dispatch.mjs";
+import { completedAttempt, frozenInputs, releaseRoute, verifyRehearsal } from "./cloud-dispatch.mjs";
+import { checkpointArtifact, resumeArchive } from "./cloud-archive.mjs";
 import { hash, readJson, writeJson } from "./runner-io.mjs";
 
 const candidate = "a".repeat(40);
@@ -45,6 +46,67 @@ test("only a main dispatch of the exact approved candidate may reach the protect
   const probe = yaml.jobs.rc.steps.find(step => step.if?.includes("inputs.mode == 'probe'"));
   assert.equal(probe.env.GH_TOKEN, "${{ github.token }}");
   assert.equal(probe.run, "pnpm release:cloud:run");
+});
+
+test("later requests do not replace approved work or override an explicit wait for everyone", () => {
+  const first = {requirement: "REL002", scope: "update"};
+  const later = {...first, scope: "next"};
+  const scope = {wait: "all", items: [first]};
+  assert.deepEqual(scopeStatus(scope, [later]), {waiting: [first], outside: [later]});
+  assert.equal(scope.wait, "all");
+  verifyScope(scope, [first]);
+  verifyScope({...scope, wait: "listed"}, [first]);
+  for (const rows of [[], [later], [first, later], [first, first]]) assert.throws(() => verifyScope(scope, rows), /reviewed/);
+  assert.throws(() => verifyScope(undefined, [first]), /wait/);
+});
+
+test("routine publication uses one pipeline while changed tooling requires the same successful rehearsal", () => {
+  assert.equal(releaseRoute(["src/components/Tabs.tsx"]), "publish");
+  assert.equal(releaseRoute(["src/components/Tabs.tsx"], true), "rehearse");
+  for (const changes of [null, ["scripts/release/cloud-run.mjs"], [".github/workflows/ci.yml"], ["pnpm-lock.yaml"]])
+    assert.equal(releaseRoute(changes), "rehearse");
+  const saved = {request: randomUUID(), candidate, digest: hash("packet")};
+  const run = {display_title: "RC rehearse " + saved.request, repository: {full_name: repo}, head_branch: "main",
+    head_sha: candidate, event: "workflow_dispatch", path: ".github/workflows/" + workflow, status: "completed", conclusion: "success"};
+  verifyRehearsal([run], saved, saved);
+  assert.throws(() => verifyRehearsal([run], saved, {...saved, digest: hash("other")}), /rehearsal/);
+  for (const change of [{head_branch: "dev"}, {head_sha: "other"}, {conclusion: "failure"}, {status: "in_progress"}, {display_title: "other"}])
+    assert.throws(() => verifyRehearsal([{...run, ...change}], saved, saved), /rehearsal/);
+});
+
+test("collection binds the artifact to the exact candidate, run and attempt", () => {
+  const run = {id: 123, run_attempt: 2, head_sha: candidate};
+  const artifact = {id: 555, name: "rc-state-123-2", size_in_bytes: 245188552, digest: "sha256:" + hash("zip"), workflow_run: run};
+  assert.equal(checkpointArtifact(run, [artifact]).size, 245188552);
+  for (const change of [{expired: true}, {digest: "missing"}, {name: "rc-state-123-1"}, {workflow_run: {...run, head_sha: "other"}}])
+    assert.throws(() => checkpointArtifact(run, [{...artifact, ...change}]), /checkpoint/);
+  assert.throws(() => checkpointArtifact(run, [artifact, artifact]), /checkpoint/);
+});
+
+test("interrupted collection reuses completed ranges, rejects corrupt bytes and verifies cached archives", async t => {
+  const dir = directory(t), chunk = 1024 ** 2, data = randomBytes(chunk + 17);
+  const identity = {size: data.length, digest: hash(data)};
+  const requests = [];
+  let stop = true;
+  const fetchRange = async (_url, {headers}) => {
+    const [start, end] = headers.Range.slice(6).split("-").map(Number);
+    requests.push(start);
+    if (start && stop) return new Response("", {status: 200});
+    return new Response(data.subarray(start, end + 1), {status: 206, headers: {"Content-Range": "bytes " + start + "-" + end + "/" + data.length}});
+  };
+  const collect = () => resumeArchive(dir, identity, async () => "https://fixture.invalid", fetchRange, async () => {});
+  await assert.rejects(collect(), /Resume/);
+  assert.equal(requests.filter(n => n === chunk).length, 4);
+  requests.length = 0;
+  stop = false;
+  const zip = await collect();
+  assert.deepEqual(requests, [chunk]);
+  assert.deepEqual(readFileSync(zip), data);
+  assert.equal(await collect(), zip);
+  assert.deepEqual(requests, [chunk]);
+  writeFileSync(zip, "changed");
+  await assert.rejects(collect(), /digest mismatch/);
+  await assert.rejects(resumeArchive(directory(t), {...identity, digest: hash("bad")}, async () => "unused", fetchRange), /digest mismatch/);
 });
 
 test("transport preserves the exact receipts and logs and rejects a different authorization, candidate or payload", t => {
