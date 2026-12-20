@@ -1,5 +1,7 @@
 # REL020 设计核查与产品验收清单
 
+2026-12-21 · [v0.2.4-rc.12](../rel002-release-and-issue-workflow/release-v0.2.4-rc.12-20261221.md#rc-发行结果) 应用会话支持右键操作和本机移除，打开原应用等依赖对应应用能力。
+
 ## 应用会话右键菜单
 
 2026-12-20 在开发工作区运行 ApplicationSessions、application-sessions、CodeAICard、OverviewRoutines、LibraryTab、AttachmentPreview（含 refusal）和 MenuMotion 共 8 个测试文件，92 项通过。覆盖原会话 ID、定位最新一轮、单次请求菜单、跨 Bot 隔离、列表补位及有新请求时重现。中英文词表检查通过。
