@@ -82,6 +82,7 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
   const [resumeAfterSave, setResumeAfterSave] = useState<FeedbackRecord>();
   const [dragging, setDragging] = useState(false);
   const [notice, setNotice] = useState(""), [viewer, setViewer] = useState<Thumbnail>(), [closing, setClosing] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState<string>();
   const picker = useRef<HTMLInputElement>(null), input = useRef<HTMLTextAreaElement>(null), body = useRef<HTMLDivElement>(null), continueButton = useRef<HTMLButtonElement>(null);
   const gate = useRef(false), alive = useRef(true), draftRef = useRef(drafts), urls = useRef(new Set<string>());
   const previousImage = useRef<string | undefined>(undefined);
@@ -261,12 +262,23 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
     if (!resumeAfterSave) { onClose(); return; }
     releaseDrafts(); setDescription(""); setClosing(false); setRecord(resumeAfterSave); setPage("preview"); setResumeAfterSave(undefined);
   };
-  const showEditor = () => { setPage("draft"); setError(""); setNotice(""); };
+  const showEditor = () => { setPage("draft"); setError(""); setNotice(""); setPendingDelete(undefined); };
+  const removeRecord = (id: string) => void run(async () => {
+    if (!bridge) return;
+    const next = await bridge.delete(id);
+    if (!alive.current) return;
+    setRecords(next); setPendingDelete(undefined);
+    if (record?.payload.feedbackId === id) {
+      setRecord(undefined);
+      if (page === "preview") setPage("draft");
+    }
+    setNotice(t("feedback.deleted"));
+  });
   const titleAction = !bridge || viewer || closing || confirming ? undefined : page === "history" ?
     <button type="button" className="ui-icon-button feedback-history-back" aria-label={t("feedback.new")} onClick={showEditor}><ChevronLeft size={18} /></button> :
     <div className="feedback-actions">
       {!editable && <button type="button" disabled={busy} onClick={showEditor}>{t("feedback.new")}</button>}
-      <button type="button" disabled={busy} onClick={() => { setPage("history"); setError(""); setNotice(""); }}><History size={16} />{t("feedback.history")}</button>
+      <button type="button" disabled={busy} onClick={() => { setPage("history"); setError(""); setNotice(""); setPendingDelete(undefined); }}><History size={16} />{t("feedback.history")}</button>
     </div>;
 
   const thumbnails = <div className="feedback-thumbnails">{imageThumbs.map(image => <figure key={image.name}>
@@ -327,11 +339,23 @@ export function FeedbackDialog({ onClose }: { onClose: () => void }) {
   return <SettingsDialog title={title} titleAction={titleAction} onClose={close} busy={busy} footer={footer}>
     <div className="feedback-panel" data-editing={editable && !closing && !viewer || undefined} data-preview={confirming || undefined} ref={body} tabIndex={-1} onPasteCapture={paste}>
       {!bridge ? <p className="feedback-muted">{t("feedback.desktopOnly")}</p> : viewer ? <div className="feedback-viewer"><img src={viewer.url} alt={viewer.label} /><p className="feedback-muted">{viewer.label} · {(viewer.bytes / 1024).toFixed(0)} KB</p></div> : closing ? <p className="feedback-muted">{t("feedback.draftNotice")}</p> : <>
-        {page === "history" ? <div className="feedback-history">{records.length ? records.map(item => <button type="button" key={item.payload.feedbackId} disabled={busy} onClick={() => openRecord(item)}>
-          <span>{item.payload.description}</span>
-          <small>{feedbackRecordLabel(item)} · {new Date(item.createdAt).toLocaleString(document.documentElement.lang, { dateStyle: "short", timeStyle: "short" })}{!!item.attachments?.length && ` · ${t("feedback.imageCount", { count: item.attachments.length })}`}</small>
-          <ChevronRight size={16} />
-        </button>) : <p className="feedback-muted">{t("feedback.emptyHistory")}</p>}</div> : <>
+        {page === "history" ? <div className="feedback-history">{records.length ? records.map(item => {
+          const id = item.payload.feedbackId, confirmingDelete = pendingDelete === id;
+          return <div className="feedback-history-row" key={id}>
+            <button type="button" className="feedback-history-select" disabled={busy} onClick={() => openRecord(item)}>
+              <span>{item.payload.description}</span>
+              <small>{feedbackRecordLabel(item)} · {new Date(item.createdAt).toLocaleString(document.documentElement.lang, { dateStyle: "short", timeStyle: "short" })}{!!item.attachments?.length && ` · ${t("feedback.imageCount", { count: item.attachments.length })}`}</small>
+              <ChevronRight size={16} />
+            </button>
+            {confirmingDelete ? <div className="feedback-history-confirm" role="group" aria-label={t("feedback.confirmDelete")}>
+              <p className="feedback-hint">{t("feedback.deleteHint")}</p>
+              <div className="feedback-history-confirm-actions">
+                <button type="button" disabled={busy} onClick={() => removeRecord(id)}>{t("feedback.confirmDelete")}</button>
+                <button type="button" autoFocus disabled={busy} onClick={() => setPendingDelete(undefined)}>{t("common.cancel")}</button>
+              </div>
+            </div> : <button type="button" className="feedback-history-delete" disabled={busy} aria-label={t("feedback.deleteHistory", { name: item.payload.description })} onClick={() => { setPendingDelete(id); setError(""); setNotice(""); }}>{t("common.delete")}</button>}
+          </div>;
+        }) : <p className="feedback-muted">{t("feedback.emptyHistory")}</p>}</div> : <>
           {editable ? editor : record && <>
             {!confirming && <p className="feedback-record-state" role="status">{feedbackRecordLabel(record)}</p>}
             <section className="feedback-problem">

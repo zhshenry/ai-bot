@@ -126,6 +126,7 @@ const bridge = {
     prepare: (description, page, images) => invokeWithPlainError("feedback:prepare", description, page, images),
     images: id => invokeWithPlainError("feedback:images", id),
     list: () => invokeWithPlainError("feedback:list"),
+    delete: id => invokeWithPlainError("feedback:delete", id),
     delivery: force => invokeWithPlainError("feedback:delivery", force),
     setMode: mode => invokeWithPlainError("feedback:mode", mode),
     chooseCli: () => invokeWithPlainError("feedback:choose-cli"),

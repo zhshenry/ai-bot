@@ -51,6 +51,7 @@ export function installFeedback({ app, ipcMain, clipboard, dialog, shell, reques
   handle("prepare", (_event, description, page, images) => get().prepare(description, page, images));
   handle("images", (_event, id) => get().images(id));
   handle("list", () => get().list());
+  handle("delete", (_event, id) => get().delete(id));
   handle("delivery", (_event, force) => delivery(force === true));
   const pickCli = async event => {
     needIdleLogin();

@@ -49,6 +49,7 @@ export interface FeedbackBridge {
   prepare(description: string, page: string, images?: FeedbackImageUpload[]): Promise<FeedbackRecord>;
   images(id: string): Promise<FeedbackImageContent[]>;
   list(): Promise<FeedbackRecord[]>;
+  delete(id: string): Promise<FeedbackRecord[]>;
   delivery(force?: boolean): Promise<FeedbackDelivery>;
   setMode(mode: FeedbackMode): Promise<FeedbackDelivery>;
   chooseCli(): Promise<FeedbackDelivery>;

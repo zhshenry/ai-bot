@@ -58,6 +58,26 @@ class FeedbackService {
   list() {
     return structuredClone(this.records);
   }
+  async delete(id) {
+    this.get(id);
+    for (;;) {
+      const inflight = this.active.get(id);
+      if (inflight) {
+        await inflight.then(() => undefined, () => undefined);
+        continue;
+      }
+      let ran = false;
+      const result = await this.exclusive(id, async () => {
+        ran = true;
+        this.get(id);
+        const next = this.records.filter((item) => item.payload.feedbackId !== id);
+        this.write(this.historyPath, next);
+        this.records = next;
+        return this.list();
+      });
+      if (ran) return result;
+    }
+  }
   prepare(description, page, images = []) {
     if (typeof description !== "string" || !description.trim() || description.length > 4e3 || typeof page !== "string" || page.length > 160) throw new Error("\u8BF7\u586B\u5199 1\u20134000 \u5B57\u7684\u95EE\u9898\u63CF\u8FF0\u3002");
     if (this.records.length >= 100) throw new Error("\u672C\u673A\u5DF2\u4FDD\u5B58 100 \u6761\u53CD\u9988\uFF0C\u8BF7\u5148\u5907\u4EFD\u5E76\u6574\u7406\u53CD\u9988\u5386\u53F2\u3002");

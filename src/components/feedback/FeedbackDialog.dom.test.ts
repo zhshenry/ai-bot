@@ -42,6 +42,7 @@ beforeEach(() => {
       return saved;
     }),
     list: vi.fn(async () => saved ? [saved] : []),
+    delete: vi.fn(async (id: string) => { if (saved?.payload.feedbackId === id) saved = undefined; return saved ? [saved] : []; }),
     images: images.mockImplementation(async () => files),
     chooseCli: vi.fn(async () => online), resetCli: vi.fn(async () => online), installCli: vi.fn(async () => online),
     delivery: vi.fn(async () => online), setMode: vi.fn(async mode => ({ ...online, mode })),
@@ -281,7 +282,7 @@ it("requires an explicit decision before replacing unfinished input with a saved
   await bridge.prepare("Older draft", "settings/app");
   await render(); await type("Unfinished"); await add();
   await click(t("feedback.history"));
-  const selectRecord = () => act(async () => document.querySelector<HTMLButtonElement>(".feedback-history button")!.click());
+  const selectRecord = () => act(async () => document.querySelector<HTMLButtonElement>(".feedback-history-select")!.click());
   await selectRecord(); await click(t("feedback.keepEditing"));
   expect(document.querySelector("textarea")!.value).toBe("Unfinished");
   expect(document.querySelector(".feedback-thumbnail")).not.toBeNull();
@@ -289,4 +290,61 @@ it("requires an explicit decision before replacing unfinished input with a saved
   expect(document.querySelector(".feedback-problem p")?.textContent).toBe("Older draft");
   expect(saved!.payload.description).toBe("Unfinished");
   expect(closed).not.toHaveBeenCalled(); expect(send).not.toHaveBeenCalled();
+});
+
+it.each(["en", "zh"] as const)("deletes one history record after inline confirmation in %s and keeps the draft", async locale => {
+  setLocale(locale);
+  const older: FeedbackRecord = { payload: { feedbackId: "00000000-0000-4000-8000-000000000001", product: "ai_bot", appVersion: "test", description: "Older record", diagnostics: { platform: "win32", arch: "x64", osVersion: "test", electronVersion: "test", nodeVersion: "test", page: "settings/app", events: [] } }, createdAt: "2026-12-09T00:00:00Z", status: "submitted" };
+  const newer: FeedbackRecord = { payload: { ...older.payload, feedbackId: "00000000-0000-4000-8000-000000000002", description: "Newer record" }, createdAt: "2026-12-10T00:00:00Z", status: "local" };
+  let records = [newer, older];
+  vi.mocked(bridge.list).mockImplementation(async () => records);
+  vi.mocked(bridge.delete).mockImplementation(async id => records = records.filter(item => item.payload.feedbackId !== id));
+  await render(); await type("Keep this draft"); await click(t("feedback.history"));
+  expect(document.querySelectorAll(".feedback-history-row")).toHaveLength(2);
+  expect(document.querySelector(".feedback-history-select button, .feedback-history-delete button")).toBeNull();
+  await act(async () => document.querySelector<HTMLButtonElement>(`[aria-label="${t("feedback.deleteHistory", { name: "Newer record" })}"]`)!.click());
+  expect(document.body.textContent).toContain(t("feedback.deleteHint"));
+  expect(bridge.delete).not.toHaveBeenCalled();
+  await click(t("common.cancel"));
+  expect(bridge.delete).not.toHaveBeenCalled(); expect(document.querySelectorAll(".feedback-history-row")).toHaveLength(2);
+  await act(async () => document.querySelector<HTMLButtonElement>(`[aria-label="${t("feedback.deleteHistory", { name: "Newer record" })}"]`)!.click());
+  await click(t("feedback.confirmDelete"));
+  expect(bridge.delete).toHaveBeenCalledWith(newer.payload.feedbackId);
+  expect(document.querySelectorAll(".feedback-history-row")).toHaveLength(1);
+  expect(document.body.textContent).toContain("Older record"); expect(document.body.textContent).not.toContain("Newer record");
+  expect(document.body.textContent).toContain(t("feedback.deleted"));
+  await click(t("feedback.new"));
+  expect(document.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("Keep this draft");
+});
+
+it("collapses the preview of a deleted history record without clearing the description", async () => {
+  const kept: FeedbackRecord = { payload: { feedbackId: "00000000-0000-4000-8000-000000000003", product: "ai_bot", appVersion: "test", description: "Keep preview", diagnostics: { platform: "win32", arch: "x64", osVersion: "test", electronVersion: "test", nodeVersion: "test", page: "settings/app", events: [] } }, createdAt: "2026-12-09T00:00:00Z", status: "submitted" };
+  let records = [kept];
+  vi.mocked(bridge.list).mockImplementation(async () => records);
+  vi.mocked(bridge.delete).mockImplementation(async id => records = records.filter(item => item.payload.feedbackId !== id));
+  await render(); await type("Unsaved description"); await click(t("feedback.history"));
+  await act(async () => document.querySelector<HTMLButtonElement>(".feedback-history-select")!.click());
+  expect(document.querySelector(".feedback-problem p")?.textContent).toBe("Keep preview");
+  await click(t("feedback.history"));
+  await act(async () => document.querySelector<HTMLButtonElement>(`[aria-label="${t("feedback.deleteHistory", { name: "Keep preview" })}"]`)!.click());
+  await click(t("feedback.confirmDelete"));
+  expect(document.querySelector(".feedback-problem")).toBeNull();
+  expect(document.querySelector(".feedback-history")).not.toBeNull();
+  await click(t("feedback.new"));
+  expect(document.querySelector<HTMLTextAreaElement>("textarea")!.value).toBe("Unsaved description");
+});
+
+it("allows preview again after deleting one of 100 local records", async () => {
+  const records = Array.from({ length: 100 }, (_, index) => ({ payload: { feedbackId: `00000000-0000-4000-8000-${String(index).padStart(12, "0")}`, product: "ai_bot" as const, appVersion: "test", description: `Saved ${index}`, diagnostics: { platform: "win32", arch: "x64", osVersion: "test", electronVersion: "test", nodeVersion: "test", page: "settings/app", events: [] } }, createdAt: "2026-12-09T00:00:00Z", status: "local" as const }));
+  vi.mocked(bridge.list).mockImplementation(async () => records);
+  vi.mocked(bridge.prepare).mockImplementation(async () => { if (records.length >= 100) throw new Error("本机已保存 100 条反馈，请先备份并整理反馈历史。"); throw new Error("prepared"); });
+  vi.mocked(bridge.delete).mockImplementation(async id => { records.splice(records.findIndex(item => item.payload.feedbackId === id), 1); return records; });
+  await render(); await type("Need another slot"); await click(t("feedback.preview"));
+  expect(document.querySelector("[role=alert]")?.textContent).toBe(t("feedback.failed"));
+  await click(t("feedback.history"));
+  await act(async () => document.querySelector<HTMLButtonElement>(`[aria-label="${t("feedback.deleteHistory", { name: "Saved 0" })}"]`)!.click());
+  await click(t("feedback.confirmDelete"));
+  expect(records).toHaveLength(99);
+  await click(t("feedback.new")); await click(t("feedback.preview"));
+  expect(bridge.prepare).toHaveBeenCalledTimes(2);
 });

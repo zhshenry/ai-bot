@@ -71,12 +71,16 @@
 :root [data-settings-dialog]:has(.feedback-panel) .ui-button.feedback-primary:not(:disabled):hover { background: color-mix(in srgb, var(--color-ink) 88%, var(--color-app)); color: var(--color-app); }
 :root [data-settings-dialog]:has(.feedback-panel) .ui-button.feedback-back { display: inline-flex; align-items: center; gap: 6px; padding-inline: 0; background: transparent; color: var(--color-ink-secondary); }
 .feedback-history { display: flex; flex-direction: column; }
-.feedback-history > button { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 24px 12px 0; border-bottom: 1px solid var(--settings-edge); text-align: start; cursor: pointer; }
-.feedback-history > button > span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
-.feedback-history > button:last-child { border-bottom: none; }
-.feedback-history > button:hover { background: var(--color-menu-hover); }
+.feedback-history-row { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-bottom: 1px solid var(--settings-edge); }
+.feedback-history-row:last-child { border-bottom: none; }
+.feedback-history-select { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 0 24px 0 0; text-align: start; cursor: pointer; }
+.feedback-history-select > span { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.feedback-history-row:hover { background: var(--color-menu-hover); }
 .feedback-history small { color: var(--color-ink-secondary); font-size: 12px; line-height: 18px; }
-.feedback-history svg { position: absolute; inset-inline-end: 0; top: 16px; }
+.feedback-history-select svg { position: absolute; inset-inline-end: 0; top: 4px; }
+.feedback-history-delete { align-self: flex-start; padding: 0; color: var(--color-ink-secondary); font-size: 12px; }
+.feedback-history-confirm { display: flex; flex-direction: column; gap: 8px; }
+.feedback-history-confirm-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .feedback-record-state { font-size: 13px; line-height: 21px; }
 .feedback-delivery { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; }
 .feedback-delivery > p { width: 100%; }

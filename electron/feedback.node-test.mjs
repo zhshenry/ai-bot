@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { FeedbackService } from "./feedback-service.mjs";
@@ -75,6 +75,54 @@ test("partial or unknown WeLink delivery survives restart and is not automatical
   assert.equal(first.status, "local"); assert.equal(first.handoff.state, "unconfirmed");
   await new FeedbackService(directory, "ai_bot", "0.1.0").handoff(id, directory, "maintainer", adapter);
   assert.equal(calls, 1);
+});
+test("deleting one local record keeps the others and their order after restart", async t => {
+  const directory = fixture(t), service = new FeedbackService(directory, "ai_bot", "0.1.0");
+  const first = service.prepare("first", "settings/app"), second = service.prepare("second", "settings/app"), third = service.prepare("third", "settings/app");
+  const remaining = await service.delete(second.payload.feedbackId);
+  assert.deepEqual(remaining.map(item => item.payload.feedbackId), [third.payload.feedbackId, first.payload.feedbackId]);
+  assert.deepEqual(service.list().map(item => item.payload.description), ["third", "first"]);
+  assert.deepEqual(new FeedbackService(directory, "ai_bot", "0.1.0").list().map(item => item.payload.feedbackId), [third.payload.feedbackId, first.payload.feedbackId]);
+});
+test("invalid or missing delete ids leave the history file unchanged", async t => {
+  const directory = fixture(t), path = join(directory, "feedback-history.json"), service = new FeedbackService(directory, "ai_bot", "0.1.0");
+  service.prepare("keep", "settings/app");
+  const before = readFileSync(path, "utf8");
+  await assert.rejects(() => service.delete("not-a-uuid"), /反馈编号无效/);
+  await assert.rejects(() => service.delete("00000000-0000-4000-8000-000000000000"), /找不到本机反馈记录/);
+  assert.equal(readFileSync(path, "utf8"), before);
+  assert.equal(service.list().length, 1);
+});
+test("deleting a local record makes no network request and keeps exported packages", async t => {
+  const directory = fixture(t); let calls = 0;
+  const service = new FeedbackService(directory, "ai_bot", "0.1.0", async () => { calls++; throw new Error("network"); });
+  const record = service.prepare("exported", "settings/app"), packaged = await service.savePackage(record.payload.feedbackId, directory, "maintainer");
+  await service.delete(record.payload.feedbackId);
+  assert.equal(calls, 0); assert.equal(service.list().length, 0);
+  assert.equal(existsSync(packaged.handoff.packagePath), true);
+  assert.equal(JSON.parse(readFileSync(packaged.handoff.packagePath, "utf8")).feedbackId, record.payload.feedbackId);
+});
+test("deleting after an in-flight send for the same id does not restore the record", async t => {
+  const directory = fixture(t); let id, release, started;
+  const waiting = new Promise(resolve => { started = resolve; }), gate = new Promise(resolve => { release = resolve; });
+  const service = new FeedbackService(directory, "ai_bot", "0.1.0", async () => { started(); await gate; return Response.json({ feedbackId: id, status: "submitted" }); });
+  id = service.prepare("in flight", "settings/app").payload.feedbackId;
+  const sending = service.send(id); await waiting;
+  const deleting = service.delete(id);
+  release();
+  assert.equal((await sending).status, "submitted");
+  assert.deepEqual(await deleting, []);
+  assert.equal(service.list().length, 0);
+  assert.equal(new FeedbackService(directory, "ai_bot", "0.1.0").list().length, 0);
+});
+test("deleting one of 100 local records allows another preview to be saved", async t => {
+  const service = new FeedbackService(fixture(t), "ai_bot", "0.1.0");
+  const ids = Array.from({ length: 100 }, (_, index) => service.prepare("record " + index, "settings/app").payload.feedbackId);
+  assert.throws(() => service.prepare("overflow", "settings/app"), /100/);
+  await service.delete(ids[0]);
+  assert.equal(service.list().length, 99);
+  assert.equal(service.prepare("after delete", "settings/app").payload.description, "after delete");
+  assert.equal(service.list().length, 100);
 });
 test("damaged local history is preserved rather than discarded", t => {
   const directory = fixture(t), path = join(directory, "feedback-history.json"); writeFileSync(path, "{broken");
